@@ -1,0 +1,57 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+includes:
+  checks:
+    internal: true
+    taskfile: ./tools/checks/Taskfile.yml
+  monad-yamlfmt:
+    internal: true
+    taskfile: ./tools/monad-yamlfmt/Taskfile.yml
+tasks:
+  annotate:
+    cmds:
+      - task: checks:licensing:annotate
+    desc: Annotate SPDX license on the whole repo
+  bootstrap:
+    cmds:
+      - "{{.TASKFILE_DIR}}/scripts/bootstrap"
+      - task: bootstrap:modules
+    desc: Install the pinned tools
+    dir: "{{.TASKFILE_DIR}}"
+  bootstrap:modules:
+    deps: null
+    dir: "{{.TASKFILE_DIR}}"
+    internal: true
+  check:
+    cmds:
+      - task: checks:check
+      - task: monad-yamlfmt:check
+    desc: Run all checks on the whole repo
+  default:
+    cmds:
+      - task --list
+    desc: Show the available tasks
+    silent: true
+  fmt:
+    cmds:
+      - task: checks:fmt
+      - task: monad-yamlfmt:fmt
+    desc: Format the whole repo
+  fmt:check:
+    cmds:
+      - task: checks:fmt:check
+      - task: monad-yamlfmt:fmt:check
+    desc: Check the whole repo is formatted
+  lint:
+    cmds:
+      - task: checks:lint
+      - task: monad-yamlfmt:lint
+    desc: Lint the whole repo
+  test:
+    cmds:
+      - task: monad-yamlfmt:test
+    desc: Run all tests
+version: "3"
+...

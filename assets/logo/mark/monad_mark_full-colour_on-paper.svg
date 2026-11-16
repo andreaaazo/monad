@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="-3 -3 30 30" role="img">
+<title>Monad mark</title>
+<g fill="none" stroke="#030306" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round">
+<path d="M4 7A5 5 0 0 1 8 5H16A5 5 0 0 1 20 7"/>
+<path d="M4 10L7.2 12.4A2 2 0 0 1 8 14V18A2 2 0 0 0 8.8 19.6L10 20.5"/>
+<path d="M20 10L16.8 12.4A2 2 0 0 0 16 14V18A2 2 0 0 1 15.2 19.6L14 20.5"/>
+</g>
+<circle cx="12" cy="11.5" r="1.5" fill="#B184FF"/>
+</svg>

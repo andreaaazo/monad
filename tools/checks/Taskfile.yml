@@ -1,0 +1,189 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+includes:
+  monad-yamlfmt:
+    internal: true
+    taskfile: ../monad-yamlfmt/Taskfile.yml
+tasks:
+  bash:check:
+    cmds:
+      - "{{.SCRIPTS}}/bash/check ."
+    desc: Check Bash formatting and lint
+    dir: "{{.ROOT_DIR}}"
+  bash:fmt:
+    cmds:
+      - "{{.SCRIPTS}}/bash/fmt ."
+    desc: Format Bash scripts with shfmt
+    dir: "{{.ROOT_DIR}}"
+  bash:fmt:check:
+    cmds:
+      - "{{.SCRIPTS}}/bash/fmt --check ."
+    desc: Check Bash formatting without changing files with shfmt
+    dir: "{{.ROOT_DIR}}"
+  bash:lint:
+    cmds:
+      - "{{.SCRIPTS}}/bash/lint ."
+    desc: Lint Bash scripts with ShellCheck
+    dir: "{{.ROOT_DIR}}"
+  check:
+    cmds:
+      - task: bash:check
+      - task: js:check
+      - task: nix:check
+      - task: json:check
+      - task: toml:check
+      - task: yaml:check
+    desc: Check formatting and lint
+  fmt:
+    cmds:
+      - task: bash:fmt
+      - task: js:fmt
+      - task: nix:fmt
+      - task: json:fmt
+      - task: toml:fmt
+      - task: yaml:fmt
+    desc: Run all formatters
+  fmt:check:
+    cmds:
+      - task: bash:fmt:check
+      - task: js:fmt:check
+      - task: nix:fmt:check
+      - task: json:fmt:check
+      - task: toml:fmt:check
+      - task: yaml:fmt:check
+    desc: Check formatting without changing files
+  js:check:
+    cmds:
+      - "{{.SCRIPTS}}/js/check ."
+    desc: Check Javascript formatting and lint
+    dir: "{{.ROOT_DIR}}"
+  js:fmt:
+    cmds:
+      - "{{.SCRIPTS}}/js/fmt ."
+    desc: Format Javascript scripts with Biome
+    dir: "{{.ROOT_DIR}}"
+  js:fmt:check:
+    cmds:
+      - "{{.SCRIPTS}}/js/fmt --check ."
+    desc: Check Javascript formatting without changing files with Biome
+    dir: "{{.ROOT_DIR}}"
+  js:lint:
+    cmds:
+      - "{{.SCRIPTS}}/js/lint ."
+    desc: Lint Javascript scripts with Biome
+    dir: "{{.ROOT_DIR}}"
+  json:check:
+    cmds:
+      - "{{.SCRIPTS}}/json/check ."
+    desc: Check JSON formatting and lint
+    dir: "{{.ROOT_DIR}}"
+  json:fmt:
+    cmds:
+      - "{{.SCRIPTS}}/json/fmt ."
+    desc: Format JSON scripts with Biome
+    dir: "{{.ROOT_DIR}}"
+  json:fmt:check:
+    cmds:
+      - "{{.SCRIPTS}}/json/fmt --check ."
+    desc: Check JSON formatting without changing files with Biome
+    dir: "{{.ROOT_DIR}}"
+  json:lint:
+    cmds:
+      - "{{.SCRIPTS}}/json/lint ."
+    desc: Lint JSON scrips with Biome
+    dir: "{{.ROOT_DIR}}"
+  licensing:annotate:
+    cmds:
+      - "{{.SCRIPTS}}/licensing/annotate ."
+    desc: Annotate SPDX license with REUSE
+    dir: "{{.ROOT_DIR}}"
+  licensing:lint:
+    cmds:
+      - "{{.SCRIPTS}}/licensing/lint ."
+    desc: Check SPDX licensing with REUSE
+    dir: "{{.ROOT_DIR}}"
+  lint:
+    cmds:
+      - task: bash:lint
+      - task: js:lint
+      - task: licensing:lint
+      - task: nix:lint
+      - task: json:lint
+      - task: toml:lint
+      - task: yaml:lint
+    desc: Run all linters
+  nix:check:
+    cmds:
+      - "{{.SCRIPTS}}/nix/check ."
+    desc: Check Nix formatting and lint
+    dir: "{{.ROOT_DIR}}"
+  nix:fmt:
+    cmds:
+      - "{{.SCRIPTS}}/nix/fmt ."
+    desc: Format Nix scripts with nixfmt
+    dir: "{{.ROOT_DIR}}"
+  nix:fmt:check:
+    cmds:
+      - "{{.SCRIPTS}}/nix/fmt --check ."
+    desc: Check Nix formatting without changing files with nixfmt
+    dir: "{{.ROOT_DIR}}"
+  nix:lint:
+    cmds:
+      - "{{.SCRIPTS}}/nix/lint ."
+    desc: Lint Nix scripts with Deadnix and Statix
+    dir: "{{.ROOT_DIR}}"
+  toml:check:
+    cmds:
+      - "{{.SCRIPTS}}/toml/check ."
+    desc: Check toml formatting and lint
+    dir: "{{.ROOT_DIR}}"
+  toml:fmt:
+    cmds:
+      - "{{.SCRIPTS}}/toml/fmt ."
+    desc: Format toml scripts with Tombi
+    dir: "{{.ROOT_DIR}}"
+  toml:fmt:check:
+    cmds:
+      - "{{.SCRIPTS}}/toml/fmt --check ."
+    desc: Check toml formatting without changing files with Tombi
+    dir: "{{.ROOT_DIR}}"
+  toml:lint:
+    cmds:
+      - "{{.SCRIPTS}}/toml/lint ."
+    desc: Lint toml scripts with Tombi
+    dir: "{{.ROOT_DIR}}"
+  yaml:check:
+    cmds:
+      - task: yaml:formatter
+      - "{{.SCRIPTS}}/yaml/check --formatter {{.YAMLFMT_BIN}} ."
+    desc: Check YAML formatting and lint
+    dir: "{{.ROOT_DIR}}"
+  yaml:fmt:
+    cmds:
+      - task: yaml:formatter
+      - "{{.SCRIPTS}}/yaml/fmt --formatter {{.YAMLFMT_BIN}} ."
+    desc: Format YAML files with monad-yamlfmt
+    dir: "{{.ROOT_DIR}}"
+  yaml:fmt:check:
+    cmds:
+      - task: yaml:formatter
+      - "{{.SCRIPTS}}/yaml/fmt --check --formatter {{.YAMLFMT_BIN}} ."
+    desc: Check YAML formatting without changing files with monad-yamlfmt
+    dir: "{{.ROOT_DIR}}"
+  yaml:formatter:
+    cmds:
+      - task: monad-yamlfmt:build
+    internal: true
+    run: once
+  yaml:lint:
+    cmds:
+      - "{{.SCRIPTS}}/yaml/lint ."
+    desc: Lint YAML files with yamllint
+    dir: "{{.ROOT_DIR}}"
+vars:
+  SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
+  YAMLFMT_BIN: "{{.TASKFILE_DIR}}/../monad-yamlfmt/bin/monad-yamlfmt"
+version: "3"
+...

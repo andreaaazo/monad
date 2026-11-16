@@ -1,0 +1,212 @@
+#!/usr/bin/env bash
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'lint: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'lint: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_NOINPUT=66
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+target_dir=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
+
+Lint every YAML file in DIRECTORY with the yamllint version pinned by this
+module's mise configuration, using this module's config/yaml/yamllint.yml
+as the only yamllint configuration.
+
+A YAML file is a file under DIRECTORY, tracked or untracked but not ignored
+by Git, that ends in .yml or .yaml.
+
+Run it from inside the Git work tree. Paths are resolved from the current
+directory and reported relative to it, as if yamllint were run directly.
+
+Arguments:
+  DIRECTORY   Directory to analyze.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Example:
+  tools/checks/scripts/yaml/lint .
+
+Exit status is yamllint's own: 0 when every file is clean, 1 when it
+reports an error, 2 when it reports only warnings.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  local -a operands=()
+
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --)
+        shift
+        operands+=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        operands+=("${1}")
+        shift
+        ;;
+    esac
+  done
+
+  if ((${#operands[@]} == 0)); then
+    usage_error 'missing required argument: DIRECTORY'
+  fi
+
+  if ((${#operands[@]} > 1)); then
+    usage_error "unexpected argument: ${operands[1]}"
+  fi
+
+  target_dir=${operands[0]}
+}
+
+validate_arguments() {
+  [[ -d ${target_dir} && -r ${target_dir} && -x ${target_dir} ]] \
+    || die "${EX_NOINPUT}" "readable directory not found: ${target_dir}"
+}
+
+list_files() {
+  local -r git_bin=${1}
+
+  "${git_bin}" --literal-pathspecs ls-files -z --cached --others --exclude-standard \
+    -- "${target_dir}" \
+    | LC_ALL=C sort -z -u
+}
+
+select_yaml_files() {
+  local path
+
+  while IFS= read -r -d '' path; do
+    [[ -f ${path} && ! -L ${path} ]] || continue
+
+    case ${path} in
+      *.yml | *.yaml)
+        printf '%s\0' "${path}"
+        ;;
+
+      *) ;;
+    esac
+  done
+}
+
+main() {
+  parse_arguments "$@"
+  validate_arguments
+  readonly target_dir
+
+  local source_path script_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  readonly script_dir
+
+  local module_dir
+  module_dir=$(cd -- "${script_dir}/../.." && pwd -P)
+  readonly module_dir
+
+  local -r config_file=${module_dir}/config/yaml/yamllint.yml
+  [[ -f ${config_file} && -r ${config_file} ]] \
+    || die "${EX_CONFIG}" "readable yamllint configuration not found: ${config_file}"
+
+  local mise_bin
+  mise_bin=$(type -P mise) \
+    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
+  readonly mise_bin
+
+  local yamllint_bin
+  yamllint_bin=$("${mise_bin}" -C "${script_dir}" which yamllint) \
+    || die "${EX_UNAVAILABLE}" "yamllint is not pinned or not installed for: ${script_dir}"
+  readonly yamllint_bin
+
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
+
+  local inside_work_tree
+  inside_work_tree=$("${git_bin}" rev-parse --is-inside-work-tree) \
+    || inside_work_tree=false
+  [[ ${inside_work_tree} == true ]] \
+    || die "${EX_USAGE}" "current directory is not inside a usable Git work tree: ${PWD}"
+
+  local -a files=()
+  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+  mapfile -d '' -t files < <(list_files "${git_bin}" | select_yaml_files)
+  wait "$!" || die "${EX_SOFTWARE}" "cannot list the files of: ${target_dir}"
+
+  if ((${#files[@]} == 0)); then
+    printf '%s: no YAML files found in %s\n' "${PROGRAM_NAME}" "${target_dir}" >&2
+    exit 0
+  fi
+
+  exec "${yamllint_bin}" \
+    --config-file "${config_file}" \
+    --strict \
+    -- "${files[@]}"
+}
+
+main "$@"

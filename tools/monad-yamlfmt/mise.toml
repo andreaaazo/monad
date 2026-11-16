@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+[settings]
+lockfile = true
+lockfile_platforms = ["linux-x64"]
+
+[tool_config]
+locked = true
+
+[tools]
+go = "1.27.4"
+
+[env]
+GOTOOLCHAIN = "local"

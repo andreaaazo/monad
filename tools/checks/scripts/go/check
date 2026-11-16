@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'check: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'check: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_SOFTWARE=70
+
+readonly PROGRAM_NAME=${0##*/}
+
+target_dir=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
+
+Check the Go module in DIRECTORY: first the formatting (fmt --check), then
+the lint (lint), both from this script's own folder. Issues found by the
+first never skip the second, so one run reports every problem.
+
+DIRECTORY must be the root of a Go module: the directory with its go.mod.
+Paths are reported relative to it.
+
+Arguments:
+  DIRECTORY   Root of the Go module to check.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Example:
+  tools/checks/scripts/go/check tools/monad-yamlfmt
+
+Exit status is 0 when both pass and 1 when either finds issues. When a
+step cannot run at all, its own status (64 or higher) is returned at once.
+EOF
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  local -a operands=()
+
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --)
+        shift
+        operands+=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        operands+=("${1}")
+        shift
+        ;;
+    esac
+  done
+
+  if ((${#operands[@]} == 0)); then
+    usage_error 'missing required argument: DIRECTORY'
+  fi
+
+  if ((${#operands[@]} > 1)); then
+    usage_error "unexpected argument: ${operands[1]}"
+  fi
+
+  target_dir=${operands[0]}
+}
+
+main() {
+  parse_arguments "$@"
+  readonly target_dir
+
+  local source_path script_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  readonly script_dir
+
+  local fmt_status=0
+  "${script_dir}/fmt" --check -- "${target_dir}" || fmt_status=$?
+  if ((fmt_status > 1)); then
+    exit "${fmt_status}"
+  fi
+
+  local lint_status=0
+  "${script_dir}/lint" -- "${target_dir}" || lint_status=$?
+  if ((lint_status > 1)); then
+    exit "${lint_status}"
+  fi
+
+  if ((fmt_status == 1 || lint_status == 1)); then
+    exit 1
+  fi
+}
+
+main "$@"

@@ -1,0 +1,32 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+rules:
+  array_indent: 2
+  disable_alias_key_correction: false
+  disallow_anchors: false
+  document_end: true
+  drop_merge_tag: true
+  empty_values: true
+  eof_newline: true
+  force_array_style: block
+  force_quote_style: double
+  include_document_start: true
+  indent: 2
+  indent_root_array: false
+  indentless_arrays: false
+  key_ordering: true
+  line_ending: lf
+  max_line_length: 80
+  pad_line_comments: 2
+  quoted_strings: true
+  retain_line_breaks: false
+  retain_line_breaks_single: true
+  scalar_layout: true
+  scan_folded_as_literal: false
+  strip_directives: false
+  trim_trailing_whitespace: true
+  type: basic
+version: 2
+...

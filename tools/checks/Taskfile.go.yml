@@ -1,0 +1,42 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+tasks:
+  check:
+    cmds:
+      - "{{.SCRIPTS}}/go/check {{.MODULE}}"
+    desc: Check Go formatting and lint in MODULE
+    dir: "{{.ROOT_DIR}}"
+    requires:
+      vars:
+        - MODULE
+  fmt:
+    cmds:
+      - "{{.SCRIPTS}}/go/fmt {{.MODULE}}"
+    desc: Format the Go module in MODULE with golangci-lint
+    dir: "{{.ROOT_DIR}}"
+    requires:
+      vars:
+        - MODULE
+  fmt:check:
+    cmds:
+      - "{{.SCRIPTS}}/go/fmt --check {{.MODULE}}"
+    desc: >-
+      Check Go formatting in MODULE without changing files with golangci-lint
+    dir: "{{.ROOT_DIR}}"
+    requires:
+      vars:
+        - MODULE
+  lint:
+    cmds:
+      - "{{.SCRIPTS}}/go/lint {{.MODULE}}"
+    desc: Lint the Go module in MODULE with golangci-lint and go mod tidy
+    dir: "{{.ROOT_DIR}}"
+    requires:
+      vars:
+        - MODULE
+vars:
+  SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
+version: "3"
+...

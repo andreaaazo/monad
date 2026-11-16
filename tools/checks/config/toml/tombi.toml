@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+toml-version = "v1.0.0"
+
+[format.rules]
+indent-style = "space"
+indent-width = 2
+line-ending = "lf"
+line-width = 80
+
+[lint.rules]
+dotted-keys-out-of-order = "error"
+key-empty = "error"
+tables-out-of-order = "error"
+
+[schema]
+enabled = true
+strict = true
+
+[schema.format.rules]
+array-values-order = { enabled = true }
+table-keys-order = { enabled = true }
+
+[schema.lint.rules]
+deprecated = "error"

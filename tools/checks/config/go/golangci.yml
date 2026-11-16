@@ -1,0 +1,324 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  exclusions:
+    generated: strict
+    warn-unused: true
+  settings:
+    gofumpt:
+      extra:
+        balance-calls: true
+        clothe-returns: true
+        group-params: true
+issues:
+  fix: false
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false
+linters:
+  default: none
+  enable:
+    - arangolint
+    - asasalint
+    - asciicheck
+    - bidichk
+    - bodyclose
+    - canonicalheader
+    - clickhouselint
+    - containedctx
+    - contextcheck
+    - copyloopvar
+    - cyclop
+    - decorder
+    - dogsled
+    - dupl
+    - dupword
+    - durationcheck
+    - embeddedstructfieldcheck
+    - err113
+    - errcheck
+    - errchkjson
+    - errname
+    - errorlint
+    - exhaustive
+    - exptostd
+    - fatcontext
+    - forbidigo
+    - forcetypeassert
+    - funcorder
+    - funlen
+    - ginkgolinter
+    - gocheckcompilerdirectives
+    - gochecknoglobals
+    - gochecknoinits
+    - gochecksumtype
+    - gocognit
+    - goconst
+    - gocritic
+    - gocyclo
+    - godoclint
+    - godot
+    - godox
+    - gomoddirectives
+    - goprintffuncname
+    - gosec
+    - gosmopolitan
+    - govet
+    - grouper
+    - iface
+    - inamedparam
+    - ineffassign
+    - interfacebloat
+    - intrange
+    - iotamixing
+    - ireturn
+    - loggercheck
+    - maintidx
+    - makezero
+    - mirror
+    - misspell
+    - mnd
+    - modernize
+    - musttag
+    - nakedret
+    - nestif
+    - nilerr
+    - nilnesserr
+    - nilnil
+    - nlreturn
+    - noctx
+    - nolintlint
+    - nosprintfhostport
+    - paralleltest
+    - perfsprint
+    - prealloc
+    - predeclared
+    - promlinter
+    - protogetter
+    - reassign
+    - recvcheck
+    - revive
+    - rowserrcheck
+    - sloglint
+    - spancheck
+    - sqlclosecheck
+    - staticcheck
+    - tagalign
+    - testableexamples
+    - testifylint
+    - thelper
+    - tparallel
+    - unconvert
+    - unparam
+    - unqueryvet
+    - unused
+    - usestdlibvars
+    - usetesting
+    - varnamelen
+    - wastedassign
+    - whitespace
+    - wrapcheck
+    - zerologlint
+  exclusions:
+    generated: strict
+    warn-unused: true
+  settings:
+    bodyclose:
+      check-consumption: true
+    copyloopvar:
+      check-alias: true
+    cyclop:
+      max-complexity: 10
+      package-average: 5.0
+    dogsled:
+      max-blank-identifiers: 1
+    dupl:
+      threshold: 100
+    embeddedstructfieldcheck:
+      empty-line: true
+      forbid-mutex: true
+    errcheck:
+      check-blank: true
+      check-type-assertions: true
+      disable-default-exclusions: true
+      verbose: true
+    errorlint:
+      asserts: true
+      comparison: true
+      errorf: true
+      errorf-multi: true
+    exhaustive:
+      check:
+        - mapliteral
+        - switch
+        - typeswitch
+      default-case-required: false
+      default-signifies-exhaustive: false
+      package-scope-only: false
+    fatcontext:
+      check-function-literals: true
+      check-loops: true
+      check-struct-pointers: true
+    funcorder:
+      alphabetical: true
+      constructor: true
+      function: true
+      struct-method: true
+    funlen:
+      ignore-comments: true
+      lines: 60
+      statements: 30
+    gochecksumtype:
+      default-signifies-exhaustive: false
+      include-shared-interfaces: true
+    gocognit:
+      min-complexity: 10
+    goconst:
+      eval-const-expressions: true
+      find-duplicates: true
+      ignore-calls: false
+      ignore-map-keys: false
+      ignore-tests: false
+      match-constant: true
+      min-len: 3
+      min-occurrences: 2
+    gocritic:
+      enable-all: true
+    godoclint:
+      default: all
+      disable:
+        - max-len
+    godot:
+      capital: true
+      period: true
+      scope: declarations
+    godox:
+      keywords:
+        - BUG
+        - FIXME
+        - HACK
+        - TODO
+    gosec:
+      confidence: low
+      severity: low
+    govet:
+      enable-all: true
+      settings:
+        shadow:
+          strict: true
+    iface:
+      enable:
+        - identical
+        - opaque
+        - unexported
+        - unused
+        - unusedmethod
+    inamedparam:
+      skip-single-param: false
+    interfacebloat:
+      max: 5
+    ireturn:
+      allow:
+        - anon
+        - error
+        - empty
+        - stdlib
+    maintidx:
+      under: 65
+    misspell:
+      locale: US
+    mnd:
+      checks:
+        - argument
+        - assign
+        - case
+        - condition
+        - operation
+        - return
+      ignored-numbers:
+        - "-1"
+        - "0"
+        - "1"
+        - "2"
+    nakedret:
+      max-func-lines: 0
+    nolintlint:
+      allow-no-explanation: []
+      allow-unused: false
+      require-explanation: true
+      require-specific: true
+    predeclared:
+      qualified-name: true
+    recvcheck:
+      disable-builtin: false
+    revive:
+      confidence: 0.8
+      directives:
+        - name: specify-disable-reason
+          severity: error
+      severity: error
+    sloglint:
+      args-on-sep-lines: true
+      attr-only: true
+      context: all
+      no-global: all
+      no-raw-keys: true
+      static-msg: true
+    staticcheck:
+      checks:
+        - all
+    tagalign:
+      align: true
+      sort: true
+      strict: true
+    unparam:
+      check-exported: true
+    usestdlibvars:
+      constant-kind: true
+      crypto-hash: true
+      default-rpc-path: true
+      http-method: true
+      http-status-code: true
+      sql-isolation-level: true
+      time-date-month: true
+      time-layout: true
+      time-month: true
+      time-weekday: true
+      tls-signature-scheme: true
+    varnamelen:
+      check-receiver: true
+      check-return: true
+      check-type-param: true
+      ignore-chan-recv-ok: true
+      ignore-map-index-ok: true
+      ignore-type-assert-ok: true
+      max-distance: 5
+      min-name-length: 3
+    wrapcheck:
+      report-internal-errors: true
+output:
+  formats:
+    text:
+      colors: false
+      path: stdout
+      print-issued-lines: true
+      print-linter-name: true
+  show-stats: true
+  sort-order:
+    - file
+    - linter
+    - severity
+run:
+  allow-parallel-runners: true
+  enable-build-vcs: false
+  modules-download-mode: readonly
+  relative-path-mode: gomod
+  tests: true
+  timeout: 10m
+version: "2"
+...

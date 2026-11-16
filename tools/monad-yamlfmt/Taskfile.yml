@@ -1,0 +1,45 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+includes:
+  go:
+    internal: true
+    taskfile: ../checks/Taskfile.go.yml
+tasks:
+  build:
+    cmds:
+      - "{{.SCRIPTS}}/build"
+    desc: Build the monad-yamlfmt binary
+  check:
+    cmds:
+      - task: go:check
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
+    desc: Check formatting and lint
+  fmt:
+    cmds:
+      - task: go:fmt
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
+    desc: Format Go code with golangci-lint
+  fmt:check:
+    cmds:
+      - task: go:fmt:check
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
+    desc: Check Go formatting without changing files with golangci-lint
+  lint:
+    cmds:
+      - task: go:lint
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
+    desc: Lint Go code with golangci-lint and go mod tidy
+  test:
+    cmds:
+      - "{{.SCRIPTS}}/test"
+    desc: Run the tests
+vars:
+  SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
+version: "3"
+...
