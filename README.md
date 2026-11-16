@@ -60,6 +60,7 @@ remains effortlessly modifiable, intuitive to use and ready for the future. It f
 Every module inside the repo:
 
 - tools/checks
+- tools/monad-yamlfmt
 
 **Taskfile (a.k.a., Task)**:
 Exposes the public command interface for developers at module and project levels.
