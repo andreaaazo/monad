@@ -1,0 +1,62 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+concurrency:
+  cancel-in-progress: false
+  group: monad-deps
+jobs:
+  renovate:
+    if: >-
+      github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out Monad
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: mise
+        name: Read the version of mise used by CI
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          import tomllib
+          from pathlib import Path
+          version = tomllib.loads(Path("mise.toml").read_text())["min_version"]
+          print("constraints=" + json.dumps({"mise": version}))
+          PY
+      - id: app
+        name: Create a token for monad-deps
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.RENOVATE_APP_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+      - env:
+          LOG_LEVEL: ${{ vars.RENOVATE_LIVE == 'true' && 'info' || 'debug' }}
+          RENOVATE_ALLOWED_COMMANDS: >-
+            ^env MISE_SAFE=1 mise -C tools/checks lock
+            cargo:https://github[.]com/molybdenumsoftware/statix$
+          RENOVATE_ALLOWED_UNSAFE_EXECUTIONS: mise
+          RENOVATE_BINARY_SOURCE: install
+          RENOVATE_CONSTRAINTS: ${{ steps.mise.outputs.constraints }}
+          RENOVATE_DRY_RUN: >-
+            ${{ vars.RENOVATE_LIVE == 'true' && 'null' || 'full' }}
+          RENOVATE_ONBOARDING: "false"
+          RENOVATE_PLATFORM: github
+          RENOVATE_PLATFORM_COMMIT: enabled
+          RENOVATE_REPOSITORIES: andreaaazo/monad
+          RENOVATE_REQUIRE_CONFIG: required
+        name: Run Renovate
+        uses: renovatebot/github-action@acdd6bda8b035c99ce59d5675816af2aa65a1774 # v46.3.14
+        with:
+          renovate-image: ghcr.io/renovatebot/renovate:44.257.9@sha256:d6b65ff3562dd499240b23d34ef806ec7e5fd2675e4236a027dfb36774f2aa75
+          token: ${{ steps.app.outputs.token }}
+    timeout-minutes: 55
+name: Renovate
+"on":
+  schedule:
+    - cron: 17 2 * * 1
+  workflow_dispatch: null
+permissions:
+  contents: read
+...
