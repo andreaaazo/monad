@@ -1,0 +1,236 @@
+#!/usr/bin/env bash
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'fmt: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'fmt: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_NOINPUT=66
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+check_only=false
+target_dir=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] [--check] DIRECTORY
+
+Format in place every C++ file of the module in DIRECTORY with the
+clang-format version pinned by the mise configuration of tools/checks,
+using tools/checks/config/cpp/clang-format.yml as the only clang-format
+configuration. .clang-format files are never read.
+
+A C++ file is a file under DIRECTORY, tracked or untracked but not ignored
+by Git, that ends in .cc, .cpp, .cxx, .ccm, .cppm, .cxxm, .ixx, .h, .hh,
+.hpp, .hxx, .inl, .ipp or .tpp.
+
+DIRECTORY must be inside a Git work tree. clang-format runs there and
+reports paths relative to it.
+
+Arguments:
+  DIRECTORY   Root of the C++ module to format.
+
+Options:
+  --check     Change nothing: report every place that is not formatted.
+  -h, --help  Show this help and exit.
+
+Examples:
+  tools/checks/scripts/cpp/fmt path/to/module
+  tools/checks/scripts/cpp/fmt --check path/to/module
+
+Exit status is clang-format's own: 0 on success, 1 when --check finds a
+file that is not formatted. A file that cannot be parsed is reported by
+lint, not here.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  local -a operands=()
+
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --check)
+        check_only=true
+        shift
+        ;;
+
+      --)
+        shift
+        operands+=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        operands+=("${1}")
+        shift
+        ;;
+    esac
+  done
+
+  if ((${#operands[@]} == 0)); then
+    usage_error 'missing required argument: DIRECTORY'
+  fi
+
+  if ((${#operands[@]} > 1)); then
+    usage_error "unexpected argument: ${operands[1]}"
+  fi
+
+  target_dir=${operands[0]}
+}
+
+validate_arguments() {
+  [[ -d ${target_dir} && -r ${target_dir} && -x ${target_dir} ]] \
+    || die "${EX_NOINPUT}" "readable directory not found: ${target_dir}"
+}
+
+list_files() {
+  local -r git_bin=${1}
+
+  "${git_bin}" --literal-pathspecs ls-files -z --cached --others --exclude-standard \
+    -- . \
+    | LC_ALL=C sort -z -u
+}
+
+select_cpp_files() {
+  local path
+
+  while IFS= read -r -d '' path; do
+    [[ -f ${path} && ! -L ${path} ]] || continue
+
+    case ${path} in
+      *.cc | *.cpp | *.cxx | *.ccm | *.cppm | *.cxxm | *.ixx)
+        printf '%s\0' "${path}"
+        ;;
+
+      *.h | *.hh | *.hpp | *.hxx | *.inl | *.ipp | *.tpp)
+        printf '%s\0' "${path}"
+        ;;
+
+      *) ;;
+    esac
+  done
+}
+
+main() {
+  parse_arguments "$@"
+  validate_arguments
+  readonly check_only target_dir
+
+  local source_path script_dir checks_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  checks_dir=$(cd -- "${script_dir}/../.." && pwd -P)
+  readonly script_dir checks_dir
+
+  local -r config_file=${checks_dir}/config/cpp/clang-format.yml
+  [[ -f ${config_file} && -r ${config_file} ]] \
+    || die "${EX_CONFIG}" "readable clang-format configuration not found: ${config_file}"
+
+  local module_dir
+  module_dir=$(cd -- "${target_dir}" && pwd -P)
+  readonly module_dir
+
+  local mise_bin
+  mise_bin=$(type -P mise) \
+    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
+  readonly mise_bin
+
+  local clang_format_bin
+  clang_format_bin=$("${mise_bin}" -C "${script_dir}" which clang-format) \
+    || die "${EX_UNAVAILABLE}" "clang-format is not pinned or not installed for: ${script_dir}"
+  readonly clang_format_bin
+
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
+
+  cd -- "${module_dir}"
+
+  local inside_work_tree
+  inside_work_tree=$("${git_bin}" rev-parse --is-inside-work-tree) \
+    || inside_work_tree=false
+  [[ ${inside_work_tree} == true ]] \
+    || die "${EX_USAGE}" "DIRECTORY is not inside a usable Git work tree: ${target_dir}"
+
+  local -a files=()
+  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+  mapfile -d '' -t files < <(list_files "${git_bin}" | select_cpp_files)
+  wait "$!" || die "${EX_SOFTWARE}" "cannot list the files of: ${target_dir}"
+
+  if ((${#files[@]} == 0)); then
+    printf '%s: no C++ files found in %s\n' "${PROGRAM_NAME}" "${target_dir}" >&2
+    exit 0
+  fi
+
+  local -a mode_flags=(-i)
+  if [[ ${check_only} == true ]]; then
+    mode_flags=(--dry-run --Werror)
+  fi
+  readonly mode_flags
+
+  exec "${clang_format_bin}" \
+    --style="file:${config_file}" \
+    "${mode_flags[@]}" \
+    -- "${files[@]}"
+}
+
+main "$@"

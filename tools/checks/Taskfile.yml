@@ -27,10 +27,16 @@ tasks:
       - "{{.SCRIPTS}}/bash/lint ."
     desc: Lint Bash scripts with ShellCheck
     dir: "{{.ROOT_DIR}}"
+  bootstrap:
+    cmds:
+      - "{{.SCRIPTS}}/bootstrap"
+    desc: Bootstrap the module
+    dir: "{{.ROOT_DIR}}"
   check:
     cmds:
       - task: bash:check
       - task: js:check
+      - task: licensing:lint
       - task: nix:check
       - task: json:check
       - task: toml:check
@@ -57,22 +63,22 @@ tasks:
   js:check:
     cmds:
       - "{{.SCRIPTS}}/js/check ."
-    desc: Check Javascript formatting and lint
+    desc: Check JavaScript formatting and lint
     dir: "{{.ROOT_DIR}}"
   js:fmt:
     cmds:
       - "{{.SCRIPTS}}/js/fmt ."
-    desc: Format Javascript scripts with Biome
+    desc: Format JavaScript scripts with Biome
     dir: "{{.ROOT_DIR}}"
   js:fmt:check:
     cmds:
       - "{{.SCRIPTS}}/js/fmt --check ."
-    desc: Check Javascript formatting without changing files with Biome
+    desc: Check JavaScript formatting without changing files with Biome
     dir: "{{.ROOT_DIR}}"
   js:lint:
     cmds:
       - "{{.SCRIPTS}}/js/lint ."
-    desc: Lint Javascript scripts with Biome
+    desc: Lint JavaScript scripts with Biome
     dir: "{{.ROOT_DIR}}"
   json:check:
     cmds:
@@ -82,7 +88,7 @@ tasks:
   json:fmt:
     cmds:
       - "{{.SCRIPTS}}/json/fmt ."
-    desc: Format JSON scripts with Biome
+    desc: Format JSON files with Biome
     dir: "{{.ROOT_DIR}}"
   json:fmt:check:
     cmds:
@@ -92,7 +98,7 @@ tasks:
   json:lint:
     cmds:
       - "{{.SCRIPTS}}/json/lint ."
-    desc: Lint JSON scrips with Biome
+    desc: Lint JSON files with Biome
     dir: "{{.ROOT_DIR}}"
   licensing:annotate:
     cmds:
@@ -114,6 +120,16 @@ tasks:
       - task: toml:lint
       - task: yaml:lint
     desc: Run all linters
+  lock:
+    cmds:
+      - "{{.SCRIPTS}}/lock"
+    desc: Lock the dependencies
+    dir: "{{.ROOT_DIR}}"
+  lock:check:
+    cmds:
+      - "{{.SCRIPTS}}/lock --check"
+    desc: Check the lockfile without changing it
+    dir: "{{.ROOT_DIR}}"
   nix:check:
     cmds:
       - "{{.SCRIPTS}}/nix/check ."
@@ -122,7 +138,7 @@ tasks:
   nix:fmt:
     cmds:
       - "{{.SCRIPTS}}/nix/fmt ."
-    desc: Format Nix scripts with nixfmt
+    desc: Format Nix files with nixfmt
     dir: "{{.ROOT_DIR}}"
   nix:fmt:check:
     cmds:
@@ -132,27 +148,32 @@ tasks:
   nix:lint:
     cmds:
       - "{{.SCRIPTS}}/nix/lint ."
-    desc: Lint Nix scripts with Deadnix and Statix
+    desc: Lint Nix files with Deadnix and Statix
+    dir: "{{.ROOT_DIR}}"
+  outdated:
+    cmds:
+      - "{{.SCRIPTS}}/outdated"
+    desc: List the pinned tools that have a newer release
     dir: "{{.ROOT_DIR}}"
   toml:check:
     cmds:
       - "{{.SCRIPTS}}/toml/check ."
-    desc: Check toml formatting and lint
+    desc: Check TOML formatting and lint
     dir: "{{.ROOT_DIR}}"
   toml:fmt:
     cmds:
       - "{{.SCRIPTS}}/toml/fmt ."
-    desc: Format toml scripts with Tombi
+    desc: Format TOML files with Tombi
     dir: "{{.ROOT_DIR}}"
   toml:fmt:check:
     cmds:
       - "{{.SCRIPTS}}/toml/fmt --check ."
-    desc: Check toml formatting without changing files with Tombi
+    desc: Check TOML formatting without changing files with Tombi
     dir: "{{.ROOT_DIR}}"
   toml:lint:
     cmds:
       - "{{.SCRIPTS}}/toml/lint ."
-    desc: Lint toml scripts with Tombi
+    desc: Lint TOML files with Tombi
     dir: "{{.ROOT_DIR}}"
   yaml:check:
     cmds:

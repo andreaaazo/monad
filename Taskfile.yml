@@ -6,6 +6,9 @@ includes:
   checks:
     internal: true
     taskfile: ./tools/checks/Taskfile.yml
+  commits:
+    internal: true
+    taskfile: ./tools/commits/Taskfile.yml
   monad-yamlfmt:
     internal: true
     taskfile: ./tools/monad-yamlfmt/Taskfile.yml
@@ -16,14 +19,10 @@ tasks:
     desc: Annotate SPDX license on the whole repo
   bootstrap:
     cmds:
-      - "{{.TASKFILE_DIR}}/scripts/bootstrap"
-      - task: bootstrap:modules
+      - task: checks:bootstrap
+      - task: monad-yamlfmt:bootstrap
+      - task: commits:bootstrap
     desc: Install the pinned tools
-    dir: "{{.TASKFILE_DIR}}"
-  bootstrap:modules:
-    deps: null
-    dir: "{{.TASKFILE_DIR}}"
-    internal: true
   check:
     cmds:
       - task: checks:check
@@ -49,9 +48,36 @@ tasks:
       - task: checks:lint
       - task: monad-yamlfmt:lint
     desc: Lint the whole repo
+  lock:
+    cmds:
+      - task: checks:lock
+      - task: monad-yamlfmt:lock
+      - task: commits:lock
+    desc: Lock the dependencies of the whole repo
+  lock:check:
+    cmds:
+      - task: checks:lock:check
+      - task: monad-yamlfmt:lock:check
+      - task: commits:lock:check
+    desc: Check the lockfiles of the whole repo without changing them
+  outdated:
+    cmds:
+      - task: checks:outdated
+      - task: monad-yamlfmt:outdated
+      - task: commits:outdated
+    desc: List the pinned tools of the whole repo that have a newer release
   test:
     cmds:
       - task: monad-yamlfmt:test
     desc: Run all tests
+  verify:
+    cmds:
+      - task: check
+      - task: commits:lint
+      - task: lock:check
+      - task: test
+    desc: >-
+      Run checks, commit message lint, lockfile checks and tests on the whole
+      repo
 version: "3"
 ...

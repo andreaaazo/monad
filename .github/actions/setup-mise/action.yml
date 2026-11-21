@@ -1,0 +1,64 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+description: >-
+  Install mise and the tools pinned by the given modules, restoring both from
+  the cache while their locks do not change
+inputs:
+  modules:
+    default: ""
+    description: Space-separated directories of the modules to bootstrap
+    required: false
+name: Set up mise
+runs:
+  steps:
+    - name: Export the mise environment
+      run: |
+        printf 'CARGO_HOME=%s\n' "${HOME}/.ci/cargo" >>"${GITHUB_ENV}"
+        printf 'MISE_EXEC_AUTO_INSTALL=false\n' >>"${GITHUB_ENV}"
+        printf 'MISE_NOT_FOUND_AUTO_INSTALL=false\n' >>"${GITHUB_ENV}"
+        printf 'MISE_TRUSTED_CONFIG_PATHS=%s\n' "${GITHUB_WORKSPACE}" >>"${GITHUB_ENV}"
+        printf 'RUSTUP_HOME=%s\n' "${HOME}/.ci/rustup" >>"${GITHUB_ENV}"
+        printf '%s\n' "${HOME}/.ci/bin" >>"${GITHUB_PATH}"
+      shell: bash
+    - env:
+        MODULES: ${{ inputs.modules }}
+      id: key
+      name: Compute the cache key
+      run: |
+        read -r -a modules <<<"${MODULES}"
+        key=$(scripts/ci/cache-key "${modules[@]}")
+        printf 'key=mise-%s-%s-%s\n' "${RUNNER_OS}" "${RUNNER_ARCH}" "${key}" >>"${GITHUB_OUTPUT}"
+      shell: bash
+    - id: restore
+      name: Restore mise and the pinned tools
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+      with:
+        key: ${{ steps.key.outputs.key }}
+        path: |
+          ~/.ci
+          ~/.local/share/mise
+    - name: Install mise
+      run: |
+        mkdir -p -- "${HOME}/.ci/bin"
+        scripts/ci/install-mise "${HOME}/.ci/bin"
+      shell: bash
+    - env:
+        GITHUB_TOKEN: ${{ github.token }}
+        MODULES: ${{ inputs.modules }}
+      name: Install the pinned tools
+      run: |
+        read -r -a modules <<<"${MODULES}"
+        for module in "${modules[@]}"; do "${module}/scripts/bootstrap"; done
+      shell: bash
+    - if: ${{ steps.restore.outputs.cache-hit != 'true' }}
+      name: Save mise and the pinned tools
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+      with:
+        key: ${{ steps.restore.outputs.cache-primary-key }}
+        path: |
+          ~/.ci
+          ~/.local/share/mise
+  using: composite
+...

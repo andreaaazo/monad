@@ -1,0 +1,30 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+tasks:
+  bootstrap:
+    cmds:
+      - "{{.SCRIPTS}}/bootstrap"
+    desc: Bootstrap the module
+  lint:
+    cmds:
+      - "{{.SCRIPTS}}/lint ."
+    desc: Lint the commit messages of the whole history with commitlint
+    dir: "{{.ROOT_DIR}}"
+  lock:
+    cmds:
+      - "{{.SCRIPTS}}/lock"
+    desc: Lock the dependencies
+  lock:check:
+    cmds:
+      - "{{.SCRIPTS}}/lock --check"
+    desc: Check the lockfile without changing it
+  outdated:
+    cmds:
+      - "{{.SCRIPTS}}/outdated"
+    desc: List the pinned tools that have a newer release
+vars:
+  SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
+version: "3"
+...

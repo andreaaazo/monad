@@ -78,6 +78,8 @@ rules:
   line-length:
     allow-non-breakable-inline-mappings: false
     allow-non-breakable-words: false
+    ignore:
+      - .github/
     level: error
     max: 80
   new-line-at-end-of-file:

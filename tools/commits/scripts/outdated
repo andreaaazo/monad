@@ -2,12 +2,12 @@
 
 # shellcheck disable=SC2292 # Must parse under POSIX sh.
 if [ -z "${BASH_VERSION:-}" ]; then
-  printf 'bootstrap: error: this script must be run with Bash\n' >&2
+  printf 'outdated: error: this script must be run with Bash\n' >&2
   exit 69
 fi
 
 if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
-  printf 'bootstrap: error: this script must be executed as a file\n' >&2
+  printf 'outdated: error: this script must be executed as a file\n' >&2
   # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
   return 69 2>/dev/null || exit 69
 fi
@@ -46,12 +46,25 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help]
 
-Install every tool pinned in the repository's mise configuration,
-using only the versions recorded in the lockfile. Tools from the
-caller's user and system mise configuration are ignored.
+List the tools pinned in this module's mise configuration that have a
+newer release, with the version each could move to. Nothing is changed: to
+take a newer version, edit its pin in mise.toml and run lock.
+
+The installed version is what gets compared, so install the tools with
+bootstrap first: a tool that is not installed is listed as missing. Tools
+from the caller's user and system mise configuration are ignored.
+
+It works from anywhere: the module is the directory above this script. It
+needs the network.
 
 Options:
   -h, --help  Show this help and exit.
+
+Example:
+  tools/commits/scripts/outdated
+
+Exit status is mise outdated's own: 0 whether or not a newer release
+exists.
 EOF
 }
 
@@ -100,23 +113,23 @@ parse_arguments() {
 main() {
   parse_arguments "$@"
 
-  [[ -f mise.toml && -r mise.toml ]] \
-    || die "${EX_CONFIG}" "readable mise configuration not found: mise.toml"
+  local source_path script_dir module_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  module_dir=$(cd -- "${script_dir}/.." && pwd -P)
+  readonly script_dir module_dir
+
+  [[ -f ${module_dir}/mise.toml && -r ${module_dir}/mise.toml ]] \
+    || die "${EX_CONFIG}" "readable mise configuration not found: ${module_dir}/mise.toml"
 
   local mise_bin
   mise_bin=$(type -P mise) \
     || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
   readonly mise_bin
 
-  [[ -x ${mise_bin} ]] \
-    || die "${EX_UNAVAILABLE}" "mise is not executable: ${mise_bin}"
-
   export MISE_IGNORED_CONFIG_PATHS="${XDG_CONFIG_HOME:-${HOME}/.config}/mise:/etc/mise"
 
-  exec "${mise_bin}" \
-    install \
-    --monorepo \
-    --locked
+  exec "${mise_bin}" -C "${module_dir}" outdated --bump
 }
 
 main "$@"

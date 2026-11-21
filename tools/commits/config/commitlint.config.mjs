@@ -16,7 +16,7 @@ export default {
 
           return [
             !isEndsWithPunctuation,
-            `Commit on "${subject}" must not end with punctuation")`,
+            `Commit on "${subject}" must not end with punctuation"`,
           ];
         },
       },

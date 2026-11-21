@@ -56,7 +56,8 @@ config/json/biome.json as the only Biome configuration. That
 configuration turns EditorConfig files off.
 
 A JSON file is a file under DIRECTORY, tracked or untracked but not
-ignored by Git, that ends in .json, except Biome's own biome.json files.
+ignored by Git, that ends in .json, except Biome's own biome.json files
+and those mise generates under .mise/locks/.
 
 Run it from inside the Git work tree. Paths are resolved from the current
 directory. Biome reports files below it relative to it, and files above it
@@ -156,6 +157,10 @@ select_json_files() {
     [[ -f ${path} && ! -L ${path} ]] || continue
 
     case ${path} in
+      .mise/locks/* | */.mise/locks/*)
+        continue
+        ;;
+
       biome.json | */biome.json | biome.jsonc | */biome.jsonc)
         continue
         ;;

@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 monorepo_root = true
+min_version = "2026.11.5"
 
 [settings]
 lockfile = true
@@ -12,5 +13,5 @@ lockfile_platforms = ["linux-x64"]
 locked = true
 
 [monorepo]
-config_roots = ["tools/checks", "tools/monad-yamlfmt"]
+config_roots = ["tools/checks", "tools/monad-yamlfmt", "tools/commits"]
 lockfile = false

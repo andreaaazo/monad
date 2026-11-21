@@ -1,0 +1,231 @@
+#!/usr/bin/env bash
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'install-mise: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'install-mise: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_DATAERR=65
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CANTCREAT=73
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly RELEASE_TAG=v2026.11.5
+readonly RELEASE_SHA256=bf1d8c76f631318df901450cfadc740fa693c733b29844a1e8b12b278cddb4e3
+readonly RELEASE_ASSET=mise-${RELEASE_TAG}-linux-x64-musl
+readonly RELEASE_URL=https://github.com/jdx/mise/releases/download/${RELEASE_TAG}/${RELEASE_ASSET}
+
+target_dir=''
+staged_file=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+cleanup() {
+  if [[ -n ${staged_file} ]]; then
+    rm -f -- "${staged_file}"
+  fi
+}
+
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
+
+Install mise ${RELEASE_TAG#v} as DIRECTORY/mise, on machines that start
+empty: CI runners and container builds. Developers install mise
+themselves, with their package manager.
+
+The file is ${RELEASE_ASSET}, a static build with no
+dependency on the Linux distribution, from the mise release on GitHub.
+Its version and sha256 are fixed in this script, and a file whose sha256
+does not match is never installed. Only Linux on x86_64 is supported: it
+is the only platform the mise locks of this repository cover.
+
+When DIRECTORY/mise is already that file, with the pinned sha256, it is
+left as it is and nothing is downloaded: a binary restored from a cache
+is checked the same way. Any other DIRECTORY/mise is replaced in a single
+rename, so a failed install leaves it as it was. It works from anywhere.
+It needs the network only to download.
+
+Arguments:
+  DIRECTORY   Existing directory to install mise into.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Example:
+  scripts/ci/install-mise /usr/local/bin
+
+Exit status is 0 when mise is installed, 65 when the download does not
+match the pinned sha256, 69 when the platform is not supported or the
+download fails, and 73 when DIRECTORY cannot be written.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  local -a operands=()
+
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --)
+        shift
+        operands+=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        operands+=("${1}")
+        shift
+        ;;
+    esac
+  done
+
+  if ((${#operands[@]} == 0)); then
+    usage_error 'missing required argument: DIRECTORY'
+  fi
+
+  if ((${#operands[@]} > 1)); then
+    usage_error "unexpected argument: ${operands[1]}"
+  fi
+
+  target_dir=${operands[0]}
+}
+
+validate_arguments() {
+  [[ -d ${target_dir} && -w ${target_dir} && -x ${target_dir} ]] \
+    || die "${EX_CANTCREAT}" "writable directory not found: ${target_dir}"
+}
+
+require_platform() {
+  local uname_bin
+  uname_bin=$(type -P uname) \
+    || die "${EX_UNAVAILABLE}" 'uname executable not found in PATH'
+  readonly uname_bin
+
+  local system machine
+  system=$("${uname_bin}" -s)
+  machine=$("${uname_bin}" -m)
+  readonly system machine
+
+  [[ ${system} == Linux && ${machine} == x86_64 ]] \
+    || die "${EX_UNAVAILABLE}" "unsupported platform: ${system} ${machine}, only Linux x86_64 is pinned"
+}
+
+file_sha256() {
+  local -r sha256sum_bin=${1}
+  local -r file=${2}
+
+  local checksum_line
+  checksum_line=$("${sha256sum_bin}" <"${file}")
+  readonly checksum_line
+
+  printf '%s\n' "${checksum_line%% *}"
+}
+
+main() {
+  parse_arguments "$@"
+  validate_arguments
+  readonly target_dir
+
+  require_platform
+
+  local sha256sum_bin
+  sha256sum_bin=$(type -P sha256sum) \
+    || die "${EX_UNAVAILABLE}" 'sha256sum executable not found in PATH'
+  readonly sha256sum_bin
+
+  local -r target_file=${target_dir}/mise
+  if [[ -f ${target_file} && -r ${target_file} && -x ${target_file} ]]; then
+    local installed_sha256
+    installed_sha256=$(file_sha256 "${sha256sum_bin}" "${target_file}")
+    readonly installed_sha256
+
+    if [[ ${installed_sha256} == "${RELEASE_SHA256}" ]]; then
+      exit 0
+    fi
+  fi
+
+  local curl_bin
+  curl_bin=$(type -P curl) \
+    || die "${EX_UNAVAILABLE}" 'curl executable not found in PATH'
+  readonly curl_bin
+
+  staged_file=$(mktemp -- "${target_dir}/.mise.XXXXXX") \
+    || die "${EX_CANTCREAT}" "cannot create a file in: ${target_dir}"
+
+  "${curl_bin}" --fail --silent --show-error --location \
+    --proto '=https' --proto-redir '=https' --retry 3 \
+    --output "${staged_file}" "${RELEASE_URL}" \
+    || die "${EX_UNAVAILABLE}" "cannot download: ${RELEASE_URL}"
+
+  local actual_sha256
+  actual_sha256=$(file_sha256 "${sha256sum_bin}" "${staged_file}")
+  readonly actual_sha256
+
+  [[ ${actual_sha256} == "${RELEASE_SHA256}" ]] \
+    || die "${EX_DATAERR}" "sha256 mismatch for ${RELEASE_ASSET}: expected ${RELEASE_SHA256}, got ${actual_sha256}"
+
+  chmod 0755 -- "${staged_file}"
+  mv -f -T -- "${staged_file}" "${target_file}"
+  staged_file=''
+}
+
+main "$@"

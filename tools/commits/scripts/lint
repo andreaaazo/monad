@@ -1,0 +1,223 @@
+#!/usr/bin/env bash
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'lint: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'lint: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_NOINPUT=66
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+from_stdin=false
+target_dir=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] [--stdin] DIRECTORY
+
+Lint the message of every commit in the history of the project in
+DIRECTORY with the commitlint version pinned by this module's mise
+configuration, using this module's config/commitlint.config.mjs as the
+only commitlint configuration. Warnings count as failures.
+
+With --stdin, lint the single message read from standard input instead:
+the title of a pull request, for example. The history is not read.
+
+Without --stdin, DIRECTORY must be inside a Git work tree that holds the
+complete history of the commit checked out. A shallow clone is refused,
+because the commits it lacks would pass unseen.
+
+Arguments:
+  DIRECTORY   Directory of the project to check.
+
+Options:
+  --stdin     Lint the message read from standard input.
+  -h, --help  Show this help and exit.
+
+Examples:
+  tools/commits/scripts/lint .
+  printf '%s\n' 'feat(checks): lint commits' \\
+    | tools/commits/scripts/lint --stdin .
+
+Exit status is commitlint's own: 0 when every message is valid, 2 when it
+reports only warnings, 3 when it reports an error.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  local -a operands=()
+
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --stdin)
+        from_stdin=true
+        shift
+        ;;
+
+      --)
+        shift
+        operands+=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        operands+=("${1}")
+        shift
+        ;;
+    esac
+  done
+
+  if ((${#operands[@]} == 0)); then
+    usage_error 'missing required argument: DIRECTORY'
+  fi
+
+  if ((${#operands[@]} > 1)); then
+    usage_error "unexpected argument: ${operands[1]}"
+  fi
+
+  target_dir=${operands[0]}
+}
+
+validate_arguments() {
+  [[ -d ${target_dir} && -r ${target_dir} && -x ${target_dir} ]] \
+    || die "${EX_NOINPUT}" "readable directory not found: ${target_dir}"
+
+  if [[ ${from_stdin} == true && -t 0 ]]; then
+    die "${EX_USAGE}" '--stdin needs a message on standard input, not a terminal'
+  fi
+}
+
+require_complete_history() {
+  local -r project_dir=${1}
+
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
+
+  local inside_work_tree
+  inside_work_tree=$("${git_bin}" -C "${project_dir}" rev-parse --is-inside-work-tree) \
+    || inside_work_tree=false
+  [[ ${inside_work_tree} == true ]] \
+    || die "${EX_USAGE}" "DIRECTORY is not inside a usable Git work tree: ${target_dir}"
+
+  local is_shallow
+  is_shallow=$("${git_bin}" -C "${project_dir}" rev-parse --is-shallow-repository)
+  readonly is_shallow
+  [[ ${is_shallow} == false ]] \
+    || die "${EX_NOINPUT}" "the history is incomplete, DIRECTORY is inside a shallow clone: ${target_dir}"
+
+  if ! "${git_bin}" -C "${project_dir}" rev-parse --verify --quiet 'HEAD^{commit}' >/dev/null; then
+    printf '%s: no commits found in %s\n' "${PROGRAM_NAME}" "${target_dir}" >&2
+    exit 0
+  fi
+}
+
+main() {
+  parse_arguments "$@"
+  validate_arguments
+  readonly from_stdin target_dir
+
+  local source_path script_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  readonly script_dir
+
+  local module_dir
+  module_dir=$(cd -- "${script_dir}/.." && pwd -P)
+  readonly module_dir
+
+  local -r config_file=${module_dir}/config/commitlint.config.mjs
+  [[ -f ${config_file} && -r ${config_file} ]] \
+    || die "${EX_CONFIG}" "readable commitlint configuration not found: ${config_file}"
+
+  local project_dir
+  project_dir=$(cd -- "${target_dir}" && pwd -P)
+  readonly project_dir
+
+  local mise_bin
+  mise_bin=$(type -P mise) \
+    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
+  readonly mise_bin
+
+  local commitlint_bin
+  commitlint_bin=$("${mise_bin}" -C "${script_dir}" which commitlint) \
+    || die "${EX_UNAVAILABLE}" "commitlint is not pinned or not installed for: ${script_dir}"
+  readonly commitlint_bin
+
+  "${mise_bin}" -C "${script_dir}" which node >/dev/null \
+    || die "${EX_UNAVAILABLE}" "Node.js is not pinned or not installed for: ${script_dir}"
+
+  local -a input_flags=()
+  if [[ ${from_stdin} == false ]]; then
+    require_complete_history "${project_dir}"
+    input_flags=(--to HEAD)
+  fi
+  readonly input_flags
+
+  exec "${mise_bin}" -C "${script_dir}" exec -- "${commitlint_bin}" \
+    --config "${config_file}" \
+    --cwd "${project_dir}" \
+    --strict \
+    "${input_flags[@]}"
+}
+
+main "$@"

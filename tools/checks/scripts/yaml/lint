@@ -54,7 +54,8 @@ module's mise configuration, using this module's config/yaml/yamllint.yml
 as the only yamllint configuration.
 
 A YAML file is a file under DIRECTORY, tracked or untracked but not ignored
-by Git, that ends in .yml or .yaml.
+by Git, that ends in .yml or .yaml, except those mise generates under
+.mise/locks/.
 
 Run it from inside the Git work tree. Paths are resolved from the current
 directory and reported relative to it, as if yamllint were run directly.
@@ -145,6 +146,10 @@ select_yaml_files() {
     [[ -f ${path} && ! -L ${path} ]] || continue
 
     case ${path} in
+      .mise/locks/* | */.mise/locks/*)
+        continue
+        ;;
+
       *.yml | *.yaml)
         printf '%s\0' "${path}"
         ;;

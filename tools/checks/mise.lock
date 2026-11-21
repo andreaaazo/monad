@@ -45,17 +45,29 @@ url = "https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golan
 url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/647132535"
 provenance = "github-attestations"
 
+[[tools."pypi:clang-format"]]
+version = "23.1.5"
+backend = "pypi:clang-format"
+specifiers = ["23.1.5"]
+uv = { path = ".mise/locks/pypi-clang-format/23.1.5", digest = "sha256:f04d023b013c4bf830e6287f53192ea5fc5f0f8e5ae9adfbb81f94fcc9e2d689" }
+
+[[tools."pypi:clang-tidy"]]
+version = "23.1.4"
+backend = "pypi:clang-tidy"
+specifiers = ["23.1.4"]
+uv = { path = ".mise/locks/pypi-clang-tidy/23.1.4", digest = "sha256:f7b558d1fb6ab3390124635e1726e733029dfcebd9abb62c1f252202f7f38bb4" }
+
 [[tools."pypi:reuse"]]
 version = "6.3.0"
 backend = "pypi:reuse"
 specifiers = ["6.3.0"]
-uv = { path = ".mise/locks/pypi-reuse/6.3.0", digest = "sha256:021aacf7fc21078bb9e020b88fd42e88b9550d854d73d6c08da5dcce6cb01eb4" }
+uv = { path = ".mise/locks/pypi-reuse/6.3.0", digest = "sha256:b3b05fbfb2f5dda9e93326110bd39911502d497b02a669da47b5c473225837dc" }
 
 [[tools."pypi:yamllint"]]
 version = "1.38.0"
 backend = "pypi:yamllint"
 specifiers = ["1.38.0"]
-uv = { path = ".mise/locks/pypi-yamllint/1.38.0", digest = "sha256:3d22a87157c1b64b4e162e1da8301caafbcebad1db7a9d8c984b81a7aa443f00" }
+uv = { path = ".mise/locks/pypi-yamllint/1.38.0", digest = "sha256:2ab86656057edfaac5daf5378a142aec0840fda6f13a3a01dcbcea5da8d2eacb" }
 
 [[tools.python]]
 version = "3.14.10"
@@ -79,6 +91,7 @@ specifiers = ["0.11.0"]
 
 [tools.shellcheck."platforms.linux-x64"]
 checksum = "sha256:8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198"
+checksum_source = "mise-versions"
 url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz"
 url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056942"
 

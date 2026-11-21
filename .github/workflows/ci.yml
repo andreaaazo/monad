@@ -1,0 +1,126 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+concurrency:
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: >-
+    ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+defaults:
+  run:
+    shell: bash
+jobs:
+  check:
+    name: Checks
+    runs-on: ubuntu-24.04
+    steps:
+      - name: check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: set up mise and the pinned tools
+        uses: ./.github/actions/setup-mise
+        with:
+          modules: tools/checks tools/monad-yamlfmt
+      - name: build the yaml formatter
+        run: tools/monad-yamlfmt/scripts/build
+      - name: check bash formatting and lint
+        run: tools/checks/scripts/bash/check .
+      - name: check javascript formatting and lint
+        run: tools/checks/scripts/js/check .
+      - name: check json formatting and lint
+        run: tools/checks/scripts/json/check .
+      - name: check nix formatting and lint
+        run: tools/checks/scripts/nix/check .
+      - name: check toml formatting and lint
+        run: tools/checks/scripts/toml/check .
+      - name: check yaml formatting and lint
+        run: >-
+          tools/checks/scripts/yaml/check --formatter
+          tools/monad-yamlfmt/bin/monad-yamlfmt .
+      - name: check spdx licensing
+        run: tools/checks/scripts/licensing/lint .
+      - name: check go formatting and lint in tools/monad-yamlfmt
+        run: tools/checks/scripts/go/check tools/monad-yamlfmt
+    timeout-minutes: 30
+  commits:
+    name: Commits
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository with its whole history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up mise and the pinned tools
+        uses: ./.github/actions/setup-mise
+        with:
+          modules: tools/commits
+      - name: Lint the commit messages of the whole history
+        run: tools/commits/scripts/lint .
+    timeout-minutes: 15
+  gate:
+    if: ${{ always() }}
+    name: Gate
+    needs:
+      - check
+      - commits
+      - lock
+      - test
+    runs-on: ubuntu-24.04
+    steps:
+      - if: >-
+          ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+          || contains(needs.*.result, 'skipped') }}
+        name: Fail unless every job succeeded
+        run: exit 1
+    timeout-minutes: 5
+  lock:
+    name: Lockfiles
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: set up mise
+        uses: ./.github/actions/setup-mise
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        name: check the lock of tools/checks
+        run: tools/checks/scripts/lock --check
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        name: check the lock of tools/commits
+        run: tools/commits/scripts/lock --check
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        name: check the lock of tools/monad-yamlfmt
+        run: tools/monad-yamlfmt/scripts/lock --check
+    timeout-minutes: 15
+  test:
+    name: Test
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up mise and the pinned tools
+        uses: ./.github/actions/setup-mise
+        with:
+          modules: tools/monad-yamlfmt
+      - name: Run the tests of monad-yamlfmt
+        run: tools/monad-yamlfmt/scripts/test
+    timeout-minutes: 15
+name: CI
+"on":
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+permissions:
+  contents: read
+...

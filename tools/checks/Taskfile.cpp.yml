@@ -1,0 +1,42 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+tasks:
+  check:
+    cmds:
+      - "{{.SCRIPTS}}/cpp/check {{.MODULE}}"
+    desc: Check C++ formatting and lint in MODULE
+    dir: "{{.ROOT_DIR}}"
+    requires:
+      vars:
+        - MODULE
+  fmt:
+    cmds:
+      - "{{.SCRIPTS}}/cpp/fmt {{.MODULE}}"
+    desc: Format the C++ module in MODULE with clang-format
+    dir: "{{.ROOT_DIR}}"
+    requires:
+      vars:
+        - MODULE
+  fmt:check:
+    cmds:
+      - "{{.SCRIPTS}}/cpp/fmt --check {{.MODULE}}"
+    desc: >-
+      Check C++ formatting in MODULE without changing files with clang-format
+    dir: "{{.ROOT_DIR}}"
+    requires:
+      vars:
+        - MODULE
+  lint:
+    cmds:
+      - "{{.SCRIPTS}}/cpp/lint {{.MODULE}}"
+    desc: Lint the C++ module in MODULE with clang-tidy
+    dir: "{{.ROOT_DIR}}"
+    requires:
+      vars:
+        - MODULE
+vars:
+  SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
+version: "3"
+...

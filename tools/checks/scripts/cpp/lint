@@ -1,0 +1,224 @@
+#!/usr/bin/env bash
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'lint: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'lint: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_NOINPUT=66
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+target_dir=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
+
+Lint every C++ source file of the module in DIRECTORY with the clang-tidy
+version pinned by the mise configuration of tools/checks, using
+tools/checks/config/cpp/clang-tidy.yml as the only clang-tidy
+configuration. .clang-tidy files are never read.
+
+A C++ source file is a file under DIRECTORY, tracked or untracked but not
+ignored by Git, that ends in .cc, .cpp, .cxx, .ccm, .cppm, .cxxm or .ixx.
+Headers are analyzed through the source files that include them.
+
+DIRECTORY must be the root of a C++ module: the directory with its
+compile_commands.json, the compilation database that the module's build
+generates, with an entry for every source file. clang-tidy runs there, in
+the environment that the module's own mise configuration defines.
+
+Arguments:
+  DIRECTORY   Root of the C++ module to analyze.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Example:
+  tools/checks/scripts/cpp/lint path/to/module
+
+Exit status is clang-tidy's own: 0 when every file is clean, 1 when it
+reports an issue or cannot compile a file.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  local -a operands=()
+
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --)
+        shift
+        operands+=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        operands+=("${1}")
+        shift
+        ;;
+    esac
+  done
+
+  if ((${#operands[@]} == 0)); then
+    usage_error 'missing required argument: DIRECTORY'
+  fi
+
+  if ((${#operands[@]} > 1)); then
+    usage_error "unexpected argument: ${operands[1]}"
+  fi
+
+  target_dir=${operands[0]}
+}
+
+validate_arguments() {
+  [[ -d ${target_dir} && -r ${target_dir} && -x ${target_dir} ]] \
+    || die "${EX_NOINPUT}" "readable directory not found: ${target_dir}"
+}
+
+list_files() {
+  local -r git_bin=${1}
+
+  "${git_bin}" --literal-pathspecs ls-files -z --cached --others --exclude-standard \
+    -- . \
+    | LC_ALL=C sort -z -u
+}
+
+select_cpp_sources() {
+  local path
+
+  while IFS= read -r -d '' path; do
+    [[ -f ${path} && ! -L ${path} ]] || continue
+
+    case ${path} in
+      *.cc | *.cpp | *.cxx | *.ccm | *.cppm | *.cxxm | *.ixx)
+        printf './%s\0' "${path}"
+        ;;
+
+      *) ;;
+    esac
+  done
+}
+
+main() {
+  parse_arguments "$@"
+  validate_arguments
+  readonly target_dir
+
+  local source_path script_dir checks_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  checks_dir=$(cd -- "${script_dir}/../.." && pwd -P)
+  readonly script_dir checks_dir
+
+  local -r config_file=${checks_dir}/config/cpp/clang-tidy.yml
+  [[ -f ${config_file} && -r ${config_file} ]] \
+    || die "${EX_CONFIG}" "readable clang-tidy configuration not found: ${config_file}"
+
+  local module_dir
+  module_dir=$(cd -- "${target_dir}" && pwd -P)
+  readonly module_dir
+
+  local -r database_file=${module_dir}/compile_commands.json
+  [[ -f ${database_file} && -r ${database_file} ]] \
+    || die "${EX_NOINPUT}" "readable compilation database not found: ${database_file}"
+
+  local mise_bin
+  mise_bin=$(type -P mise) \
+    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
+  readonly mise_bin
+
+  local clang_tidy_bin
+  clang_tidy_bin=$("${mise_bin}" -C "${script_dir}" which clang-tidy) \
+    || die "${EX_UNAVAILABLE}" "clang-tidy is not pinned or not installed for: ${script_dir}"
+  readonly clang_tidy_bin
+
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
+
+  cd -- "${module_dir}"
+
+  local inside_work_tree
+  inside_work_tree=$("${git_bin}" rev-parse --is-inside-work-tree) \
+    || inside_work_tree=false
+  [[ ${inside_work_tree} == true ]] \
+    || die "${EX_USAGE}" "DIRECTORY is not inside a usable Git work tree: ${target_dir}"
+
+  local -a sources=()
+  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+  mapfile -d '' -t sources < <(list_files "${git_bin}" | select_cpp_sources)
+  wait "$!" || die "${EX_SOFTWARE}" "cannot list the files of: ${target_dir}"
+
+  if ((${#sources[@]} == 0)); then
+    printf '%s: no C++ source files found in %s\n' "${PROGRAM_NAME}" "${target_dir}" >&2
+    exit 0
+  fi
+
+  exec "${mise_bin}" -C "${module_dir}" exec -- "${clang_tidy_bin}" \
+    --config-file="${config_file}" \
+    -p "${module_dir}" \
+    --quiet \
+    "${sources[@]}"
+}
+
+main "$@"

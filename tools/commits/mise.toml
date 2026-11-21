@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+[settings]
+lockfile = true
+lockfile_platforms = ["linux-x64"]
+
+[tool_config]
+locked = true
+
+[tools]
+node = "26.13.1"
+"npm:@commitlint/cli" = "21.2.4"

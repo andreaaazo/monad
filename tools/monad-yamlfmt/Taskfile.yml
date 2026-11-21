@@ -7,6 +7,10 @@ includes:
     internal: true
     taskfile: ../checks/Taskfile.go.yml
 tasks:
+  bootstrap:
+    cmds:
+      - "{{.SCRIPTS}}/bootstrap"
+    desc: Bootstrap the module
   build:
     cmds:
       - "{{.SCRIPTS}}/build"
@@ -35,6 +39,18 @@ tasks:
         vars:
           MODULE: "{{.TASKFILE_DIR}}"
     desc: Lint Go code with golangci-lint and go mod tidy
+  lock:
+    cmds:
+      - "{{.SCRIPTS}}/lock"
+    desc: Lock the dependencies
+  lock:check:
+    cmds:
+      - "{{.SCRIPTS}}/lock --check"
+    desc: Check the lockfile without changing it
+  outdated:
+    cmds:
+      - "{{.SCRIPTS}}/outdated"
+    desc: List the pinned tools that have a newer release
   test:
     cmds:
       - "{{.SCRIPTS}}/test"

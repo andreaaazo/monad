@@ -1,0 +1,169 @@
+#!/usr/bin/env bash
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'cache-key: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'cache-key: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_NOINPUT=66
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+
+readonly PROGRAM_NAME=${0##*/}
+
+modules=()
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] [MODULE...]
+
+Print the part of a CI cache key that names the tools of the given
+modules: the modules, then the sha256 of every file that decides which
+tools are installed. These are scripts/ci/install-mise and the root
+mise.toml, plus the mise.toml, the mise.lock and the dependency locks in
+.mise/locks of each MODULE. The key changes when one of these files
+changes, and only then.
+
+It works from anywhere: each MODULE is a directory relative to the root
+of the repository, two directories above this script. Without MODULE,
+the key covers mise alone.
+
+Arguments:
+  MODULE      Directory of a module, such as tools/checks.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Examples:
+  scripts/ci/cache-key tools/checks tools/monad-yamlfmt
+  scripts/ci/cache-key
+
+Exit status is 0 when the key is printed, 64 on a usage error, and 66
+when a MODULE has no readable mise.toml and mise.lock.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --)
+        shift
+        modules+=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        modules+=("${1}")
+        shift
+        ;;
+    esac
+  done
+}
+
+main() {
+  parse_arguments "$@"
+  readonly modules
+
+  local source_path script_dir root_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  root_dir=$(cd -- "${script_dir}/../.." && pwd -P)
+  readonly script_dir root_dir
+
+  local sha256sum_bin
+  sha256sum_bin=$(type -P sha256sum) \
+    || die "${EX_UNAVAILABLE}" 'sha256sum executable not found in PATH'
+  readonly sha256sum_bin
+
+  cd -- "${root_dir}"
+
+  local -a files=(scripts/ci/install-mise mise.toml)
+  local module
+  for module in "${modules[@]}"; do
+    [[ -f ${module}/mise.toml && -r ${module}/mise.toml ]] \
+      || die "${EX_NOINPUT}" "readable mise configuration not found: ${module}/mise.toml"
+    [[ -f ${module}/mise.lock && -r ${module}/mise.lock ]] \
+      || die "${EX_NOINPUT}" "readable mise lock not found: ${module}/mise.lock"
+    files+=("${module}/mise.toml" "${module}/mise.lock")
+
+    if [[ -d ${module}/.mise/locks ]]; then
+      local -a lock_files=()
+      # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+      mapfile -d '' -t lock_files < <(find "${module}/.mise/locks" -type f -print0 | LC_ALL=C sort -z)
+      wait "$!" || die "${EX_SOFTWARE}" "cannot list the locks of: ${module}"
+      files+=("${lock_files[@]}")
+    fi
+  done
+  readonly files
+
+  local checksums
+  checksums=$("${sha256sum_bin}" -- "${files[@]}")
+  readonly checksums
+
+  local digest_line
+  digest_line=$(printf '%s\n' "${checksums}" | "${sha256sum_bin}")
+  readonly digest_line
+
+  local name=${modules[*]}
+  name=${name// /+}
+  name=${name//\//-}
+  readonly name
+
+  printf '%s-%s\n' "${name:-mise}" "${digest_line%% *}"
+}
+
+main "$@"

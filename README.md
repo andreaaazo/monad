@@ -61,6 +61,7 @@ Every module inside the repo:
 
 - tools/checks
 - tools/monad-yamlfmt
+- tools/commits
 
 **Taskfile (a.k.a., Task)**:
 Exposes the public command interface for developers at module and project levels.
