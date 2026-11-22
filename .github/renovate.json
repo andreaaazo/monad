@@ -1,0 +1,176 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices"
+  ],
+  "enabledManagers": [
+    "github-actions",
+    "gomod",
+    "mise",
+    "custom.regex"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "automerge": false,
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": [
+      "at any time"
+    ]
+  },
+  "postUpdateOptions": [
+    "gomodTidy"
+  ],
+  "semanticCommits": "enabled",
+  "semanticCommitScope": "deps",
+  "semanticCommitType": "chore",
+  "packageRules": [
+    {
+      "description": "Use Monad's commit type for updates from all managers.",
+      "matchPackageNames": [
+        "*"
+      ],
+      "semanticCommitType": "chore"
+    },
+    {
+      "matchDatasources": [
+        "npm"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor",
+        "patch"
+      ],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "groupName": "mise",
+      "matchDepNames": [
+        "jdx/mise"
+      ]
+    },
+    {
+      "groupName": "go",
+      "matchDepNames": [
+        "go"
+      ]
+    },
+    {
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchDepTypes": [
+        "golang"
+      ],
+      "rangeStrategy": "bump"
+    },
+    {
+      "groupName": "biome",
+      "matchDepNames": [
+        "biome",
+        "@biomejs/biome"
+      ]
+    },
+    {
+      "matchManagers": [
+        "mise"
+      ],
+      "matchDepNames": [
+        "biome"
+      ],
+      "extractVersion": "^@biomejs/biome@(?<version>.+)$"
+    },
+    {
+      "commitMessageTopic": "nixfmt",
+      "matchDepNames": [
+        "github:NixOS/nixfmt"
+      ]
+    },
+    {
+      "description": "Track the statix fork by branch digest in the custom manager.",
+      "matchManagers": [
+        "mise"
+      ],
+      "matchDepNames": [
+        "cargo:https://github.com/molybdenumsoftware/statix"
+      ],
+      "enabled": false
+    },
+    {
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchDepNames": [
+        "statix"
+      ],
+      "commitMessageTopic": "statix",
+      "postUpgradeTasks": {
+        "commands": [
+          "env MISE_SAFE=1 mise -C tools/checks lock cargo:https://github.com/molybdenumsoftware/statix"
+        ],
+        "fileFilters": [
+          "tools/checks/mise.lock"
+        ],
+        "installTools": {
+          "mise": {}
+        }
+      }
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^scripts/ci/install-mise$/"
+      ],
+      "matchStrings": [
+        "(?:^|\\n)readonly RELEASE_TAG=(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\\r?\\nreadonly RELEASE_SHA256=(?<currentDigest>[a-f0-9]{64})(?:\\r?\\n|$)"
+      ],
+      "depNameTemplate": "jdx/mise",
+      "datasourceTemplate": "github-release-attachments",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^mise\\.toml$/"
+      ],
+      "matchStrings": [
+        "(?:^|\\n)min_version[ \\t]*=[ \\t]*\"(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)\""
+      ],
+      "depNameTemplate": "jdx/mise",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^tools/checks/config/(?:js|json)/biome\\.json$/"
+      ],
+      "matchStrings": [
+        "\"\\$schema\"\\s*:\\s*\"https://biomejs\\.dev/schemas/(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)/schema\\.json\""
+      ],
+      "depNameTemplate": "@biomejs/biome",
+      "datasourceTemplate": "npm",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^tools/checks/mise\\.toml$/"
+      ],
+      "matchStrings": [
+        "\"cargo:https://github\\.com/molybdenumsoftware/statix\"[ \\t]*=[ \\t]*\"rev:(?<currentDigest>[a-f0-9]{40})\""
+      ],
+      "depNameTemplate": "statix",
+      "packageNameTemplate": "molybdenumsoftware/statix",
+      "datasourceTemplate": "github-digest",
+      "currentValueTemplate": "master",
+      "versioningTemplate": "exact"
+    }
+  ]
+}
