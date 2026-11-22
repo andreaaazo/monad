@@ -59,10 +59,14 @@ jobs:
       - name: Lint the commit messages of the whole history
         run: tools/commits/scripts/lint .
       - env:
+          MONAD_LINT_PR_TITLE: "1"
+          PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_TITLE: ${{ github.event.pull_request.title }}
         if: github.event_name == 'pull_request'
-        name: Lint the pull request title
-        run: printf '%s\n' "$PR_TITLE" | tools/commits/scripts/lint --stdin .
+        name: Lint the pull request title and squash commit header
+        run: |
+          printf '%s\n' "$PR_TITLE" | tools/commits/scripts/lint --stdin .
+          printf '%s (#%s)\n' "$PR_TITLE" "$PR_NUMBER" | tools/commits/scripts/lint --stdin .
     timeout-minutes: 15
   gate:
     if: ${{ always() }}
