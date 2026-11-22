@@ -2,7 +2,11 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import process from "node:process";
+
 export default {
+  // Git-generated messages can be ignored in history. PR titles must follow the rules.
+  defaultIgnores: process.env.MONAD_LINT_PR_TITLE !== "1",
   // Custom plugin to enforce that the subject does not end with punctuation
   plugins: [
     {
@@ -11,12 +15,14 @@ export default {
           const { subject } = parsed;
           if (!subject) return [true];
 
-          // Regex: Checks if the subject ends with any of the punctuation marks
-          const isEndsWithPunctuation = /[.,;:!?]$/u.test(subject);
+          // GitHub appends the PR number to squash commit headers.
+          const endsWithPunctuation = /[.,;:!?](?: \(#[0-9]+\))?$/u.test(
+            subject,
+          );
 
           return [
-            !isEndsWithPunctuation,
-            `Commit on "${subject}" must not end with punctuation"`,
+            !endsWithPunctuation,
+            `Subject "${subject}" must not end with punctuation`,
           ];
         },
       },
