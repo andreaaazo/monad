@@ -1,71 +1,119 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:best-practices"],
-  "enabledManagers": ["github-actions", "gomod", "mise", "custom.regex"],
-  "labels": ["dependencies"],
+  "extends": [
+    "config:best-practices"
+  ],
+  "enabledManagers": [
+    "github-actions",
+    "gomod",
+    "mise",
+    "custom.regex"
+  ],
+  "labels": [
+    "dependencies"
+  ],
   "automerge": false,
   "minimumReleaseAge": "7 days",
   "internalChecksFilter": "strict",
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["at any time"]
+    "schedule": [
+      "at any time"
+    ]
   },
-  "postUpdateOptions": ["gomodTidy"],
+  "postUpdateOptions": [
+    "gomodTidy"
+  ],
   "semanticCommits": "enabled",
   "semanticCommitScope": "deps",
   "semanticCommitType": "chore",
   "packageRules": [
     {
       "description": "Use Monad's commit type for updates from all managers.",
-      "matchPackageNames": ["*"],
+      "matchPackageNames": [
+        "*"
+      ],
       "semanticCommitType": "chore"
     },
     {
-      "matchDatasources": ["npm"],
-      "matchUpdateTypes": ["major", "minor", "patch"],
+      "matchDatasources": [
+        "npm"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor",
+        "patch"
+      ],
       "minimumReleaseAge": "7 days"
     },
     {
       "groupName": "mise",
-      "matchDepNames": ["jdx/mise"]
+      "matchDepNames": [
+        "jdx/mise"
+      ]
     },
     {
       "groupName": "go",
-      "matchDepNames": ["go"]
+      "matchDepNames": [
+        "go"
+      ]
     },
     {
-      "matchManagers": ["gomod"],
-      "matchDepTypes": ["golang"],
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchDepTypes": [
+        "golang"
+      ],
       "rangeStrategy": "bump"
     },
     {
       "groupName": "biome",
-      "matchDepNames": ["biome", "@biomejs/biome"]
+      "matchDepNames": [
+        "biome",
+        "@biomejs/biome"
+      ]
     },
     {
-      "matchManagers": ["mise"],
-      "matchDepNames": ["biome"],
+      "matchManagers": [
+        "mise"
+      ],
+      "matchDepNames": [
+        "biome"
+      ],
       "extractVersion": "^@biomejs/biome@(?<version>.+)$"
     },
     {
       "commitMessageTopic": "nixfmt",
-      "matchDepNames": ["github:NixOS/nixfmt"]
+      "matchDepNames": [
+        "github:NixOS/nixfmt"
+      ]
     },
     {
       "description": "Track the statix fork by branch digest in the custom manager.",
-      "matchManagers": ["mise"],
-      "matchDepNames": ["cargo:https://github.com/molybdenumsoftware/statix"],
+      "matchManagers": [
+        "mise"
+      ],
+      "matchDepNames": [
+        "cargo:https://github.com/molybdenumsoftware/statix"
+      ],
       "enabled": false
     },
     {
-      "matchManagers": ["custom.regex"],
-      "matchDepNames": ["statix"],
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchDepNames": [
+        "statix"
+      ],
       "commitMessageTopic": "statix",
       "postUpgradeTasks": {
         "commands": [
           "env MISE_SAFE=1 mise -C tools/checks lock cargo:https://github.com/molybdenumsoftware/statix"
         ],
-        "fileFilters": ["tools/checks/mise.lock"],
+        "fileFilters": [
+          "tools/checks/mise.lock"
+        ],
         "installTools": {
           "mise": {}
         }
@@ -75,7 +123,9 @@
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^scripts/ci/install-mise$/"],
+      "managerFilePatterns": [
+        "/^scripts/ci/install-mise$/"
+      ],
       "matchStrings": [
         "(?:^|\\n)readonly RELEASE_TAG=(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\\r?\\nreadonly RELEASE_SHA256=(?<currentDigest>[a-f0-9]{64})(?:\\r?\\n|$)"
       ],
@@ -85,7 +135,9 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^mise\\.toml$/"],
+      "managerFilePatterns": [
+        "/^mise\\.toml$/"
+      ],
       "matchStrings": [
         "(?:^|\\n)min_version[ \\t]*=[ \\t]*\"(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)\""
       ],
@@ -108,7 +160,9 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^tools/checks/mise\\.toml$/"],
+      "managerFilePatterns": [
+        "/^tools/checks/mise\\.toml$/"
+      ],
       "matchStrings": [
         "\"cargo:https://github\\.com/molybdenumsoftware/statix\"[ \\t]*=[ \\t]*\"rev:(?<currentDigest>[a-f0-9]{40})\""
       ],
