@@ -58,6 +58,11 @@ jobs:
           modules: tools/commits
       - name: Lint the commit messages of the whole history
         run: tools/commits/scripts/lint .
+      - env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        if: github.event_name == 'pull_request'
+        name: Lint the pull request title
+        run: printf '%s\n' "$PR_TITLE" | tools/commits/scripts/lint --stdin .
     timeout-minutes: 15
   gate:
     if: ${{ always() }}
@@ -118,6 +123,11 @@ name: CI
   pull_request:
     branches:
       - main
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - edited
   push:
     branches:
       - main
