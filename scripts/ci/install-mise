@@ -31,8 +31,8 @@ readonly EX_CANTCREAT=73
 
 readonly PROGRAM_NAME=${0##*/}
 
-readonly RELEASE_TAG=v2026.11.8
-readonly RELEASE_SHA256=1fe64489a99b6227b7f7e67ae4dd3293c20ecbbcd74b1367456010359383e712
+readonly RELEASE_TAG=v2026.11.10
+readonly RELEASE_SHA256=ae1f7752483862f46f6eb0ffa58d3bdec8d5af8da78d98b0df477466747cba2b
 readonly RELEASE_ASSET=mise-${RELEASE_TAG}-linux-x64-musl
 readonly RELEASE_URL=https://github.com/jdx/mise/releases/download/${RELEASE_TAG}/${RELEASE_ASSET}
 
