@@ -3,14 +3,14 @@
 lockfile_version = 4
 
 [[tools.biome]]
-version = "2.6.8"
+version = "2.6.9"
 backend = "aqua:biomejs/biome"
-specifiers = ["2.6.8"]
+specifiers = ["2.6.9"]
 
 [tools.biome."platforms.linux-x64"]
-checksum = "sha256:fc1cb7c6664d6fa315144f58bd03096ee5d035e641538840a80262d59203d5dd"
-url = "https://github.com/biomejs/biome/releases/download/%40biomejs/biome%402.6.8/biome-linux-x64"
-url_api = "https://api.github.com/repos/biomejs/biome/releases/assets/751278589"
+checksum = "sha256:5409e32eb17b47e0d1d9bbf213b749eba1f9c35d8b18fbd2ee55971157918a57"
+url = "https://github.com/biomejs/biome/releases/download/%40biomejs/biome%402.6.9/biome-linux-x64"
+url_api = "https://api.github.com/repos/biomejs/biome/releases/assets/787684768"
 provenance = "github-attestations"
 
 [[tools."cargo:deadnix"]]
