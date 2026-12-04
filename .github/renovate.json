@@ -13,10 +13,13 @@
     "dependencies"
   ],
   "automerge": false,
+  "platformAutomerge": true,
+  "rebaseWhen": "behind-base-branch",
   "minimumReleaseAge": "7 days",
   "internalChecksFilter": "strict",
   "lockFileMaintenance": {
     "enabled": true,
+    "automerge": true,
     "schedule": [
       "at any time"
     ]
@@ -24,6 +27,23 @@
   "postUpdateOptions": [
     "gomodTidy"
   ],
+  "postUpgradeTasks": {
+    "description": "Plain mise lock keeps every dependency graph it has recorded, even after a runtime update makes it uninstallable, so re-resolve all of them on every branch. mise needs uv for the pypi graphs and Renovate does not provide it.",
+    "commands": [
+      "env MISE_SAFE=1 mise -C tools/checks install --locked uv",
+      "env MISE_SAFE=1 mise -C tools/checks lock --bump",
+      "env MISE_SAFE=1 mise -C tools/commits lock --bump",
+      "env MISE_SAFE=1 mise -C tools/monad-yamlfmt lock --bump"
+    ],
+    "executionMode": "branch",
+    "fileFilters": [
+      "tools/*/mise.lock",
+      "tools/*/.mise/locks/**"
+    ],
+    "installTools": {
+      "mise": {}
+    }
+  },
   "semanticCommits": "enabled",
   "semanticCommitScope": "deps",
   "semanticCommitType": "chore",
@@ -106,18 +126,41 @@
       "matchDepNames": [
         "statix"
       ],
-      "commitMessageTopic": "statix",
-      "postUpgradeTasks": {
-        "commands": [
-          "env MISE_SAFE=1 mise -C tools/checks lock cargo:https://github.com/molybdenumsoftware/statix"
-        ],
-        "fileFilters": [
-          "tools/checks/mise.lock"
-        ],
-        "installTools": {
-          "mise": {}
-        }
-      }
+      "commitMessageTopic": "statix"
+    },
+    {
+      "description": "Group every minor and patch update into one pull request, merged once CI passes. Keep this rule after the named groups so it overrides them; majors stay in their own pull requests. GitHub's own auto-merge is turned on for it, and Renovate also merges it itself on its next run if it is still open, as the monad-deps app that the review ruleset exempts.",
+      "matchPackageNames": [
+        "*"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "all non-major dependencies",
+      "groupSlug": "all-minor-patch",
+      "automerge": true
+    },
+    {
+      "description": "A new Python minor release (3.x to 3.y) can lack wheels for native packages, so keep it out of the shared group and merge it by hand.",
+      "matchDepNames": [
+        "python"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "groupName": "python",
+      "groupSlug": "python-minor",
+      "automerge": false
+    },
+    {
+      "description": "CI never runs the Renovate workflow on a pull request, so its updates are untested: keep them in their own pull request and merge it by hand. A broken Renovate could not repair itself.",
+      "matchFileNames": [
+        ".github/workflows/renovate.yml"
+      ],
+      "groupName": "renovate workflow",
+      "groupSlug": "renovate-workflow",
+      "automerge": false
     }
   ],
   "customManagers": [
