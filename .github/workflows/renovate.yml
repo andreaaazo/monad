@@ -34,8 +34,9 @@ jobs:
       - env:
           LOG_LEVEL: ${{ vars.RENOVATE_LIVE == 'true' && 'info' || 'debug' }}
           RENOVATE_ALLOWED_COMMANDS: >-
-            ^env MISE_SAFE=1 mise -C tools/checks lock
-            cargo:https://github[.]com/molybdenumsoftware/statix$
+            ["^env MISE_SAFE=1 mise -C tools/checks install --locked uv$", "^env
+            MISE_SAFE=1 mise -C tools/(checks|commits|monad-yamlfmt) lock
+            --bump$"]
           RENOVATE_ALLOWED_UNSAFE_EXECUTIONS: mise
           RENOVATE_BINARY_SOURCE: install
           RENOVATE_CONSTRAINTS: ${{ steps.mise.outputs.constraints }}
