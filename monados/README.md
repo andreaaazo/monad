@@ -1,0 +1,209 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+<h1 align="center">
+   <img src="https://github.com/andreaaazo/monad/blob/main/assets/logo.png" width="200px">
+   <br>
+   <br>
+   monadOS
+   <br>
+   <h4 align="center">
+Personal NixOS infrastructure by Andrea Zorzi.
+   </h4>
+</h1>
+
+<p align="center">
+  <a href="#introduction">Introduction</a>
+</p>
+
+---
+
+## Introduction
+
+### Design Characteristics
+
+These characteristics define the decision framework used for the design of the
+repo. They define the practical constraints used to evaluate every change in
+every configuration.
+
+```csv
+Fast,Extreme,Minimal,Up-to-date,New,Essential,Indispensable,Private,Protected,Secure,Cutting-edge,Agnostic,Modular,Bloat-free,Declarative,Reproducible,Deterministic,Immutable,Resilient,Reversible,Optimized,Lightweight,Transparent,Verifiable,Rigorous,Rational,Orthogonal
+```
+
+### Tools
+
+- `flake` oriented
+- `flakes-parts` to handle flakes
+- HomeLab binary cache to get the custom CachyOS kernel
+- `cachix` to get build cache
+- `disko` for disks
+- `home-manager` to handle user configurations
+- `impermanence` to handle ephfimer root
+- `sops-nix` to handle secrets
+
+#### Operating System
+
+##### Specs
+
+###### Tailored Build
+
+- Target Architecture: Specific `gcc.arch` and `gcc.tune` for CPU (e.g.,
+  `alderlake`).
+- Global Optimization: Use `impureUseNativeOptimizations` to force
+  hardware-specific instructions, `-O3`, and `-march=native` flags.
+
+###### Kernel & CPU
+
+- Custom Kernel: Use the CachyOS kernel built by the HomeLab, for ultra-low
+  latency and the BORE scheduler.
+- Process Tuning: `ananicy-cpp` rules for automatic CPU scheduling and process priority assignment.
+- Microcode: Enable `hardware.cpu.intel.updateMicrocode` for the latest hardware fixes.
+- Kernel Params: Inject `intel_pstate=active` to let Intel optimally manage C-States.
+
+###### Graphics & NVIDIA
+
+- Base Driver: Set `services.xserver.videoDrivers` to `"nvidia"`.
+- Open-Source Modules: Enable `hardware.nvidia.open` (crucial for eliminating
+  Wayland glitches).
+- Beta Driver: Use `config.boot.kernelPackages.nvidiaPackages.beta` for the
+  latest features.
+- Power Management Disabled: Set `enable` and `finegrained` to false to prevent
+  GPU wake-up latency.
+- Bloat-Free: Set `nvidiaSettings` to false to remove the outdated X11 GUI
+  control panel.
+- Modprobe Tweaks: Add `NVreg_UsePageAttributeTable=1` (maximizes CPU-to-VRAM
+  throughput) and `NVreg_EnablePCIeGen3=1` (forces max PCIe bus speed).
+- Intel Hardware Acceleration: Add `intel-media-driver` to
+  `hardware.graphics.extraPackages`.
+
+###### Boot & Base System
+
+- Instant Boot: Enable `boot.initrd.systemd.enable` to use systemd in initrd,
+  bypassing slow Bash scripts.
+- Zero Bloat: Strip all default NixOS packages and disable the legacy `xterm`.
+
+###### Network
+
+- TCP Congestion Control: Use Google's `bbr` algorithm.
+- Qdisc: Set the default queue discipline to `fq`.
+- Extended Buffers (Gigabit+): Increase kernel parameters `rmem_max`,
+  `wmem_max`, `tcp_rmem`, and `tcp_wmem` to `16777216` to instantly saturate
+  fiber connections.
+
+###### Filesystem, RAM & I/O
+
+- ZRAM Swap: Enable `zstd` compression to completely avoid swapping to the
+  physical disk.
+- Mount Options (Extreme NVMe): Add `noatime`, `nodiratime`, and `discard=async`
+  to `fileSystems."/"` to preserve SSD lifespan and minimize I/O overhead.
+- Volatile Logs: Configure journald with `Storage=volatile` to keep logs
+  exclusively in RAM.
+
+###### Audio
+
+- Real-Time Priority: Enable `security.rtkit.enable` to grant maximum processing
+  priority to audio daemons.
+- Pipewire Stack: Enable `pipewire` alongside `alsa`, `pulse`, and the
+  `wireplumber` session manager.
+
+###### Hyprland
+
+- Direct Scanout: Use `render { direct_scanout = true }` to allow fullscreen
+  games/videos to bypass the compositor and communicate directly with the GPU.
+
+##### Profiles
+
+Three switchable profiles built with NixOS `specialisation`. Each profile also
+selects its own kernel:
+
+- Gaming: CachyOS kernel, tuned for games.
+- Study: Stock Linux kernel with tweaks for ultra efficiency and maximum battery
+  saving.
+- Performance: CachyOS kernel, tuned for intensive workloads.
+
+##### Status Bar
+
+It features:
+
+- Clock and timer (useful for work sessions)
+- System resource monitor (CPU, RAM, Disk usage, GPU, Network speed)
+- Music player integration (show current track, artist, ...)
+- Monitor background processes and services
+- Workspace management (see current workspace, and see only operatives
+  workspaces with smth in it)
+- Maybe buttons to select mode (gaming, work, ..., IDK?)
+- Keyboards macros (e.g. Works. 2: Spotify, Works. 1 Kitty, eccc..)
+- Notify unusued programs/apps for the last 7 days (better app management) ->
+  expandable to automatic app deletion after 7 days of inactivity
+- See current audio, video performance (quality, bits, ecc...)
+- VPN to connect (e.g. automatic Cisco or profile to connect to ETH servers.),
+  also custom free VPN to mask identity
+
+##### Bootloader
+
+Automatic discovery on others NVME's on the bootloader, so we can select the OS
+to boot from different NVME's. E.g. NVME1: Windows NVME2: Linux Let Linux
+discover the other NVME too, so you can choose the boot point directly on Linux
+and not on the BIOS Bootloader.
+
+> This can be achieved only with GRUB Bootloader
+
+##### List of other things
+
+- Automatic Claude/Codex in sandboxed environment directly in OS (see Omarchy)
+- Automatic detection of keyboard layout base on Bluetooth IID setting (e.g.
+  Keyboard 1 is US, Keyboard 2 is CH). When connecting Bluetooth with keyboard
+  2, it automatically switches to CH the layout.
+- Minecraft installed with already custom server (that is in Homelab), mods, and
+  everything already set up.
+- Cheat sheet for every program: hyprland, kitty, vim, minecraft, obsidian, zen
+  browser, ... (eg. keybindings, how to initial set up)
+- Face-recognition log in
+- Bitwarden to store the passwords
+- Automatic NPU CPU component detection and tell when utilize it, how to use it?
+- Use custom webapps (like Omarchy) instead of using internet browser for
+  Instagram, and so on...
+- Theme switcher between custom theme and "Oil paintings theme" featuring
+  (Friedrich Caspar: Incubo and Monaco solo)
+- Automatic Keybind to stop input for cleaning
+
+##### Obsidian
+
+Main core of note taking and eveything written centralized. Plugins needed:
+
+- `PDF++` to handling better PDF
+- `Templater` to automatically template the pages
+- `Dataview` for metadata and linking. Absolute need.
+- `Linter` to lint all the files in the vault (can be replaced with custom
+  linter)
+- `Tasks` for task managment and recurrent tasks (maybe)
+- `Extended Code Highlight` for extensive code highlighting (e.g. nix)
+
+###### Settings
+
+Default settings for now.
+
+###### Custom plugins
+
+**AI Autocompletion**: We need a custom plugin to autocompletion with local
+AI/paid AI to autocomplete phrases, or help during the writing.
+
+**Spellcheck**: Custom plugin to manage spellchecking error with automatic
+language detection, and propose substitutions (like Grammarly).
+
+##### Audio Settings
+
+The audio is took from the Dolby Audio of my proart (disabling dynamical modules
+so that the system is LTI). We use a Sine-Sweep as our input (x(t)), and we
+record the output (y(t)). Using the Theory of Signals we extrapolate the Impulse
+response: y(t) = x(t) * h(t) -> Y(s) = X(s)H(s)
+
+H(s) = Y(s)/X(s) (our impulse reponse)
+
+Then in Linux we use `easyeffects` with the convolver (to do the operation
+x(t) * h(t)) with our recorded impulse reponse `H(s)` to mimic byte-per-byte
+Dolby Audio algorithm. Then we add the dynamic modules in `easyeffects` that we
+disabled in Dolby Audio.

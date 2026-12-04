@@ -13,5 +13,10 @@ lockfile_platforms = ["linux-x64"]
 locked = true
 
 [monorepo]
-config_roots = ["tools/checks", "tools/monad-yamlfmt", "tools/commits"]
+config_roots = [
+  "tools/checks",
+  "tools/monad-yamlfmt",
+  "tools/commits",
+  "monados/"
+]
 lockfile = false
