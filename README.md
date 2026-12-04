@@ -117,6 +117,16 @@ The HomeLab features:
 > across all the machines. Be aware that big files need to go directly in the
 > server
 
+### Kernel Builder
+
+The HomeLab builds the kernel for monadOS and serves it to the machines:
+
+- Sources, patches, and configuration taken from CachyOS
+- Compiled for the target machine, together with its NVIDIA modules
+- Distributed through a private, signed binary cache
+- Specialized AI to maintain the build: follows CachyOS releases, fixes broken
+  builds, tests them, and opens a PR for review
+
 ## Workout App
 
 App to log gym and swimming workouts.
@@ -136,99 +146,3 @@ It features:
 - Isolation exercises respect to multiarticular exercises
 - Add default weight (e.g. bar 20kg, smith machine bar 11.3kg)
 - Show the difference weight from last session exercise to this session exercise
-
-## Operating System
-
-### Configuration
-
-#### Tailored Build
-
-- Target Architecture: Specific `gcc.arch` and `gcc.tune` for CPU (e.g.,
-  `alderlake`).
-- Global Optimization: Use `impureUseNativeOptimizations` to force
-  hardware-specific instructions, `-O3`, and `-march=native` flags.
-
-#### Kernel & CPU
-
-- Custom Kernel: Use `linuxPackages_cachyos` for ultra-low latency and the BORE
-  scheduler.
-- Microcode: Enable `hardware.cpu.intel.updateMicrocode` for the latest hardware
-  fixes.
-- Kernel Params: Inject `intel_pstate=active` to let Intel optimally manage
-  C-States.
-
-#### Graphics & NVIDIA
-
-- Base Driver: Set `services.xserver.videoDrivers` to `"nvidia"`.
-- Open-Source Modules: Enable `hardware.nvidia.open` (crucial for eliminating
-  Wayland glitches).
-- Beta Driver: Use `config.boot.kernelPackages.nvidiaPackages.beta` for the
-  latest features.
-- Power Management Disabled: Set `enable` and `finegrained` to false to prevent
-  GPU wake-up latency.
-- Bloat-Free: Set `nvidiaSettings` to false to remove the outdated X11 GUI
-  control panel.
-- Modprobe Tweaks: Add `NVreg_UsePageAttributeTable=1` (maximizes CPU-to-VRAM
-  throughput) and `NVreg_EnablePCIeGen3=1` (forces max PCIe bus speed).
-- Intel Hardware Acceleration: Add `intel-media-driver` to
-  `hardware.graphics.extraPackages`.
-
-#### Boot & Base System
-
-- Instant Boot: Enable `boot.initrd.systemd.enable` to use systemd in initrd,
-  bypassing slow Bash scripts.
-- Zero Bloat: Strip all default NixOS packages and disable the legacy `xterm`.
-
-#### Network
-
-- TCP Congestion Control: Use Google's `bbr` algorithm.
-- Qdisc: Set the default queue discipline to `fq`.
-- Extended Buffers (Gigabit+): Increase kernel parameters `rmem_max`,
-  `wmem_max`, `tcp_rmem`, and `tcp_wmem` to `16777216` to instantly saturate
-  fiber connections.
-
-#### Filesystem, RAM & I/O
-
-- ZRAM Swap: Enable `zstd` compression to completely avoid swapping to the
-  physical disk.
-- Mount Options (Extreme NVMe): Add `noatime`, `nodiratime`, and `discard=async`
-  to `fileSystems."/"` to preserve SSD lifespan and minimize I/O overhead.
-- Volatile Logs: Configure journald with `Storage=volatile` to keep logs
-  exclusively in RAM.
-
-#### Audio
-
-- Real-Time Priority: Enable `security.rtkit.enable` to grant maximum processing
-  priority to audio daemons.
-- Pipewire Stack: Enable `pipewire` alongside `alsa`, `pulse`, and the
-  `wireplumber` session manager.
-
-#### Hyprland
-
-- Direct Scanout: Use `render { direct_scanout = true }` to allow fullscreen
-  games/videos to bypass the compositor and communicate directly with the GPU.
-
-### Status Bar
-
-It features:
-
-- Clock and timer (useful for work sessions)
-- System resource monitor (CPU, RAM, Disk usage, GPU, Network speed)
-- Music player integration (show current track, artist, ...)
-- Monitor background processes and services
-- Workspace management (see current workspace, and see only operatives
-  workspaces with smth in it)
-- Maybe buttons to select mode (gaming, work, ..., IDK?)
-- Keyboards macros (e.g. Works. 2: Spotify, Works. 1 Kitty, eccc..)
-- Notify unusued programs/apps for the last 7 days (better app management) ->
-  expandable to automatic app deletion after 7 days of inactivity
-- See current audio, video performance (quality, bits, ecc...)
-
-### Bootloader
-
-Automatic discovery on others NVME's on the bootloader, so we can select the OS
-to boot from different NVME's. E.g. NVME1: Windows NVME2: Linux Let Linux
-discover the other NVME too, so you can choose the boot point directly on Linux
-and not on the BIOS Bootloader.
-
-> This can be achieved only with GRUB Bootloader
