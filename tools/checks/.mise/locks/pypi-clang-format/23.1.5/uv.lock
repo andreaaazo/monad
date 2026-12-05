@@ -3,7 +3,7 @@ revision = 5
 requires-python = ">=3.8"
 
 [options]
-exclude-newer = "2026-11-16T16:02:32.209677913Z"
+exclude-newer = "2026-12-04T15:23:29.399843834Z"
 
 [[package]]
 name = "clang-format"
