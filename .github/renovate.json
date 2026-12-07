@@ -67,12 +67,6 @@
       "minimumReleaseAge": "7 days"
     },
     {
-      "groupName": "mise",
-      "matchDepNames": [
-        "jdx/mise"
-      ]
-    },
-    {
       "groupName": "go",
       "matchDepNames": [
         "go"
@@ -154,6 +148,17 @@
       "automerge": false
     },
     {
+      "description": "Keep mise updates out of the shared group, in their own pull request that is still merged once CI passes, and refresh no lock on it: it changes no tool, and Renovate runs the mise pinned on main, not the new one. When the new mise writes the locks differently, CI fails on this pull request alone instead of blocking every update grouped with it: refresh the locks by hand then, and raise min_version in mise.toml if they now need the new mise.",
+      "matchDepNames": [
+        "jdx/mise"
+      ],
+      "groupName": "mise",
+      "groupSlug": "mise",
+      "postUpgradeTasks": {
+        "commands": []
+      }
+    },
+    {
       "description": "CI never runs the Renovate workflow on a pull request, so its updates are untested: keep them in their own pull request and merge it by hand. A broken Renovate could not repair itself.",
       "matchFileNames": [
         ".github/workflows/renovate.yml"
@@ -174,19 +179,6 @@
       ],
       "depNameTemplate": "jdx/mise",
       "datasourceTemplate": "github-release-attachments",
-      "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/^mise\\.toml$/"
-      ],
-      "matchStrings": [
-        "(?:^|\\n)min_version[ \\t]*=[ \\t]*\"(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)\""
-      ],
-      "depNameTemplate": "jdx/mise",
-      "datasourceTemplate": "github-releases",
-      "extractVersionTemplate": "^v(?<version>.+)$",
       "versioningTemplate": "semver"
     },
     {

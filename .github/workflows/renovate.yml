@@ -18,13 +18,9 @@ jobs:
       - id: mise
         name: Read the version of mise used by CI
         run: |
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json
-          import tomllib
-          from pathlib import Path
-          version = tomllib.loads(Path("mise.toml").read_text())["min_version"]
-          print("constraints=" + json.dumps({"mise": version}))
-          PY
+          version=$(sed -nE 's/^readonly RELEASE_TAG=v([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' scripts/ci/install-mise)
+          [[ -n ${version} ]] || { printf '::error::RELEASE_TAG not found in scripts/ci/install-mise\n'; exit 1; }
+          printf 'constraints={"mise":"%s"}\n' "${version}" >>"${GITHUB_OUTPUT}"
       - id: app
         name: Create a token for monad-deps
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
