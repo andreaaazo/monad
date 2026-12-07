@@ -3,14 +3,14 @@
 lockfile_version = 4
 
 [[tools.biome]]
-version = "2.6.8"
+version = "2.6.9"
 backend = "aqua:biomejs/biome"
-specifiers = ["2.6.8"]
+specifiers = ["2.6.9"]
 
 [tools.biome."platforms.linux-x64"]
-checksum = "sha256:fc1cb7c6664d6fa315144f58bd03096ee5d035e641538840a80262d59203d5dd"
-url = "https://github.com/biomejs/biome/releases/download/%40biomejs/biome%402.6.8/biome-linux-x64"
-url_api = "https://api.github.com/repos/biomejs/biome/releases/assets/751278589"
+checksum = "sha256:5409e32eb17b47e0d1d9bbf213b749eba1f9c35d8b18fbd2ee55971157918a57"
+url = "https://github.com/biomejs/biome/releases/download/%40biomejs/biome%402.6.9/biome-linux-x64"
+url_api = "https://api.github.com/repos/biomejs/biome/releases/assets/787684768"
 provenance = "github-attestations"
 
 [[tools."cargo:deadnix"]]
@@ -49,25 +49,25 @@ provenance = "github-attestations"
 version = "23.1.5"
 backend = "pypi:clang-format"
 specifiers = ["23.1.5"]
-uv = { path = ".mise/locks/pypi-clang-format/23.1.5", digest = "sha256:4fdb9df22e999056c7b8a12c45cfe9e8ded014ef8d5614589639882e440c3ab9" }
+uv = { path = ".mise/locks/pypi-clang-format/23.1.5", digest = "sha256:5bfe97a2201029c06826aede9ca6853e1c03369b76effbb5f2543e4fcf557fc8" }
 
 [[tools."pypi:clang-tidy"]]
-version = "23.1.4"
+version = "23.1.6"
 backend = "pypi:clang-tidy"
-specifiers = ["23.1.4"]
-uv = { path = ".mise/locks/pypi-clang-tidy/23.1.4", digest = "sha256:4f55fbde3a0b1e8934c98d7791561e0af8a1016f76e0d31d384767d548cee7d3" }
+specifiers = ["23.1.6"]
+uv = { path = ".mise/locks/pypi-clang-tidy/23.1.6", digest = "sha256:e45e71718cf37426248365f1cdc7542e0d7699f4fe897b55adc1a5e285dac6a2" }
 
 [[tools."pypi:reuse"]]
 version = "6.3.0"
 backend = "pypi:reuse"
 specifiers = ["6.3.0"]
-uv = { path = ".mise/locks/pypi-reuse/6.3.0", digest = "sha256:c7487d8117350d1945e76005ccf0cf2df1ef8479a785a28cd724f6c11ba02116" }
+uv = { path = ".mise/locks/pypi-reuse/6.3.0", digest = "sha256:fc75d303e381acae96de320a5e7b16c8accce3eb0415810532bee6e1584a58d9" }
 
 [[tools."pypi:yamllint"]]
 version = "1.38.0"
 backend = "pypi:yamllint"
 specifiers = ["1.38.0"]
-uv = { path = ".mise/locks/pypi-yamllint/1.38.0", digest = "sha256:518d38d1afad923c4e8bb841d6d954b025f46a407b56114774940fd9e5efacae" }
+uv = { path = ".mise/locks/pypi-yamllint/1.38.0", digest = "sha256:52e5451b2f661828945a139d61a516473782f918e7d7b7b46b368016107cfb13" }
 
 [[tools.python]]
 version = "3.14.10"
@@ -80,9 +80,9 @@ url = "https://github.com/astral-sh/python-build-standalone/releases/download/20
 provenance = "github-attestations"
 
 [[tools.rust]]
-version = "1.100.0"
+version = "1.100.1"
 backend = "core:rust"
-specifiers = ["1.100.0"]
+specifiers = ["1.100.1"]
 
 [[tools.shellcheck]]
 version = "0.11.0"
@@ -118,12 +118,12 @@ url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/7556264
 provenance = "github-attestations"
 
 [[tools.uv]]
-version = "0.13.9"
+version = "0.13.10"
 backend = "aqua:astral-sh/uv"
-specifiers = ["0.13.9"]
+specifiers = ["0.13.10"]
 
 [tools.uv."platforms.linux-x64"]
-checksum = "sha256:a7fbaff2b9a271d85c1bdb540941090fd1ce011797b4abeb48e4dcd39c2471d5"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.9/uv-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/758513954"
+checksum = "sha256:bf65ac1a0af10f92c522d91ac096c7c0a39657647b155577e7836c2cbbb4526c"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/788885027"
 provenance = "github-attestations"
