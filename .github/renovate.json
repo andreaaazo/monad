@@ -123,7 +123,7 @@
       "commitMessageTopic": "statix"
     },
     {
-      "description": "Group every minor and patch update into one pull request, merged once CI passes. Keep this rule after the named groups so it overrides them; majors stay in their own pull requests. GitHub's own auto-merge is turned on for it, and Renovate also merges it itself on its next run if it is still open, as the monad-deps app that the review ruleset exempts.",
+      "description": "Group every minor and patch update into one pull request, merged once CI passes. Keep this rule after the named groups so it overrides them; majors stay in their own pull requests. GitHub's own auto-merge is turned on for it, but it waits for the code owner review, so Renovate merges it itself, as the monad-deps app that the review ruleset exempts. Renovate leaves the checks to GitHub (ignoreTests): the main-branch ruleset refuses the merge until Gate passes on its latest run, while Renovate would also count the run that an edit of the pull request cancels. Lock file maintenance does not match this rule and keeps Renovate's own checks, so its minimum release age still holds.",
       "matchPackageNames": [
         "*"
       ],
@@ -133,7 +133,8 @@
       ],
       "groupName": "all non-major dependencies",
       "groupSlug": "all-minor-patch",
-      "automerge": true
+      "automerge": true,
+      "ignoreTests": true
     },
     {
       "description": "A new Python minor release (3.x to 3.y) can lack wheels for native packages, so keep it out of the shared group and merge it by hand.",
