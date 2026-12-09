@@ -49,34 +49,34 @@ provenance = "github-attestations"
 version = "23.1.5"
 backend = "pypi:clang-format"
 specifiers = ["23.1.5"]
-uv = { path = ".mise/locks/pypi-clang-format/23.1.5", digest = "sha256:5bfe97a2201029c06826aede9ca6853e1c03369b76effbb5f2543e4fcf557fc8" }
+uv = { path = ".mise/locks/pypi-clang-format/23.1.5", digest = "sha256:7ada0ea4350a2d3b396e37c52e6c012e77e7fb5d6176a9b4fa3dbe6311b57672" }
 
 [[tools."pypi:clang-tidy"]]
 version = "23.1.6"
 backend = "pypi:clang-tidy"
 specifiers = ["23.1.6"]
-uv = { path = ".mise/locks/pypi-clang-tidy/23.1.6", digest = "sha256:e45e71718cf37426248365f1cdc7542e0d7699f4fe897b55adc1a5e285dac6a2" }
+uv = { path = ".mise/locks/pypi-clang-tidy/23.1.6", digest = "sha256:42b25a64feb57ee8808544c43873cc4aa30bacc42d4635eea01fbbbd6aa92307" }
 
 [[tools."pypi:reuse"]]
 version = "6.3.0"
 backend = "pypi:reuse"
 specifiers = ["6.3.0"]
-uv = { path = ".mise/locks/pypi-reuse/6.3.0", digest = "sha256:fc75d303e381acae96de320a5e7b16c8accce3eb0415810532bee6e1584a58d9" }
+uv = { path = ".mise/locks/pypi-reuse/6.3.0", digest = "sha256:f4dfa9a56091b9693afa0696cd0b4f5b7fce2138a7584a33d4a62ba645174b45" }
 
 [[tools."pypi:yamllint"]]
 version = "1.38.0"
 backend = "pypi:yamllint"
 specifiers = ["1.38.0"]
-uv = { path = ".mise/locks/pypi-yamllint/1.38.0", digest = "sha256:52e5451b2f661828945a139d61a516473782f918e7d7b7b46b368016107cfb13" }
+uv = { path = ".mise/locks/pypi-yamllint/1.38.0", digest = "sha256:f8d060fbc39cbbe34a8363a287f5968ae0088b2ca1bc7f8632a823b53f384a62" }
 
 [[tools.python]]
-version = "3.14.10"
+version = "3.15.2"
 backend = "core:python"
-specifiers = ["3.14.10"]
+specifiers = ["3.15.2"]
 
 [tools.python."platforms.linux-x64"]
-checksum = "sha256:c2ff2e97422f5d3896a16e0317fd212ba977bbf2688d93a6f7a03d817506bd30"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.14.10+20261110-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+checksum = "sha256:45b4e4173efa8ffffa57af181517e4d62fed031c26e6dcff7962b356a0e34e21"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.15.2+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [[tools.rust]]
