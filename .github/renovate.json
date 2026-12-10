@@ -11,7 +11,10 @@
     "custom.regex"
   ],
   "nix": {
-    "enabled": true
+    "enabled": true,
+    "lockFileMaintenance": {
+      "enabled": true
+    }
   },
   "labels": [
     "dependencies"
@@ -24,7 +27,7 @@
   "separateMajorMinor": false,
   "timezone": "Europe/Zurich",
   "lockFileMaintenance": {
-    "enabled": true
+    "enabled": false
   },
   "postUpdateOptions": [
     "gomodTidy"
@@ -118,7 +121,7 @@
       "groupSlug": "github-actions"
     },
     {
-      "description": "Every update of a module's tools, and the lock file maintenance, re-resolve every dependency graph of every module: mise lock --bump locks what changed and moves the dependencies of dependencies too, so no new runtime (Python, uv, Node.js) leaves a recorded graph uninstallable. Those dependencies have no release date of their own, so the minimum release age does not cover them. mise needs uv for the pypi graphs and Renovate does not provide it: install the one tools/checks pins.",
+      "description": "Every update of a module's tools re-resolves every dependency graph of every module: mise lock --bump locks what changed and moves the dependencies of dependencies too, so no new runtime (Python, uv, Node.js) leaves a recorded graph uninstallable, and the mise locks need no lock file maintenance. Those dependencies have no release date of their own, so the minimum release age does not cover them. mise needs uv for the pypi graphs and Renovate does not provide it: install the one tools/checks pins.",
       "matchFileNames": [
         "tools/*/mise.toml"
       ],
@@ -140,7 +143,7 @@
       }
     },
     {
-      "description": "Lock file maintenance refreshes every lock in one pull request: the mise locks, and the flake.lock of monados, whose inputs follow branches (nixos-unstable for nixpkgs) and so move only this way, with nix flake update. It runs once a day: its window, 00:00 to 03:59 in the timezone of the workflow cron, holds one of the runs Renovate makes every 4 hours. CI checks that flake.lock is in line with flake.nix but does not build the hosts yet. It has no release date for Renovate to measure: renovate/stability-days would stay pending forever and nothing would merge, so leave the checks to GitHub as for every other update.",
+      "description": "Lock file maintenance refreshes the flake.lock of monados, whose inputs follow branches (nixos-unstable for nixpkgs) and so move only this way, with nix flake update. It is off at the top, where config:best-practices turns it on for every manager, and on for nix only: every update of a module's tools already re-resolves the mise locks, so a maintenance pull request for them ends up empty whenever such an update merges first, behind main with nothing for Renovate to rebase, and never merges. It runs once a day: its window, 00:00 to 03:59 in the timezone of the workflow cron, holds one of the runs Renovate makes every 4 hours. CI checks that flake.lock is in line with flake.nix but does not build the hosts yet. It has no release date for Renovate to measure: renovate/stability-days would stay pending forever and nothing would merge, so leave the checks to GitHub as for every other update.",
       "matchUpdateTypes": [
         "lockFileMaintenance"
       ],
