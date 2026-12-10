@@ -1,0 +1,176 @@
+#!/usr/bin/env bash
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'outdated: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'outdated: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CANTCREAT=73
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+
+work_dir=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+cleanup() {
+  if [[ -n ${work_dir} ]]; then
+    rm -rf -- "${work_dir}"
+  fi
+}
+
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help]
+
+List the inputs of flake.lock that have a newer revision, with the one
+each could move to: nix flake update runs on a temporary copy of flake.nix
+and flake.lock, and what it would change is shown. Nothing is changed: to
+take the newer revisions, run update.
+
+It works from anywhere: the module is the directory above this script. It
+needs the network.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Example:
+  monados/scripts/outdated
+
+Exit status is 0 whether or not a newer revision exists, and
+${EX_UNAVAILABLE} when Nix cannot reach the inputs.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --)
+        shift
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        usage_error "unexpected argument: ${1}"
+        ;;
+    esac
+  done
+
+  if (($# > 0)); then
+    usage_error "unexpected argument: ${1}"
+  fi
+}
+
+main() {
+  parse_arguments "$@"
+
+  local source_path script_dir module_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  module_dir=$(cd -- "${script_dir}/.." && pwd -P)
+  readonly script_dir module_dir
+
+  [[ -f ${module_dir}/flake.nix && -r ${module_dir}/flake.nix ]] \
+    || die "${EX_CONFIG}" "readable flake not found: ${module_dir}/flake.nix"
+
+  [[ -f ${module_dir}/flake.lock && -r ${module_dir}/flake.lock ]] \
+    || die "${EX_CONFIG}" "readable lock file not found: ${module_dir}/flake.lock"
+
+  local nix_bin
+  nix_bin=$(type -P nix) \
+    || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
+  readonly nix_bin
+
+  work_dir=$(mktemp -d) \
+    || die "${EX_CANTCREAT}" 'cannot create a temporary directory'
+  readonly work_dir
+
+  cp -- "${module_dir}/flake.nix" "${module_dir}/flake.lock" "${work_dir}/"
+
+  local update_output
+  update_output=$(
+    "${nix_bin}" "${NIX_FLAGS[@]}" flake update \
+      --flake "path:${work_dir}" 2>&1
+  ) || {
+    printf '%s\n' "${update_output}" >&2
+    die "${EX_UNAVAILABLE}" "nix cannot update the inputs of: ${module_dir}"
+  }
+  readonly update_output
+
+  if [[ $(<"${work_dir}/flake.lock") == "$(<"${module_dir}/flake.lock")" ]]; then
+    printf 'Every input of %s is at its newest revision.\n' "${module_dir}"
+    return 0
+  fi
+
+  local line
+  while IFS= read -r line; do
+    # Nix names the temporary copy it updates: not the module's lock.
+    if [[ ${line} != 'warning: updating lock file '* ]]; then
+      printf '%s\n' "${line}"
+    fi
+  done <<<"${update_output}"
+}
+
+main "$@"

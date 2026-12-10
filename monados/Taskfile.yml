@@ -1,3 +1,30 @@
+---
 # SPDX-FileCopyrightText: 2026 Andrea Zorzi
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
+tasks:
+  lock:
+    cmds:
+      - "{{.SCRIPTS}}/lock"
+    desc: Lock the flake inputs
+  lock:check:
+    cmds:
+      - "{{.SCRIPTS}}/lock --check"
+    desc: Check the lockfile without changing it
+  outdated:
+    cmds:
+      - "{{.SCRIPTS}}/outdated"
+    desc: List the flake inputs that have a newer revision
+  update:
+    cmds:
+      - "{{.SCRIPTS}}/update {{.CLI_ARGS}}"
+    desc: Update the flake inputs, e.g. task update -- nixpkgs
+  vm:
+    cmds:
+      - "{{.SCRIPTS}}/vm {{.CLI_ARGS}}"
+    desc: Start the VM of a host in a window, e.g. task vm -- vader
+    interactive: true
+vars:
+  SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
+version: "3"
+...

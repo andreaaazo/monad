@@ -20,6 +20,5 @@ config_roots = [
   "tools/checks",
   "tools/monad-yamlfmt",
   "tools/commits",
-  "monados/"
 ]
 lockfile = false

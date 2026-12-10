@@ -108,6 +108,13 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         name: check the lock of tools/monad-yamlfmt
         run: tools/monad-yamlfmt/scripts/lock --check
+      - name: set up nix
+        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877  # v32.1.0
+        with:
+          enable_kvm: false
+          set_as_trusted_user: false
+      - name: check the lock of monados
+        run: monados/scripts/lock --check
     timeout-minutes: 15
   test:
     name: Test
