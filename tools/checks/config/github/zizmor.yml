@@ -1,0 +1,10 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+rules:
+  self-repository:
+    # actionlint does not know the $/ syntax yet and rejects it; ./ resolves
+    # to the same commit here, because every job checks it out first.
+    disable: true
+...

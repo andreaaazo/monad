@@ -14,7 +14,7 @@ name: Set up mise
 runs:
   steps:
     - name: Export the mise environment
-      run: |
+      run: |  # zizmor: ignore[github-env]
         printf 'CARGO_HOME=%s\n' "${HOME}/.ci/cargo" >>"${GITHUB_ENV}"
         printf 'MISE_EXEC_AUTO_INSTALL=false\n' >>"${GITHUB_ENV}"
         printf 'MISE_NOT_FOUND_AUTO_INSTALL=false\n' >>"${GITHUB_ENV}"

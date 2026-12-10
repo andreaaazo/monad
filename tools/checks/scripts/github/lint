@@ -1,0 +1,271 @@
+#!/usr/bin/env bash
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'lint: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'lint: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_NOINPUT=66
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly -a ACTIONLINT_RULES=(
+  -pyflakes=
+)
+
+readonly -a ZIZMOR_RULES=(
+  --offline
+)
+
+readonly WORKFLOW_PATTERN='(^|/)\.github/workflows/[^/]+\.ya?ml$'
+readonly ACTION_PATTERN='(^|/)action\.ya?ml$'
+
+target_dir=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
+
+Lint every GitHub Actions file in DIRECTORY with the actionlint and zizmor
+versions pinned by this module's mise configuration. actionlint reports
+mistakes in workflows and runs this module's pinned shellcheck on their
+run: scripts, with the rules fixed in this script: ${ACTIONLINT_RULES[*]}
+(pyflakes off), using this module's config/github/actionlint.yaml as the
+only actionlint configuration. zizmor reports security issues in workflows
+and actions, with the rules fixed in this script: ${ZIZMOR_RULES[*]}, using
+this module's config/github/zizmor.yml as the only zizmor configuration.
+
+A GitHub Actions file is a file under DIRECTORY, tracked or untracked but
+not ignored by Git, that is a workflow (.github/workflows/*.yml or *.yaml)
+or an action's metadata (action.yml or action.yaml). Their formatting is
+YAML's: yaml/fmt checks it.
+
+Run it from inside the Git work tree. Paths are resolved from the current
+directory and reported relative to it, as if the tools were run directly.
+
+Arguments:
+  DIRECTORY   Directory to analyze.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Example:
+  tools/checks/scripts/github/lint .
+
+Both tools always run, so one pass reports every problem. Exit status is 0
+when both are clean and 1 when either reports an issue. When a tool cannot
+run at all, the script stops at once: with actionlint's own status, or with
+${EX_SOFTWARE} for zizmor, whose status 1 means an error, not an issue.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  local -a operands=()
+
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --)
+        shift
+        operands+=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        operands+=("${1}")
+        shift
+        ;;
+    esac
+  done
+
+  if ((${#operands[@]} == 0)); then
+    usage_error 'missing required argument: DIRECTORY'
+  fi
+
+  if ((${#operands[@]} > 1)); then
+    usage_error "unexpected argument: ${operands[1]}"
+  fi
+
+  target_dir=${operands[0]}
+}
+
+validate_arguments() {
+  [[ -d ${target_dir} && -r ${target_dir} && -x ${target_dir} ]] \
+    || die "${EX_NOINPUT}" "readable directory not found: ${target_dir}"
+}
+
+list_files() {
+  local -r git_bin=${1}
+
+  "${git_bin}" --literal-pathspecs ls-files -z --cached --others --exclude-standard \
+    -- "${target_dir}" \
+    | LC_ALL=C sort -z -u
+}
+
+select_github_files() {
+  local path
+
+  while IFS= read -r -d '' path; do
+    [[ -f ${path} && ! -L ${path} ]] || continue
+
+    if [[ ${path} =~ ${WORKFLOW_PATTERN} || ${path} =~ ${ACTION_PATTERN} ]]; then
+      printf '%s\0' "${path}"
+    fi
+  done
+}
+
+main() {
+  parse_arguments "$@"
+  validate_arguments
+  readonly target_dir
+
+  local source_path script_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  readonly script_dir
+
+  local module_dir
+  module_dir=$(cd -- "${script_dir}/../.." && pwd -P)
+  readonly module_dir
+
+  local -r actionlint_config_file=${module_dir}/config/github/actionlint.yaml
+  [[ -f ${actionlint_config_file} && -r ${actionlint_config_file} ]] \
+    || die "${EX_CONFIG}" "readable actionlint configuration not found: ${actionlint_config_file}"
+
+  local -r zizmor_config_file=${module_dir}/config/github/zizmor.yml
+  [[ -f ${zizmor_config_file} && -r ${zizmor_config_file} ]] \
+    || die "${EX_CONFIG}" "readable zizmor configuration not found: ${zizmor_config_file}"
+
+  local mise_bin
+  mise_bin=$(type -P mise) \
+    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
+  readonly mise_bin
+
+  local actionlint_bin shellcheck_bin zizmor_bin
+  actionlint_bin=$("${mise_bin}" -C "${script_dir}" which actionlint) \
+    || die "${EX_UNAVAILABLE}" "actionlint is not pinned or not installed for: ${script_dir}"
+  shellcheck_bin=$("${mise_bin}" -C "${script_dir}" which shellcheck) \
+    || die "${EX_UNAVAILABLE}" "shellcheck is not pinned or not installed for: ${script_dir}"
+  zizmor_bin=$("${mise_bin}" -C "${script_dir}" which zizmor) \
+    || die "${EX_UNAVAILABLE}" "zizmor is not pinned or not installed for: ${script_dir}"
+  readonly actionlint_bin shellcheck_bin zizmor_bin
+
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
+
+  local inside_work_tree
+  inside_work_tree=$("${git_bin}" rev-parse --is-inside-work-tree) \
+    || inside_work_tree=false
+  [[ ${inside_work_tree} == true ]] \
+    || die "${EX_USAGE}" "current directory is not inside a usable Git work tree: ${PWD}"
+
+  local -a files=()
+  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+  mapfile -d '' -t files < <(list_files "${git_bin}" | select_github_files)
+  wait "$!" || die "${EX_SOFTWARE}" "cannot list the files of: ${target_dir}"
+
+  if ((${#files[@]} == 0)); then
+    printf '%s: no GitHub Actions files found in %s\n' "${PROGRAM_NAME}" "${target_dir}" >&2
+    exit 0
+  fi
+
+  local -a workflows=()
+  local file
+  for file in "${files[@]}"; do
+    if [[ ${file} =~ ${WORKFLOW_PATTERN} ]]; then
+      workflows+=("${file}")
+    fi
+  done
+  readonly workflows
+
+  local actionlint_status=0
+  if ((${#workflows[@]} > 0)); then
+    "${actionlint_bin}" "${ACTIONLINT_RULES[@]}" \
+      -config-file="${actionlint_config_file}" \
+      -shellcheck="${shellcheck_bin}" \
+      -- "${workflows[@]}" || actionlint_status=$?
+    if ((actionlint_status > 1)); then
+      exit "${actionlint_status}"
+    fi
+  fi
+
+  local zizmor_status=0
+  "${zizmor_bin}" "${ZIZMOR_RULES[@]}" \
+    --config "${zizmor_config_file}" \
+    -- "${files[@]}" || zizmor_status=$?
+  case ${zizmor_status} in
+    0) ;;
+
+    11 | 12 | 13 | 14)
+      zizmor_status=1
+      ;;
+
+    *)
+      die "${EX_SOFTWARE}" "zizmor cannot run: exited with status ${zizmor_status}"
+      ;;
+  esac
+
+  if ((actionlint_status == 1 || zizmor_status == 1)); then
+    exit 1
+  fi
+}
+
+main "$@"
