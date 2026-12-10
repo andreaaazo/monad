@@ -181,6 +181,7 @@ Main core of note taking and eveything written centralized. Plugins needed:
   linter)
 - `Tasks` for task managment and recurrent tasks (maybe)
 - `Extended Code Highlight` for extensive code highlighting (e.g. nix)
+- `Metadata Menu` for better metadata managment
 
 ###### Settings
 

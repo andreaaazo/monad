@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'update: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'update: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+
+# The names of the inputs locked in the lock file named by LOCK_FILE, one per
+# line. The path comes from the environment, never spliced into the code.
+readonly LOCKED_INPUTS_EXPR='builtins.concatStringsSep "\n" (builtins.attrNames
+  (builtins.fromJSON (builtins.readFile (builtins.getEnv "LOCK_FILE"))).nodes.root.inputs)'
+
+inputs=()
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] [INPUT...]
+
+Move the inputs of flake.lock to their newest revision, with nix flake
+update: every input, or only each INPUT named. flake.nix is never changed:
+it says what each input follows, flake.lock pins the revision.
+
+Nix only warns about a name that is not an input, so the names are checked
+against flake.lock first: an input declared in flake.nix but not locked yet
+needs lock first.
+
+It works from anywhere: the module is the directory above this script. It
+needs the network.
+
+Arguments:
+  INPUT       Input to update, as named in flake.nix. All when none.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Examples:
+  monados/scripts/update
+  monados/scripts/update nixpkgs
+
+Exit status is nix flake update's own.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --)
+        shift
+        inputs+=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        inputs+=("${1}")
+        shift
+        ;;
+    esac
+  done
+}
+
+validate_inputs() {
+  local -r nix_bin=${1}
+  local -r lock_file=${2}
+
+  local locked_output
+  locked_output=$(
+    LOCK_FILE="${lock_file}" \
+      "${nix_bin}" "${NIX_FLAGS[@]}" eval --raw --impure \
+      --expr "${LOCKED_INPUTS_EXPR}"
+  ) || die "${EX_CONFIG}" "nix cannot read the inputs of: ${lock_file}"
+
+  local -a locked=()
+  mapfile -t locked <<<"${locked_output}"
+  readonly locked
+
+  local -A is_locked=()
+  local name
+  for name in "${locked[@]}"; do
+    if [[ -n ${name} ]]; then
+      is_locked[${name}]=1
+    fi
+  done
+
+  local input
+  for input in "${inputs[@]}"; do
+    [[ -n ${is_locked[${input}]:-} ]] \
+      || usage_error "unknown input: ${input}; the locked inputs are: ${locked[*]}"
+  done
+}
+
+main() {
+  parse_arguments "$@"
+  readonly inputs
+
+  local source_path script_dir module_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  module_dir=$(cd -- "${script_dir}/.." && pwd -P)
+  readonly script_dir module_dir
+
+  [[ -f ${module_dir}/flake.nix && -r ${module_dir}/flake.nix ]] \
+    || die "${EX_CONFIG}" "readable flake not found: ${module_dir}/flake.nix"
+
+  [[ -f ${module_dir}/flake.lock && -r ${module_dir}/flake.lock ]] \
+    || die "${EX_CONFIG}" "readable lock file not found: ${module_dir}/flake.lock"
+
+  local nix_bin
+  nix_bin=$(type -P nix) \
+    || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
+  readonly nix_bin
+
+  if ((${#inputs[@]} > 0)); then
+    validate_inputs "${nix_bin}" "${module_dir}/flake.lock"
+  fi
+
+  exec "${nix_bin}" "${NIX_FLAGS[@]}" flake update "${inputs[@]}" \
+    --flake "path:${module_dir}"
+}
+
+main "$@"

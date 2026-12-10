@@ -12,6 +12,9 @@ includes:
   monad-yamlfmt:
     internal: true
     taskfile: ./tools/monad-yamlfmt/Taskfile.yml
+  monados:
+    internal: true
+    taskfile: ./monados/Taskfile.yml
 tasks:
   annotate:
     cmds:
@@ -53,18 +56,21 @@ tasks:
       - task: checks:lock
       - task: monad-yamlfmt:lock
       - task: commits:lock
+      - task: monados:lock
     desc: Lock the dependencies of the whole repo
   lock:check:
     cmds:
       - task: checks:lock:check
       - task: monad-yamlfmt:lock:check
       - task: commits:lock:check
+      - task: monados:lock:check
     desc: Check the lockfiles of the whole repo without changing them
   outdated:
     cmds:
       - task: checks:outdated
       - task: monad-yamlfmt:outdated
       - task: commits:outdated
+      - task: monados:outdated
     desc: List the pinned tools of the whole repo that have a newer release
   test:
     cmds:
