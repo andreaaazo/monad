@@ -3,13 +3,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 description: >-
-  Install mise and the tools pinned by the given modules, restoring both from
-  the cache while their locks do not change
-inputs:
-  modules:
-    default: ""
-    description: Space-separated directories of the modules to bootstrap
-    required: false
+  Install mise and the tools pinned at the root and by every module, restoring
+  them from the cache while their locks do not change
 name: Set up mise
 runs:
   steps:
@@ -21,14 +16,12 @@ runs:
         printf 'MISE_TRUSTED_CONFIG_PATHS=%s\n' "${GITHUB_WORKSPACE}" >>"${GITHUB_ENV}"
         printf 'RUSTUP_HOME=%s\n' "${HOME}/.ci/rustup" >>"${GITHUB_ENV}"
         printf '%s\n' "${HOME}/.ci/bin" >>"${GITHUB_PATH}"
+        printf '%s\n' "${HOME}/.local/share/mise/shims" >>"${GITHUB_PATH}"
       shell: bash
-    - env:
-        MODULES: ${{ inputs.modules }}
-      id: key
+    - id: key
       name: Compute the cache key
       run: |
-        read -r -a modules <<<"${MODULES}"
-        key=$(scripts/ci/cache-key "${modules[@]}")
+        key=$(scripts/ci/cache-key)
         printf 'key=mise-%s-%s-%s\n' "${RUNNER_OS}" "${RUNNER_ARCH}" "${key}" >>"${GITHUB_OUTPUT}"
       shell: bash
     - id: restore
@@ -46,11 +39,10 @@ runs:
       shell: bash
     - env:
         GITHUB_TOKEN: ${{ github.token }}
-        MODULES: ${{ inputs.modules }}
       name: Install the pinned tools
       run: |
-        read -r -a modules <<<"${MODULES}"
-        for module in "${modules[@]}"; do "${module}/scripts/bootstrap"; done
+        scripts/bootstrap
+        task bootstrap
       shell: bash
     - if: ${{ steps.restore.outputs.cache-hit != 'true' }}
       name: Save mise and the pinned tools

@@ -20,30 +20,8 @@ jobs:
           persist-credentials: false
       - name: set up mise and the pinned tools
         uses: ./.github/actions/setup-mise
-        with:
-          modules: tools/checks tools/monad-yamlfmt
-      - name: build the yaml formatter
-        run: tools/monad-yamlfmt/scripts/build
-      - name: check bash formatting and lint
-        run: tools/checks/scripts/bash/check .
-      - name: check github actions with actionlint and zizmor
-        run: tools/checks/scripts/github/check .
-      - name: check javascript formatting and lint
-        run: tools/checks/scripts/js/check .
-      - name: check json formatting and lint
-        run: tools/checks/scripts/json/check .
-      - name: check nix formatting and lint
-        run: tools/checks/scripts/nix/check .
-      - name: check toml formatting and lint
-        run: tools/checks/scripts/toml/check .
-      - name: check yaml formatting and lint
-        run: >-
-          tools/checks/scripts/yaml/check --formatter
-          tools/monad-yamlfmt/bin/monad-yamlfmt .
-      - name: check spdx licensing
-        run: tools/checks/scripts/licensing/lint .
-      - name: check go formatting and lint in tools/monad-yamlfmt
-        run: tools/checks/scripts/go/check tools/monad-yamlfmt
+      - name: run every check of the repository
+        run: task check
     timeout-minutes: 30
   commits:
     name: Commits
@@ -56,10 +34,8 @@ jobs:
           persist-credentials: false
       - name: Set up mise and the pinned tools
         uses: ./.github/actions/setup-mise
-        with:
-          modules: tools/commits
       - name: Lint the commit messages of the whole history
-        run: tools/commits/scripts/lint .
+        run: task lint:commits
       - env:
           MONAD_LINT_PR_TITLE: "1"
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -94,31 +70,17 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: set up mise
+      - name: set up mise and the pinned tools
         uses: ./.github/actions/setup-mise
-      - env:
-          GITHUB_TOKEN: ${{ github.token }}
-        name: check the lock of the root
-        run: mise lock --check
-      - env:
-          GITHUB_TOKEN: ${{ github.token }}
-        name: check the lock of tools/checks
-        run: tools/checks/scripts/lock --check
-      - env:
-          GITHUB_TOKEN: ${{ github.token }}
-        name: check the lock of tools/commits
-        run: tools/commits/scripts/lock --check
-      - env:
-          GITHUB_TOKEN: ${{ github.token }}
-        name: check the lock of tools/monad-yamlfmt
-        run: tools/monad-yamlfmt/scripts/lock --check
       - name: set up nix
         uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877  # v32.1.0
         with:
           enable_kvm: false
           set_as_trusted_user: false
-      - name: check the lock of monados
-        run: monados/scripts/lock --check
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        name: check every lock of the repository
+        run: task lock:check
     timeout-minutes: 15
   test:
     name: Test
@@ -130,10 +92,8 @@ jobs:
           persist-credentials: false
       - name: Set up mise and the pinned tools
         uses: ./.github/actions/setup-mise
-        with:
-          modules: tools/monad-yamlfmt
       - name: Run the tests of monad-yamlfmt
-        run: tools/monad-yamlfmt/scripts/test
+        run: task test
     timeout-minutes: 15
 name: CI
 "on":

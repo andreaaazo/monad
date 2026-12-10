@@ -22,6 +22,7 @@ tasks:
     desc: Annotate SPDX license on the whole repo
   bootstrap:
     cmds:
+      - "{{.SCRIPTS}}/bootstrap"
       - task: checks:bootstrap
       - task: monad-yamlfmt:bootstrap
       - task: commits:bootstrap
@@ -51,8 +52,13 @@ tasks:
       - task: checks:lint
       - task: monad-yamlfmt:lint
     desc: Lint the whole repo
+  lint:commits:
+    cmds:
+      - task: commits:lint
+    desc: Lint the commit messages of the whole history
   lock:
     cmds:
+      - "{{.SCRIPTS}}/lock"
       - task: checks:lock
       - task: monad-yamlfmt:lock
       - task: commits:lock
@@ -60,6 +66,7 @@ tasks:
     desc: Lock the dependencies of the whole repo
   lock:check:
     cmds:
+      - "{{.SCRIPTS}}/lock --check"
       - task: checks:lock:check
       - task: monad-yamlfmt:lock:check
       - task: commits:lock:check
@@ -79,11 +86,13 @@ tasks:
   verify:
     cmds:
       - task: check
-      - task: commits:lint
+      - task: lint:commits
       - task: lock:check
       - task: test
     desc: >-
       Run checks, commit message lint, lockfile checks and tests on the whole
       repo
+vars:
+  SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"
 ...

@@ -1,0 +1,215 @@
+#!/usr/bin/env bash
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'lock: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'lock: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CANTCREAT=73
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+check_only=false
+work_dir=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+cleanup() {
+  if [[ -n ${work_dir} ]]; then
+    rm -rf -- "${work_dir}"
+  fi
+}
+
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] [--check]
+
+Bring the mise lock of the root of the repository in line with its
+mise.toml, with mise lock: mise.lock and, for pypi tools, their dependency
+locks in .mise/locks. These lock the tools that every module inherits; the
+lock of each module is left to its own lock script. The versions pinned in
+mise.toml are never changed.
+
+mise lock only warns when it cannot complete an entry, such as a version
+that does not exist: installing from the lock is what fails then.
+
+It works from anywhere: the root is the directory above this script. It
+needs the network.
+
+Options:
+  --check     Change nothing: write the lock in a temporary copy and show
+              how it differs from the one of the root.
+  -h, --help  Show this help and exit.
+
+Examples:
+  scripts/lock
+  scripts/lock --check
+
+Exit status is mise lock's own. With --check it is 0 when the lock is in
+line with mise.toml and 1 when it is not.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --check)
+        check_only=true
+        shift
+        ;;
+
+      --)
+        shift
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        usage_error "unexpected argument: ${1}"
+        ;;
+    esac
+  done
+
+  if (($# > 0)); then
+    usage_error "unexpected argument: ${1}"
+  fi
+}
+
+copy_lock() {
+  local -r root_dir=${1}
+  local -r copy_dir=${2}
+
+  mkdir -p -- "${copy_dir}/.mise/locks"
+  cp -- "${root_dir}/mise.toml" "${copy_dir}/mise.toml"
+
+  if [[ -f ${root_dir}/mise.lock ]]; then
+    cp -- "${root_dir}/mise.lock" "${copy_dir}/mise.lock"
+  fi
+
+  if [[ -d ${root_dir}/.mise/locks ]]; then
+    cp -R -- "${root_dir}/.mise/locks/." "${copy_dir}/.mise/locks"
+  fi
+}
+
+main() {
+  parse_arguments "$@"
+  readonly check_only
+
+  local source_path script_dir root_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  root_dir=$(cd -- "${script_dir}/.." && pwd -P)
+  readonly script_dir root_dir
+
+  [[ -f ${root_dir}/mise.toml && -r ${root_dir}/mise.toml ]] \
+    || die "${EX_CONFIG}" "readable mise configuration not found: ${root_dir}/mise.toml"
+
+  local mise_bin
+  mise_bin=$(type -P mise) \
+    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
+  readonly mise_bin
+
+  export MISE_IGNORED_CONFIG_PATHS="${XDG_CONFIG_HOME:-${HOME}/.config}/mise:/etc/mise"
+
+  if [[ ${check_only} != true ]]; then
+    exec "${mise_bin}" -C "${root_dir}" lock
+  fi
+
+  local diff_bin
+  diff_bin=$(type -P diff) \
+    || die "${EX_UNAVAILABLE}" 'diff executable not found in PATH'
+  readonly diff_bin
+
+  work_dir=$(mktemp -d) \
+    || die "${EX_CANTCREAT}" 'cannot create a temporary directory'
+  readonly work_dir
+
+  copy_lock "${root_dir}" "${work_dir}/current"
+  copy_lock "${root_dir}" "${work_dir}/regenerated"
+
+  local -r trusted=${MISE_TRUSTED_CONFIG_PATHS:+${MISE_TRUSTED_CONFIG_PATHS}:}${work_dir}
+  local lock_output
+  lock_output=$(
+    MISE_TRUSTED_CONFIG_PATHS="${trusted}" \
+      "${mise_bin}" -C "${work_dir}/regenerated" lock 2>&1
+  ) || {
+    printf '%s\n' "${lock_output}" >&2
+    die "${EX_UNAVAILABLE}" "mise cannot lock the tools of: ${root_dir}"
+  }
+
+  cd -- "${work_dir}"
+
+  local diff_status=0
+  "${diff_bin}" -r -u -N current regenerated || diff_status=$?
+  readonly diff_status
+
+  if ((diff_status == 1)); then
+    printf '%s: the lock of %s is not in line with its mise.toml\n' \
+      "${PROGRAM_NAME}" "${root_dir}" >&2
+  fi
+
+  if ((diff_status != 0)); then
+    exit "${diff_status}"
+  fi
+}
+
+main "$@"
