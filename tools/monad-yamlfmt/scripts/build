@@ -55,22 +55,13 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help]
 
-Build bin/monad-yamlfmt with the Go version pinned by this module's mise
-configuration. The binary is static (CGO_ENABLED=0) and carries neither the
-paths of the machine that built it nor the state of Git, with the flags
-fixed in this script: ${GO_BUILD_FLAGS[*]}. The same code always gives the
-same binary. Any previous binary is removed first, so a failed build leaves
-none behind.
-
-It works from anywhere: the module is the directory above this script.
+Build bin/monad-yamlfmt, a static and reproducible binary, with the pinned
+Go.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  tools/monad-yamlfmt/scripts/build
-
-Exit status is go build's own: 0 on success, 1 when the build fails.
+Exit status: 0 on success, 1 when the build fails.
 EOF
 }
 

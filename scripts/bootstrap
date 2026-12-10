@@ -46,23 +46,14 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help]
 
-Install every tool pinned in the root mise configuration of the
-repository, which every module inherits, using only the versions recorded
-in its lock. Tools from the caller's user and system mise configuration
-are ignored. Task is one of them, so run this first on a new machine; the
-tools of each module are installed by the bootstrap script of the module.
-
-It works from anywhere: the root is the directory above this script. It
-needs the network.
+Install the tools pinned in the root mise configuration, Task among them,
+as recorded in its lock. Run it first on a new machine. The caller's own
+mise configuration is ignored.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  scripts/bootstrap
-
-Exit status is mise install's own: 0 when every tool is installed, 1 when
-one cannot be.
+Exit status: 0 when every tool is installed, 1 when one cannot be.
 EOF
 }
 

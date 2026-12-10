@@ -50,32 +50,13 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] [--check] DIRECTORY
 
-Format in place every C++ file of the module in DIRECTORY with the
-clang-format version pinned by the mise configuration of tools/checks,
-using tools/checks/config/cpp/clang-format.yml as the only clang-format
-configuration. .clang-format files are never read.
-
-A C++ file is a file under DIRECTORY, tracked or untracked but not ignored
-by Git, that ends in .cc, .cpp, .cxx, .ccm, .cppm, .cxxm, .ixx, .h, .hh,
-.hpp, .hxx, .inl, .ipp or .tpp.
-
-DIRECTORY must be inside a Git work tree. clang-format runs there and
-reports paths relative to it.
-
-Arguments:
-  DIRECTORY   Root of the C++ module to format.
+Format the C++ files of the module in DIRECTORY with clang-format.
 
 Options:
-  --check     Change nothing: report every place that is not formatted.
+  --check     Report every unformatted place, change nothing.
   -h, --help  Show this help and exit.
 
-Examples:
-  tools/checks/scripts/cpp/fmt path/to/module
-  tools/checks/scripts/cpp/fmt --check path/to/module
-
-Exit status is clang-format's own: 0 on success, 1 when --check finds a
-file that is not formatted. A file that cannot be parsed is reported by
-lint, not here.
+Exit status: 0 on success, 1 when --check finds an unformatted file.
 EOF
 }
 

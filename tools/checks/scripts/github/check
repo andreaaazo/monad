@@ -46,24 +46,14 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
-Check every GitHub Actions file in DIRECTORY with the lint (lint) from
-this script's own folder. There is no formatting step: these files are
-YAML, and yaml/check already checks their formatting.
-
-Run it from inside the Git work tree. Paths are resolved from the current
-directory and reported relative to it.
-
-Arguments:
-  DIRECTORY   Directory to check.
+Lint (lint) the GitHub Actions files in DIRECTORY. Their formatting is
+checked by yaml/check.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  tools/checks/scripts/github/check .
-
-Exit status is the lint's own: 0 when it passes and 1 when it finds
-issues. When it cannot run at all, its status (64 or higher) is returned.
+Exit status: 0 when the lint passes, 1 when it finds issues, 64 or higher
+when it cannot run.
 EOF
 }
 

@@ -66,34 +66,16 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
-Install mise ${RELEASE_TAG#v} as DIRECTORY/mise, on machines that start
-empty: CI runners and container builds. Developers install mise
-themselves, with their package manager.
-
-The file is ${RELEASE_ASSET}, a static build with no
-dependency on the Linux distribution, from the mise release on GitHub.
-Its version and sha256 are fixed in this script, and a file whose sha256
-does not match is never installed. Only Linux on x86_64 is supported: it
-is the only platform the mise locks of this repository cover.
-
-When DIRECTORY/mise is already that file, with the pinned sha256, it is
-left as it is and nothing is downloaded: a binary restored from a cache
-is checked the same way. Any other DIRECTORY/mise is replaced in a single
-rename, so a failed install leaves it as it was. It works from anywhere.
-It needs the network only to download.
-
-Arguments:
-  DIRECTORY   Existing directory to install mise into.
+Install mise ${RELEASE_TAG#v} as DIRECTORY/mise on machines that start empty,
+such as CI runners, after checking its pinned sha256. A matching
+DIRECTORY/mise is left as it is.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  scripts/ci/install-mise /usr/local/bin
-
-Exit status is 0 when mise is installed, 65 when the download does not
-match the pinned sha256, 69 when the platform is not supported or the
-download fails, and 73 when DIRECTORY cannot be written.
+Exit status: 0 when mise is installed, 65 when the sha256 does not match,
+69 when the platform is not supported or the download fails, 73 when
+DIRECTORY cannot be written.
 EOF
 }
 

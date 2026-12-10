@@ -62,22 +62,14 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help]
 
-List the inputs of flake.lock that have a newer revision, with the one
-each could move to: nix flake update runs on a temporary copy of flake.nix
-and flake.lock, and what it would change is shown. Nothing is changed: to
-take the newer revisions, run update.
-
-It works from anywhere: the module is the directory above this script. It
-needs the network.
+List the inputs of flake.lock that have a newer revision. Nothing changes:
+run update to move them.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  monados/scripts/outdated
-
-Exit status is 0 whether or not a newer revision exists, and
-${EX_UNAVAILABLE} when Nix cannot reach the inputs.
+Exit status: 0 whether or not a newer revision exists, ${EX_UNAVAILABLE} when Nix cannot
+reach the inputs.
 EOF
 }
 
@@ -166,7 +158,6 @@ main() {
 
   local line
   while IFS= read -r line; do
-    # Nix names the temporary copy it updates: not the module's lock.
     if [[ ${line} != 'warning: updating lock file '* ]]; then
       printf '%s\n' "${line}"
     fi

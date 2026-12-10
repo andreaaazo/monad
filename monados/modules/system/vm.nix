@@ -7,10 +7,9 @@
     virtualisation = {
       memorySize = 4096;
       cores = 4;
-      diskImage = null; # root on tmpfs: every boot starts clean
+      diskImage = null;
     };
 
-    # Log straight in, no password stored anywhere.
     services.getty.autologinUser = "root";
   };
 }

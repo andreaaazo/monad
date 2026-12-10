@@ -67,10 +67,6 @@ name: Renovate
     - cron: 0 */4 * * *
       timezone: Europe/Zurich
   workflow_dispatch: null
-  # Run again as soon as CI finishes on a branch that monad-deps pushed, so
-  # Renovate merges the pull request then rather than at its next scheduled run:
-  # GitHub's own auto-merge waits for the code owner review that only monad-deps
-  # bypasses. Nothing of the triggering run is used: Renovate runs from main.
   workflow_run:  # zizmor: ignore[dangerous-triggers]
     branches:
       - renovate/**

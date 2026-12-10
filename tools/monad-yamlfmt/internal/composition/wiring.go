@@ -148,7 +148,6 @@ func buildStages(
 		),
 	)
 
-	// This stage must follow structural normalization, which removes end markers.
 	stages = appendStage(
 		stages,
 		configuration.Rules.Custom.DocumentEnd,

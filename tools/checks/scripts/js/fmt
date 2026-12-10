@@ -50,33 +50,14 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] [--check] DIRECTORY
 
-Format in place every JavaScript and TypeScript file in DIRECTORY with the
-Biome version pinned by this module's mise configuration, using this
-module's config/js/biome.json as the only Biome configuration. That
-configuration turns EditorConfig files off.
-
-A JavaScript or TypeScript file is a file under DIRECTORY, tracked or
-untracked but not ignored by Git, that ends in .js, .mjs, .cjs, .jsx,
-.ts, .mts, .cts or .tsx.
-
-Run it from inside the Git work tree. Paths are resolved from the current
-directory. Biome reports files below it relative to it, and files above it
-with their absolute path.
-
-Arguments:
-  DIRECTORY   Directory to format.
+Format the JavaScript and TypeScript files in DIRECTORY with Biome.
 
 Options:
-  --check     Change nothing: print the diff of every file that is not
-              formatted.
+  --check     Print the diff of every unformatted file, change nothing.
   -h, --help  Show this help and exit.
 
-Examples:
-  tools/checks/scripts/js/fmt .
-  tools/checks/scripts/js/fmt --check .
-
-Exit status is Biome's own: 0 on success, 1 when --check finds a file
-that is not formatted or when a file cannot be parsed.
+Exit status: 0 on success, 1 when --check finds an unformatted file or a
+file cannot be parsed.
 EOF
 }
 

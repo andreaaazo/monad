@@ -49,27 +49,15 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
-Lint the Go module in DIRECTORY with the golangci-lint version pinned by
-the mise configuration of tools/checks, using
-tools/checks/config/go/golangci.yml as the only golangci-lint configuration,
-then run go mod tidy -diff, which fails when go.mod or go.sum differ from
-what the code needs. Both always run, so one pass reports every problem.
-
-DIRECTORY must be the root of a Go module: the directory with its go.mod.
-golangci-lint runs there, with the Go version that the module's own mise
-configuration pins, and reports paths relative to it.
-
-Arguments:
-  DIRECTORY   Root of the Go module to analyze.
+Lint the Go module in DIRECTORY, the directory with its go.mod, with
+golangci-lint, then check go.mod and go.sum with go mod tidy -diff. Both
+always run.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  tools/checks/scripts/go/lint tools/monad-yamlfmt
-
-Exit status is 0 when both are clean. Otherwise it is the higher of their
-own statuses.
+Exit status: 0 when both are clean, otherwise the higher of their
+statuses.
 EOF
 }
 

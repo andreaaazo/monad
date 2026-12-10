@@ -5,9 +5,7 @@
 import process from "node:process";
 
 export default {
-  // Git-generated messages can be ignored in history. PR titles must follow the rules.
   defaultIgnores: process.env.MONAD_LINT_PR_TITLE !== "1",
-  // Custom plugin to enforce that the subject does not end with punctuation
   plugins: [
     {
       rules: {
@@ -15,7 +13,6 @@ export default {
           const { subject } = parsed;
           if (!subject) return [true];
 
-          // GitHub appends the PR number to squash commit headers.
           const endsWithPunctuation = /[.,;:!?](?: \(#[0-9]+\))?$/u.test(
             subject,
           );

@@ -49,31 +49,14 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
-Lint every C++ source file of the module in DIRECTORY with the clang-tidy
-version pinned by the mise configuration of tools/checks, using
-tools/checks/config/cpp/clang-tidy.yml as the only clang-tidy
-configuration. .clang-tidy files are never read.
-
-A C++ source file is a file under DIRECTORY, tracked or untracked but not
-ignored by Git, that ends in .cc, .cpp, .cxx, .ccm, .cppm, .cxxm or .ixx.
-Headers are analyzed through the source files that include them.
-
-DIRECTORY must be the root of a C++ module: the directory with its
-compile_commands.json, the compilation database that the module's build
-generates, with an entry for every source file. clang-tidy runs there, in
-the environment that the module's own mise configuration defines.
-
-Arguments:
-  DIRECTORY   Root of the C++ module to analyze.
+Lint the C++ source files of the module in DIRECTORY, the directory with
+its compile_commands.json, with clang-tidy.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  tools/checks/scripts/cpp/lint path/to/module
-
-Exit status is clang-tidy's own: 0 when every file is clean, 1 when it
-reports an issue or cannot compile a file.
+Exit status: 0 when every file is clean, 1 when clang-tidy reports an
+issue or cannot compile a file.
 EOF
 }
 

@@ -47,27 +47,15 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] --formatter PATH DIRECTORY
 
-Check every YAML file in DIRECTORY: first the formatting (fmt --check)
-with the formatter at PATH, then the lint (lint), both from this script's
-own folder. Issues found by the first never skip the second, so one run
-reports every problem.
-
-Run it from inside the Git work tree. Paths are resolved from the current
-directory and reported relative to it.
-
-Arguments:
-  DIRECTORY         Directory to check.
+Check the formatting (fmt --check, with the formatter at PATH) and the
+lint (lint) of the YAML files in DIRECTORY. Both always run.
 
 Options:
-  --formatter PATH  Executable formatter to use. Required.
+  --formatter PATH  Formatter executable. Required.
   -h, --help        Show this help and exit.
 
-Example:
-  tools/checks/scripts/yaml/check \\
-    --formatter tools/monad-yamlfmt/bin/monad-yamlfmt .
-
-Exit status is 0 when both pass and 1 when either finds issues. When a
-step cannot run at all, its own status (2 or higher) is returned at once.
+Exit status: 0 when both pass, 1 when either finds issues, 2 or higher
+when one cannot run.
 EOF
 }
 

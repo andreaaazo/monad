@@ -46,22 +46,14 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help]
 
-Install every tool pinned in this module's mise configuration and in the
-root one of the repository, using only the versions recorded in their
-locks. Tools from the caller's user and system mise configuration are
-ignored.
-
-It works from anywhere: the module is the directory above this script. It
-needs the network.
+Install the tools pinned in this module's mise configuration and in the
+root one, as recorded in their locks. The caller's own mise configuration
+is ignored.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  tools/commits/scripts/bootstrap
-
-Exit status is mise install's own: 0 when every tool is installed, 1 when
-one cannot be.
+Exit status: 0 when every tool is installed, 1 when one cannot be.
 EOF
 }
 

@@ -46,24 +46,14 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
-Check the Go module in DIRECTORY: first the formatting (fmt --check), then
-the lint (lint), both from this script's own folder. Issues found by the
-first never skip the second, so one run reports every problem.
-
-DIRECTORY must be the root of a Go module: the directory with its go.mod.
-Paths are reported relative to it.
-
-Arguments:
-  DIRECTORY   Root of the Go module to check.
+Check the formatting (fmt --check) and the lint (lint) of the Go module in
+DIRECTORY, the directory with its go.mod. Both always run.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  tools/checks/scripts/go/check tools/monad-yamlfmt
-
-Exit status is 0 when both pass and 1 when either finds issues. When a
-step cannot run at all, its own status (64 or higher) is returned at once.
+Exit status: 0 when both pass, 1 when either finds issues, 64 or higher
+when one cannot run.
 EOF
 }
 

@@ -51,31 +51,15 @@ usage() {
 Usage: ${PROGRAM_NAME} [-h | --help] [--stdin] DIRECTORY
 
 Lint the message of every commit in the history of the project in
-DIRECTORY with the commitlint version pinned by this module's mise
-configuration, using this module's config/commitlint.config.mjs as the
-only commitlint configuration. Warnings count as failures.
-
-With --stdin, lint the single message read from standard input instead:
-the title of a pull request, for example. The history is not read.
-
-Without --stdin, DIRECTORY must be inside a Git work tree that holds the
-complete history of the commit checked out. A shallow clone is refused,
-because the commits it lacks would pass unseen.
-
-Arguments:
-  DIRECTORY   Directory of the project to check.
+DIRECTORY with commitlint. Warnings count as failures, and a shallow clone
+is refused.
 
 Options:
-  --stdin     Lint the message read from standard input.
+  --stdin     Lint one message read from standard input instead.
   -h, --help  Show this help and exit.
 
-Examples:
-  tools/commits/scripts/lint .
-  printf '%s\n' 'feat(checks): lint commits' \\
-    | tools/commits/scripts/lint --stdin .
-
-Exit status is commitlint's own: 0 when every message is valid, 2 when it
-reports only warnings, 3 when it reports an error.
+Exit status: 0 when every message is valid, 2 on warnings only, 3 on an
+error.
 EOF
 }
 
