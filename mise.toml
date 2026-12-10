@@ -15,6 +15,10 @@ lockfile_platforms = ["linux-x64"]
 [tool_config]
 locked = true
 
+# Tools every module inherits. Task runs the Taskfile.yml of each module.
+[tools]
+task = "3.55.0"
+
 [monorepo]
 config_roots = [
   "tools/checks",

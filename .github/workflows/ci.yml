@@ -98,6 +98,10 @@ jobs:
         uses: ./.github/actions/setup-mise
       - env:
           GITHUB_TOKEN: ${{ github.token }}
+        name: check the lock of the root
+        run: mise lock --check
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
         name: check the lock of tools/checks
         run: tools/checks/scripts/lock --check
       - env:
