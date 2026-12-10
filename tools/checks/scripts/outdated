@@ -47,24 +47,13 @@ usage() {
 Usage: ${PROGRAM_NAME} [-h | --help]
 
 List the tools pinned in this module's mise configuration that have a
-newer release, with the version each could move to. Nothing is changed: to
-take a newer version, edit its pin in mise.toml and run lock.
-
-The installed version is what gets compared, so install the tools with
-bootstrap first: a tool that is not installed is listed as missing. Tools
-from the caller's user and system mise configuration are ignored.
-
-It works from anywhere: the module is the directory above this script. It
-needs the network.
+newer release. Nothing changes: to move, edit the pin in mise.toml and run
+lock. Install the tools with bootstrap first.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  tools/checks/scripts/outdated
-
-Exit status is mise outdated's own: 0 whether or not a newer release
-exists.
+Exit status: 0 whether or not a newer release exists.
 EOF
 }
 

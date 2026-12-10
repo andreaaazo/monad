@@ -49,28 +49,13 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
-Lint every YAML file in DIRECTORY with the yamllint version pinned by this
-module's mise configuration, using this module's config/yaml/yamllint.yml
-as the only yamllint configuration.
-
-A YAML file is a file under DIRECTORY, tracked or untracked but not ignored
-by Git, that ends in .yml or .yaml, except those mise generates under
-.mise/locks/.
-
-Run it from inside the Git work tree. Paths are resolved from the current
-directory and reported relative to it, as if yamllint were run directly.
-
-Arguments:
-  DIRECTORY   Directory to analyze.
+Lint the YAML files in DIRECTORY with yamllint.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  tools/checks/scripts/yaml/lint .
-
-Exit status is yamllint's own: 0 when every file is clean, 1 when it
-reports an error, 2 when it reports only warnings.
+Exit status: 0 when every file is clean, 1 on an error, 2 on warnings
+only.
 EOF
 }
 

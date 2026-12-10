@@ -50,30 +50,14 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] [--check] DIRECTORY
 
-Format in place every Go file of the module in DIRECTORY with the
-golangci-lint version pinned by the mise configuration of tools/checks,
-using tools/checks/config/go/golangci.yml as the only golangci-lint
-configuration.
-
-DIRECTORY must be the root of a Go module: the directory with its go.mod.
-golangci-lint runs there, with the Go version that the module's own mise
-configuration pins, and reports paths relative to it.
-
-Arguments:
-  DIRECTORY   Root of the Go module to format.
+Format the Go module in DIRECTORY, the directory with its go.mod, with
+golangci-lint.
 
 Options:
-  --check     Change nothing: print the diff of every file that is not
-              formatted.
+  --check     Print the diff of every unformatted file, change nothing.
   -h, --help  Show this help and exit.
 
-Examples:
-  tools/checks/scripts/go/fmt tools/monad-yamlfmt
-  tools/checks/scripts/go/fmt --check tools/monad-yamlfmt
-
-Exit status is golangci-lint's own: 0 on success, 1 when --check finds a
-file that is not formatted. A file that cannot be parsed is reported by
-lint, not here.
+Exit status: 0 on success, 1 when --check finds an unformatted file.
 EOF
 }
 

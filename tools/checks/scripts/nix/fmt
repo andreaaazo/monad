@@ -56,30 +56,14 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] [--check] DIRECTORY
 
-Format in place every Nix file in DIRECTORY with the nixfmt version pinned
-by this module's mise configuration. The formatting rules are fixed in this
-script: ${NIXFMT_RULES[*]}.
-
-A Nix file is a file under DIRECTORY, tracked or untracked but not ignored
-by Git, that ends in .nix.
-
-Run it from inside the Git work tree. Paths are resolved from the current
-directory and reported relative to it, as if nixfmt were run directly.
-
-Arguments:
-  DIRECTORY   Directory to format.
+Format the Nix files in DIRECTORY with nixfmt.
 
 Options:
-  --check     Change nothing: print the name of every file that is not
-              formatted. nixfmt shows no diff.
+  --check     Print the name of every unformatted file, change nothing.
   -h, --help  Show this help and exit.
 
-Examples:
-  tools/checks/scripts/nix/fmt .
-  tools/checks/scripts/nix/fmt --check .
-
-Exit status is nixfmt's own: 0 on success, 1 when --check finds a file
-that is not formatted or when a file cannot be parsed.
+Exit status: 0 on success, 1 when --check finds an unformatted file or a
+file cannot be parsed.
 EOF
 }
 

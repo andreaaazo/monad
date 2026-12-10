@@ -49,29 +49,14 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
-Lint every TOML file in DIRECTORY with the Tombi version pinned by this
-module's mise configuration, using this module's config/toml/tombi.toml as
-the only Tombi configuration. Besides its own rules, Tombi validates each
-file against the latest schema the SchemaStore catalog has for it, such as
-mise's for mise.toml, downloaded and cached by Tombi.
-
-A TOML file is a file under DIRECTORY, tracked or untracked but not ignored
-by Git, that ends in .toml, except those mise generates under .mise/locks/.
-
-Tombi looks for its configuration only in the directory it runs from, so it
-runs from config/toml and reports every file with its absolute path.
-
-Arguments:
-  DIRECTORY   Directory to analyze.
+Lint the TOML files in DIRECTORY with Tombi, which also validates them
+against their SchemaStore schema.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  tools/checks/scripts/toml/lint .
-
-Exit status is Tombi's own: 0 when every file is clean, 1 when it reports
-an error or a warning, including a schema it could not fetch.
+Exit status: 0 when every file is clean, 1 when Tombi reports an error or
+a warning, including a schema it cannot fetch.
 EOF
 }
 

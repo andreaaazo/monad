@@ -54,30 +54,13 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
-Lint every Nix file in DIRECTORY with the deadnix and statix versions pinned
-by this module's mise configuration. deadnix reports unused code, with the
-rules fixed in this script: ${DEADNIX_RULES[*]}. statix reports
-anti-patterns, using this module's config/nix/statix.toml as the only statix
-configuration.
-
-A Nix file is a file under DIRECTORY, tracked or untracked but not ignored
-by Git, that ends in .nix.
-
-Run it from inside the Git work tree. Paths are resolved from the current
-directory and reported relative to it, as if the tools were run directly.
-
-Arguments:
-  DIRECTORY   Directory to analyze.
+Lint the Nix files in DIRECTORY with deadnix and statix. Both always run.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  tools/checks/scripts/nix/lint .
-
-Both tools always run, so one pass reports every problem. Exit status is 0
-when both are clean and 1 when either reports an issue. When a tool cannot
-run at all, its own status is returned at once.
+Exit status: 0 when both are clean, 1 when either reports an issue. When
+one cannot run, its own status is returned at once.
 EOF
 }
 

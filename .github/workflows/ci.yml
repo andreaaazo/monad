@@ -14,13 +14,13 @@ jobs:
     name: Checks
     runs-on: ubuntu-26.04
     steps:
-      - name: check out the repository
+      - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: set up mise and the pinned tools
+      - name: Set up mise and the pinned tools
         uses: ./.github/actions/setup-mise
-      - name: run every check of the repository
+      - name: Run every check of the repository
         run: task check
     timeout-minutes: 30
   commits:
@@ -70,16 +70,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: set up mise and the pinned tools
+      - name: Set up mise and the pinned tools
         uses: ./.github/actions/setup-mise
-      - name: set up nix
+      - name: Set up nix
         uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877  # v32.1.0
         with:
           enable_kvm: false
           set_as_trusted_user: false
       - env:
           GITHUB_TOKEN: ${{ github.token }}
-        name: check every lock of the repository
+        name: Check every lock of the repository
         run: task lock:check
     timeout-minutes: 15
   test:

@@ -45,19 +45,13 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help]
 
-Print the part of a CI cache key that names the tools CI installs: the
-sha256 of every file that decides which tools are installed. These are
-scripts/ci/install-mise and every mise.toml, mise.lock and dependency
-lock in .mise/locks that Git tracks, at the root and in every module.
-The key changes when one of these files changes, and only then.
-
-It works from anywhere: the repository is the one two directories above
-this script.
+Print the CI cache key of the tools: the sha256 of scripts/ci/install-mise
+and of every mise.toml, mise.lock and dependency lock that Git tracks.
 
 Options:
   -h, --help  Show this help and exit.
 
-Exit status is 0 when the key is printed and 64 on a usage error.
+Exit status: 0 when the key is printed, 64 on a usage error.
 EOF
 }
 

@@ -49,29 +49,13 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
-Lint every JavaScript and TypeScript file in DIRECTORY with the Biome
-version pinned by this module's mise configuration, using this module's
-config/js/biome.json as the only Biome configuration.
-
-A JavaScript or TypeScript file is a file under DIRECTORY, tracked or
-untracked but not ignored by Git, that ends in .js, .mjs, .cjs, .jsx,
-.ts, .mts, .cts or .tsx.
-
-Run it from inside the Git work tree. Paths are resolved from the current
-directory. Biome reports files below it relative to it, and files above it
-with their absolute path.
-
-Arguments:
-  DIRECTORY   Directory to analyze.
+Lint the JavaScript and TypeScript files in DIRECTORY with Biome.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  tools/checks/scripts/js/lint .
-
-Exit status is Biome's own: 0 when every file is clean, 1 when it reports
-an error or a warning.
+Exit status: 0 when every file is clean, 1 when Biome reports an error or
+a warning.
 EOF
 }
 

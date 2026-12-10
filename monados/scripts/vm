@@ -49,28 +49,14 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] HOST
 
-Build the NixOS VM of HOST with Nix and start it in a QEMU window. The VM
-runs the host's own configuration, shaped by virtualisation.vmVariant: it
-never changes the host itself, and every boot starts clean. Closing the
+Build the NixOS VM of HOST, as named in hosts/, and start it in a QEMU
+window. The host never changes and every boot starts clean; closing the
 window stops the VM.
-
-The module is read as a path, so a host not yet added to git is seen too.
-Its flake.lock is used as it is and never changed: Nix fails if flake.nix
-needs an input the lock does not have.
-
-It works from anywhere: the module is the directory above this script.
-The first run downloads the system, so it needs the network.
-
-Arguments:
-  HOST        Host to start, as named in hosts/.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  monados/scripts/vm vader
-
-Exit status is nix run's own: the VM's when it stops.
+Exit status is the VM's, when it stops.
 EOF
 }
 

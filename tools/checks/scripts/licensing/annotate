@@ -53,31 +53,14 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
-Add the project's copyright and licensing header, with the REUSE version
-pinned by this module's mise configuration, to every file under DIRECTORY
-that has no REUSE information yet. The header is fixed in this script:
-${REUSE_HEADER[*]}.
-
-A file is any file under DIRECTORY, tracked or untracked but not ignored by
-Git, except LICENSES/, REUSE.toml and .license files. Files that already
-carry REUSE information, or that a REUSE.toml already covers, are left as
-they are. Files that cannot hold a comment, such as images or JSON, and
-files of a type REUSE does not know get a .license file next to them
-instead: cover them in REUSE.toml first if you do not want that.
-
-DIRECTORY can be any directory of the project. REUSE runs from the project
-root, the top of DIRECTORY's Git work tree, and reports paths relative to it.
-
-Arguments:
-  DIRECTORY   Directory whose files to annotate.
+Add the copyright and licensing header of the project, with REUSE, to
+every file under DIRECTORY that has none. A file that cannot hold a
+comment gets a .license file next to it.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  tools/checks/scripts/licensing/annotate .
-
-Exit status is REUSE's own: 0 on success, 1 when a file cannot be annotated.
+Exit status: 0 on success, 1 when a file cannot be annotated.
 EOF
 }
 

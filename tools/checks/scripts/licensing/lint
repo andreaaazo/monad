@@ -48,27 +48,14 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
-Check, with the REUSE version pinned by this module's mise configuration,
-that every file of the project rooted at DIRECTORY has copyright and
-licensing information, and that LICENSES/ holds exactly the licenses used.
-
-DIRECTORY must be the project root: the top of its Git work tree, where
-LICENSES/ and REUSE.toml live. REUSE always checks the whole project and
-finds the files itself, skipping those that Git ignores.
-
-Problems are reported one per line, with paths relative to DIRECTORY.
-
-Arguments:
-  DIRECTORY   Root of the project to check.
+Check with REUSE that every file of the project rooted at DIRECTORY has
+copyright and licensing information, and that LICENSES/ holds exactly the
+licenses used.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  tools/checks/scripts/licensing/lint .
-
-Exit status is REUSE's own: 0 when the project is compliant, 1 when it is
-not.
+Exit status: 0 when the project is compliant, 1 when it is not.
 EOF
 }
 

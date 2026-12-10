@@ -32,8 +32,6 @@ readonly PROGRAM_NAME=${0##*/}
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
-# The names of the inputs locked in the lock file named by LOCK_FILE, one per
-# line. The path comes from the environment, never spliced into the code.
 readonly LOCKED_INPUTS_EXPR='builtins.concatStringsSep "\n" (builtins.attrNames
   (builtins.fromJSON (builtins.readFile (builtins.getEnv "LOCK_FILE"))).nodes.root.inputs)'
 
@@ -55,26 +53,11 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] [INPUT...]
 
-Move the inputs of flake.lock to their newest revision, with nix flake
-update: every input, or only each INPUT named. flake.nix is never changed:
-it says what each input follows, flake.lock pins the revision.
-
-Nix only warns about a name that is not an input, so the names are checked
-against flake.lock first: an input declared in flake.nix but not locked yet
-needs lock first.
-
-It works from anywhere: the module is the directory above this script. It
-needs the network.
-
-Arguments:
-  INPUT       Input to update, as named in flake.nix. All when none.
+Move every input of flake.lock, or only each INPUT named, to its newest
+revision. flake.nix never changes.
 
 Options:
   -h, --help  Show this help and exit.
-
-Examples:
-  monados/scripts/update
-  monados/scripts/update nixpkgs
 
 Exit status is nix flake update's own.
 EOF

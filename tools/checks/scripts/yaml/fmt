@@ -51,38 +51,16 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] [--check] --formatter PATH DIRECTORY
 
-Format in place every YAML file in DIRECTORY with the formatter at PATH,
-using this module's config/yaml/monad-yamlfmt.yml as its only
-configuration, and list the files it changes.
-
-The formatter is any executable that accepts --config FILE, --check and
-the files to format, such as the binary built by tools/monad-yamlfmt.
-
-A YAML file is a file under DIRECTORY, tracked or untracked but not ignored
-by Git, that ends in .yml or .yaml, except those mise generates under
-.mise/locks/.
-
-Run it from inside the Git work tree. Paths are resolved from the current
-directory and reported relative to it, as if the formatter were run
-directly.
-
-Arguments:
-  DIRECTORY             Directory to format.
+Format the YAML files in DIRECTORY with the formatter at PATH, such as
+tools/monad-yamlfmt, and list the files it changes.
 
 Options:
-  --formatter PATH      Executable formatter to use. Required.
-  --check               Change nothing: list every file that is not
-                        formatted.
-  -h, --help            Show this help and exit.
+  --formatter PATH  Formatter executable. Required.
+  --check           List every unformatted file, change nothing.
+  -h, --help        Show this help and exit.
 
-Examples:
-  tools/checks/scripts/yaml/fmt \\
-    --formatter tools/monad-yamlfmt/bin/monad-yamlfmt .
-  tools/checks/scripts/yaml/fmt --check \\
-    --formatter tools/monad-yamlfmt/bin/monad-yamlfmt .
-
-Exit status is the formatter's own: 0 on success, 1 when --check finds a
-file that is not formatted, 2 when the formatter fails.
+Exit status: 0 on success, 1 when --check finds an unformatted file, 2
+when the formatter fails.
 EOF
 }
 

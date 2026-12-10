@@ -51,20 +51,13 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help]
 
-Run every test of this module with the Go version pinned by this module's
-mise configuration, with the flags fixed in this script:
-${GO_TEST_FLAGS[*]}. Tests always run, never from the cache, and in a
-random order.
-
-It works from anywhere: the module is the directory above this script.
+Run every test of this module with the pinned Go, never from the cache and
+in a random order.
 
 Options:
   -h, --help  Show this help and exit.
 
-Example:
-  tools/monad-yamlfmt/scripts/test
-
-Exit status is go test's own: 0 when every test passes, 1 otherwise.
+Exit status: 0 when every test passes, 1 otherwise.
 EOF
 }
 

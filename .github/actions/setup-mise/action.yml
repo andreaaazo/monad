@@ -2,9 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Andrea Zorzi
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
-description: >-
-  Install mise and the tools pinned at the root and by every module, restoring
-  them from the cache while their locks do not change
+description: Install mise and every pinned tool, cached until their locks change
 name: Set up mise
 runs:
   steps:
