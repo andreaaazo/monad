@@ -4,6 +4,31 @@ SPDX-FileCopyrightText: 2026 Andrea Zorzi
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
+> [!IMPORTANT]
+> **Priority: move Renovate to its own mise locking, then delete this note.**
+>
+> Renovate does not install uv before `mise lock` yet, so it cannot lock the
+> PyPI tools of `tools/checks`, and `.github/renovate.json` locks every module
+> with its own `postUpgradeTasks` instead. The fix is
+> [renovatebot/renovate#47884](https://github.com/renovatebot/renovate/pull/47884),
+> with our merge of `main` in
+> [gologames/renovate#3](https://github.com/gologames/renovate/pull/3).
+> Check it until it is merged and released, then:
+>
+> 1. Wait for the Renovate workflow pull request to bring that release to
+>    `renovate-image` in `.github/workflows/renovate.yml`, 7 days after it
+>    ships.
+> 2. In `.github/renovate.json`, remove the rule for `tools/*/mise.toml` with
+>    the `postUpgradeTasks`: updates then run Renovate's own `mise lock` of the
+>    tools that changed.
+> 3. Turn lock file maintenance back on for every manager: set the top-level
+>    `lockFileMaintenance.enabled` to `true` and drop the override under `nix`,
+>    so one daily pull request runs `mise lock --bump` and `nix flake update`.
+> 4. Remove `RENOVATE_ALLOWED_COMMANDS` from `.github/workflows/renovate.yml`.
+> 5. Update the descriptions of the Renovate rules that mention these steps.
+> 6. Check that an update and a lock file maintenance pull request lock the
+>    PyPI tools and merge on their own, then delete this note.
+
 <h1 align="center">
    <img src="https://github.com/andreaaazo/monad/blob/main/assets/logo/lockup-horizontal/png/monad_lockup-h_full-colour_on-paper_4096.png" width="200px">
    <br>
