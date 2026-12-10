@@ -6,7 +6,7 @@ monorepo_root = true
 # Oldest mise that this configuration and its locks support. Raise it by hand,
 # only when they start to need a newer mise. CI and Renovate run the exact
 # version pinned in scripts/ci/install-mise, which Renovate keeps up to date.
-min_version = "2026.11.12"
+min_version = "2026.12.0"
 
 [settings]
 lockfile = true
