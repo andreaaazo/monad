@@ -51,7 +51,7 @@ Usage: ${PROGRAM_NAME} [-h | --help] [MODULE...]
 Print the part of a CI cache key that names the tools of the given
 modules: the modules, then the sha256 of every file that decides which
 tools are installed. These are scripts/ci/install-mise and the root
-mise.toml, plus the mise.toml, the mise.lock and the dependency locks in
+mise.toml and mise.lock, plus the mise.toml, the mise.lock and the dependency locks in
 .mise/locks of each MODULE. The key changes when one of these files
 changes, and only then.
 
@@ -131,7 +131,7 @@ main() {
 
   cd -- "${root_dir}"
 
-  local -a files=(scripts/ci/install-mise mise.toml)
+  local -a files=(scripts/ci/install-mise mise.toml mise.lock)
   local module
   for module in "${modules[@]}"; do
     [[ -f ${module}/mise.toml && -r ${module}/mise.toml ]] \
