@@ -2,6 +2,17 @@
 
 lockfile_version = 4
 
+[[tools.actionlint]]
+version = "1.7.12"
+backend = "aqua:rhysd/actionlint"
+specifiers = ["1.7.12"]
+
+[tools.actionlint."platforms.linux-x64"]
+checksum = "sha256:8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+url = "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/rhysd/actionlint/releases/assets/384924896"
+provenance = "github-attestations"
+
 [[tools.biome]]
 version = "2.6.9"
 backend = "aqua:biomejs/biome"
@@ -68,6 +79,12 @@ version = "1.38.0"
 backend = "pypi:yamllint"
 specifiers = ["1.38.0"]
 uv = { path = ".mise/locks/pypi-yamllint/1.38.0", digest = "sha256:f8d060fbc39cbbe34a8363a287f5968ae0088b2ca1bc7f8632a823b53f384a62" }
+
+[[tools."pypi:zizmor"]]
+version = "1.33.1"
+backend = "pypi:zizmor"
+specifiers = ["1.33.1"]
+uv = { path = ".mise/locks/pypi-zizmor/1.33.1", digest = "sha256:8315ce4105c20afb4c13a3f22f71bcebb60021a62b1b76d57dd20b4f9af0c146" }
 
 [[tools.python]]
 version = "3.15.2"

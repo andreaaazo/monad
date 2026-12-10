@@ -41,6 +41,7 @@ tasks:
       - task: json:check
       - task: toml:check
       - task: yaml:check
+      - task: github:check
     desc: Check formatting and lint
   fmt:
     cmds:
@@ -60,6 +61,16 @@ tasks:
       - task: toml:fmt:check
       - task: yaml:fmt:check
     desc: Check formatting without changing files
+  github:check:
+    cmds:
+      - "{{.SCRIPTS}}/github/check ."
+    desc: Check GitHub Actions with actionlint and zizmor
+    dir: "{{.ROOT_DIR}}"
+  github:lint:
+    cmds:
+      - "{{.SCRIPTS}}/github/lint ."
+    desc: Lint GitHub Actions with actionlint and zizmor
+    dir: "{{.ROOT_DIR}}"
   js:check:
     cmds:
       - "{{.SCRIPTS}}/js/check ."
@@ -119,6 +130,7 @@ tasks:
       - task: json:lint
       - task: toml:lint
       - task: yaml:lint
+      - task: github:lint
     desc: Run all linters
   lock:
     cmds:

@@ -26,6 +26,8 @@ jobs:
         run: tools/monad-yamlfmt/scripts/build
       - name: check bash formatting and lint
         run: tools/checks/scripts/bash/check .
+      - name: check github actions with actionlint and zizmor
+        run: tools/checks/scripts/github/check .
       - name: check javascript formatting and lint
         run: tools/checks/scripts/js/check .
       - name: check json formatting and lint
