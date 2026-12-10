@@ -64,7 +64,7 @@ jobs:
 name: Renovate
 "on":
   schedule:
-    - cron: 0 */4 * * *
+    - cron: 17 */4 * * *
       timezone: Europe/Zurich
   workflow_dispatch: null
   workflow_run:  # zizmor: ignore[dangerous-triggers]
