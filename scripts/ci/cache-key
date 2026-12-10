@@ -24,13 +24,10 @@ shopt -s inherit_errexit
 unset CDPATH
 
 readonly EX_USAGE=64
-readonly EX_NOINPUT=66
 readonly EX_UNAVAILABLE=69
 readonly EX_SOFTWARE=70
 
 readonly PROGRAM_NAME=${0##*/}
-
-modules=()
 
 on_error() {
   local -r status=${1}
@@ -46,31 +43,21 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [MODULE...]
+Usage: ${PROGRAM_NAME} [-h | --help]
 
-Print the part of a CI cache key that names the tools of the given
-modules: the modules, then the sha256 of every file that decides which
-tools are installed. These are scripts/ci/install-mise and the root
-mise.toml and mise.lock, plus the mise.toml, the mise.lock and the dependency locks in
-.mise/locks of each MODULE. The key changes when one of these files
-changes, and only then.
+Print the part of a CI cache key that names the tools CI installs: the
+sha256 of every file that decides which tools are installed. These are
+scripts/ci/install-mise and every mise.toml, mise.lock and dependency
+lock in .mise/locks that Git tracks, at the root and in every module.
+The key changes when one of these files changes, and only then.
 
-It works from anywhere: each MODULE is a directory relative to the root
-of the repository, two directories above this script. Without MODULE,
-the key covers mise alone.
-
-Arguments:
-  MODULE      Directory of a module, such as tools/checks.
+It works from anywhere: the repository is the one two directories above
+this script.
 
 Options:
   -h, --help  Show this help and exit.
 
-Examples:
-  scripts/ci/cache-key tools/checks tools/monad-yamlfmt
-  scripts/ci/cache-key
-
-Exit status is 0 when the key is printed, 64 on a usage error, and 66
-when a MODULE has no readable mise.toml and mise.lock.
+Exit status is 0 when the key is printed and 64 on a usage error.
 EOF
 }
 
@@ -96,19 +83,8 @@ parse_arguments() {
         exit 0
         ;;
 
-      --)
-        shift
-        modules+=("$@")
-        break
-        ;;
-
-      -*)
-        usage_error "unknown option: ${1}"
-        ;;
-
       *)
-        modules+=("${1}")
-        shift
+        usage_error "unexpected argument: ${1}"
         ;;
     esac
   done
@@ -116,7 +92,6 @@ parse_arguments() {
 
 main() {
   parse_arguments "$@"
-  readonly modules
 
   local source_path script_dir root_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
@@ -131,23 +106,19 @@ main() {
 
   cd -- "${root_dir}"
 
-  local -a files=(scripts/ci/install-mise mise.toml mise.lock)
-  local module
-  for module in "${modules[@]}"; do
-    [[ -f ${module}/mise.toml && -r ${module}/mise.toml ]] \
-      || die "${EX_NOINPUT}" "readable mise configuration not found: ${module}/mise.toml"
-    [[ -f ${module}/mise.lock && -r ${module}/mise.lock ]] \
-      || die "${EX_NOINPUT}" "readable mise lock not found: ${module}/mise.lock"
-    files+=("${module}/mise.toml" "${module}/mise.lock")
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
 
-    if [[ -d ${module}/.mise/locks ]]; then
-      local -a lock_files=()
-      # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
-      mapfile -d '' -t lock_files < <(find "${module}/.mise/locks" -type f -print0 | LC_ALL=C sort -z)
-      wait "$!" || die "${EX_SOFTWARE}" "cannot list the locks of: ${module}"
-      files+=("${lock_files[@]}")
-    fi
-  done
+  local -a files=(scripts/ci/install-mise)
+  local -a mise_files=()
+  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+  mapfile -d '' -t mise_files < <(
+    "${git_bin}" ls-files -z -- ':(glob)**/mise.toml' ':(glob)**/mise.lock' ':(glob)**/.mise/locks/**'
+  )
+  wait "$!" || die "${EX_SOFTWARE}" "cannot list the mise files of: ${root_dir}"
+  files+=("${mise_files[@]}")
   readonly files
 
   local checksums
@@ -158,12 +129,7 @@ main() {
   digest_line=$(printf '%s\n' "${checksums}" | "${sha256sum_bin}")
   readonly digest_line
 
-  local name=${modules[*]}
-  name=${name// /+}
-  name=${name//\//-}
-  readonly name
-
-  printf '%s-%s\n' "${name:-mise}" "${digest_line%% *}"
+  printf '%s\n' "${digest_line%% *}"
 }
 
 main "$@"
