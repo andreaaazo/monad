@@ -13,6 +13,6 @@ url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz"
 
 [[tools."npm:@commitlint/cli"]]
 version = "21.3.0"
-aube = { path = ".mise/locks/npm-commitlint-cli/21.3.0", digest = "sha256:7af754779e4ce09bc6cb00d9e1cb266435f7eca9e0d6d086524b43b46da37448" }
+aube = { path = ".mise/locks/npm-commitlint-cli/21.3.0", digest = "sha256:aea905ccc29fcb54c761c99c4b8ec700704f1ede55991c06cb1aec2ea3f992cb" }
 backend = "npm:@commitlint/cli"
 specifiers = ["21.3.0"]
