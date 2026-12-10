@@ -22,6 +22,7 @@
   "minimumReleaseAge": "7 days",
   "internalChecksFilter": "strict",
   "separateMajorMinor": false,
+  "timezone": "Europe/Zurich",
   "lockFileMaintenance": {
     "enabled": true
   },
@@ -139,12 +140,12 @@
       }
     },
     {
-      "description": "Lock file maintenance refreshes every lock in one pull request, once a month (the 1st, in UTC): the mise locks, and the flake.lock of monados, whose inputs follow branches (nixos-unstable for nixpkgs) and so move only this way, with nix flake update. CI checks that flake.lock is in line with flake.nix but does not build the hosts yet. It has no release date for Renovate to measure: renovate/stability-days would stay pending forever and nothing would merge, so leave the checks to GitHub as for every other update.",
+      "description": "Lock file maintenance refreshes every lock in one pull request: the mise locks, and the flake.lock of monados, whose inputs follow branches (nixos-unstable for nixpkgs) and so move only this way, with nix flake update. It runs once a day: its window, 00:00 to 03:59 in the timezone of the workflow cron, holds one of the runs Renovate makes every 4 hours. CI checks that flake.lock is in line with flake.nix but does not build the hosts yet. It has no release date for Renovate to measure: renovate/stability-days would stay pending forever and nothing would merge, so leave the checks to GitHub as for every other update.",
       "matchUpdateTypes": [
         "lockFileMaintenance"
       ],
       "schedule": [
-        "* * * 1 *"
+        "* 0-3 * * *"
       ],
       "minimumReleaseAge": null,
       "ignoreTests": true
