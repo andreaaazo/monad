@@ -7,43 +7,27 @@
     "github-actions",
     "gomod",
     "mise",
+    "nix",
     "custom.regex"
   ],
+  "nix": {
+    "enabled": true
+  },
   "labels": [
     "dependencies"
   ],
-  "automerge": false,
+  "automerge": true,
   "platformAutomerge": true,
   "rebaseWhen": "behind-base-branch",
   "minimumReleaseAge": "7 days",
   "internalChecksFilter": "strict",
+  "separateMajorMinor": false,
   "lockFileMaintenance": {
-    "enabled": true,
-    "automerge": true,
-    "schedule": [
-      "at any time"
-    ]
+    "enabled": true
   },
   "postUpdateOptions": [
     "gomodTidy"
   ],
-  "postUpgradeTasks": {
-    "description": "Plain mise lock keeps every dependency graph it has recorded, even after a runtime update makes it uninstallable, so re-resolve all of them on every branch. mise needs uv for the pypi graphs and Renovate does not provide it.",
-    "commands": [
-      "env MISE_SAFE=1 mise -C tools/checks install --locked uv",
-      "env MISE_SAFE=1 mise -C tools/checks lock --bump",
-      "env MISE_SAFE=1 mise -C tools/commits lock --bump",
-      "env MISE_SAFE=1 mise -C tools/monad-yamlfmt lock --bump"
-    ],
-    "executionMode": "branch",
-    "fileFilters": [
-      "tools/*/mise.lock",
-      "tools/*/.mise/locks/**"
-    ],
-    "installTools": {
-      "mise": {}
-    }
-  },
   "semanticCommits": "enabled",
   "semanticCommitScope": "deps",
   "semanticCommitType": "chore",
@@ -54,6 +38,13 @@
         "*"
       ],
       "semanticCommitType": "chore"
+    },
+    {
+      "description": "Every update is merged once CI passes, majors included, with no review. GitHub's own auto-merge is turned on too, but it waits for the code owner review, so Renovate merges it itself, as the monad-deps app that the review ruleset exempts. Renovate leaves the checks to GitHub (ignoreTests): the main-branch ruleset refuses the merge until Gate passes on its latest run, while Renovate would also count the run that an edit of the pull request cancels. The minimum release age still holds: Renovate offers no release younger than it. Lock file maintenance has no package name, so this rule does not match it: its own rule below does the same.",
+      "matchPackageNames": [
+        "*"
+      ],
+      "ignoreTests": true
     },
     {
       "matchDatasources": [
@@ -67,12 +58,6 @@
       "minimumReleaseAge": "7 days"
     },
     {
-      "groupName": "go",
-      "matchDepNames": [
-        "go"
-      ]
-    },
-    {
       "matchManagers": [
         "gomod"
       ],
@@ -80,13 +65,6 @@
         "golang"
       ],
       "rangeStrategy": "bump"
-    },
-    {
-      "groupName": "biome",
-      "matchDepNames": [
-        "biome",
-        "@biomejs/biome"
-      ]
     },
     {
       "matchManagers": [
@@ -123,50 +101,61 @@
       "commitMessageTopic": "statix"
     },
     {
-      "description": "Group every minor and patch update into one pull request, merged once CI passes. Keep this rule after the named groups so it overrides them; majors stay in their own pull requests. GitHub's own auto-merge is turned on for it, but it waits for the code owner review, so Renovate merges it itself, as the monad-deps app that the review ruleset exempts. Renovate leaves the checks to GitHub (ignoreTests): the main-branch ruleset refuses the merge until Gate passes on its latest run, while Renovate would also count the run that an edit of the pull request cancels. Lock file maintenance does not match this rule and keeps Renovate's own checks, so its minimum release age still holds.",
+      "description": "One pull request for every update of the tools and their pins, majors included (separateMajorMinor is off): GitHub Actions and the Renovate workflow have their own below. Renovate locks with the mise pinned on main, not the one this pull request may bring: when a new mise writes the locks differently, CI fails here, so refresh the locks by hand then and raise min_version in mise.toml if they need the new mise.",
       "matchPackageNames": [
         "*"
       ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
-      ],
-      "groupName": "all non-major dependencies",
-      "groupSlug": "all-minor-patch",
-      "automerge": true,
-      "ignoreTests": true
+      "groupName": "dependencies",
+      "groupSlug": "dependencies"
     },
     {
-      "description": "A new Python minor release (3.x to 3.y) can lack wheels for native packages, so keep it out of the shared group and merge it by hand.",
-      "matchDepNames": [
-        "python"
+      "description": "One pull request for the actions the workflows use: they change the CI itself, so keep them apart from the tools it checks.",
+      "matchManagers": [
+        "github-actions"
       ],
-      "matchUpdateTypes": [
-        "minor"
-      ],
-      "groupName": "python",
-      "groupSlug": "python-minor",
-      "automerge": false
+      "groupName": "github actions",
+      "groupSlug": "github-actions"
     },
     {
-      "description": "Keep mise updates out of the shared group, in their own pull request that is still merged once CI passes, and refresh no lock on it: it changes no tool, and Renovate runs the mise pinned on main, not the new one. When the new mise writes the locks differently, CI fails on this pull request alone instead of blocking every update grouped with it: refresh the locks by hand then, and raise min_version in mise.toml if they now need the new mise.",
-      "matchDepNames": [
-        "jdx/mise"
+      "description": "Every update of a module's tools, and the lock file maintenance, re-resolve every dependency graph of every module: mise lock --bump locks what changed and moves the dependencies of dependencies too, so no new runtime (Python, uv, Node.js) leaves a recorded graph uninstallable. Those dependencies have no release date of their own, so the minimum release age does not cover them. mise needs uv for the pypi graphs and Renovate does not provide it: install the one tools/checks pins.",
+      "matchFileNames": [
+        "tools/*/mise.toml"
       ],
-      "groupName": "mise",
-      "groupSlug": "mise",
       "postUpgradeTasks": {
-        "commands": []
+        "commands": [
+          "env MISE_SAFE=1 mise -C tools/checks install --locked uv",
+          "env MISE_SAFE=1 mise -C tools/checks lock --bump",
+          "env MISE_SAFE=1 mise -C tools/commits lock --bump",
+          "env MISE_SAFE=1 mise -C tools/monad-yamlfmt lock --bump"
+        ],
+        "executionMode": "branch",
+        "fileFilters": [
+          "tools/*/mise.lock",
+          "tools/*/.mise/locks/**"
+        ],
+        "installTools": {
+          "mise": {}
+        }
       }
     },
     {
-      "description": "CI never runs the Renovate workflow on a pull request, so its updates are untested: keep them in their own pull request and merge it by hand. A broken Renovate could not repair itself.",
+      "description": "Lock file maintenance refreshes every lock in one pull request, once a month (the 1st, in UTC): the mise locks, and the flake.lock of monados, whose inputs follow branches (nixos-unstable for nixpkgs) and so move only this way, with nix flake update. CI checks that flake.lock is in line with flake.nix but does not build the hosts yet. It has no release date for Renovate to measure: renovate/stability-days would stay pending forever and nothing would merge, so leave the checks to GitHub as for every other update.",
+      "matchUpdateTypes": [
+        "lockFileMaintenance"
+      ],
+      "schedule": [
+        "* * * 1 *"
+      ],
+      "minimumReleaseAge": null,
+      "ignoreTests": true
+    },
+    {
+      "description": "CI never runs the Renovate workflow on a pull request, so its updates are untested: keep them in their own pull request, so that the one that breaks Renovate is easy to find and revert by hand. A broken Renovate could not repair itself.",
       "matchFileNames": [
         ".github/workflows/renovate.yml"
       ],
       "groupName": "renovate workflow",
-      "groupSlug": "renovate-workflow",
-      "automerge": false
+      "groupSlug": "renovate-workflow"
     }
   ],
   "customManagers": [

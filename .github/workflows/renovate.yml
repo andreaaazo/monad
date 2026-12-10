@@ -40,9 +40,8 @@ jobs:
           LOG_LEVEL: ${{ vars.RENOVATE_LIVE == 'true' && 'info' || 'debug' }}
           RENOVATE_ALLOWED_COMMANDS: >-
             ["^env MISE_SAFE=1 mise -C tools/checks install --locked uv$", "^env
-            MISE_SAFE=1 mise -C tools/(checks|commits|monad-yamlfmt) lock
-            --bump$"]
-          RENOVATE_ALLOWED_UNSAFE_EXECUTIONS: mise
+            MISE_SAFE=1 mise -C tools/(checks|commits|monad-yamlfmt) lock(
+            --bump)?$"]
           RENOVATE_BINARY_SOURCE: install
           RENOVATE_CONSTRAINTS: ${{ steps.mise.outputs.constraints }}
           RENOVATE_DRY_RUN: >-
@@ -61,7 +60,7 @@ jobs:
 name: Renovate
 "on":
   schedule:
-    - cron: 0 7 * * *
+    - cron: 0 */4 * * *
       timezone: Europe/Zurich
   workflow_dispatch: null
 permissions:
