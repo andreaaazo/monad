@@ -92,7 +92,7 @@ jobs:
           persist-credentials: false
       - name: Set up mise and the pinned tools
         uses: ./.github/actions/setup-mise
-      - name: Run the tests of monad-yamlfmt
+      - name: Run every test of the repository
         run: task test
     timeout-minutes: 15
 name: CI
