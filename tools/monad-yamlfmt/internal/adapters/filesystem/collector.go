@@ -14,13 +14,15 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 )
 
 const pathErrorFormat = "%w: %q"
 
 var (
-	errDirectory     = errors.New("filesystem: path is a directory, pass the files to format instead")
+	errDirectory = errors.New(
+		"filesystem: path is a directory, pass the files to format instead",
+	)
 	errIrregularFile = errors.New("filesystem: path is not a regular file")
 	errSymbolicLink  = errors.New("filesystem: symbolic link is refused")
 )
@@ -95,7 +97,7 @@ func (paths pathSet) sorted() []string {
 	for path := range paths {
 		result = append(result, path)
 	}
-	sort.Strings(result)
+	slices.Sort(result)
 
 	return result
 }

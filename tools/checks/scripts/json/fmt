@@ -50,7 +50,7 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] [--check] DIRECTORY
 
-Format the JSON files in DIRECTORY with Biome.
+Format the JSON files in DIRECTORY with Biome, keys and imports sorted.
 
 Options:
   --check     Print the diff of every unformatted file, change nothing.
@@ -142,6 +142,10 @@ select_json_files() {
         continue
         ;;
 
+      facter.json | */facter.json)
+        continue
+        ;;
+
       biome.json | */biome.json | biome.jsonc | */biome.jsonc)
         continue
         ;;
@@ -211,9 +215,10 @@ main() {
   fi
   readonly mode_flags
 
-  exec "${biome_bin}" format \
+  exec "${biome_bin}" check \
     "${mode_flags[@]}" \
     --config-path="${config_file}" \
+    --linter-enabled=false \
     --max-diagnostics=none \
     -- "${files[@]}"
 }

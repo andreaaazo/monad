@@ -10,10 +10,11 @@ package quotedstrings
 import (
 	"context"
 	"fmt"
-	"monad-yamlfmt/internal/yamlwalk"
 	"strings"
 
 	"github.com/google/yamlfmt/pkg/yaml"
+
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/yamlwalk"
 )
 
 // Fixer removes quotes when the YAML encoder can safely emit a plain scalar.

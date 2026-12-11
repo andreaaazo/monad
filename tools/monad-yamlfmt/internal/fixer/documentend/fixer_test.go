@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package documentend
 
 import (
@@ -12,8 +12,6 @@ import (
 	"strings"
 	"testing"
 )
-
-var errTestViolation = errors.New("violation")
 
 func TestApplyAddsAndNormalizesDocumentEndMarkers(t *testing.T) {
 	t.Parallel()
@@ -27,8 +25,16 @@ func TestApplyAddsAndNormalizesDocumentEndMarkers(t *testing.T) {
 		{name: "comment only", source: "# comment\n\n", want: "# comment\n\n"},
 		{name: "single document", source: "---\nkey: value\n", want: "---\nkey: value\n...\n"},
 		{name: "existing end", source: "---\nkey: value\n\n...\n", want: "---\nkey: value\n...\n"},
-		{name: "implicit multi document end", source: "---\na: one\n---\nb: two\n", want: "---\na: one\n...\n---\nb: two\n...\n"},
-		{name: "directive between documents", source: "%YAML 1.2\n---\na: one\n%TAG ! tag:example.com,2026:\n---\nb: two\n", want: "%YAML 1.2\n---\na: one\n...\n%TAG ! tag:example.com,2026:\n---\nb: two\n...\n"},
+		{
+			name:   "implicit multi document end",
+			source: "---\na: one\n---\nb: two\n",
+			want:   "---\na: one\n...\n---\nb: two\n...\n",
+		},
+		{
+			name:   "directive between documents",
+			source: "%YAML 1.2\n---\na: one\n%TAG ! tag:example.com,2026:\n---\nb: two\n",
+			want:   "%YAML 1.2\n---\na: one\n...\n%TAG ! tag:example.com,2026:\n---\nb: two\n...\n",
+		},
 	}
 
 	fixer := New()
@@ -61,17 +67,32 @@ func TestApplyRejectsInvalidStreams(t *testing.T) {
 	}{
 		{name: "canceled", source: []byte("---\n"), target: context.Canceled, canceled: true},
 		{name: "CRLF", source: []byte("---\r\n"), target: errLineEndings},
-		{name: "byte order mark", source: append([]byte{0xEF, 0xBB, 0xBF}, []byte("---\n")...), target: errByteOrderMark},
-		{name: "content before start", source: []byte("key: value\n"), target: errContentOutsideDocument},
+		{
+			name:   "byte order mark",
+			source: append([]byte{0xEF, 0xBB, 0xBF}, []byte("---\n")...),
+			target: errByteOrderMark,
+		},
+		{
+			name:   "content before start",
+			source: []byte("key: value\n"),
+			target: errContentOutsideDocument,
+		},
 		{name: "unexpected end", source: []byte("...\n"), target: errUnexpectedEnd},
-		{name: "directive without document", source: []byte("%YAML 1.2\n"), target: errDirectiveWithoutDocument},
+		{
+			name:   "directive without document",
+			source: []byte("%YAML 1.2\n"),
+			target: errDirectiveWithoutDocument,
+		},
 	}
 
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
 
-			ctx := testContext(testCase.canceled)
+			ctx := t.Context()
+			if testCase.canceled {
+				ctx = canceledContext()
+			}
 			_, applyErr := New().Apply(ctx, testCase.source)
 			if !errors.Is(applyErr, testCase.target) {
 				t.Errorf("Apply() error = %v, want target %v", applyErr, testCase.target)
@@ -131,26 +152,13 @@ func TestProcessLineWrapsStateErrors(t *testing.T) {
 
 	editor := streamEditor{}
 	processErr := editor.processLine("... # end", 12)
-	if !errors.Is(processErr, errUnexpectedEnd) || !strings.Contains(processErr.Error(), "line 12") {
+	if !errors.Is(processErr, errUnexpectedEnd) ||
+		!strings.Contains(processErr.Error(), "line 12") {
 		t.Errorf("processLine() error = %v", processErr)
 	}
 }
 
-func TestRequire(t *testing.T) {
-	t.Parallel()
-
-	if requireErr := require(true, errTestViolation); requireErr != nil {
-		t.Errorf("require(true) error = %v", requireErr)
-	}
-	if requireErr := require(false, errTestViolation); !errors.Is(requireErr, errTestViolation) {
-		t.Errorf("require(false) error = %v", requireErr)
-	}
-}
-
-func testContext(canceled bool) context.Context {
-	if !canceled {
-		return context.Background()
-	}
+func canceledContext() context.Context {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 

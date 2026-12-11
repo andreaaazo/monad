@@ -10,19 +10,19 @@ package composition
 import (
 	"errors"
 	"fmt"
-	"monad-yamlfmt/internal/adapters/filesystem"
-	"monad-yamlfmt/internal/application"
-	"monad-yamlfmt/internal/config"
-	"monad-yamlfmt/internal/fixer/documentend"
-	"monad-yamlfmt/internal/fixer/explicitnull"
-	"monad-yamlfmt/internal/fixer/keyordering"
-	"monad-yamlfmt/internal/fixer/quotedstrings"
-	"monad-yamlfmt/internal/fixer/scalarlayout"
-	"monad-yamlfmt/internal/fixer/structural"
-	"monad-yamlfmt/internal/pipeline"
-	"monad-yamlfmt/internal/verification"
 
-	yamlfmtadapter "monad-yamlfmt/internal/adapters/yamlfmt"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/adapters/filesystem"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/adapters/yamlfmtadapter"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/application"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/config"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/fixer/documentend"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/fixer/explicitnull"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/fixer/keyordering"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/fixer/quotedstrings"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/fixer/scalarlayout"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/fixer/structural"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/pipeline"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/verification"
 )
 
 const (
@@ -56,52 +56,24 @@ func Build(configuration *config.Config) (*application.Service, error) {
 	return service, nil
 }
 
-func appendNodeFixer(
-	fixers []structural.NodeFixer,
-	enabled bool,
-	current structural.NodeFixer,
-) []structural.NodeFixer {
-	if enabled {
-		return append(fixers, current)
-	}
-
-	return fixers
-}
-
-func appendStage(
-	stages []pipeline.Stage,
-	enabled bool,
-	current pipeline.Stage,
-) []pipeline.Stage {
-	if enabled {
-		return append(stages, current)
-	}
-
-	return stages
-}
-
 func buildNodeFixers(configuration *config.Config) []structural.NodeFixer {
+	rules := &configuration.Rules
 	fixers := make([]structural.NodeFixer, 0, maximumNodeFixers)
-	fixers = appendNodeFixer(
-		fixers,
-		configuration.Rules.Custom.EmptyValues,
-		explicitnull.New(),
-	)
-	fixers = appendNodeFixer(
-		fixers,
-		configuration.Rules.Custom.QuotedStrings,
-		quotedstrings.New(false),
-	)
-	fixers = appendNodeFixer(
-		fixers,
-		configuration.Rules.Custom.ScalarLayout,
-		scalarlayout.NewStyle(configuration.Rules.YAMLFmt.MaxLineLength),
-	)
-	fixers = appendNodeFixer(
-		fixers,
-		configuration.Rules.Custom.KeyOrdering,
-		keyordering.New(),
-	)
+	if rules.Custom.EmptyValues {
+		fixers = append(fixers, explicitnull.New())
+	}
+
+	if rules.Custom.QuotedStrings {
+		fixers = append(fixers, quotedstrings.New(false))
+	}
+
+	if rules.Custom.ScalarLayout {
+		fixers = append(fixers, scalarlayout.NewStyle(rules.YAMLFmt.MaxLineLength))
+	}
+
+	if rules.Custom.KeyOrdering {
+		fixers = append(fixers, keyordering.New())
+	}
 
 	return fixers
 }
@@ -139,20 +111,15 @@ func buildStages(
 		stages = append(stages, structuralStage)
 	}
 
-	stages = appendStage(
-		stages,
-		configuration.Rules.Custom.ScalarLayout,
-		scalarlayout.NewRendered(
-			configuration.Rules.YAMLFmt.MaxLineLength,
-			configuration.Rules.YAMLFmt.Indent,
-		),
-	)
+	rules := &configuration.Rules
+	if rules.Custom.ScalarLayout {
+		rendered := scalarlayout.NewRendered(rules.YAMLFmt.MaxLineLength, rules.YAMLFmt.Indent)
+		stages = append(stages, rendered)
+	}
 
-	stages = appendStage(
-		stages,
-		configuration.Rules.Custom.DocumentEnd,
-		documentend.New(),
-	)
+	if rules.Custom.DocumentEnd {
+		stages = append(stages, documentend.New())
+	}
 
 	return stages, nil
 }

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-module monad-yamlfmt
+module github.com/andreaaazo/monad/tools/monad-yamlfmt
 
 go 1.27.4
 

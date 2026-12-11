@@ -2,17 +2,18 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package keyordering
 
 import (
 	"context"
 	"errors"
-	"monad-yamlfmt/internal/yamlwalk"
 	"reflect"
 	"testing"
 
 	"github.com/google/yamlfmt/pkg/yaml"
+
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/yamlwalk"
 )
 
 func TestApplyNodeSortsNestedMappingsStably(t *testing.T) {
@@ -100,22 +101,26 @@ func TestVisitorsHandleNonMappingAndRecordAnchors(t *testing.T) {
 	t.Parallel()
 
 	sortVisitor := mappingSortVisitor{}
-	if leaveErr := sortVisitor.Leave(context.Background(), key("value"), yamlwalk.MappingValue); leaveErr != nil {
+	leaveErr := sortVisitor.Leave(context.Background(), key("value"), yamlwalk.MappingValue)
+	if leaveErr != nil {
 		t.Errorf("Leave() error = %v", leaveErr)
 	}
-	if enterErr := sortVisitor.Enter(context.Background(), key("value"), yamlwalk.MappingValue); enterErr != nil {
+	enterErr := sortVisitor.Enter(context.Background(), key("value"), yamlwalk.MappingValue)
+	if enterErr != nil {
 		t.Errorf("Enter() error = %v", enterErr)
 	}
 
 	visitor := &aliasOrderVisitor{declaredAnchors: make(map[string]struct{})}
 	anchored := &yaml.Node{Kind: yaml.ScalarNode, Anchor: "anchor"}
-	if enterErr := visitor.Enter(context.Background(), anchored, yamlwalk.SequenceElement); enterErr != nil {
+	enterErr = visitor.Enter(context.Background(), anchored, yamlwalk.SequenceElement)
+	if enterErr != nil {
 		t.Fatalf("Enter() error = %v", enterErr)
 	}
 	if _, exists := visitor.declaredAnchors["anchor"]; !exists {
 		t.Error("anchor was not recorded")
 	}
-	if leaveErr := visitor.Leave(context.Background(), anchored, yamlwalk.SequenceElement); leaveErr != nil {
+	leaveErr = visitor.Leave(context.Background(), anchored, yamlwalk.SequenceElement)
+	if leaveErr != nil {
 		t.Errorf("Leave() error = %v", leaveErr)
 	}
 }

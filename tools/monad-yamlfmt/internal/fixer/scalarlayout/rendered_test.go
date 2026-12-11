@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package scalarlayout
 
 import (
@@ -11,8 +11,6 @@ import (
 	"reflect"
 	"testing"
 )
-
-var errTestRenderedViolation = errors.New("violation")
 
 func TestRenderedFixerRewritesSupportedFoldedSections(t *testing.T) {
 	t.Parallel()
@@ -24,10 +22,26 @@ func TestRenderedFixerRewritesSupportedFoldedSections(t *testing.T) {
 	}{
 		{name: "empty", source: "", want: ""},
 		{name: "ordinary content", source: "---\nkey: value\n", want: "---\nkey: value\n"},
-		{name: "mapping", source: "message: >-\n  one two three four\nnext: value\n", want: "message: >-\n  one two\n  three four\nnext: value\n"},
-		{name: "sequence scalar", source: "- >-\n  one two three four\n", want: "- >-\n    one two\n    three\n    four\n"},
-		{name: "mapping in sequence", source: "- message: > # note\n    one two three four\n", want: "- message: > # note\n    one two\n    three\n    four\n"},
-		{name: "no trailing newline", source: "message: >-\n  one two three four", want: "message: >-\n  one two\n  three four"},
+		{
+			name:   "mapping",
+			source: "message: >-\n  one two three four\nnext: value\n",
+			want:   "message: >-\n  one two\n  three four\nnext: value\n",
+		},
+		{
+			name:   "sequence scalar",
+			source: "- >-\n  one two three four\n",
+			want:   "- >-\n    one two\n    three\n    four\n",
+		},
+		{
+			name:   "mapping in sequence",
+			source: "- message: > # note\n    one two three four\n",
+			want:   "- message: > # note\n    one two\n    three\n    four\n",
+		},
+		{
+			name:   "no trailing newline",
+			source: "message: >-\n  one two three four",
+			want:   "message: >-\n  one two\n  three four",
+		},
 	}
 
 	fixer := NewRendered(12, 2)
@@ -61,7 +75,12 @@ func TestRenderedFixerRejectsInvalidInput(t *testing.T) {
 	}{
 		{name: "invalid indent", fixer: NewRendered(80, 0), target: errInvalidIndent},
 		{name: "invalid width", fixer: NewRendered(0, 2), target: errInvalidMaximumWidth},
-		{name: "CRLF", fixer: NewRendered(80, 2), source: []byte("a\r\n"), target: errUnsupportedLineEnding},
+		{
+			name:   "CRLF",
+			fixer:  NewRendered(80, 2),
+			source: []byte("a\r\n"),
+			target: errUnsupportedLineEnding,
+		},
 		{name: "canceled", fixer: NewRendered(80, 2), target: context.Canceled, canceled: true},
 	}
 
@@ -69,7 +88,10 @@ func TestRenderedFixerRejectsInvalidInput(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
 
-			ctx := testContext(testCase.canceled)
+			ctx := t.Context()
+			if testCase.canceled {
+				ctx = canceledContext()
+			}
 			_, applyErr := testCase.fixer.Apply(ctx, testCase.source)
 			if !errors.Is(applyErr, testCase.target) {
 				t.Errorf("Apply() error = %v, want target %v", applyErr, testCase.target)
@@ -144,7 +166,8 @@ func TestHeaderParsingRecognizesSupportedForms(t *testing.T) {
 	}
 	for _, testCase := range testCases {
 		header, found := parseFoldedHeader(testCase.line)
-		if found != testCase.found || header.indent != testCase.indent || header.sequence != testCase.sequence {
+		if found != testCase.found || header.indent != testCase.indent ||
+			header.sequence != testCase.sequence {
 			t.Errorf("parseFoldedHeader(%q) = %#v, %t", testCase.line, header, found)
 		}
 	}
@@ -153,7 +176,8 @@ func TestHeaderParsingRecognizesSupportedForms(t *testing.T) {
 func TestRenderedDocumentHelpers(t *testing.T) {
 	t.Parallel()
 
-	if got := indentLines([]string{"one", "two"}, 2); !reflect.DeepEqual(got, []string{"  one", "  two"}) {
+	got := indentLines([]string{"one", "two"}, 2)
+	if !reflect.DeepEqual(got, []string{"  one", "  two"}) {
 		t.Errorf("indentLines() = %#v", got)
 	}
 	document := newRenderedDocument([]byte("one\n"))
@@ -193,35 +217,24 @@ func TestWrappingEnforcesWidthAndSingleSpacing(t *testing.T) {
 	}
 }
 
-func TestSectionAndValidationHelpers(t *testing.T) {
+func TestSectionHelpers(t *testing.T) {
 	t.Parallel()
 
-	original := []string{"  original"}
-	rewritten := []string{"  rewritten"}
-	if got := renderSection("key: >", original, rewritten, true); !reflect.DeepEqual(got, []string{"key: >", "  rewritten"}) {
-		t.Errorf("renderSection(changed) = %#v", got)
+	section := renderSection("key: >", []string{"  content"})
+	if !reflect.DeepEqual(section, []string{"key: >", "  content"}) {
+		t.Errorf("renderSection() = %#v", section)
 	}
-	if got := renderSection("key: >", original, rewritten, false); !reflect.DeepEqual(got, []string{"key: >", "  original"}) {
-		t.Errorf("renderSection(unchanged) = %#v", got)
-	}
-	if requireErr := requireRendered(true, errTestRenderedViolation); requireErr != nil {
-		t.Errorf("requireRendered(true) error = %v", requireErr)
-	}
-	if requireErr := requireRendered(false, errTestRenderedViolation); !errors.Is(requireErr, errTestRenderedViolation) {
-		t.Errorf("requireRendered(false) error = %v", requireErr)
-	}
-	if lines, valid := appendFinalLine([]string{"one"}, ""); !valid || !reflect.DeepEqual(lines, []string{"one"}) {
+	lines, valid := appendFinalLine([]string{"one"}, "")
+	if !valid || !reflect.DeepEqual(lines, []string{"one"}) {
 		t.Errorf("appendFinalLine(existing) = %#v, %t", lines, valid)
 	}
-	if lines, valid := appendFinalLine(nil, ""); valid || lines != nil {
+	lines, valid = appendFinalLine(nil, "")
+	if valid || lines != nil {
 		t.Errorf("appendFinalLine(empty) = %#v, %t", lines, valid)
 	}
 }
 
-func testContext(canceled bool) context.Context {
-	if !canceled {
-		return context.Background()
-	}
+func canceledContext() context.Context {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 

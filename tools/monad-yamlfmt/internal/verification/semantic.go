@@ -9,6 +9,7 @@ package verification
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -16,7 +17,7 @@ import (
 	"io"
 	"math"
 	"reflect"
-	"sort"
+	"slices"
 	"strconv"
 	"time"
 
@@ -155,8 +156,7 @@ func canonicalizeMapping(
 
 func canonicalizePair(
 	ctx context.Context,
-	keyNode *yaml.Node,
-	valueNode *yaml.Node,
+	keyNode, valueNode *yaml.Node,
 ) (semanticPair, error) {
 	key, keyErr := canonicalize(ctx, keyNode)
 	if keyErr != nil {
@@ -373,8 +373,8 @@ func sortPairs(pairs []semanticPair) ([]semanticPair, error) {
 		return nil, fmt.Errorf("prepare canonical mapping order: %w", encodeErr)
 	}
 
-	sort.SliceStable(sortable, func(left, right int) bool {
-		return sortable[left].key < sortable[right].key
+	slices.SortStableFunc(sortable, func(left, right sortablePair) int {
+		return cmp.Compare(left.key, right.key)
 	})
 	for index := range sortable {
 		pairs[index] = sortable[index].pair

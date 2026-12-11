@@ -2,16 +2,17 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package scalarlayout
 
 import (
 	"context"
 	"errors"
-	"monad-yamlfmt/internal/yamlwalk"
 	"testing"
 
 	"github.com/google/yamlfmt/pkg/yaml"
+
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/yamlwalk"
 )
 
 func TestStyleFixerFoldsOnlyEligibleScalarValues(t *testing.T) {
@@ -38,12 +39,14 @@ func TestStyleFixerFoldsOnlyEligibleScalarValues(t *testing.T) {
 func TestStyleFixerRejectsInvalidWidthAndCancellation(t *testing.T) {
 	t.Parallel()
 
-	if applyErr := NewStyle(0).ApplyNode(context.Background(), stringNode("long value", 0)); !errors.Is(applyErr, errInvalidMaximumWidth) {
+	applyErr := NewStyle(0).ApplyNode(context.Background(), stringNode("long value", 0))
+	if !errors.Is(applyErr, errInvalidMaximumWidth) {
 		t.Errorf("ApplyNode() invalid width error = %v", applyErr)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if applyErr := NewStyle(1).ApplyNode(ctx, stringNode("long value", 0)); !errors.Is(applyErr, context.Canceled) {
+	applyErr = NewStyle(1).ApplyNode(ctx, stringNode("long value", 0))
+	if !errors.Is(applyErr, context.Canceled) {
 		t.Errorf("ApplyNode() canceled error = %v", applyErr)
 	}
 }
@@ -61,7 +64,10 @@ func TestShouldFoldRequiresSafeLongPlainString(t *testing.T) {
 		{name: "non scalar", configure: func(node *yaml.Node) { node.Kind = yaml.SequenceNode }},
 		{name: "non string", configure: func(node *yaml.Node) { node.Tag = "!!int" }},
 		{name: "literal", configure: func(node *yaml.Node) { node.Style = yaml.LiteralStyle }},
-		{name: "already folded", configure: func(node *yaml.Node) { node.Style = yaml.FoldedStyle }},
+		{
+			name:      "already folded",
+			configure: func(node *yaml.Node) { node.Style = yaml.FoldedStyle },
+		},
 		{name: "no spaces", configure: func(node *yaml.Node) { node.Value = "abcdefghijk" }},
 		{name: "double spaces", configure: func(node *yaml.Node) { node.Value = "long  value" }},
 		{name: "trimmed", configure: func(node *yaml.Node) { node.Value = " long value" }},
@@ -102,7 +108,12 @@ func TestStyleVisitorNoOpCallbacks(t *testing.T) {
 	t.Parallel()
 
 	fixer := NewStyle(80)
-	if enterErr := fixer.Enter(context.Background(), stringNode("short value", 0), yamlwalk.MappingValue); enterErr != nil {
+	enterErr := fixer.Enter(
+		context.Background(),
+		stringNode("short value", 0),
+		yamlwalk.MappingValue,
+	)
+	if enterErr != nil {
 		t.Errorf("Enter() error = %v", enterErr)
 	}
 	if leaveErr := fixer.Leave(context.Background(), nil, yamlwalk.Root); leaveErr != nil {

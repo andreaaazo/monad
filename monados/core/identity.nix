@@ -4,6 +4,5 @@
 
 { config, ... }: {
   networking.hostName = config.monad.host.name;
-  nixpkgs.hostPlatform = config.monad.host.system;
   system.stateVersion = config.monad.host.stateVersion;
 }

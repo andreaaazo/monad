@@ -32,8 +32,8 @@ readonly PROGRAM_NAME=${0##*/}
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
-readonly LOCKED_INPUTS_EXPR='builtins.concatStringsSep "\n" (builtins.attrNames
-  (builtins.fromJSON (builtins.readFile (builtins.getEnv "LOCK_FILE"))).nodes.root.inputs)'
+readonly LOCKED_INPUTS_EXPR='{ lock }: builtins.concatStringsSep "\n"
+  (builtins.attrNames (builtins.fromJSON lock).nodes.root.inputs)'
 
 inputs=()
 
@@ -104,14 +104,18 @@ parse_arguments() {
 }
 
 validate_inputs() {
-  local -r nix_bin=${1}
+  local -r nix_instantiate_bin=${1}
   local -r lock_file=${2}
+
+  local lock
+  lock=$(<"${lock_file}") \
+    || die "${EX_CONFIG}" "cannot read the lock file: ${lock_file}"
+  readonly lock
 
   local locked_output
   locked_output=$(
-    LOCK_FILE="${lock_file}" \
-      "${nix_bin}" "${NIX_FLAGS[@]}" eval --raw --impure \
-      --expr "${LOCKED_INPUTS_EXPR}"
+    "${nix_instantiate_bin}" --option pure-eval true --eval --raw \
+      --expr "${LOCKED_INPUTS_EXPR}" --argstr lock "${lock}"
   ) || die "${EX_CONFIG}" "nix cannot read the inputs of: ${lock_file}"
 
   local -a locked=()
@@ -149,13 +153,21 @@ main() {
   [[ -f ${module_dir}/flake.lock && -r ${module_dir}/flake.lock ]] \
     || die "${EX_CONFIG}" "readable lock file not found: ${module_dir}/flake.lock"
 
-  local nix_bin
-  nix_bin=$(type -P nix) \
+  local bootstrap_nix_bin
+  bootstrap_nix_bin=$(type -P nix) \
     || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
-  readonly nix_bin
+  readonly bootstrap_nix_bin
+
+  local pinned_nix
+  pinned_nix=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
+    --inputs-from "path:${module_dir}" 'nixpkgs#nix^out') \
+    || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix pinned by: ${module_dir}/flake.lock"
+  readonly pinned_nix
+
+  local -r nix_bin=${pinned_nix}/bin/nix
 
   if ((${#inputs[@]} > 0)); then
-    validate_inputs "${nix_bin}" "${module_dir}/flake.lock"
+    validate_inputs "${pinned_nix}/bin/nix-instantiate" "${module_dir}/flake.lock"
   fi
 
   exec "${nix_bin}" "${NIX_FLAGS[@]}" flake update "${inputs[@]}" \

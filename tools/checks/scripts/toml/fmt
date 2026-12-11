@@ -210,6 +210,7 @@ main() {
 
   exec "${tombi_bin}" format \
     "${mode_flags[@]}" \
+    --error-on-warnings \
     -- "${files[@]}"
 }
 

@@ -10,9 +10,10 @@ package explicitnull
 import (
 	"context"
 	"fmt"
-	"monad-yamlfmt/internal/yamlwalk"
 
 	"github.com/google/yamlfmt/pkg/yaml"
+
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/yamlwalk"
 )
 
 const nullTag = "!!null"

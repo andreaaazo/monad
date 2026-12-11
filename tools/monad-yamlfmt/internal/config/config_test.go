@@ -2,13 +2,14 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package config
 
 import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -32,6 +33,12 @@ version: 2
 ...
 `
 
+type documentCase struct {
+	name    string
+	content string
+	want    string
+}
+
 type validationCase struct {
 	mutate func(*Config)
 	target error
@@ -40,34 +47,148 @@ type validationCase struct {
 
 type configFixture struct{}
 
-var errTestViolation = errors.New("violation")
-
 func (configFixture) clone(source *Config) *Config {
 	cloned := *source
 
 	return &cloned
 }
 
-func (configFixture) invalidCases() []validationCase {
+func (fixture configFixture) invalidCases() []validationCase {
+	return slices.Concat(fixture.invalidSchemaCases(), fixture.invalidFormatterCases())
+}
+
+func (configFixture) invalidDocuments() []documentCase {
+	return []documentCase{
+		{name: "empty", content: "", want: "decode primary document"},
+		{name: "malformed primary", content: "version: [", want: "decode primary document"},
+		{
+			name: "unknown field",
+			content: strings.Replace(
+				validConfigurationYAML,
+				"version: 2\n...",
+				"version: 2\nunknown: true\n...",
+				1,
+			),
+			want: "field unknown not found",
+		},
+		{
+			name: "removed files section",
+			content: strings.Replace(
+				validConfigurationYAML,
+				"rules:",
+				"files:\n  extensions: [.yml]\nrules:",
+				1,
+			),
+			want: "field files not found",
+		},
+		{
+			name:    "previous version",
+			content: strings.Replace(validConfigurationYAML, "version: 2", "version: 1", 1),
+			want:    errVersion.Error(),
+		},
+		{
+			name:    "multiple documents",
+			content: validConfigurationYAML + "---\nvalue: second\n",
+			want:    errMultipleDocuments.Error(),
+		},
+		{
+			name:    "malformed trailing document",
+			content: validConfigurationYAML + "---\n[\n",
+			want:    "inspect trailing document",
+		},
+		{
+			name:    "invalid schema",
+			content: strings.Replace(validConfigurationYAML, "version: 2", "version: 9", 1),
+			want:    errVersion.Error(),
+		},
+	}
+}
+
+func (configFixture) invalidFormatterCases() []validationCase {
 	return []validationCase{
-		{name: "previous version", target: errVersion, mutate: func(value *Config) { value.Version = 1 }},
-		{name: "future version", target: errVersion, mutate: func(value *Config) { value.Version = 3 }},
-		{name: "line ending", target: errLineEnding, mutate: func(value *Config) { value.Rules.YAMLFmt.LineEnding = "crlf" }},
-		{name: "formatter type", target: errType, mutate: func(value *Config) { value.Rules.YAMLFmt.Type = "unknown" }},
-		{name: "indent", target: errIndent, mutate: func(value *Config) { value.Rules.YAMLFmt.Indent = 0 }},
-		{name: "array indent", target: errArrayIndent, mutate: func(value *Config) { value.Rules.YAMLFmt.ArrayIndent = 0 }},
-		{name: "line length", target: errMaxLineLength, mutate: func(value *Config) { value.Rules.YAMLFmt.MaxLineLength = 0 }},
-		{name: "comment padding", target: errPadLineComments, mutate: func(value *Config) { value.Rules.YAMLFmt.PadLineComments = 0 }},
-		{name: "array style", target: errForceArrayStyle, mutate: func(value *Config) { value.Rules.YAMLFmt.ForceArrayStyle = "flow" }},
-		{name: "quote style", target: errForceQuoteStyle, mutate: func(value *Config) { value.Rules.YAMLFmt.ForceQuoteStyle = "single" }},
-		{name: "document start", target: errIncludeDocumentStart, mutate: func(value *Config) { value.Rules.YAMLFmt.IncludeDocumentStart = false }},
-		{name: "EOF newline", target: errEOFNewline, mutate: func(value *Config) { value.Rules.YAMLFmt.EOFNewline = false }},
-		{name: "trailing whitespace", target: errTrimTrailingWhitespace, mutate: func(value *Config) { value.Rules.YAMLFmt.TrimTrailingWhitespace = false }},
-		{name: "document end", target: errDocumentEnd, mutate: func(value *Config) { value.Rules.Custom.DocumentEnd = false }},
-		{name: "scalar layout conflict", target: errScalarLayoutConflict, mutate: func(value *Config) {
-			value.Rules.Custom.ScalarLayout = true
-			value.Rules.YAMLFmt.ScanFoldedAsLiteral = true
-		}},
+		{
+			name:   "line ending",
+			target: errLineEnding,
+			mutate: func(value *Config) { value.Rules.YAMLFmt.LineEnding = "crlf" },
+		},
+		{
+			name:   "formatter type",
+			target: errType,
+			mutate: func(value *Config) { value.Rules.YAMLFmt.Type = "unknown" },
+		},
+		{
+			name:   "indent",
+			target: errIndent,
+			mutate: func(value *Config) { value.Rules.YAMLFmt.Indent = 0 },
+		},
+		{
+			name:   "array indent",
+			target: errArrayIndent,
+			mutate: func(value *Config) { value.Rules.YAMLFmt.ArrayIndent = 0 },
+		},
+		{
+			name:   "line length",
+			target: errMaxLineLength,
+			mutate: func(value *Config) { value.Rules.YAMLFmt.MaxLineLength = 0 },
+		},
+		{
+			name:   "comment padding",
+			target: errPadLineComments,
+			mutate: func(value *Config) { value.Rules.YAMLFmt.PadLineComments = 0 },
+		},
+		{
+			name:   "array style",
+			target: errForceArrayStyle,
+			mutate: func(value *Config) { value.Rules.YAMLFmt.ForceArrayStyle = "flow" },
+		},
+		{
+			name:   "quote style",
+			target: errForceQuoteStyle,
+			mutate: func(value *Config) { value.Rules.YAMLFmt.ForceQuoteStyle = "single" },
+		},
+		{
+			name:   "document start",
+			target: errIncludeDocumentStart,
+			mutate: func(value *Config) { value.Rules.YAMLFmt.IncludeDocumentStart = false },
+		},
+		{
+			name:   "EOF newline",
+			target: errEOFNewline,
+			mutate: func(value *Config) { value.Rules.YAMLFmt.EOFNewline = false },
+		},
+		{
+			name:   "trailing whitespace",
+			target: errTrimTrailingWhitespace,
+			mutate: func(value *Config) { value.Rules.YAMLFmt.TrimTrailingWhitespace = false },
+		},
+	}
+}
+
+func (configFixture) invalidSchemaCases() []validationCase {
+	return []validationCase{
+		{
+			name:   "previous version",
+			target: errVersion,
+			mutate: func(value *Config) { value.Version = 1 },
+		},
+		{
+			name:   "future version",
+			target: errVersion,
+			mutate: func(value *Config) { value.Version = 3 },
+		},
+		{
+			name:   "document end",
+			target: errDocumentEnd,
+			mutate: func(value *Config) { value.Rules.Custom.DocumentEnd = false },
+		},
+		{
+			name:   "scalar layout conflict",
+			target: errScalarLayoutConflict,
+			mutate: func(value *Config) {
+				value.Rules.Custom.ScalarLayout = true
+				value.Rules.YAMLFmt.ScanFoldedAsLiteral = true
+			},
+		},
 	}
 }
 
@@ -159,22 +280,7 @@ func TestLoadReadsStrictValidatedConfiguration(t *testing.T) {
 func TestLoadRejectsInvalidDocuments(t *testing.T) {
 	t.Parallel()
 
-	testCases := []struct {
-		name    string
-		content string
-		want    string
-	}{
-		{name: "empty", content: "", want: "decode primary document"},
-		{name: "malformed primary", content: "version: [", want: "decode primary document"},
-		{name: "unknown field", content: strings.Replace(validConfigurationYAML, "version: 2\n...", "version: 2\nunknown: true\n...", 1), want: "field unknown not found"},
-		{name: "removed files section", content: strings.Replace(validConfigurationYAML, "rules:", "files:\n  extensions: [.yml]\nrules:", 1), want: "field files not found"},
-		{name: "previous version", content: strings.Replace(validConfigurationYAML, "version: 2", "version: 1", 1), want: errVersion.Error()},
-		{name: "multiple documents", content: validConfigurationYAML + "---\nvalue: second\n", want: errMultipleDocuments.Error()},
-		{name: "malformed trailing document", content: validConfigurationYAML + "---\n[\n", want: "inspect trailing document"},
-		{name: "invalid schema", content: strings.Replace(validConfigurationYAML, "version: 2", "version: 9", 1), want: errVersion.Error()},
-	}
-
-	for _, testCase := range testCases {
+	for _, testCase := range (configFixture{}).invalidDocuments() {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
 
@@ -193,14 +299,6 @@ func TestLoadReportsReadFailure(t *testing.T) {
 	_, loadErr := Load(missingPath)
 	if loadErr == nil || !strings.Contains(loadErr.Error(), "read configuration") {
 		t.Errorf("Load() error = %v", loadErr)
-	}
-}
-
-func TestValidationHelpersAcceptValidValues(t *testing.T) {
-	t.Parallel()
-
-	if validationErr := require(true, errTestViolation); validationErr != nil {
-		t.Errorf("require() error = %v", validationErr)
 	}
 }
 

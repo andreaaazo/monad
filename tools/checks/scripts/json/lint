@@ -135,6 +135,10 @@ select_json_files() {
         continue
         ;;
 
+      facter.json | */facter.json)
+        continue
+        ;;
+
       biome.json | */biome.json | biome.jsonc | */biome.jsonc)
         continue
         ;;

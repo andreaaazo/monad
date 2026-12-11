@@ -31,6 +31,8 @@ readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
 
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+
 host=''
 
 on_error() {
@@ -134,16 +136,23 @@ main() {
   [[ -d ${module_dir}/hosts/${host} ]] \
     || die "${EX_NOINPUT}" "host not found: ${module_dir}/hosts/${host}"
 
-  local nix_bin
-  nix_bin=$(type -P nix) \
+  local bootstrap_nix_bin
+  bootstrap_nix_bin=$(type -P nix) \
     || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
-  readonly nix_bin
+  readonly bootstrap_nix_bin
+
+  local pinned_nix
+  pinned_nix=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
+    --inputs-from "path:${module_dir}" 'nixpkgs#nix^out') \
+    || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix pinned by: ${module_dir}/flake.lock"
+  readonly pinned_nix
+
+  local -r nix_bin=${pinned_nix}/bin/nix
 
   printf '%s: starting the VM of %s; close its window to stop it\n' \
     "${PROGRAM_NAME}" "${host}" >&2
 
-  exec "${nix_bin}" \
-    --extra-experimental-features 'nix-command flakes' \
+  exec "${nix_bin}" "${NIX_FLAGS[@]}" \
     run \
     --no-update-lock-file \
     "path:${module_dir}#nixosConfigurations.${host}.config.system.build.vm"

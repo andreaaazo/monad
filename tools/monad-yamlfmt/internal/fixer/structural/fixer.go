@@ -72,7 +72,7 @@ func (fixer *Fixer) Apply(
 		return nil, fmt.Errorf("structural fixer: canceled: %w", contextErr)
 	}
 	if len(source) == 0 {
-		return []byte{}, nil
+		return make([]byte, 0), nil
 	}
 
 	documents, decodeErr := fixer.decodeDocuments(ctx, source)

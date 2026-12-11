@@ -2,19 +2,17 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package composition
 
 import (
-	"context"
 	"errors"
-	"monad-yamlfmt/internal/config"
-	"monad-yamlfmt/internal/fixer/explicitnull"
-	"monad-yamlfmt/internal/pipeline"
 	"reflect"
 	"testing"
 
-	yamlfmtadapter "monad-yamlfmt/internal/adapters/yamlfmt"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/adapters/yamlfmtadapter"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/config"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/pipeline"
 )
 
 func TestBuildRejectsNilConfiguration(t *testing.T) {
@@ -64,42 +62,6 @@ func TestBuildNodeFixersSelectsEveryConfiguredRuleInOrder(t *testing.T) {
 	if got := buildNodeFixers(configuration); len(got) != 0 {
 		t.Errorf("buildNodeFixers(disabled) = %#v", got)
 	}
-}
-
-func TestAppendHelpersRespectFeatureFlags(t *testing.T) {
-	t.Parallel()
-
-	nodeFixer := explicitnull.New()
-	fixers := appendNodeFixer(nil, false, nodeFixer)
-	if len(fixers) != 0 {
-		t.Errorf("appendNodeFixer(false) = %#v", fixers)
-	}
-	fixers = appendNodeFixer(fixers, true, nodeFixer)
-	if len(fixers) != 1 {
-		t.Errorf("appendNodeFixer(true) = %#v", fixers)
-	}
-
-	stage := stageStub{name: "stage"}
-	stages := appendStage(nil, false, stage)
-	if len(stages) != 0 {
-		t.Errorf("appendStage(false) = %#v", stages)
-	}
-	stages = appendStage(stages, true, stage)
-	if len(stages) != 1 {
-		t.Errorf("appendStage(true) = %#v", stages)
-	}
-}
-
-type stageStub struct {
-	name string
-}
-
-func (stageStub) Apply(_ context.Context, source []byte) ([]byte, error) {
-	return source, nil
-}
-
-func (stub stageStub) Name() string {
-	return stub.name
 }
 
 func TestBuildStagesReflectsEnabledPipelineStages(t *testing.T) {

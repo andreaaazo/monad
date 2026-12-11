@@ -35,8 +35,13 @@ readonly -a ACTIONLINT_RULES=(
   -pyflakes=
 )
 
+# actionlint runs ShellCheck with --norc, so the rcfile cannot apply.
+readonly SHELLCHECK_RULES='--enable=all'
+
 readonly -a ZIZMOR_RULES=(
   --offline
+  --persona=pedantic
+  --strict-collection
 )
 
 readonly WORKFLOW_PATTERN='(^|/)\.github/workflows/[^/]+\.ya?ml$'
@@ -217,7 +222,8 @@ main() {
 
   local actionlint_status=0
   if ((${#workflows[@]} > 0)); then
-    "${actionlint_bin}" "${ACTIONLINT_RULES[@]}" \
+    SHELLCHECK_OPTS=${SHELLCHECK_RULES} \
+      "${actionlint_bin}" "${ACTIONLINT_RULES[@]}" \
       -config-file="${actionlint_config_file}" \
       -shellcheck="${shellcheck_bin}" \
       -- "${workflows[@]}" || actionlint_status=$?

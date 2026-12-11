@@ -11,10 +11,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"monad-yamlfmt/internal/config"
 
 	"github.com/google/yamlfmt"
 	"github.com/google/yamlfmt/formatters/basic"
+
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/config"
 )
 
 const canceledFormat = "yamlfmt adapter: formatting canceled: %w"

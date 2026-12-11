@@ -2,17 +2,18 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package yamlfmtadapter
 
 import (
 	"context"
 	"errors"
 	"fmt"
-	"monad-yamlfmt/internal/config"
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/config"
 )
 
 var errTestDelegateFailure = errors.New("delegate failure")
@@ -21,8 +22,8 @@ type delegateStub struct {
 	format func([]byte) ([]byte, error)
 }
 
-func (stub delegateStub) ConfigMap() (map[string]any, error) {
-	return map[string]any{}, nil
+func (delegateStub) ConfigMap() (map[string]any, error) {
+	return make(map[string]any), nil
 }
 
 func (stub delegateStub) Format(source []byte) ([]byte, error) {
@@ -103,8 +104,16 @@ func TestFormatPropagatesDelegateFailures(t *testing.T) {
 		target error
 		name   string
 	}{
-		{name: "error", format: func([]byte) ([]byte, error) { return nil, errTestDelegateFailure }, target: errTestDelegateFailure},
-		{name: "nil output", format: func([]byte) ([]byte, error) { return nil, nil }, target: errNilOutput},
+		{
+			name:   "error",
+			format: func([]byte) ([]byte, error) { return nil, errTestDelegateFailure },
+			target: errTestDelegateFailure,
+		},
+		{
+			name:   "nil output",
+			format: func([]byte) ([]byte, error) { return nil, nil },
+			target: errNilOutput,
+		},
 	}
 	for _, testCase := range testCases {
 		formatter := &Formatter{delegate: delegateStub{format: testCase.format}}

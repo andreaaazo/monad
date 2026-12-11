@@ -50,7 +50,7 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] [--check] DIRECTORY
 
-Format the JavaScript and TypeScript files in DIRECTORY with Biome.
+Format the JavaScript and TypeScript files in DIRECTORY with Biome, keys and imports sorted.
 
 Options:
   --check     Print the diff of every unformatted file, change nothing.
@@ -203,9 +203,10 @@ main() {
   fi
   readonly mode_flags
 
-  exec "${biome_bin}" format \
+  exec "${biome_bin}" check \
     "${mode_flags[@]}" \
     --config-path="${config_file}" \
+    --linter-enabled=false \
     --max-diagnostics=none \
     -- "${files[@]}"
 }

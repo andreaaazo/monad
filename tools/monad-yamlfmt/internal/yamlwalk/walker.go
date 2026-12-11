@@ -76,7 +76,7 @@ func childrenOf(node *yaml.Node) ([]child, error) {
 	case yaml.SequenceNode:
 		return positionalChildren(node.Content, SequenceElement), nil
 	case yaml.ScalarNode, yaml.AliasNode:
-		return []child{}, nil
+		return make([]child, 0), nil
 	default:
 		return nil, fmt.Errorf("%w: %d", errUnsupportedKind, node.Kind)
 	}

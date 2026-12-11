@@ -20,6 +20,11 @@ jobs:
           persist-credentials: false
       - name: Set up mise and the pinned tools
         uses: ./.github/actions/setup-mise
+      - name: Set up nix
+        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877  # v32.1.0
+        with:
+          enable_kvm: false
+          set_as_trusted_user: false
       - name: Run every check of the repository
         run: task check
     timeout-minutes: 30
@@ -43,8 +48,8 @@ jobs:
         if: github.event_name == 'pull_request'
         name: Lint the pull request title and squash commit header
         run: |
-          printf '%s\n' "$PR_TITLE" | tools/commits/scripts/lint --stdin .
-          printf '%s (#%s)\n' "$PR_TITLE" "$PR_NUMBER" | tools/commits/scripts/lint --stdin .
+          printf '%s\n' "${PR_TITLE}" | tools/commits/scripts/lint --stdin .
+          printf '%s (#%s)\n' "${PR_TITLE}" "${PR_NUMBER}" | tools/commits/scripts/lint --stdin .
     timeout-minutes: 15
   gate:
     if: ${{ always() }}

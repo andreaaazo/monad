@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package main
 
 import (
@@ -10,11 +10,12 @@ import (
 	"context"
 	"errors"
 	"io"
-	"monad-yamlfmt/internal/application"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/application"
 )
 
 const commandConfiguration = `---
@@ -72,7 +73,8 @@ func TestRunFormatsInputAndReportsChangedPath(t *testing.T) {
 	if readErr != nil {
 		t.Fatalf("ReadFile() error = %v", readErr)
 	}
-	if !strings.HasPrefix(string(content), "---\n") || !strings.HasSuffix(string(content), "...\n") {
+	if !strings.HasPrefix(string(content), "---\n") ||
+		!strings.HasSuffix(string(content), "...\n") {
 		t.Errorf("formatted content = %q", content)
 	}
 }
@@ -83,7 +85,12 @@ func TestRunProducesNoOutputForIdempotentInput(t *testing.T) {
 	configPath, inputPath := commandFixtures(t, "---\nkey: value\n...\n")
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer
-	status := run(context.Background(), []string{"--config", configPath, inputPath}, &stdout, &stderr)
+	status := run(
+		context.Background(),
+		[]string{"--config", configPath, inputPath},
+		&stdout,
+		&stderr,
+	)
 	if status != exitSuccess || stdout.Len() != 0 || stderr.Len() != 0 {
 		t.Errorf("status = %d, stdout = %q, stderr = %q", status, stdout.String(), stderr.String())
 	}
@@ -96,8 +103,14 @@ func TestRunCheckReportsUnformattedInputWithoutRewriting(t *testing.T) {
 	configPath, inputPath := commandFixtures(t, source)
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer
-	status := run(context.Background(), []string{"--check", "--config", configPath, inputPath}, &stdout, &stderr)
-	if status != exitUnformatted || stdout.String() != "not formatted: "+inputPath+"\n" || stderr.Len() != 0 {
+	status := run(
+		context.Background(),
+		[]string{"--check", "--config", configPath, inputPath},
+		&stdout,
+		&stderr,
+	)
+	if status != exitUnformatted || stdout.String() != "not formatted: "+inputPath+"\n" ||
+		stderr.Len() != 0 {
 		t.Errorf("status = %d, stdout = %q, stderr = %q", status, stdout.String(), stderr.String())
 	}
 	//nolint:gosec // inputPath is created inside the test-owned temporary directory.
@@ -116,7 +129,12 @@ func TestRunCheckSucceedsForFormattedInput(t *testing.T) {
 	configPath, inputPath := commandFixtures(t, "---\nkey: value\n...\n")
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer
-	status := run(context.Background(), []string{"--check", "--config", configPath, inputPath}, &stdout, &stderr)
+	status := run(
+		context.Background(),
+		[]string{"--check", "--config", configPath, inputPath},
+		&stdout,
+		&stderr,
+	)
 	if status != exitSuccess || stdout.Len() != 0 || stderr.Len() != 0 {
 		t.Errorf("status = %d, stdout = %q, stderr = %q", status, stdout.String(), stderr.String())
 	}
@@ -128,8 +146,14 @@ func TestRunRefusesDirectoryInput(t *testing.T) {
 	configPath, inputPath := commandFixtures(t, "key:   value\n")
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer
-	status := run(context.Background(), []string{"--config", configPath, filepath.Dir(inputPath)}, &stdout, &stderr)
-	if status != exitFailure || stdout.Len() != 0 || !strings.Contains(stderr.String(), "path is a directory") {
+	status := run(
+		context.Background(),
+		[]string{"--config", configPath, filepath.Dir(inputPath)},
+		&stdout,
+		&stderr,
+	)
+	if status != exitFailure || stdout.Len() != 0 ||
+		!strings.Contains(stderr.String(), "path is a directory") {
 		t.Errorf("status = %d, stdout = %q, stderr = %q", status, stdout.String(), stderr.String())
 	}
 }
@@ -153,8 +177,16 @@ func TestRunReportsInitializationAndExecutionFailures(t *testing.T) {
 		arguments []string
 	}{
 		{name: "CLI", arguments: nil, want: "initialize command"},
-		{name: "configuration", arguments: []string{"--config", filepath.Join(t.TempDir(), "missing.yml"), inputPath}, want: "load configuration"},
-		{name: "execution", arguments: []string{"--config", configPath, inputPath}, want: "format collected files"},
+		{
+			name:      "configuration",
+			arguments: []string{"--config", filepath.Join(t.TempDir(), "missing.yml"), inputPath},
+			want:      "load configuration",
+		},
+		{
+			name:      "execution",
+			arguments: []string{"--config", configPath, inputPath},
+			want:      "format collected files",
+		},
 	}
 	for _, testCase := range testCases {
 		var stderr bytes.Buffer
@@ -240,7 +272,8 @@ func TestWriteResultWritesEveryChangedPath(t *testing.T) {
 		t.Errorf("writeResult() output = %q", output.String())
 	}
 
-	if writeErr := writeResult(errorWriter{err: errWriteFailure}, "formatted", result); !errors.Is(writeErr, errWriteFailure) {
+	writeErr := writeResult(errorWriter{err: errWriteFailure}, "formatted", result)
+	if !errors.Is(writeErr, errWriteFailure) {
 		t.Errorf("writeResult() error = %v", writeErr)
 	}
 }
@@ -248,7 +281,8 @@ func TestWriteResultWritesEveryChangedPath(t *testing.T) {
 func TestReportFailureReturnsFailureWhenWriterFails(t *testing.T) {
 	t.Parallel()
 
-	if status := reportFailure(errorWriter{err: errReportFailure}, errReportFailure); status != exitFailure {
+	status := reportFailure(errorWriter{err: errReportFailure}, errReportFailure)
+	if status != exitFailure {
 		t.Errorf("reportFailure() status = %d", status)
 	}
 }

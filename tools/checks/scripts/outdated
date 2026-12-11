@@ -26,9 +26,14 @@ unset CDPATH
 readonly EX_USAGE=64
 readonly EX_UNAVAILABLE=69
 readonly EX_SOFTWARE=70
+readonly EX_CANTCREAT=73
 readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
+
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+
+work_dir=''
 
 on_error() {
   local -r status=${1}
@@ -42,18 +47,32 @@ on_error() {
 
 trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
+cleanup() {
+  if [[ -n ${work_dir} ]]; then
+    rm -rf -- "${work_dir}"
+  fi
+}
+
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help]
 
 List the tools pinned in this module's mise configuration that have a
-newer release. Nothing changes: to move, edit the pin in mise.toml and run
-lock. Install the tools with bootstrap first.
+newer release, and the inputs of its flake.lock that have a newer
+revision. Nothing changes: to move a tool, edit its pin in mise.toml and
+run lock; Renovate refreshes flake.lock every day. Install the tools with
+bootstrap first.
 
 Options:
   -h, --help  Show this help and exit.
 
-Exit status: 0 whether or not a newer release exists.
+Exit status: 0 whether or not a newer release exists, ${EX_UNAVAILABLE} when Nix cannot
+reach the inputs.
 EOF
 }
 
@@ -111,14 +130,65 @@ main() {
   [[ -f ${module_dir}/mise.toml && -r ${module_dir}/mise.toml ]] \
     || die "${EX_CONFIG}" "readable mise configuration not found: ${module_dir}/mise.toml"
 
+  [[ -f ${module_dir}/flake.nix && -r ${module_dir}/flake.nix ]] \
+    || die "${EX_CONFIG}" "readable flake not found: ${module_dir}/flake.nix"
+
+  [[ -f ${module_dir}/flake.lock && -r ${module_dir}/flake.lock ]] \
+    || die "${EX_CONFIG}" "readable lock file not found: ${module_dir}/flake.lock"
+
   local mise_bin
   mise_bin=$(type -P mise) \
     || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
   readonly mise_bin
 
+  local bootstrap_nix_bin
+  bootstrap_nix_bin=$(type -P nix) \
+    || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
+  readonly bootstrap_nix_bin
+
+  local pinned_nix
+  pinned_nix=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
+    --inputs-from "path:${module_dir}" 'nixpkgs#nix^out') \
+    || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix pinned by: ${module_dir}/flake.lock"
+  readonly pinned_nix
+
+  local -r nix_bin=${pinned_nix}/bin/nix
+
   export MISE_IGNORED_CONFIG_PATHS="${XDG_CONFIG_HOME:-${HOME}/.config}/mise:/etc/mise"
 
-  exec "${mise_bin}" -C "${module_dir}" outdated --bump
+  local mise_status=0
+  "${mise_bin}" -C "${module_dir}" outdated --bump || mise_status=$?
+  if ((mise_status != 0)); then
+    exit "${mise_status}"
+  fi
+
+  work_dir=$(mktemp -d) \
+    || die "${EX_CANTCREAT}" 'cannot create a temporary directory'
+  readonly work_dir
+
+  cp -- "${module_dir}/flake.nix" "${module_dir}/flake.lock" "${work_dir}/"
+
+  local update_output
+  update_output=$(
+    "${nix_bin}" "${NIX_FLAGS[@]}" flake update \
+      --flake "path:${work_dir}" 2>&1
+  ) || {
+    printf '%s\n' "${update_output}" >&2
+    die "${EX_UNAVAILABLE}" "nix cannot update the inputs of: ${module_dir}"
+  }
+  readonly update_output
+
+  if [[ $(<"${work_dir}/flake.lock") == "$(<"${module_dir}/flake.lock")" ]]; then
+    printf 'Every input of %s is at its newest revision.\n' "${module_dir}"
+    return 0
+  fi
+
+  local line
+  while IFS= read -r line; do
+    if [[ ${line} != 'warning: updating lock file '* ]]; then
+      printf '%s\n' "${line}"
+    fi
+  done <<<"${update_output}"
 }
 
 main "$@"
