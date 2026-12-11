@@ -5,11 +5,13 @@
 { config, lib, ... }:
 let
   cfg = config.monad.disks;
+
+  keys = import ./keys.nix;
 in
 {
   config = lib.mkIf (cfg.enable && cfg.bulk != null) {
     environment.etc.crypttab.text = ''
-      bulk ${config.disko.devices.disk.bulk.content.partitions.bulk.device} /persist/keys/bulk.key nofail
+      bulk ${config.disko.devices.disk.bulk.content.partitions.bulk.device} ${keys.bulk} nofail
     '';
   };
 }

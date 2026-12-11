@@ -35,7 +35,7 @@ let
         options = {
           device = lib.mkOption {
             type = types.strMatching "/dev/disk/by-id/[^/]+";
-            description = "Stable id of the whole disk: a path in /dev/disk/by-id, not a -partN link.";
+            description = "Path of the whole disk in `/dev/disk/by-id`.";
             example = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7KHNJ0X000000X";
           };
           type = lib.mkOption {
@@ -44,24 +44,17 @@ let
               "ssd"
               "hdd"
             ];
-            description = ''
-              What the disk is; it sets the options of LUKS and btrfs:
-
-              - `nvme`: an NVMe SSD (by-id `nvme-…`).
-              - `ssd`: a SATA or USB SSD, or eMMC (by-id `ata-…` or `usb-…`, 0 in `/sys/block/<disk>/queue/rotational`).
-              - `hdd`: a spinning disk (1 in `/sys/block/<disk>/queue/rotational`).
-            '';
+            description = "Kind of disk: `nvme`; `ssd` for a SATA or USB SSD or eMMC; `hdd` for a rotational disk.";
           };
           holds = lib.mkOption {
             type = declared (eachOnce holds);
             description = ''
-              The large files the disk holds besides work, whose code and documents live in `/persist/home` on the system disk.
-              Each gets its own subvolume, mounted at `/persist/<dir>` on the system disk and at `/persist/bulk/<dir>` on the second one:
+              What the disk holds besides the system, each in a subvolume at `/persist/<dir>`, or `/persist/bulk/<dir>` on the bulk disk:
 
-              - `ai`: local models, in `@models` (dir `models`), compressed only on a SATA SSD.
-              - `data`: media, archives and backups, in `@data` (dir `data`), never compressed.
-              - `gaming`: games, in `@gaming` (dir `gaming`), never compressed.
-              - `vms`: disk images of virtual machines and databases, in `@vms` (dir `vms`), never compressed and without copy-on-write.
+              - `ai`: local models, in `models`.
+              - `data`: media, archives and backups, in `data`.
+              - `gaming`: games, in `gaming`.
+              - `vms`: VM images and databases, in `vms`, without copy-on-write.
             '';
           };
         };
@@ -77,10 +70,10 @@ in
   ];
 
   options.monad.disks = {
-    enable = lib.mkEnableOption "the disk layout of the workstation, partitioned and mounted by disko";
+    enable = lib.mkEnableOption "the disk layout, built by disko";
     main = lib.mkOption {
       type = disk (types.listOf kind);
-      description = "The system disk.";
+      description = "System disk.";
     };
     bulk = lib.mkOption {
       type = declared (types.nullOr (disk (types.nonEmptyListOf kind)));
@@ -89,15 +82,15 @@ in
         lib.throwIf (
           bulk != null && bulk.device == config.monad.disks.main.device
         ) "monad.disks.bulk.device is the same disk as monad.disks.main.device." bulk;
-      description = "Second disk, mounted under /persist/bulk and unlocked after the boot, which never waits for it; null when there is none. It is formatted only to hold something, so its holds is never empty.";
+      description = "Second disk, under `/persist/bulk`, or `null`. The boot never waits for it.";
     };
     hibernation = lib.mkOption {
       type = types.bool;
-      description = "Whether to add a swap file as large as the RAM, read from the facter report, to the system disk, to hibernate to.";
+      description = "Whether to add a swap file as large as the RAM, to hibernate to.";
     };
     battery = lib.mkOption {
       type = types.bool;
-      description = "Whether the machine runs on a battery: a BAT* entry in /sys/class/power_supply. On a battery, writes to an NVMe disk skip the dm-crypt write queue, which costs less CPU per byte.";
+      description = "Whether the machine has a battery: a `BAT*` in `/sys/class/power_supply`.";
     };
   };
 }

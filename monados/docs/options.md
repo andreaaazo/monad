@@ -2,7 +2,7 @@
 
 
 
-Whether to enable the disk layout of the workstation, partitioned and mounted by disko\.
+Whether to enable the disk layout, built by disko\.
 
 
 
@@ -32,7 +32,7 @@ true
 
 ## monad\.disks\.battery
 
-Whether the machine runs on a battery: a BAT\* entry in /sys/class/power_supply\. On a battery, writes to an NVMe disk skip the dm-crypt write queue, which costs less CPU per byte\.
+Whether the machine has a battery: a ` BAT* ` in ` /sys/class/power_supply `\.
 
 
 
@@ -48,7 +48,7 @@ boolean
 
 
 
-Second disk, mounted under /persist/bulk and unlocked after the boot, which never waits for it; null when there is none\. It is formatted only to hold something, so its holds is never empty\.
+Second disk, under ` /persist/bulk `, or ` null `\. The boot never waits for it\.
 
 
 
@@ -64,7 +64,7 @@ null or (submodule)
 
 
 
-Stable id of the whole disk: a path in /dev/disk/by-id, not a -partN link\.
+Path of the whole disk in ` /dev/disk/by-id `\.
 
 
 
@@ -88,13 +88,12 @@ string matching the pattern /dev/disk/by-id/\[^/]+
 
 
 
-The large files the disk holds besides work, whose code and documents live in ` /persist/home ` on the system disk\.
-Each gets its own subvolume, mounted at ` /persist/<dir> ` on the system disk and at ` /persist/bulk/<dir> ` on the second one:
+What the disk holds besides the system, each in a subvolume at ` /persist/<dir> `, or ` /persist/bulk/<dir> ` on the bulk disk:
 
- - ` ai `: local models, in ` @models ` (dir ` models `), compressed only on a SATA SSD\.
- - ` data `: media, archives and backups, in ` @data ` (dir ` data `), never compressed\.
- - ` gaming `: games, in ` @gaming ` (dir ` gaming `), never compressed\.
- - ` vms `: disk images of virtual machines and databases, in ` @vms ` (dir ` vms `), never compressed and without copy-on-write\.
+ - ` ai `: local models, in ` models `\.
+ - ` data `: media, archives and backups, in ` data `\.
+ - ` gaming `: games, in ` gaming `\.
+ - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
 
 
 
@@ -110,11 +109,7 @@ non-empty (list of (one of “ai”, “data”, “gaming”, “vms”)), each
 
 
 
-What the disk is; it sets the options of LUKS and btrfs:
-
- - ` nvme `: an NVMe SSD (by-id ` nvme-… `)\.
- - ` ssd `: a SATA or USB SSD, or eMMC (by-id ` ata-… ` or ` usb-… `, 0 in ` /sys/block/<disk>/queue/rotational `)\.
- - ` hdd `: a spinning disk (1 in ` /sys/block/<disk>/queue/rotational `)\.
+Kind of disk: ` nvme `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
 
 
 
@@ -130,7 +125,7 @@ one of “nvme”, “ssd”, “hdd”
 
 
 
-Whether to add a swap file as large as the RAM, read from the facter report, to the system disk, to hibernate to\.
+Whether to add a swap file as large as the RAM, to hibernate to\.
 
 
 
@@ -146,7 +141,7 @@ boolean
 
 
 
-The system disk\.
+System disk\.
 
 
 
@@ -162,7 +157,7 @@ submodule
 
 
 
-Stable id of the whole disk: a path in /dev/disk/by-id, not a -partN link\.
+Path of the whole disk in ` /dev/disk/by-id `\.
 
 
 
@@ -186,13 +181,12 @@ string matching the pattern /dev/disk/by-id/\[^/]+
 
 
 
-The large files the disk holds besides work, whose code and documents live in ` /persist/home ` on the system disk\.
-Each gets its own subvolume, mounted at ` /persist/<dir> ` on the system disk and at ` /persist/bulk/<dir> ` on the second one:
+What the disk holds besides the system, each in a subvolume at ` /persist/<dir> `, or ` /persist/bulk/<dir> ` on the bulk disk:
 
- - ` ai `: local models, in ` @models ` (dir ` models `), compressed only on a SATA SSD\.
- - ` data `: media, archives and backups, in ` @data ` (dir ` data `), never compressed\.
- - ` gaming `: games, in ` @gaming ` (dir ` gaming `), never compressed\.
- - ` vms `: disk images of virtual machines and databases, in ` @vms ` (dir ` vms `), never compressed and without copy-on-write\.
+ - ` ai `: local models, in ` models `\.
+ - ` data `: media, archives and backups, in ` data `\.
+ - ` gaming `: games, in ` gaming `\.
+ - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
 
 
 
@@ -208,11 +202,7 @@ list of (one of “ai”, “data”, “gaming”, “vms”), each at most onc
 
 
 
-What the disk is; it sets the options of LUKS and btrfs:
-
- - ` nvme `: an NVMe SSD (by-id ` nvme-… `)\.
- - ` ssd `: a SATA or USB SSD, or eMMC (by-id ` ata-… ` or ` usb-… `, 0 in ` /sys/block/<disk>/queue/rotational `)\.
- - ` hdd `: a spinning disk (1 in ` /sys/block/<disk>/queue/rotational `)\.
+Kind of disk: ` nvme `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
 
 
 
@@ -228,7 +218,7 @@ one of “nvme”, “ssd”, “hdd”
 
 
 
-Facts about the machine\.
+Data of the host, from its folder in ` hosts/ `\.
 
 
 
@@ -246,7 +236,7 @@ submodule
 
 
 
-Hardware report of nixos-facter, facter\.json in the folder of the host\.
+Path of ` facter.json `, the nixos-facter report of the host\.
 
 
 
@@ -262,7 +252,7 @@ absolute path
 
 
 
-Host name, taken from the folder name\.
+Host name: the name of its folder\.
 
 
 
@@ -278,7 +268,7 @@ string
 
 
 
-Role of the machine and its settings\. Each role in roles/ adds itself\.
+Role of the machine, with its settings\. Exactly one\.
 
 
 
@@ -296,7 +286,7 @@ attribute-tagged union with choices: server, workstation
 
 
 
-Server machine\.
+Server\.
 
 
 
@@ -312,7 +302,7 @@ submodule
 
 
 
-Workstation machine\.
+Workstation\. Its settings shape the disks at install: changing one later needs a reinstall\.
 
 
 
@@ -328,7 +318,7 @@ submodule
 
 
 
-Whether the machine runs on a battery: a BAT\* entry in /sys/class/power_supply\. On a battery, writes to an NVMe disk skip the dm-crypt write queue, which costs less CPU per byte\.
+Whether the machine has a battery: a ` BAT* ` in ` /sys/class/power_supply `\.
 
 
 
@@ -344,7 +334,7 @@ boolean
 
 
 
-Second disk, mounted under /persist/bulk and unlocked after the boot, which never waits for it; null when there is none\. It is formatted only to hold something, so its holds is never empty\.
+Second disk, under ` /persist/bulk `, or ` null `\. The boot never waits for it\.
 
 
 
@@ -360,7 +350,7 @@ null or (submodule)
 
 
 
-Stable id of the whole disk: a path in /dev/disk/by-id, not a -partN link\.
+Path of the whole disk in ` /dev/disk/by-id `\.
 
 
 
@@ -384,13 +374,12 @@ string matching the pattern /dev/disk/by-id/\[^/]+
 
 
 
-The large files the disk holds besides work, whose code and documents live in ` /persist/home ` on the system disk\.
-Each gets its own subvolume, mounted at ` /persist/<dir> ` on the system disk and at ` /persist/bulk/<dir> ` on the second one:
+What the disk holds besides the system, each in a subvolume at ` /persist/<dir> `, or ` /persist/bulk/<dir> ` on the bulk disk:
 
- - ` ai `: local models, in ` @models ` (dir ` models `), compressed only on a SATA SSD\.
- - ` data `: media, archives and backups, in ` @data ` (dir ` data `), never compressed\.
- - ` gaming `: games, in ` @gaming ` (dir ` gaming `), never compressed\.
- - ` vms `: disk images of virtual machines and databases, in ` @vms ` (dir ` vms `), never compressed and without copy-on-write\.
+ - ` ai `: local models, in ` models `\.
+ - ` data `: media, archives and backups, in ` data `\.
+ - ` gaming `: games, in ` gaming `\.
+ - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
 
 
 
@@ -406,11 +395,7 @@ non-empty (list of (one of “ai”, “data”, “gaming”, “vms”)), each
 
 
 
-What the disk is; it sets the options of LUKS and btrfs:
-
- - ` nvme `: an NVMe SSD (by-id ` nvme-… `)\.
- - ` ssd `: a SATA or USB SSD, or eMMC (by-id ` ata-… ` or ` usb-… `, 0 in ` /sys/block/<disk>/queue/rotational `)\.
- - ` hdd `: a spinning disk (1 in ` /sys/block/<disk>/queue/rotational `)\.
+Kind of disk: ` nvme `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
 
 
 
@@ -426,7 +411,7 @@ one of “nvme”, “ssd”, “hdd”
 
 
 
-The system disk\.
+System disk\.
 
 
 
@@ -442,7 +427,7 @@ submodule
 
 
 
-Stable id of the whole disk: a path in /dev/disk/by-id, not a -partN link\.
+Path of the whole disk in ` /dev/disk/by-id `\.
 
 
 
@@ -466,13 +451,12 @@ string matching the pattern /dev/disk/by-id/\[^/]+
 
 
 
-The large files the disk holds besides work, whose code and documents live in ` /persist/home ` on the system disk\.
-Each gets its own subvolume, mounted at ` /persist/<dir> ` on the system disk and at ` /persist/bulk/<dir> ` on the second one:
+What the disk holds besides the system, each in a subvolume at ` /persist/<dir> `, or ` /persist/bulk/<dir> ` on the bulk disk:
 
- - ` ai `: local models, in ` @models ` (dir ` models `), compressed only on a SATA SSD\.
- - ` data `: media, archives and backups, in ` @data ` (dir ` data `), never compressed\.
- - ` gaming `: games, in ` @gaming ` (dir ` gaming `), never compressed\.
- - ` vms `: disk images of virtual machines and databases, in ` @vms ` (dir ` vms `), never compressed and without copy-on-write\.
+ - ` ai `: local models, in ` models `\.
+ - ` data `: media, archives and backups, in ` data `\.
+ - ` gaming `: games, in ` gaming `\.
+ - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
 
 
 
@@ -488,11 +472,7 @@ list of (one of “ai”, “data”, “gaming”, “vms”), each at most onc
 
 
 
-What the disk is; it sets the options of LUKS and btrfs:
-
- - ` nvme `: an NVMe SSD (by-id ` nvme-… `)\.
- - ` ssd `: a SATA or USB SSD, or eMMC (by-id ` ata-… ` or ` usb-… `, 0 in ` /sys/block/<disk>/queue/rotational `)\.
- - ` hdd `: a spinning disk (1 in ` /sys/block/<disk>/queue/rotational `)\.
+Kind of disk: ` nvme `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
 
 
 
@@ -508,7 +488,7 @@ one of “nvme”, “ssd”, “hdd”
 
 
 
-Whether the workstation can hibernate, to a swap file as large as the RAM\. It shapes the disk at install, so changing it later needs a reinstall\.
+Whether to add a swap file as large as the RAM, to hibernate to\.
 
 
 
@@ -524,7 +504,7 @@ boolean
 
 
 
-NixOS release of the first install\. Never change it afterwards\.
+NixOS release of the first install\. Never change it\.
 
 
 

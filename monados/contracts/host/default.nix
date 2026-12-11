@@ -4,24 +4,24 @@
 
 { config, lib, ... }: {
   options.monad.host = lib.mkOption {
-    description = "Facts about the machine.";
+    description = "Data of the host, from its folder in `hosts/`.";
     type = lib.types.submodule {
       options = {
         name = lib.mkOption {
           type = lib.types.uniq lib.types.str;
-          description = "Host name, taken from the folder name.";
+          description = "Host name: the name of its folder.";
         };
         stateVersion = lib.mkOption {
           type = lib.types.str;
-          description = "NixOS release of the first install. Never change it afterwards.";
+          description = "NixOS release of the first install. Never change it.";
         };
         facter = lib.mkOption {
           type = lib.types.uniq lib.types.path;
-          description = "Hardware report of nixos-facter, facter.json in the folder of the host.";
+          description = "Path of `facter.json`, the nixos-facter report of the host.";
         };
         role = lib.mkOption {
           type = lib.types.attrTag { };
-          description = "Role of the machine and its settings. Each role in roles/ adds itself.";
+          description = "Role of the machine, with its settings. Exactly one.";
         };
       };
     };

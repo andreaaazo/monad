@@ -8,7 +8,7 @@
       options.role = lib.mkOption {
         type = lib.types.attrTag {
           server = lib.mkOption {
-            description = "Server machine.";
+            description = "Server.";
             type = lib.types.submodule { };
           };
         };
