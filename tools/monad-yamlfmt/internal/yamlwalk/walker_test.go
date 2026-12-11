@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package yamlwalk
 
 import (
@@ -24,13 +24,21 @@ type recordingVisitor struct {
 	events   []string
 }
 
-func (visitor *recordingVisitor) Enter(_ context.Context, node *yaml.Node, position Position) error {
+func (visitor *recordingVisitor) Enter(
+	_ context.Context,
+	node *yaml.Node,
+	position Position,
+) error {
 	visitor.events = append(visitor.events, fmt.Sprintf("enter:%d:%s", position, node.Value))
 
 	return visitor.enterErr
 }
 
-func (visitor *recordingVisitor) Leave(_ context.Context, node *yaml.Node, position Position) error {
+func (visitor *recordingVisitor) Leave(
+	_ context.Context,
+	node *yaml.Node,
+	position Position,
+) error {
 	visitor.events = append(visitor.events, fmt.Sprintf("leave:%d:%s", position, node.Value))
 
 	return visitor.leaveErr
@@ -83,10 +91,35 @@ func TestWalkRejectsInvalidContractsAndTrees(t *testing.T) {
 	}{
 		{name: "nil visitor", node: scalar("value"), target: errNilVisitor},
 		{name: "nil node", visitor: true, target: errNilNode},
-		{name: "canceled", node: scalar("value"), visitor: true, target: context.Canceled, canceled: true},
-		{name: "unsupported kind", node: &yaml.Node{Kind: 255}, visitor: true, target: errUnsupportedKind},
-		{name: "malformed mapping", node: &yaml.Node{Kind: yaml.MappingNode, Line: 7, Content: []*yaml.Node{scalar("key")}}, visitor: true, target: errMalformedMapping},
-		{name: "nil child", node: &yaml.Node{Kind: yaml.SequenceNode, Content: []*yaml.Node{nil}}, visitor: true, target: errNilNode},
+		{
+			name:     "canceled",
+			node:     scalar("value"),
+			visitor:  true,
+			target:   context.Canceled,
+			canceled: true,
+		},
+		{
+			name:    "unsupported kind",
+			node:    &yaml.Node{Kind: 255},
+			visitor: true,
+			target:  errUnsupportedKind,
+		},
+		{
+			name: "malformed mapping",
+			node: &yaml.Node{
+				Kind:    yaml.MappingNode,
+				Line:    7,
+				Content: []*yaml.Node{scalar("key")},
+			},
+			visitor: true,
+			target:  errMalformedMapping,
+		},
+		{
+			name:    "nil child",
+			node:    &yaml.Node{Kind: yaml.SequenceNode, Content: []*yaml.Node{nil}},
+			visitor: true,
+			target:  errNilNode,
+		},
 	}
 
 	for _, testCase := range testCases {
@@ -97,7 +130,10 @@ func TestWalkRejectsInvalidContractsAndTrees(t *testing.T) {
 			if testCase.visitor {
 				visitor = &recordingVisitor{}
 			}
-			ctx := testContext(testCase.canceled)
+			ctx := t.Context()
+			if testCase.canceled {
+				ctx = canceledContext()
+			}
 			walkErr := Walk(ctx, testCase.node, visitor)
 			if !errors.Is(walkErr, testCase.target) {
 				t.Errorf("Walk() error = %v, want target %v", walkErr, testCase.target)
@@ -114,13 +150,26 @@ func TestWalkWrapsVisitorFailures(t *testing.T) {
 		want    string
 		name    string
 	}{
-		{name: "enter", visitor: &recordingVisitor{enterErr: errTestVisitorFailure}, want: "enter node"},
-		{name: "leave", visitor: &recordingVisitor{leaveErr: errTestVisitorFailure}, want: "leave node"},
+		{
+			name:    "enter",
+			visitor: &recordingVisitor{enterErr: errTestVisitorFailure},
+			want:    "enter node",
+		},
+		{
+			name:    "leave",
+			visitor: &recordingVisitor{leaveErr: errTestVisitorFailure},
+			want:    "leave node",
+		},
 	}
 
 	for _, testCase := range testCases {
-		walkErr := Walk(context.Background(), &yaml.Node{Kind: yaml.ScalarNode, Line: 9}, testCase.visitor)
-		if !errors.Is(walkErr, errTestVisitorFailure) || !strings.Contains(walkErr.Error(), testCase.want) {
+		walkErr := Walk(
+			context.Background(),
+			&yaml.Node{Kind: yaml.ScalarNode, Line: 9},
+			testCase.visitor,
+		)
+		if !errors.Is(walkErr, errTestVisitorFailure) ||
+			!strings.Contains(walkErr.Error(), testCase.want) {
 			t.Errorf("Walk() %s error = %v", testCase.name, walkErr)
 		}
 	}
@@ -130,11 +179,14 @@ func TestChildrenHelpersExposeDeterministicPositions(t *testing.T) {
 	t.Parallel()
 
 	key, value := scalar("key"), scalar("value")
-	children, mappingErr := mappingChildren(&yaml.Node{Kind: yaml.MappingNode, Content: []*yaml.Node{key, value}})
+	children, mappingErr := mappingChildren(
+		&yaml.Node{Kind: yaml.MappingNode, Content: []*yaml.Node{key, value}},
+	)
 	if mappingErr != nil {
 		t.Fatalf("mappingChildren() error = %v", mappingErr)
 	}
-	if len(children) != 2 || children[0].position != MappingKey || children[1].position != MappingValue {
+	if len(children) != 2 || children[0].position != MappingKey ||
+		children[1].position != MappingValue {
 		t.Errorf("children = %#v", children)
 	}
 
@@ -148,10 +200,7 @@ func scalar(value string) *yaml.Node {
 	return &yaml.Node{Kind: yaml.ScalarNode, Value: value}
 }
 
-func testContext(canceled bool) context.Context {
-	if !canceled {
-		return context.Background()
-	}
+func canceledContext() context.Context {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 

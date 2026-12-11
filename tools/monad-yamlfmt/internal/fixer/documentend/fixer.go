@@ -53,7 +53,7 @@ func (Fixer) Apply(ctx context.Context, source []byte) ([]byte, error) {
 		return nil, fmt.Errorf("validate document-end input: %w", validationErr)
 	}
 	if len(source) == 0 {
-		return []byte{}, nil
+		return make([]byte, 0), nil
 	}
 
 	lines := splitLines(source)
@@ -220,16 +220,14 @@ func validateSource(ctx context.Context, source []byte) error {
 		return fmt.Errorf("document-end input canceled: %w", contextErr)
 	}
 
-	return errors.Join(
-		require(!bytes.ContainsRune(source, '\r'), errLineEndings),
-		require(!bytes.HasPrefix(source, []byte{0xEF, 0xBB, 0xBF}), errByteOrderMark),
-	)
-}
-
-func require(condition bool, violation error) error {
-	if !condition {
-		return violation
+	var violations []error
+	if bytes.ContainsRune(source, '\r') {
+		violations = append(violations, errLineEndings)
 	}
 
-	return nil
+	if bytes.HasPrefix(source, []byte{0xEF, 0xBB, 0xBF}) {
+		violations = append(violations, errByteOrderMark)
+	}
+
+	return errors.Join(violations...)
 }

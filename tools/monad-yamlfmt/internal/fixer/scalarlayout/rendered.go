@@ -53,7 +53,7 @@ func (fixer RenderedFixer) Apply(
 		return nil, fmt.Errorf("validate scalar-layout input: %w", validationErr)
 	}
 	if len(source) == 0 {
-		return []byte{}, nil
+		return make([]byte, 0), nil
 	}
 
 	document := newRenderedDocument(source)
@@ -117,9 +117,13 @@ func (fixer RenderedFixer) rewriteSection(
 	}
 
 	end := foldedContentEnd(lines, index+1, header.indent)
-	rewritten, changed := fixer.rewriteContent(lines[index+1:end], header)
+	content := lines[index+1 : end]
+	rewritten, changed := fixer.rewriteContent(content, header)
+	if changed {
+		content = rewritten
+	}
 
-	return renderSection(lines[index], lines[index+1:end], rewritten, changed), end
+	return renderSection(lines[index], content), end
 }
 
 func (fixer RenderedFixer) targetIndent(header foldedHeader) int {
@@ -136,11 +140,20 @@ func (fixer RenderedFixer) validateInput(ctx context.Context, source []byte) err
 		return fmt.Errorf("scalar-layout input canceled: %w", contextErr)
 	}
 
-	return errors.Join(
-		requireRendered(fixer.indent > 0, errInvalidIndent),
-		requireRendered(fixer.maxLineLength > 0, errInvalidMaximumWidth),
-		requireRendered(!bytes.ContainsRune(source, '\r'), errUnsupportedLineEnding),
-	)
+	var violations []error
+	if fixer.indent <= 0 {
+		violations = append(violations, errInvalidIndent)
+	}
+
+	if fixer.maxLineLength <= 0 {
+		violations = append(violations, errInvalidMaximumWidth)
+	}
+
+	if bytes.ContainsRune(source, '\r') {
+		violations = append(violations, errUnsupportedLineEnding)
+	}
+
+	return errors.Join(violations...)
 }
 
 func (document renderedDocument) render(lines []string) []byte {
@@ -251,8 +264,7 @@ func parseFoldedHeader(line string) (foldedHeader, bool) {
 
 func parseFragment(
 	line string,
-	headerIndent int,
-	expectedIndent int,
+	headerIndent, expectedIndent int,
 ) (fragment string, indent int, valid bool) {
 	indent, hasTab := leadingIndent(line)
 	invalidIndent := hasTab || indent <= headerIndent
@@ -288,25 +300,8 @@ func parseSequenceHeader(body string, indent int) (foldedHeader, bool) {
 	return foldedHeader{indent: indent, sequence: true}, true
 }
 
-func renderSection(
-	header string,
-	original []string,
-	rewritten []string,
-	changed bool,
-) []string {
-	if changed {
-		return append([]string{header}, rewritten...)
-	}
-
-	return append([]string{header}, original...)
-}
-
-func requireRendered(condition bool, violation error) error {
-	if !condition {
-		return violation
-	}
-
-	return nil
+func renderSection(header string, content []string) []string {
+	return append([]string{header}, content...)
 }
 
 func safeFoldedFragment(value string) bool {

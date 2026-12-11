@@ -11,11 +11,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"monad-yamlfmt/internal/yamlwalk"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/google/yamlfmt/pkg/yaml"
+
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/yamlwalk"
 )
 
 const invalidScalarCharacters = "\r\n\t"

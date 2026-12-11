@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package structural
 
 import (
@@ -55,11 +55,30 @@ func TestNewRejectsInvalidStructuralContracts(t *testing.T) {
 		normalizer Normalizer
 		fixers     []NodeFixer
 	}{
-		{name: "nil normalizer", fixers: []NodeFixer{passthroughNodeFixer("one")}, target: errNilNormalizer},
+		{
+			name:   "nil normalizer",
+			fixers: []NodeFixer{passthroughNodeFixer("one")},
+			target: errNilNormalizer,
+		},
 		{name: "no fixers", normalizer: passthroughNormalizer, target: errNoNodeFixers},
-		{name: "nil fixer", normalizer: passthroughNormalizer, fixers: []NodeFixer{nil}, target: errNilNodeFixer},
-		{name: "empty fixer name", normalizer: passthroughNormalizer, fixers: []NodeFixer{passthroughNodeFixer("")}, target: errEmptyNodeFixerName},
-		{name: "duplicate fixer", normalizer: passthroughNormalizer, fixers: []NodeFixer{passthroughNodeFixer("same"), passthroughNodeFixer("same")}, target: errDuplicateNodeFixer},
+		{
+			name:       "nil fixer",
+			normalizer: passthroughNormalizer,
+			fixers:     []NodeFixer{nil},
+			target:     errNilNodeFixer,
+		},
+		{
+			name:       "empty fixer name",
+			normalizer: passthroughNormalizer,
+			fixers:     []NodeFixer{passthroughNodeFixer("")},
+			target:     errEmptyNodeFixerName,
+		},
+		{
+			name:       "duplicate fixer",
+			normalizer: passthroughNormalizer,
+			fixers:     []NodeFixer{passthroughNodeFixer("same"), passthroughNodeFixer("same")},
+			target:     errDuplicateNodeFixer,
+		},
 	}
 
 	for _, testCase := range testCases {
@@ -88,11 +107,14 @@ func TestApplyProcessesEveryDocumentAndNormalizes(t *testing.T) {
 	t.Parallel()
 
 	values := make([]string, 0, 2)
-	nodeFixer := nodeFixerStub{name: "record", apply: func(_ context.Context, document *yaml.Node) error {
-		values = append(values, document.Content[0].Content[1].Value)
+	nodeFixer := nodeFixerStub{
+		name: "record",
+		apply: func(_ context.Context, document *yaml.Node) error {
+			values = append(values, document.Content[0].Content[1].Value)
 
-		return nil
-	}}
+			return nil
+		},
+	}
 	normalized := false
 	normalizer := func(_ context.Context, source []byte) ([]byte, error) {
 		normalized = true
@@ -103,7 +125,10 @@ func TestApplyProcessesEveryDocumentAndNormalizes(t *testing.T) {
 	if creationErr != nil {
 		t.Fatalf("New() error = %v", creationErr)
 	}
-	result, applyErr := created.Apply(context.Background(), []byte("---\nkey: one\n---\nkey: two\n"))
+	result, applyErr := created.Apply(
+		context.Background(),
+		[]byte("---\nkey: one\n---\nkey: two\n"),
+	)
 	if applyErr != nil {
 		t.Fatalf("Apply() error = %v", applyErr)
 	}
@@ -140,10 +165,42 @@ func TestApplyPropagatesTransformationFailures(t *testing.T) {
 	t.Parallel()
 
 	testCases := []transformationFailureCase{
-		{name: "malformed YAML", normalizer: passthroughNormalizer, fixer: passthroughNodeFixer("noop"), source: []byte("key: ["), want: "decode structural input"},
-		{name: "node fixer", normalizer: passthroughNormalizer, fixer: nodeFixerStub{name: "broken", apply: func(context.Context, *yaml.Node) error { return errTestStructuralFailure }}, source: []byte("key: value\n"), target: errTestStructuralFailure, want: "broken"},
-		{name: "normalizer error", normalizer: func(context.Context, []byte) ([]byte, error) { return nil, errTestStructuralFailure }, fixer: passthroughNodeFixer("noop"), source: []byte("key: value\n"), target: errTestStructuralFailure, want: "normalize structural content"},
-		{name: "nil normalized output", normalizer: func(context.Context, []byte) ([]byte, error) { return nil, nil }, fixer: passthroughNodeFixer("noop"), source: []byte("key: value\n"), target: errNilNormalizerOutput, want: errNilNormalizerOutput.Error()},
+		{
+			name:       "malformed YAML",
+			normalizer: passthroughNormalizer,
+			fixer:      passthroughNodeFixer("noop"),
+			source:     []byte("key: ["),
+			want:       "decode structural input",
+		},
+		{
+			name:       "node fixer",
+			normalizer: passthroughNormalizer,
+			fixer: nodeFixerStub{
+				name:  "broken",
+				apply: func(context.Context, *yaml.Node) error { return errTestStructuralFailure },
+			},
+			source: []byte("key: value\n"),
+			target: errTestStructuralFailure,
+			want:   "broken",
+		},
+		{
+			name: "normalizer error",
+			normalizer: func(context.Context, []byte) ([]byte, error) {
+				return nil, errTestStructuralFailure
+			},
+			fixer:  passthroughNodeFixer("noop"),
+			source: []byte("key: value\n"),
+			target: errTestStructuralFailure,
+			want:   "normalize structural content",
+		},
+		{
+			name:       "nil normalized output",
+			normalizer: func(context.Context, []byte) ([]byte, error) { return nil, nil },
+			fixer:      passthroughNodeFixer("noop"),
+			source:     []byte("key: value\n"),
+			target:     errNilNormalizerOutput,
+			want:       errNilNormalizerOutput.Error(),
+		},
 	}
 
 	for _, testCase := range testCases {
@@ -178,7 +235,12 @@ func TestDecodeAndEncodeHelpersReportFailures(t *testing.T) {
 	decoder := yaml.NewDecoder(strings.NewReader("key: value\n"))
 	document, finished, decodeErr := decodeNextDocument(ctx, decoder)
 	if !errors.Is(decodeErr, context.Canceled) || document != nil || finished {
-		t.Errorf("decodeNextDocument() = document %#v, finished %t, error %v", document, finished, decodeErr)
+		t.Errorf(
+			"decodeNextDocument() = document %#v, finished %t, error %v",
+			document,
+			finished,
+			decodeErr,
+		)
 	}
 
 	invalid := &yaml.Node{Kind: 255}
@@ -200,7 +262,8 @@ func TestCloseEncoderWrapsWriterFailure(t *testing.T) {
 
 	failure := io.ErrClosedPipe
 	encoder := yaml.NewEncoder(failingWriter{err: failure})
-	if encodeErr := encoder.Encode(map[string]string{"key": "value"}); encodeErr == nil || !strings.Contains(encodeErr.Error(), failure.Error()) {
+	encodeErr := encoder.Encode(map[string]string{"key": "value"})
+	if encodeErr == nil || !strings.Contains(encodeErr.Error(), failure.Error()) {
 		t.Errorf("Encode() error = %v", encodeErr)
 	}
 	closeErr := closeEncoder(encoder)

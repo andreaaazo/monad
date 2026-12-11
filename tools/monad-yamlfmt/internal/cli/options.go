@@ -63,21 +63,19 @@ func parseArguments(arguments []string) (rawOptions, error) {
 }
 
 func (raw rawOptions) validate() (Options, error) {
-	validationErr := errors.Join(
-		requireValue(raw.configPath != "", errMissingConfig),
-		requireValue(len(raw.inputs) > 0, errMissingInputs),
-	)
+	var violations []error
+	if raw.configPath == "" {
+		violations = append(violations, errMissingConfig)
+	}
+
+	if len(raw.inputs) == 0 {
+		violations = append(violations, errMissingInputs)
+	}
+
+	validationErr := errors.Join(violations...)
 	if validationErr != nil {
 		return Options{}, validationErr
 	}
 
 	return Options{ConfigPath: raw.configPath, Inputs: raw.inputs, Check: raw.check}, nil
-}
-
-func requireValue(valid bool, violation error) error {
-	if !valid {
-		return violation
-	}
-
-	return nil
 }

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package filesystem
 
 import (

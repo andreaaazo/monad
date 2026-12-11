@@ -76,8 +76,8 @@ rules:
     ignored-keys: []
     level: error
   line-length:
-    allow-non-breakable-inline-mappings: false
-    allow-non-breakable-words: false
+    allow-non-breakable-inline-mappings: true
+    allow-non-breakable-words: true
     ignore:
       - .github/
     level: error

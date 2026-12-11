@@ -1,7 +1,45 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:best-practices"
+  "automerge": true,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "datasourceTemplate": "github-release-attachments",
+      "depNameTemplate": "jdx/mise",
+      "managerFilePatterns": [
+        "/^scripts/ci/install-mise$/"
+      ],
+      "matchStrings": [
+        "(?:^|\\n)readonly RELEASE_TAG=(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\\r?\\nreadonly RELEASE_SHA256=(?<currentDigest>[a-f0-9]{64})(?:\\r?\\n|$)"
+      ],
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "@biomejs/biome",
+      "managerFilePatterns": [
+        "/^tools/checks/config/(?:js|json)/biome\\.json$/"
+      ],
+      "matchStrings": [
+        "\"\\$schema\"\\s*:\\s*\"https://biomejs\\.dev/schemas/(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)/schema\\.json\""
+      ],
+      "versioningTemplate": "semver"
+    },
+    {
+      "currentValueTemplate": "master",
+      "customType": "regex",
+      "datasourceTemplate": "github-digest",
+      "depNameTemplate": "statix",
+      "managerFilePatterns": [
+        "/^tools/checks/mise\\.toml$/"
+      ],
+      "matchStrings": [
+        "\"cargo:https://github\\.com/molybdenumsoftware/statix\"[ \\t]*=[ \\t]*\"rev:(?<currentDigest>[a-f0-9]{40})\""
+      ],
+      "packageNameTemplate": "molybdenumsoftware/statix",
+      "versioningTemplate": "exact"
+    }
   ],
   "enabledManagers": [
     "github-actions",
@@ -10,31 +48,23 @@
     "nix",
     "custom.regex"
   ],
+  "extends": [
+    "config:best-practices"
+  ],
+  "internalChecksFilter": "strict",
+  "labels": [
+    "dependencies"
+  ],
+  "lockFileMaintenance": {
+    "enabled": false
+  },
+  "minimumReleaseAge": "7 days",
   "nix": {
     "enabled": true,
     "lockFileMaintenance": {
       "enabled": true
     }
   },
-  "labels": [
-    "dependencies"
-  ],
-  "automerge": true,
-  "platformAutomerge": true,
-  "rebaseWhen": "behind-base-branch",
-  "minimumReleaseAge": "7 days",
-  "internalChecksFilter": "strict",
-  "separateMajorMinor": false,
-  "timezone": "Europe/Zurich",
-  "lockFileMaintenance": {
-    "enabled": false
-  },
-  "postUpdateOptions": [
-    "gomodTidy"
-  ],
-  "semanticCommits": "enabled",
-  "semanticCommitScope": "deps",
-  "semanticCommitType": "chore",
   "packageRules": [
     {
       "description": "Use Monad's commit type for updates from all managers.",
@@ -45,10 +75,10 @@
     },
     {
       "description": "Merge every update once CI passes, as monad-deps, which the review ruleset exempts. The ruleset enforces the checks, so Renovate skips its own (ignoreTests).",
+      "ignoreTests": true,
       "matchPackageNames": [
         "*"
-      ],
-      "ignoreTests": true
+      ]
     },
     {
       "matchDatasources": [
@@ -62,22 +92,22 @@
       "minimumReleaseAge": "7 days"
     },
     {
-      "matchManagers": [
-        "gomod"
-      ],
       "matchDepTypes": [
         "golang"
+      ],
+      "matchManagers": [
+        "gomod"
       ],
       "rangeStrategy": "bump"
     },
     {
-      "matchManagers": [
-        "mise"
-      ],
+      "extractVersion": "^@biomejs/biome@(?<version>.+)$",
       "matchDepNames": [
         "biome"
       ],
-      "extractVersion": "^@biomejs/biome@(?<version>.+)$"
+      "matchManagers": [
+        "mise"
+      ]
     },
     {
       "commitMessageTopic": "nixfmt",
@@ -87,38 +117,38 @@
     },
     {
       "description": "Track the statix fork by branch digest in the custom manager.",
-      "matchManagers": [
-        "mise"
-      ],
+      "enabled": false,
       "matchDepNames": [
         "cargo:https://github.com/molybdenumsoftware/statix"
       ],
-      "enabled": false
+      "matchManagers": [
+        "mise"
+      ]
     },
     {
-      "matchManagers": [
-        "custom.regex"
-      ],
+      "commitMessageTopic": "statix",
       "matchDepNames": [
         "statix"
       ],
-      "commitMessageTopic": "statix"
+      "matchManagers": [
+        "custom.regex"
+      ]
     },
     {
       "description": "Group the tool updates, majors included, in one pull request. If a new mise writes the locks differently, relock by hand and raise min_version.",
+      "groupName": "dependencies",
+      "groupSlug": "dependencies",
       "matchPackageNames": [
         "*"
-      ],
-      "groupName": "dependencies",
-      "groupSlug": "dependencies"
+      ]
     },
     {
       "description": "Group the action updates apart from the tools, since they change the CI itself.",
+      "groupName": "github actions",
+      "groupSlug": "github-actions",
       "matchManagers": [
         "github-actions"
-      ],
-      "groupName": "github actions",
-      "groupSlug": "github-actions"
+      ]
     },
     {
       "description": "Relock every module with mise lock --bump after a tool update, with the uv that mise needs for the pypi graphs and Renovate does not provide.",
@@ -143,63 +173,33 @@
       }
     },
     {
-      "description": "Refresh the flake.lock of monados once a day. The mise locks need none: every tool update relocks them. It has no release age, so the checks are left to GitHub.",
+      "description": "Refresh the flake.lock of every flake on every run, twice a day: GitHub starts the cron hours late, so no hour window. The mise locks need none: every tool update relocks them. It has no release age, so the checks are left to GitHub.",
+      "ignoreTests": true,
       "matchUpdateTypes": [
         "lockFileMaintenance"
       ],
-      "schedule": [
-        "* 0-3 * * *"
-      ],
       "minimumReleaseAge": null,
-      "ignoreTests": true
+      "schedule": [
+        "at any time"
+      ]
     },
     {
       "description": "Keep Renovate workflow updates apart: CI never runs them, so a breaking one must be easy to revert.",
+      "groupName": "renovate workflow",
+      "groupSlug": "renovate-workflow",
       "matchFileNames": [
         ".github/workflows/renovate.yml"
-      ],
-      "groupName": "renovate workflow",
-      "groupSlug": "renovate-workflow"
+      ]
     }
   ],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/^scripts/ci/install-mise$/"
-      ],
-      "matchStrings": [
-        "(?:^|\\n)readonly RELEASE_TAG=(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\\r?\\nreadonly RELEASE_SHA256=(?<currentDigest>[a-f0-9]{64})(?:\\r?\\n|$)"
-      ],
-      "depNameTemplate": "jdx/mise",
-      "datasourceTemplate": "github-release-attachments",
-      "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/^tools/checks/config/(?:js|json)/biome\\.json$/"
-      ],
-      "matchStrings": [
-        "\"\\$schema\"\\s*:\\s*\"https://biomejs\\.dev/schemas/(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)/schema\\.json\""
-      ],
-      "depNameTemplate": "@biomejs/biome",
-      "datasourceTemplate": "npm",
-      "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/^tools/checks/mise\\.toml$/"
-      ],
-      "matchStrings": [
-        "\"cargo:https://github\\.com/molybdenumsoftware/statix\"[ \\t]*=[ \\t]*\"rev:(?<currentDigest>[a-f0-9]{40})\""
-      ],
-      "depNameTemplate": "statix",
-      "packageNameTemplate": "molybdenumsoftware/statix",
-      "datasourceTemplate": "github-digest",
-      "currentValueTemplate": "master",
-      "versioningTemplate": "exact"
-    }
-  ]
+  "platformAutomerge": true,
+  "postUpdateOptions": [
+    "gomodTidy"
+  ],
+  "rebaseWhen": "behind-base-branch",
+  "semanticCommitScope": "deps",
+  "semanticCommits": "enabled",
+  "semanticCommitType": "chore",
+  "separateMajorMinor": false,
+  "timezone": "Europe/Zurich"
 }

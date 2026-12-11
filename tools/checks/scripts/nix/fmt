@@ -33,7 +33,7 @@ readonly PROGRAM_NAME=${0##*/}
 readonly -a NIXFMT_RULES=(
   --strict
   --verify
-  --width=100
+  --width=80
   --indent=2
 )
 

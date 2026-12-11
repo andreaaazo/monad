@@ -1,16 +1,62 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on",
+        "useSortedKeys": "on"
+      }
+    },
+    "enabled": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!!**/biome.json"
+    ]
+  },
   "formatter": {
     "enabled": true,
-    "useEditorconfig": false,
     "indentStyle": "space",
     "indentWidth": 2,
-    "lineWidth": 80
+    "lineEnding": "lf",
+    "lineWidth": 80,
+    "useEditorconfig": false
+  },
+  "javascript": {
+    "formatter": {
+      "expand": "always"
+    }
   },
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
+      "a11y": "error",
+      "complexity": "error",
+      "correctness": "error",
+      "performance": "error",
+      "preset": "all",
+      "security": "error",
+      "style": "error",
+      "suspicious": "error"
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "**/*.config.mjs"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "off"
+          },
+          "style": {
+            "noDefaultExport": "off",
+            "noProcessEnv": "off"
+          }
+        }
+      }
+    }
+  ]
 }

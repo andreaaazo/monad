@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package cli
 
 import (
@@ -11,8 +11,6 @@ import (
 	"reflect"
 	"testing"
 )
-
-var errTestViolation = errors.New("violation")
 
 func TestParseAcceptsExplicitConfigurationAndInputs(t *testing.T) {
 	t.Parallel()
@@ -70,7 +68,11 @@ func TestParseRejectsInvalidContracts(t *testing.T) {
 		arguments []string
 	}{
 		{name: "missing configuration", arguments: []string{"file.yml"}, target: errMissingConfig},
-		{name: "missing inputs", arguments: []string{"--config", "config.yml"}, target: errMissingInputs},
+		{
+			name:      "missing inputs",
+			arguments: []string{"--config", "config.yml"},
+			target:    errMissingInputs,
+		},
 		{name: "unknown option", arguments: []string{"--unknown"}, target: flag.ErrHelp},
 		{name: "help", arguments: []string{"--help"}, target: flag.ErrHelp},
 	}
@@ -99,16 +101,5 @@ func TestRawOptionsValidationReportsEveryMissingValue(t *testing.T) {
 	}
 	if !errors.Is(validationErr, errMissingInputs) {
 		t.Errorf("validate() error = %v, want missing inputs", validationErr)
-	}
-}
-
-func TestRequireValue(t *testing.T) {
-	t.Parallel()
-
-	if validationErr := requireValue(true, errTestViolation); validationErr != nil {
-		t.Errorf("requireValue(true) error = %v", validationErr)
-	}
-	if validationErr := requireValue(false, errTestViolation); !errors.Is(validationErr, errTestViolation) {
-		t.Errorf("requireValue(false) error = %v", validationErr)
 	}
 }

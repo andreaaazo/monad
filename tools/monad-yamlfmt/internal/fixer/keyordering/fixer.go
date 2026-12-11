@@ -8,13 +8,15 @@
 package keyordering
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
-	"monad-yamlfmt/internal/yamlwalk"
-	"sort"
+	"slices"
 
 	"github.com/google/yamlfmt/pkg/yaml"
+
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/yamlwalk"
 )
 
 var (
@@ -159,8 +161,8 @@ func sortMapping(node *yaml.Node) error {
 		return fmt.Errorf("read mapping pairs: %w", pairErr)
 	}
 
-	sort.SliceStable(pairs, func(left, right int) bool {
-		return pairs[left].key.Value < pairs[right].key.Value
+	slices.SortStableFunc(pairs, func(left, right mappingPair) int {
+		return cmp.Compare(left.key.Value, right.key.Value)
 	})
 	writePairs(node, pairs)
 

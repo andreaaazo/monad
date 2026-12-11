@@ -31,6 +31,8 @@ readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
 
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+
 readonly -a DEADNIX_RULES=(
   --fail
   --warn-used-underscore
@@ -54,13 +56,15 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
-Lint the Nix files in DIRECTORY with deadnix and statix. Both always run.
+Lint the Nix files in DIRECTORY with deadnix, statix and the Nix parser. All
+three always run. The parser takes its settings from config/nix/nix.conf
+only, never from the nix.conf of this machine.
 
 Options:
   -h, --help  Show this help and exit.
 
-Exit status: 0 when both are clean, 1 when either reports an issue. When
-one cannot run, its own status is returned at once.
+Exit status: 0 when all are clean, 1 when any reports an issue. When one
+cannot run, its own status is returned at once.
 EOF
 }
 
@@ -163,6 +167,11 @@ main() {
   [[ -f ${config_file} && -r ${config_file} ]] \
     || die "${EX_CONFIG}" "readable statix configuration not found: ${config_file}"
 
+  local -r nix_config_dir=${module_dir}/config/nix
+  local -r nix_config_file=${nix_config_dir}/nix.conf
+  [[ -f ${nix_config_file} && -r ${nix_config_file} ]] \
+    || die "${EX_CONFIG}" "readable Nix configuration not found: ${nix_config_file}"
+
   local mise_bin
   mise_bin=$(type -P mise) \
     || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
@@ -174,6 +183,19 @@ main() {
   statix_bin=$("${mise_bin}" -C "${script_dir}" which statix) \
     || die "${EX_UNAVAILABLE}" "statix is not pinned or not installed for: ${script_dir}"
   readonly deadnix_bin statix_bin
+
+  local bootstrap_nix_bin
+  bootstrap_nix_bin=$(type -P nix) \
+    || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
+  readonly bootstrap_nix_bin
+
+  local pinned_nix
+  pinned_nix=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
+    --inputs-from "path:${module_dir}" 'nixpkgs#nix^out') \
+    || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix pinned by: ${module_dir}/flake.lock"
+  readonly pinned_nix
+
+  local -r nix_instantiate_bin=${pinned_nix}/bin/nix-instantiate
 
   local git_bin
   git_bin=$(type -P git) \
@@ -202,6 +224,14 @@ main() {
   [[ -z ${config_report} ]] \
     || die "${EX_CONFIG}" "statix rejected ${config_file}: ${config_report%%$'\n'*}"
 
+  local parser_report
+  parser_report=$(
+    NIX_CONF_DIR=${nix_config_dir} NIX_USER_CONF_FILES='' NIX_CONFIG='' \
+      "${nix_instantiate_bin}" --parse --expr '{ }' 2>&1 >/dev/null
+  ) || die "${EX_CONFIG}" "the Nix parser cannot run with ${nix_config_file}: ${parser_report%%$'\n'*}"
+  [[ -z ${parser_report} ]] \
+    || die "${EX_CONFIG}" "the Nix parser rejected ${nix_config_file}: ${parser_report%%$'\n'*}"
+
   local deadnix_status=0
   "${deadnix_bin}" "${DEADNIX_RULES[@]}" -- "${files[@]}" || deadnix_status=$?
   if ((deadnix_status > 1)); then
@@ -221,7 +251,13 @@ main() {
     fi
   done
 
-  if ((deadnix_status == 1 || statix_status == 1)); then
+  local parse_status=0
+  for file in "${files[@]}"; do
+    NIX_CONF_DIR=${nix_config_dir} NIX_USER_CONF_FILES='' NIX_CONFIG='' \
+      "${nix_instantiate_bin}" --parse -- "${file}" >/dev/null || parse_status=1
+  done
+
+  if ((deadnix_status == 1 || statix_status == 1 || parse_status == 1)); then
     exit 1
   fi
 }

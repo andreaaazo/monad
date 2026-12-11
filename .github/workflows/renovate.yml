@@ -13,6 +13,7 @@ jobs:
       (github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_repository.full_name == github.repository
       && github.event.workflow_run.actor.login == 'monad-deps[bot]'))
+    name: Renovate
     runs-on: ubuntu-26.04
     steps:
       - name: Check out Monad
@@ -64,7 +65,7 @@ jobs:
 name: Renovate
 "on":
   schedule:
-    - cron: 17 */4 * * *
+    - cron: 41 10,22 * * *
       timezone: Europe/Zurich
   workflow_dispatch: null
   workflow_run:  # zizmor: ignore[dangerous-triggers]

@@ -23,7 +23,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >    tools that changed.
 > 3. Turn lock file maintenance back on for every manager: set the top-level
 >    `lockFileMaintenance.enabled` to `true` and drop the override under `nix`,
->    so one daily pull request runs `mise lock --bump` and `nix flake update`.
+>    so one pull request, twice a day, runs `mise lock --bump` and
+>    `nix flake update`.
 > 4. Remove `RENOVATE_ALLOWED_COMMANDS` from `.github/workflows/renovate.yml`.
 > 5. Update the descriptions of the Renovate rules that mention these steps.
 > 6. Check that an update and a lock file maintenance pull request lock the

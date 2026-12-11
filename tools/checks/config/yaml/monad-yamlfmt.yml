@@ -22,7 +22,7 @@ rules:
   pad_line_comments: 2
   quoted_strings: true
   retain_line_breaks: false
-  retain_line_breaks_single: true
+  retain_line_breaks_single: false
   scalar_layout: true
   scan_folded_as_literal: false
   strip_directives: false

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package application
 
 import (
@@ -64,7 +64,10 @@ func (stub *storeStub) WriteAtomic(_ context.Context, path string, content []byt
 	if writeErr := stub.writeErr[path]; writeErr != nil {
 		return writeErr
 	}
-	stub.writes = append(stub.writes, pendingChange{path: path, content: append([]byte(nil), content...)})
+	stub.writes = append(
+		stub.writes,
+		pendingChange{path: path, content: append([]byte(nil), content...)},
+	)
 
 	return nil
 }
@@ -134,12 +137,21 @@ func TestExecutePersistsOnlyChangedPathsInCollectorOrder(t *testing.T) {
 func TestExecuteSkipsUnchangedContent(t *testing.T) {
 	t.Parallel()
 
-	service, _, store := newServiceFixture(t, []string{"same.yml"}, map[string][]byte{"same.yml": []byte("same")})
-	service.formatter = formatterStub{format: func(_ context.Context, source []byte) ([]byte, error) {
-		return append([]byte(nil), source...), nil
-	}}
+	service, _, store := newServiceFixture(
+		t,
+		[]string{"same.yml"},
+		map[string][]byte{"same.yml": []byte("same")},
+	)
+	service.formatter = formatterStub{
+		format: func(_ context.Context, source []byte) ([]byte, error) {
+			return append([]byte(nil), source...), nil
+		},
+	}
 
-	result, executeErr := service.Execute(context.Background(), Request{Inputs: []string{"same.yml"}})
+	result, executeErr := service.Execute(
+		context.Background(),
+		Request{Inputs: []string{"same.yml"}},
+	)
 	if executeErr != nil {
 		t.Fatalf("Execute() error = %v", executeErr)
 	}
@@ -153,7 +165,10 @@ func TestExecuteCheckReportsChangesWithoutWriting(t *testing.T) {
 
 	content := map[string][]byte{"a.yml": []byte("a"), "b.yml": []byte("b")}
 	service, _, store := newServiceFixture(t, []string{"b.yml", "a.yml"}, content)
-	result, executeErr := service.Execute(context.Background(), Request{Inputs: []string{"root"}, Check: true})
+	result, executeErr := service.Execute(
+		context.Background(),
+		Request{Inputs: []string{"root"}, Check: true},
+	)
 	if executeErr != nil {
 		t.Fatalf("Execute() error = %v", executeErr)
 	}
@@ -174,7 +189,11 @@ func TestExecuteRejectsEmptyRequest(t *testing.T) {
 		t.Errorf("Execute() error = %v", executeErr)
 	}
 	if len(collector.inputs) != 0 || len(store.writes) != 0 {
-		t.Errorf("empty request crossed boundaries: inputs = %#v, writes = %#v", collector.inputs, store.writes)
+		t.Errorf(
+			"empty request crossed boundaries: inputs = %#v, writes = %#v",
+			collector.inputs,
+			store.writes,
+		)
 	}
 }
 
@@ -208,12 +227,17 @@ func TestFileErrorRetainsCauseAndContext(t *testing.T) {
 	t.Parallel()
 
 	wrapped := fileError("path.yml", "read", errTestFileCause)
-	if !errors.Is(wrapped, errTestFileCause) || !strings.Contains(wrapped.Error(), "path.yml: read") {
+	if !errors.Is(wrapped, errTestFileCause) ||
+		!strings.Contains(wrapped.Error(), "path.yml: read") {
 		t.Errorf("fileError() = %v", wrapped)
 	}
 }
 
-func newServiceFixture(t *testing.T, paths []string, content map[string][]byte) (*Service, *collectorStub, *storeStub) {
+func newServiceFixture(
+	t *testing.T,
+	paths []string,
+	content map[string][]byte,
+) (*Service, *collectorStub, *storeStub) {
 	t.Helper()
 
 	collector := &collectorStub{paths: paths}
@@ -234,37 +258,75 @@ func newServiceFixture(t *testing.T, paths []string, content map[string][]byte) 
 	return service, collector, store
 }
 
+type boundaryFailureCase struct {
+	configure func(*Service, *collectorStub, *storeStub, error)
+	want      string
+	name      string
+}
+
+func boundaryFailureCases() []boundaryFailureCase {
+	return []boundaryFailureCase{
+		{
+			name: "collector",
+			want: "collect files",
+			configure: func(_ *Service, collector *collectorStub, _ *storeStub, failure error) {
+				collector.err = failure
+			},
+		},
+		{
+			name: "read",
+			want: "read formatting input",
+			configure: func(_ *Service, _ *collectorStub, store *storeStub, failure error) {
+				store.readErr["file.yml"] = failure
+			},
+		},
+		{
+			name: "formatter",
+			want: "transform formatting input",
+			configure: func(service *Service, _ *collectorStub, _ *storeStub, failure error) {
+				service.formatter = formatterStub{
+					format: func(context.Context, []byte) ([]byte, error) { return nil, failure },
+				}
+			},
+		},
+		{
+			name: "verifier",
+			want: "verify formatting result",
+			configure: func(service *Service, _ *collectorStub, _ *storeStub, failure error) {
+				service.verifier = verifierStub{
+					verify: func(context.Context, []byte, []byte) error { return failure },
+				}
+			},
+		},
+		{
+			name: "store",
+			want: "persist formatted files",
+			configure: func(_ *Service, _ *collectorStub, store *storeStub, failure error) {
+				store.writeErr["file.yml"] = failure
+			},
+		},
+	}
+}
+
 func testBoundaryFailures(t *testing.T) {
 	t.Helper()
 
-	testCases := []struct {
-		configure func(*Service, *collectorStub, *storeStub, error)
-		want      string
-		name      string
-	}{
-		{name: "collector", want: "collect files", configure: func(_ *Service, collector *collectorStub, _ *storeStub, failure error) { collector.err = failure }},
-		{name: "read", want: "read formatting input", configure: func(_ *Service, _ *collectorStub, store *storeStub, failure error) {
-			store.readErr["file.yml"] = failure
-		}},
-		{name: "formatter", want: "transform formatting input", configure: func(service *Service, _ *collectorStub, _ *storeStub, failure error) {
-			service.formatter = formatterStub{format: func(context.Context, []byte) ([]byte, error) { return nil, failure }}
-		}},
-		{name: "verifier", want: "verify formatting result", configure: func(service *Service, _ *collectorStub, _ *storeStub, failure error) {
-			service.verifier = verifierStub{verify: func(context.Context, []byte, []byte) error { return failure }}
-		}},
-		{name: "store", want: "persist formatted files", configure: func(_ *Service, _ *collectorStub, store *storeStub, failure error) {
-			store.writeErr["file.yml"] = failure
-		}},
-	}
-
-	for _, testCase := range testCases {
+	for _, testCase := range boundaryFailureCases() {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
 
-			service, collector, store := newServiceFixture(t, []string{"file.yml"}, map[string][]byte{"file.yml": []byte("value")})
+			service, collector, store := newServiceFixture(
+				t,
+				[]string{"file.yml"},
+				map[string][]byte{"file.yml": []byte("value")},
+			)
 			testCase.configure(service, collector, store, errTestBoundaryFailure)
-			_, executeErr := service.Execute(context.Background(), Request{Inputs: []string{"file.yml"}})
-			if !errors.Is(executeErr, errTestBoundaryFailure) || !strings.Contains(executeErr.Error(), testCase.want) {
+			_, executeErr := service.Execute(
+				context.Background(),
+				Request{Inputs: []string{"file.yml"}},
+			)
+			if !errors.Is(executeErr, errTestBoundaryFailure) ||
+				!strings.Contains(executeErr.Error(), testCase.want) {
 				t.Errorf("Execute() error = %v, want %q", executeErr, testCase.want)
 			}
 		})
@@ -276,12 +338,20 @@ func testCollectionCancellation(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	service, collector, store := newServiceFixture(t, []string{"file.yml"}, map[string][]byte{"file.yml": []byte("value")})
+	service, collector, store := newServiceFixture(
+		t,
+		[]string{"file.yml"},
+		map[string][]byte{"file.yml": []byte("value")},
+	)
 	_, executeErr := service.Execute(ctx, Request{Inputs: []string{"file.yml"}})
 	if !errors.Is(executeErr, context.Canceled) {
 		t.Errorf("Execute() error = %v", executeErr)
 	}
 	if !reflect.DeepEqual(collector.inputs, []string{"file.yml"}) || len(store.writes) != 0 {
-		t.Errorf("cancellation boundaries mismatch: inputs = %#v, writes = %#v", collector.inputs, store.writes)
+		t.Errorf(
+			"cancellation boundaries mismatch: inputs = %#v, writes = %#v",
+			collector.inputs,
+			store.writes,
+		)
 	}
 }

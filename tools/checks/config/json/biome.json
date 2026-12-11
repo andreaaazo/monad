@@ -1,26 +1,48 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "assist": {
+    "actions": {
+      "source": {
+        "useSortedKeys": "on"
+      }
+    },
+    "enabled": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!!**/biome.json"
+    ]
+  },
   "formatter": {
     "enabled": true,
-    "useEditorconfig": false,
     "indentStyle": "space",
     "indentWidth": 2,
-    "lineWidth": 80
+    "lineEnding": "lf",
+    "lineWidth": 80,
+    "useEditorconfig": false
   },
   "json": {
-    "parser": {
-      "allowComments": false,
-      "allowTrailingCommas": false
-    },
     "formatter": {
       "expand": "always",
       "trailingCommas": "none"
+    },
+    "parser": {
+      "allowComments": false,
+      "allowTrailingCommas": false
     }
   },
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
+      "a11y": "error",
+      "complexity": "error",
+      "correctness": "error",
+      "performance": "error",
+      "preset": "all",
+      "security": "error",
+      "style": "error",
+      "suspicious": "error"
     }
   }
 }

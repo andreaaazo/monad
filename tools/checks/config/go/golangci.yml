@@ -4,17 +4,31 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 formatters:
   enable:
+    - gci
     - gofumpt
     - goimports
+    - golines
   exclusions:
     generated: strict
     warn-unused: true
   settings:
+    gci:
+      custom-order: true
+      sections:
+        - standard
+        - default
+        - localmodule
     gofumpt:
       extra:
         balance-calls: true
         clothe-returns: true
         group-params: true
+    golines:
+      chain-split-dots: true
+      max-len: 100
+      reformat-tags: true
+      shorten-comments: true
+      tab-len: 4
 issues:
   fix: false
   max-issues-per-linter: 0
@@ -35,6 +49,7 @@ linters:
     - copyloopvar
     - cyclop
     - decorder
+    - depguard
     - dogsled
     - dupl
     - dupword
@@ -77,6 +92,7 @@ linters:
     - intrange
     - iotamixing
     - ireturn
+    - lll
     - loggercheck
     - maintidx
     - makezero
@@ -109,6 +125,7 @@ linters:
     - sqlclosecheck
     - staticcheck
     - tagalign
+    - tagliatelle
     - testableexamples
     - testifylint
     - thelper
@@ -135,6 +152,65 @@ linters:
     cyclop:
       max-complexity: 10
       package-average: 5.0
+    depguard:
+      rules:
+        adapters:
+          deny:
+            - desc: only the composition root wires the adapters
+              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/adapters
+          files:
+            - $all
+            - "!**/internal/adapters/**"
+            - "!**/internal/composition/**"
+          list-mode: lax
+        composition:
+          deny:
+            - desc: only the entry point builds the composition root
+              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/composition
+          files:
+            - $all
+            - "!**/cmd/**"
+            - "!**/internal/composition/**"
+          list-mode: lax
+        core:
+          deny:
+            - desc: the core does not know the command line
+              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/cli
+            - desc: the core runs the fixers through the pipeline only
+              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/fixer
+            - desc: the core does not know the YAML engine
+              pkg: github.com/google/yamlfmt
+          files:
+            - "**/internal/application/**"
+            - "**/internal/pipeline/**"
+          list-mode: lax
+        engine:
+          allow:
+            - github.com/google/yamlfmt/pkg/yaml
+          deny:
+            - desc: only the yamlfmt adapter uses the formatter engine
+              pkg: github.com/google/yamlfmt
+          files:
+            - $all
+            - "!**/internal/adapters/yamlfmtadapter/**"
+          list-mode: lax
+        fixers:
+          deny:
+            - desc: a fixer does not depend on the application
+              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/application
+            - desc: a fixer does not depend on the command line
+              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/cli
+            - desc: a fixer does not depend on the configuration
+              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/config
+            - desc: a fixer does not depend on another fixer
+              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/fixer
+            - desc: a fixer does not depend on the pipeline
+              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/pipeline
+            - desc: a fixer does not depend on the verification
+              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/verification
+          files:
+            - "**/internal/fixer/**"
+          list-mode: lax
     dogsled:
       max-blank-identifiers: 1
     dupl:
@@ -157,7 +233,7 @@ linters:
         - mapliteral
         - switch
         - typeswitch
-      default-case-required: false
+      default-case-required: true
       default-signifies-exhaustive: false
       package-scope-only: false
     fatcontext:
@@ -195,8 +271,10 @@ linters:
         - max-len
     godot:
       capital: true
+      exclude:
+        - ^ SPDX-
       period: true
-      scope: declarations
+      scope: all
     godox:
       keywords:
         - BUG
@@ -228,6 +306,9 @@ linters:
         - error
         - empty
         - stdlib
+    lll:
+      line-length: 100
+      tab-width: 4
     maintidx:
       under: 65
     misspell:
@@ -261,6 +342,34 @@ linters:
       directives:
         - name: specify-disable-reason
           severity: error
+      enable-all-rules: true
+      rules:
+        - disabled: true
+          name: add-constant
+        - arguments:
+            - 5
+          name: argument-limit
+        - disabled: true
+          name: banned-characters
+        - disabled: true
+          name: cognitive-complexity
+        - disabled: true
+          name: cyclomatic
+        - arguments:
+            - make
+          name: enforce-map-style
+        - arguments:
+            - short
+          name: enforce-repeated-arg-type-style
+        - arguments:
+            - make
+          name: enforce-slice-style
+        - disabled: true
+          name: file-header
+        - disabled: true
+          name: function-length
+        - disabled: true
+          name: line-length-limit
       severity: error
     sloglint:
       args-on-sep-lines: true
@@ -276,6 +385,12 @@ linters:
       align: true
       sort: true
       strict: true
+    tagliatelle:
+      case:
+        rules:
+          json: camel
+          yaml: snake
+        use-field-name: false
     unparam:
       check-exported: true
     usestdlibvars:

@@ -5,7 +5,7 @@
 //nolint:maintidx // The schema-to-library mapping is intentionally exhaustive.
 package yamlfmtadapter
 
-import "monad-yamlfmt/internal/config"
+import "github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/config"
 
 func settingsFromRules(
 	rules *config.YAMLFmtRulesConfig,

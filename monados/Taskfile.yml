@@ -3,6 +3,18 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 tasks:
+  docs:
+    cmds:
+      - "{{.SCRIPTS}}/docs"
+    desc: Write the reference of the options to docs/options.md
+  docs:check:
+    cmds:
+      - "{{.SCRIPTS}}/docs --check"
+    desc: Check docs/options.md without changing it
+  iso:
+    cmds:
+      - "{{.SCRIPTS}}/iso"
+    desc: Build the installer ISO and print its path
   lock:
     cmds:
       - "{{.SCRIPTS}}/lock"

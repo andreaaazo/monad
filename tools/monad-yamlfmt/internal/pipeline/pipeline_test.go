@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package pipeline
 
 import (
@@ -133,10 +133,32 @@ func TestFormatPropagatesFailures(t *testing.T) {
 		target    error
 		stages    []Stage
 	}{
-		{name: "base error", formatter: formatterFunc(func(context.Context, []byte) ([]byte, error) { return nil, errTestPipelineFailure }), target: errTestPipelineFailure, want: "base formatter"},
-		{name: "base nil", formatter: formatterFunc(func(context.Context, []byte) ([]byte, error) { return nil, nil }), target: errNilOutput, want: errNilOutput.Error()},
-		{name: "stage error", formatter: formatterFunc(passthroughFormatter), stages: []Stage{stageStub{name: "broken", apply: func(context.Context, []byte) ([]byte, error) { return nil, errTestPipelineFailure }}}, target: errTestPipelineFailure, want: "pipeline: broken"},
-		{name: "stage nil", formatter: formatterFunc(passthroughFormatter), stages: []Stage{stageStub{name: "nil-output", apply: func(context.Context, []byte) ([]byte, error) { return nil, nil }}}, target: errNilOutput, want: "stage nil-output"},
+		{
+			name:      "base error",
+			formatter: formatterFunc(failingFormatter),
+			target:    errTestPipelineFailure,
+			want:      "base formatter",
+		},
+		{
+			name:      "base nil",
+			formatter: formatterFunc(nilFormatter),
+			target:    errNilOutput,
+			want:      errNilOutput.Error(),
+		},
+		{
+			name:      "stage error",
+			formatter: formatterFunc(passthroughFormatter),
+			stages:    []Stage{stageStub{name: "broken", apply: failingFormatter}},
+			target:    errTestPipelineFailure,
+			want:      "pipeline: broken",
+		},
+		{
+			name:      "stage nil",
+			formatter: formatterFunc(passthroughFormatter),
+			stages:    []Stage{stageStub{name: "nil-output", apply: nilFormatter}},
+			target:    errNilOutput,
+			want:      "stage nil-output",
+		},
 	}
 
 	for _, testCase := range testCases {
@@ -148,7 +170,8 @@ func TestFormatPropagatesFailures(t *testing.T) {
 				t.Fatalf("New() error = %v", creationErr)
 			}
 			_, formatErr := created.Format(context.Background(), []byte("source"))
-			if !errors.Is(formatErr, testCase.target) || !strings.Contains(formatErr.Error(), testCase.want) {
+			if !errors.Is(formatErr, testCase.target) ||
+				!strings.Contains(formatErr.Error(), testCase.want) {
 				t.Errorf("Format() error = %v, want %q", formatErr, testCase.want)
 			}
 		})
@@ -159,11 +182,13 @@ func TestFormatRejectsCanceledContextBeforeDelegation(t *testing.T) {
 	t.Parallel()
 
 	called := false
-	created, creationErr := New(formatterFunc(func(_ context.Context, source []byte) ([]byte, error) {
-		called = true
+	created, creationErr := New(
+		formatterFunc(func(_ context.Context, source []byte) ([]byte, error) {
+			called = true
 
-		return source, nil
-	}))
+			return source, nil
+		}),
+	)
 	if creationErr != nil {
 		t.Fatalf("New() error = %v", creationErr)
 	}
@@ -173,6 +198,14 @@ func TestFormatRejectsCanceledContextBeforeDelegation(t *testing.T) {
 	if !errors.Is(formatErr, context.Canceled) || called {
 		t.Errorf("Format() error = %v, called = %t", formatErr, called)
 	}
+}
+
+func failingFormatter(context.Context, []byte) ([]byte, error) {
+	return nil, errTestPipelineFailure
+}
+
+func nilFormatter(context.Context, []byte) ([]byte, error) {
+	return nil, nil
 }
 
 func passthroughFormatter(_ context.Context, source []byte) ([]byte, error) {

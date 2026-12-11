@@ -51,13 +51,13 @@ Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
 Lint the Go module in DIRECTORY, the directory with its go.mod, with
 golangci-lint, then check go.mod and go.sum with go mod tidy -diff. Both
-always run.
+always run, once the golangci-lint configuration matches its schema.
 
 Options:
   -h, --help  Show this help and exit.
 
 Exit status: 0 when both are clean, otherwise the higher of their
-statuses.
+statuses. ${EX_CONFIG} when the configuration does not match its schema.
 EOF
 }
 
@@ -149,6 +149,9 @@ main() {
   golangci_bin=$("${mise_bin}" -C "${script_dir}" which golangci-lint) \
     || die "${EX_UNAVAILABLE}" "golangci-lint is not pinned or not installed for: ${script_dir}"
   readonly golangci_bin
+
+  "${golangci_bin}" config verify --config "${config_file}" \
+    || die "${EX_CONFIG}" "golangci-lint rejected its configuration: ${config_file}"
 
   "${mise_bin}" -C "${module_dir}" which go >/dev/null \
     || die "${EX_UNAVAILABLE}" "Go is not pinned or not installed for: ${module_dir}"

@@ -4,8 +4,7 @@
 
 {
   imports = [
-    ./workstation.nix
     ./server.nix
+    ./workstation.nix
   ];
-
 }

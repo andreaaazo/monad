@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package verification
 
 import (
@@ -55,7 +55,11 @@ func TestVerifyRejectsSemanticChanges(t *testing.T) {
 		{name: "scalar", before: "value: one\n", after: "value: two\n"},
 		{name: "document count", before: "---\na: one\n", after: "---\na: one\n---\nb: two\n"},
 		{name: "sequence order", before: "values: [one, two]\n", after: "values: [two, one]\n"},
-		{name: "anchor name", before: "value: &one text\ncopy: *one\n", after: "value: &two text\ncopy: *two\n"},
+		{
+			name:   "anchor name",
+			before: "value: &one text\ncopy: *one\n",
+			after:  "value: &two text\ncopy: *two\n",
+		},
 	}
 	for _, testCase := range testCases {
 		verifyErr := NewSemantic().Verify(
@@ -78,8 +82,18 @@ func TestVerifyWrapsSourceAndResultDecodeFailures(t *testing.T) {
 		before []byte
 		after  []byte
 	}{
-		{name: "source", before: []byte("value: ["), after: []byte("value: ok\n"), want: "decode source"},
-		{name: "result", before: []byte("value: ok\n"), after: []byte("value: ["), want: "decode result"},
+		{
+			name:   "source",
+			before: []byte("value: ["),
+			after:  []byte("value: ok\n"),
+			want:   "decode source",
+		},
+		{
+			name:   "result",
+			before: []byte("value: ok\n"),
+			after:  []byte("value: ["),
+			want:   "decode result",
+		},
 	}
 	for _, testCase := range testCases {
 		verifyErr := NewSemantic().Verify(context.Background(), testCase.before, testCase.after)
@@ -113,7 +127,11 @@ func TestCanonicalScalarNormalizesCoreYAMLTypes(t *testing.T) {
 		{name: "floating point", node: scalarNode("!!float", "1.5"), want: "3ff8000000000000"},
 		{name: "not a number", node: scalarNode("!!float", ".nan"), want: "nan"},
 		{name: "integer", node: scalarNode("!!int", "0x10"), want: "int:16"},
-		{name: "timestamp", node: scalarNode("!!timestamp", "2026-01-02T04:04:05+01:00"), want: "2026-01-02T03:04:05Z"},
+		{
+			name: "timestamp",
+			node: scalarNode("!!timestamp", "2026-01-02T04:04:05+01:00"),
+			want: "2026-01-02T03:04:05Z",
+		},
 		{name: "custom", node: scalarNode("!custom", "raw"), want: "raw"},
 	}
 	for _, testCase := range testCases {
@@ -170,14 +188,33 @@ func TestCanonicalizeRejectsInvalidNodes(t *testing.T) {
 		name     string
 		canceled bool
 	}{
-		{name: "canceled", node: scalarNode("!!str", "value"), target: context.Canceled, canceled: true},
+		{
+			name:     "canceled",
+			node:     scalarNode("!!str", "value"),
+			target:   context.Canceled,
+			canceled: true,
+		},
 		{name: "nil", target: errNilNode},
 		{name: "unsupported kind", node: &yaml.Node{Kind: 255}, target: errUnsupportedKind},
-		{name: "malformed mapping", node: &yaml.Node{Kind: yaml.MappingNode, Content: []*yaml.Node{scalarNode("!!str", "key")}}, target: errMalformedMapping},
-		{name: "nil sequence child", node: &yaml.Node{Kind: yaml.SequenceNode, Content: []*yaml.Node{nil}}, target: errNilNode},
+		{
+			name: "malformed mapping",
+			node: &yaml.Node{
+				Kind:    yaml.MappingNode,
+				Content: []*yaml.Node{scalarNode("!!str", "key")},
+			},
+			target: errMalformedMapping,
+		},
+		{
+			name:   "nil sequence child",
+			node:   &yaml.Node{Kind: yaml.SequenceNode, Content: []*yaml.Node{nil}},
+			target: errNilNode,
+		},
 	}
 	for _, testCase := range testCases {
-		ctx := testContext(testCase.canceled)
+		ctx := t.Context()
+		if testCase.canceled {
+			ctx = canceledContext()
+		}
 		_, canonicalErr := canonicalize(ctx, testCase.node)
 		if !errors.Is(canonicalErr, testCase.target) {
 			t.Errorf("canonicalize() %s error = %v", testCase.name, canonicalErr)
@@ -189,13 +226,16 @@ func TestCanonicalizePairReportsKeyAndValueFailures(t *testing.T) {
 	t.Parallel()
 
 	valid := scalarNode("!!str", "value")
-	if _, pairErr := canonicalizePair(context.Background(), nil, valid); !errors.Is(pairErr, errNilNode) || !strings.Contains(pairErr.Error(), "mapping key") {
+	_, pairErr := canonicalizePair(context.Background(), nil, valid)
+	if !errors.Is(pairErr, errNilNode) || !strings.Contains(pairErr.Error(), "mapping key") {
 		t.Errorf("canonicalizePair(nil key) error = %v", pairErr)
 	}
-	if _, pairErr := canonicalizePair(context.Background(), valid, nil); !errors.Is(pairErr, errNilNode) || !strings.Contains(pairErr.Error(), "mapping value") {
+	_, pairErr = canonicalizePair(context.Background(), valid, nil)
+	if !errors.Is(pairErr, errNilNode) || !strings.Contains(pairErr.Error(), "mapping value") {
 		t.Errorf("canonicalizePair(nil value) error = %v", pairErr)
 	}
-	if _, pairsErr := canonicalizePairs(context.Background(), []*yaml.Node{nil, valid}); !errors.Is(pairsErr, errNilNode) {
+	_, pairsErr := canonicalizePairs(context.Background(), []*yaml.Node{nil, valid})
+	if !errors.Is(pairsErr, errNilNode) {
 		t.Errorf("canonicalizePairs() error = %v", pairsErr)
 	}
 }
@@ -205,16 +245,21 @@ func TestPopulateNodeSupportsAliasAndDocumentChildren(t *testing.T) {
 
 	alias := &yaml.Node{Kind: yaml.AliasNode, Value: "reference", Anchor: "alias-anchor"}
 	canonicalAlias := newSemanticNode(alias)
-	if populateErr := populateNode(context.Background(), alias, canonicalAlias); populateErr != nil {
+	populateErr := populateNode(context.Background(), alias, canonicalAlias)
+	if populateErr != nil {
 		t.Fatalf("populateNode(alias) error = %v", populateErr)
 	}
 	if canonicalAlias.Alias != "reference" || canonicalAlias.Anchor != "alias-anchor" {
 		t.Errorf("alias = %#v", canonicalAlias)
 	}
 
-	document := &yaml.Node{Kind: yaml.DocumentNode, Content: []*yaml.Node{scalarNode("!!str", "value")}}
+	document := &yaml.Node{
+		Kind:    yaml.DocumentNode,
+		Content: []*yaml.Node{scalarNode("!!str", "value")},
+	}
 	canonicalDocument := newSemanticNode(document)
-	if populateErr := populateNode(context.Background(), document, canonicalDocument); populateErr != nil {
+	populateErr = populateNode(context.Background(), document, canonicalDocument)
+	if populateErr != nil {
 		t.Fatalf("populateNode(document) error = %v", populateErr)
 	}
 	if len(canonicalDocument.Children) != 1 {
@@ -239,14 +284,16 @@ func TestDecodeNextDocumentReportsEOFAndMalformedInput(t *testing.T) {
 	t.Parallel()
 
 	decoder := yaml.NewDecoder(strings.NewReader("value: true\n"))
-	if _, finished, decodeErr := decodeNextDocument(context.Background(), decoder); decodeErr != nil || finished {
+	_, finished, decodeErr := decodeNextDocument(context.Background(), decoder)
+	if decodeErr != nil || finished {
 		t.Errorf("decodeNextDocument(first) = finished %t, error %v", finished, decodeErr)
 	}
-	if _, finished, decodeErr := decodeNextDocument(context.Background(), decoder); decodeErr != nil || !finished {
+	_, finished, decodeErr = decodeNextDocument(context.Background(), decoder)
+	if decodeErr != nil || !finished {
 		t.Errorf("decodeNextDocument(EOF) = finished %t, error %v", finished, decodeErr)
 	}
 	malformed := yaml.NewDecoder(strings.NewReader("value: ["))
-	if _, _, decodeErr := decodeNextDocument(context.Background(), malformed); decodeErr == nil {
+	if _, _, parseErr := decodeNextDocument(context.Background(), malformed); parseErr == nil {
 		t.Error("decodeNextDocument(malformed) error = nil")
 	}
 }
@@ -268,10 +315,7 @@ func scalarNode(tag, value string) *yaml.Node {
 	return &yaml.Node{Kind: yaml.ScalarNode, Tag: tag, Value: value}
 }
 
-func testContext(canceled bool) context.Context {
-	if !canceled {
-		return context.Background()
-	}
+func canceledContext() context.Context {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 

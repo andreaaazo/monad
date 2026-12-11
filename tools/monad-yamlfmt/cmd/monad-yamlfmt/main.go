@@ -13,13 +13,14 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"monad-yamlfmt/internal/application"
-	"monad-yamlfmt/internal/cli"
-	"monad-yamlfmt/internal/composition"
-	"monad-yamlfmt/internal/config"
 	"os"
 	"os/signal"
 	"syscall"
+
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/application"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/cli"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/composition"
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/config"
 )
 
 const (
@@ -47,8 +48,7 @@ func runMain() int {
 func run(
 	ctx context.Context,
 	arguments []string,
-	stdout io.Writer,
-	stderr io.Writer,
+	stdout, stderr io.Writer,
 ) int {
 	service, request, prepareErr := prepare(arguments)
 	if errors.Is(prepareErr, flag.ErrHelp) {

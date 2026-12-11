@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package filesystem
 
 import (
@@ -53,7 +53,10 @@ func TestStoreReadRejectsUnsafeInputs(t *testing.T) {
 		{name: "symlink", path: symlink, target: errSymbolicLink},
 	}
 	for _, testCase := range testCases {
-		ctx := testContext(testCase.canceled)
+		ctx := t.Context()
+		if testCase.canceled {
+			ctx = canceledContext()
+		}
 		_, readErr := NewStore().Read(ctx, testCase.path)
 		if !errors.Is(readErr, testCase.target) {
 			t.Errorf("Read() %s error = %v", testCase.name, readErr)
@@ -70,7 +73,8 @@ func TestStoreWriteAtomicReplacesContentAndPreservesMode(t *testing.T) {
 	if writeErr := os.WriteFile(path, []byte("before\n"), 0o640); writeErr != nil {
 		t.Fatalf("WriteFile() error = %v", writeErr)
 	}
-	if writeErr := NewStore().WriteAtomic(context.Background(), path, []byte("after\n")); writeErr != nil {
+	writeErr := NewStore().WriteAtomic(context.Background(), path, []byte("after\n"))
+	if writeErr != nil {
 		t.Fatalf("WriteAtomic() error = %v", writeErr)
 	}
 	//nolint:gosec // path belongs to the test-owned temporary directory.
@@ -113,7 +117,10 @@ func TestStoreWriteAtomicRejectsInvalidTargets(t *testing.T) {
 		{name: "symlink", path: symlink, target: errSymbolicLink},
 	}
 	for _, testCase := range testCases {
-		ctx := testContext(testCase.canceled)
+		ctx := t.Context()
+		if testCase.canceled {
+			ctx = canceledContext()
+		}
 		writeErr := NewStore().WriteAtomic(ctx, testCase.path, []byte("new"))
 		if !errors.Is(writeErr, testCase.target) {
 			t.Errorf("WriteAtomic() %s error = %v", testCase.name, writeErr)
@@ -249,13 +256,15 @@ func TestFilesystemOperationHelpers(t *testing.T) {
 	if syncErr := syncDirectory(root); syncErr != nil {
 		t.Errorf("syncDirectory() error = %v", syncErr)
 	}
-	if syncErr := syncDirectory(filepath.Join(root, "missing")); !errors.Is(syncErr, fs.ErrNotExist) {
+	syncErr := syncDirectory(filepath.Join(root, "missing"))
+	if !errors.Is(syncErr, fs.ErrNotExist) {
 		t.Errorf("syncDirectory(missing) error = %v", syncErr)
 	}
 	if wrapped := wrapOperationError("operation", nil); wrapped != nil {
 		t.Errorf("wrapOperationError(nil) = %v", wrapped)
 	}
-	if wrapped := wrapOperationError("operation", errTestOperationCause); !errors.Is(wrapped, errTestOperationCause) {
+	wrapped := wrapOperationError("operation", errTestOperationCause)
+	if !errors.Is(wrapped, errTestOperationCause) {
 		t.Errorf("wrapOperationError() = %v", wrapped)
 	}
 	_, createErr := createTemporaryFile(filepath.Join(root, "missing", "target.yml"))
@@ -264,10 +273,7 @@ func TestFilesystemOperationHelpers(t *testing.T) {
 	}
 }
 
-func testContext(canceled bool) context.Context {
-	if !canceled {
-		return context.Background()
-	}
+func canceledContext() context.Context {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 

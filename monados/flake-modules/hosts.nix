@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ inputs, lib, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 let
   hostNames = lib.attrNames (
     lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../hosts)
@@ -15,20 +20,31 @@ let
     in
     inputs.nixpkgs.lib.nixosSystem {
       modules = [
-        ../contracts/host
-        ../modules
-        ../roles
+        config.flake.nixosModules.default
         {
           _file = toString (dir + "/default.nix");
           monad.host = import dir;
         }
         {
           _file = toString ./hosts.nix;
-          monad.host.name = name;
+          monad.host = {
+            inherit name;
+            facter = dir + "/facter.json";
+          };
         }
       ];
     };
 in
 {
+  flake.nixosModules.default = {
+    imports = [
+      inputs.disko.nixosModules.disko
+      ../contracts/host
+      ../core
+      ../modules
+      ../roles
+    ];
+  };
+
   flake.nixosConfigurations = lib.genAttrs hostNames mkHost;
 }

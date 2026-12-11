@@ -31,6 +31,8 @@ readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
 
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+
 check_only=false
 work_dir=''
 
@@ -62,14 +64,15 @@ usage() {
 Usage: ${PROGRAM_NAME} [-h | --help] [--check]
 
 Bring this module's mise lock, mise.lock and the dependency locks in
-.mise/locks, in line with its mise.toml. Pinned versions never change.
+.mise/locks, in line with its mise.toml, and its flake.lock in line with
+its flake.nix. Pinned versions never change.
 
 Options:
   --check     Change nothing: show how a new lock would differ.
   -h, --help  Show this help and exit.
 
-Exit status is mise lock's own. With --check: 0 when the lock is in line,
-1 when it is not.
+Exit status is that of the first lock that fails. With --check: 0 when
+the lock is in line, 1 when it is not.
 EOF
 }
 
@@ -134,6 +137,10 @@ copy_lock() {
   if [[ -d ${module_dir}/.mise/locks ]]; then
     cp -R -- "${module_dir}/.mise/locks/." "${copy_dir}/.mise/locks"
   fi
+
+  if [[ -f ${module_dir}/flake.lock ]]; then
+    cp -- "${module_dir}/flake.lock" "${copy_dir}/flake.lock"
+  fi
 }
 
 main() {
@@ -149,15 +156,37 @@ main() {
   [[ -f ${module_dir}/mise.toml && -r ${module_dir}/mise.toml ]] \
     || die "${EX_CONFIG}" "readable mise configuration not found: ${module_dir}/mise.toml"
 
+  [[ -f ${module_dir}/flake.nix && -r ${module_dir}/flake.nix ]] \
+    || die "${EX_CONFIG}" "readable flake not found: ${module_dir}/flake.nix"
+
   local mise_bin
   mise_bin=$(type -P mise) \
     || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
   readonly mise_bin
 
+  local bootstrap_nix_bin
+  bootstrap_nix_bin=$(type -P nix) \
+    || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
+  readonly bootstrap_nix_bin
+
+  local pinned_nix
+  pinned_nix=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
+    --inputs-from "path:${module_dir}" 'nixpkgs#nix^out') \
+    || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix pinned by: ${module_dir}/flake.lock"
+  readonly pinned_nix
+
+  local -r nix_bin=${pinned_nix}/bin/nix
+
   export MISE_IGNORED_CONFIG_PATHS="${XDG_CONFIG_HOME:-${HOME}/.config}/mise:/etc/mise"
 
   if [[ ${check_only} != true ]]; then
-    exec "${mise_bin}" -C "${module_dir}" lock
+    local mise_status=0
+    "${mise_bin}" -C "${module_dir}" lock || mise_status=$?
+    if ((mise_status != 0)); then
+      exit "${mise_status}"
+    fi
+
+    exec "${nix_bin}" "${NIX_FLAGS[@]}" flake lock "path:${module_dir}"
   fi
 
   local diff_bin
@@ -182,6 +211,15 @@ main() {
     die "${EX_UNAVAILABLE}" "mise cannot lock the tools of: ${module_dir}"
   }
 
+  lock_output=$(
+    "${nix_bin}" "${NIX_FLAGS[@]}" flake lock \
+      --output-lock-file "${work_dir}/regenerated/flake.lock" \
+      "path:${module_dir}" 2>&1
+  ) || {
+    printf '%s\n' "${lock_output}" >&2
+    die "${EX_UNAVAILABLE}" "nix cannot lock the inputs of: ${module_dir}"
+  }
+
   cd -- "${work_dir}"
 
   local diff_status=0
@@ -189,7 +227,7 @@ main() {
   readonly diff_status
 
   if ((diff_status == 1)); then
-    printf '%s: the lock of %s is not in line with its mise.toml\n' \
+    printf '%s: the lock of %s is not in line with its mise.toml or flake.nix\n' \
       "${PROGRAM_NAME}" "${module_dir}" >&2
   fi
 

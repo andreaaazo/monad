@@ -50,7 +50,8 @@ var (
 		"configuration: rules.pad_line_comments must be at least one",
 	)
 	errScalarLayoutConflict = errors.New(
-		"configuration: rules.scan_folded_as_literal must be false when rules.scalar_layout is true",
+		"configuration: rules.scan_folded_as_literal must be false " +
+			"when rules.scalar_layout is true",
 	)
 	errTrimTrailingWhitespace = errors.New(
 		"configuration: rules.trim_trailing_whitespace must be true",
@@ -73,55 +74,79 @@ func (configuration *Config) Validate() error {
 	)
 }
 
-func require(condition bool, violation error) error {
-	if !condition {
-		return violation
-	}
-
-	return nil
-}
-
 func validateCrossRules(rules *RulesConfig) error {
-	compatible := !rules.Custom.ScalarLayout || !rules.YAMLFmt.ScanFoldedAsLiteral
-	if violation := require(compatible, errScalarLayoutConflict); violation != nil {
-		return fmt.Errorf("validate cross-rule constraints: %w", violation)
+	if rules.Custom.ScalarLayout && rules.YAMLFmt.ScanFoldedAsLiteral {
+		return fmt.Errorf("validate cross-rule constraints: %w", errScalarLayoutConflict)
 	}
 
 	return nil
 }
 
 func validateCustomRules(rules *CustomRulesConfig) error {
-	if violation := require(rules.DocumentEnd, errDocumentEnd); violation != nil {
-		return fmt.Errorf("validate custom rules: %w", violation)
+	if !rules.DocumentEnd {
+		return fmt.Errorf("validate custom rules: %w", errDocumentEnd)
 	}
 
 	return nil
 }
 
 func validateYAMLFmtIdentity(rules *YAMLFmtRulesConfig) error {
-	return errors.Join(
-		require(rules.LineEnding == expectedLineEnding, errLineEnding),
-		require(rules.Type == expectedType, errType),
-	)
+	var violations []error
+	if rules.LineEnding != expectedLineEnding {
+		violations = append(violations, errLineEnding)
+	}
+
+	if rules.Type != expectedType {
+		violations = append(violations, errType)
+	}
+
+	return errors.Join(violations...)
 }
 
 func validateYAMLFmtLayout(rules *YAMLFmtRulesConfig) error {
-	return errors.Join(
-		require(rules.Indent > 0, errIndent),
-		require(rules.ArrayIndent > 0, errArrayIndent),
-		require(rules.MaxLineLength > 0, errMaxLineLength),
-		require(rules.PadLineComments >= 1, errPadLineComments),
-	)
+	var violations []error
+	if rules.Indent <= 0 {
+		violations = append(violations, errIndent)
+	}
+
+	if rules.ArrayIndent <= 0 {
+		violations = append(violations, errArrayIndent)
+	}
+
+	if rules.MaxLineLength <= 0 {
+		violations = append(violations, errMaxLineLength)
+	}
+
+	if rules.PadLineComments < 1 {
+		violations = append(violations, errPadLineComments)
+	}
+
+	return errors.Join(violations...)
 }
 
 func validateYAMLFmtOutput(rules *YAMLFmtRulesConfig) error {
-	return errors.Join(
-		require(rules.ForceArrayStyle == expectedArrayStyle, errForceArrayStyle),
-		require(rules.ForceQuoteStyle == expectedQuoteStyle, errForceQuoteStyle),
-		require(rules.IncludeDocumentStart, errIncludeDocumentStart),
-		require(rules.EOFNewline, errEOFNewline),
-		require(rules.TrimTrailingWhitespace, errTrimTrailingWhitespace),
-	)
+	var violations []error
+	if rules.ForceArrayStyle != expectedArrayStyle {
+		violations = append(violations, errForceArrayStyle)
+	}
+
+	if rules.ForceQuoteStyle != expectedQuoteStyle {
+		violations = append(violations, errForceQuoteStyle)
+	}
+
+	if !rules.IncludeDocumentStart {
+		violations = append(violations, errIncludeDocumentStart)
+	}
+
+	if !rules.EOFNewline {
+		violations = append(violations, errEOFNewline)
+	}
+
+	if !rules.TrimTrailingWhitespace {
+		violations = append(violations, errTrimTrailingWhitespace)
+	}
+
+	return errors.Join(violations...)
 }
 
 func validateYAMLFmtRules(rules *YAMLFmtRulesConfig) error {

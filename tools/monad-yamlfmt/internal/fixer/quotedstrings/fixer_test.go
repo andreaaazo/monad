@@ -2,16 +2,17 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and local fixtures are the executable specification; production metrics do not improve them.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package quotedstrings
 
 import (
 	"context"
 	"errors"
-	"monad-yamlfmt/internal/yamlwalk"
 	"testing"
 
 	"github.com/google/yamlfmt/pkg/yaml"
+
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/yamlwalk"
 )
 
 func TestApplyNodeRemovesSafeValueQuotesAndPreservesKeys(t *testing.T) {
@@ -39,7 +40,8 @@ func TestFixerCanCheckMappingKeys(t *testing.T) {
 	t.Parallel()
 
 	key := quotedString("key")
-	if enterErr := New(true).Enter(context.Background(), key, yamlwalk.MappingKey); enterErr != nil {
+	enterErr := New(true).Enter(context.Background(), key, yamlwalk.MappingKey)
+	if enterErr != nil {
 		t.Fatalf("Enter() error = %v", enterErr)
 	}
 	if key.Style&yaml.DoubleQuotedStyle != 0 {
@@ -56,11 +58,29 @@ func TestRemoveRedundantQuoteStyleEnforcesSafetyRules(t *testing.T) {
 		wantQuoted bool
 	}{
 		{name: "ordinary string"},
-		{name: "single quote", configure: func(node *yaml.Node) { node.Style = yaml.SingleQuotedStyle }},
-		{name: "truthy token", wantQuoted: true, configure: func(node *yaml.Node) { node.Value = "YeS" }},
-		{name: "explicitly tagged truthy token", configure: func(node *yaml.Node) { node.Value = "on"; node.Style |= yaml.TaggedStyle }},
-		{name: "non scalar", wantQuoted: true, configure: func(node *yaml.Node) { node.Kind = yaml.SequenceNode }},
-		{name: "non string", wantQuoted: true, configure: func(node *yaml.Node) { node.Tag = "!!int" }},
+		{
+			name:      "single quote",
+			configure: func(node *yaml.Node) { node.Style = yaml.SingleQuotedStyle },
+		},
+		{
+			name:       "truthy token",
+			wantQuoted: true,
+			configure:  func(node *yaml.Node) { node.Value = "YeS" },
+		},
+		{
+			name:      "explicitly tagged truthy token",
+			configure: func(node *yaml.Node) { node.Value = "on"; node.Style |= yaml.TaggedStyle },
+		},
+		{
+			name:       "non scalar",
+			wantQuoted: true,
+			configure:  func(node *yaml.Node) { node.Kind = yaml.SequenceNode },
+		},
+		{
+			name:       "non string",
+			wantQuoted: true,
+			configure:  func(node *yaml.Node) { node.Tag = "!!int" },
+		},
 		{name: "plain string", configure: func(node *yaml.Node) { node.Style = 0 }},
 	}
 
@@ -108,5 +128,10 @@ func TestTruthyTokenAndPositionPredicates(t *testing.T) {
 }
 
 func quotedString(value string) *yaml.Node {
-	return &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: value, Style: yaml.DoubleQuotedStyle}
+	return &yaml.Node{
+		Kind:  yaml.ScalarNode,
+		Tag:   "!!str",
+		Value: value,
+		Style: yaml.DoubleQuotedStyle,
+	}
 }
