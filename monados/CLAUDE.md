@@ -425,7 +425,7 @@ The folder is named `core/`, not `common/`: the user chose it.
         options.role = lib.mkOption {
           type = lib.types.attrTag {
             workstation = lib.mkOption {
-              description = "Workstation machine.";
+              description = "Workstation. Its settings shape the disks at install: changing one later needs a reinstall.";
               type = lib.types.submodule {
                 options = {
                   disks = {
@@ -433,8 +433,7 @@ The folder is named `core/`, not `common/`: the user chose it.
                     bulk = lib.mkOption { inherit (options.monad.disks.bulk) type description; };
                   };
                   hibernation = lib.mkOption {
-                    type = lib.types.bool;
-                    description = "Whether the workstation can hibernate, to a swap file as large as the RAM. It shapes the disk at install, so changing it later needs a reinstall.";
+                    inherit (options.monad.disks.hibernation) type description;
                   };
                   battery = lib.mkOption {
                     inherit (options.monad.disks.battery) type description;
@@ -458,12 +457,11 @@ The folder is named `core/`, not `common/`: the user chose it.
   ```
 
 - Role settings are plain data (bool, enum, string, or a submodule of
-  them). The `deepSeq`
-  of the contract reads them, so a wrong setting fails even before a role
+  them). The `deepSeq` of the contract reads them, so a wrong setting fails even before a role
   uses it. A role maps its settings to the options of the modules; a module
   never reads a role.
-- When a setting is passed to a module as it is, the role takes the type
-  and the description from the option of that module:
+- Every setting of the workstation is passed to a module as it is, so the
+  role takes the type and the description from the option of that module:
   `inherit (options.monad.disks.main) type description;`. The type is
   written once, in the slice that uses it. nixpkgs does the same, for
   example `inherit (options.services.ntp.servers) description;` in
@@ -473,8 +471,9 @@ The folder is named `core/`, not `common/`: the user chose it.
   `monad.host.role.workstation.disks.main' was accessed but has no value
   defined".
 - A setting that shapes the disk, such as `hibernation` or `holds`, is
-  read when disko formats. Changing it later does not change the disk, so its description
-  says so; it stays in `default.nix` with every other choice.
+  read when disko formats. Changing it later does not change the disk, so
+  the description of the role says so; it stays in `default.nix` with every
+  other choice.
 - Exactly one role matters because the disko layout depends on the role.
   Only the workstation turns `monad.disks` on. The server has no disks and
   no layout yet, so a server host does not evaluate ("The ‘fileSystems’
@@ -712,6 +711,7 @@ they are settings, which the installer reads from `/sys`.
   | `default.nix` | the schema: `monad.disks.enable`, `main`, `bulk`, `hibernation`, `battery`, and the type of a disk; it imports the other files |
   | `layout.nix` | `disko.devices`, and the assertion on the RAM |
   | `report.nix` | what the slice reads from the facter report: `aes` and `memoryBytes` |
+  | `keys.nix` | where the key of the bulk disk is kept on the system |
   | `persist.nix` | `fileSystems."/persist".neededForBoot` |
   | `crypttab.nix` | the line of the bulk disk in `/etc/crypttab` |
   | `initrd.nix` | the Adiantum modules of the initrd, without AES |
@@ -719,10 +719,13 @@ they are settings, which the installer reads from `/sys`.
 - disko produces three NixOS settings outside `disko.devices`, and each has
   its own file and its own condition: `persist.nix` (always), `crypttab.nix`
   (with a bulk disk), `initrd.nix` (without AES).
-- `report.nix` is a function `{ config, lib }`, not a module: `layout.nix`
-  and `initrd.nix` both import it, so AES is derived in one place. nixpkgs
-  does the same (`import ./helpers.nix { inherit config lib; }` in
-  `nat-iptables.nix` and `firewall-iptables.nix`).
+- `report.nix` (a function `{ config, lib }`) and `keys.nix` (an
+  attribute set) are values, not modules: two files of the slice import
+  each, so AES and the path of the bulk key are written in one place.
+  nixpkgs does the same (`import ./helpers.nix { inherit config lib; }` in
+  `nat-iptables.nix` and `firewall-iptables.nix`). The path is shared by
+  `layout.nix`, which copies the key there, and `crypttab.nix`, which reads
+  it: two copies could drift, and `nofail` would hide the locked disk.
 - No option of the slice has a default (the user decided), `bulk` included:
   a host states `bulk = null`, `holds = [ ]`, `false`. Every value goes
   through `declared`, a function in the `let` of `default.nix` that drops
@@ -807,7 +810,8 @@ they are settings, which the installer reads from `/sys`.
   (`hibernate-resume-generator.c`), and `task vm` would hang.
 - The bulk disk is unlocked after the switch to the real root
   (`initrdUnlock = false`), from a key file kept on the encrypted main disk
-  (`/persist/keys/bulk.key`: generated in `/tmp` by the `preCreateHook`,
+  (`/persist/keys/bulk.key`, from `keys.nix`: generated in `/tmp` by the
+  `preCreateHook`,
   added as a key, copied under `disko.rootMountPoint` by the
   `postMountHook`), through `/etc/crypttab` with
   `nofail`: the boot never waits for this disk (unlock on the boot path

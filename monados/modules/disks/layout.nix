@@ -28,7 +28,9 @@ let
     assert lib.assertMsg (memoryBytes > 0) noMemory;
     "${toString ((memoryBytes + mebibyte - 1) / mebibyte)}M";
 
-  bulkKey = "/tmp/bulk.key";
+  keys = import ./keys.nix;
+
+  installKey = "/tmp/bulk.key";
 
   hardened = [
     "nosuid"
@@ -274,7 +276,7 @@ in
                       "bulk"
                     ];
                     postMountHook = ''
-                      [ ! -e ${bulkKey} ] || install -D -m 0400 ${bulkKey} ${config.disko.rootMountPoint}/persist/keys/bulk.key
+                      [ ! -e ${installKey} ] || install -D -m 0400 ${installKey} ${config.disko.rootMountPoint}${keys.bulk}
                     '';
                     postCreateHook = properties bulk bulkCompress;
                     subvolumes = dataSubvolumes bulk "/persist/bulk" bulkCompress [ "nofail" ];
@@ -283,9 +285,9 @@ in
                 // {
                   initrdUnlock = false;
                   preCreateHook = ''
-                    [ -e ${bulkKey} ] || (umask 077 && dd if=/dev/urandom of=${bulkKey} bs=64 count=1 status=none)
+                    [ -e ${installKey} ] || (umask 077 && dd if=/dev/urandom of=${installKey} bs=64 count=1 status=none)
                   '';
-                  additionalKeyFiles = [ bulkKey ];
+                  additionalKeyFiles = [ installKey ];
                 };
             };
           };

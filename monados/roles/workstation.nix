@@ -17,7 +17,7 @@ in
       options.role = lib.mkOption {
         type = lib.types.attrTag {
           workstation = lib.mkOption {
-            description = "Workstation machine.";
+            description = "Workstation. Its settings shape the disks at install: changing one later needs a reinstall.";
             type = lib.types.submodule {
               options = {
                 disks = {
@@ -25,8 +25,7 @@ in
                   bulk = lib.mkOption { inherit (options.monad.disks.bulk) type description; };
                 };
                 hibernation = lib.mkOption {
-                  type = lib.types.bool;
-                  description = "Whether the workstation can hibernate, to a swap file as large as the RAM. It shapes the disk at install, so changing it later needs a reinstall.";
+                  inherit (options.monad.disks.hibernation) type description;
                 };
                 battery = lib.mkOption {
                   inherit (options.monad.disks.battery) type description;
