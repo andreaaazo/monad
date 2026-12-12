@@ -21,6 +21,14 @@ let
       description = "${type.description}, each at most once";
     };
 
+  wholeDisk =
+    types.addCheck (types.strMatching "/dev/disk/by-id/[^/]+") (
+      device: builtins.match ".*-part[0-9]+" device == null
+    )
+    // {
+      description = "path of a whole disk in /dev/disk/by-id, not of a partition";
+    };
+
   kind = types.enum [
     "ai"
     "data"
@@ -34,7 +42,7 @@ let
       types.submodule {
         options = {
           device = lib.mkOption {
-            type = types.strMatching "/dev/disk/by-id/[^/]+";
+            type = wholeDisk;
             description = "Path of the whole disk in `/dev/disk/by-id`.";
             example = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7KHNJ0X000000X";
           };
@@ -64,9 +72,9 @@ in
 {
   imports = [
     ./crypttab.nix
+    ./home.nix
     ./initrd.nix
     ./layout.nix
-    ./persist.nix
   ];
 
   options.monad.disks = {
@@ -92,5 +100,14 @@ in
       type = types.bool;
       description = "Whether the machine has a battery: a `BAT*` in `/sys/class/power_supply`.";
     };
+  };
+
+  config = lib.mkIf config.monad.disks.enable {
+    assertions = [
+      {
+        assertion = config.monad.persistence.enable;
+        message = "monad.disks puts / on a tmpfs, so only monad.persistence keeps the state of the system: enable monad.persistence.";
+      }
+    ];
   };
 }

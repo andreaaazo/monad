@@ -8,10 +8,10 @@ let
 in
 {
   config = lib.mkIf (config.monad.disks.enable && !aes) {
-    boot.initrd.kernelModules = [
-      "adiantum"
-      "nhpoly1305"
-      "chacha"
+    boot.initrd.availableKernelModules = [
+      "crypto-adiantum"
+      "crypto-nhpoly1305"
+      "crypto-xchacha12"
     ];
   };
 }

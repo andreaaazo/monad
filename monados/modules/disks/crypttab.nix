@@ -6,7 +6,7 @@
 let
   cfg = config.monad.disks;
 
-  keys = import ./keys.nix;
+  keys = import ./keys.nix { persist = config.monad.persistence.root; };
 in
 {
   config = lib.mkIf (cfg.enable && cfg.bulk != null) {

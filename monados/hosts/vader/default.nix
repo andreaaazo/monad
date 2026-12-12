@@ -25,7 +25,9 @@
         };
       };
       hibernation = true;
+      user = "vader";
     };
   };
   stateVersion = "27.05";
+  timeZone = "Europe/Zurich";
 }

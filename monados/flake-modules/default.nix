@@ -7,5 +7,6 @@
     ./docs.nix
     ./hosts.nix
     ./installer.nix
+    ./tests.nix
   ];
 }

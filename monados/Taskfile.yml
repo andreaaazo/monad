@@ -3,6 +3,10 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 tasks:
+  check:
+    cmds:
+      - "{{.SCRIPTS}}/check"
+    desc: Evaluate every host and the ISO, with their assertions
   docs:
     cmds:
       - "{{.SCRIPTS}}/docs"
@@ -27,6 +31,10 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/outdated"
     desc: List the flake inputs that have a newer revision
+  test:
+    cmds:
+      - "{{.SCRIPTS}}/test"
+    desc: Run the unit tests
   update:
     cmds:
       - "{{.SCRIPTS}}/update {{.CLI_ARGS}}"
