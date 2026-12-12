@@ -4,13 +4,15 @@
 
 { lib, ... }:
 let
+  inherit (lib.types) anything lazyAttrsOf nullOr;
+
   inherit
     (lib.evalModules {
       modules = [
         ../modules
         {
           _file = toString ./slices.nix;
-          _module.freeformType = with lib.types; lazyAttrsOf (nullOr anything);
+          _module.freeformType = lazyAttrsOf (nullOr anything);
         }
       ];
     })

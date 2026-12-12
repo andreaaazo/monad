@@ -144,6 +144,7 @@ It features:
 - See current audio, video performance (quality, bits, ecc...)
 - VPN to connect (e.g. automatic Cisco or profile to connect to ETH servers.),
   also custom free VPN to mask identity
+- Current WPM of typing real time with some animations when the number goes higher. Maybe with also spellchecker (like Monkeytype). Maybe with delay so i can see the number when i stop typing
 
 ##### Bootloader
 

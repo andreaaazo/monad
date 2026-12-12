@@ -4,6 +4,7 @@
 
 {
   imports = [
+    ./boot
     ./disks
     ./network
     ./persistence

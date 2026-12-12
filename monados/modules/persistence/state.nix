@@ -5,9 +5,25 @@
 { config, lib, ... }:
 let
   cfg = config.monad.persistence;
+
+  unbindable = lib.filter (
+    bound:
+    lib.any (parent: lib.hasPrefix "${parent}/" "${bound}/") [
+      "/etc"
+      "/nix"
+      cfg.root
+    ]
+  ) (cfg.directories ++ cfg.files);
 in
 {
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = unbindable == [ ];
+        message = "monad.persistence cannot bind ${lib.concatStringsSep ", " unbindable}: /etc is read-only, so a mount point cannot be created there, and /nix and ${cfg.root} already survive a reboot.";
+      }
+    ];
+
     fileSystems.${cfg.root}.neededForBoot = true;
 
     monad.persistence = {

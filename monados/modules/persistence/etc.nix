@@ -8,6 +8,21 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = !config.networking.resolvconf.enable;
+        message = "monad.persistence makes /etc read-only, where resolvconf writes resolv.conf: use systemd-resolved.";
+      }
+      {
+        assertion = config.time.timeZone != null;
+        message = "monad.persistence makes /etc read-only, where timedated writes localtime: set time.timeZone.";
+      }
+      {
+        assertion = !config.users.mutableUsers;
+        message = "monad.persistence makes /etc read-only, where passwd and the other shadow tools create their lock files: set users.mutableUsers to false.";
+      }
+    ];
+
     system.etc.overlay = {
       enable = true;
       mutable = false;

@@ -15,6 +15,7 @@ let
       host ? example,
       cpus ? [ { features = [ "aes" ]; } ],
       memoryBytes ? 1073741824,
+      hardware ? { },
       settings ? { },
     }:
     nixosSystem {
@@ -40,7 +41,8 @@ let
                       ];
                     }
                   ];
-                };
+                }
+                // hardware;
               }
             );
           };
@@ -63,6 +65,7 @@ let
   };
 in
 {
+  boot = import ../modules/boot/tests.nix arguments;
   contract = import ../contracts/host/tests.nix arguments;
   disks = import ../modules/disks/tests.nix arguments;
   persistence = import ../modules/persistence/tests.nix arguments;

@@ -2,7 +2,11 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ config, lib, ... }: {
+{ config, lib, ... }:
+let
+  report = builtins.readFile config.monad.host.facter;
+in
+{
   options.monad.host = lib.mkOption {
     description = "Data of the host, from its folder in `hosts/`.";
     type = lib.types.submodule {
@@ -36,6 +40,10 @@
     {
       assertion = builtins.deepSeq config.monad.host true;
       message = "The data of the host is not valid.";
+    }
+    {
+      assertion = import ./redact.nix { inherit report; } == builtins.fromJSON report;
+      message = "monad.host.facter tells this machine from another of the same model, by a serial number, a device name or its SMBIOS: filter it with contracts/host/redact.nix.";
     }
     {
       assertion = lib.versionAtLeast lib.trivial.release config.monad.host.stateVersion;

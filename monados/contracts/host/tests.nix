@@ -43,4 +43,45 @@
     };
     expectedError.msg = "monad.host.timeZone' is not of type";
   };
+
+  testRefusesAReportWithASerial = {
+    expr = evaluate { hardware.disk = [ { serial = "S7KHNJ0X000000X"; } ]; };
+    expectedError.msg = "monad.host.facter tells this machine from another";
+  };
+
+  testRedactsWhatTellsAMachineFromAnother = {
+    expr = import ./redact.nix {
+      report = builtins.toJSON {
+        smbios.chassis.oem = "Service tag";
+        hardware = {
+          disk = [
+            {
+              driver = "nvme";
+              serial = "S7KHNJ0X000000X";
+              unix_device_name2 = "/dev/ng0n1";
+              unix_device_names = [ "/dev/disk/by-label/alice" ];
+            }
+          ];
+          network_interface = [
+            {
+              sysfs_id = "/class/net/enx0011223344ff";
+              unix_device_names = [
+                "enx0011223344ff"
+                "eth0"
+              ];
+            }
+          ];
+        };
+      };
+    };
+    expected.hardware = {
+      disk = [
+        {
+          driver = "nvme";
+          unix_device_names = [ ];
+        }
+      ];
+      network_interface = [ { unix_device_names = [ "eth0" ]; } ];
+    };
+  };
 }

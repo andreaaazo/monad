@@ -147,6 +147,10 @@ in
   config = lib.mkIf cfg.enable {
     assertions = [
       {
+        assertion = config.monad.persistence.enable;
+        message = "monad.disks puts / on a tmpfs, so only monad.persistence keeps the state of the system: enable monad.persistence.";
+      }
+      {
         assertion = !hibernation || memoryBytes > 0;
         message = noMemory;
       }
