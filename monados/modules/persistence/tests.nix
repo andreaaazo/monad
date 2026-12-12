@@ -1,0 +1,75 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{
+  evaluate,
+  lib,
+  machine,
+  ...
+}:
+let
+  directory =
+    path: evaluate { settings.monad.persistence.directories = [ path ]; };
+
+  home = path: { settings.monad.persistence.users.alice.directories = [ path ]; };
+
+  inherit (machine (home ".local/share/nvim")) config;
+in
+{
+  testRefusesADirectoryInEtc = {
+    expr = directory "/etc/NetworkManager/system-connections";
+    expectedError.msg = "monad.persistence cannot bind /etc/NetworkManager/system-connections";
+  };
+
+  testRefusesAFileInEtc = {
+    expr = evaluate { settings.monad.persistence.files = [ "/etc/adjtime" ]; };
+    expectedError.msg = "monad.persistence cannot bind /etc/adjtime";
+  };
+
+  testRefusesTheNixStore = {
+    expr = directory "/nix";
+    expectedError.msg = "monad.persistence cannot bind /nix";
+  };
+
+  testRefusesAPathUnderItsRoot = {
+    expr = directory "/persist/models";
+    expectedError.msg = "monad.persistence cannot bind /persist/models";
+  };
+
+  testAcceptsAPathThatOnlyStartsLikeEtc = {
+    expr = directory "/etcetera";
+    expected = "derivation";
+  };
+
+  testRefusesResolvconf = {
+    expr = evaluate { settings.networking.resolvconf.enable = lib.mkForce true; };
+    expectedError.msg = "where resolvconf writes resolv.conf";
+  };
+
+  testRefusesNoTimeZone = {
+    expr = evaluate { settings.time.timeZone = lib.mkForce null; };
+    expectedError.msg = "where timedated writes localtime";
+  };
+
+  testRefusesMutableUsers = {
+    expr = evaluate { settings.users.mutableUsers = lib.mkForce true; };
+    expectedError.msg = "create their lock files";
+  };
+
+  testRefusesADirectoryOutsideTheHome = {
+    expr = evaluate (home "../bob");
+    expectedError.msg = "monad.persistence.users.alice.directories.* is not of type";
+  };
+
+  testGivesTheUserEveryParentOfADirectory = {
+    expr = lib.mapAttrs (
+      _: line: line.d.user
+    ) config.systemd.tmpfiles.settings.persistence-users;
+    expected = {
+      "/home/alice/.local" = "alice";
+      "/home/alice/.local/share" = "alice";
+      "/home/alice/.local/share/nvim" = "alice";
+    };
+  };
+}

@@ -57,7 +57,7 @@ no options, a JSON file has no types), its nearest rule applies.
   | `contracts/` | `lib` | any other layer |
   | `modules/` | the contract, its own options, NixOS, `pkgs` | roles, hosts, the internals of other slices |
   | `roles/` | the contract, the options of the modules (to set them, and to reuse their types) | NixOS options directly, hosts |
-  | `core/` | the contract, NixOS | roles, the internals of slices |
+  | `core/` | the contract, NixOS, `pkgs` | roles, the internals of slices |
   | `hosts/` | the fields of the contract, as data | anything else (being data enforces it) |
   | `flake-modules/` | every layer, to wire them | logic |
   | `installer/`, `docs/` | the schema, NixOS | the behaviour of a machine |
@@ -165,9 +165,9 @@ no options, a JSON file has no types), its nearest rule applies.
 - Every fact lives in one place: the module list in `nixosModules.default`,
   the documentation of an option in its schema, the version of Nix in
   `flake.lock`, the hardware in `facter.json`, everything chosen about a
-  machine (role, its settings such as the disks, `stateVersion`) in its
-  `default.nix`, the type of a setting passed to a module in the option of
-  that module.
+  machine (role, its settings such as the disks, `stateVersion`,
+  `timeZone`) in its `default.nix`, the type of a setting passed to a
+  module in the option of that module.
 - A derived value is computed, never copied: AES and the size of the swap
   file from the facter report, the disk layout from the chosen disks.
 - A generated file is never edited by hand, and a check proves it is in line
@@ -295,16 +295,17 @@ no options, a JSON file has no types), its nearest rule applies.
 
 | Path | What it is | Rule |
 | --- | --- | --- |
-| `flake.nix` | inputs `nixpkgs` (nixos-unstable), `disko` and `flake-parts`; `disko/nixpkgs` and `flake-parts/nixpkgs-lib` follow `nixpkgs`; `systems = [ "x86_64-linux" ]` | imports `./flake-modules` only |
-| `flake-modules/` | the composition root: `hosts.nix`, `installer.nix`, `docs.nix` | wiring only, no logic |
+| `flake.nix` | inputs `nixpkgs` (nixos-unstable), `disko`, `flake-parts` and `impermanence`; `disko/nixpkgs`, `flake-parts/nixpkgs-lib` and `impermanence/nixpkgs` follow `nixpkgs`; `systems = [ "x86_64-linux" ]` | imports `./flake-modules` only |
+| `flake-modules/` | the composition root: `hosts.nix`, `installer.nix`, `docs.nix`, `tests.nix` | wiring only, no logic |
 | `contracts/host/` | the schema of `monad.host`: what a host may say | |
 | `core/` | always on, on every machine: `base.nix`, `hardware.nix`, `identity.nix`, `vm.nix` | |
-| `modules/` | bricks, each behind an `enable` switch, off by default; `modules/disks/` holds the disko layout of the workstation and the three NixOS settings it needs outside disko | a host never turns them on |
+| `modules/` | bricks, each behind an `enable` switch, off by default: `disks/` (the disko layout of the workstation and the three NixOS settings it needs outside disko), `network/` (wired and Wi-Fi, DNS, firewall), `persistence/` (what survives a reboot), `users/` (the person who uses the machine) | a host never turns them on |
 | `roles/` | switches only: a role turns modules on | |
 | `hosts/<name>/` | the data of one machine: `default.nix` and `facter.json` | data, never a module |
 | `installer/` | the installer ISO | does not import `core/` |
 | `docs/` | `default.nix` builds `options.md` | `options.md` is generated |
 | `scripts/` | one Bash script per task | bounded to `monados/` |
+| `tests/` | what the unit tests share: the example host, the functions that build a machine from it, and the tests of no single slice | the tests of a slice, of the contract or of the roles are in its own `tests.nix` |
 
 The folder is named `core/`, not `common/`: the user chose it.
 
@@ -323,11 +324,35 @@ The folder is named `core/`, not `common/`: the user chose it.
   at it. `name` and `facter` belong to `hosts.nix`: no host file contains
   them, they follow from the folder. `facter` is only the path: NixOS reads
   the report itself.
+- `hosts.nix` also lists every host in `checks.<system>.<name>`, as its
+  toplevel. Without it `nix flake check --no-build` reads only the
+  assertions of a host, and neither its warnings nor an error deeper in
+  its configuration (`top-level.nix` of nixpkgs; seen with both).
 - `installer.nix` builds `packages.<system>.iso`.
 - `docs.nix` builds `packages.<system>.docs` (see Documentation).
+- `tests.nix` sets `flake.tests`, the unit tests (see Testing pyramid).
 - The composition root must stay free of logic: no conversions, no
   conditions. The user rejected a shorthand conversion in `mkHost` for this
   reason.
+
+### modules: the layout of a slice
+
+- `default.nix` is the door of the slice: its options, its assertions and
+  its imports, nothing else. Everything the slice sets lives in one file
+  per topic, named after the topic (`dns.nix`, `wifi.nix`), so the name of
+  the file says where a setting is, and removing a topic deletes one file
+  and one import (the user decided).
+- An assertion that shares a value with one topic stays in the file of that
+  topic: the one on the RAM is in `layout.nix` of the disks slice.
+- A file of functions or values, not a module, is imported by the files
+  that use it and is not listed in `imports`: `report.nix` and `keys.nix` of
+  the disks slice.
+- Every topic file wraps its settings in `lib.mkIf cfg.enable`. Without it
+  the topic is on for every machine, whatever the role. `tests/slices.nix`
+  evaluates `modules/` alone, every slice off, and fails if anything outside
+  `monad` is set.
+- `tests.nix` holds the unit tests of the slice. It is not a module:
+  `tests/default.nix` lists it, so a new one is added there.
 
 ### The host contract and the hosts
 
@@ -338,7 +363,8 @@ The folder is named `core/`, not `common/`: the user chose it.
   | --- | --- | --- |
   | `name` | `uniq str`, the folder name | `hosts.nix` |
   | `facter` | `uniq path`, the path of `facter.json` | `hosts.nix` |
-  | `stateVersion` | `str` | `default.nix` |
+  | `stateVersion` | `str`, not newer than the pinned nixpkgs | `default.nix` |
+  | `timeZone` | `strMatching`, `UTC` or `Area/City` | `default.nix` |
   | `role` | `attrTag`, one variant per file of `roles/` | `default.nix` |
 
   The contract holds only what every host has. There is no `system`: the
@@ -349,6 +375,9 @@ The folder is named `core/`, not `common/`: the user chose it.
   fails, even with the same value. Without `uniq`, `str` and `path` accept
   equal definitions from two files without a word; only different values
   conflict (verified). Each field has one owner, and `uniq` enforces it.
+- `stateVersion` is the release of the first install, so an assertion of the
+  contract refuses one newer than `lib.trivial.release`. NixOS checks its
+  format only.
 - The contract reads the whole host with `builtins.deepSeq` in an assertion,
   role settings included. A type is checked only when its value is read,
   and the device of a disk is not part of the toplevel: without the
@@ -371,9 +400,11 @@ The folder is named `core/`, not `common/`: the user chose it.
           };
         };
         hibernation = false;
+        user = "alice";
       };
     };
     stateVersion = "27.05";
+    timeZone = "Europe/Zurich";
   }
   ```
 
@@ -389,13 +420,15 @@ The folder is named `core/`, not `common/`: the user chose it.
   can be seen: the main disk `/dev/disk/by-id/nvme-vader-main` (`nvme`,
   holding `ai` and `vms`) and the bulk disk
   `/dev/disk/by-id/ata-vader-bulk` (`hdd`, holding `data` and `gaming`),
-  which match no real disk, `hibernation = true` and `battery = false`. Its `facter.json` is a placeholder too: a real
+  which match no real disk, `hibernation = true`, `battery = false` and
+  the user `vader`. Its `facter.json` is a placeholder too: a real
   report (format `version` 1) of the pinned nixos-facter 0.4.4, taken in a
   throwaway QEMU VM with `-cpu qemu64,+aes`, 16 GiB of RAM and no disk, so
-  it holds only virtual hardware (QEMU, SeaBIOS). With them vader
-  evaluates with no warnings. The real choices and report replace them when
-  the machine exists. Never fill its data from the machine monados is
-  developed on: that machine must not be touched.
+  it holds only virtual hardware (QEMU, SeaBIOS). With them the toplevel
+  and the VM of vader evaluate, with no warnings and no failed assertion.
+  The real choices and report replace them when the machine exists. Never
+  fill its data from the machine monados is developed on: that machine must
+  not be touched.
 
 ### Roles: exactly one per host
 
@@ -425,7 +458,7 @@ The folder is named `core/`, not `common/`: the user chose it.
         options.role = lib.mkOption {
           type = lib.types.attrTag {
             workstation = lib.mkOption {
-              description = "Workstation. Its settings shape the disks at install: changing one later needs a reinstall.";
+              description = "Workstation. Every setting but `user` shapes the disks at install: changing one later needs a reinstall.";
               type = lib.types.submodule {
                 options = {
                   disks = {
@@ -438,6 +471,7 @@ The folder is named `core/`, not `common/`: the user chose it.
                   battery = lib.mkOption {
                     inherit (options.monad.disks.battery) type description;
                   };
+                  user = lib.mkOption { inherit (options.monad.users.name) type description; };
                 };
               };
             };
@@ -447,10 +481,18 @@ The folder is named `core/`, not `common/`: the user chose it.
     };
 
     config = lib.mkIf (cfg != null) {
-      monad.disks = {
-        enable = true;
-        inherit (cfg.disks) main bulk;
-        inherit (cfg) hibernation battery;
+      monad = {
+        disks = {
+          enable = true;
+          inherit (cfg.disks) main bulk;
+          inherit (cfg) hibernation battery;
+        };
+        network.enable = true;
+        persistence.enable = true;
+        users = {
+          enable = true;
+          name = cfg.user;
+        };
       };
     };
   }
@@ -487,10 +529,21 @@ The folder is named `core/`, not `common/`: the user chose it.
   the boot free of Perl, but its `forbiddenDependenciesRegexes = [ "perl" ]`
   also refuses every package that needs Perl (git, Firefox, GNOME). The
   option is a list, and lists concatenate, so only a priority can empty
-  it: this is why `mkForce` is there (principle 6).
+  it: this is why `mkForce` is there (principle 6). perlless also turns
+  GRUB off, the default boot loader of NixOS, and userborn on.
+  `services.userborn.importLegacyState = false` drops the service and the
+  package that import the accounts of the old Perl script, which no
+  machine of monados ever ran.
 - `hardware.nix` sets `hardware.facter.reportPath = config.monad.host.facter;`.
-- `identity.nix` maps the contract to NixOS: `networking.hostName` and
-  `system.stateVersion`.
+- `identity.nix` maps the contract to NixOS: `networking.hostName`,
+  `system.stateVersion` and `time.timeZone`.
+- The time zone is a field of the contract: every machine has one, a server
+  too, and it works the same way on all of them. The type refuses a name
+  that cannot be a zone (`zurich`). A well-formed one that does not exist
+  (`Europe/Zurigo`) is caught by a derivation in `system.checks`, when the
+  toplevel is built: NixOS does not check it, and `/etc/localtime` would
+  point at nothing. Only a build can see the files of `tzdata`: reading
+  them at evaluation would build during the evaluation.
 - `vm.nix` configures `virtualisation.vmVariant` (4 GiB, 4 cores, no disk
   image, root autologin) for `task vm`.
 
@@ -517,7 +570,7 @@ automatically with an empty password; `system.stateVersion` is the release.
   idea as `mise which` for the other tools.
 - monados uses its own `flake.lock`. `tools/checks` has its own `flake.nix`
   and `flake.lock`, only to pin the Nix whose parser the lint runs.
-  Renovate refreshes every `flake.lock` once a day (`lockFileMaintenance`).
+  Renovate refreshes every `flake.lock` twice a day (`lockFileMaintenance`).
 - Evaluating a `path:` flake whose lock is stale rewrites `flake.lock`
   ("warning: updating lock file"). So builds and evaluations pass
   `--no-update-lock-file`, and pinned tools are never run through a devShell
@@ -525,16 +578,17 @@ automatically with an empty password; `system.stateVersion` is the release.
 - A `path:` flake includes untracked files; a `git+file:` flake does not.
 - Rejected: running everything in Docker, and pinning through a devShell.
 - CI installs Nix with `cachix/install-nix-action`, pinned by commit, in the
-  Checks and Lockfiles jobs (`enable_kvm: false`).
+  Checks, Lockfiles and Test jobs (`enable_kvm: false`).
 
 ## Scripts and tasks
 
 - `monados/Taskfile.yml` (run `task` from `monados/`; the root includes it as
-  internal): `docs`, `docs:check`, `iso`, `lock`, `lock:check`, `outdated`,
-  `update -- <input>`, `vm -- <host>`. Keys are in alphabetical order.
-- The root `Taskfile.yml`: `check` runs `checks:check`, `monad-yamlfmt:check`
-  and `monados:docs:check`; `lock`, `lock:check` and `outdated` include
-  monados; `verify` runs check, commit lint, lock check and tests.
+  internal): `check`, `docs`, `docs:check`, `iso`, `lock`, `lock:check`, `outdated`,
+  `test`, `update -- <input>`, `vm -- <host>`. Keys are in alphabetical order.
+- The root `Taskfile.yml`: `check` runs `checks:check`, `monad-yamlfmt:check`,
+  `monados:check` and `monados:docs:check`; `lock`, `lock:check` and `outdated` include
+  monados; `test` runs `monad-yamlfmt:test` and `monados:test`; `verify` runs
+  check, commit lint, lock check and tests.
 - Every script follows one template; copy an existing one (`scripts/iso`,
   or `scripts/lock` for a `--check` mode):
   - a POSIX `sh` guard, a guard against being sourced, Bash 4.4 or newer;
@@ -626,13 +680,29 @@ automatically with an empty password; `system.stateVersion` is the release.
 ## Testing pyramid
 
 1. Static: deadnix, statix, the parser. Done.
-2. Unit: nix-unit (in the pinned nixpkgs, supports `expectedError.msg`) on
-   the contract, the roles and the disk layout, behind a monados `test` task
-   wired into the root `task test`, with Nix in the CI Test job. Planned.
-3. Evaluation: `nix flake check --no-build`. A workstation host has a root
-   file system, so it evaluates as soon as it has its `facter.json` and its
-   settings. It passes on the repo with the placeholder vader. Needs its
-   task and its CI job. Planned.
+2. Unit: `task test` of monados, inside the root `task test` and so in the
+   Test job of CI. `scripts/test` runs nix-unit, from the pinned nixpkgs, on
+   the `tests` output of the flake. It takes about 10 seconds. Done.
+   - A test covers a rule of ours that can break: what a type or an
+     assertion refuses, or a value derived from the data of a host. Never
+     what NixOS does, nor a setting repeated word for word.
+   - A refusal is tested by its message (`expectedError.msg`, a regular
+     expression), so a test never passes on another error.
+   - The machine is built from `tests/host.nix`, never from a folder of
+     `hosts/`, whose data belong to a real machine. Each test changes only
+     what it is about.
+   - A new test must fail when its rule is removed: check it once.
+   - nix-unit has no `--no-update-lock-file`, and needs none: with `--flake`
+     it refuses a stale lock and never writes it.
+   - Rejected: `lib.runTests`, which cannot check the message of an error,
+     and comparing the whole layout with a saved copy, which fails at every
+     intended change.
+3. Evaluation: `task check` of monados, inside the root `task check` and so
+   in the Checks job of CI. `scripts/check` runs `nix flake check
+   --no-build` with `abort-on-warn`, so every host and the ISO evaluate
+   whole, and a failed assertion or a warning of NixOS fails. It takes about
+   3 seconds. What only a build sees (`system.checks`, such as the time
+   zone) is not covered. Done.
 4. Build. Planned.
 5. VM tests, with `enable_kvm: true` in CI. Planned.
 
@@ -643,7 +713,7 @@ automatically with an empty password; `system.stateVersion` is the release.
 | Kind | Examples | Decided by | Lives in |
 | --- | --- | --- | --- |
 | Facts about the hardware | CPU has AES, RAM, drivers, disks present | the machine | `hosts/<name>/facter.json` |
-| Everything chosen | role and its settings (for a workstation, the disks to install on, their type and what each holds, hibernation, battery), `stateVersion` | the user, or the installer for them | `hosts/<name>/default.nix` |
+| Everything chosen | role and its settings (for a workstation, the disks to install on, their type and what each holds, hibernation, battery), `stateVersion`, `timeZone` | the user, or the installer for them | `hosts/<name>/default.nix` |
 
 The user decided: one file of choices per host, and no `install.json`. How
 many disks to install on cannot be derived from the hardware, so it is a
@@ -708,19 +778,29 @@ they are settings, which the installer reads from `/sys`.
 
   | File | What it holds |
   | --- | --- |
-  | `default.nix` | the schema: `monad.disks.enable`, `main`, `bulk`, `hibernation`, `battery`, and the type of a disk; it imports the other files |
+  | `default.nix` | the schema: `monad.disks.enable`, `main`, `bulk`, `hibernation`, `battery`, and the type of a disk; the assertion that the persistence slice is on; it imports the other files |
   | `layout.nix` | `disko.devices`, and the assertion on the RAM |
   | `report.nix` | what the slice reads from the facter report: `aes` and `memoryBytes` |
   | `keys.nix` | where the key of the bulk disk is kept on the system |
-  | `persist.nix` | `fileSystems."/persist".neededForBoot` |
+  | `home.nix` | `@home` mounted in the initrd |
   | `crypttab.nix` | the line of the bulk disk in `/etc/crypttab` |
-  | `initrd.nix` | the Adiantum modules of the initrd, without AES |
+  | `initrd.nix` | the Adiantum modules the initrd loads on demand, without AES |
 
 - disko produces three NixOS settings outside `disko.devices`, and each has
-  its own file and its own condition: `persist.nix` (always), `crypttab.nix`
+  its own file and its own condition: `home.nix` (always), `crypttab.nix`
   (with a bulk disk), `initrd.nix` (without AES).
-- `report.nix` (a function `{ config, lib }`) and `keys.nix` (an
-  attribute set) are values, not modules: two files of the slice import
+- The layout mounts under `monad.persistence.root`, the path the
+  persistence slice owns: `@persist` there, `@home` and `@cache` below it.
+  `/persist` itself is marked `neededForBoot` by the persistence slice.
+- `home.nix` sets `neededForBoot` on `@home`, whose mount point it reads
+  from `disko.devices`. impermanence creates the persistent directories of
+  a home at activation, in the initrd, under `/persist/home`. Without
+  `@home` there, it creates them on `@persist` under the mount point, where
+  `@home` hides them; systemd then creates the missing sources on `@home`
+  as `root:root 0755`, so `/persist/home/<user>` is readable by every
+  account instead of `0700` (seen in a VM).
+- `report.nix` (a function `{ config, lib }`) and `keys.nix` (a function
+  `{ persist }`) are values, not modules: two files of the slice import
   each, so AES and the path of the bulk key are written in one place.
   nixpkgs does the same (`import ./helpers.nix { inherit config lib; }` in
   `nat-iptables.nix` and `firewall-iptables.nix`). The path is shared by
@@ -735,7 +815,9 @@ they are settings, which the installer reads from `/sys`.
   word, and a missing disk would fail as "The option `type' was accessed",
   without its path.
 - A disk is `{ device; type; holds; }`:
-  - `device` matches `/dev/disk/by-id/[^/]+`;
+  - `device` matches `/dev/disk/by-id/[^/]+` and does not end in `-partN`
+    (`wholeDisk`). It is a type, not an assertion, because `disko --flake`
+    never checks assertions;
   - `type` is `nvme`, `ssd` (SATA or USB SSD, eMMC) or `hdd`;
   - `holds` lists what the disk holds besides work, each kind at most once
     (`eachOnce`: `addCheck` with `lib.allUnique`). It may be empty on the
@@ -783,6 +865,22 @@ they are settings, which the installer reads from `/sys`.
   (verified in `lib/types/luks.nix` of the pinned disko), so these flags
   are stored in the LUKS2 header and hold at every boot, for the bulk disk
   unlocked through crypttab too.
+- Adiantum in the initrd (`initrd.nix`): the modules are in
+  `boot.initrd.availableKernelModules` under the names the kernel requests,
+  `crypto-adiantum`, `crypto-nhpoly1305` and `crypto-xchacha12`, and none
+  is preloaded. NixOS loads the LUKS ciphers the same way (`luksroot.nix`).
+  kmod looks a name up among the modules before the aliases and stops at
+  the first match, so `nhpoly1305` brings only the generic module, and
+  `crypto-nhpoly1305` brings it with `nhpoly1305-sse2` and
+  `nhpoly1305-avx2`. The kernel requests a module only when no algorithm of
+  that name is registered (`crypto/api.c`), so a preloaded generic module
+  (priority 100) keeps the SSE2 (200) and AVX2 (300) ones out, and the root
+  is opened in the initrd, so for the whole boot. On demand, modprobe loads
+  every module of the alias, those the CPU lacks fail with `-ENODEV`, and
+  the highest priority wins. ChaCha and Poly1305 carry their SIMD code in
+  `libchacha` and `libpoly1305`, which are dependencies already. Verified
+  on kernel 6.18.67 and kmod 31, by building `system.build.modulesClosure`
+  of a host without AES.
 - btrfs: `-f --csum xxhash -L monad` (`-L bulk` on the bulk disk),
   `noatime`, metadata in two copies; `/` and `/tmp` on tmpfs; an ESP of
   4 GiB with `noexec,nosuid,nodev,nosymfollow`; `nosuid` and `nodev` on
@@ -831,13 +929,16 @@ they are settings, which the installer reads from `/sys`.
 
 ### Open points
 
+- No machine has a boot loader: perlless turns GRUB off, and nothing turns
+  another one on, so `system.build.installBootLoader` is `no-bootloader`
+  and an installed machine would not boot. The layout already has the ESP
+  at `/boot`.
 - Privacy: `facter.json` carries the `serial` of each disk (SMBIOS serials
   are left out), and the by-id paths in `default.nix` contain serials too.
   Decide before committing the data of a host if the repo is public.
-- The file names of the Adiantum modules (`chacha` above all) are not
-  verified on the pinned kernel 6.18.67; its config builds
-  `CRYPTO_ADIANTUM`, `CRYPTO_CHACHA20` and `CRYPTO_NHPOLY1305` as modules. A
-  wrong name fails the build of the initrd.
+- Adiantum is not tested by a boot: that dm-crypt in the initrd of a CPU
+  without AES uses `nhpoly1305-avx2` or `nhpoly1305-sse2` (`/proc/crypto`)
+  is verified on the sources and the module closure only.
 - Hibernation is not tested on hardware. Through `HibernateLocation`
   systemd waits at most 2 minutes for the device; whether that time
   includes the LUKS prompt is not verified.
@@ -849,6 +950,228 @@ they are settings, which the installer reads from `/sys`.
 - Later phases: the installer itself, then TPM, an offline store, a CI ISO
   release and lanzaboote.
 
+## Persistence and users
+
+### The persistence slice
+
+  | File | What it holds |
+  | --- | --- |
+  | `default.nix` | the options, and the assertions on what a read-only `/etc` needs and on the paths that cannot be bound |
+  | `state.nix` | what always survives, the bind mounts of impermanence, `/persist` in the VM |
+  | `etc.nix` | the read-only `/etc` and the machine id |
+  | `home.nix` | the workaround for the owners of the directories of a home |
+
+- `modules/persistence/` is the only user of impermanence (pinned in
+  `flake.lock`), through `environment.persistence.${root}` with
+  `hideMounts`. Other slices say what survives a reboot through its
+  options: `directories` and `files` (absolute paths) and
+  `users.<name>.directories` (relative to the home; `lib.path.subpath.isValid`
+  rejects `..`, which `pathWith { absolute = false; }` alone accepts).
+- `monad.persistence.root` is `/persist`, read-only: the slice that uses
+  the path owns it, and the disk layout mounts there, as
+  `boot.loader.efi.efiSysMountPoint` is declared by the boot loader that
+  uses the ESP. The slice marks it `neededForBoot`, so it never reads the
+  disks slice.
+- With the slice on, `/etc` is read-only (`system.etc.overlay.mutable =
+  false`), and userborn keeps `passwd`, `group` and `shadow` in
+  `/var/lib/nixos` (`services.userborn.passwordFilesLocation`). Always
+  persisted: `/var/lib/nixos`, `/var/lib/systemd`, `/var/log` and
+  `/etc/machine-id`.
+- `/etc/machine-id` is bound by a systemd mount in the initrd, over the
+  empty placeholder of nixpkgs (`etc-activation.nix`), and not by
+  impermanence: its `mount-file.bash` runs `touch` on the target first,
+  which fails on a read-only `/etc`, and the id changed at every boot. The
+  release notes of NixOS 26.11 give this method. Verified in a VM with a
+  persistent disk and a reboot: the id stays the same.
+- `directories` and `files` refuse a path in `/etc`, in `/nix` or under
+  `monad.persistence.root`. A mount point cannot be created in a read-only
+  `/etc`: the unit fails at boot and the switch exits 4 (seen in a VM with
+  `/etc/NetworkManager/system-connections` and an SSH host key). A program
+  that keeps state in `/etc` is pointed elsewhere by its own option.
+- A read-only `/etc` needs `systemd-resolved` instead of resolvconf, a
+  fixed `time.timeZone` and `users.mutableUsers = false` (the nixpkgs test
+  `nixos/tests/activation/etc-overlay-immutable.nix`). None belongs to this
+  slice, so it asserts them instead of setting them: `systemd-resolved`
+  comes from the network slice, the time zone from the contract,
+  `users.mutableUsers` from the users slice.
+- A bind mount keeps the flags of its source mount (`clone_mnt` in the
+  kernel), so a directory bound from `@persist` is `noexec`, `nosuid` and
+  `nodev`. The directories of a home come from `@home`, which is not
+  `noexec`.
+- Workaround, by principle 8: impermanence creates a missing persistent
+  directory at activation, in the initrd, and gives it its owner with
+  `chown` by name. userborn creates the accounts later, in stage 2, so on
+  the first boot `chown` fails ("invalid user", even for `root:root`) and
+  every directory of a home stays `root:root` for good: the user cannot
+  write to `~/Dev`. The fix upstream is open and unmerged
+  (nix-community/impermanence#223, #333, #334). The slice adds a
+  `systemd-tmpfiles` `d` line for each persisted directory of a home and
+  for each of its parents (`persistence-users`), with the owner and no
+  mode, so a mode set by the user is kept. `systemd-tmpfiles-setup` runs
+  after `userborn.service` and `local-fs.target`, and the line on a bound
+  directory changes its source. Verified in a VM where every boot is a
+  first boot. It goes when impermanence merges the fix, by the steps of the
+  note at the top of the root `README.md`: it is alone in `home.nix`, so
+  the file goes with it.
+- The VM puts `/persist` on a tmpfs, so every boot of `task vm` starts
+  clean.
+
+### The users slice
+
+  | File | What it holds |
+  | --- | --- |
+  | `default.nix` | the options, and the assertion that the persistence slice is on |
+  | `account.nix` | `root` and the person |
+  | `privileges.nix` | `sudo`, the setuid wrappers, empty passwords refused |
+
+- `modules/users/`: one person per machine, named by the workstation
+  setting `user` (`monad.users.name`). The name matches
+  `[a-z_][a-z0-9_-]{0,30}`, stricter than the check of NixOS
+  (`[a-zA-Z0-9_.][a-zA-Z0-9_.-]*`, in `users-groups.nix`). NixOS aborts on
+  a name longer than 31 characters without naming our option; the type
+  does. It is a setting of the role, not a field of the contract: the
+  contract holds only what every host has.
+- Accounts are immutable (`users.mutableUsers = false`). `root` is locked
+  with `hashedPassword = "!"`: no password at all would also lock it, but
+  an explicit value conflicts with any other definition, so a root
+  password set elsewhere fails at evaluation. Administration is through
+  `sudo` only.
+- The person is a normal user with `uid = 1000`, fixed so that the owner
+  of the files on the disk does not depend on `/var/lib/nixos`; group
+  `users`, `wheel`, home `0700` (the default of NixOS for normal users).
+- The hash of the password is read by userborn at every boot from
+  `passwords/<name>` under `monad.persistence.root`, a file kept on the
+  machine and never in the repo. For now it is written by hand before the
+  first boot, from the ISO:
+  `hash=$(mkpasswd --method=yescrypt) && install -D -m 0400 /dev/stdin /mnt/persist/passwords/<name> <<<"${hash}"`,
+  with the pinned `mkpasswd` (`nixpkgs#mkpasswd^out` through
+  `--inputs-from`); sops replaces it later. Never pipe `mkpasswd` into
+  `install`: when `mkpasswd` is interrupted, `install` writes an empty
+  file and exits 0. The slice asserts that the persistence slice is on,
+  because the file lives under its root.
+- An empty password file gives an account without a password (`vader::` in
+  the shadow file), and nixpkgs lets `login` accept it
+  (`allowNullPassword = true` in `shadow.nix`). The slice sets it to
+  `false`, with `mkForce` because nixpkgs sets `true` without `mkDefault`.
+  Verified in a VM with an empty file: `login` accepts the empty password
+  without this line and refuses it with it; `sudo` refuses it either way.
+- `sudo` is sudo-rs (0.2.15 in the pinned nixpkgs), memory-safe, with the
+  same command and rules. Its NixOS module sets `security.sudo.enable =
+  lib.mkDefault false`.
+  `execWheelOnly`: the wrapper is `root:wheel` `-r-s--x---`, so an account
+  outside `wheel` cannot even run it. `wheel` needs its password (the
+  default).
+- `su`, `sg` and `newgrp` have no setuid wrapper
+  (`security.wrappers.<name>.enable = false`): every account could start
+  them as root, and nobody needs them, with `root` locked and one person
+  per machine. The programs stay, without privileges. `su` of sudo-rs
+  0.2.15 also has GHSA-phfg-q9x5-3w7c, fixed in 0.2.16.
+- No directory of the home is persisted yet: the user lists them, the
+  same on every machine, through
+  `monad.persistence.users.<name>.directories`, as the need comes (the
+  user decided). Until then the whole home is lost at every reboot.
+- Verified by booting the VM, with `.ssh`, `Dev`, `Documents` and
+  `Downloads` listed for the test: the account and `root:!` in the shadow
+  file, the home `vader:users 0700`, the bound directories owned by
+  `vader`, `sudo` with the right password and refused with a wrong one,
+  the wrapper refused to `nobody`, and the autologin of `root` in `task vm`
+  still working with `root` locked.
+
+### Open points
+
+- A bad password file locks the machine, because `root` is locked too, and
+  only the ISO gets back in. A file missing on the first boot: userborn
+  logs "Failed to read hashedPasswordFile" and the account has no line in
+  the shadow file (seen in the VM). An empty file, at any boot: no
+  password, which `login` refuses. A file that goes missing later does no
+  harm: userborn keeps the last hash. The installer must write and check
+  the file.
+- The display managers of nixpkgs have their own PAM service, and some
+  accept an empty password (`cosmic-greeter.nix`, `plasma6.nix`): the
+  slice that installs one must refuse it too.
+- The emergency shell with `root` locked is not tested.
+- On the first boot the persistent side `/persist/home/<user>` stays
+  `root:root 0700`: the tmpfiles lines fix the side of the home. The user
+  reaches the data through the bound directories only.
+- With `/etc` read-only, `systemd-tmpfiles` logs at every boot that it
+  cannot create `/etc/credstore` and `/etc/credstore.encrypted` (seen in
+  the VM; the unit does not fail).
+- Every path of the home not listed lives on the 2 GiB tmpfs of `/`: a
+  large download there fills it. The media folders (`Pictures`, `Music`,
+  `Videos`) wait for the decision on `@data`.
+- A directory removed from the list keeps its data on `@home`, out of
+  sight: nothing deletes it.
+
+## Network
+
+### The network slice
+
+  | File | What it holds |
+  | --- | --- |
+  | `default.nix` | the option |
+  | `addresses.nix` | systemd-networkd and DHCP |
+  | `dns.nix` | systemd-resolved and Quad9 |
+  | `firewall.nix` | nftables |
+  | `tcp.nix` | `bbr` and the send buffer |
+  | `wifi.nix` | iwd, its state, and the privacy of the Wi-Fi |
+
+- `modules/network/`: one option, `monad.network.enable`, turned on by the
+  workstation. It is a slice and not part of `core/`, because a server may
+  want another network.
+- Addresses: systemd-networkd, already part of systemd, instead of dhcpcd.
+  Its state is in `/var/lib/systemd`, which the persistence slice keeps.
+- `hardware.facter.detected.dhcp.enable = false`: facter writes one network
+  per card of the report (`40-<name>`), which wins over the general rules
+  of NixOS (`99-ethernet-default-dhcp`, `99-wireless-client-dhcp`). A
+  report that lists the Wi-Fi card under the name it has with iwd
+  (`wlan0`) would skip `Anonymize` and the metric that puts the cable
+  first. `networking.useDHCP` stays on, the default of NixOS.
+- Wi-Fi: iwd. `wheel` controls it through D-Bus (`iwctl`), without `sudo`
+  and without polkit. The passwords of the networks are in `/var/lib/iwd`,
+  persisted through `monad.persistence.directories`. Without a Wi-Fi card
+  the service stays idle and does not fail, so there is no option for it.
+- `AddressRandomization = "network"`: the MAC is derived from the name of
+  the network and the real address (`iwd.config(5)`), so it is hidden, and
+  the same at every connection to one network. `Anonymize` (RFC 7844) keeps
+  the host name out of the DHCP requests; `systemd.network(5)` wants it
+  only with a random MAC, so it is set for Wi-Fi and not for the cable.
+- DNS: systemd-resolved, with Quad9 over TLS, always (the user decided).
+  `Domains = [ "~." ]` sends every name to Quad9 and none to the DNS
+  server of the network. Quad9 validates DNSSEC (it refused
+  `dnssec-failed.org`), so resolved does not do it again.
+- A network that blocks port 853 resolves no name. The way out, as root,
+  until `resolvectl revert <interface>`:
+  `resolvectl domain <interface> '~.'` and
+  `resolvectl dnsovertls <interface> no`.
+- LLMNR and mDNS are off: with them resolved listens on ports 5353 and
+  5355 of every interface. Names in `.local`, such as printers, do not
+  resolve.
+- Firewall: nftables instead of iptables, with no open port. `ping` gets an
+  answer, the default of NixOS.
+- TCP: `bbr`, and 16 MiB as the maximum of `tcp_wmem` (4 MiB by default).
+  Both act only on what the machine sends. Measured on kernel 6.18.67 in a
+  VM, through network namespaces with netem at 1 Gbit/s: with 0.5% of loss
+  and a round trip of 20 ms, 840–923 Mbit/s with `bbr` and 11–145 without;
+  with a round trip of 100 ms, about 700 Mbit/s with the larger buffer and
+  about 200 without.
+- Verified by booting the VM, with two simulated cards (`mac80211_hwsim`)
+  and a WPA3 access point: the connection as `vader` without `sudo`, no
+  host name in the DHCP requests, the cable preferred, iwd back on the
+  network by itself after a restart with the same MAC, no packet to the
+  DNS server of the network, no port open outside loopback, no failed
+  unit.
+
+### Open points
+
+- A real Wi-Fi card, IPv6 and the login page of a public network are not
+  tested.
+- After the access point goes away and comes back, iwd took 83 seconds to
+  reconnect: it waits longer between scans, up to 300 seconds
+  (`MaximumPeriodicScanInterval`). With 10 seconds it took 57, in one run.
+- The cable still sends the host name to the DHCP server.
+- The VPN is a slice of its own, not started: the provider is not chosen,
+  and its key needs a place outside the repo.
+
 ## Decisions rejected, and why
 
 | Proposal | Why not |
@@ -858,6 +1181,8 @@ they are settings, which the installer reads from `/sys`.
 | Host files as NixOS modules | they could set any option and bypass the roles |
 | Docker or a devShell to pin Nix | the bootstrap through `flake.lock` pins it without either |
 | `nil diagnostics` for the static check | built from source, its own parser, unstable output |
+| A whole slice in its `default.nix` | two layouts lived side by side; now one file per topic everywhere, also when a file holds one setting |
+| Folders to group the slices in `modules/` | not needed with four slices |
 | A man page on the machines | brings the documentation of other packages, or extra machinery; not needed now |
 | The docs generator outside `docs/` | the convention keeps it next to what it generates |
 | `install.json` for the facts of the installation | it splits the choices across two files; the user wants every choice in `default.nix` |
@@ -875,3 +1200,34 @@ they are settings, which the installer reads from `/sys`.
 | The `disk` type written again in the role | two copies of one type; the role takes it from `options.monad.disks` |
 | Formatting `facter.json` with biome | it is generated; biome would become a second owner |
 | `REUSE.toml` for `docs/options.md` | a `.license` file, as for the other generated files |
+| The Adiantum modules in `boot.initrd.kernelModules`, by module name | the generic `nhpoly1305` registers first, so the kernel never loads the SSE2 or AVX2 one, and they never enter the initrd |
+| The path of `/persist` and its `neededForBoot` in the disks slice | the persistence slice uses the path, so it owns it; the layout only mounts there |
+| A slice other than persistence setting `environment.persistence` | impermanence would run even with the persistence slice off; every slice goes through `monad.persistence.*` |
+| impermanence pinned to an unmerged pull request (#334) | unreviewed code; the tmpfiles lines fix the owners until the fix is merged |
+| sudo | sudo-rs is memory-safe, with the same command and rules |
+| run0 with its `sudo` shim | no setuid binary, but it needs polkit, a daemon with a JavaScript rules engine; the user chose sudo |
+| doas | not `sudo`; the user chose sudo |
+| A password for `root` | `root` is locked (the user decided); recovery is through the ISO |
+| `hashedPassword` in the repo | a hash in git can be cracked offline; the file stays on the machine, sops later |
+| The whole home persistent | the user decided: the home is lost at reboot, except the directories the users slice lists |
+| A starting list of persisted directories of the home | the user decided: the list starts empty and the user fills it as the need comes |
+| The time zone as a constant in `core/`, or as a setting of the workstation | it depends on where the machine is, so the host states it; and a server has one too |
+| The user name in the host contract | the contract holds only what every host has; it is a setting of the role, like the disks |
+| A uid chosen by userborn | fixed at 1000: the owner on the disk does not depend on `/var/lib/nixos` |
+| systemd-homed | user records outside Nix, changed at runtime |
+| A shorter `timestamp_timeout` for `sudo` (15 minutes by default) | who controls the terminal takes the password at the next prompt anyway |
+| `sudo` without `SETENV` | no effect: the manual of sudo-rs says `ALL` implies it |
+| `secure_path` for `sudo` | it can hide the programs installed for the user only, and who controls the shell can replace `sudo` itself |
+| Locking the account after failed logins | NixOS has no complete option for `pam_faillock`, and with `root` locked it can lock the owner out |
+| `security.shadow.enable = false` | nixpkgs calls it experimental, and it needs greetd; to look at again with the desktop |
+| No `newuidmap` and `newgidmap` wrappers | rootless containers need them, and they carry one capability each, not setuid |
+| NetworkManager | about 80 MiB more, with polkit and ModemManager; networkd and iwd do what is needed |
+| `DNSOverTLS = "opportunistic"` | whoever blocks the encryption gets the names in clear, with no warning |
+| The DNS server of each network | who runs the network sees every name (the user decided for Quad9) |
+| DNSSEC in resolved | Quad9 already validates, and the connection to it is authenticated |
+| `fq` as the default qdisc | with `bbr`, the same speed as the default `fq_codel` in three runs each |
+| `tcp_rmem` at 16 MiB | it lowers the maximum: the kernel already sets about 30 MiB in the VM |
+| `rmem_max` and `wmem_max` at 16 MiB | they bound only the programs that set their own buffer, and none here does |
+| `checkReversePath = "strict"` | it can drop valid traffic with the cable and the Wi-Fi both up |
+| Refusing `ping` | it hides little and makes a fault harder to find |
+| The VPN in the network slice | another capability, and an optional one; it needs a provider and a key |

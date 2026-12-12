@@ -17,7 +17,7 @@ in
       options.role = lib.mkOption {
         type = lib.types.attrTag {
           workstation = lib.mkOption {
-            description = "Workstation. Its settings shape the disks at install: changing one later needs a reinstall.";
+            description = "Workstation. Every setting but `user` shapes the disks at install: changing one later needs a reinstall.";
             type = lib.types.submodule {
               options = {
                 disks = {
@@ -30,6 +30,7 @@ in
                 battery = lib.mkOption {
                   inherit (options.monad.disks.battery) type description;
                 };
+                user = lib.mkOption { inherit (options.monad.users.name) type description; };
               };
             };
           };
@@ -39,10 +40,18 @@ in
   };
 
   config = lib.mkIf (cfg != null) {
-    monad.disks = {
-      enable = true;
-      inherit (cfg.disks) main bulk;
-      inherit (cfg) hibernation battery;
+    monad = {
+      disks = {
+        enable = true;
+        inherit (cfg.disks) main bulk;
+        inherit (cfg) hibernation battery;
+      };
+      network.enable = true;
+      persistence.enable = true;
+      users = {
+        enable = true;
+        name = cfg.user;
+      };
     };
   };
 }

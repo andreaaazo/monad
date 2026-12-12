@@ -31,6 +31,7 @@ tasks:
     cmds:
       - task: checks:check
       - task: monad-yamlfmt:check
+      - task: monados:check
       - task: monados:docs:check
     desc: Run all checks on the whole repo
   default:
@@ -83,6 +84,7 @@ tasks:
   test:
     cmds:
       - task: monad-yamlfmt:test
+      - task: monados:test
     desc: Run all tests
   verify:
     cmds:

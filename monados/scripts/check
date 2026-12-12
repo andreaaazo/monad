@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'check: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'check: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help]
+
+Evaluate every host and the installer ISO, with their assertions. A warning
+of NixOS is an error. Nothing is built, so what only a build can check, such
+as the name of the time zone, is not checked.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is nix flake check's own.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        usage_error "unexpected argument: ${1}"
+        ;;
+    esac
+  done
+}
+
+main() {
+  parse_arguments "$@"
+
+  local source_path script_dir module_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  module_dir=$(cd -- "${script_dir}/.." && pwd -P)
+  readonly script_dir module_dir
+
+  [[ -f ${module_dir}/flake.lock && -r ${module_dir}/flake.lock ]] \
+    || die "${EX_CONFIG}" "readable lock file not found: ${module_dir}/flake.lock"
+
+  local bootstrap_nix_bin
+  bootstrap_nix_bin=$(type -P nix) \
+    || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
+  readonly bootstrap_nix_bin
+
+  local pinned_nix
+  pinned_nix=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
+    --inputs-from "path:${module_dir}" 'nixpkgs#nix^out') \
+    || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix pinned by: ${module_dir}/flake.lock"
+  readonly pinned_nix
+
+  local -r nix_bin=${pinned_nix}/bin/nix
+
+  exec "${nix_bin}" "${NIX_FLAGS[@]}" \
+    --option abort-on-warn true \
+    flake check \
+    --no-build \
+    --no-update-lock-file \
+    "path:${module_dir}"
+}
+
+main "$@"

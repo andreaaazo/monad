@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
+{
+  flake.tests = import ../tests {
+    inherit lib;
+    inherit (inputs.nixpkgs.lib) nixosSystem;
+    module = config.flake.nixosModules.default;
+  };
+}

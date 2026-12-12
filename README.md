@@ -30,6 +30,39 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > 6. Check that an update and a lock file maintenance pull request lock the
 >    PyPI tools and merge on their own, then delete this note.
 
+> [!IMPORTANT]
+> **Priority: move monados to the userborn fix of impermanence, then delete
+> this note.**
+>
+> impermanence creates the persistent directories of a home at activation,
+> in the initrd, and gives them their owner with `chown` by name. userborn
+> creates the accounts later, so on the first boot every one of them stays
+> `root:root`, and `monados/modules/persistence/home.nix` sets the owner
+> again with a `systemd-tmpfiles` line for each (`persistence-users`). The
+> fix is
+> [nix-community/impermanence#334](https://github.com/nix-community/impermanence/pull/334),
+> which creates the directories in a service after userborn, with
+> [nix-community/impermanence#333](https://github.com/nix-community/impermanence/pull/333),
+> which sets the owner and the mode of directories that already exist; both
+> come from
+> [nix-community/impermanence#223](https://github.com/nix-community/impermanence/pull/223).
+> Check them until both are merged, then:
+>
+> 1. Wait for the lock file maintenance pull request to bring the merge to
+>    `monados/flake.lock`, or run `task update -- impermanence` in `monados/`.
+> 2. Delete `monados/modules/persistence/home.nix`, and its import in
+>    `default.nix` next to it.
+> 3. impermanence then sets the mode of every listed directory at every boot,
+>    `0755` unless one is given: if a directory needs another mode, such as
+>    `.ssh` at `0700`, make `monad.persistence.users.<name>.directories`
+>    accept it.
+> 4. List a directory of the home, boot `task vm -- vader`, and check that
+>    the directory and `/persist/home/<user>` belong to the user from the
+>    first boot.
+> 5. In `monados/CLAUDE.md`, remove the workaround of the persistence slice,
+>    the rejected pin to an unmerged pull request, and the open point on
+>    `/persist/home/<user>` staying `root:root`, then delete this note.
+
 <h1 align="center">
    <img src="https://github.com/andreaaazo/monad/blob/main/assets/logo/lockup-horizontal/png/monad_lockup-h_full-colour_on-paper_4096.png" width="200px">
    <br>

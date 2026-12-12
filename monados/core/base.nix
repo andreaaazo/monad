@@ -8,5 +8,7 @@
     (modulesPath + "/profiles/perlless.nix")
   ];
 
+  services.userborn.importLegacyState = false;
+
   system.forbiddenDependenciesRegexes = lib.mkForce [ ];
 }

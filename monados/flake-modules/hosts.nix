@@ -39,6 +39,7 @@ in
   flake.nixosModules.default = {
     imports = [
       inputs.disko.nixosModules.disko
+      inputs.impermanence.nixosModules.impermanence
       ../contracts/host
       ../core
       ../modules
@@ -47,4 +48,8 @@ in
   };
 
   flake.nixosConfigurations = lib.genAttrs hostNames mkHost;
+
+  perSystem.checks = lib.mapAttrs (
+    _: host: host.config.system.build.toplevel
+  ) config.flake.nixosConfigurations;
 }

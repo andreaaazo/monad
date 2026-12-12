@@ -21,6 +21,11 @@ Personal NixOS infrastructure by Andrea Zorzi.
 
 ---
 
+TO_DO:
+
+- [ ] Verificare che ogni modulo sia indipendente tra loro (come assertions in persistence/)
+- [ ] Verificare che la persistence sia la best practice e implementata come descritta nella sua documentazione della implementazione (anche il perche metterli, e perche lasciato via alcune cose che sono descritte nella sua documentazione)
+
 ## Introduction
 
 ### Design Characteristics
@@ -88,10 +93,8 @@ Fast,Extreme,Minimal,Up-to-date,New,Essential,Indispensable,Private,Protected,Se
 ###### Network
 
 - TCP Congestion Control: Use Google's `bbr` algorithm.
-- Qdisc: Set the default queue discipline to `fq`.
-- Extended Buffers (Gigabit+): Increase kernel parameters `rmem_max`,
-  `wmem_max`, `tcp_rmem`, and `tcp_wmem` to `16777216` to instantly saturate
-  fiber connections.
+- Extended Buffers (Gigabit+): Increase the maximum of `tcp_wmem` to
+  `16777216` to saturate fiber connections when sending.
 
 ###### Filesystem, RAM & I/O
 

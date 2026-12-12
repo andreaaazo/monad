@@ -18,6 +18,8 @@ let
     battery
     ;
 
+  persist = config.monad.persistence.root;
+
   inherit (import ./report.nix { inherit config lib; }) aes memoryBytes;
 
   noMemory = "The facter report lists no physical memory, so the swap file has no size.";
@@ -28,7 +30,7 @@ let
     assert lib.assertMsg (memoryBytes > 0) noMemory;
     "${toString ((memoryBytes + mebibyte - 1) / mebibyte)}M";
 
-  keys = import ./keys.nix;
+  keys = import ./keys.nix { inherit persist; };
 
   installKey = "/tmp/bulk.key";
 
@@ -222,15 +224,15 @@ in
                         mountOptions = btrfs main true ++ hardened;
                       };
                       "@persist" = {
-                        mountpoint = "/persist";
+                        mountpoint = persist;
                         mountOptions = btrfs main true ++ hardened ++ [ "noexec" ];
                       };
                       "@home" = {
-                        mountpoint = "/persist/home";
+                        mountpoint = "${persist}/home";
                         mountOptions = btrfs main true ++ hardened;
                       };
                       "@cache" = {
-                        mountpoint = "/persist/cache";
+                        mountpoint = "${persist}/cache";
                         mountOptions = btrfs main true;
                       };
                       "@snapshots" = {
@@ -238,7 +240,7 @@ in
                         mountOptions = btrfs main true ++ hardened ++ [ "noexec" ];
                       };
                     }
-                    // dataSubvolumes main "/persist" true [ ]
+                    // dataSubvolumes main persist true [ ]
                     // lib.optionalAttrs hibernation {
                       "@swap" = {
                         mountpoint = "/.swap";
@@ -279,7 +281,7 @@ in
                       [ ! -e ${installKey} ] || install -D -m 0400 ${installKey} ${config.disko.rootMountPoint}${keys.bulk}
                     '';
                     postCreateHook = properties bulk bulkCompress;
-                    subvolumes = dataSubvolumes bulk "/persist/bulk" bulkCompress [ "nofail" ];
+                    subvolumes = dataSubvolumes bulk "${persist}/bulk" bulkCompress [ "nofail" ];
                   };
                 }
                 // {

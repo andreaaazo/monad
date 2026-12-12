@@ -15,6 +15,11 @@
           type = lib.types.str;
           description = "NixOS release of the first install. Never change it.";
         };
+        timeZone = lib.mkOption {
+          type = lib.types.strMatching "UTC|[A-Z][A-Za-z_]+(/[A-Z][A-Za-z_-]+)+";
+          description = "Time zone of the host, as named in the tz database.";
+          example = "Europe/Zurich";
+        };
         facter = lib.mkOption {
           type = lib.types.uniq lib.types.path;
           description = "Path of `facter.json`, the nixos-facter report of the host.";
@@ -31,6 +36,10 @@
     {
       assertion = builtins.deepSeq config.monad.host true;
       message = "The data of the host is not valid.";
+    }
+    {
+      assertion = lib.versionAtLeast lib.trivial.release config.monad.host.stateVersion;
+      message = "monad.host.stateVersion is ${config.monad.host.stateVersion}, newer than the pinned nixpkgs, ${lib.trivial.release}: it is the release of the first install.";
     }
   ];
 }

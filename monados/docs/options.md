@@ -69,7 +69,7 @@ Path of the whole disk in ` /dev/disk/by-id `\.
 
 
 *Type:*
-string matching the pattern /dev/disk/by-id/\[^/]+
+path of a whole disk in /dev/disk/by-id, not of a partition
 
 
 
@@ -162,7 +162,7 @@ Path of the whole disk in ` /dev/disk/by-id `\.
 
 
 *Type:*
-string matching the pattern /dev/disk/by-id/\[^/]+
+path of a whole disk in /dev/disk/by-id, not of a partition
 
 
 
@@ -302,7 +302,7 @@ submodule
 
 
 
-Workstation\. Its settings shape the disks at install: changing one later needs a reinstall\.
+Workstation\. Every setting but ` user ` shapes the disks at install: changing one later needs a reinstall\.
 
 
 
@@ -355,7 +355,7 @@ Path of the whole disk in ` /dev/disk/by-id `\.
 
 
 *Type:*
-string matching the pattern /dev/disk/by-id/\[^/]+
+path of a whole disk in /dev/disk/by-id, not of a partition
 
 
 
@@ -432,7 +432,7 @@ Path of the whole disk in ` /dev/disk/by-id `\.
 
 
 *Type:*
-string matching the pattern /dev/disk/by-id/\[^/]+
+path of a whole disk in /dev/disk/by-id, not of a partition
 
 
 
@@ -500,6 +500,22 @@ boolean
 
 
 
+## monad\.host\.role\.workstation\.user
+
+
+
+Login name of the person who uses the machine, the only member of ` wheel `\. The hash of the password is read at every boot from ` passwords/<name> ` under ` monad.persistence.root `\.
+
+
+
+*Type:*
+string matching the pattern \[a-z_]\[a-z0-9_-]{0,30}
+
+*Declared by:*
+ - [roles/workstation\.nix](../roles/workstation.nix)
+
+
+
 ## monad\.host\.stateVersion
 
 
@@ -513,5 +529,303 @@ string
 
 *Declared by:*
  - [contracts/host](../contracts/host)
+
+
+
+## monad\.host\.timeZone
+
+
+
+Time zone of the host, as named in the tz database\.
+
+
+
+*Type:*
+string matching the pattern UTC|\[A-Z]\[A-Za-z_]+(/\[A-Z]\[A-Za-z_-]+)+
+
+
+
+*Example:*
+
+```nix
+"Europe/Zurich"
+```
+
+*Declared by:*
+ - [contracts/host](../contracts/host)
+
+
+
+## monad\.network\.enable
+
+
+
+Whether to enable the network: wired and Wi-Fi, addresses from DHCP, DNS over TLS, and a firewall with no open port\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/network](../modules/network)
+
+
+
+## monad\.persistence\.enable
+
+
+
+Whether to enable the state that survives a reboot, with ` / ` on a tmpfs and ` /etc ` read-only\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/persistence](../modules/persistence)
+
+
+
+## monad\.persistence\.directories
+
+
+
+Directories that survive a reboot, bound from the same path under ` monad.persistence.root `, which is ` noexec `, ` nosuid ` and ` nodev `: a directory that holds programs needs a file system of its own\.
+
+
+
+*Type:*
+list of absolute path not in the Nix store
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+
+
+*Example:*
+
+```nix
+[
+  "/var/lib/iwd"
+]
+```
+
+*Declared by:*
+ - [modules/persistence](../modules/persistence)
+
+
+
+## monad\.persistence\.files
+
+
+
+Files that survive a reboot, bound from the same path under ` monad.persistence.root `\.
+
+
+
+*Type:*
+list of absolute path not in the Nix store
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+*Declared by:*
+ - [modules/persistence](../modules/persistence)
+
+
+
+## monad\.persistence\.root
+
+
+
+Where the persistent file system is mounted, in the initrd\. The disk layout mounts it here\.
+
+
+
+*Type:*
+absolute path not in the Nix store *(read only)*
+
+
+
+*Default:*
+
+```nix
+"/persist"
+```
+
+*Declared by:*
+ - [modules/persistence](../modules/persistence)
+
+
+
+## monad\.persistence\.users
+
+
+
+By login name, what survives a reboot in the home of each user, bound from the same path under ` monad.persistence.root ` and owned by the user\. The rest of the home is lost at every reboot\.
+
+
+
+*Type:*
+attribute set of (submodule)
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{
+  alice = {
+    directories = [
+      "Documents"
+    ];
+  };
+}
+```
+
+*Declared by:*
+ - [modules/persistence](../modules/persistence)
+
+
+
+## monad\.persistence\.users\.\<name>\.directories
+
+
+
+Directories of the home that survive a reboot, relative to it\.
+
+
+
+*Type:*
+list of relative path
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+
+
+*Example:*
+
+```nix
+[
+  "Documents"
+]
+```
+
+*Declared by:*
+ - [modules/persistence](../modules/persistence)
+
+
+
+## monad\.users\.enable
+
+
+
+Whether to enable the person who uses the machine, with ` root ` locked and ` sudo ` for ` wheel ` only\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/users](../modules/users)
+
+
+
+## monad\.users\.name
+
+
+
+Login name of the person who uses the machine, the only member of ` wheel `\. The hash of the password is read at every boot from ` passwords/<name> ` under ` monad.persistence.root `\.
+
+
+
+*Type:*
+string matching the pattern \[a-z_]\[a-z0-9_-]{0,30}
+
+
+
+*Example:*
+
+```nix
+"alice"
+```
+
+*Declared by:*
+ - [modules/users](../modules/users)
 
 
