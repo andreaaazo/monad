@@ -912,11 +912,18 @@ automatically with an empty password; `system.stateVersion` is the release.
 - The pull request is opened by `monad-bench`, a GitHub App of its own (the user
   decided): `monad-deps` is for the dependencies only, and its key can also
   change the workflows. `monad-bench` can write contents and pull requests, and
-  nothing else. It must be in the bypass list of the ruleset
-  `main-branch-review`, for pull requests only, or the pull request waits for the
-  review of the code owner; with the `GITHUB_TOKEN` of the workflow CI would also
-  wait for an approval. The job that measures never sees its key: it hands the
-  file over as an artifact of one day.
+  nothing else. With the `GITHUB_TOKEN` of the workflow CI would wait for an
+  approval. The job that measures never sees its key: it hands the file over as
+  an artifact of one day.
+- `monad-bench` and `monad-deps` are "Exempt" in the bypass list of the ruleset
+  `main-branch-review` (the user decided), so the auto-merge of GitHub does not
+  wait for the review of the code owner. With "For pull requests only" it waits
+  for good: that bypass counts only when the app merges by itself. The pull
+  request, `Gate` and GitGuardian stay required by `main-branch`, whose bypass
+  list is empty.
+- So Renovate no longer runs again when CI finishes on its pull requests. When
+  it opens two together, the second one falls behind `main` and waits for the
+  next run, about 12 hours later, to be rebased.
 - The private key of each GitHub App is a secret of its own environment, named
   after the app: `BENCHMARK_APP_PRIVATE_KEY` in `monad-bench`,
   `RENOVATE_APP_PRIVATE_KEY` in `monad-deps` (the user decided). Only `main` may
@@ -1582,7 +1589,6 @@ run nixos-facter through the filter by hand. Same files, same checks.
 - How much battery `saving` gains needs a real card, and so does the latency of
   `fast`: the benchmark measures it with the card asleep between packets, which
   a real driver may not do.
-- The workflows of the benchmarks have not run on GitHub yet.
 - The IPv6 link-local address keeps the MAC of the network before: iwd changes
   the MAC with the card on, and the kernel does not compute the address again.
   `IPv6LinkLocalAddressGenerationMode = "random"` adds one and keeps the old.
