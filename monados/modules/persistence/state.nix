@@ -24,7 +24,12 @@ in
       }
     ];
 
-    fileSystems.${cfg.root}.neededForBoot = true;
+    fileSystems.${cfg.root} = {
+      fsType = lib.mkOptionDefault (
+        throw "monad.persistence keeps the state in ${cfg.root}, where no file system is mounted: mount one there."
+      );
+      neededForBoot = true;
+    };
 
     monad.persistence = {
       directories = [
@@ -37,11 +42,6 @@ in
     environment.persistence.${cfg.root} = {
       hideMounts = true;
       inherit (cfg) directories files users;
-    };
-
-    virtualisation.vmVariant.virtualisation.fileSystems.${cfg.root} = {
-      fsType = "tmpfs";
-      neededForBoot = true;
     };
   };
 }

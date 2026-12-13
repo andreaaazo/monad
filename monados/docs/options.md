@@ -1,4 +1,100 @@
+## monad\.audio\.enable
+
+Whether to enable the sound: cards, microphones and Bluetooth headphones, with volumes that survive a reboot\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/audio/options\.nix](../modules/audio/options.nix)
+
+
+
+## monad\.audio\.mode
+
+
+
+What the sound card favours: ` fast ` keeps it awake after the first sound, so the next one starts at once, ` saving ` lets it sleep after 5 seconds of silence\. Microphones and Bluetooth headphones always sleep\.
+
+
+
+*Type:*
+one of “fast”, “saving”
+
+*Declared by:*
+ - [modules/audio/options\.nix](../modules/audio/options.nix)
+
+
+
+## monad\.bluetooth\.enable
+
+
+
+Whether to enable Bluetooth, with pairings that survive a reboot\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/bluetooth/options\.nix](../modules/bluetooth/options.nix)
+
+
+
+## monad\.bluetooth\.mode
+
+
+
+What the Bluetooth adapter favours: ` fast ` listens every 0\.16 seconds for a paired device that comes back, ` saving ` every 1\.28\. A change is applied at the next boot\.
+
+
+
+*Type:*
+one of “fast”, “saving”
+
+*Declared by:*
+ - [modules/bluetooth/options\.nix](../modules/bluetooth/options.nix)
+
+
+
 ## monad\.boot\.enable
+
+
 
 Whether to enable the start of the machine: GRUB, which finds Windows on another disk at every boot, then Plymouth, which asks for the passphrase of the disk\.
 
@@ -25,6 +121,54 @@ true
 
 *Declared by:*
  - [modules/boot/options\.nix](../modules/boot/options.nix)
+
+
+
+## monad\.desktop\.enable
+
+
+
+Whether to enable the desktop, without the settings of the person who uses it\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/desktop/options\.nix](../modules/desktop/options.nix)
+
+
+
+## monad\.desktop\.compositor
+
+
+
+Program that draws the desktop and places the windows\. Only one is installed\.
+
+
+
+*Type:*
+value “hyprland” (singular enum)
+
+*Declared by:*
+ - [modules/desktop/options\.nix](../modules/desktop/options.nix)
 
 
 
@@ -246,6 +390,38 @@ one of “nvme”, “ssd”, “hdd”
 
 
 
+## monad\.home\.enable
+
+
+
+Whether to enable the settings and the programs of the person who uses the machine, through home-manager\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/home/options\.nix](../modules/home/options.nix)
+
+
+
 ## monad\.host
 
 
@@ -334,12 +510,28 @@ submodule
 
 
 
-Workstation\. Every setting but ` user ` shapes the disks at install: changing one later needs a reinstall\.
+Workstation\. Every setting but ` audio `, ` bluetooth `, ` desktop `, ` keyboardLayout `, ` user ` and ` wifi ` shapes the disks at install: changing one later needs a reinstall\.
 
 
 
 *Type:*
 submodule
+
+*Declared by:*
+ - [roles/workstation\.nix](../roles/workstation.nix)
+
+
+
+## monad\.host\.role\.workstation\.audio
+
+
+
+What the sound card favours: ` fast ` keeps it awake after the first sound, so the next one starts at once, ` saving ` lets it sleep after 5 seconds of silence\. Microphones and Bluetooth headphones always sleep\.
+
+
+
+*Type:*
+one of “fast”, “saving”
 
 *Declared by:*
  - [roles/workstation\.nix](../roles/workstation.nix)
@@ -356,6 +548,38 @@ Whether the machine has a battery: a ` BAT* ` in ` /sys/class/power_supply `\.
 
 *Type:*
 boolean
+
+*Declared by:*
+ - [roles/workstation\.nix](../roles/workstation.nix)
+
+
+
+## monad\.host\.role\.workstation\.bluetooth
+
+
+
+What the Bluetooth adapter favours: ` fast ` listens every 0\.16 seconds for a paired device that comes back, ` saving ` every 1\.28\. A change is applied at the next boot\.
+
+
+
+*Type:*
+one of “fast”, “saving”
+
+*Declared by:*
+ - [roles/workstation\.nix](../roles/workstation.nix)
+
+
+
+## monad\.host\.role\.workstation\.desktop
+
+
+
+Program that draws the desktop and places the windows\. Only one is installed\.
+
+
+
+*Type:*
+value “hyprland” (singular enum)
 
 *Declared by:*
  - [roles/workstation\.nix](../roles/workstation.nix)
@@ -532,6 +756,22 @@ boolean
 
 
 
+## monad\.host\.role\.workstation\.keyboardLayout
+
+
+
+Layout printed on the keyboard of the machine, as named by XKB: ` us `, or ` ch ` for the Swiss German one\. It is a layout, not a keyboard: two machines can have the same one\.
+
+
+
+*Type:*
+string matching the pattern \[a-z]{2,}
+
+*Declared by:*
+ - [roles/workstation\.nix](../roles/workstation.nix)
+
+
+
 ## monad\.host\.role\.workstation\.user
 
 
@@ -548,6 +788,22 @@ string matching the pattern \[a-z_]\[a-z0-9_-]{0,30}
 
 
 
+## monad\.host\.role\.workstation\.wifi
+
+
+
+What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\.
+
+
+
+*Type:*
+one of “fast”, “saving”
+
+*Declared by:*
+ - [roles/workstation\.nix](../roles/workstation.nix)
+
+
+
 ## monad\.host\.stateVersion
 
 
@@ -557,7 +813,7 @@ NixOS release of the first install\. Never change it\.
 
 
 *Type:*
-string
+NixOS release not newer than the pinned nixpkgs, 27\.05
 
 *Declared by:*
  - [contracts/host](../contracts/host)
@@ -588,11 +844,67 @@ string matching the pattern UTC|\[A-Z]\[A-Za-z_]+(/\[A-Z]\[A-Za-z_-]+)+
 
 
 
+## monad\.keyboard\.enable
+
+
+
+Whether to enable the layout of the keyboard, the same at the passphrase of the disk and at the login\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/keyboard/options\.nix](../modules/keyboard/options.nix)
+
+
+
+## monad\.keyboard\.layout
+
+
+
+Layout printed on the keyboard of the machine, as named by XKB: ` us `, or ` ch ` for the Swiss German one\. It is a layout, not a keyboard: two machines can have the same one\.
+
+
+
+*Type:*
+string matching the pattern \[a-z]{2,}
+
+
+
+*Example:*
+
+```nix
+"ch"
+```
+
+*Declared by:*
+ - [modules/keyboard/options\.nix](../modules/keyboard/options.nix)
+
+
+
 ## monad\.network\.enable
 
 
 
-Whether to enable the network: wired and Wi-Fi, addresses from DHCP, DNS over TLS, and a firewall with no open port\.
+Whether to enable the network: wired and Wi-Fi, addresses from DHCP, DNS over TLS, authenticated time, and a firewall with no open port\.
 
 
 
@@ -617,6 +929,54 @@ true
 
 *Declared by:*
  - [modules/network/options\.nix](../modules/network/options.nix)
+
+
+
+## monad\.network\.wifi
+
+
+
+What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\.
+
+
+
+*Type:*
+one of “fast”, “saving”
+
+*Declared by:*
+ - [modules/network/options\.nix](../modules/network/options.nix)
+
+
+
+## monad\.nix\.enable
+
+
+
+Whether to enable the upkeep of Nix: a weekly cleanup, which keeps the versions in the menu of GRUB and the recent ones, and the flake commands\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
 
 
 

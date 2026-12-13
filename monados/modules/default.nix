@@ -4,9 +4,15 @@
 
 {
   imports = [
+    ./audio
+    ./bluetooth
     ./boot
+    ./desktop
     ./disks
+    ./home
+    ./keyboard
     ./network
+    ./nix
     ./persistence
     ./users
   ];

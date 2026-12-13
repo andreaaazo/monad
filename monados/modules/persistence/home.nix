@@ -17,15 +17,25 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = lib.all (person: person.home.persistence == { }) (
+          lib.attrValues (config.home-manager.users or { })
+        );
+        message = "monad.persistence refuses home.persistence, which leaves the directories of the home to root: use monad.persistence.users.";
+      }
+    ];
+
     systemd.tmpfiles.settings.persistence-users = lib.concatMapAttrs (
       name: user:
       let
         account = config.users.users.${name};
+        directories = map (subpath: "${account.home}/${subpath}") (
+          lib.concatMap prefixes user.directories
+        );
       in
       lib.genAttrs
-        (map (subpath: "${account.home}/${subpath}") (
-          lib.concatMap prefixes user.directories
-        ))
+        (directories ++ map (path: cfg.root + path) ([ account.home ] ++ directories))
         (_: {
           d = {
             user = name;

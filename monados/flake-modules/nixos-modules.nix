@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{ config, inputs, ... }: {
+  flake.nixosModules = {
+    slices.imports = [
+      inputs.disko.nixosModules.disko
+      inputs.home-manager.nixosModules.home-manager
+      inputs.impermanence.nixosModules.impermanence
+      ../modules
+    ];
+
+    default.imports = [
+      config.flake.nixosModules.slices
+      ../contracts/host
+      ../core
+      ../roles
+    ];
+  };
+}

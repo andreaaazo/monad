@@ -5,7 +5,10 @@
 {
   role = {
     workstation = {
+      audio = "fast";
       battery = false;
+      bluetooth = "fast";
+      desktop = "hyprland";
       disks = {
         bulk = {
           device = "/dev/disk/by-id/ata-vader-bulk";
@@ -25,7 +28,9 @@
         };
       };
       hibernation = true;
+      keyboardLayout = "ch";
       user = "vader";
+      wifi = "fast";
     };
   };
   stateVersion = "27.05";

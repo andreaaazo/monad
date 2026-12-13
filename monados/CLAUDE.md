@@ -43,8 +43,14 @@ no options, a JSON file has no types), its nearest rule applies.
   `attrTag` variant and its settings.
 - A slice talks to the rest only through declared options, its public
   interface. It never reads or sets the internals of another slice.
+- A slice that needs something of the system asserts the fact, such as GRUB
+  being on, and not the slice that provides it today. It names another slice
+  only to use its options.
 - Adding a capability adds one folder and one import. Removing it deletes
-  the folder, its import and its switch in the roles. Nothing else changes.
+  the folder, its import, its switch in the roles and its line in
+  `tests/default.nix`. Nothing else changes, unless other slices use its
+  options: `persistence` is used by `audio`, `bluetooth`, `disks`, `home`,
+  `network` and `users`, and `users` by `audio` and `home`.
 - Code goes to `core/` only when every machine needs it. There are no
   `utils`, `common`, `misc` or `helpers` folders.
 
@@ -65,7 +71,7 @@ no options, a JSON file has no types), its nearest rule applies.
 
 - Policy (what a machine is) lives in the roles and in the host data.
   Mechanism (how it is done) lives in the modules and in `core/`.
-- NixOS, nixpkgs and disko are frameworks: used through their options inside
+- NixOS, nixpkgs, disko and home-manager are frameworks: used through their options inside
   `modules/` and `core/`, never leaked into host data.
 - The composition root is the only place that knows every layer, and it
   only wires them.
@@ -106,6 +112,8 @@ no options, a JSON file has no types), its nearest rule applies.
   no `--impure`, no `builtins.getEnv`, `currentSystem` or `currentTime`, no
   fetcher without a hash, no channels, no `NIX_PATH`, no flake registry.
 - Deterministic: a generated file is byte-identical from one run to the next.
+  The one exception is `docs/benchmarks/`: a measure changes a little at every
+  run, so no check compares those files.
 - Every failure is handled and reported. Scripts follow the strict template
   with sysexits codes, and every message says what failed and where.
 - Secure by default: least privilege, no secrets in the repo, the smallest
@@ -163,7 +171,7 @@ no options, a JSON file has no types), its nearest rule applies.
 
 ### 9. Single source of truth
 
-- Every fact lives in one place: the module list in `nixosModules.default`,
+- Every fact lives in one place: the module list in `nixos-modules.nix`,
   the documentation of an option in its schema, the version of Nix in
   `flake.lock`, the hardware in `facter.json`, everything chosen about a
   machine (role, its settings such as the disks, `stateVersion`,
@@ -179,6 +187,11 @@ no options, a JSON file has no types), its nearest rule applies.
 - Build what is needed now, nothing speculative: no option, abstraction or
   package without a present use. The man page was dropped for this reason.
 - Nothing is installed on a machine without a reason.
+- No compatibility with old programs, in any slice (the user decided): nothing
+  is added for a program that speaks only an old interface. It is about
+  software, not hardware: the disks slice keeps Adiantum for a CPU without AES.
+  What current programs still need is not old: Firefox and Chromium play only
+  through PulseAudio or ALSA, so the audio slice keeps the first.
 
 ### 11. Fail fast, fail loud, strict by default
 
@@ -296,42 +309,57 @@ no options, a JSON file has no types), its nearest rule applies.
 
 | Path | What it is | Rule |
 | --- | --- | --- |
-| `flake.nix` | inputs `nixpkgs` (nixos-unstable), `disko`, `flake-parts` and `impermanence`; `disko/nixpkgs`, `flake-parts/nixpkgs-lib` and `impermanence/nixpkgs` follow `nixpkgs`; `systems = [ "x86_64-linux" ]` | imports `./flake-modules` only |
-| `flake-modules/` | the composition root: `hosts.nix`, `installer.nix`, `docs.nix`, `tests.nix` | wiring only, no logic |
+| `flake.nix` | inputs `nixpkgs` (nixos-unstable), `disko`, `flake-parts`, `home-manager` and `impermanence`; `disko/nixpkgs`, `flake-parts/nixpkgs-lib`, `home-manager/nixpkgs` and `impermanence/nixpkgs` follow `nixpkgs`, and `impermanence/home-manager` follows `home-manager`, so there is one of each; `systems = [ "x86_64-linux" ]` | imports `./flake-modules` only |
+| `flake-modules/` | the composition root: `nixos-modules.nix`, `hosts.nix`, `installer.nix`, `docs.nix`, `tests.nix`, `benchmarks.nix` | wiring only, no logic |
 | `contracts/host/` | the schema of `monad.host`: what a host may say; `redact.nix`: what its report may not | |
 | `core/` | always on, on every machine: `hardware.nix`, `identity.nix`, `profiles.nix`, `vm.nix` | |
-| `modules/` | bricks, each behind an `enable` switch, off by default: `boot/` (GRUB and Plymouth), `disks/` (the disko layout of the workstation and the three NixOS settings it needs outside disko), `network/` (wired and Wi-Fi, DNS, firewall), `persistence/` (what survives a reboot), `users/` (the person who uses the machine) | a host never turns them on |
+| `modules/` | bricks, each behind an `enable` switch, off by default: `audio/` (the sound and its volumes), `bluetooth/` (Bluetooth and its pairings), `boot/` (GRUB and Plymouth), `desktop/` (the window manager), `disks/` (the disko layout of the workstation and the three NixOS settings it needs outside disko), `home/` (the settings and the programs of the person, through home-manager), `keyboard/` (the layout of the keyboard), `network/` (wired and Wi-Fi, DNS, time, firewall), `nix/` (the cleanup of Nix and the flakes), `persistence/` (what survives a reboot), `users/` (the person who uses the machine) | a host never turns them on |
 | `roles/` | switches only: a role turns modules on | |
 | `hosts/<name>/` | the data of one machine: `host.nix` and `facter.json` | data, never a module |
 | `installer/` | the installer ISO | does not import `core/` |
-| `docs/` | `default.nix` builds `options.md` | `options.md` is generated |
-| `scripts/` | one Bash script per task | bounded to `monados/` |
+| `docs/` | `default.nix` builds `options.md`; `benchmarks/` holds the last result of each benchmark | `options.md` and `benchmarks/*.md` are generated |
+| `scripts/` | one Bash script per task; `bench/` has one per benchmark | bounded to `monados/` |
 | `tests/` | what the unit tests share: the example host, the functions that build a machine from it, and the tests of no single slice | the tests of a slice, of the contract or of the roles are in its own `tests.nix` |
 
 The folder is named `core/`, not `common/`: the user chose it.
 
 ### flake-modules: the composition root
 
-- `hosts.nix` defines `flake.nixosModules.default`, the one list of what
-  every machine is made of: `inputs.disko.nixosModules.disko`,
-  `inputs.impermanence.nixosModules.impermanence`, `../contracts/host`,
-  `../core`, `../modules`, `../roles`. disko and impermanence are
-  frameworks, so the composition root wires them; passing `inputs` to the
-  modules through `specialArgs` would let any slice reach any input.
-- `mkHost` builds `nixosConfigurations.<name>` for every folder of `hosts/`
-  from that module plus two data modules:
+- `nixos-modules.nix` says what monados is made of, once for the hosts, the
+  docs, the tests and the benchmarks (the user decided):
+  - `flake.nixosModules.slices`: `inputs.disko.nixosModules.disko`,
+    `inputs.home-manager.nixosModules.home-manager`,
+    `inputs.impermanence.nixosModules.impermanence` and `../modules`. It is
+    what a slice needs to be built without a host, as the benchmarks do;
+  - `flake.nixosModules.default`: `slices`, `../contracts/host`, `../core`
+    and `../roles`. It is what every machine is made of.
+
+  disko, home-manager and impermanence are frameworks, so the composition root
+  wires them;
+  passing `inputs` to the modules through `specialArgs` would let any slice
+  reach any input.
+- `hosts.nix` builds the machines. Its `mkHost` builds `nixosConfigurations.<name>` for every folder of `hosts/`
+  from `nixosModules.default` plus two data modules:
   `{ _file = …/hosts/<name>/host.nix; monad.host = import …/hosts/<name>/host.nix; }` and
   `{ _file = ./hosts.nix; monad.host = { inherit name; facter = dir + "/facter.json"; }; }`.
   `_file` names the file where a definition is written, so an error points
   at it. `name` and `facter` belong to `hosts.nix`: no host file contains
   them, they follow from the folder. `facter` is only the path: NixOS reads
   the report itself.
+- The second one also sets `system.configurationRevision` to the commit of the
+  flake, so `nixos-version --json` says which one a machine runs, with `-dirty`
+  for changes not committed. Every commit of the monorepo then makes another
+  version of a machine, even when nothing else changed. Through `path:`, as
+  the scripts read the flake, there is no commit and it stays `null`, so
+  `task vm` does not install again at every commit.
 - `hosts.nix` also lists every host in `checks.<system>.<name>`, as its
   toplevel. Without it `nix flake check --no-build` reads only the
   assertions of a host, and neither its warnings nor an error deeper in
   its configuration (`top-level.nix` of nixpkgs; seen with both).
 - `installer.nix` builds `packages.<system>.iso`.
 - `docs.nix` builds `packages.<system>.docs` (see Documentation).
+- `benchmarks.nix` builds `packages.<system>.benchmark-<name>`, one for each
+  benchmark of a slice (see Benchmarks).
 - `tests.nix` sets `flake.lib.tests`, the unit tests (see Testing pyramid).
   They are under `lib` because `nix flake check` knows that output, and warns
   about `tests` ("unknown flake output 'tests'").
@@ -361,6 +389,9 @@ The folder is named `core/`, not `common/`: the user chose it.
   `monad` is set.
 - `tests.nix` holds the unit tests of the slice. It is not a module:
   `tests/default.nix` lists it, so a new one is added there.
+- `benchmark/`, where a slice has one, measures what its settings gain. Its
+  `machines.nix` is a NixOS test and not a module of a machine:
+  `flake-modules/benchmarks.nix` lists it. See Benchmarks.
 
 ### The host contract and the hosts
 
@@ -383,9 +414,10 @@ The folder is named `core/`, not `common/`: the user chose it.
   fails, even with the same value. Without `uniq`, `str` and `path` accept
   equal definitions from two files without a word; only different values
   conflict (verified). Each field has one owner, and `uniq` enforces it.
-- `stateVersion` is the release of the first install, so an assertion of the
-  contract refuses one newer than `lib.trivial.release`. NixOS checks its
-  format only.
+- `stateVersion` is the release of the first install, so its type refuses one
+  newer than `lib.trivial.release`. NixOS checks its format only. It is a type
+  and not an assertion: home-manager reads the value too, and its own error
+  came first, without the name of our field.
 - The contract reads the whole host with `builtins.deepSeq` in an assertion,
   role settings included. A type is checked only when its value is read,
   and the device of a disk is not part of the toplevel: without the
@@ -416,7 +448,10 @@ The folder is named `core/`, not `common/`: the user chose it.
   {
     role = {
       workstation = {
+        audio = "saving";
         battery = true;
+        bluetooth = "saving";
+        desktop = "hyprland";
         disks = {
           bulk = null;
           main = {
@@ -426,7 +461,9 @@ The folder is named `core/`, not `common/`: the user chose it.
           };
         };
         hibernation = false;
+        keyboardLayout = "ch";
         user = "alice";
+        wifi = "saving";
       };
     };
     stateVersion = "27.05";
@@ -485,9 +522,10 @@ The folder is named `core/`, not `common/`: the user chose it.
         options.role = lib.mkOption {
           type = lib.types.attrTag {
             workstation = lib.mkOption {
-              description = "Workstation. Every setting but `user` shapes the disks at install: changing one later needs a reinstall.";
+              description = "Workstation. Every setting but `audio`, `bluetooth`, `desktop`, `keyboardLayout`, `user` and `wifi` shapes the disks at install: changing one later needs a reinstall.";
               type = lib.types.submodule {
                 options = {
+                  audio = lib.mkOption { inherit (options.monad.audio.mode) type description; };
                   disks = {
                     main = lib.mkOption { inherit (options.monad.disks.main) type description; };
                     bulk = lib.mkOption { inherit (options.monad.disks.bulk) type description; };
@@ -498,7 +536,17 @@ The folder is named `core/`, not `common/`: the user chose it.
                   battery = lib.mkOption {
                     inherit (options.monad.disks.battery) type description;
                   };
+                  bluetooth = lib.mkOption {
+                    inherit (options.monad.bluetooth.mode) type description;
+                  };
+                  desktop = lib.mkOption {
+                    inherit (options.monad.desktop.compositor) type description;
+                  };
+                  keyboardLayout = lib.mkOption {
+                    inherit (options.monad.keyboard.layout) type description;
+                  };
                   user = lib.mkOption { inherit (options.monad.users.name) type description; };
+                  wifi = lib.mkOption { inherit (options.monad.network.wifi) type description; };
                 };
               };
             };
@@ -509,13 +557,34 @@ The folder is named `core/`, not `common/`: the user chose it.
 
     config = lib.mkIf (cfg != null) {
       monad = {
+        audio = {
+          enable = true;
+          mode = cfg.audio;
+        };
+        bluetooth = {
+          enable = true;
+          mode = cfg.bluetooth;
+        };
         boot.enable = true;
+        desktop = {
+          enable = true;
+          compositor = cfg.desktop;
+        };
         disks = {
           enable = true;
           inherit (cfg.disks) main bulk;
           inherit (cfg) hibernation battery;
         };
-        network.enable = true;
+        home.enable = true;
+        keyboard = {
+          enable = true;
+          layout = cfg.keyboardLayout;
+        };
+        network = {
+          enable = true;
+          inherit (cfg) wifi;
+        };
+        nix.enable = true;
         persistence.enable = true;
         users = {
           enable = true;
@@ -572,8 +641,43 @@ The folder is named `core/`, not `common/`: the user chose it.
   toplevel is built: NixOS does not check it, and `/etc/localtime` would
   point at nothing. Only a build can see the files of `tzdata`: reading
   them at evaluation would build during the evaluation.
-- `vm.nix` configures `virtualisation.vmVariant` (4 GiB, 4 cores, no disk
-  image, root autologin) for `task vm`.
+- `vm.nix` is `task vm`: the whole machine on virtual disks, with its
+  partitions, its encryption, GRUB, Plymouth and the login (the user decided;
+  before, the VM started the kernel directly and read the programs of the PC).
+  - It belongs to no role: it reads the disks from `disko.devices` and the
+    accounts from `users.users`, so it works for every host that has a layout.
+  - `diskoImagesScript` of disko installs the host, with its own format script,
+    and QEMU starts it. Only four things differ from the machine: disks of 1 TB
+    that take the space they use, the drivers of QEMU
+    (`profiles/qemu-guest.nix`), the password of the disks and the one of the
+    accounts. Both are `disko`. The hash has a fixed salt, so it is the same at
+    every build (principle 5); it protects nothing.
+  - The disks are in `~/.cache/monados/vm/<host>`, about 1.6 GiB for vader, and
+    are installed again when the script of disko changes, so when anything in
+    the host does. It takes under 2 minutes with KVM. A lock (`flock`) makes a
+    second start wait for the install of the first: without it, one of the two
+    failed (tried).
+  - `-snapshot`: what the VM writes survives a reboot inside it, and is lost
+    when it stops. So every start is a first boot.
+  - Two workarounds, by principle 8, rest on internals of disko that an update
+    can change. Both then stop the command with an error:
+    - `testMode`, an option marked internal, gives LUKS the password `disko`
+      without asking. The supported way is another key in the LUKS settings
+      (`imageBuilder.extraConfig`), so not the layout of the machine;
+    - `efivars.fd`, a file of the build of disko, is kept with the disks: the
+      entry of GRUB is written there. The documented way is
+      `efiInstallAsRemovable`, so not the GRUB of the machine.
+  - When sops brings the password of the accounts, the VM needs another way to
+    set it: today it writes the file of `hashedPasswordFile` on the disk.
+  - No check starts the VM: an update that breaks it is seen only by running
+    it, until the VM tests exist (see Testing pyramid).
+  - The install runs as the user and not as a Nix build (`diskoImages`): the
+    builders of Nix may lack the access to `/dev/kvm`, as on the PC monados is
+    developed on, and it then took almost 8 minutes; and each change would
+    leave 1.6 GiB in the store.
+  - Verified without a window, with vader and with a second host made for the
+    trial (one SSD, another user and layout, no hibernation): the menu, the
+    passphrase, the login, no failed unit, and a file kept after a reboot.
 
 ### The installer ISO
 
@@ -606,17 +710,19 @@ automatically with an empty password; `system.stateVersion` is the release.
 - A `path:` flake includes untracked files; a `git+file:` flake does not.
 - Rejected: running everything in Docker, and pinning through a devShell.
 - CI installs Nix with `cachix/install-nix-action`, pinned by commit, in the
-  Checks, Lockfiles and Test jobs (`enable_kvm: false`).
+  Checks, Lockfiles and Test jobs (`enable_kvm: false`), and in the
+  workflow of each benchmark (`enable_kvm: true`).
 
 ## Scripts and tasks
 
 - `monados/Taskfile.yml` (run `task` from `monados/`; the root includes it as
-  internal): `check`, `docs`, `docs:check`, `iso`, `lock`, `lock:check`, `outdated`,
+  internal): `bench`, `bench:disks`, `bench:wifi`, `check`, `docs`, `docs:check`, `iso`, `lock`, `lock:check`, `outdated`,
   `test`, `update -- <input>`, `vm -- <host>`. Keys are in alphabetical order.
 - The root `Taskfile.yml`: `check` runs `checks:check`, `monad-yamlfmt:check`,
   `monados:check` and `monados:docs:check`; `lock`, `lock:check` and `outdated` include
   monados; `test` runs `monad-yamlfmt:test` and `monados:test`; `verify` runs
-  check, commit lint, lock check and tests; `commit` asks for the type, the
+  check, commit lint, lock check and tests; `bench` runs every
+  benchmark of monados; `commit` asks for the type, the
   scope and the subject with czg, and commits what is staged.
 - Every script follows one template; copy an existing one (`scripts/iso`,
   or `scripts/lock` for a `--check` mode):
@@ -671,6 +777,20 @@ automatically with an empty password; `system.stateVersion` is the release.
   `docs:check`.
 - JSON is formatted by biome, with sorted keys; YAML by monad-yamlfmt and
   checked by yamllint.
+- Python is formatted and linted by Ruff, on the whole repo
+  (`config/python/ruff.toml`). `fmt` sorts the imports, then formats: Ruff has
+  no single command for both.
+  - Every rule is on, those in preview too. Four are off because the formatter
+    (`COM812`), REUSE (`CPY001`) or the opposite rule (`D203`, `D213`) does the
+    same work, and `RUF106` because it asks for the names of the rules.
+  - The rules are written by code: 0.17.7 renamed some of them in a patch
+    release, and Ruff only warns about a name it does not know.
+  - The preview is on for the rules and off for the format, whose style can
+    change at every patch: it would stop the updates of Renovate.
+  - In monados no docstring is asked for (`D1`), because of principle 7. A
+    benchmark is read by Nix and is not a package (`INP001`).
+  - The paths of `per-file-ignores` start from the current directory, so the
+    scripts move to the root of the repo before they call Ruff.
 - `select_json_files` in `tools/checks/scripts/json/fmt` and
   `tools/checks/scripts/json/lint` skips every `facter.json`, as it skips
   `.mise/locks`: nixos-facter does not sort its keys, and biome would become
@@ -739,6 +859,135 @@ automatically with an empty password; `system.stateVersion` is the release.
    zone) is not covered. Done.
 4. Build. Planned.
 5. VM tests, with `enable_kvm: true` in CI. Planned.
+
+## Benchmarks
+
+- A benchmark is not a level of the pyramid: it measures what the settings of a
+  slice gain over the default of NixOS or of disko, and it is in neither
+  `task check` nor `task test`, because it takes minutes and its numbers move.
+  It fails only when a setting has lost its effect.
+- A measure has a reason: either a value of ours changes it, or it is one of
+  the basic measures of that hardware (the user decided).
+- Each benchmark is apart from the others (the user decided): its NixOS test
+  in `modules/<slice>/benchmark/`, its script `scripts/bench/<name>`, its task
+  `bench:<name>`, its result `docs/benchmarks/<name>.md` and its workflow
+  `.github/workflows/benchmark-<name>.yml`. `task bench` of monados runs them
+  all, and `task bench` of the root runs that one. A new one adds its line to
+  `flake-modules/benchmarks.nix` and to `bench`.
+- The script builds the driver of the test and runs it without a window,
+  outside the Nix build: as a derivation, a second run would only return the
+  stored result. Nothing is measured without KVM, so it stops when `/dev/kvm`
+  is missing. `XDG_RUNTIME_DIR` is a folder of that run, because the driver
+  keeps its state there and two runs would share it.
+- The machines take the slices and not a host. `lib.version` names the revision
+  of nixpkgs; a NixOS test replaces `system.nixos.version`. The kernel is the
+  default of NixOS, as on the hosts today: when a kernel is chosen, the
+  benchmarks must get it too.
+- The test is two files (the user decided): `machines.nix` has the machines, and
+  `measures.py` what is measured and the table. Nix reads the second as it is,
+  with `builtins.readFile`, and adds one line that calls its
+  `main(driver, machines)`. So nothing of Nix is written in the Python: what it
+  needs to know, such as the versions, is in a JSON file in the `/etc` of the
+  machine.
+- `main` receives the driver and the machines: the driver of NixOS defines them
+  as global names, which no linter can check in the file alone. A failure is a
+  `raise AssertionError`, and not an `assert`, which Ruff refuses.
+- The driver checks the types of the script with ty, but only when it is built,
+  so after the merge. `task check` finds a syntax error, an unknown name or a
+  missing type, and not a method that does not exist.
+- CI: the workflow runs `task bench:<name>` in `monados/`, and not a task of the
+  root, which has only the one that runs them all. It starts on `main`, after the
+  merge (the user decided): a pull request is merged in minutes, long before a
+  benchmark ends, and each push would start it again. It starts when the slice,
+  the wiring, the script or the workflow changes, but not for `tests.nix` alone;
+  on Monday, for the updates of Renovate, because `flake.lock` alone does not
+  start it; and by hand, on any branch, to know before the merge. It shows the
+  table in the summary of the run. The steps are repeated in each workflow: a
+  shared one was proposed and the user kept them apart.
+- CI keeps `docs/benchmarks/` up to date (the user decided): when a benchmark on
+  `main` is within its limits, `.github/actions/propose-benchmark` opens a pull
+  request with the new file, which merges by itself once `Gate` passes. Out of
+  the limits the run fails, and the file keeps the last good result. The pull
+  request changes only `docs/`, which starts no benchmark.
+- The pull request is opened by `monad-bench`, a GitHub App of its own (the user
+  decided): `monad-deps` is for the dependencies only, and its key can also
+  change the workflows. `monad-bench` can write contents and pull requests, and
+  nothing else. It must be in the bypass list of the ruleset
+  `main-branch-review`, for pull requests only, or the pull request waits for the
+  review of the code owner; with the `GITHUB_TOKEN` of the workflow CI would also
+  wait for an approval. The job that measures never sees its key: it hands the
+  file over as an artifact of one day.
+- The private key of each GitHub App is a secret of its own environment, named
+  after the app: `BENCHMARK_APP_PRIVATE_KEY` in `monad-bench`,
+  `RENOVATE_APP_PRIVATE_KEY` in `monad-deps` (the user decided). Only `main` may
+  use these environments, so a workflow changed on another branch cannot read a
+  key; as a secret of the repository it could. `deployment: false` keeps the list
+  of deployments empty. The client IDs are not secret and stay variables of the
+  repository. An environment that does not exist is created by the first run
+  without any rule, so it comes before the workflow that names it.
+- `create-pull-request` makes the commit through the API of GitHub, so it is
+  signed, as the rules ask on every branch. `gh pr create` makes no commit.
+- Bluetooth has no benchmark: the emulator of BlueZ 5.87 stores the interval
+  of the page scan and never uses it to connect (`emulator/btdev.c`), so
+  `fast` and `saving` would give the same time. It needs two real adapters.
+
+### Wi-Fi
+
+- `task bench:wifi` takes about 15 minutes: more than 10 are the default of
+  iwd, which looks for a lost network every 5 minutes.
+- Three machines: NixOS with iwd and networkd, `saving` and `fast`. `saving`
+  against NixOS is the cost of the privacy, `fast` against `saving` is the gain
+  of the speed.
+- Each machine has two simulated radios (`mac80211_hwsim`), the second one in
+  a network namespace with the access point and the DHCP server, so the
+  packets cross the radio and not the loopback.
+- `DefaultInterface = "mac80211_hwsim"` is only in the benchmark: that driver
+  turns the power saving off, unlike the kernel for a real card, and iwd would
+  create the interface again and lose the value set by the benchmark.
+- The limits, each seen to fail when its rule is removed: `fast` keeps the card
+  awake, with 95 packets of 100 under 10 ms, and finds a lost network within 90
+  seconds; the network sees neither the host name nor the real MAC. The limit
+  of 90 seconds was checked against the default, which takes 307.
+
+### Disks
+
+- `task bench:disks` takes about 30 minutes. It formats each disk with the disko
+  script built from `layout.nix`, so it always measures the layout in use, and
+  with disko, LUKS and btrfs without options. Only `enrollRecovery` is off and
+  the passphrase comes from a file: the recovery key waits for a person, and
+  does not touch the speed.
+- The type of the disk, AES and the battery give six sets of LUKS and mount
+  options for the system disk, whatever the other settings. The scenarios are
+  a desktop and a laptop with an NVMe, a SATA SSD, an HDD as the second disk,
+  and a CPU without AES. The HDD without AES is left out, as rare.
+- What each measure is there for:
+
+  | Measure | Setting |
+  | --- | --- |
+  | space, writes and reads of the programs | `compress=zstd:1` |
+  | game | no compression on `@gaming`, the sectors and the queues of LUKS |
+  | written by reading | `noatime` |
+  | VM image after random writes | no copy-on-write on `@vms` |
+  | game save after random writes, on the HDD | `autodefrag` |
+  | large file and CPU per GiB | the cipher, the sectors of 4096 bytes, the queues, `xxhash` |
+  | random reads and writes of 4 KiB, latency | the basic measures of a disk |
+
+- The NVMe is `null_blk` in memory, so the cipher is the limit and not QEMU. Two
+  udev rules give it its names: the rules of systemd skip `nullb*`. The SATA SSD
+  and the HDD are held by the `throttling` of QEMU. The CPU without AES is
+  `qemu64`; NixOS has no option for it, only `virtualisation.qemu.options`.
+- The same layout moves up to twice from one run to the next, so each runs three
+  times, in turns, and the table gives a difference only when it is at least 10%
+  and the three runs of a layout are all better or all worse: with three runs
+  against three, one measure in ten passes the second test by chance. The memory
+  is touched once before the first run, which was slower without it.
+- The runs are kept by machine and by script: the default layout of the NVMe is
+  the same script with AES and without, and its runs must not be mixed.
+- The limits are only on what does not move: space of the programs, writes by
+  reading, fragments of the VM image and of the game save, CPU to read without
+  AES. Each was seen to fail when its setting is removed.
+- Not measured: the models of `@models`, whose files are not in nixpkgs, the
+  swap file and the unlock of the second disk after the boot.
 
 ## Disks, facter and the installer
 
@@ -830,8 +1079,8 @@ How it treats `host.nix`:
   - the `type` of a disk, or `battery`, that does not match: it proposes the
     right value. The same host can move to a machine with other disks, and a
     wrong `type` formats them with the wrong settings.
-- `user`, `timeZone`, `hibernation` and `holds` are choices: it asks them only
-  when they are missing.
+- `user`, `timeZone`, `keyboardLayout`, `desktop`, `wifi`, `bluetooth`, `audio`,
+  `hibernation` and `holds` are choices: it asks them only when they are missing.
 - A `stateVersion` already there is kept; moving it on a reinstall is the
   user's choice.
 
@@ -841,6 +1090,10 @@ How it reads the machine:
   `TRAN` `nvme` is `nvme`; `sata` or `usb`, or eMMC, with `ROTA` 0 is
   `ssd`; `ROTA` 1 is `hdd`.
 - The battery: a `BAT*` entry in `/sys/class/power_supply`.
+- Before it asks for the passphrase of a disk, it loads the keymap of the host,
+  `console.keyMap` of its configuration, with `loadkeys`. The ISO has the US
+  layout: a passphrase set there with Y, Z or a symbol would be refused at the
+  first boot. Without the installer, do the same by hand.
 - Always `/dev/disk/by-id/…`, never `/dev/sdX`: the order changes between
   boots. Take the link to the whole disk, not a `-partN`.
 - Of the links of one disk, take `nvme-eui.…`, `nvme-uuid.…` or `wwn-…`: they
@@ -857,7 +1110,7 @@ run nixos-facter through the filter by hand. Same files, same checks.
 ### The disks slice
 
 - Every value of the layout is the user's, chosen by benchmark, and never
-  changes without the user. Every percentage below is against the default
+  changes without the user. `docs/benchmarks/disks.md` has the last measure. Every percentage below is against the default
   of disko (AES with 512-byte sectors, dm-crypt queues on, crc32c,
   `relatime`, no compression, no TRIM).
 
@@ -988,9 +1241,9 @@ run nixos-facter through the filter by hand. Same files, same checks.
   hibernation `systemd-sleep` computes the physical offset of the swap file
   on btrfs and writes the EFI variable `HibernateLocation`, and the initrd
   reads it at boot (`sleep.c`, `hibernate-util.c`). So there is no
-  `resume_offset` to record, and the VM needs no `noresume`. With `resume=`,
-  systemd would wait for the device forever
-  (`hibernate-resume-generator.c`), and `task vm` would hang.
+  `resume_offset` to record, nor a need for `noresume`. With `resume=`,
+  systemd would wait forever for a device that is missing
+  (`hibernate-resume-generator.c`).
 - The bulk disk is unlocked after the switch to the real root
   (`initrdUnlock = false`), from a key file kept on the encrypted main disk
   (`/persist/keys/bulk.key`, from `keys.nix`: generated in `/tmp` by the
@@ -1040,9 +1293,10 @@ run nixos-facter through the filter by hand. Same files, same checks.
   | File | What it holds |
   | --- | --- |
   | `options.nix` | the options |
-  | `state.nix` | what always survives, the bind mounts of impermanence, the assertion on the paths that cannot be bound, `/persist` in the VM |
+  | `state.nix` | what always survives, the bind mounts of impermanence, the refusal of the paths that cannot be bound and of a root that is not mounted |
   | `etc.nix` | the read-only `/etc`, the assertions on what it needs, and the machine id |
-  | `home.nix` | the workaround for the owners of the directories of a home |
+  | `home.nix` | the workaround for the owners of the directories of a home, and the assertion that nothing goes through `home.persistence` |
+  | `crashes.nix` | the memory of a crashed program, which is not kept |
 
 - `modules/persistence/` is the only user of impermanence (pinned in
   `flake.lock`), through `environment.persistence.${root}` with
@@ -1055,11 +1309,22 @@ run nixos-facter through the filter by hand. Same files, same checks.
   `boot.loader.efi.efiSysMountPoint` is declared by the boot loader that
   uses the ESP. The slice marks it `neededForBoot`, so it never reads the
   disks slice.
+- When nothing is mounted there, the error names the slice and the path. It is
+  a `throw` in `fsType` and not an assertion: NixOS reads the type of every
+  file system before the assertions, and stopped on an option that names
+  nothing of ours. `mkOptionDefault` is the lowest priority, so any layout
+  replaces it; nixpkgs does the same in `transmission.nix`.
 - With the slice on, `/etc` is read-only (`system.etc.overlay.mutable =
   false`), and userborn keeps `passwd`, `group` and `shadow` in
   `/var/lib/nixos` (`services.userborn.passwordFilesLocation`). Always
   persisted: `/var/lib/nixos`, `/var/lib/systemd`, `/var/log` and
   `/etc/machine-id`.
+- `Coredump.Storage = "none"`: by default systemd keeps the memory of every
+  crashed program, with the passwords in it, in `/var/lib/systemd/coredump`,
+  which survives a reboot. The journal still gets the stack trace (seen in a
+  VM). systemd writes the memory to the disk for the moment it takes to read
+  the trace (`coredump.conf(5)`). To debug one with `gdb`, set `external` and
+  make it crash again.
 - `/etc/machine-id` is bound by a systemd mount in the initrd, over the
   empty placeholder of nixpkgs (`etc-activation.nix`), and not by
   impermanence: its `mount-file.bash` runs `touch` on the target first,
@@ -1091,13 +1356,25 @@ run nixos-facter through the filter by hand. Same files, same checks.
   `systemd-tmpfiles` `d` line for each persisted directory of a home and
   for each of its parents (`persistence-users`), with the owner and no
   mode, so a mode set by the user is kept. `systemd-tmpfiles-setup` runs
-  after `userborn.service` and `local-fs.target`, and the line on a bound
-  directory changes its source. Verified in a VM where every boot is a
-  first boot. It goes when impermanence merges the fix, by the steps of the
+  after `userborn.service` and `local-fs.target`.
+  - The lines cover both sides, the home and `/persist/home/<user>`. At every
+    switch impermanence copies the owner of the second to the first
+    (`create-directories.bash`), and `systemd-tmpfiles-resetup` runs again only
+    when its rules change. With the first side alone, the second switch without
+    a reboot gave the home to `root`, and the user was locked out of it until
+    the next boot.
+  - Verified in a VM with a persistent disk: ten switches and a reboot, and the
+    home stays of the user.
+
+  It goes when impermanence merges the fix, by the steps of the
   note at the top of the root `README.md`: it is alone in `home.nix`, so
-  the file goes with it.
-- The VM puts `/persist` on a tmpfs, so every boot of `task vm` starts
-  clean.
+  the file goes with it, and so does the assertion below.
+- An assertion refuses `home.persistence`, which impermanence adds to
+  home-manager by itself: the lines above come from
+  `monad.persistence.users` only. In a VM, with `.config/zen` in
+  `home.persistence`, `.config` stayed of `root` and home-manager failed
+  without writing a file. It is here and not in the home slice, because this
+  slice is the only user of impermanence.
 
 ### The users slice
 
@@ -1156,8 +1433,7 @@ run nixos-facter through the filter by hand. Same files, same checks.
   `Downloads` listed for the test: the account and `root:!` in the shadow
   file, the home `vader:users 0700`, the bound directories owned by
   `vader`, `sudo` with the right password and refused with a wrong one,
-  the wrapper refused to `nobody`, and the autologin of `root` in `task vm`
-  still working with `root` locked.
+  and the wrapper refused to `nobody`.
 
 ### Open points
 
@@ -1172,9 +1448,6 @@ run nixos-facter through the filter by hand. Same files, same checks.
   accept an empty password (`cosmic-greeter.nix`, `plasma6.nix`): the
   slice that installs one must refuse it too.
 - The emergency shell with `root` locked is not tested.
-- On the first boot the persistent side `/persist/home/<user>` stays
-  `root:root 0700`: the tmpfiles lines fix the side of the home. The user
-  reaches the data through the bound directories only.
 - With `/etc` read-only, `systemd-tmpfiles` logs at every boot that it
   cannot create `/etc/credstore` and `/etc/credstore.encrypted` (seen in
   the VM; the unit does not fail).
@@ -1190,16 +1463,17 @@ run nixos-facter through the filter by hand. Same files, same checks.
 
   | File | What it holds |
   | --- | --- |
-  | `options.nix` | the option |
+  | `options.nix` | the options |
   | `addresses.nix` | systemd-networkd and DHCP |
   | `dns.nix` | systemd-resolved and Quad9 |
   | `firewall.nix` | nftables |
   | `tcp.nix` | `bbr` and the send buffer |
-  | `wifi.nix` | iwd, its state, and the privacy of the Wi-Fi |
+  | `time.nix` | chrony, its state, and the servers it takes the time from |
+  | `wifi.nix` | iwd, its state, the privacy and the speed of the Wi-Fi |
 
-- `modules/network/`: one option, `monad.network.enable`, turned on by the
-  workstation. It is a slice and not part of `core/`, because a server may
-  want another network.
+- `modules/network/`: `monad.network.enable`, turned on by the workstation, and
+  `monad.network.wifi`, from its setting `wifi`. It is a slice and not part of
+  `core/`, because a server may want another network.
 - Addresses: systemd-networkd, already part of systemd, instead of dhcpcd.
   Its state is in `/var/lib/systemd`, which the persistence slice keeps.
 - `hardware.facter.detected.dhcp.enable = false`: facter writes one network
@@ -1217,6 +1491,30 @@ run nixos-facter through the filter by hand. Same files, same checks.
   the same at every connection to one network. `Anonymize` (RFC 7844) keeps
   the host name out of the DHCP requests; `systemd.network(5)` wants it
   only with a random MAC, so it is set for Wi-Fi and not for the cable.
+- `Anonymize` acts on DHCPv4 only. Over DHCPv6 the network still got the host
+  name and the same DUID on two networks, which links them whatever the MAC.
+  `SendHostname = false` and `DUIDType = "link-layer"` fix both: the DUID then
+  comes from the MAC of that network.
+- The cable does not send the host name either, over DHCPv4 and DHCPv6
+  (`SendHostname = false` in `addresses.nix`). In a VM the name was in the
+  packets without it, and in none with it. The router of a home no longer
+  lists the machine by name.
+- `wifi = "fast"` sets two things, `saving` leaves both to their default:
+  - `PowerSaveDisable = "*"`: the card never sleeps, for a lower latency. The
+    kernel turns the power saving on by default (`CFG80211_DEFAULT_PS=y`);
+  - `MaximumPeriodicScanInterval = 60`: after a lost network iwd looks for it
+    at 10, 20, 40… seconds, up to 300. Measured in the VM with the network back
+    right after a scan, 350 seconds later: 290 seconds to reconnect with the
+    default, 59 with 60. `docs/benchmarks/wifi.md` has the last measure. No
+    gain was measured after a short absence. Less than 60 gains little: after
+    a failed connection iwd ignores that access point for 60 seconds
+    (`InitialTimeout`), and each scan takes about 4 seconds of a radio often
+    shared with Bluetooth.
+- The width of the channel and the standard (up to Wi-Fi 7 and 320 MHz) are
+  negotiated by the card, the kernel and the access point: no setting raises
+  them. iwd 3.12 has no MLO, the use of more bands at once (no trace of it in
+  its sources).
+- Every setting of `iwd.config(5)` 3.12 was read; the others keep their default.
 - DNS: systemd-resolved, with Quad9 over TLS, always (the user decided).
   `Domains = [ "~." ]` sends every name to Quad9 and none to the DNS
   server of the network. Quad9 validates DNSSEC (it refused
@@ -1228,6 +1526,28 @@ run nixos-facter through the filter by hand. Same files, same checks.
 - LLMNR and mDNS are off: with them resolved listens on ports 5353 and
   5355 of every interface. Names in `.local`, such as printers, do not
   resolve.
+- Time: chrony with NTS, always. Plain NTP, which systemd-timesyncd speaks, is
+  not authenticated: whoever controls the network can move the clock, and with
+  it what counts as an expired certificate.
+  - Four operators, one server each, so none of them decides alone: TimeNL
+    (the Dutch registry), Netnod (Sweden), PTB (the metrology institute of
+    Germany) and Cloudflare. Each one documents its NTS, and all four answered
+    from a PC. In the VM PTB never did, through the network of QEMU.
+  - The NixOS module writes `pool` instead of `server` for a name that holds
+    "pool", so TimeNL is `any.time.nl` and not `ntppool1.time.nl`.
+  - `rtcsync` instead of `enableRTCTrimming`, the default of NixOS: the kernel
+    copies the time to the clock of the board every 11 minutes, as in the
+    example for a client in `chrony.conf(5)`. The default corrects that clock
+    only past 30 seconds of error.
+  - `/var/lib/chrony` is persisted: it holds the drift of the clock and the NTS
+    cookies, so the next boot skips the key exchange.
+  - Measured in a VM, one run each, from the start of the service: 5 seconds
+    with chrony, 33 with timesyncd, 117 with ntpd-rs. With the clock one hour
+    ahead, as Windows can leave it, 8 seconds, the clock of the board included.
+  - Started without a network, chrony looks for the servers again after 28
+    seconds, then after twice as long each time, up to an hour (`ntp_sources.c`).
+    With the network back after about 90 seconds the time was right 105 seconds
+    later. Until then the clock of the board holds.
 - Firewall: nftables instead of iptables, with no open port. `ping` gets an
   answer, the default of NixOS.
 - TCP: `bbr`, and 16 MiB as the maximum of `tcp_wmem` (4 MiB by default).
@@ -1241,18 +1561,166 @@ run nixos-facter through the filter by hand. Same files, same checks.
   host name in the DHCP requests, the cable preferred, iwd back on the
   network by itself after a restart with the same MAC, no packet to the
   DNS server of the network, no port open outside loopback, no failed
-  unit.
+  unit. With IPv6 too: no host name over DHCPv6, and another DUID on another
+  network.
+
+### When another setting of iwd is worth it
+
+  | Setting | When |
+  | --- | --- |
+  | `General.Country` | a card that does not manage the country by itself (the recent Intel ones and `ath12k` do) and a 6 GHz network: in the VM there is no 6 GHz channel before the first connection, and 24 with `CH` |
+  | `General.RoamThreshold`, `RoamThreshold5G` | several access points, and the machine stays on a far one |
+  | `Rank.BandModifier5GHz`, `BandModifier6GHz` | iwd picks the slower band; it already ranks by the estimated speed |
+  | `General.ManagementFrameProtection = 2` | every network used has WPA3 or protected frames; the others no longer connect |
+  | `General.DisableANQP = false` | Hotspot 2.0 networks; off by default because some drivers crash |
+  | `DriverQuirks.*` | a driver with that very problem, never `"*"` besides `PowerSaveDisable` |
 
 ### Open points
 
 - A real Wi-Fi card, IPv6 and the login page of a public network are not
   tested.
-- After the access point goes away and comes back, iwd took 83 seconds to
-  reconnect: it waits longer between scans, up to 300 seconds
-  (`MaximumPeriodicScanInterval`). With 10 seconds it took 57, in one run.
-- The cable still sends the host name to the DHCP server.
+- How much battery `saving` gains needs a real card, and so does the latency of
+  `fast`: the benchmark measures it with the card asleep between packets, which
+  a real driver may not do.
+- The workflows of the benchmarks have not run on GitHub yet.
+- The IPv6 link-local address keeps the MAC of the network before: iwd changes
+  the MAC with the card on, and the kernel does not compute the address again.
+  `IPv6LinkLocalAddressGenerationMode = "random"` adds one and keeps the old.
+  Seen in the VM, to check on a real card.
+- A network that blocks port 4460 or UDP gives no time: the clock of the board
+  holds, and nothing falls back to a time without authentication.
 - The VPN is a slice of its own, not started: the provider is not chosen,
   and its key needs a place outside the repo.
+
+## Bluetooth
+
+### The Bluetooth slice
+
+  | File | What it holds |
+  | --- | --- |
+  | `options.nix` | the options |
+  | `adapter.nix` | BlueZ, its pairings, and how often the adapter listens |
+
+- `modules/bluetooth/`: a slice of its own and not part of `network/`: it
+  serves keyboards, mice and headphones, and a server does not want it.
+- It is needed even to leave the defaults alone: facter turns BlueZ on when the
+  report lists an adapter, and without the slice the pairings in
+  `/var/lib/bluetooth` are lost at every boot.
+- `mode`, from the workstation setting `bluetooth`, sets `FastConnectable`:
+  with `fast` the adapter listens every 0.16 seconds for a paired device that
+  comes back, with `saving` every 1.28, the default of the kernel
+  (`hci_write_fast_connectable_sync`). It acts on Bluetooth Classic only: for
+  Low Energy the kernel already listens half of the time. The price of `fast`
+  is power and radio time.
+- A change of `mode` is applied at the next boot: the NixOS module has
+  `restartIfChanged = false`, so a rebuild never cuts off the keyboard.
+- Without an adapter the service does not start and does not fail, so there is
+  no option for it.
+- Every other setting keeps its default, read in `main.conf` and `input.conf`
+  of BlueZ 5.87. They are already the strict ones: not discoverable, pairable
+  only while a program such as `bluetoothctl` handles the request,
+  `JustWorksRepairing=never`, `ClassicBondedOnly=true`, `DebugKeys=false`.
+- Verified by booting the VM with an emulated adapter (`btvirt` of BlueZ): a
+  pairing as `vader` without `sudo` that survives a reboot, both modes read
+  back from the adapter, no failed unit.
+
+### When another setting is worth it
+
+  | Setting | When |
+  | --- | --- |
+  | `SecureConnections = "only"` | every device supports Secure Connections; the others no longer connect |
+  | `Privacy = "device"` | a laptop in public places, after trying every device: BlueZ warns about old ones. The address of Bluetooth Classic stays visible, and the kernel already searches with a private address |
+  | `btusb.enable_autosuspend=0` (kernel) | the adapter misbehaves because of the power saving of USB, on by default in the NixOS kernel (ArchWiki, Red Hat bug 1573562) |
+  | `bluetooth.disable_ertm=1` (kernel) | a game controller that does not connect or drops at once (`TROUBLESHOOTING.md` of xpadneo) |
+  | `Experimental`, `KernelExperimental` (ISO socket) | LE Audio, not stable yet (see Audio) |
+  | `powerOnBoot = false` | no Bluetooth keyboard or mouse: today they must work at the login |
+
+### Open points
+
+- A real adapter, and how much `fast` gains, are not tested.
+- Any local account can control BlueZ over D-Bus, while iwd wants `wheel`. One
+  person uses the machine, so its policy is not rewritten.
+- A role without this slice, such as a server, still gets BlueZ from facter
+  when the report lists an adapter: `core/` must then set
+  `hardware.facter.detected.bluetooth.enable = false`.
+- BlueZ 5.88 is out and not in nixos-unstable yet (December 2026).
+
+## Audio
+
+### The audio slice
+
+  | File | What it holds |
+  | --- | --- |
+  | `options.nix` | the options |
+  | `server.nix` | PipeWire, which starts at the login |
+  | `priority.nix` | the priority of the sound over the other programs |
+  | `standby.nix` | whether the sound card sleeps in silence |
+  | `volumes.nix` | the volumes that survive a reboot, and the assertion that the users slice is on |
+
+- `modules/audio/`: PipeWire 1.6.11 with WirePlumber 0.5.20, turned on by the
+  workstation. It is a slice and not part of `core/`, because a server is
+  silent. It weighs about 230 MiB, FFmpeg and GStreamer included.
+- `pulse.enable` is not for old programs: Firefox and Chromium have no output
+  for PipeWire itself, only for PulseAudio and ALSA (`cubeb.c` of Firefox, the
+  build flags of Chromium in nixpkgs). Without it they are mute.
+- `alsa.enable` stays off, with its 32-bit libraries (the user decided: no
+  compatibility with old programs). A program that speaks only ALSA opens the
+  card itself, and finds it busy while another one plays, or always after the
+  first sound with `fast`. It needs a build with PulseAudio or PipeWire. It is
+  written even if it is off by default: the module of NixOS for any desktop
+  turns it on.
+- NixOS starts PipeWire when a program asks for it, and WirePlumber with it.
+  Until then BlueZ offers no audio, so headphones have nothing to connect to:
+  seen in the VM with an emulated adapter (`btvirt`). `wantedBy =
+  [ "default.target" ]`, the `[Install]` of the upstream unit, starts it at the
+  login. It skips `root`.
+- `mode`, from the workstation setting `audio`, decides whether the card sleeps.
+  WirePlumber closes an output after 5 seconds of silence, and some cards answer
+  with a pop or cut the next sound (the troubleshooting page of PipeWire gives
+  the same rule). With `fast` the outputs of ALSA never close. Measured in the
+  VM: the next sound starts after 1 ms instead of about 60, at the price of
+  about 23 wakeups of the CPU per second in silence instead of none. The first
+  sound after the boot takes about 150 ms either way.
+- `fast` leaves out the microphones, which close in both modes, and the
+  Bluetooth headphones, which would spend their battery.
+- `rtkit` gives PipeWire and the browsers a real-time priority of 20, and stops
+  a thread that holds the CPU for 200 ms. Measured in the VM with the CPU full:
+  a program waits 0.16 ms for its turn instead of 3.8. No sound was lost in
+  either case.
+- `rtkit` turns `polkit` on. The two use about 13 MB of RAM, and the NixOS
+  module of Hyprland turns `polkit` on anyway. It adds no setuid program:
+  `pkexec` stays off, the default of nixpkgs. `wheel` is its administrator.
+- The volumes, the chosen output and the profile of each card are in
+  `~/.local/state/wireplumber`, the first directory of a home a slice keeps
+  (the user decided). Without it the volume is 40% again at every boot.
+- Every setting of WirePlumber 0.5.20 (`settings.rst`) and the default
+  configuration of PipeWire were read; the others keep their default.
+- Verified by booting the VM with two emulated cards, in both modes: the sound
+  as `alice` through PulseAudio, the recording, the second card and its volume
+  back after a reboot, the Bluetooth audio offered at the login, no failed
+  unit.
+
+### When another audio setting is worth it
+
+  | Setting | When |
+  | --- | --- |
+  | the group `pipewire` instead of `rtkit` | to do without `polkit`: the priority comes from the limits of the account. Every program of the user then gets up to 95, with no limit of time, and Firefox, which asks only `rtkit`, gets none |
+  | `default.clock.allowed-rates` | an external DAC and music at 44.1 kHz: without it everything is converted to 48 kHz |
+  | `clock.force-quantum`, through `pw-metadata` | making music: a lower latency for as long as it is needed, without a rebuild. A program already asks for the latency it needs |
+  | `bluetooth.profile-preference = "latency"` | games with Bluetooth headphones, for a lower quality |
+  | `bluetooth.autoswitch-to-headset-profile = false` | the headphones must never lower their quality when a program opens the microphone |
+  | LE Audio: `Experimental`, the ISO socket and `ControllerMode = "le"` in BlueZ | headphones that support it, once it is stable: the page of PipeWire calls it experimental and flaky, and with `le` the classic headphones no longer connect |
+  | `device.routes.mute-on-alsa-playback-removed` | pulling out the headphones must not start the loudspeakers: it mutes every output until it is undone by hand |
+  | a convolver in PipeWire (`filter-chain`, or `node.filter-graph.rules` of WirePlumber) | the sound of a laptop corrected with a measured response |
+
+### Open points
+
+- A real card, HDMI, USB and real headphones are not tested, nor how much
+  battery `saving` gains.
+- WirePlumber 0.5.21 and PipeWire 1.6.12 are out and not in the pinned nixpkgs
+  (December 2026). Upstream asks to skip 0.5.20, which changes the description
+  of some cards; `standby.nix` matches the name of the node, which it does not
+  change.
 
 ## Boot
 
@@ -1270,12 +1738,15 @@ run nixos-facter through the filter by hand. Same files, same checks.
 - UEFI only, as the installer ISO. `efi.canTouchEfiVariables` writes the entry
   of GRUB in the firmware.
 - `configurationLimit = 3`: the menu shows the last 3 generations (the user
-  decided). The older ones stay on the disk until they are collected, but
-  after three bad rebuilds in a row only the ISO gets back in. `nixos-rebuild
-  test` tries a change without adding a generation.
+  decided). The older ones stay on the disk until the Nix slice collects
+  them, but after three bad rebuilds in a row only the ISO gets back in.
+  `nixos-rebuild test` tries a change without adding a generation.
 - The kernels are copied to the ESP: GRUB cannot read them on the encrypted
   disk, and NixOS copies them when `/boot` is another file system. Kernel and
   initrd of vader are 48 MiB per generation.
+- `timeout = 2`: the menu waits 2 seconds instead of 5, and any key stops the
+  countdown. After the passphrase the system is up in 2.5 seconds in a VM, so
+  the menu was the longer wait.
 - `Windows` is an entry of our own in `extraEntries`: GRUB looks for
   `/EFI/Microsoft/Boot/bootmgfw.efi` on every disk at every boot, so the entry
   comes and goes with the disk, without a rebuild. GRUB sees only the disks
@@ -1284,9 +1755,6 @@ run nixos-facter through the filter by hand. Same files, same checks.
   any other system.
 - The ESP must be mounted at `boot.loader.efi.efiSysMountPoint`, or GRUB would
   be written on the tmpfs of `/` and lost: an assertion refuses the host.
-- `task vm` starts the kernel without a boot loader and has no ESP, so the slice
-  turns GRUB off there. It does so with `lib.mkVMOverride`, the priority nixpkgs
-  has for this. Plymouth stays on in the VM.
 - `UseSimpledrm=1`: Plymouth ignores the display of the firmware for 8 seconds,
   waiting for the driver of the graphics card. With a driver that is not in
   the initrd, as NVIDIA's, the prompt for the passphrase came after 9.9
@@ -1347,11 +1815,245 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 
 - Secure Boot and Windows on another disk exclude each other as tried. The
   user decides which one matters, or how to have both.
-- Nothing sets the keyboard layout, so the passphrase of the disk is typed on
-  the US one: on a Swiss keyboard Y and Z are swapped. Plymouth follows
-  `console.keyMap` (tried with `sg`). It comes next, as a field of the host,
-  before the first install.
-- Not tested: real hardware, NVIDIA, a real Windows, and hibernation with GRUB.
+- Not tested: real hardware, NVIDIA and a real Windows. Hibernation works with
+  GRUB in a VM: `systemctl suspend-then-hibernate` turned the machine off, and
+  after the menu and the passphrase it came back with its memory.
+
+## Keyboard
+
+### The keyboard slice
+
+  | File | What it holds |
+  | --- | --- |
+  | `options.nix` | the options |
+  | `layout.nix` | the layout, for the passphrase of the disk and for the login |
+
+- `modules/keyboard/`: the layout printed on the keys of the machine, from the
+  workstation setting `keyboardLayout` (`monad.keyboard.layout`). It is a
+  layout, not a keyboard: two machines can have the same one. It is a setting
+  of the role and not a field of the contract, because a server is used over
+  SSH, where the layout is the one of the client (the user decided).
+- The name is the one of XKB (`us`, `ch`), which Hyprland uses too.
+  `console.useXkbConfig` derives the keymap of the console from it, so there is
+  one name and no table of ours. It does not enable the X server.
+- The type checks the shape only. A layout that does not exist is refused by
+  `ckbcomp` when the system is built ("Can not find file "symbols/…""), so
+  `task check` does not see it, as with the time zone. With `console.keyMap`
+  alone NixOS builds a system with any name, without a word (tried).
+- There is no option for a variant, such as `fr` of `ch`: nobody needs one yet,
+  and `ckbcomp` only warns about a variant that does not exist. Whoever adds it
+  adds its check.
+- Verified in a VM with UEFI: a passphrase with y, z, `-`, `?` and `ö` typed in
+  Plymouth on the keys of a Swiss keyboard, then y and z at the login.
+
+### Open points
+
+- Plymouth shows the path of the keymap in the store under the prompt, where the
+  name of the layout should be. It is up to the theme: to fix with it.
+- A layout for each keyboard comes with Hyprland, which sets it by the name of
+  the device (`hl.device` with `kb_layout`, in the pinned 0.57.2). The list goes
+  in the workstation role, once for every machine, by name and never by
+  Bluetooth address: the repo is public. Before the desktop, Linux has one
+  layout for all the keyboards, and Bluetooth is not up at the passphrase.
+
+## Desktop
+
+### The desktop slice
+
+  | File | What it holds |
+  | --- | --- |
+  | `options.nix` | the options |
+  | `hyprland.nix` | Hyprland, when it is the one chosen |
+  | `extras.nix` | what NixOS adds to every desktop, turned off |
+
+- `modules/desktop/`: the window manager, from the workstation setting
+  `desktop` (`monad.desktop.compositor`). The user wants to choose between
+  Hyprland and a second one, which is not there yet: niri was proposed. A new
+  one is a value of the type and a file with its name.
+- One slice and not one for each window manager: the type allows one at a time,
+  and two slices could both be on.
+- The slice holds only what the system must do (the user decided). What belongs
+  to the person goes to the home slice (see Home), one step at a time: the
+  settings of Hyprland, the terminal, the fonts, the look. Until then Hyprland
+  writes its
+  example configuration in the home, with the US layout and `SUPER+Q` for a
+  terminal that is not installed. `SUPER+M` exits.
+- It starts from the console, after the login, with `start-hyprland`: the way of
+  its wiki, with a restart after a crash and the systemd targets of the session.
+- `programs.hyprland` is the module of NixOS, with the Hyprland 0.57.2 of
+  nixpkgs. It also brings the two portals: the one of Hyprland, to share the
+  screen, and the GTK one, to choose a file (176 MiB).
+- `extras.nix` takes vader from 4034 MiB to 3112, against 2514 without a
+  desktop:
+  - the 8 font packages of NixOS. One font stays, the DejaVu Sans that
+    fontconfig keeps as a last resort, so the messages of Hyprland are readable;
+  - the speech synthesis (`speechd`);
+  - Xwayland, the X server for old programs. Without it Hyprland does not start
+    one (`XWayland.cpp`);
+  - the start at login of every program with a file in `/etc/xdg/autostart`:
+    what starts is said here, not by a package.
+- Verified by booting the VM: the login, Hyprland, the exit to the console, no
+  failed unit, and none of the programs above. It draws without 3D, even if its
+  wiki asks for it in a VM.
+
+### When another desktop setting is worth it
+
+  | Setting | When |
+  | --- | --- |
+  | `programs.hyprland.withUWSM` | to limit the memory or the CPU of each program. Its wiki calls it for advanced users, with quirks of its own |
+  | `programs.xwayland.enable = true` | a current program that still needs X11, such as Steam: to look at again with the games |
+  | `xdg.portal.extraPortals` without the GTK one | to save its 176 MiB. The module sets it without `mkDefault`, so it takes a `mkForce` |
+
+### Open points
+
+- Real hardware, NVIDIA, more monitors and sharing the screen are not tested.
+- There is no lock screen yet: a machine left alone stays open.
+- A role with this slice and without the audio one still gets PipeWire, with
+  ALSA: NixOS turns it on with any desktop (`graphical-desktop.nix`). It is not
+  turned off here, because the portal of Hyprland shares the screen through it.
+- A configuration of Hyprland with an error is refused by
+  `Hyprland --verify-config`, which works inside a build: to add with
+  home-manager, whose module does not do it.
+
+## Home
+
+### The home slice
+
+  | File | What it holds |
+  | --- | --- |
+  | `options.nix` | the option |
+  | `extras.nix` | what home-manager adds to every home, turned off |
+  | `git.nix` | Git, with the name and the email of the commits |
+  | `person.nix` | home-manager for the person of the machine, its state, and the assertion that the users slice is on |
+  | `shell.nix` | bash, which gives the programs the variables set here |
+
+- `modules/home/`: everything that belongs to the person, in one place (the user
+  decided). One option, `monad.home.enable`, turned on by the workstation. The
+  home is the same on every machine, so the host chooses nothing here.
+- Each topic is one more file, a NixOS module that sets
+  `home-manager.users.${users.name}`. It reads the options `monad.*`, and of
+  NixOS only the value it needs (`system.stateVersion`, `xdg.mime.enable`),
+  never `osConfig`, which opens every option of the system to the home.
+- home-manager is a module of NixOS and not a command of its own: one build, one
+  version in the menu of GRUB, one way back.
+- `useGlobalPkgs`: the nixpkgs of the system, not a second one.
+- `useUserPackages`: the programs are in `/etc/profiles/per-user`, part of the
+  system. Without it they go into a profile in the home, which is lost at every
+  reboot.
+- No manual: 2.5 MiB, and about 0.4 seconds at every evaluation. The slice adds
+  60 MiB to vader, 57 of them Git, and about 0.2 seconds to the evaluation.
+- home-manager has options of its own, and does not read what NixOS turned off:
+  it works without NixOS too. With every new program, read what comes with it:
+  `nh os switch --ask` lists the new packages before it applies them.
+  - `programs.man` and the manual are off: no man page on the machines.
+  - `xdg.mime` is on only where the one of NixOS is off. NixOS already makes the
+    database of the file types for the programs of the person too (`postBuild` in
+    `users-groups.nix`), and turns it on with any desktop
+    (`graphical-desktop.nix`); the minimal profile turns it off without one. In a
+    VM a new file type and its program were found without the one of
+    home-manager, a copy of 7 MiB.
+  - `fonts.fontconfig` is off while the home has no font (the user decided). It
+    installs none: it tells the programs where those of `home.packages` are. The
+    first font turns it on again, or no program finds it and DejaVu Sans is shown
+    without an error (seen in a VM).
+- Git is here and not in the Nix slice (the user decided): a machine starts and
+  rebuilds without it, and the name and the email are those of the person. In a
+  VM Nix found it and wrote a `flake.lock`, and `sudo` found it too, because it
+  keeps the `PATH` of the person; `root` alone has none. The email is the one
+  GitHub gives to hide the real one. `gitMinimal` has no manual, `send-email` or
+  gitweb.
+- `programs.bash.enable`: home-manager passes `home.sessionVariables` through the
+  files of a shell it manages. Without one they are ignored without a word (seen
+  in a VM). bash is already the login shell of NixOS.
+- `.local/state/home-manager` is persisted: it says which links home-manager made
+  last. Without it, after a reboot into another version, a file that is no longer
+  declared stayed in a persisted directory for good (seen in a VM).
+- home-manager fills the home at every boot, before the login, which waits for it
+  about 0.3 seconds in `task vm`.
+- `backupFileExtension` keeps its default: a file already there makes the switch
+  fail with exit code 4, names it, and is not touched. A reboot removes it too,
+  unless it is in a persisted directory.
+- `home.enableNixpkgsReleaseCheck` keeps its default: when home-manager and
+  nixpkgs are of two releases, its warning fails `task check`. Twice a year an
+  update of the lock can wait for a few days.
+- Everything declared here is public, in the repo and in the store: never a
+  secret.
+- Verified in a VM: ten switches and a reboot, the links, the variables at the
+  login, a file in the way. Then the whole of vader in `task vm`, with two boots:
+  the login, the home of the user, Hyprland started, no failed unit.
+
+### When another setting of home-manager is worth it
+
+  | Setting | When |
+  | --- | --- |
+  | `startAsUserService` | a home that is mounted at the login. In a VM the files came 1.3 seconds after the login, so a shell can start without them |
+  | `xdg.enable`, `home.preferXdgDirectories` | several programs that still write in the root of the home |
+  | `gtk`, `qt`, `dconf`, `home.pointerCursor` | the look: to decide with it |
+  | `fonts.fontconfig` | with the first font of the home |
+  | `systemd.user.sessionVariables` | a variable that a service of the person needs: those of the shell do not reach it |
+
+### Open points
+
+- Not tested: real hardware, and a reboot into an older version from the menu of
+  GRUB.
+
+## Nix
+
+### The Nix slice
+
+  | File | What it holds |
+  | --- | --- |
+  | `options.nix` | the option |
+  | `cleanup.nix` | what is deleted, when, and what stays |
+  | `flakes.nix` | the flake commands, nh, who may use Nix, and no channels |
+
+- `modules/nix/`: one option, `monad.nix.enable`, turned on by the
+  workstation. It is a slice and not part of `core/`, even if the store of
+  every machine grows: a server will have a structure of its own (the user
+  decided).
+- Once a week `nh clean all` deletes the old versions and empties the store.
+  It keeps the versions of the last 14 days, always the last ones the menu of
+  GRUB shows, and the selected one. It also drops the `result` and direnv
+  links older than 14 days.
+- The number of versions is read from `boot.loader.grub.configurationLimit`,
+  so the menu never lists a version that was deleted. With another boot loader
+  that option still says 100, so an assertion asks for GRUB. It does not ask for
+  the boot slice, which could change its boot loader without a word.
+- `nix.gc` alone deletes by age only: in a VM, with five versions and the
+  newest 20 days old, it left one. nh left three.
+- nh over angrr, whose options have types: angrr never deletes the first
+  version of a machine. It finds the versions through the roots in
+  `/nix/var/nix/gcroots/auto`, and `nixos-install` writes that root as
+  `/mnt/nix/var/nix/profiles/system-1-link`, which is gone after the reboot.
+  Seen in a VM; the cause is its issue 64. A whole system would stay on the
+  disk, about 2.6 GiB before compression.
+- Nothing reads the string given to nh before the timer fires. A test covers
+  the number in it; the whole string was run in a VM.
+- A collection missed with the machine off runs at the next boot:
+  `/var/lib/systemd`, which the persistence slice keeps, has its date.
+- `buildLogRetention`: the collection never deletes the logs of the builds.
+- Flakes are on for the commands typed by hand; the scripts and
+  `nixos-rebuild` turn them on themselves. Channels are off: they are not
+  pinned (principle 5).
+- The registry of NixOS stays on, unlike on the ISO: `nix run nixpkgs#…` then
+  uses the nixpkgs of the system. It costs its sources, 209 MiB.
+- nh is a command too, and not only the weekly cleanup: `nh os switch` shows
+  what changes between two versions, and with `--ask` waits for a yes. It adds
+  nothing to the disk, because the cleanup brings it. Tried in a VM as a user
+  in `wheel`, through sudo-rs: the new version, its profile and the menu of
+  GRUB were written.
+- `flake-registry = ""` turns off the list of names Nix downloads. They lead
+  to versions nobody pinned, and without a network, on a machine that never
+  fetched the list, even `nixpkgs#…` failed (seen in a VM). Any other flake is
+  written in full: `github:nix-community/home-manager`.
+- `allowed-users = [ "@wheel" ]`: by default every user and service may talk
+  to the Nix daemon. Root always may.
+- Nix calls Git to write a `flake.lock` in a repo. It is not here but in the
+  home slice (see Home).
+
+### Open points
+
+- Not tested: an installed machine, with the real menu of GRUB.
 
 ## Decisions rejected, and why
 
@@ -1366,7 +2068,17 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 | The options of a slice in its `default.nix` | the usual way in nixpkgs, but in `core/`, `modules/` and `roles/` it already lists imports only, and its name does not say that the schema is there |
 | `default.nix` for the data of a host | everywhere else it is code; `host.nix` says what it holds, as `tests/host.nix` does |
 | A `src/` folder | almost everything here is code, Nix needs no such folder, and nixpkgs, disko, flake-parts, home-manager and impermanence have none |
-| Folders to group the slices in `modules/` | not needed with five slices |
+| angrr to choose what stays | it never deletes the version `nixos-install` made; to look at again when its issue 64 is closed |
+| `nix.gc` with `--delete-older-than` | by age only: a machine not rebuilt for two weeks keeps one version |
+| `nix-env --delete-generations +3` before `nix.gc` | a command of ours in a unit of nixpkgs, and after a rollback it keeps every newer version |
+| `nix.optimise` and `auto-optimise-store` | equal files were 7% of the store of a development PC; worth it when the disk is nearly full, and the second can slow every build |
+| `min-free` and `max-free` | they collect during a build when the disk is almost full: for build servers and small disks |
+| `keep-outputs` | it keeps the build tools too; for working offline |
+| `system.autoUpgrade` | updates go through Renovate and a pull request; for a server nobody looks after |
+| `harmonia-gc` | faster, but it does not choose which versions stay; for a very large store |
+| `beesd` | it deduplicates btrfs all the time, with 1 GiB of memory by default |
+| The user in `trusted-users` | it is the same as giving root |
+| Folders to group the slices in `modules/` | not needed with eleven slices |
 | A man page on the machines | brings the documentation of other packages, or extra machinery; not needed now |
 | The docs generator outside `docs/` | the convention keeps it next to what it generates |
 | `install.json` for the facts of the installation | it splits the choices across two files; the user wants every choice in `host.nix` |
@@ -1377,7 +2089,9 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 | `swapSize` as a setting | the RAM is in the facter report; the size is derived, the choice is `hibernation` |
 | `battery` read from the chassis type of the facter report | the chassis is a guess; the pinned nixos-facter drops the SMBIOS battery table |
 | The same-device check as a NixOS assertion | `disko --flake` never checks assertions; the `apply` of `bulk` throws on every path |
-| `resume=` with `noresume` in the VM | systemd finds a btrfs swap file through `HibernateLocation` |
+| `vmWithDisko` of disko for `task vm` | it starts the kernel directly, without GRUB, and reads the programs of the PC |
+| A host only for the VM | a copy of a real one to keep in line; the VM must try the host itself |
+| `resume=`, with `noresume` where there is no disk | systemd finds a btrfs swap file through `HibernateLocation` |
 | `inputs` through `specialArgs` | any slice could reach any input; the composition root wires disko |
 | `disks` in the host contract, for every role | the server has another structure; the disks are a setting of the workstation role (the user decided) |
 | The disks slice reading `monad.host.role.workstation` | a module never reads a role; the role sets `monad.disks.*` |
@@ -1394,7 +2108,7 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 | A slice other than persistence setting `environment.persistence` | impermanence would run even with the persistence slice off; every slice goes through `monad.persistence.*` |
 | impermanence pinned to an unmerged pull request (#334) | unreviewed code; the tmpfiles lines fix the owners until the fix is merged |
 | sudo | sudo-rs is memory-safe, with the same command and rules |
-| run0 with its `sudo` shim | no setuid binary, but it needs polkit, a daemon with a JavaScript rules engine; the user chose sudo |
+| run0 with its `sudo` shim | no setuid binary, but the password goes through polkit, a daemon with a JavaScript rules engine; the user chose sudo |
 | doas | not `sudo`; the user chose sudo |
 | A password for `root` | `root` is locked (the user decided); recovery is through the ISO |
 | `hashedPassword` in the repo | a hash in git can be cracked offline; the file stays on the machine, sops later |
@@ -1410,7 +2124,7 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 | Locking the account after failed logins | NixOS has no complete option for `pam_faillock`, and with `root` locked it can lock the owner out |
 | `security.shadow.enable = false` | nixpkgs calls it experimental, and it needs greetd; to look at again with the desktop |
 | No `newuidmap` and `newgidmap` wrappers | rootless containers need them, and they carry one capability each, not setuid |
-| NetworkManager | about 80 MiB more, with polkit and ModemManager; networkd and iwd do what is needed |
+| NetworkManager | about 80 MiB more, ModemManager included; networkd and iwd do what is needed |
 | `DNSOverTLS = "opportunistic"` | whoever blocks the encryption gets the names in clear, with no warning |
 | The DNS server of each network | who runs the network sees every name (the user decided for Quad9) |
 | DNSSEC in resolved | Quad9 already validates, and the connection to it is authenticated |
@@ -1418,11 +2132,50 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 | `tcp_rmem` at 16 MiB | it lowers the maximum: the kernel already sets about 30 MiB in the VM |
 | `rmem_max` and `wmem_max` at 16 MiB | they bound only the programs that set their own buffer, and none here does |
 | `checkReversePath = "strict"` | it can drop valid traffic with the cable and the Wi-Fi both up |
+| One slice for Wi-Fi and Bluetooth | they share the radio and nothing else; a server may want one without the other |
+| An option for "has Wi-Fi" or "has Bluetooth" | without the hardware the services stay idle and do not fail |
+| Taking `wifi` and `bluetooth` from `battery` | `battery` is a fact of the machine, these are a choice of the person (the user decided) |
+| A third value between `fast` and `saving` | the settings below are on or off: it would change nothing |
+| A daemon that switches profiles while the machine runs | the choice is made in `host.nix`, as for the disks (the user decided) |
+| `EnableNetworkConfiguration` and `[Network]` of iwd | addresses and routes are of systemd-networkd, one owner for the cable and the Wi-Fi |
+| `SystemdEncrypt` in iwd | its manual calls it highly experimental, with no way back; the disk is already encrypted |
+| `PairableTimeout` in BlueZ | once it expires the adapter is not bondable, and the kernel then pairs a Low Energy device without saving its keys (`smp.c`): the device is lost when it disconnects |
+| `General.Name` in BlueZ, to hide the host name | the `hostname` plugin overwrites it, and the adapter is not discoverable |
+| `UserspaceHID = "persist"` in BlueZ | its own commit (`1782bfd791`) says it "appears to create more problems than it solves" |
+| `disabledPlugins` in BlueZ | the plugins not used stay idle; each one named here is a name to keep in line with BlueZ |
 | Refusing `ping` | it hides little and makes a fault harder to find |
+| ntpd-rs for the time | memory-safe, but 117 seconds to the right time against 5 of chrony, and 18 MiB against less than one; to look at again when it is faster |
+| The NTP pool of NixOS | volunteers, without NTS |
+| networkd-dispatcher, to wake chrony when the network comes up | one more daemon, in Python, to shorten a wait during which the clock of the board is right |
+| The clock of the board in local time, for Windows | it breaks with daylight saving time; Windows can be told to use UTC |
+| `system.nixos-init.enable` | it runs no activation script, and impermanence makes its directories in one; to look at again when it does not |
+| The lists of kernel hardening found in guides | read in a VM, the kernel of NixOS already restricts `dmesg`, kernel pointers, BPF, `ptrace` and `userfaultfd`; nixpkgs removed its `hardened` profile and kernel in 26.05 |
+| `security.protectKernelImage` | it turns hibernation off |
+| `security.lockKernelModules` | a device plugged in after the boot finds no driver; for servers |
+| AppArmor | 52 MiB, and four services of nixpkgs bring a policy |
+| USBGuard | it can refuse the keyboard; for machines that strangers can reach |
+| `services.lvm.enable = false` | its package holds the rules cryptsetup needs |
 | The VPN in the network slice | another capability, and an optional one; it needs a provider and a key |
+| ALSA and its 32-bit libraries in PipeWire | for old programs only (the user decided) |
+| PulseAudio itself, or ALSA alone | PipeWire does the work of both, with Bluetooth and the permissions of each program |
+| `services.pipewire.jack.enable` | deprecated in nixpkgs, and its warning fails `task check`; `pw-jack` starts the one program that needs it |
+| PipeWire for the whole system (`systemWide`) | its own authors advise against it, and one person uses the machine |
+| AirPlay (`raopOpenFirewall`) | it opens two ports, and nobody uses it |
+| A third profile of the audio, with a low latency | each program already asks for the latency it needs |
 | Limine | the user prefers the look of GRUB. Limine has Secure Boot as an option and restarts into Windows by name, but its menu is text: icons and free placement need undocumented tricks |
 | A GRUB patched for animations (`a1ive/grub`) | no longer maintained, its code stops in 2023; Plymouth animates the boot instead |
 | lanzaboote | it is built on systemd-boot, and the boot loader is GRUB |
+| A closed list of keyboard layouts | it needs a table of ours from each name to the one of the console; `console.useXkbConfig` does it for any layout (the user decided) |
+| The name of the keyboard in the host | almost every laptop keyboard has the same name in Linux, and the name is not read before the desktop |
+| One slice for each window manager | two could be on at once; the type of `monad.desktop.compositor` allows one |
+| Hyprland built without X11 (`programs.hyprland.xwayland.enable = false`) | another build, not in the cache of NixOS: it would be compiled at every update. Without the Xwayland program it does not start one anyway |
+| Hyprland from its own flake | the development version, with a lock and a cache of its own; nixpkgs has the last release |
+| Only the package of Hyprland, without the module of NixOS | no portals, so no shared screen; the module is the supported way |
+| The settings of the person in each slice | the slices are the machine; the person is in one place (the user decided) |
+| `home-manager.minimal` | no gain in the time of the evaluation, and every module is then imported by hand |
+| `home-manager.backupFileExtension` | it moves the file in the way without a word |
+| `home.persistence`, the module of impermanence for home-manager | every slice goes through `monad.persistence.*`; an assertion refuses it, because it leaves the directories to `root` |
+| `mkOutOfStoreSymlink`, to change a file without a rebuild | the file is then no longer the one of the commit |
 | `useOSProber` | it looks for other systems at the rebuild, not at boot, and the menu depends on the disks connected at that moment |
 | A password for GRUB | without Secure Boot a USB stick gets around it; the encryption of the disk protects the data |
 | `default = "saved"` in GRUB | an old generation would start again without a word |

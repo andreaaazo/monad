@@ -121,6 +121,8 @@ Every CI job runs one task, so you can reproduce it locally:
 | Commits | `task lint:commits` | `git commit --amend` for the last commit, `git rebase --interactive origin/main` for an older one, then `git push --force-with-lease`. A wrong title is edited on GitHub |
 | Lockfiles | `task lock:check` | `task lock`, then commit the lockfiles |
 | Test | `task test` | fix the code, or the test when the behaviour changed on purpose |
+| Disks, in the Disks benchmark workflow | `task bench:disks` in `monados/` | the message names what `monados/modules/disks/layout.nix` lost. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
+| Wi-Fi, in the Wi-Fi benchmark workflow | `task bench:wifi` in `monados/` | the message names the setting of `monados/modules/network/` that lost its effect. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
 
 When GitGuardian finds a secret, revoke it first: it is public from the moment
 it is pushed, and deleting it in a new commit does not hide it.

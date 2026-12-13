@@ -12,10 +12,21 @@ in
 
     networking.wireless.iwd = {
       enable = true;
-      settings.General.AddressRandomization = "network";
+      settings = lib.mkMerge [
+        { General.AddressRandomization = "network"; }
+        (lib.mkIf (cfg.wifi == "fast") {
+          DriverQuirks.PowerSaveDisable = "*";
+          Scan.MaximumPeriodicScanInterval = 60;
+        })
+      ];
     };
 
-    systemd.network.networks."99-wireless-client-dhcp".dhcpV4Config.Anonymize =
-      true;
+    systemd.network.networks."99-wireless-client-dhcp" = {
+      dhcpV4Config.Anonymize = true;
+      dhcpV6Config = {
+        DUIDType = "link-layer";
+        SendHostname = false;
+      };
+    };
   };
 }

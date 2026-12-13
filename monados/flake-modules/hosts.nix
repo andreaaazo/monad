@@ -31,22 +31,12 @@ let
             inherit name;
             facter = dir + "/facter.json";
           };
+          system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
         }
       ];
     };
 in
 {
-  flake.nixosModules.default = {
-    imports = [
-      inputs.disko.nixosModules.disko
-      inputs.impermanence.nixosModules.impermanence
-      ../contracts/host
-      ../core
-      ../modules
-      ../roles
-    ];
-  };
-
   flake.nixosConfigurations = lib.genAttrs hostNames mkHost;
 
   perSystem.checks = lib.mapAttrs (

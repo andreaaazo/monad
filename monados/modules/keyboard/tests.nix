@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{ evaluate, workstation, ... }: {
+  testRefusesALayoutThatCannotBeAName = {
+    expr = evaluate { host = workstation { keyboardLayout = "ch-de"; }; };
+    expectedError.msg = "monad.host.role.workstation.keyboardLayout' is not of type";
+  };
+}

@@ -12,7 +12,9 @@ let
   directory =
     path: evaluate { settings.monad.persistence.directories = [ path ]; };
 
-  home = path: { settings.monad.persistence.users.alice.directories = [ path ]; };
+  home = path: {
+    settings.monad.persistence.users.alice.directories = lib.mkForce [ path ];
+  };
 
   inherit (machine (home ".local/share/nvim")) config;
 in
@@ -42,6 +44,20 @@ in
     expected = "derivation";
   };
 
+  testRefusesARootThatIsNotMounted = {
+    expr = evaluate { settings.monad.disks.enable = lib.mkForce false; };
+    expectedError.msg = "monad.persistence keeps the state in /persist, where no file system is mounted";
+  };
+
+  testRefusesThePersistenceOfHomeManager = {
+    expr = evaluate {
+      settings.home-manager.users.alice.home.persistence."/persist".directories = [
+        ".config/zen"
+      ];
+    };
+    expectedError.msg = "monad.persistence refuses home.persistence";
+  };
+
   testRefusesResolvconf = {
     expr = evaluate { settings.networking.resolvconf.enable = lib.mkForce true; };
     expectedError.msg = "where resolvconf writes resolv.conf";
@@ -62,7 +78,7 @@ in
     expectedError.msg = "monad.persistence.users.alice.directories.* is not of type";
   };
 
-  testGivesTheUserEveryParentOfADirectory = {
+  testGivesTheUserBothSidesOfEveryParentOfADirectory = {
     expr = lib.mapAttrs (
       _: line: line.d.user
     ) config.systemd.tmpfiles.settings.persistence-users;
@@ -70,6 +86,10 @@ in
       "/home/alice/.local" = "alice";
       "/home/alice/.local/share" = "alice";
       "/home/alice/.local/share/nvim" = "alice";
+      "/persist/home/alice" = "alice";
+      "/persist/home/alice/.local" = "alice";
+      "/persist/home/alice/.local/share" = "alice";
+      "/persist/home/alice/.local/share/nvim" = "alice";
     };
   };
 }
