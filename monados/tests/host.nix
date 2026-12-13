@@ -5,7 +5,10 @@
 {
   role = {
     workstation = {
+      audio = "saving";
       battery = false;
+      bluetooth = "saving";
+      desktop = "hyprland";
       disks = {
         bulk = null;
         main = {
@@ -15,7 +18,9 @@
         };
       };
       hibernation = false;
+      keyboardLayout = "us";
       user = "alice";
+      wifi = "saving";
     };
   };
   stateVersion = "26.11";

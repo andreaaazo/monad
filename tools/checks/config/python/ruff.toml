@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+line-length = 80
+target-version = "py314"
+
+[format]
+docstring-code-format = true
+line-ending = "lf"
+
+[lint]
+ignore = ["COM812", "CPY001", "D203", "D213", "RUF106"]
+preview = true
+select = ["ALL"]
+
+[lint.flake8-builtins]
+strict-checking = true
+
+[lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[lint.flake8-type-checking]
+strict = true
+
+[lint.per-file-ignores]
+"monados/**" = ["D1"]
+"monados/**/benchmark/*.py" = ["INP001"]
+
+[lint.pylint]
+max-branches = 10
+max-locals = 10
+max-nested-blocks = 3
+max-statements = 30

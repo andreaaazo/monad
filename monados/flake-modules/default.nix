@@ -4,9 +4,11 @@
 
 {
   imports = [
+    ./benchmarks.nix
     ./docs.nix
     ./hosts.nix
     ./installer.nix
+    ./nixos-modules.nix
     ./tests.nix
   ];
 }

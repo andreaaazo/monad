@@ -21,11 +21,6 @@ Personal NixOS infrastructure by Andrea Zorzi.
 
 ---
 
-TO_DO:
-
-- [ ] Verificare che ogni modulo sia indipendente tra loro (come assertions in persistence/)
-- [ ] Verificare che la persistence sia la best practice e implementata come descritta nella sua documentazione della implementazione (anche il perche metterli, e perche lasciato via alcune cose che sono descritte nella sua documentazione)
-
 ## Introduction
 
 ### Design Characteristics

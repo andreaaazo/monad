@@ -9,6 +9,7 @@
     ./firewall.nix
     ./options.nix
     ./tcp.nix
+    ./time.nix
     ./wifi.nix
   ];
 }

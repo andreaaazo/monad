@@ -17,9 +17,10 @@ in
       options.role = lib.mkOption {
         type = lib.types.attrTag {
           workstation = lib.mkOption {
-            description = "Workstation. Every setting but `user` shapes the disks at install: changing one later needs a reinstall.";
+            description = "Workstation. Every setting but `audio`, `bluetooth`, `desktop`, `keyboardLayout`, `user` and `wifi` shapes the disks at install: changing one later needs a reinstall.";
             type = lib.types.submodule {
               options = {
+                audio = lib.mkOption { inherit (options.monad.audio.mode) type description; };
                 disks = {
                   main = lib.mkOption { inherit (options.monad.disks.main) type description; };
                   bulk = lib.mkOption { inherit (options.monad.disks.bulk) type description; };
@@ -30,7 +31,17 @@ in
                 battery = lib.mkOption {
                   inherit (options.monad.disks.battery) type description;
                 };
+                bluetooth = lib.mkOption {
+                  inherit (options.monad.bluetooth.mode) type description;
+                };
+                desktop = lib.mkOption {
+                  inherit (options.monad.desktop.compositor) type description;
+                };
+                keyboardLayout = lib.mkOption {
+                  inherit (options.monad.keyboard.layout) type description;
+                };
                 user = lib.mkOption { inherit (options.monad.users.name) type description; };
+                wifi = lib.mkOption { inherit (options.monad.network.wifi) type description; };
               };
             };
           };
@@ -41,13 +52,34 @@ in
 
   config = lib.mkIf (cfg != null) {
     monad = {
+      audio = {
+        enable = true;
+        mode = cfg.audio;
+      };
+      bluetooth = {
+        enable = true;
+        mode = cfg.bluetooth;
+      };
       boot.enable = true;
+      desktop = {
+        enable = true;
+        compositor = cfg.desktop;
+      };
       disks = {
         enable = true;
         inherit (cfg.disks) main bulk;
         inherit (cfg) hibernation battery;
       };
-      network.enable = true;
+      home.enable = true;
+      keyboard = {
+        enable = true;
+        layout = cfg.keyboardLayout;
+      };
+      network = {
+        enable = true;
+        inherit (cfg) wifi;
+      };
+      nix.enable = true;
       persistence.enable = true;
       users = {
         enable = true;

@@ -38,6 +38,7 @@ tasks:
       - task: js:check
       - task: licensing:lint
       - task: nix:check
+      - task: python:check
       - task: json:check
       - task: toml:check
       - task: yaml:check
@@ -48,6 +49,7 @@ tasks:
       - task: bash:fmt
       - task: js:fmt
       - task: nix:fmt
+      - task: python:fmt
       - task: json:fmt
       - task: toml:fmt
       - task: yaml:fmt
@@ -57,6 +59,7 @@ tasks:
       - task: bash:fmt:check
       - task: js:fmt:check
       - task: nix:fmt:check
+      - task: python:fmt:check
       - task: json:fmt:check
       - task: toml:fmt:check
       - task: yaml:fmt:check
@@ -127,6 +130,7 @@ tasks:
       - task: js:lint
       - task: licensing:lint
       - task: nix:lint
+      - task: python:lint
       - task: json:lint
       - task: toml:lint
       - task: yaml:lint
@@ -166,6 +170,26 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/outdated"
     desc: List the pinned tools that have a newer release
+    dir: "{{.ROOT_DIR}}"
+  python:check:
+    cmds:
+      - "{{.SCRIPTS}}/python/check ."
+    desc: Check Python formatting and lint
+    dir: "{{.ROOT_DIR}}"
+  python:fmt:
+    cmds:
+      - "{{.SCRIPTS}}/python/fmt ."
+    desc: Format Python files with Ruff
+    dir: "{{.ROOT_DIR}}"
+  python:fmt:check:
+    cmds:
+      - "{{.SCRIPTS}}/python/fmt --check ."
+    desc: Check Python formatting without changing files with Ruff
+    dir: "{{.ROOT_DIR}}"
+  python:lint:
+    cmds:
+      - "{{.SCRIPTS}}/python/lint ."
+    desc: Lint Python files with Ruff
     dir: "{{.ROOT_DIR}}"
   toml:check:
     cmds:

@@ -51,9 +51,12 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] HOST
 
-Build the NixOS VM of HOST, as named in hosts/, and start it in a QEMU
-window. The host never changes and every boot starts clean; closing the
-window stops the VM.
+Install the NixOS of HOST, as named in hosts/, on virtual disks, and start
+it in a QEMU window, from the menu of the boot loader on. The install runs
+again only when the host changed. Every start is its first boot: closing the
+window stops the VM and discards what it wrote.
+
+The disks and the accounts have the password "disko".
 
 Options:
   -h, --help  Show this help and exit.

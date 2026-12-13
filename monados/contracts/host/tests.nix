@@ -32,7 +32,7 @@
         stateVersion = "99.11";
       };
     };
-    expectedError.msg = "monad.host.stateVersion is 99.11, newer than the pinned nixpkgs";
+    expectedError.msg = "monad.host.stateVersion' is not of type `NixOS release not newer than the pinned nixpkgs";
   };
 
   testRefusesATimeZoneWithoutItsArea = {

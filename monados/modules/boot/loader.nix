@@ -12,12 +12,13 @@ in
   config = lib.mkIf cfg.enable {
     assertions = [
       {
-        assertion = config.boot.loader.grub.enable -> config.fileSystems ? ${esp};
+        assertion = config.fileSystems ? ${esp};
         message = "monad.boot installs GRUB in ${esp}, where no file system is mounted: mount the EFI system partition there.";
       }
     ];
 
     boot.loader = {
+      timeout = 2;
       efi.canTouchEfiVariables = true;
       grub = {
         enable = true;
@@ -36,7 +37,5 @@ in
         '';
       };
     };
-
-    virtualisation.vmVariant.boot.loader.grub.enable = lib.mkVMOverride false;
   };
 }

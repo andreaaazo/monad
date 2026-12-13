@@ -20,6 +20,10 @@ tasks:
     cmds:
       - task: checks:licensing:annotate
     desc: Annotate SPDX license on the whole repo
+  bench:
+    cmds:
+      - task: monados:bench
+    desc: Run every benchmark of monados
   bootstrap:
     cmds:
       - "{{.SCRIPTS}}/bootstrap"

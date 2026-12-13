@@ -4,6 +4,7 @@
 
 {
   imports = [
+    ./crashes.nix
     ./etc.nix
     ./home.nix
     ./options.nix

@@ -65,9 +65,17 @@ let
   };
 in
 {
+  audio = import ../modules/audio/tests.nix arguments;
+  bluetooth = import ../modules/bluetooth/tests.nix arguments;
   boot = import ../modules/boot/tests.nix arguments;
   contract = import ../contracts/host/tests.nix arguments;
+  core = import ../core/tests.nix arguments;
+  desktop = import ../modules/desktop/tests.nix arguments;
   disks = import ../modules/disks/tests.nix arguments;
+  home = import ../modules/home/tests.nix arguments;
+  keyboard = import ../modules/keyboard/tests.nix arguments;
+  network = import ../modules/network/tests.nix arguments;
+  nix = import ../modules/nix/tests.nix arguments;
   persistence = import ../modules/persistence/tests.nix arguments;
   roles = import ../roles/tests.nix arguments;
   slices = import ./slices.nix arguments;

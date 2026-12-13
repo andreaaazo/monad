@@ -4,6 +4,8 @@
 
 { config, lib, ... }:
 let
+  inherit (lib.trivial) release;
+
   report = builtins.readFile config.monad.host.facter;
 in
 {
@@ -16,7 +18,9 @@ in
           description = "Host name: the name of its folder.";
         };
         stateVersion = lib.mkOption {
-          type = lib.types.str;
+          type = lib.types.addCheck lib.types.str (lib.versionAtLeast release) // {
+            description = "NixOS release not newer than the pinned nixpkgs, ${release}";
+          };
           description = "NixOS release of the first install. Never change it.";
         };
         timeZone = lib.mkOption {
@@ -44,10 +48,6 @@ in
     {
       assertion = import ./redact.nix { inherit report; } == builtins.fromJSON report;
       message = "monad.host.facter tells this machine from another of the same model, by a serial number, a device name or its SMBIOS: filter it with contracts/host/redact.nix.";
-    }
-    {
-      assertion = lib.versionAtLeast lib.trivial.release config.monad.host.stateVersion;
-      message = "monad.host.stateVersion is ${config.monad.host.stateVersion}, newer than the pinned nixpkgs, ${lib.trivial.release}: it is the release of the first install.";
     }
   ];
 }

@@ -3,6 +3,19 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 tasks:
+  bench:
+    cmds:
+      - task: bench:disks
+      - task: bench:wifi
+    desc: Run every benchmark and write the results to docs/benchmarks
+  bench:disks:
+    cmds:
+      - "{{.SCRIPTS}}/bench/disks"
+    desc: Measure the disks and write the result to docs/benchmarks/disks.md
+  bench:wifi:
+    cmds:
+      - "{{.SCRIPTS}}/bench/wifi"
+    desc: Measure the Wi-Fi and write the result to docs/benchmarks/wifi.md
   check:
     cmds:
       - "{{.SCRIPTS}}/check"
@@ -42,7 +55,7 @@ tasks:
   vm:
     cmds:
       - "{{.SCRIPTS}}/vm {{.CLI_ARGS}}"
-    desc: Start the VM of a host in a window, e.g. task vm -- vader
+    desc: Install a host in a VM and start it, e.g. task vm -- vader
     interactive: true
 vars:
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"

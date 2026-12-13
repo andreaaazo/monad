@@ -38,8 +38,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > in the initrd, and gives them their owner with `chown` by name. userborn
 > creates the accounts later, so on the first boot every one of them stays
 > `root:root`, and `monados/modules/persistence/home.nix` sets the owner
-> again with a `systemd-tmpfiles` line for each (`persistence-users`). The
-> fix is
+> again with a `systemd-tmpfiles` line for each, in the home and in
+> `/persist` (`persistence-users`). The fix is
 > [nix-community/impermanence#334](https://github.com/nix-community/impermanence/pull/334),
 > which creates the directories in a service after userborn, with
 > [nix-community/impermanence#333](https://github.com/nix-community/impermanence/pull/333),
@@ -58,10 +58,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >    accept it.
 > 4. List a directory of the home, boot `task vm -- vader`, and check that
 >    the directory and `/persist/home/<user>` belong to the user from the
->    first boot.
-> 5. In `monados/CLAUDE.md`, remove the workaround of the persistence slice,
->    the rejected pin to an unmerged pull request, and the open point on
->    `/persist/home/<user>` staying `root:root`, then delete this note.
+>    first boot, and that the home still does after two switches without a
+>    reboot.
+> 5. In `monados/CLAUDE.md`, remove the workaround of the persistence slice
+>    and the rejected pin to an unmerged pull request, then delete this note.
 
 > [!IMPORTANT]
 > **Priority: move monados to a filter of nixos-facter, then delete this

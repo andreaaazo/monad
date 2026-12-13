@@ -7,6 +7,9 @@ concurrency:
   group: monad-deps
 jobs:
   renovate:
+    environment:
+      deployment: false
+      name: monad-deps
     if: >-
       github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main'
       && (github.event_name != 'workflow_run' ||

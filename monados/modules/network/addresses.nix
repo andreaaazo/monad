@@ -11,5 +11,10 @@ in
     hardware.facter.detected.dhcp.enable = false;
 
     networking.useNetworkd = true;
+
+    systemd.network.networks."99-ethernet-default-dhcp" = {
+      dhcpV4Config.SendHostname = false;
+      dhcpV6Config.SendHostname = false;
+    };
   };
 }
