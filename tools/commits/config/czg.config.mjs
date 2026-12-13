@@ -10,6 +10,9 @@ export default {
   allowCustomScopes: false,
   allowEmptyScopes: false,
   maxHeaderLength: 92,
+  messages: {
+    scope: "Denote the SCOPE of this change:",
+  },
   scopes,
   skipQuestions: [
     "body",
