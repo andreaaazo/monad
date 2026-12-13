@@ -8,12 +8,12 @@ sleeps is up to its driver.
 
 | Measure | NixOS default | `saving` | `fast` |
 | --- | --- | --- | --- |
-| Wait of a packet, median | 49.7 ms | 48.7 ms | 0.2 ms |
-| Wait of a packet, 95 of 100 under | 96.0 ms | 99.5 ms | 0.3 ms |
+| Wait of a packet, median | 51.6 ms | 48.7 ms | 0.2 ms |
+| Wait of a packet, 95 of 100 under | 96.1 ms | 96.2 ms | 0.2 ms |
 | Lost network found again, worst case | 307 s | 307 s | 67 s |
-| From connecting to an address, median | 77 ms | 92 ms | 94 ms |
+| From connecting to an address, median | 119 ms | 136 ms | 137 ms |
 | Host name hidden from the network | no | yes | yes |
 | Real MAC hidden from the network | no | yes | yes |
 
 Samples: 100 packets, 20 connections, 1 lost network.
-Versions: NixOS 27.05.20261209.a349d4b, Linux 6.18.67, iwd 3.12.
+Versions: Linux 6.18.67, NixOS 27.05.20261209.a349d4b, iwd 3.12.
