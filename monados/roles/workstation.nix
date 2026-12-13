@@ -41,6 +41,7 @@ in
 
   config = lib.mkIf (cfg != null) {
     monad = {
+      boot.enable = true;
       disks = {
         enable = true;
         inherit (cfg.disks) main bulk;

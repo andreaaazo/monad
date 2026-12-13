@@ -115,7 +115,7 @@ main() {
   readonly nix_unit
 
   exec "${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" \
-    --flake "path:${module_dir}#tests"
+    --flake "path:${module_dir}#lib.tests"
 }
 
 main "$@"

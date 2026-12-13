@@ -22,8 +22,8 @@ let
       modules = [
         config.flake.nixosModules.default
         {
-          _file = toString (dir + "/default.nix");
-          monad.host = import dir;
+          _file = toString (dir + "/host.nix");
+          monad.host = import (dir + "/host.nix");
         }
         {
           _file = toString ./hosts.nix;

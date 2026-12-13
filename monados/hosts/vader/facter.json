@@ -200,14 +200,7 @@
         "sysfs_id": "/class/block/sr0",
         "sysfs_bus_id": "2:0:0:0",
         "sysfs_device_link": "/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0",
-        "unix_device_names": [
-          "/dev/cdrom",
-          "/dev/disk/by-id/ata-QEMU_DVD-ROM_QM00005",
-          "/dev/disk/by-path/pci-0000:00:1f.2-ata-3",
-          "/dev/disk/by-path/pci-0000:00:1f.2-ata-3.0",
-          "/dev/sr0"
-        ],
-        "unix_device_name2": "/dev/sg0",
+        "unix_device_names": [],
         "driver": "ahci",
         "driver_module": "ahci",
         "drivers": [
@@ -413,7 +406,6 @@
           "name": "6.18",
           "value": 0
         },
-        "serial": "0000:00:1d.2",
         "model": "Linux 6.18.67 uhci_hcd UHCI Host Controller",
         "sysfs_id": "/devices/pci0000:00/0000:00:1d.2/usb3/3-0:1.0",
         "sysfs_bus_id": "3-0:1.0",
@@ -500,7 +492,6 @@
           "name": "6.18",
           "value": 0
         },
-        "serial": "0000:00:1d.7",
         "model": "Linux 6.18.67 ehci_hcd EHCI Host Controller",
         "sysfs_id": "/devices/pci0000:00/0000:00:1d.7/usb4/4-0:1.0",
         "sysfs_bus_id": "4-0:1.0",
@@ -587,7 +578,6 @@
           "name": "6.18",
           "value": 0
         },
-        "serial": "0000:00:1d.0",
         "model": "Linux 6.18.67 uhci_hcd UHCI Host Controller",
         "sysfs_id": "/devices/pci0000:00/0000:00:1d.0/usb1/1-0:1.0",
         "sysfs_bus_id": "1-0:1.0",
@@ -674,7 +664,6 @@
           "name": "6.18",
           "value": 0
         },
-        "serial": "0000:00:1d.1",
         "model": "Linux 6.18.67 uhci_hcd UHCI Host Controller",
         "sysfs_id": "/devices/pci0000:00/0000:00:1d.1/usb2/2-0:1.0",
         "sysfs_bus_id": "2-0:1.0",
@@ -778,7 +767,6 @@
           "name": "QEMU Monitor",
           "value": 4660
         },
-        "serial": "0",
         "model": "QEMU Monitor",
         "resources": [
           {
@@ -937,16 +925,12 @@
           "name": "QEMU USB Tablet",
           "value": 1
         },
-        "serial": "28754-0000:00:1d.7-1",
         "compat_vendor": "Unknown",
         "compat_device": "Generic USB Mouse",
         "model": "QEMU USB Tablet",
         "sysfs_id": "/devices/pci0000:00/0000:00:1d.7/usb4/4-1/4-1:1.0",
         "sysfs_bus_id": "4-1:1.0",
-        "unix_device_names": [
-          "/dev/input/mice"
-        ],
-        "unix_device_name2": "/dev/input/mouse0",
+        "unix_device_names": [],
         "resources": [
           {
             "type": "baud",
@@ -1777,10 +1761,7 @@
         "model": "Virtio Unclassified device",
         "sysfs_id": "/devices/pci0000:00/0000:00:04.0/virtio2",
         "sysfs_bus_id": "virtio2",
-        "unix_device_names": [
-          "/dev/input/by-path/pci-0000:00:04.0-event-kbd",
-          "/dev/input/event2"
-        ],
+        "unix_device_names": [],
         "driver": "virtio_input",
         "driver_module": "virtio_input",
         "drivers": [
@@ -1880,9 +1861,7 @@
           "value": 0
         },
         "model": "16550A",
-        "unix_device_names": [
-          "/dev/ttyS0"
-        ],
+        "unix_device_names": [],
         "resources": [
           {
             "type": "io",
@@ -2271,164 +2250,5 @@
         "module_alias": "pci:v00008086d0000293Asv00001AF4sd00001100bc0Csc03i20"
       }
     ]
-  },
-  "smbios": {
-    "bios": {
-      "handle": 0,
-      "vendor": "SeaBIOS",
-      "version": "rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org",
-      "date": "04/01/2014",
-      "features": null,
-      "start_address": "0xe8000",
-      "rom_size": 65536
-    },
-    "chassis": [
-      {
-        "handle": 768,
-        "manufacturer": "QEMU",
-        "version": "pc-q35-11.1",
-        "chassis_type": {
-          "hex": "0001",
-          "name": "Other",
-          "value": 1
-        },
-        "lock_present": false,
-        "bootup_state": {
-          "hex": "0003",
-          "name": "Safe",
-          "value": 3
-        },
-        "power_state": {
-          "hex": "0003",
-          "name": "Safe",
-          "value": 3
-        },
-        "thermal_state": {
-          "hex": "0003",
-          "name": "Safe",
-          "value": 3
-        },
-        "security_state": {
-          "hex": "0002",
-          "name": "Unknown",
-          "value": 2
-        },
-        "oem": "0x0"
-      }
-    ],
-    "memory_array": [
-      {
-        "handle": 4096,
-        "location": {
-          "hex": "0001",
-          "name": "Other",
-          "value": 1
-        },
-        "usage": {
-          "hex": "0003",
-          "name": "System memory",
-          "value": 3
-        },
-        "ecc": {
-          "hex": "0006",
-          "name": "Multi-bit",
-          "value": 6
-        },
-        "max_size": "0x1000000",
-        "error_handle": 65534,
-        "slots": 1
-      }
-    ],
-    "memory_array_mapped_address": [
-      {
-        "handle": 4864,
-        "array_handle": 4096,
-        "start_address": "0x0",
-        "end_address": "0x80000000",
-        "part_width": 1
-      },
-      {
-        "handle": 4865,
-        "array_handle": 4096,
-        "start_address": "0x100000000",
-        "end_address": "0x480000000",
-        "part_width": 1
-      }
-    ],
-    "memory_device": [
-      {
-        "handle": 4352,
-        "location": "DIMM 0",
-        "bank_location": "",
-        "manufacturer": "QEMU",
-        "part_number": "",
-        "array_handle": 4096,
-        "error_handle": 65534,
-        "width": 0,
-        "ecc_bits": 0,
-        "size": 16777216,
-        "form_factor": {
-          "hex": "0009",
-          "name": "DIMM",
-          "value": 9
-        },
-        "set": 0,
-        "memory_type": {
-          "hex": "0007",
-          "name": "RAM",
-          "value": 7
-        },
-        "memory_type_details": [
-          "Other"
-        ],
-        "speed": 0
-      }
-    ],
-    "processor": [
-      {
-        "handle": 1024,
-        "socket": "CPU 0",
-        "socket_type": {
-          "hex": "0001",
-          "name": "Other",
-          "value": 1
-        },
-        "socket_populated": true,
-        "manufacturer": "QEMU",
-        "version": "pc-q35-11.1",
-        "part": "",
-        "processor_type": {
-          "hex": "0003",
-          "name": "CPU",
-          "value": 3
-        },
-        "processor_family": {
-          "hex": "00fe",
-          "name": "Other",
-          "value": 254
-        },
-        "processor_status": {
-          "hex": "0001",
-          "name": "Enabled",
-          "value": 1
-        },
-        "clock_ext": 0,
-        "clock_max": 2000,
-        "cache_handle_l1": 0,
-        "cache_handle_l2": 0,
-        "cache_handle_l3": 0
-      }
-    ],
-    "system": {
-      "handle": 256,
-      "manufacturer": "QEMU",
-      "product": "Standard PC (Q35 + ICH9, 2009)",
-      "version": "pc-q35-11.1",
-      "wake_up": {
-        "hex": "0006",
-        "name": "Power Switch",
-        "value": 6
-      }
-    }
   }
 }

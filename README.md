@@ -63,6 +63,32 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >    the rejected pin to an unmerged pull request, and the open point on
 >    `/persist/home/<user>` staying `root:root`, then delete this note.
 
+> [!IMPORTANT]
+> **Priority: move monados to a filter of nixos-facter, then delete this
+> note.**
+>
+> nixos-facter writes serial numbers, disk labels and other names of the
+> machine into its report, and this repository is public. It has no option to
+> leave them out, so `monados/contracts/host/redact.nix` removes them, and the
+> host contract refuses a report that still has them. The maintainers would
+> accept such an option
+> ([nix-community/nixos-facter#255](https://github.com/nix-community/nixos-facter/issues/255)),
+> and filtering is requested in
+> [nix-community/nixos-facter#642](https://github.com/nix-community/nixos-facter/issues/642).
+> Check them until a release has it, then:
+>
+> 1. Wait for the lock file maintenance pull request to bring that release to
+>    `monados/flake.lock`, or run `task update -- nixpkgs` in `monados/`.
+> 2. Pass the option to nixos-facter wherever monados runs it, the installer
+>    and the command by hand in `monados/CLAUDE.md`, and stop filtering its
+>    report there.
+> 3. Write the report of a host with the option and run `task check`: the
+>    contract must accept it. If it does not, the option leaves something out:
+>    keep filtering.
+> 4. Keep `redact.nix` as the check of the contract, so a report written
+>    without the option never enters the repository.
+> 5. Update `monados/CLAUDE.md`, then delete this note.
+
 <h1 align="center">
    <img src="https://github.com/andreaaazo/monad/blob/main/assets/logo/lockup-horizontal/png/monad_lockup-h_full-colour_on-paper_4096.png" width="200px">
    <br>
@@ -118,6 +144,7 @@ remains effortlessly modifiable, intuitive to use and ready for the future. It f
 
 Every module inside the repo:
 
+- monados
 - tools/checks
 - tools/monad-yamlfmt
 - tools/commits

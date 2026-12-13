@@ -7,6 +7,11 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/bootstrap"
     desc: Bootstrap the module
+  commit:
+    cmds:
+      - "{{.SCRIPTS}}/commit"
+    desc: Write a commit message and commit what is staged
+    interactive: true
   lint:
     cmds:
       - "{{.SCRIPTS}}/lint ."

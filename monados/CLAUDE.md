@@ -20,8 +20,9 @@ so far with its reason. Update this file when a decision changes.
   install nothing that is not needed, and never depend on the machine that
   runs the command.
 - The rest of the monorepo: `tools/checks` (linters and formatters of the
-  whole repo), `tools/commits` (commitlint), `tools/monad-yamlfmt` (YAML
-  formatter in Go), the root `Taskfile.yml`, and `.github/` (CI, Renovate).
+  whole repo), `tools/commits` (commitlint, and czg to write a commit),
+  `tools/monad-yamlfmt` (YAML formatter in Go), the root `Taskfile.yml`, and
+  `.github/` (CI, Renovate).
   Each module pins its own tools and has its own locks.
 
 ## Architecture principles
@@ -77,7 +78,7 @@ no options, a JSON file has no types), its nearest rule applies.
 - The schema is the single source of truth for validation (types reject bad
   data at evaluation), documentation (`docs/options.md` is generated from
   it), tests (they assert what it accepts and rejects) and the host data the
-  installer writes (`default.nix` must match it).
+  installer writes (`host.nix` must match it).
 - The strictest type: `enum` over `str`, `attrTag` over `attrsOf`, closed
   submodules (no `freeformType`), bounded integers, `path` for paths. Never
   `anything`, `attrs`, `raw` or `unspecified` under `monad.*`.
@@ -166,7 +167,7 @@ no options, a JSON file has no types), its nearest rule applies.
   the documentation of an option in its schema, the version of Nix in
   `flake.lock`, the hardware in `facter.json`, everything chosen about a
   machine (role, its settings such as the disks, `stateVersion`,
-  `timeZone`) in its `default.nix`, the type of a setting passed to a
+  `timeZone`) in its `host.nix`, the type of a setting passed to a
   module in the option of that module.
 - A derived value is computed, never copied: AES and the size of the swap
   file from the facter report, the disk layout from the chosen disks.
@@ -189,11 +190,11 @@ no options, a JSON file has no types), its nearest rule applies.
 
 ### 12. Data apart from code, generated apart from hand-written
 
-- Hosts are data. A host has one file of choices, `default.nix`, and one
+- Hosts are data. A host has one file of choices, `host.nix`, and one
   generated file, `facter.json`, written by nixos-facter.
 - A program never patches the text of a file, and never assembles Nix as
   text from Bash. A generated file has one owner and is rewritten whole.
-- The installer may write `default.nix`, but only whole: it reads its value,
+- The installer may write `host.nix`, but only whole: it reads its value,
   adds the answers for what is missing, and writes the result through
   `lib.generators.toPretty` and nixfmt, so every value already there is kept.
   This works because a host file is data only: no logic, no comments.
@@ -297,11 +298,11 @@ no options, a JSON file has no types), its nearest rule applies.
 | --- | --- | --- |
 | `flake.nix` | inputs `nixpkgs` (nixos-unstable), `disko`, `flake-parts` and `impermanence`; `disko/nixpkgs`, `flake-parts/nixpkgs-lib` and `impermanence/nixpkgs` follow `nixpkgs`; `systems = [ "x86_64-linux" ]` | imports `./flake-modules` only |
 | `flake-modules/` | the composition root: `hosts.nix`, `installer.nix`, `docs.nix`, `tests.nix` | wiring only, no logic |
-| `contracts/host/` | the schema of `monad.host`: what a host may say | |
-| `core/` | always on, on every machine: `base.nix`, `hardware.nix`, `identity.nix`, `vm.nix` | |
-| `modules/` | bricks, each behind an `enable` switch, off by default: `disks/` (the disko layout of the workstation and the three NixOS settings it needs outside disko), `network/` (wired and Wi-Fi, DNS, firewall), `persistence/` (what survives a reboot), `users/` (the person who uses the machine) | a host never turns them on |
+| `contracts/host/` | the schema of `monad.host`: what a host may say; `redact.nix`: what its report may not | |
+| `core/` | always on, on every machine: `hardware.nix`, `identity.nix`, `profiles.nix`, `vm.nix` | |
+| `modules/` | bricks, each behind an `enable` switch, off by default: `boot/` (GRUB and Plymouth), `disks/` (the disko layout of the workstation and the three NixOS settings it needs outside disko), `network/` (wired and Wi-Fi, DNS, firewall), `persistence/` (what survives a reboot), `users/` (the person who uses the machine) | a host never turns them on |
 | `roles/` | switches only: a role turns modules on | |
-| `hosts/<name>/` | the data of one machine: `default.nix` and `facter.json` | data, never a module |
+| `hosts/<name>/` | the data of one machine: `host.nix` and `facter.json` | data, never a module |
 | `installer/` | the installer ISO | does not import `core/` |
 | `docs/` | `default.nix` builds `options.md` | `options.md` is generated |
 | `scripts/` | one Bash script per task | bounded to `monados/` |
@@ -313,12 +314,13 @@ The folder is named `core/`, not `common/`: the user chose it.
 
 - `hosts.nix` defines `flake.nixosModules.default`, the one list of what
   every machine is made of: `inputs.disko.nixosModules.disko`,
-  `../contracts/host`, `../core`, `../modules`, `../roles`. disko is a
-  framework, so the composition root wires it; passing `inputs` to the
+  `inputs.impermanence.nixosModules.impermanence`, `../contracts/host`,
+  `../core`, `../modules`, `../roles`. disko and impermanence are
+  frameworks, so the composition root wires them; passing `inputs` to the
   modules through `specialArgs` would let any slice reach any input.
 - `mkHost` builds `nixosConfigurations.<name>` for every folder of `hosts/`
   from that module plus two data modules:
-  `{ _file = …/hosts/<name>/default.nix; monad.host = import dir; }` and
+  `{ _file = …/hosts/<name>/host.nix; monad.host = import …/hosts/<name>/host.nix; }` and
   `{ _file = ./hosts.nix; monad.host = { inherit name; facter = dir + "/facter.json"; }; }`.
   `_file` names the file where a definition is written, so an error points
   at it. `name` and `facter` belong to `hosts.nix`: no host file contains
@@ -330,23 +332,29 @@ The folder is named `core/`, not `common/`: the user chose it.
   its configuration (`top-level.nix` of nixpkgs; seen with both).
 - `installer.nix` builds `packages.<system>.iso`.
 - `docs.nix` builds `packages.<system>.docs` (see Documentation).
-- `tests.nix` sets `flake.tests`, the unit tests (see Testing pyramid).
+- `tests.nix` sets `flake.lib.tests`, the unit tests (see Testing pyramid).
+  They are under `lib` because `nix flake check` knows that output, and warns
+  about `tests` ("unknown flake output 'tests'").
 - The composition root must stay free of logic: no conversions, no
   conditions. The user rejected a shorthand conversion in `mkHost` for this
   reason.
 
 ### modules: the layout of a slice
 
-- `default.nix` is the door of the slice: its options, its assertions and
-  its imports, nothing else. Everything the slice sets lives in one file
-  per topic, named after the topic (`dns.nix`, `wifi.nix`), so the name of
-  the file says where a setting is, and removing a topic deletes one file
-  and one import (the user decided).
-- An assertion that shares a value with one topic stays in the file of that
-  topic: the one on the RAM is in `layout.nix` of the disks slice.
+- `default.nix` is the index of the slice: its imports, nothing else, as in
+  `core/`, `modules/` and `roles/` (the user decided).
+- `options.nix` is the schema of the slice: its options and their types,
+  nothing else.
+- Everything the slice sets lives in one file per topic, named after the
+  topic and not the program (`wifi.nix`, not `iwd.nix`), so the name of the
+  file says where a setting is, and removing a topic deletes one file and one
+  import (the user decided).
+- An assertion lives in the file of the topic that needs it: in the
+  persistence slice, what a read-only `/etc` needs is in `etc.nix`, next to
+  the line that makes it read-only.
 - A file of functions or values, not a module, is imported by the files
   that use it and is not listed in `imports`: `report.nix` and `keys.nix` of
-  the disks slice.
+  the disks slice, `redact.nix` of the contract.
 - Every topic file wraps its settings in `lib.mkIf cfg.enable`. Without it
   the topic is on for every machine, whatever the role. `tests/slices.nix`
   evaluates `modules/` alone, every slice off, and fails if anything outside
@@ -363,9 +371,9 @@ The folder is named `core/`, not `common/`: the user chose it.
   | --- | --- | --- |
   | `name` | `uniq str`, the folder name | `hosts.nix` |
   | `facter` | `uniq path`, the path of `facter.json` | `hosts.nix` |
-  | `stateVersion` | `str`, not newer than the pinned nixpkgs | `default.nix` |
-  | `timeZone` | `strMatching`, `UTC` or `Area/City` | `default.nix` |
-  | `role` | `attrTag`, one variant per file of `roles/` | `default.nix` |
+  | `stateVersion` | `str`, not newer than the pinned nixpkgs | `host.nix` |
+  | `timeZone` | `strMatching`, `UTC` or `Area/City` | `host.nix` |
+  | `role` | `attrTag`, one variant per file of `roles/` | `host.nix` |
 
   The contract holds only what every host has. There is no `system`: the
   facter module of NixOS sets `nixpkgs.hostPlatform` with `mkDefault` from
@@ -382,6 +390,24 @@ The folder is named `core/`, not `common/`: the user chose it.
   role settings included. A type is checked only when its value is read,
   and the device of a disk is not part of the toplevel: without the
   `deepSeq`, a `/dev/nvme0n1` passed.
+- The repository is public, so a `facter.json` says what a machine is made
+  of, never which machine it is. `contracts/host/redact.nix` is the one rule
+  of what tells a machine from another of the same model. It drops:
+  - every `serial`: disks, monitors, webcams, USB devices, network cards;
+  - every string that starts with `/dev/`: the `by-id`, `by-uuid` and
+    `by-label` names carry serials, UUIDs and labels the user chose;
+  - every string with a MAC in the name of a network interface (`enx…`, a USB
+    adapter);
+  - the whole `smbios`, where the vendor writes free text.
+
+  The filter applies the rule, and an assertion of the contract refuses a
+  report that the rule would still change, so `task check` fails however the
+  file was written. Run it before a push: in CI the report is already public.
+- Nothing reads what `redact.nix` drops: NixOS and monados read models,
+  drivers, CPU features and the RAM. Verified on the pinned nixpkgs with the
+  60 reports found on GitHub: filtered, they hold no serial of a device, no
+  UUID and no MAC, and the 49 that monados can evaluate give the same toplevel
+  as before. For vader the format script of disko is the same too.
 - A host file is plain data: the value of `monad.host`, not a NixOS module.
   A complete workstation host, in the canonical form the installer writes
   (keys sorted, attribute sets nested):
@@ -413,10 +439,10 @@ The folder is named `core/`, not `common/`: the user chose it.
   makes the host choose only through its role. A host written as a module
   could set any NixOS option and bypass the roles.
 - One host is one machine at a time. Reinstalling a machine reuses its host
-  folder: the installer keeps `default.nix`, completing it when something
-  is missing, and rewrites `facter.json`.
+  folder: the installer keeps `host.nix`, completing it when something
+  is missing or does not match the machine, and rewrites `facter.json`.
 - vader is a placeholder for a future machine (the user decided). Its
-  `default.nix` holds fictitious data, so the whole `monad.host` namespace
+  `host.nix` holds fictitious data, so the whole `monad.host` namespace
   can be seen: the main disk `/dev/disk/by-id/nvme-vader-main` (`nvme`,
   holding `ai` and `vms`) and the bulk disk
   `/dev/disk/by-id/ata-vader-bulk` (`hdd`, holding `data` and `gaming`),
@@ -424,7 +450,8 @@ The folder is named `core/`, not `common/`: the user chose it.
   the user `vader`. Its `facter.json` is a placeholder too: a real
   report (format `version` 1) of the pinned nixos-facter 0.4.4, taken in a
   throwaway QEMU VM with `-cpu qemu64,+aes`, 16 GiB of RAM and no disk, so
-  it holds only virtual hardware (QEMU, SeaBIOS). With them the toplevel
+  it holds only virtual hardware (QEMU, SeaBIOS), and filtered like any other.
+  With them the toplevel
   and the VM of vader evaluate, with no warnings and no failed assertion.
   The real choices and report replace them when the machine exists. Never
   fill its data from the machine monados is developed on: that machine must
@@ -482,6 +509,7 @@ The folder is named `core/`, not `common/`: the user chose it.
 
     config = lib.mkIf (cfg != null) {
       monad = {
+        boot.enable = true;
         disks = {
           enable = true;
           inherit (cfg.disks) main bulk;
@@ -514,7 +542,7 @@ The folder is named `core/`, not `common/`: the user chose it.
   defined".
 - A setting that shapes the disk, such as `hibernation` or `holds`, is
   read when disko formats. Changing it later does not change the disk, so
-  the description of the role says so; it stays in `default.nix` with every
+  the description of the role says so; it stays in `host.nix` with every
   other choice.
 - Exactly one role matters because the disko layout depends on the role.
   Only the workstation turns `monad.disks` on. The server has no disks and
@@ -523,7 +551,7 @@ The folder is named `core/`, not `common/`: the user chose it.
 
 ### core
 
-- `base.nix` imports the `minimal` and `perlless` profiles of nixpkgs and
+- `profiles.nix` imports the `minimal` and `perlless` profiles of nixpkgs and
   sets `system.forbiddenDependenciesRegexes = lib.mkForce [ ];`. The minimal
   profile turns every documentation off, man pages included. perlless keeps
   the boot free of Perl, but its `forbiddenDependenciesRegexes = [ "perl" ]`
@@ -588,7 +616,8 @@ automatically with an empty password; `system.stateVersion` is the release.
 - The root `Taskfile.yml`: `check` runs `checks:check`, `monad-yamlfmt:check`,
   `monados:check` and `monados:docs:check`; `lock`, `lock:check` and `outdated` include
   monados; `test` runs `monad-yamlfmt:test` and `monados:test`; `verify` runs
-  check, commit lint, lock check and tests.
+  check, commit lint, lock check and tests; `commit` asks for the type, the
+  scope and the subject with czg, and commits what is staged.
 - Every script follows one template; copy an existing one (`scripts/iso`,
   or `scripts/lock` for a `--check` mode):
   - a POSIX `sh` guard, a guard against being sourced, Bash 4.4 or newer;
@@ -682,7 +711,7 @@ automatically with an empty password; `system.stateVersion` is the release.
 1. Static: deadnix, statix, the parser. Done.
 2. Unit: `task test` of monados, inside the root `task test` and so in the
    Test job of CI. `scripts/test` runs nix-unit, from the pinned nixpkgs, on
-   the `tests` output of the flake. It takes about 10 seconds. Done.
+   the `lib.tests` output of the flake. It takes about 10 seconds. Done.
    - A test covers a rule of ours that can break: what a type or an
      assertion refuses, or a value derived from the data of a host. Never
      what NixOS does, nor a setting repeated word for word.
@@ -697,6 +726,11 @@ automatically with an empty password; `system.stateVersion` is the release.
    - Rejected: `lib.runTests`, which cannot check the message of an error,
      and comparing the whole layout with a saved copy, which fails at every
      intended change.
+   - Rejected: a coverage percentage. No tool was found that measures it for
+     Nix: `addCoverage` of nix-unit only checks that a group of tests has the
+     name of what it covers. Evaluating one host already reads almost every
+     line, so the number would be high with nothing checked. What counts is
+     that a test fails when its rule is removed.
 3. Evaluation: `task check` of monados, inside the root `task check` and so
    in the Checks job of CI. `scripts/check` runs `nix flake check
    --no-build` with `abort-on-warn`, so every host and the ISO evaluate
@@ -713,11 +747,11 @@ automatically with an empty password; `system.stateVersion` is the release.
 | Kind | Examples | Decided by | Lives in |
 | --- | --- | --- | --- |
 | Facts about the hardware | CPU has AES, RAM, drivers, disks present | the machine | `hosts/<name>/facter.json` |
-| Everything chosen | role and its settings (for a workstation, the disks to install on, their type and what each holds, hibernation, battery), `stateVersion`, `timeZone` | the user, or the installer for them | `hosts/<name>/default.nix` |
+| Everything chosen | role and its settings (for a workstation, the disks to install on, their type and what each holds, hibernation, battery), `stateVersion`, `timeZone` | the user, or the installer for them | `hosts/<name>/host.nix` |
 
 The user decided: one file of choices per host, and no `install.json`. How
 many disks to install on cannot be derived from the hardware, so it is a
-choice in `default.nix`, and the layout follows from it. The disks are a
+choice in `host.nix`, and the layout follows from it. The disks are a
 setting of the workstation role; the server will have its own structure.
 The type of a disk and the battery are facts, but the pinned nixos-facter
 does not report them: it has no rotational field, and it drops the SMBIOS
@@ -726,48 +760,99 @@ they are settings, which the installer reads from `/sys`.
 
 ### Files of a host
 
-- `default.nix`: everything chosen. Written by the user, or by the installer
+- `host.nix`: everything chosen. Written by the user, or by the installer
   under the rule of principle 12. Writing it by hand in the canonical form
   (keys sorted, attribute sets nested) keeps a reinstall from changing its
   look.
 - `facter.json`: the report of nixos-facter, run as root on the machine
-  itself, with the pinned nixos-facter:
-  `sudo "${facter}/bin/nixos-facter" > hosts/<name>/facter.json`. Without
-  `--output` it writes to standard output, so the file belongs to the user.
+  itself and filtered by `redact.nix` (see "The host contract and the hosts").
+  There is one `facter.json`, the filtered one, for the machine, the repo and
+  CI: the full report goes through a pipe and never becomes a file. By hand,
+  from `monados/`, with the pinned nixos-facter and Nix:
+
+  ```bash
+  sudo "${facter}/bin/nixos-facter" \
+    | "${pinned_nix}/bin/nix-instantiate" --option pure-eval true \
+      --eval --strict --json \
+      --expr "$(<contracts/host/redact.nix)" --arg-from-stdin report \
+      >hosts/<name>/facter.json
+  ```
+
   It replaces `hardware-configuration.nix`: NixOS reads it through
   `hardware.facter.reportPath`, the parsed report is
   `config.hardware.facter.report`, and NixOS sets `nixpkgs.hostPlatform`
   from it with `mkDefault`. Never edited; rewritten whole on every install.
+- The filter is a workaround, by principle 8: nixos-facter 0.4.4 has no
+  option for it. `--hardware` chooses what to probe, not what to write. It
+  stops filtering when upstream has one, by the steps of the note at the top
+  of the root `README.md`.
+- `facter.json` is committed. CI evaluates every host from it, and so do the
+  updates of Renovate; a flake in a Git repository does not see an ignored
+  file; and a new report of the same machine can give another system: without
+  a monitor, NixOS turns `hardware.graphics` off (verified).
 - A host without its `facter.json` does not evaluate ("opening file
   …/facter.json: No such file or directory").
 
 ### The installer (planned)
 
+What it does, in order (the user decided):
+
+1. It runs nixos-facter, filters the report with `redact.nix` and rewrites
+   `facter.json` whole, always. When there was one, it shows what changed, so
+   a monitor that was off does not go unseen.
+2. It checks `host.nix`, always, and rewrites it only when something is
+   missing or does not match this machine.
+3. It evaluates the host, and stops on an error before it touches a disk.
+4. It shows the model and the size of every disk it is about to erase, and
+   asks.
+5. It formats, installs, and copies the repo to the disk, in a directory that
+   survives a reboot: the ISO lives in RAM, and the two files with it. The
+   user reads the diff on the installed machine and commits, so no key of the
+   user enters the ISO.
+
+How it treats `host.nix`:
+
 - disko formats from the evaluated host: `disko --flake .#<name>` reads
   `nixosConfigurations.<name>.config.disko.devices` (verified in `cli.nix`
-  of the pinned disko). So the installer reads the choices of `default.nix`
-  and asks only what is missing.
-- No `default.nix`: it asks everything and generates the file. It asks the
+  of the pinned disko). So the installer reads the choices of `host.nix`
+  and asks only what is missing. A Git flake does not see an untracked file,
+  so the files of a new host are added to Git first.
+- No `host.nix`: it asks everything and generates the file. It asks the
   role first, then the settings of that role.
-- A complete `default.nix`: it uses it and does not touch it; it writes only
-  `facter.json`.
+- Complete, and right for this machine: it uses it and does not touch it.
 - Something missing: evaluation names it ("The option
   `monad.host.role.workstation.disks.main' was accessed but has no value
   defined"). The installer reads the raw data (`import`) to find the
   missing fields, asks only those, and rewrites the file whole.
-- Valid but wrong for this machine, which evaluation cannot see: a
-  `/dev/disk/by-id/…` that does not exist here. The installer checks every
-  device, asks again, and rewrites the file whole.
+- Valid but wrong for this machine, which evaluation cannot see. It compares
+  with the hardware, and rewrites the file whole after the answer:
+  - a `/dev/disk/by-id/…` that does not exist here: it asks again;
+  - the `type` of a disk, or `battery`, that does not match: it proposes the
+    right value. The same host can move to a machine with other disks, and a
+    wrong `type` formats them with the wrong settings.
+- `user`, `timeZone`, `hibernation` and `holds` are choices: it asks them only
+  when they are missing.
 - A `stateVersion` already there is kept; moving it on a reinstall is the
   user's choice.
+
+How it reads the machine:
+
 - The type of a disk: `lsblk --nodeps --output NAME,TRAN,ROTA,SIZE,MODEL`.
   `TRAN` `nvme` is `nvme`; `sata` or `usb`, or eMMC, with `ROTA` 0 is
   `ssd`; `ROTA` 1 is `hdd`.
 - The battery: a `BAT*` entry in `/sys/class/power_supply`.
 - Always `/dev/disk/by-id/…`, never `/dev/sdX`: the order changes between
   boots. Take the link to the whole disk, not a `-partN`.
-- The installer is optional, as in NixOS. Without it: write `default.nix`
-  and run nixos-facter by hand. Same files, same checks.
+- Of the links of one disk, take `nvme-eui.…`, `nvme-uuid.…` or `wwn-…`: they
+  name one disk only, like the others, without its model and serial, and
+  `host.nix` is public. Not `nvme-nvme.…`: for a disk without an
+  identifier the kernel builds that name from the serial, in hexadecimal
+  (`wwid_show` in `drivers/nvme/host/sysfs.c` of Linux 6.18).
+- The path of the disk matters only when disko formats: the installed system
+  finds its disks by partition label (`disk-main-system`).
+
+The installer is optional, as in NixOS. Without it: write `host.nix` and
+run nixos-facter through the filter by hand. Same files, same checks.
 
 ### The disks slice
 
@@ -778,8 +863,8 @@ they are settings, which the installer reads from `/sys`.
 
   | File | What it holds |
   | --- | --- |
-  | `default.nix` | the schema: `monad.disks.enable`, `main`, `bulk`, `hibernation`, `battery`, and the type of a disk; the assertion that the persistence slice is on; it imports the other files |
-  | `layout.nix` | `disko.devices`, and the assertion on the RAM |
+  | `options.nix` | the schema: `monad.disks.enable`, `main`, `bulk`, `hibernation`, `battery`, and the type of a disk |
+  | `layout.nix` | `disko.devices`, and the assertions on the RAM and that the persistence slice is on |
   | `report.nix` | what the slice reads from the facter report: `aes` and `memoryBytes` |
   | `keys.nix` | where the key of the bulk disk is kept on the system |
   | `home.nix` | `@home` mounted in the initrd |
@@ -808,7 +893,7 @@ they are settings, which the installer reads from `/sys`.
   it: two copies could drift, and `nofail` would hide the locked disk.
 - No option of the slice has a default (the user decided), `bulk` included:
   a host states `bulk = null`, `holds = [ ]`, `false`. Every value goes
-  through `declared`, a function in the `let` of `default.nix` that drops
+  through `declared`, a function in the `let` of `options.nix` that drops
   `emptyValue`, as nixpkgs does for `nonEmptyListOf` in `lib/types.nix`; it
   also wraps `substSubModules`, or the rebuilt type would lose it. Without
   it, a missing list or `nullOr` would be read as `[ ]` or `null` without a
@@ -929,13 +1014,11 @@ they are settings, which the installer reads from `/sys`.
 
 ### Open points
 
-- No machine has a boot loader: perlless turns GRUB off, and nothing turns
-  another one on, so `system.build.installBootLoader` is `no-bootloader`
-  and an installed machine would not boot. The layout already has the ESP
-  at `/boot`.
-- Privacy: `facter.json` carries the `serial` of each disk (SMBIOS serials
-  are left out), and the by-id paths in `default.nix` contain serials too.
-  Decide before committing the data of a host if the repo is public.
+- Privacy: a disk with no `nvme-eui.…`, `nvme-uuid.…` or `wwn-…` link has only
+  names with its serial, which `host.nix` would publish. The installer must
+  say so; what to write then is not decided.
+- nixos-facter has not been run through the filter on a real machine: the
+  filter is tried on reports already written.
 - Adiantum is not tested by a boot: that dm-crypt in the initrd of a CPU
   without AES uses `nhpoly1305-avx2` or `nhpoly1305-sse2` (`/proc/crypto`)
   is verified on the sources and the module closure only.
@@ -947,8 +1030,8 @@ they are settings, which the installer reads from `/sys`.
 - The programs that use `@models` and `@vms` (`OLLAMA_MODELS`, `HF_HOME`,
   the pool of libvirt) are pointed there outside disko, by the slice that
   installs them.
-- Later phases: the installer itself, then TPM, an offline store, a CI ISO
-  release and lanzaboote.
+- Later phases: the installer itself, then TPM, an offline store and a CI
+  ISO release.
 
 ## Persistence and users
 
@@ -956,9 +1039,9 @@ they are settings, which the installer reads from `/sys`.
 
   | File | What it holds |
   | --- | --- |
-  | `default.nix` | the options, and the assertions on what a read-only `/etc` needs and on the paths that cannot be bound |
-  | `state.nix` | what always survives, the bind mounts of impermanence, `/persist` in the VM |
-  | `etc.nix` | the read-only `/etc` and the machine id |
+  | `options.nix` | the options |
+  | `state.nix` | what always survives, the bind mounts of impermanence, the assertion on the paths that cannot be bound, `/persist` in the VM |
+  | `etc.nix` | the read-only `/etc`, the assertions on what it needs, and the machine id |
   | `home.nix` | the workaround for the owners of the directories of a home |
 
 - `modules/persistence/` is the only user of impermanence (pinned in
@@ -1020,8 +1103,8 @@ they are settings, which the installer reads from `/sys`.
 
   | File | What it holds |
   | --- | --- |
-  | `default.nix` | the options, and the assertion that the persistence slice is on |
-  | `account.nix` | `root` and the person |
+  | `options.nix` | the options |
+  | `account.nix` | `root` and the person, and the assertion that the persistence slice is on |
   | `privileges.nix` | `sudo`, the setuid wrappers, empty passwords refused |
 
 - `modules/users/`: one person per machine, named by the workstation
@@ -1055,7 +1138,7 @@ they are settings, which the installer reads from `/sys`.
   `false`, with `mkForce` because nixpkgs sets `true` without `mkDefault`.
   Verified in a VM with an empty file: `login` accepts the empty password
   without this line and refuses it with it; `sudo` refuses it either way.
-- `sudo` is sudo-rs (0.2.15 in the pinned nixpkgs), memory-safe, with the
+- `sudo` is sudo-rs (0.2.16 in the pinned nixpkgs), memory-safe, with the
   same command and rules. Its NixOS module sets `security.sudo.enable =
   lib.mkDefault false`.
   `execWheelOnly`: the wrapper is `root:wheel` `-r-s--x---`, so an account
@@ -1064,8 +1147,7 @@ they are settings, which the installer reads from `/sys`.
 - `su`, `sg` and `newgrp` have no setuid wrapper
   (`security.wrappers.<name>.enable = false`): every account could start
   them as root, and nobody needs them, with `root` locked and one person
-  per machine. The programs stay, without privileges. `su` of sudo-rs
-  0.2.15 also has GHSA-phfg-q9x5-3w7c, fixed in 0.2.16.
+  per machine. The programs stay, without privileges.
 - No directory of the home is persisted yet: the user lists them, the
   same on every machine, through
   `monad.persistence.users.<name>.directories`, as the need comes (the
@@ -1108,7 +1190,7 @@ they are settings, which the installer reads from `/sys`.
 
   | File | What it holds |
   | --- | --- |
-  | `default.nix` | the option |
+  | `options.nix` | the option |
   | `addresses.nix` | systemd-networkd and DHCP |
   | `dns.nix` | systemd-resolved and Quad9 |
   | `firewall.nix` | nftables |
@@ -1172,6 +1254,105 @@ they are settings, which the installer reads from `/sys`.
 - The VPN is a slice of its own, not started: the provider is not chosen,
   and its key needs a place outside the repo.
 
+## Boot
+
+### The boot slice
+
+  | File | What it holds |
+  | --- | --- |
+  | `options.nix` | the option |
+  | `loader.nix` | GRUB, the entries of its menu, and the assertion that the ESP is mounted |
+  | `splash.nix` | Plymouth |
+
+- `modules/boot/`: one option, `monad.boot.enable`, turned on by the
+  workstation. It is a slice and not part of `core/`, because a server may
+  want another boot loader.
+- UEFI only, as the installer ISO. `efi.canTouchEfiVariables` writes the entry
+  of GRUB in the firmware.
+- `configurationLimit = 3`: the menu shows the last 3 generations (the user
+  decided). The older ones stay on the disk until they are collected, but
+  after three bad rebuilds in a row only the ISO gets back in. `nixos-rebuild
+  test` tries a change without adding a generation.
+- The kernels are copied to the ESP: GRUB cannot read them on the encrypted
+  disk, and NixOS copies them when `/boot` is another file system. Kernel and
+  initrd of vader are 48 MiB per generation.
+- `Windows` is an entry of our own in `extraEntries`: GRUB looks for
+  `/EFI/Microsoft/Boot/bootmgfw.efi` on every disk at every boot, so the entry
+  comes and goes with the disk, without a rebuild. GRUB sees only the disks
+  the firmware has started: with a "fast boot" one can be missing.
+- `Firmware` restarts into the settings of the firmware (`fwsetup`), the way to
+  any other system.
+- The ESP must be mounted at `boot.loader.efi.efiSysMountPoint`, or GRUB would
+  be written on the tmpfs of `/` and lost: an assertion refuses the host.
+- `task vm` starts the kernel without a boot loader and has no ESP, so the slice
+  turns GRUB off there. It does so with `lib.mkVMOverride`, the priority nixpkgs
+  has for this. Plymouth stays on in the VM.
+- `UseSimpledrm=1`: Plymouth ignores the display of the firmware for 8 seconds,
+  waiting for the driver of the graphics card. With a driver that is not in
+  the initrd, as NVIDIA's, the prompt for the passphrase came after 9.9
+  seconds; with the option, after 2.1. The price is a possible flicker when
+  the driver takes over.
+- The themes are the defaults of NixOS until the look of monadOS is approved.
+  A theme is then one more file, `theme.nix`.
+
+### The choice of GRUB
+
+- The boot loader is GRUB, and Plymouth draws the animations (the user
+  decided). GRUB shows the menu; Plymouth starts after the choice, in the
+  initrd, and covers the rest of the boot.
+- GRUB is chosen for its look. A theme places every element freely, with one
+  icon per entry, any font, images with transparency and rounded boxes, all
+  through `theme.txt`. A monadOS theme was drawn and run in a VM.
+- GRUB itself animates nothing but the countdown (the source of `gfxmenu` in
+  2.14 has no animation). So the animations belong to Plymouth, never to a
+  patched GRUB.
+- Verified in a VM with UEFI (GRUB 2.14, Plymouth 26.134.222): the whole
+  install of vader with the script of disko, two encrypted disks and `/` on a
+  tmpfs, then the menu, the passphrase typed in Plymouth and the system up
+  with no failed unit; and apart, a stand-in for Windows on a second disk found
+  and started. The ESP was 512 MiB and there was no swap, to fit the disks of
+  the test.
+- `grub.enable = true` is enough: perlless turns GRUB off with `mkDefault`,
+  so no `mkForce` is needed.
+
+### What GRUB costs
+
+- About 138 MiB in the closure of a machine, against 13 for Limine. Part of
+  it is Perl, which the install script of NixOS needs at every rebuild; it
+  does not run at boot. `profiles.nix` already empties the list that would
+  refuse Perl.
+- `boot.loader.grub` has no option for Secure Boot. It can be added through
+  `extraGrubInstallArgs` and `extraInstallCommands`, with signatures of our
+  own to renew at every rebuild.
+
+### Secure Boot with GRUB
+
+Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
+`grub-mkstandalone`, not through the NixOS module:
+
+- The image is built with `--disable-shim-lock`, `--pubkey` and the modules
+  it needs inside, `pgp`, `gcry_rsa` and `gcry_sha512` among them: a missing
+  module cannot be loaded later.
+- Two keys. The Secure Boot key signs GRUB and the kernel, which the
+  firmware checks. A GPG key signs every file GRUB reads (configuration,
+  kernel, initrd, fonts), with `check_signatures=enforce`.
+- With both, the kernel starts and reports Secure Boot on. The firmware
+  refuses a GRUB or a kernel that is not signed, and GRUB refuses a changed
+  configuration or initrd.
+- GRUB refuses to start another system that has no signature of ours, so
+  Windows too (tried with a stand-in, not with Windows). GRUB 2.14 has no
+  command to restart into an entry of the firmware.
+
+### Open points
+
+- Secure Boot and Windows on another disk exclude each other as tried. The
+  user decides which one matters, or how to have both.
+- Nothing sets the keyboard layout, so the passphrase of the disk is typed on
+  the US one: on a Swiss keyboard Y and Z are swapped. Plymouth follows
+  `console.keyMap` (tried with `sg`). It comes next, as a field of the host,
+  before the first install.
+- Not tested: real hardware, NVIDIA, a real Windows, and hibernation with GRUB.
+
 ## Decisions rejected, and why
 
 | Proposal | Why not |
@@ -1182,11 +1363,14 @@ they are settings, which the installer reads from `/sys`.
 | Docker or a devShell to pin Nix | the bootstrap through `flake.lock` pins it without either |
 | `nil diagnostics` for the static check | built from source, its own parser, unstable output |
 | A whole slice in its `default.nix` | two layouts lived side by side; now one file per topic everywhere, also when a file holds one setting |
-| Folders to group the slices in `modules/` | not needed with four slices |
+| The options of a slice in its `default.nix` | the usual way in nixpkgs, but in `core/`, `modules/` and `roles/` it already lists imports only, and its name does not say that the schema is there |
+| `default.nix` for the data of a host | everywhere else it is code; `host.nix` says what it holds, as `tests/host.nix` does |
+| A `src/` folder | almost everything here is code, Nix needs no such folder, and nixpkgs, disko, flake-parts, home-manager and impermanence have none |
+| Folders to group the slices in `modules/` | not needed with five slices |
 | A man page on the machines | brings the documentation of other packages, or extra machinery; not needed now |
 | The docs generator outside `docs/` | the convention keeps it next to what it generates |
-| `install.json` for the facts of the installation | it splits the choices across two files; the user wants every choice in `default.nix` |
-| The installer patching the text of `default.nix`, or writing Nix from Bash | fragile; it rewrites the whole file from its value through `lib.generators.toPretty` and nixfmt |
+| `install.json` for the facts of the installation | it splits the choices across two files; the user wants every choice in `host.nix` |
+| The installer patching the text of `host.nix`, or writing Nix from Bash | fragile; it rewrites the whole file from its value through `lib.generators.toPretty` and nixfmt |
 | Install-time settings such as `hibernation` in a separate file | it splits the choices; the description of the option warns instead |
 | The five earlier layouts of the user as a base plus deltas | replaced by one layout built from the settings, with measured values (the user decided) |
 | A default for `monad.disks.bulk` (`null`) or any setting of the disks | every fact is stated (the user decided); a forgotten one fails instead of becoming `null` or `[ ]` |
@@ -1199,6 +1383,11 @@ they are settings, which the installer reads from `/sys`.
 | The disks slice reading `monad.host.role.workstation` | a module never reads a role; the role sets `monad.disks.*` |
 | The `disk` type written again in the role | two copies of one type; the role takes it from `options.monad.disks` |
 | Formatting `facter.json` with biome | it is generated; biome would become a second owner |
+| `facter.json` out of the repo | CI, Renovate and every other machine evaluate the host from it, a Git flake does not see an ignored file, and a new report can give another system |
+| sops or git-crypt for `facter.json` | sops decrypts on the running machine, but Nix reads the file at evaluation; with git-crypt CI needs the key |
+| The filter of `facter.json` in jq | the contract checks the report too, so the rule would be written twice |
+| Keeping in `facter.json` only the fields NixOS reads | a field that a later nixpkgs reads would be missing without a word |
+| A `task facter` that writes the report | no machine needs it yet; to look at again with the installer (the user decided) |
 | `REUSE.toml` for `docs/options.md` | a `.license` file, as for the other generated files |
 | The Adiantum modules in `boot.initrd.kernelModules`, by module name | the generic `nhpoly1305` registers first, so the kernel never loads the SSE2 or AVX2 one, and they never enter the initrd |
 | The path of `/persist` and its `neededForBoot` in the disks slice | the persistence slice uses the path, so it owns it; the layout only mounts there |
@@ -1231,3 +1420,9 @@ they are settings, which the installer reads from `/sys`.
 | `checkReversePath = "strict"` | it can drop valid traffic with the cable and the Wi-Fi both up |
 | Refusing `ping` | it hides little and makes a fault harder to find |
 | The VPN in the network slice | another capability, and an optional one; it needs a provider and a key |
+| Limine | the user prefers the look of GRUB. Limine has Secure Boot as an option and restarts into Windows by name, but its menu is text: icons and free placement need undocumented tricks |
+| A GRUB patched for animations (`a1ive/grub`) | no longer maintained, its code stops in 2023; Plymouth animates the boot instead |
+| lanzaboote | it is built on systemd-boot, and the boot loader is GRUB |
+| `useOSProber` | it looks for other systems at the rebuild, not at boot, and the menu depends on the disks connected at that moment |
+| A password for GRUB | without Secure Boot a USB stick gets around it; the encryption of the disk protects the data |
+| `default = "saved"` in GRUB | an old generation would start again without a word |

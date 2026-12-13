@@ -34,6 +34,10 @@ tasks:
       - task: monados:check
       - task: monados:docs:check
     desc: Run all checks on the whole repo
+  commit:
+    cmds:
+      - task: commits:commit
+    desc: Write a commit message and commit what is staged
   default:
     cmds:
       - task --list

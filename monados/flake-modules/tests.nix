@@ -9,7 +9,7 @@
   ...
 }:
 {
-  flake.tests = import ../tests {
+  flake.lib.tests = import ../tests {
     inherit lib;
     inherit (inputs.nixpkgs.lib) nixosSystem;
     module = config.flake.nixosModules.default;

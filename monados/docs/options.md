@@ -1,3 +1,33 @@
+## monad\.boot\.enable
+
+Whether to enable the start of the machine: GRUB, which finds Windows on another disk at every boot, then Plymouth, which asks for the passphrase of the disk\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/boot/options\.nix](../modules/boot/options.nix)
+
+
+
 ## monad\.disks\.enable
 
 
@@ -26,11 +56,13 @@ true
 ```
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
 ## monad\.disks\.battery
+
+
 
 Whether the machine has a battery: a ` BAT* ` in ` /sys/class/power_supply `\.
 
@@ -40,7 +72,7 @@ Whether the machine has a battery: a ` BAT* ` in ` /sys/class/power_supply `\.
 boolean
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
@@ -56,7 +88,7 @@ Second disk, under ` /persist/bulk `, or ` null `\. The boot never waits for it\
 null or (submodule)
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
@@ -80,7 +112,7 @@ path of a whole disk in /dev/disk/by-id, not of a partition
 ```
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
@@ -101,7 +133,7 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
 non-empty (list of (one of “ai”, “data”, “gaming”, “vms”)), each at most once
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
@@ -117,7 +149,7 @@ Kind of disk: ` nvme `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rot
 one of “nvme”, “ssd”, “hdd”
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
@@ -133,7 +165,7 @@ Whether to add a swap file as large as the RAM, to hibernate to\.
 boolean
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
@@ -149,7 +181,7 @@ System disk\.
 submodule
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
@@ -173,7 +205,7 @@ path of a whole disk in /dev/disk/by-id, not of a partition
 ```
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
@@ -194,7 +226,7 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
 list of (one of “ai”, “data”, “gaming”, “vms”), each at most once
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
@@ -210,7 +242,7 @@ Kind of disk: ` nvme `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rot
 one of “nvme”, “ssd”, “hdd”
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
@@ -366,7 +398,7 @@ path of a whole disk in /dev/disk/by-id, not of a partition
 ```
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
@@ -387,7 +419,7 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
 non-empty (list of (one of “ai”, “data”, “gaming”, “vms”)), each at most once
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
@@ -403,7 +435,7 @@ Kind of disk: ` nvme `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rot
 one of “nvme”, “ssd”, “hdd”
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
@@ -443,7 +475,7 @@ path of a whole disk in /dev/disk/by-id, not of a partition
 ```
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
@@ -464,7 +496,7 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
 list of (one of “ai”, “data”, “gaming”, “vms”), each at most once
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
@@ -480,7 +512,7 @@ Kind of disk: ` nvme `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rot
 one of “nvme”, “ssd”, “hdd”
 
 *Declared by:*
- - [modules/disks](../modules/disks)
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
 
 
 
@@ -584,7 +616,7 @@ true
 ```
 
 *Declared by:*
- - [modules/network](../modules/network)
+ - [modules/network/options\.nix](../modules/network/options.nix)
 
 
 
@@ -616,7 +648,7 @@ true
 ```
 
 *Declared by:*
- - [modules/persistence](../modules/persistence)
+ - [modules/persistence/options\.nix](../modules/persistence/options.nix)
 
 
 
@@ -650,7 +682,7 @@ list of absolute path not in the Nix store
 ```
 
 *Declared by:*
- - [modules/persistence](../modules/persistence)
+ - [modules/persistence/options\.nix](../modules/persistence/options.nix)
 
 
 
@@ -674,7 +706,7 @@ list of absolute path not in the Nix store
 ```
 
 *Declared by:*
- - [modules/persistence](../modules/persistence)
+ - [modules/persistence/options\.nix](../modules/persistence/options.nix)
 
 
 
@@ -698,7 +730,7 @@ absolute path not in the Nix store *(read only)*
 ```
 
 *Declared by:*
- - [modules/persistence](../modules/persistence)
+ - [modules/persistence/options\.nix](../modules/persistence/options.nix)
 
 
 
@@ -736,7 +768,7 @@ attribute set of (submodule)
 ```
 
 *Declared by:*
- - [modules/persistence](../modules/persistence)
+ - [modules/persistence/options\.nix](../modules/persistence/options.nix)
 
 
 
@@ -770,7 +802,7 @@ list of relative path
 ```
 
 *Declared by:*
- - [modules/persistence](../modules/persistence)
+ - [modules/persistence/options\.nix](../modules/persistence/options.nix)
 
 
 
@@ -802,7 +834,7 @@ true
 ```
 
 *Declared by:*
- - [modules/users](../modules/users)
+ - [modules/users/options\.nix](../modules/users/options.nix)
 
 
 
@@ -826,6 +858,6 @@ string matching the pattern \[a-z_]\[a-z0-9_-]{0,30}
 ```
 
 *Declared by:*
- - [modules/users](../modules/users)
+ - [modules/users/options\.nix](../modules/users/options.nix)
 
 

@@ -8,6 +8,13 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = config.monad.persistence.enable;
+        message = "monad.users reads the password hash under monad.persistence.root: enable monad.persistence.";
+      }
+    ];
+
     users = {
       mutableUsers = false;
       users = {

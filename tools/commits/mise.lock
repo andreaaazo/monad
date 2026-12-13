@@ -16,3 +16,9 @@ version = "21.3.0"
 aube = { path = ".mise/locks/npm-commitlint-cli/21.3.0", digest = "sha256:aea905ccc29fcb54c761c99c4b8ec700704f1ede55991c06cb1aec2ea3f992cb" }
 backend = "npm:@commitlint/cli"
 specifiers = ["21.3.0"]
+
+[[tools."npm:czg"]]
+version = "1.14.1"
+aube = { path = ".mise/locks/npm-czg/1.14.1", digest = "sha256:1a7049c41564a959f43c10245594f47aa1c3e0d914f43f0b70edd6deb8f70048" }
+backend = "npm:czg"
+specifiers = ["1.14.1"]

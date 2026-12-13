@@ -4,9 +4,9 @@
 
 {
   imports = [
-    ./base.nix
     ./hardware.nix
     ./identity.nix
+    ./profiles.nix
     ./vm.nix
   ];
 }
