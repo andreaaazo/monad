@@ -1,0 +1,27 @@
+# Audio benchmark
+
+Written by `task bench:audio`. A simulated sound card (`intel-hda` of QEMU) in a
+virtual machine with two processors: the waits are those of PipeWire and of the
+kernel. The pop of a real card that wakes up, and its battery, are not measured.
+A card that never sleeps makes the next sound wait 0 ms.
+
+| Measure | NixOS default | `saving` | `fast` |
+| --- | --- | --- | --- |
+| Sound server ready at the login | no | yes | yes |
+| Wait for the card after a silence, median | 85 ms | 80 ms | 0.00 ms |
+| Wakeups of the processor in silence | 0.00 per second | 0.00 per second | 23 per second |
+| Wait for a busy processor, mean | 61 µs | 0.98 µs | 0.21 µs |
+
+Samples: 1 login, 10 sounds, 30 s of silence, 30 s with 16 busy programs.
+Versions: Linux 6.18.67, NixOS 27.05.20261209.a349d4b, PipeWire 1.6.11, WirePlumber 0.5.20.
+
+## History
+
+An entry is added when a setting or the list of the measures changes, or when a
+result that does not depend on the speed of the machine moves by at least 10%.
+The other results are compared only with those of the same processor, through
+their difference from the default of the same run, shown in brackets.
+
+### 2026-12-14, `dca72a4411ff`
+
+The first result kept.
