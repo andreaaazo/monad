@@ -10,17 +10,17 @@ two waits has no meaning.
 
 | Measure | NixOS default | monados |
 | --- | --- | --- |
-| Data that shrinks to a third, 99 reads of 100 under | 237 µs | 88 µs |
-| Data that shrinks to a third, written to the disk | 1319 MiB | 1 MiB |
-| Data that does not shrink, 99 reads of 100 under | 245 µs | 232 µs |
-| Data that does not shrink, written to the disk | 1328 MiB | 1253 MiB |
-| RAM of the kernel tables, with the memory still free | 27 MiB | 28 MiB |
+| Data that shrinks to a third, 99 reads of 100 under | 155 µs | 77 µs |
+| Data that shrinks to a third, written to the disk | 1260 MiB | 0 MiB |
+| Data that does not shrink, 99 reads of 100 under | 157 µs | 136 µs |
+| Data that does not shrink, written to the disk | 1342 MiB | 1048 MiB |
+| RAM of the kernel tables, with the memory still free | 27 MiB | 27 MiB |
 
 ## Without a swap disk
 
 | Measure | NixOS default | monados |
 | --- | --- | --- |
-| Data that shrinks to a third, 99 reads of 100 under | killed | 76 µs |
+| Data that shrinks to a third, 99 reads of 100 under | killed | 52 µs |
 | Data that does not shrink, 99 reads of 100 under | killed | killed |
 | RAM of the kernel tables, with the memory still free | 22 MiB | 31 MiB |
 
