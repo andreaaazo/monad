@@ -162,26 +162,34 @@ A change reaches the machines in two steps:
   through the `Gate` job of CI, can stop a merge into `main`.
 - **The slow tests** run on `main`, in the Release workflow: they start virtual
   machines. They try single slices, use every host, and install one from the ISO.
-  They run after each merge that changes `monados/`. On Sunday evening, when they
-  pass, the ISO is published too and the branch `stable` moves to that commit. When
-  one fails, `stable` stays on the release before.
+  They run after each merge that changes `monados/`. On Sunday evening, and when you
+  start the workflow by hand on `main`, it also runs every benchmark on the same
+  commit. When all of it is green, the ISO is published and the branch `stable` moves
+  to that commit. When something is red, nothing is published and `stable` stays on
+  the release before.
 
 The machines update from `stable`. Nobody works on that branch, and Renovate does
-not update it: only the Release workflow moves it. The benchmarks stop nothing. Their
-pull requests, and those of Renovate, merge by themselves once `Gate` passes.
+not update it: only the Release workflow moves it, and GitHub refuses a push from
+anybody else, the owner included.
+
+A benchmark that ends well opens a pull request with its result, without waiting for
+the others. Those pull requests, and the ones of Renovate, merge by themselves once
+`Gate` passes. To know what a change does to a benchmark before the merge, start the
+Benchmarks workflow by hand on your branch.
+
+A red release that is not the fault of a change, such as a slow runner: press "Re-run
+failed jobs" within a day. It runs only those again, then publishes. After a day the
+ISO it built is gone, so start the workflow again. Until a release is green the
+machines get no update, security fixes included.
 
 <!-- map: ci -->
 
 ```mermaid
 flowchart TD
-    subgraph benchmarks ["Benchmarks: after a merge that changes monados/, Monday 03:17, by hand"]
-        benchmarks_choose["Choose the benchmarks"]
-        benchmarks_measure["Measure each benchmark<br/>task bench:…"]
-        benchmarks_propose["Propose the result of each benchmark"]
+    subgraph benchmarks ["Benchmarks: by hand"]
+        benchmarks_measure["Measure the benchmark<br/>task bench:…"]
+        benchmarks_propose["Propose the result of the benchmark"]
     end
-    main --> benchmarks_choose
-    benchmarks_choose --> benchmarks_measure
-    benchmarks_choose --> benchmarks_propose
     benchmarks_measure --> benchmarks_propose
 
     subgraph ci ["CI: every pull request, after a merge"]
@@ -201,13 +209,17 @@ flowchart TD
     pr --> ci_test
 
     subgraph release ["Release: after a merge that changes monados/, Sunday 20:17, by hand"]
+        release_benchmarks["Run every benchmark<br/>not after a merge"]
         release_host["Use every host<br/>task test:host"]
         release_iso["Install from the ISO<br/>task test:iso<br/>task release:build"]
         release_publish["Publish the release<br/>task release:publish<br/>not after a merge"]
         release_slice["Test single slices<br/>task test:slice"]
     end
+    main --> release_benchmarks
+    release_benchmarks -->|"starts"| benchmarks
     main --> release_host
     main --> release_iso
+    release_benchmarks --> release_publish
     release_host --> release_publish
     release_iso --> release_publish
     release_slice --> release_publish
@@ -229,8 +241,8 @@ flowchart TD
 <!-- end of map: ci -->
 
 Every workflow but CI can also be started by hand, from the Actions tab; Benchmarks
-then asks which one to run. The times are those of Zurich. The tasks of the benchmarks and of the release are in
-`monados/`.
+then asks which one to run. The times are those of Zurich. The tasks of the
+benchmarks and of the release are in `monados/`.
 
 Both maps are drawn from the workflows and the Taskfiles. When `task check` says that
 one is not in line, run `task docs`. The few arrows that no file describes, such as
@@ -255,11 +267,11 @@ Every CI job runs one task, so you can reproduce it locally:
 | Test single slices, in the Release workflow | `task test:slice` in `monados/` | the message names the slice and what it lost. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
 | Use every host, in the Release workflow | `task test:host` in `monados/` | the message names the host and every check that failed. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
 | Install from the ISO, in the Release workflow | `task test:iso` in `monados/` | the last step in the log says where the installation stopped. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
-| Measure audio, in the Benchmarks workflow | `task bench:audio` in `monados/` | the message names the setting of `monados/modules/audio/` that lost its effect. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
-| Measure boot, in the Benchmarks workflow | `task bench:boot` in `monados/` | `monados/modules/boot/splash.nix` no longer brings the passphrase forward. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
-| Measure disks, in the Benchmarks workflow | `task bench:disks` in `monados/` | the message names what `monados/modules/disks/layout.nix` lost. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
-| Measure memory, in the Benchmarks workflow | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
-| Measure network, in the Benchmarks workflow | `task bench:network` in `monados/` | the message names the setting of `monados/modules/network/` that lost its effect. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
+| Measure audio, in the Release and Benchmarks workflows | `task bench:audio` in `monados/` | the message names the setting of `monados/modules/audio/` that lost its effect. It needs KVM and runs with each release, so the fix is a new pull request |
+| Measure boot, in the Release and Benchmarks workflows | `task bench:boot` in `monados/` | `monados/modules/boot/splash.nix` no longer brings the passphrase forward. It needs KVM and runs with each release, so the fix is a new pull request |
+| Measure disks, in the Release and Benchmarks workflows | `task bench:disks` in `monados/` | the message names what `monados/modules/disks/layout.nix` lost. It needs KVM and runs with each release, so the fix is a new pull request |
+| Measure memory, in the Release and Benchmarks workflows | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost. It needs KVM and runs with each release, so the fix is a new pull request |
+| Measure network, in the Release and Benchmarks workflows | `task bench:network` in `monados/` | the message names the setting of `monados/modules/network/` that lost its effect. It needs KVM and runs with each release, so the fix is a new pull request |
 
 When GitGuardian finds a secret, revoke it first: it is public from the moment
 it is pushed, and deleting it in a new commit does not hide it.

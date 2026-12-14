@@ -6,38 +6,15 @@ defaults:
   run:
     shell: bash
 jobs:
-  choose:
-    concurrency:
-      cancel-in-progress: false
-      group: ${{ github.workflow }}-${{ github.run_id }}
-    name: Choose the benchmarks
-    outputs:
-      benchmarks: ${{ steps.choose.outputs.benchmarks }}
-    runs-on: ubuntu-26.04
-    steps:
-      - name: Check out the repository with its whole history
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - env:
-          BEFORE: ${{ github.event.before }}
-          BENCHMARK: ${{ inputs.benchmark }}
-        id: choose
-        name: Choose the ones that the merge touches, or the one asked for
-        run: |
-          benchmarks=$(scripts/ci/benchmarks --only "${BENCHMARK}" --since "${BEFORE}")
-          printf 'benchmarks=%s\n' "${benchmarks}" | tee -a "${GITHUB_OUTPUT}"
-    timeout-minutes: 5
   measure:
     concurrency:
       cancel-in-progress: true
-      group: ${{ github.workflow }}-${{ github.ref }}-${{ matrix.benchmark }}
+      group: >-
+        ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{
+        inputs.benchmark }}
     env:
-      BENCHMARK: ${{ matrix.benchmark }}
-    if: needs.choose.outputs.benchmarks != '[]'
-    name: Measure ${{ matrix.benchmark }}
-    needs: choose
+      BENCHMARK: ${{ inputs.benchmark }}
+    name: Measure ${{ inputs.benchmark }}
     runs-on: ubuntu-26.04
     steps:
       - name: Check out the repository
@@ -62,31 +39,25 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           if-no-files-found: error
-          name: ${{ matrix.benchmark }}
+          name: ${{ inputs.benchmark }}
           path: |
-            monados/docs/benchmarks/results/${{ matrix.benchmark }}.jsonl
-            monados/docs/benchmarks/results/${{ matrix.benchmark }}.md
+            monados/docs/benchmarks/results/${{ inputs.benchmark }}.jsonl
+            monados/docs/benchmarks/results/${{ inputs.benchmark }}.md
           retention-days: 1
-    strategy:
-      fail-fast: false
-      matrix:
-        benchmark: ${{ fromJSON(needs.choose.outputs.benchmarks) }}
     timeout-minutes: 90
   propose:
     concurrency:
       cancel-in-progress: false
-      group: ${{ github.workflow }}-propose
+      group: benchmarks-propose
+      queue: max
+    continue-on-error: ${{ github.workflow != 'Benchmarks' }}
     environment:
       deployment: false
       name: monad-bench
     if: >-
-      !cancelled() && needs.choose.result == 'success' &&
-      needs.choose.outputs.benchmarks != '[]' && github.repository ==
-      'andreaaazo/monad' && github.ref == 'refs/heads/main'
-    name: Propose the result of ${{ matrix.benchmark }}
-    needs:
-      - choose
-      - measure
+      github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main'
+    name: Propose the result of ${{ inputs.benchmark }}
+    needs: measure
     runs-on: ubuntu-26.04
     steps:
       - name: Check out the latest main
@@ -97,40 +68,35 @@ jobs:
       - name: Open a pull request with the result, and wait until it is merged
         uses: ./.github/actions/propose-benchmark
         with:
-          benchmark: ${{ matrix.benchmark }}
+          benchmark: ${{ inputs.benchmark }}
           client-id: ${{ vars.BENCHMARK_APP_CLIENT_ID }}
           private-key: ${{ secrets.BENCHMARK_APP_PRIVATE_KEY }}
-    strategy:
-      fail-fast: false
-      matrix:
-        benchmark: ${{ fromJSON(needs.choose.outputs.benchmarks) }}
-      max-parallel: 1
     timeout-minutes: 10
 name: Benchmarks
 "on":
-  push:
-    branches:
-      - main
-    paths:
-      - .github/workflows/benchmarks.yml
-      - monados/**
-      - "!monados/**/*.md"
-      - "!monados/docs/benchmarks/results/**"
-  schedule:
-    - cron: 17 3 * * 1
-      timezone: Europe/Zurich
+  workflow_call:
+    inputs:
+      benchmark:
+        description: The benchmark to run
+        required: true
+        type: string
+    secrets:
+      BENCHMARK_APP_PRIVATE_KEY:
+        description: >-
+          Private key of monad-bench, which GitHub takes from the environment of
+          the same name
+        required: false
   workflow_dispatch:
     inputs:
       benchmark:
-        default: all
         description: The benchmark to run
         options:
-          - all
           - audio
           - boot
           - disks
           - memory
           - network
+        required: true
         type: choice
 permissions:
   contents: read
