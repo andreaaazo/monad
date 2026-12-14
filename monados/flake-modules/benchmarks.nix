@@ -11,7 +11,7 @@
         (pkgs.testers.runNixOSTest {
           imports = [ test ];
           _module.args = { inherit (config.flake.nixosModules) slices; };
-          extraPythonPackages = python: [ (python.callPackage ../docs/benchmarks { }) ];
+          extraPythonPackages = python: [ (python.callPackage ../benchmarks { }) ];
         }).driver;
     in
     {

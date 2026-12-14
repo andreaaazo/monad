@@ -113,8 +113,9 @@ no options, a JSON file has no types), its nearest rule applies.
   no `--impure`, no `builtins.getEnv`, `currentSystem` or `currentTime`, no
   fetcher without a hash, no channels, no `NIX_PATH`, no flake registry.
 - Deterministic: a generated file is byte-identical from one run to the next.
-  The one exception is `docs/benchmarks/results/`: a measure changes a little at
-  every run, so no check compares those files.
+  The one exception is the results of the benchmarks, in `benchmarks/results/` and
+  `docs/benchmarks/`: a measure changes a little at every run, so no check compares
+  those files.
 - Every failure is handled and reported. Scripts follow the strict template
   with sysexits codes, and every message says what failed and where.
 - Secure by default: least privilege, no secrets in the repo, the smallest
@@ -326,7 +327,8 @@ no options, a JSON file has no types), its nearest rule applies.
 | `roles/` | switches only: a role turns modules on | |
 | `hosts/<name>/` | the data of one machine: `host.nix` and `facter.json` | data, never a module |
 | `installer/` | the installer: its ISO in `iso/`, its program in `program/`, the test of both in `vm-test/` | does not import `core/` |
-| `docs/` | `default.nix` builds `options.md`; `benchmarks/` holds `history.py`, which writes the last result and the history of each benchmark in `benchmarks/results/` | `options.md` and `benchmarks/results/` are generated |
+| `docs/` | what a person reads: `options.md`, built by `default.nix`, and one page for each benchmark in `benchmarks/` | every page is generated |
+| `benchmarks/` | what the benchmarks share: `history.py`, which writes the page and the history of each one; the histories are in `results/` | `results/` is generated; the benchmark of a slice is in its own `benchmark/` |
 | `scripts/` | one Bash script per task, at the path of its name: `bench:audio` is `bench/audio` | bounded to `monados/` |
 | `tests/` | what the unit tests share: the example host, the functions that build a machine from it, and the tests of no single slice | the tests of a slice, of the contract, of the roles, of the ISO or of the installer are in its own `tests.nix` |
 
@@ -720,6 +722,7 @@ The folder is named `core/`, not `common/`: the user chose it.
   | `reference.nix` | the machine whose system is in the ISO; not a module of the ISO |
   | `reference.json` | its hardware, read like the `facter.json` of a host |
   | `session.nix` | `root`, logged in without a password |
+  | `squashfs.nix` | the workaround for the program that compresses the ISO |
 
 - One ISO installs every host, new or not, without a network (the user decided).
   It always installs the version it holds, even with a network, so what was tried
@@ -762,6 +765,19 @@ The folder is named `core/`, not `common/`: the user chose it.
   `syslinux` and Perl into the ISO, and the perlless profile refuses Perl. Without
   it the image has no partition table: QEMU starts it from USB anyway, a real
   firmware may not. A test checks it. It goes when `makeUsbBootable` works alone.
+- Workaround, by principle 8: `mksquashfs` 4.7.5 fails by chance when it looks for files
+  that are the same (`xz uncompress failed with error code 9`), which made 1 ISO in 5 red
+  in CI. `squashfs.nix` adds the two fixes of its author, which are in no release yet.
+  - Tried on 6000 small files with many copies and 16 MiB of memory: 13 runs of 40 failed
+    without the fixes, none of 40 with them.
+  - It is an overlay: `make-iso9660-image.nix` takes a `squashfs-tools` and ignores it
+    (tried), so an `override` has no effect. Only the ISO has it, not the machines.
+  - It stops by itself with 4.7.6, and `unique` leaves out a fix that nixpkgs adds first,
+    so an update never finds a patch that is already there. A note in the `README.md` of
+    the root says when to delete it.
+  - Rejected: `-no-duplicates`, the option of `mksquashfs` that avoids the fault. The ISO
+    would grow by up to 70 MiB (measured on the copies alone), and it has about 80 left.
+    Rejected: `-mem` and `-processors`, which make the fault rarer and do not remove it.
 - `services.lvm` stays on: its package has the rules `cryptsetup` waits for, and
   without them the format of the disks never ends (seen in a VM).
 - `root` has an empty password, and no service lets anyone in from the network.
@@ -776,28 +792,45 @@ The folder is named `core/`, not `common/`: the user chose it.
 
 ### The release of the ISO
 
-- `.github/workflows/release.yml` runs every test that starts a virtual machine, with
-  the tasks of monados: after each merge that changes `monados/`, on Sunday evening
-  for the updates of Renovate, and by hand on any branch. A change to the
-  documentation, to a `tests.nix` or to the result of a benchmark does not start it.
-  It is not in `Gate`: a pull request is merged long before it ends.
-- On Sunday evening, or started by hand on `main`, it also publishes the ISO as a
-  release of GitHub, and only when all of them passed (the user decided). After
-  a merge it only tests: there would be many ISOs almost the same.
-- One Release at a time for each branch (the user decided). The one of Sunday, or
-  started by hand, stops the tests of a merge that still run, because it repeats
-  them on a commit at least as new. A merge never stops a release: its tests wait for
-  the end, and of several merges only the last one is tested.
-- One job for each kind of test, all at once: the name of the red one says what is
-  broken. They can only read. The one that publishes waits for all three and for the
-  benchmarks, and can write; it gets the files from the job of the ISO, as an artifact
-  of one day.
-- A release is published only when the five benchmarks are green on its commit too
-  (the user decided), so what reaches the machines is what was measured, dependencies
-  included. `release.yml` calls `benchmarks.yml` once for each benchmark and waits for
-  all of them. The price: a benchmark that is red by chance keeps every update back,
-  security fixes included, until "Re-run failed jobs". A "Propose" job that fails does
-  not (`continue-on-error`): the result is only missing from the page.
+- Tested once, then published (the user decided), as NixOS does with its channels.
+  `.github/workflows/monados.yml`, named monadOS, tests every commit that reaches `main`
+  and keeps its ISO. `.github/workflows/monados-release.yml`, named monadOS Release, runs
+  no test: on Sunday evening, or by hand, it publishes a commit that is already green,
+  with the very ISO that was installed in the test. The same commit holds the same
+  versions, so a second test would only add the chance of a red by accident.
+- Rejected: the jobs of monadOS Release inside monadOS. One workflow would do two things,
+  with some jobs skipped at every run, and a release would wait in line with the tests of
+  the merges, which can take its place.
+- monadOS has one job for each kind of test, all at once: the name of the red one says
+  what is broken. They are "VM (slices)", "VM (hosts)", "ISO" and the five benchmarks,
+  and they can only read. It is never started by hand (the user decided): "Re-run failed
+  jobs" repeats a red one.
+- "monadOS Gate" is green only when all the others are (the user decided), as `Gate` does
+  for CI: one name says that a commit can be published. It has a name of its own, because
+  GitHub knows a required check by its name only. It stops no merge: a pull request is
+  merged long before monadOS ends.
+- It runs after every merge, whatever changed (the user decided): no list of what can
+  break a machine to keep right. The runners are free for a public repository. The one
+  exception is a merge that changes only `docs/benchmarks/` and `benchmarks/results/`
+  (the user decided): CI writes those files and no machine reads them. Without it the
+  merge of a result would measure again and propose another one, without end.
+- A run that started always ends, and of the merges that come meanwhile only the last
+  one waits (the user decided): the changes of the others are in it. If a merge stopped
+  the run before, many merges in a row would leave no commit green. The price: the last
+  merge can wait for the whole run before its own, about 45 minutes.
+- The job of the ISO keeps the files of the release for 14 days: two Sundays, so a
+  release that failed can be started again.
+- `scripts/release/choose` gives monadOS Release the last commit of `main` where both CI
+  and monadOS are green, and the run that has its ISO. It is not always the last commit
+  of `main`: one that is red, still runs or was not tested does not keep back the one
+  before. When `stable` is already there, the rest is skipped and nothing fails. When no
+  commit is green, it fails.
+- A merge during a release changes nothing: the commit is already chosen. One release at
+  a time.
+- The five benchmarks are part of the green (the user decided), so what reaches the
+  machines is what was measured, dependencies included. The price: a benchmark that is
+  red by chance keeps its commit back, security fixes included, until "Re-run failed
+  jobs" or the next green commit.
 - The job of `test:host` raises the limit of open files first. `virtiofsd` shows the
   store to the machine that installs the host, and keeps every file it has read open:
   nixpkgs alone has 96000, and a runner of GitHub allows 65536. `test:host` refuses a
@@ -807,28 +840,26 @@ The folder is named `core/`, not `common/`: the user chose it.
   a file of a release. The ISO has about 80 MiB left.
 - `task release:publish` checks the files against their checksum and the commit,
   then creates the release with the `gh` of the pinned nixpkgs. The tag and the ISO
-  are named after the date and the commit: `monados-20261214.5127031a2b3c`. A week
-  without a commit gives the same name, so it publishes nothing and does not fail.
+  are named after the date and the commit: `monados-20261214.5127031a2b3c`. A commit
+  that is already published is left as it is, and does not fail.
 - Last, it moves the branch `stable` to that commit, through the API of GitHub and
   without forcing: an older commit is refused, and the task fails. A second attempt
   moves it when the first one stopped after the release.
-- Only Release can create or move `stable`, and not the owner either (the user
+- Only monadOS Release can create or move `stable`, and not the owner either (the user
   decided). The job that publishes acts as `monad-release`, a GitHub App of its own
   that can write contents and nothing else. Two rulesets of the repository:
   - `stable-branch-release` forbids everybody to create or update the branch, except
     `monad-release`, "Exempt" in its bypass list;
   - `stable-branch` has an empty bypass list, so it holds for `monad-release` too: the
     branch is never deleted or moved back, its commits are signed and in a line, and
-    `Gate`, the three long tests and the five benchmarks are green on them. So GitHub
-    refuses a commit that failed one, even if `release.yml` had a mistake (the user
-    decided).
+    `Gate` and `monadOS Gate` are green on them. So GitHub refuses a commit that failed a
+    test or a benchmark, even if `choose` had a mistake (the user decided).
 
-  The second one knows each check by its name, such as
-  `Run every benchmark (audio) / Measure audio`. After a new benchmark, or another
-  name for a job of `release.yml`, the user changes the ruleset too: until then
-  `stable` does not move, or the new benchmark does not stop it. A benchmark is
-  named there on its own, because a job that is skipped counts as green, and after a
-  merge `Run every benchmark` is skipped.
+  The second one names the two gates and not each test, so a new benchmark or another name
+  for a job changes nothing on GitHub. A new job of `monados.yml` goes in the `needs` of
+  `monadOS Gate`. If it is forgotten there, `choose` still sees it, because it wants the
+  whole run green. A job that is skipped counts as green for a ruleset, and as red for the
+  gate.
 
   The rules of `main` cannot be copied: a pull request would put on `stable` a commit
   that nobody tested, because the merge is a squash, and GitGuardian checks pull
@@ -847,11 +878,13 @@ The folder is named `core/`, not `common/`: the user chose it.
 
 ### Open points
 
-- The Release workflow has not published anything yet, so `stable` does not exist, and
-  until it does `nh os switch` fails on a machine. Not verified: that the benchmarks it
-  calls can read the key of `monad-bench`, and that GitHub lets `monad-release` create
-  `stable` and move it. For a release it refuses a commit whose workflows differ from
-  those of `main`, which happens when they change during the test: run it again.
+- monadOS Release has not published anything yet, so `stable` does not exist, and
+  until it does `nh os switch` fails on a machine. Not verified: that GitHub lets
+  `monad-release` create `stable` and move it, and that `stable-branch` names
+  `monadOS Gate`.
+- GitHub refuses to release a commit whose workflows differ from those of `main`. It
+  happens when the last green commit is older than a change to a workflow that is red or
+  still runs: wait for its green, then start monadOS Release by hand.
 - `monad-release`, its environment and the two rulesets of `stable` were made by hand on
   GitHub, by the user: no file of the repository holds them.
 - GitHub promises 14 GB of disk to a runner
@@ -953,8 +986,8 @@ The folder is named `core/`, not `common/`: the user chose it.
 - CI runs `check`, `lint:commits`, `lock:check` and `test:unit` on a pull request, the
   four tasks of `verify`, from the root. The long ones of monados have a workflow of
   their own, which runs in `monados/`: each `bench:<name>`; `test:slice`,
-  `test:host` and `test:iso`, then `release:build` and `release:publish`, in the
-  Release workflow.
+  `test:host`, `test:iso` and `release:build` in monadOS, then `release:publish` in
+  monadOS Release.
 - The path of a script follows the name of its task: `test:host` is
   `scripts/test/host`, `flake:check` is `scripts/flake/check`. When a script both
   writes and checks, `x:check` is `scripts/x --check`. A task that runs others has
@@ -1095,7 +1128,7 @@ The folder is named `core/`, not `common/`: the user chose it.
    - nix-unit has no `--no-update-lock-file`, and needs none: with `--flake`
      it refuses a stale lock and never writes it.
    - The history of the benchmarks is in Python, so its tests are too:
-     `docs/benchmarks/test_history.py`, which `scripts/test/unit` runs first, with
+     `benchmarks/test_history.py`, which `scripts/test/unit` runs first, with
      the Python of the pinned nixpkgs.
    - The installer is in Go, with its tests next to its code.
      `scripts/test/unit` builds the package of the ISO, whose build runs them.
@@ -1114,8 +1147,8 @@ The folder is named `core/`, not `common/`: the user chose it.
    than 20 seconds. What only a build sees (`system.checks`, such as the time
    zone) is not covered. Done.
 4. Build. Planned.
-5. VM tests, in three kinds, each in a job of its own of the Release workflow (the
-   user decided). `test:slice` has passed in CI; the other two not yet.
+5. VM tests, in three kinds, each in a job of its own of the monadOS workflow (the
+   user decided). All three have passed in CI.
 
    | Task | What it tests | Where it is |
    | --- | --- | --- |
@@ -1153,15 +1186,15 @@ The folder is named `core/`, not `common/`: the user chose it.
 
   | Workflow | When | What it stops when it is red |
   | --- | --- | --- |
-  | CI | every pull request | the merge into `main` |
-  | Release | after a merge that changes `monados/`, on Sunday evening, and by hand | `stable`, which stays on the release before |
-  | Benchmarks | inside Release, all five, but not after a merge; by hand, one | `stable`, when Release runs them |
+  | CI | every pull request, and after every merge | the merge into `main`, and `stable` |
+  | monadOS | after every merge | `stable`, which moves to the last green commit |
+  | monadOS Release | on Sunday evening, and by hand | nothing: it publishes, and `stable` stays where it is |
 
 - In a pull request a new push stops the CI of the one before. On `main` each commit has
   a CI of its own, which nothing stops (the user decided): `stable` wants `Gate` green
   on the very commit that is released, and not on the last one.
-- One rule says where a test goes: without a virtual machine in CI, with one in the
-  Release workflow (the user decided). nixpkgs does the same: its pull requests run no
+- One rule says where a test goes: without a virtual machine in CI, with one in
+  monadOS (the user decided). nixpkgs does the same: its pull requests run no
   test of NixOS, and `nixos-unstable` moves only after them. The price: a fault that
   only a virtual machine shows can enter `main`. It is seen after the merge, and
   `stable` does not move.
@@ -1172,8 +1205,8 @@ The folder is named `core/`, not `common/`: the user chose it.
   tool or of an action. It does not wait for nixpkgs, because `nixos-unstable` is
   already tested. Then `stable` takes all of it at the next release, so within a
   week.
-- A fix that cannot wait: merge it, then start the Release workflow by hand on
-  `main`.
+- A fix that cannot wait: merge it, wait until monadOS is green, then start monadOS
+  Release by hand.
 - `test:host` builds and starts every host of `hosts/`, so `stable` moves only to a
   commit where they all work. What no test does is the update itself, from the
   release before to the new one.
@@ -1194,17 +1227,20 @@ The folder is named `core/`, not `common/`: the user chose it.
   decided): the Wi-Fi is a part of `network`.
 - Each benchmark is apart from the others (the user decided): its NixOS test
   in `modules/<slice>/benchmark/`, its script `scripts/bench/<name>`, its task
-  `bench:<name>`, its result `docs/benchmarks/results/<name>.md`, its history
-  `docs/benchmarks/results/<name>.jsonl`, its job and its pull request. `task bench`
+  `bench:<name>`, its page `docs/benchmarks/<name>.md`, its history
+  `benchmarks/results/<name>.jsonl`, its job and its pull request. `task bench`
   runs them all, in more than an hour. A new one adds its line to
-  `flake-modules/benchmarks.nix`, to `bench`, to the list of `release.yml` and to the
-  choice of `benchmarks.yml`, and an empty history; the user adds its check to the
-  ruleset `stable-branch` (see The release of the ISO). They share
-  `docs/benchmarks/history.py` (see History) and the workflow,
-  `.github/workflows/benchmarks.yml`.
-- `docs/benchmarks/results/` holds only generated files, apart from the code that
-  writes them (the user decided). They are not in the folder of the slice: Release
-  starts when that folder changes, so each result would start the long tests again.
+  `flake-modules/benchmarks.nix`, to `bench` and to the list of
+  `.github/workflows/monados.yml`, and an empty history. They share
+  `benchmarks/history.py` (see History) and the workflow,
+  `.github/workflows/monados-benchmarks.yml`.
+- `docs/benchmarks/` holds only the pages, so who opens it sees what there is to read
+  (the user decided). The code and the histories are in `benchmarks/`, as `tests/` holds
+  what the tests share; disko keeps its `docs/` the same way. `benchmarks/results/` holds
+  only generated files. They are not in the folder of the slice, which a person writes.
+- The page and the history are in two folders, so the artifact that carries them from
+  one job to the other starts from the folder they share, `monados/`: the job that
+  proposes unpacks it there.
 - The script builds the driver of the test and runs it without a window,
   outside the Nix build: as a derivation, a second run would only return the
   stored result. Nothing is measured without KVM, so it stops when `/dev/kvm`
@@ -1227,35 +1263,41 @@ The folder is named `core/`, not `common/`: the user chose it.
 - The driver checks the types of the script with ty, but only when it is built,
   so after the merge. `task check` finds a syntax error, an unknown name or a
   missing type, and not a method that does not exist.
-- CI: the benchmarks run only with a release, all five, or by hand, one (the user
-  decided). A result depends on the kernel and on the packages as much as on the
-  slice, so it is measured on the commit that is published. The price: a change that
-  makes a result worse is seen with the release, and not after its merge. By hand it
-  runs on any branch, to know before the merge.
-- `.github/workflows/benchmarks.yml` measures one benchmark, with `task bench:<name>`
-  in `monados/`, and then proposes its result. It shows the table in the summary of
-  the run. Release calls it five times at once: one that fails does not stop the
-  others, whose results are still good. Started again by hand on the same branch, it
-  stops the run before only for the same benchmark.
-- CI keeps `docs/benchmarks/results/` up to date (the user decided): when a
-  benchmark on `main` is within its limits, its "Propose" job opens a pull request
-  with the new page and history, which merges by itself once `Gate` passes. Out of the limits the run fails, and both files keep the last
-  good result. The pull request changes only those two, which start no benchmark.
-- A result is proposed as soon as its measure ends, and not when all of them have (the
-  user decided).
+- CI: the five benchmarks run after every merge, all at once, and never by hand (the user
+  decided). A result depends on the kernel and on the packages as much as on the slice,
+  so it is measured on each commit that can be published. The price: a change that makes
+  a result worse is seen after its merge.
+- `.github/workflows/monados-benchmarks.yml`, named monadOS Benchmarks, measures one
+  benchmark, with `task bench:<name>` in `monados/`, shows the table in the summary of the
+  run, and then proposes its result. monadOS calls it once for each: one that fails does
+  not stop the others, whose results are still good (the user decided).
+- Rejected: monadOS Benchmarks with a start of its own after a merge. Of several merges
+  each of the two workflows would test other commits, and only one that is green in both
+  can be published. Rejected: the same two jobs inside `monados.yml`: a job cannot wait
+  for one element of a matrix only, so every result would wait for the longest benchmark.
+- CI keeps the pages and the histories up to date (the user decided): when a benchmark is
+  within its limits, its "Propose the result" job opens a pull request with the new page
+  and history, which merges by itself once `Gate` passes. Out of the limits the run
+  fails, and both files keep the last good result. The pull request changes only those
+  two, which do not start monadOS.
+- A result is proposed as soon as its measure ends, and not when all of them have, nor
+  with the release (the user decided): monadOS Release only publishes. The pages of
+  `stable` are older than its commit, because the numbers of a commit can only enter a
+  later one.
+- A proposal that fails does not make monadOS red (`continue-on-error`): the result is
+  only missing from the page.
 - `main-branch` wants a pull request up to date with `main`, and the auto-merge of
   GitHub does not update it: of two open together, the second one stays behind. So
-  the "Propose" jobs are in one concurrency group, also those of two runs: one that
-  comes while another is open waits until that is merged, under 2 minutes in the two
-  seen. `queue: max` makes them wait in line: without it GitHub keeps one job waiting
-  for each group, and cancels it when another comes. `actionlint` does not know that
-  key yet, so its configuration leaves it out for this file; it goes when a new
-  version knows it.
+  the jobs that propose are in one concurrency group: one that comes while another is
+  open waits until that is merged, under 2 minutes in the two seen. `queue: max` makes
+  them wait in line: without it GitHub keeps one job waiting for each group, and cancels
+  it when another comes. `actionlint` does not know that key yet, so its configuration
+  leaves it out for this file; it goes when a new version knows it.
   When something else is merged meanwhile, the job updates the branch of its pull
   request, and `Gate` runs again. A result that is not merged within 8 minutes lets
   the next one go, and waits for "Update branch" or for the next run. It happens when
   the workflows changed meanwhile, because `monad-bench` may not write them.
-- A benchmark that failed has no result, so its "Propose" job is skipped.
+- A benchmark that failed has no result, so its proposal is skipped.
 - The pull request is opened by `monad-bench`, a GitHub App of its own (the user
   decided): `monad-deps` is for the dependencies only, and its key can also
   change the workflows. `monad-bench` can write contents and pull requests, and
@@ -1356,8 +1398,7 @@ The folder is named `core/`, not `common/`: the user chose it.
 - When the settings and the kernel changed together, the entry shows both: the
   benchmark cannot tell which one moved a result.
 - `history.py` is a Python package that `flake-modules/benchmarks.nix` gives to
-  the driver with `extraPythonPackages`, so ty checks its use too. It is in
-  `docs/`, next to what it generates, as the generator of `options.md`.
+  the driver with `extraPythonPackages`, so ty checks its use too.
 - The script gives it the commit with `BENCHMARK_COMMIT`, from `git describe`:
   through `path:` the flake has none. A `-dirty` one is a run on changes not
   committed: do not commit its entry, CI writes its own after the merge.
@@ -1655,7 +1696,7 @@ hash of the password by hand. Same files, same checks.
 ### The disks slice
 
 - Every value of the layout is the user's, chosen by benchmark, and never
-  changes without the user. `docs/benchmarks/results/disks.md` has the last measure. Every percentage below is against the default
+  changes without the user. `docs/benchmarks/disks.md` has the last measure. Every percentage below is against the default
   of disko (AES with 512-byte sectors, dm-crypt queues on, crc32c,
   `relatime`, no compression, no TRIM).
 
@@ -2116,7 +2157,7 @@ hash of the password by hand. Same files, same checks.
   - `MaximumPeriodicScanInterval = 60`: after a lost network iwd looks for it
     at 10, 20, 40… seconds, up to 300. Measured in the VM with the network back
     right after a scan, 350 seconds later: 290 seconds to reconnect with the
-    default, 59 with 60. `docs/benchmarks/results/network.md` has the last measure. No
+    default, 59 with 60. `docs/benchmarks/network.md` has the last measure. No
     gain was measured after a short absence. Less than 60 gains little: after
     a failed connection iwd ignores that access point for 60 seconds
     (`InitialTimeout`), and each scan takes about 4 seconds of a radio often
@@ -2716,7 +2757,7 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 - `memoryPercent = 100` instead of 50, the default of NixOS: it is how much data
   zram accepts, before the compression. In a VM with 2 GiB of RAM a program with
   2560 MiB of data that shrink to a third is killed at 50 and runs at 100.
-- What it gains is in `docs/benchmarks/results/memory.md`: such a program writes a
+- What it gains is in `docs/benchmarks/memory.md`: such a program writes a
   few MiB to the swap disk instead of more than 1200, and runs without a swap
   disk, where it was killed. With data that do not shrink, such as films or encrypted
   files, zswap changes little and zram does not save the program.
@@ -2915,7 +2956,7 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 | The stable channel of NixOS | older programs; for a server |
 | Renovate on `stable` | it would skip the slow tests |
 | A pull request from `main` to `stable` | the merge is a squash, so `stable` would hold another commit than the one tested and in the ISO, and the two branches would part |
-| `stable` as the default branch | the rules of `main` follow the default branch, and so do the schedules of Renovate and Release |
+| `stable` as the default branch | the rules of `main` follow the default branch, and so do the schedules of Renovate and monadOS Release |
 | A `develop` branch, or channels such as `rc` and `edge` | one more step without one more test; for a team, or for many users |
 | The merge queue of GitHub | only for organizations |
 | `system.autoUpgrade` | updates go through Renovate and a pull request; for a server nobody looks after |
@@ -2924,7 +2965,9 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 | The user in `trusted-users` | it is the same as giving root |
 | Folders to group the slices in `modules/` | not needed with fifteen slices |
 | A man page on the machines | brings the documentation of other packages, or extra machinery; not needed now |
-| The docs generator outside `docs/` | the convention keeps it next to what it generates |
+| `docs/default.nix` outside `docs/` | one small file: it would need a folder of its own, or logic in the composition root |
+| The histories of the benchmarks in `docs/benchmarks/` | that folder shows only what there is to read (the user decided) |
+| One page for all the benchmarks | each one has its own pull request, and they would conflict on the same file |
 | `install.json` for the facts of the installation | it splits the choices across two files; the user wants every choice in `host.nix` |
 | The installer patching the text of `host.nix`, or writing Nix from Bash | fragile; it rewrites the whole file from its value through `lib.generators.toPretty` and nixfmt |
 | Install-time settings such as `hibernation` in a separate file | it splits the choices; the description of the option warns instead |

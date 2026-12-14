@@ -2,18 +2,35 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ nixosSystem, ... }: {
-  testStartsFromAUsbStick = {
+{ lib, nixosSystem, ... }:
+let
+  iso = nixosSystem {
+    modules = [
+      ./.
+      {
+        _file = toString ./tests.nix;
+        nixpkgs.hostPlatform = "x86_64-linux";
+      }
+    ];
+  };
+in
+{
+  testIsCompressedWithoutTheRacesOfMksquashfs = {
     expr =
-      (nixosSystem {
-        modules = [
-          ./.
-          {
-            _file = toString ./tests.nix;
-            nixpkgs.hostPlatform = "x86_64-linux";
-          }
-        ];
-      }).config.system.build.image.usbBootable;
+      let
+        inherit (iso.pkgs.squashfs-tools) patches version;
+        names = map (patch: patch.name) patches;
+      in
+      lib.versionAtLeast version "4.7.6"
+      || lib.all (fix: lib.elem "${fix}.patch" names) [
+        "58f659e105c6f42343805b9204ecd6657c482dc2"
+        "c96f0ecd47aabedd489dc0f8241894c8d068ce4f"
+      ];
+    expected = true;
+  };
+
+  testStartsFromAUsbStick = {
+    expr = iso.config.system.build.image.usbBootable;
     expected = true;
   };
 }

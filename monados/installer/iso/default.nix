@@ -12,5 +12,6 @@
     ./program.nix
     ./recovery.nix
     ./session.nix
+    ./squashfs.nix
   ];
 }

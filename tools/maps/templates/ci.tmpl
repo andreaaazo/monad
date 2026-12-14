@@ -14,12 +14,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- end }}
 {{- define "when" }}
 {{-   if has . "pull_request" }}every pull request, {{ end }}
-{{-   if has . "push" }}after a merge{{ if has .push "paths" }} that changes
-{{-     range .push.paths }}
-{{-       if not (regexp.Match `^(!|\.github/)` .) }} {{ strings.TrimSuffix "**" . }}{{ end }}
-{{-     end }}
+{{-   if has . "push" }}after a merge{{ if has .push "paths-ignore" }} of more than
+{{-     range $i, $path := index .push "paths-ignore" }}{{ if $i }} and{{ end }} {{ strings.TrimSuffix "**" $path }}{{ end }}
 {{-   end }}, {{ end }}
 {{-   if has . "schedule" }}{{ range .schedule }}{{ template "time" . }}, {{ end }}{{ end }}
+{{-   if has . "workflow_call" }}started by another workflow, {{ end }}
 {{-   if has . "workflow_dispatch" }}by hand{{ end }}
 {{- end }}
 {{- define "tasks" }}
@@ -32,7 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- define "job" }}
 {{-   $file := printf "%s.yml" (index . 0) }}
 {{-   test.Assert (printf "%s has no job: %s" $file (index . 1)) (has (ds "workflows" $file).jobs (index . 1)) }}
-{{-   index . 0 }}_{{ index . 1 }}
+{{-   index . 0 | strings.ReplaceAll "-" "_" }}_{{ index . 1 }}
 {{- end -}}
 flowchart TD
 {{- range $file := ds "workflows" }}
@@ -40,7 +39,7 @@ flowchart TD
 {{-   $id := strings.TrimSuffix ".yml" $file | strings.ReplaceAll "-" "_" }}
     subgraph {{ $id }} ["{{ $workflow.name }}: {{ tmpl.Exec "when" $workflow.on | strings.TrimSuffix ", " }}"]
 {{-   range $name, $job := $workflow.jobs }}
-        {{ $id }}_{{ $name }}["{{ regexp.Replace `\$\{\{ inputs\.(\w+) \}\}` "the $1" $job.name }}{{ if has $job "steps" }}{{ template "tasks" $job }}{{ end }}{{ if has $job "if" }}{{ if strings.Contains "github.event_name != 'push'" $job.if }}<br/>not after a merge{{ end }}{{ end }}"]
+        {{ $id }}_{{ $name }}["{{ $job.name }}{{ if has $job "steps" }}{{ template "tasks" $job }}{{ end }}"]
 {{-   end }}
     end
 {{-   range $name, $job := $workflow.jobs }}
@@ -61,7 +60,8 @@ flowchart TD
     you(["You"]) --> pr["Pull request"]
     {{ template "job" (coll.Slice "renovate" "renovate") }} -->|"new versions"| pr
     {{ template "job" (coll.Slice "ci" "gate") }} -->|"all passed"| main[("main")]
-    {{ template "job" (coll.Slice "release" "publish") }} --> iso[("Release of the ISO")]
-    {{ template "job" (coll.Slice "release" "publish") }} -->|"moves it forward"| stable[("stable")]
+    {{ template "job" (coll.Slice "monados-release" "publish") }} --> iso[("Release of the ISO")]
+    {{ template "job" (coll.Slice "monados-release" "publish") }} -->|"moves it forward"| stable[("stable")]
     stable --> machines["Your machines<br/>nh os switch --ask"]
-    {{ template "job" (coll.Slice "benchmarks" "propose") }} -->|"new result"| pr
+    {{ template "job" (coll.Slice "monados" "gate") }} -->|"the last green commit"| {{ template "job" (coll.Slice "monados-release" "choose") }}
+    {{ template "job" (coll.Slice "monados-benchmarks" "propose") }} -->|"new result"| pr

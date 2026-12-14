@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'choose: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'choose: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly CHANNEL=stable
+readonly RUNS=50
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help]
+
+Print the last commit of main that can be released, and the run that tested it:
+
+  commit=<commit>
+  run=<number of the run of the monadOS workflow>
+
+It is the last one where both the CI and the monadOS workflow passed, among their
+last ${RUNS} runs. Print nothing when ${CHANNEL} is already on it.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is 69 when no commit passed both.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+green() {
+  local -r workflow=${1}
+
+  "${gh_bin}" run list --branch main --jq '.[] | "\(.headSha) \(.databaseId)"' \
+    --json databaseId,headSha --limit "${RUNS}" --status success --workflow "${workflow}"
+}
+
+parse_arguments() {
+  if (($# == 0)); then
+    return
+  fi
+
+  case ${1} in
+    -h | --help)
+      usage
+      exit 0
+      ;;
+
+    *)
+      usage_error "unexpected argument: ${1}"
+      ;;
+  esac
+}
+
+main() {
+  parse_arguments "$@"
+
+  local gh_bin
+  gh_bin=$(type -P gh) || die "${EX_UNAVAILABLE}" 'gh executable not found in PATH'
+  readonly gh_bin
+
+  local checked tested released
+  checked=$(green ci.yml)
+  tested=$(green monados.yml)
+  released=$("${gh_bin}" api --jq ".[] | select(.ref == \"refs/heads/${CHANNEL}\").object.sha" \
+    "repos/{owner}/{repo}/git/matching-refs/heads/${CHANNEL}")
+  readonly checked tested released
+
+  local commit run
+  while read -r commit run; do
+    if [[ -n ${commit} && $'\n'${checked} == *$'\n'"${commit} "* ]]; then
+      if [[ ${commit} == "${released}" ]]; then
+        printf '%s is already on the last green commit: %s\n' "${CHANNEL}" "${commit}" >&2
+      else
+        printf 'commit=%s\nrun=%s\n' "${commit}" "${run}"
+      fi
+      return
+    fi
+  done <<<"${tested}"
+
+  die "${EX_UNAVAILABLE}" 'no commit of main passed both CI and monadOS: see which one is red, then run it again or fix it'
+}
+
+main "$@"

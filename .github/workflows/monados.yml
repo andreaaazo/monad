@@ -1,0 +1,115 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+concurrency:
+  cancel-in-progress: false
+  group: ${{ github.workflow }}
+defaults:
+  run:
+    shell: bash
+jobs:
+  benchmark:
+    name: Benchmark
+    secrets:
+      BENCHMARK_APP_PRIVATE_KEY: ${{ secrets.BENCHMARK_APP_PRIVATE_KEY }}
+    strategy:
+      fail-fast: false
+      matrix:
+        benchmark:
+          - audio
+          - boot
+          - disks
+          - memory
+          - network
+    uses: ./.github/workflows/monados-benchmarks.yml
+    with:
+      benchmark: ${{ matrix.benchmark }}
+  gate:
+    if: ${{ always() }}
+    name: monadOS Gate
+    needs:
+      - benchmark
+      - hosts
+      - iso
+      - slices
+    runs-on: ubuntu-26.04
+    steps:
+      - if: >-
+          ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+          || contains(needs.*.result, 'skipped') }}
+        name: Fail unless every job succeeded
+        run: exit 1
+    timeout-minutes: 5
+  hosts:
+    name: VM (hosts)
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned tools and nix
+        uses: ./.github/actions/setup
+        with:
+          kvm: true
+      - name: Install every host in a virtual machine and use it
+        run: |
+          sudo prlimit --pid "$$" --nofile=524288
+          task test:host
+        working-directory: monados
+    timeout-minutes: 60
+  iso:
+    name: ISO
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned tools and nix
+        uses: ./.github/actions/setup
+        with:
+          kvm: true
+      - name: Install a host from the ISO in a virtual machine
+        run: task test:iso
+        working-directory: monados
+      - name: Build the files of the release
+        run: task release:build -- "${RUNNER_TEMP}/iso"
+        working-directory: monados
+      - name: Keep the ISO for the release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          compression-level: 0
+          if-no-files-found: error
+          name: iso
+          path: ${{ runner.temp }}/iso
+          retention-days: 14
+    timeout-minutes: 120
+  slices:
+    name: VM (slices)
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned tools and nix
+        uses: ./.github/actions/setup
+        with:
+          kvm: true
+      - name: Test single slices in virtual machines
+        run: task test:slice
+        working-directory: monados
+    timeout-minutes: 30
+name: monadOS
+"on":
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - monados/benchmarks/results/**
+      - monados/docs/benchmarks/**
+permissions:
+  contents: read
+...
