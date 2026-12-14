@@ -1,22 +1,63 @@
 # Network benchmark
 
-Written by `task bench:network`. Two simulated radios (`mac80211_hwsim`)
-in a virtual machine: the waits are those of the kernel and of iwd, the
-speed and the range of a real card are not measured. The power saving is on
-from the start, as the kernel asks of a real card; whether that card then
-sleeps is up to its driver.
+Written by `task bench:network`, in virtual machines without the Internet.
+
+By cable, a machine of the same test answers as the Internet: the resolver, the
+clocks and a server. The names cross a line with 20 ms of delay, and the far
+server is behind one with 500 Mbit/s and 100 ms.
+
+By Wi-Fi the radios are simulated (`mac80211_hwsim`): the waits are those of the
+kernel and of iwd, the speed and the range of a real card are not measured. The
+power saving is on from the start, as the kernel asks of a real card; whether
+that card then sleeps is up to its driver. The uploads cross the radio and then
+a simulated line. The lossy one has 100 Mbit/s, 20 ms of delay and loses 5
+packets of 1000; the slow one has 20 Mbit/s, 10 ms of delay and a router that
+queues 1000 packets.
+
+## Cable
+
+| Measure | NixOS default | monados |
+| --- | --- | --- |
+| Name looked up after 20 s of silence, median | 37 ms | 80 ms |
+| Name looked up right after another, median | 22 ms | 23 ms |
+| Clock one hour ahead, right after, median | 0.33 s | 5.21 s |
+| False clock on the network refused | no | yes |
+| Upload to a far server, median | 96 Mbit/s | 287 Mbit/s |
+
+## Wi-Fi
+
+### Speed
 
 | Measure | NixOS default | `saving` | `fast` |
 | --- | --- | --- | --- |
-| Wait of a packet, median | 51.6 ms | 48.7 ms | 0.2 ms |
-| Wait of a packet, 95 of 100 under | 96.1 ms | 96.2 ms | 0.2 ms |
+| Wait of a packet, median | 52 ms | 53 ms | 0.17 ms |
+| Wait of a packet, 95 of 100 under | 99 ms | 99 ms | 0.21 ms |
+| Wait of a packet during an upload on the slow line, median | 412 ms | 39 ms | 39 ms |
+| Upload on the lossy line | 8.62 Mbit/s | 75 Mbit/s | 71 Mbit/s |
+| From connecting to an address, median | 153 ms | 154 ms | 147 ms |
+
+### Losing the network
+
+| Measure | NixOS default | `saving` | `fast` |
+| --- | --- | --- | --- |
+| Network away for a minute, found again after | 28 s | 29 s | 28 s |
 | Lost network found again, worst case | 307 s | 307 s | 67 s |
-| From connecting to an address, median | 119 ms | 136 ms | 137 ms |
+| Silence while moving to another access point, median | 256 ms | 259 ms | 143 ms |
+
+### Privacy
+
+| Measure | NixOS default | `saving` | `fast` |
+| --- | --- | --- | --- |
 | Host name hidden from the network | no | yes | yes |
 | Real MAC hidden from the network | no | yes | yes |
+| Names looked up hidden from the network | no | yes | yes |
+| Another MAC on another network | no | yes | yes |
+| Another DHCPv6 identifier on another network | no | yes | yes |
+| Another IPv6 link-local address on another network | no | no | no |
 
-Samples: 100 packets, 20 connections, 1 lost network.
-Versions: Linux 6.18.67, NixOS 27.05.20261209.a349d4b, iwd 3.12.
+Samples by cable: 5 silences, 10 names in a row, 3 clocks, 3 uploads, 1 false clock.
+Samples by Wi-Fi: 100 packets, 40 during an upload, 20 connections, 3 moves, 1 of everything else.
+Versions: Linux 6.18.67, NixOS 27.05.20261209.a349d4b, iwd 3.12, chrony 4.9.
 
 ## History
 
@@ -24,6 +65,32 @@ An entry is added when a setting or the list of the measures changes, or when a
 result that does not depend on the speed of the machine moves by at least 10%.
 The other results are compared only with those of the same processor, through
 their difference from the default of the same run, shown in brackets.
+
+### 2026-12-14, `dca72a4411ff`
+
+Measured on `AMD EPYC 7763 64-Core Processor` and not on `not recorded`: the speeds are not compared.
+
+Versions:
+
+- chrony set to `4.9`
+
+New measures:
+
+- Cable: Name looked up after 20 s of silence, median
+- Cable: Name looked up right after another, median
+- Cable: Clock one hour ahead, right after, median
+- Cable: False clock on the network refused
+- Cable: Upload to a far server, median
+- Speed: Wait of a packet during an upload on the slow line, median
+- Speed: Upload on the lossy line
+- Losing the network: Network away for a minute, found again after
+- Losing the network: Silence while moving to another access point, median
+- Privacy: Names looked up hidden from the network
+- Privacy: Another MAC on another network
+- Privacy: Another DHCPv6 identifier on another network
+- Privacy: Another IPv6 link-local address on another network
+
+No result moved clearly.
 
 ### 2026-12-13, `383c6d5039c2`
 
