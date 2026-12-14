@@ -784,6 +784,10 @@ The folder is named `core/`, not `common/`: the user chose it.
 - On Sunday evening, or started by hand on `main`, it also publishes the ISO as a
   release of GitHub, and only when all of them passed (the user decided). After
   a merge it only tests: there would be many ISOs almost the same.
+- One Release at a time for each branch (the user decided). The one of Sunday, or
+  started by hand, stops the tests of a merge that still run, because it repeats
+  them on a commit at least as new. A merge never stops a release: its tests wait for
+  the end, and of several merges only the last one is tested.
 - One job for each kind of test, all at once: the name of the red one says what is
   broken. They can only read. The one that publishes waits for all three and for the
   benchmarks, and can write; it gets the files from the job of the ISO, as an artifact
@@ -815,7 +819,16 @@ The folder is named `core/`, not `common/`: the user chose it.
     `monad-release`, "Exempt" in its bypass list;
   - `stable-branch` has an empty bypass list, so it holds for `monad-release` too: the
     branch is never deleted or moved back, its commits are signed and in a line, and
-    `Gate` is green on them.
+    `Gate`, the three long tests and the five benchmarks are green on them. So GitHub
+    refuses a commit that failed one, even if `release.yml` had a mistake (the user
+    decided).
+
+  The second one knows each check by its name, such as
+  `Run every benchmark (audio) / Measure audio`. After a new benchmark, or another
+  name for a job of `release.yml`, the user changes the ruleset too: until then
+  `stable` does not move, or the new benchmark does not stop it. A benchmark is
+  named there on its own, because a job that is skipped counts as green, and after a
+  merge `Run every benchmark` is skipped.
 
   The rules of `main` cannot be copied: a pull request would put on `stable` a commit
   that nobody tested, because the merge is a squash, and GitGuardian checks pull
@@ -839,8 +852,8 @@ The folder is named `core/`, not `common/`: the user chose it.
   calls can read the key of `monad-bench`, and that GitHub lets `monad-release` create
   `stable` and move it. For a release it refuses a commit whose workflows differ from
   those of `main`, which happens when they change during the test: run it again.
-- `monad-release`, its environment and the two rulesets of `stable` are made by hand on
-  GitHub, by the user, before the first release.
+- `monad-release`, its environment and the two rulesets of `stable` were made by hand on
+  GitHub, by the user: no file of the repository holds them.
 - GitHub promises 14 GB of disk to a runner
   and usually gives more; the build and the test take about 20.
 - The check of the USB stick, the one of the room, the log and the second attempt
@@ -880,9 +893,11 @@ The folder is named `core/`, not `common/`: the user chose it.
   with `--store 'dummy://?read-only=false'`, an empty store in memory: what older
   evaluations left in the store of the PC does not help it, and the time is the same.
 - Rejected: running everything in Docker, and pinning through a devShell.
-- CI installs Nix with `cachix/install-nix-action`, pinned by commit, in the
-  jobs of a pull request (`enable_kvm: false`), and in every job that starts a
-  virtual machine (`enable_kvm: true`).
+- CI installs Nix with `cachix/install-nix-action`, pinned by commit.
+- Every job prepares itself with `.github/actions/setup`: mise, the pinned tools and
+  Nix. A job that starts a virtual machine asks for `kvm: true`, and one that needs no
+  Nix for `nix: false`. What only one workflow does stays in that workflow, and not in
+  an action (the user decided).
 
 ## Scripts and tasks
 
@@ -1136,12 +1151,15 @@ The folder is named `core/`, not `common/`: the user chose it.
 
 - Three speeds, so each new test has its place (the user decided):
 
-  | Workflow | When | What it stops |
+  | Workflow | When | What it stops when it is red |
   | --- | --- | --- |
   | CI | every pull request | the merge into `main` |
   | Release | after a merge that changes `monados/`, on Sunday evening, and by hand | `stable`, which stays on the release before |
   | Benchmarks | inside Release, all five, but not after a merge; by hand, one | `stable`, when Release runs them |
 
+- In a pull request a new push stops the CI of the one before. On `main` each commit has
+  a CI of its own, which nothing stops (the user decided): `stable` wants `Gate` green
+  on the very commit that is released, and not on the last one.
 - One rule says where a test goes: without a virtual machine in CI, with one in the
   Release workflow (the user decided). nixpkgs does the same: its pull requests run no
   test of NixOS, and `nixos-unstable` moves only after them. The price: a fault that
@@ -1180,7 +1198,8 @@ The folder is named `core/`, not `common/`: the user chose it.
   `docs/benchmarks/results/<name>.jsonl`, its job and its pull request. `task bench`
   runs them all, in more than an hour. A new one adds its line to
   `flake-modules/benchmarks.nix`, to `bench`, to the list of `release.yml` and to the
-  choice of `benchmarks.yml`, and an empty history. They share
+  choice of `benchmarks.yml`, and an empty history; the user adds its check to the
+  ruleset `stable-branch` (see The release of the ISO). They share
   `docs/benchmarks/history.py` (see History) and the workflow,
   `.github/workflows/benchmarks.yml`.
 - `docs/benchmarks/results/` holds only generated files, apart from the code that
@@ -1219,9 +1238,8 @@ The folder is named `core/`, not `common/`: the user chose it.
   others, whose results are still good. Started again by hand on the same branch, it
   stops the run before only for the same benchmark.
 - CI keeps `docs/benchmarks/results/` up to date (the user decided): when a
-  benchmark on `main` is within its limits, `.github/actions/propose-benchmark`
-  opens a pull request with the new page and history, which merges by itself once
-  `Gate` passes. Out of the limits the run fails, and both files keep the last
+  benchmark on `main` is within its limits, its "Propose" job opens a pull request
+  with the new page and history, which merges by itself once `Gate` passes. Out of the limits the run fails, and both files keep the last
   good result. The pull request changes only those two, which start no benchmark.
 - A result is proposed as soon as its measure ends, and not when all of them have (the
   user decided).
@@ -1233,9 +1251,10 @@ The folder is named `core/`, not `common/`: the user chose it.
   for each group, and cancels it when another comes. `actionlint` does not know that
   key yet, so its configuration leaves it out for this file; it goes when a new
   version knows it.
-  A result that is not merged within 8 minutes lets the next one go. One that still
-  falls behind, because something else was merged meanwhile, waits for "Update branch"
-  or for the next run.
+  When something else is merged meanwhile, the job updates the branch of its pull
+  request, and `Gate` runs again. A result that is not merged within 8 minutes lets
+  the next one go, and waits for "Update branch" or for the next run. It happens when
+  the workflows changed meanwhile, because `monad-bench` may not write them.
 - A benchmark that failed has no result, so its "Propose" job is skipped.
 - The pull request is opened by `monad-bench`, a GitHub App of its own (the user
   decided): `monad-deps` is for the dependencies only, and its key can also
@@ -2933,6 +2952,7 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 | The disks slice reading `monad.host.role.workstation` | a module never reads a role; the role sets `monad.disks.*` |
 | The `disk` type written again in the role | two copies of one type; the role takes it from `options.monad.disks` |
 | `github-action-benchmark` for the history | it keeps the numbers on a branch of its own by default, without the settings that gave them |
+| A matrix for the long tests, or for the jobs of CI | they differ in more than the name: files, limits, time, the history or a token, so it would be full of conditions (the user decided) |
 | A benchmark after each merge, for the slices that changed | it misses what the updates of the dependencies change, and it needs a script that chooses (the user decided) |
 | An entry of the history for every run of a benchmark | more than 50 each year, almost all the same (the user decided) |
 | Formatting `facter.json` with biome | it is generated; biome would become a second owner |

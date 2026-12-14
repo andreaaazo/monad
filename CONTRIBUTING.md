@@ -168,6 +168,9 @@ A change reaches the machines in two steps:
   to that commit. When something is red, nothing is published and `stable` stays on
   the release before.
 
+One Release runs at a time. Started by hand, it stops the slow tests of the last
+merge, and repeats them. A merge during a release waits for its end.
+
 The machines update from `stable`. Nobody works on that branch, and Renovate does
 not update it: only the Release workflow moves it, and GitHub refuses a push from
 anybody else, the owner included.

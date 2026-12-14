@@ -5,7 +5,7 @@
 concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
   group: >-
-    ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
 defaults:
   run:
     shell: bash
@@ -18,13 +18,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up mise and the pinned tools
-        uses: ./.github/actions/setup-mise
-      - name: Set up nix
-        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877  # v32.1.0
-        with:
-          enable_kvm: false
-          set_as_trusted_user: false
+      - name: Set up the pinned tools and nix
+        uses: ./.github/actions/setup
       - name: Run every check of the repository
         run: task check
     timeout-minutes: 30
@@ -37,8 +32,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Set up mise and the pinned tools
-        uses: ./.github/actions/setup-mise
+      - name: Set up the pinned tools
+        uses: ./.github/actions/setup
+        with:
+          nix: false
       - name: Lint the commit messages of the whole history
         run: task lint:commits
       - env:
@@ -75,13 +72,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up mise and the pinned tools
-        uses: ./.github/actions/setup-mise
-      - name: Set up nix
-        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877  # v32.1.0
-        with:
-          enable_kvm: false
-          set_as_trusted_user: false
+      - name: Set up the pinned tools and nix
+        uses: ./.github/actions/setup
       - env:
           GITHUB_TOKEN: ${{ github.token }}
         name: Check every lock of the repository
@@ -95,13 +87,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up mise and the pinned tools
-        uses: ./.github/actions/setup-mise
-      - name: Set up nix
-        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877  # v32.1.0
-        with:
-          enable_kvm: false
-          set_as_trusted_user: false
+      - name: Set up the pinned tools and nix
+        uses: ./.github/actions/setup
       - name: Run the unit tests of the repository
         run: task test:unit
     timeout-minutes: 15
