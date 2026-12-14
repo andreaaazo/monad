@@ -2,24 +2,55 @@
 # SPDX-FileCopyrightText: 2026 Andrea Zorzi
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
+includes:
+  go:
+    internal: true
+    taskfile: ../tools/checks/Taskfile.go.yml
 tasks:
   bench:
     cmds:
+      - task: bench:audio
+      - task: bench:boot
       - task: bench:disks
-      - task: bench:wifi
-    desc: Run every benchmark and write the results to docs/benchmarks
+      - task: bench:memory
+      - task: bench:network
+    desc: Run every benchmark. Long, so CI runs each one
+  bench:audio:
+    cmds:
+      - "{{.SCRIPTS}}/bench/audio"
+    desc: Measure the sound and write the result. Long, so CI runs it
+  bench:boot:
+    cmds:
+      - "{{.SCRIPTS}}/bench/boot"
+    desc: Measure the boot and write the result. Long, so CI runs it
   bench:disks:
     cmds:
       - "{{.SCRIPTS}}/bench/disks"
-    desc: Measure the disks and write the result to docs/benchmarks/disks.md
-  bench:wifi:
+    desc: Measure the disks and write the result. Long, so CI runs it
+  bench:memory:
     cmds:
-      - "{{.SCRIPTS}}/bench/wifi"
-    desc: Measure the Wi-Fi and write the result to docs/benchmarks/wifi.md
+      - "{{.SCRIPTS}}/bench/memory"
+    desc: Measure the memory and write the result. Long, so CI runs it
+  bench:network:
+    cmds:
+      - "{{.SCRIPTS}}/bench/network"
+    desc: Measure the network and write the result. Long, so CI runs it
+  bootstrap:
+    cmds:
+      - "{{.SCRIPTS}}/bootstrap"
+    desc: Install the pinned tools
   check:
     cmds:
-      - "{{.SCRIPTS}}/check"
-    desc: Evaluate every host and the ISO, with their assertions
+      - task: go:check
+        vars:
+          MODULE: "{{.INSTALLER}}"
+      - task: docs:check
+      - task: flake:check
+    desc: Check the installer, docs/options.md and every host
+  default:
+    cmds:
+      - task --list --sort alphanumeric
+    silent: true
   docs:
     cmds:
       - "{{.SCRIPTS}}/docs"
@@ -28,36 +59,92 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/docs --check"
     desc: Check docs/options.md without changing it
-  iso:
+  flake:check:
     cmds:
-      - "{{.SCRIPTS}}/iso"
-    desc: Build the installer ISO and print its path
+      - "{{.SCRIPTS}}/flake/check"
+    desc: Check every host and the ISO, without building them
+  fmt:
+    cmds:
+      - task: go:fmt
+        vars:
+          MODULE: "{{.INSTALLER}}"
+    desc: Format the Go code of the installer
+  fmt:check:
+    cmds:
+      - task: go:fmt:check
+        vars:
+          MODULE: "{{.INSTALLER}}"
+    desc: Check the format of the installer without changing it
+  iso:build:
+    cmds:
+      - "{{.SCRIPTS}}/iso/build"
+    desc: Build the ISO here and print its path. It takes long
+  lint:
+    cmds:
+      - task: go:lint
+        vars:
+          MODULE: "{{.INSTALLER}}"
+    desc: Lint the Go code of the installer
   lock:
     cmds:
       - "{{.SCRIPTS}}/lock"
-    desc: Lock the flake inputs
+    desc: Lock the flake inputs and the pinned tools
   lock:check:
     cmds:
       - "{{.SCRIPTS}}/lock --check"
-    desc: Check the lockfile without changing it
+    desc: Check the lockfiles without changing them
   outdated:
     cmds:
       - "{{.SCRIPTS}}/outdated"
-    desc: List the flake inputs that have a newer revision
+    desc: List the flake inputs and the pinned tools that have a newer release
+  release:build:
+    cmds:
+      - "{{.SCRIPTS}}/release/build {{.CLI_ARGS}}"
+    desc: Build the files of a release in a folder. CI runs it
+  release:publish:
+    cmds:
+      - "{{.SCRIPTS}}/release/publish {{.CLI_ARGS}}"
+    desc: Publish what release:build wrote and move stable to it. CI runs it
+  run:
+    cmds:
+      - "{{.SCRIPTS}}/run {{.CLI_ARGS}}"
+    desc: Install a host in a VM and start it, e.g. task run -- vader
+    interactive: true
   test:
     cmds:
-      - "{{.SCRIPTS}}/test"
-    desc: Run the unit tests
+      - task: test:unit
+      - task: test:slice
+      - task: test:host
+      - task: test:iso
+    desc: Run every test. Long, so CI runs it before a release
+  test:host:
+    cmds:
+      - "{{.SCRIPTS}}/test/host"
+    desc: Install every host in a VM and use it. Long, so CI runs it
+  test:iso:
+    cmds:
+      - "{{.SCRIPTS}}/test/iso"
+    desc: Install a host from the ISO in a VM. Long, so CI runs it
+  test:slice:
+    cmds:
+      - "{{.SCRIPTS}}/test/slice"
+    desc: Test single slices in VMs. Long, so CI runs it
+  test:unit:
+    cmds:
+      - "{{.SCRIPTS}}/test/unit"
+    desc: Run the unit tests, without a virtual machine
   update:
     cmds:
       - "{{.SCRIPTS}}/update {{.CLI_ARGS}}"
     desc: Update the flake inputs, e.g. task update -- nixpkgs
-  vm:
+  verify:
     cmds:
-      - "{{.SCRIPTS}}/vm {{.CLI_ARGS}}"
-    desc: Install a host in a VM and start it, e.g. task vm -- vader
-    interactive: true
+      - task: check
+      - task: lock:check
+      - task: test:unit
+    desc: Run checks, lockfile checks and the unit tests
 vars:
+  INSTALLER: "{{.TASKFILE_DIR}}/installer/program"
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"
 ...

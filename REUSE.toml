@@ -5,7 +5,21 @@
 version = 1
 
 [[annotations]]
-path = "**/.mise/locks/**"
+path = [
+  "**/.mise/locks/**",
+  "**/flake.lock",
+  "**/go.sum",
+  "**/mise.lock",
+  "monados/docs/benchmarks/results/**",
+  "monados/docs/options.md",
+  "monados/hosts/*/facter.json",
+]
 precedence = "override"
+SPDX-FileCopyrightText = "2026 Andrea Zorzi"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = "assets/**"
+precedence = "closest"
 SPDX-FileCopyrightText = "2026 Andrea Zorzi"
 SPDX-License-Identifier = "AGPL-3.0-or-later"

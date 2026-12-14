@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{
+  hostPkgs,
+  iso,
+  lib,
+  revision,
+  ...
+}:
+let
+  hosts = import ./hosts.nix { inherit lib; };
+
+  folder = hostPkgs.linkFarm "hosts" (
+    lib.concatMapAttrs (name: files: {
+      "${name}/facter.json" = builtins.toFile "facter.json" (
+        builtins.toJSON files.facter
+      );
+      "${name}/host.nix" = builtins.toFile "host.nix" (
+        lib.generators.toPretty { } files.host
+      );
+    }) hosts
+  );
+
+  disc = hostPkgs.runCommand "hosts.img" {
+    nativeBuildInputs = [ hostPkgs.erofs-utils ];
+  } "cp --dereference --recursive ${folder} hosts && mkfs.erofs $out hosts";
+
+  paths = {
+    emulator = "${hostPkgs.qemu_test}/bin/qemu-system-x86_64";
+    firmware = "${hostPkgs.OVMF.fd}/FV";
+    hosts = disc;
+    iso = "${iso}/iso/${iso.name}";
+  };
+in
+{
+  name = "installer";
+
+  globalTimeout = 60 * 60;
+
+  qemu.forceAccel = true;
+
+  nodes = { };
+
+  testScript = ''
+    ${builtins.readFile ./steps.py}
+    main(create_machine, ${builtins.toJSON paths}, "${revision}")
+  '';
+}

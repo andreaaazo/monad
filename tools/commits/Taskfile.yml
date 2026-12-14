@@ -6,12 +6,16 @@ tasks:
   bootstrap:
     cmds:
       - "{{.SCRIPTS}}/bootstrap"
-    desc: Bootstrap the module
+    desc: Install the pinned tools
   commit:
     cmds:
       - "{{.SCRIPTS}}/commit"
     desc: Write a commit message and commit what is staged
     interactive: true
+  default:
+    cmds:
+      - task --list --sort alphanumeric
+    silent: true
   lint:
     cmds:
       - "{{.SCRIPTS}}/lint ."

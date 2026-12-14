@@ -1,0 +1,19 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+datasources:
+  monados:
+    url: monados/Taskfile.yml
+  root:
+    url: Taskfile.yml
+  workflows:
+    url: .github/workflows/
+inputFiles:
+  - tools/maps/templates/contributing.tmpl
+templates:
+  ci:
+    url: tools/maps/templates/ci.tmpl
+  commands:
+    url: tools/maps/templates/commands.tmpl
+...

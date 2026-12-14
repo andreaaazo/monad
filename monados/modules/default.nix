@@ -9,11 +9,15 @@
     ./boot
     ./desktop
     ./disks
+    ./firmware
+    ./graphics
     ./home
     ./keyboard
+    ./memory
     ./network
     ./nix
     ./persistence
+    ./power
     ./users
   ];
 }

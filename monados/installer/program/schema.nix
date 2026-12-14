@@ -1,0 +1,69 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{ lib }:
+let
+  pattern = "string matching the pattern ";
+
+  group =
+    options:
+    lib.mapAttrs (_: field) (
+      removeAttrs options [
+        "_module"
+        "facter"
+        "name"
+      ]
+    );
+
+  field =
+    option:
+    if lib.isOption option then
+      describe option.type // { description = option.description or ""; }
+    else
+      {
+        kind = "group";
+        fields = group option;
+      };
+
+  describe =
+    type:
+    let
+      element = describe type.nestedTypes.elemType;
+    in
+    if type.name == "submodule" then
+      {
+        kind = "group";
+        fields = group (type.getSubOptions [ ]);
+      }
+    else if type.name == "attrTag" then
+      {
+        kind = "variant";
+        fields = lib.mapAttrs (_: field) type.functor.payload.tags;
+      }
+    else if type.name == "nullOr" then
+      element // { optional = true; }
+    else if type.name == "listOf" then
+      {
+        inherit (element) values;
+        kind = "list";
+        required = lib.hasPrefix "non-empty" type.description;
+      }
+    else if type.name == "enum" then
+      {
+        inherit (type.functor.payload) values;
+        kind = "choice";
+      }
+    else if type.name == "bool" then
+      { kind = "switch"; }
+    else if type.name == "str" || lib.hasPrefix "strMatching" type.name then
+      {
+        kind = "text";
+        pattern = lib.optionalString (lib.hasPrefix pattern type.description) (
+          lib.removePrefix pattern type.description
+        );
+      }
+    else
+      throw "The installer does not know how to ask for ${type.description}: add it to installer/program/schema.nix.";
+in
+describe

@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 # shellcheck disable=SC2292 # Must parse under POSIX sh.
 if [ -z "${BASH_VERSION:-}" ]; then
   printf 'disks: error: this script must be run with Bash\n' >&2
@@ -51,9 +55,11 @@ usage() {
 Usage: ${PROGRAM_NAME} [-h | --help]
 
 Measure the disk layouts of monados against disko without options, in virtual
-machines without a window, and write the result to docs/benchmarks/disks.md.
-It takes about 30 minutes and needs KVM, 8 GiB of free memory, and room for
-the simulated disks in the temporary directory.
+machines without a window, and write the result to
+docs/benchmarks/results/disks.md. When the settings or the results have changed,
+add an entry to the history in docs/benchmarks/results/disks.jsonl. It takes
+about 30 minutes and needs KVM, 8 GiB of free memory, and room for the simulated
+disks in the temporary directory.
 
 Options:
   -h, --help  Show this help and exit.
@@ -116,11 +122,26 @@ main() {
   module_dir=$(cd -- "${script_dir}/../.." && pwd -P)
   readonly script_dir module_dir
 
+  local -r results_dir=${module_dir}/docs/benchmarks/results
+
   [[ -f ${module_dir}/flake.lock && -r ${module_dir}/flake.lock ]] \
     || die "${EX_CONFIG}" "readable lock file not found: ${module_dir}/flake.lock"
 
   [[ -r /dev/kvm && -w /dev/kvm ]] \
     || die "${EX_UNAVAILABLE}" '/dev/kvm is not readable and writable: KVM is off, or this user may not use it'
+
+  [[ -f ${results_dir}/disks.jsonl && -r ${results_dir}/disks.jsonl ]] \
+    || die "${EX_CONFIG}" "readable history not found: ${results_dir}/disks.jsonl"
+
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
+
+  local commit
+  commit=$("${git_bin}" -C "${module_dir}" describe --abbrev=12 --always --dirty --exclude='*') \
+    || die "${EX_UNAVAILABLE}" "git cannot name the commit of: ${module_dir}"
+  readonly commit
 
   local bootstrap_nix_bin
   bootstrap_nix_bin=$(type -P nix) \
@@ -148,9 +169,11 @@ main() {
   work_dir=$(mktemp --directory)
   readonly work_dir
   local -r report=${work_dir}/disks.md
+  local -r history=${work_dir}/disks.jsonl
+  install -m 0644 -- "${results_dir}/disks.jsonl" "${history}"
 
   local run_status=0
-  XDG_RUNTIME_DIR=${work_dir} "${driver}/bin/nixos-test-driver" \
+  BENCHMARK_COMMIT=${commit} XDG_RUNTIME_DIR=${work_dir} "${driver}/bin/nixos-test-driver" \
     --no-interactive \
     --output_directory "${work_dir}" </dev/null || run_status=$?
   readonly run_status
@@ -162,7 +185,7 @@ main() {
     die 1 'the disks benchmark failed'
   fi
 
-  install -m 0644 -- "${report}" "${module_dir}/docs/benchmarks/disks.md"
+  install -m 0644 -- "${report}" "${history}" "${results_dir}/"
 }
 
 main "$@"

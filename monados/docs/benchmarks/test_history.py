@@ -1,0 +1,216 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+import os
+import re
+import unittest
+from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Any
+from unittest import mock
+
+import history
+from history import Measure, Run
+
+SETTINGS: dict[str, Any] = {
+    "saving": {"iwd": {"General": {"Address": "network"}}, "mount": ["a"]},
+    "fast": {"iwd": {"General": {"Address": "network"}}, "mount": ["a"]},
+}
+
+
+def wait(default: float, fast: float) -> Measure:
+    return Measure(
+        unit="s",
+        better="less",
+        fixed=True,
+        least=10,
+        samples={"default": [default], "fast": [fast]},
+    )
+
+
+def speed(default: list[float], fast: list[float]) -> Measure:
+    return Measure(
+        unit="MiB/s", better="more", samples={"default": default, "fast": fast}
+    )
+
+
+def run(**measures: Measure) -> Run:
+    return Run(
+        date="2026-12-13",
+        commit="5127031",
+        processor="EPYC",
+        versions={"Linux": "6.18.67"},
+        settings=SETTINGS,
+        results={"Network": measures},
+    )
+
+
+def changed(fast: dict[str, Any]) -> dict[str, Any]:
+    return {**SETTINGS, "fast": {**SETTINGS["fast"], **fast}}
+
+
+class Opening(unittest.TestCase):
+    def test_the_same_result_opens_nothing(self) -> None:
+        last = run(lost=wait(307, 67), copy=speed([100], [200]))
+        self.assertFalse(history.opens(last, last))
+
+    def test_a_slower_machine_opens_nothing_and_moves_nothing(self) -> None:
+        last = run(copy=speed([119], [137]))
+        slower = run(copy=speed([77], [94]))
+        self.assertFalse(history.opens(last, slower))
+        self.assertEqual(history.moves(last, slower), [])
+
+    def test_another_processor_compares_only_the_fixed_results(self) -> None:
+        last = run(lost=wait(307, 67), copy=speed([100], [200]))
+        other = replace(
+            run(lost=wait(307, 37), copy=speed([100], [300])), processor="Xeon"
+        )
+        self.assertEqual(
+            history.moves(last, other), [("Network", "lost", "fast")]
+        )
+        self.assertIn(
+            "Measured on `Xeon` and not on `EPYC`:"
+            " the speeds are not compared.",
+            history.entry(last, other),
+        )
+
+    def test_a_fixed_result_that_moves_opens_an_entry(self) -> None:
+        last = run(lost=wait(307, 67))
+        self.assertTrue(history.opens(last, run(lost=wait(307, 307))))
+
+    def test_a_fixed_result_that_moves_too_little_opens_nothing(self) -> None:
+        last = run(lost=wait(307, 60))
+        self.assertFalse(history.opens(last, run(lost=wait(307, 69))))
+
+    def test_a_result_that_leaves_zero_opens_an_entry(self) -> None:
+        last = run(lost=wait(307, 0))
+        self.assertTrue(history.opens(last, run(lost=wait(307, 20))))
+
+    def test_a_speed_moves_without_opening_an_entry(self) -> None:
+        last = run(copy=speed([100], [200]))
+        faster = run(copy=speed([100], [300]))
+        self.assertEqual(
+            history.moves(last, faster), [("Network", "copy", "fast")]
+        )
+        self.assertFalse(history.opens(last, faster))
+
+    def test_runs_that_overlap_have_not_moved(self) -> None:
+        last = run(copy=speed([100, 100, 100], [100, 110, 200]))
+        faster = run(copy=speed([100, 100, 100], [190, 200, 210]))
+        self.assertEqual(history.moves(last, faster), [])
+
+    def test_a_changed_setting_opens_an_entry(self) -> None:
+        last = run(lost=wait(307, 67))
+        edited = replace(last, settings=changed({"mount": ["b"]}))
+        self.assertTrue(history.opens(last, edited))
+
+    def test_a_new_measure_and_a_removed_one_open_an_entry(self) -> None:
+        one = run(lost=wait(307, 67))
+        two = run(lost=wait(307, 67), copy=speed([100], [200]))
+        self.assertTrue(history.opens(one, two))
+        self.assertTrue(history.opens(two, one))
+
+
+class Describing(unittest.TestCase):
+    def test_a_change_of_one_machine_names_it(self) -> None:
+        after = run()
+        after = replace(
+            after, settings=changed({"iwd": {"General": {"Address": "once"}}})
+        )
+        self.assertEqual(
+            history.settings_changes(run(), after),
+            ["`iwd.General.Address` from `network` to `once` (fast)"],
+        )
+
+    def test_a_change_of_every_machine_is_told_once(self) -> None:
+        edited = {
+            name: {**settings, "mount": ["a", "noatime"]}
+            for name, settings in SETTINGS.items()
+        }
+        self.assertEqual(
+            history.settings_changes(run(), replace(run(), settings=edited)),
+            ["`mount` with `noatime`"],
+        )
+
+    def test_a_setting_comes_and_goes(self) -> None:
+        added = replace(run(), settings=changed({"period": 60}))
+        self.assertEqual(
+            history.settings_changes(run(), added),
+            ["`period` set to `60` (fast)"],
+        )
+        self.assertEqual(
+            history.settings_changes(added, run()),
+            ["`period` no longer `60` (fast)"],
+        )
+
+    def test_the_direction_decides_what_is_better(self) -> None:
+        text = "\n".join(
+            history.results_changes(
+                run(lost=wait(307, 67), copy=speed([100], [200])),
+                run(lost=wait(307, 37), copy=speed([50], [60])),
+            )
+        )
+        self.assertIn("| Network: lost | fast | 67 s | 37 s | better |", text)
+        self.assertIn(
+            "| Network: copy | fast | 200 MiB/s (+100%)"
+            " | 60 MiB/s (+20%) | worse |",
+            text,
+        )
+
+    def test_yes_and_no(self) -> None:
+        hidden = Measure(
+            unit="", better="more", fixed=True, samples={"fast": [False]}
+        )
+        shown = replace(hidden, samples={"fast": [True]})
+        self.assertIn(
+            "| Network: name | fast | no | yes | better |",
+            history.results_changes(run(name=hidden), run(name=shown)),
+        )
+
+
+class Recording(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.directory = Path(folder.name)
+        self.kept = self.directory / "wifi.jsonl"
+        self.kept.touch()
+
+    def record(self, result: Run) -> str:
+        history.record(self.directory, "wifi", "# Page\n", result)
+        return (self.directory / "wifi.md").read_text()
+
+    def test_a_repeated_run_keeps_one_entry(self) -> None:
+        self.record(run(lost=wait(307, 67)))
+        first = self.kept.read_text()
+        page = self.record(run(lost=wait(308, 68)))
+        self.assertEqual(self.kept.read_text(), first)
+        self.assertIn("### 2026-12-13, `5127031`", page)
+
+    def test_a_small_drift_adds_up(self) -> None:
+        for seconds in (67, 73, 79):
+            self.record(run(lost=wait(307, seconds)))
+        self.assertEqual(len(self.kept.read_text().splitlines()), 2)
+
+    def test_an_entry_never_changes_the_ones_before(self) -> None:
+        self.record(run(lost=wait(307.123456, 67), copy=speed([1], [2])))
+        first = self.kept.read_text()
+        later = replace(run(lost=wait(307, 37)), date="2026-12-20")
+        page = self.record(later)
+        self.assertTrue(self.kept.read_text().startswith(first))
+        self.assertLess(page.index("2026-12-20"), page.index("2026-12-13"))
+        self.assertIn("- Network: copy", page)
+
+    def test_the_newest_entry_comes_first(self) -> None:
+        for day, seconds in (("13", 67), ("20", 37), ("27", 97)):
+            result = run(lost=wait(307, seconds))
+            page = self.record(replace(result, date=f"2026-12-{day}"))
+        days = re.findall(r"^### 2026-12-(\d+)", page, re.MULTILINE)
+        self.assertEqual(days, ["27", "20", "13"])
+
+    def test_the_commit_comes_from_the_script(self) -> None:
+        with mock.patch.dict(os.environ, {"BENCHMARK_COMMIT": "1a57830"}):
+            made = Run(versions={}, settings={}, results={})
+        self.assertEqual(made.commit, "1a57830")

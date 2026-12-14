@@ -31,6 +31,12 @@ let
                 system = "x86_64-linux";
                 hardware = {
                   cpu = cpus;
+                  graphics_card = [
+                    {
+                      vendor.hex = "1002";
+                      device.value = 29631;
+                    }
+                  ];
                   memory = [
                     {
                       resources = [
@@ -56,7 +62,12 @@ let
     };
 
   arguments = {
-    inherit example lib machine;
+    inherit
+      example
+      lib
+      machine
+      nixosSystem
+      ;
 
     workstation =
       changes: lib.recursiveUpdate example { role.workstation = changes; };
@@ -70,13 +81,17 @@ in
   boot = import ../modules/boot/tests.nix arguments;
   contract = import ../contracts/host/tests.nix arguments;
   core = import ../core/tests.nix arguments;
-  desktop = import ../modules/desktop/tests.nix arguments;
   disks = import ../modules/disks/tests.nix arguments;
+  graphics = import ../modules/graphics/tests.nix arguments;
   home = import ../modules/home/tests.nix arguments;
+  installer = import ../installer/program/tests.nix arguments;
+  iso = import ../installer/iso/tests.nix arguments;
   keyboard = import ../modules/keyboard/tests.nix arguments;
+  memory = import ../modules/memory/tests.nix arguments;
   network = import ../modules/network/tests.nix arguments;
   nix = import ../modules/nix/tests.nix arguments;
   persistence = import ../modules/persistence/tests.nix arguments;
+  power = import ../modules/power/tests.nix arguments;
   roles = import ../roles/tests.nix arguments;
   slices = import ./slices.nix arguments;
   users = import ../modules/users/tests.nix arguments;

@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{ config, lib, ... }: {
+  perSystem =
+    { pkgs, ... }:
+    let
+      driver =
+        arguments: test:
+        (pkgs.testers.runNixOSTest {
+          imports = [ test ];
+          _module.args = arguments;
+        }).driver;
+
+      slice = driver { inherit (config.flake.nixosModules) slices; };
+    in
+    {
+      packages = {
+        test-host = pkgs.linkFarm "test-host" (
+          lib.mapAttrs (
+            _: host: driver { inherit host; } ../core/vm-test/machines.nix
+          ) config.flake.nixosConfigurations
+        );
+
+        test-slice = pkgs.linkFarm "test-slice" {
+          disks = slice ../modules/disks/vm-test/machines.nix;
+          persistence = slice ../modules/persistence/vm-test/machines.nix;
+        };
+      };
+    };
+}

@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+config:
+let
+  disks = config.disko.devices.disk;
+  person = config.users.users.${config.monad.users.name};
+in
+{
+  disks = map (name: disks.${name}.device) (builtins.attrNames disks);
+  format = config.system.build.diskoScript.drvPath;
+  group = config.users.groups.${person.group}.gid;
+  keyMap = "${config.console.keyMap}";
+  log = "${config.monad.persistence.root}/var/log/installer.log";
+  mainDisk = config.monad.disks.main.device;
+  name = config.monad.users.name;
+  password = person.hashedPasswordFile;
+  repository = config.monad.nix.repository;
+  reserved = config.monad.disks.reservedSize;
+  system = config.system.build.toplevel.drvPath;
+  user = person.uid;
+}

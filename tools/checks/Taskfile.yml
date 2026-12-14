@@ -30,7 +30,7 @@ tasks:
   bootstrap:
     cmds:
       - "{{.SCRIPTS}}/bootstrap"
-    desc: Bootstrap the module
+    desc: Install the pinned tools
     dir: "{{.ROOT_DIR}}"
   check:
     cmds:
@@ -44,6 +44,10 @@ tasks:
       - task: yaml:check
       - task: github:check
     desc: Check formatting and lint
+  default:
+    cmds:
+      - task --list --sort alphanumeric
+    silent: true
   fmt:
     cmds:
       - task: bash:fmt

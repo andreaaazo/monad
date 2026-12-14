@@ -22,5 +22,5 @@ Changes to what was agreed, if any: $ARGUMENTS
 - Include the tests of the slice, the generated documentation, and
   `monados/CLAUDE.md` when a decision changes.
 - Run virtual machines headless only. Do not commit.
-- Finish with `task check` and `task test`. Report their real result, what you
-  verified, and what you did not.
+- Finish with `task check` and `task test:unit`. Report their real result, what
+  you verified, and what you did not.

@@ -1,0 +1,191 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'docs: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'docs: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_DATAERR=65
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CANTCREAT=73
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+check_only=false
+work_dir=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+cleanup() {
+  if [[ -n ${work_dir} ]]; then
+    rm -rf -- "${work_dir}"
+  fi
+}
+
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] [--check]
+
+Draw the maps of CONTRIBUTING.md, the one of the commands and the one of CI, from
+the Taskfiles and the workflows. Install gomplate with bootstrap first.
+
+Options:
+  --check     Change nothing: show how the maps would differ.
+  -h, --help  Show this help and exit.
+
+Exit status: 0 when the maps are drawn, 65 when they cannot be. With --check: 0
+when they are in line, 1 when they are not.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --check)
+        check_only=true
+        shift
+        ;;
+
+      --)
+        shift
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        usage_error "unexpected argument: ${1}"
+        ;;
+    esac
+  done
+
+  if (($# > 0)); then
+    usage_error "unexpected argument: ${1}"
+  fi
+}
+
+main() {
+  parse_arguments "$@"
+  readonly check_only
+
+  local source_path script_dir module_dir root_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  module_dir=$(cd -- "${script_dir}/.." && pwd -P)
+  root_dir=$(cd -- "${module_dir}/../.." && pwd -P)
+  readonly script_dir module_dir root_dir
+
+  local -r config_file=${module_dir}/config/gomplate.yml
+  [[ -f ${config_file} && -r ${config_file} ]] \
+    || die "${EX_CONFIG}" "readable gomplate configuration not found: ${config_file}"
+
+  local mise_bin
+  mise_bin=$(type -P mise) \
+    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
+  readonly mise_bin
+
+  local gomplate_bin
+  gomplate_bin=$("${mise_bin}" -C "${module_dir}" which gomplate) \
+    || die "${EX_UNAVAILABLE}" "gomplate is not pinned or not installed for: ${module_dir}"
+  readonly gomplate_bin
+
+  work_dir=$(mktemp -d) \
+    || die "${EX_CANTCREAT}" 'cannot create a temporary directory'
+  readonly work_dir
+
+  local -r page=CONTRIBUTING.md
+  local -r drawn=${work_dir}/${page}
+
+  cd -- "${root_dir}"
+
+  "${gomplate_bin}" --config "${config_file}" >"${drawn}" \
+    || die "${EX_DATAERR}" "gomplate cannot draw the maps of: ${root_dir}/${page}"
+
+  if [[ ${check_only} != true ]]; then
+    install -m 0644 -- "${drawn}" "${page}"
+    exit 0
+  fi
+
+  local diff_bin
+  diff_bin=$(type -P diff) \
+    || die "${EX_UNAVAILABLE}" 'diff executable not found in PATH'
+  readonly diff_bin
+
+  local diff_status=0
+  "${diff_bin}" -u \
+    --label "${page}" --label "${page} from the workflows and the Taskfiles" \
+    -- "${page}" "${drawn}" || diff_status=$?
+  readonly diff_status
+
+  if ((diff_status == 1)); then
+    printf '%s: the maps of %s are not in line: run task docs\n' \
+      "${PROGRAM_NAME}" "${page}" >&2
+  fi
+
+  if ((diff_status != 0)); then
+    exit "${diff_status}"
+  fi
+}
+
+main "$@"

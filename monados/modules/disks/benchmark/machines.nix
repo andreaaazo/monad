@@ -17,10 +17,32 @@ let
     hdd = "/dev/disk/by-id/virtio-hdd";
   };
 
-  diskoScript =
-    modules:
-    (hostPkgs.nixos { imports = [ slices ] ++ modules; })
-    .config.system.build.diskoScript;
+  machine = modules: (hostPkgs.nixos { imports = [ slices ] ++ modules; }).config;
+
+  settings =
+    disk:
+    let
+      contents = map (partition: partition.content) (
+        lib.attrValues disk.content.partitions
+      );
+      luks = lib.head (lib.filter (content: content.type == "luks") contents);
+      btrfs = luks.content;
+      properties = lib.filter (lib.hasInfix "$MNTPOINT/") (
+        lib.splitString "\n" btrfs.postCreateHook
+      );
+    in
+    {
+      luks = { inherit (luks) extraFormatArgs extraOpenArgs settings; };
+      btrfs = {
+        inherit (btrfs) extraArgs;
+        mountOptions = lib.mapAttrs (
+          _: subvolume: subvolume.mountOptions
+        ) btrfs.subvolumes;
+        properties = map (
+          line: lib.trim (lib.last (lib.splitString "/bin/" line))
+        ) properties;
+      };
+    };
 
   unattended = disk: partition: {
     disko.devices.disk.${disk}.content.partitions.${partition}.content = {
@@ -41,38 +63,44 @@ let
         device = devices.${type};
         inherit type holds;
       };
+      layout = machine (
+        [
+          (unattended "main" "system")
+          {
+            hardware.facter.report = {
+              version = 1;
+              system = "x86_64-linux";
+              hardware = {
+                cpu = [ { features = lib.optional aes "aes"; } ];
+                memory = [ ];
+              };
+            };
+
+            monad = {
+              persistence.enable = true;
+
+              disks = {
+                enable = true;
+                hibernation = false;
+                inherit battery;
+                main = disk main [
+                  "gaming"
+                  "vms"
+                ];
+                bulk = if bulk == null then null else disk bulk [ "gaming" ];
+              };
+            };
+          }
+        ]
+        ++ lib.optional (bulk != null) (unattended "bulk" "bulk")
+      );
     in
-    diskoScript (
-      [
-        (unattended "main" "system")
-        {
-          hardware.facter.report = {
-            version = 1;
-            system = "x86_64-linux";
-            hardware = {
-              cpu = [ { features = lib.optional aes "aes"; } ];
-              memory = [ ];
-            };
-          };
-
-          monad = {
-            persistence.enable = true;
-
-            disks = {
-              enable = true;
-              hibernation = false;
-              inherit battery;
-              main = disk main [
-                "gaming"
-                "vms"
-              ];
-              bulk = if bulk == null then null else disk bulk [ "gaming" ];
-            };
-          };
-        }
-      ]
-      ++ lib.optional (bulk != null) (unattended "bulk" "bulk")
-    );
+    {
+      after = layout.system.build.diskoScript;
+      settings =
+        settings
+          layout.disko.devices.disk.${if bulk == null then "main" else "bulk"};
+    };
 
   diskoDefault =
     {
@@ -80,7 +108,7 @@ let
       name,
       mountpoints,
     }:
-    diskoScript [
+    (machine [
       {
         disko.devices.disk.${name} = {
           type = "disk";
@@ -102,7 +130,7 @@ let
           };
         };
       }
-    ];
+    ]).system.build.diskoScript;
 
   systemDisk =
     type:
@@ -121,25 +149,25 @@ let
       title = "Desktop, NVMe";
       mapping = "system";
       before = systemDisk "nvme";
-      after = monados { main = "nvme"; };
-    };
+    }
+    // monados { main = "nvme"; };
 
     laptop = {
       title = "Laptop, NVMe";
       mapping = "system";
       before = systemDisk "nvme";
-      after = monados {
-        main = "nvme";
-        battery = true;
-      };
+    }
+    // monados {
+      main = "nvme";
+      battery = true;
     };
 
     ssd = {
       title = "SATA SSD";
       mapping = "system";
       before = systemDisk "ssd";
-      after = monados { main = "ssd"; };
-    };
+    }
+    // monados { main = "ssd"; };
 
     hdd = {
       title = "HDD as the second disk";
@@ -149,20 +177,20 @@ let
         name = "bulk";
         mountpoints."@gaming" = "/persist/bulk/gaming";
       };
-      after = monados {
-        main = "ssd";
-        bulk = "hdd";
-      };
+    }
+    // monados {
+      main = "ssd";
+      bulk = "hdd";
     };
 
     noAes = {
       title = "CPU without AES, NVMe";
       mapping = "system";
       before = systemDisk "nvme";
-      after = monados {
-        main = "nvme";
-        aes = false;
-      };
+    }
+    // monados {
+      main = "nvme";
+      aes = false;
     };
   };
 

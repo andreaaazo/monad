@@ -1,0 +1,207 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:maintidx,wrapcheck // Each step stays explicit; work names the step that failed.
+package installation
+
+import (
+	"bytes"
+	"context"
+	_ "embed"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"path"
+	"path/filepath"
+	"reflect"
+	"strings"
+
+	"github.com/andreaaazo/monad/monados/installer/program/internal/interview"
+	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
+)
+
+const (
+	hostFile     = "host.nix"
+	hostsFolder  = "monados/hosts"
+	publicFile   = 0o644
+	publicFolder = 0o755
+	redactFile   = "monados/contracts/host/redact.nix"
+)
+
+//go:embed nix/plan.nix
+var planExpression string
+
+//go:embed nix/write.nix
+var writeExpression string
+
+type plan struct {
+	Format     string   `json:"format"`
+	KeyMap     string   `json:"keyMap"`
+	Log        string   `json:"log"`
+	MainDisk   string   `json:"mainDisk"`
+	Name       string   `json:"name"`
+	Password   string   `json:"password"`
+	Repository string   `json:"repository"`
+	System     string   `json:"system"`
+	Disks      []string `json:"disks"`
+	Reserved   uint64   `json:"reserved"`
+	Group      int      `json:"group"`
+	User       int      `json:"user"`
+}
+
+func (todo *job) completeHost(ctx context.Context) error {
+	name := path.Join(hostsFolder, todo.host, hostFile)
+
+	written, readErr := todo.repository.ReadFile(name)
+	if readErr != nil && !errors.Is(readErr, fs.ErrNotExist) {
+		return readErr
+	}
+
+	var current map[string]any
+	if readErr == nil {
+		decodeErr := todo.readNix(ctx, &current, "", expression(string(written)))
+		if decodeErr != nil {
+			return fmt.Errorf("read %s: %w", name, decodeErr)
+		}
+	}
+
+	asking := interview.New(todo.person, todo.facts, todo.image.Release, todo.image.Folders)
+	complete, askErr := asking.Complete(ctx, todo.image.Schema, current)
+	if askErr != nil {
+		return askErr
+	}
+	if reflect.DeepEqual(current, complete) {
+		return todo.person.Say(name + " is complete, and right for this machine.")
+	}
+
+	formatted, formatErr := todo.formatHost(ctx, complete)
+	if formatErr != nil {
+		return formatErr
+	}
+
+	content := []byte(header(string(written)) + formatted)
+	if writeErr := todo.repository.WriteFile(name, content, publicFile); writeErr != nil {
+		return writeErr
+	}
+
+	return todo.person.Say("\nWrote " + name + ":\n\n" + formatted)
+}
+
+func (todo *job) evaluate(ctx context.Context) error {
+	if sayErr := todo.person.Say("Checking " + todo.host + "."); sayErr != nil {
+		return sayErr
+	}
+
+	flake := "path:" + filepath.Join(todo.paths.Working, "monados")
+	printed, evaluateErr := todo.programs.Read(
+		ctx, "", nixProgram, "eval", jsonFlag, "--no-update-lock-file",
+		flake+"#nixosConfigurations."+todo.host+".config", "--apply", planExpression,
+	)
+	if evaluateErr != nil {
+		return evaluateErr
+	}
+
+	todo.plan = &plan{}
+	if decodeErr := json.Unmarshal(printed, todo.plan); decodeErr != nil {
+		return fmt.Errorf("read the evaluation: %w", decodeErr)
+	}
+
+	return nil
+}
+
+func (todo *job) formatHost(ctx context.Context, host map[string]any) (string, error) {
+	encoded, encodeErr := json.Marshal(host)
+	if encodeErr != nil {
+		return "", fmt.Errorf("encode the answers: %w", encodeErr)
+	}
+
+	write := expression(
+		writeExpression,
+		textFlag, "host", string(encoded),
+		textFlag, "nixpkgs", todo.image.Nixpkgs,
+	)
+	printed, printErr := todo.programs.Read(ctx, "", nixInstantiate, append(write, "--raw")...)
+	if printErr != nil {
+		return "", fmt.Errorf("write the answers as Nix: %w", printErr)
+	}
+
+	formatted, formatErr := todo.programs.Read(
+		ctx, string(printed), "nixfmt", strictFlag, "--width=80", "--indent=2", "-",
+	)
+	if formatErr != nil {
+		return "", fmt.Errorf("format the answers: %w", formatErr)
+	}
+
+	return string(formatted), nil
+}
+
+func (todo *job) readMachine(ctx context.Context) error {
+	facts, readErr := machine.Read(ctx, todo.programs, todo.paths.System)
+	if readErr != nil {
+		return readErr
+	}
+	todo.facts = facts
+
+	return nil
+}
+
+func (todo *job) writeReport(ctx context.Context) error {
+	redact, redactErr := todo.repository.ReadFile(redactFile)
+	if redactErr != nil {
+		return fmt.Errorf("read the filter: %w", redactErr)
+	}
+
+	full, fullErr := todo.programs.Read(ctx, "", "nixos-facter")
+	if fullErr != nil {
+		return fmt.Errorf("read the hardware: %w", fullErr)
+	}
+
+	var public json.RawMessage
+	filter := expression(string(redact), "--arg-from-stdin", "report")
+	filterErr := todo.readNix(ctx, &public, string(full), filter)
+	if filterErr != nil {
+		return fmt.Errorf("filter: %w", filterErr)
+	}
+
+	var indented bytes.Buffer
+	if indentErr := json.Indent(&indented, public, "", "  "); indentErr != nil {
+		return fmt.Errorf("indent: %w", indentErr)
+	}
+
+	return todo.saveReport(append(indented.Bytes(), '\n'))
+}
+
+func (todo *job) saveReport(report []byte) error {
+	folder := path.Join(hostsFolder, todo.host)
+	if folderErr := todo.repository.MkdirAll(folder, publicFolder); folderErr != nil {
+		return folderErr
+	}
+
+	name := path.Join(folder, "facter.json")
+	before, readErr := todo.repository.ReadFile(name)
+	if readErr != nil && !errors.Is(readErr, fs.ErrNotExist) {
+		return readErr
+	}
+
+	if writeErr := todo.repository.WriteFile(name, report, publicFile); writeErr != nil {
+		return writeErr
+	}
+
+	if readErr != nil {
+		return todo.person.Say("Wrote " + name + ".")
+	}
+
+	changed, changesErr := changes(before, report)
+	if changesErr != nil {
+		return fmt.Errorf("compare with the old report: %w", changesErr)
+	}
+	if len(changed) == 0 {
+		return todo.person.Say("Wrote " + name + ": the same hardware as before.")
+	}
+
+	return todo.person.Say(
+		"Wrote " + name + ". The hardware changed:\n  " + strings.Join(changed, "\n  "),
+	)
+}

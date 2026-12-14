@@ -16,7 +16,8 @@ Do not commit, push or open pull requests: the user runs the commands.
 
 1. Read the current branch and `git status`. Report the changes that do not
    belong here.
-2. Run `task verify`. If it fails, stop and say why.
+2. Run `task check`, `task lint:commits`, `task lock:check` and
+   `task test:unit`. If one fails, stop and say why.
 3. Write one commit: a single header line that follows `CONTRIBUTING.md`. No
    body, no co-author and no mention of Claude, in the pull request either.
 4. Fill in `.github/PULL_REQUEST_TEMPLATE.md` in a file outside the repo, and

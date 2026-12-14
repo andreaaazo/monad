@@ -4,12 +4,14 @@
 
 import commitlint from "./commitlint.config.mjs";
 
+const [, , maxHeaderLength] =
+  commitlint.rules["header-max-length-without-number"];
 const [, , scopes] = commitlint.rules["scope-enum"];
 
 export default {
   allowCustomScopes: false,
   allowEmptyScopes: false,
-  maxHeaderLength: 92,
+  maxHeaderLength,
   messages: {
     scope: "Denote the SCOPE of this change:",
   },

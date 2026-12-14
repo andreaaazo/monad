@@ -7,5 +7,7 @@
     ./cleanup.nix
     ./flakes.nix
     ./options.nix
+    ./repository.nix
+    ./updates.nix
   ];
 }

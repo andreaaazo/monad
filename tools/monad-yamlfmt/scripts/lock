@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 # shellcheck disable=SC2292 # Must parse under POSIX sh.
 if [ -z "${BASH_VERSION:-}" ]; then
   printf 'lock: error: this script must be run with Bash\n' >&2

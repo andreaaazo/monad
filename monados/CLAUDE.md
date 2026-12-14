@@ -21,8 +21,8 @@ so far with its reason. Update this file when a decision changes.
   runs the command.
 - The rest of the monorepo: `tools/checks` (linters and formatters of the
   whole repo), `tools/commits` (commitlint, and czg to write a commit),
-  `tools/monad-yamlfmt` (YAML formatter in Go), the root `Taskfile.yml`, and
-  `.github/` (CI, Renovate).
+  `tools/monad-yamlfmt` (YAML formatter in Go), `tools/maps` (the maps of
+  `CONTRIBUTING.md`), the root `Taskfile.yml`, and `.github/` (CI, Renovate).
   Each module pins its own tools and has its own locks.
 
 ## Architecture principles
@@ -50,7 +50,8 @@ no options, a JSON file has no types), its nearest rule applies.
   the folder, its import, its switch in the roles and its line in
   `tests/default.nix`. Nothing else changes, unless other slices use its
   options: `persistence` is used by `audio`, `bluetooth`, `disks`, `home`,
-  `network` and `users`, and `users` by `audio` and `home`.
+  `network`, `nix` and `users`, `users` by `audio`, `home` and `nix`, and `nix`
+  by `disks`.
 - Code goes to `core/` only when every machine needs it. There are no
   `utils`, `common`, `misc` or `helpers` folders.
 
@@ -67,7 +68,7 @@ no options, a JSON file has no types), its nearest rule applies.
   | `core/` | the contract, NixOS, `pkgs` | roles, the internals of slices |
   | `hosts/` | the fields of the contract, as data | anything else (being data enforces it) |
   | `flake-modules/` | every layer, to wire them | logic |
-  | `installer/`, `docs/` | the schema, NixOS | the behaviour of a machine |
+  | `installer/`, `docs/` | the schema, NixOS, and for the ISO a reference machine | the behaviour of a machine |
 
 - Policy (what a machine is) lives in the roles and in the host data.
   Mechanism (how it is done) lives in the modules and in `core/`.
@@ -100,8 +101,8 @@ no options, a JSON file has no types), its nearest rule applies.
 - Most tests are static and unit tests; fewer evaluate whole machines; the
   fewest build or boot them. The levels are in "Testing pyramid" below.
 - The tests of a slice live in the slice.
-- Every level that exists runs in `task check` or `task test`, locally and
-  in CI.
+- Every level that exists runs in `task check` or `task test`, and in CI: without
+  a virtual machine on the pull request, with one before the release.
 
 ### 5. Production code
 
@@ -112,8 +113,8 @@ no options, a JSON file has no types), its nearest rule applies.
   no `--impure`, no `builtins.getEnv`, `currentSystem` or `currentTime`, no
   fetcher without a hash, no channels, no `NIX_PATH`, no flake registry.
 - Deterministic: a generated file is byte-identical from one run to the next.
-  The one exception is `docs/benchmarks/`: a measure changes a little at every
-  run, so no check compares those files.
+  The one exception is `docs/benchmarks/results/`: a measure changes a little at
+  every run, so no check compares those files.
 - Every failure is handled and reported. Scripts follow the strict template
   with sysexits codes, and every message says what failed and where.
 - Secure by default: least privilege, no secrets in the repo, the smallest
@@ -215,7 +216,7 @@ no options, a JSON file has no types), its nearest rule applies.
 ### 13. Consistency
 
 - Follow the existing patterns before inventing one: the script template,
-  the layout of a slice, the names of tasks (`x` and `x:check`). A new
+  the layout of a slice, the names of tasks (see "Scripts and tasks"). A new
   pattern is a decision, and it goes in this file.
 
 ### 14. Developer experience and CI/CD
@@ -228,15 +229,15 @@ no options, a JSON file has no types), its nearest rule applies.
 - A change that adds something a developer or the pipeline must run, see or
   keep in line ships with that part, and the reason is stated. For example:
   - a generated file comes with its task, its `:check` task, and the wiring
-    of that check into the root `task check` and so into CI, as
-    `docs/options.md` did;
+    of that check into the `check` of monados, and so into the root one and
+    into CI, as `docs/options.md` did;
   - a new tool comes pinned, with its lock, and covered by `bootstrap`,
     `lock:check`, `outdated` and Renovate;
   - a new test level comes with its task, its CI job, and the setup that job
     needs (Nix, KVM).
 - Ask these questions whenever a change touches DX or CI/CD:
-  - How does a developer find it? `task --list`, the `--help` of the script,
-    `docs/`.
+  - How does a developer find it? `task` in the folder of the module, the
+    `--help` of the script, `docs/`.
   - Is the local command the same one CI runs?
   - What keeps it in line, and does CI fail when it drifts?
   - What does a failure tell the developer to do next?
@@ -244,8 +245,10 @@ no options, a JSON file has no types), its nearest rule applies.
     be skipped when nothing it covers changed?
   - Do the updates stay automated (Renovate) and the pipeline reproducible
     (actions pinned by commit, tools pinned by lock)?
-- CI runs the tasks of the root `Taskfile.yml`, the same ones a developer
-  runs. No logic lives only in workflow YAML.
+- CI runs the same tasks a developer runs. What concerns the whole repo, such as
+  a pull request, runs from the root `Taskfile.yml`; a workflow of one module runs
+  from its folder, with `working-directory` (the user decided). No logic lives
+  only in workflow YAML.
 - A decision the user recorded stands until the user changes it, even when
   a better practice exists: name the better practice and the reason, and let
   the user decide. Recorded: CI installs mise with `scripts/ci/install-mise`
@@ -281,6 +284,12 @@ no options, a JSON file has no types), its nearest rule applies.
 
 ## How to work here
 
+- **Important: never run a long test on the PC of the user. Long tests run in CI**
+  (the user decided). It is about `task test:slice`, `task test:host`,
+  `task test:iso`, `task iso:build`, the benchmarks, so also `task test` and
+  `task bench`, which run them, and any trial that builds an image or starts a VM. On
+  the PC run only what ends in a couple of minutes: `task check` and `task test:unit`.
+  Then say what is left to CI, and start nothing longer unless the user asks for it.
 - The user speaks Italian. Everything written in the repo is in English.
 - The user writes the code of monados. By default give snippets, verified
   first in a scratch copy of the repo outside the working tree (for example
@@ -310,16 +319,16 @@ no options, a JSON file has no types), its nearest rule applies.
 | Path | What it is | Rule |
 | --- | --- | --- |
 | `flake.nix` | inputs `nixpkgs` (nixos-unstable), `disko`, `flake-parts`, `home-manager` and `impermanence`; `disko/nixpkgs`, `flake-parts/nixpkgs-lib`, `home-manager/nixpkgs` and `impermanence/nixpkgs` follow `nixpkgs`, and `impermanence/home-manager` follows `home-manager`, so there is one of each; `systems = [ "x86_64-linux" ]` | imports `./flake-modules` only |
-| `flake-modules/` | the composition root: `nixos-modules.nix`, `hosts.nix`, `installer.nix`, `docs.nix`, `tests.nix`, `benchmarks.nix` | wiring only, no logic |
+| `flake-modules/` | the composition root: `nixos-modules.nix`, `hosts.nix`, `installer.nix`, `docs.nix`, `tests.nix`, `vm-tests.nix`, `benchmarks.nix` | wiring only, no logic |
 | `contracts/host/` | the schema of `monad.host`: what a host may say; `redact.nix`: what its report may not | |
 | `core/` | always on, on every machine: `hardware.nix`, `identity.nix`, `profiles.nix`, `vm.nix` | |
-| `modules/` | bricks, each behind an `enable` switch, off by default: `audio/` (the sound and its volumes), `bluetooth/` (Bluetooth and its pairings), `boot/` (GRUB and Plymouth), `desktop/` (the window manager), `disks/` (the disko layout of the workstation and the three NixOS settings it needs outside disko), `home/` (the settings and the programs of the person, through home-manager), `keyboard/` (the layout of the keyboard), `network/` (wired and Wi-Fi, DNS, time, firewall), `nix/` (the cleanup of Nix and the flakes), `persistence/` (what survives a reboot), `users/` (the person who uses the machine) | a host never turns them on |
+| `modules/` | bricks, each behind an `enable` switch, off by default: `audio/` (the sound and its volumes), `bluetooth/` (Bluetooth and its pairings), `boot/` (GRUB and Plymouth), `desktop/` (the window manager), `disks/` (the disko layout of the workstation and the four NixOS settings it needs outside disko), `firmware/` (the firmware of PCs only), `graphics/` (the drivers of the graphics cards), `home/` (the settings and the programs of the person, through home-manager), `keyboard/` (the layout of the keyboard), `memory/` (the compression of the memory when the RAM fills up), `network/` (wired and Wi-Fi, DNS, time, firewall), `nix/` (the cleanup of Nix, the flakes, the place of the repo and where the updates come from), `persistence/` (what survives a reboot), `power/` (the power profiles of the processor), `users/` (the person who uses the machine) | a host never turns them on |
 | `roles/` | switches only: a role turns modules on | |
 | `hosts/<name>/` | the data of one machine: `host.nix` and `facter.json` | data, never a module |
-| `installer/` | the installer ISO | does not import `core/` |
-| `docs/` | `default.nix` builds `options.md`; `benchmarks/` holds the last result of each benchmark | `options.md` and `benchmarks/*.md` are generated |
-| `scripts/` | one Bash script per task; `bench/` has one per benchmark | bounded to `monados/` |
-| `tests/` | what the unit tests share: the example host, the functions that build a machine from it, and the tests of no single slice | the tests of a slice, of the contract or of the roles are in its own `tests.nix` |
+| `installer/` | the installer: its ISO in `iso/`, its program in `program/`, the test of both in `vm-test/` | does not import `core/` |
+| `docs/` | `default.nix` builds `options.md`; `benchmarks/` holds `history.py`, which writes the last result and the history of each benchmark in `benchmarks/results/` | `options.md` and `benchmarks/results/` are generated |
+| `scripts/` | one Bash script per task, at the path of its name: `bench:audio` is `bench/audio` | bounded to `monados/` |
+| `tests/` | what the unit tests share: the example host, the functions that build a machine from it, and the tests of no single slice | the tests of a slice, of the contract, of the roles, of the ISO or of the installer are in its own `tests.nix` |
 
 The folder is named `core/`, not `common/`: the user chose it.
 
@@ -350,16 +359,20 @@ The folder is named `core/`, not `common/`: the user chose it.
   flake, so `nixos-version --json` says which one a machine runs, with `-dirty`
   for changes not committed. Every commit of the monorepo then makes another
   version of a machine, even when nothing else changed. Through `path:`, as
-  the scripts read the flake, there is no commit and it stays `null`, so
-  `task vm` does not install again at every commit.
+  `run` reads the flake, there is no commit and it stays `null`, so
+  `task run` does not install again at every commit.
 - `hosts.nix` also lists every host in `checks.<system>.<name>`, as its
   toplevel. Without it `nix flake check --no-build` reads only the
   assertions of a host, and neither its warnings nor an error deeper in
   its configuration (`top-level.nix` of nixpkgs; seen with both).
-- `installer.nix` builds `packages.<system>.iso`.
+- `installer.nix` builds `packages.<system>.iso`, the ISO, `installer`, its
+  program, and `test-iso`, the test that installs from it.
 - `docs.nix` builds `packages.<system>.docs` (see Documentation).
 - `benchmarks.nix` builds `packages.<system>.benchmark-<name>`, one for each
   benchmark of a slice (see Benchmarks).
+- `vm-tests.nix` builds `packages.<system>.test-slice`, a folder with one test for
+  each slice that has one, and `test-host`, a folder with one for each host of
+  `hosts/` (see Testing pyramid).
 - `tests.nix` sets `flake.lib.tests`, the unit tests (see Testing pyramid).
   They are under `lib` because `nix flake check` knows that output, and warns
   about `tests` ("unknown flake output 'tests'").
@@ -389,6 +402,9 @@ The folder is named `core/`, not `common/`: the user chose it.
   `monad` is set.
 - `tests.nix` holds the unit tests of the slice. It is not a module:
   `tests/default.nix` lists it, so a new one is added there.
+- `vm-test/`, where a slice has one, tests what only a whole machine shows. Its
+  `machines.nix` is a NixOS test, which `flake-modules/vm-tests.nix` lists. See
+  Testing pyramid.
 - `benchmark/`, where a slice has one, measures what its settings gain. Its
   `machines.nix` is a NixOS test and not a module of a machine:
   `flake-modules/benchmarks.nix` lists it. See Benchmarks.
@@ -575,17 +591,27 @@ The folder is named `core/`, not `common/`: the user chose it.
           inherit (cfg.disks) main bulk;
           inherit (cfg) hibernation battery;
         };
+        firmware.enable = true;
+        graphics = {
+          enable = true;
+          inherit (cfg) battery;
+        };
         home.enable = true;
         keyboard = {
           enable = true;
           layout = cfg.keyboardLayout;
         };
+        memory.enable = true;
         network = {
           enable = true;
           inherit (cfg) wifi;
         };
         nix.enable = true;
         persistence.enable = true;
+        power = {
+          enable = true;
+          inherit (cfg) battery;
+        };
         users = {
           enable = true;
           name = cfg.user;
@@ -641,7 +667,7 @@ The folder is named `core/`, not `common/`: the user chose it.
   toplevel is built: NixOS does not check it, and `/etc/localtime` would
   point at nothing. Only a build can see the files of `tzdata`: reading
   them at evaluation would build during the evaluation.
-- `vm.nix` is `task vm`: the whole machine on virtual disks, with its
+- `vm.nix` is `task run`: the whole machine on virtual disks, with its
   partitions, its encryption, GRUB, Plymouth and the login (the user decided;
   before, the VM started the kernel directly and read the programs of the PC).
   - It belongs to no role: it reads the disks from `disko.devices` and the
@@ -669,8 +695,8 @@ The folder is named `core/`, not `common/`: the user chose it.
       `efiInstallAsRemovable`, so not the GRUB of the machine.
   - When sops brings the password of the accounts, the VM needs another way to
     set it: today it writes the file of `hashedPasswordFile` on the disk.
-  - No check starts the VM: an update that breaks it is seen only by running
-    it, until the VM tests exist (see Testing pyramid).
+  - `task test:host` starts it for every host, so an update that breaks it is seen
+    before the release (see Testing pyramid).
   - The install runs as the user and not as a Nix build (`diskoImages`): the
     builders of Nix may lack the access to `/dev/kvm`, as on the PC monados is
     developed on, and it then took almost 8 minutes; and each change would
@@ -681,11 +707,124 @@ The folder is named `core/`, not `common/`: the user chose it.
 
 ### The installer ISO
 
-`installer/iso.nix`: the `iso-image`, `minimal` and `perlless` profiles;
-EFI and USB bootable, no BIOS; no flake registry and no `NIX_PATH`;
-`nixos-build-vms`, `nixos-option` and `nixos-rebuild` off; root logs in
-automatically with an empty password; `system.stateVersion` is the release.
-`task iso` builds it and prints its path.
+  | File | What it holds |
+  | --- | --- |
+  | `default.nix` | the index |
+  | `hardware.nix` | the drivers, and the firmware of the graphics cards and of the network cable |
+  | `image.nix` | the format of the image |
+  | `network.nix` | the cable, with DHCP, and the firewall |
+  | `nix.nix` | Nix with flakes, and Git |
+  | `offline.nix` | what a host needs to be built without a network |
+  | `program.nix` | the installer, and what it must know of the repo |
+  | `recovery.nix` | what opens the disk of a machine that does not start |
+  | `reference.nix` | the machine whose system is in the ISO; not a module of the ISO |
+  | `reference.json` | its hardware, read like the `facter.json` of a host |
+  | `session.nix` | `root`, logged in without a password |
+
+- One ISO installs every host, new or not, without a network (the user decided).
+  It always installs the version it holds, even with a network, so what was tried
+  is what is installed. After the first boot `nh os switch` brings the machine up to
+  date (see "From a change to the machines").
+- `task iso:build` builds it and prints its path. It reads the flake through
+  `git+file://` and not `path:`, because the ISO holds the whole repo and not
+  only `monados/`. A file that Git does not track is not in it.
+- It weighs 1960 MiB, against 430 without the systems. A file of a GitHub
+  release must be under 2 GiB: hence `xz` and the firmware slice.
+- `reference.nix` is a workstation with every card, both makers of processors,
+  two disks and hibernation. Its system is in the ISO whole. A real host differs
+  from it in a few small files, built on the spot: about a hundred derivations,
+  in a few seconds.
+- Its hardware is a file of the repo and not a `builtins.toFile`. `flake:check` runs
+  with `--no-build`, which writes nothing in the store, so a file made while
+  evaluating cannot be read. In a string that only a build reads, `toFile` is fine.
+- Building them needs tools that are in no system. `offline.nix` lists them, and
+  adds every program of the reference by itself, so a new one needs no change
+  there. When an update of nixpkgs needs another tool, `task test:iso` fails and
+  names it.
+- One reference and not two, with and without hibernation: each has an initrd of
+  51 MiB. `zram-generator` is in the list for the host without a swap file.
+- `substitute = true` with no substituter: without a network Nix turns the copy
+  between two stores off too, and `nixos-install` would build everything again.
+- No Wi-Fi (the user decided): the installation needs no network.
+- The firmware of the AMD and Intel graphics cards is there for `facter.json`:
+  nixos-facter writes the drivers in use and the monitors they find (`int.c` and
+  `pci.c` of its hwinfo), so a card whose driver does not start would be missing.
+  The one of NVIDIA is not: it is about 100 MiB, and NixOS drops `nouveau` from
+  the report (`facter/graphics/default.nix`).
+- `enableRedistributableFirmware` takes a `mkForce`: `enableAllHardware`, which
+  brings the drivers of every disk, sets it to `true`, with the firmware of
+  every device.
+- `helpLine` takes a `mkForce` too: the text of NixOS speaks of a manual that is
+  not there.
+- Workaround, by principle 8: `build.image` is the ISO of NixOS built with
+  `usbBootable`, and takes a `mkForce` because `iso-image.nix` sets it too.
+  `makeUsbBootable` has no effect unless `makeBiosBootable` is on, which brings
+  `syslinux` and Perl into the ISO, and the perlless profile refuses Perl. Without
+  it the image has no partition table: QEMU starts it from USB anyway, a real
+  firmware may not. A test checks it. It goes when `makeUsbBootable` works alone.
+- `services.lvm` stays on: its package has the rules `cryptsetup` waits for, and
+  without them the format of the disks never ends (seen in a VM).
+- `root` has an empty password, and no service lets anyone in from the network.
+- `installer/vm-test/` is its test, `task test:iso`: the real ISO, from a virtual
+  USB stick, in a machine with 4 GiB of RAM and no network card. It refuses wrong
+  answers, stops before the erase, builds the hosts of `hosts.nix`, is interrupted
+  while it copies the system, installs again on the same two disks, and starts the
+  installed system. It takes more than 10 minutes, so it runs in CI only (see "The
+  release of the ISO").
+- `hosts.nix` is there because the machine of the test has only a virtual card:
+  AMD, Intel, a laptop with Intel and NVIDIA, and an old NVIDIA without AES.
+
+### The release of the ISO
+
+- `.github/workflows/release.yml` runs every test that starts a virtual machine, with
+  the tasks of monados: after each merge that changes `monados/`, on Sunday evening
+  for the updates of Renovate, and by hand on any branch. A change to the
+  documentation, to a `tests.nix` or to the result of a benchmark does not start it.
+  It is not in `Gate`: a pull request is merged long before it ends.
+- On Sunday evening, or started by hand on `main`, it also publishes the ISO as a
+  release of GitHub, and only when all of them passed (the user decided). After
+  a merge it only tests: there would be many ISOs almost the same.
+- One job for each kind of test, all at once: the name of the red one says what is
+  broken. They can only read. The one that publishes waits for all three and can
+  write; it gets the files from the job of the ISO, as an artifact of one day.
+- `task release:build` writes the ISO and `SHA256SUMS`. It stops when a tracked
+  file is not committed, or when the ISO has 2 GiB or more, the limit of GitHub for
+  a file of a release. The ISO has about 80 MiB left.
+- `task release:publish` checks the files against their checksum and the commit,
+  then creates the release with the `gh` of the pinned nixpkgs. The tag and the ISO
+  are named after the date and the commit: `monados-20261214.5127031a2b3c`. A week
+  without a commit gives the same name, so it publishes nothing and does not fail.
+- Last, it moves the branch `stable` to that commit, through the API of GitHub and
+  without forcing: an older commit is refused, and the task fails. A second attempt
+  moves it when the first one stopped after the release.
+- It stops without `GH_TOKEN`, which only the workflow has. `gh` would otherwise use
+  the login saved on the PC, and publish by accident an ISO that nobody has
+  installed (the user decided).
+- GitHub writes what changed since the last release, from the pull requests
+  (`--generate-notes`), below our text on how to use the ISO.
+- The signature is the one GitHub makes by itself for an immutable release: the
+  tag, the commit and the files, which nobody can change afterwards. There is no
+  key to keep. `gh release verify-asset` checks it. The setting is of the
+  repository and is on; `release:publish` fails when it is not.
+
+### Open points
+
+- The Release workflow has never run, so `stable` does not exist yet, and until it
+  does `nh os switch` fails on a machine. Not verified: that GitHub lets the token of
+  a workflow move a branch. For a release it refuses a commit whose workflows differ
+  from those of `main`, which happens when they change during the test: run it again.
+- A rule of the repository must forbid to delete `stable` and to move it back. Only
+  the user can add it, once the branch exists.
+- GitHub promises 14 GB of disk to a runner
+  and usually gives more; the build and the test take about 20.
+- The check of the USB stick, the one of the room, the log and the second attempt
+  have unit tests only, until that workflow runs.
+- Not tested: a real machine, a real USB stick. If the screen stays black, the
+  menu has "Options", then "No modesetting".
+- Two machines stop at the build, before any disk is touched: a guest of
+  VirtualBox, whose drivers are built from source, and the one laptop that
+  nixpkgs lists for its camera (`8086:9A19`, subsystem `17AA:508B`). They need a
+  network and a build by hand.
 
 ## Pinned Nix
 
@@ -708,23 +847,78 @@ automatically with an empty password; `system.stateVersion` is the release.
   `--no-update-lock-file`, and pinned tools are never run through a devShell
   or `nix run`.
 - A `path:` flake includes untracked files; a `git+file:` flake does not.
+- What passes on the PC must pass in CI (the user decided), and the PC remembers
+  what CI does not have. So `flake:check` and `test:unit` read the repo through
+  `git+file://`: a file never added to Git is an error on the PC too, with its name.
+  `shallow=1` is for CI, which fetches the last commit only. `flake:check` also runs
+  with `--store 'dummy://?read-only=false'`, an empty store in memory: what older
+  evaluations left in the store of the PC does not help it, and the time is the same.
 - Rejected: running everything in Docker, and pinning through a devShell.
 - CI installs Nix with `cachix/install-nix-action`, pinned by commit, in the
-  Checks, Lockfiles and Test jobs (`enable_kvm: false`), and in the
-  workflow of each benchmark (`enable_kvm: true`).
+  jobs of a pull request (`enable_kvm: false`), and in every job that starts a
+  virtual machine (`enable_kvm: true`).
 
 ## Scripts and tasks
 
-- `monados/Taskfile.yml` (run `task` from `monados/`; the root includes it as
-  internal): `bench`, `bench:disks`, `bench:wifi`, `check`, `docs`, `docs:check`, `iso`, `lock`, `lock:check`, `outdated`,
-  `test`, `update -- <input>`, `vm -- <host>`. Keys are in alphabetical order.
-- The root `Taskfile.yml`: `check` runs `checks:check`, `monad-yamlfmt:check`,
-  `monados:check` and `monados:docs:check`; `lock`, `lock:check` and `outdated` include
-  monados; `test` runs `monad-yamlfmt:test` and `monados:test`; `verify` runs
-  check, commit lint, lock check and tests; `bench` runs every
-  benchmark of monados; `commit` asks for the type, the
-  scope and the subject with czg, and commits what is staged.
-- Every script follows one template; copy an existing one (`scripts/iso`,
+- A name says one thing, the same in the root and in every module (the user
+  decided). The root runs the task of that name in each module that has it:
+
+  | Task | What it does |
+  | --- | --- |
+  | `bootstrap` | installs the pinned tools |
+  | `check` | every fast check; it changes nothing |
+  | `fmt`, `fmt:check`, `lint` | the format and the linters |
+  | `docs` | writes the generated documentation: here the reference of the options, in `tools/maps` the maps of `CONTRIBUTING.md` |
+  | `test` | every test, the ones in virtual machines too: each `test:<kind>` |
+  | `test:unit` | the unit tests, without a virtual machine |
+  | `lock`, `lock:check`, `outdated` | the pinned versions |
+  | `verify` | `check`, `lock:check` and `test:unit`; in the root `lint:commits` too, so what CI runs on a pull request |
+
+- The short name runs all of its parts (the user decided): `test` runs each
+  `test:<kind>`, `bench` each `bench:<name>`. A new part is added there too.
+  A kind is named after what it tests, not after how long it takes (the user decided).
+  `x:check` is the exception: it checks `x` and changes nothing. `check` runs the
+  `<thing>:check` of the module, such as `docs:check` and `flake:check`.
+  `iso:…` and `release:…` have no short name: nobody needs all of their parts at
+  once.
+- A task enters a Taskfile together with its script, never before (the user
+  decided).
+- `task` alone lists the tasks of the folder, in alphabetical order, so `test` is
+  next to `test:unit`: Task cannot group them under a title. The includes are
+  internal, so each list shows only its own.
+- The root has only what concerns the whole repo (the user decided): a task of one
+  module alone stays in that module.
+- Only in the root: `annotate`; `lint:commits`, which `lint` leaves out; `commit`,
+  which asks for the type, the scope and the subject with czg, and commits what is
+  staged.
+- Only in monados:
+
+  | Task | What it does |
+  | --- | --- |
+  | `docs:check` | the reference of the options is in line; the root has none, because its `check` runs it |
+  | `flake:check` | evaluates every host and the ISO, with `nix flake check` |
+  | `run -- <host>` | installs a host in a virtual machine and starts it |
+  | `update -- <input>` | updates an input of the flake |
+  | `iso:build` | builds the installer ISO |
+  | `release:build`, `release:publish` | the release of the ISO; only CI runs them |
+  | `test:slice` | tests single slices, in virtual machines |
+  | `test:host` | installs every host of `hosts/` in a virtual machine and uses it |
+  | `test:iso` | builds the ISO and installs a host from it, in a virtual machine |
+  | `bench`, `bench:<name>` | every benchmark, or one |
+
+- `check` of monados runs the checks of the Go code of the installer, `docs:check`
+  and `flake:check`. `fmt` and `lint` are about that Go code only: Nix, Bash, Python and
+  the rest are checked by `tools/checks`, so by the root.
+- CI runs `check`, `lint:commits`, `lock:check` and `test:unit` on a pull request, the
+  four tasks of `verify`, from the root. The long ones of monados have a workflow of
+  their own, which runs in `monados/`: each `bench:<name>`; `test:slice`,
+  `test:host` and `test:iso`, then `release:build` and `release:publish`, in the
+  Release workflow.
+- The path of a script follows the name of its task: `test:host` is
+  `scripts/test/host`, `flake:check` is `scripts/flake/check`. When a script both
+  writes and checks, `x:check` is `scripts/x --check`. A task that runs others has
+  no script.
+- Every script follows one template; copy an existing one (`scripts/flake/check`,
   or `scripts/lock` for a `--check` mode):
   - a POSIX `sh` guard, a guard against being sourced, Bash 4.4 or newer;
   - `set -o errexit -o errtrace -o nounset -o pipefail -o noglob`,
@@ -743,7 +937,11 @@ automatically with an empty password; `system.stateVersion` is the release.
   evaluation, `nix-instantiate --option pure-eval true --eval --raw --expr
   '{ lock }: …' --argstr lock …`: `nix eval` does not apply `--argstr` to
   an expression, so the old way needed `--impure` and `builtins.getEnv`.
-- Scripts carry their license in a `.license` file next to them.
+- `monados/mise.toml` pins Go for the checks of the installer, with its
+  `mise.lock`, as in `tools/monad-yamlfmt`. The program in the ISO is built with
+  the Go of nixpkgs, so Renovate does not touch the `go` line of its `go.mod`: a
+  version newer than the one of nixpkgs would not build.
+- Scripts carry their license inside, after the first line.
 - shfmt rules: `-ln bash -i 2 -bn -ci -s`, so 2 spaces and `>/dev/null`
   without a space. shellcheck runs with every check.
 
@@ -767,14 +965,23 @@ automatically with an empty password; `system.stateVersion` is the release.
     evaluation.
 - Nix format (nixfmt): an argument set that does not fit on one line is
   written one argument per line; `{ imports = [ ]; }` stays on one line.
-- Licensing (REUSE): every file carries an SPDX header, or a `.license` file
-  next to it when it cannot hold a comment or is generated. Generated files
-  use `.license` files (`flake.lock.license`, `docs/options.md.license`,
-  `hosts/<name>/facter.json.license`).
-  `REUSE.toml` is used for whole folders (`**/.mise/locks/**`).
-  `task annotate` writes a header into any file that can hold a comment and
-  has no license. It must never do so in a generated file: it would break
-  `docs:check`.
+- Licensing (REUSE): the license of a file is in one of three places.
+  - Inside it, as an SPDX header, for every file that can hold a comment.
+  - In `REUSE.toml`, for generated files (the locks, `docs/options.md`, the results
+    of the benchmarks, each `facter.json`), which a header would put out of line with
+    what generates them, and for `assets/`. There the license next to a file, if any,
+    wins: for a font or an image of someone else.
+  - In a `.license` file next to it, for the rest: a few JSON files.
+- `task annotate` touches only the files that `reuse lint-file` finds without a
+  license. REUSE knows a file by its name: it takes a script without an extension for
+  an unknown file, one called `build` for a file of Bazel, and it writes a `.license`
+  file next to a `nix.conf` that has its header inside. So the script asks first, and
+  knows a script by its first line. Deleting every `.license` file and running it puts
+  them back as they were. A new generated file goes in `REUSE.toml` before that. Its
+  last line is `exit 0` because it may write the header into itself: Bash would go on
+  reading from a file that has moved.
+- `LICENSE` in the root is a copy of `LICENSES/AGPL-3.0-or-later.txt`: REUSE wants the
+  second one, GitHub looks for the first one. REUSE ignores the copy.
 - JSON is formatted by biome, with sorted keys; YAML by monad-yamlfmt and
   checked by yamllint.
 - Python is formatted and linted by Ruff, on the whole repo
@@ -788,7 +995,8 @@ automatically with an empty password; `system.stateVersion` is the release.
   - The preview is on for the rules and off for the format, whose style can
     change at every patch: it would stop the updates of Renovate.
   - In monados no docstring is asked for (`D1`), because of principle 7. A
-    benchmark is read by Nix and is not a package (`INP001`).
+    benchmark is read by Nix and is not a package (`INP001`). The tests of the
+    history use `unittest`, which Python already has, and not pytest (`PT009`).
   - The paths of `per-file-ignores` start from the current directory, so the
     scripts move to the root of the repo before they call Ruff.
 - `select_json_files` in `tools/checks/scripts/json/fmt` and
@@ -829,20 +1037,27 @@ automatically with an empty password; `system.stateVersion` is the release.
 ## Testing pyramid
 
 1. Static: deadnix, statix, the parser. Done.
-2. Unit: `task test` of monados, inside the root `task test` and so in the
-   Test job of CI. `scripts/test` runs nix-unit, from the pinned nixpkgs, on
-   the `lib.tests` output of the flake. It takes about 10 seconds. Done.
+2. Unit: `task test:unit` of monados, inside the one of the root and so in the
+   Test job of CI. `scripts/test/unit` runs nix-unit, from the pinned nixpkgs,
+   on the `lib.tests` output of the flake. It takes less than 30 seconds. Done.
    - A test covers a rule of ours that can break: what a type or an
      assertion refuses, or a value derived from the data of a host. Never
-     what NixOS does, nor a setting repeated word for word.
+     what NixOS does, nor a setting repeated word for word, nor what a type of
+     nixpkgs refuses by itself, such as a value that is not in an `enum`.
    - A refusal is tested by its message (`expectedError.msg`, a regular
      expression), so a test never passes on another error.
    - The machine is built from `tests/host.nix`, never from a folder of
      `hosts/`, whose data belong to a real machine. Each test changes only
-     what it is about.
+     what it is about. `test:host` is the exception: the real machines are what it
+     tests.
    - A new test must fail when its rule is removed: check it once.
    - nix-unit has no `--no-update-lock-file`, and needs none: with `--flake`
      it refuses a stale lock and never writes it.
+   - The history of the benchmarks is in Python, so its tests are too:
+     `docs/benchmarks/test_history.py`, which `scripts/test/unit` runs first, with
+     the Python of the pinned nixpkgs.
+   - The installer is in Go, with its tests next to its code.
+     `scripts/test/unit` builds the package of the ISO, whose build runs them.
    - Rejected: `lib.runTests`, which cannot check the message of an error,
      and comparing the whole layout with a saved copy, which fails at every
      intended change.
@@ -851,14 +1066,77 @@ automatically with an empty password; `system.stateVersion` is the release.
      name of what it covers. Evaluating one host already reads almost every
      line, so the number would be high with nothing checked. What counts is
      that a test fails when its rule is removed.
-3. Evaluation: `task check` of monados, inside the root `task check` and so
-   in the Checks job of CI. `scripts/check` runs `nix flake check
+3. Evaluation: `task flake:check` of monados, inside `task check` and so in the
+   Checks job of CI. `scripts/flake/check` runs `nix flake check
    --no-build` with `abort-on-warn`, so every host and the ISO evaluate
-   whole, and a failed assertion or a warning of NixOS fails. It takes about
-   3 seconds. What only a build sees (`system.checks`, such as the time
+   whole, and a failed assertion or a warning of NixOS fails. It takes less
+   than 20 seconds. What only a build sees (`system.checks`, such as the time
    zone) is not covered. Done.
 4. Build. Planned.
-5. VM tests, with `enable_kvm: true` in CI. Planned.
+5. VM tests, in three kinds, each in a job of its own of the Release workflow (the
+   user decided). Written; none has run in CI yet.
+
+   | Task | What it tests | Where it is |
+   | --- | --- | --- |
+   | `test:slice` | one slice: today disks and persistence | `modules/<slice>/vm-test/` |
+   | `test:host` | every host of `hosts/`, whole | `core/vm-test/` |
+   | `test:iso` | the installation from the ISO | `installer/vm-test/` |
+
+   - They are for what only a whole machine shows: what reaches the hardware, what
+     survives a reboot, how the slices work together. What an evaluation can see
+     stays a unit test, and what one slice shows alone stays in `test:slice`.
+   - The layout is the one of the benchmarks (see there): `vm-test/machines.nix`
+     has the machines and `vm-test/steps.py` the steps. The test of a slice adds its
+     line to `flake-modules/vm-tests.nix`; a new host is tested without a change.
+   - The scripts build the tests and run them outside the Nix build: the
+     builders of Nix may lack the access to `/dev/kvm`, as on the PC monados is
+     developed on. They print the log of a machine only when its test fails.
+   - `test:host` starts the machine of `task run`, without a window. It types the
+     passphrase, logs in, and checks:
+     - the system: no failed unit, `sudo` asks for the password, `/etc` is read-only,
+       the firewall is on, and no TCP port is open to the network;
+     - the person: the login on the screen, the layout of the keyboard, Hyprland with
+       a monitor, PipeWire with a sound card;
+     - after a reboot: `/` and the home are empty, what is persistent is there, and
+       the machine has the same `machine-id`.
+   - `test:host` does all of its checks and then names every one that failed: a start
+     takes minutes, so stopping at the first would cost a run for each fault.
+   - `test:host` types with the US layout: QEMU sends the position of a key, not its
+     letter. So it first compares the layout of the console with the one of the host.
+   - A virtual machine has no Wi-Fi, no Bluetooth and no real graphics card: those
+     are seen only on the real one.
+
+## From a change to the machines
+
+- Three speeds, so each new test has its place (the user decided):
+
+  | Workflow | When | What it stops |
+  | --- | --- | --- |
+  | CI | every pull request | the merge into `main` |
+  | Release | after a merge that changes `monados/`, on Sunday evening, and by hand | `stable`, which stays on the release before |
+  | Benchmarks | on Monday, by hand, and after the merge for the slices that changed | nothing |
+
+- One rule says where a test goes: without a virtual machine in CI, with one in the
+  Release workflow (the user decided). nixpkgs does the same: its pull requests run no
+  test of NixOS, and `nixos-unstable` moves only after them. The price: a fault that
+  only a virtual machine shows can enter `main`. It is seen after the merge, and
+  `stable` does not move.
+- `stable` is the branch the machines update from. It is a pointer to the last
+  release and nobody works on it, as `nixos-unstable` of nixpkgs, which moves only
+  after the tests of NixOS. Work still goes on a short branch and into `main`.
+- Renovate updates `main` only. It waits 7 days before it takes a new version of a
+  tool or of an action. It does not wait for nixpkgs, because `nixos-unstable` is
+  already tested. Then `stable` takes all of it at the next release, so within a
+  week.
+- A fix that cannot wait: merge it, then start the Release workflow by hand on
+  `main`.
+- `test:host` builds and starts every host of `hosts/`, so `stable` moves only to a
+  commit where they all work. What no test does is the update itself, from the
+  release before to the new one.
+- The map of every workflow is in `CONTRIBUTING.md`, next to the one of the commands.
+  Both are drawn from the workflows and the Taskfiles by `tools/maps`: `task docs` of
+  the root writes them, and its `task check` fails when one is not in line (the user
+  decided). So a new task or a new workflow needs that command too.
 
 ## Benchmarks
 
@@ -868,12 +1146,19 @@ automatically with an empty password; `system.stateVersion` is the release.
   It fails only when a setting has lost its effect.
 - A measure has a reason: either a value of ours changes it, or it is one of
   the basic measures of that hardware (the user decided).
+- A slice has one benchmark at most, with the name of the slice (the user
+  decided): the Wi-Fi is a part of `network`.
 - Each benchmark is apart from the others (the user decided): its NixOS test
   in `modules/<slice>/benchmark/`, its script `scripts/bench/<name>`, its task
-  `bench:<name>`, its result `docs/benchmarks/<name>.md` and its workflow
-  `.github/workflows/benchmark-<name>.yml`. `task bench` of monados runs them
-  all, and `task bench` of the root runs that one. A new one adds its line to
-  `flake-modules/benchmarks.nix` and to `bench`.
+  `bench:<name>`, its result `docs/benchmarks/results/<name>.md`, its history
+  `docs/benchmarks/results/<name>.jsonl`, its job and its pull request. `task bench`
+  runs them all, in more than an hour. A new one adds its line to
+  `flake-modules/benchmarks.nix`, to `bench` and to the choice of the workflow, and an
+  empty history. They share `docs/benchmarks/history.py` (see History) and the
+  workflow, `.github/workflows/benchmarks.yml`.
+- `docs/benchmarks/results/` holds only generated files, apart from the code that
+  writes them (the user decided). They are not in the folder of the slice: its
+  benchmark starts when that folder changes, so each result would start it again.
 - The script builds the driver of the test and runs it without a window,
   outside the Nix build: as a derivation, a second run would only return the
   stored result. Nothing is measured without KVM, so it stops when `/dev/kvm`
@@ -887,28 +1172,44 @@ automatically with an empty password; `system.stateVersion` is the release.
   `measures.py` what is measured and the table. Nix reads the second as it is,
   with `builtins.readFile`, and adds one line that calls its
   `main(driver, machines)`. So nothing of Nix is written in the Python: what it
-  needs to know, such as the versions, is in a JSON file in the `/etc` of the
-  machine.
-- `main` receives the driver and the machines: the driver of NixOS defines them
-  as global names, which no linter can check in the file alone. A failure is a
-  `raise AssertionError`, and not an `assert`, which Ruff refuses.
+  needs to know, the versions and the settings, is in `benchmark.json` in the
+  `/etc` of the machine.
+- `main` receives the driver and the machines, in two groups for the network: the
+  driver of NixOS defines them as global names, which no linter can check in the
+  file alone. A failure is a `raise AssertionError`, and not an `assert`, which
+  Ruff refuses.
 - The driver checks the types of the script with ty, but only when it is built,
   so after the merge. `task check` finds a syntax error, an unknown name or a
   missing type, and not a method that does not exist.
-- CI: the workflow runs `task bench:<name>` in `monados/`, and not a task of the
-  root, which has only the one that runs them all. It starts on `main`, after the
-  merge (the user decided): a pull request is merged in minutes, long before a
-  benchmark ends, and each push would start it again. It starts when the slice,
-  the wiring, the script or the workflow changes, but not for `tests.nix` alone;
-  on Monday, for the updates of Renovate, because `flake.lock` alone does not
-  start it; and by hand, on any branch, to know before the merge. It shows the
-  table in the summary of the run. The steps are repeated in each workflow: a
-  shared one was proposed and the user kept them apart.
-- CI keeps `docs/benchmarks/` up to date (the user decided): when a benchmark on
-  `main` is within its limits, `.github/actions/propose-benchmark` opens a pull
-  request with the new file, which merges by itself once `Gate` passes. Out of
-  the limits the run fails, and the file keeps the last good result. The pull
-  request changes only `docs/`, which starts no benchmark.
+- CI: the workflow runs `task bench:<name>` in `monados/`. It starts on `main`,
+  after the merge (the user decided): a pull request is merged in minutes, long
+  before a benchmark ends, and each push would start it again. A benchmark starts
+  when its slice, the wiring, its script or the workflow changes, but not for
+  `tests.nix` alone; on Monday, for the updates of Renovate, because
+  `flake.lock` alone does not start it; and by hand, on any branch, to know
+  before the merge. It shows the table in the summary of the run.
+- One workflow for all of them (the user decided; before, there was one each, equal
+  but for the name, the hour and the time allowed). The benchmarks are measured all at
+  once, each in a job of its own: one that fails does not stop the others, and a newer
+  run stops only the same benchmark. This workflow has never run yet.
+- `scripts/ci/benchmarks` chooses which ones start. GitHub filters on the changed
+  files for a whole workflow and not for a job, so the workflow starts at every merge
+  that changes `monados/`, and its first job may find nothing to measure.
+- CI keeps `docs/benchmarks/results/` up to date (the user decided): when a
+  benchmark on `main` is within its limits, `.github/actions/propose-benchmark`
+  opens a pull request with the new page and history, which merges by itself once
+  `Gate` passes. Out of the limits the run fails, and both files keep the last
+  good result. The pull request changes only those two, which start no benchmark.
+- `main-branch` wants a pull request up to date with `main`, and the auto-merge of
+  GitHub does not update it: of two open together, the second one stays behind. So
+  the results are proposed one at a time (`max-parallel: 1`, and one group for the jobs
+  of two runs), and each waits until the one before is merged: under 2 minutes each, in
+  the two seen. The price: all of them wait for the slowest measure, about 40 minutes.
+  A result that is not merged within 10 minutes lets the next one go. One that still
+  falls behind, because something else was merged meanwhile, waits for "Update branch"
+  or for the next run.
+- The result of a benchmark that failed is missing, so its "Propose" job fails too:
+  the one to read is "Measure".
 - The pull request is opened by `monad-bench`, a GitHub App of its own (the user
   decided): `monad-deps` is for the dependencies only, and its key can also
   change the workflows. `monad-bench` can write contents and pull requests, and
@@ -934,27 +1235,151 @@ automatically with an empty password; `system.stateVersion` is the release.
   without any rule, so it comes before the workflow that names it.
 - `create-pull-request` makes the commit through the API of GitHub, so it is
   signed, as the rules ask on every branch. `gh pr create` makes no commit.
-- Bluetooth has no benchmark: the emulator of BlueZ 5.87 stores the interval
-  of the page scan and never uses it to connect (`emulator/btdev.c`), so
+- Bluetooth has no benchmark: the emulator of BlueZ 5.87 stores the
+  interval of the page scan and never uses it to connect (`emulator/btdev.c`), so
   `fast` and `saving` would give the same time. It needs two real adapters.
+- A NixOS test leaves the Internet reachable from its machines. Those of the audio,
+  of the boot and of the cable have `restrictNetwork`, or the network slice would
+  ask the real Quad9 and the real clocks.
 
-### Wi-Fi
+### Audio
 
-- `task bench:wifi` takes about 15 minutes: more than 10 are the default of
+- `task bench:audio` takes about 10 minutes. Three machines: PipeWire as NixOS
+  turns it on, `saving` and `fast`.
+- The card is the `intel-hda` of QEMU: it opens and closes like a real one, so the
+  waits are those of PipeWire and of the kernel. The pop of a card that wakes up
+  and its battery need a real one.
+- The person logs in on the console by itself: `rtkit` gives its priority only to
+  a program of a real login.
+- The wait for a busy processor is the mean of every turn of the threads that play,
+  from `/proc/<pid>/task/<tid>/schedstat`, while 16 programs keep two processors
+  busy. Not the longest one, `wait_max`: a single stall of the PC was enough to
+  pass its limit, and cleared while a thread waits it counts from the start of the
+  kernel (`proc_sched_set_task` in `kernel/sched/debug.c`).
+- The first sound waits for the card to be among the outputs of PipeWire: played
+  before, it was lost in 4 starts of 16, and the benchmark then waits until the
+  limit of 20 minutes.
+- The limits, each seen to fail when its rule is removed: the server is ready at
+  the login, the threads wait less than 20 µs for a busy processor (about 3 with
+  the priority, 50 or more without), the card sleeps with `saving` and not with
+  `fast`.
+
+### Boot
+
+- `task bench:boot` takes about 3 minutes. Two machines with UEFI, whose
+  graphics card has its driver outside the initrd: Plymouth as NixOS turns it on,
+  and the slice.
+- It measures when the passphrase is asked, from the power on, on the screen that
+  QEMU photographs: the prompt is there when the screen stops changing, and a key
+  typed then must change it. Nothing is typed before that: the key would be lost,
+  and the machine would wait until the limit of 20 minutes.
+- Only the question is there, without an encrypted disk, whose time does not
+  depend on this slice. GRUB is not started either: its wait is a number in
+  `loader.nix`.
+- The limit, seen to fail without `UseSimpledrm`: the median of the slice is at
+  least 2 seconds before the one of the default. It is the median, because on a
+  busy PC one start of three can take twice as long.
+- Power and graphics have no benchmark either (the user decided): a virtual
+  machine has no turbo, no preference of the CPU, no measure of the consumption
+  and no real graphics card, so the two profiles would give the same numbers.
+  A benchmark that needs a real computer is not wanted, because CI cannot run it.
+
+### History
+
+- The page of a benchmark has the last result, and below it what changed over
+  time: for each entry the settings, the versions, the measures added or
+  removed, and the results that moved. The data are in `<name>.jsonl`, one line
+  for each entry: a new one is added at the end and the others are never
+  touched, so a small change every week still adds up to an entry.
+- An entry is added only when something happened (the user decided). An entry
+  for every run would be more than 50 each year, almost all the same:
+  - a setting changed. Nix reads the settings from the evaluated machines, so
+    nobody writes them by hand;
+  - the list of the measures changed, or the next result would have nothing to
+    be compared with;
+  - a result moved by at least 10% that does not depend on the speed of the
+    machine (`fixed`): space, fragments, the timers of iwd, yes and no. `least`
+    is the smallest change that counts for it, in its unit.
+- The other results never open an entry. They are compared through their
+  difference from the default of the same run, and only with a run on the same
+  processor. The disks measured in CI and then on a PC, with `@root` as the only
+  change, differed by 10% or more in 20 results even against the default, and in
+  none of the `fixed` ones.
+- The limits of `lost_effects` are another thing: they fail the run.
+- When the settings and the kernel changed together, the entry shows both: the
+  benchmark cannot tell which one moved a result.
+- `history.py` is a Python package that `flake-modules/benchmarks.nix` gives to
+  the driver with `extraPythonPackages`, so ty checks its use too. It is in
+  `docs/`, next to what it generates, as the generator of `options.md`.
+- The script gives it the commit with `BENCHMARK_COMMIT`, from `git describe`:
+  through `path:` the flake has none. A `-dirty` one is a run on changes not
+  committed: do not commit its entry, CI writes its own after the merge.
+- JSON Lines and not JSON: adding an entry adds a line, and biome, which
+  formats `*.json`, does not become a second owner.
+- The first entry of the disks and of the network was made once from the results
+  of CI on `383c6d5`, the only ones kept before the history, with the settings of
+  that commit. It has the medians only, its processor was not recorded, and the
+  one of the network has the Wi-Fi only.
+
+### Network
+
+- `task bench:network` takes about 25 minutes: more than 10 are the default of
   iwd, which looks for a lost network every 5 minutes.
-- Three machines: NixOS with iwd and networkd, `saving` and `fast`. `saving`
-  against NixOS is the cost of the privacy, `fast` against `saving` is the gain
-  of the speed.
-- Each machine has two simulated radios (`mac80211_hwsim`), the second one in
-  a network namespace with the access point and the DHCP server, so the
-  packets cross the radio and not the loopback.
+- By cable there are two machines, the default of NixOS and the slice, and a third
+  one that answers as the Internet: the resolver, the clocks and a far server. Its
+  names and addresses are read from the other two. Its certificates are made for
+  the test and valid from 2020: NTS refuses one that is not valid yet for the
+  clock of the machine.
+- What each measure by cable is there for:
+
+  | Measure | Setting |
+  | --- | --- |
+  | names | the cost of `DNSOverTLS`: after a silence the connection is opened again |
+  | clock one hour ahead | the cost of chrony: without NTS it takes the same 5 seconds |
+  | false clock | NTS: the clocks of the network start to answer one day ahead |
+  | upload to a far server | the maximum of `tcp_wmem` |
+
+- By Wi-Fi there are three machines: NixOS with iwd and networkd, `saving` and
+  `fast`. `saving` against NixOS is the cost of the privacy, `fast` against
+  `saving` is the gain of the speed.
+- Each of the three has three simulated radios (`mac80211_hwsim`). Two are in a
+  network namespace with their access points, the DHCP server and the DNS
+  server, so the packets cross the radio and not the loopback. A cable leads
+  from there to a server in another namespace, through `netem`, which gives it
+  the delay, the losses and the queue of a real line. The network card of QEMU
+  is off: with it the uploads left the radio aside.
+- What each measure by Wi-Fi is there for:
+
+  | Measure | Setting |
+  | --- | --- |
+  | wait of a packet | `PowerSaveDisable` |
+  | wait during an upload, upload on a lossy line | `bbr` |
+  | lost network, worst case | `MaximumPeriodicScanInterval` |
+  | host name, MAC, DHCPv6 identifier | `Anonymize`, `SendHostname`, `AddressRandomization`, `DUIDType` |
+  | names looked up | Quad9 over TLS |
+  | IPv6 link-local address | none yet: it is an open point of the network |
+  | time to get an address, network away for a minute, moving to another access point | the basic measures of a Wi-Fi |
+
+- The signal of an access point is `rx_rssi` in the debugfs of its radio. Both
+  are on at the first connection, and the machine then moves about 5 seconds
+  after the signal drops. In a trial with the second one turned on later it did
+  not move within 32 seconds; the reason was not looked for. After each move
+  the first access point is restarted: one that still believes the machine
+  connected refuses it for a second (status 30 of hostapd).
+- Not measured: the highest speed, which is the one of the simulator (about 250
+  Mbit/s), and the larger send buffer, which gave no difference at that speed
+  with a round trip of 100 ms: it is measured by cable.
 - `DefaultInterface = "mac80211_hwsim"` is only in the benchmark: that driver
   turns the power saving off, unlike the kernel for a real card, and iwd would
   create the interface again and lose the value set by the benchmark.
 - The limits, each seen to fail when its rule is removed: `fast` keeps the card
   awake, with 95 packets of 100 under 10 ms, and finds a lost network within 90
-  seconds; the network sees neither the host name nor the real MAC. The limit
-  of 90 seconds was checked against the default, which takes 307.
+  seconds; `saving` and `fast` upload at 50 Mbit/s or more on the lossy line,
+  and during an upload a packet waits 150 ms or less; the network sees neither
+  the host name, nor the real MAC, nor the names looked up, and another network
+  sees another MAC and another DHCPv6 identifier. The limit of 90 seconds was
+  checked against the default, which takes 307. By cable the slice refuses the
+  false clock, and uploads at 250 Mbit/s or more to the far server.
 
 ### Disks
 
@@ -995,6 +1420,32 @@ automatically with an empty password; `system.stateVersion` is the release.
   AES. Each was seen to fail when its setting is removed.
 - Not measured: the models of `@models`, whose files are not in nixpkgs, the
   swap file and the unlock of the second disk after the boot.
+
+### Memory
+
+- `task bench:memory` takes about 4 minutes. Four machines with 2 GiB of RAM, one
+  at a time: with a swap disk and without, each with the default of NixOS and with
+  the slice.
+- The program is fio on a tmpfs, which the kernel swaps like the memory of any
+  program. fio makes data that shrink by a chosen amount and measures the waits,
+  so there is no program of ours. The tmpfs belongs to its systemd unit: when the
+  program is killed, its memory is freed and the machine goes on.
+- 2560 MiB are enough to kill the program with zram at 50% of the RAM, and still
+  fit in zswap. With 2800 zswap was full, and the writes were half of the default
+  instead of almost none.
+- The swap is a disk of its own, so what is written to it is only swap. A NixOS
+  test turns every swap off with `mkVMOverride`: the one of the benchmark needs
+  `mkOverride 5`, a higher priority.
+- `vm.panic_on_oom = 0`: a NixOS test stops the machine at the first program
+  killed for lack of memory, and here that is a result.
+- The limits, seen to fail when zswap is off and zram at 50%: with data that
+  shrink to a third, the swap disk gets at most half of the writes of the default,
+  and the program runs without a swap disk. It must run with one too, because a
+  killed program writes little: seen to fail on made-up results only.
+- One run each: the writes with data that do not shrink went from 1003 to 1363 MiB
+  between runs, so they have no limit.
+- An entry of the history is opened by the writes with data that shrink to a
+  third, and by a program that is killed or no longer is.
 
 ## Disks, facter and the installer
 
@@ -1045,97 +1496,139 @@ they are settings, which the installer reads from `/sys`.
 - `facter.json` is committed. CI evaluates every host from it, and so do the
   updates of Renovate; a flake in a Git repository does not see an ignored
   file; and a new report of the same machine can give another system: without
-  a monitor, NixOS turns `hardware.graphics` off (verified).
+  one of its graphics cards, the graphics slice leaves its driver out.
 - A host without its `facter.json` does not evaluate ("opening file
   …/facter.json: No such file or directory").
 
-### The installer (planned)
+### The installer
 
-What it does, in order (the user decided):
+- `installer/program/`: one program in Go, with no library but the standard one,
+  built in the ISO (the user decided). `installer install <host>` installs a new
+  host or one that is already in the repo; `installer prepare <host>` stops when
+  its two files are written.
 
-1. It runs nixos-facter, filters the report with `redact.nix` and rewrites
+  | Path | What it holds |
+  | --- | --- |
+  | `cmd/installer/` | the command, and where everything is on the ISO |
+  | `internal/command/` | how it runs another program |
+  | `internal/installation/` | the steps, in order; `nix/` has the two expressions it gives to Nix |
+  | `internal/interview/` | what it asks, and what it can tell by itself |
+  | `internal/machine/` | the disks and the battery of the machine |
+  | `internal/schema/` | the questions, as read from the ISO |
+  | `internal/terminal/` | how it talks to the person |
+  | `default.nix` | the package |
+  | `schema.nix` | the questions, derived from the types of `monad.host` |
+
+- The questions come from the schema: an option added to a role is asked without
+  a change to the installer, with its description and its values. A type that
+  `schema.nix` does not know is an error when the ISO is evaluated.
+- The copy of the repo has a subvolume of its own, `@monad`, at `/persist/monad`
+  (the user decided): the home stays clean, and `@persist` is `noexec`, so the
+  scripts of the repo would not run there.
+
+What it does, in order:
+
+1. It copies the repo to `/root/monad`, where the two files can be written. A
+   second run finds them there.
+2. It runs nixos-facter, filters the report with `redact.nix` and rewrites
    `facter.json` whole, always. When there was one, it shows what changed, so
    a monitor that was off does not go unseen.
-2. It checks `host.nix`, always, and rewrites it only when something is
+3. It checks `host.nix`, always, and rewrites it only when something is
    missing or does not match this machine.
-3. It evaluates the host, and stops on an error before it touches a disk.
-4. It shows the model and the size of every disk it is about to erase, and
-   asks.
-5. It formats, installs, and copies the repo to the disk, in a directory that
-   survives a reboot: the ISO lives in RAM, and the two files with it. The
-   user reads the diff on the installed machine and commits, so no key of the
-   user enters the ISO.
+4. It evaluates the host, and stops on an error before it touches a disk.
+5. It builds the system and the script of disko in the RAM, before the format:
+   an error then costs nothing. `prepare` stops before this step. Two more checks
+   come before the erase:
+   - the main disk has room for the system, `/boot` and the swap file
+     (`monad.disks.reservedSize`). The size of the system is the one Nix measures,
+     without the compression, so some room is left;
+   - every file to install is whole on the USB stick: `nix store verify` reads them
+     all again and compares their hashes.
+6. It loads the layout of the keyboard of the host, `console.keyMap`, with
+   `loadkeys`. The ISO has the US one: a passphrase set there with Y, Z or a
+   symbol would be refused at the first boot.
+7. It shows the model, the size and the name of every disk it is about to erase,
+   and goes on only after the word `erase`.
+8. It asks for the password of the person, twice. Only its hash is written, in
+   `passwords/<name>` under `/persist`.
+9. It runs the script of disko, which asks for the passphrase of each disk and
+   shows its recovery key, then `nixos-install --system`.
+10. It copies the repo, with the two files, to `/persist/monad`, gives it to the
+    person, and prints how to tie it to GitHub: `git fetch`, `git reset` to the
+    commit of the ISO, kept in `monad.revision`, then `git status` shows the two
+    files. That commit must be on GitHub. No key of the user enters the ISO. It also
+    says that `nh os switch` works from the first release that has the two files.
+
+When it stops halfway, the same command starts again: `host.nix` is kept, and the
+script of disko first closes what the attempt before left open.
+
+It keeps a log in `/var/log/installer.log`, readable by `root` only: each step, each
+program with its result, and its messages. A finished installation copies it to
+the machine, at the same path. What the script of disko prints is not in it, because
+it shows the recovery keys, nor is the password.
 
 How it treats `host.nix`:
 
-- disko formats from the evaluated host: `disko --flake .#<name>` reads
-  `nixosConfigurations.<name>.config.disko.devices` (verified in `cli.nix`
-  of the pinned disko). So the installer reads the choices of `host.nix`
-  and asks only what is missing. A Git flake does not see an untracked file,
-  so the files of a new host are added to Git first.
 - No `host.nix`: it asks everything and generates the file. It asks the
   role first, then the settings of that role.
 - Complete, and right for this machine: it uses it and does not touch it.
-- Something missing: evaluation names it ("The option
-  `monad.host.role.workstation.disks.main' was accessed but has no value
-  defined"). The installer reads the raw data (`import`) to find the
-  missing fields, asks only those, and rewrites the file whole.
-- Valid but wrong for this machine, which evaluation cannot see. It compares
-  with the hardware, and rewrites the file whole after the answer:
+- Something missing: it asks only that, and rewrites the file whole, with the
+  license it had.
+- Valid but wrong for this machine, which evaluation cannot see:
   - a `/dev/disk/by-id/…` that does not exist here: it asks again;
-  - the `type` of a disk, or `battery`, that does not match: it proposes the
-    right value. The same host can move to a machine with other disks, and a
-    wrong `type` formats them with the wrong settings.
-- `user`, `timeZone`, `keyboardLayout`, `desktop`, `wifi`, `bluetooth`, `audio`,
-  `hibernation` and `holds` are choices: it asks them only when they are missing.
+  - the `type` of a disk, or `battery`, that does not match: it writes the
+    right value, and says so. The same host can move to a machine with other
+    disks, and a wrong `type` formats them with the wrong settings.
+- It never asks for what it can tell by itself: `type`, `battery`, and the
+  `stateVersion` of a new host, which is the release of the ISO.
 - A `stateVersion` already there is kept; moving it on a reinstall is the
   user's choice.
 
 How it reads the machine:
 
-- The type of a disk: `lsblk --nodeps --output NAME,TRAN,ROTA,SIZE,MODEL`.
-  `TRAN` `nvme` is `nvme`; `sata` or `usb`, or eMMC, with `ROTA` 0 is
-  `ssd`; `ROTA` 1 is `hdd`.
-- The battery: a `BAT*` entry in `/sys/class/power_supply`.
-- Before it asks for the passphrase of a disk, it loads the keymap of the host,
-  `console.keyMap` of its configuration, with `loadkeys`. The ISO has the US
-  layout: a passphrase set there with Y, Z or a symbol would be refused at the
-  first boot. Without the installer, do the same by hand.
+- The type of a disk: `TRAN` `nvme` of `lsblk` is `nvme`, another one with
+  `ROTA` 1 is `hdd`, the rest is `ssd`. The stick of the ISO is not in the list.
+- The battery: `type` `Battery` in `/sys/class/power_supply`, without the
+  `scope` `Device` of a mouse.
 - Always `/dev/disk/by-id/…`, never `/dev/sdX`: the order changes between
   boots. Take the link to the whole disk, not a `-partN`.
 - Of the links of one disk, take `nvme-eui.…`, `nvme-uuid.…` or `wwn-…`: they
   name one disk only, like the others, without its model and serial, and
   `host.nix` is public. Not `nvme-nvme.…`: for a disk without an
   identifier the kernel builds that name from the serial, in hexadecimal
-  (`wwid_show` in `drivers/nvme/host/sysfs.c` of Linux 6.18).
+  (`wwid_show` in `drivers/nvme/host/sysfs.c` of Linux 6.18). When a disk has
+  only names with its serial, the list says so.
 - The path of the disk matters only when disko formats: the installed system
   finds its disks by partition label (`disk-main-system`).
 
-The installer is optional, as in NixOS. Without it: write `host.nix` and
-run nixos-facter through the filter by hand. Same files, same checks.
+The installer is optional, as in NixOS. Without it: write `host.nix`, run
+nixos-facter through the filter, load the layout of the keyboard and write the
+hash of the password by hand. Same files, same checks.
 
 ### The disks slice
 
 - Every value of the layout is the user's, chosen by benchmark, and never
-  changes without the user. `docs/benchmarks/disks.md` has the last measure. Every percentage below is against the default
+  changes without the user. `docs/benchmarks/results/disks.md` has the last measure. Every percentage below is against the default
   of disko (AES with 512-byte sectors, dm-crypt queues on, crc32c,
   `relatime`, no compression, no TRIM).
 
   | File | What it holds |
   | --- | --- |
-  | `options.nix` | the schema: `monad.disks.enable`, `main`, `bulk`, `hibernation`, `battery`, and the type of a disk |
+  | `options.nix` | the schema: `monad.disks.enable`, `main`, `bulk`, `hibernation`, `battery`, `reservedSize`, which the layout computes and the installer reads, and the type of a disk |
   | `layout.nix` | `disko.devices`, and the assertions on the RAM and that the persistence slice is on |
   | `report.nix` | what the slice reads from the facter report: `aes` and `memoryBytes` |
   | `keys.nix` | where the key of the bulk disk is kept on the system |
   | `home.nix` | `@home` mounted in the initrd |
   | `crypttab.nix` | the line of the bulk disk in `/etc/crypttab` |
   | `initrd.nix` | the Adiantum modules the initrd loads on demand, without AES |
+  | `root.nix` | `/` emptied at every boot |
 
-- disko produces three NixOS settings outside `disko.devices`, and each has
-  its own file and its own condition: `home.nix` (always), `crypttab.nix`
-  (with a bulk disk), `initrd.nix` (without AES).
+- The layout needs four NixOS settings outside `disko.devices`, and each has
+  its own file and its own condition: `home.nix` and `root.nix` (always),
+  `crypttab.nix` (with a bulk disk), `initrd.nix` (without AES).
 - The layout mounts under `monad.persistence.root`, the path the
   persistence slice owns: `@persist` there, `@home` and `@cache` below it.
+  `@monad` is mounted at `monad.nix.repository`, which the Nix slice owns.
   `/persist` itself is marked `neededForBoot` by the persistence slice.
 - `home.nix` sets `neededForBoot` on `@home`, whose mount point it reads
   from `disko.devices`. impermanence creates the persistent directories of
@@ -1185,7 +1678,8 @@ run nixos-facter through the filter by hand. Same files, same checks.
 
 - Work (code and documents) is always on the main disk, in `@home` at
   `/persist/home`: −63% of space, reads +17…+22%. The system subvolumes
-  (`@nix`, `@persist`, `@home`, `@cache`, `@snapshots`, and `@swap`) are
+  (`@root`, `@nix`, `@persist`, `@home`, `@monad`, `@cache`, `@snapshots`, and
+  `@swap`) are
   compressed with `zstd:1`: the Nix store −50% of space, CPU per GiB
   written about −45%, at the price of −16…−19% on large writes.
 - `compress=` is a mount option of the whole file system, so a kind that
@@ -1227,15 +1721,52 @@ run nixos-facter through the filter by hand. Same files, same checks.
   on kernel 6.18.67 and kmod 31, by building `system.build.modulesClosure`
   of a host without AES.
 - btrfs: `-f --csum xxhash -L monad` (`-L bulk` on the bulk disk),
-  `noatime`, metadata in two copies; `/` and `/tmp` on tmpfs; an ESP of
-  4 GiB with `noexec,nosuid,nodev,nosymfollow`; `nosuid` and `nodev` on
-  every subvolume but `@cache`, and `noexec` on `@persist`, `@snapshots`
-  and `@swap`.
+  `noatime`, metadata in two copies; an ESP of 4 GiB with
+  `noexec,nosuid,nodev,nosymfollow`; `nosuid` and `nodev` on every subvolume
+  but `@cache`, and `noexec` on `@persist`, `@snapshots` and `@swap`.
+- `/` is on the disk, in `@root`, and empty at every boot (the user decided).
+  Before it was in RAM: a file of 3 GB in the home filled its 2 GB, then nobody
+  could write anything, and after a power cut a draft was lost.
+  - `reset-root` runs in the initrd. It creates an empty subvolume and swaps it
+    with `@root`; the old one stays as `@previous` until the next boot. It takes
+    about 0.04 seconds, also with 100000 files in the old one.
+  - NixOS has no option for it. It is the way documented by impermanence, which
+    renames the old root and then creates the new one. With the swap
+    (`mv --exchange`) there is a root at every moment, so a failure in between
+    never leaves the machine without one.
+  - It runs after `local-fs-pre.target`, so after a resume from hibernation.
+    Before it, the disk would change under a system that still has it open,
+    which can corrupt the disk: a test keeps the order. The time taken to type
+    the passphrase does not matter: after 4 minutes `/` was still emptied.
+  - `RemainAfterExit`: without it, when `sysroot.mount` required the service, it
+    ran again with the root already mounted, and the system stayed on
+    `@previous`.
+  - `wantedBy` and not `requiredBy`: when btrfs has no space left even for its
+    metadata, the swap fails and the machine starts with the old root. With
+    `requiredBy` it stopped in the emergency mode of the initrd, which `root`
+    locked cannot enter.
+  - `enableStrictShellChecks`: shellcheck reads the script when it is built, as
+    `task check` does for the scripts of the repo. It is an option of NixOS.
+  - `vm-test/` checks it on a disk made by the format script of the layout,
+    encrypted, with two reboots: what is in `/` goes to `@previous` and then
+    away, and what is in `/persist` stays. It was seen to fail with a `reset-root`
+    that stops before the swap. The machine has no GRUB and reads its programs
+    from the PC: the whole install is tried by `task test:iso`.
+  - One old root only (the user decided): a forgotten file is there at the next
+    boot, and gone at the one after:
+    `sudo mount --mkdir -o subvolid=5 /dev/mapper/system /run/disk`, then
+    `/run/disk/@previous`. Of 129 configurations found on GitHub, 83 keep the old
+    roots, most of them for 30 days.
+  - `/tmp` is in `@root` too, so the RAM stays free (the user decided). systemd
+    deletes what is there for more than 10 days, and the next boot the rest.
+  - The generations do not depend on it: they are in `/nix`, and their kernels
+    in `/boot`. In a VM the older of two was chosen in the menu of GRUB and
+    started with an empty root.
 - AES: `lib.all (cpu: lib.elem "aes" cpu.features) cpus`, with an assertion
   that the report lists a CPU. No `or` fallback: a missing field fails.
-- The swap file is as large as the RAM: the `phys_mem` resources of
-  `report.hardware.memory`, rounded up to MiB (`swapSize`): suspend +194%,
-  resume +110%. The size is used only by the format script of disko, never
+- The swap file is twice as large as the RAM (the user decided): the `phys_mem`
+  resources of `report.hardware.memory`, rounded up to MiB (`swapSize`): suspend
+  +194%, resume +110%. The size is used only by the format script of disko, never
   by the system, so a sum of zero is caught twice, with one message
   (`noMemory`): a NixOS assertion, so the host and `nix flake check` fail;
   and an `assert` in `swapSize`, because `disko --flake` builds
@@ -1243,6 +1774,20 @@ run nixos-facter through the filter by hand. Same files, same checks.
   assertions (verified in `cli.nix` of the pinned disko). Without
   hibernation the RAM is never read. The size is derived (principle 9),
   so the role setting is the bool `hibernation`.
+- The file is also the swap of the machine when the RAM is full, and without
+  hibernation there is none: the memory slice compresses in both cases. So at a
+  hibernation it must hold what is already there and the copy of the RAM, and a
+  page in zswap takes room in both. Without enough room the machine stays on, with
+  its data. Tried in a VM with 2 GiB of RAM, one run each, on a swap partition:
+
+  | Data in the memory | 1 × RAM, no zswap | 1 × RAM | 1.5 × RAM | 2 × RAM |
+  | --- | --- | --- | --- | --- |
+  | 1200 MiB | yes | yes | | |
+  | 1700 MiB that do not shrink | yes | no | yes | yes |
+  | 2200 MiB that do not shrink | no | no | yes | yes |
+  | 2600 MiB that shrink to a third | no | | yes | yes |
+  | 2600 MiB that do not shrink | | | no | yes |
+
 - Hibernation: disko sets no `resume=` for a btrfs swap file, only
   `swapDevices` (verified in `btrfs.nix`). systemd 262.2 does the rest: at
   hibernation `systemd-sleep` computes the physical offset of the swap file
@@ -1275,23 +1820,34 @@ run nixos-facter through the filter by hand. Same files, same checks.
 ### Open points
 
 - Privacy: a disk with no `nvme-eui.…`, `nvme-uuid.…` or `wwn-…` link has only
-  names with its serial, which `host.nix` would publish. The installer must
-  say so; what to write then is not decided.
+  names with its serial, which `host.nix` would publish. The installer says so
+  in the list of the disks; what to write then is not decided.
 - nixos-facter has not been run through the filter on a real machine: the
   filter is tried on reports already written.
-- Adiantum is not tested by a boot: that dm-crypt in the initrd of a CPU
-  without AES uses `nhpoly1305-avx2` or `nhpoly1305-sse2` (`/proc/crypto`)
-  is verified on the sources and the module closure only.
+- Adiantum is tested in a VM only, with AES taken out of the facter report: the
+  passphrase opened the disk and `/proc/crypto` listed
+  `adiantum(xchacha12-lib,aes-aesni,nhpoly1305-avx2)`. A real CPU without AES is
+  not tested.
+- The empty `/` at every boot is tested in a VM only: an NVMe, an SSD and an HDD
+  as the system disk, with and without a second disk, hibernation and AES. The
+  disks are virtual, so the speed of `/` on an HDD is not known.
 - Hibernation is not tested on hardware. Through `HibernateLocation`
   systemd waits at most 2 minutes for the device; whether that time
   includes the LUKS prompt is not verified.
+- In a VM the machine comes back from the hibernation with its memory, and the
+  watchdog of the chipset (`iTCO_wdt`) restarts it within 20 seconds, even when
+  idle. The same happened with `/` in RAM. The timer restarts from 4 ticks (2.4
+  seconds) instead of the 50 (30 seconds) set by the driver, which does not set
+  them again after a hibernation (read from the register, and in the driver of
+  Linux 6.18.67). A comment of the driver says that the firmware of a real
+  machine stops this timer: to check on the first one, leaving it on for a minute
+  after the resume. `task run` cannot hibernate, because of `-snapshot`.
 - Not measured: an HDD as the system disk, the wear of the SSD, and the
   CPU saved in hours of battery.
 - The programs that use `@models` and `@vms` (`OLLAMA_MODELS`, `HF_HOME`,
   the pool of libvirt) are pointed there outside disko, by the slice that
   installs them.
-- Later phases: the installer itself, then TPM, an offline store and a CI
-  ISO release.
+- Later phases: TPM.
 
 ## Persistence and users
 
@@ -1337,7 +1893,7 @@ run nixos-facter through the filter by hand. Same files, same checks.
   impermanence: its `mount-file.bash` runs `touch` on the target first,
   which fails on a read-only `/etc`, and the id changed at every boot. The
   release notes of NixOS 26.11 give this method. Verified in a VM with a
-  persistent disk and a reboot: the id stays the same.
+  persistent disk and a reboot: the id stays the same. `vm-test/` checks it.
 - `directories` and `files` refuse a path in `/etc`, in `/nix` or under
   `monad.persistence.root`. A mount point cannot be created in a read-only
   `/etc`: the unit fails at boot and the switch exits 4 (seen in a VM with
@@ -1371,7 +1927,8 @@ run nixos-facter through the filter by hand. Same files, same checks.
     a reboot gave the home to `root`, and the user was locked out of it until
     the next boot.
   - Verified in a VM with a persistent disk: ten switches and a reboot, and the
-    home stays of the user.
+    home stays of the user. `vm-test/` checks the first boot, a reboot and two
+    switches: the first one hides the fault, because its tmpfiles run again.
 
   It goes when impermanence merges the fix, by the steps of the
   note at the top of the root `README.md`: it is alone in `home.nix`, so
@@ -1449,18 +2006,18 @@ run nixos-facter through the filter by hand. Same files, same checks.
   logs "Failed to read hashedPasswordFile" and the account has no line in
   the shadow file (seen in the VM). An empty file, at any boot: no
   password, which `login` refuses. A file that goes missing later does no
-  harm: userborn keeps the last hash. The installer must write and check
-  the file.
+  harm: userborn keeps the last hash. The installer writes the file and
+  checks it.
 - The display managers of nixpkgs have their own PAM service, and some
   accept an empty password (`cosmic-greeter.nix`, `plasma6.nix`): the
   slice that installs one must refuse it too.
-- The emergency shell with `root` locked is not tested.
+- The emergency shell does not open with `root` locked: seen in the initrd, in a
+  VM. Not tested after it.
 - With `/etc` read-only, `systemd-tmpfiles` logs at every boot that it
   cannot create `/etc/credstore` and `/etc/credstore.encrypted` (seen in
   the VM; the unit does not fail).
-- Every path of the home not listed lives on the 2 GiB tmpfs of `/`: a
-  large download there fills it. The media folders (`Pictures`, `Music`,
-  `Videos`) wait for the decision on `@data`.
+- The media folders (`Pictures`, `Music`, `Videos`) wait for the decision on
+  `@data`: until then they are emptied at every boot, as the rest of the home.
 - A directory removed from the list keeps its data on `@home`, out of
   sight: nothing deletes it.
 
@@ -1512,7 +2069,7 @@ run nixos-facter through the filter by hand. Same files, same checks.
   - `MaximumPeriodicScanInterval = 60`: after a lost network iwd looks for it
     at 10, 20, 40… seconds, up to 300. Measured in the VM with the network back
     right after a scan, 350 seconds later: 290 seconds to reconnect with the
-    default, 59 with 60. `docs/benchmarks/wifi.md` has the last measure. No
+    default, 59 with 60. `docs/benchmarks/results/network.md` has the last measure. No
     gain was measured after a short absence. Less than 60 gains little: after
     a failed connection iwd ignores that access point for 60 seconds
     (`InitialTimeout`), and each scan takes about 4 seconds of a radio often
@@ -1592,7 +2149,8 @@ run nixos-facter through the filter by hand. Same files, same checks.
 - The IPv6 link-local address keeps the MAC of the network before: iwd changes
   the MAC with the card on, and the kernel does not compute the address again.
   `IPv6LinkLocalAddressGenerationMode = "random"` adds one and keeps the old.
-  Seen in the VM, to check on a real card.
+  Seen in the VM, to check on a real card. The network benchmark measures it
+  without a limit: when it is fixed, the history says so.
 - A network that blocks port 4460 or UDP gives no time: the clock of the board
   holds, and nothing falls back to a time without authentication.
 - The VPN is a slice of its own, not started: the provider is not chosen,
@@ -1760,11 +2318,11 @@ run nixos-facter through the filter by hand. Same files, same checks.
 - `Firmware` restarts into the settings of the firmware (`fwsetup`), the way to
   any other system.
 - The ESP must be mounted at `boot.loader.efi.efiSysMountPoint`, or GRUB would
-  be written on the tmpfs of `/` and lost: an assertion refuses the host.
+  be written in `/`, which the next boot empties: an assertion refuses the host.
 - `UseSimpledrm=1`: Plymouth ignores the display of the firmware for 8 seconds,
-  waiting for the driver of the graphics card. With a driver that is not in
-  the initrd, as NVIDIA's, the prompt for the passphrase came after 9.9
-  seconds; with the option, after 2.1. The price is a possible flicker when
+  waiting for the driver of the graphics card, which the graphics slice keeps
+  out of the initrd. Without the option the prompt for the passphrase came after
+  9.9 seconds; with it, after 2.1. The price is a possible flicker when
   the driver takes over.
 - The themes are the defaults of NixOS until the look of monadOS is approved.
   A theme is then one more file, `theme.nix`.
@@ -1781,11 +2339,11 @@ run nixos-facter through the filter by hand. Same files, same checks.
   2.14 has no animation). So the animations belong to Plymouth, never to a
   patched GRUB.
 - Verified in a VM with UEFI (GRUB 2.14, Plymouth 26.134.222): the whole
-  install of vader with the script of disko, two encrypted disks and `/` on a
-  tmpfs, then the menu, the passphrase typed in Plymouth and the system up
-  with no failed unit; and apart, a stand-in for Windows on a second disk found
-  and started. The ESP was 512 MiB and there was no swap, to fit the disks of
-  the test.
+  install of vader with the script of disko and two encrypted disks, then the
+  menu, the passphrase typed in Plymouth and the system up with no failed unit;
+  and apart, a stand-in for Windows on a second disk found and started. The ESP
+  was 512 MiB and there was no swap, to fit the disks of the test. `/` was in
+  RAM then; with `/` on the disk, `task run` goes through the same steps.
 - `grub.enable = true` is enough: perlless turns GRUB off with `mkDefault`,
   so no `mkForce` is needed.
 
@@ -1823,7 +2381,8 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
   user decides which one matters, or how to have both.
 - Not tested: real hardware, NVIDIA and a real Windows. Hibernation works with
   GRUB in a VM: `systemctl suspend-then-hibernate` turned the machine off, and
-  after the menu and the passphrase it came back with its memory.
+  after the menu and the passphrase it came back with its memory. The watchdog
+  then restarts the VM (see the open points of the disks).
 
 ## Keyboard
 
@@ -1975,7 +2534,7 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
   last. Without it, after a reboot into another version, a file that is no longer
   declared stayed in a persisted directory for good (seen in a VM).
 - home-manager fills the home at every boot, before the login, which waits for it
-  about 0.3 seconds in `task vm`.
+  about 0.3 seconds in `task run`.
 - `backupFileExtension` keeps its default: a file already there makes the switch
   fail with exit code 4, names it, and is not touched. A reboot removes it too,
   unless it is in a persisted directory.
@@ -1985,7 +2544,7 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 - Everything declared here is public, in the repo and in the store: never a
   secret.
 - Verified in a VM: ten switches and a reboot, the links, the variables at the
-  login, a file in the way. Then the whole of vader in `task vm`, with two boots:
+  login, a file in the way. Then the whole of vader in `task run`, with two boots:
   the login, the home of the user, Hyprland started, no failed unit.
 
 ### When another setting of home-manager is worth it
@@ -2012,6 +2571,8 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
   | `options.nix` | the option |
   | `cleanup.nix` | what is deleted, when, and what stays |
   | `flakes.nix` | the flake commands, nh, who may use Nix, and no channels |
+  | `repository.nix` | the owner of the repo, and the assertion that the users slice is on |
+  | `updates.nix` | where nh takes a new version of the system from |
 
 - `modules/nix/`: one option, `monad.nix.enable`, turned on by the
   workstation. It is a slice and not part of `core/`, even if the store of
@@ -2056,10 +2617,230 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
   to the Nix daemon. Root always may.
 - Nix calls Git to write a `flake.lock` in a repo. It is not here but in the
   home slice (see Home).
+- The repo is in `/persist/monad` (the user decided), so the home stays clean.
+  `monad.nix.repository` is read-only, as `monad.persistence.root`: this slice
+  owns the path, and the disk layout mounts `@monad` there. It is a subvolume of
+  its own because `@persist` is `noexec`, and the scripts of the repo run from it.
+- It belongs to the person, with mode `0700`: `systemd-tmpfiles` sets both at
+  every boot, because disko creates the subvolume as `root`. It does not touch
+  the files inside: the installer gives them to the person.
+- `programs.nh.flake` is the branch `stable` on GitHub, and not that folder (the user
+  decided): the folder may be on a branch half done, and `nh os switch` would install
+  it. So the tested version needs no argument, and the other one must be named:
+  `nh os test /persist/monad/monados` tries it until the next reboot.
+  - The machine then knows its commit (`nixos-version --json`).
+  - Nix remembers for an hour where the branch was (`tarball-ttl`): `--refresh` asks
+    again.
+  - A new machine is in `stable` from the first release that has its two files. Until
+    then `nh os switch` fails, and changes nothing.
+- Verified in a VM, on a host installed from the ISO, with the repo copied by
+  hand: the owner and the mode after the boot, a script of the repo run from
+  there, and `nh os switch` as the person after a change of `host.nix`, from the
+  build to the menu of GRUB. nh then took the folder; from GitHub it was only seen to
+  evaluate vader, from `main`.
 
 ### Open points
 
 - Not tested: an installed machine, with the real menu of GRUB.
+
+## Memory
+
+### The memory slice
+
+  | File | What it holds |
+  | --- | --- |
+  | `options.nix` | the option |
+  | `compression.nix` | zswap on a machine with a swap file, zram on one without |
+
+- `modules/memory/`: one option, `monad.memory.enable`, turned on by the
+  workstation. The host chooses nothing: the slice reads `swapDevices`, so it
+  works with any layout and does not name the disks slice. On the workstation
+  there is a swap file only with `hibernation = true`, whatever the disk.
+- When the RAM fills up, the kernel moves out the pages that no program has used
+  for a while. Without this slice they go to the swap file as they are, and on a
+  machine without one a program is killed.
+- With a swap file, zswap compresses them in the RAM first, in at most 25% of it
+  (the default of NixOS), and the oldest go to the file.
+- Without one, zram is a compressed swap in the RAM. Chris Down, who works on the
+  swap of the kernel, gives the same rule: zswap with a disk, zram without
+  ([March 2026](https://chrisdown.name/2026/03/24/zswap-vs-zram-when-to-use-what.html)).
+- The swap file stays, because zram cannot hibernate: the RAM is lost when the
+  machine turns off, and systemd 262.2 skips zram (`hibernate-util.c`).
+- `memoryPercent = 100` instead of 50, the default of NixOS: it is how much data
+  zram accepts, before the compression. In a VM with 2 GiB of RAM a program with
+  2560 MiB of data that shrink to a third is killed at 50 and runs at 100.
+- What it gains is in `docs/benchmarks/results/memory.md`: such a program writes a
+  few MiB to the swap disk instead of more than 1200, and runs without a swap
+  disk, where it was killed. With data that do not shrink, such as films or encrypted
+  files, zswap changes little and zram does not save the program.
+- The price, with the memory still free: zram takes about 0.5% of the RAM for its
+  table, at 100 twice as much as at 50. zswap takes nothing that can be measured.
+- Verified in a VM with the slice: zram, and zswap with a swap file on btrfs in
+  LUKS; the data read back intact and no failed unit. Apart, on a swap partition,
+  a hibernation with pages in zswap came back with the same data. How much room it
+  needs is in the disks slice.
+
+### Open points
+
+- Real hardware is not tested.
+- Hibernation with more data than 1.3 times the RAM is not tried: it can still
+  find no room in the swap file.
+
+## Firmware
+
+### The firmware slice
+
+  | File | What it holds |
+  | --- | --- |
+  | `options.nix` | the option |
+  | `unused.nix` | the firmware left out |
+
+- `modules/firmware/`: one option, `monad.firmware.enable`, turned on by the
+  workstation. It drops three folders of `linux-firmware` that no PC uses: `qcom`
+  (ARM chips and AI cards of Qualcomm), `mellanox` and `mrvl/prestera` (network switches).
+  They are 380 MiB of 839, on every machine and in the ISO.
+- It is an overlay: facter and NixOS name `pkgs.linux-firmware` in their lists, so
+  without it both the whole package and ours would be on the machine. nixpkgs has
+  no option to choose a part.
+- The links that pointed into those folders go too, or the build of the system
+  would find them broken.
+
+### Open points
+
+- A PC with a chip of Qualcomm, such as a Snapdragon laptop, needs `qcom`:
+  monados is for `x86_64` only.
+
+## Graphics
+
+### The graphics slice
+
+  | File | What it holds |
+  | --- | --- |
+  | `options.nix` | the options |
+  | `report.nix` | what the slice reads from the facter report: the makers of the cards and the age of the NVIDIA ones |
+  | `acceleration.nix` | 3D and video decoding, and the assertion that the report lists a card |
+  | `initrd.nix` | no driver of a graphics card in the initrd |
+  | `nvidia.nix` | the driver of NVIDIA |
+
+- `modules/graphics/`: turned on by the workstation. The host chooses no driver:
+  it follows from the cards of the report.
+
+  | Card | 3D | Video decoding |
+  | --- | --- | --- |
+  | AMD | Mesa | Mesa |
+  | Intel | Mesa | `intel-media-driver` (49 MiB), from Broadwell (2015) on; the CPU before |
+  | NVIDIA from the GTX 16 and RTX 20 (Turing) on | its own driver, with the open kernel modules | its own driver |
+  | older NVIDIA, or one old and one recent together | `nouveau` and Mesa, without CUDA | Mesa, or the CPU |
+  | a virtual card | Mesa | the CPU |
+
+- The driver of NVIDIA and not the free one on a recent card: it has CUDA, for
+  the local models. It adds about 1.1 GiB. `allowUnfreePackages` names its
+  package only, so no other program without a free license enters.
+- Turing is the limit because the open modules support nothing older: `1E02` is
+  the lowest device in their list (driver 620.85.02). The number grows with each
+  generation, so a card that does not exist yet is already covered.
+- One old card is enough to use `nouveau` for all: the driver of NVIDIA turns
+  `nouveau` off, and the old card would have none.
+- `monad.graphics.battery`, from the workstation setting `battery`, turns on
+  Dynamic Boost (`nvidia-powerd`) with the driver of NVIDIA (the user decided): in
+  a laptop the processor and the card share one limit of power, and it goes to the
+  one that needs it. It is for laptops only (README of 620.85.02, chapter 22), so
+  a desktop does not get it. In a VM without the card the service stops by itself
+  and no unit fails.
+- `initrd.nix` turns off `hardware.facter.detected.graphics`, which puts the
+  driver in the initrd only when the report lists a monitor: the same machine
+  gave two systems, depending on a cable. The prompt for the passphrase uses the
+  display of the firmware (see Boot), and the driver comes after it. The initrd
+  stays at 28 MB instead of 61 with `amdgpu`.
+- `acpid` is off: the module of NVIDIA turns it on, and nothing here needs it.
+- Microcode and the firmware of the cards come from NixOS, through facter, when
+  the report says that the machine is not virtual.
+- Verified on the pinned nixpkgs: ten machines evaluate without a warning (AMD,
+  Intel and NVIDIA, old and recent, two laptops with two cards, a virtual one),
+  and the laptop with Intel and NVIDIA and the one with an old NVIDIA were built.
+  The whole of vader in a VM, with its driver out of the initrd: the prompt, the
+  login, Hyprland, no failed unit. The driver of NVIDIA in a VM without its card:
+  no failed unit.
+
+### When another graphics setting is worth it
+
+  | Setting | When |
+  | --- | --- |
+  | `intel-vaapi-driver` | an Intel card older than 2015 and videos that make the CPU work too much |
+  | `hardware.nvidia.branch = "legacy_580"`, with `open = false` | CUDA or games on an NVIDIA card older than Turing |
+  | `hardware.nvidia.prime.offload` | a laptop with two cards, when a program stays on the slower one: it adds a command to choose. Without it the system chooses (the user decided): the desktop uses the card of the built-in screen, and CUDA the one of NVIDIA |
+  | `hardware.nvidia.powerManagement.finegrained`, with `prime.offload` | a laptop with two cards and a GTX 16 or RTX 20, whose card otherwise never turns off. From the RTX 30 on the driver does it by itself (README of 620.85.02, chapter 21) |
+  | a newer kernel | a card that came out after the kernel in use |
+
+### Open points
+
+- No real card is tested, nor the suspension and the hibernation with NVIDIA.
+- Dynamic Boost on the first laptop with NVIDIA, not tested:
+  - whether it works at all: the service reads the power of the processor from
+    `/dev/cpu/*/msr`, which the power slice keeps closed. `journalctl
+    --unit=nvidia-powerd` says so. To open it is a choice of the user;
+  - whether the card still turns off: `power_state` of its folder in
+    `/sys/bus/pci/devices/` must say `D3cold` with nothing using it. Some users
+    had to turn the service off (forum of NVIDIA, driver 550);
+  - whether games stutter (issue 1061 of `open-gpu-kernel-modules`, open).
+
+## Power
+
+### The power slice
+
+  | File | What it holds |
+  | --- | --- |
+  | `options.nix` | the options |
+  | `profiles.nix` | TLP, with the two profiles |
+
+- `modules/power/`: the power profiles of the processor and of the firmware.
+  There are two and no `balanced` (the user decided):
+
+  | What | `performance` | `power-saver` |
+  | --- | --- | --- |
+  | preference of the CPU (EPP, or EPB on an older Intel) | `performance` | `power` |
+  | turbo | on | off |
+  | fans and power limits of the firmware | `performance` | `balanced` |
+
+- `monad.power.battery`, from the workstation setting `battery`, decides who
+  chooses. With a battery the profile follows the charger; without one it is
+  always `performance`. The fact is needed: on a desktop, a phone charged from a
+  USB-C port looks to TLP like a charger that was removed (`ucsi/psy.c` of Linux
+  6.18), and the CPU would slow down. Seen in a VM.
+- By hand, until the charger moves or the machine restarts:
+  `sudo tlp performance` or `sudo tlp power-saver`. `sudo tlp start` goes back to
+  the automatic choice, and `tlp-stat -m` shows the profile in use, without
+  `sudo`. Never `tlp ac` or `tlp bat`: they hold the profile, which then no longer
+  follows the charger (`tlp-func-base.in` of TLP 1.10.2).
+- `TLP_DISABLE_DEFAULTS = 1`: by itself TLP also changes the Wi-Fi, the sound
+  card, the disks and USB, which belong to other slices. With it, TLP applies
+  only what is written here.
+- `TLP_AUTO_SWITCH = 1` and not 2, its default: 2 keeps a profile chosen by hand,
+  so after a `tlp balanced` the charger would no longer change it.
+- The firmware gets `balanced` on battery, and not `low-power`: this is a value of
+  the firmware and not a third profile. A name that a laptop does not have is
+  ignored without a word, so the fans and the limits would stay on `performance`.
+  The 13 laptop drivers of Linux 6.18 all have `balanced`; those of ASUS and of
+  many Dell have no `low-power` (`asus-wmi.c`, `dell-pc.c`).
+- The governor is not set. `powersave` is right with the drivers of the recent
+  CPUs, and on the others it holds the lowest frequency; the kernel already
+  chooses the right one for each.
+- A value the machine does not have is skipped: a CPU without a preference still
+  changes the turbo, and one without turbo its preference.
+- `hardware.cpu.x86.msr.enable` is off, with `mkForce` because the module of TLP
+  sets it without `mkDefault`: it opens the registers of the CPU to `root`, and
+  TLP writes these values without it.
+- TLP is not a daemon: it runs at the boot, when the charger moves and around a
+  suspension. It adds 5 MiB.
+- Verified in a VM with a battery, a CPU and a firmware made for the test: the
+  profile changes 0.1 or 0.2 seconds after the charger; a CPU without a
+  preference; a desktop with a phone on USB-C; no failed unit.
+
+### Open points
+
+- No real CPU or laptop is tested, nor how much battery `power-saver` gains.
+- The module of TLP turns off `systemd-rfkill`: a Wi-Fi or a Bluetooth turned off
+  with `rfkill` is not remembered after a reboot.
 
 ## Decisions rejected, and why
 
@@ -2080,11 +2861,19 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 | `nix.optimise` and `auto-optimise-store` | equal files were 7% of the store of a development PC; worth it when the disk is nearly full, and the second can slow every build |
 | `min-free` and `max-free` | they collect during a build when the disk is almost full: for build servers and small disks |
 | `keep-outputs` | it keeps the build tools too; for working offline |
+| `nh os switch` from the folder of the repo | it installs whatever branch is checked out there |
+| The machines on `main` | Renovate changes it twice a day, and nothing was installed from it yet |
+| Following the last tag | its name changes at every release, so it needs a script |
+| Packages one month late, as in Omarchy | fixes too; the tests do that work |
+| The stable channel of NixOS | older programs; for a server |
+| Renovate on `stable` | it would skip the slow tests |
+| A `develop` branch, or channels such as `rc` and `edge` | one more step without one more test; for a team, or for many users |
+| The merge queue of GitHub | only for organizations |
 | `system.autoUpgrade` | updates go through Renovate and a pull request; for a server nobody looks after |
 | `harmonia-gc` | faster, but it does not choose which versions stay; for a very large store |
 | `beesd` | it deduplicates btrfs all the time, with 1 GiB of memory by default |
 | The user in `trusted-users` | it is the same as giving root |
-| Folders to group the slices in `modules/` | not needed with eleven slices |
+| Folders to group the slices in `modules/` | not needed with fifteen slices |
 | A man page on the machines | brings the documentation of other packages, or extra machinery; not needed now |
 | The docs generator outside `docs/` | the convention keeps it next to what it generates |
 | `install.json` for the facts of the installation | it splits the choices across two files; the user wants every choice in `host.nix` |
@@ -2093,22 +2882,42 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 | The five earlier layouts of the user as a base plus deltas | replaced by one layout built from the settings, with measured values (the user decided) |
 | A default for `monad.disks.bulk` (`null`) or any setting of the disks | every fact is stated (the user decided); a forgotten one fails instead of becoming `null` or `[ ]` |
 | `swapSize` as a setting | the RAM is in the facter report; the size is derived, the choice is `hibernation` |
+| A swap file as large as the RAM | the machine does not hibernate when the RAM is full, and zswap makes it worse |
 | `battery` read from the chassis type of the facter report | the chassis is a guess; the pinned nixos-facter drops the SMBIOS battery table |
 | The same-device check as a NixOS assertion | `disko --flake` never checks assertions; the `apply` of `bulk` throws on every path |
-| `vmWithDisko` of disko for `task vm` | it starts the kernel directly, without GRUB, and reads the programs of the PC |
+| `vmWithDisko` of disko for `task run` | it starts the kernel directly, without GRUB, and reads the programs of the PC |
 | A host only for the VM | a copy of a real one to keep in line; the VM must try the host itself |
+| `/` or `/tmp` in RAM | a large file fills it, and the RAM stays free for the programs (the user decided) |
+| Only the home on the disk, with `/` in RAM | two ways to do one thing |
+| An empty snapshot to go back to | the same as a new subvolume, with one more thing to keep |
+| Emptying `/` at the shutdown | a power cut skips it |
+| `systemd.volatile` or an overlay for `/` | what is written stays in RAM; for a USB stick or a kiosk |
+| ZFS or bcachefs for `/` | their modules are not in the kernel |
+| A partition with a random key for `/` | a fixed size, and nothing can be recovered |
+| The old roots for 30 days, as in the example of impermanence | caches and downloads pile up, and they are what must go |
+| Swap in zram only, without the swap file | zram is in the RAM, which is lost when the machine turns off: no hibernation |
+| zram in front of the swap file | the oldest pages stay in zram and those in use go to the disk; zswap does the opposite |
 | `resume=`, with `noresume` where there is no disk | systemd finds a btrfs swap file through `HibernateLocation` |
 | `inputs` through `specialArgs` | any slice could reach any input; the composition root wires disko |
 | `disks` in the host contract, for every role | the server has another structure; the disks are a setting of the workstation role (the user decided) |
 | The disks slice reading `monad.host.role.workstation` | a module never reads a role; the role sets `monad.disks.*` |
 | The `disk` type written again in the role | two copies of one type; the role takes it from `options.monad.disks` |
+| `github-action-benchmark` for the history | it keeps the numbers on a branch of its own by default, without the settings that gave them |
+| An entry of the history for every run of a benchmark | more than 50 each year, almost all the same (the user decided) |
 | Formatting `facter.json` with biome | it is generated; biome would become a second owner |
 | `facter.json` out of the repo | CI, Renovate and every other machine evaluate the host from it, a Git flake does not see an ignored file, and a new report can give another system |
 | sops or git-crypt for `facter.json` | sops decrypts on the running machine, but Nix reads the file at evaluation; with git-crypt CI needs the key |
 | The filter of `facter.json` in jq | the contract checks the report too, so the rule would be written twice |
 | Keeping in `facter.json` only the fields NixOS reads | a field that a later nixpkgs reads would be missing without a word |
 | A `task facter` that writes the report | no machine needs it yet; to look at again with the installer (the user decided) |
-| `REUSE.toml` for `docs/options.md` | a `.license` file, as for the other generated files |
+| A `release` that runs `release:build` and `release:publish` | from the PC it would publish an ISO that nobody has installed; it is for CI, after the tests |
+| A test in a virtual machine on the pull request, or in `task verify` | every pull request would wait for it; nixpkgs runs none there either, and `stable` moves only after them (the user decided) |
+| `test:fast` and `test:long` | the time of a test changes and its name would not, and a red `test:long` does not say what is broken (the user decided) |
+| `iso:test` for every test in a virtual machine | it is about the ISO only; a slice and a whole host have a kind of their own (the user decided) |
+| The benchmarks, `test:slice`, `test:host`, `test:iso` and `release:…` in the root Taskfile too | tasks that only forward to monados, in a list that is about the whole repo (the user decided) |
+| `release-please` or `semantic-release` | they compute a version such as `v1.2.0`, for a program that others depend on; the date and the commit say more about an ISO |
+| The old names of the tasks as `aliases` | two names for one thing, and nothing outside the repo uses them |
+| A `.license` file next to each script, image and generated file | there were 250 of them; a header inside or one line of `REUSE.toml` says the same (the user decided) |
 | The Adiantum modules in `boot.initrd.kernelModules`, by module name | the generic `nhpoly1305` registers first, so the kernel never loads the SSE2 or AVX2 one, and they never enter the initrd |
 | The path of `/persist` and its `neededForBoot` in the disks slice | the persistence slice uses the path, so it owns it; the layout only mounts there |
 | A slice other than persistence setting `environment.persistence` | impermanence would run even with the persistence slice off; every slice goes through `monad.persistence.*` |
@@ -2138,11 +2947,12 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 | `tcp_rmem` at 16 MiB | it lowers the maximum: the kernel already sets about 30 MiB in the VM |
 | `rmem_max` and `wmem_max` at 16 MiB | they bound only the programs that set their own buffer, and none here does |
 | `checkReversePath = "strict"` | it can drop valid traffic with the cable and the Wi-Fi both up |
+| A VM test for Bluetooth | it tested BlueZ, compiled again at every run of CI. Ours are the mode, which a unit test covers, and the directory of the pairings, kept by the persistence slice, which has its own VM test |
 | One slice for Wi-Fi and Bluetooth | they share the radio and nothing else; a server may want one without the other |
 | An option for "has Wi-Fi" or "has Bluetooth" | without the hardware the services stay idle and do not fail |
 | Taking `wifi` and `bluetooth` from `battery` | `battery` is a fact of the machine, these are a choice of the person (the user decided) |
 | A third value between `fast` and `saving` | the settings below are on or off: it would change nothing |
-| A daemon that switches profiles while the machine runs | the choice is made in `host.nix`, as for the disks (the user decided) |
+| A daemon that switches the Wi-Fi, the Bluetooth or the audio while the machine runs | the choice is made in `host.nix`, as for the disks (the user decided). The processor is the exception: its profile follows the charger (see Power) |
 | `EnableNetworkConfiguration` and `[Network]` of iwd | addresses and routes are of systemd-networkd, one owner for the cable and the Wi-Fi |
 | `SystemdEncrypt` in iwd | its manual calls it highly experimental, with no way back; the disk is already encrypted |
 | `PairableTimeout` in BlueZ | once it expires the adapter is not bondable, and the kernel then pairs a Low Energy device without saving its keys (`smp.c`): the device is lost when it disconnects |
@@ -2168,6 +2978,14 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 | PipeWire for the whole system (`systemWide`) | its own authors advise against it, and one person uses the machine |
 | AirPlay (`raopOpenFirewall`) | it opens two ports, and nobody uses it |
 | A third profile of the audio, with a low latency | each program already asks for the latency it needs |
+| power-profiles-daemon | `balanced` cannot be removed, and the values of its profiles are written in the program |
+| TuneD | a daemon in Python, always running; its switch for the desktop asks for `balanced` too |
+| `low-power` for the firmware, or its name in `host.nix` | some laptops do not have it, and a wrong name gives no error |
+| A fixed preference for the CPU, without profiles | the same value on mains and on battery |
+| The governor `performance` | on Intel it holds the highest frequency at any load |
+| The free driver for a recent NVIDIA card | no CUDA |
+| Refusing a machine with an old NVIDIA card | `nouveau` makes it work (the user decided: every hardware) |
+| A driver in the initrd for each card | it can double the initrd, and the prompt for the passphrase does not need it |
 | Limine | the user prefers the look of GRUB. Limine has Secure Boot as an option and restarts into Windows by name, but its menu is text: icons and free placement need undocumented tricks |
 | A GRUB patched for animations (`a1ive/grub`) | no longer maintained, its code stops in 2023; Plymouth animates the boot instead |
 | lanzaboote | it is built on systemd-boot, and the boot loader is GRUB |
@@ -2185,3 +3003,18 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 | `useOSProber` | it looks for other systems at the rebuild, not at boot, and the menu depends on the disks connected at that moment |
 | A password for GRUB | without Secure Boot a USB stick gets around it; the encryption of the disk protects the data |
 | `default = "saved"` in GRUB | an old generation would start again without a word |
+| `image.repart` for the installer image | a cleaner one, with a real GPT, but it does not build on Ubuntu, which blocks the user namespaces it needs; for Secure Boot |
+| `disko-install` | it downloads the whole system in the RAM before it formats |
+| The system downloaded by the ISO, with the 430 MiB of before | it needs a network, and another commit of the repo could give another system (the user decided) |
+| Two ISOs, one small with a network and one that has everything | two things to build and to test; the second one does both (the user decided) |
+| A copy of each host in the ISO | a new host would not install; what every host shares is there, and the rest is built in seconds |
+| `actions/attest` for the ISO | GitHub already signs an immutable release, without one more action and permission |
+| A key of ours to sign the ISO | a secret to keep, to renew and to lose |
+| `nixos-anywhere` | it needs a second PC; for servers |
+| `zstd` for the ISO | with the whole system inside it does not fit in the 2 GiB of a file of a GitHub release |
+| The installer in Bash | no types and no data structures, and hard to test |
+| The installer in Python | the types are checked by another program, and it needs its interpreter; Go gives one binary, already built in the ISO (the user decided) |
+| A library for the menus of the installer | questions on one line work on every screen and over a serial line, and nothing must be kept up to date |
+| `nixos-install --flake` | it builds after the format: an error would come with the disks already erased |
+| The repo in `/etc/nixos` | `/etc` is read-only |
+| The repo in the home | the user wants the home clean |

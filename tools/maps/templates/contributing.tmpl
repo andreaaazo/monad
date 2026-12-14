@@ -1,0 +1,15 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/ -}}
+{{- $text := file.Read "CONTRIBUTING.md" }}
+{{- range $map := coll.Slice "commands" "ci" }}
+{{-   $start := printf "<!-- map: %s -->" $map }}
+{{-   $end := printf "<!-- end of map: %s -->" $map }}
+{{-   $block := printf "(?s)%s.*?%s" $start $end }}
+{{-   test.Assert (printf "CONTRIBUTING.md has no place for the map: %s" $map) (regexp.Match $block $text) }}
+{{-   $drawing := printf "%s\n\n```mermaid\n%s\n```\n\n%s" $start (tmpl.Exec $map | strings.TrimSpace) $end }}
+{{-   $text = regexp.ReplaceLiteral $block $drawing $text }}
+{{- end }}
+{{- $text -}}

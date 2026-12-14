@@ -1,0 +1,70 @@
+{
+  "hardware": {
+    "cpu": [
+      {
+        "features": [
+          "aes"
+        ],
+        "vendor_name": "AuthenticAMD"
+      },
+      {
+        "features": [
+          "aes"
+        ],
+        "vendor_name": "GenuineIntel"
+      }
+    ],
+    "fingerprint": [
+      {
+        "bus_type": {
+          "name": "USB"
+        },
+        "device": {
+          "value": 187
+        },
+        "vendor": {
+          "value": 1118
+        }
+      }
+    ],
+    "graphics_card": [
+      {
+        "device": {
+          "value": 29631
+        },
+        "vendor": {
+          "hex": "1002"
+        }
+      },
+      {
+        "device": {
+          "value": 18086
+        },
+        "vendor": {
+          "hex": "8086"
+        }
+      },
+      {
+        "device": {
+          "value": 9860
+        },
+        "vendor": {
+          "hex": "10de"
+        }
+      }
+    ],
+    "memory": [
+      {
+        "resources": [
+          {
+            "range": 1073741824,
+            "type": "phys_mem"
+          }
+        ]
+      }
+    ]
+  },
+  "system": "x86_64-linux",
+  "version": 1,
+  "virtualisation": "none"
+}

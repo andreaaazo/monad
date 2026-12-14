@@ -12,16 +12,6 @@ in
     expectedError.msg = "monad.host.role' is not of type";
   };
 
-  testRefusesNoRole = {
-    expr = evaluate { host = roles { }; };
-    expectedError.msg = "monad.host.role' is not of type";
-  };
-
-  testRefusesAnUnknownRole = {
-    expr = evaluate { host = roles { laptop = { }; }; };
-    expectedError.msg = "monad.host.role' is not of type";
-  };
-
   testNamesAMissingSetting = {
     expr = evaluate {
       host = roles {

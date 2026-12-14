@@ -1,0 +1,34 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:maintidx // Decoding is one step.
+package installation
+
+import (
+	"encoding/json"
+	"fmt"
+
+	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
+)
+
+// Image is what the ISO says of itself.
+type Image struct {
+	Folders    map[string]string `json:"folders"`
+	Schema     *schema.Field     `json:"schema"`
+	Nixpkgs    string            `json:"nixpkgs"`
+	Origin     string            `json:"origin"`
+	Release    string            `json:"release"`
+	Repository string            `json:"repository"`
+	Revision   string            `json:"revision"`
+}
+
+// Decode reads the file the ISO wrote of itself.
+func Decode(content []byte) (*Image, error) {
+	image := &Image{}
+	if decodeErr := json.Unmarshal(content, image); decodeErr != nil {
+		return nil, fmt.Errorf("read what the ISO says of itself: %w", decodeErr)
+	}
+
+	return image, nil
+}

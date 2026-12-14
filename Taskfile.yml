@@ -9,6 +9,9 @@ includes:
   commits:
     internal: true
     taskfile: ./tools/commits/Taskfile.yml
+  maps:
+    internal: true
+    taskfile: ./tools/maps/Taskfile.yml
   monad-yamlfmt:
     internal: true
     taskfile: ./tools/monad-yamlfmt/Taskfile.yml
@@ -20,23 +23,21 @@ tasks:
     cmds:
       - task: checks:licensing:annotate
     desc: Annotate SPDX license on the whole repo
-  bench:
-    cmds:
-      - task: monados:bench
-    desc: Run every benchmark of monados
   bootstrap:
     cmds:
       - "{{.SCRIPTS}}/bootstrap"
       - task: checks:bootstrap
       - task: monad-yamlfmt:bootstrap
       - task: commits:bootstrap
+      - task: maps:bootstrap
+      - task: monados:bootstrap
     desc: Install the pinned tools
   check:
     cmds:
       - task: checks:check
       - task: monad-yamlfmt:check
+      - task: maps:check
       - task: monados:check
-      - task: monados:docs:check
     desc: Run all checks on the whole repo
   commit:
     cmds:
@@ -44,23 +45,30 @@ tasks:
     desc: Write a commit message and commit what is staged
   default:
     cmds:
-      - task --list
-    desc: Show the available tasks
+      - task --list --sort alphanumeric
     silent: true
+  docs:
+    cmds:
+      - task: maps:docs
+      - task: monados:docs
+    desc: Write the generated documentation of the whole repo
   fmt:
     cmds:
       - task: checks:fmt
       - task: monad-yamlfmt:fmt
+      - task: monados:fmt
     desc: Format the whole repo
   fmt:check:
     cmds:
       - task: checks:fmt:check
       - task: monad-yamlfmt:fmt:check
+      - task: monados:fmt:check
     desc: Check the whole repo is formatted
   lint:
     cmds:
       - task: checks:lint
       - task: monad-yamlfmt:lint
+      - task: monados:lint
     desc: Lint the whole repo
   lint:commits:
     cmds:
@@ -72,6 +80,7 @@ tasks:
       - task: checks:lock
       - task: monad-yamlfmt:lock
       - task: commits:lock
+      - task: maps:lock
       - task: monados:lock
     desc: Lock the dependencies of the whole repo
   lock:check:
@@ -80,6 +89,7 @@ tasks:
       - task: checks:lock:check
       - task: monad-yamlfmt:lock:check
       - task: commits:lock:check
+      - task: maps:lock:check
       - task: monados:lock:check
     desc: Check the lockfiles of the whole repo without changing them
   outdated:
@@ -87,22 +97,28 @@ tasks:
       - task: checks:outdated
       - task: monad-yamlfmt:outdated
       - task: commits:outdated
+      - task: maps:outdated
       - task: monados:outdated
     desc: List the pinned tools of the whole repo that have a newer release
   test:
     cmds:
       - task: monad-yamlfmt:test
       - task: monados:test
-    desc: Run all tests
+    desc: Run every test of the whole repo. Long, so CI runs it before a release
+  test:unit:
+    cmds:
+      - task: monad-yamlfmt:test
+      - task: monados:test:unit
+    desc: Run the unit tests of the whole repo, without a virtual machine
   verify:
     cmds:
       - task: check
       - task: lint:commits
       - task: lock:check
-      - task: test
+      - task: test:unit
     desc: >-
-      Run checks, commit message lint, lockfile checks and tests on the whole
-      repo
+      Run what CI runs on a pull request: checks, commit messages, lockfiles and
+      unit tests
 vars:
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"

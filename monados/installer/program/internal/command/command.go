@@ -1,0 +1,141 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Package command runs the programs of the ISO, and keeps in a log what they
+// print.
+//
+//nolint:maintidx,wrapcheck // Each way to run a program stays explicit; failure names the program.
+package command
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"log/slog"
+	"os/exec"
+	"strings"
+	"time"
+)
+
+const (
+	failure  = "%s failed: %w"
+	patience = 10 * time.Second
+
+	errorKey   = "error"
+	programKey = "program"
+	timeKey    = "duration"
+	tailSize   = 4096
+)
+
+// Runner runs programs on the terminal of the person.
+type Runner struct {
+	input   io.Reader
+	output  io.Writer
+	errors  io.Writer
+	journal io.Writer
+	log     *slog.Logger
+}
+
+type tail struct {
+	kept []byte
+}
+
+func (end *tail) Write(content []byte) (int, error) {
+	end.kept = append(end.kept, content...)
+	if extra := len(end.kept) - tailSize; extra > 0 {
+		end.kept = end.kept[extra:]
+	}
+
+	return len(content), nil
+}
+
+// New returns a Runner on the given terminal, which writes its log in journal.
+func New(input io.Reader, output, errors, journal io.Writer) *Runner {
+	return &Runner{
+		input: input, output: output, errors: errors,
+		journal: journal, log: slog.New(slog.NewTextHandler(journal, nil)),
+	}
+}
+
+// Read runs a program with the given input and returns what it prints. The
+// person sees its messages only when it fails.
+func (runner *Runner) Read(
+	ctx context.Context,
+	input, name string,
+	arguments ...string,
+) ([]byte, error) {
+	messages := &tail{}
+	program := prepare(ctx, name, arguments)
+	program.Stdin = strings.NewReader(input)
+	program.Stderr = io.MultiWriter(runner.journal, messages)
+
+	var printed []byte
+	runErr := runner.record(ctx, program, func() (outputErr error) {
+		printed, outputErr = program.Output()
+
+		return outputErr
+	})
+	if runErr != nil {
+		return nil, fmt.Errorf(
+			failure+"\n%s",
+			name,
+			runErr,
+			strings.TrimSpace(string(messages.kept)),
+		)
+	}
+
+	return printed, nil
+}
+
+// Run runs a program that shows the person what it does.
+func (runner *Runner) Run(ctx context.Context, name string, arguments ...string) error {
+	program := prepare(ctx, name, arguments)
+	program.Stdin = runner.input
+	program.Stdout = io.MultiWriter(runner.output, runner.journal)
+	program.Stderr = io.MultiWriter(runner.errors, runner.journal)
+
+	if runErr := runner.record(ctx, program, program.Run); runErr != nil {
+		return fmt.Errorf(failure, name, runErr)
+	}
+
+	return nil
+}
+
+// Talk runs a program that shows or asks for a secret: what it prints is not
+// in the log.
+func (runner *Runner) Talk(ctx context.Context, name string, arguments ...string) error {
+	program := prepare(ctx, name, arguments)
+	program.Stdin = runner.input
+	program.Stdout = runner.output
+	program.Stderr = runner.errors
+
+	if runErr := runner.record(ctx, program, program.Run); runErr != nil {
+		return fmt.Errorf(failure, name, runErr)
+	}
+
+	return nil
+}
+
+func (runner *Runner) record(ctx context.Context, program *exec.Cmd, run func() error) error {
+	name := slog.Any(programKey, program.Args)
+	runner.log.InfoContext(ctx, "start", name)
+	started := time.Now()
+	runErr := run()
+	runner.log.InfoContext(
+		ctx, "end",
+		name,
+		slog.Duration(timeKey, time.Since(started)),
+		slog.Any(errorKey, runErr),
+	)
+
+	return runErr
+}
+
+func prepare(ctx context.Context, name string, arguments []string) *exec.Cmd {
+	//nolint:gosec // The names are constants and no shell reads the arguments.
+	program := exec.CommandContext(ctx, name, arguments...)
+	program.WaitDelay = patience
+
+	return program
+}

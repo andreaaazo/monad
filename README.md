@@ -56,7 +56,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >    `0755` unless one is given: if a directory needs another mode, such as
 >    `.ssh` at `0700`, make `monad.persistence.users.<name>.directories`
 >    accept it.
-> 4. List a directory of the home, boot `task vm -- vader`, and check that
+> 4. List a directory of the home, boot `task run -- vader`, and check that
 >    the directory and `/persist/home/<user>` belong to the user from the
 >    first boot, and that the home still does after two switches without a
 >    reboot.
@@ -148,6 +148,7 @@ Every module inside the repo:
 - tools/checks
 - tools/monad-yamlfmt
 - tools/commits
+- tools/maps
 
 **Taskfile (a.k.a., Task)**:
 Exposes the public command interface for developers at module and project levels.

@@ -20,15 +20,19 @@ let
 
   persist = config.monad.persistence.root;
 
+  inherit (config.monad.nix) repository;
+
   inherit (import ./report.nix { inherit config lib; }) aes memoryBytes;
 
   noMemory = "The facter report lists no physical memory, so the swap file has no size.";
 
   mebibyte = 1024 * 1024;
 
+  bootSize = 4 * 1024;
+
   swapSize =
     assert lib.assertMsg (memoryBytes > 0) noMemory;
-    "${toString ((memoryBytes + mebibyte - 1) / mebibyte)}M";
+    2 * ((memoryBytes + mebibyte - 1) / mebibyte);
 
   keys = import ./keys.nix { inherit persist; };
 
@@ -148,7 +152,7 @@ in
     assertions = [
       {
         assertion = config.monad.persistence.enable;
-        message = "monad.disks puts / on a tmpfs, so only monad.persistence keeps the state of the system: enable monad.persistence.";
+        message = "monad.disks empties / at every boot, so only monad.persistence keeps the state of the system: enable monad.persistence.";
       }
       {
         assertion = !hibernation || memoryBytes > 0;
@@ -156,28 +160,9 @@ in
       }
     ];
 
-    disko.devices = {
-      nodev = {
-        "/" = {
-          fsType = "tmpfs";
-          mountOptions = [
-            "mode=755"
-            "size=2G"
-          ];
-        };
-        "/tmp" = {
-          fsType = "tmpfs";
-          mountOptions = [
-            "mode=1777"
-            "strictatime"
-            "nosuid"
-            "nodev"
-            "size=50%"
-            "nr_inodes=1m"
-          ];
-        };
-      };
+    monad.disks.reservedSize = bootSize + (if hibernation then swapSize else 0);
 
+    disko.devices = {
       disk = {
         main = {
           type = "disk";
@@ -186,7 +171,7 @@ in
             type = "gpt";
             partitions = {
               ESP = {
-                size = "4G";
+                size = "${toString bootSize}M";
                 type = "EF00";
                 content = {
                   type = "filesystem";
@@ -223,6 +208,10 @@ in
                     ];
                     postCreateHook = properties main true;
                     subvolumes = {
+                      "@root" = {
+                        mountpoint = "/";
+                        mountOptions = btrfs main true ++ hardened;
+                      };
                       "@nix" = {
                         mountpoint = "/nix";
                         mountOptions = btrfs main true ++ hardened;
@@ -233,6 +222,10 @@ in
                       };
                       "@home" = {
                         mountpoint = "${persist}/home";
+                        mountOptions = btrfs main true ++ hardened;
+                      };
+                      "@monad" = {
+                        mountpoint = repository;
                         mountOptions = btrfs main true ++ hardened;
                       };
                       "@cache" = {
@@ -249,7 +242,7 @@ in
                       "@swap" = {
                         mountpoint = "/.swap";
                         mountOptions = btrfs main true ++ hardened ++ [ "noexec" ];
-                        swap.swapfile.size = swapSize;
+                        swap.swapfile.size = "${toString swapSize}M";
                       };
                     };
                   };

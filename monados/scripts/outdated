@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 # shellcheck disable=SC2292 # Must parse under POSIX sh.
 if [ -z "${BASH_VERSION:-}" ]; then
   printf 'outdated: error: this script must be run with Bash\n' >&2
@@ -62,13 +66,16 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help]
 
-List the inputs of flake.lock that have a newer revision. Nothing changes:
-run update to move them.
+List the tools pinned in this module's mise configuration that have a
+newer release, and the inputs of its flake.lock that have a newer
+revision. Nothing changes: to move a tool, edit its pin in mise.toml and
+run lock; Renovate refreshes flake.lock every day. Install the tools with
+bootstrap first.
 
 Options:
   -h, --help  Show this help and exit.
 
-Exit status: 0 whether or not a newer revision exists, ${EX_UNAVAILABLE} when Nix cannot
+Exit status: 0 whether or not a newer release exists, ${EX_UNAVAILABLE} when Nix cannot
 reach the inputs.
 EOF
 }
@@ -124,11 +131,19 @@ main() {
   module_dir=$(cd -- "${script_dir}/.." && pwd -P)
   readonly script_dir module_dir
 
+  [[ -f ${module_dir}/mise.toml && -r ${module_dir}/mise.toml ]] \
+    || die "${EX_CONFIG}" "readable mise configuration not found: ${module_dir}/mise.toml"
+
   [[ -f ${module_dir}/flake.nix && -r ${module_dir}/flake.nix ]] \
     || die "${EX_CONFIG}" "readable flake not found: ${module_dir}/flake.nix"
 
   [[ -f ${module_dir}/flake.lock && -r ${module_dir}/flake.lock ]] \
     || die "${EX_CONFIG}" "readable lock file not found: ${module_dir}/flake.lock"
+
+  local mise_bin
+  mise_bin=$(type -P mise) \
+    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
+  readonly mise_bin
 
   local bootstrap_nix_bin
   bootstrap_nix_bin=$(type -P nix) \
@@ -142,6 +157,14 @@ main() {
   readonly pinned_nix
 
   local -r nix_bin=${pinned_nix}/bin/nix
+
+  export MISE_IGNORED_CONFIG_PATHS="${XDG_CONFIG_HOME:-${HOME}/.config}/mise:/etc/mise"
+
+  local mise_status=0
+  "${mise_bin}" -C "${module_dir}" outdated --bump || mise_status=$?
+  if ((mise_status != 0)); then
+    exit "${mise_status}"
+  fi
 
   work_dir=$(mktemp -d) \
     || die "${EX_CANTCREAT}" 'cannot create a temporary directory'
