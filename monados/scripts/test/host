@@ -34,6 +34,8 @@ readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
 
+readonly OPEN_FILES=524288
+
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
 work_dir=''
@@ -56,7 +58,8 @@ Usage: ${PROGRAM_NAME} [-h | --help]
 
 Install every host of hosts/ on virtual disks, in virtual machines without a
 window, and use it: the passphrase, the login, the desktop, the sound, and what
-is left after a reboot. It is the machine of \`run\`. It needs KVM and takes long.
+is left after a reboot. It is the machine of \`run\`. It needs KVM, a hard limit of
+${OPEN_FILES} open files, and takes long.
 
 Options:
   -h, --help  Show this help and exit.
@@ -124,6 +127,13 @@ main() {
 
   [[ -r /dev/kvm && -w /dev/kvm ]] \
     || die "${EX_UNAVAILABLE}" '/dev/kvm is not readable and writable: KVM is off, or this user may not use it'
+
+  local open_files
+  open_files=$(ulimit -H -n)
+  readonly open_files
+
+  [[ ${open_files} == unlimited ]] || ((open_files >= OPEN_FILES)) \
+    || die "${EX_UNAVAILABLE}" "a host is installed with more open files than this shell may have: ${open_files}, not ${OPEN_FILES}"
 
   local bootstrap_nix_bin
   bootstrap_nix_bin=$(type -P nix) \

@@ -9,6 +9,24 @@ defaults:
   run:
     shell: bash
 jobs:
+  benchmarks:
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name != 'push'
+    name: Run every benchmark
+    secrets:
+      BENCHMARK_APP_PRIVATE_KEY: ${{ secrets.BENCHMARK_APP_PRIVATE_KEY }}
+    strategy:
+      fail-fast: false
+      matrix:
+        benchmark:
+          - audio
+          - boot
+          - disks
+          - memory
+          - network
+    uses: ./.github/workflows/benchmarks.yml
+    with:
+      benchmark: ${{ matrix.benchmark }}
   host:
     name: Use every host
     runs-on: ubuntu-26.04
@@ -25,7 +43,9 @@ jobs:
           enable_kvm: true
           set_as_trusted_user: false
       - name: Install every host in a virtual machine and use it
-        run: task test:host
+        run: |
+          sudo prlimit --pid "$$" --nofile=524288
+          task test:host
         working-directory: monados
     timeout-minutes: 60
   iso:
@@ -61,16 +81,18 @@ jobs:
           retention-days: 1
     timeout-minutes: 120
   publish:
+    environment:
+      deployment: false
+      name: monad-release
     if: >-
       github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main'
       && github.event_name != 'push'
     name: Publish the release
     needs:
+      - benchmarks
       - host
       - iso
       - slice
-    permissions:
-      contents: write  # It creates the tag and the release, and moves stable.
     runs-on: ubuntu-26.04
     steps:
       - name: Check out the repository
@@ -89,8 +111,15 @@ jobs:
         with:
           name: release
           path: ${{ runner.temp }}/release
+      - id: app
+        name: Create a token for monad-release
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          permission-contents: write
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
       - env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
         name: Publish the release and move stable to it
         run: task release:publish -- "${RUNNER_TEMP}/release"
         working-directory: monados

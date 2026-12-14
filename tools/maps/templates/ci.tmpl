@@ -40,7 +40,7 @@ flowchart TD
 {{-   $id := strings.TrimSuffix ".yml" $file | strings.ReplaceAll "-" "_" }}
     subgraph {{ $id }} ["{{ $workflow.name }}: {{ tmpl.Exec "when" $workflow.on | strings.TrimSuffix ", " }}"]
 {{-   range $name, $job := $workflow.jobs }}
-        {{ $id }}_{{ $name }}["{{ regexp.Replace `\$\{\{ matrix\.(\w+) \}\}` "each $1" $job.name }}{{ template "tasks" $job }}{{ if has $job "if" }}{{ if strings.Contains "github.event_name != 'push'" $job.if }}<br/>not after a merge{{ end }}{{ end }}"]
+        {{ $id }}_{{ $name }}["{{ regexp.Replace `\$\{\{ inputs\.(\w+) \}\}` "the $1" $job.name }}{{ if has $job "steps" }}{{ template "tasks" $job }}{{ end }}{{ if has $job "if" }}{{ if strings.Contains "github.event_name != 'push'" $job.if }}<br/>not after a merge{{ end }}{{ end }}"]
 {{-   end }}
     end
 {{-   range $name, $job := $workflow.jobs }}
@@ -52,6 +52,9 @@ flowchart TD
     pr --> {{ $id }}_{{ $name }}
 {{-     else if has $workflow.on "push" }}
     main --> {{ $id }}_{{ $name }}
+{{-     end }}
+{{-     if has $job "uses" }}
+    {{ $id }}_{{ $name }} -->|"starts"| {{ path.Base $job.uses | strings.TrimSuffix ".yml" | strings.ReplaceAll "-" "_" }}
 {{-     end }}
 {{-   end }}
 {{ end }}

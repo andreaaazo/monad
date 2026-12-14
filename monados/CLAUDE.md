@@ -785,8 +785,19 @@ The folder is named `core/`, not `common/`: the user chose it.
   release of GitHub, and only when all of them passed (the user decided). After
   a merge it only tests: there would be many ISOs almost the same.
 - One job for each kind of test, all at once: the name of the red one says what is
-  broken. They can only read. The one that publishes waits for all three and can
-  write; it gets the files from the job of the ISO, as an artifact of one day.
+  broken. They can only read. The one that publishes waits for all three and for the
+  benchmarks, and can write; it gets the files from the job of the ISO, as an artifact
+  of one day.
+- A release is published only when the five benchmarks are green on its commit too
+  (the user decided), so what reaches the machines is what was measured, dependencies
+  included. `release.yml` calls `benchmarks.yml` once for each benchmark and waits for
+  all of them. The price: a benchmark that is red by chance keeps every update back,
+  security fixes included, until "Re-run failed jobs". A "Propose" job that fails does
+  not (`continue-on-error`): the result is only missing from the page.
+- The job of `test:host` raises the limit of open files first. `virtiofsd` shows the
+  store to the machine that installs the host, and keeps every file it has read open:
+  nixpkgs alone has 96000, and a runner of GitHub allows 65536. `test:host` refuses a
+  limit lower than the one of the PC, 524288.
 - `task release:build` writes the ISO and `SHA256SUMS`. It stops when a tracked
   file is not committed, or when the ISO has 2 GiB or more, the limit of GitHub for
   a file of a release. The ISO has about 80 MiB left.
@@ -797,6 +808,20 @@ The folder is named `core/`, not `common/`: the user chose it.
 - Last, it moves the branch `stable` to that commit, through the API of GitHub and
   without forcing: an older commit is refused, and the task fails. A second attempt
   moves it when the first one stopped after the release.
+- Only Release can create or move `stable`, and not the owner either (the user
+  decided). The job that publishes acts as `monad-release`, a GitHub App of its own
+  that can write contents and nothing else. Two rulesets of the repository:
+  - `stable-branch-release` forbids everybody to create or update the branch, except
+    `monad-release`, "Exempt" in its bypass list;
+  - `stable-branch` has an empty bypass list, so it holds for `monad-release` too: the
+    branch is never deleted or moved back, its commits are signed and in a line, and
+    `Gate` is green on them.
+
+  The rules of `main` cannot be copied: a pull request would put on `stable` a commit
+  that nobody tested, because the merge is a squash, and GitGuardian checks pull
+  requests only, so it would be missing for good. The token of the workflow is not
+  used: any workflow can ask for it, on any branch. The owner can still change the
+  rules themselves; GitHub has no way to forbid that on a personal repository.
 - It stops without `GH_TOKEN`, which only the workflow has. `gh` would otherwise use
   the login saved on the PC, and publish by accident an ISO that nobody has
   installed (the user decided).
@@ -809,12 +834,13 @@ The folder is named `core/`, not `common/`: the user chose it.
 
 ### Open points
 
-- The Release workflow has never run, so `stable` does not exist yet, and until it
-  does `nh os switch` fails on a machine. Not verified: that GitHub lets the token of
-  a workflow move a branch. For a release it refuses a commit whose workflows differ
-  from those of `main`, which happens when they change during the test: run it again.
-- A rule of the repository must forbid to delete `stable` and to move it back. Only
-  the user can add it, once the branch exists.
+- The Release workflow has not published anything yet, so `stable` does not exist, and
+  until it does `nh os switch` fails on a machine. Not verified: that the benchmarks it
+  calls can read the key of `monad-bench`, and that GitHub lets `monad-release` create
+  `stable` and move it. For a release it refuses a commit whose workflows differ from
+  those of `main`, which happens when they change during the test: run it again.
+- `monad-release`, its environment and the two rulesets of `stable` are made by hand on
+  GitHub, by the user, before the first release.
 - GitHub promises 14 GB of disk to a runner
   and usually gives more; the build and the test take about 20.
 - The check of the USB stick, the one of the room, the log and the second attempt
@@ -1074,7 +1100,7 @@ The folder is named `core/`, not `common/`: the user chose it.
    zone) is not covered. Done.
 4. Build. Planned.
 5. VM tests, in three kinds, each in a job of its own of the Release workflow (the
-   user decided). Written; none has run in CI yet.
+   user decided). `test:slice` has passed in CI; the other two not yet.
 
    | Task | What it tests | Where it is |
    | --- | --- | --- |
@@ -1114,7 +1140,7 @@ The folder is named `core/`, not `common/`: the user chose it.
   | --- | --- | --- |
   | CI | every pull request | the merge into `main` |
   | Release | after a merge that changes `monados/`, on Sunday evening, and by hand | `stable`, which stays on the release before |
-  | Benchmarks | on Monday, by hand, and after the merge for the slices that changed | nothing |
+  | Benchmarks | inside Release, all five, but not after a merge; by hand, one | `stable`, when Release runs them |
 
 - One rule says where a test goes: without a virtual machine in CI, with one in the
   Release workflow (the user decided). nixpkgs does the same: its pull requests run no
@@ -1153,12 +1179,13 @@ The folder is named `core/`, not `common/`: the user chose it.
   `bench:<name>`, its result `docs/benchmarks/results/<name>.md`, its history
   `docs/benchmarks/results/<name>.jsonl`, its job and its pull request. `task bench`
   runs them all, in more than an hour. A new one adds its line to
-  `flake-modules/benchmarks.nix`, to `bench` and to the choice of the workflow, and an
-  empty history. They share `docs/benchmarks/history.py` (see History) and the
-  workflow, `.github/workflows/benchmarks.yml`.
+  `flake-modules/benchmarks.nix`, to `bench`, to the list of `release.yml` and to the
+  choice of `benchmarks.yml`, and an empty history. They share
+  `docs/benchmarks/history.py` (see History) and the workflow,
+  `.github/workflows/benchmarks.yml`.
 - `docs/benchmarks/results/` holds only generated files, apart from the code that
-  writes them (the user decided). They are not in the folder of the slice: its
-  benchmark starts when that folder changes, so each result would start it again.
+  writes them (the user decided). They are not in the folder of the slice: Release
+  starts when that folder changes, so each result would start the long tests again.
 - The script builds the driver of the test and runs it without a window,
   outside the Nix build: as a derivation, a second run would only return the
   stored result. Nothing is measured without KVM, so it stops when `/dev/kvm`
@@ -1181,35 +1208,35 @@ The folder is named `core/`, not `common/`: the user chose it.
 - The driver checks the types of the script with ty, but only when it is built,
   so after the merge. `task check` finds a syntax error, an unknown name or a
   missing type, and not a method that does not exist.
-- CI: the workflow runs `task bench:<name>` in `monados/`. It starts on `main`,
-  after the merge (the user decided): a pull request is merged in minutes, long
-  before a benchmark ends, and each push would start it again. A benchmark starts
-  when its slice, the wiring, its script or the workflow changes, but not for
-  `tests.nix` alone; on Monday, for the updates of Renovate, because
-  `flake.lock` alone does not start it; and by hand, on any branch, to know
-  before the merge. It shows the table in the summary of the run.
-- One workflow for all of them (the user decided; before, there was one each, equal
-  but for the name, the hour and the time allowed). The benchmarks are measured all at
-  once, each in a job of its own: one that fails does not stop the others, and a newer
-  run stops only the same benchmark. This workflow has never run yet.
-- `scripts/ci/benchmarks` chooses which ones start. GitHub filters on the changed
-  files for a whole workflow and not for a job, so the workflow starts at every merge
-  that changes `monados/`, and its first job may find nothing to measure.
+- CI: the benchmarks run only with a release, all five, or by hand, one (the user
+  decided). A result depends on the kernel and on the packages as much as on the
+  slice, so it is measured on the commit that is published. The price: a change that
+  makes a result worse is seen with the release, and not after its merge. By hand it
+  runs on any branch, to know before the merge.
+- `.github/workflows/benchmarks.yml` measures one benchmark, with `task bench:<name>`
+  in `monados/`, and then proposes its result. It shows the table in the summary of
+  the run. Release calls it five times at once: one that fails does not stop the
+  others, whose results are still good. Started again by hand on the same branch, it
+  stops the run before only for the same benchmark.
 - CI keeps `docs/benchmarks/results/` up to date (the user decided): when a
   benchmark on `main` is within its limits, `.github/actions/propose-benchmark`
   opens a pull request with the new page and history, which merges by itself once
   `Gate` passes. Out of the limits the run fails, and both files keep the last
   good result. The pull request changes only those two, which start no benchmark.
+- A result is proposed as soon as its measure ends, and not when all of them have (the
+  user decided).
 - `main-branch` wants a pull request up to date with `main`, and the auto-merge of
   GitHub does not update it: of two open together, the second one stays behind. So
-  the results are proposed one at a time (`max-parallel: 1`, and one group for the jobs
-  of two runs), and each waits until the one before is merged: under 2 minutes each, in
-  the two seen. The price: all of them wait for the slowest measure, about 40 minutes.
-  A result that is not merged within 10 minutes lets the next one go. One that still
+  the "Propose" jobs are in one concurrency group, also those of two runs: one that
+  comes while another is open waits until that is merged, under 2 minutes in the two
+  seen. `queue: max` makes them wait in line: without it GitHub keeps one job waiting
+  for each group, and cancels it when another comes. `actionlint` does not know that
+  key yet, so its configuration leaves it out for this file; it goes when a new
+  version knows it.
+  A result that is not merged within 8 minutes lets the next one go. One that still
   falls behind, because something else was merged meanwhile, waits for "Update branch"
   or for the next run.
-- The result of a benchmark that failed is missing, so its "Propose" job fails too:
-  the one to read is "Measure".
+- A benchmark that failed has no result, so its "Propose" job is skipped.
 - The pull request is opened by `monad-bench`, a GitHub App of its own (the user
   decided): `monad-deps` is for the dependencies only, and its key can also
   change the workflows. `monad-bench` can write contents and pull requests, and
@@ -1227,7 +1254,8 @@ The folder is named `core/`, not `common/`: the user chose it.
   next run, about 12 hours later, to be rebased.
 - The private key of each GitHub App is a secret of its own environment, named
   after the app: `BENCHMARK_APP_PRIVATE_KEY` in `monad-bench`,
-  `RENOVATE_APP_PRIVATE_KEY` in `monad-deps` (the user decided). Only `main` may
+  `RENOVATE_APP_PRIVATE_KEY` in `monad-deps`, `RELEASE_APP_PRIVATE_KEY` in
+  `monad-release` (the user decided). Only `main` may
   use these environments, so a workflow changed on another branch cannot read a
   key; as a secret of the repository it could. `deployment: false` keeps the list
   of deployments empty. The client IDs are not secret and stay variables of the
@@ -2867,6 +2895,8 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 | Packages one month late, as in Omarchy | fixes too; the tests do that work |
 | The stable channel of NixOS | older programs; for a server |
 | Renovate on `stable` | it would skip the slow tests |
+| A pull request from `main` to `stable` | the merge is a squash, so `stable` would hold another commit than the one tested and in the ISO, and the two branches would part |
+| `stable` as the default branch | the rules of `main` follow the default branch, and so do the schedules of Renovate and Release |
 | A `develop` branch, or channels such as `rc` and `edge` | one more step without one more test; for a team, or for many users |
 | The merge queue of GitHub | only for organizations |
 | `system.autoUpgrade` | updates go through Renovate and a pull request; for a server nobody looks after |
@@ -2903,6 +2933,7 @@ Tried on GRUB 2.14 in a VM with throwaway keys, on an image made by
 | The disks slice reading `monad.host.role.workstation` | a module never reads a role; the role sets `monad.disks.*` |
 | The `disk` type written again in the role | two copies of one type; the role takes it from `options.monad.disks` |
 | `github-action-benchmark` for the history | it keeps the numbers on a branch of its own by default, without the settings that gave them |
+| A benchmark after each merge, for the slices that changed | it misses what the updates of the dependencies change, and it needs a script that chooses (the user decided) |
 | An entry of the history for every run of a benchmark | more than 50 each year, almost all the same (the user decided) |
 | Formatting `facter.json` with biome | it is generated; biome would become a second owner |
 | `facter.json` out of the repo | CI, Renovate and every other machine evaluate the host from it, a Git flake does not see an ignored file, and a new report can give another system |

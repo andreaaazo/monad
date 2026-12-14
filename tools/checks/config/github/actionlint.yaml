@@ -2,6 +2,10 @@
 # SPDX-FileCopyrightText: 2026 Andrea Zorzi
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
+paths:
+  .github/workflows/benchmarks.yml:
+    ignore:
+      - unexpected key "queue" for "concurrency" section
 self-hosted-runner:
   labels:
     - ubuntu-26.04
