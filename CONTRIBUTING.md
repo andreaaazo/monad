@@ -156,45 +156,40 @@ it: `task check` checks `monados/` too.
 
 ## How CI Works
 
-A change reaches the machines in two steps:
+A change reaches the machines in three steps, each a workflow:
 
-- **The fast tests** run on every pull request, without a virtual machine. Only they,
-  through the `Gate` job of CI, can stop a merge into `main`.
-- **The slow tests** run on `main`, in the Release workflow: they start virtual
-  machines. They try single slices, use every host, and install one from the ISO.
-  They run after each merge that changes `monados/`. On Sunday evening, and when you
-  start the workflow by hand on `main`, it also runs every benchmark on the same
-  commit. When all of it is green, the ISO is published and the branch `stable` moves
-  to that commit. When something is red, nothing is published and `stable` stays on
-  the release before.
+1. **CI** runs on every pull request, in about 2 minutes, and starts no virtual
+   machine. Only its `Gate` job can stop a merge into `main`.
+2. **monadOS** runs after every merge, in about 45 minutes, except the ones that bring
+   only new results of the benchmarks. In virtual machines it tries single slices, uses
+   every host, builds the ISO and installs a host from it, and starts **monadOS
+   Benchmarks** once for each benchmark. Its `monadOS Gate` job is green only when all of
+   them are, and without it nothing is published.
+3. **monadOS Release** runs on Sunday evening, in a few minutes, and tests nothing
+   again. It takes the last commit of `main` where CI and monadOS are green, publishes
+   the ISO that monadOS tested, and moves the branch `stable` to that commit.
 
-One Release runs at a time. Started by hand, it stops the slow tests of the last
-merge, and repeats them. A merge during a release waits for its end.
+A monadOS that started always ends. Of the merges that come meanwhile only the last one
+waits for its turn: the changes of the others are in it. So many merges in a row still
+leave a green commit.
+
+When monadOS is red, `main` goes on and monadOS Release publishes the last green commit
+before it. If it is not the fault of a change, such as a slow runner, press "Re-run
+failed jobs": it runs only those again. While no newer commit is green the machines get
+no update, security fixes included.
 
 The machines update from `stable`. Nobody works on that branch, and Renovate does
-not update it: only the Release workflow moves it, and GitHub refuses a push from
-anybody else, the owner included.
+not update it: only monadOS Release moves it, and GitHub refuses a push from anybody
+else, the owner included.
 
 A benchmark that ends well opens a pull request with its result, without waiting for
-the others. Those pull requests, and the ones of Renovate, merge by themselves once
-`Gate` passes. To know what a change does to a benchmark before the merge, start the
-Benchmarks workflow by hand on your branch.
-
-A red release that is not the fault of a change, such as a slow runner: press "Re-run
-failed jobs" within a day. It runs only those again, then publishes. After a day the
-ISO it built is gone, so start the workflow again. Until a release is green the
-machines get no update, security fixes included.
+the others, also when one of them is red. Those pull requests, and the ones of Renovate,
+merge by themselves once `Gate` passes.
 
 <!-- map: ci -->
 
 ```mermaid
 flowchart TD
-    subgraph benchmarks ["Benchmarks: by hand"]
-        benchmarks_measure["Measure the benchmark<br/>task bench:…"]
-        benchmarks_propose["Propose the result of the benchmark"]
-    end
-    benchmarks_measure --> benchmarks_propose
-
     subgraph ci ["CI: every pull request, after a merge"]
         ci_check["Checks<br/>task check"]
         ci_commits["Commits<br/>task lint:commits"]
@@ -211,22 +206,34 @@ flowchart TD
     pr --> ci_lock
     pr --> ci_test
 
-    subgraph release ["Release: after a merge that changes monados/, Sunday 20:17, by hand"]
-        release_benchmarks["Run every benchmark<br/>not after a merge"]
-        release_host["Use every host<br/>task test:host"]
-        release_iso["Install from the ISO<br/>task test:iso<br/>task release:build"]
-        release_publish["Publish the release<br/>task release:publish<br/>not after a merge"]
-        release_slice["Test single slices<br/>task test:slice"]
+    subgraph monados_benchmarks ["monadOS Benchmarks: started by another workflow"]
+        monados_benchmarks_measure["Measure<br/>task bench:…"]
+        monados_benchmarks_propose["Propose the result"]
     end
-    main --> release_benchmarks
-    release_benchmarks -->|"starts"| benchmarks
-    main --> release_host
-    main --> release_iso
-    release_benchmarks --> release_publish
-    release_host --> release_publish
-    release_iso --> release_publish
-    release_slice --> release_publish
-    main --> release_slice
+    monados_benchmarks_measure --> monados_benchmarks_propose
+
+    subgraph monados_release ["monadOS Release: Sunday 20:17, by hand"]
+        monados_release_choose["Choose the last green commit"]
+        monados_release_publish["Publish the ISO and move stable<br/>task release:publish"]
+    end
+    monados_release_choose --> monados_release_publish
+
+    subgraph monados ["monadOS: after a merge of more than monados/benchmarks/results/ and monados/docs/benchmarks/"]
+        monados_benchmark["Benchmark"]
+        monados_gate["monadOS Gate"]
+        monados_hosts["VM (hosts)<br/>task test:host"]
+        monados_iso["ISO<br/>task test:iso<br/>task release:build"]
+        monados_slices["VM (slices)<br/>task test:slice"]
+    end
+    main --> monados_benchmark
+    monados_benchmark -->|"starts"| monados_benchmarks
+    monados_benchmark --> monados_gate
+    monados_hosts --> monados_gate
+    monados_iso --> monados_gate
+    monados_slices --> monados_gate
+    main --> monados_hosts
+    main --> monados_iso
+    main --> monados_slices
 
     subgraph renovate ["Renovate: every day 10:41 and 22:41, by hand"]
         renovate_renovate["Renovate"]
@@ -235,27 +242,28 @@ flowchart TD
     you(["You"]) --> pr["Pull request"]
     renovate_renovate -->|"new versions"| pr
     ci_gate -->|"all passed"| main[("main")]
-    release_publish --> iso[("Release of the ISO")]
-    release_publish -->|"moves it forward"| stable[("stable")]
+    monados_release_publish --> iso[("Release of the ISO")]
+    monados_release_publish -->|"moves it forward"| stable[("stable")]
     stable --> machines["Your machines<br/>nh os switch --ask"]
-    benchmarks_propose -->|"new result"| pr
+    monados_gate -->|"the last green commit"| monados_release_choose
+    monados_benchmarks_propose -->|"new result"| pr
 ```
 
 <!-- end of map: ci -->
 
-Every workflow but CI can also be started by hand, from the Actions tab; Benchmarks
-then asks which one to run. The times are those of Zurich. The tasks of the
-benchmarks and of the release are in `monados/`.
+monadOS Release and Renovate can also be started by hand, from the Actions tab. The
+times are those of Zurich. The tasks of the virtual machines, of the benchmarks and of
+the release are in `monados/`.
 
 Both maps are drawn from the workflows and the Taskfiles. When `task check` says that
 one is not in line, run `task docs`. The few arrows that no file describes, such as
 the one from `stable` to your machines, are written in `tools/maps/templates/ci.tmpl`.
 
 On a machine, `nh os switch --ask` installs the last release, whatever the folder
-of the repository holds. A fix that cannot wait for Sunday: merge it, then start
-the Release workflow by hand on `main`. To try your own work until the next
-reboot, name the folder: `nh os test /persist/monad/monados`. A new file is seen
-only after `git add`.
+of the repository holds. A fix that cannot wait for Sunday: merge it, wait until
+monadOS is green, then start monadOS Release by hand. To try your own work until
+the next reboot, name the folder: `nh os test /persist/monad/monados`. A new file is
+seen only after `git add`.
 
 ## When a Check Fails
 
@@ -267,14 +275,14 @@ Every CI job runs one task, so you can reproduce it locally:
 | Commits | `task lint:commits` | `git commit --amend` for the last commit, `git rebase --interactive origin/main` for an older one, then `git push --force-with-lease`. A wrong title is edited on GitHub |
 | Lockfiles | `task lock:check` | `task lock`, then commit the lockfiles |
 | Test | `task test:unit` | fix the code, or the test when the behaviour changed on purpose |
-| Test single slices, in the Release workflow | `task test:slice` in `monados/` | the message names the slice and what it lost. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
-| Use every host, in the Release workflow | `task test:host` in `monados/` | the message names the host and every check that failed. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
-| Install from the ISO, in the Release workflow | `task test:iso` in `monados/` | the last step in the log says where the installation stopped. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
-| Measure audio, in the Release and Benchmarks workflows | `task bench:audio` in `monados/` | the message names the setting of `monados/modules/audio/` that lost its effect. It needs KVM and runs with each release, so the fix is a new pull request |
-| Measure boot, in the Release and Benchmarks workflows | `task bench:boot` in `monados/` | `monados/modules/boot/splash.nix` no longer brings the passphrase forward. It needs KVM and runs with each release, so the fix is a new pull request |
-| Measure disks, in the Release and Benchmarks workflows | `task bench:disks` in `monados/` | the message names what `monados/modules/disks/layout.nix` lost. It needs KVM and runs with each release, so the fix is a new pull request |
-| Measure memory, in the Release and Benchmarks workflows | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost. It needs KVM and runs with each release, so the fix is a new pull request |
-| Measure network, in the Release and Benchmarks workflows | `task bench:network` in `monados/` | the message names the setting of `monados/modules/network/` that lost its effect. It needs KVM and runs with each release, so the fix is a new pull request |
+| VM (slices), in the monadOS workflow | `task test:slice` in `monados/` | the message names the slice and what it lost. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
+| VM (hosts), in the monadOS workflow | `task test:host` in `monados/` | the message names the host and every check that failed. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
+| ISO, in the monadOS workflow | `task test:iso` in `monados/` | the last step in the log says where the installation stopped. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
+| Benchmark (audio) / Measure, in the monadOS workflow | `task bench:audio` in `monados/` | the message names the setting of `monados/modules/audio/` that lost its effect. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
+| Benchmark (boot) / Measure, in the monadOS workflow | `task bench:boot` in `monados/` | `monados/modules/boot/splash.nix` no longer brings the passphrase forward. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
+| Benchmark (disks) / Measure, in the monadOS workflow | `task bench:disks` in `monados/` | the message names what `monados/modules/disks/layout.nix` lost. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
+| Benchmark (memory) / Measure, in the monadOS workflow | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
+| Benchmark (network) / Measure, in the monadOS workflow | `task bench:network` in `monados/` | the message names the setting of `monados/modules/network/` that lost its effect. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
 
 When GitGuardian finds a secret, revoke it first: it is public from the moment
 it is pushed, and deleting it in a new commit does not hide it.

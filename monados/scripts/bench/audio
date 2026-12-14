@@ -56,8 +56,8 @@ Usage: ${PROGRAM_NAME} [-h | --help]
 
 Measure the sound of monados, fast and saving, against the NixOS default, in
 virtual machines without a window, and write the result to
-docs/benchmarks/results/audio.md. When the settings or the results have changed,
-add an entry to the history in docs/benchmarks/results/audio.jsonl. It takes
+docs/benchmarks/audio.md. When the settings or the results have changed,
+add an entry to the history in benchmarks/results/audio.jsonl. It takes
 about 10 minutes and needs KVM: without it the times mean nothing.
 
 Options:
@@ -121,7 +121,7 @@ main() {
   module_dir=$(cd -- "${script_dir}/../.." && pwd -P)
   readonly script_dir module_dir
 
-  local -r results_dir=${module_dir}/docs/benchmarks/results
+  local -r results_dir=${module_dir}/benchmarks/results
 
   [[ -f ${module_dir}/flake.lock && -r ${module_dir}/flake.lock ]] \
     || die "${EX_CONFIG}" "readable lock file not found: ${module_dir}/flake.lock"
@@ -184,7 +184,8 @@ main() {
     die 1 'the audio benchmark failed'
   fi
 
-  install -m 0644 -- "${report}" "${history}" "${results_dir}/"
+  install -m 0644 -- "${report}" "${module_dir}/docs/benchmarks/"
+  install -m 0644 -- "${history}" "${results_dir}/"
 }
 
 main "$@"

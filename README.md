@@ -89,6 +89,29 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >    without the option never enters the repository.
 > 5. Update `monados/CLAUDE.md`, then delete this note.
 
+> [!IMPORTANT]
+> **Priority: move monados back to the squashfs-tools of nixpkgs, then delete
+> this note.**
+>
+> `mksquashfs` 4.7.5 compresses the ISO of monados and fails by chance, with
+> `xz uncompress failed with error code 9`: it compares two files before one
+> of them is ready. The author fixed it in
+> [plougher/squashfs-tools#361](https://github.com/plougher/squashfs-tools/issues/361)
+> and
+> [plougher/squashfs-tools#362](https://github.com/plougher/squashfs-tools/issues/362),
+> which are in no release yet, so `monados/installer/iso/squashfs.nix` adds the
+> two fixes. It stops doing it by itself with 4.7.6. Check
+> [the package of nixpkgs](https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/sq/squashfs-tools/package.nix)
+> until it has them, then:
+>
+> 1. Wait for the lock file maintenance pull request to bring that package to
+>    `monados/flake.lock`, or run `task update -- nixpkgs` in `monados/`.
+> 2. Delete `monados/installer/iso/squashfs.nix`, its import in `default.nix`
+>    next to it, and its test in `tests.nix`.
+> 3. Check that the ISO job of the monadOS workflow is green.
+> 4. In `monados/CLAUDE.md`, remove the workaround of the ISO, then delete this
+>    note.
+
 <h1 align="center">
    <img src="https://github.com/andreaaazo/monad/blob/main/assets/logo/lockup-horizontal/png/monad_lockup-h_full-colour_on-paper_4096.png" width="200px">
    <br>

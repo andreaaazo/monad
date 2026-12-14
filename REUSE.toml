@@ -10,7 +10,8 @@ path = [
   "**/flake.lock",
   "**/go.sum",
   "**/mise.lock",
-  "monados/docs/benchmarks/results/**",
+  "monados/benchmarks/results/**",
+  "monados/docs/benchmarks/**",
   "monados/docs/options.md",
   "monados/hosts/*/facter.json",
 ]

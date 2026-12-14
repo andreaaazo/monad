@@ -138,7 +138,7 @@ main() {
   local -r flake="git+file://${root_dir}?dir=${module_dir##*/}&shallow=1"
 
   "${python}/bin/python3" -I -B -m unittest discover \
-    --start-directory "${module_dir}/docs/benchmarks" \
+    --start-directory "${module_dir}/benchmarks" \
     || die 1 'the tests of the benchmark history failed'
 
   "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \

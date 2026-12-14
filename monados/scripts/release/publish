@@ -66,8 +66,8 @@ Then move the branch ${CHANNEL} to that commit: the machines update from it. It 
 goes forward, so an older commit is refused.
 
 It needs GH_TOKEN, with the permission to write contents, and never uses the
-login that gh saved on the machine: the Release workflow has one, so a release is
-not published by accident from a PC.
+login that gh saved on the machine: the monadOS Release workflow has one, so a
+release is not published by accident from a PC.
 
 Options:
   -h, --help  Show this help and exit.
@@ -162,7 +162,7 @@ main() {
   parse_arguments "$@"
 
   [[ -n ${GH_TOKEN:-} ]] \
-    || die "${EX_CONFIG}" 'GH_TOKEN is missing: CI publishes the ISO, start the Release workflow on main'
+    || die "${EX_CONFIG}" 'GH_TOKEN is missing: CI publishes the ISO, start the monadOS Release workflow on main'
 
   local source_path script_dir module_dir root_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
