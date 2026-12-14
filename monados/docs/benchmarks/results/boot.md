@@ -7,7 +7,7 @@ menu waits for the 2 seconds set in `modules/boot/loader.nix`.
 
 | Measure | NixOS default | monados |
 | --- | --- | --- |
-| Passphrase asked after, median | 15 s | 7.50 s |
+| Passphrase asked after, median | 15 s | 6.70 s |
 
 Samples: 3 boots.
 Versions: Linux 6.18.67, NixOS 27.05.20261209.a349d4b, Plymouth 26.134.222.
@@ -19,6 +19,6 @@ result that does not depend on the speed of the machine moves by at least 10%.
 The other results are compared only with those of the same processor, through
 their difference from the default of the same run, shown in brackets.
 
-### 2026-12-14, `dca72a4411ff`
+### 2026-12-14, `c1e4c3883542`
 
 The first result kept.
