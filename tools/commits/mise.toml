@@ -10,6 +10,6 @@ lockfile_platforms = ["linux-x64"]
 locked = true
 
 [tools]
-node = "26.14.0"
+node = "26.15.0"
 "npm:@commitlint/cli" = "21.3.0"
 "npm:czg" = "1.14.1"
