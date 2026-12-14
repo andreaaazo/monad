@@ -18,11 +18,11 @@ queues 1000 packets.
 
 | Measure | NixOS default | monados |
 | --- | --- | --- |
-| Name looked up after 20 s of silence, median | 37 ms | 80 ms |
-| Name looked up right after another, median | 22 ms | 23 ms |
-| Clock one hour ahead, right after, median | 0.33 s | 5.21 s |
+| Name looked up after 20 s of silence, median | 32 ms | 76 ms |
+| Name looked up right after another, median | 22 ms | 22 ms |
+| Clock one hour ahead, right after, median | 0.31 s | 5.22 s |
 | False clock on the network refused | no | yes |
-| Upload to a far server, median | 96 Mbit/s | 287 Mbit/s |
+| Upload to a far server, median | 107 Mbit/s | 351 Mbit/s |
 
 ## Wi-Fi
 
@@ -30,19 +30,19 @@ queues 1000 packets.
 
 | Measure | NixOS default | `saving` | `fast` |
 | --- | --- | --- | --- |
-| Wait of a packet, median | 52 ms | 53 ms | 0.17 ms |
-| Wait of a packet, 95 of 100 under | 99 ms | 99 ms | 0.21 ms |
-| Wait of a packet during an upload on the slow line, median | 412 ms | 39 ms | 39 ms |
-| Upload on the lossy line | 8.62 Mbit/s | 75 Mbit/s | 71 Mbit/s |
-| From connecting to an address, median | 153 ms | 154 ms | 147 ms |
+| Wait of a packet, median | 51 ms | 50 ms | 0.19 ms |
+| Wait of a packet, 95 of 100 under | 98 ms | 99 ms | 0.21 ms |
+| Wait of a packet during an upload on the slow line, median | 410 ms | 37 ms | 39 ms |
+| Upload on the lossy line | 11 Mbit/s | 92 Mbit/s | 92 Mbit/s |
+| From connecting to an address, median | 122 ms | 132 ms | 127 ms |
 
 ### Losing the network
 
 | Measure | NixOS default | `saving` | `fast` |
 | --- | --- | --- | --- |
-| Network away for a minute, found again after | 28 s | 29 s | 28 s |
+| Network away for a minute, found again after | 28 s | 28 s | 27 s |
 | Lost network found again, worst case | 307 s | 307 s | 67 s |
-| Silence while moving to another access point, median | 256 ms | 259 ms | 143 ms |
+| Silence while moving to another access point, median | 253 ms | 241 ms | 255 ms |
 
 ### Privacy
 
@@ -65,6 +65,15 @@ An entry is added when a setting or the list of the measures changes, or when a
 result that does not depend on the speed of the machine moves by at least 10%.
 The other results are compared only with those of the same processor, through
 their difference from the default of the same run, shown in brackets.
+
+### 2026-12-14, `7e15659d58b2`
+
+Measured on `AMD EPYC 9V74 80-Core Processor` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+| Measure | Where | Before | After | |
+| --- | --- | --- | --- | --- |
+| Speed: Upload on the lossy line | `fast` | 71 Mbit/s | 92 Mbit/s | better |
+| Losing the network: Silence while moving to another access point, median | `fast` | 143 ms | 255 ms | worse |
 
 ### 2026-12-14, `dca72a4411ff`
 
