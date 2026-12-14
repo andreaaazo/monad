@@ -168,6 +168,7 @@ and not on the BIOS Bootloader.
 - Theme switcher between custom theme and "Oil paintings theme" featuring
   (Friedrich Caspar: Incubo and Monaco solo)
 - Automatic Keybind to stop input for cleaning
+- Develop and maintain custom version of impermanence module from nix-community (2 years unmaintained). So we can fix the erorr in the PRs.
 
 ##### Obsidian
 

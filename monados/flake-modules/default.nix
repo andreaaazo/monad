@@ -10,5 +10,6 @@
     ./installer.nix
     ./nixos-modules.nix
     ./tests.nix
+    ./vm-tests.nix
   ];
 }

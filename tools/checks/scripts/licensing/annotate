@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 # shellcheck disable=SC2292 # Must parse under POSIX sh.
 if [ -z "${BASH_VERSION:-}" ]; then
   printf 'annotate: error: this script must be run with Bash\n' >&2
@@ -37,6 +41,7 @@ readonly -a REUSE_HEADER=(
 
 target_dir=''
 
+# shellcheck disable=SC2329 # The ERR trap calls it.
 on_error() {
   local -r status=${1}
   local -r line=${2}
@@ -54,8 +59,9 @@ usage() {
 Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
 Add the copyright and licensing header of the project, with REUSE, to
-every file under DIRECTORY that has none. A file that cannot hold a
-comment gets a .license file next to it.
+every file under DIRECTORY that REUSE finds without one. A script is known by
+its first line. A file of a kind that REUSE does not know, or that cannot hold
+a comment, gets a .license file next to it.
 
 Options:
   -h, --help  Show this help and exit.
@@ -130,22 +136,59 @@ list_files() {
     | LC_ALL=C sort -z -u
 }
 
-select_annotatable_files() {
-  local path
+list_unlicensed_files() {
+  local -r reuse_bin=${1}
+  shift
 
-  while IFS= read -r -d '' path; do
-    [[ -f ${path} && ! -L ${path} ]] || continue
+  local report='' status=0
+  report=$("${reuse_bin}" --root . lint-file --lines -- "$@") || status=$?
 
-    case ${path} in
-      LICENSES/* | .reuse/* | REUSE.toml | */REUSE.toml | *.license)
-        continue
+  if ((status > 1)) || [[ ${status} == 1 && -z ${report} ]]; then
+    die "${EX_SOFTWARE}" "REUSE cannot read the licenses, status ${status}"
+  fi
+
+  local line
+  while IFS= read -r line; do
+    case ${line} in
+      *': no license identifier' | *': no copyright notice')
+        printf '%s\n' "${line%: no *}"
         ;;
 
       *) ;;
     esac
+  done <<<"${report}" | LC_ALL=C sort -u
+}
 
-    printf '%s\0' "${path}"
+annotate_files() {
+  local -r reuse_bin=${1}
+  shift
+
+  local -a scripts=() others=()
+  local path first_line
+  for path in "$@"; do
+    first_line=''
+    IFS= read -r -n 128 first_line <"${path}" || true
+
+    if [[ ${first_line} =~ ^#!.*(sh|python3?)$ ]]; then
+      scripts+=("${path}")
+    else
+      others+=("${path}")
+    fi
   done
+
+  local failed=false
+  if ((${#scripts[@]} > 0)); then
+    "${reuse_bin}" --root . annotate "${REUSE_HEADER[@]}" --style python -- "${scripts[@]}" \
+      || failed=true
+  fi
+  if ((${#others[@]} > 0)); then
+    "${reuse_bin}" --root . annotate "${REUSE_HEADER[@]}" --fallback-dot-license -- "${others[@]}" \
+      || failed=true
+  fi
+
+  if [[ ${failed} == true ]]; then
+    exit 1
+  fi
 }
 
 main() {
@@ -181,22 +224,39 @@ main() {
 
   cd -- "${root_dir}"
 
-  local -a files=()
+  local -a listed=() files=()
   # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
-  mapfile -d '' -t files < <(list_files "${git_bin}" "${dir_prefix:-.}" | select_annotatable_files)
+  mapfile -d '' -t listed < <(list_files "${git_bin}" "${dir_prefix:-.}")
   wait "$!" || die "${EX_SOFTWARE}" "cannot list the files of: ${target_dir}"
+
+  local path
+  for path in "${listed[@]}"; do
+    if [[ -f ${path} && ! -L ${path} ]]; then
+      files+=("${path}")
+    fi
+  done
+  readonly files
 
   if ((${#files[@]} == 0)); then
     printf '%s: no files found in %s\n' "${PROGRAM_NAME}" "${target_dir}" >&2
     exit 0
   fi
 
-  exec "${reuse_bin}" --root . annotate \
-    "${REUSE_HEADER[@]}" \
-    --skip-existing \
-    --skip-global \
-    --fallback-dot-license \
-    -- "${files[@]}"
+  local report
+  report=$(list_unlicensed_files "${reuse_bin}" "${files[@]}")
+  readonly report
+
+  if [[ -z ${report} ]]; then
+    printf '%s: every file has its license\n' "${PROGRAM_NAME}"
+    exit 0
+  fi
+
+  local -a unlicensed
+  mapfile -t unlicensed <<<"${report}"
+  readonly unlicensed
+
+  annotate_files "${reuse_bin}" "${unlicensed[@]}"
+  exit 0
 }
 
 main "$@"

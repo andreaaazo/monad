@@ -11,12 +11,16 @@
         (pkgs.testers.runNixOSTest {
           imports = [ test ];
           _module.args = { inherit (config.flake.nixosModules) slices; };
+          extraPythonPackages = python: [ (python.callPackage ../docs/benchmarks { }) ];
         }).driver;
     in
     {
       packages = {
+        benchmark-audio = benchmark ../modules/audio/benchmark/machines.nix;
+        benchmark-boot = benchmark ../modules/boot/benchmark/machines.nix;
         benchmark-disks = benchmark ../modules/disks/benchmark/machines.nix;
-        benchmark-wifi = benchmark ../modules/network/benchmark/machines.nix;
+        benchmark-memory = benchmark ../modules/memory/benchmark/machines.nix;
+        benchmark-network = benchmark ../modules/network/benchmark/machines.nix;
       };
     };
 }

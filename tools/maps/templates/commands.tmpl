@@ -1,0 +1,34 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/ -}}
+{{- define "parts" }}
+{{-   $tasks := .tasks }}
+{{-   range (index $tasks .name).cmds }}
+{{-     if test.IsKind "map" . }}
+{{-       if has . "task" }}
+{{-         if has $tasks .task }}{{ .task }} {{ end }}
+{{-       end }}
+{{-     end }}
+{{-   end }}
+{{- end }}
+{{- define "node" }}{{ .file }}_{{ regexp.Replace "[:-]" "_" .name }}{{ end }}
+{{- define "commands of" }}
+{{-   $file := .file }}
+{{-   $tasks := (ds $file).tasks }}
+    subgraph {{ $file }} ["{{ .title }}"]
+{{-   range $name := keys $tasks | coll.Sort }}
+{{-     $parts := tmpl.Exec "parts" (dict "tasks" $tasks "name" $name) | strings.TrimSpace }}
+{{-     if $parts }}
+        {{ template "node" (dict "file" $file "name" $name) }}["{{ $name }}"]
+{{-       range strings.Split " " $parts }}
+        {{ template "node" (dict "file" $file "name" $name) }} --> {{ template "node" (dict "file" $file "name" .) }}["{{ . }}"]
+{{-       end }}
+{{-     end }}
+{{-   end }}
+    end
+{{- end -}}
+flowchart LR
+{{- template "commands of" (dict "file" "root" "title" "The whole repository") }}
+{{- template "commands of" (dict "file" "monados" "title" "Only monados, in its folder") }}

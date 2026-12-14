@@ -1,0 +1,253 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Package interview asks the person what a host file does not say yet, and what
+// it says but does not match the machine.
+//
+//nolint:maintidx,wrapcheck // One explicit function for each kind of field; group names the field.
+package interview
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"maps"
+
+	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
+	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
+)
+
+var (
+	errNoDisk  = errors.New("there is no other disk to install on")
+	errPattern = errors.New("it must match")
+	errUnknown = errors.New("there is nothing with this name")
+)
+
+// Questioner asks the person.
+type Questioner interface {
+	Choose(ctx context.Context, question string, options []string) (int, error)
+	ChooseSome(ctx context.Context, question string, options []string, least int) ([]int, error)
+	Confirm(ctx context.Context, question string) (bool, error)
+	Say(message string) error
+	Text(ctx context.Context, question string, check func(answer string) error) (string, error)
+}
+
+// Interview knows what it does not need to ask.
+type Interview struct {
+	person  Questioner
+	folders map[string]string
+	taken   map[string]bool
+	facts   *machine.Facts
+	release string
+}
+
+type question struct {
+	field    *schema.Field
+	current  any
+	siblings map[string]any
+	name     string
+	path     string
+	known    bool
+}
+
+// New returns an Interview. The folders hold, for some text fields, one file
+// for each answer that exists.
+func New(
+	person Questioner,
+	facts *machine.Facts,
+	release string,
+	folders map[string]string,
+) *Interview {
+	return &Interview{
+		facts:   facts,
+		folders: folders,
+		person:  person,
+		release: release,
+		taken:   make(map[string]bool),
+	}
+}
+
+// Complete returns the host with every field of the schema.
+func (interview *Interview) Complete(
+	ctx context.Context,
+	host *schema.Field,
+	current map[string]any,
+) (map[string]any, error) {
+	return interview.group(ctx, "", host, current)
+}
+
+func (interview *Interview) answer(ctx context.Context, asked *question) (any, error) {
+	switch asked.name {
+	case batteryField:
+		return interview.battery(ctx, asked)
+	case deviceField:
+		return interview.device(ctx, asked)
+	case releaseField:
+		if !asked.known {
+			return interview.release, nil
+		}
+
+		return asked.current, nil
+	case typeField:
+		return interview.diskType(ctx, asked)
+	default:
+		return interview.choice(ctx, asked)
+	}
+}
+
+func (interview *Interview) ask(ctx context.Context, asked *question) (any, error) {
+	switch asked.field.Kind {
+	case schema.Choice:
+		chosen, askErr := interview.person.Choose(ctx, asked.String(), asked.field.Values)
+		if askErr != nil {
+			return nil, askErr
+		}
+
+		return asked.field.Values[chosen], nil
+	case schema.Group:
+		return interview.optional(ctx, asked)
+	case schema.List:
+		return interview.some(ctx, asked)
+	case schema.Switch:
+		return interview.person.Confirm(ctx, asked.String())
+	case schema.Text:
+		return interview.text(ctx, asked)
+	case schema.Variant:
+		return interview.variant(ctx, asked)
+	default:
+		return nil, errUnknown
+	}
+}
+
+func (interview *Interview) choice(ctx context.Context, asked *question) (any, error) {
+	if !asked.known {
+		return interview.ask(ctx, asked)
+	}
+
+	current, isGroup := asked.current.(map[string]any)
+	if !isGroup {
+		return asked.current, nil
+	}
+
+	if asked.field.Kind == schema.Variant {
+		return interview.variants(ctx, asked, current)
+	}
+
+	return interview.group(ctx, asked.path, asked.field, current)
+}
+
+func (interview *Interview) group(
+	ctx context.Context,
+	path string,
+	field *schema.Field,
+	current map[string]any,
+) (map[string]any, error) {
+	answers := make(map[string]any, len(field.Fields))
+	maps.Copy(answers, current)
+
+	for _, name := range field.Names() {
+		value, known := answers[name]
+		asked := &question{
+			current:  value,
+			field:    field.Fields[name],
+			known:    known,
+			name:     name,
+			path:     join(path, name),
+			siblings: answers,
+		}
+
+		answer, askErr := interview.answer(ctx, asked)
+		if askErr != nil {
+			return nil, fmt.Errorf("%s: %w", name, askErr)
+		}
+		answers[name] = answer
+	}
+
+	return answers, nil
+}
+
+func (interview *Interview) optional(ctx context.Context, asked *question) (any, error) {
+	if !asked.field.Optional {
+		return interview.group(ctx, asked.path, asked.field, nil)
+	}
+
+	wanted, askErr := interview.person.Confirm(ctx, asked.String()+"Is there one?")
+	if askErr != nil {
+		return nil, askErr
+	}
+	if !wanted {
+		return nil, nil //nolint:nilnil // In a host file this is the value null.
+	}
+
+	return interview.group(ctx, asked.path, asked.field, nil)
+}
+
+func (interview *Interview) some(ctx context.Context, asked *question) (any, error) {
+	least := 0
+	if asked.field.Required {
+		least = 1
+	}
+
+	chosen, askErr := interview.person.ChooseSome(ctx, asked.String(), asked.field.Values, least)
+	if askErr != nil {
+		return nil, askErr
+	}
+
+	values := make([]any, 0, len(chosen))
+	for _, position := range chosen {
+		values = append(values, asked.field.Values[position])
+	}
+
+	return values, nil
+}
+
+func (interview *Interview) variant(ctx context.Context, asked *question) (any, error) {
+	names := asked.field.Names()
+
+	chosen, askErr := interview.person.Choose(ctx, asked.String(), names)
+	if askErr != nil {
+		return nil, askErr
+	}
+
+	current := make(map[string]any, 1)
+	current[names[chosen]] = make(map[string]any)
+
+	return interview.variants(ctx, asked, current)
+}
+
+func (interview *Interview) variants(
+	ctx context.Context,
+	asked *question,
+	current map[string]any,
+) (any, error) {
+	answers := maps.Clone(current)
+	for name, value := range current {
+		settings, isSettings := value.(map[string]any)
+		field, isKnown := asked.field.Fields[name]
+		if !isSettings || !isKnown {
+			continue
+		}
+
+		answer, askErr := interview.group(ctx, join(asked.path, name), field, settings)
+		if askErr != nil {
+			return nil, askErr
+		}
+		answers[name] = answer
+	}
+
+	return answers, nil
+}
+
+// String is the question as the person reads it.
+func (asked *question) String() string {
+	return "\n" + asked.path + "\n" + asked.field.Description + "\n"
+}
+
+func join(path, name string) string {
+	if path == "" {
+		return name
+	}
+
+	return path + "." + name
+}

@@ -1,0 +1,241 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'publish: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'publish: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_DATAERR=65
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly CHANNEL=stable
+
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+
+folder=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] FOLDER
+
+Publish the files that release/build wrote in FOLDER as a release of GitHub, on
+the commit checked out here, and print its address. GitHub signs the release by
+itself when the repository has immutable releases, and lists what changed since
+the last one. A commit that is already published is left as it is.
+
+Then move the branch ${CHANNEL} to that commit: the machines update from it. It only
+goes forward, so an older commit is refused.
+
+It needs GH_TOKEN, with the permission to write contents, and never uses the
+login that gh saved on the machine: the Release workflow has one, so a release is
+not published by accident from a PC.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is 65 when the files do not match their checksum or this commit, 69
+when GitHub does not move ${CHANNEL}, and 78 when GH_TOKEN is missing.
+EOF
+}
+
+notes() {
+  local -r tag=${1}
+  local -r repository=${2}
+
+  cat <<EOF
+Installs any host of monados, new or not, without a network.
+
+1. Check the file: \`sha256sum --check SHA256SUMS\` says that it is whole, and
+   \`gh release verify-asset ${tag} ${tag}.iso --repo ${repository}\` that it is
+   the one of this release, signed by GitHub.
+2. Write it on a USB stick, which is erased:
+   \`sudo dd if=${tag}.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=fsync\`.
+3. Start the machine from the stick, with Secure Boot off, and run
+   \`installer install <name of the host>\`.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        [[ -z ${folder} ]] || usage_error "unexpected argument: ${1}"
+        folder=${1}
+        ;;
+    esac
+    shift
+  done
+
+  [[ -n ${folder} ]] || usage_error 'a folder is required'
+  readonly folder
+}
+
+move_channel() {
+  local -r gh_bin=${1}
+  local -r repository=${2}
+  local -r commit=${3}
+  local -r refused="GitHub did not move ${CHANNEL} to ${commit}: the machines stay on the release before"
+
+  local channel
+  channel=$("${gh_bin}" api --jq ".[].ref | select(. == \"refs/heads/${CHANNEL}\")" \
+    "repos/${repository}/git/matching-refs/heads/${CHANNEL}")
+  readonly channel
+
+  if [[ -n ${channel} ]]; then
+    "${gh_bin}" api --silent --method PATCH \
+      --raw-field "sha=${commit}" --field force=false \
+      "repos/${repository}/git/refs/heads/${CHANNEL}" \
+      || die "${EX_UNAVAILABLE}" "${refused}"
+  else
+    "${gh_bin}" api --silent --method POST \
+      --raw-field "ref=refs/heads/${CHANNEL}" --raw-field "sha=${commit}" \
+      "repos/${repository}/git/refs" \
+      || die "${EX_UNAVAILABLE}" "${refused}"
+  fi
+
+  printf '%s is on %s.\n' "${CHANNEL}" "${commit}"
+}
+
+main() {
+  parse_arguments "$@"
+
+  [[ -n ${GH_TOKEN:-} ]] \
+    || die "${EX_CONFIG}" 'GH_TOKEN is missing: CI publishes the ISO, start the Release workflow on main'
+
+  local source_path script_dir module_dir root_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  module_dir=$(cd -- "${script_dir}/../.." && pwd -P)
+  root_dir=$(cd -- "${module_dir}/.." && pwd -P)
+  readonly script_dir module_dir root_dir
+
+  [[ -f ${module_dir}/flake.lock && -r ${module_dir}/flake.lock ]] \
+    || die "${EX_CONFIG}" "readable lock file not found: ${module_dir}/flake.lock"
+
+  local git_bin
+  git_bin=$(type -P git) || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
+
+  local release_dir
+  release_dir=$(cd -- "${folder}" && pwd -P) || die "${EX_DATAERR}" "folder not found: ${folder}"
+  readonly release_dir
+
+  (cd -- "${release_dir}" && sha256sum --check --strict --status -- SHA256SUMS) \
+    || die "${EX_DATAERR}" "the files do not match their checksum: ${release_dir}"
+
+  local file
+  read -r _ file <"${release_dir}/SHA256SUMS"
+  readonly file
+  local -r tag=${file%.iso}
+
+  local commit
+  commit=$("${git_bin}" -C "${root_dir}" rev-parse HEAD)
+  readonly commit
+
+  [[ ${commit} == "${tag##*.}"* ]] \
+    || die "${EX_DATAERR}" "${file} was not built from the commit checked out here: ${commit}"
+
+  local bootstrap_nix_bin
+  bootstrap_nix_bin=$(type -P nix) \
+    || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
+  readonly bootstrap_nix_bin
+
+  local gh
+  gh=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
+    --inputs-from "path:${module_dir}" 'nixpkgs#gh^out') \
+    || die "${EX_UNAVAILABLE}" "nix cannot fetch the gh pinned by: ${module_dir}/flake.lock"
+  readonly gh
+
+  cd -- "${root_dir}"
+
+  local repository
+  repository=$("${gh}/bin/gh" repo view --json nameWithOwner --jq .nameWithOwner)
+  readonly repository
+
+  local published
+  published=$("${gh}/bin/gh" api --jq '.[].ref' \
+    "repos/${repository}/git/matching-refs/tags/${tag}")
+  readonly published
+
+  if [[ -n ${published} ]]; then
+    printf '%s is already published: nothing changed since.\n' "${tag}"
+  else
+    notes "${tag}" "${repository}" \
+      | "${gh}/bin/gh" release create --target "${commit}" --title "${tag}" \
+        --notes-file - --generate-notes \
+        -- "${tag}" "${release_dir}/${file}" "${release_dir}/SHA256SUMS"
+  fi
+
+  local immutable
+  immutable=$("${gh}/bin/gh" release view --json isImmutable --jq .isImmutable -- "${tag}")
+  readonly immutable
+
+  [[ ${immutable} == true ]] \
+    || die "${EX_CONFIG}" "${tag} is published, but not signed: turn on the immutable releases in the settings of ${repository}, and delete it"
+
+  move_channel "${gh}/bin/gh" "${repository}" "${commit}"
+}
+
+main "$@"

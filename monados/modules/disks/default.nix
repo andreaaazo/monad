@@ -9,5 +9,6 @@
     ./initrd.nix
     ./layout.nix
     ./options.nix
+    ./root.nix
   ];
 }

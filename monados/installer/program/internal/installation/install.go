@@ -1,0 +1,275 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:maintidx,wrapcheck // Each step stays explicit; work names the step that failed.
+package installation
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+const (
+	eraseWord       = "erase"
+	gibibyte        = 1 << 30
+	logFile         = 0o600
+	mebibyte        = 1 << 20
+	privateFile     = 0o400
+	privateFolder   = 0o700
+	revisionSetting = "monad.revision"
+)
+
+const nextFormat = `
+Done. Remove the USB stick and run: reboot
+
+After the first login, tie the repository to the one on GitHub:
+  cd %s
+  git fetch origin
+  git reset "$(git config get %s)"
+  git branch --set-upstream-to=origin/main
+Then git status shows what the installer wrote: send it with a pull request.
+From the first release that has it, nh os switch updates this machine.`
+
+const eachDisk = `
+Each disk now asks twice for the passphrase that will open it.
+Then it shows a recovery key: write it down, away from this machine.
+`
+
+const tooSmallFormat = `%w, and no disk was touched: %s.
+This host needs %d GiB for its system, /boot and the swap file, which takes twice
+the RAM with hibernation. To choose again, remove this file and start over:
+  %s`
+
+var (
+	errDamaged = errors.New(
+		"the USB stick is damaged, and no disk was touched: write the ISO again, on another stick",
+	)
+	errNoDisk   = errors.New("this machine has no disk")
+	errTooSmall = errors.New("the main disk is too small")
+)
+
+func (todo *job) askPassword(ctx context.Context) error {
+	password, askErr := todo.person.Secret(
+		ctx, "\nPassword of "+todo.plan.Name+", for the login and for sudo",
+	)
+	if askErr != nil {
+		return askErr
+	}
+
+	hash, hashErr := todo.programs.Read(
+		ctx, password, "mkpasswd", "--method=yescrypt", "--stdin",
+	)
+	if hashErr != nil {
+		return fmt.Errorf("hash it: %w", hashErr)
+	}
+	todo.password = hash
+
+	return nil
+}
+
+func (todo *job) build(ctx context.Context) error {
+	if sayErr := todo.person.Say("\nBuilding " + todo.host + "."); sayErr != nil {
+		return sayErr
+	}
+
+	system, systemErr := todo.buildOne(ctx, todo.plan.System)
+	if systemErr != nil {
+		return fmt.Errorf("the system: %w", systemErr)
+	}
+
+	format, formatErr := todo.buildOne(ctx, todo.plan.Format)
+	if formatErr != nil {
+		return fmt.Errorf("the script of the disks: %w", formatErr)
+	}
+	todo.system, todo.format = system, format
+
+	return nil
+}
+
+func (todo *job) checkRoom(ctx context.Context) error {
+	disk, found := todo.facts.Find(todo.plan.MainDisk)
+	if !found {
+		return fmt.Errorf(aboutFormat, errNoDisk, todo.plan.MainDisk)
+	}
+
+	size, measureErr := todo.measure(ctx, todo.system)
+	if measureErr != nil {
+		return fmt.Errorf("measure the system: %w", measureErr)
+	}
+
+	needed := todo.plan.Reserved*mebibyte + size
+	if disk.Size >= needed {
+		return nil
+	}
+
+	return fmt.Errorf(
+		tooSmallFormat, errTooSmall, disk, (needed+gibibyte-1)/gibibyte,
+		filepath.Join(todo.paths.Working, hostsFolder, todo.host, hostFile),
+	)
+}
+
+func (todo *job) checkStick(ctx context.Context) error {
+	sayErr := todo.person.Say(
+		"Checking the files of the USB stick: it can take some minutes.",
+	)
+	if sayErr != nil {
+		return sayErr
+	}
+
+	_, verifyErr := todo.programs.Read(
+		ctx, "", nixProgram, "store", "verify", "--recursive", "--no-trust",
+		todo.system, todo.format,
+	)
+	if verifyErr != nil {
+		return fmt.Errorf("%w: %w", errDamaged, verifyErr)
+	}
+
+	return nil
+}
+
+func (todo *job) confirm(ctx context.Context) error {
+	lines := make([]string, 0, len(todo.plan.Disks))
+	for _, link := range todo.plan.Disks {
+		disk, found := todo.facts.Find(link)
+		if !found {
+			return fmt.Errorf(aboutFormat, errNoDisk, link)
+		}
+		lines = append(lines, "  "+disk.String()+"\n    "+link+"\n")
+	}
+
+	answer, askErr := todo.person.Text(
+		ctx,
+		"\nEverything on these disks will be lost:\n"+strings.Join(lines, "")+
+			"Type "+eraseWord+" to go on, anything else to stop: ",
+		func(string) error { return nil },
+	)
+	if askErr != nil {
+		return askErr
+	}
+	if answer != eraseWord {
+		return errStopped
+	}
+
+	return nil
+}
+
+func (todo *job) copyRepository(ctx context.Context) error {
+	target := filepath.Join(todo.paths.Target, todo.plan.Repository)
+	if copyErr := os.CopyFS(target, todo.repository.FS()); copyErr != nil {
+		return copyErr
+	}
+
+	for _, arguments := range [][]string{
+		{"init", "--quiet", "--initial-branch=main"},
+		{"remote", "add", "origin", todo.image.Origin},
+		{"config", "set", revisionSetting, todo.image.Revision},
+	} {
+		gitErr := todo.programs.Run(ctx, "git", append([]string{"-C", target}, arguments...)...)
+		if gitErr != nil {
+			return fmt.Errorf("prepare Git: %w", gitErr)
+		}
+	}
+
+	return todo.giveRepository(target)
+}
+
+func (todo *job) eraseDisks(ctx context.Context) error {
+	if sayErr := todo.person.Say(eachDisk); sayErr != nil {
+		return sayErr
+	}
+
+	return todo.programs.Talk(ctx, todo.format)
+}
+
+func (todo *job) giveRepository(target string) (err error) {
+	copied, openErr := os.OpenRoot(target)
+	if openErr != nil {
+		return fmt.Errorf("open the copy: %w", openErr)
+	}
+	defer func() {
+		err = errors.Join(err, copied.Close())
+	}()
+
+	walkErr := fs.WalkDir(copied.FS(), ".", func(name string, _ fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+
+		return copied.Lchown(name, todo.plan.User, todo.plan.Group)
+	})
+	if walkErr != nil {
+		return fmt.Errorf("give it to %s: %w", todo.plan.Name, walkErr)
+	}
+
+	return nil
+}
+
+func (todo *job) installSystem(ctx context.Context) error {
+	return todo.programs.Run(
+		ctx, "nixos-install", "--root", todo.paths.Target, "--system", todo.system,
+		"--no-root-password", "--no-channel-copy",
+	)
+}
+
+func (todo *job) keepLog(context.Context) error {
+	content, readErr := os.ReadFile(todo.paths.Log)
+	if readErr != nil {
+		return readErr
+	}
+
+	file := filepath.Join(todo.paths.Target, todo.plan.Log)
+	if folderErr := os.MkdirAll(filepath.Dir(file), publicFolder); folderErr != nil {
+		return folderErr
+	}
+
+	//nolint:gosec // The path is the one the configuration of the host gives.
+	return os.WriteFile(file, content, logFile)
+}
+
+func (todo *job) loadKeys(ctx context.Context) error {
+	return todo.programs.Run(ctx, "loadkeys", todo.plan.KeyMap)
+}
+
+func (installation *Installation) openRepository() (*os.Root, error) {
+	working := installation.paths.Working
+
+	if _, statErr := os.Stat(working); errors.Is(statErr, fs.ErrNotExist) {
+		partial := working + ".partial"
+		if removeErr := os.RemoveAll(partial); removeErr != nil {
+			return nil, fmt.Errorf("remove an unfinished copy: %w", removeErr)
+		}
+		copyErr := os.CopyFS(partial, os.DirFS(installation.image.Repository))
+		if copyErr != nil {
+			return nil, fmt.Errorf("copy the one of the ISO: %w", copyErr)
+		}
+		if renameErr := os.Rename(partial, working); renameErr != nil {
+			return nil, fmt.Errorf("finish the copy: %w", renameErr)
+		}
+	}
+
+	repository, openErr := os.OpenRoot(working)
+	if openErr != nil {
+		return nil, fmt.Errorf("open %s: %w", working, openErr)
+	}
+
+	return repository, nil
+}
+
+func (todo *job) sayNext(context.Context) error {
+	return todo.person.Say(fmt.Sprintf(nextFormat, todo.plan.Repository, revisionSetting))
+}
+
+func (todo *job) writePassword(context.Context) error {
+	file := filepath.Join(todo.paths.Target, todo.plan.Password)
+	if folderErr := os.MkdirAll(filepath.Dir(file), privateFolder); folderErr != nil {
+		return folderErr
+	}
+
+	return os.WriteFile(file, todo.password, privateFile)
+}

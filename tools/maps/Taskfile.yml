@@ -1,0 +1,41 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+tasks:
+  bootstrap:
+    cmds:
+      - "{{.SCRIPTS}}/bootstrap"
+    desc: Install the pinned tools
+  check:
+    cmds:
+      - task: docs:check
+    desc: Check the maps of CONTRIBUTING.md
+  default:
+    cmds:
+      - task --list --sort alphanumeric
+    silent: true
+  docs:
+    cmds:
+      - "{{.SCRIPTS}}/docs"
+    desc: Draw the maps of CONTRIBUTING.md from the workflows and the Taskfiles
+  docs:check:
+    cmds:
+      - "{{.SCRIPTS}}/docs --check"
+    desc: Check the maps of CONTRIBUTING.md without changing them
+  lock:
+    cmds:
+      - "{{.SCRIPTS}}/lock"
+    desc: Lock the dependencies
+  lock:check:
+    cmds:
+      - "{{.SCRIPTS}}/lock --check"
+    desc: Check the lockfile without changing it
+  outdated:
+    cmds:
+      - "{{.SCRIPTS}}/outdated"
+    desc: List the pinned tools that have a newer release
+vars:
+  SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
+version: "3"
+...

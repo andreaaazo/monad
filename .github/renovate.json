@@ -101,6 +101,19 @@
       "rangeStrategy": "bump"
     },
     {
+      "description": "The installer is built with the Go of the nixpkgs of monados, which can be older than the last release.",
+      "enabled": false,
+      "matchDepTypes": [
+        "golang"
+      ],
+      "matchFileNames": [
+        "monados/installer/program/go.mod"
+      ],
+      "matchManagers": [
+        "gomod"
+      ]
+    },
+    {
       "extractVersion": "^@biomejs/biome@(?<version>.+)$",
       "matchDepNames": [
         "biome"
@@ -153,17 +166,21 @@
     {
       "description": "Relock every module with mise lock --bump after a tool update, with the uv that mise needs for the pypi graphs and Renovate does not provide.",
       "matchFileNames": [
+        "monados/mise.toml",
         "tools/*/mise.toml"
       ],
       "postUpgradeTasks": {
         "commands": [
+          "env MISE_SAFE=1 mise -C monados lock --bump",
           "env MISE_SAFE=1 mise -C tools/checks install --locked uv",
           "env MISE_SAFE=1 mise -C tools/checks lock --bump",
           "env MISE_SAFE=1 mise -C tools/commits lock --bump",
+          "env MISE_SAFE=1 mise -C tools/maps lock --bump",
           "env MISE_SAFE=1 mise -C tools/monad-yamlfmt lock --bump"
         ],
         "executionMode": "branch",
         "fileFilters": [
+          "monados/mise.lock",
           "tools/*/mise.lock",
           "tools/*/.mise/locks/**"
         ],

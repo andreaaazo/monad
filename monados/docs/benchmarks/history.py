@@ -1,0 +1,289 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+import datetime as dt
+import json
+import os
+import statistics
+from dataclasses import asdict, dataclass, field
+from itertools import pairwise
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Literal
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator, Mapping, Sequence
+
+CLEAR_PERCENT = 10
+TWO_DECIMALS_BELOW = 10
+
+INTRODUCTION = """\
+## History
+
+An entry is added when a setting or the list of the measures changes, or when a
+result that does not depend on the speed of the machine moves by at least 10%.
+The other results are compared only with those of the same processor, through
+their difference from the default of the same run, shown in brackets.
+"""
+
+
+@dataclass(frozen=True, kw_only=True)
+class Measure:
+    unit: str
+    better: Literal["less", "more"]
+    samples: dict[str, list[float]]
+    fixed: bool = False
+    least: float = 0
+
+    def median(self, column: str) -> float:
+        return statistics.median(self.samples[column])
+
+    def default(self) -> float:
+        return self.median(next(iter(self.samples)))
+
+    def compared(self, column: str) -> list[float]:
+        if self.fixed:
+            return self.samples[column]
+        return [sample / self.default() for sample in self.samples[column]]
+
+    def cell(self, column: str) -> str:
+        value = shown(self.median(column), self.unit)
+        if self.fixed:
+            return value
+        return f"{value} ({percent(self.default(), self.median(column))})"
+
+
+type Results = dict[str, dict[str, Measure]]
+
+
+def this_processor() -> str:
+    names = [
+        line.partition(":")[2].strip()
+        for line in Path("/proc/cpuinfo")
+        .read_text(encoding="utf-8")
+        .splitlines()
+        if line.startswith("model name")
+    ]
+    return names[0]
+
+
+@dataclass(frozen=True, kw_only=True)
+class Run:
+    date: str = field(
+        default_factory=lambda: dt.datetime.now(tz=dt.UTC).date().isoformat()
+    )
+    commit: str = field(default_factory=lambda: os.environ["BENCHMARK_COMMIT"])
+    processor: str = field(default_factory=this_processor)
+    versions: dict[str, str]
+    settings: dict[str, Any]
+    results: Results
+
+    def measures(self) -> Iterator[tuple[str, str, str]]:
+        for title, measures in self.results.items():
+            for label, measure in measures.items():
+                for column in measure.samples:
+                    yield title, label, column
+
+
+def shown(value: float, unit: str) -> str:
+    if isinstance(value, bool):
+        return "yes" if value else "no"
+    number = f"{value:.2f}" if value < TWO_DECIMALS_BELOW else f"{value:.0f}"
+    return f"{number} {unit}"
+
+
+def percent(before: float, after: float) -> str:
+    change = (after / before - 1) * 100
+    return f"{change:+.0f}%".replace("-", "\N{MINUS SIGN}")
+
+
+def clear(
+    before: Sequence[float], after: Sequence[float], least: float = 0
+) -> bool:
+    if max(before) >= min(after) and max(after) >= min(before):
+        return False
+    start = statistics.median(before)
+    change = abs(statistics.median(after) - start)
+    return change >= max(least, abs(start) * CLEAR_PERCENT / 100)
+
+
+def moves(before: Run, after: Run) -> list[tuple[str, str, str]]:
+    known = set(before.measures())
+    same_processor = before.processor == after.processor
+    return [
+        (title, label, column)
+        for title, label, column in after.measures()
+        if (title, label, column) in known
+        and (after.results[title][label].fixed or same_processor)
+        and clear(
+            before.results[title][label].compared(column),
+            after.results[title][label].compared(column),
+            after.results[title][label].least,
+        )
+    ]
+
+
+def leaves(tree: Mapping[str, Any], path: str = "") -> dict[str, Any]:
+    found = {}
+    for name, value in tree.items():
+        if isinstance(value, dict):
+            found |= leaves(value, f"{path}{name}.")
+        else:
+            found[f"{path}{name}"] = value
+    return found
+
+
+def code(value: object) -> str:
+    return f"`{value if isinstance(value, str) else json.dumps(value)}`"
+
+
+def change(before: object, after: object) -> str:
+    if isinstance(before, list) and isinstance(after, list):
+        gone = [f"without {code(item)}" for item in before if item not in after]
+        new = [f"with {code(item)}" for item in after if item not in before]
+        if gone or new:
+            return ", ".join(gone + new)
+    if before is None:
+        return f"set to {code(after)}"
+    if after is None:
+        return f"no longer {code(before)}"
+    return f"from {code(before)} to {code(after)}"
+
+
+def settings_changes(before: Run, after: Run) -> list[str]:
+    places: dict[str, list[str]] = {}
+    shared = [name for name in after.settings if name in before.settings]
+    for name in shared:
+        old, new = leaves(before.settings[name]), leaves(after.settings[name])
+        for path in sorted(old | new):
+            if old.get(path) != new.get(path):
+                text = f"`{path}` {change(old.get(path), new.get(path))}"
+                places.setdefault(text, []).append(name)
+    return [
+        text if names == shared else f"{text} ({', '.join(names)})"
+        for text, names in places.items()
+    ]
+
+
+def opens(last: Run, run: Run) -> bool:
+    return (
+        bool(settings_changes(last, run))
+        or set(last.measures()) != set(run.measures())
+        or any(
+            run.results[title][label].fixed
+            for title, label, _ in moves(last, run)
+        )
+    )
+
+
+def only_in(run: Run, other: Run) -> list[str]:
+    known = set(other.measures())
+    return list(
+        dict.fromkeys(
+            f"{title}: {label}"
+            for title, label, column in run.measures()
+            if (title, label, column) not in known
+        )
+    )
+
+
+def bullets(title: str, items: Sequence[str]) -> list[str]:
+    return [f"{title}:", "", *(f"- {item}" for item in items), ""] * bool(items)
+
+
+def results_changes(before: Run, after: Run) -> list[str]:
+    rows = []
+    for title, label, column in moves(before, after):
+        old = before.results[title][label]
+        new = after.results[title][label]
+        more = statistics.median(new.compared(column)) > statistics.median(
+            old.compared(column)
+        )
+        verdict = "better" if more == (new.better == "more") else "worse"
+        rows.append(
+            f"| {title}: {label} | {column} | {old.cell(column)}"
+            f" | {new.cell(column)} | {verdict} |"
+        )
+    if not rows:
+        return ["No result moved clearly.", ""]
+    return [
+        "| Measure | Where | Before | After | |",
+        "| --- | --- | --- | --- | --- |",
+        *rows,
+        "",
+    ]
+
+
+def entry(before: Run, after: Run) -> list[str]:
+    versions = [
+        f"{tool} {change(before.versions.get(tool), version)}"
+        for tool, version in after.versions.items()
+        if before.versions.get(tool) != version
+    ]
+    elsewhere = (
+        f"Measured on {code(after.processor)} and not on "
+        f"{code(before.processor)}: the speeds are not compared."
+    )
+    return [
+        f"### {after.date}, `{after.commit}`",
+        "",
+        *[elsewhere, ""] * (after.processor != before.processor),
+        *bullets("Settings", settings_changes(before, after)),
+        *bullets("Versions", versions),
+        *bullets("New measures", only_in(after, before)),
+        *bullets("Measures removed", only_in(before, after)),
+        *results_changes(before, after),
+    ]
+
+
+def history(entries: Sequence[Run]) -> str:
+    first = entries[0]
+    later = [
+        line
+        for before, after in reversed(list(pairwise(entries)))
+        for line in entry(before, after)
+    ]
+    return "\n".join(
+        [
+            INTRODUCTION,
+            *later,
+            f"### {first.date}, `{first.commit}`",
+            "",
+            "The first result kept.",
+            "",
+        ]
+    )
+
+
+def rounded(sample: float) -> float:
+    return float(f"{sample:.4g}") if isinstance(sample, float) else sample
+
+
+def written(run: Run) -> str:
+    fields = asdict(run)
+    for measures in fields["results"].values():
+        for measure in measures.values():
+            measure["samples"] = {
+                column: [rounded(sample) for sample in samples]
+                for column, samples in measure["samples"].items()
+            }
+    return json.dumps(fields) + "\n"
+
+
+def read(line: str) -> Run:
+    fields = json.loads(line)
+    fields["results"] = {
+        title: {label: Measure(**measure) for label, measure in table.items()}
+        for title, table in fields["results"].items()
+    }
+    return Run(**fields)
+
+
+def record(directory: Path, name: str, page: str, run: Run) -> None:
+    kept = directory / f"{name}.jsonl"
+    entries = [read(line) for line in kept.read_text().splitlines()]
+    if not entries or opens(entries[-1], run):
+        entries.append(run)
+        with kept.open("a") as file:
+            file.write(written(run))
+    (directory / f"{name}.md").write_text(f"{page}\n{history(entries)}")

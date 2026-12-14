@@ -87,11 +87,16 @@ in
     };
     hibernation = lib.mkOption {
       type = types.bool;
-      description = "Whether to add a swap file as large as the RAM, to hibernate to.";
+      description = "Whether to add a swap file twice as large as the RAM, to hibernate to. The system also swaps to it when the RAM is full.";
     };
     battery = lib.mkOption {
       type = types.bool;
       description = "Whether the machine has a battery: a `BAT*` in `/sys/class/power_supply`.";
+    };
+    reservedSize = lib.mkOption {
+      type = types.ints.positive;
+      readOnly = true;
+      description = "What the layout takes on the main disk before any file, in MiB: `/boot` and the swap file. The installer refuses a disk that has no room for it and for the system.";
     };
   };
 }

@@ -102,8 +102,8 @@ jobs:
         with:
           enable_kvm: false
           set_as_trusted_user: false
-      - name: Run every test of the repository
-        run: task test
+      - name: Run the unit tests of the repository
+        run: task test:unit
     timeout-minutes: 15
 name: CI
 "on":

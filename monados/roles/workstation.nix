@@ -70,17 +70,27 @@ in
         inherit (cfg.disks) main bulk;
         inherit (cfg) hibernation battery;
       };
+      firmware.enable = true;
+      graphics = {
+        enable = true;
+        inherit (cfg) battery;
+      };
       home.enable = true;
       keyboard = {
         enable = true;
         layout = cfg.keyboardLayout;
       };
+      memory.enable = true;
       network = {
         enable = true;
         inherit (cfg) wifi;
       };
       nix.enable = true;
       persistence.enable = true;
+      power = {
+        enable = true;
+        inherit (cfg) battery;
+      };
       users = {
         enable = true;
         name = cfg.user;

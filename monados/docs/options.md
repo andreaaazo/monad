@@ -301,7 +301,7 @@ one of “nvme”, “ssd”, “hdd”
 
 
 
-Whether to add a swap file as large as the RAM, to hibernate to\.
+Whether to add a swap file twice as large as the RAM, to hibernate to\. The system also swaps to it when the RAM is full\.
 
 
 
@@ -387,6 +387,102 @@ one of “nvme”, “ssd”, “hdd”
 
 *Declared by:*
  - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.disks\.reservedSize
+
+
+
+What the layout takes on the main disk before any file, in MiB: ` /boot ` and the swap file\. The installer refuses a disk that has no room for it and for the system\.
+
+
+
+*Type:*
+positive integer, meaning >0 *(read only)*
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.firmware\.enable
+
+
+
+Whether to enable the firmware of PCs only, without the one of ARM chips, AI cards for servers and network switches\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/firmware/options\.nix](../modules/firmware/options.nix)
+
+
+
+## monad\.graphics\.enable
+
+
+
+Whether to enable the drivers of the graphics cards listed in the facter report\. Every card gets the free ones of Mesa\. NVIDIA gets its own driver from the GTX 16 and RTX 20 on, when every NVIDIA card of the machine supports it\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/graphics/options\.nix](../modules/graphics/options.nix)
+
+
+
+## monad\.graphics\.battery
+
+
+
+Whether the machine has a battery\. With one, the driver of NVIDIA moves power between the processor and the card, to the one that needs it\.
+
+
+
+*Type:*
+boolean
+
+*Declared by:*
+ - [modules/graphics/options\.nix](../modules/graphics/options.nix)
 
 
 
@@ -744,7 +840,7 @@ one of “nvme”, “ssd”, “hdd”
 
 
 
-Whether to add a swap file as large as the RAM, to hibernate to\.
+Whether to add a swap file twice as large as the RAM, to hibernate to\. The system also swaps to it when the RAM is full\.
 
 
 
@@ -900,6 +996,38 @@ string matching the pattern \[a-z]{2,}
 
 
 
+## monad\.memory\.enable
+
+
+
+Whether to enable the compression of the memory left idle when the RAM fills up, before it goes to the swap file, or in the RAM on a machine without one\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/memory/options\.nix](../modules/memory/options.nix)
+
+
+
 ## monad\.network\.enable
 
 
@@ -980,11 +1108,35 @@ true
 
 
 
+## monad\.nix\.repository
+
+
+
+Where the repository of this flake is kept, owned by the person who uses the machine\. The disk layout mounts a file system of its own here, where its scripts can run\.
+
+
+
+*Type:*
+absolute path not in the Nix store *(read only)*
+
+
+
+*Default:*
+
+```nix
+"${config.monad.persistence.root}/monad"
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
 ## monad\.persistence\.enable
 
 
 
-Whether to enable the state that survives a reboot, with ` / ` on a tmpfs and ` /etc ` read-only\.
+Whether to enable the state that survives a reboot, with ` / ` empty at every boot and ` /etc ` read-only\.
 
 
 
@@ -1163,6 +1315,54 @@ list of relative path
 
 *Declared by:*
  - [modules/persistence/options\.nix](../modules/persistence/options.nix)
+
+
+
+## monad\.power\.enable
+
+
+
+Whether to enable the power profiles of the processor and of the firmware: ` performance ` on mains, ` power-saver ` on battery\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/power/options\.nix](../modules/power/options.nix)
+
+
+
+## monad\.power\.battery
+
+
+
+Whether the machine has a battery\. With one the profile follows the charger, without one it is always ` performance `\.
+
+
+
+*Type:*
+boolean
+
+*Declared by:*
+ - [modules/power/options\.nix](../modules/power/options.nix)
 
 
 

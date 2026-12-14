@@ -5,6 +5,8 @@
 import process from "node:process";
 
 const endingPunctuation = /[.,;:!?](?: \(#[0-9]+\))?$/u;
+const headerLimit = 92;
+const pullRequestNumber = / \(#[0-9]+\)$/u;
 
 export default {
   defaultIgnores: process.env.MONAD_LINT_PR_TITLE !== "1",
@@ -14,6 +16,17 @@ export default {
   plugins: [
     {
       rules: {
+        "header-max-length-without-number": (parsed, _when, limit) => {
+          const { length } = (parsed.header ?? "").replace(
+            pullRequestNumber,
+            "",
+          );
+
+          return [
+            length <= limit,
+            `Header must not be longer than ${limit} characters, to leave room for the number of the pull request, current length is ${length}`,
+          ];
+        },
         "subject-no-ending-punctuation": (parsed) => {
           const { subject } = parsed;
           if (!subject) {
@@ -31,6 +44,11 @@ export default {
     },
   ],
   rules: {
+    "header-max-length-without-number": [
+      2,
+      "always",
+      headerLimit,
+    ], // GitHub adds " (#1234)" to the title
     "scope-empty": [
       2,
       "never",
@@ -42,6 +60,7 @@ export default {
         "checks",
         "commits",
         "deps",
+        "maps",
         "mise",
         "monad-yamlfmt",
         "monados",

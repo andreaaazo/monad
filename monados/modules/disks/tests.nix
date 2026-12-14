@@ -46,6 +46,15 @@ let
       inherit memoryBytes;
       host = workstation { hibernation = true; };
     }).content.subvolumes."@swap".swap.swapfile.size;
+
+  reserved =
+    hibernation:
+    (machine {
+      memoryBytes = 1024 * 1024 + 1;
+      host = workstation { inherit hibernation; };
+    }).config.monad.disks.reservedSize;
+
+  inherit ((machine { }).config.boot.initrd.systemd.services) reset-root;
 in
 {
   testRefusesAPartition = {
@@ -111,7 +120,45 @@ in
         users.enable = lib.mkForce false;
       };
     };
-    expectedError.msg = "monad.disks puts / on a tmpfs";
+    expectedError.msg = "monad.disks empties / at every boot";
+  };
+
+  testEmptiesTheRootAfterAResumeAndBeforeTheMount = {
+    expr = {
+      resume = lib.elem "local-fs-pre.target" reset-root.after;
+      mount = lib.elem "sysroot.mount" reset-root.before;
+    };
+    expected = {
+      resume = true;
+      mount = true;
+    };
+  };
+
+  testEmptiesTheRootOncePerBoot = {
+    expr = reset-root.serviceConfig.RemainAfterExit;
+    expected = true;
+  };
+
+  testStartsWithTheOldRootWhenItCannotBeEmptied = {
+    expr = { inherit (reset-root) wantedBy requiredBy; };
+    expected = {
+      wantedBy = [ "initrd.target" ];
+      requiredBy = [ ];
+    };
+  };
+
+  testKeepsNothingInMemory = {
+    expr =
+      lib.filterAttrs (_: fileSystem: fileSystem.fsType == "tmpfs")
+        (machine { }).config.fileSystems;
+    expected = { };
+  };
+
+  testLetsTheScriptsOfTheRepositoryRun = {
+    expr =
+      lib.elem "noexec"
+        (machine { }).config.fileSystems."/persist/monad".options;
+    expected = false;
   };
 
   testEncryptsWithAdiantumOnlyWithoutAes = {
@@ -200,9 +247,20 @@ in
     expected = true;
   };
 
-  testRoundsTheSwapUpToTheRam = {
+  testMakesTheSwapTwiceTheRam = {
     expr = swap (1024 * 1024 + 1);
-    expected = "2M";
+    expected = "4M";
+  };
+
+  testReservesTheRoomOfTheSwap = {
+    expr = map reserved [
+      false
+      true
+    ];
+    expected = [
+      4096
+      4100
+    ];
   };
 
   testRefusesASwapWithoutMemory = {

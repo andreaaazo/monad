@@ -4,7 +4,10 @@
 
 import json
 import statistics
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
+
+import history
+from history import Measure, Run
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -12,13 +15,11 @@ if TYPE_CHECKING:
     from test_driver.driver import Driver
     from test_driver.machine import BaseMachine
 
-type Scenario = dict[str, str]
+type Scenario = dict[str, Any]
 type Runs = dict[tuple[str, str], list[dict[str, float]]]
 
 ROUNDS = 3
 MEBIBYTE = 1048576
-CLEAR_PERCENT = 10
-TWO_DECIMALS_BELOW = 10
 RANDOM = "--bs=4k --direct=1 --time_based --runtime=4"
 
 INTRODUCTION = """\
@@ -34,7 +35,9 @@ layout are all better or all worse than those of the other.
 
 """
 
-MEASURES = {
+COLUMNS = {"before": "disko default", "after": "monados"}
+
+MEASURES: dict[str, tuple[str, str, Literal["less", "more"]]] = {
     "programs space": ("Space of the programs", "MiB", "less"),
     "programs written": ("Programs, written", "MiB/s", "more"),
     "programs read": ("Programs, first read", "MiB/s", "more"),
@@ -52,6 +55,13 @@ MEASURES = {
     "random read": ("4 KiB random reads", "per second", "more"),
     "random write": ("4 KiB random writes", "per second", "more"),
     "latency": ("4 KiB read, median wait", "\N{MICRO SIGN}s", "less"),
+}
+
+SMALLEST_CHANGE = {
+    "programs space": 5,
+    "written by reading": 1,
+    "image extents": 100,
+    "save extents": 500,
 }
 
 LIMITS = [
@@ -267,19 +277,6 @@ def run_layouts(machine: BaseMachine, scenarios: Sequence[Scenario]) -> Runs:
     return runs
 
 
-def number(value: float) -> str:
-    return f"{value:.2f}" if value < TWO_DECIMALS_BELOW else f"{value:.0f}"
-
-
-def difference(before: Sequence[float], after: Sequence[float]) -> str:
-    if max(before) >= min(after) and max(after) >= min(before):
-        return "not clear"
-    change = (statistics.median(after) / statistics.median(before) - 1) * 100
-    if abs(change) < CLEAR_PERCENT:
-        return "not clear"
-    return f"{change:+.0f}%".replace("-", "\N{MINUS SIGN}")
-
-
 def values(
     runs: Runs, scenario: Scenario, layout: str, key: str
 ) -> list[float]:
@@ -292,34 +289,53 @@ def ratio(runs: Runs, scenario: Scenario, key: str) -> float:
     return after / statistics.median(values(runs, scenario, "before", key))
 
 
-def table(runs: Runs, scenario: Scenario) -> list[str]:
-    lines = [
-        f"## {scenario['title']}",
+def measures_of(runs: Runs, scenario: Scenario) -> dict[str, Measure]:
+    return {
+        label: Measure(
+            unit=unit,
+            better=better,
+            fixed=key in SMALLEST_CHANGE,
+            least=SMALLEST_CHANGE.get(key, 0),
+            samples={
+                column: values(runs, scenario, layout, key)
+                for layout, column in COLUMNS.items()
+            },
+        )
+        for key, (label, unit, better) in MEASURES.items()
+        if values(runs, scenario, "after", key)
+    }
+
+
+def difference(measure: Measure) -> str:
+    before, after = measure.samples.values()
+    if not history.clear(before, after):
+        return "not clear"
+    return history.percent(statistics.median(before), statistics.median(after))
+
+
+def table(title: str, measures: Mapping[str, Measure]) -> list[str]:
+    return [
+        f"## {title}",
         "",
         "| Measure | Better | disko default | monados | Difference |",
         "| --- | --- | --- | --- | --- |",
+        *(
+            f"| {label} | {measure.better}"
+            f" | {history.shown(measure.median('disko default'), measure.unit)}"
+            f" | {history.shown(measure.median('monados'), measure.unit)}"
+            f" | {difference(measure)} |"
+            for label, measure in measures.items()
+        ),
+        "",
     ]
-    for key, (label, unit, better) in MEASURES.items():
-        before = values(runs, scenario, "before", key)
-        after = values(runs, scenario, "after", key)
-        if after:
-            lines.append(
-                f"| {label} | {better}"
-                f" | {number(statistics.median(before))} {unit}"
-                f" | {number(statistics.median(after))} {unit}"
-                f" | {difference(before, after)} |"
-            )
-    return [*lines, ""]
 
 
-def report(
-    runs: Runs, scenarios: Mapping[str, Scenario], versions: Mapping[str, str]
-) -> str:
+def page(results: history.Results, versions: Mapping[str, str]) -> str:
     tools = ", ".join(f"{tool} {version}" for tool, version in versions.items())
     tables = [
         line
-        for scenario in scenarios.values()
-        for line in table(runs, scenario)
+        for title, measures in results.items()
+        for line in table(title, measures)
     ]
     return INTRODUCTION + "\n".join([*tables, f"Versions: {tools}.", ""])
 
@@ -343,6 +359,22 @@ def main(driver: Driver, machines: Sequence[BaseMachine]) -> None:
             scenarios[scenario["name"]] = {**scenario, "machine": machine.name}
         runs |= run_layouts(machine, data["scenarios"])
         machine.shutdown()
-    (driver.out_dir / "disks.md").write_text(report(runs, scenarios, versions))
+    results = {
+        scenario["title"]: measures_of(runs, scenario)
+        for scenario in scenarios.values()
+    }
+    history.record(
+        driver.out_dir,
+        "disks",
+        page(results, versions),
+        Run(
+            versions=versions,
+            settings={
+                scenario["title"]: scenario["settings"]
+                for scenario in scenarios.values()
+            },
+            results=results,
+        ),
+    )
     if lost := lost_effects(runs, scenarios):
         raise AssertionError("; ".join(lost))

@@ -2,17 +2,65 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ inputs, ... }: {
-  perSystem = { system, ... }: {
-    packages.iso =
-      (inputs.nixpkgs.lib.nixosSystem {
-        modules = [
-          ../installer
-          {
-            _file = toString ./installer.nix;
-            nixpkgs.hostPlatform = system;
-          }
-        ];
-      }).config.system.build.isoImage;
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
+let
+  inherit (inputs.nixpkgs.lib) nixosSystem;
+
+  reference = nixosSystem {
+    modules = [
+      config.flake.nixosModules.default
+      ../installer/iso/reference.nix
+    ];
   };
+
+  revision = lib.removeSuffix "-dirty" (
+    inputs.self.rev or inputs.self.dirtyRev or ""
+  );
+in
+{
+  perSystem =
+    {
+      config,
+      pkgs,
+      system,
+      ...
+    }:
+    {
+      packages = {
+        installer = pkgs.callPackage ../installer/program { };
+
+        iso =
+          (nixosSystem {
+            modules = [
+              ../installer/iso
+              {
+                _file = toString ./installer.nix;
+                _module.args = {
+                  inherit reference revision;
+                  inherit (config.packages) installer;
+                  repository = inputs.self.sourceInfo.outPath;
+                  sources = map (input: input.outPath) (
+                    lib.attrValues (removeAttrs inputs [ "self" ])
+                  );
+                };
+                nixpkgs.hostPlatform = system;
+              }
+            ];
+          }).config.system.build.image;
+
+        test-iso =
+          (pkgs.testers.runNixOSTest {
+            imports = [ ../installer/vm-test/machines.nix ];
+            _module.args = {
+              inherit revision;
+              inherit (config.packages) iso;
+            };
+          }).driver;
+      };
+    };
 }

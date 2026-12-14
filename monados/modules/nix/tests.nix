@@ -21,4 +21,16 @@
     expr = evaluate { settings.boot.loader.grub.enable = lib.mkForce false; };
     expectedError.msg = "monad.nix keeps as many versions as the menu of GRUB shows: use GRUB";
   };
+
+  testGivesTheRepositoryToThePerson = {
+    expr =
+      (machine { })
+      .config.systemd.tmpfiles.settings.repository."/persist/monad".d.user;
+    expected = "alice";
+  };
+
+  testNeedsTheUsers = {
+    expr = evaluate { settings.monad.users.enable = lib.mkForce false; };
+    expectedError.msg = "monad.nix gives the repository to the person who uses the machine: enable monad.users";
+  };
 }

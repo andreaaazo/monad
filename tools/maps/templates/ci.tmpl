@@ -1,0 +1,64 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/ -}}
+{{- define "time" }}
+{{-   $days := coll.Slice "Sunday" "Monday" "Tuesday" "Wednesday" "Thursday" "Friday" "Saturday" }}
+{{-   test.Assert (printf "the map cannot say when this runs: %s" .cron) (regexp.Match `^\d+ [\d,]+ \* \* (\*|[0-6])$` .cron) }}
+{{-   $fields := strings.Split " " .cron }}
+{{-   if eq (index $fields 4) "*" }}every day{{ else }}{{ index $days (conv.ToInt (index $fields 4)) }}{{ end }}
+{{-   range $i, $hour := strings.Split "," (index $fields 1) }}
+{{-     if $i }} and{{ end }} {{ printf "%02s:%02s" $hour (index $fields 0) }}
+{{-   end }}
+{{- end }}
+{{- define "when" }}
+{{-   if has . "pull_request" }}every pull request, {{ end }}
+{{-   if has . "push" }}after a merge{{ if has .push "paths" }} that changes
+{{-     range .push.paths }}
+{{-       if not (regexp.Match `^(!|\.github/)` .) }} {{ strings.TrimSuffix "**" . }}{{ end }}
+{{-     end }}
+{{-   end }}, {{ end }}
+{{-   if has . "schedule" }}{{ range .schedule }}{{ template "time" . }}, {{ end }}{{ end }}
+{{-   if has . "workflow_dispatch" }}by hand{{ end }}
+{{- end }}
+{{- define "tasks" }}
+{{-   range .steps }}
+{{-     if has . "run" }}
+{{-       range regexp.FindAll `(?m)^task \S+` .run }}<br/>{{ strings.ReplaceAll `"` "" . | regexp.Replace `\$\{\w+\}` "…" }}{{ end }}
+{{-     end }}
+{{-   end }}
+{{- end }}
+{{- define "job" }}
+{{-   $file := printf "%s.yml" (index . 0) }}
+{{-   test.Assert (printf "%s has no job: %s" $file (index . 1)) (has (ds "workflows" $file).jobs (index . 1)) }}
+{{-   index . 0 }}_{{ index . 1 }}
+{{- end -}}
+flowchart TD
+{{- range $file := ds "workflows" }}
+{{-   $workflow := ds "workflows" $file }}
+{{-   $id := strings.TrimSuffix ".yml" $file | strings.ReplaceAll "-" "_" }}
+    subgraph {{ $id }} ["{{ $workflow.name }}: {{ tmpl.Exec "when" $workflow.on | strings.TrimSuffix ", " }}"]
+{{-   range $name, $job := $workflow.jobs }}
+        {{ $id }}_{{ $name }}["{{ regexp.Replace `\$\{\{ matrix\.(\w+) \}\}` "each $1" $job.name }}{{ template "tasks" $job }}{{ if has $job "if" }}{{ if strings.Contains "github.event_name != 'push'" $job.if }}<br/>not after a merge{{ end }}{{ end }}"]
+{{-   end }}
+    end
+{{-   range $name, $job := $workflow.jobs }}
+{{-     if has $job "needs" }}
+{{-       range coll.Flatten (coll.Slice $job.needs) }}
+    {{ $id }}_{{ . }} --> {{ $id }}_{{ $name }}
+{{-       end }}
+{{-     else if has $workflow.on "pull_request" }}
+    pr --> {{ $id }}_{{ $name }}
+{{-     else if has $workflow.on "push" }}
+    main --> {{ $id }}_{{ $name }}
+{{-     end }}
+{{-   end }}
+{{ end }}
+    you(["You"]) --> pr["Pull request"]
+    {{ template "job" (coll.Slice "renovate" "renovate") }} -->|"new versions"| pr
+    {{ template "job" (coll.Slice "ci" "gate") }} -->|"all passed"| main[("main")]
+    {{ template "job" (coll.Slice "release" "publish") }} --> iso[("Release of the ISO")]
+    {{ template "job" (coll.Slice "release" "publish") }} -->|"moves it forward"| stable[("stable")]
+    stable --> machines["Your machines<br/>nh os switch --ask"]
+    {{ template "job" (coll.Slice "benchmarks" "propose") }} -->|"new result"| pr

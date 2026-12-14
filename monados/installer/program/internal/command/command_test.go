@@ -1,0 +1,119 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:godoclint,maintidx // Test names and fixtures are the executable specification.
+package command
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+const (
+	keptFormat = "the log is %q"
+	line       = "a message\n"
+	message    = "echo a message >&2; "
+	sawFormat  = "the person saw %q"
+	secret     = "recovery-key"
+	shell      = "sh"
+	typed      = "typed"
+)
+
+func TestReadShowsTheMessagesOfAFailureOnly(t *testing.T) {
+	t.Parallel()
+
+	runner, screen, journal := trial(t)
+	printed, readErr := runner.Read(t.Context(), typed, shell, "-c", message+"cat")
+	if readErr != nil || string(printed) != typed {
+		t.Fatalf("Read() = %q, %v", printed, readErr)
+	}
+	if screen.String() != "" {
+		t.Errorf(sawFormat, screen)
+	}
+
+	_, readErr = runner.Read(t.Context(), typed, shell, "-c", message+"exit 3")
+	if readErr == nil || !strings.Contains(readErr.Error(), "a message") {
+		t.Errorf("Read() = %v, want the message of the program", readErr)
+	}
+	if kept := journal(); strings.Count(kept, "\n"+line) != 2 ||
+		strings.Contains(kept, typed) {
+		t.Errorf(keptFormat, kept)
+	}
+}
+
+func TestRunShowsAndKeepsWhatTheProgramPrints(t *testing.T) {
+	t.Parallel()
+
+	runner, screen, journal := trial(t)
+	runErr := runner.Run(t.Context(), shell, "-c", message+"exit 3")
+	if runErr == nil {
+		t.Fatal("Run() did not fail")
+	}
+	if screen.String() != line {
+		t.Errorf(sawFormat, screen)
+	}
+	if kept := journal(); !strings.Contains(kept, "\n"+line) ||
+		!strings.Contains(kept, "exit status 3") {
+		t.Errorf(keptFormat, kept)
+	}
+}
+
+func TestTalkKeepsNoSecret(t *testing.T) {
+	t.Parallel()
+
+	runner, screen, journal := trial(t)
+	runErr := runner.Talk(t.Context(), shell, "-c", `printf '%s-%s' recovery key`)
+	if runErr != nil {
+		t.Fatal(runErr)
+	}
+	if screen.String() != secret {
+		t.Errorf(sawFormat, screen)
+	}
+	if kept := journal(); strings.Contains(kept, secret) || !strings.Contains(kept, shell) {
+		t.Errorf(keptFormat, kept)
+	}
+}
+
+func TestReadKeepsTheEndOfALongMessage(t *testing.T) {
+	t.Parallel()
+
+	runner, screen, _ := trial(t)
+	_, readErr := runner.Read(
+		t.Context(), "", shell, "-c", "seq 10000 >&2; echo the end >&2; exit 1",
+	)
+	if readErr == nil || !strings.HasSuffix(readErr.Error(), "the end") ||
+		len(readErr.Error()) > 2*tailSize {
+		t.Errorf("Read() = %v", readErr)
+	}
+	if screen.String() != "" {
+		t.Errorf(sawFormat, screen)
+	}
+}
+
+func trial(t *testing.T) (*Runner, *strings.Builder, func() string) {
+	t.Helper()
+
+	journal, createErr := os.Create(filepath.Join(t.TempDir(), "log"))
+	if createErr != nil {
+		t.Fatal(createErr)
+	}
+	t.Cleanup(func() {
+		if closeErr := journal.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+
+	screen := &strings.Builder{}
+
+	return New(strings.NewReader(""), screen, screen, journal), screen, func() string {
+		kept, readErr := os.ReadFile(journal.Name())
+		if readErr != nil {
+			t.Fatal(readErr)
+		}
+
+		return string(kept)
+	}
+}

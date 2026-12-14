@@ -1,0 +1,190 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'boot: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'boot: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+
+work_dir=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help]
+
+Measure when monados asks for the passphrase of the disk, against the NixOS
+default, in virtual machines without a window, and write the result to
+docs/benchmarks/results/boot.md. When the settings or the results have changed,
+add an entry to the history in docs/benchmarks/results/boot.jsonl. It takes
+about 3 minutes and needs KVM: without it the times mean nothing.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is 0 when the settings still have their effect, and 1 when a
+measure is out of its limit: the result is then printed and not written.
+EOF
+}
+
+cleanup() {
+  if [[ -n ${work_dir} ]]; then
+    rm -rf -- "${work_dir:?}"
+  fi
+}
+
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        usage_error "unexpected argument: ${1}"
+        ;;
+    esac
+  done
+}
+
+main() {
+  parse_arguments "$@"
+
+  local source_path script_dir module_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  module_dir=$(cd -- "${script_dir}/../.." && pwd -P)
+  readonly script_dir module_dir
+
+  local -r results_dir=${module_dir}/docs/benchmarks/results
+
+  [[ -f ${module_dir}/flake.lock && -r ${module_dir}/flake.lock ]] \
+    || die "${EX_CONFIG}" "readable lock file not found: ${module_dir}/flake.lock"
+
+  [[ -r /dev/kvm && -w /dev/kvm ]] \
+    || die "${EX_UNAVAILABLE}" '/dev/kvm is not readable and writable: KVM is off, or this user may not use it'
+
+  [[ -f ${results_dir}/boot.jsonl && -r ${results_dir}/boot.jsonl ]] \
+    || die "${EX_CONFIG}" "readable history not found: ${results_dir}/boot.jsonl"
+
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
+
+  local commit
+  commit=$("${git_bin}" -C "${module_dir}" describe --abbrev=12 --always --dirty --exclude='*') \
+    || die "${EX_UNAVAILABLE}" "git cannot name the commit of: ${module_dir}"
+  readonly commit
+
+  local bootstrap_nix_bin
+  bootstrap_nix_bin=$(type -P nix) \
+    || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
+  readonly bootstrap_nix_bin
+
+  local pinned_nix
+  pinned_nix=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
+    --inputs-from "path:${module_dir}" 'nixpkgs#nix^out') \
+    || die "${EX_UNAVAILABLE}" "nix cannot fetch the nix pinned by: ${module_dir}/flake.lock"
+  readonly pinned_nix
+
+  local -r nix_bin=${pinned_nix}/bin/nix
+
+  local driver
+  driver=$(
+    "${nix_bin}" "${NIX_FLAGS[@]}" build \
+      --no-link \
+      --no-update-lock-file \
+      --print-out-paths \
+      "path:${module_dir}#benchmark-boot"
+  )
+  readonly driver
+
+  work_dir=$(mktemp --directory)
+  readonly work_dir
+  local -r report=${work_dir}/boot.md
+  local -r history=${work_dir}/boot.jsonl
+  install -m 0644 -- "${results_dir}/boot.jsonl" "${history}"
+
+  local run_status=0
+  BENCHMARK_COMMIT=${commit} XDG_RUNTIME_DIR=${work_dir} "${driver}/bin/nixos-test-driver" \
+    --no-interactive \
+    --output_directory "${work_dir}" </dev/null || run_status=$?
+  readonly run_status
+
+  if ((run_status != 0)); then
+    if [[ -f ${report} ]]; then
+      cat -- "${report}" >&2
+    fi
+    die 1 'the boot benchmark failed'
+  fi
+
+  install -m 0644 -- "${report}" "${history}" "${results_dir}/"
+}
+
+main "$@"

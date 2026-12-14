@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{ lib, slices, ... }:
+let
+  directory = "/var/lib/trial";
+  person = "alice";
+in
+{
+  name = "persistence";
+
+  globalTimeout = 5 * 60;
+
+  qemu.forceAccel = true;
+
+  nodes.monados = {
+    imports = [ slices ];
+
+    monad.persistence = {
+      enable = true;
+      directories = [ directory ];
+      users.${person}.directories = [ ".local/state" ];
+    };
+
+    networking.resolvconf.enable = false;
+    services.userborn.enable = true;
+    system.switch.enable = true;
+    time.timeZone = "UTC";
+    users = {
+      mutableUsers = false;
+      users = {
+        root.hashedPassword = lib.mkForce null;
+        ${person}.isNormalUser = true;
+      };
+    };
+
+    virtualisation = {
+      diskImage = null;
+      emptyDiskImages = [ 64 ];
+      fileSystems."/persist" = {
+        autoFormat = true;
+        device = "/dev/vda";
+        fsType = "ext4";
+        neededForBoot = true;
+      };
+      graphics = false;
+      restrictNetwork = true;
+      vlans = [ ];
+    };
+  };
+
+  testScript = ''
+    ${builtins.readFile ./steps.py}
+    main(monados, "${directory}", "${person}")
+  '';
+}

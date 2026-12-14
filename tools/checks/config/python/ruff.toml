@@ -26,6 +26,9 @@ strict = true
 [lint.per-file-ignores]
 "monados/**" = ["D1"]
 "monados/**/benchmark/*.py" = ["INP001"]
+"monados/**/vm-test/*.py" = ["INP001"]
+"monados/docs/benchmarks/*.py" = ["INP001"]
+"monados/docs/benchmarks/test_*.py" = ["PT009"]
 
 [lint.pylint]
 max-branches = 10

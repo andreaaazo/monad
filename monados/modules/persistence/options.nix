@@ -13,7 +13,7 @@ let
 in
 {
   options.monad.persistence = {
-    enable = lib.mkEnableOption "the state that survives a reboot, with `/` on a tmpfs and `/etc` read-only";
+    enable = lib.mkEnableOption "the state that survives a reboot, with `/` empty at every boot and `/etc` read-only";
     root = lib.mkOption {
       type = path;
       readOnly = true;
