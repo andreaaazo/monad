@@ -6,6 +6,7 @@
   lib,
   module,
   nixosSystem,
+  packages,
 }:
 let
   example = import ./host.nix;
@@ -67,6 +68,7 @@ let
       lib
       machine
       nixosSystem
+      packages
       ;
 
     workstation =
@@ -77,6 +79,7 @@ let
 in
 {
   audio = import ../modules/audio/tests.nix arguments;
+  benchmarks = import ../benchmarks/tests.nix arguments;
   bluetooth = import ../modules/bluetooth/tests.nix arguments;
   boot = import ../modules/boot/tests.nix arguments;
   contract = import ../contracts/host/tests.nix arguments;

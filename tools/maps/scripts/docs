@@ -67,14 +67,28 @@ usage() {
 Usage: ${PROGRAM_NAME} [-h | --help] [--check]
 
 Draw the maps of CONTRIBUTING.md, the one of the commands and the one of CI, from
-the Taskfiles and the workflows. Install gomplate with bootstrap first.
+the Taskfiles and the workflows. First check that the benchmarks of monados are
+the same everywhere they are listed by hand: the tasks, the matrix of monadOS
+and the table of failures of CONTRIBUTING.md, against monados/scripts/bench/.
+Then check that every workflow keeps the rules of CI: permissions read only at
+its top, a shell and a concurrency; for each job a name, a timeout and an image
+of Ubuntu named by its version, and a row in the table of failures of
+CONTRIBUTING.md, but for the gate and the alert; a gate that needs every other
+job but the alert; an alert in each workflow that runs on main or on a schedule,
+which runs scripts/ci/alert with the tools of the root only, an input that the
+setup action honours; the attestation of the .iso that the job ISO of monados.yml
+keeps; the test of the entry of a benchmark in each step of the job that proposes
+it, and not in the job; and no cache in a job that writes or holds a key: an
+environment, a permission write, or a secret in the job or in the env of its
+workflow. Install gomplate with bootstrap first.
 
 Options:
   --check     Change nothing: show how the maps would differ.
   -h, --help  Show this help and exit.
 
-Exit status: 0 when the maps are drawn, 65 when they cannot be. With --check: 0
-when they are in line, 1 when they are not.
+Exit status: 0 when the maps are drawn, 65 when they cannot be, the benchmarks
+differ or a workflow breaks a rule. With --check: 0 when they are in line, 1 when
+they are not.
 EOF
 }
 

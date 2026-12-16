@@ -74,6 +74,12 @@ tasks:
     cmds:
       - task: commits:lint
     desc: Lint the commit messages of the whole history
+  lint:title:
+    cmds:
+      - task: commits:lint:title
+    desc: >-
+      Lint the title of a pull request, PR_TITLE, and with PR_NUMBER its squash
+      commit too: PR_TITLE='<title>' task lint:title
   lock:
     cmds:
       - "{{.SCRIPTS}}/lock"
@@ -94,12 +100,30 @@ tasks:
     desc: Check the lockfiles of the whole repo without changing them
   outdated:
     cmds:
+      - "{{.SCRIPTS}}/outdated"
       - task: checks:outdated
       - task: monad-yamlfmt:outdated
       - task: commits:outdated
       - task: maps:outdated
       - task: monados:outdated
     desc: List the pinned tools of the whole repo that have a newer release
+  settings:
+    cmds:
+      - "{{.SCRIPTS}}/settings"
+    desc: >-
+      Write .github/settings.json from the settings of the repository on GitHub
+  settings:check:
+    cmds:
+      - "{{.SCRIPTS}}/settings --check"
+    desc: >-
+      Check that the settings of the repository on GitHub are those of
+      .github/settings.json
+  settings:check:read-only:
+    cmds:
+      - "{{.SCRIPTS}}/settings --check --read-only"
+    desc: >-
+      Check the settings that a token that only reads can see, as Settings does
+      in CI, and that it sees no more
   test:
     cmds:
       - task: monad-yamlfmt:test
@@ -118,7 +142,8 @@ tasks:
       - task: test:unit
     desc: >-
       Run what CI runs on a pull request: checks, commit messages, lockfiles and
-      unit tests
+      unit tests, but the title of the pull request: PR_TITLE='<title>' task
+      lint:title
 vars:
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"

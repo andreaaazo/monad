@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'raise-open-files: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'raise-open-files: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+
+readonly PROGRAM_NAME=${0##*/}
+
+limit=''
+command_line=()
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] LIMIT -- COMMAND [ARGUMENT...]
+
+Raise the limit of open files of this process to LIMIT, soft and hard, with
+sudo and without a password, then run COMMAND in its place: COMMAND, and every
+program it starts, may keep LIMIT files open. It is for a runner of CI, whose
+hard limit is lower than the one a test needs.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is the one of COMMAND, 64 when LIMIT is not a number, and 69 when
+sudo or prlimit refuses.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --)
+        shift
+        command_line=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        [[ -z ${limit} ]] || usage_error "unexpected argument: ${1}"
+        limit=${1}
+        shift
+        ;;
+    esac
+  done
+
+  [[ -n ${limit} ]] || usage_error 'missing required argument: LIMIT'
+  [[ ${limit} =~ ^[1-9][0-9]*$ ]] || usage_error "not a number of files: ${limit}"
+  ((${#command_line[@]} > 0)) || usage_error 'missing required argument: COMMAND, after --'
+}
+
+main() {
+  parse_arguments "$@"
+  readonly limit command_line
+
+  local sudo_bin
+  sudo_bin=$(type -P sudo) \
+    || die "${EX_UNAVAILABLE}" 'sudo executable not found in PATH'
+  readonly sudo_bin
+
+  local prlimit_bin
+  prlimit_bin=$(type -P prlimit) \
+    || die "${EX_UNAVAILABLE}" 'prlimit executable not found in PATH'
+  readonly prlimit_bin
+
+  "${sudo_bin}" --non-interactive -- "${prlimit_bin}" --pid "$$" --nofile="${limit}" \
+    || die "${EX_UNAVAILABLE}" "sudo or prlimit refused to raise the limit of open files to ${limit}"
+
+  exec -- "${command_line[@]}"
+}
+
+main "$@"

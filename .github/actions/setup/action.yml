@@ -3,11 +3,17 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 description: >-
-  Install mise and every pinned tool, cached until their locks change, then nix
+  Install mise and the pinned tools of the root, and unless modules is false of
+  every module, cached until their locks change, then nix
 inputs:
   kvm:
     default: "false"
     description: Let nix start virtual machines with KVM
+  modules:
+    default: "true"
+    description: >-
+      Install the pinned tools of every module too, and not only task, gh and jq
+      of the root
   nix:
     default: "true"
     description: Install nix too
@@ -45,12 +51,18 @@ runs:
       shell: bash
     - env:
         GITHUB_TOKEN: ${{ github.token }}
-      name: Install the pinned tools
-      run: |
-        scripts/bootstrap
-        task bootstrap
+      name: Install the pinned tools of the root
+      run: scripts/bootstrap
       shell: bash
-    - if: ${{ steps.restore.outputs.cache-hit != 'true' }}
+    - env:
+        GITHUB_TOKEN: ${{ github.token }}
+      if: ${{ inputs.modules == 'true' }}
+      name: Install the pinned tools of every module
+      run: task bootstrap
+      shell: bash
+    - if: >-
+        inputs.modules == 'true' && steps.restore.outputs.cache-hit != 'true' && github.ref
+        == 'refs/heads/main'
       name: Save mise and the pinned tools
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
       with:

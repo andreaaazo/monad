@@ -1,0 +1,510 @@
+{
+  "actions": {
+    "allowed_actions": "all",
+    "can_approve_pull_request_reviews": false,
+    "default_workflow_permissions": "read",
+    "enabled": true,
+    "fork_pr_contributor_approval": "all_external_contributors",
+    "sha_pinning_required": true
+  },
+  "actions_policies": [
+    {
+      "conditions": {
+        "workflow_path": {
+          "exclude": [],
+          "include": [
+            "~ALL"
+          ]
+        }
+      },
+      "enforcement": "evaluate",
+      "name": "monad-events",
+      "rules": [
+        {
+          "parameters": {
+            "allowed_events": [
+              "pull_request",
+              "push",
+              "schedule",
+              "workflow_call",
+              "workflow_dispatch"
+            ]
+          },
+          "type": "restrict_action_events"
+        }
+      ],
+      "target": "actions"
+    }
+  ],
+  "environments": [
+    {
+      "branch_policies": [
+        {
+          "name": "main",
+          "type": "branch"
+        }
+      ],
+      "can_admins_bypass": false,
+      "deployment_branch_policy": {
+        "custom_branch_policies": true,
+        "protected_branches": false
+      },
+      "name": "monad-bench",
+      "protection_rules": [
+        {
+          "type": "branch_policy"
+        }
+      ]
+    },
+    {
+      "branch_policies": [
+        {
+          "name": "main",
+          "type": "branch"
+        }
+      ],
+      "can_admins_bypass": false,
+      "deployment_branch_policy": {
+        "custom_branch_policies": true,
+        "protected_branches": false
+      },
+      "name": "monad-deps",
+      "protection_rules": [
+        {
+          "type": "branch_policy"
+        }
+      ]
+    },
+    {
+      "branch_policies": [
+        {
+          "name": "main",
+          "type": "branch"
+        }
+      ],
+      "can_admins_bypass": false,
+      "deployment_branch_policy": {
+        "custom_branch_policies": true,
+        "protected_branches": false
+      },
+      "name": "monad-release",
+      "protection_rules": [
+        {
+          "type": "branch_policy"
+        }
+      ]
+    },
+    {
+      "branch_policies": [
+        {
+          "name": "main",
+          "type": "branch"
+        }
+      ],
+      "can_admins_bypass": false,
+      "deployment_branch_policy": {
+        "custom_branch_policies": true,
+        "protected_branches": false
+      },
+      "name": "monad-settings",
+      "protection_rules": [
+        {
+          "type": "branch_policy"
+        }
+      ]
+    }
+  ],
+  "immutable_releases": {
+    "enabled": true,
+    "enforced_by_owner": false
+  },
+  "labels": [
+    {
+      "color": "f143ab",
+      "description": "Barrier affecting people with disabilities",
+      "name": "accessibility"
+    },
+    {
+      "color": "d73a4a",
+      "description": "Something isn't working",
+      "name": "bug"
+    },
+    {
+      "color": "ededed",
+      "description": null,
+      "name": "dependencies"
+    },
+    {
+      "color": "0075ca",
+      "description": "Improvements or additions to documentation",
+      "name": "documentation"
+    },
+    {
+      "color": "cfd3d7",
+      "description": "This issue or pull request already exists",
+      "name": "duplicate"
+    },
+    {
+      "color": "a2eeef",
+      "description": "New feature or request",
+      "name": "enhancement"
+    },
+    {
+      "color": "7057ff",
+      "description": "Good for newcomers",
+      "name": "good first issue"
+    },
+    {
+      "color": "008672",
+      "description": "Extra attention is needed",
+      "name": "help wanted"
+    },
+    {
+      "color": "e4e669",
+      "description": "This doesn't seem right",
+      "name": "invalid"
+    },
+    {
+      "color": "d876e3",
+      "description": "Further information is requested",
+      "name": "question"
+    },
+    {
+      "color": "d73a4a",
+      "description": "A workflow failed: close this issue once it is green again",
+      "name": "red"
+    },
+    {
+      "color": "ffffff",
+      "description": "This will not be worked on",
+      "name": "wontfix"
+    }
+  ],
+  "private_vulnerability_reporting": true,
+  "repository": {
+    "allow_auto_merge": true,
+    "allow_forking": true,
+    "allow_merge_commit": false,
+    "allow_rebase_merge": false,
+    "allow_squash_merge": true,
+    "allow_update_branch": false,
+    "default_branch": "main",
+    "delete_branch_on_merge": true,
+    "has_discussions": false,
+    "has_issues": true,
+    "has_projects": false,
+    "has_wiki": false,
+    "security_and_analysis": {
+      "dependabot_security_updates": {
+        "status": "disabled"
+      },
+      "secret_scanning": {
+        "status": "enabled"
+      },
+      "secret_scanning_non_provider_patterns": {
+        "status": "disabled"
+      },
+      "secret_scanning_push_protection": {
+        "status": "enabled"
+      },
+      "secret_scanning_validity_checks": {
+        "status": "disabled"
+      }
+    },
+    "squash_merge_commit_message": "COMMIT_MESSAGES",
+    "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
+    "visibility": "public",
+    "web_commit_signoff_required": true
+  },
+  "rulesets": [
+    {
+      "bypass_actors": [],
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": [
+            "~ALL"
+          ]
+        }
+      },
+      "enforcement": "active",
+      "name": "all-branches",
+      "rules": [
+        {
+          "type": "required_signatures"
+        }
+      ],
+      "target": "branch"
+    },
+    {
+      "bypass_actors": [
+        {
+          "actor_id": 6205763,
+          "actor_type": "Integration",
+          "bypass_mode": "exempt"
+        }
+      ],
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": [
+            "~ALL"
+          ]
+        }
+      },
+      "enforcement": "active",
+      "name": "all-tags",
+      "rules": [
+        {
+          "type": "deletion"
+        },
+        {
+          "type": "creation"
+        },
+        {
+          "type": "update"
+        }
+      ],
+      "target": "tag"
+    },
+    {
+      "bypass_actors": [],
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": [
+            "~DEFAULT_BRANCH"
+          ]
+        }
+      },
+      "enforcement": "active",
+      "name": "main-branch",
+      "rules": [
+        {
+          "type": "deletion"
+        },
+        {
+          "type": "non_fast_forward"
+        },
+        {
+          "type": "required_linear_history"
+        },
+        {
+          "type": "required_signatures"
+        },
+        {
+          "parameters": {
+            "allowed_merge_methods": [
+              "squash"
+            ],
+            "dismiss_stale_reviews_on_push": false,
+            "require_code_owner_review": false,
+            "require_extra_approval_for_unattributed_changes": false,
+            "require_last_push_approval": false,
+            "required_approving_review_count": 0,
+            "required_review_thread_resolution": true,
+            "required_reviewers": []
+          },
+          "type": "pull_request"
+        },
+        {
+          "parameters": {
+            "do_not_enforce_on_create": false,
+            "required_status_checks": [
+              {
+                "context": "Gate",
+                "integration_id": 15368
+              },
+              {
+                "context": "GitGuardian Security Checks",
+                "integration_id": 46505
+              }
+            ],
+            "strict_required_status_checks_policy": true
+          },
+          "type": "required_status_checks"
+        }
+      ],
+      "target": "branch"
+    },
+    {
+      "bypass_actors": [
+        {
+          "actor_id": 5867230,
+          "actor_type": "Integration",
+          "bypass_mode": "exempt"
+        },
+        {
+          "actor_id": 6191965,
+          "actor_type": "Integration",
+          "bypass_mode": "exempt"
+        }
+      ],
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": [
+            "~DEFAULT_BRANCH"
+          ]
+        }
+      },
+      "enforcement": "active",
+      "name": "main-branch-review",
+      "rules": [
+        {
+          "parameters": {
+            "allowed_merge_methods": [
+              "squash"
+            ],
+            "dismiss_stale_reviews_on_push": false,
+            "require_code_owner_review": true,
+            "require_extra_approval_for_unattributed_changes": true,
+            "require_last_push_approval": false,
+            "required_approving_review_count": 0,
+            "required_review_thread_resolution": false,
+            "required_reviewers": []
+          },
+          "type": "pull_request"
+        }
+      ],
+      "target": "branch"
+    },
+    {
+      "bypass_actors": [
+        {
+          "actor_id": 5,
+          "actor_type": "RepositoryRole",
+          "bypass_mode": "always"
+        },
+        {
+          "actor_id": 5867230,
+          "actor_type": "Integration",
+          "bypass_mode": "always"
+        },
+        {
+          "actor_id": 6191965,
+          "actor_type": "Integration",
+          "bypass_mode": "always"
+        }
+      ],
+      "conditions": {
+        "ref_name": {
+          "exclude": [
+            "refs/heads/main",
+            "refs/heads/stable"
+          ],
+          "include": [
+            "~ALL"
+          ]
+        }
+      },
+      "enforcement": "active",
+      "name": "side-branches",
+      "rules": [
+        {
+          "type": "creation"
+        },
+        {
+          "type": "update"
+        }
+      ],
+      "target": "branch"
+    },
+    {
+      "bypass_actors": [],
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": [
+            "refs/heads/stable"
+          ]
+        }
+      },
+      "enforcement": "active",
+      "name": "stable-branch",
+      "rules": [
+        {
+          "type": "deletion"
+        },
+        {
+          "type": "non_fast_forward"
+        },
+        {
+          "type": "required_linear_history"
+        },
+        {
+          "type": "required_signatures"
+        },
+        {
+          "parameters": {
+            "do_not_enforce_on_create": false,
+            "required_status_checks": [
+              {
+                "context": "Gate",
+                "integration_id": 15368
+              },
+              {
+                "context": "monadOS Gate",
+                "integration_id": 15368
+              }
+            ],
+            "strict_required_status_checks_policy": false
+          },
+          "type": "required_status_checks"
+        }
+      ],
+      "target": "branch"
+    },
+    {
+      "bypass_actors": [
+        {
+          "actor_id": 6205763,
+          "actor_type": "Integration",
+          "bypass_mode": "exempt"
+        }
+      ],
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": [
+            "refs/heads/stable"
+          ]
+        }
+      },
+      "enforcement": "active",
+      "name": "stable-branch-release",
+      "rules": [
+        {
+          "type": "creation"
+        },
+        {
+          "type": "update"
+        }
+      ],
+      "target": "branch"
+    }
+  ],
+  "variables": [
+    {
+      "name": "BENCHMARK_APP_CLIENT_ID",
+      "value": "Iv23liHPiiODHZdb58P9"
+    },
+    {
+      "name": "RELEASE_APP_CLIENT_ID",
+      "value": "Iv23liRm4DPo40u2B4AX"
+    },
+    {
+      "name": "RENOVATE_APP_CLIENT_ID",
+      "value": "Iv23liIcIGmztqiqtOwg"
+    },
+    {
+      "name": "RENOVATE_LIVE",
+      "value": "true"
+    },
+    {
+      "name": "SETTINGS_APP_CLIENT_ID",
+      "value": "Iv23lipRKQxonHXHI0yt"
+    }
+  ],
+  "vulnerability_alerts": true
+}

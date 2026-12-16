@@ -36,8 +36,10 @@ git clone git@github.com:andreaaazo/monad.git
 cd monad
 scripts/bootstrap # Installs Task
 task bootstrap    # Installs the pinned tools of every module
-task verify       # Runs everything CI runs on a pull request: it must pass before you start
+task verify       # Runs everything CI runs on a pull request but its title: it must pass before you start
 ```
+
+The title of a pull request is linted on its own: `PR_TITLE='<title>' task lint:title`.
 
 If `task` is not found, [activate mise](https://mise.jdx.dev/getting-started.html)
 in your shell. `task` shows the commands of the folder you are in: the root has
@@ -166,12 +168,28 @@ A change reaches the machines in three steps, each a workflow:
    Benchmarks** once for each benchmark. Its `monadOS Gate` job is green only when all of
    them are, and without it nothing is published.
 3. **monadOS Release** runs on Sunday evening, in a few minutes, and tests nothing
-   again. It takes the last commit of `main` where CI and monadOS are green, publishes
-   the ISO that monadOS tested, and moves the branch `stable` to that commit.
+   again. It takes the last commit of `main` where CI and monadOS are green, checks that
+   monadOS built its ISO, publishes that ISO, and moves the branch `stable` to that
+   commit. It runs again on Monday morning, in case GitHub did not start it on Sunday:
+   then it publishes a commit that turned green since Sunday evening too, and does
+   nothing when `stable` is already on the last green commit.
 
 A monadOS that started always ends. Of the merges that come meanwhile only the last one
 waits for its turn: the changes of the others are in it. So many merges in a row still
 leave a green commit.
+
+When a gate is red on `main`, or on the pull request of a bot, or when a workflow that
+runs on a schedule fails, the **Alert** job of that workflow opens an issue with the
+label `red`, or comments on the one already open. Close it once the workflow is green
+again.
+
+**Settings** compares the settings of the repository on GitHub, which no other file
+holds, with [`.github/settings.json`](.github/settings.json), every morning and after a
+merge that changes that file. Its token only reads, so it leaves out what GitHub shows
+only to a token that writes: the Actions policies, the bypass lists of the rulesets and
+the merge settings; `task settings:check`, logged in as the owner, compares them too.
+After you change a setting on GitHub on purpose, run `task settings` and commit the
+file: until then Settings, or your `task settings:check`, is red.
 
 When monadOS is red, `main` goes on and monadOS Release publishes the last green commit
 before it. If it is not the fault of a change, such as a slow runner, press "Re-run
@@ -182,21 +200,24 @@ The machines update from `stable`. Nobody works on that branch, and Renovate doe
 not update it: only monadOS Release moves it, and GitHub refuses a push from anybody
 else, the owner included.
 
-A benchmark that ends well opens a pull request with its result, without waiting for
-the others, also when one of them is red. Those pull requests, and the ones of Renovate,
-merge by themselves once `Gate` passes.
+A benchmark that ends well, and whose history gets a new entry, opens a pull request
+with it, without waiting for the others, also when one of them is red. Its table is
+always in the summary of its run. Those pull requests, and the ones of Renovate, merge
+by themselves once `Gate` passes.
 
 <!-- map: ci -->
 
 ```mermaid
 flowchart TD
     subgraph ci ["CI: every pull request, after a merge"]
+        ci_alert["Alert"]
         ci_check["Checks<br/>task check"]
-        ci_commits["Commits<br/>task lint:commits"]
+        ci_commits["Commits<br/>task lint:commits<br/>task lint:title"]
         ci_gate["Gate"]
         ci_lock["Lockfiles<br/>task lock:check"]
         ci_test["Test<br/>task test:unit"]
     end
+    ci_gate --> ci_alert
     pr --> ci_check
     pr --> ci_commits
     ci_check --> ci_gate
@@ -212,19 +233,24 @@ flowchart TD
     end
     monados_benchmarks_measure --> monados_benchmarks_propose
 
-    subgraph monados_release ["monadOS Release: Sunday 20:17, by hand"]
+    subgraph monados_release ["monadOS Release: Sunday 20:17, Monday 08:17, by hand"]
+        monados_release_alert["Alert"]
         monados_release_choose["Choose the last green commit"]
         monados_release_publish["Publish the ISO and move stable<br/>task release:publish"]
     end
+    monados_release_choose --> monados_release_alert
+    monados_release_publish --> monados_release_alert
     monados_release_choose --> monados_release_publish
 
     subgraph monados ["monadOS: after a merge of more than monados/benchmarks/results/ and monados/docs/benchmarks/"]
+        monados_alert["Alert"]
         monados_benchmark["Benchmark"]
         monados_gate["monadOS Gate"]
         monados_hosts["VM (hosts)<br/>task test:host"]
         monados_iso["ISO<br/>task test:iso<br/>task release:build"]
         monados_slices["VM (slices)<br/>task test:slice"]
     end
+    monados_gate --> monados_alert
     main --> monados_benchmark
     monados_benchmark -->|"starts"| monados_benchmarks
     monados_benchmark --> monados_gate
@@ -235,9 +261,18 @@ flowchart TD
     main --> monados_iso
     main --> monados_slices
 
-    subgraph renovate ["Renovate: every day 10:41 and 22:41, by hand"]
+    subgraph renovate ["Renovate: every hour at minute 41, by hand"]
+        renovate_alert["Alert"]
         renovate_renovate["Renovate"]
     end
+    renovate_renovate --> renovate_alert
+
+    subgraph settings ["Settings: after a merge that changes .github/settings.json, every day 06:23, by hand"]
+        settings_alert["Alert"]
+        settings_check["Compare<br/>task settings:check:read-only"]
+    end
+    settings_check --> settings_alert
+    main --> settings_check
 
     you(["You"]) --> pr["Pull request"]
     renovate_renovate -->|"new versions"| pr
@@ -247,12 +282,17 @@ flowchart TD
     stable --> machines["Your machines<br/>nh os switch --ask"]
     monados_gate -->|"the last green commit"| monados_release_choose
     monados_benchmarks_propose -->|"new result"| pr
+    ci_alert -->|"when the gate is red"| red[("Issue with the label red")]
+    monados_release_alert -->|"when it fails"| red
+    monados_alert -->|"when the gate is red"| red
+    renovate_alert -->|"when it fails"| red
+    settings_alert -->|"when it fails"| red
 ```
 
 <!-- end of map: ci -->
 
-monadOS Release and Renovate can also be started by hand, from the Actions tab. The
-times are those of Zurich. The tasks of the virtual machines, of the benchmarks and of
+monadOS Release, Renovate and Settings can also be started by hand, from the Actions
+tab. The times are those of Zurich. The tasks of the virtual machines, of the benchmarks and of
 the release are in `monados/`.
 
 Both maps are drawn from the workflows and the Taskfiles. When `task check` says that
@@ -267,14 +307,17 @@ seen only after `git add`.
 
 ## When a Check Fails
 
-Every CI job runs one task, so you can reproduce it locally:
+A CI job that runs a task fails where that task fails, so you can reproduce it
+locally. The jobs that publish, propose a result or update the dependencies hold a key
+that only CI has: their log says what failed. Each job but the gates and the alerts
+has its row, or `task check` fails:
 
 | CI job | Run | Usual fix |
 | --- | --- | --- |
-| Checks | `task check` | `task fmt` for the formatting. `task docs` when `monados/docs/options.md` or a map of this page is not in line. `task annotate` when a license is missing. `git add` when a file is not tracked by Git |
-| Commits | `task lint:commits` | `git commit --amend` for the last commit, `git rebase --interactive origin/main` for an older one, then `git push --force-with-lease`. A wrong title is edited on GitHub |
-| Lockfiles | `task lock:check` | `task lock`, then commit the lockfiles |
-| Test | `task test:unit` | fix the code, or the test when the behaviour changed on purpose |
+| Checks, in the CI workflow | `task check` | `task fmt` for the formatting. `task docs` when `monados/docs/options.md` or a map of this page is not in line. `task annotate` when a license is missing. `git add` when a file is not tracked by Git |
+| Commits, in the CI workflow | `task lint:commits`, and `PR_TITLE='<title>' task lint:title` for the title of the pull request | `git commit --amend` for the last commit, `git rebase --interactive origin/main` for an older one, then `git push --force-with-lease`. A wrong title is edited on GitHub |
+| Lockfiles, in the CI workflow | `task lock:check` | `task lock`, then commit the lockfiles |
+| Test, in the CI workflow | `task test:unit` | fix the code, or the test when the behaviour changed on purpose |
 | VM (slices), in the monadOS workflow | `task test:slice` in `monados/` | the message names the slice and what it lost. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
 | VM (hosts), in the monadOS workflow | `task test:host` in `monados/` | the message names the host and every check that failed. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
 | ISO, in the monadOS workflow | `task test:iso` in `monados/` | the last step in the log says where the installation stopped. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
@@ -283,6 +326,11 @@ Every CI job runs one task, so you can reproduce it locally:
 | Benchmark (disks) / Measure, in the monadOS workflow | `task bench:disks` in `monados/` | the message names what `monados/modules/disks/layout.nix` lost. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
 | Benchmark (memory) / Measure, in the monadOS workflow | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
 | Benchmark (network) / Measure, in the monadOS workflow | `task bench:network` in `monados/` | the message names the setting of `monados/modules/network/` that lost its effect. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
+| Benchmark (…) / Propose the result, in the monadOS workflow | not on the PC: the log of the run | with `continue-on-error`, it should leave monadOS green, which no run has shown yet: the result is only missing from the page of the benchmark. A warning that the pull request is still open: press "Update branch" on it, or wait for the next result |
+| Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in both CI and monadOS: find the red one, press "Re-run failed jobs" or fix it in a new pull request, then start monadOS Release by hand |
+| Publish the ISO and move stable, in the monadOS Release workflow | not on the PC: the log of the run | the message names what failed: the checksum, the attestation of the ISO, the immutable releases, a tag with no release, a release already published where `gh release verify-asset` does not find this ISO, or the move of `stable`. The tag and `verify-asset` fail the same way when GitHub does not answer: start monadOS Release again before you delete anything, since the tag of a deleted release can never be used again. A tag is deleted only with the ruleset `all-tags` set to Disabled, and to Active again after. Once the cause is gone, start it by hand: a release already published with this ISO is kept, and `stable` moves |
+| Compare, in the Settings workflow | `task settings:check`, logged in as the owner: it compares what Settings compares, and what the token of `monad-settings` cannot see | the diff names the setting that changed on GitHub. Changed on purpose: `task settings`, then commit `.github/settings.json`. Otherwise undo it on GitHub. A message that says "the token sees": `monad-settings` can write, so take that permission away on the page of the App. One that says "GitHub did not return": the App cannot read that setting; give it the permission that reads it, never one that writes, and if only a write shows it, it joins what `--read-only` of `scripts/settings` leaves out |
+| Renovate, in the Renovate workflow | not on the PC: the log of the run | the log names the cause. When GitHub refuses the token of `monad-deps`, its key or its installation changed on GitHub, and only the owner can renew them. While it stays red, its issue gets a comment at every run, each hour |
 
 When GitGuardian finds a secret, revoke it first: it is public from the moment
 it is pushed, and deleting it in a new commit does not hide it.
@@ -295,7 +343,7 @@ it is pushed, and deleting it in a new commit does not hide it.
 | `tools/checks/` | formatters and linters of the whole repository | a stricter rule must pass on every existing file |
 | `tools/monad-yamlfmt/` | the YAML formatter, in Go | every change comes with its test |
 | `tools/commits/` | the rules for commit messages | a new module adds its scope here |
-| `tools/maps/` | the maps of this page, drawn from the workflows and the Taskfiles | run `task docs`, and look at the maps on GitHub |
+| `tools/maps/` | the maps of this page, drawn from the workflows and the Taskfiles, and the checks that every list of the benchmarks agrees and that every workflow keeps the rules of CI | run `task docs`, and look at the maps on GitHub |
 | `assets/` | logo and brand book | export from the masters in `source/`, never edit an export |
 
 - **Versions** are pinned, and Renovate updates them. If you change one by

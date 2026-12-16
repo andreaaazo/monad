@@ -1,0 +1,283 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'lead-allowlist: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'lead-allowlist: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_DENIED=2
+readonly EX_USAGE=64
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly LANE='[a-z0-9][a-z0-9-]*'
+readonly AREA='[A-Za-z0-9_.][A-Za-z0-9_./-]*'
+readonly SESSION='[0-9a-f]{8}'
+readonly SKILL='[a-z][a-z-]*'
+# shellcheck disable=SC2016 # The characters are literal: the shell expands them inside double quotes.
+readonly TEXT='[^"$`\\!]*'
+readonly WORKTREES='\.\./\.claude/worktrees'
+readonly MARKER='\(started by /lead-coordina\)'
+
+readonly DECISIONS_PATTERN="^claude_docs/checks --decisions( ${AREA})+\$"
+readonly LANE_READ_PATTERN="^git -C ${WORKTREES}/${LANE} (status --short|diff HEAD)\$"
+readonly LANE_OPEN_PATTERN="^git worktree add ${WORKTREES}/(${LANE}) -b lane/(${LANE}) main\$"
+readonly LANE_DISPATCH_PATTERN="^env -C ${WORKTREES}/${LANE}/monados claude --agent lane --bg -n ${LANE} \"/(${SKILL})( ${TEXT})? ${MARKER}\"\$"
+readonly SESSION_PATTERN="^claude (stop|rm) ${SESSION}\$"
+readonly LANE_REPORTS_PATTERN="^${LANE}/monados/claude_docs/reports(/.*)?\$"
+
+# shellcheck disable=SC2016 # The command is matched as text, never run here.
+readonly MONITOR_COMMAND='last=; while true; do now=$(claude agents --json --all | jq --compact-output "map({id, name, state, waitingFor})"); [ "$now" = "$last" ] || printf "%s\n" "$now"; last=$now; sleep 30; done'
+readonly -a EXACT_COMMANDS=(
+  'claude_docs/checks'
+  'claude agents --json --all'
+  'git worktree list'
+  'git status --short'
+  'git status --short --branch -- .claude/agents/lead.md .claude/hooks .claude/settings.json .claude/skills/lead-coordina'
+  "${MONITOR_COMMAND}"
+)
+
+readonly TEXT_FILTER='def text: strings | select(test("[[:cntrl:]]") | not);'
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help]
+
+The PreToolUse hook of the agent lead, the coordinator of monados. It reads the
+input of one call of Bash, Read, Grep or Glob as JSON on stdin (a command of
+Monitor reaches it as a call of Bash), and
+allows it only when it is one of the commands of /lead-coordina or a read of
+the coordinator's sources: claude_docs/, CLAUDE.md, the reports of a lane, and
+the outputs Claude Code saved for this session. Everything else is denied,
+input it cannot read included.
+
+It runs from the frontmatter of .claude/agents/lead.md, with CLAUDE_PROJECT_DIR
+set by Claude Code to monados/ of the checkout, and onFailure set to block, so
+an error of its own blocks the call too.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status: 0 allows the call; 2 denies it, with the reason on stderr; 64 or
+higher on an error of its own.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        usage_error "unexpected argument: ${1}"
+        ;;
+    esac
+  done
+}
+
+deny() {
+  printf '%s: denied: %s. The coordinator runs only the commands of /lead-coordina and reads only its sources: dispatch the skill that owns this, by the routing table of /lead-coordina.\n' \
+    "${PROGRAM_NAME}" "${1}" >&2
+  exit "${EX_DENIED}"
+}
+
+field() {
+  local value status=0
+
+  value=$("${JQ_BIN}" --exit-status --raw-output "${TEXT_FILTER} ${1} | text" <<<"${input}") \
+    || status=$?
+  ((status == 0)) || return 0
+  printf '%s' "${value}"
+}
+
+refusal_of_dispatch() {
+  local -r command=${1}
+  local -r skill=${2}
+
+  [[ ${skill} == lead-coordina || ! -f ${project_dir}/.claude/skills/${skill}/SKILL.md ]] \
+    || return 0
+  printf 'the command %s, which dispatches no skill of a lane' "${command}"
+}
+
+refusal_of_command() {
+  local command exact
+
+  command=$(field '.tool_input.command')
+  if [[ -z ${command} ]]; then
+    printf 'a command that is not one line of text'
+    return 0
+  fi
+  for exact in "${EXACT_COMMANDS[@]}"; do
+    [[ ${command} != "${exact}" ]] || return 0
+  done
+  [[ ! ${command} =~ ${DECISIONS_PATTERN} ]] || return 0
+  [[ ! ${command} =~ ${LANE_READ_PATTERN} ]] || return 0
+  [[ ! ${command} =~ ${SESSION_PATTERN} ]] || return 0
+  if [[ ${command} =~ ${LANE_OPEN_PATTERN} && ${BASH_REMATCH[1]} == "${BASH_REMATCH[2]}" ]]; then
+    return 0
+  fi
+  if [[ ${command} =~ ${LANE_DISPATCH_PATTERN} ]]; then
+    refusal_of_dispatch "${command}" "${BASH_REMATCH[1]}"
+    return 0
+  fi
+  printf 'the command %s' "${command}"
+}
+
+resolved() {
+  local -r path=${1}
+  local base
+
+  if [[ ${path} == /* ]]; then
+    "${REALPATH_BIN}" --canonicalize-missing -- "${path}"
+    return 0
+  fi
+  base=$(field '.cwd')
+  [[ -n ${base} ]] || base=${project_dir}
+  "${REALPATH_BIN}" --canonicalize-missing -- "${base}/${path}"
+}
+
+refusal_of_path() {
+  local -r what=${1}
+  local path transcript results rest
+
+  path=$(resolved "${2}")
+  [[ ${path} != "${project_dir}/CLAUDE.md" ]] || return 0
+  [[ ${path} != "${project_dir}/claude_docs" && ${path} != "${project_dir}/claude_docs/"* ]] \
+    || return 0
+  rest=${path#"${project_dir%/*}/.claude/worktrees/"}
+  if [[ ${rest} != "${path}" && ${rest} =~ ${LANE_REPORTS_PATTERN} ]]; then
+    return 0
+  fi
+  transcript=$(field '.transcript_path')
+  if [[ ${transcript} == /*.jsonl ]]; then
+    results=$("${REALPATH_BIN}" --canonicalize-missing -- "${transcript%.jsonl}/tool-results")
+    [[ ${path} != "${results}/"* ]] || return 0
+  fi
+  printf '%s of %s' "${what}" "${path}"
+}
+
+refusal_of_read() {
+  local path
+
+  path=$(field '.tool_input.file_path')
+  if [[ -z ${path} ]]; then
+    printf 'a read with no path'
+    return 0
+  fi
+  refusal_of_path 'a read' "${path}"
+}
+
+refusal_of_search() {
+  local -r tool=${1}
+  local path pattern
+
+  path=$(field '.tool_input.path')
+  if [[ -z ${path} ]]; then
+    printf 'a search of %s with no path, so of the whole checkout' "${tool}"
+    return 0
+  fi
+  if [[ ${tool} == Glob ]]; then
+    pattern=$(field '.tool_input.pattern')
+    if [[ -z ${pattern} || ${pattern} == /* || ${pattern} == '~'* || ${pattern} == *..* ]]; then
+      printf 'the pattern %s, which is empty or leaves its path' "${pattern}"
+      return 0
+    fi
+  fi
+  refusal_of_path "a search of ${tool}" "${path}"
+}
+
+refusal() {
+  local tool
+
+  tool=$(field '.tool_name')
+  case ${tool} in
+    Bash) refusal_of_command ;;
+    Read) refusal_of_read ;;
+    Grep | Glob) refusal_of_search "${tool}" ;;
+    '') printf 'a hook input that is not the JSON of one tool call' ;;
+    *) printf 'the tool %s, which this hook does not check' "${tool}" ;;
+  esac
+}
+
+main() {
+  parse_arguments "$@"
+
+  JQ_BIN=$(type -P jq) \
+    || die "${EX_UNAVAILABLE}" 'jq executable not found in PATH: the root mise.toml pins it'
+  REALPATH_BIN=$(type -P realpath) \
+    || die "${EX_UNAVAILABLE}" 'realpath executable not found in PATH'
+  CAT_BIN=$(type -P cat) \
+    || die "${EX_UNAVAILABLE}" 'cat executable not found in PATH'
+  readonly JQ_BIN REALPATH_BIN CAT_BIN
+
+  [[ -n ${CLAUDE_PROJECT_DIR:-} ]] \
+    || die "${EX_USAGE}" 'CLAUDE_PROJECT_DIR is not set: Claude Code sets it for a hook'
+  project_dir=$("${REALPATH_BIN}" --canonicalize-missing -- "${CLAUDE_PROJECT_DIR}")
+  readonly project_dir
+
+  input=$("${CAT_BIN}")
+  readonly input
+
+  local reason
+  reason=$(refusal)
+  [[ -z ${reason} ]] || deny "${reason}"
+}
+
+main "$@"

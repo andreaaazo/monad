@@ -9,6 +9,33 @@ defaults:
   run:
     shell: bash
 jobs:
+  alert:
+    cache-mode: none
+    if: >-
+      ${{ failure() && !cancelled() }}
+    name: Alert
+    needs:
+      - gate
+    permissions:
+      contents: read
+      issues: write  # zizmor: ignore[undocumented-permissions] # Opens or comments the issue that says the gate is red.
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned tools of the root
+        uses: ./.github/actions/setup
+        with:
+          modules: false
+          nix: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        name: >-
+          Open an issue that says the gate is red, or comment on the open one
+        run: scripts/ci/alert
+    timeout-minutes: 10
   benchmark:
     name: Benchmark
     secrets:
@@ -54,29 +81,39 @@ jobs:
         with:
           kvm: true
       - name: Install every host in a virtual machine and use it
-        run: |
-          sudo prlimit --pid "$$" --nofile=524288
-          task test:host
+        run: ../scripts/ci/raise-open-files 524288 -- task test:host
         working-directory: monados
     timeout-minutes: 60
   iso:
+    cache-mode: none
     name: ISO
+    permissions:
+      attestations: write  # zizmor: ignore[undocumented-permissions] # Stores the attestation that monadOS built the ISO.
+      contents: read
+      id-token: write  # zizmor: ignore[undocumented-permissions] # Signs the attestation with the identity of the workflow.
     runs-on: ubuntu-26.04
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up the pinned tools and nix
+      - name: Set up the pinned tools of the root and nix
         uses: ./.github/actions/setup
         with:
           kvm: true
+          modules: false
       - name: Install a host from the ISO in a virtual machine
         run: task test:iso
         working-directory: monados
-      - name: Build the files of the release
-        run: task release:build -- "${RUNNER_TEMP}/iso"
+      - name: >-
+          Build the files of the release, and show the size of the ISO in the summary
+        run: >-
+          task release:build -- "${RUNNER_TEMP}/iso" | tee -a "${GITHUB_STEP_SUMMARY}"
         working-directory: monados
+      - name: Attest that monadOS built the ISO from this commit
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/iso/*.iso
       - name: Keep the ISO for the release
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:

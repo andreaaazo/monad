@@ -35,7 +35,9 @@ readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
 
-from_stdin=false
+title=''
+title_given=false
+number=''
 target_dir=''
 
 on_error() {
@@ -52,15 +54,19 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [--stdin] DIRECTORY
+Usage: ${PROGRAM_NAME} [-h | --help] [--title TITLE [--number NUMBER]] DIRECTORY
 
 Lint the message of every commit in the history of the project in
 DIRECTORY with commitlint. Warnings count as failures, and a shallow clone
 is refused.
 
 Options:
-  --stdin     Lint one message read from standard input instead.
-  -h, --help  Show this help and exit.
+  --title TITLE    Lint TITLE, the title of a pull request, instead, as the
+                   header of its squash commit: no message is ignored.
+  --number NUMBER  With --title, lint "TITLE (#NUMBER)" too, the header that
+                   GitHub writes when it squashes pull request NUMBER. An
+                   empty NUMBER lints the title alone.
+  -h, --help       Show this help and exit.
 
 Exit status: 0 when every message is valid, 2 on warnings only, 3 on an
 error.
@@ -91,9 +97,17 @@ parse_arguments() {
         exit 0
         ;;
 
-      --stdin)
-        from_stdin=true
-        shift
+      --title)
+        (($# > 1)) || usage_error 'missing value for: --title'
+        title=${2}
+        title_given=true
+        shift 2
+        ;;
+
+      --number)
+        (($# > 1)) || usage_error 'missing value for: --number'
+        number=${2}
+        shift 2
         ;;
 
       --)
@@ -128,8 +142,14 @@ validate_arguments() {
   [[ -d ${target_dir} && -r ${target_dir} && -x ${target_dir} ]] \
     || die "${EX_NOINPUT}" "readable directory not found: ${target_dir}"
 
-  if [[ ${from_stdin} == true && -t 0 ]]; then
-    die "${EX_USAGE}" '--stdin needs a message on standard input, not a terminal'
+  if [[ ${title_given} == true ]]; then
+    [[ -n ${title} ]] || usage_error 'the title is empty'
+  elif [[ -n ${number} ]]; then
+    usage_error '--number needs --title'
+  fi
+
+  if [[ -n ${number} && ! ${number} =~ ^[1-9][0-9]*$ ]]; then
+    usage_error "not the number of a pull request: ${number}"
   fi
 }
 
@@ -159,10 +179,27 @@ require_complete_history() {
   fi
 }
 
+lint_title() {
+  local -r header=${1}
+
+  local status=0
+  printf '%s\n' "${header}" \
+    | MONAD_LINT_PR_TITLE=1 "${mise_bin}" -C "${script_dir}" exec -- "${commitlint_bin}" \
+      --config "${config_file}" \
+      --cwd "${project_dir}" \
+      --strict \
+    || status=$?
+  readonly status
+
+  if ((status != 0)); then
+    exit "${status}"
+  fi
+}
+
 main() {
   parse_arguments "$@"
   validate_arguments
-  readonly from_stdin target_dir
+  readonly title title_given number target_dir
 
   local source_path script_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
@@ -194,18 +231,21 @@ main() {
   "${mise_bin}" -C "${script_dir}" which node >/dev/null \
     || die "${EX_UNAVAILABLE}" "Node.js is not pinned or not installed for: ${script_dir}"
 
-  local -a input_flags=()
-  if [[ ${from_stdin} == false ]]; then
-    require_complete_history "${project_dir}"
-    input_flags=(--to HEAD)
+  if [[ ${title_given} == true ]]; then
+    lint_title "${title}"
+    if [[ -n ${number} ]]; then
+      lint_title "${title} (#${number})"
+    fi
+    exit 0
   fi
-  readonly input_flags
+
+  require_complete_history "${project_dir}"
 
   exec "${mise_bin}" -C "${script_dir}" exec -- "${commitlint_bin}" \
     --config "${config_file}" \
     --cwd "${project_dir}" \
     --strict \
-    "${input_flags[@]}"
+    --to HEAD
 }
 
 main "$@"
