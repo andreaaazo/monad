@@ -8,12 +8,12 @@ A card that never sleeps makes the next sound wait 0 ms.
 | Measure | NixOS default | `saving` | `fast` |
 | --- | --- | --- | --- |
 | Sound server ready at the login | no | yes | yes |
-| Wait for the card after a silence, median | 53 ms | 54 ms | 0.00 ms |
+| Wait for the card after a silence, median | 60 ms | 62 ms | 0.00 ms |
 | Wakeups of the processor in silence | 0.00 per second | 0.00 per second | 23 per second |
-| Wait for a busy processor, mean | 55 µs | 0.88 µs | 1.12 µs |
+| Wait for a busy processor, mean | 51 µs | 0.66 µs | 0.12 µs |
 
 Samples: 1 login, 10 sounds, 30 s of silence, 30 s with 16 busy programs.
-Versions: Linux 6.18.67, NixOS 27.05.20261213.39b5f66, PipeWire 1.6.12, WirePlumber 0.5.21.
+Versions: Linux 6.18.68, NixOS 27.05.20261215.0e38b80, PipeWire 1.6.12, WirePlumber 0.5.21.
 
 ## History
 
