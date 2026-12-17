@@ -170,8 +170,8 @@ A change reaches the machines in three steps, each a workflow:
 3. **monadOS Release** runs on Sunday evening, in a few minutes, and tests nothing
    again. It takes the last commit of `main` where CI and monadOS are green, checks that
    monadOS built its ISO, publishes that ISO, and moves the branch `stable` to that
-   commit. It runs again on Monday morning, in case GitHub did not start it on Sunday:
-   then it publishes a commit that turned green since Sunday evening too, and does
+   commit. It runs again on Monday morning, in case GitHub did not start it on Sunday;
+   that run also publishes a commit that turned green since Sunday evening, and does
    nothing when `stable` is already on the last green commit.
 
 A monadOS that started always ends. Of the merges that come meanwhile only the last one

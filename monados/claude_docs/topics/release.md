@@ -190,10 +190,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (`--generate-notes`), below our text on how to check and use the ISO, which gives the
   size of the USB stick it needs, and `gh attestation verify` with the flags and the
   commit that `release:publish` passes, from the one list the script keeps for both, so
-  an ISO attested on another ref or commit fails for the user too. `.github/release.yml` leaves out the pull requests of
-  `monad-bench[bot]`, and groups those with the label `dependencies`, which Renovate
-  sets, under "Dependencies" (ADR 0071). The first release listed about 50 pull
-  requests, every update among them.
+  an ISO attested on another ref or commit fails for the user too.
+  `.github/release.yml` leaves out the pull requests of `monad-bench[bot]`, and groups
+  those with the label `dependencies`, which Renovate sets, under "Dependencies"
+  (ADR 0071). The first release listed about 50 pull requests, every update among them.
 - Two signatures, and no key to keep. GitHub signs an immutable release by itself: the
   tag, the commit and the files, which nobody can change afterwards;
   `gh release verify-asset` checks it. Read on the release of 14 December, it names no

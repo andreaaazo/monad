@@ -30,10 +30,17 @@ How a red workflow reaches the owner. A part of `claude_docs/topics/ci.md`.
   runs the workflow of its merge commit, "in the context of the merge commit"
   (`events-that-trigger-workflows.md` of `github/docs` at `dc428f9a2c66`, the event
   `pull_request_target`), so in CI the job `alert`, as the pull request defines it, and
-  the actions it pins run with that token. It checks out `main` first, so the scripts of
-  the pull request stay out of it: the setup action and the root `scripts/ci/alert` are
-  those of `main`. Only the pull requests of a bot reach it, which change pins or the
-  files of the benchmarks.
+  the actions it pins run with that token. It checks out `main` first, so a pull request
+  that leaves the job as it is runs none of its own scripts with the token: the setup
+  action and the root `scripts/ci/alert` are those of `main`. That checkout, and the
+  `if` that runs the job on a pull request only for a bot, bound no one else: both are
+  part of the file that the pull request can change. Two things bound who reaches the
+  token. A pull request from a fork gets no write token, whatever the job asks
+  ("typically you can't grant write access", `forked-write-permission.md` of
+  `github/docs` at `dc428f9a2c66`; its exception is for the forks of a private
+  repository, and this one is public in `.github/settings.json`). And only the owner,
+  `monad-deps` and `monad-bench` write a branch other than `main` and `stable`, by the
+  ruleset `side-branches` (ADR 0105).
 - In CI a push runs in a concurrency group of its own commit, so two red pushes would run
   their alerts at once, and the root `scripts/ci/alert` lists the open issues before it
   opens one, with no lock: two issues for one red. So the job `alert` of `ci.yml` has a
@@ -44,7 +51,10 @@ How a red workflow reaches the owner. A part of `claude_docs/topics/ci.md`.
   propose a benchmark do. actionlint 1.7.12 does not know `queue` yet, so its
   configuration leaves the key out for `ci.yml` too. The other workflows run one at a
   time already, by the group of the whole workflow. `tools/maps` fails when that group
-  is gone, cancels, does not queue, or names `github.sha`.
+  is gone, cancels, does not queue, or is anything but
+  `${{ github.workflow }}-alert-${{ github.ref }}`, the workflow and the ref that the
+  title of the issue names: a group that also named `github.run_id` would be new at
+  each run, and serialize nothing.
 - The gate of each workflow needs every job of it but `alert`, which needs the gate; a
   workflow without a gate has its `alert` need every other job. `tools/maps` checks both
   (ADR 0101).
