@@ -57,7 +57,8 @@ Usage: ${PROGRAM_NAME} [-h | --help] FOLDER
 
 Build the installer ISO and write the files of its release in FOLDER, which
 must not exist: the ISO, named after the date and the commit it holds, and
-SHA256SUMS, its checksum.
+SHA256SUMS, its checksum. Then print its size, and how far it is from the
+limit of GitHub for a file of a release.
 
 Options:
   -h, --help  Show this help and exit.
@@ -148,7 +149,12 @@ main() {
     sha256sum -- "${file}" >SHA256SUMS
   )
 
-  printf '%s\n' "${folder}/${file}"
+  local -r mebibyte=$((1024 * 1024))
+  local -r used=$(((size + mebibyte - 1) / mebibyte))
+  local -r limit=$((RELEASE_FILE_LIMIT / mebibyte))
+
+  printf '%s has %d MiB: %d MiB under the %d MiB that GitHub allows for a file of a release.\n' \
+    "${file}" "${used}" "$((limit - used))" "${limit}"
 }
 
 main "$@"

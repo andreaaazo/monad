@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'renovate-constraints: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'renovate-constraints: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_DATAERR=65
+readonly EX_SOFTWARE=70
+
+readonly PROGRAM_NAME=${0##*/}
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help]
+
+Print the constraints of Renovate, as the output of a step of GitHub Actions:
+
+  constraints={"mise":"<version>"}
+
+<version> is the mise that install-mise installs in CI, so the postUpgradeTasks
+of Renovate lock the tools with the same mise as CI.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is 65 when install-mise gives no version.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  if (($# == 0)); then
+    return
+  fi
+
+  case ${1} in
+    -h | --help)
+      usage
+      exit 0
+      ;;
+
+    *)
+      usage_error "unexpected argument: ${1}"
+      ;;
+  esac
+}
+
+main() {
+  parse_arguments "$@"
+
+  local source_path script_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  readonly script_dir
+
+  local version
+  version=$("${script_dir}/install-mise" --print-version)
+  readonly version
+
+  [[ ${version} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] \
+    || die "${EX_DATAERR}" "not a version of mise: '${version}', from: ${script_dir}/install-mise"
+
+  printf 'constraints={"mise":"%s"}\n' "${version}"
+}
+
+main "$@"

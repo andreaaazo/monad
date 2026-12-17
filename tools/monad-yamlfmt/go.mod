@@ -4,7 +4,7 @@
 
 module github.com/andreaaazo/monad/tools/monad-yamlfmt
 
-go 1.27.4
+go 1.27
 
 require github.com/google/yamlfmt v0.21.0
 

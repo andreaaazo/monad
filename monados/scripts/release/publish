@@ -36,6 +36,8 @@ readonly EX_CONFIG=78
 readonly PROGRAM_NAME=${0##*/}
 
 readonly CHANNEL=stable
+readonly BUILDER=.github/workflows/monados.yml
+readonly BUILT_ON=refs/heads/main
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
@@ -58,36 +60,50 @@ usage() {
 Usage: ${PROGRAM_NAME} [-h | --help] FOLDER
 
 Publish the files that release/build wrote in FOLDER as a release of GitHub, on
-the commit checked out here, and print its address. GitHub signs the release by
-itself when the repository has immutable releases, and lists what changed since
-the last one. A commit that is already published is left as it is.
+the commit checked out here, and print its address. First it checks the
+attestation of the ISO: that ${BUILDER} built it from this commit, on
+${BUILT_ON}. GitHub signs the release by itself when the repository has
+immutable releases, and lists what changed since the last one. A commit that is
+already published is left as it is, once gh release verify-asset shows that its
+release holds this ISO.
 
 Then move the branch ${CHANNEL} to that commit: the machines update from it. It only
 goes forward, so an older commit is refused.
 
-It needs GH_TOKEN, with the permission to write contents, and never uses the
-login that gh saved on the machine: the monadOS Release workflow has one, so a
-release is not published by accident from a PC.
+It needs GH_TOKEN, with the permissions to write contents and to read
+attestations, and never uses the login that gh saved on the machine: the
+monadOS Release workflow has one, so a release is not published by accident
+from a PC.
 
 Options:
   -h, --help  Show this help and exit.
 
-Exit status is 65 when the files do not match their checksum or this commit, 69
-when GitHub does not move ${CHANNEL}, and 78 when GH_TOKEN is missing.
+Exit status is 65 when the files do not match their checksum or this commit,
+the ISO has no attestation of ${BUILDER} for it, the tag has no release, or gh
+release verify-asset does not find this ISO in the release already published
+(both also when GitHub does not answer them), 69 when GitHub does not move
+${CHANNEL}, and 78 when GH_TOKEN is missing.
 EOF
 }
 
 notes() {
   local -r tag=${1}
   local -r repository=${2}
+  local -r mebibytes=${3}
+  shift 3
+  local verify_arguments
+  verify_arguments=$(printf ' %q' "$@")
+  readonly verify_arguments
 
   cat <<EOF
 Installs any host of monados, new or not, without a network.
 
-1. Check the file: \`sha256sum --check SHA256SUMS\` says that it is whole, and
+1. Check the file: \`sha256sum --check SHA256SUMS\` says that it is whole,
    \`gh release verify-asset ${tag} ${tag}.iso --repo ${repository}\` that it is
-   the one of this release, signed by GitHub.
-2. Write it on a USB stick, which is erased:
+   the one of this release, signed by GitHub, and
+   \`gh attestation verify ${tag}.iso${verify_arguments}\`
+   that monadOS built it from the commit of this release.
+2. Write it on a USB stick of ${mebibytes} MiB or more, which is erased:
    \`sudo dd if=${tag}.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=fsync\`.
 3. Start the machine from the stick, with Secure Boot off, and run
    \`installer install <name of the host>\`.
@@ -214,26 +230,44 @@ main() {
   repository=$("${gh}/bin/gh" repo view --json nameWithOwner --jq .nameWithOwner)
   readonly repository
 
+  local -ar attestation_flags=(--repo "${repository}" --signer-workflow "${repository}/${BUILDER}"
+    --source-ref "${BUILT_ON}" --source-digest "${commit}" --deny-self-hosted-runners)
+
+  "${gh}/bin/gh" attestation verify "${release_dir}/${file}" "${attestation_flags[@]}" \
+    || die "${EX_DATAERR}" "${file} has no attestation that ${BUILDER} built it from ${commit} on ${BUILT_ON}"
+
+  local size
+  size=$(stat --format=%s -- "${release_dir}/${file}")
+  readonly size
+  local -r mebibyte=$((1024 * 1024))
+  local -r mebibytes=$(((size + mebibyte - 1) / mebibyte))
+
   local published
-  published=$("${gh}/bin/gh" api --jq '.[].ref' \
+  published=$("${gh}/bin/gh" api --jq ".[].ref | select(. == \"refs/tags/${tag}\")" \
     "repos/${repository}/git/matching-refs/tags/${tag}")
   readonly published
 
   if [[ -n ${published} ]]; then
-    printf '%s is already published: nothing changed since.\n' "${tag}"
+    printf '%s exists already: the release is not made again.\n' "${tag}"
   else
-    notes "${tag}" "${repository}" \
+    notes "${tag}" "${repository}" "${mebibytes}" "${attestation_flags[@]}" \
       | "${gh}/bin/gh" release create --target "${commit}" --title "${tag}" \
         --notes-file - --generate-notes \
         -- "${tag}" "${release_dir}/${file}" "${release_dir}/SHA256SUMS"
   fi
 
   local immutable
-  immutable=$("${gh}/bin/gh" release view --json isImmutable --jq .isImmutable -- "${tag}")
+  immutable=$("${gh}/bin/gh" release view --json isImmutable --jq .isImmutable -- "${tag}") \
+    || die "${EX_DATAERR}" "gh release view finds no release for the tag ${tag}, or GitHub did not answer: start monadOS Release again, and if it fails the same way, delete that tag, made with no release: set the ruleset all-tags to Disabled first, and to Active again after"
   readonly immutable
 
   [[ ${immutable} == true ]] \
     || die "${EX_CONFIG}" "${tag} is published, but not signed: turn on the immutable releases in the settings of ${repository}, and delete it"
+
+  if [[ -n ${published} ]]; then
+    "${gh}/bin/gh" release verify-asset -- "${tag}" "${release_dir}/${file}" \
+      || die "${EX_DATAERR}" "${tag} was published before, and gh release verify-asset does not find in it the ${file} that monadOS attested, or GitHub did not answer: ${CHANNEL} does not move; start monadOS Release again before you delete that release, since the name of its tag can never be used again"
+  fi
 
   move_channel "${gh}/bin/gh" "${repository}" "${commit}"
 }

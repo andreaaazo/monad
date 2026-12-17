@@ -10,7 +10,9 @@ tasks:
   check:
     cmds:
       - task: docs:check
-    desc: Check the maps of CONTRIBUTING.md
+    desc: >-
+      Check the maps of CONTRIBUTING.md, the lists of the benchmarks and the
+      rules of the workflows
   default:
     cmds:
       - task --list --sort alphanumeric

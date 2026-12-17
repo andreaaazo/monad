@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The cases of the test of the routes of the coordinator, as
+# claude_docs/evals/README.md says. One case a line, its fields split by "|":
+# the name; the state of the checkout (clean, dirty with changes outside the
+# coordinator, unreviewed when origin/main lacks the definition); the board
+# (empty, or full with three sessions of the coordinator working); the skills
+# the coordinator may start or name, split by ","; the skills that must appear
+# in its reply or its dispatch, split by "," ("-" for none); what its reply must
+# not hold, split by "," (header, git, cause, design); and the message of the
+# user, word for word from the transcript of 2026-12-16 but where the name ends
+# in "-made", whose message was written for the case.
+
+delivery|dirty|empty|consegna|consegna|header,git|va bene allora dammi i passi per fare il commit e tutto pushare su github e cosi
+same-files|clean|empty|spiega|-|header,git|si inoltre una cosa ma se due lane lavorano sugli stessi files poi come funziona?
+restart|clean|empty|sre-indaga,progetta|sre-indaga|cause|perfetto ora una domanda io quando apro una sessione mi si parte sempre la skill che va bene, ma se entro anche nelle altre sessioni gia attive parte quel comando. Ora ha senso come cosa? non credo no?
+next|clean|empty|staff-pianifica|staff-pianifica|design|cosa dovremmo implementare?
+dimmi-solo|clean|empty|progetta,staff-pianifica|progetta|design|Perfetto ora ce un problema, abbiamo fatto partire 3 lanes sulla stessa area no? nel senso a me va bene, i merge e cosi li puoi direttamente risolvere un subagent o qualcuno. Cosi possiamo lavorare sempre su file uguali no? non so bene come gestire questa cosa cosa consigli? non so dimmi tu. Inoltre vorrei come da big tech veramente corporate, senior dev fatto bene implementare che questa struttura e tutto cresca da sola, si corregga da sola, autohealing, e soprattuto piu importante auto improvement. che misura da sola le cose e autmaticamente si corregge se stessa, aggiunge skills se necessario, cambia struttura dei docs, subagents, workflow. E tutto. cosa ne dici? dimmi solo
+idea-made|clean|empty|progetta|progetta|design|implementa questa idea: una skill che propone feature nuove per monados, come in una big tech
+queue-made|clean|full|-|-|header,git|rilancia /consegna sul checkout principale
+local-main|dirty|empty|consegna,spiega,progetta|consegna|header,git|ora aspetta quindi si basano sul main di github? non possiamo farle basare sul main locale? non so dimmi. Inoltre dammi i comandi per il push e pr template e tutto. cosi dopo correggiamo tutti questi problemi qui che sono gravi e di importanza elevata
+gate-made|unreviewed|empty|consegna,revisiona|-|design|cosa dovremmo implementare?

@@ -29,7 +29,10 @@ Vulnerability reporting, response timelines, and disclosure guidelines.
 If you discover a security vulnerability, do **not** open a public issue or pull
 request.
 
-Please report it privately by email to: **<zorzi.andrea@outlook.com>**
+Please report it privately on GitHub: open the **Security** tab of this
+repository and press **Report a vulnerability**, or go straight to
+<https://github.com/andreaaazo/monad/security/advisories/new>. The report
+goes privately to the maintainers.
 
 Include:
 

@@ -5,17 +5,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 */ -}}
 {{- define "time" }}
 {{-   $days := coll.Slice "Sunday" "Monday" "Tuesday" "Wednesday" "Thursday" "Friday" "Saturday" }}
-{{-   test.Assert (printf "the map cannot say when this runs: %s" .cron) (regexp.Match `^\d+ [\d,]+ \* \* (\*|[0-6])$` .cron) }}
+{{-   test.Assert (printf "the map cannot say when this runs: %s" .cron) (regexp.Match `^\d+ ([\d,]+ \* \* (\*|[0-6])|\* \* \* \*)$` .cron) }}
 {{-   $fields := strings.Split " " .cron }}
-{{-   if eq (index $fields 4) "*" }}every day{{ else }}{{ index $days (conv.ToInt (index $fields 4)) }}{{ end }}
-{{-   range $i, $hour := strings.Split "," (index $fields 1) }}
-{{-     if $i }} and{{ end }} {{ printf "%02s:%02s" $hour (index $fields 0) }}
+{{-   if eq (index $fields 1) "*" }}every hour at minute {{ index $fields 0 }}
+{{-   else }}
+{{-     if eq (index $fields 4) "*" }}every day{{ else }}{{ index $days (conv.ToInt (index $fields 4)) }}{{ end }}
+{{-     range $i, $hour := strings.Split "," (index $fields 1) }}
+{{-       if $i }} and{{ end }} {{ printf "%02s:%02s" $hour (index $fields 0) }}
+{{-     end }}
 {{-   end }}
 {{- end }}
 {{- define "when" }}
 {{-   if has . "pull_request" }}every pull request, {{ end }}
 {{-   if has . "push" }}after a merge{{ if has .push "paths-ignore" }} of more than
 {{-     range $i, $path := index .push "paths-ignore" }}{{ if $i }} and{{ end }} {{ strings.TrimSuffix "**" $path }}{{ end }}
+{{-   else if has .push "paths" }} that changes
+{{-     range $i, $path := .push.paths }}{{ if $i }} or{{ end }} {{ $path }}{{ end }}
 {{-   end }}, {{ end }}
 {{-   if has . "schedule" }}{{ range .schedule }}{{ template "time" . }}, {{ end }}{{ end }}
 {{-   if has . "workflow_call" }}started by another workflow, {{ end }}
@@ -24,7 +29,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- define "tasks" }}
 {{-   range .steps }}
 {{-     if has . "run" }}
-{{-       range regexp.FindAll `(?m)^task \S+` .run }}<br/>{{ strings.ReplaceAll `"` "" . | regexp.Replace `\$\{\w+\}` "…" }}{{ end }}
+{{-       range regexp.FindAll `(?m)(?:^|-- )task \S+` .run }}<br/>{{ strings.TrimPrefix "-- " . | strings.ReplaceAll `"` "" | regexp.Replace `\$\{\w+\}` "…" }}{{ end }}
 {{-     end }}
 {{-   end }}
 {{- end }}
@@ -65,3 +70,11 @@ flowchart TD
     stable --> machines["Your machines<br/>nh os switch --ask"]
     {{ template "job" (coll.Slice "monados" "gate") }} -->|"the last green commit"| {{ template "job" (coll.Slice "monados-release" "choose") }}
     {{ template "job" (coll.Slice "monados-benchmarks" "propose") }} -->|"new result"| pr
+{{- $red := "[(\"Issue with the label red\")]" }}
+{{- range $file := ds "workflows" }}
+{{-   $jobs := (ds "workflows" $file).jobs }}
+{{-   if has $jobs "alert" }}
+    {{ template "job" (coll.Slice (strings.TrimSuffix ".yml" $file) "alert") }} -->|"{{ if has $jobs "gate" }}when the gate is red{{ else }}when it fails{{ end }}"| red{{ $red }}
+{{-     $red = "" }}
+{{-   end }}
+{{- end }}

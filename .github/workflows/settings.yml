@@ -1,0 +1,85 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+cache-mode: none
+concurrency:
+  cancel-in-progress: false
+  group: ${{ github.workflow }}
+defaults:
+  run:
+    shell: bash
+jobs:
+  alert:
+    if: >-
+      ${{ failure() && !cancelled() }}
+    name: Alert
+    needs:
+      - check
+    permissions:
+      contents: read
+      issues: write  # zizmor: ignore[undocumented-permissions] # Opens or comments the issue that says the workflow is red.
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned tools of the root
+        uses: ./.github/actions/setup
+        with:
+          modules: false
+          nix: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        name: >-
+          Open an issue that says the workflow is red, or comment on the open
+          one
+        run: scripts/ci/alert
+    timeout-minutes: 10
+  check:
+    environment:
+      deployment: false
+      name: monad-settings
+    if: >-
+      github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main'
+    name: Compare
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned tools of the root
+        uses: ./.github/actions/setup
+        with:
+          modules: false
+          nix: false
+      - id: app
+        name: Create a token for monad-settings
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0 # zizmor: ignore[github-app] # monad-settings only reads, and v3.4.0 has no input for Rulesets or Variables.
+        with:
+          client-id: ${{ vars.SETTINGS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SETTINGS_APP_PRIVATE_KEY }}
+      - env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        name: >-
+          Compare the settings on GitHub that a token that only reads can see
+          with .github/settings.json
+        run: task settings:check:read-only
+    timeout-minutes: 10
+name: Settings
+"on":
+  push:
+    branches:
+      - main
+    paths:
+      - .github/settings.json
+  schedule:
+    - cron: 23 6 * * *
+      timezone: Europe/Zurich
+  workflow_dispatch: null
+permissions:
+  contents: read
+...

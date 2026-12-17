@@ -10,6 +10,8 @@ jobs:
     env:
       BENCHMARK: ${{ inputs.benchmark }}
     name: Measure
+    outputs:
+      entry: ${{ steps.history.outputs.changed }}
     runs-on: ubuntu-26.04
     steps:
       - name: Check out the repository
@@ -23,6 +25,11 @@ jobs:
       - name: Run the benchmark
         run: task "bench:${BENCHMARK}"
         working-directory: monados
+      - id: history
+        name: Tell whether the history got a new entry
+        run: >-
+          scripts/ci/changed "monados/benchmarks/results/${BENCHMARK}.jsonl"
+          >>"${GITHUB_OUTPUT}"
       - name: Show the result in the summary
         run: >-
           cat "monados/docs/benchmarks/${BENCHMARK}.md"
@@ -38,6 +45,7 @@ jobs:
           retention-days: 1
     timeout-minutes: 90
   propose:
+    cache-mode: none
     concurrency:
       cancel-in-progress: false
       group: benchmarks-propose
@@ -51,17 +59,20 @@ jobs:
     needs: measure
     runs-on: ubuntu-26.04
     steps:
-      - name: Check out the latest main
+      - if: needs.measure.outputs.entry == 'true'
+        name: Check out the latest main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
           ref: main
-      - name: Take the result from the job that measured it
+      - if: needs.measure.outputs.entry == 'true'
+        name: Take the result from the job that measured it
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: ${{ inputs.benchmark }}
           path: monados
       - id: app
+        if: needs.measure.outputs.entry == 'true'
         name: Create a token for monad-bench
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
         with:
@@ -70,6 +81,7 @@ jobs:
           permission-pull-requests: write
           private-key: ${{ secrets.BENCHMARK_APP_PRIVATE_KEY }}
       - id: proposal
+        if: needs.measure.outputs.entry == 'true'
         name: Open or update the pull request  # zizmor: ignore[superfluous-actions] # `gh pr create` makes no signed commit.
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1  # v8.1.3
         with:
@@ -77,9 +89,9 @@ jobs:
             monados/benchmarks/results/${{ inputs.benchmark }}.jsonl
             monados/docs/benchmarks/${{ inputs.benchmark }}.md
           body: >-
-            New result of `task bench:${{ inputs.benchmark }}`, measured on
-            `main`. It merges by itself once CI passes. When it stays behind
-            `main`, press "Update branch".
+            A new entry in the history of `task bench:${{ inputs.benchmark }}`,
+            measured on `main`. It merges by itself once CI passes. When it
+            stays behind `main`, press "Update branch".
           branch: benchmarks/${{ inputs.benchmark }}
           commit-message: >-
             docs(monados): update the ${{ inputs.benchmark }} benchmark
@@ -90,13 +102,11 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           PR_NUMBER: ${{ steps.proposal.outputs.pull-request-number }}
         if: >-
-          ${{ steps.proposal.outputs.pull-request-operation == 'created' ||
-          steps.proposal.outputs.pull-request-operation == 'updated' }}
+          ${{ needs.measure.outputs.entry == 'true' &&
+          contains(fromJSON('["created", "updated"]'),
+          steps.proposal.outputs.pull-request-operation) }}
         name: Merge it once CI passes, and wait until it is merged
-        run: |
-          gh pr merge --auto --squash -- "${PR_NUMBER}"
-          until state=$(gh pr view --json state --jq .state -- "${PR_NUMBER}") && [[ ${state} != OPEN ]] || ((SECONDS > 480)); do sleep 10; gh pr update-branch -- "${PR_NUMBER}" || true; done
-          [[ ${state:-OPEN} != OPEN ]] || echo "::warning::Pull request ${PR_NUMBER} is still open: see why, or wait for the next result"
+        run: scripts/ci/auto-merge "${PR_NUMBER}"
     timeout-minutes: 10
 name: monadOS Benchmarks
 "on":

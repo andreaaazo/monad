@@ -68,14 +68,15 @@ trap 'exit 143' TERM
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
+Usage: ${PROGRAM_NAME} [-h | --help] [--print-version] DIRECTORY
 
 Install mise ${RELEASE_TAG#v} as DIRECTORY/mise on machines that start empty,
 such as CI runners, after checking its pinned sha256. A matching
 DIRECTORY/mise is left as it is.
 
 Options:
-  -h, --help  Show this help and exit.
+  --print-version  Print the version of mise it installs, and exit.
+  -h, --help       Show this help and exit.
 
 Exit status: 0 when mise is installed, 65 when the sha256 does not match,
 69 when the platform is not supported or the download fails, 73 when
@@ -104,6 +105,11 @@ parse_arguments() {
     case ${1} in
       -h | --help)
         usage
+        exit 0
+        ;;
+
+      --print-version)
+        printf '%s\n' "${RELEASE_TAG#v}"
         exit 0
         ;;
 

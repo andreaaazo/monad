@@ -1,0 +1,19 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+changelog:
+  categories:
+    - exclude:
+        labels:
+          - dependencies
+      labels:
+        - "*"
+      title: Changes
+    - labels:
+        - dependencies
+      title: Dependencies
+  exclude:
+    authors:
+      - monad-bench[bot]
+...

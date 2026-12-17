@@ -1,0 +1,1172 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'checks: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'checks: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly CLAUDE_MD_LIMIT=200
+readonly DOC_LIMIT=300
+readonly LICENSE_PATTERN='SPDX-License-Identifier[:] AGPL-3.0-or-later'
+readonly STATUS_PATTERN='^- Status: (Accepted|Superseded by [0-9]{4}|Deprecated)$'
+readonly REGISTER_PATTERN='^\| \[([0-9]{4})\]\(([^)]+)\) \| [^|]+ \| ([^|]+) \|'
+# shellcheck disable=SC2016 # The backticks are literal: the docs quote paths in them.
+readonly NAMED_PATH_PATTERN='(?<!root )`(contracts|core|modules|roles|hosts|installer|flake-modules|docs|benchmarks|scripts|tests|claude_docs|\.claude)/[^`\s<>*]*`'
+# shellcheck disable=SC2016 # The backticks are literal: the docs quote paths in them.
+readonly TOPIC_PATH_PATTERN='(?<!root )`[^`\s<>*]+`'
+readonly SKILL_CODE_PATTERN='(?<![\w/.-])(monados/)?(contracts|core|modules|roles|hosts|installer|flake-modules|docs|benchmarks|scripts|tests|tools)/[^`\s)]*'
+readonly FORGE_PATH_PATTERN='(?<![\w/.-])\.github/[^`\s)]+'
+readonly OPTION_PATTERN='\bmonad\.[a-z][A-Za-z0-9-]*(\.[A-Za-z0-9-]+)*'
+readonly LINE_NUMBER_PATTERN='\blines? [0-9]+'
+# shellcheck disable=SC2016 # The backtick is literal: a placeholder quoted in code is a mention.
+readonly PLACEHOLDER_PATTERN='(?<!["`])\b(TBD|TODO|FIXME)\b(?!["`])'
+readonly SEPARATOR_PATTERN='^\|[[:space:]:|-]+$'
+readonly FIRST_CRITIQUED_REPORT=2026-12-17
+readonly -a CRITIQUED_KINDS=(designs reviews devops security incidents reliability plans)
+readonly FIRST_ARGUED_ADR=89
+readonly -a ARGUED_SECTIONS=(
+  Context
+  Drivers
+  Options
+  Decision
+  Rejected
+  Risks
+  Confirmation
+  Critique
+  Consequences
+)
+readonly CRITIQUE_HEADING='## Independent critique'
+readonly VERDICTS_HEADING='### Verdicts'
+readonly VERDICT_PATTERN='^(Accepted|Rejected|To decide)$'
+readonly LEVEL_PATTERN='^- Level: \K(light|normal|full)\b'
+readonly COUNT_PATTERN='^- Count: '
+readonly NO_FINDING_PATTERN='^- Count: 0 findings\b'
+readonly PRECEDENCE_HEADING='## Precedence'
+readonly -a SKILLS_WITHOUT_PRECEDENCE=(consegna devops-implementa implementa spiega)
+readonly CHECKLIST=.claude/skills/revisiona/checklist.md
+readonly SETTINGS=.claude/settings.json
+readonly SETTINGS_CONTENT='{"agent":"lead"}'
+readonly -a COORDINATION_AGENTS=(lead lane)
+readonly HOOKED_AGENT=.claude/agents/lead.md
+readonly HOOKS_DIR=.claude/hooks
+readonly HOOK=.claude/hooks/lead-allowlist
+readonly COORDINATOR_SKILL=.claude/skills/lead-coordina/SKILL.md
+readonly PROMPT_MARK='@prompt@'
+# shellcheck disable=SC2016 # The variable is literal: Claude Code expands it, not this script.
+readonly -a HOOKS_SHAPE=(
+  'hooks:'
+  '  PreToolUse:'
+  '    - matcher: "Bash|Read|Grep|Glob"'
+  '      hooks:'
+  '        - type: command'
+  '          command: "${CLAUDE_PROJECT_DIR}/.claude/hooks/lead-allowlist"'
+  '          args: []'
+  '          onFailure: block'
+  '    - matcher: "AskUserQuestion"'
+  '      hooks:'
+  '        - type: prompt'
+  '          model: claude-sonnet-5-5'
+  '          timeout: 30'
+  '          continueOnBlock: true'
+  '          prompt: >-'
+  "${PROMPT_MARK}"
+  '  Stop:'
+  '    - hooks:'
+  '        - type: prompt'
+  '          model: claude-sonnet-5-5'
+  '          timeout: 30'
+  '          prompt: >-'
+  "${PROMPT_MARK}"
+)
+readonly -a PROMPT_HOOKS=('on AskUserQuestion' 'on Stop')
+readonly PROMPT_LINE_PATTERN='^(            .*)?$'
+readonly RULES_START=$'\n            1. '
+readonly -a PLACEHOLDERS=(
+  '<lane>=sample'
+  '<name>=sample-progetta'
+  '<skill>=progetta'
+  '<arguments>=the subject'
+  '<id>=0123abcd'
+  '<area>=claude_docs'
+)
+# shellcheck disable=SC2016 # The commands are literal: the hook reads them as text.
+readonly -a HOOK_CASES=(
+  'deny Bash gh api repos/OWNER/REPO/rulesets'
+  'deny Bash cat tools/commits/config/commitlint.config.mjs'
+  'deny Bash git config --get commit.gpgsign'
+  'deny Bash sed -n 1,60p .github/workflows/settings.yml'
+  'deny Bash cd .. && git status --short'
+  'deny Bash cd ../.claude/worktrees/sample/monados && claude --agent lane --bg -n sample-progetta "/progetta the subject (started by /lead-coordina)"'
+  'deny Bash git status --short; gh auth status'
+  'deny Bash claude agents --json --all | sh'
+  'deny Bash git worktree list && rm -rf claude_docs'
+  'deny Bash python3 -c "import os; os.remove(\"CLAUDE.md\")"'
+  'deny Bash claude agents --json --all | python3 -c "import sys"'
+  'deny Bash git -C ../.claude/worktrees/sample diff HEAD -- modules'
+  'deny Bash git worktree add ../.claude/worktrees/sample -b lane/other main'
+  'deny Bash env -C ../.claude/worktrees/sample/monados claude --agent lane --bg -n sample-progetta "/progetta $(gh api user) (started by /lead-coordina)"'
+  'deny Bash env -C ../.claude/worktrees/sample/monados claude --agent lane --bg -n sample-lead "/lead-coordina the subject (started by /lead-coordina)"'
+  'deny Bash env -C ../.claude/worktrees/sample/monados claude --agent lane --bg -n sample-made "/made-up the subject (started by /lead-coordina)"'
+  'deny Bash claude --agent lane --bg -n main-consegna "/consegna the subject (started by /lead-coordina)"'
+  'deny Bash claude --bg -n main-consegna "/consegna the subject (started by /lead-coordina)"'
+  'deny Bash claude_docs/checks --decisions -x'
+  'deny Read @PROJECT@/flake.nix'
+  'deny Read @PROJECT@/modules/audio/default.nix'
+  'deny Read @PROJECT@/claude_docs/../flake.nix'
+  'deny Read @PROJECT@/../.github/workflows/settings.yml'
+  'deny Read @PROJECT@/../tools/commits/config/commitlint.config.mjs'
+  'deny Read @PROJECT@/../.claude/worktrees/sample/monados/modules/audio/default.nix'
+  'deny Read @PROJECT@/../.claude/worktrees/sample/monados/claude_docs/code/modules/audio.md'
+  'deny Read @RESULTS@/../../other/tool-results/output.txt'
+  'deny Grep'
+  'deny Grep @PROJECT@/modules'
+  'deny Glob @PROJECT@/claude_docs ../modules/**'
+  'deny Edit @PROJECT@/claude_docs/skills.md'
+  'deny Write @PROJECT@/claude_docs/skills.md'
+  'allow Bash claude agents --json --all'
+  'allow Bash git worktree list'
+  'allow Bash git status --short'
+  'allow Bash git -C ../.claude/worktrees/sample diff HEAD'
+  'allow Bash git worktree add ../.claude/worktrees/sample -b lane/sample main'
+  'allow Bash env -C ../.claude/worktrees/sample/monados claude --agent lane --bg -n sample-progetta "/progetta the subject (started by /lead-coordina)"'
+  'allow Bash claude_docs/checks --decisions .claude claude_docs'
+  'allow Read @PROJECT@/CLAUDE.md'
+  'allow Read @PROJECT@/claude_docs/skills.md'
+  'allow Read @PROJECT@/../.claude/worktrees/sample/monados/claude_docs/reports/designs/sample.md'
+  'allow Read @RESULTS@/output.txt'
+  'allow Grep @PROJECT@/claude_docs'
+  'allow Glob @PROJECT@/claude_docs **/*.md'
+)
+readonly HALVES_HEADING='## The two halves'
+readonly -a WHOLE_SECTIONS=('The two halves' 'Scale of gravity')
+readonly -a GENERATED=(
+  ':!flake.lock'
+  ':!mise.lock'
+  ':!docs/options.md'
+  ':!docs/benchmarks/'
+  ':!benchmarks/results/'
+  ':!hosts/*/facter.json'
+)
+
+mode=checks
+areas=()
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] [--open-points | --decisions AREA...]
+
+Check claude_docs/ and monados/CLAUDE.md, as claude_docs/README.md says under
+"Checks": the limits of lines, the SPDX header, the register against the ADRs,
+the slices against their docs, the paths the docs name, the skills and agents
+free of the facts of the code, the one setting of Claude Code, the three hooks
+of the coordinator, the same rules in its two prompts, and its allowlist on a
+fixed table, the precedence of the skills, the two halves of the checklist, the shape of each argued ADR,
+the level and the verdicts of each critique, and the docs behind their code.
+It prints nothing when all is in line; each line it prints is a fault to fix.
+It reads only, from anywhere in the repo.
+
+Options:
+  --open-points       List the first line of every open point, with its doc.
+  --decisions AREA... List the ADRs in force of each AREA, as the register
+                      names it (modules/disks, ci).
+  -h, --help          Show this help and exit.
+
+Exit status: 0 when all is in line, 1 when a fault was printed, 64 or higher
+on an error of its own.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --open-points)
+        mode=open-points
+        shift
+        ;;
+
+      --decisions)
+        mode=decisions
+        shift
+        (($# > 0)) || usage_error '--decisions needs at least one AREA'
+        areas=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        usage_error "unexpected argument: ${1}"
+        ;;
+    esac
+  done
+  readonly mode areas
+}
+
+search() {
+  local status=0
+
+  "${GREP_BIN}" "$@" || status=$?
+  ((status <= 1)) || die "${EX_SOFTWARE}" "grep failed with status ${status}: $*"
+}
+
+matches() {
+  local status=0
+
+  "${GREP_BIN}" --quiet "$@" || status=$?
+  case ${status} in
+    0) printf 'yes' ;;
+    1) printf 'no' ;;
+    *) die "${EX_SOFTWARE}" "grep failed with status ${status}: $*" ;;
+  esac
+}
+
+files_of() {
+  local -n result=${1}
+  shift
+
+  # shellcheck disable=SC2034,SC2312 # A nameref the caller reads; the status is checked by `wait "$!"`.
+  mapfile -d '' -t result < <("${FIND_BIN}" "$@" -print0)
+  wait "$!" || die "${EX_SOFTWARE}" "cannot list the files of: $*"
+}
+
+sorted() {
+  (($# > 0)) || return 0
+  printf '%s\n' "$@" | "${SORT_BIN}"
+}
+
+lines_of() {
+  local -a lines
+
+  mapfile -t lines <"${1}"
+  printf '%d' "${#lines[@]}"
+}
+
+check_limits() {
+  local count doc
+  local -a docs
+
+  count=$(lines_of CLAUDE.md)
+  ((count <= CLAUDE_MD_LIMIT)) \
+    || printf 'CLAUDE.md: %d lines, over %d\n' "${count}" "${CLAUDE_MD_LIMIT}"
+
+  files_of docs claude_docs -path claude_docs/reports -prune -o -type f -name '*.md'
+  for doc in "${docs[@]}"; do
+    count=$(lines_of "${doc}")
+    ((count <= DOC_LIMIT)) \
+      || printf '%s: %d lines, over %d\n' "${doc}" "${count}" "${DOC_LIMIT}"
+  done
+}
+
+check_licenses() {
+  local file found
+  local -a files
+
+  files_of files claude_docs -type f
+  for file in CLAUDE.md "${files[@]}"; do
+    found=$(matches --extended-regexp -- "${LICENSE_PATTERN}" "${file}")
+    [[ ${found} == yes ]] || printf '%s: no SPDX header\n' "${file}"
+  done
+}
+
+check_register() {
+  local -r register=claude_docs/decisions/README.md
+  local line file name area path found number
+  local -a adrs
+  local -A listed=() numbered=()
+
+  while IFS= read -r line; do
+    [[ ${line} =~ ${REGISTER_PATTERN} ]] || continue
+    file=${BASH_REMATCH[2]}
+    area=${BASH_REMATCH[3]}
+    listed[${file}]=1
+    path=claude_docs/decisions/${file}
+    if [[ ! -f ${path} ]]; then
+      printf '%s: a line of the register, with no file\n' "${path}"
+      continue
+    fi
+    found=$(matches --line-regexp --fixed-strings -- "- Area: ${area}" "${path}")
+    [[ ${found} == yes ]] \
+      || printf '%s: its area differs from the register, %s\n' "${path}" "${area}"
+  done <"${register}"
+
+  files_of adrs claude_docs/decisions -maxdepth 1 -type f -name '[0-9][0-9][0-9][0-9]-*.md'
+  for path in "${adrs[@]}"; do
+    name=${path##*/}
+    [[ -v listed[${name}] ]] || printf '%s: no line in the register\n' "${path}"
+    number=${name%%-*}
+    if [[ -v numbered[${number}] ]]; then
+      printf '%s: its number is also the one of %s\n' "${path}" "${numbered[${number}]}"
+    fi
+    numbered[${number}]=${name}
+    found=$(matches --extended-regexp -- "${STATUS_PATTERN}" "${path}")
+    [[ ${found} == yes ]] || printf '%s: no valid status line\n' "${path}"
+    line=$(search --max-count=1 --extended-regexp -- '^- Details: `claude_docs/' "${path}")
+    if [[ -z ${line} ]]; then
+      printf '%s: no Details line\n' "${path}"
+      continue
+    fi
+    found=$(matches --line-regexp --fixed-strings -- '- Status: Accepted' "${path}")
+    [[ ${found} == yes ]] || continue
+    line=${line#*\`}
+    line=${line%%\`*}
+    [[ -e ${line} ]] || printf '%s: its Details names a missing doc, %s\n' "${path}" "${line}"
+  done
+}
+
+check_slices() {
+  local slice line
+  local -a dirs docs
+  local -A slices=() documented=() tabled=()
+
+  files_of dirs modules -mindepth 1 -maxdepth 1 -type d
+  for slice in "${dirs[@]}"; do
+    slices[${slice##*/}]=1
+  done
+
+  files_of docs claude_docs/code/modules -maxdepth 1 -type f -name '*.md'
+  for line in "${docs[@]}"; do
+    slice=${line##*/}
+    documented[${slice%.md}]=1
+  done
+
+  while IFS= read -r line; do
+    if [[ ${line} =~ ^\|\ \`([a-z-]+)/\` ]]; then
+      tabled[${BASH_REMATCH[1]}]=1
+    fi
+  done <claude_docs/code/modules.md
+
+  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+  while IFS= read -r slice; do
+    [[ -v documented[${slice}] ]] || printf 'modules/%s: no doc in claude_docs/code/modules/\n' "${slice}"
+    [[ -v tabled[${slice}] ]] || printf 'modules/%s: no line in claude_docs/code/modules.md\n' "${slice}"
+  done < <(sorted "${!slices[@]}")
+  wait "$!" || die "${EX_SOFTWARE}" 'cannot sort the slices'
+  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+  while IFS= read -r slice; do
+    [[ -v slices[${slice}] ]] || printf 'claude_docs/code/modules/%s.md: no slice\n' "${slice}"
+  done < <(sorted "${!documented[@]}")
+  wait "$!" || die "${EX_SOFTWARE}" 'cannot sort the docs of the slices'
+  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+  while IFS= read -r slice; do
+    [[ -v slices[${slice}] ]] || printf 'claude_docs/code/modules.md: %s has no slice\n' "${slice}"
+  done < <(sorted "${!tabled[@]}")
+  wait "$!" || die "${EX_SOFTWARE}" 'cannot sort the table of the slices'
+}
+
+check_skills_agnostic() {
+  local file name workflow
+  local -a files hosts workflows titles=()
+
+  files_of files .claude -type f
+  files_of hosts hosts -mindepth 1 -maxdepth 1 -type d
+  files_of workflows ../.github/workflows -maxdepth 1 -type f -name '*.y*ml'
+  for workflow in "${workflows[@]}"; do
+    name=$(search --max-count=1 --only-matching --perl-regexp -- '^name:\s*\K.+' "${workflow}")
+    name=${name//[\"\']/}
+    [[ ${name} != *' '* ]] || titles+=("${name}")
+  done
+
+  for file in "${files[@]}"; do
+    search --line-number --only-matching --perl-regexp -- "${SKILL_CODE_PATTERN}" "${file}" \
+      | "${SED_BIN}" --expression="s|^|${file}:|; s|\$| names a path of the code|"
+    search --line-number --only-matching --perl-regexp -- "${FORGE_PATH_PATTERN}" "${file}" \
+      | "${SED_BIN}" --expression="s|^|${file}:|; s|\$| names a path of the forge|"
+    search --line-number --only-matching --perl-regexp -- "${OPTION_PATTERN}" "${file}" \
+      | "${SED_BIN}" --expression="s|^|${file}:|; s|\$| names an option of the code|"
+    search --line-number --only-matching --perl-regexp -- "${LINE_NUMBER_PATTERN}" "${file}" \
+      | "${SED_BIN}" --expression="s|^|${file}:|; s|\$| cites a line number, which moves with the code|"
+    for name in "${hosts[@]}" "${workflows[@]}" "${titles[@]}"; do
+      name=${name##*/}
+      search --line-number --only-matching --word-regexp --fixed-strings -- "${name}" "${file}" \
+        | "${SED_BIN}" --expression="s|^|${file}:|; s|\$| names a host or a workflow|"
+    done
+  done
+}
+
+section_of() {
+  local -r file=${1}
+  local -r heading=${2}
+  local -r marks=${heading%%[!#]*}
+  local line inside=false fenced=false
+
+  while IFS= read -r line; do
+    if [[ ${line} == '```'* ]]; then
+      if [[ ${fenced} == true ]]; then
+        fenced=false
+      else
+        fenced=true
+      fi
+    elif [[ ${fenced} == false && ${line} == "${heading}" ]]; then
+      inside=true
+      continue
+    elif [[ ${fenced} == false && ${line} =~ ^(#+)\  ]] \
+      && ((${#BASH_REMATCH[1]} <= ${#marks})); then
+      inside=false
+    fi
+    if [[ ${inside} == true ]]; then
+      printf '%s\n' "${line}"
+    fi
+  done <"${file}"
+}
+
+cells_of() {
+  local -r line=${2}
+  local -n parsed=${1}
+  local cell escaped
+  local -a raw
+
+  escaped=${line//\\|/$'\x1f'}
+  escaped=${escaped#|}
+  escaped=${escaped%|}
+  IFS='|' read -r -a raw <<<"${escaped}"
+  parsed=()
+  for cell in "${raw[@]}"; do
+    cell=${cell//$'\x1f'/|}
+    cell=${cell#"${cell%%[![:space:]]*}"}
+    cell=${cell%"${cell##*[![:space:]]}"}
+    parsed+=("${cell}")
+  done
+}
+
+data_rows() {
+  local line header=true
+
+  while IFS= read -r line; do
+    [[ ${line} == '|'* ]] || continue
+    [[ ! ${line} =~ ${SEPARATOR_PATTERN} ]] || continue
+    if [[ ${header} == true ]]; then
+      header=false
+      continue
+    fi
+    printf '%s\n' "${line}"
+  done
+}
+
+count_lines() {
+  local line count=0
+
+  while IFS= read -r line; do
+    count=$((count + 1))
+  done
+  printf '%d' "${count}"
+}
+
+critique_report() {
+  local -r body=${1}
+  local path found
+
+  path=$(printf '%s\n' "${body}" \
+    | search --max-count=1 --only-matching --perl-regexp -- 'claude_docs/reports/[^`\s]+\.md')
+  [[ -n ${path} && -f ${path} ]] || return 0
+  found=$(matches --line-regexp --fixed-strings -- "${CRITIQUE_HEADING}" "${path}")
+  [[ ${found} != yes ]] || printf '%s' "${path}"
+}
+
+check_argued_adrs() {
+  local path name number section body rows row found
+  local -a adrs cells risks
+
+  files_of adrs claude_docs/decisions -maxdepth 1 -type f -name '[0-9][0-9][0-9][0-9]-*.md'
+  for path in "${adrs[@]}"; do
+    name=${path##*/}
+    number=$((10#${name%%-*}))
+    ((number >= FIRST_ARGUED_ADR)) || continue
+    for section in "${ARGUED_SECTIONS[@]}"; do
+      body=$(section_of "${path}" "## ${section}")
+      if [[ ${body//[[:space:]]/} == '' ]]; then
+        printf '%s: no section "%s", or an empty one\n' "${path}" "${section}"
+        continue
+      fi
+      found=$(printf '%s\n' "${body}" | matches --perl-regexp -- "${PLACEHOLDER_PATTERN}")
+      [[ ${found} == no ]] \
+        || printf '%s: the section "%s" holds a placeholder\n' "${path}" "${section}"
+    done
+    rows=$(section_of "${path}" '## Options' | data_rows | count_lines)
+    ((rows >= 3)) \
+      || printf '%s: %d options, fewer than the status quo and two real ones\n' "${path}" "${rows}"
+    rows=$(section_of "${path}" '## Rejected' | data_rows | count_lines)
+    ((rows >= 2)) \
+      || printf '%s: %d rejected options, fewer than two\n' "${path}" "${rows}"
+    # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+    mapfile -t risks < <(section_of "${path}" '## Risks' | data_rows)
+    wait "$!" || die "${EX_SOFTWARE}" "cannot read the risks of: ${path}"
+    for row in "${risks[@]}"; do
+      cells_of cells "${row}"
+      [[ -n ${cells[2]:-} ]] \
+        || printf '%s: a risk with no proof of its mitigation: %s\n' "${path}" "${cells[0]:-}"
+    done
+    found=$(matches --line-regexp --fixed-strings -- '- Status: Accepted' "${path}")
+    [[ ${found} == yes ]] || continue
+    body=$(section_of "${path}" '## Critique')
+    [[ ${body} != *'- PENDING'* ]] || continue
+    found=$(critique_report "${body}")
+    [[ -n ${found} ]] \
+      || printf '%s: its critique names no report that holds one, and is not marked PENDING\n' "${path}"
+  done
+}
+
+critique_header_of() {
+  local line inside=true
+
+  section_of "${1}" "${CRITIQUE_HEADING}" | while IFS= read -r line; do
+    [[ ! ${line} =~ ^###\  ]] || inside=false
+    [[ ${inside} == false ]] || printf '%s\n' "${line}"
+  done
+}
+
+check_critiques() {
+  local file name kind date found row header level counts zeros
+  local -a files cells rows
+  local -A critiqued=()
+
+  for kind in "${CRITIQUED_KINDS[@]}"; do
+    critiqued[${kind}]=1
+  done
+
+  files_of files claude_docs/reports -type f -name '*.md'
+  for file in "${files[@]}"; do
+    name=${file##*/}
+    date=${name:0:10}
+    found=$(matches --line-regexp --fixed-strings -- "${CRITIQUE_HEADING}" "${file}")
+    if [[ ${found} == no ]]; then
+      kind=${file#claude_docs/reports/}
+      kind=${kind%%/*}
+      if [[ -v critiqued[${kind}] && ! ${date} < ${FIRST_CRITIQUED_REPORT} ]]; then
+        printf '%s: no section "%s"\n' "${file}" "${CRITIQUE_HEADING#\#\# }"
+      fi
+      continue
+    fi
+    header=$(critique_header_of "${file}")
+    if [[ ! ${date} < ${FIRST_CRITIQUED_REPORT} ]]; then
+      level=$(printf '%s\n' "${header}" \
+        | search --max-count=1 --only-matching --perl-regexp -- "${LEVEL_PATTERN}")
+      [[ -n ${level} ]] \
+        || printf '%s: a critique with no line "- Level: light", "normal" or "full" before its first subsection\n' "${file}"
+      [[ ${level} != light ]] || continue
+    fi
+    counts=$(printf '%s\n' "${header}" | search --count --perl-regexp -- "${COUNT_PATTERN}")
+    zeros=$(printf '%s\n' "${header}" | search --count --perl-regexp -- "${NO_FINDING_PATTERN}")
+    ((counts == 0 || zeros < counts)) || continue
+    # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+    mapfile -t rows < <(section_of "${file}" "${VERDICTS_HEADING}" | data_rows)
+    wait "$!" || die "${EX_SOFTWARE}" "cannot read the critique of: ${file}"
+    ((${#rows[@]} > 0)) \
+      || printf '%s: a critique with no table under "%s"\n' "${file}" "${VERDICTS_HEADING#\#\#\# }"
+    for row in "${rows[@]}"; do
+      cells_of cells "${row}"
+      [[ ${cells[1]:-} =~ ${VERDICT_PATTERN} ]] \
+        || printf '%s: finding %s has no verdict\n' "${file}" "${cells[0]:-}"
+      [[ -n ${cells[2]:-} ]] \
+        || printf '%s: finding %s has no evidence for its verdict\n' "${file}" "${cells[0]:-}"
+    done
+  done
+}
+
+precedence_of() {
+  local line skipping=false
+
+  section_of "${1}" "${PRECEDENCE_HEADING}" | while IFS= read -r line; do
+    if [[ ${line} == '3. '* ]]; then
+      skipping=true
+      continue
+    fi
+    if [[ ${skipping} == true && ${line} == '   '* && ! ${line} =~ ^\ +[0-9]+\.\  ]]; then
+      continue
+    fi
+    skipping=false
+    printf '%s\n' "${line}"
+  done
+}
+
+check_precedence() {
+  local file name body
+  local -i index found best=0
+  local -a files bodies=() holders=()
+  local -A exempt=() index_of=()
+
+  for name in "${SKILLS_WITHOUT_PRECEDENCE[@]}"; do
+    exempt[${name}]=1
+  done
+  files_of files .claude/skills -mindepth 2 -maxdepth 2 -type f -name SKILL.md
+  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+  mapfile -t files < <(sorted "${files[@]}")
+  wait "$!" || die "${EX_SOFTWARE}" 'cannot sort the skills'
+  for file in "${files[@]}"; do
+    name=${file%/SKILL.md}
+    name=${name##*/}
+    body=$(precedence_of "${file}")
+    if [[ -z ${body//[[:space:]]/} ]]; then
+      [[ -v exempt[${name}] ]] \
+        || printf '%s: no section "%s"\n' "${file}" "${PRECEDENCE_HEADING#\#\# }"
+      continue
+    fi
+    [[ ! -v exempt[${name}] ]] \
+      || printf '%s: a section "%s", in a skill that claude_docs/checks lists as without one\n' \
+        "${file}" "${PRECEDENCE_HEADING#\#\# }"
+    found=-1
+    for index in "${!bodies[@]}"; do
+      if [[ ${bodies[index]} == "${body}" ]]; then
+        found=${index}
+        break
+      fi
+    done
+    if ((found < 0)); then
+      found=${#bodies[@]}
+      bodies+=("${body}")
+      holders+=(0)
+    fi
+    holders[found]=$((holders[found] + 1))
+    index_of[${file}]=${found}
+  done
+
+  for index in "${!holders[@]}"; do
+    ((holders[index] <= holders[best])) || best=${index}
+  done
+  for file in "${files[@]}"; do
+    [[ -v index_of[${file}] ]] || continue
+    ((index_of[${file}] == best)) \
+      || printf '%s: its Precedence differs, beyond its third item, from the one %d other skills hold\n' \
+        "${file}" "${holders[best]}"
+  done
+}
+
+check_settings() {
+  local content agent skill
+
+  for agent in "${COORDINATION_AGENTS[@]}"; do
+    [[ -f .claude/agents/${agent}.md ]] \
+      || printf '.claude/agents/%s.md: missing, so claude cannot open it\n' "${agent}"
+  done
+  if [[ -f .claude/agents/lead.md ]]; then
+    skill=$(search --max-count=1 --only-matching --perl-regexp -- '^initialPrompt: /\K\S+' .claude/agents/lead.md)
+    [[ -n ${skill} && -f .claude/skills/${skill}/SKILL.md ]] \
+      || printf '.claude/agents/lead.md: its initialPrompt names no skill of .claude/skills/\n'
+  fi
+  if [[ ! -f ${SETTINGS} ]]; then
+    printf '%s: missing, so claude does not open the coordinator\n' "${SETTINGS}"
+    return
+  fi
+  content=$(<"${SETTINGS}")
+  content=${content//[[:space:]]/}
+  [[ ${content} == "${SETTINGS_CONTENT}" ]] \
+    || printf '%s: must hold the agent lead and nothing else, the one setting of ADR 0099\n' "${SETTINGS}"
+}
+
+# shellcheck disable=SC2016 # The variables are of jq, not of the shell.
+hook_input() {
+  local -r tool=${1}
+  local -r argument=${2}
+  local -r pattern=${3}
+  local -r transcript=${4}
+
+  case ${tool} in
+    Bash)
+      "${jq_bin}" --null-input --compact-output --arg command "${argument}" \
+        --arg transcript "${transcript}" \
+        '{tool_name: "Bash", transcript_path: $transcript, tool_input: {command: $command}}'
+      ;;
+    Read | Edit | Write)
+      "${jq_bin}" --null-input --compact-output --arg tool "${tool}" --arg path "${argument}" \
+        --arg transcript "${transcript}" \
+        '{tool_name: $tool, transcript_path: $transcript, tool_input: {file_path: $path}}'
+      ;;
+    *)
+      "${jq_bin}" --null-input --compact-output --arg tool "${tool}" --arg path "${argument}" \
+        --arg pattern "${pattern}" --arg transcript "${transcript}" \
+        '{tool_name: $tool, transcript_path: $transcript, tool_input: ({pattern: $pattern} + (if $path == "" then {} else {path: $path} end))}'
+      ;;
+  esac
+}
+
+hook_verdict() {
+  local status=0
+
+  CLAUDE_PROJECT_DIR=${PWD} "${HOOK}" <<<"${1}" >/dev/null 2>&1 || status=$?
+  case ${status} in
+    0) printf 'allow' ;;
+    2) printf 'deny' ;;
+    *) printf 'error %d' "${status}" ;;
+  esac
+}
+
+check_hook_table() {
+  local -r transcript=${1}
+  local entry expected tool argument pattern input verdict
+
+  for entry in "${HOOK_CASES[@]}"; do
+    expected=${entry%% *}
+    entry=${entry#* }
+    tool=${entry%% *}
+    argument=
+    [[ ${entry} != *' '* ]] || argument=${entry#* }
+    pattern=x
+    if [[ ${tool} == Glob ]]; then
+      pattern=${argument#* }
+      argument=${argument%% *}
+    fi
+    argument=${argument//@PROJECT@/${PWD}}
+    argument=${argument//@RESULTS@/${transcript%.jsonl}/tool-results}
+    input=$(hook_input "${tool}" "${argument}" "${pattern}" "${transcript}")
+    verdict=$(hook_verdict "${input}")
+    [[ ${verdict} == "${expected}" ]] \
+      || printf '%s: %s %s gives %s, not %s\n' "${HOOK}" "${tool}" "${argument}" "${verdict}" "${expected}"
+  done
+  verdict=$(hook_verdict 'not the JSON of a call')
+  [[ ${verdict} == deny ]] \
+    || printf '%s: an input that is not JSON gives %s, not deny\n' "${HOOK}" "${verdict}"
+}
+
+check_skill_commands() {
+  local -r transcript=${1}
+  local line placeholder input verdict fenced=false
+  local -i commands=0
+
+  while IFS= read -r line; do
+    if [[ ${line} == '```'* ]]; then
+      if [[ ${fenced} == true ]]; then
+        fenced=false
+      elif [[ ${line} == '```bash' ]]; then
+        fenced=true
+      fi
+      continue
+    fi
+    [[ ${fenced} == true ]] || continue
+    commands+=1
+    for placeholder in "${PLACEHOLDERS[@]}"; do
+      line=${line//"${placeholder%%=*}"/${placeholder#*=}}
+    done
+    input=$(hook_input Bash "${line}" x "${transcript}")
+    verdict=$(hook_verdict "${input}")
+    [[ ${verdict} == allow ]] \
+      || printf '%s: its command %s gives %s in %s, not allow\n' \
+        "${COORDINATOR_SKILL}" "${line}" "${verdict}" "${HOOK}"
+  done <"${COORDINATOR_SKILL}"
+  ((commands > 0)) \
+    || printf '%s: no command in a bash fence, so the hook checks none of its commands\n' \
+      "${COORDINATOR_SKILL}"
+}
+
+rules_of() {
+  local -r prompt=${1}
+
+  [[ ${prompt} == *"${RULES_START}"* ]] || return 0
+  printf '1. %s' "${prompt#*"${RULES_START}"}"
+}
+
+check_hooks_block() {
+  local line rules_asked rules_stop state=head
+  local -i index=0 fences=0 slot=0
+  local -a lines prompts=('' '')
+
+  mapfile -t lines <"${HOOKED_AGENT}"
+  for line in "${lines[@]}"; do
+    if [[ ${line} == --- ]]; then
+      fences+=1
+      ((fences < 2)) || break
+      continue
+    fi
+    ((fences == 1)) || continue
+    if [[ ${state} == head ]]; then
+      [[ ${line} == hooks: ]] || continue
+      state=shape
+    fi
+    if [[ ${HOOKS_SHAPE[index]:-} == "${PROMPT_MARK}" ]]; then
+      if [[ ${line} =~ ${PROMPT_LINE_PATTERN} ]]; then
+        prompts[slot]+=${line}$'\n'
+        continue
+      fi
+      slot+=1
+      index+=1
+    fi
+    if ((index >= ${#HOOKS_SHAPE[@]})); then
+      printf '%s: a key after the prompt of its Stop hook: %s\n' "${HOOKED_AGENT}" "${line}"
+      return
+    fi
+    if [[ ${line} != "${HOOKS_SHAPE[index]}" ]]; then
+      printf '%s: its hooks differ from the three of ADR 0103 at: %s\n' "${HOOKED_AGENT}" "${line}"
+      return
+    fi
+    index+=1
+  done
+  if [[ ${state} == head ]]; then
+    printf '%s: no hooks, so nothing holds the coordinator to its commands and its routes (ADR 0103)\n' "${HOOKED_AGENT}"
+    return
+  fi
+  if ((index != ${#HOOKS_SHAPE[@]} - 1)); then
+    printf '%s: its hooks are not whole: an allowlist on Bash, Read, Grep and Glob, a prompt on AskUserQuestion and a prompt on Stop (ADR 0103)\n' "${HOOKED_AGENT}"
+    return
+  fi
+  for slot in 0 1; do
+    # shellcheck disable=SC2016 # The placeholder is literal: Claude Code fills it.
+    [[ ${prompts[slot]} == *'$ARGUMENTS'* ]] \
+      || printf '%s: the prompt of its hook %s holds no $ARGUMENTS, so it judges no input\n' "${HOOKED_AGENT}" "${PROMPT_HOOKS[slot]}"
+  done
+  rules_asked=$(rules_of "${prompts[0]}")
+  rules_stop=$(rules_of "${prompts[1]}")
+  [[ -n ${rules_asked} && ${rules_asked} == "${rules_stop}" ]] \
+    || printf '%s: the rules of its hooks on AskUserQuestion and on Stop differ: the same six, word for word, from "1." to the end (ADR 0103)\n' "${HOOKED_AGENT}"
+}
+
+check_hooks() {
+  local file transcript stdin
+  local -a files
+
+  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+  while IFS= read -r file; do
+    [[ ${file} == "${HOOKED_AGENT}" ]] \
+      || printf '%s: a hook outside %s, against ADR 0103\n' "${file}" "${HOOKED_AGENT}"
+  done < <(search --recursive --files-with-matches --extended-regexp -- '^hooks:' .claude | "${SORT_BIN}")
+  wait "$!" || die "${EX_SOFTWARE}" 'cannot list the files of .claude that hold hooks'
+
+  files=()
+  [[ ! -d ${HOOKS_DIR} ]] || files_of files "${HOOKS_DIR}" -mindepth 1
+  for file in "${files[@]}"; do
+    [[ ${file} == "${HOOK}" ]] \
+      || printf '%s: in %s, which holds the hook of the coordinator alone\n' "${file}" "${HOOKS_DIR}"
+  done
+  check_hooks_block
+  if [[ ! -x ${HOOK} ]]; then
+    printf '%s: missing or not executable, so every call of the coordinator is blocked\n' "${HOOK}"
+    return
+  fi
+  stdin=$(matches --fixed-strings -- /dev/stdin "${HOOK}")
+  [[ ${stdin} == no ]] \
+    || printf '%s: reads /dev/stdin, which a socket cannot open, and Claude Code gives a hook its input on a socket: read it with cat\n' "${HOOK}"
+
+  if ! jq_bin=$(type -P jq); then
+    printf '%s: jq not found in PATH, so the table of the hook is not run: the root mise.toml pins it\n' "${HOOK}"
+    return
+  fi
+  transcript=${PWD}/.checks/session.jsonl
+  check_hook_table "${transcript}"
+  check_skill_commands "${transcript}"
+}
+
+check_halves() {
+  local line section half fenced=false
+  local -i firsts=0 seconds=0
+  local -a cells rows
+  local -A whole=() headed=() halved=()
+
+  for section in "${WHOLE_SECTIONS[@]}"; do
+    whole[${section}]=1
+  done
+  while IFS= read -r line; do
+    if [[ ${line} == '```'* ]]; then
+      if [[ ${fenced} == true ]]; then
+        fenced=false
+      else
+        fenced=true
+      fi
+      continue
+    fi
+    [[ ${fenced} == false && ${line} =~ ^##\ (.+)$ ]] || continue
+    [[ -v whole[${BASH_REMATCH[1]}] ]] || headed[${BASH_REMATCH[1]}]=1
+  done <"${CHECKLIST}"
+
+  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+  mapfile -t rows < <(section_of "${CHECKLIST}" "${HALVES_HEADING}" | data_rows)
+  wait "$!" || die "${EX_SOFTWARE}" "cannot read the two halves of: ${CHECKLIST}"
+  for line in "${rows[@]}"; do
+    cells_of cells "${line}"
+    section=${cells[0]:-}
+    half=${cells[1]:-}
+    case ${half} in
+      first) firsts+=1 ;;
+      second) seconds+=1 ;;
+      *) printf '%s: the half of "%s" is "%s", neither first nor second\n' "${CHECKLIST}" "${section}" "${half}" ;;
+    esac
+    [[ -v headed[${section}] ]] \
+      || printf '%s: the two halves name "%s", which is no section of it\n' "${CHECKLIST}" "${section}"
+    [[ ! -v halved[${section}] ]] \
+      || printf '%s: the two halves name "%s" twice\n' "${CHECKLIST}" "${section}"
+    halved[${section}]=1
+  done
+  ((firsts > 0 && seconds > 0)) \
+    || printf '%s: a half of "%s" holds no section\n' "${CHECKLIST}" "${HALVES_HEADING#\#\# }"
+
+  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+  while IFS= read -r section; do
+    [[ -v halved[${section}] ]] \
+      || printf '%s: the section "%s" has no row in "%s"\n' "${CHECKLIST}" "${section}" "${HALVES_HEADING#\#\# }"
+  done < <(sorted "${!headed[@]}")
+  wait "$!" || die "${EX_SOFTWARE}" 'cannot sort the sections of the checklist'
+}
+
+check_paths() {
+  local path
+  local -a paths
+
+  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+  mapfile -t paths < <(
+    search --recursive --no-filename --only-matching --perl-regexp \
+      --exclude-dir=reports --exclude-dir=decisions --exclude-dir=evals \
+      -- "${NAMED_PATH_PATTERN}" CLAUDE.md claude_docs \
+      | "${SORT_BIN}" --unique
+  )
+  wait "$!" || die "${EX_SOFTWARE}" 'cannot list the paths the docs name'
+
+  for path in "${paths[@]}"; do
+    path=${path//\`/}
+    [[ ${path} != claude_docs/reports/* ]] || continue
+    [[ -e ${path} ]] || printf '%s: named by a doc, and missing\n' "${path}"
+  done
+}
+
+since_doc() {
+  local -r doc=${1}
+  local base mark
+
+  base=$("${GIT_BIN}" log -1 --format=%H -- "${doc}")
+  [[ -n ${base} ]] || return 0
+  mark=$(search --max-count=1 --only-matching --perl-regexp -- '^In line with: \K[0-9a-f]{7,}$' "${doc}")
+  if [[ -n ${mark} ]] && "${GIT_BIN}" merge-base --is-ancestor "${base}" "${mark}"; then
+    base=${mark}
+  fi
+  printf '%s' "${base}"
+}
+
+behind() {
+  local -r doc=${1}
+  shift
+  local base
+
+  base=$(since_doc "${doc}")
+  [[ -n ${base} ]] || return 0
+  "${GIT_BIN}" log --format="${doc}: %h %s" "${base}..HEAD" -- "$@" "${GENERATED[@]}"
+}
+
+check_docs_behind_code() {
+  local file top rest sub doc path
+  local -a files paths
+  local -A covered=()
+
+  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+  mapfile -t files < <(
+    "${GIT_BIN}" ls-files -- . ':!claude_docs/' ':!.claude/' "${GENERATED[@]}"
+  )
+  wait "$!" || die "${EX_SOFTWARE}" 'cannot list the files git tracks'
+
+  for file in "${files[@]}"; do
+    case ${file} in
+      flake.nix) doc=flake ;;
+      Taskfile.yml | mise.toml) doc=scripts ;;
+      */*/*)
+        top=${file%%/*}
+        rest=${file#*/}
+        sub=${rest%%/*}
+        doc=${top}/${sub}
+        [[ -f claude_docs/code/${doc}.md ]] || doc=${top}
+        ;;
+      */*) doc=${file%%/*} ;;
+      *) continue ;;
+    esac
+    covered["claude_docs/code/${doc}.md"]+="${file}"$'\n'
+  done
+
+  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+  while IFS= read -r doc; do
+    if [[ ! -f ${doc} ]]; then
+      printf 'no doc: %s\n' "${doc}"
+      continue
+    fi
+    mapfile -t paths <<<"${covered[${doc}]%$'\n'}"
+    behind "${doc}" "${paths[@]}"
+  done < <(sorted "${!covered[@]}")
+  wait "$!" || die "${EX_SOFTWARE}" 'cannot sort the docs of the code'
+
+  files_of files claude_docs/topics -type f -name '*.md'
+  for doc in "${files[@]}"; do
+    paths=()
+    # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+    while IFS= read -r path; do
+      path=${path//\`/}
+      case ${path} in
+        .github/* | tools/*)
+          [[ ! -e ../${path} ]] || paths+=(":/${path}")
+          ;;
+        *)
+          [[ ! -f ${path} ]] || paths+=("${path}")
+          ;;
+      esac
+    done < <(search --only-matching --perl-regexp -- "${TOPIC_PATH_PATTERN}" "${doc}" | "${SORT_BIN}" --unique)
+    wait "$!" || die "${EX_SOFTWARE}" "cannot list the paths named by: ${doc}"
+    ((${#paths[@]} == 0)) || behind "${doc}" "${paths[@]}"
+  done
+
+  behind claude_docs/skills.md .claude/skills/ ':!.claude/skills/lead-coordina/' \
+    .claude/agents/lane.md
+  behind claude_docs/skills/coordinator.md .claude/skills/lead-coordina/ \
+    .claude/settings.json .claude/agents/lead.md .claude/hooks/
+  behind claude_docs/critique.md .claude/agents/
+}
+
+run_checks() {
+  check_limits
+  check_licenses
+  check_register
+  check_slices
+  check_paths
+  check_skills_agnostic
+  check_settings
+  check_hooks
+  check_precedence
+  check_halves
+  check_argued_adrs
+  check_critiques
+  check_docs_behind_code
+}
+
+list_open_points() {
+  local doc line inside path name body
+  local -a docs adrs
+
+  files_of docs claude_docs/code claude_docs/topics claude_docs/skills -type f -name '*.md'
+  for doc in "${docs[@]}" claude_docs/overview.md claude_docs/skills.md \
+    claude_docs/critique.md claude_docs/evals/README.md; do
+    inside=false
+    while IFS= read -r line; do
+      case ${line} in
+        '## Open points') inside=true ;;
+        '## '*) inside=false ;;
+        '- '*)
+          if [[ ${inside} == true ]]; then
+            printf '%s: %s\n' "${doc}" "${line#- }"
+          fi
+          ;;
+        *) ;;
+      esac
+    done <"${doc}"
+  done
+
+  files_of adrs claude_docs/decisions -maxdepth 1 -type f -name '[0-9][0-9][0-9][0-9]-*.md'
+  for path in "${adrs[@]}"; do
+    name=${path##*/}
+    ((10#${name%%-*} >= FIRST_ARGUED_ADR)) || continue
+    body=$(section_of "${path}" '## Critique')
+    if [[ ${body} == *'- PENDING'* ]]; then
+      printf '%s: no critic has attacked it yet\n' "${path}"
+    fi
+  done
+}
+
+list_decisions() {
+  local line file area wanted found
+  local -A asked=()
+
+  for wanted in "${areas[@]}"; do
+    asked[${wanted}]=1
+  done
+
+  while IFS= read -r line; do
+    [[ ${line} =~ ${REGISTER_PATTERN} ]] || continue
+    file=claude_docs/decisions/${BASH_REMATCH[2]}
+    area=${BASH_REMATCH[3]//\`/}
+    [[ -v asked[${area}] ]] || continue
+    found=$(matches --line-regexp --fixed-strings -- '- Status: Accepted' "${file}")
+    [[ ${found} != yes ]] || printf '%s\n' "${line}"
+  done <claude_docs/decisions/README.md
+}
+
+main() {
+  parse_arguments "$@"
+
+  GIT_BIN=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  GREP_BIN=$(type -P grep) \
+    || die "${EX_UNAVAILABLE}" 'grep executable not found in PATH'
+  FIND_BIN=$(type -P find) \
+    || die "${EX_UNAVAILABLE}" 'find executable not found in PATH'
+  SORT_BIN=$(type -P sort) \
+    || die "${EX_UNAVAILABLE}" 'sort executable not found in PATH'
+  SED_BIN=$(type -P sed) \
+    || die "${EX_UNAVAILABLE}" 'sed executable not found in PATH'
+  readonly GIT_BIN GREP_BIN FIND_BIN SORT_BIN SED_BIN
+
+  local source_path module_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  module_dir=$(cd -- "${source_path}/.." && pwd -P)
+  readonly module_dir
+  cd -- "${module_dir}"
+
+  case ${mode} in
+    open-points)
+      list_open_points
+      ;;
+
+    decisions)
+      list_decisions
+      ;;
+
+    *)
+      local faults
+      faults=$(run_checks)
+      [[ -z ${faults} ]] && exit 0
+      printf '%s\n' "${faults}"
+      exit 1
+      ;;
+  esac
+}
+
+main "$@"

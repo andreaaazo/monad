@@ -1,0 +1,29 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/ -}}
+{{- define "same" }}
+{{-   $names := join (coll.Sort (index . 1)) ", " }}
+{{-   $scripts := join (index . 2) ", " }}
+{{-   test.Assert (printf "the benchmarks of %s are not those of monados/scripts/bench/: %s, not %s" (index . 0) $names $scripts) (eq $names $scripts) }}
+{{- end }}
+{{- $scripts := coll.Sort (file.ReadDir "monados/scripts/bench") }}
+{{- $tasks := coll.Slice }}
+{{- range $name, $task := (ds "monados").tasks }}
+{{-   if strings.HasPrefix "bench:" $name }}
+{{-     $tasks = $tasks | coll.Append (strings.TrimPrefix "bench:" $name) }}
+{{-   end }}
+{{- end }}
+{{- template "same" (coll.Slice "the tasks bench:<name> of monados/Taskfile.yml" $tasks $scripts) }}
+{{- $all := coll.Slice }}
+{{- range (index (ds "monados").tasks "bench").cmds }}
+{{-   $all = $all | coll.Append (strings.TrimPrefix "bench:" .task) }}
+{{- end }}
+{{- template "same" (coll.Slice "the task bench of monados/Taskfile.yml" $all $scripts) }}
+{{- template "same" (coll.Slice "the matrix of .github/workflows/monados.yml" (ds "workflows" "monados.yml").jobs.benchmark.strategy.matrix.benchmark $scripts) }}
+{{- $rows := coll.Slice }}
+{{- range regexp.FindAll `(?m)^\| Benchmark \([a-z-]+\) / Measure,` (file.Read "CONTRIBUTING.md") }}
+{{-   $rows = $rows | coll.Append (regexp.Replace `^\| Benchmark \(([a-z-]+)\).*` "$1" .) }}
+{{- end }}
+{{- template "same" (coll.Slice "the table of failures of CONTRIBUTING.md" $rows $scripts) -}}

@@ -21,6 +21,15 @@ tasks:
       - "{{.SCRIPTS}}/lint ."
     desc: Lint the commit messages of the whole history with commitlint
     dir: "{{.ROOT_DIR}}"
+  lint:title:
+    cmds:
+      - >-
+          {{.SCRIPTS}}/lint . --title "${PR_TITLE:?set PR_TITLE to the title of
+          the pull request}" --number "${PR_NUMBER:-}"
+    desc: >-
+      Lint the title of a pull request, PR_TITLE, with commitlint, and with
+      PR_NUMBER its squash commit too: PR_TITLE='<title>' task lint:title
+    dir: "{{.ROOT_DIR}}"
   lock:
     cmds:
       - "{{.SCRIPTS}}/lock"

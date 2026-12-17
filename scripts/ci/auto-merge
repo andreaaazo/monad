@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'auto-merge: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'auto-merge: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly WAIT_SECONDS=480
+readonly POLL_SECONDS=10
+
+number=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] NUMBER
+
+Turn on the auto-merge of pull request NUMBER, as a squash, then wait until it
+is merged or closed, at most ${WAIT_SECONDS} seconds. Every ${POLL_SECONDS} seconds it updates
+the branch of the pull request with its base: the rules of main want it up to
+date, and the auto-merge of GitHub does not update it. A pull request still
+open at the end gets a warning in the run, not a failure: "Update branch", or
+the next result, merges it.
+
+It needs GH_TOKEN, with the permission to write contents and pull requests,
+and uses the gh of the machine.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is 69 when GitHub refuses the auto-merge, and 78 when GH_TOKEN is
+missing.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  local -a operands=()
+
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --)
+        shift
+        operands+=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        operands+=("${1}")
+        shift
+        ;;
+    esac
+  done
+
+  if ((${#operands[@]} == 0)); then
+    usage_error 'missing required argument: NUMBER'
+  fi
+
+  if ((${#operands[@]} > 1)); then
+    usage_error "unexpected argument: ${operands[1]}"
+  fi
+
+  number=${operands[0]}
+
+  [[ ${number} =~ ^[1-9][0-9]*$ ]] \
+    || usage_error "not the number of a pull request: ${number}"
+}
+
+main() {
+  parse_arguments "$@"
+  readonly number
+
+  [[ -n ${GH_TOKEN:-} ]] \
+    || die "${EX_CONFIG}" 'GH_TOKEN is missing: only the job that proposes a result merges it'
+
+  local gh_bin
+  gh_bin=$(type -P gh) || die "${EX_UNAVAILABLE}" 'gh executable not found in PATH'
+  readonly gh_bin
+
+  local sleep_bin
+  sleep_bin=$(type -P sleep) || die "${EX_UNAVAILABLE}" 'sleep executable not found in PATH'
+  readonly sleep_bin
+
+  "${gh_bin}" pr merge --auto --squash -- "${number}" \
+    || die "${EX_UNAVAILABLE}" "GitHub refused the auto-merge of pull request ${number}"
+
+  local state=OPEN
+  while ((SECONDS <= WAIT_SECONDS)); do
+    state=$("${gh_bin}" pr view --json state --jq .state -- "${number}") || state=OPEN
+    [[ ${state} == OPEN ]] || break
+    "${sleep_bin}" "${POLL_SECONDS}"
+    "${gh_bin}" pr update-branch -- "${number}" || true
+  done
+  readonly state
+
+  if [[ ${state} == OPEN ]]; then
+    printf '::warning::Pull request %s is still open: see why, or wait for the next result\n' "${number}"
+  fi
+}
+
+main "$@"

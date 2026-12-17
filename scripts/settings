@@ -1,0 +1,433 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'settings: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'settings: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_DATAERR=65
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CANTCREAT=73
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly API_VERSION=2026-03-10
+readonly PAGE=.github/settings.json
+
+# shellcheck disable=SC2016 # A program of jq, whose $ names are its own.
+readonly HIDDEN='
+def merge_settings:
+  ["allow_auto_merge", "allow_merge_commit", "allow_rebase_merge",
+    "allow_squash_merge", "allow_update_branch", "delete_branch_on_merge",
+    "squash_merge_commit_message", "squash_merge_commit_title"];
+def readable:
+  del(.actions_policies, .rulesets[].bypass_actors, .repository[merge_settings[]]);
+'
+
+# shellcheck disable=SC2016 # A program of jq, whose $ names are its own.
+readonly FILTER="${HIDDEN}"'
+def clean:
+  walk(
+    if type == "object" then
+      del(.id, .node_id, .url, .html_url, ._links, .created_at, .updated_at,
+        .current_user_can_bypass, .source, .source_type)
+    else . end
+  );
+def given($what):
+  [to_entries[] | select(.value == null) | .key] as $missing
+  | if $missing == [] then .
+    else error("GitHub did not return \($what): \($missing | join(", ")): the token cannot read them")
+    end;
+def unseen($what; $permission):
+  if . == [] then empty
+  else error("the token sees \($what), which GitHub shows only to a token with \($permission): \(join(", ")): take that permission away from its GitHub App")
+  end;
+def writes_nothing:
+  ([merge_settings[] | . as $key | select($repository[0] | has($key))]
+    | unseen("the merge settings"; "Contents write")),
+  ([$rulesets[] | select(has("bypass_actors")) | .name]
+    | unseen("the bypass lists of the rulesets"; "Administration write"));
+{
+  actions: (
+    $actions[0] + $workflow[0]
+    + {fork_pr_contributor_approval: $fork[0].approval_policy}
+    | given("the settings of Actions")
+  ),
+  actions_policies: ([$policies[] | clean] | sort_by(.name)),
+  environments: (
+    (reduce $branches[] as $branch ({}; .[$branch.name] = $branch.policies)) as $policies
+    | [$environments[0][] | .environments[]
+      | {can_admins_bypass, deployment_branch_policy, name, protection_rules}
+      | given("the environment \(.name)")
+      | .branch_policies = $policies[.name]]
+    | clean
+    | sort_by(.name)
+  ),
+  immutable_releases: ($immutable[0] | given("the immutable releases")),
+  labels: ([$labels[0][][] | {color, description, name}] | sort_by(.name)),
+  private_vulnerability_reporting: $reporting[0].enabled,
+  repository: (
+    $repository[0]
+    | {allow_auto_merge, allow_forking, allow_merge_commit, allow_rebase_merge,
+      allow_squash_merge, allow_update_branch, default_branch,
+      delete_branch_on_merge, has_discussions, has_issues, has_projects, has_wiki,
+      security_and_analysis, squash_merge_commit_message,
+      squash_merge_commit_title, visibility, web_commit_signoff_required}
+    | if $read_only then del(.[merge_settings[]]) else . end
+    | given("the settings of the repository")
+  ),
+  rulesets: ([$rulesets[] | clean] | sort_by(.name)),
+  variables: ([$variables[0][] | .variables[] | {name, value}] | sort_by(.name)),
+  vulnerability_alerts: $vulnerability_alerts
+}
+| if $read_only then writes_nothing, readable else . end
+'
+
+check_only=false
+read_only=false
+work_dir=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+cleanup() {
+  if [[ -n ${work_dir} ]]; then
+    rm -rf -- "${work_dir}"
+  fi
+}
+
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] [--check [--read-only]]
+
+Write ${PAGE} from the settings of the repository on GitHub
+that no other file holds: the options of merging and security, Actions and
+its policies, the rulesets, the environments, the immutable releases, the
+labels and the variables. With --check, compare them with the file and change
+nothing, so a setting changed on GitHub without a commit is seen.
+
+It only reads, with GET requests, through the gh and the jq pinned in the root
+mise configuration. The repository is GH_REPO, or else the one of this folder.
+Writing the file, and --check alone, need a token that sees every setting:
+the login of the owner on the PC (gh auth login). GitHub shows the Actions
+policies and the bypass lists of the rulesets only to a token that can write
+the administration of the repository, and the merge settings only to one that
+can write its contents. The GitHub App monad-settings, whose token GH_TOKEN is
+in CI, can only read, so it runs --check --read-only.
+
+Options:
+  --check      Change nothing: show how the settings on GitHub differ.
+  --read-only  With --check, for a token that only reads: leave out the Actions
+               policies, the bypass lists of the rulesets and the merge
+               settings, and fail when GitHub shows the token one of them.
+  -h, --help   Show this help and exit.
+
+Exit status: 0 when the file is written, 69 when GitHub refuses a request, 65
+when an answer lacks a setting the token cannot read, or with --read-only shows
+one the token should not see. With --check: 0 when GitHub and the file agree, 1
+when they do not.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --check)
+        check_only=true
+        shift
+        ;;
+
+      --read-only)
+        read_only=true
+        shift
+        ;;
+
+      --)
+        shift
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        usage_error "unexpected argument: ${1}"
+        ;;
+    esac
+  done
+
+  if (($# > 0)); then
+    usage_error "unexpected argument: ${1}"
+  fi
+
+  if [[ ${read_only} == true && ${check_only} != true ]]; then
+    usage_error '--read-only only compares: add --check'
+  fi
+}
+
+read_api() {
+  local -r endpoint=${1}
+  local -r output=${2}
+  shift 2
+
+  "${gh_bin}" api --method GET --header "X-GitHub-Api-Version: ${API_VERSION}" \
+    "$@" -- "${endpoint}" >"${output}" \
+    || die "${EX_UNAVAILABLE}" "GitHub refused to give ${endpoint}: the token cannot read it"
+}
+
+status_of() {
+  local -r endpoint=${1}
+  local -r log=${2}
+
+  local answer=''
+  answer=$("${gh_bin}" api --method GET --header "X-GitHub-Api-Version: ${API_VERSION}" \
+    --include -- "${endpoint}" 2>"${log}") || true
+  printf '%s\n' "${answer%%$'\n'*}"
+}
+
+main() {
+  parse_arguments "$@"
+  readonly check_only read_only
+
+  local source_path script_dir root_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  root_dir=$(cd -- "${script_dir}/.." && pwd -P)
+  readonly script_dir root_dir
+
+  local mise_bin
+  mise_bin=$(type -P mise) \
+    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
+  readonly mise_bin
+
+  local gh_bin
+  gh_bin=$("${mise_bin}" -C "${root_dir}" which gh) \
+    || die "${EX_UNAVAILABLE}" "gh is not pinned or not installed for: ${root_dir}"
+  readonly gh_bin
+
+  local jq_bin
+  jq_bin=$("${mise_bin}" -C "${root_dir}" which jq) \
+    || die "${EX_UNAVAILABLE}" "jq is not pinned or not installed for: ${root_dir}"
+  readonly jq_bin
+
+  work_dir=$(mktemp -d) \
+    || die "${EX_CANTCREAT}" 'cannot create a temporary directory'
+  readonly work_dir
+
+  cd -- "${root_dir}"
+
+  local -r repo='repos/{owner}/{repo}'
+  read_api "${repo}" "${work_dir}/repository.json"
+  read_api "${repo}/actions/permissions" "${work_dir}/actions.json"
+  read_api "${repo}/actions/permissions/workflow" "${work_dir}/workflow.json"
+  read_api "${repo}/actions/permissions/fork-pr-contributor-approval" "${work_dir}/fork.json"
+  read_api "${repo}/actions/variables?per_page=100" "${work_dir}/variables.json" --paginate --slurp
+  read_api "${repo}/environments?per_page=100" "${work_dir}/environments.json" --paginate --slurp
+  read_api "${repo}/immutable-releases" "${work_dir}/immutable.json"
+  read_api "${repo}/labels?per_page=100" "${work_dir}/labels.json" --paginate --slurp
+  read_api "${repo}/private-vulnerability-reporting" "${work_dir}/reporting.json"
+  read_api "${repo}/rulesets?includes_parents=false&per_page=100" "${work_dir}/ruleset-list.json" --paginate --slurp
+
+  local ids
+  ids=$("${jq_bin}" --raw-output '.[][] | .id' -- "${work_dir}/ruleset-list.json") \
+    || die "${EX_DATAERR}" 'jq cannot read the list of the rulesets'
+  readonly ids
+
+  : >"${work_dir}/rulesets.json"
+  local id
+  while IFS= read -r id; do
+    [[ -n ${id} ]] || continue
+    read_api "${repo}/rulesets/${id}" "${work_dir}/ruleset.json"
+    cat -- "${work_dir}/ruleset.json" >>"${work_dir}/rulesets.json"
+  done <<<"${ids}"
+
+  : >"${work_dir}/policies.json"
+  if [[ ${read_only} == true ]]; then
+    local policies_status
+    policies_status=$(status_of "${repo}/actions/policies" "${work_dir}/policies.log")
+    readonly policies_status
+
+    case ${policies_status} in
+      HTTP/*' 403 '* | HTTP/*' 404 '*) ;;
+
+      HTTP/*' 200 '*)
+        die "${EX_DATAERR}" 'the token sees the Actions policies, which GitHub shows only to a token with Administration write: take that permission away from its GitHub App'
+        ;;
+
+      *)
+        die "${EX_UNAVAILABLE}" "GitHub does not say whether the token sees the Actions policies: $(<"${work_dir}/policies.log")"
+        ;;
+    esac
+  else
+    read_api "${repo}/actions/policies?per_page=100" "${work_dir}/policy-list.json" --paginate --slurp
+
+    local policy_ids
+    policy_ids=$("${jq_bin}" --raw-output '.[].policies[] | .id' -- "${work_dir}/policy-list.json") \
+      || die "${EX_DATAERR}" 'jq cannot read the list of the Actions policies'
+    readonly policy_ids
+
+    while IFS= read -r id; do
+      [[ -n ${id} ]] || continue
+      read_api "${repo}/actions/policies/${id}" "${work_dir}/policy.json"
+      cat -- "${work_dir}/policy.json" >>"${work_dir}/policies.json"
+    done <<<"${policy_ids}"
+  fi
+
+  local names
+  names=$("${jq_bin}" --raw-output '.[].environments[] | [.name, (.name | @uri)] | @tsv' \
+    -- "${work_dir}/environments.json") \
+    || die "${EX_DATAERR}" 'jq cannot read the list of the environments'
+  readonly names
+
+  : >"${work_dir}/branches.json"
+  local name encoded
+  while IFS=$'\t' read -r name encoded; do
+    [[ -n ${name} ]] || continue
+    read_api "${repo}/environments/${encoded}/deployment-branch-policies?per_page=100" \
+      "${work_dir}/branch.json"
+    # shellcheck disable=SC2016 # A program of jq, whose $ names are its own.
+    "${jq_bin}" --compact-output --arg name "${name}" \
+      '{name: $name, policies: [.branch_policies[] | {name, type}]}' \
+      -- "${work_dir}/branch.json" >>"${work_dir}/branches.json" \
+      || die "${EX_DATAERR}" "jq cannot read the branch rules of the environment: ${name}"
+  done <<<"${names}"
+
+  local alerts_status
+  alerts_status=$(status_of "${repo}/vulnerability-alerts" "${work_dir}/alerts.log")
+  readonly alerts_status
+
+  local vulnerability_alerts
+  case ${alerts_status} in
+    HTTP/*' 204 '*)
+      vulnerability_alerts=true
+      ;;
+
+    HTTP/*' 404 '*)
+      vulnerability_alerts=false
+      ;;
+
+    *)
+      die "${EX_UNAVAILABLE}" "GitHub does not say whether the vulnerability alerts are on: $(<"${work_dir}/alerts.log")"
+      ;;
+  esac
+  readonly vulnerability_alerts
+
+  local -r drawn=${work_dir}/settings.json
+
+  "${jq_bin}" --null-input --sort-keys --indent 2 \
+    --slurpfile actions "${work_dir}/actions.json" \
+    --slurpfile branches "${work_dir}/branches.json" \
+    --slurpfile environments "${work_dir}/environments.json" \
+    --slurpfile fork "${work_dir}/fork.json" \
+    --slurpfile immutable "${work_dir}/immutable.json" \
+    --slurpfile labels "${work_dir}/labels.json" \
+    --slurpfile policies "${work_dir}/policies.json" \
+    --slurpfile reporting "${work_dir}/reporting.json" \
+    --slurpfile repository "${work_dir}/repository.json" \
+    --slurpfile rulesets "${work_dir}/rulesets.json" \
+    --slurpfile variables "${work_dir}/variables.json" \
+    --slurpfile workflow "${work_dir}/workflow.json" \
+    --argjson read_only "${read_only}" \
+    --argjson vulnerability_alerts "${vulnerability_alerts}" \
+    "${FILTER}" >"${drawn}" \
+    || die "${EX_DATAERR}" "the answers of GitHub lack a setting or show one the token should not see, or jq cannot read them"
+
+  if [[ ${check_only} != true ]]; then
+    install -m 0644 -- "${drawn}" "${PAGE}"
+    exit 0
+  fi
+
+  [[ -f ${PAGE} && -r ${PAGE} ]] \
+    || die "${EX_CONFIG}" "readable settings not found: ${root_dir}/${PAGE}: run task settings"
+
+  local recorded=${PAGE}
+  if [[ ${read_only} == true ]]; then
+    recorded=${work_dir}/recorded.json
+    "${jq_bin}" --sort-keys --indent 2 "${HIDDEN} readable" -- "${PAGE}" >"${recorded}" \
+      || die "${EX_DATAERR}" "jq cannot read ${PAGE}"
+    printf '%s: compared without the Actions policies, the bypass lists of the rulesets and the merge settings, which a token that only reads cannot see: task settings:check, logged in as the owner, compares them\n' \
+      "${PROGRAM_NAME}" >&2
+  fi
+  readonly recorded
+
+  local diff_bin
+  diff_bin=$(type -P diff) \
+    || die "${EX_UNAVAILABLE}" 'diff executable not found in PATH'
+  readonly diff_bin
+
+  local diff_status=0
+  "${diff_bin}" -u \
+    --label "${PAGE}" --label "the settings on GitHub" \
+    -- "${recorded}" "${drawn}" || diff_status=$?
+  readonly diff_status
+
+  if ((diff_status == 1)); then
+    printf '%s: the settings on GitHub are not those of %s: after a change made on purpose, run task settings and commit it; otherwise undo it on GitHub\n' \
+      "${PROGRAM_NAME}" "${PAGE}" >&2
+  fi
+
+  if ((diff_status != 0)); then
+    exit "${diff_status}"
+  fi
+}
+
+main "$@"

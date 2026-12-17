@@ -7,13 +7,19 @@ datasources:
     url: monados/Taskfile.yml
   root:
     url: Taskfile.yml
+  setup:
+    url: .github/actions/setup/action.yml
   workflows:
     url: .github/workflows/
 inputFiles:
   - tools/maps/templates/contributing.tmpl
 templates:
+  benchmarks:
+    url: tools/maps/templates/benchmarks.tmpl
   ci:
     url: tools/maps/templates/ci.tmpl
   commands:
     url: tools/maps/templates/commands.tmpl
+  workflows:
+    url: tools/maps/templates/workflows.tmpl
 ...
