@@ -179,7 +179,7 @@ Claude orders this folder as it grows, without asking (ADR 0099):
 | The checks printed a fault | fix it in the same turn, and say so in one line |
 | A decision with real alternatives, which the user took or which is costly to undo | a new ADR from `templates/adr.md`, argued by "An argued choice" and attacked by a critic, and its line in the register |
 | Any other choice, with its reason | the doc of its path only, with no ADR |
-| A decision changed | a new ADR with the line "Supersedes: NNNN"; in the old ADR only the status changes, to "Superseded by NNNN" |
+| A decision changed | a new ADR with the line "Supersedes: NNNN"; in the old ADR only the status changes, to "Superseded by NNNN"; a draft of a lane is rewritten in place instead, by "The register" |
 | A change to how this folder is made | an ADR of the area `claude_docs`, "Decided by: Claude", when it passes the bar of an ADR |
 | A slice was added | `code/modules/<slice>.md` from `templates/slice.md`, and its line in `code/modules.md` |
 | A slice was removed | delete its doc and its line; its ADRs change only their status, to "Deprecated" |
@@ -192,15 +192,20 @@ Claude orders this folder as it grows, without asking (ADR 0099):
 
 ## The register
 
-- `decisions/README.md` is a table: ADR, date, area, decision. A line is only
-  added at the end, never changed or removed.
+- `decisions/README.md` is a table: ADR, date, area, decision, ordered by number. A
+  line is only added at the end, and a line on `main` is never changed or removed.
 - It holds only what never changes. The status of an ADR is in its file only.
 - The next number is the one after the last line. Numbers are never reused.
 - An ADR of a lane is a draft until its pull request merges: it takes the number after
-  the last line of `main` when the lane took it. When another lane merged first with
-  that number, the lane takes the next free one before it merges, renaming its draft
-  and the links to it, so no ADR on `main` is ever renamed; `claude_docs/checks` fails
-  on two ADRs of one number.
+  the last line of `main` when the lane took it. When another lane landed first with
+  that number (`claude_docs/skills/landing.md`), the lane takes the next free one as it
+  lands, renaming its draft and the links to it, so no ADR on `main` is ever renamed;
+  `claude_docs/checks` fails on two ADRs of one number, and on a register whose numbers
+  do not strictly increase.
+- Until its pull request merges, a draft may be rewritten in place, its line in the
+  register included, when its decision changes before it reaches `main`; its Context
+  says what changed and why. A new ADR that supersedes a draft would leave on `main`,
+  for good, an ADR that was never in force there.
 - The area is the path of monados the decision is about (`modules/disks`,
   `installer`), or the topic (`release`, `ci`) when no path owns it.
 - A decision that replaces others ends its title with "(supersedes NNNN, NNNN)".
@@ -214,8 +219,12 @@ fault to fix. Its `--help` lists what it checks:
 
 - the limits of lines, outside `reports/`, and the SPDX header of every file;
 - the register against the ADRs: a file for each line and a line for each file, the
-  status and the area of each ADR, its `Details:` line, and for an ADR in force the doc
-  it names;
+  numbers in strictly increasing order, the status and the area of each ADR, its
+  `Details:` line, and for an ADR in force the doc it names;
+- no conflict marker in `CLAUDE.md` or this folder: a line that starts with `<<<<<<<`
+  or `>>>>>>>` and then a space or its end, as `git diff --check` reads one, since a
+  conflict staged with its markers passes every other check. A report that quotes a
+  conflict indents it, since the landing runs `git diff --check` on every file too;
 - the slices against their docs, and against the table of `code/modules.md`;
 - the paths of monados that the docs name. The ADRs, the reports and `evals/` are not
   read, since they name the paths of their date or of their commit;

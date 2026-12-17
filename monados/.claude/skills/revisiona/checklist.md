@@ -43,9 +43,12 @@ as this table says; both get the "Scale of gravity" and
   impermanence deletes it at the next boot.
 - Blast radius: the hosts and the ISO it reaches, what stops if it is wrong (boot,
   unlock, login, network, desktop, data), and what would tell the owner.
-- One change, one increment: a diff that holds two steps that could ship apart, each
-  green and reverted alone, is split into one pull request each, so a revert takes back
-  one step and a reviewer holds one idea.
+- One change, one increment: a diff that holds two steps that could land apart, each
+  green and reverted alone, is split into one landing each, so a reviewer holds one idea
+  and a landing is undone alone (`monados/claude_docs/skills/landing.md`). A batch, the
+  lanes landed since the user last shipped, goes out as one pull request whatever their
+  levels, and a revert of its squash takes back the whole batch (the user decided); a
+  lane that changes the files of the coordinator ships alone.
 
 ## Scale of gravity
 

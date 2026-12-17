@@ -6,6 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # From a change to the machines
 
+In line with: 5702a7a
+
 ## The three speeds
 
 - Three speeds, so each new test has its place (the user decided):

@@ -155,8 +155,8 @@ list, yourself:
 - At the full level, compare with the design of the `Plan` subagent: each option it
   found that you did not joins your list and is weighed; each choice where it differs is
   argued in the report.
-- Cut the plan into increments: each one a pull request that is green and reverted
-  alone, in the order they ship, so that `/implementa` takes one at a time.
+- Cut the plan into increments: each one a landing that is green and reverted alone, in
+  the order they ship, so that `/implementa` takes one at a time.
 - Argue each choice as "An argued choice" of `monados/claude_docs/README.md` says.
 - Give its tests: the level of each, and what runs on the PC (`task check`,
   `task test:unit`) and what only in CI.
@@ -195,8 +195,8 @@ with the SPDX header, the title `# Design of <subject>, YYYY-MM-DD`, and the com
    its test; "none" when it adds nothing.
 9. **Host and slice**: what the host chooses in its data, and what stays fixed.
 10. **Tests**: each test, its level, where it runs, and the choice it confirms.
-11. **Plan**: the increments, in the order they ship, each a pull request that is green
-    and reverted alone: for each, the files to touch with what each gets, its tests, and
+11. **Plan**: the increments, in the order they ship, each a landing that is green and
+    reverted alone: for each, the files to touch with what each gets, its tests, and
     the docs and the ADRs it needs, so that `/implementa` can follow it.
 12. **Rollout**: for each increment, `switch` or `boot`, what the switch restarts, the
     checks the owner runs after the update, and the signal to go back.
