@@ -7,7 +7,6 @@ description: Investigate a failure of monados as a principal site reliability en
 argument-hint: "[what failed: a run, an issue, a commit, or what a machine shows]"
 disable-model-invocation: true
 disallowed-tools: WebFetch
-effort: xhigh
 ---
 
 Investigate this failure of monados down to its root cause, and propose the fix and the
@@ -77,11 +76,11 @@ and `nixos-rebuild` in the pinned nixpkgs.
   keeps `stable` where it is, as `monados/claude_docs/topics/release.md` says: say
   whether the machines are safe.
 - Whether it still gets worse: what else the same cause reaches.
-- The severity, which sets the level of the run by "The level of a run" of
-  `monados/claude_docs/critique.md`: SEV 1, a machine hurt, or data lost or at risk,
-  full; SEV 2, `main`, `stable` or the release blocked, or the gate red on `main`,
-  normal; SEV 3, only a pull request, with nothing merged and nothing blocked, light.
-  When in doubt, the higher one. Say it with its evidence.
+- The severity, which sets the level of the run, at effort `${CLAUDE_EFFORT}`, by "The
+  level of a run" of `monados/claude_docs/critique.md`: SEV 1, a machine hurt, or data
+  lost or at risk, full; SEV 2, `main`, `stable` or the release blocked, or the gate red
+  on `main`, normal; SEV 3, only a pull request, with nothing merged and nothing
+  blocked, light. When in doubt, the higher one. Say it with its evidence.
 
 ## Phase 2: evidence
 
@@ -137,25 +136,29 @@ and `nixos-rebuild` in the pinned nixpkgs.
 Write the whole postmortem, in English, in
 `monados/claude_docs/reports/incidents/YYYY-MM-DD-<subject>.md`, with the date of today
 and what failed in kebab-case as subject; a second one on the same day and subject ends
-in `-2`. It follows the "Reports" of `monados/claude_docs/README.md`: read them first.
-It starts with the SPDX header, the title `# Incident <subject>, YYYY-MM-DD`, the
-commit of `HEAD` it read, and its severity. Then, in this order; at SEV 3 only the
-Summary, the Root cause, the Fix, the Regression test, the Independent critique and the
-Sources:
+in `-2`. It follows the "Reports" of `monados/claude_docs/README.md`: read them first. It
+starts with the SPDX header, the title `# Incident <subject>, YYYY-MM-DD`, the line
+`- Skill: /sre-indaga`, the line `- Cost:` that
+`claude_docs/checks --cost ${CLAUDE_SESSION_ID}` prints, run last, once the critique is
+written, which the reply names when it is over the budget of the level, the commit of
+`HEAD` it read, and its severity. Then, in this order:
 
 1. **Summary**: what broke, its impact, its root cause and where things stand, in five
    lines at most.
-2. **Impact**: the hosts, the ISO, CI, `stable`; since when; what stopped and what was
-   lost.
-3. **Way back**: what gets things working now, verified, or "none needed".
-4. **Timeline**: absolute times, each with its source.
+2. **Impact**, only for SEV 1 and SEV 2: the hosts, the ISO, CI, `stable`; since when;
+   what stopped and what was lost.
+3. **Way back**, only for SEV 1 and SEV 2: what gets things working now, verified, or
+   "none needed".
+4. **Timeline**, only for SEV 1 and SEV 2: absolute times, each with its source.
 5. **Root cause**: the chain of whys, the trigger and the cause apart.
-6. **Detection**: what told the owner, how long it took, and what should have.
+6. **Detection**, only for SEV 1 and SEV 2: what told the owner, how long it took, and
+   what should have.
 7. **Fix**: the options, the choice and the case for the runner-up, then the actions,
    numbered so that `/implementa`, or `/devops-implementa` for the CI/CD, can name
    them. An issue to open upstream comes as its text: the user opens it.
 8. **Regression test**: its level, what it asserts, and its proof.
-9. **Lessons**: what went well, what went badly, and where luck helped.
+9. **Lessons**, only for SEV 1 and SEV 2: what went well, what went badly, and where
+   luck helped.
 10. **Independent critique**: as `monados/claude_docs/critique.md` says, its level
     first, for each subagent that ran.
 11. **Sources**: every source read, with its version or commit and its date. Then what

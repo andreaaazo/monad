@@ -65,7 +65,8 @@ launch a review board:
   holds it. So `critic.md` sets no `permissionMode`: auto mode ignores it, and so do
   `acceptEdits` and `bypassPermissions` ("Permission modes" of `sub-agents.md`), and in
   default mode the prompts already hold. A hook of the subagent would block a command,
-  but ADR 0103 allows only the three hooks of `lead` (the user decided).
+  but ADRs 0103, 0112 and 0115 allow only the four hooks of `lead` and the one of `lane`
+  (the user decided).
 - `disallowedTools` alone is not enough: a run on 2026-12-16 with `disallowedTools:
   Edit, Write, NotebookEdit, Agent, WebFetch` still had every MCP tool of the session,
   `Skill`, `EnterWorktree` and `SendMessage`, as its own list of tools showed. The
@@ -118,7 +119,24 @@ trust:
 | Rejected | counter-evidence refutes it | the counter-evidence, as a command and its output, or a source and its line; "I think" is not evidence |
 | To decide | evidence cannot settle it: a trade-off, a taste, a one-way door | why, and the recommendation; it goes to "To decide" for the user |
 
-- A finding with parts that get different verdicts is split into rows `1a`, `1b`.
+- A row of the verdicts takes the number of its finding in the reply: `1`, split into
+  `1a`, `1b` when its parts get different verdicts. When more than one subagent replies,
+  the second and later take a capital letter in all they write: `### Reply A`, rows `A1`,
+  and the lines `- Critic A:` and `- Count A:`, since the checks hold a line Count to the
+  reply of its letter; a mutation trial takes the letter M.
+  Its gravity is read from that reply, under the header Gravity wherever the column
+  stands, kept whole even inside a code fence, never from a cell of the author; a row of
+  gravity blocking or important in a reply has its row in the verdicts, so no grave
+  finding is left out. A number in two tables of one reply keeps its graver gravity. A
+  gravity that is not blocking, important or minor fails the checks: ask the critic
+  again, since its reply is never edited.
+- The column Lesson names what the finding changes beyond this work, by its kind:
+  `bar:` a line of a bar, with the case that proves it; `case:` a case of an evaluation;
+  `check:` a fault of `claude_docs/checks` or a test; `hook:` a hook; `held:` followed by
+  the file of the bar that already said it, in backticks, when the skill did not follow
+  it; `work:` a fact of this work, of no class. An accepted finding of gravity blocking
+  or important owes one; the others may hold one or none. What a lesson does next, and
+  who applies it: `claude_docs/skills/learning.md` (ADR 0111).
 - The rejected findings of gravity blocking or important go back to the same critic
   once, with their counter-evidence, through `SendMessage`, which keeps its context and
   starts no new subagent. It withdraws them or keeps them with new evidence. What it
@@ -137,7 +155,7 @@ The report of the work holds, before its "Sources":
 ```markdown
 ## Independent critique
 
-- Level: light, normal or full, because <the rule of "The level of a run" that set it>.
+- Level: light, normal or full, at effort <`${CLAUDE_EFFORT}`>, because <the rule of "The level of a run" that set it>.
 - Critic: `.claude/agents/critic.md` (or a general-purpose subagent with its text).
 - Count: N findings: A accepted, R rejected, D to decide; W withdrawn after the
   rebuttal; U settled later by the user for the critic. Cost: T tokens, M minutes, as
@@ -155,10 +173,10 @@ The reply of the critic, word for word: its table, its runner-up, what it found 
 
 ### Verdicts
 
-| # | Verdict | Evidence |
-| --- | --- | --- |
-| 1 | Accepted | the fix and its proof |
-| 2 | Rejected | the counter-evidence; withdrawn, or kept and sent to "To decide" |
+| # | Verdict | Evidence | Lesson |
+| --- | --- | --- | --- |
+| 1 | Accepted | the fix and its proof | bar: the line, and its case |
+| 2 | Rejected | the counter-evidence; withdrawn, or kept and sent to "To decide" | |
 
 ### Rebuttal
 
@@ -170,7 +188,11 @@ The rejected findings as sent back, and the answer of the critic, word for word.
   brief or a reply, which quote other words.
 - At the light level the section holds its first line only, with "No subagent ran."
   after the rule. A critic with no finding says so in its count, "0 findings", and its
-  reply stays whole, with no verdicts.
+  reply stays whole, with no verdicts. A design at the full level, where `Plan` alone
+  ran, holds its line Plan and no Count, no reply and no verdicts (ADR 0120). A mutation
+  trial that killed every mutant writes `- Count M: 0 findings: 0 accepted, 0 rejected,
+  0 to decide; N killed`, and gives each killed mutant the gravity minor, which owes no
+  row.
 - The brief and the reply are kept whole, so anyone can rerun the critic's own evidence
   against a verdict.
 - `claude_docs/checks` fails on a row of the verdicts with no verdict among "Accepted",
@@ -178,13 +200,27 @@ The rejected findings as sent back, and the answer of the critic, word for word.
   `reviews/`, `devops/`, `security/`, `incidents/`, `reliability/` or `plans/` dated
   from 2026-12-17 on with no "Independent critique", the first day after the rule, or
   with no level; and on a critique at the normal or full level with no verdicts, unless
-  each of its subagents counts 0 findings.
+  each of its subagents, lettered ones too, counts 0 findings, or a design at the full
+  level ran `Plan` alone. On a report dated from 2026-12-18 on that the tree adds
+  against `main`, at the normal and full levels, it fails too on a row with no row of
+  its number in a reply, on a row of a reply with no gravity of the scale, on a grave
+  row of a reply with no row in the verdicts, on a lesson of no kind above, on a grave
+  accepted finding with no lesson, when the sums of the lines Count differ from the
+  verdicts, and when the N of a line Count, but for `Count M`, whose N counts survivors
+  only, differs from the rows read in its reply. A row is read when its number is bare,
+  `1` or `A1`, in a table with a column Gravity; a table with none is judged only when
+  its reply, under the letter of its critic, holds no other. So N is the findings of the
+  reply, before any is split, and a row the checks cannot read fails there: ask the
+  critic again, never change N.
+- `claude_docs/checks --metrics` sums the counts of each skill, and `--due` names a
+  subagent that gave nothing in the last five runs of a skill in which it ran.
 - The counts measure what each subagent is worth (principle 18). After five runs of a
   skill in which a subagent ran, it is taken out of that skill when it gave nothing
   there: no accepted finding of gravity blocking or important, none settled by
   the user for it, no option or changed choice for `Plan`, no settled hypothesis for a
-  trial, no survivor that became a test for a mutation trial. "U" is written when the user settles a finding later, in the ADR or doc it
-  changes, since a report never changes.
+  trial, no survivor that became a test for a mutation trial. "U" is written when the
+  user settles a finding later, in the ADR or doc it changes, since a report never
+  changes.
 - The counts say how often a critic is right, never what it missed. The evaluation of
   `claude_docs/evals/` measures that: the seeded faults that the reviewer and each
   critic of `/revisiona` found, against the same diff, at the normal and the full level;
@@ -198,10 +234,10 @@ The rejected findings as sent back, and the answer of the critic, word for word.
   critic by the `effort` of its definition, which "Overrides the session effort level"
   (`sub-agents.md`, the field `effort`); `Plan`, `Explore` and a general-purpose
   subagent by the `effort` parameter of the call, which each skill names where it
-  launches one. Without either, a subagent inherits the `effort` of the skill, `xhigh`
-  in the analyses, or of the session ("Choose an effort level"). Only the variable
-  `CLAUDE_CODE_EFFORT_LEVEL` would override them all; it was unset on the PC on
-  2026-12-16.
+  launches one. Without either, a subagent inherits the `effort` of the session, set by
+  level (ADR 0119; "Choose an effort level").
+  Only the variable `CLAUDE_CODE_EFFORT_LEVEL` would override them all; it was unset on
+  the PC on 2026-12-16.
 - No subagent reads the web through a summary. The critic has no `WebFetch`; `Plan` and a
   general-purpose subagent keep it ("Available tools"), so their brief forbids it; the
   `web-fetch` subagent is never launched. These hold by words only.
@@ -216,15 +252,16 @@ The rejected findings as sent back, and the answer of the critic, word for word.
 - A mutation trial makes four to six mutants of the change, each one small fault a test
   should catch (a value changed, a definition dropped, a condition inverted, an element
   left out of a list, an assertion relaxed), runs `task test:unit` on each, and returns
-  each mutant in the table of the critic, with the test that failed or "survived". It
-  runs at effort `medium` and in the background, and its brief holds the rules it keeps
-  by words: its own scratch clone outside the working tree, every new file added to
-  git, `task test:unit` and nothing longer, no `WebFetch`, nothing written in the
-  working tree. A
-  test proven red only by the revert of its change can still miss the faults the
-  change is likely to have. Google runs mutation testing on the diff, with few mutants
-  chosen for interest, in the code review of 6,000 engineers (Petrović and Ivanković,
-  "State of Mutation Testing at Google", ICSE-SEIP 2018, its abstract on
+  each mutant in the table of the critic, with the test that failed or "survived", and a
+  gravity of the scale, minor for a killed one, which its brief asks for; its lines in
+  the report are `- Critic M: a general-purpose subagent, mutation trial` and its own
+  Count, as above. It runs at effort `medium` and in the background, and its brief holds
+  the rules it keeps by words: its own scratch clone outside the working tree, every new
+  file added to git, `task test:unit` and nothing longer, no `WebFetch`, nothing written
+  in the working tree. A test proven red only by the revert of its change can still miss
+  the faults the change is likely to have. Google runs mutation testing on the diff,
+  with few mutants chosen for interest, in the code review of 6,000 engineers (Petrović
+  and Ivanković, "State of Mutation Testing at Google", ICSE-SEIP 2018, its abstract on
   `research.google`, read on 2026-12-16). Its row of the verdicts is a survivor:
   accepted with the test that kills it, or rejected with the job of CI whose test sees
   it.
@@ -244,6 +281,8 @@ The rejected findings as sent back, and the answer of the critic, word for word.
 
 ## Open points
 
+- An ADR written at the full level stays `PENDING` until a session names the report of
+  its `/revisiona` there: no step does it yet (ADR 0120).
 - The critic had run twice on 2026-12-16, both times outside a skill, on the changes
   that made it and that set the levels: 14 findings, 230,374 tokens and 13 minutes, then
   14 findings, all accepted, 130,682 tokens and 8 minutes

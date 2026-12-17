@@ -7,7 +7,6 @@ description: Audit the reliability of the machines of monados as a principal sit
 argument-hint: "[area or host to focus on, empty for everything]"
 disable-model-invocation: true
 disallowed-tools: WebFetch
-effort: xhigh
 ---
 
 Audit how the machines that monados builds survive their updates, their failures and
@@ -110,9 +109,9 @@ is a photo of its date: verify each of its facts again.
   `nix eval --json path:.#nixosConfigurations.HOST.config.PATH`, then
   `nix eval --json path:.#nixosConfigurations.HOST.options.PATH.definitionsWithLocations --apply 'map (d: d.file)'`.
 - What is persisted, and where: from the doc of the persistence and the evaluated host.
-- The level of this run, by "The level of a run" of `monados/claude_docs/critique.md`:
-  full for an audit of every dimension, normal for one with a focus. It is the run
-  level, apart from the level 0 to 4 of each dimension.
+- The level of this run, at effort `${CLAUDE_EFFORT}`, by "The level of a run" of
+  `monados/claude_docs/critique.md`: full for an audit of every dimension, normal for
+  one with a focus. It is the run level, apart from the level 0 to 4 of each dimension.
 
 ## Phase 2: the state of the art, today
 
@@ -206,12 +205,14 @@ the checklist, the ADRs in force of their areas), and judge its findings, both a
 ## Report
 
 Write the whole audit, in English, in
-`monados/claude_docs/reports/reliability/YYYY-MM-DD-<subject>.md`, with the date of
-today and the focus in kebab-case as subject, or `all`; a second one on the same day and
+`monados/claude_docs/reports/reliability/YYYY-MM-DD-<subject>.md`, with the date of today
+and the focus in kebab-case as subject, or `all`; a second one on the same day and
 subject ends in `-2`. It follows the "Reports" of `monados/claude_docs/README.md`: read
 them first. It starts with the SPDX header, the title
-`# Reliability audit of <subject>, YYYY-MM-DD`, and the commit of `HEAD` it read. Then,
-in this order:
+`# Reliability audit of <subject>, YYYY-MM-DD`, the line `- Skill: /sre-analizza`, the
+line `- Cost:` that `claude_docs/checks --cost ${CLAUDE_SESSION_ID}` prints, run last,
+once the critique is written, which the reply names when it is over the budget of the
+level, and the commit of `HEAD` it read. Then, in this order:
 
 1. **Summary**: five lines at most, and the three changes worth the most.
 2. **Failure model**: the assets, the failures ranked by likelihood and cost, each with

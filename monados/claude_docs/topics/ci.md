@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Checks and CI
 
-In line with: 5702a7a
+In line with: e07aa6a
 
 The pipeline of the repo: its jobs, and the architecture they keep. Its parts:
 

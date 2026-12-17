@@ -1,0 +1,189 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'lead-watch-guard: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'lead-watch-guard: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+
+readonly PROGRAM_NAME=${0##*/}
+readonly LANE_PATTERN='*/.claude/worktrees/*/monados'
+readonly FIELD=$'\x1f'
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help]
+
+The Stop hook of command type of the agent lead, the coordinator of monados.
+It reads the input of the event as JSON on stdin and blocks the end of the
+turn once when a session of a lane needs the watch of the board and none runs:
+a session on the board of claude agents --json --all whose cwd is monados/ of
+a worktree under .claude/worktrees/, and whose state is blocked, or working
+with no end record of its turn in jobs/<id>/tmp/turn-end.json of the config
+folder of Claude Code, \$CLAUDE_CONFIG_DIR or else ~/.claude; and
+no shell task of background_tasks whose command is the watch, the text that
+.claude/hooks/lead-allowlist --print-watch prints. It passes when
+stop_hook_active is true, so it blocks once a turn. A failure of the board or
+of the allowlist, or an input with no background_tasks, blocks once too, with
+its message. It blocks by the JSON decision on stdout, as the hook of a lane.
+
+It runs from the frontmatter of .claude/agents/lead.md, with
+CLAUDE_PROJECT_DIR set by Claude Code to monados/ of the checkout.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status: 0, with {"decision": "block", "reason": ...} on stdout when it
+blocks; 64 or higher on an error of its own, before it can tell whether it
+blocked already, which lets the turn end with its message.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        usage_error "unexpected argument: ${1}"
+        ;;
+    esac
+  done
+}
+
+block() {
+  # shellcheck disable=SC2016 # `$reason` is a variable of jq, not of the shell.
+  "${JQ_BIN}" --null-input --compact-output --arg reason "${PROGRAM_NAME}: ${1}" \
+    '{decision: "block", reason: $reason}'
+  exit 0
+}
+
+ended() {
+  local -r id=${1}
+  local -r session=${2}
+  local -r record=${CLAUDE_CONFIG_DIR:-${HOME}/.claude}/jobs/${id}/tmp/turn-end.json
+
+  [[ -f ${record} ]] || return 0
+  # shellcheck disable=SC2016 # `$session` is a variable of jq, not of the shell.
+  "${JQ_BIN}" --exit-status --arg session "${session}" '.session == $session' \
+    "${record}" >/dev/null 2>&1 || return 0
+  printf 'yes'
+}
+
+main() {
+  parse_arguments "$@"
+
+  JQ_BIN=$(type -P jq) \
+    || die "${EX_UNAVAILABLE}" 'jq executable not found in PATH: the root mise.toml pins it'
+  CAT_BIN=$(type -P cat) \
+    || die "${EX_UNAVAILABLE}" 'cat executable not found in PATH'
+  readonly JQ_BIN CAT_BIN
+
+  [[ -n ${CLAUDE_PROJECT_DIR:-} ]] \
+    || die "${EX_USAGE}" 'CLAUDE_PROJECT_DIR is not set: Claude Code sets it for a hook'
+
+  local input active tasks watch running board status=0 row id session name cwd state turn
+  local -a waiting=()
+  input=$("${CAT_BIN}")
+  active=$("${JQ_BIN}" --raw-output '.stop_hook_active // false | tostring' <<<"${input}")
+  [[ ${active} != true ]] || exit 0
+
+  [[ -n ${CLAUDE_CONFIG_DIR:-} || -n ${HOME:-} ]] \
+    || block 'neither CLAUDE_CONFIG_DIR nor HOME is set, so the end records of the lanes cannot be read: say so to the user.'
+  tasks=$("${JQ_BIN}" --raw-output '.background_tasks | type' <<<"${input}")
+  [[ ${tasks} == array ]] \
+    || block 'the input of the Stop event holds no background_tasks, so whether the watch runs is unknown: say so to the user.'
+
+  watch=$("${CLAUDE_PROJECT_DIR}/.claude/hooks/lead-allowlist" --print-watch 2>&1) || status=$?
+  ((status == 0)) \
+    || block "the allowlist failed with status ${status} on --print-watch, so the watch is unknown: say so to the user."$'\n'"${watch}"
+  # shellcheck disable=SC2016 # `$watch` is a variable of jq, not of the shell.
+  running=$("${JQ_BIN}" --raw-output --arg watch "${watch}" \
+    '[.background_tasks[] | select(.type == "shell" and .command == $watch)] | length > 0' <<<"${input}")
+  [[ ${running} != true ]] || exit 0
+
+  CLAUDE_BIN=$(type -P claude) \
+    || block 'claude not found in PATH, so the board cannot be read: say so to the user.'
+  readonly CLAUDE_BIN
+  board=$("${CLAUDE_BIN}" agents --json --all 2>&1) || status=$?
+  ((status == 0)) \
+    || block "claude agents --json --all failed with status ${status}, so whether a lane needs the watch is unknown: say so to the user."$'\n'"${board}"
+  # shellcheck disable=SC2312 # The pipeline's status is checked by `wait "$!"`.
+  while IFS= read -r row; do
+    IFS=${FIELD} read -r id session name cwd state <<<"${row}"
+    # shellcheck disable=SC2053 # The right side is a pattern on purpose.
+    [[ ${cwd} == ${LANE_PATTERN} ]] || continue
+    case ${state} in
+      blocked) waiting+=("${id} ${name}, blocked") ;;
+      working)
+        turn=$(ended "${id}" "${session}")
+        [[ ${turn} == yes ]] || waiting+=("${id} ${name}, working")
+        ;;
+      *) ;;
+    esac
+  done < <("${JQ_BIN}" --raw-output '.[] | [.id, .sessionId, .name, .cwd, .state] | map(. // "" | tostring) | join("\u001f")' <<<"${board}")
+  wait "$!" || block 'the board of claude agents --json --all is not a list of sessions, so whether a lane needs the watch is unknown: say so to the user.'
+
+  ((${#waiting[@]} == 0)) \
+    || block "a session of a lane needs the watch of the board and none runs: launch the watch of /lead-coordina with run_in_background, then end the turn; this hook blocks once a turn (ADR 0115). Sessions: $(printf '%s; ' "${waiting[@]}")"
+}
+
+main "$@"

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Alerts
 
-In line with: 5702a7a
+In line with: e07aa6a
 
 How a red workflow reaches the owner. A part of `claude_docs/topics/ci.md`.
 

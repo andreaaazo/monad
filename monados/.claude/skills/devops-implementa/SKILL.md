@@ -48,8 +48,9 @@ it breaks. Hold yourself to this:
   and tool, its full commit, its inputs as documented at that commit, and any
   deprecation since the analysis. If one no longer holds, stop on it, say why, and go on
   with the others.
-- The level of this run, by "The level of a run" of `monados/claude_docs/critique.md`,
-  with the rule that sets it: a job that writes or holds a key, or the release, is full.
+- The level of this run, at effort `${CLAUDE_EFFORT}`, by "The level of a run" of
+  `monados/claude_docs/critique.md`, with the rule that sets it: a job that writes or
+  holds a key, or the release, is full.
 - List the files and the GitHub settings you will touch, in order, then go on without
   waiting.
 
@@ -125,18 +126,36 @@ it breaks. Hold yourself to this:
   gets an ADR of its own, area `ci`, with each invariant and its check; a later change
   to it supersedes that ADR. A proposal approved but not done goes into the "Open
   points" of its topic.
-- Keep your report in `monados/claude_docs/reports/reviews/`, by "Reports" of
-  `monados/claude_docs/README.md`, with the subject `implementation-<subject>` and the
-  title `# Implementation of <subject>, YYYY-MM-DD`: the commit of `HEAD`; the
-  proposals it implements and the report they come from; for each, done or not, its
-  files, and the proof of each check (red on the breach and green without it, with the
-  command, or only in CI, with its job and what its red would look like); the settings
-  left to the user, with the command that proves each one; what `task check` said; what
-  was verified and what was not; how to undo it; then the "Independent critique", as
-  `critique.md` says. Each ADR it attacked names this report in its "Critique".
-  `/consegna` reads it, so it ships from a new session too.
-- Then run `claude_docs/checks` from `monados/`, and fix what it prints.
-- Do not commit: `/consegna` prepares it.
-- Reply in Italian: the path of your report, each proposal done or not with its proof in
-  short, the settings left to the user, the level and the count of the critique, what is
-  left to decide, and what only CI can show.
+
+## Report
+
+Keep your report in `monados/claude_docs/reports/reviews/`, by "Reports" of
+`monados/claude_docs/README.md`, with the subject `implementation-<subject>`. It starts
+with the SPDX header, the title `# Implementation of <subject>, YYYY-MM-DD`, the line
+`- Skill: /devops-implementa`, the line `- Cost:` that
+`claude_docs/checks --cost ${CLAUDE_SESSION_ID}` prints, run last, once the critique is
+written, which the reply names when it is over the budget of the level, and the commit of
+`HEAD`. Then, in this order:
+
+1. **Approved**: the proposals it implements and the report they come from, and the
+   level of the run with the rule that set it.
+2. **Proposals**: for each, done or not, its files, and the proof of each check: red on
+   the breach and green without it, with the command, or only in CI, with its job and
+   what its red would look like.
+3. **Settings left to the user**: each with the command that proves it; "none" when
+   there is none.
+4. **Tasks**: what `task check` said, and what only CI can show.
+5. **Verified**: what was verified, and what was not.
+6. **Way back**: how to undo it.
+7. **Independent critique**: as `monados/claude_docs/critique.md` says, its level first.
+8. **Sources**: every source read, with its version or commit and its date.
+
+Each ADR the critic attacked names this report in its "Critique". `/consegna` reads it,
+so it ships from a new session too.
+
+Then run `claude_docs/checks` from `monados/`, and fix what it prints. Do not commit:
+`/consegna` prepares it.
+
+Reply in Italian: the path of your report, each proposal done or not with its proof in
+short, the settings left to the user, the level and the count of the critique, what is
+left to decide, and what only CI can show.

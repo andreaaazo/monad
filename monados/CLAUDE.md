@@ -147,7 +147,8 @@ review code.
 
 ## Where to look
 
-Read from wide to narrow, and stop as soon as you know enough for the task:
+Read from wide to narrow, only the lines you need, and stop once you know enough. Send
+independent calls in one message: each request reads the whole context again (ADR 0118).
 
 1. This file: the rules, the principles in one line each, the map.
 2. `claude_docs/overview.md`: how the parts connect, end to end.
@@ -168,9 +169,8 @@ Read from wide to narrow, and stop as soon as you know enough for the task:
    ones that are not) is trusted: the code is not read again only to learn how
    it works.
 
-- Before you propose an option, a tool or another structure, check the ADRs of
-  its area. Never propose a rejected alternative again unless its context
-  changed, and then say what changed.
+- Before you propose an option, a tool or a structure, check the ADRs of its area: never
+  propose a rejected alternative again unless its context changed, and say what changed.
 - "Decided by: user" in an ADR, and "(the user decided)" in a doc, mark a
   choice of the user: it stands until the user changes it (principle 14).
 
@@ -178,8 +178,8 @@ Read from wide to narrow, and stop as soon as you know enough for the task:
 
 Claude writes it, orders it and checks it alone, and the user does not edit it (the user
 decided). What Claude knows of monados is this file and `claude_docs/`, nothing else: no
-other `CLAUDE.md`, no hook but the three of the coordinator, one setting that opens it,
-and a skill or an agent only when the user asks (ADR 0103).
+other `CLAUDE.md`, no hook but the four of the coordinator and the one of a lane, one
+setting that opens it, and a skill or an agent only when the user asks (ADRs 0103, 0112, 0115).
 
 - At the first task of a session in monados, run `claude_docs/checks`. Rewrite
   a doc it lists before you rely on it, and fix every other fault in the same
@@ -191,9 +191,9 @@ and a skill or an agent only when the user asks (ADR 0103).
 - Learn once: what you had to read in the code because its doc did not say it
   (how a part works, why it is so) goes into that doc, so the next session
   reads it there. Not a copy of the code: the idea and its reason.
-- A skill learns too: a fault it should have found, and the user found instead, goes into
-  its bar (its checklist or its phases), with its source, in the same turn (the user
-  decided, ADR 0103), or, for the coordinator, dispatched in that turn (`/lead-coordina`).
+- A skill learns too: a fault it let pass is recorded that turn, and goes into its bar
+  with its source by a session other than the one that erred; one its critic caught
+  gets a lesson, applied in a batch (the user decided, ADR 0111).
 - Order it as it grows: split, move, merge and delete by the rules of
   `claude_docs/README.md`, which Claude keeps too.
 - Before you write there, read `claude_docs/README.md`. Before you end a turn

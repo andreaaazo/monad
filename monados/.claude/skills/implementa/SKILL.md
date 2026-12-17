@@ -19,10 +19,11 @@ subject named above in `monados/claude_docs/reports/`: a design of `designs/`, t
 findings to fix of `reviews/`, the proposals of `security/`, or the fix and the
 regression test of `incidents/`. Say which one you read. A design whose latest review,
 `design-<subject>` in `reviews/`, says "not ready" is not implemented: stop and name
-`/progetta`. A design cut into increments is implemented one increment at a time: the
-first one not yet done, unless the arguments name another. If nothing was agreed, ask
-what and stop. Never change a report: what was done goes into the code, the docs, the
-ADRs and your own report. The proposals of `devops/` are for `/devops-implementa`.
+`/progetta`; nor one at the full level with no such review: name `/revisiona`. A design
+cut into increments is implemented one increment at a time: the first one not yet done,
+unless the arguments name another. If nothing was agreed, ask what and stop. Never
+change a report: what was done goes into the code, the docs, the ADRs and your own
+report. The proposals of `devops/` are for `/devops-implementa`.
 
 ## Role and bar
 
@@ -33,9 +34,9 @@ Hold yourself to this:
   nothing that was not agreed.
 - A test that never failed proves nothing: every new test is seen to fail without the
   change it covers, then to pass with it.
-- You do not approve your own work: at the normal and full levels a critic that did not
-  write it attacks your diff before you hand it over, and each of its findings gets a
-  verdict with evidence.
+- You do not approve your own work: at the normal level a critic that did not write it
+  attacks your diff before you hand it over, and each of its findings gets a verdict
+  with evidence; at the full level the two critics of `/revisiona` do (ADR 0120).
 - When what was agreed meets the code and no longer holds, stop on that point and say
   why: never bend the code to fit a design that is wrong.
 
@@ -66,9 +67,9 @@ Hold yourself to this:
 - Classify each point as a two-way or a one-way door, as the checklist says. A one-way
   point is written only when what was agreed holds its migration plan, its backup and
   its test before `stable`; otherwise stop on it and say what is missing.
-- The level of this run, by "The level of a run" of `monados/claude_docs/critique.md`,
-  from the doors and the blast radius of what you will write, with the rule that sets
-  it.
+- The level of this run, at effort `${CLAUDE_EFFORT}`, by "The level of a run" of
+  `monados/claude_docs/critique.md`, from the doors and the blast radius of what you
+  will write, with the rule that sets it.
 - List the files you will touch, in order, then go on without waiting.
 
 ## Rules of this repo
@@ -119,7 +120,7 @@ Hold yourself to this:
 - For a change that reaches a machine, compare the surface of each host it reaches,
   before and after, as the phase "look for" of `/revisiona` says; each entry that
   appears gets its need, its threat and its test in your report.
-- At the normal and full levels, then launch one `critic` subagent, as
+- At the normal level, then launch one `critic` subagent, as
   `monados/claude_docs/critique.md` says, with the whole diff of this change, docs and
   ADRs included (not the changes of other sessions), what was agreed (the report or the
   points of the conversation), and the bar: `monados/claude_docs/principles.md`, the
@@ -135,22 +136,42 @@ Hold yourself to this:
 - Run `task check` and `task test:unit` from `monados/`, and nothing longer: never a
   long test, a virtual machine or an image on the PC (`monados/CLAUDE.md`). Say what
   only CI can show, and how to read its result.
-- Keep your report in `monados/claude_docs/reports/reviews/`, by "Reports" of
-  `monados/claude_docs/README.md`, with the subject `implementation-<subject>` and the
-  title `# Implementation of <subject>, YYYY-MM-DD`: the commit of `HEAD`; what it
-  implements (the report and its increment, or the points of the conversation); for
-  each agreed point, done or not, its files, its door, and the proof of each test (red
-  without the change and green with it, with the command, or only in CI, with its job
-  and what its red would look like); at the full level, each mutant and its result; the
-  surface that changed on each host; the rollout (`switch` or `boot`, the checks the
-  owner runs after the update, each verified on its pinned source, and the signal to go
-  back); what `task check` and `task test:unit` said; what was verified and what was
-  not; how to undo it; then the "Independent critique", as `critique.md` says. Each ADR
-  it attacked names this report in its "Critique". `/consegna` reads it, so it ships
-  from a new session too.
-- Then run `claude_docs/checks` from `monados/`, and fix what it prints.
-- Do not commit: `/consegna` prepares it. At the full level, name `/revisiona` of the
-  code first.
-- Reply in Italian: the path of your report, each point done or not with its proof in
-  short, the level and the count of the critique, what is left to decide, and what only
-  CI can show.
+- A change of a Bash file of `monados/` (`claude_docs/checks`, `.claude/hooks/`) runs
+  `task check` from the root of the repo too: the one of `monados/` runs no ShellCheck.
+
+## Report
+
+Keep your report in `monados/claude_docs/reports/reviews/`, by "Reports" of
+`monados/claude_docs/README.md`, with the subject `implementation-<subject>`. It starts
+with the SPDX header, the title `# Implementation of <subject>, YYYY-MM-DD`, the line
+`- Skill: /implementa`, the line `- Cost:` that
+`claude_docs/checks --cost ${CLAUDE_SESSION_ID}` prints, run last, once the critique is
+written, which the reply names when it is over the budget of the level, and the commit of
+`HEAD`. Then, in this order:
+
+1. **Agreed**: what it implements, the report and its increment or the points of the
+   conversation, and the level of the run with the rule that set it.
+2. **Points**: for each agreed point, done or not, its files, its door, and the proof of
+   each test: red without the change and green with it, with the command, or only in
+   CI, with its job and what its red would look like.
+3. **Mutation trial**, at the full level: each mutant and its result.
+4. **Surface**: the surface that changed on each host, each entry with its need, its
+   threat and its test; "none" when it changed nothing.
+5. **Rollout**: `switch` or `boot`, the checks the owner runs after the update, each
+   verified on its pinned source, and the signal to go back.
+6. **Tasks**: what `task check` and `task test:unit` said, and what only CI can show.
+7. **Verified**: what was verified, and what was not.
+8. **Way back**: how to undo it.
+9. **Independent critique**: as `monados/claude_docs/critique.md` says, its level first.
+10. **Sources**: every source read, with its version or commit and its date.
+
+Each ADR the critic attacked names this report in its "Critique"; at the full level each
+new ADR is marked `PENDING` there, for `/revisiona`. `/consegna` reads it,
+so it ships from a new session too.
+
+Then run `claude_docs/checks` from `monados/`, and fix what it prints. Do not commit:
+`/consegna` prepares it. At the full level, name `/revisiona` of the code first.
+
+Reply in Italian: the path of your report, each point done or not with its proof in
+short, the level and the count of the critique, what is left to decide, and what only CI
+can show.
