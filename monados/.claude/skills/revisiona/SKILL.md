@@ -7,7 +7,6 @@ description: Review code or a design of monados as a principal NixOS reviewer wo
 argument-hint: "[path, slice, pull request number, branch, design report, or eval with an optional normal; empty for the uncommitted changes]"
 disable-model-invocation: true
 disallowed-tools: WebFetch
-effort: xhigh
 ---
 
 Review this code or design of monados against its principles, its bar and its pinned
@@ -91,9 +90,9 @@ Read it before the first source.
   the packages of the hosts that moved.
 - The doc of each path it touches, its ADRs, and the earlier reviews of the same path in
   `monados/claude_docs/reports/reviews/`: what they found, and whether it was fixed.
-- The level of this run, by "The level of a run" of `monados/claude_docs/critique.md`:
-  the level of the change or of the design it reviews, with the rule that sets it;
-  `eval` is full, and `eval normal` normal.
+- The level of this run, at effort `${CLAUDE_EFFORT}`, by "The level of a run" of
+  `monados/claude_docs/critique.md`: the level of the change or of the design it
+  reviews, with the rule that sets it; `eval` is full, and `eval normal` normal.
 
 ## Phase 2: look for
 
@@ -150,8 +149,10 @@ slice in kebab-case, `pr-<number>` for a pull request, the branch in kebab-case,
 `design-<subject>` for a design, `changes` for the uncommitted ones, or `eval` or
 `eval-normal`; a second one on the same day and subject ends in `-2`. It follows the
 "Reports" of `monados/claude_docs/README.md`: read them first. It starts with the SPDX
-header, the title `# Review of <subject>, YYYY-MM-DD`, and the commit of `HEAD` it read.
-Then, in this order:
+header, the title `# Review of <subject>, YYYY-MM-DD`, the line `- Skill: /revisiona`,
+the line `- Cost:` that `claude_docs/checks --cost ${CLAUDE_SESSION_ID}` prints, run
+last, once the critique is written, which the reply names when it is over the budget of
+the level, and the commit of `HEAD` it read. Then, in this order:
 
 1. **Verdict**: "ready" or "not ready" by the rule of the "Scale of gravity", and why,
    in three lines at most; then the level of the run.

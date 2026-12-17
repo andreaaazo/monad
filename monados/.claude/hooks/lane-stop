@@ -1,0 +1,190 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'lane-stop: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'lane-stop: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+
+readonly PROGRAM_NAME=${0##*/}
+readonly LANE_PATTERN='*/.claude/worktrees/*/monados'
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help]
+
+The Stop hook of the agent lane, a session in a lane of monados. It reads the
+input of the event as JSON on stdin and, in a worktree under
+.claude/worktrees/, runs claude_docs/checks --changed: on a fault of a path the
+lane changed, or a changed path whose doc it did not change, it blocks the end
+of the turn once, with the faults as its reason, so the session fixes them. It
+passes when stop_hook_active is true, so it blocks once a turn, and in the
+main checkout, where a skill may change no file. An error of the checks blocks
+once too, with its message. It blocks by the JSON decision on stdout, not by
+exit 2, which Claude Code takes for a missing script when stderr holds "No
+such file".
+
+When the checks let the turn end, in a background session, it writes the end
+record of the turn, \$CLAUDE_JOB_DIR/tmp/turn-end.json, whole by a rename:
+{"session", "lane", "ended", "tasks"}, where tasks is "none", or "unknown"
+when the input lacks background_tasks or session_crons. It writes none while
+either array holds work in flight, so a pause on background work is no end.
+
+It runs from the frontmatter of .claude/agents/lane.md, with
+CLAUDE_PROJECT_DIR set by Claude Code to monados/ of the checkout, and
+CLAUDE_JOB_DIR to the folder of a background session.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status: 0, with {"decision": "block", "reason": ...} on stdout when it
+blocks; 64 or higher on an error of its own, before it can tell whether it
+blocked already, which lets the turn end with its message.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        usage_error "unexpected argument: ${1}"
+        ;;
+    esac
+  done
+}
+
+block() {
+  # shellcheck disable=SC2016 # `$reason` is a variable of jq, not of the shell.
+  "${JQ_BIN}" --null-input --compact-output --arg reason "${PROGRAM_NAME}: ${1}"$'\n'"${2}" \
+    '{decision: "block", reason: $reason}'
+  exit 0
+}
+
+# shellcheck disable=SC2016 # The variables are of jq, not of the shell.
+write_record() {
+  local -r input=${1}
+  local tasks session lane ended record
+
+  [[ -n ${CLAUDE_JOB_DIR:-} ]] || return 0
+  tasks=$("${JQ_BIN}" --raw-output '(.background_tasks | type) as $b | (.session_crons | type) as $c
+    | if ($b == "array" and (.background_tasks | length) > 0)
+        or ($c == "array" and (.session_crons | length) > 0) then "busy"
+      elif $b == "array" and $c == "array" then "none"
+      else "unknown" end' <<<"${input}")
+  [[ ${tasks} != busy ]] || return 0
+  session=$("${JQ_BIN}" --raw-output '.session_id // "" | strings' <<<"${input}")
+  [[ -n ${session} ]] \
+    || die "${EX_SOFTWARE}" 'the input of the event holds no session_id, so no end record is written'
+  lane=${CLAUDE_PROJECT_DIR%/monados}
+  lane=${lane##*/}
+  ended=$("${DATE_BIN}" --iso-8601=seconds)
+  record=$("${MKTEMP_BIN}" --tmpdir="${CLAUDE_JOB_DIR}/tmp" .turn-end.XXXXXX)
+  "${JQ_BIN}" --null-input --compact-output --arg session "${session}" --arg lane "${lane}" \
+    --arg ended "${ended}" --arg tasks "${tasks}" \
+    '{session: $session, lane: $lane, ended: $ended, tasks: $tasks}' >"${record}"
+  "${MV_BIN}" --force -- "${record}" "${CLAUDE_JOB_DIR}/tmp/turn-end.json"
+}
+
+main() {
+  parse_arguments "$@"
+
+  JQ_BIN=$(type -P jq) \
+    || die "${EX_UNAVAILABLE}" 'jq executable not found in PATH: the root mise.toml pins it'
+  CAT_BIN=$(type -P cat) \
+    || die "${EX_UNAVAILABLE}" 'cat executable not found in PATH'
+  DATE_BIN=$(type -P date) \
+    || die "${EX_UNAVAILABLE}" 'date executable not found in PATH'
+  MKTEMP_BIN=$(type -P mktemp) \
+    || die "${EX_UNAVAILABLE}" 'mktemp executable not found in PATH'
+  MV_BIN=$(type -P mv) \
+    || die "${EX_UNAVAILABLE}" 'mv executable not found in PATH'
+  readonly JQ_BIN CAT_BIN DATE_BIN MKTEMP_BIN MV_BIN
+
+  [[ -n ${CLAUDE_PROJECT_DIR:-} ]] \
+    || die "${EX_USAGE}" 'CLAUDE_PROJECT_DIR is not set: Claude Code sets it for a hook'
+
+  local input active faults status=0
+  input=$("${CAT_BIN}")
+  active=$("${JQ_BIN}" --raw-output '.stop_hook_active // false | tostring' <<<"${input}")
+
+  # shellcheck disable=SC2053 # The right side is a pattern on purpose.
+  [[ ${CLAUDE_PROJECT_DIR} == ${LANE_PATTERN} ]] || exit 0
+
+  if [[ ${active} != true ]]; then
+    faults=$("${CLAUDE_PROJECT_DIR}/claude_docs/checks" --changed 2>&1) || status=$?
+    case ${status} in
+      0) ;;
+      1)
+        block 'claude_docs/checks --changed printed a fault on a path this lane changed, or a changed path whose doc it did not change. Fix each one by claude_docs/README.md, then end the turn; a session that ships, by /consegna, reports it instead and does not fix it. This hook blocks once a turn (ADR 0112):' \
+          "${faults}"
+        ;;
+      *)
+        block "claude_docs/checks --changed failed with status ${status}, so the changes of this lane are not checked: say so in the reply." \
+          "${faults}"
+        ;;
+    esac
+  fi
+  write_record "${input}"
+}
+
+main "$@"

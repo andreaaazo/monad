@@ -7,7 +7,6 @@ description: Audit the CI/CD and the DevOps of the whole monorepo as a principal
 argument-hint: "[area to focus on, empty for everything]"
 disable-model-invocation: true
 disallowed-tools: WebFetch
-effort: xhigh
 ---
 
 Audit the CI/CD and the DevOps of the whole monorepo, and propose the best option
@@ -114,9 +113,9 @@ of this audit: propose a change to it only when its context changed.
 - The history: `git log` of `.github/` and of the Taskfiles, and the issues with the
   label `red` that a red gate opens (ADR 0070).
 - The metrics: every command of `metrics.md`, each value with its window.
-- The level of this run, by "The level of a run" of `monados/claude_docs/critique.md`:
-  full for an audit of every dimension, normal for one with a focus. It is the run
-  level, apart from the level 0 to 4 of each dimension.
+- The level of this run, at effort `${CLAUDE_EFFORT}`, by "The level of a run" of
+  `monados/claude_docs/critique.md`: full for an audit of every dimension, normal for
+  one with a focus. It is the run level, apart from the level 0 to 4 of each dimension.
 
 Write the facts down as a map: each workflow, its trigger, its jobs, what each job runs,
 how long it takes, what it gates, what it writes, and with which permissions.
@@ -240,8 +239,11 @@ Write the whole audit, in English, in
 `monados/claude_docs/reports/devops/YYYY-MM-DD-<subject>.md`, with the date of today and
 the focus in kebab-case as subject, or `all`; a second one on the same day and subject
 ends in `-2`. It follows the "Reports" of `monados/claude_docs/README.md`: read them
-first. It starts with the SPDX header, the title `# DevOps audit of <subject>,
-YYYY-MM-DD`, and the commit of `HEAD` it read. Then, in this order:
+first. It starts with the SPDX header, the title
+`# DevOps audit of <subject>, YYYY-MM-DD`, the line `- Skill: /devops-analizza`, the line
+`- Cost:` that `claude_docs/checks --cost ${CLAUDE_SESSION_ID}` prints, run last, once
+the critique is written, which the reply names when it is over the budget of the level,
+and the commit of `HEAD` it read. Then, in this order:
 
 1. **Summary**: five lines at most, and the three changes worth the most.
 2. **Current map**: the path from a push to the machines, as a short list or diagram,

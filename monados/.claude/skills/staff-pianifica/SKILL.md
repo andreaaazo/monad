@@ -4,10 +4,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: staff-pianifica
 description: Plan the work of monados as a staff engineer would, from what the README asks against what the code does, the gap, the order its dependencies impose, the conflicts between the specs and with the principles found before anyone designs them, and the next increments each with the skill that starts it, attacked by an independent critic, without changing files.
-argument-hint: "[area of the README to plan, empty for all of it]"
+argument-hint: "[area of the README to plan, or claude_docs; empty for all of the README]"
 disable-model-invocation: true
 disallowed-tools: WebFetch
-effort: xhigh
 ---
 
 Plan the work that leads monados from what it does today to what its `README.md` asks,
@@ -64,6 +63,27 @@ changed; then say what changed.
 Read every source as `monados/claude_docs/sources.md` says (the user decided, ADR 0100).
 Read it before the first source.
 
+## The area `claude_docs`
+
+The area `claude_docs` plans the skills, the docs and the agents of monados from their
+measure, in place of the `README.md`: run when `claude_docs/checks --due` names it, or
+when the user asks. The phases read it so:
+
+- Phase 1 reads, beside the docs and the ADRs of the area,
+  `monados/claude_docs/skills/learning.md`; the output of `claude_docs/checks --metrics`
+  and `--due` from `monados/`; the rows of "Escapes" of `monados/claude_docs/skills.md`;
+  the latest evaluations of `monados/claude_docs/evals/`; the checks of the pull
+  requests of the lanes and the issues `red` since the last plan of the area, read with
+  `gh`; the lines "Stop hook feedback" of the transcripts of monados in
+  `~/.claude/projects/`, counted into the report, since Claude Code deletes them after
+  30 days; and `/insights` or `/doctor prompt-audit`, when the user ran them.
+- Phase 2: the gap is between what the measure shows and what each skill is meant to
+  catch: its escapes, the lessons held twice, a subagent that gave nothing, a bar that
+  grows while its escapes do not fall.
+- Phase 4: each increment is a hypothesis for `/progetta`, with its evidence, never a
+  change of its own; what Claude applies alone and what waits for the user is in
+  `monados/claude_docs/skills/learning.md`.
+
 ## Phase 1: inventory
 
 - `monados/README.md`, whole: its design characteristics and every spec it lists.
@@ -76,9 +96,10 @@ Read it before the first source.
 - The latest plan of the same area in `monados/claude_docs/reports/plans/`, the baseline;
   the designs and the audits since it, in `monados/claude_docs/reports/`. A report is a
   photo of its date: verify each of its facts again.
-- The level of this run, by "The level of a run" of `monados/claude_docs/critique.md`:
-  normal, since its order decides what the owner builds next, and never full, since each
-  item gets its own design and level when it starts.
+- The level of this run, at effort `${CLAUDE_EFFORT}`, by "The level of a run" of
+  `monados/claude_docs/critique.md`: normal, since its order decides what the owner
+  builds next, and never full, since each item gets its own design and level when it
+  starts.
 
 ## Phase 2: the gap
 
@@ -118,8 +139,11 @@ Write the whole plan, in English, in
 `monados/claude_docs/reports/plans/YYYY-MM-DD-<subject>.md`, with the date of today and
 the area in kebab-case as subject, or `all`; a second one on the same day and subject
 ends in `-2`. It follows the "Reports" of `monados/claude_docs/README.md`: read them
-first. It starts with the SPDX header, the title `# Plan of <subject>, YYYY-MM-DD`, and
-the commit of `HEAD` it read. Then, in this order:
+first. It starts with the SPDX header, the title `# Plan of <subject>, YYYY-MM-DD`, the
+line `- Skill: /staff-pianifica`, the line `- Cost:` that
+`claude_docs/checks --cost ${CLAUDE_SESSION_ID}` prints, run last, once the critique is
+written, which the reply names when it is over the budget of the level, and the commit of
+`HEAD` it read. Then, in this order:
 
 1. **Summary**: five lines at most: how far monados is from its `README.md`, the three
    increments worth starting first, and the conflicts to settle.

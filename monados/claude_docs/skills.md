@@ -13,7 +13,9 @@ them, and the setting that opens the coordinator, is ADR 0103; how a skill uses 
 critic and its subagents, and at which level, is in `claude_docs/critique.md`.
 
 Parts: `claude_docs/skills/coordinator.md`, the coordinator, its hooks and the test of
-its routes; `claude_docs/skills/landing.md`, how the work of a lane reaches the user.
+its routes; `claude_docs/skills/landing.md`, how the work of a lane reaches the user;
+`claude_docs/skills/learning.md`, how the skills measure, verify and correct themselves,
+and the hook of the lanes.
 
 ## The roles
 
@@ -23,7 +25,7 @@ field (the user decided): the bar of that role, not a persona in words.
 | Skill | Role | Reads | Leaves |
 | --- | --- | --- | --- |
 | `/lead-coordina` | tech lead, the main session `claude` opens | the requests of the user, the lanes, the reports and diffs they leave | lanes, the skills dispatched in them, and the decisions brought to the user; no file |
-| `/staff-pianifica` | staff engineer | the `README.md` against the code, every ADR in force | a report of `plans/` |
+| `/staff-pianifica` | staff engineer | the `README.md` against the code, every ADR in force; for the area `claude_docs`, the measure of the skills | a report of `plans/` |
 | `/progetta` | principal NixOS engineer, architect | the request, the pinned sources | a report of `designs/` |
 | `/revisiona` | principal reviewer | a path, a slice, a pull request, a branch, a design, or the uncommitted changes | a report of `reviews/` |
 | `/implementa` | the engineer who owns the code | an agreed analysis, or the latest report of `designs/`, `reviews/`, `security/`, `reliability/`, `incidents/` | code, tests, docs, ADRs, and its report in `reviews/` |
@@ -54,7 +56,8 @@ field (the user decided): the bar of that role, not a persona in words.
   whose latest review says "not ready" is not implemented, and a change whose latest
   review says so does not ship: the rule of the verdict is in the "Scale of gravity" of
   the checklist.
-- The direction: `/staff-pianifica`, then the skill of its first increment.
+- The direction: `/staff-pianifica`, then the skill of its first increment; for the area
+  `claude_docs`, named by `claude_docs/checks --due`, each proposal goes to `/progetta`.
 - The CI/CD: `/devops-analizza`, then `/devops-implementa`.
 - The machines: `/security-analizza` for their security and `/sre-analizza` for their
   reliability, then `/implementa`.
@@ -79,26 +82,31 @@ the root `.gitignore` leaves out, and the sessions of its skills.
   `git worktree add ../.claude/worktrees/LANE -b lane/LANE main`. The work in progress
   must be on `main` first: a lane sees only what `main` holds.
 - Dispatch a skill, from the same folder:
-  `env -C ../.claude/worktrees/LANE/monados claude --agent lane --bg -n LANE-SKILL "/SKILL ARGUMENTS (started by /lead-coordina)"`.
+  `env -C ../.claude/worktrees/LANE/monados claude --agent lane --bg --strict-mcp-config -n LANE-SKILL --effort EFFORT "/SKILL ARGUMENTS (started by /lead-coordina)"`.
   `--agent lane` overrides the setting (`cli-reference.md`, `--agent`), so the lane runs
-  as a plain session, not as a second coordinator; started inside a linked worktree, it
-  edits that worktree and opens no other (`agent-view.md`, "How file edits are
-  isolated"). The harness does not stop it from writing outside its worktree: a session
-  is isolated only when started with `--worktree` or moved by `EnterWorktree`
-  (`worktrees.md`, "How Claude Code enforces isolation"). So the rule holds by words,
-  and the coordinator reads `git status` of the main checkout and the diff of the lane.
+  with every tool and its `Stop` hook, not as a coordinator. `--strict-mcp-config` loads
+  no MCP server of the configuration (`cli-reference.md`): a lane needs none, and each
+  adds its tools to every request and a surface (ADR 0118). Started inside a worktree, a
+  lane edits that worktree and opens no other (`agent-view.md`, "How file edits are
+  isolated"), but nothing stops it writing outside: a session is isolated only when
+  started with `--worktree` or moved by `EnterWorktree` (`worktrees.md`, "How Claude
+  Code enforces isolation"). So the rule holds by words, and the coordinator reads `git
+  status` of the main checkout and the diff of the lane.
 - Not `claude -w LANE`, nor `claude --bg` from the main checkout, though Claude Code
   isolates both: the first loads neither the agents nor the skills of `monados/`, the
   second gives each step of a lane a worktree of its own (ADR 0103, with its trial).
 - Land, once its work may ship: `/consegna` commits it locally, unsigned, rebases it
   onto the local branch `landed`, checks it there, and applies the batch to the main
   checkout, a lane's one write outside its worktree (`claude_docs/skills/landing.md`).
-- Close, once the pull request merged: the close block of the ship file, run by the user
-  from the main checkout; the coordinator then removes the sessions with `claude rm ID`.
-- The tools in a lane: `nix` reads a worktree through `git+file://`, as `flake:check`
-  and `test:unit` do (reproduced in a scratch clone on 2026-12-16); mise trusts in each
-  worktree the configs trusted in the main checkout (`mise trust --help`, mise
-  2026.12.6), and `mise trust --show` gives both trusted on the PC.
+- Close, once the checks of the pull request are green: the close block of the ship file,
+  which merges it, run by the user from the main checkout; then the coordinator removes
+  the sessions with `claude rm ID`.
+- The tools in a lane: `nix` reads a worktree through `git+file://`, as `flake:check` and
+  `test:unit` do (reproduced on 2026-12-16); mise trusts in each worktree the configs
+  trusted in the main checkout (`mise trust --help`, mise 2026.12.6).
+- At the end of each turn of a lane, its `Stop` hook runs `claude_docs/checks --changed`,
+  blocks once on a fault of its changes, then writes the end record of the turn
+  (`claude_docs/skills/learning.md`, ADRs 0112, 0113).
 - A lane starts in the permission mode a new session of the user gets: auto only when
   the user set it in `~/.claude/settings.json`, never raised by the coordinator.
 - One area, one lane: two lanes never touch the same slice, topic or file of
@@ -108,8 +116,8 @@ the root `.gitignore` leaves out, and the sessions of its skills.
 - An ADR written in a lane is numbered as "The register" of `claude_docs/README.md`
   says.
 - At most three sessions of the coordinator run at once, those it named for the user to
-  start counted too, read on the board before each dispatch; a fourth request waits in a
-  queue shown to the user.
+  start counted too, read on the board before each dispatch; a fourth request waits in
+  its queue, the root `.claude/queue` (`claude_docs/skills/coordinator.md`, ADR 0114).
 - A lane started by hand: the two commands above, with no `--bg` for a session in the
   terminal; or `claude attach ID` on a session the coordinator started.
 
@@ -129,9 +137,9 @@ of the run asks, by "The level of a run" of `claude_docs/critique.md`:
 
 | Skill | Light | Normal | Full | Why |
 | --- | --- | --- | --- | --- |
-| `/progetta` | none | `critic` on the design | `Plan` designs the same change on its own, then `critic` on the design | the author does not judge its own; two designs made apart show what to argue where an option missed costs most |
+| `/progetta` | none | `critic` on the design | `Plan` designs the same change on its own; then `/revisiona` of the design, its two `critic` (ADR 0120) | the author does not judge its own; two designs made apart show what to argue where an option missed costs most |
 | `/revisiona` | none: the reviewer alone | one `critic` with the whole checklist | two `critic`, each with one half of the checklist, as its table "The two halves" says | a reading not anchored on the reviewer's; halves where depth pays |
-| `/implementa` | none | `critic` on the whole diff, docs and ADRs included, written before it runs | a general-purpose mutation trial on its tests, and the same critic; then `/revisiona` of the code | the author does not approve its own work; a test that only its revert proved may miss the faults the change is likely to have |
+| `/implementa` | none | `critic` on the whole diff, docs and ADRs included, written before it runs | a general-purpose mutation trial on its tests; then `/revisiona` of the code, its two `critic` (ADR 0120) | the author does not approve its own work; a test that only its revert proved may miss the faults the change is likely to have |
 | `/devops-implementa` | none | `critic` on the whole diff | the same: the checklist of `/revisiona` holds no bar of the pipeline | the author does not approve its own work |
 | `/devops-analizza`, `/security-analizza`, `/sre-analizza` | never: an audit changes a judgment of the whole | an audit with a focus: `critic` on the proposals | an audit of every dimension: two `critic` as auditors, each with half of the dimensions, then `critic` on the five proposals | the last of many dimensions no longer go shallow in one context |
 | `/staff-pianifica` | never: its order decides what is built next | `critic` on the plan | never: each item gets its own design and level | the author does not judge its own order |
@@ -175,6 +183,8 @@ of the run asks, by "The level of a run" of `claude_docs/critique.md`:
   or explain a choice made, and hold none.
 - The level of its run, set at its start by `claude_docs/critique.md`, and said in its
   report and its reply.
+- The line `- Cost:` of its run in its report, and in its reply when over the budget of
+  its level (ADRs 0116, 0117, "The cost" of `claude_docs/skills/learning.md`).
 - `disallowed-tools: WebFetch`: no summary of a page, because a read through `gh` costs
   a few hundred bytes where a summary of a subagent cost tens of thousands of tokens
   (`claude_docs/sources.md`).
@@ -182,11 +192,12 @@ of the run asks, by "The level of a run" of `claude_docs/critique.md`:
   workflow file, no line number. A skill reads them from the docs when it runs, so a
   change of the code changes a doc, never a skill; `claude_docs/checks` fails on one.
 - An analysis has its phases, a report, and a short reply in Italian that names the
-  next skill. It sets `effort: xhigh`, and takes the date and the commit of `HEAD` from
-  the shell before it starts (the `!` lines). Both fields are documented on
-  `code.claude.com/docs/en/skills`, read on 2026-12-16. An implementing skill sets no
-  `effort`, since the field "Overrides the session effort level": it runs at the
-  effort of the session, `xhigh` for the user (the user decided, 2026-12-16).
+  next skill. It takes the date and the commit of `HEAD` from the shell before it starts
+  (the `!` lines), documented on `code.claude.com/docs/en/skills`, read on 2026-12-16.
+- A skill sets no `effort`, which "Overrides the session effort level": it runs at the
+  `--effort` of its dispatch, by the level read in the request (light `medium`, normal
+  `high`, full `xhigh`, `/spiega` `medium`), or of the session the user starts; it writes
+  `${CLAUDE_EFFORT}` beside its level. `/consegna` sets `medium` (ADR 0119).
 - A skill that reviews, changes or ships the uncommitted changes reads all of them,
   `git diff HEAD` and each untracked file, since `git diff` alone shows neither the
   staged changes nor a new file. A skill that changes the repo verifies before it
@@ -229,18 +240,20 @@ Read only when a skill opens them, so they cost nothing to the others.
 
 - A skill is added, or its structure changed, only when the user asks for it (the user
   decided).
-- A skill learns what it missed (the user decided): a fault it should have found, and
-  the user found instead, goes into its bar, the checklist or its phases, with its
-  source, in the same turn and without being asked, and adds one to its row of
-  "Escapes". For a session that edits nothing, the coordinator, "in the same turn"
-  means dispatched in the same turn: the escape and its source go into the arguments of
-  a session of the lane that owns `.claude/skills/`, which writes the bar and the row;
-  when no lane can see the files, the coordinator says so in that turn, and asks the
-  user to bring them to `main` first through `/consegna`. A miss of `/revisiona` or of
-  its critics that can be seeded on a fixed commit also becomes a case of
-  `claude_docs/evals/`, as its README says, and an escape of the coordinator a case of
-  `claude_docs/evals/lead-coordina/`: a line of the bar that nothing proves is a test
-  that never failed.
+- A skill learns what it missed (the user decided, ADRs 0103 and 0111): a fault that
+  passed its gates, found by the user, CI or a machine, is recorded in the same turn,
+  without being asked, by a session other than the one that erred: the coordinator
+  dispatches it with its source to the lane that owns `.claude/skills/`, which writes the
+  bar, the checklist or the phases, and its row of "Escapes"; a fault of CI or of a
+  machine reaches `/sre-indaga` first (ADR 0070). When no lane can see the files, the
+  coordinator says so, and asks the user to bring them to `main` through `/consegna`. A
+  miss of `/revisiona` or of its critics that can be seeded on a fixed commit also becomes
+  a case of `claude_docs/evals/`, as its README says, and an escape of the coordinator a
+  case of `claude_docs/evals/lead-coordina/`: a line of the bar that nothing proves is a
+  test that never failed.
+- A fault its critic caught, accepted, of gravity blocking or important in the reply of
+  the critic, gets a lesson in its report, applied in a batch by the lane that owns
+  `.claude/skills/` (`claude_docs/skills/learning.md`, ADR 0111).
 - When the bar of `/revisiona` changes (its skill, the checklist, the critic or
   `claude_docs/critique.md`), Claude names `/revisiona eval` to the user.
 - A change that keeps the structure of a skill is written here and in the skill, with
@@ -251,49 +264,36 @@ Read only when a skill opens them, so they cost nothing to the others.
   The test of its routes, `claude_docs/evals/lead-coordina/`, is never run whole: the
   user judges the coordinator by using it, and a part runs only when the user asks (the
   user decided, 2026-12-16).
-- A skill whose `SKILL.md` passes 500 lines, the length that the documentation of the
-  skills recommends, moves a part into a file beside it.
+- A skill whose `SKILL.md` passes 500 lines, the length Claude Code advises, moves a part
+  into a file beside it; `claude_docs/checks` fails past it.
 
 ## Escapes
 
-The faults the user found after a skill passed over them: the counts of a critique say
-how often a reader is right, the evaluation what a reviewer misses on seeded faults,
-and this what reached the user (principle 18). A row changes when a miss goes into a
-bar. Beside the count of `/lead-coordina`, what its prompt hooks sent back, counted from
-the lines "Stop hook feedback" and the errors "PreToolUse:AskUserQuestion hook error" of
-its transcripts.
+The faults that passed every gate of a skill, found later by the detector of their
+column and written by a session other than the one that erred: the counts of a critique
+say how often a reader is right, the evaluation what a reviewer misses, and this what got
+past them (principle 18). A row changes when a miss goes into a bar. Beside the row of
+`/lead-coordina`, what its prompt hooks sent back: the lines "Stop hook feedback" and the
+errors "PreToolUse:AskUserQuestion hook error" of its transcripts.
 
-| Skill | Escapes | The last one, with its date and the bar it changed |
-| --- | --- | --- |
-| `/lead-coordina` | 2; the hooks caught 0 | 2026-12-16, about 19:30: it stayed idle while a lane had ended, since its monitor printed only a change of `state`, which still said `working` (reported by `lead`, the lane `ci`, session `0382f7dd`); its bar waits for the design of the queue ("Open points" of `claude_docs/skills/coordinator.md`). Before it, the same day: it did the work of its skills (`claude_docs/reports/incidents/2026-12-16-coordinator-did-the-work-of-its-skills.md`), and its bar got the table of routes, the cap, the gate and the two hooks |
-| every other skill | 0 | none by 2026-12-16 |
+| Skill | The user | CI | A machine | The last one, with its date and the bar it changed |
+| --- | --- | --- | --- | --- |
+| `/lead-coordina` | 2 | 0 | 0 | 2026-12-16, about 19:30: it stayed idle while a lane had ended, since its monitor printed only a change of `state`, which still said `working` (reported by `lead`, the lane `ci`, session `0382f7dd`); its bar got the end record of a lane, the queue and the watch (ADRs 0113 to 0115). Before it, the same day: it did the work of its skills (`claude_docs/reports/incidents/2026-12-16-coordinator-did-the-work-of-its-skills.md`), and its bar got the table of routes, the cap, the gate and the two hooks. Its hooks had caught 0 |
+| `/consegna` | 1 | 0 | 0 | 2026-12-17: in a lane, its close block began after a squash merge it gave no command for, so the user ran it on #100 still open and it stopped at `git diff --quiet`; its "Report" now opens that block with `gh pr merge --squash` |
+| every other skill | 0 | 0 | 0 | none by 2026-12-17 |
 
 ## Open points
 
-- By 2026-12-16 the coordinator, `/consegna` in part and `/sre-indaga` had run on a real
-  task, and the coordinator failed it (its row of "Escapes"); for every other skill the
-  first run is its test, and what the user corrects goes into its bar. Nor had a run at
-  the light or normal level, nor `/revisiona eval` and `/revisiona eval normal`, whose
-  first runs are the baseline, nor a mutation trial.
+- For a skill that never ran on a real task, its first run is its test, and what the
+  user corrects goes into its bar; `claude_docs/checks --metrics` counts the runs of each.
+  `/revisiona eval` and `/revisiona eval normal` had never run by 2026-12-17.
 - A trial on 2026-12-16 showed that `claude` opens `lead` with `/lead-coordina` and no
   tool that edits, and that `--agent lane` overrides the setting (section 7 of
   `claude_docs/reports/studies/2026-12-16-coordinator-and-lanes.md`); a whole skill run
   in a lane, and the notice of a lane gone idle, are proven by the first real run.
-- Increment 3 of `claude_docs/reports/designs/2026-12-16-landing-lanes.md` waits: its
-  "Open points" in `claude_docs/skills/landing.md`.
-- Two designs wait for their implementation, each ADR with the increment its plan names
-  (the user decided, 2026-12-16); no row of "When to write what" in
-  `claude_docs/README.md` names a decision that waits for its implementation:
-  - `claude_docs/reports/designs/2026-12-16-self-improving-skills.md`, in the lane
-    `self-improve`: the design, and its "To decide" 1, 2 and 3, as recommended; 1 lifts
-    "no hooks" for a `Stop` hook in `lane.md`, with its increment 4. Its T5, the case of
-    increment 3 in the test of the routes, falls with the confirmation that cites it.
-  - `claude_docs/reports/designs/2026-12-16-durable-queue.md`, in the lane `queue`: its
-    "To decide" 1, 2 and 3, yes: the coordinator appends to the root `.claude/queue` only
-    through four commands its allowlist pins whole; one script, the `Stop` hook of
-    `lane.md`, writes the end record of a turn only when the checks let the turn end; and
-    a fourth hook of `lead.md`, a `Stop` command that blocks once when a session in a lane
-    needs a watch and none runs, past the three of ADR 0103.
+- The whole structure of the process is finished now (the user decided, 2026-12-17): after
+  increment 3 of `designs/2026-12-16-landing-lanes.md`, in the lane `self-improve`, the
+  design of the lane `claude-docs` is implemented in its own lane.
 - The rules for the CI/CD in `/devops-implementa` (pins of actions and tools, ADRs 0027
   and 0062), facts no check reads in a skill, could move to `claude_docs/topics/ci.md`.
 - A performance engineer, `/performance-analizza`, waits for the work on the kernel and

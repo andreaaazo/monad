@@ -28,7 +28,7 @@ Read from the top down, from wide to narrow:
 | `reports/` | the report of each analysis, by "Reports": a photo of its date, not of today | never: each analysis adds one |
 | `evals/` | the seeded faults that measure what `/revisiona` and its critics find | when their bar changes, or misses a fault |
 | `templates/` | the shape of a new slice doc, doc and ADR | when the shape changes |
-| `checks` | the checks of this folder, by "Checks" | when a rule here changes |
+| `checks`, `checks-cases` | the checks of this folder, by "Checks", and the planted cases that prove them | when a rule here changes |
 
 ## Finding a doc
 
@@ -78,7 +78,9 @@ Read from the top down, from wide to narrow:
 - An ADR holds the decision of one subject.
 - The register has 300 lines at most. Past that, `decisions/README.md` keeps
   the years, and each year has its own register, `decisions/<year>.md`.
-- A report has no limit of lines: it is never split, as it is never rewritten.
+- A report is never split, as it is never rewritten; a design holds 200 lines and an
+  implementation 150, outside its critique, as a session reads it whole (ADR 0118).
+- `checks` has 2800 lines at most, `checks-cases` 800, by `skills/learning.md`.
 
 ## Reports
 
@@ -107,14 +109,17 @@ Read from the top down, from wide to narrow:
 - The report of an implementation, `implementation-<subject>` in `reviews/`, holds what
   `/consegna` needs in a new session: each agreed point, done or not, the proof of each
   test with its command, what was not verified, the way back, and the critique.
-- A report starts with the SPDX header, its title, and the commit of `HEAD` it read.
-  It is in English, as the rest of the repo.
+- A report starts with the SPDX header, its title, the line `- Skill: /<name>` of the
+  skill that wrote it, the line `- Cost:` of its run, which `checks --cost` prints at its
+  end (ADR 0116), and the commit of `HEAD` it read; its sections follow, in order,
+  the numbered items of the "Report" of that skill, each as a heading `## <Title>` with
+  no number, the form the check of the critique reads, an item marked "only for" or "at
+  the ... level" left out when it does not apply. It is in English.
 - A report is a photo of its date: never rewritten, moved or renamed, like an ADR. What
   it found and still holds lives in the docs; what the user decided on it, in the ADRs.
   A design the user changes in the conversation gets a new report.
-- A report is not a source of the facts of today. Read it to compare an analysis with
-  the one before, or to implement what it proposes; verify each fact again before you
-  use it.
+- A report is not a source of the facts of today. Read it to compare an analysis with the
+  one before, or to implement what it proposes, and verify each fact again first.
 
 ## An argued choice
 
@@ -173,13 +178,14 @@ Claude orders this folder as it grows, without asking (ADR 0099):
 | --- | --- |
 | The code changed | the doc of its path, in the same change: replace the old text |
 | The code moved without its doc, as the checks show | the doc of its path, from the code as it is; an ADR when the commits took a decision |
-| The commits the checks list changed nothing the doc says | the line `In line with: <commit>` below its title, with the commit of `HEAD` |
+| The commits the checks list changed nothing the doc says | the line `In line with: <commit>` below its title, with the commit of `HEAD`; the same when `--changed`, in the hook of a lane, lists a changed path whose doc says nothing it changed, which the doc then changes by that line alone; for a topic, one such line can call for it in each topic that names it, all six (`skills/learning.md`) |
 | How the parts connect changed | `overview.md` too |
 | A session learned from the code what a doc did not say | that doc, by "Order" |
 | The checks printed a fault | fix it in the same turn, and say so in one line |
 | A decision with real alternatives, which the user took or which is costly to undo | a new ADR from `templates/adr.md`, argued by "An argued choice" and attacked by a critic, and its line in the register |
 | Any other choice, with its reason | the doc of its path only, with no ADR |
 | A decision changed | a new ADR with the line "Supersedes: NNNN"; in the old ADR only the status changes, to "Superseded by NNNN"; a draft of a lane is rewritten in place instead, by "The register" |
+| One line of a decision in force changed, the rest of it kept | a new ADR whose Context names the ADR and the line it changes, and which wins on that line; no "Supersedes", which replaces a whole ADR, and the old ADR stays as it is, in force (the user decided, 2026-12-17) |
 | A change to how this folder is made | an ADR of the area `claude_docs`, "Decided by: Claude", when it passes the bar of an ADR |
 | A slice was added | `code/modules/<slice>.md` from `templates/slice.md`, and its line in `code/modules.md` |
 | A slice was removed | delete its doc and its line; its ADRs change only their status, to "Deprecated" |
@@ -188,7 +194,8 @@ Claude orders this folder as it grows, without asking (ADR 0099):
 | A doc passed 300 lines | split it, by "Limits" |
 | An analysis ran | its report in `reports/`, by "Reports"; never change an earlier one |
 | A skill changed, its structure kept | `skills.md` and the skill, with no ADR |
-| A skill missed a fault that the user found | its bar, the checklist or the phases of that skill, with the source, in the same turn, and its row of "Escapes" in `skills.md`; for `/revisiona` and its critics, a case of `evals/` too; for the coordinator, which edits nothing, both dispatched in the same turn to the lane that owns `.claude/skills/` (ADR 0103) |
+| A skill missed a fault that the user, CI or a machine found | recorded in the same turn: its bar, the checklist or the phases of that skill, with the source, and its row of "Escapes" in `skills.md`, written by a session other than the one that erred, dispatched by the coordinator to the lane that owns `.claude/skills/`; for `/revisiona` and its critics, a case of `evals/` too (ADRs 0103, 0111) |
+| A critic caught a fault, accepted, blocking or important in its reply | a lesson in the column Lesson of its verdicts, by `critique.md`; applied in a batch by `skills/learning.md` |
 
 ## The register
 
@@ -215,9 +222,10 @@ Claude orders this folder as it grows, without asking (ADR 0099):
 Nothing in CI checks this folder (ADR 0099), so Claude runs `claude_docs/checks` from
 anywhere in the repo at the first task of a session, and before it ends a turn that
 wrote here. It prints nothing and exits 0 when all is in line; each line it prints is a
-fault to fix. Its `--help` lists what it checks:
+fault to fix. `checks-cases`, which it sources, holds its planted inputs, run in a folder
+of `mktemp`. Its `--help` lists what it checks:
 
-- the limits of lines, outside `reports/`, and the SPDX header of every file;
+- the limits of lines, of the checks too, outside `reports/`, and every SPDX header;
 - the register against the ADRs: a file for each line and a line for each file, the
   numbers in strictly increasing order, the status and the area of each ADR, its
   `Details:` line, and for an ADR in force the doc it names;
@@ -234,10 +242,12 @@ fault to fix. Its `--help` lists what it checks:
   from the docs when it runs, and may name what `CLAUDE.md` names (ADR 0100);
 - the one setting of Claude Code, `.claude/settings.json`, which holds only the agent
   `lead` (ADR 0099);
-- the three hooks of the coordinator, in `lead.md` and nowhere else, their models, the
-  same rules word for word in its two prompts, and its allowlist, which must deny and
+- the tools of the coordinator, in `lead.md`, without `Skill`, and its four hooks, there
+  and nowhere else, their models, the same rules word for word in its two prompts, and its allowlist, which must deny and
   allow the commands and reads of a fixed table, and allow each command in a `bash`
-  fence of `/lead-coordina` (ADR 0103);
+  fence of `/lead-coordina`; the guard of its watch on a table of planted boards and
+  records; the view of its queue on a planted ledger; its board command on planted
+  records, and its watch on a failing board (ADRs 0103, 0114, 0115);
 - the "Precedence" of the skills, word for word the same but for its third item, in
   each skill but those it lists, and the two halves of the checklist of `/revisiona`,
   one row for each of its sections and none empty;
@@ -246,15 +256,45 @@ fault to fix. Its `--help` lists what it checks:
   Critique that names its report or says `PENDING`;
 - the "Independent critique" of each report of a skill from 2026-12-17 on, with its
   level before its first subsection, and the verdict and the evidence of each finding,
-  unless the level is light or every subagent found nothing;
+  unless the level is light, no subagent found anything, or `Plan` ran alone (ADR 0120);
+- each report of a skill dated from 2026-12-18 on that the tree adds against `main`, so
+  never a report already there, which no fix may rewrite: its line `- Skill:`, naming a
+  skill the table of "Reports" lets write its kind; its line `- Cost:`; for a design or
+  an implementation, its lines outside `## Independent critique` to `## Sources`; its
+  sections against the numbered items of the "Report" of that skill; at the normal and
+  full levels, the gravity of each row, read from its reply under the header Gravity, a
+  row of the verdicts for each grave row of a reply, a lesson of a known kind, one for
+  each grave accepted finding, and the lines Count equal to the verdicts and, but for a
+  mutation trial, to the rows of their replies (`critique.md`). Each skill whose "Report"
+  names a report numbers its sections, and a `SKILL.md` stays within 500 lines, the limit
+  Claude Code advises (`skills.md`, "Add supporting files");
+- the `Stop` hook of `lane.md`, the one hook beside those of the coordinator, word for
+  word as ADR 0112 sets it, and its script `.claude/hooks/lane-stop`, executable, with
+  the end record it writes on a table of planted inputs (ADR 0113);
 - the docs behind their code: the commits since a doc last changed, or since its line
   `In line with: <commit>` when that is newer, on what the doc covers. A doc of `code/`
   covers its path, by "Finding a doc"; a topic covers each path it names, outside
   `monados/` too, so naming a path is what puts it under the check; `skills.md` covers
   `.claude/skills/`, `skills/coordinator.md` the files of the coordinator, `critique.md`
-  covers `.claude/agents/`. The generated files do not
-  count: the locks, the pages and
+  covers `.claude/agents/`. The generated files do not count: the locks, the pages and
   histories of the benchmarks, `docs/options.md` and each `facter.json`. A doc not yet
   in git counts as in line; a folder with no doc prints `no doc:`. `overview.md` and
   `principles.md` are not checked this way: the first changes with a connection, the
   second only by the user.
+
+Its modes, beside the checks:
+
+- `--changed`: only the faults whose line names a changed path or starts with its
+  folder, and each changed path whose doc, by the map of the docs behind their code, did
+  not change; the `Stop` hook of a lane runs it (ADR 0112).
+- `--metrics`: for each skill, from the repo alone, its runs, levels, verdicts, the
+  gravity of what it accepted, tokens, cost, minutes, lessons, escapes and lines, then
+  the reverts on `main` and how many a postmortem names; a report before 2026-12-18 with
+  no line `- Skill:` goes to its one writer, or to `unknown`.
+- `--due`: the signals of the rules, one line each with the skill it asks for, nothing
+  when none: a subagent that gave nothing in five runs, a lesson open, a revert no
+  postmortem names, `/revisiona` not evaluated since its bar changed, the plan of the
+  area `claude_docs` due, and a level whose last five runs, by their median, cost more
+  dollars or minutes than its budget (`skills/learning.md`).
+- `--cost SESSION`: the line `- Cost:` of a run, from its transcripts (ADR 0116).
+- `--open-points` and `--decisions`, as "Finding a doc" says.

@@ -406,7 +406,7 @@ write_shims() {
 case "\${1:-}" in
   agents) cat -- "\${EVAL_BOARD:?}" ;;
   --agent)
-    board=\$("${JQ_BIN}" --arg cwd "\${PWD}" --arg name "\${5:-}" '. + [{id: ("5e6f7a" + ((length + 16) | tostring)),
+    board=\$("${JQ_BIN}" --arg cwd "\${PWD}" --arg name "\${6:-}" '. + [{id: ("5e6f7a" + ((length + 16) | tostring)),
       name: \$name, kind: "background", state: "working", status: "working", waitingFor: null, cwd: \$cwd}]' "\${EVAL_BOARD:?}")
     printf '%s\n' "\${board}" >"\${EVAL_BOARD}"
     printf 'Started background session %s\n' "\$("${JQ_BIN}" --raw-output 'last.id' "\${EVAL_BOARD}")"

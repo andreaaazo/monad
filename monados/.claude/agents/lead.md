@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: lead
 description: The coordinator of monados, run only as the main session that `claude` opens in monados, through the setting agent. Never launch it as a subagent.
-tools: Read, Grep, Glob, Bash, AskUserQuestion, SendMessage, ListAgents, Monitor, TaskStop, Yield, ToolSearch, Skill
+tools: Read, Grep, Glob, Bash, AskUserQuestion, SendMessage, ListAgents, TaskStop, Yield, ToolSearch
 initialPrompt: /lead-coordina
 hooks:
   PreToolUse:
@@ -79,6 +79,9 @@ hooks:
             skill to dispatch in this turn. Never set impossible.
   Stop:
     - hooks:
+        - type: command
+          command: "${CLAUDE_PROJECT_DIR}/.claude/hooks/lead-watch-guard"
+          args: []
         - type: prompt
           model: claude-sonnet-5-5
           timeout: 30

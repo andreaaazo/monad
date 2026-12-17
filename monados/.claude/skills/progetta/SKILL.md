@@ -7,7 +7,6 @@ description: Design a slice or a change of monados as a principal NixOS engineer
 argument-hint: "[what to design]"
 disable-model-invocation: true
 disallowed-tools: WebFetch
-effort: xhigh
 ---
 
 Design this change of monados, with every option weighed before any code is written.
@@ -79,8 +78,13 @@ packages, at its forge. Read it before the first source.
 
 - The problem, in the words of the user; the goals; and for each goal how to tell it is
   met: the test, check or benchmark that goes green.
-- The level of this run, by "The level of a run" of `monados/claude_docs/critique.md`,
-  from the doors and the blast radius the request implies, with the rule that sets it.
+- The request itself is a hypothesis, the user's ideas included: for each of its parts,
+  whether it holds, with its evidence (a principle, an ADR, a choice of the user, a
+  source), and what the design does where a part does not hold. A part that does not
+  hold is said, never built.
+- The level of this run, at effort `${CLAUDE_EFFORT}`, by "The level of a run" of
+  `monados/claude_docs/critique.md`, from the doors and the blast radius the request
+  implies, with the rule that sets it.
 - When the request leaves open a choice that changes the design, and no doc or ADR
   settles it, ask the user with `AskUserQuestion` as soon as you know it, at the latest
   at the end of Phase 2: at most three questions, each with your recommendation. Wait
@@ -163,17 +167,22 @@ list, yourself:
 
 ## Report
 
-At the normal and full levels, before you write the report, launch one `critic`
-subagent with the draft of the design, the request and its goals as the user gave them,
-and the bar (`monados/claude_docs/principles.md`, the checklist, the ADRs in force of its
-area), with the question of a design of "The brief" of `monados/claude_docs/critique.md`.
-Judge its findings, as `critique.md` says; the design changes for each accepted one.
+At the full level, the two critics of `/revisiona` read the design instead, and each new
+ADR is marked `PENDING` in its "Critique" (ADR 0120). At the normal level, before you
+write the report, launch one `critic` subagent with the draft of the design, the request
+and its goals as the user gave them, and the bar (`monados/claude_docs/principles.md`,
+the checklist, the ADRs in force of its area), with the question of a design of "The
+brief" of `monados/claude_docs/critique.md`. Judge its findings, as `critique.md` says;
+the design changes for each accepted one.
 
 Write the whole design, in English, in
 `monados/claude_docs/reports/designs/YYYY-MM-DD-<subject>.md`, with the date of today and
 the subject in kebab-case; a second one on the same day and subject ends in `-2`. It
-follows the "Reports" of `monados/claude_docs/README.md`: read them first. It starts
-with the SPDX header, the title `# Design of <subject>, YYYY-MM-DD`, and the commit of
+follows the "Reports" of `monados/claude_docs/README.md`: read them first. It starts with
+the SPDX header, the title `# Design of <subject>, YYYY-MM-DD`, the line
+`- Skill: /progetta`, the line `- Cost:` that
+`claude_docs/checks --cost ${CLAUDE_SESSION_ID}` prints, run last, once the critique is
+written, which the reply names when it is over the budget of the level, and the commit of
 `HEAD` it read. Then, in this order:
 
 1. **Summary**: the proposal in three lines, where it goes in the structure, and the

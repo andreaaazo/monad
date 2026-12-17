@@ -42,23 +42,40 @@ readonly SKILL='[a-z][a-z-]*'
 readonly TEXT='[^"$`\\!]*'
 readonly WORKTREES='\.\./\.claude/worktrees'
 readonly MARKER='\(started by /lead-coordina\)'
+readonly ITEM='[1-9][0-9]*'
+readonly EFFORT='(medium|high|xhigh)'
+readonly AFTER="(slot|lane|answer|merge:${LANE}(,${LANE})*)"
+readonly ENDED='[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{2}:[0-9]{2}'
+# shellcheck disable=SC2016 # The characters are literal: the pattern matches the text of a command.
+readonly STAMP='printf '\''%s %s\\n'\'' "\$\(date --iso-8601=seconds\)"'
+readonly QUEUE_FILE='>> \.\./\.claude/queue'
 
 readonly DECISIONS_PATTERN="^claude_docs/checks --decisions( ${AREA})+\$"
 readonly LANE_READ_PATTERN="^git -C ${WORKTREES}/${LANE} (status --short|diff HEAD)\$"
 readonly LANE_OPEN_PATTERN="^git worktree add ${WORKTREES}/(${LANE}) -b lane/(${LANE}) main\$"
-readonly LANE_DISPATCH_PATTERN="^env -C ${WORKTREES}/${LANE}/monados claude --agent lane --bg -n ${LANE} \"/(${SKILL})( ${TEXT})? ${MARKER}\"\$"
+readonly LANE_DISPATCH_PATTERN="^env -C ${WORKTREES}/${LANE}/monados claude --agent lane --bg --strict-mcp-config -n ${LANE} --effort ${EFFORT} \"/(${SKILL})( ${TEXT})? ${MARKER}\"\$"
 readonly SESSION_PATTERN="^claude (stop|rm) ${SESSION}\$"
 readonly LANE_REPORTS_PATTERN="^${LANE}/monados/claude_docs/reports(/.*)?\$"
+readonly QUEUE_ITEM_PATTERN="^${STAMP} \"queue ${LANE} ${AFTER} /(${SKILL})( ${TEXT})?\" ${QUEUE_FILE}\$"
+readonly QUEUE_START_PATTERN="^${STAMP} \"start ${ITEM} ${LANE}\" ${QUEUE_FILE}\$"
+readonly QUEUE_DROP_PATTERN="^${STAMP} \"drop ${ITEM} ${TEXT}\" ${QUEUE_FILE}\$"
+readonly QUEUE_SEEN_PATTERN="^${STAMP} \"seen ${SESSION} ${ENDED}\" ${QUEUE_FILE}\$"
 
+# shellcheck disable=SC2016 # The commands are matched as text, never run here.
+readonly BOARD='{ claude agents --json --all; find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/jobs" -mindepth 3 -maxdepth 3 -path '\''*/tmp/turn-end.json'\'' -exec jq --compact-output --raw-input '\''fromjson? | objects'\'' {} '\'';'\''; } | jq --slurp --compact-output '\''.[0] as $board | .[1:] as $ends | $board | map(. as $s | ([$ends[] | select(.session == $s.sessionId)] | max_by(.ended)) as $end | {id, name, cwd, state, waitingFor, started: (.startedAt / 1000 | floor | todate), ended: $end.ended, tasks: $end.tasks})'\'''
+# shellcheck disable=SC2016 # The commands are matched as text, never run here.
+readonly WATCH_COMMAND="board() { ${BOARD}; }; base=\$(board); while now=\$(board) || exit 1; [ \"\$now\" = \"\$base\" ]; do sleep 30; done"
 # shellcheck disable=SC2016 # The command is matched as text, never run here.
-readonly MONITOR_COMMAND='last=; while true; do now=$(claude agents --json --all | jq --compact-output "map({id, name, state, waitingFor})"); [ "$now" = "$last" ] || printf "%s\n" "$now"; last=$now; sleep 30; done'
+readonly VIEW_COMMAND='awk '\''$2 == "queue" { open[NR] = item[NR] = $0 } $2 == "start" { delete open[$3]; delete line[from[$3]]; if ($4 in last) delete line[last[$4]]; last[$4] = from[$3] = NR; line[NR] = $0 " | " item[$3] } $2 == "drop" { delete open[$3]; delete line[from[$3]] } $2 == "seen" { if ($3 in at) delete line[at[$3]]; at[$3] = NR; line[NR] = $0 } END { for (n = 1; n <= NR; n++) { if (n in open) print n ": " open[n]; if (n in line) print line[n] } }'\'' ../.claude/queue'
 readonly -a EXACT_COMMANDS=(
   'claude_docs/checks'
-  'claude agents --json --all'
+  'claude_docs/checks --due'
   'git worktree list'
   'git status --short'
+  'git log --oneline --decorate --name-only --no-renames main..landed'
   'git status --short --branch -- .claude/agents/lead.md .claude/hooks .claude/settings.json .claude/skills/lead-coordina'
-  "${MONITOR_COMMAND}"
+  "${BOARD}"
+  "${VIEW_COMMAND}"
 )
 
 readonly TEXT_FILTER='def text: strings | select(test("[[:cntrl:]]") | not);'
@@ -77,22 +94,24 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help]
+Usage: ${PROGRAM_NAME} [-h | --help | --print-watch]
 
 The PreToolUse hook of the agent lead, the coordinator of monados. It reads the
-input of one call of Bash, Read, Grep or Glob as JSON on stdin (a command of
-Monitor reaches it as a call of Bash), and
-allows it only when it is one of the commands of /lead-coordina or a read of
-the coordinator's sources: claude_docs/, CLAUDE.md, the reports of a lane, and
-the outputs Claude Code saved for this session. Everything else is denied,
-input it cannot read included.
+input of one call of Bash, Read, Grep or Glob as JSON on stdin, and allows it
+only when it is one of the commands of /lead-coordina or a read of the
+coordinator's sources: claude_docs/, CLAUDE.md, the reports of a lane, and the
+outputs Claude Code saved for this session. The watch of the board it allows
+only with run_in_background. Everything else is denied, input it cannot read
+included.
 
 It runs from the frontmatter of .claude/agents/lead.md, with CLAUDE_PROJECT_DIR
 set by Claude Code to monados/ of the checkout, and onFailure set to block, so
 an error of its own blocks the call too.
 
 Options:
-  -h, --help  Show this help and exit.
+  -h, --help     Show this help and exit.
+  --print-watch  Print the watch of the board, the one text that the Stop
+                 hook .claude/hooks/lead-watch-guard looks for, and exit.
 
 Exit status: 0 allows the call; 2 denies it, with the reason on stderr; 64 or
 higher on an error of its own.
@@ -118,6 +137,11 @@ parse_arguments() {
     case ${1} in
       -h | --help)
         usage
+        exit 0
+        ;;
+
+      --print-watch)
+        printf '%s\n' "${WATCH_COMMAND}"
         exit 0
         ;;
 
@@ -157,11 +181,17 @@ refusal_of_dispatch() {
 }
 
 refusal_of_command() {
-  local command exact
+  local command exact background
 
   command=$(field '.tool_input.command')
   if [[ -z ${command} ]]; then
     printf 'a command that is not one line of text'
+    return 0
+  fi
+  if [[ ${command} == "${WATCH_COMMAND}" ]]; then
+    background=$("${JQ_BIN}" --raw-output '.tool_input.run_in_background == true' <<<"${input}")
+    [[ ${background} == true ]] \
+      || printf 'the watch of the board in the foreground, where it would hold the turn: run it with run_in_background'
     return 0
   fi
   for exact in "${EXACT_COMMANDS[@]}"; do
@@ -170,11 +200,18 @@ refusal_of_command() {
   [[ ! ${command} =~ ${DECISIONS_PATTERN} ]] || return 0
   [[ ! ${command} =~ ${LANE_READ_PATTERN} ]] || return 0
   [[ ! ${command} =~ ${SESSION_PATTERN} ]] || return 0
+  [[ ! ${command} =~ ${QUEUE_START_PATTERN} ]] || return 0
+  [[ ! ${command} =~ ${QUEUE_DROP_PATTERN} ]] || return 0
+  [[ ! ${command} =~ ${QUEUE_SEEN_PATTERN} ]] || return 0
   if [[ ${command} =~ ${LANE_OPEN_PATTERN} && ${BASH_REMATCH[1]} == "${BASH_REMATCH[2]}" ]]; then
     return 0
   fi
   if [[ ${command} =~ ${LANE_DISPATCH_PATTERN} ]]; then
-    refusal_of_dispatch "${command}" "${BASH_REMATCH[1]}"
+    refusal_of_dispatch "${command}" "${BASH_REMATCH[2]}"
+    return 0
+  fi
+  if [[ ${command} =~ ${QUEUE_ITEM_PATTERN} ]]; then
+    refusal_of_dispatch "${command}" "${BASH_REMATCH[3]}"
     return 0
   fi
   printf 'the command %s' "${command}"

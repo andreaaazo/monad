@@ -7,6 +7,7 @@ description: Ship the uncommitted changes as a release engineer would, once ever
 argument-hint: "[context for the pull request]"
 disable-model-invocation: true
 disallowed-tools: Agent WebFetch
+effort: medium
 ---
 
 Ship the uncommitted changes, and nothing else: in a lane, land them into the batch; in
@@ -56,9 +57,10 @@ this:
   implementation stops too: name the skill. A change the user made by hand has no such
   report, and the pull request says that no critic read it, unless a review did.
 - Classify the change by `monados/.claude/skills/revisiona/checklist.md`: a two-way or a
-  one-way door, and its blast radius. Then its level, by "The level of a run" of
-  `monados/claude_docs/critique.md`: the higher of yours and the one in the report of
-  the implementation, so that a level set too low by its author is set again here.
+  one-way door, and its blast radius. Then its level, at effort `${CLAUDE_EFFORT}`, by
+  "The level of a run" of `monados/claude_docs/critique.md`: the higher of yours and the
+  one in the report of the implementation, so that a level set too low by its author is
+  set again here.
 - Read the latest review of this change in `monados/claude_docs/reports/reviews/`,
   `changes`, its path or slice, or its branch, dated on or after the report of the
   implementation, or on the day of the change when the user made it by hand. It stops
@@ -112,7 +114,14 @@ lane; the header is the one of this lane.
    refs/heads/arrived main "$a"`. When `git diff --name-only main...landed` holds a file
    of the coordinator, the batch is closed: stop, and say that the lane waits for its
    merge. When this lane changes a file of the coordinator, it lands only when `landed`
-   is `main`.
+   is `main`. One exception to both, a fix of such a lane before it ships: when `git
+   rev-list main..landed` prints the `HEAD` of this lane and nothing else, and `arrived`
+   is not that commit, the landing replaces that one, whole. Then `git reset --soft
+   HEAD~1` comes before step 2; `main` takes the place of `landed` in steps 3 and 5; step
+   6 is `git update-ref refs/heads/landed HEAD "$l"`; and a failure ends with `git reset
+   "$l"`, after its `git reset HEAD~1`, so the first landing stays in the batch and the
+   fix is uncommitted again. When that commit arrived, stop: the user first takes it back,
+   by "The way back of the last landing" of the landing doc.
 2. `git add --all`, then `git -c commit.gpgSign=false commit --message '<header>'`; note
    its hash, P.
 3. `git -c commit.gpgSign=false rebase --onto landed HEAD~1`. Resolve a mechanical
@@ -134,34 +143,41 @@ lane; the header is the one of this lane.
    `arrived` stays, every later arrival carries this one, and step 8 still runs.
 8. In `git rev-parse --path-format=absolute --git-common-dir`, rewrite whole the body of
    the pull request, `batch-body.md`, and the ship file, `batch.md`: the header, the path
-   of the body, and the two blocks of "Report".
+   of the body, and the two blocks of "Report". The body gives, for each lane, the sum
+   in dollars and minutes of the lines `- Cost:` of the reports it adds, and the line
+   `- Cost:` of the run of `/consegna` that landed it: for this lane, `claude_docs/checks
+   --cost ${CLAUDE_SESSION_ID}` run last, and for the others the line of the body it
+   replaces; then the total of the batch.
 
 ## Report
 
 - The commit header, and the absolute path of the body of the pull request; in a lane,
   of the ship file, which names the body.
 - Two blocks of commands for zsh. In the main checkout, for a change the user made by
-  hand: the first creates the branch, commits, pushes and ends with the pull request
-  open; the second, for when the checks are green, does the squash merge, goes back to
-  `main`, pulls, and deletes the branch.
-- In a lane, the ship block, run in MAIN once `arrived` is `landed`: `git switch
-  --create <type/short-description>`, `git add --all`, `git commit --message
-  '<header>'`, signed by `commit.gpgsign`, `git fetch origin`, `git rebase origin/main`,
-  `task verify`, `git push --set-upstream origin HEAD`, `gh pr create --base main
-  --title '<header>' --body-file <the body>`; for a lane that changes the coordinator,
-  in its worktree, `git commit --amend --message '<header>'` and the same from `git
-  fetch origin`. Then the close block, run in MAIN after the merge, its commands joined
-  by `&&`, so that the first that fails stops it: `git fetch origin main:main`, which
-  moves `main` while MAIN still holds the commit of the batch, so that no landing starts
-  meanwhile (for a lane that changes the coordinator, MAIN is on `main`: `git pull
-  --ff-only`, while the closed batch holds the other lanes); `git diff --quiet landed
-  main -- $(git diff --name-only main...landed)`, the batch on `main`; `git branch
-  --force landed main`; `git branch --force arrived main`; `git switch main`; `git
-  worktree remove` of each landed lane and `git branch --delete --force` of its branch
-  and of the branch of the pull request; `rm` of the ship file and of the body. When the
-  check fails, `git diff landed main` on those files shows why: when it holds only the
-  user's own edits or the fixes of the review, run the block again from `git branch
-  --force landed main`.
+  hand: the first creates the branch, commits, pushes and ends with the pull request open;
+  the second, for when the checks are green, does the squash merge with `gh pr merge
+  --squash --delete-branch=false`, goes back to `main`, pulls, and deletes the branch.
+- In a lane, the ship block, run in MAIN once `arrived` is `landed`: `git switch --create
+  <type/short-description>`, `git add --all`, `git commit --message '<header>'`, signed by
+  `commit.gpgsign`, `git fetch origin`, `git rebase origin/main`, `task verify`, `git push
+  --set-upstream origin HEAD`, `gh pr create --base main --title '<header>' --body-file
+  <the body>`; for a lane that changes the coordinator, in its worktree, `git commit
+  --amend --message '<header>'` and the same from `git fetch origin`. Then the close
+  block, run in MAIN once the checks of the pull request are green, its commands joined by
+  `&&`, so that the first that fails stops it: `gh pr merge --squash --delete-branch=false
+  <the branch of the pull request>`, the merge itself, which asks nothing, fails while a
+  required check or a review thread holds the pull request, and only warns when it was
+  merged already (the escape of 2026-12-17: without it the block assumed a merge no
+  command made); `git fetch origin main:main`, which moves `main` while MAIN still holds
+  the commit of the batch, so that no landing starts meanwhile (for a lane that changes
+  the coordinator, MAIN is on `main`: `git pull --ff-only`, while the closed batch holds
+  the other lanes); `git diff --quiet landed main -- $(git diff --name-only
+  main...landed)`, the batch on `main`; `git branch --force landed main`; `git branch
+  --force arrived main`; `git switch main`; `git worktree remove` of each landed lane and
+  `git branch --delete --force` of its branch and of the branch of the pull request; `rm`
+  of the ship file and of the body. When the check fails, `git diff landed main` on those
+  files shows why: when it holds only the user's own edits or the fixes of the review, run
+  the block again from `git branch --force landed main`.
 - In a lane, what landed; each conflict and its resolution, with the range-diff; the
   files that arrived, `git diff --name-only "$old" "$new"`, or the arrival waiting, with
   the same command to run once the user moved the edit, or with `--3way` to merge in
@@ -169,6 +185,8 @@ lane; the header is the one of this lane.
   temporary index of the landing doc; the way back of this landing, as that doc says.
 - What `task verify` and `claude_docs/checks` said, what only CI will show, and the job to watch.
 - The door and the way back, in one line.
+- The line `- Cost:` of this run, and whether it is over the budget of its level, as
+  "The cost" of `monados/claude_docs/skills/learning.md` says.
 - After the update: once `stable` moves and the machine updates, whether with `switch`
   or with `boot` and a reboot, the read-only commands that show the change works, from
   the report of the implementation and verified on their pinned source, and the signal

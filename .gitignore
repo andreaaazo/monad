@@ -13,3 +13,4 @@ nvim.log
 
 # Claude Code
 /.claude/worktrees/
+/.claude/queue
