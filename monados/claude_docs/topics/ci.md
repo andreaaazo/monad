@@ -91,11 +91,12 @@ The pipeline of the repo: its jobs, and the architecture they keep. Its parts:
   `monados.yml` keeps; no `needs`, in any case, in the `if` of the job that proposes a
   benchmark, and each of its steps guarded by `needs.measure.outputs.entry == 'true'`
   (see `claude_docs/code/benchmarks.md`); on the job `alert` of `ci.yml`, a
-  `concurrency` of its own, `cancel-in-progress: false` and `queue: max`, whose group
-  names `github.ref` and not `github.sha` (see `claude_docs/topics/ci/alerts.md`); `cache-mode: none` on
-  each job with an environment, a permission `write` or a secret; and, for each job but
-  the gate and `alert`, a row of "When a Check Fails" in `CONTRIBUTING.md` whose first
-  cell names the job and its workflow, as GitHub shows them: `Checks, in the CI workflow`,
+  `concurrency` of its own, `cancel-in-progress: false` and `queue: max`, whose group is
+  `${{ github.workflow }}-alert-${{ github.ref }}` and nothing else (see
+  `claude_docs/topics/ci/alerts.md`); `cache-mode: none` on each job with an
+  environment, a permission `write` or a secret; and, for each job but the gate and
+  `alert`, a row of "When a Check Fails" in `CONTRIBUTING.md` whose first cell names the
+  job and its workflow, as GitHub shows them: `Checks, in the CI workflow`,
   `Benchmark (…) / Measure, in the monadOS workflow`.
 - In those two rules, guarded is one test, the template `guarded`: the `if`, its
   `${{ }}` trimmed, is the test alone or the test followed by ` &&`, and holds no `||`.
@@ -150,3 +151,13 @@ The pipeline of the repo: its jobs, and the architecture they keep. Its parts:
   beside the key of `monad-release`, as before (ADR 0107, "Consequences").
 - ADR 0101 met the condition on which zizmor alone, without actionlint, would win (I2
   took the shell out of YAML); dropping actionlint was not proposed, so not done.
+- ADR 0107 and ADR 0101 keep four faults that findings 6 to 9 of
+  `claude_docs/reports/reviews/2026-12-17-lane-ci.md` found: in 0107, the row D of
+  "Options" says that the rule fails on each `alert`, the row B keeps the score that the
+  audit gave before it weighed the job ISO, and a line of its Decision is not wrapped; in
+  0101, the row of "Risks" on the rule of I5 names its scope before ADR 0107. Both
+  merged on `main` on 2026-12-17, where an ADR changes only its status line and its
+  `Details:` line (`claude_docs/README.md`, "Order"), so they stay as written, photos of
+  their date (the user decided on 2026-12-17). What holds is in this doc: the rule of
+  ADR 0107 skips the jobs `alert`, which the rule of I8 holds, and reads each job that
+  writes or holds a key.

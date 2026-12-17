@@ -48,12 +48,19 @@ of `claude_docs/topics/ci.md`.
 - The file is generated, so its license is in `REUSE.toml`. `jq --sort-keys --indent 2`
   writes what the `expand: always` of biome writes, so biome checks it and agrees.
 - A token that cannot read a setting makes the script fail and name it: the endpoint
-  that refused, or the field GitHub left out. A token of a workflow, or no token, reads
-  the rulesets (without their bypass list), the environments and the labels; the
-  permissions of Actions, the immutable releases, the merge settings and the policies
-  answer 401 (tried without a token on 2026-12-16). So `--read-only` needs
-  `monad-settings`, which reads the administration, and the rest the login of the
-  owner.
+  that refused, or the field GitHub left out. A GET that fails exits 69 and names its
+  endpoint, and no cause, since the script cannot tell one from another: the error of
+  `gh` printed just above says it, such as `gh: … (HTTP 403)` for an answer of GitHub
+  (`pkg/cmd/api/api.go` of `cli/cli` at `v2.107.0`, the pinned `gh`), `Get "…": … dial
+  tcp …` for none (tried with a proxy that refused, on 2026-12-17), or "gh auth login"
+  for no token (exit 4 of `gh`, tried the same day). The two GETs whose status the
+  script reads, the Actions policies with `--read-only` and the vulnerability alerts,
+  exit 69 on a status they do not expect, or on none, with the error of `gh` in their
+  message. A token of a workflow, or no token, reads the rulesets (without their bypass
+  list), the environments and the labels; the permissions of Actions, the immutable
+  releases, the merge settings and the policies answer 401 (tried without a token on
+  2026-12-16). So `--read-only` needs `monad-settings`, which reads the administration,
+  and the rest the login of the owner.
 - Decided on 2026-12-16 (ADR 0097), and applied the same day through the API with the
   owner's login, at the owner's request:
   - "Require actions to be pinned to a full-length commit SHA" (`sha_pinning_required`),

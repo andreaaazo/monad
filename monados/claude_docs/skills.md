@@ -294,7 +294,7 @@ its transcripts.
     `lane.md`, writes the end record of a turn only when the checks let the turn end; and
     a fourth hook of `lead.md`, a `Stop` command that blocks once when a session in a lane
     needs a watch and none runs, past the three of ADR 0103.
-- The rules for the CI/CD in `/devops-implementa` (the pins of actions and tools, ADRs 0027
+- The rules for the CI/CD in `/devops-implementa` (pins of actions and tools, ADRs 0027
   and 0062), facts no check reads in a skill, could move to `claude_docs/topics/ci.md`.
 - A performance engineer, `/performance-analizza`, waits for the work on the kernel and
   the compiler flags of "Tailored Build" in `README.md`.

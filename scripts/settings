@@ -161,10 +161,10 @@ Options:
                settings, and fail when GitHub shows the token one of them.
   -h, --help   Show this help and exit.
 
-Exit status: 0 when the file is written, 69 when GitHub refuses a request, 65
-when an answer lacks a setting the token cannot read, or with --read-only shows
-one the token should not see. With --check: 0 when GitHub and the file agree, 1
-when they do not.
+Exit status: 0 when the file is written, 69 when a request to GitHub fails,
+refused or not answered, 65 when an answer lacks a setting the token cannot read,
+or with --read-only shows one the token should not see. With --check: 0 when
+GitHub and the file agree, 1 when they do not.
 EOF
 }
 
@@ -231,7 +231,7 @@ read_api() {
 
   "${gh_bin}" api --method GET --header "X-GitHub-Api-Version: ${API_VERSION}" \
     "$@" -- "${endpoint}" >"${output}" \
-    || die "${EX_UNAVAILABLE}" "GitHub refused to give ${endpoint}: the token cannot read it"
+    || die "${EX_UNAVAILABLE}" "the request for ${endpoint} failed: the error of gh above says why"
 }
 
 status_of() {
