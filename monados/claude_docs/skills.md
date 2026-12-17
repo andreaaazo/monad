@@ -13,7 +13,7 @@ them, and the setting that opens the coordinator, is ADR 0103; how a skill uses 
 critic and its subagents, and at which level, is in `claude_docs/critique.md`.
 
 Parts: `claude_docs/skills/coordinator.md`, the coordinator, its hooks and the test of
-its routes.
+its routes; `claude_docs/skills/landing.md`, how the work of a lane reaches the user.
 
 ## The roles
 
@@ -27,7 +27,7 @@ field (the user decided): the bar of that role, not a persona in words.
 | `/progetta` | principal NixOS engineer, architect | the request, the pinned sources | a report of `designs/` |
 | `/revisiona` | principal reviewer | a path, a slice, a pull request, a branch, a design, or the uncommitted changes | a report of `reviews/` |
 | `/implementa` | the engineer who owns the code | an agreed analysis, or the latest report of `designs/`, `reviews/`, `security/`, `reliability/`, `incidents/` | code, tests, docs, ADRs, and its report in `reviews/` |
-| `/consegna` | release engineer | the uncommitted changes, the report of the implementing skill, and the latest review of the change | a commit header, a pull request body, the commands, the checks after the update |
+| `/consegna` | release engineer | the uncommitted changes, the report of the implementing skill, and the latest review of the change | in a lane, its landing on `landed` and the batch in the main checkout; a commit header, a pull request body, the commands, the checks after the update |
 | `/spiega` | senior engineer who explains | a file, an option or a concept | an answer in Italian, and the doc completed |
 | `/devops-analizza` | principal DevOps and release engineer | the whole CI/CD, its metrics, its threats | a report of `devops/` |
 | `/devops-implementa` | release engineer of the pipeline | the approved proposals of `devops/`, or the fix of the CI/CD of an incident | the CI/CD, docs, ADRs, and its report in `reviews/` |
@@ -49,10 +49,11 @@ field (the user decided): the bar of that role, not a persona in words.
 
 - A change: `/progetta`; at the full level, its design review with `/revisiona`; then
   `/implementa`, one increment of the design at a time; at the full level, `/revisiona`
-  of the code; then `/consegna`, one pull request for each increment. At the other
-  levels a review runs when the user asks for one. A design whose latest review says
-  "not ready" is not implemented, and a change whose latest review says so does not
-  ship: the rule of the verdict is in the "Scale of gravity" of the checklist.
+  of the code; then `/consegna`, one landing for each increment and one pull request for
+  each batch. At the other levels a review runs when the user asks for one. A design
+  whose latest review says "not ready" is not implemented, and a change whose latest
+  review says so does not ship: the rule of the verdict is in the "Scale of gravity" of
+  the checklist.
 - The direction: `/staff-pianifica`, then the skill of its first increment.
 - The CI/CD: `/devops-analizza`, then `/devops-implementa`.
 - The machines: `/security-analizza` for their security and `/sre-analizza` for their
@@ -89,9 +90,11 @@ the root `.gitignore` leaves out, and the sessions of its skills.
 - Not `claude -w LANE`, nor `claude --bg` from the main checkout, though Claude Code
   isolates both: the first loads neither the agents nor the skills of `monados/`, the
   second gives each step of a lane a worktree of its own (ADR 0103, with its trial).
-- Close, once the pull request merged: the second block of `/consegna` removes the
-  worktree and the branch, run by the user from the main checkout; the coordinator then
-  removes the sessions of the lane with `claude rm ID`.
+- Land, once its work may ship: `/consegna` commits it locally, unsigned, rebases it
+  onto the local branch `landed`, checks it there, and applies the batch to the main
+  checkout, a lane's one write outside its worktree (`claude_docs/skills/landing.md`).
+- Close, once the pull request merged: the close block of the ship file, run by the user
+  from the main checkout; the coordinator then removes the sessions with `claude rm ID`.
 - The tools in a lane: `nix` reads a worktree through `git+file://`, as `flake:check`
   and `test:unit` do (reproduced in a scratch clone on 2026-12-16); mise trusts in each
   worktree the configs trusted in the main checkout (`mise trust --help`, mise
@@ -99,8 +102,9 @@ the root `.gitignore` leaves out, and the sessions of its skills.
 - A lane starts in the permission mode a new session of the user gets: auto only when
   the user set it in `~/.claude/settings.json`, never raised by the coordinator.
 - One area, one lane: two lanes never touch the same slice, topic or file of
-  `claude_docs/`. Each lane regenerates the generated files after it takes `main` again
-  (`task docs`), never merging them by hand (principle 9).
+  `claude_docs/`, save the files every lane may touch, which the later landing resolves.
+  A generated file is written again by `task docs` after a rebase, never merged by hand
+  (principle 9).
 - An ADR written in a lane is numbered as "The register" of `claude_docs/README.md`
   says.
 - At most three sessions of the coordinator run at once, those it named for the user to
@@ -275,15 +279,11 @@ its transcripts.
   tool that edits, and that `--agent lane` overrides the setting (section 7 of
   `claude_docs/reports/studies/2026-12-16-coordinator-and-lanes.md`); a whole skill run
   in a lane, and the notice of a lane gone idle, are proven by the first real run.
-- The first batch, the work in progress of 2026-12-16, is not on `main` yet, so no lane
-  sees it ("Lanes"). Three designs wait for it to merge, each ADR with the increment its
-  plan names (the user decided, 2026-12-16); no row of "When to write what" in
+- Increment 3 of `claude_docs/reports/designs/2026-12-16-landing-lanes.md` waits: its
+  "Open points" in `claude_docs/skills/landing.md`.
+- Two designs wait for their implementation, each ADR with the increment its plan names
+  (the user decided, 2026-12-16); no row of "When to write what" in
   `claude_docs/README.md` names a decision that waits for its implementation:
-  - `claude_docs/reports/designs/2026-12-16-landing-lanes.md`: "To decide" 1 (a), all of
-    it; 2 (a), a lane that changes the files of the coordinator ships alone; 3 (b),
-    every batch whatever its lanes, against the recommended (a), read with 2 (a) as its
-    exception, for the user to confirm at increment 2. Its increment 0 is that batch;
-    the cases of its increment 2 in the test of the routes run only when the user asks;
   - `claude_docs/reports/designs/2026-12-16-self-improving-skills.md`, in the lane
     `self-improve`: the design, and its "To decide" 1, 2 and 3, as recommended; 1 lifts
     "no hooks" for a `Stop` hook in `lane.md`, with its increment 4. Its T5, the case of

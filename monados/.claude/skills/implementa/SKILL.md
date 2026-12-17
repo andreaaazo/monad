@@ -47,6 +47,18 @@ Hold yourself to this:
   you will touch. Run `git status`, and read `git diff HEAD` and each untracked file:
   in a lane the tree is yours, as "Lanes" of `monados/claude_docs/skills.md` says; in
   the main checkout other sessions may write too.
+- In a lane that holds uncommitted work, refresh it when `landed` holds a landing its
+  base lacks, that is when `git merge-base --is-ancestor landed HEAD` exits 1; with no
+  `landed`, or nothing uncommitted, nothing is refreshed (the refresh of
+  `monados/claude_docs/skills/landing.md`). From the root of the worktree: `git add
+  --all`, `git -c commit.gpgSign=false commit --message 'chore(monados): refresh the
+  lane'`, `git -c commit.gpgSign=false rebase --onto landed HEAD~1`, each conflict
+  resolved by you, then `git add` and `GIT_EDITOR=true git -c commit.gpgSign=false
+  rebase --continue`, and `git reset HEAD~1`, so the work is uncommitted again on the
+  new base. A conflict you cannot resolve: `git rebase --abort`, `git reset HEAD~1`, and
+  stop, the work uncommitted on its old base. Any other command that fails stops the
+  run, loud. When a fact of what was agreed changed on the new base, stop, and name
+  `/progetta`.
 - Verify each agreed option again on its source, as `monados/claude_docs/sources.md`
   says (ADR 0100): its declaration in the pinned nixpkgs, and the program at its pinned
   version. If one no longer holds, or breaks a principle or a design characteristic,

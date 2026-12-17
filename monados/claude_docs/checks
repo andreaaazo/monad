@@ -38,6 +38,7 @@ readonly DOC_LIMIT=300
 readonly LICENSE_PATTERN='SPDX-License-Identifier[:] AGPL-3.0-or-later'
 readonly STATUS_PATTERN='^- Status: (Accepted|Superseded by [0-9]{4}|Deprecated)$'
 readonly REGISTER_PATTERN='^\| \[([0-9]{4})\]\(([^)]+)\) \| [^|]+ \| ([^|]+) \|'
+readonly CONFLICT_MARKER_PATTERN='^(<{7}|>{7})([[:space:]]|$)'
 # shellcheck disable=SC2016 # The backticks are literal: the docs quote paths in them.
 readonly NAMED_PATH_PATTERN='(?<!root )`(contracts|core|modules|roles|hosts|installer|flake-modules|docs|benchmarks|scripts|tests|claude_docs|\.claude)/[^`\s<>*]*`'
 # shellcheck disable=SC2016 # The backticks are literal: the docs quote paths in them.
@@ -196,8 +197,9 @@ usage() {
 Usage: ${PROGRAM_NAME} [-h | --help] [--open-points | --decisions AREA...]
 
 Check claude_docs/ and monados/CLAUDE.md, as claude_docs/README.md says under
-"Checks": the limits of lines, the SPDX header, the register against the ADRs,
-the slices against their docs, the paths the docs name, the skills and agents
+"Checks": the limits of lines, the SPDX header, the register against the ADRs
+and in the order of its numbers, the conflict markers a merge leaves, the slices
+against their docs, the paths the docs name, the skills and agents
 free of the facts of the code, the one setting of Claude Code, the three hooks
 of the coordinator, the same rules in its two prompts, and its allowlist on a
 fixed table, the precedence of the skills, the two halves of the checklist, the shape of each argued ADR,
@@ -331,14 +333,19 @@ check_licenses() {
 
 check_register() {
   local -r register=claude_docs/decisions/README.md
-  local line file name area path found number
+  local line file name area path found number previous=0000
   local -a adrs
   local -A listed=() numbered=()
 
   while IFS= read -r line; do
     [[ ${line} =~ ${REGISTER_PATTERN} ]] || continue
+    number=${BASH_REMATCH[1]}
     file=${BASH_REMATCH[2]}
     area=${BASH_REMATCH[3]}
+    ((10#${number} > 10#${previous})) \
+      || printf '%s: %s comes after %s, and the numbers must strictly increase\n' \
+        "${register}" "${number}" "${previous}"
+    previous=${number}
     listed[${file}]=1
     path=claude_docs/decisions/${file}
     if [[ ! -f ${path} ]]; then
@@ -372,6 +379,12 @@ check_register() {
     line=${line%%\`*}
     [[ -e ${line} ]] || printf '%s: its Details names a missing doc, %s\n' "${path}" "${line}"
   done
+}
+
+check_conflict_markers() {
+  search --recursive --line-number --extended-regexp -- "${CONFLICT_MARKER_PATTERN}" \
+    CLAUDE.md claude_docs \
+    | "${SED_BIN}" --regexp-extended --expression='s|^([^:]+:[0-9]+):.*$|\1: a conflict marker, left by a merge|'
 }
 
 check_slices() {
@@ -1066,6 +1079,7 @@ run_checks() {
   check_limits
   check_licenses
   check_register
+  check_conflict_markers
   check_slices
   check_paths
   check_skills_agnostic

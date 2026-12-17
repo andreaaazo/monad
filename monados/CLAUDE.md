@@ -13,11 +13,10 @@ what Claude knows of monados is in `claude_docs/`: "Where to look" says where.
 
 - The personal NixOS infrastructure of the monad monorepo: a NixOS flake built
   with flake-parts, in `monados/`.
-- `README.md` lists the design characteristics every change is judged against:
-  minimal, bloat-free, declarative, reproducible, deterministic, verifiable,
-  rigorous, and so on. In practice: take the strictest option that works,
-  install nothing that is not needed, and never depend on the machine that
-  runs the command.
+- `README.md` lists the design characteristics every change is judged against: minimal,
+  bloat-free, declarative, reproducible, deterministic, verifiable, rigorous, and so on.
+  In practice: take the strictest option that works, install nothing that is not needed,
+  and never depend on the machine that runs the command.
 - The rest of the monorepo: `tools/checks` (linters and formatters of the
   whole repo), `tools/commits` (commitlint, and czg to write a commit),
   `tools/monad-yamlfmt` (YAML formatter in Go), `tools/maps` (the maps of
@@ -46,9 +45,10 @@ what Claude knows of monados is in `claude_docs/`: "Where to look" says where.
   keeps them in line by itself, in the same turn as the decision or the change,
   without being asked (the user decided). "Dimmi soltanto" and "non modificare"
   still cover them: then record the decision once the user lets you edit.
-- Never commit, push or open pull requests: the user does. A commit message
-  is a single header line, `type(scope): subject`, with no body and no
-  trailers (no Co-Authored-By).
+- Never push or open pull requests: the user does, and makes and signs every commit that
+  leaves the PC. A session commits only in a lane, to land or to refresh it, on its
+  branch and `landed`, with `git -c commit.gpgSign=false`. A commit message is a single
+  header line, `type(scope): subject`, with no body and no trailers (no Co-Authored-By).
 - Work runs in lanes, one worktree of the root `.claude/worktrees/` per change
   (`claude_docs/skills.md`, "Lanes"). Other sessions may write here: read
   `git status` and `git diff HEAD` before editing, never overwrite changes that

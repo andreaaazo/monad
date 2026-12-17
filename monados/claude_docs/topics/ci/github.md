@@ -6,6 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Settings of GitHub and its Apps
 
+In line with: 5702a7a
+
 The settings of the repository, kept in a file, and the GitHub Apps that write. A part
 of `claude_docs/topics/ci.md`.
 

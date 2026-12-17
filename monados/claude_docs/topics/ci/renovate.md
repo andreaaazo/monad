@@ -6,6 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Renovate
 
+In line with: 5702a7a
+
 How Renovate keeps the dependencies up to date. A part of `claude_docs/topics/ci.md`.
 
 ## How it runs

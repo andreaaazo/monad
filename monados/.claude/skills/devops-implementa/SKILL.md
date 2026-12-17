@@ -72,8 +72,8 @@ it breaks. Hold yourself to this:
 - What no file holds (a required check, a ruleset, an environment, a GitHub App, a
   setting) is the user's: write the steps one by one, with where to click or the exact
   `gh` command. Never change a GitHub setting yourself.
-- One proposal, one pull request, when they can go apart: say in which order they go,
-  and what to wait for between them.
+- One proposal, one landing, when they can go apart: say in which order they go, and
+  what to wait for between them.
 
 ## Built to last (ADR 0062)
 

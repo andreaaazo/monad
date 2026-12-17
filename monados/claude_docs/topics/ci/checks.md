@@ -6,6 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The checks
 
+In line with: 5702a7a
+
 What `task check` runs on the whole repo, and why each rule is set so. A part of
 `claude_docs/topics/ci.md`.
 
