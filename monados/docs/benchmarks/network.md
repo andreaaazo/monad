@@ -18,11 +18,11 @@ queues 1000 packets.
 
 | Measure | NixOS default | monados |
 | --- | --- | --- |
-| Name looked up after 20 s of silence, median | 35 ms | 78 ms |
-| Name looked up right after another, median | 22 ms | 23 ms |
-| Clock one hour ahead, right after, median | 0.29 s | 5.09 s |
+| Name looked up after 20 s of silence, median | 41 ms | 95 ms |
+| Name looked up right after another, median | 29 ms | 29 ms |
+| Clock one hour ahead, right after, median | 0.36 s | 5.37 s |
 | False clock on the network refused | no | yes |
-| Upload to a far server, median | 102 Mbit/s | 376 Mbit/s |
+| Upload to a far server, median | 88 Mbit/s | 285 Mbit/s |
 
 ## Wi-Fi
 
@@ -30,19 +30,19 @@ queues 1000 packets.
 
 | Measure | NixOS default | `saving` | `fast` |
 | --- | --- | --- | --- |
-| Wait of a packet, median | 52 ms | 47 ms | 0.24 ms |
-| Wait of a packet, 95 of 100 under | 99 ms | 97 ms | 0.29 ms |
-| Wait of a packet during an upload on the slow line, median | 410 ms | 39 ms | 41 ms |
-| Upload on the lossy line | 8.24 Mbit/s | 63 Mbit/s | 60 Mbit/s |
-| From connecting to an address, median | 129 ms | 122 ms | 126 ms |
+| Wait of a packet, median | 51 ms | 50 ms | 0.25 ms |
+| Wait of a packet, 95 of 100 under | 99 ms | 99 ms | 0.63 ms |
+| Wait of a packet during an upload on the slow line, median | 410 ms | 42 ms | 41 ms |
+| Upload on the lossy line | 8.23 Mbit/s | 85 Mbit/s | 88 Mbit/s |
+| From connecting to an address, median | 143 ms | 140 ms | 142 ms |
 
 ### Losing the network
 
 | Measure | NixOS default | `saving` | `fast` |
 | --- | --- | --- | --- |
-| Network away for a minute, found again after | 28 s | 29 s | 27 s |
+| Network away for a minute, found again after | 29 s | 28 s | 27 s |
 | Lost network found again, worst case | 307 s | 307 s | 67 s |
-| Silence while moving to another access point, median | 268 ms | 255 ms | 264 ms |
+| Silence while moving to another access point, median | 254 ms | 244 ms | 144 ms |
 
 ### Privacy
 
@@ -57,7 +57,7 @@ queues 1000 packets.
 
 Samples by cable: 5 silences, 10 names in a row, 3 clocks, 3 uploads, 1 false clock.
 Samples by Wi-Fi: 100 packets, 40 during an upload, 20 connections, 3 moves, 1 of everything else.
-Versions: Linux 6.18.68, NixOS 27.05.20261215.0e38b80, iwd 3.12, chrony 4.9.
+Versions: Linux 6.18.68, NixOS 27.05.20261216.23bf328, iwd 3.12, chrony 4.9.
 
 ## History
 
@@ -65,6 +65,20 @@ An entry is added when a setting or the list of the measures changes, or when a
 result that does not depend on the speed of the machine moves by at least 10%.
 The other results are compared only with those of the same processor, through
 their difference from the default of the same run, shown in brackets.
+
+### 2026-12-17, `9bd173202ea6`
+
+Measured on `Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
+
+Versions:
+
+- NixOS from `27.05.20261215.0e38b80` to `27.05.20261216.23bf328`
+
+| Measure | Where | Before | After | |
+| --- | --- | --- | --- | --- |
+| Speed: Upload on the lossy line | `saving` | 63 Mbit/s | 85 Mbit/s | better |
+| Speed: Upload on the lossy line | `fast` | 60 Mbit/s | 88 Mbit/s | better |
+| Losing the network: Silence while moving to another access point, median | `fast` | 264 ms | 144 ms | better |
 
 ### 2026-12-17, `e61f6c6536dd`
 
