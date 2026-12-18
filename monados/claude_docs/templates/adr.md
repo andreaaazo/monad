@@ -61,7 +61,7 @@ A choice of the user is a constraint, not a driver: say it here, with its ADR.
 
 - The report that holds the whole critique, by its path under `claude_docs/reports/`;
   the strongest objection of the independent critic, its verdict and its evidence. Or
-  `- PENDING`, and why no critic ran yet: `claude_docs/checks --open-points` lists it.
+  `- PENDING`, and why no critic ran yet.
 
 ## Consequences
 

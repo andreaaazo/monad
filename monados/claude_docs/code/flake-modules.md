@@ -4,52 +4,86 @@ SPDX-FileCopyrightText: 2026 Andrea Zorzi
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# flake-modules: the composition root
+# flake-modules
 
-- `nixos-modules.nix` says what monados is made of, once for the hosts, the
+The composition root: the modules of flake-parts that wire every layer into the outputs
+of the flake, and hold no logic.
+
+## Files
+
+| File | What it builds |
+| --- | --- |
+| `default.nix` | the list of the files below, by hand |
+| `nixos-modules.nix` | `nixosModules.slices` and `nixosModules.default`: what monados is made of |
+| `hosts.nix` | `nixosConfigurations.<name>` for every folder of `hosts/`, and `checks.<system>.<name>` |
+| `installer.nix` | `packages.<system>.installer`, `iso` and `test-iso` |
+| `docs.nix` | `packages.<system>.docs` |
+| `benchmarks.nix` | `packages.<system>.benchmark-<name>`, one for each benchmark of a slice |
+| `vm-tests.nix` | `packages.<system>.test-slice` and `test-host` |
+| `tests.nix` | `lib.tests`, the unit tests |
+
+## One list of modules
+
+- `nixos-modules.nix` says once what monados is made of, for the hosts, the ISO, the
   docs, the tests and the benchmarks (the user decided):
-  - `flake.nixosModules.slices`: `inputs.disko.nixosModules.disko`,
-    `inputs.home-manager.nixosModules.home-manager`,
-    `inputs.impermanence.nixosModules.impermanence` and `../modules`. It is
-    what a slice needs to be built without a host, as the benchmarks do;
-  - `flake.nixosModules.default`: `slices`, `../contracts/host`, `../core`
-    and `../roles`. It is what every machine is made of.
+  - `nixosModules.slices`: the NixOS modules of disko, home-manager and impermanence,
+    and `../modules`. It is what a slice needs to be built without a host, as the
+    benchmarks and `test:slice` do;
+  - `nixosModules.default`: `slices`, `../contracts/host`, `../core` and `../roles`. It
+    is what every machine is made of.
+- disko, home-manager and impermanence are frameworks, so the composition root wires
+  them, and `inputs` never reaches a module: passed through `specialArgs`, it would let
+  any slice reach any input (the user decided).
+- The composition root has no logic: no conversion, no condition. The user rejected a
+  shorthand conversion of the role in `mkHost` for this reason (the user decided).
 
-  disko, home-manager and impermanence are frameworks, so the composition root
-  wires them;
-  passing `inputs` to the modules through `specialArgs` would let any slice
-  reach any input.
-- `hosts.nix` builds the machines. Its `mkHost` builds `nixosConfigurations.<name>` for every folder of `hosts/`
-  from `nixosModules.default` plus two data modules:
-  `{ _file = …/hosts/<name>/host.nix; monad.host = import …/hosts/<name>/host.nix; }` and
-  `{ _file = ./hosts.nix; monad.host = { inherit name; facter = dir + "/facter.json"; }; }`.
-  `_file` names the file where a definition is written, so an error points
-  at it. `name` and `facter` belong to `hosts.nix`: no host file contains
-  them, they follow from the folder. `facter` is only the path: NixOS reads
-  the report itself.
-- The second one also sets `system.configurationRevision` to the commit of the
-  flake, so `nixos-version --json` says which one a machine runs, with `-dirty`
-  for changes not committed. Every commit of the monorepo then makes another
-  version of a machine, even when nothing else changed. Through `path:`, as
-  `run` reads the flake, there is no commit and it stays `null`, so
-  `task run` does not install again at every commit.
-- `hosts.nix` also lists every host in `checks.<system>.<name>`, as its
-  toplevel. Without it `nix flake check --no-build` reads only the
-  assertions of a host, and neither its warnings nor an error deeper in
-  its configuration (`top-level.nix` of nixpkgs; seen with both).
-- `installer.nix` builds `packages.<system>.iso`, the ISO, `installer`, its
-  program, and `test-iso`, the test that installs from it.
-- `docs.nix` builds `packages.<system>.docs` (see `claude_docs/code/docs.md`).
-- `benchmarks.nix` builds `packages.<system>.benchmark-<name>`, one for each
-  benchmark of a slice (see `claude_docs/code/benchmarks.md`).
-- `vm-tests.nix` builds `packages.<system>.test-slice`, a folder with one test for
-  each slice that has one, and `test-host`, a folder with one for each host of
-  `hosts/` (see `claude_docs/code/tests.md`).
-- `tests.nix` sets `flake.lib.tests`, the unit tests (see `claude_docs/code/tests.md`),
-  and hands them the packages of the flake, which `benchmarks/tests.nix` compares with
-  the files of each benchmark.
-  They are under `lib` because `nix flake check` knows that output, and warns
-  about `tests` ("unknown flake output 'tests'").
-- The composition root must stay free of logic: no conversions, no
-  conditions. The user rejected a shorthand conversion in `mkHost` for this
-  reason.
+## The hosts
+
+- `hosts.nix` finds the hosts by folder: every directory of `hosts/` is one, so a new
+  host is one folder and no line here. It is the one discovery by folder of the flake,
+  and its point (principle 6).
+- `mkHost` builds each from `nixosModules.default` and two data modules. The first is
+  the value of `hosts/<name>/host.nix` as `monad.host`, with `_file` set to that path,
+  so an error points at the host file. The second, with `_file = hosts.nix`, sets
+  `monad.host.name` (the folder) and `monad.host.facter` (the path of `facter.json`):
+  they follow from the folder, so no host file holds them, and the contract refuses one
+  that tries (`claude_docs/code/contracts.md`). `facter` is only the path: NixOS reads the
+  report itself.
+- The second also sets `system.configurationRevision` to `self.rev`, or `self.dirtyRev`,
+  or `null`, so `nixos-version --json` says which commit a machine runs, `-dirty` for
+  changes not committed. Every commit of the monorepo makes another version of every
+  machine, even when nothing else changed. Through `path:` there is no commit, and it is
+  `null` (both read on 2026-12-18: `null` through `path:`, `<commit>-dirty` through
+  `git+file:`), so `task run` does not install again at every commit.
+- `checks.<system>.<name>` lists every host as its toplevel. `nix flake check` alone asks
+  each `nixosConfigurations` only for the `type` of its toplevel, which checks the
+  assertions and not the warnings (`checkAssertWarn config.assertions [ ]`, line 174 of
+  `nixos/modules/system/activation/top-level.nix` of the pinned nixpkgs); a check output
+  evaluates the derivation, whose `buildCommand` checks the warnings too (line 64), and
+  an error deeper in the configuration.
+
+## The other outputs
+
+- `installer.nix` evaluates the reference machine, `nixosModules.default` with
+  `installer/iso/reference.nix`, and hands the ISO its system, the program, the whole
+  repository (`self.sourceInfo.outPath`), the store paths of every input but `self`, and
+  the commit without `-dirty`. `installer` is the Go program and `test-iso` the driver of
+  the test that installs from the ISO (`claude_docs/code/installer.md`).
+- `docs.nix` evaluates `nixosModules.default` with `_module.check = false` and hands its
+  `options` to `docs/` (`claude_docs/code/docs.md`).
+- `benchmarks.nix` builds the driver of each NixOS test of `modules/<slice>/benchmark/`,
+  with `nixosModules.slices` as the argument `slices` and `benchmarks/` as a Python
+  package of the driver (`claude_docs/code/benchmarks.md`). Each benchmark is one line.
+- `vm-tests.nix`: `test-slice` is a folder with the driver of each slice that has a
+  `vm-test/`, one line each, today disks and persistence; `test-host` a folder with one
+  for every host of `nixosConfigurations`, so a new host is tested without a change
+  (`claude_docs/code/tests.md`).
+- `tests.nix` sets `lib.tests` from `tests/`, with `nixosModules.default` and the
+  packages of the flake, which `benchmarks/tests.nix` compares with the files of each
+  benchmark. They are under `lib` because `nix flake check` knows that output, and warns
+  about an output `tests` ("unknown flake output 'tests'", tried on 2026-12-18 with the
+  nix 2.34.3 of the machine).
+
+## Open points
+
+- None.

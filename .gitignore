@@ -10,7 +10,3 @@ nvim.log
 
 # Taskfile
 .task
-
-# Claude Code
-/.claude/worktrees/
-/.claude/queue
