@@ -20,3 +20,4 @@ this is the history of the project.
 | [0006](0006-dynamic-boost-stays-on-and-the-cpu-registers-stay-closed.md) | 2026-12-18 | `modules/graphics` | Dynamic Boost stays on with a battery and a recent NVIDIA card, and the registers of the CPU stay closed |
 | [0007](0007-two-tweaks-of-the-readme-are-left-out.md) | 2026-12-18 | `modules/power`, `modules/graphics` | `intel_pstate=active` and `NVreg_EnablePCIeGen3=1` of the README are left out |
 | [0008](0008-the-power-plan-is-verified-in-virtual-machines-only.md) | 2026-12-18 | `modules/power`, `modules/graphics` | The plan of power management is verified by unit tests and by a VM test of the power slice in CI, with no step on real hardware |
+| [0010](0010-the-backlight-of-amd-panels-keeps-its-colours-in-every-profile.md) | 2026-12-18 | `modules/power` | The backlight of AMD panels keeps its colours in every profile: TLP does not turn ABM on |

@@ -75,7 +75,7 @@ of the flake, and hold no logic.
   with `nixosModules.slices` as the argument `slices` and `benchmarks/` as a Python
   package of the driver (`claude_docs/code/benchmarks.md`). Each benchmark is one line.
 - `vm-tests.nix`: `test-slice` is a folder with the driver of each slice that has a
-  `vm-test/`, one line each, today disks and persistence; `test-host` a folder with one
+  `vm-test/`, one line each, today disks, persistence and power; `test-host` a folder with one
   for every host of `nixosConfigurations`, so a new host is tested without a change
   (`claude_docs/code/tests.md`).
 - `tests.nix` sets `lib.tests` from `tests/`, with `nixosModules.default` and the

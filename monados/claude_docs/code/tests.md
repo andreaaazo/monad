@@ -87,7 +87,7 @@ whole project, the task that runs each, and where it runs (principle 4).
 
   | Task | What it tests | Where it is |
   | --- | --- | --- |
-  | `test:slice` | one slice: today disks and persistence | `modules/<slice>/vm-test/` |
+  | `test:slice` | one slice: today disks, persistence and power | `modules/<slice>/vm-test/` |
   | `test:host` | every host of `hosts/`, whole | `core/vm-test/` |
   | `test:iso` | the installation from the ISO (`claude_docs/code/installer.md`) | `installer/vm-test/` |
 
