@@ -106,7 +106,10 @@ It erases disks, so it is a critical part (`claude_docs/overview.md`).
   on `no`, builds the hosts of `hosts.nix`, is interrupted while it copies the system,
   installs again on the same disks, starts the installed system and checks it: no failed
   unit, the name, the repo owned by the person, its revision, the log readable by `root`
-  only, the second disk mounted.
+  only, `/var/log` bound from `/persist`, the second disk mounted.
+- The checks run as the person, so one that cannot read a path must fail: `bound` compares
+  the two folders with `-ef`, which is false then. Two `stat` compared as text were equal
+  when both failed (tried on 2026-12-18).
 - `hosts.nix` exists because the machine of the test has only a virtual card: AMD,
   Intel, a laptop with Intel and NVIDIA, and an old NVIDIA without AES.
 - It needs KVM, 6 GiB of RAM and about 15 GiB of disk, and takes long, so it runs in CI
@@ -136,7 +139,7 @@ It erases disks, so it is a critical part (`claude_docs/overview.md`).
 | `internal/terminal/` | how it talks to the person |
 | `default.nix` | the package, built with `CGO_ENABLED=0`; its build runs the Go tests |
 | `schema.nix` | the questions, derived from the types of `monad.host` |
-| `tests.nix` | the unit tests of `schema.nix` |
+| `tests.nix` | the unit tests of `schema.nix`, and of where the plan puts the log |
 
 - `installer install <host>` installs a new host or one already in the repo;
   `installer prepare <host>` stops once its two files are written and checked. A name
@@ -172,19 +175,36 @@ What it does, in order (`internal/installation/installation.go`):
 9. It runs the script of disko, which asks for the passphrase of each disk and shows its
    recovery key, then `nixos-install --system`.
 10. It copies the repo, with the two files, to `monad.nix.repository`, gives it to the
-    person, keeps the log, and prints how to tie the copy to GitHub: `git fetch`, then
-    `git reset` to the commit of the ISO, kept in `monad.revision`. That commit must be
-    on GitHub; no key of the user enters the ISO.
+    person, keeps the log, and prints where the log is kept and how to tie the copy to
+    GitHub: `git fetch`, then `git reset` to the commit of the ISO, kept in
+    `monad.revision`. That commit must be on GitHub; no key of the user enters the ISO.
 
 - The copy of the repo is at `/persist/monad`, on a subvolume of its own, `@monad` (the
   user decided): the home stays clean, and `@persist` is `noexec`, so the scripts of the
   repo would not run there.
 - Stopped halfway, the same command starts again: `/root/monad` and `host.nix` are kept,
   and the script of disko first closes what the attempt before left open.
-- The log is `/var/log/installer.log`, readable by `root` only: each step, each program
-  with its result, and its messages. A finished installation copies it to the machine,
-  under `/persist`, where `/var/log` persists. What the script of disko prints is not in
-  it, because it shows the recovery keys, nor is the password.
+- The log is `/var/log/installer.log` on the ISO, readable by `root` only: each step,
+  each program with its result, and its messages. What the script of disko prints is not
+  in it, because it shows the recovery keys, nor is the password.
+- A finished installation copies it to `/persist/installer.log` on the machine, at 0o600,
+  owned by `root` (the user decided, ADR 0011).
+  - It lies at the root of the persistence slice, outside every folder impermanence
+    mirrors, as `/persist/passwords` and the repository do.
+  - "Keep the log" creates no folder, so a missing folder of the log fails the step. The
+    root exists: `/persist` is the subvolume `@persist`, which the script of disko mounts
+    at "format the disks" (`modules/disks/layout.nix`).
+  - It is one file, kept for good. A machine installed from an earlier ISO keeps its log
+    at `/persist/var/log/installer.log`.
+- Why not under `/persist/var/log`: at every activation impermanence copies the mode of
+  each folder it persists, and of their parents, onto the folder of the root it mirrors
+  (`chmod --reference` in `create-directories.bash`), and sets `--mode` only on a folder
+  it finds missing.
+  - A folder the installer created there would need the mode impermanence would give it,
+    which follows the internal order of its `allDirs` and its internal `defaultPerms`
+    (ADRs 0009 and 0011).
+  - A `/persist/var` at 0o700 would make `/var` 0o700 after each switch (tried with that
+    script on 2026-12-18).
 
 How it treats `host.nix`:
 
@@ -236,3 +256,22 @@ write the hash of the password by hand. Same files, same checks.
   nixpkgs: `getty.nix` sets its own line only when the documentation is on, and the
   minimal profile turns it off (evaluated on 2026-12-18: the program is the only
   definition). It is no longer the point (principle 6).
+- "Write the password" creates its folder with `os.MkdirAll`, so it would create a
+  missing `/persist` on `@root` without a word, and the log would follow it there, lost
+  at the first boot. Disko mounts `/persist` before it. Not fixed: outside the fix of the
+  log.
+- A failure after "install the system" names only its step, its error and where the log
+  is (`cmd/installer/main.go`). It does not say that the system is installed, so a person
+  may run the installer again and erase the disks again. Not fixed: outside the fix of
+  the folder of the log, since it is a change to every late step of the program.
+- The `//nolint:gosec` of the `os.WriteFile` of `keepLog`, there for G703, hides G306
+  too (a mutant tried with golangci-lint 2.15.0 and 2.16.0 on 2026-12-18). The mode of
+  the log is held by `TestInstallLeavesThePasswordAndTheRepository` instead, which
+  expects 0o600 as written, not `logFile`.
+- No test holds "keep the log" before "say what comes next": with the two swapped, the
+  unit tests pass, and a log that failed to be written is said to be kept (tried on
+  2026-12-19). `TestInstallCreatesNoFolderForTheLog` would see it if it also refused that
+  line of the message. Not done (the user decided): today's order is right, and the harm
+  of a swap is a wrong line before the error.
+- The last message gives the path of the log, not that only `root` reads it: a person who
+  opens it without `sudo` is refused.

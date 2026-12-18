@@ -74,6 +74,11 @@ new section takes its row here.
   it by the means the doc of its path names.
 - A deprecated or renamed option, interface or dependency: the warnings of the build and
   of the tools stay empty (principle 15).
+- Code that re-derives what a dependency computes, such as the order or the defaults it
+  applies, reads every input that dependency reads, or its doc names those it leaves out.
+- A claim that nothing does something (creates a folder, sets a mode, retries) is read in
+  each program that acts there, down to the one that runs it, never only in the code that
+  calls it.
 
 ## State and data
 
@@ -146,9 +151,21 @@ from one release to the next.
 - A dependency that adds build time in CI, and wherever else it is built: name what it
   costs, and whether a cached artifact exists.
 - What ships grows with each dependency added: name what it pulls in.
+- A change that relies on how a dependency behaves today holds after the update of it
+  that the project already waits for (an open pull request named in its docs or its
+  README), or says what breaks then in the steps that update follows.
 
 ## Tests
 
 - Which test fails when the change is reverted? None means the change is not tested
   (principle 4).
 - A test that only CI runs, among the long tests, is named as such, with its job.
+- A refusal or a check of a value is tested with a value just past its edge, not only
+  with one far from it.
+- An assertion compares with the value its spec or decision states, written as a
+  literal, never with the constant or the expression the code under test reads.
+- A test that evaluates a configuration sees only the conditions its fixture meets: it
+  runs on each value of the settings that gate what it checks, or names the ones it does
+  not see.
+- A check that is moved or removed keeps what it proved before, or the change says what
+  it gives up and where else it is proved.

@@ -64,6 +64,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A bind mount keeps the flags of its source mount (`clone_mnt` in the kernel), so a
   directory bound from `@persist` is `noexec`, `nosuid` and `nodev`, as the description of
   `directories` says. The directories of a home come from `@home`, which is not `noexec`.
+- A bind needs no folder made before it: the mount units of impermanence have no `mkdir`,
+  but systemd creates the missing source and its parents at 0755 (`DirectoryMode=`)
+  before it mounts (`mount_enter_mounting`), once the file system that holds them is
+  mounted (`mount_add_mount_dependencies`, both in `src/core/mount.c` of 262.2, the
+  systemd of the initrd of `vader`). So a new installation finds `/persist/var/log` and
+  `/persist/var/lib/nixos` at its first boot, also with #334, which turns off the
+  activation that makes them in the chroot of `nixos-install`. Read on 2026-12-18, and
+  reproduced with systemd 259; not seen in a boot at 262.2.
 - Workaround, by principle 8: impermanence creates a missing persistent directory at
   activation, in the initrd, and gives it its owner with `chown` by name
   (`create-directories.bash`). userborn creates the accounts later, in stage 2, so on the

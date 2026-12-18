@@ -191,13 +191,23 @@ func TestInstallLeavesThePasswordAndTheRepository(t *testing.T) {
 	if content := read(t, password); content != "$y$hash\n" {
 		t.Errorf("the password is %q", content)
 	}
-	found, statErr := os.Stat(password)
-	if statErr != nil || found.Mode().Perm() != privateFile {
-		t.Errorf("the password has mode %v, %v", found.Mode(), statErr)
+	if mode := modeOf(t, password); mode != 0o400 {
+		t.Errorf("the password has mode %v", mode)
+	}
+	if mode := modeOf(t, filepath.Dir(password)); mode != 0o700 {
+		t.Errorf("the folder of the password has mode %v", mode)
 	}
 
-	if content := read(t, paths.Target+"/persist/var/log/installer.log"); content != "the log" {
+	kept := paths.Target + "/persist/installer.log"
+	if content := read(t, kept); content != "the log" {
 		t.Errorf("the log is %q", content)
+	}
+	if mode := modeOf(t, kept); mode != 0o600 {
+		t.Errorf("the log has mode %v", mode)
+	}
+	told := "The log of this installation is kept at /persist/installer.log."
+	if said := strings.Join(human.said, "\n"); !strings.Contains(said, told) {
+		t.Errorf("%q is not in %q", told, said)
 	}
 
 	copied := paths.Target + "/persist/monad/" + hostNix
@@ -209,6 +219,23 @@ func TestInstallLeavesThePasswordAndTheRepository(t *testing.T) {
 			" config set monad.revision 1234",
 	) {
 		t.Errorf("the repository does not know its commit: %q", fake.ran)
+	}
+}
+
+func TestInstallCreatesNoFolderForTheLog(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	fake.answers["nix eval"] = strings.Replace(
+		fake.answers["nix eval"], "/persist/installer.log", "/persist/gone/installer.log", 1,
+	)
+	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
+	if !errors.Is(installErr, fs.ErrNotExist) ||
+		!strings.HasPrefix(installErr.Error(), "keep the log: ") {
+		t.Fatalf("Install() did not stop at the log: %v", installErr)
+	}
+	if _, statErr := os.Stat(paths.Target + "/persist/gone"); !errors.Is(statErr, fs.ErrNotExist) {
+		t.Errorf("the folder of the log was created: %v", statErr)
 	}
 }
 
@@ -298,6 +325,17 @@ func installer(fake *programs, human *person, paths Paths) *Installation {
 	}, paths, human, fake, slog.New(slog.DiscardHandler))
 }
 
+func modeOf(t *testing.T, name string) fs.FileMode {
+	t.Helper()
+
+	found, statErr := os.Stat(name)
+	if statErr != nil {
+		t.Fatal(statErr)
+	}
+
+	return found.Mode().Perm()
+}
+
 func read(t *testing.T, name string) string {
 	t.Helper()
 
@@ -330,7 +368,7 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		Format:     "/format.drv",
 		Group:      os.Getgid(),
 		KeyMap:     "/keymap",
-		Log:        "/persist/var/log/installer.log",
+		Log:        "/persist/installer.log",
 		MainDisk:   "/dev/disk/by-id/nvme-eui.1",
 		Name:       "alice",
 		Password:   "/persist/passwords/alice",

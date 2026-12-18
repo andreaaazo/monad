@@ -27,6 +27,7 @@ const (
 
 const nextFormat = `
 Done. Remove the USB stick and run: reboot
+The log of this installation is kept at %s.
 
 After the first login, tie the repository to the one on GitHub:
   cd %s
@@ -223,13 +224,8 @@ func (todo *job) keepLog(context.Context) error {
 		return readErr
 	}
 
-	file := filepath.Join(todo.paths.Target, todo.plan.Log)
-	if folderErr := os.MkdirAll(filepath.Dir(file), publicFolder); folderErr != nil {
-		return folderErr
-	}
-
 	//nolint:gosec // The path is the one the configuration of the host gives.
-	return os.WriteFile(file, content, logFile)
+	return os.WriteFile(filepath.Join(todo.paths.Target, todo.plan.Log), content, logFile)
 }
 
 func (todo *job) loadKeys(ctx context.Context) error {
@@ -262,7 +258,9 @@ func (installation *Installation) openRepository() (*os.Root, error) {
 }
 
 func (todo *job) sayNext(context.Context) error {
-	return todo.person.Say(fmt.Sprintf(nextFormat, todo.plan.Repository, revisionSetting))
+	return todo.person.Say(
+		fmt.Sprintf(nextFormat, todo.plan.Log, todo.plan.Repository, revisionSetting),
+	)
 }
 
 func (todo *job) writePassword(context.Context) error {

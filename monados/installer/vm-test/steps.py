@@ -53,7 +53,8 @@ CHECKS = {
     "revision": "git -C /persist/monad config get monad.revision",
     "system": "grep --count workstation /persist/monad/monados/hosts/*/host.nix"
     " | grep trial",
-    "log": "stat --format '%U %a' /var/log/installer.log",
+    "log": "stat --format '%U %a' /persist/installer.log",
+    "bound": "test /var/log -ef /persist/var/log && echo bound",
     "bulk": "findmnt --noheadings --output FSTYPE /persist/bulk/data",
 }
 
@@ -178,6 +179,7 @@ def check(machine: QemuMachine, revision: str) -> None:
         "revision": revision,
         "system": f"/persist/monad/monados/hosts/{HOST}/host.nix:1",
         "log": "root 600",
+        "bound": "bound",
         "bulk": "btrfs",
     }
     for name, run in CHECKS.items():

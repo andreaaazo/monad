@@ -28,6 +28,18 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   licenses (REUSE). Go is checked by module: monados (its installer) and monad-yamlfmt
   include `Taskfile.go.yml`, which runs golangci-lint and `go mod tidy -diff`.
 
+## Go
+
+- A new golangci-lint can find what the one before missed: gosec v2.30.0, in
+  golangci-lint 2.16.0, reads a named constant as a file mode, which v2.29.0 did not
+  (its commit `aaca8946492f`), and turned the group of Renovate red on 2026-12-17. It
+  reads the tests too: a fake that creates a folder at 0o755 through `publicFolder`
+  fails G301 (tried in the tests of the installer on 2026-12-18).
+- nolintlint, with `allow-unused: false`, fails a `//nolint` that the pinned linter does
+  not need. So a directive for a finding of a newer linter goes in the same change as
+  its update; a fix that passes both versions can go to `main` first (tried with 2.15.0
+  and 2.16.0 on 2026-12-18).
+
 ## Nix
 
 - deadnix with `--fail --warn-used-underscore`, statix with every rule

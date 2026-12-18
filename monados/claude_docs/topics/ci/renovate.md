@@ -86,6 +86,13 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
   branch. The releases 45.15.x of 4 December are older than 7 days on GitHub; whether
   Docker Hub dates their tags later, as a tag pushed again looks new, the risk this choice
   accepted, is not verified.
-- The group of the tools, #79, is red since 2026-12-17 in Checks, at `monados:go:check`,
-  with golangci-lint 2.16.0 among its updates (cause not read), and one red update holds
-  back every tool of the group. Its alert is issue #102.
+- The group of the tools, #79, is red since 2026-12-17 in Checks, at `monados:go:check`:
+  golangci-lint 2.16.0 brings gosec v2.30.0, which reads a named constant as a mode and
+  finds `publicFolder`, 0o755, in `keepLog` of the installer (G301). One red update holds
+  back every tool of the group. Its alert is issue #102. The fix writes that log at the
+  root of the persistence slice and creates no folder (the user decided, ADR 0011). It
+  passes golangci-lint 2.15.0 and 2.16.0, so it goes to `main` first, and Renovate
+  rebases #79. #79 green after the rebase shows the rest: its run stopped at
+  `monados:go:check`, so `monados:docs:check` and `monados:flake:check` have not run with
+  its tools. The Go 1.27.5 it brings has built the YAML formatter and passed its
+  `go:check` there (run 50401390108).

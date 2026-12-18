@@ -81,7 +81,8 @@ release and of what rolls it back, at the version the project pins.
   `claude_docs/critique.md`: SEV 1, a system hurt, or data lost or at risk, full; SEV 2,
   the default branch or the release blocked, or, when the project has a gate after the
   merge, that gate red on the default branch, normal; SEV 3, only a pull request, with
-  nothing merged and nothing blocked, light.
+  nothing merged and nothing blocked, light. At any severity, a fix that touches a
+  critical part of `claude_docs/overview.md` makes it full.
   When in doubt, the higher one. Say it with its evidence.
 
 ## Phase 2: evidence
