@@ -103,7 +103,8 @@ of report. The skill names it and never starts it: the user does, in a new sessi
 
 | Skill | The user | CI | A deployment | The last one, with its date and the bar it changed |
 | --- | --- | --- | --- | --- |
-| every skill | 0 | 0 | 0 | none |
+| `/consegna` | 1 | 0 | 0 | 2026-12-18, #108: the close block waited with `gh pr checks --required --watch`, which ended before `Gate` existed, and the merge was refused; its bar now waits for every required check |
+| every other skill | 0 | 0 | 0 | none |
 
 ## Open points
 

@@ -44,6 +44,10 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   skipped job turns them red. A ruleset counts a skipped job as passed ("A job that is
   skipped will report its status as Success", `skipped-job-status-checks-passing.md` of
   `github/docs`, read on 2026-12-18), so only the gate catches it.
+- A gate is no check of the pull request until the jobs it needs end: GitHub starts its
+  job only then. So `gh pr checks --required --watch` ends on the checks that exist, and
+  a merge right after is refused as `BLOCKED` (seen on #108, 2026-12-18). What waits for
+  it: the auto-merge of GitHub, `gh pr merge --auto`, which the repository allows.
 - The rulesets name the gates, not each job: GitHub knows a required check by its name
   only, so a new job or a renamed one changes nothing on GitHub, only the `needs` of the
   gate, which `tools/maps` checks.

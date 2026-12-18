@@ -96,8 +96,10 @@ to this:
   5. the verify;
   6. push, and open the pull request against the default branch, with its title and body.
   The second, the close block, runs once the checks pass and stops at the first failure.
-  For a one-way door it starts, before the merge, with the backup and the test before
-  the release that its migration plan names, from the report of the implementation:
+  It waits for every required check, also one that starts only after other jobs, never
+  only for the checks that exist. For a one-way door it starts, before the merge, with
+  the backup and the test before the release that its migration plan names, from the
+  report of the implementation:
   7. merge it by the method the docs of `claude_docs/topics/` name;
   8. back to the default branch, update it, and delete the local branch.
 - What the verify said, what only CI will show, and the job to watch.
