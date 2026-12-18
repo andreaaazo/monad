@@ -65,8 +65,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `intel-vaapi-driver` | an Intel card older than 2015 and videos that make the CPU work too much |
 | `hardware.nvidia.branch = "legacy_580"`, with `open = false` | CUDA or games on an NVIDIA card older than Turing |
-| `hardware.nvidia.prime.offload` | a laptop with two cards, when a program stays on the slower one: it adds a command to choose. Without it the system chooses (the user decided): the desktop uses the card of the built-in screen, and CUDA the one of NVIDIA |
-| `hardware.nvidia.powerManagement.finegrained`, with `prime.offload` | a laptop with two cards and a GTX 16 or RTX 20, whose card otherwise never turns off. From the RTX 30 on the driver does it by itself (README of 620.85.02, chapter 21) |
+| `hardware.nvidia.prime.offload.enableOffloadCmd` | a laptop with two cards, when a program stays on the slower one: it adds the command `nvidia-offload` to choose. Without it the system chooses (the user decided): the desktop uses the card of the built-in screen, and CUDA the one of NVIDIA. Offload itself, without the command, adds no way to choose (`nvidia.nix:299-306,786-795` of nixpkgs) |
+| `hardware.nvidia.powerManagement.finegrained`, with `prime.offload` and without its command | a notebook with exactly two cards, one Intel or AMD and an NVIDIA card older than GA102 (a device ID below `0x2200`), whose card otherwise never turns off: chosen, not built yet (the user decided, ADR 0004). From GA102 on, the driver does it by itself on a notebook (`dynamic-power.c` at 620.85.02; README of the driver, chapter 21) |
 | a newer kernel | a card that came out after the kernel in use |
 
 ## Rejected
@@ -75,6 +75,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | The free driver for a recent NVIDIA card | no CUDA (the user decided) |
 | A driver in the initrd for each card | it can double the initrd, and the prompt for the passphrase does not need it (the user decided) |
+| `NVreg_DynamicPowerManagement=0x00`, the intent of the README's "Power Management Disabled" | the card would never turn off, and no source gives the wake-up latency it saves (the user decided, ADR 0004) |
+| `NVreg_EnablePCIeGen3=1`, as the README asks | it exists for Kepler cards, "completely unsupported" (`nv-reg.h` at 620.85.02), and the open modules drive nothing older than Turing (the user decided, ADR 0007) |
 
 ## Open points
 
@@ -82,9 +84,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Dynamic Boost on the first laptop with NVIDIA, not tested:
   - whether it works at all: the service reads the power of the processor from
     `/dev/cpu/*/msr`, which the power slice keeps closed (`journalctl
-    --unit=nvidia-powerd` says so). To open it is a choice of the user;
+    --unit=nvidia-powerd` says so), though chapter 22 lists no registers among its
+    requirements. The registers stay closed and the service on (the user decided,
+    ADR 0006);
   - whether the card still turns off: `power_state` of its folder in
     `/sys/bus/pci/devices/` must say `D3cold` with nothing using it. Some users had to
     turn the service off (forum of NVIDIA, driver 550);
   - whether games stutter (issue 1061 of `NVIDIA/open-gpu-kernel-modules`, open on
-    2026-12-18).
+    2026-12-18);
+  - whether the laptop qualifies: chapter 22 asks Intel Comet Lake or AMD Renoir or
+    newer and support in the firmware, and the slice turns it on with any card from
+    Turing on and a battery;
+  - whether it fights TLP: it writes `scaling_max_freq` of the CPU, on mains and on
+    battery (chapter 22), while `power-saver` turns the turbo off.
+- None of these is checked within the plan of power management, which has no step on
+  real hardware (the user decided, ADR 0008): they wait for the first real machine.
