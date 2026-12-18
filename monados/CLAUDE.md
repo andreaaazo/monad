@@ -23,7 +23,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **Never run a long test on the machine of the user: long tests run in CI** (ADR 0001):
   the long tests of "Commands", and any trial longer than a couple of minutes. On it only
   the fast checks and the unit tests, unless the user asks; say what is left to CI.
-- The user speaks Italian. Everything written in the repo is in English.
+- Answer the user in Italian. Everything written in the repo is in English.
 - The user writes the code. By default give snippets, verified first in a scratch copy
   outside the working tree. Edit the project only when the user explicitly asks ("fallo
   tu"): then only the files the change needs, and run the fast checks.
@@ -116,8 +116,10 @@ in a session of its own (ADR 0001). "The flow" and "The next step" of
   performance and quality: `/security-analizza`, `/sre-analizza`, `/perf-analizza`,
   `/qa-analizza`. Before a launch: `/sre-analizza prr`. A failure: `/sre-indaga`. A
   question on a part: `/spiega`.
-- When a request is work a skill covers, name the skill and its argument, ready to copy,
-  and why; never start it, and never do its work without it unless the user asks.
+- Before you start a request, check which skills cover it, or would do it better with
+  their bar and critic (a change that reaches a deployment, the pipeline or a critical
+  part): name each, in the order of "The flow", the first with its argument ready to copy,
+  and why. Never start one, and never do their work without them unless the user asks.
 
 ## `claude_docs/` is Claude's
 
