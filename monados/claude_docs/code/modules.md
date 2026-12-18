@@ -26,7 +26,7 @@ turns them on; a role does (`claude_docs/code/roles.md`).
 | `network/` | wired and Wi-Fi, DNS, time, firewall, TCP | `claude_docs/code/modules/network.md` |
 | `nix/` | the cleanup of the store, flakes, the place of the repo, where updates come from | `claude_docs/code/modules/nix.md` |
 | `persistence/` | what survives a reboot, and the read-only `/etc` | `claude_docs/code/modules/persistence.md` |
-| `power/` | the power profiles of the processor and the firmware | `claude_docs/code/modules/power.md` |
+| `power/` | the power profiles of the processor, the firmware and the Intel and AMD graphics cards | `claude_docs/code/modules/power.md` |
 | `users/` | the person who uses the machine, and the privileges | `claude_docs/code/modules/users.md` |
 
 ## A capability is a slice

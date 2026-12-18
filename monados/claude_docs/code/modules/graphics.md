@@ -51,6 +51,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   comes after it. The initrd stayed at 28 MB instead of 61 with `amdgpu` (measured).
 - `acpid` is off: the module of NVIDIA turns it on with `mkDefault`, and nothing here
   needs it.
+- The power of an Intel card on `xe` and of an AMD card on `amdgpu` in each profile is
+  set by the power slice, through TLP, its only owner (`claude_docs/code/modules/power.md`).
 - Microcode and the firmware of the cards come from NixOS, through facter, when the report
   says that the machine is not virtual (`facter/firmware.nix`).
 - Verified on the pinned nixpkgs: ten machines evaluated without a warning (AMD, Intel and

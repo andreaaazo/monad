@@ -25,6 +25,11 @@ in
         CPU_ENERGY_PERF_POLICY_ON_SAV = "power";
         PLATFORM_PROFILE_ON_AC = "performance";
         PLATFORM_PROFILE_ON_SAV = "balanced";
+
+        INTEL_GPU_POWER_PROFILE_ON_AC = "base";
+        INTEL_GPU_POWER_PROFILE_ON_SAV = "power_saving";
+        RADEON_DPM_PERF_LEVEL_ON_AC = "auto";
+        RADEON_DPM_PERF_LEVEL_ON_SAV = "low";
       };
     };
   };
