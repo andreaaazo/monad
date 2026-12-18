@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{ slices, ... }: {
+  name = "power";
+
+  globalTimeout = 5 * 60;
+
+  qemu.forceAccel = true;
+
+  nodes.monados = {
+    imports = [ slices ];
+
+    monad.power = {
+      enable = true;
+      battery = true;
+    };
+
+    boot.kernelModules = [ "test_power" ];
+
+    virtualisation = {
+      graphics = false;
+      restrictNetwork = true;
+      vlans = [ ];
+    };
+  };
+
+  testScript = ''
+    ${builtins.readFile ./steps.py}
+    main(monados)
+  '';
+}

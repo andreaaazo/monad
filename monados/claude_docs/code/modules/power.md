@@ -13,6 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `options.nix` | the schema |
 | `profiles.nix` | TLP, with the two profiles |
 | `tests.nix` | the unit tests: the switch with and without a battery, the registers of the CPU closed |
+| `vm-test/` | the test in a virtual machine: the profile follows a test charger, in `test:slice` |
 
 ## How it works
 
@@ -57,6 +58,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   writes these values without it. A unit test holds it off.
 - TLP is not a daemon: it runs at the boot, when the charger moves and around a
   suspension. It added 5 MiB (measured).
+- `vm-test/` starts a machine with the slice, a battery and the test charger of the
+  kernel, `test_power` (`CONFIG_TEST_POWER=m` in the configuration of the pinned kernel),
+  in `task test:slice`, the job `slices` of CI (ADR 0008). `tlp-stat --mode` must say
+  `performance/AC` after the boot; once `ac_online` of the module is `off`, the kernel
+  sends a `change` of `power_supply`, the udev rule of TLP runs `tlp auto`
+  (`tlp.rules.in` of 1.10.2), and it must say `power-saver/SAV`; `on` again,
+  `performance/AC`; then the system must be running with no failed unit
+  (`systemctl is-system-running --wait`). It shows the choice of TLP, which TLP writes
+  before it applies the values (`PWRRUNFILE`, `tlp-func-base.in`), not the values on the
+  hardware: a VM has none of it. The first step shows only that TLP started: with no
+  charger seen it chooses `performance` too, its default (`tlp-func-base.in`).
 - Verified in a VM with a battery, a CPU and a firmware made for the test: the profile
   changed 0.1 or 0.2 seconds after the charger; a CPU without a preference; a desktop with
   a phone on USB-C; no failed unit.
@@ -71,6 +83,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | A fixed preference for the CPU, without profiles | the same value on mains and on battery (the user decided) |
 | The three profiles of the README as specialisations | a whole system each, switched by a reboot, or by `root` until the reboot; without a kernel per profile the README names no difference between Gaming and Performance: they wait for the plan of the kernel (the user decided, ADR 0005) |
 | Three TLP profiles, `balanced` included | the same gap of content, and two profiles were chosen (the user decided, ADR 0005). The Intel and AMD cards are chosen to join the two, not built yet (ADR 0005) |
+| ABM of AMD panels, `AMDGPU_ABM_LEVEL_*` | it lowers the backlight at the cost of the colours, which stay faithful in every profile; the kernel keeps it off, so nothing is set (the user decided, ADR 0010) |
 | `intel_pstate=active`, as the README asks | already the default with HWP; without HWP no source gives a benefit; it drives P-states, not C-states (the user decided, ADR 0007) |
 
 ## Open points
