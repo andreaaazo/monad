@@ -14,12 +14,14 @@ subagent returns is taken on trust.
 
 | Level | When | Subagents |
 | --- | --- | --- |
-| light | nothing a deployment or the pipeline runs: docs that change no rule, tests added with no assertion weakened, names; a spec clarified with no requirement changed; an incident of SEV 3 | none |
-| normal | every other run: a two-way door that reaches a deployment or the pipeline; a skill or the critic, whose failure is silent; an incident of SEV 2; an audit with a focus | one critic |
+| light | nothing a deployment or the pipeline runs: docs that change no rule, tests added with no assertion weakened, names; a spec clarified with no requirement changed; an incident of SEV 3 whose fix touches no critical part of `claude_docs/overview.md` | none |
+| normal | every other run: a two-way door that reaches a deployment or the pipeline; a skill or the critic, whose failure is silent; an incident of SEV 2 whose fix touches no critical part of `claude_docs/overview.md`; an audit with a focus | one critic |
 | full | a one-way door; what can stop a deployment, lose its data or open it: the critical parts that `claude_docs/overview.md` names, users and privileges, what listens, keys and secrets; a job of CI that writes or holds a key; the release; an incident of SEV 1; an audit of every dimension, where the project has a subject for it; the readiness of a first launch to users | up to three, as the skill says |
 
 - The skill sets it at its start, from the doors and the blast radius of the checklist, with
   its rule. In doubt, the higher; it may rise, never fall. A level the user names wins.
+- A run that fixes the findings of a review has at least the level of that review: it is
+  the same change.
 
 ## The brief
 
@@ -84,6 +86,11 @@ The skill reruns the evidence of each finding, then writes one verdict with its 
 ## Subagents
 
 - At most three in a run (ADR 0001). A finding sent back starts no new one.
+- A critic runs at medium effort (the user decided): `effort: medium` in the frontmatter
+  of `.claude/agents/critic.md` sets it. An `effort` given at a launch, or
+  `CLAUDE_CODE_EFFORT_LEVEL`, overrides it
+  (`https://code.claude.com/docs/en/sub-agents.md`, "Supported frontmatter fields" and
+  "Choose an effort level", read on 2026-12-18 with Claude Code 2.1.352).
 - Launch them in the background, and wait for them before the verdicts: a verdict needs
   the whole reply.
 - The `tools` of the critic are an allowlist, so it gets no tool it was not given; the

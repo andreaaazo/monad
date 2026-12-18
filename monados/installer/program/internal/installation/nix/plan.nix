@@ -12,7 +12,7 @@ in
   format = config.system.build.diskoScript.drvPath;
   group = config.users.groups.${person.group}.gid;
   keyMap = "${config.console.keyMap}";
-  log = "${config.monad.persistence.root}/var/log/installer.log";
+  log = "${config.monad.persistence.root}/installer.log";
   mainDisk = config.monad.disks.main.device;
   name = config.monad.users.name;
   password = person.hashedPasswordFile;

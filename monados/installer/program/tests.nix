@@ -4,9 +4,11 @@
 
 { lib, machine, ... }:
 let
-  inherit (machine { }) options;
+  inherit (machine { }) config options;
 
   asked = import ./schema.nix { inherit lib; };
+
+  plan = import ./internal/installation/nix/plan.nix;
 
   host = (asked options.monad.host.type).fields;
 
@@ -61,5 +63,10 @@ in
       type = "ThrownError";
       msg = "The installer does not know how to ask for";
     };
+  };
+
+  testPutsTheLogAtTheRootOfThePersistence = {
+    expr = (plan config).log;
+    expected = "/persist/installer.log";
   };
 }
