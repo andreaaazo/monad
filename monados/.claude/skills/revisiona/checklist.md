@@ -4,189 +4,151 @@ SPDX-FileCopyrightText: 2026 Andrea Zorzi
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# The bar of a review of monados
+# The bar of a review
 
-What a principal NixOS reviewer checks beyond the principles. `/revisiona` walks it
-whole, `/progetta` designs so that it finds nothing, and the critic of each skill judges
-by it. It does not repeat `monados/claude_docs/principles.md`: read that first. It holds
-how NixOS fails, never a fact of this repo: the paths, slices, hosts and workflows are
-in the docs of `monados/claude_docs/`. Each fact names its source as a file of the
-pinned nixpkgs and the text to find in it with `grep -n`, never a line number, which
-moves at each update of nixpkgs; verify it before you cite it. `NIXPKGS` is the path
-that `monados/claude_docs/sources.md` gives. Verified on 2026-12-16.
+What a principal reviewer checks beyond the principles. `/revisiona` walks it whole,
+`/progetta` designs so that it finds nothing, and the critic of each skill judges by it.
+It does not repeat `claude_docs/principles.md`: read that first. It holds how software
+fails, never a fact of this project: the paths, parts, deployments and workflows are in
+the docs of `claude_docs/`. A fact of a tool or a framework added here names its source
+as a file at the version the project pins and the text to search for in it, never a
+line number, which moves at each update; verify it before you cite it, as
+`claude_docs/sources.md` says.
 
 ## The two halves
 
 At the full level, `/revisiona` gives each of its two critics one half of these sections,
-as this table says; both get the "Scale of gravity" and
-`monados/claude_docs/principles.md`. A new section takes its row here, or
-`claude_docs/checks` fails.
+as this table says; both get the "Scale of gravity" and `claude_docs/principles.md`. A
+new section takes its row here.
 
 | Section | Half |
 | --- | --- |
 | Reversibility and blast radius | first |
-| Module system | first |
-| State and impermanence | first |
-| Boot and disks | first |
-| Switch and update | first |
+| Configuration and composition | first |
+| State and data | first |
+| Start and storage | first |
+| Deployment and update | first |
 | Services | second |
 | Security | second |
-| Closure and cost | second |
+| Dependencies and cost | second |
 | Tests | second |
 
 ## Reversibility and blast radius
 
 - Name the door of each change, by principle 17: a two-way door is decided fast and
   left to the tests; a one-way door without what principle 17 asks for (its migration
-  plan, its backup, its test before `stable`, the approval of the user) is blocking.
-- A path taken out of the persistence is a one-way door even when the diff is one line:
-  impermanence deletes it at the next boot.
-- Blast radius: the hosts and the ISO it reaches, what stops if it is wrong (boot,
-  unlock, login, network, desktop, data), and what would tell the owner.
-- One change, one increment: a diff that holds two steps that could land apart, each
-  green and reverted alone, is split into one landing each, so a reviewer holds one idea
-  and a landing is undone alone (`monados/claude_docs/skills/landing.md`). A batch, the
-  lanes landed since the user last shipped, goes out as one pull request whatever their
-  levels, and a revert of its squash takes back the whole batch (the user decided); a
-  lane that changes the files of the coordinator ships alone.
+  plan, its backup, its test before the release, the approval of the user) is blocking.
+- A change that drops data or state, or stops keeping it, is a one-way door even when
+  the diff is one line: what is lost at the next start or the next release does not come
+  back with a revert.
+- Blast radius: the deployments it reaches, what stops if it is wrong (start, access,
+  login, network, the service itself, data), and what would tell the owner.
+- One change, one increment: a diff that holds two steps that could ship apart, each
+  green and reverted alone, is split into one pull request each, so a revert takes back
+  one step and a reviewer holds one idea.
 
 ## Scale of gravity
 
-- Blocking: it breaks the evaluation, the build or the boot of a host or of the ISO; it
-  loses or exposes data (a one-way change without its plan, a secret in the store, a
+- Blocking: it breaks the build, the start or the release of a deployment; it loses or
+  exposes data (a one-way change without its plan, a secret where others can read it, a
   port opened without need); it breaks a principle, a design characteristic or a
   decision of the user; a check fails.
-- Important: it works today, but fails on other hardware, at the next update, or
-  silently: a definition that another one overrides, a test missing at the level that
-  would catch it, an option not verified, a doc or a generated page out of line.
-- Minor: names, order, clarity; nothing that changes what a machine does.
+- Important: it works today, but fails on another system, at the next update, or
+  silently: a setting that another one overrides, a test missing at the level that would
+  catch it, an option not verified, a doc or a generated page out of line.
+- Minor: names, order, clarity; nothing that changes what a deployment does.
 - Each finding says how sure it is: verified (on the source, with its path and line),
   reproduced (in a scratch copy, with the command), or inferred (by reasoning only, with
   what would verify it).
 - The verdict follows from the findings, never from a feeling: "not ready" while a
-  blocking finding stands, a finding is left "To decide", or an important finding is
-  neither fixed nor written as an open point of its doc with its reason, by the author
-  or the user, never by the review itself; "ready" otherwise, with the minor findings
-  listed. A design and a change alike.
+  blocking finding stands, a finding left "To decide" is unanswered, or an important
+  finding is neither fixed nor written as an open point of its doc with its reason, by
+  the author or the user, never by the review itself; "ready" otherwise, with the minor
+  findings listed. A design and a change alike.
 
-## Module system
+## Configuration and composition
 
-- A condition written with `if … then … else` on `config` where `mkIf` is needed: `if`
-  forces the value at once and fails with "infinite recursion", while `mkIf` pushes the
-  condition into each definition
-  (`NIXPKGS/nixos/doc/manual/development/option-def.section.md`, the section "Delaying
-  Conditionals"). The same holds for `imports` that depend on `config`.
-- Two definitions of one option: a type that merges joins them, a `listOf` in the order
-  of `mkOrder`, where `mkBefore` is 500, `mkAfter` 1500 and the default 1000 (same file,
-  the section "Ordering Definitions"); a type that does not merge fails at evaluation,
-  which is right;
-  and a definition at a lower priority is dropped without a word. Who defines an option
-  on a host:
-  `nix eval --json path:.#nixosConfigurations.HOST.options.PATH.definitionsWithLocations --apply 'map (d: d.file)'`.
-- A deprecated or renamed option: `config.warnings` of each host and of the ISO stays
-  `[ ]` (principle 15).
-- A value read from a derivation at evaluation (import from derivation): evaluation then
-  builds, and CI slows down.
+- One setting defined in two places: which one wins, and by what rule of the framework
+  that merges them. A conflict that fails at build or start is right; a definition
+  dropped without a word, because another one overrides it, is a fault. Find who defines
+  it by the means the doc of its path names.
+- A deprecated or renamed option, interface or dependency: the warnings of the build and
+  of the tools stay empty (principle 15).
 
-## State and impermanence
+## State and data
 
-- What the change writes, and where: a path that is not persisted is lost at each boot,
-  and one that should stay in RAM, as the logs, must not be persisted.
-- The state that keeps UIDs and GIDs stable is in `/var/lib/nixos`: `uid-map` and
-  `gid-map` (`NIXPKGS/nixos/modules/config/update-users-groups.pl`, `$uidMapFile` and
-  `$gidMapFile`), and the password files of userborn when `/etc` is immutable
-  (`NIXPKGS/nixos/modules/services/system/userborn.nix`, the option
-  `passwordFilesLocation`). A change that stops persisting it gives the persisted files
-  to other owners at the next boot: the doc of the persistence says where it is kept.
-- A new user, group or service account gets a fixed UID or GID when its files are
-  persisted.
+- What the change writes, and where: state that must outlive a restart or an update is
+  kept where the project keeps it; what is kept and what is not is the choice its doc
+  records, and what is kept, logs included, has its retention.
+- The identifiers that kept data or other systems depend on (record keys, user IDs,
+  public IDs) keep their values from one release to the next. A change that renumbers or
+  reuses them gives the kept data to other owners or makes it unreadable: the doc of the
+  state says where it is kept.
+- A change to the format of kept data, or to a setting that fixes that format, without
+  its migration, is a one-way door.
 
-## Boot and disks
+## Start and storage
 
-- A change to the bootloader, the initrd, the kernel or its modules, disko or LUKS: can
-  every host still boot and unlock? Only the test of the hosts in a virtual machine
-  shows it, in CI before `stable` moves (`monados/claude_docs/code/tests.md`): say so.
-- What a slice derives from the report of a host must hold for every host its role
-  allows: one without NVIDIA, without AES, without Wi-Fi.
-- A change to the bootloader acts on every generation, the old ones too, so the way
-  back depends on it.
+- A change to how the program starts, or to where and how it keeps its data (storage,
+  encryption, the schema of a database): can every deployment still start and reach its
+  data? Name the test that shows it; when only the long tests do, in CI before the
+  release, say so.
+- What the code derives from where it runs (the platform, its version, its features)
+  must hold everywhere it may run, where the feature is missing too.
+- A change to the way back itself (what deploys, the migrations, the release channel) is
+  not undone by a rollback: test the way back before the release.
 
-## Switch and update
+## Deployment and update
 
-No test covers the update of a running machine from one generation to the next, so this
-section is read on every change that reaches a machine.
+Read on every change that reaches a deployment, for what no test covers of its update
+from one release to the next.
 
-- `switch` activates the new system at once and makes it the boot default; `boot` makes
-  it the default without activating it, until the next boot; `test` activates it with no
-  boot entry (`NIXPKGS/pkgs/by-name/ni/nixos-rebuild-ng/nixos-rebuild.8.scd`, the entries
-  `*switch*`, `*boot*` and `*test*`). A change to the kernel, the initrd or the
-  bootloader takes effect only at the next boot: say whether the owner updates with
-  `boot` and reboots, and what `switch` changes before that boot.
-- During `switch`, each unit whose definition changed is restarted
-  (`restartIfChanged`, default `true`), by a stop in the old system and a start in the
-  new one (`stopIfChanged`, default `true`)
-  (`NIXPKGS/nixos/lib/systemd-unit-options.nix`, the two options). A change that
-  restarts the display manager, the network or D-Bus can end the session or the
-  connection of the owner halfway through the switch; nixpkgs sets
-  `restartIfChanged = false` on its display managers
-  (`NIXPKGS/nixos/modules/services/display-managers/generic.nix`).
-- `system.stateVersion` is not the release a machine runs: it keeps the data of programs
-  that cannot migrate it in the format of the first install, and changing it can make
-  that data unreadable (`NIXPKGS/nixos/modules/misc/version.nix`, the text "Most users
-  should **never** change this value"). A change of it, or of the `stateVersion` of
-  home-manager, is a one-way door.
-- The way back is as deep as the generations the bootloader keeps, by its
-  `configurationLimit` (`NIXPKGS/nixos/modules/system/boot/loader/grub/grub.nix` and
-  `NIXPKGS/nixos/modules/system/boot/loader/systemd-boot/systemd-boot.nix`, the option
-  `configurationLimit`, in systemd-boot "Maximum number of latest generations in the
-  boot menu"): a
-  change that lowers it, or more updates since the last one known good than it keeps,
-  can leave no good generation in the boot menu.
-- home-manager does not replace a file it did not write: its activation fails with
-  "would be clobbered", unless `backupFileExtension` moves the file aside
-  (`HOME_MANAGER/modules/files/check-link-targets.sh`, the text "would be clobbered", and
-  `HOME_MANAGER/nixos/common.nix`, the option `backupFileExtension`, where
-  `HOME_MANAGER` is the `storePath` of
-  `nix flake prefetch --json github:nix-community/home-manager/REV` at the revision
-  `flake.lock` pins). A new file of home-manager where a program already writes one
-  breaks the switch.
+- How the release reaches its users and takes effect: a deployment (at once, rolling, at
+  a restart, by a migration), a published version its users adopt, or a store rollout;
+  and what runs while the old and the new version coexist.
+- What the update restarts, and in which order: a part restarted while others depend on
+  it interrupts them. Say whether the update rolls with no downtime, and what users see
+  while it applies.
+- A rollback needs the previous release where it deploys from; a change to what is kept
+  says how far back it reaches. Where no rollback exists (a store, a published package),
+  say what stands for it: a fix forward, a withdrawn version.
+- An update that writes where data already exists (a file, a key, a table) says whether
+  it overwrites, fails or merges.
 
 ## Services
 
-- A new unit: does it run as root without need? Read its hardening in its
-  `serviceConfig` with `nix eval` (`NoNewPrivileges`, `ProtectSystem`, `ProtectHome`,
-  `PrivateTmp`, `DynamicUser`, `CapabilityBoundingSet`, `RestrictAddressFamilies`,
-  `SystemCallFilter`), against `systemd.exec(5)` at the version nixpkgs packages.
-- Its order: `wantedBy`, `after` and `wants`, and `network-online.target` only when it
-  needs the network up.
-- A port is opened in the firewall only on purpose: many modules of nixpkgs have an
-  `openFirewall` option.
+- A new service or long-running process: does it run with privilege without need? Read
+  its hardening, the sandbox and the limits its platform offers, against the
+  documentation of that platform at its pinned version.
+- Its order: what it waits for and what it starts; it waits only for what it needs.
+- A port is opened only on purpose.
 
 ## Security
 
 - Each surface the change adds answers a need and a threat, by principle 16.
-- A secret never enters the Nix store: the store is readable by every user
-  (`stat /nix/store` on the PC gives `drwxrwxr-t`), and a path written in Nix is
-  copied into it.
-- A new setuid wrapper, polkit rule, group (`wheel`, `input`, `video`) or capability:
-  each widens what a program of the user can do.
-- A new substituter, trusted key or trusted user of Nix: each can give root on the
-  machine. The threat model belongs to `/security-analizza`: name it when a finding
-  needs one.
+- A secret never enters a place that others can read: the repository, a build artifact,
+  an image, the logs.
+- Input from outside (a request, a file, a message) is validated where it enters and
+  encoded where it is used; every action checks who may do it, where the user cannot
+  bypass the check.
+- A new privilege, role, permission or capability: each widens what the code that holds
+  it can do.
+- A new source of code or binaries (a registry, a base image, a step of CI), or a key
+  the build or the deployment trusts: each runs code with the privileges of what
+  consumes it. The threat model belongs to
+  `/security-analizza`: name it when a finding needs one.
 
-## Closure and cost
+## Dependencies and cost
 
 - A setting chosen for speed, size or power names its benchmark, or is marked not
   measured with its source, by principle 18.
-- A dependency that a profile forbids: `perlless` sets
-  `system.forbiddenDependenciesRegexes = [ "perl" ]`
-  (`NIXPKGS/nixos/modules/profiles/perlless.nix`), and only the build sees it.
-- A package built from source instead of taken from the cache, by an override or a flag
-  of the compiler: it costs time in CI, and the machines get no cache.
-- The closure of a host grows with each package added: name what it pulls in.
+- A dependency that a rule of the project forbids, direct or pulled in by another one.
+- A dependency that adds build time in CI, and wherever else it is built: name what it
+  costs, and whether a cached artifact exists.
+- What ships grows with each dependency added: name what it pulls in.
 
 ## Tests
 
 - Which test fails when the change is reverted? None means the change is not tested
   (principle 4).
-- A test that only CI runs, in a virtual machine, is named as such, with its job.
+- A test that only CI runs, among the long tests, is named as such, with its job.

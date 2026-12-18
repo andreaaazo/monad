@@ -4,71 +4,120 @@ SPDX-FileCopyrightText: 2026 Andrea Zorzi
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# tests: the testing pyramid
+# tests
 
-`tests/` holds what the unit tests share: the example host, the functions that
-build a machine from it, and the tests of no single slice. The tests of a slice,
-of the contract, of the roles, of the ISO, of the installer or of the benchmarks are in
-its own `tests.nix`.
+`tests/` holds what the unit tests share; this doc holds the levels of the tests of the
+whole project, the task that runs each, and where it runs (principle 4).
 
-1. Static: deadnix, statix, the parser. Done.
-2. Unit: `task test:unit` of monados, inside the one of the root and so in the
-   Test job of CI. `scripts/test/unit` runs nix-unit, from the pinned nixpkgs,
-   on the `lib.tests` output of the flake. It takes less than 30 seconds. Done.
-   - A test covers a rule of ours that can break: what a type or an
-     assertion refuses, or a value derived from the data of a host. Never
-     what NixOS does, nor a setting repeated word for word, nor what a type of
-     nixpkgs refuses by itself, such as a value that is not in an `enum`.
-   - A refusal is tested by its message (`expectedError.msg`, a regular
-     expression), so a test never passes on another error.
-   - The machine is built from `tests/host.nix`, never from a folder of
-     `hosts/`, whose data belong to a real machine. Each test changes only
-     what it is about. `test:host` is the exception: the real machines are what it
-     tests.
-   - A new test must fail when its rule is removed: check it once.
-   - nix-unit has no `--no-update-lock-file`, and needs none: with `--flake`
-     it refuses a stale lock and never writes it.
-   - The history of the benchmarks is in Python, so its tests are too:
-     `benchmarks/test_history.py`, which `scripts/test/unit` runs first, with
-     the Python of the pinned nixpkgs.
-   - The installer is in Go, with its tests next to its code.
-     `scripts/test/unit` builds the package of the ISO, whose build runs them.
-3. Evaluation: `task flake:check` of monados, inside `task check` and so in the
-   Checks job of CI. `scripts/flake/check` runs `nix flake check
-   --no-build` with `abort-on-warn`, so every host and the ISO evaluate
-   whole, and a failed assertion or a warning of NixOS fails. It takes less
-   than 20 seconds. What only a build sees (`system.checks`, such as the time
-   zone) is not covered. Done.
-4. Build. Planned.
-5. VM tests, in three kinds, each in a job of its own of the monadOS workflow (the
-   user decided). All three have passed in CI.
+## Files
 
-   | Task | What it tests | Where it is |
-   | --- | --- | --- |
-   | `test:slice` | one slice: today disks and persistence | `modules/<slice>/vm-test/` |
-   | `test:host` | every host of `hosts/`, whole | `core/vm-test/` |
-   | `test:iso` | the installation from the ISO | `installer/vm-test/` |
+| File | What it holds |
+| --- | --- |
+| `default.nix` | the functions that build a machine from the example host, and the list of every `tests.nix`, by hand |
+| `host.nix` | the example host, a workstation |
+| `slices.nix` | the test of no single slice: a slice that is off sets nothing outside `monad` |
 
-   - They are for what only a whole machine shows: what reaches the hardware, what
-     survives a reboot, how the slices work together. What an evaluation can see
-     stays a unit test, and what one slice shows alone stays in `test:slice`.
-   - The layout is the one of the benchmarks (see `claude_docs/code/benchmarks.md`): `vm-test/machines.nix`
-     has the machines and `vm-test/steps.py` the steps. The test of a slice adds its
-     line to `flake-modules/vm-tests.nix`; a new host is tested without a change.
-   - The scripts build the tests and run them outside the Nix build: the
-     builders of Nix may lack the access to `/dev/kvm`, as on the PC monados is
-     developed on. They print the log of a machine only when its test fails.
-   - `test:host` starts the machine of `task run`, without a window. It types the
-     passphrase, logs in, and checks:
-     - the system: no failed unit, `sudo` asks for the password, `/etc` is read-only,
-       the firewall is on, and no TCP port is open to the network;
-     - the person: the login on the screen, the layout of the keyboard, Hyprland with
-       a monitor, PipeWire with a sound card;
-     - after a reboot: `/` and the home are empty, what is persistent is there, and
-       the machine has the same `machine-id`.
-   - `test:host` does all of its checks and then names every one that failed: a start
-     takes minutes, so stopping at the first would cost a run for each fault.
-   - `test:host` types with the US layout: QEMU sends the position of a key, not its
-     letter. So it first compares the layout of the console with the one of the host.
-   - A virtual machine has no Wi-Fi, no Bluetooth and no real graphics card: those
-     are seen only on the real one.
+- The tests of a slice live in the slice (principle 4): `modules/<slice>/tests.nix`, and
+  so for the contract, the roles, `core/`, the ISO, the program of the installer and the
+  benchmarks, each in its own `tests.nix`. The tests of the Go code sit next to it, in
+  `*_test.go`.
+
+## The levels
+
+| Level | What it catches | Task | Time | Where |
+| --- | --- | --- | --- | --- |
+| static | what a linter or a parser refuses, and a generated file out of line | the root `task check` | a couple of minutes | the PC, CI |
+| evaluation | an error, a failed assertion or a warning of any host, of the ISO or of a package | `flake:check`, in `check` | 22 s | the PC, CI |
+| unit | a rule of ours: what a type or an assertion refuses, a value derived from the data | `test:unit` | 29 s | the PC, CI |
+| virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | 4, 6 and 27 minutes | CI only |
+
+- The times of `flake:check` and `test:unit` were measured on the machine of the user on
+  2026-12-18; those of the virtual machines are the jobs of monadOS run 50012205562 of
+  2026-12-17, read with `gh`, the ISO with `release:build`.
+- The fast checks and the unit tests run on the machine of the user; the tests in
+  virtual machines, and the benchmarks, only in CI, after each merge (`CLAUDE.md`, ADR
+  0001; `claude_docs/topics/release.md`).
+- There is no level that builds: no task builds a host before the merge (see "Open
+  points"). `test:host` builds every host whole, and `test:iso` the ISO.
+- The benchmarks are no level: they measure, and fail only when a setting lost its
+  effect (`claude_docs/code/benchmarks.md`).
+
+## Static and evaluation
+
+- The static checks of every file are those of `../tools/checks`, run by the root
+  `task check`: deadnix, statix and the parser of the pinned Nix for Nix, shellcheck and
+  shfmt for Bash, Ruff for Python, golangci-lint for Go, and the rest
+  (`claude_docs/topics/ci/checks.md`). With them, `docs:check` keeps `docs/options.md` in
+  line (`claude_docs/code/docs.md`).
+- `scripts/flake/check` runs `nix flake check --no-build` with `abort-on-warn`, through
+  `git+file:` and an empty store (`claude_docs/code/flake.md`): every host evaluates
+  whole, through its check output (`claude_docs/code/flake-modules.md`), and so do the
+  ISO, the drivers of the tests and the benchmarks, and the docs. A failed assertion or a
+  warning of NixOS fails it.
+- What only a build sees, as `system.checks` and so the time zone
+  (`claude_docs/code/core.md`), is not covered there.
+
+## Unit tests
+
+- `scripts/test/unit` runs three suites, through `git+file:`: the 20 tests of the history
+  of the benchmarks, with the Python of the pinned nixpkgs; the Go tests, by building the
+  package `installer`, whose build runs them (`doCheck` is on by default, line 308 of
+  `pkgs/build-support/go/module.nix`); and nix-unit, of the pinned nixpkgs, on the output
+  `lib.tests` of the flake, 95 tests on 2026-12-18.
+- nix-unit, and each refusal tested by its message (`expectedError.msg`, a regular
+  expression), so a test never passes on another error. A new test must fail when its
+  rule is removed: check it once. Rejected: `lib.runTests`, which cannot check the
+  message of an error; comparing the whole layout with a saved copy, which fails at
+  every intended change; a coverage percentage, since no tool measures it for Nix
+  (`addCoverage` of nix-unit only checks that a group of tests has the name of what it
+  covers) and evaluating one host already reads almost every line.
+- A test covers a rule of ours that can break: what a type or an assertion refuses, or a
+  value derived from the data of a host. Never what NixOS does, a setting repeated word
+  for word, or what a type of nixpkgs refuses by itself, as a value outside an `enum`.
+- The machine is built from `tests/host.nix` and a report made in the test (a CPU with
+  AES, 1 GiB of RAM, an AMD graphics card), never from a folder of `hosts/`, whose data
+  belong to a real machine. Each test changes only what it is about: the settings of the
+  workstation, the hardware, or a module of its own.
+- `evaluate` returns the `type` of the toplevel, which checks the assertions and not the
+  warnings (`claude_docs/code/flake-modules.md`): a warning is caught by `flake:check`.
+
+## Tests in virtual machines
+
+- Three kinds, each in a job of its own of monadOS (the user decided):
+
+  | Task | What it tests | Where it is |
+  | --- | --- | --- |
+  | `test:slice` | one slice: today disks and persistence | `modules/<slice>/vm-test/` |
+  | `test:host` | every host of `hosts/`, whole | `core/vm-test/` |
+  | `test:iso` | the installation from the ISO (`claude_docs/code/installer.md`) | `installer/vm-test/` |
+
+- They are for what only a whole machine shows: what reaches the hardware, what survives
+  a reboot, how the slices work together. What an evaluation can see stays a unit test,
+  and what one slice shows alone stays in `test:slice`.
+- The layout is the one of the benchmarks: `vm-test/machines.nix` has the machines and
+  `vm-test/steps.py` the steps. The test of a slice adds its line to
+  `flake-modules/vm-tests.nix`; a new host is tested with no change.
+- The scripts build the drivers and run them outside the Nix build: the builders of Nix
+  may lack the access to `/dev/kvm`, as on the PC monados is developed on. They stop when
+  `/dev/kvm` is missing, and print the log of a machine only when its test fails.
+- `test:host` starts the machine of `task run` without a window, types the passphrase,
+  logs in, and checks:
+  - the system: it is running with no failed unit, `sudo` asks for the password, `/etc`
+    is read-only, the firewall is on, and no TCP port listens beyond the loopback;
+  - the person: the login on the screen, the layout of the keyboard, Hyprland with a
+    monitor, PipeWire and WirePlumber with a sound card, no failed unit of the person;
+  - after a reboot: `/` and the home are empty again, what is persistent is still there,
+    and the machine has the same `machine-id`.
+- It does all of its checks and then names every one that failed: a start takes
+  minutes, so stopping at the first would cost a run for each fault.
+- It types with the US layout, since QEMU sends the position of a key, not its letter:
+  so it first compares the layout of the console with the one of the host. It needs a
+  hard limit of 524288 open files to install a host.
+- A virtual machine has no Wi-Fi, no Bluetooth and no real graphics card: those are seen
+  only on a real one.
+
+## Open points
+
+- What only a build sees, as a time zone that does not exist, is caught first by
+  `test:host`, after the merge: no task builds the hosts before it. Whether a level that
+  builds every host on a pull request is worth its time in CI is not decided.
