@@ -139,7 +139,8 @@ evidence; for partial, what is missing. A spec the code does in another way than
 Before you write it, ask each "To decide", and each proposal of "The proposal" of
 `claude_docs/skills/learning.md`, with `AskUserQuestion`, as "To decide" of
 `claude_docs/skills.md` says. Each answer goes into "To decide", beside its question; only
-an unanswered one holds the work back. Once the run has ended, the report is never
+an unanswered one holds the work back. An answer that chooses among real alternatives gets its ADR in the
+same turn, before the next question; the critic of the ADRs reads it. Once the run has ended, the report is never
 rewritten.
 
 Write it in `claude_docs/reports/plans/`, by "Reports" of `claude_docs/README.md`, the

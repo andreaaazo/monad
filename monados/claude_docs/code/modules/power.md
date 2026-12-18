@@ -69,9 +69,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | TuneD | a daemon in Python, always running; its switch for the desktop asks for `balanced` too (the user decided) |
 | `low-power` for the firmware, or its name in `host.nix` | some laptops do not have it, and a wrong name gives no error (the user decided) |
 | A fixed preference for the CPU, without profiles | the same value on mains and on battery (the user decided) |
+| The three profiles of the README as specialisations | a whole system each, switched by a reboot, or by `root` until the reboot; without a kernel per profile the README names no difference between Gaming and Performance: they wait for the plan of the kernel (the user decided, ADR 0005) |
+| Three TLP profiles, `balanced` included | the same gap of content, and two profiles were chosen (the user decided, ADR 0005). The Intel and AMD cards are chosen to join the two, not built yet (ADR 0005) |
+| `intel_pstate=active`, as the README asks | already the default with HWP; without HWP no source gives a benefit; it drives P-states, not C-states (the user decided, ADR 0007) |
 
 ## Open points
 
-- No real CPU or laptop is tested, nor how much battery `power-saver` gains.
+- No real CPU or laptop is tested, nor how much battery `power-saver` gains; the plan of power
+  management has no step on real hardware (the user decided, ADR 0008).
 - The module of TLP turns off `systemd-rfkill` (`tlp.nix`): a Wi-Fi or a Bluetooth turned
   off with `rfkill` is not remembered after a reboot.
