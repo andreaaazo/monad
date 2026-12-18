@@ -339,7 +339,7 @@ it is pushed, and deleting it in a new commit does not hide it.
 
 | Path | What it is | Before you change it |
 | --- | --- | --- |
-| `monados/` | the NixOS configuration of every machine | read [`monados/CLAUDE.md`](monados/CLAUDE.md): the architecture, and every decision with its reason |
+| `monados/` | the NixOS configuration of every machine | read [`monados/README.md`](monados/README.md): the design characteristics every change is judged against |
 | `tools/checks/` | formatters and linters of the whole repository | a stricter rule must pass on every existing file |
 | `tools/monad-yamlfmt/` | the YAML formatter, in Go | every change comes with its test |
 | `tools/commits/` | the rules for commit messages | a new module adds its scope here |

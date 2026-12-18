@@ -60,8 +60,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >    the directory and `/persist/home/<user>` belong to the user from the
 >    first boot, and that the home still does after two switches without a
 >    reboot.
-> 5. In `monados/CLAUDE.md`, remove the workaround of the persistence slice
->    and the rejected pin to an unmerged pull request, then delete this note.
+> 5. Delete this note.
 
 > [!IMPORTANT]
 > **Priority: move monados to a filter of nixos-facter, then delete this
@@ -80,14 +79,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > 1. Wait for the lock file maintenance pull request to bring that release to
 >    `monados/flake.lock`, or run `task update -- nixpkgs` in `monados/`.
 > 2. Pass the option to nixos-facter wherever monados runs it, the installer
->    and the command by hand in `monados/CLAUDE.md`, and stop filtering its
->    report there.
+>    included, and stop filtering its report there.
 > 3. Write the report of a host with the option and run `task check`: the
 >    contract must accept it. If it does not, the option leaves something out:
 >    keep filtering.
 > 4. Keep `redact.nix` as the check of the contract, so a report written
 >    without the option never enters the repository.
-> 5. Update `monados/CLAUDE.md`, then delete this note.
+> 5. Delete this note.
 
 > [!IMPORTANT]
 > **Priority: move monados back to the squashfs-tools of nixpkgs, then delete
@@ -109,8 +107,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > 2. Delete `monados/installer/iso/squashfs.nix`, its import in `default.nix`
 >    next to it, and its test in `tests.nix`.
 > 3. Check that the ISO job of the monadOS workflow is green.
-> 4. In `monados/CLAUDE.md`, remove the workaround of the ISO, then delete this
->    note.
+> 4. Delete this note.
 
 <h1 align="center">
    <img src="https://github.com/andreaaazo/monad/blob/main/assets/logo/lockup-horizontal/png/monad_lockup-h_full-colour_on-paper_4096.png" width="200px">

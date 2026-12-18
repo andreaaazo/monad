@@ -34,6 +34,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Never commit, push or open pull requests: the user does, and makes and signs every
   commit. A commit message is one header line, `type(scope): subject`: no body, no
   trailers, no Co-Authored-By.
+- Nothing but this file, `.claude/` and `claude_docs/` names or points to `claude_docs/` or
+  what it holds, directly or not (a path, an ADR, a report, a sentence that sends the
+  reader there): not the code, a commit, a branch, a pull request, an issue or a README.
+  A change inside it is described by what changes (ADR 0002).
 - Others may write here: read the changes not yet committed, and each new file, before
   editing; never overwrite changes that are not yours, and ask when a file differs from
   what you expect.

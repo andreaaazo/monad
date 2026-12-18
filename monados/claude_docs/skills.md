@@ -109,3 +109,8 @@ of report. The skill names it and never starts it: the user does, in a new sessi
 ## Open points
 
 - `/revisiona eval` has no case yet: `claude_docs/evals/README.md` says how to seed one.
+- On 2026-12-18 a new session, asked to fix the red CI of #79, named `/sre-indaga` with its
+  argument, but ended the chain at `/implementa`, without `/revisiona` and `/consegna`,
+  and diagnosed and weighed three fixes before the skill. A sharper line of "The skills"
+  of `CLAUDE.md` was proposed, and the user kept the current one: propose it again only
+  when the same miss comes back, naming this one.
