@@ -167,5 +167,7 @@ from one release to the next.
 - A test that evaluates a configuration sees only the conditions its fixture meets: it
   runs on each value of the settings that gate what it checks, or names the ones it does
   not see.
+- A fixture never gives the value that the fault would give: a test that compares results
+  cannot tell them apart, so it asks who set the value, or uses another one.
 - A check that is moved or removed keeps what it proved before, or the change says what
   it gives up and where else it is proved.

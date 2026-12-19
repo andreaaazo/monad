@@ -63,7 +63,7 @@ whole project, the task that runs each, and where it runs (principle 4).
   of the benchmarks, with the Python of the pinned nixpkgs; the Go tests, by building the
   package `installer`, whose build runs them (`doCheck` is on by default, line 308 of
   `pkgs/build-support/go/module.nix`); and nix-unit, of the pinned nixpkgs, on the output
-  `lib.tests` of the flake, 95 tests on 2026-12-18.
+  `lib.tests` of the flake, 99 tests on 2026-12-19.
 - nix-unit, and each refusal tested by its message (`expectedError.msg`, a regular
   expression), so a test never passes on another error. A new test must fail when its
   rule is removed: check it once. Rejected: `lib.runTests`, which cannot check the
