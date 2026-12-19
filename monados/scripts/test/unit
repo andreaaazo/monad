@@ -54,7 +54,8 @@ Usage: ${PROGRAM_NAME} [-h | --help]
 
 Run the unit tests: what the types and the assertions accept and refuse, what
 the slices derive from the data of a host, when the history of a benchmark
-gets a new entry, and what the installer asks and does. No machine is built.
+gets a new entry, which kills in its kernel log fail the memory benchmark, and
+what the installer asks and does. No machine is built.
 
 The tests of the slices and of the installer are read as CI reads them: only
 the files that Git tracks. Run git add on a new file first.
@@ -140,6 +141,10 @@ main() {
   "${python}/bin/python3" -I -B -m unittest discover \
     --start-directory "${module_dir}/benchmarks" \
     || die 1 'the tests of the benchmark history failed'
+
+  "${python}/bin/python3" -I -B -m unittest discover \
+    --start-directory "${module_dir}/modules/memory/benchmark" \
+    || die 1 'the tests of the memory benchmark failed'
 
   "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
     --print-build-logs "${flake}#installer" \

@@ -26,6 +26,7 @@ strict = true
 [lint.per-file-ignores]
 "monados/**" = ["D1"]
 "monados/**/benchmark/*.py" = ["INP001"]
+"monados/**/benchmark/test_*.py" = ["PT009"]
 "monados/**/vm-test/*.py" = ["INP001"]
 "monados/benchmarks/*.py" = ["INP001"]
 "monados/benchmarks/test_*.py" = ["PT009"]

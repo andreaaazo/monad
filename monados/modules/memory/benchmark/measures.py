@@ -13,8 +13,10 @@ if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
     from test_driver.driver import Driver
-    from test_driver.machine import BaseMachine
+    from test_driver.machine import BaseMachine, QemuMachine
 
+PROGRAM_UNIT = "program"
+SHELL_TIMEOUT = 300
 PROGRAM_MEBIBYTES = 2560
 ACCESSES = 500000
 SWAP_DISK = "/dev/disk/by-id/virtio-swap"
@@ -73,12 +75,27 @@ def kernel_tables(machine: BaseMachine) -> float:
     return int(size) / 1024
 
 
+def kernel_faults(kernel_log: str, *, killed: bool) -> list[str]:
+    group = f",task_memcg=/system.slice/{PROGRAM_UNIT}.service,"
+    kills = [line for line in kernel_log.splitlines() if "oom-kill:" in line]
+    faults = [
+        f"the kernel killed more than the program: {line}"
+        for line in kills
+        if group not in line
+    ]
+    if killed and not any(group in line for line in kills):
+        faults.append(
+            "the program was killed, and the kernel log does not say so"
+        )
+    return faults
+
+
 def run_program(machine: BaseMachine, content: str) -> Program:
     swap_disk = has_swap_disk(machine)
     before = written(machine) if swap_disk else 0
     status, messages = machine.execute(
         "systemd-run --wait --collect --property=OOMPolicy=kill "
-        "--property=OOMScoreAdjust=1000 "
+        f"--unit={PROGRAM_UNIT} --property=OOMScoreAdjust=1000 "
         "--property=TemporaryFileSystem=/program:size=4G "
         "/run/current-system/sw/bin/fio --name=program "
         f"--filename=/program/data --size={PROGRAM_MEBIBYTES}M "
@@ -87,8 +104,12 @@ def run_program(machine: BaseMachine, content: str) -> Program:
         f"--number_ios={ACCESSES} {content} "
         "--output-format=json --output=/tmp/program.json 2>&1"
     )
+    killed = "result: oom-kill" in messages
+    if faults := kernel_faults(machine.succeed("dmesg"), killed=killed):
+        message = f"{machine.name}: {'; '.join(faults)}"
+        raise AssertionError(message)
     wait = None
-    if "result: oom-kill" not in messages:
+    if not killed:
         if status != 0:
             message = f"{machine.name}: the program failed: {messages}"
             raise AssertionError(message)
@@ -103,13 +124,23 @@ def run_program(machine: BaseMachine, content: str) -> Program:
     )
 
 
-def measure(machine: BaseMachine) -> Result:
+def bound_the_shell(machine: QemuMachine) -> None:
+    if machine.shell is None:
+        message = f"{machine.name}: the driver has no shell to bound"
+        raise AssertionError(message)
+    machine.shell.settimeout(SHELL_TIMEOUT)
+
+
+def measure(machine: QemuMachine) -> Result:
     machine.start()
+    bound_the_shell(machine)
     machine.wait_for_unit("multi-user.target")
     kernel = kernel_tables(machine)
+    swap_disk = has_swap_disk(machine)
     runs = {
         name: run_program(machine, content)
         for name, content in CONTENTS.items()
+        if swap_disk or name == SHRINKS
     }
     return Result(kernel=kernel, runs=runs)
 
@@ -125,7 +156,7 @@ def table(title: str, before: Result, after: Result) -> list[str]:
         "| Measure | NixOS default | monados |",
         "| --- | --- | --- |",
     ]
-    for content in CONTENTS:
+    for content in before.runs:
         runs = (before.runs[content], after.runs[content])
         waits = [killed_or(run.wait, "\N{MICRO SIGN}s") for run in runs]
         lines.append(
@@ -174,7 +205,7 @@ def measures_of(before: Result, after: Result) -> dict[str, Measure]:
             samples=samples(before.kernel, after.kernel),
         )
     }
-    for content in CONTENTS:
+    for content in before.runs:
         old, new = before.runs[content], after.runs[content]
         measures[f"Data that {content}, the program is not killed"] = Measure(
             unit="",
@@ -214,7 +245,7 @@ def lost_effects(results: Mapping[str, Result]) -> list[str]:
     return lost
 
 
-def main(driver: Driver, machines: Sequence[BaseMachine]) -> None:
+def main(driver: Driver, machines: Sequence[QemuMachine]) -> None:
     results: dict[str, Result] = {}
     described: dict[str, dict[str, Any]] = {}
     for machine in machines:

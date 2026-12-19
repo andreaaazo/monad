@@ -20,7 +20,7 @@ whole project, the task that runs each, and where it runs (principle 4).
 - The tests of a slice live in the slice (principle 4): `modules/<slice>/tests.nix`, and
   so for the contract, the roles, `core/`, the ISO, the program of the installer and the
   benchmarks, each in its own `tests.nix`. The tests of the Go code sit next to it, in
-  `*_test.go`.
+  `*_test.go`, and those of the Python of a benchmark too, in `test_*.py`.
 
 ## The levels
 
@@ -59,10 +59,11 @@ whole project, the task that runs each, and where it runs (principle 4).
 
 ## Unit tests
 
-- `scripts/test/unit` runs three suites, through `git+file:`: the 20 tests of the history
-  of the benchmarks, with the Python of the pinned nixpkgs; the Go tests, by building the
+- `scripts/test/unit` runs four suites: the 20 tests of the history of the benchmarks,
+  then the 8 of the kernel log of the memory benchmark (`modules/memory/benchmark/`), with
+  the Python of the pinned nixpkgs; through `git+file:`, the Go tests, by building the
   package `installer`, whose build runs them (`doCheck` is on by default, line 308 of
-  `pkgs/build-support/go/module.nix`); and nix-unit, of the pinned nixpkgs, on the output
+  `pkgs/build-support/go/module.nix`), and nix-unit, of the pinned nixpkgs, on the output
   `lib.tests` of the flake, 99 tests on 2026-12-19.
 - nix-unit, and each refusal tested by its message (`expectedError.msg`, a regular
   expression), so a test never passes on another error. A new test must fail when its
