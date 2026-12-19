@@ -43,8 +43,10 @@ gives you, `CLAUDE.md`, and what you read yourself.
 
 ## What you return
 
-In English, in this shape, the most serious first. Your words go into the report as you
-write them.
+In English, in this shape, the most serious first, in at most 400 words: one sentence a
+cell, and when the findings do not fit, the minor ones go and you say how many. A
+blocking or important finding is never dropped: the reply then runs past 400, and says
+so. Your words go into the report as you write them.
 
 ```markdown
 - First line: what you were given, and what you were not.

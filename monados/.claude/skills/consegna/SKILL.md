@@ -64,6 +64,9 @@ to this:
 - Run the verify of "Commands" of `CLAUDE.md`, what CI runs on a pull request. If one of
   its checks fails, stop and say why.
 - Start nothing longer: say what only CI will show.
+- Count the words of each doc, ADR and report of the change. A doc or an ADR past its
+  budget ("Limits" of `claude_docs/README.md`), written or made longer by the change,
+  stops the delivery; a report past it is only named.
 
 ## Rules of this repo
 

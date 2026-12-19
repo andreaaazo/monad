@@ -91,6 +91,9 @@ The skill reruns the evidence of each finding, then writes one verdict with its 
   `CLAUDE_CODE_EFFORT_LEVEL`, overrides it
   (`https://code.claude.com/docs/en/sub-agents.md`, "Supported frontmatter fields" and
   "Choose an effort level", read on 2026-12-18 with Claude Code 2.1.352).
+- The reply of a critic holds 400 words (the user decided, 2026-12-19):
+  `.claude/agents/critic.md` says it, drops the minor findings first, and never a
+  blocking or important one.
 - Launch them in the background, and wait for them before the verdicts: a verdict needs
   the whole reply.
 - The `tools` of the critic are an allowlist, so it gets no tool it was not given; the

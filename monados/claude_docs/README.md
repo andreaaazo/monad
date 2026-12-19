@@ -24,8 +24,9 @@ How this folder is made and kept; finding a doc is in `CLAUDE.md`.
   project.
 - Paths are written from the root of the project, so those of these docs start with
   `claude_docs/`.
-- Only the facts of today, each with its reason and how it was verified (on the pinned
-  source, in a trial, by a benchmark, or not).
+- Only the facts of today, each in one sentence: its reason in a clause, its proof in a
+  few words, as (pinned source, its file), (trial) or (not verified). Source lines, runs,
+  dates and numbers stay in the report.
 - Absolute dates. "(the user decided)" after a choice of the user. Nothing that the code or a
   generated file already says.
 
@@ -33,6 +34,12 @@ How this folder is made and kept; finding a doc is in `CLAUDE.md`.
 
 - `CLAUDE.md` holds 200 lines, since every session loads it; a `SKILL.md` 500, loaded
   whole by each of its runs; a doc 300, read whole when it is needed.
+- In words (the user decided, 2026-12-19): a doc of a path or a topic holds 800; an ADR
+  600; a report 800 without its "Independent critique", a design or a plan 1200; the
+  rest is in "Writing" of `CLAUDE.md`.
+- Past a budget, cut, the proof and the story first; a file already past it must not
+  grow. A budget the user raised is written under the title of its file:
+  `- Budget: <words> words (the user decided, <date>)`.
 - Past 300 lines, `X.md` stays, keeps what holds for every part and lists them at its top,
   and its parts go in a folder `X/`, by the subfolders of the code when it has them.
 
@@ -49,6 +56,7 @@ How this folder is made and kept; finding a doc is in `CLAUDE.md`.
   heading `## <Title>` with no number; an item "only for" or "at the ... level" that does
   not apply is left out. "Independent critique", by `critique.md`,
   comes before "Sources".
+- Before its run ends, its skill counts its words and cuts it to its budget ("Limits").
 - Once its run has ended, it is never rewritten, moved or renamed: what it found and still
   holds goes to the docs, what the user decided on it to the ADRs, and a changed design is
   a new report. Verify each of its facts again before you use it.
