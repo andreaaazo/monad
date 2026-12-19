@@ -178,6 +178,11 @@ A merge that changes the workflow of monadOS Release starts **monadOS Release To
 takes the token of the release and publishes nothing, so a permission that GitHub does not
 grant to `monad-release` shows at once, not at the next release.
 
+After every merge, **Labels** adds to the pull request the label of the type of its
+title, such as `feat` or `fix`, so the notes of the next release list each type under a
+heading of its own (`.github/release.yml`). A pull request with no such label is listed
+under "Other changes".
+
 A monadOS that started always ends. Of the merges that come meanwhile only the last one
 waits for its turn: the changes of the others are in it. So many merges in a row still
 leave a green commit.
@@ -230,6 +235,13 @@ flowchart TD
     ci_test --> ci_gate
     pr --> ci_lock
     pr --> ci_test
+
+    subgraph labels ["Labels: after a merge"]
+        labels_alert["Alert"]
+        labels_label["Label the merged pull request"]
+    end
+    labels_label --> labels_alert
+    main --> labels_label
 
     subgraph monados_benchmarks ["monadOS Benchmarks: started by another workflow"]
         monados_benchmarks_measure["Measure<br/>task bench:…"]
@@ -294,6 +306,7 @@ flowchart TD
     monados_gate -->|"the last green commit"| monados_release_choose
     monados_benchmarks_propose -->|"new result"| pr
     ci_alert -->|"when the gate is red"| red[("Issue with the label red")]
+    labels_alert -->|"when it fails"| red
     monados_release_token_alert -->|"when it fails"| red
     monados_release_alert -->|"when it fails"| red
     monados_alert -->|"when the gate is red"| red
@@ -344,6 +357,7 @@ has its row, or `task check` fails:
 | Take the token of monad-release, in the monadOS Release Token workflow | not on the PC: the log of the run | the log names the cause. When GitHub does not grant a permission that `.github/workflows/monados-release.yml` asks, accept it on the installation of `monad-release`, in the settings of your account, under Applications, Installed GitHub Apps; when no request waits there, add it first on the page of the App, under Permissions & events. When GitHub refuses the key, only the owner can renew it, in the environment `monad-release`. Then press "Re-run failed jobs". When a new version of the action fails, the fix is a new pull request |
 | Compare, in the Settings workflow | `task settings:check`, logged in as the owner: it compares what Settings compares, and what the token of `monad-settings` cannot see | the diff names the setting that changed on GitHub. Changed on purpose: `task settings`, then commit `.github/settings.json`. Otherwise undo it on GitHub. A message that says "the token sees": `monad-settings` can write, so take that permission away on the page of the App. One that says "GitHub did not return": the App cannot read that setting; give it the permission that reads it, never one that writes, and if only a write shows it, it joins what `--read-only` of `scripts/settings` leaves out |
 | Renovate, in the Renovate workflow | not on the PC: the log of the run | the log names the cause. When GitHub refuses the token of `monad-deps`, its key or its installation changed on GitHub, and only the owner can renew them. While it stays red, its issue gets a comment at every run, each hour |
+| Label the merged pull request, in the Labels workflow | `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit> scripts/ci/label`: it writes the label | the log names the cause. A type with no label on GitHub: create the label there, run `task settings`, commit `.github/settings.json`, then press "Re-run failed jobs". A title whose type cannot be read: edit it on GitHub, then press "Re-run failed jobs". Until then the pull request lands in "Other changes" of the next release notes |
 
 When GitGuardian finds a secret, revoke it first: it is public from the moment
 it is pushed, and deleting it in a new commit does not hide it.

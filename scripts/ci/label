@@ -1,0 +1,168 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'label: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'label: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_DATAERR=65
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly NUMBER_PATTERN=' \(#([1-9][0-9]*)\)$'
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<USAGE
+Usage: ${PROGRAM_NAME} [-h | --help]
+
+Label the pull request that the commit GITHUB_SHA merged into main with its
+type, so that .github/release.yml groups the release notes by type. The
+header of the commit ends with " (#N)", as GitHub writes it when it squashes
+pull request N; the type is read from the title of N, which the notes show,
+by tools/commits/scripts/type; and the label of that name, which must exist,
+is added to N.
+
+It reads GITHUB_REPOSITORY and GITHUB_SHA, which GitHub Actions sets, and
+needs GH_TOKEN, with the permission to write pull requests. It uses the gh
+pinned in the root mise configuration, and never the login that gh saved on
+the machine.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is 65 when the header names no pull request or the title has no
+type, 69 when GitHub does not answer, has no label of that type, or refuses
+it, and 78 when a variable is missing.
+USAGE
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      *)
+        usage_error "unexpected argument: ${1}"
+        ;;
+    esac
+  done
+}
+
+main() {
+  parse_arguments "$@"
+
+  local variable
+  for variable in GH_TOKEN GITHUB_REPOSITORY GITHUB_SHA; do
+    [[ -n ${!variable:-} ]] \
+      || die "${EX_CONFIG}" "${variable} is missing, which the workflow Labels sets"
+  done
+
+  local -r repository=${GITHUB_REPOSITORY:-}
+  local -r sha=${GITHUB_SHA:-}
+
+  local source_path script_dir root_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  root_dir=$(cd -- "${script_dir}/../.." && pwd -P)
+  readonly script_dir root_dir
+
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
+
+  local mise_bin
+  mise_bin=$(type -P mise) \
+    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
+  readonly mise_bin
+
+  local gh_bin
+  gh_bin=$("${mise_bin}" -C "${root_dir}" which gh) \
+    || die "${EX_UNAVAILABLE}" "gh is not pinned or not installed for: ${root_dir}"
+  readonly gh_bin
+
+  local header
+  header=$("${git_bin}" -C "${root_dir}" log -1 --format=%s "${sha}") \
+    || die "${EX_UNAVAILABLE}" "the commit is not in the clone: ${sha}"
+  readonly header
+
+  [[ ${header} =~ ${NUMBER_PATTERN} ]] \
+    || die "${EX_DATAERR}" "the header of ${sha} names no pull request, as GitHub writes it when it squashes one: ${header}"
+  local -r number=${BASH_REMATCH[1]}
+
+  local title
+  title=$("${gh_bin}" api "repos/${repository}/pulls/${number}" --jq .title) \
+    || die "${EX_UNAVAILABLE}" "GitHub does not show pull request ${number} of: ${repository}"
+  readonly title
+
+  local commit_type
+  commit_type=$("${root_dir}/tools/commits/scripts/type" -- "${title}") \
+    || die "${EX_DATAERR}" "the type of pull request ${number} cannot be read from its title: edit the title on GitHub, then run the job again"
+  readonly commit_type
+
+  "${gh_bin}" api "repos/${repository}/labels/${commit_type}" --silent \
+    || die "${EX_UNAVAILABLE}" "GitHub has no label ${commit_type} in ${repository}, or does not answer: create the label, run task settings and commit .github/settings.json, then run the job again"
+
+  "${gh_bin}" api --method POST "repos/${repository}/issues/${number}/labels" \
+    -f "labels[]=${commit_type}" --silent \
+    || die "${EX_UNAVAILABLE}" "GitHub refused the label ${commit_type} on pull request ${number} of: ${repository}"
+
+  printf '%s: pull request %s labelled %s\n' "${PROGRAM_NAME}" "${number}" "${commit_type}"
+}
+
+main "$@"

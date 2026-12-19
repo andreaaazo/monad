@@ -4,15 +4,48 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 changelog:
   categories:
+    - labels:
+        - feat
+      title: Features
+    - labels:
+        - fix
+      title: Fixes
+    - labels:
+        - perf
+      title: Performance
+    - labels:
+        - revert
+      title: Reverts
+    - labels:
+        - refactor
+      title: Refactoring
+    - labels:
+        - docs
+      title: Documentation
+    - labels:
+        - test
+      title: Tests
+    - labels:
+        - build
+      title: Build
+    - labels:
+        - ci
+      title: CI
+    - labels:
+        - style
+      title: Style
+    - labels:
+        - dependencies
+      title: Dependencies
     - exclude:
         labels:
           - dependencies
       labels:
-        - "*"
-      title: Changes
+        - chore
+      title: Chores
     - labels:
-        - dependencies
-      title: Dependencies
+        - "*"
+      title: Other changes
   exclude:
     authors:
       - monad-bench[bot]

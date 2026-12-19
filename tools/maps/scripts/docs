@@ -37,6 +37,7 @@ readonly EX_CONFIG=78
 readonly PROGRAM_NAME=${0##*/}
 
 check_only=false
+commitlint=''
 work_dir=''
 
 on_error() {
@@ -64,33 +65,45 @@ trap 'exit 143' TERM
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [--check]
+Usage: ${PROGRAM_NAME} [-h | --help] [--check] --commitlint PROGRAM
 
-Draw the maps of CONTRIBUTING.md, the one of the commands and the one of CI, from
-the Taskfiles and the workflows. First check that the benchmarks of monados are
-the same everywhere they are listed by hand: the tasks, the matrix of monadOS
-and the table of failures of CONTRIBUTING.md, against monados/scripts/bench/.
-Then check that every workflow keeps the rules of CI: permissions read only at
-its top, a shell and a concurrency; for each job a name, a timeout and an image
-of Ubuntu named by its version, and a row in the table of failures of
-CONTRIBUTING.md, but for the gate and the alert; a gate that needs every other
-job but the alert; an alert in each workflow that runs on main or on a schedule,
-which runs scripts/ci/alert with the tools of the root only, an input that the
-setup action honours; the attestation of the .iso that the job ISO of monados.yml
-keeps; a release that starts only on its schedule or by hand, and the workflow that
-takes its token, and does no more, after a merge that changes monados-release.yml, with
-the very step and environment of the release; the test of the entry of a benchmark in
-each step of the job that proposes it, and not in the job; and no cache in a job that
-writes or holds a key: an environment, a permission write, or a secret in the job or in
-the env of its workflow. Install gomplate with bootstrap first.
+Draw the maps of CONTRIBUTING.md, the one of the commands and the one of CI, from the
+Taskfiles and the workflows. First check that the benchmarks of monados are the same
+everywhere they are listed by hand: the tasks, the matrix of monadOS and the table of
+failures of CONTRIBUTING.md, against monados/scripts/bench/. Then check that the types
+of the commit messages, those of the rule type-enum of the configuration that PROGRAM
+--print-config prints, each have a category of their own in .github/release.yml, beside
+one for the label dependencies and, last, one for *, each category with that one label
+and its title alone, but the category of each type that Renovate writes, which also
+leaves out dependencies; that the release notes exclude only authors; and that each
+type has a label in .github/settings.json. Then check that every workflow keeps the
+rules of CI: permissions read only at its top, a shell and a concurrency; for each job
+a name, a timeout and an image of Ubuntu named by its version, and a row in the table
+of failures of CONTRIBUTING.md, but for the gate and the alert; a gate that needs every
+other job but the alert; an alert in each workflow that runs on main or on a schedule,
+which runs scripts/ci/alert with the tools of the root only, an input that the setup
+action honours; the attestation of the .iso that the job ISO of monados.yml keeps; a
+release that starts only on its schedule or by hand, and the workflow that takes its
+token, and does no more, after a merge that changes monados-release.yml, with the very
+step and environment of the release; the test of the entry of a benchmark in each step
+of the job that proposes it, and not in the job; and no cache in a job that writes or
+holds a key: an environment, a permission write, or a secret in the job or in the env
+of its workflow; and the workflow labels.yml, whole, which labels each merged pull
+request with its type after each push to main, with the GITHUB_TOKEN and pull-requests
+write alone, one run at a time. Install gomplate with bootstrap first.
+
+The types come from PROGRAM, run as PROGRAM --print-config DIRECTORY on the root of
+the repository: tools/commits/scripts/lint.
 
 Options:
-  --check     Change nothing: show how the maps would differ.
-  -h, --help  Show this help and exit.
+  --check                Change nothing: show how the maps would differ.
+  --commitlint PROGRAM   The program that prints the configuration of
+                         commitlint, as JSON.
+  -h, --help             Show this help and exit.
 
-Exit status: 0 when the maps are drawn, 65 when they cannot be, the benchmarks
-differ or a workflow breaks a rule. With --check: 0 when they are in line, 1 when
-they are not.
+Exit status: 0 when the maps are drawn, 65 when they cannot be, the benchmarks or
+the types differ or a workflow breaks a rule, 69 when PROGRAM fails. With --check:
+0 when they are in line, 1 when they are not.
 EOF
 }
 
@@ -121,6 +134,12 @@ parse_arguments() {
         shift
         ;;
 
+      --commitlint)
+        (($# > 1)) || usage_error 'missing value for: --commitlint'
+        commitlint=${2}
+        shift 2
+        ;;
+
       --)
         shift
         break
@@ -139,11 +158,13 @@ parse_arguments() {
   if (($# > 0)); then
     usage_error "unexpected argument: ${1}"
   fi
+
+  [[ -n ${commitlint} ]] || usage_error 'missing required option: --commitlint'
 }
 
 main() {
   parse_arguments "$@"
-  readonly check_only
+  readonly check_only commitlint
 
   local source_path script_dir module_dir root_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
@@ -173,9 +194,17 @@ main() {
   local -r page=CONTRIBUTING.md
   local -r drawn=${work_dir}/${page}
 
+  [[ -f ${commitlint} && -x ${commitlint} ]] \
+    || die "${EX_CONFIG}" "executable program not found for --commitlint: ${commitlint}"
+
+  local commits_config
+  commits_config=$("${commitlint}" --print-config "${root_dir}") \
+    || die "${EX_UNAVAILABLE}" "the configuration of commitlint cannot be printed by: ${commitlint}"
+  readonly commits_config
+
   cd -- "${root_dir}"
 
-  "${gomplate_bin}" --config "${config_file}" >"${drawn}" \
+  "${gomplate_bin}" --config "${config_file}" <<<"${commits_config}" >"${drawn}" \
     || die "${EX_DATAERR}" "gomplate cannot draw the maps of: ${root_dir}/${page}"
 
   if [[ ${check_only} != true ]]; then

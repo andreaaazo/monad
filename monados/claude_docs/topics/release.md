@@ -171,10 +171,19 @@ of `scripts/release/` does: `claude_docs/code/scripts.md`; the benchmarks:
   size of the USB stick it needs and `gh attestation verify` with the flags that
   `release:publish` passes, from the one list the script keeps for both, so an ISO
   attested on another ref or commit fails for the user too. `../.github/release.yml`
-  leaves out the pull requests of `monad-bench[bot]`, and groups those with the label
-  `dependencies`, which Renovate sets: the first release listed about 50 pull requests,
-  every update among them. Rejected: notes written by `release:publish` from `git log`,
-  new code in a long script where the native file does it; git-cliff, one more tool.
+  leaves out the pull requests of `monad-bench[bot]`, and groups the others by type: one
+  category for each type of commitlint, features, fixes, performance and reverts first
+  (the user decided, one for each type), then `dependencies`, which Renovate sets, and
+  chores, which leave out that label, so that the `chore(deps)` of Renovate is listed
+  under Dependencies alone, as the example of GitHub does
+  (`automatically-generated-release-notes.md:95-100`), and last "Other changes" (`*`).
+  GitHub groups the notes only by labels ("Labels that qualify a pull request for this
+  category", `automatically-generated-release-notes.md:48` of `github/docs` at
+  `92b5c4d58ad6`), so each pull request carries the label of its type, which Labels sets
+  after its merge (`claude_docs/topics/ci.md`, "Labels"). The first release listed about
+  50 pull requests, every update among them. Rejected: notes written by `release:publish`
+  from `git log`, new code in a long script where the native file does it; git-cliff, one
+  more tool.
 - Two signatures, and no key to keep. GitHub signs an immutable release by itself, the
   tag, the commit and the files, which nobody can change afterwards; `verify-asset` checks
   it. The attestation of monadOS says who built the ISO. The setting of the immutable

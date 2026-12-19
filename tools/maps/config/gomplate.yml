@@ -3,10 +3,18 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 datasources:
+  commits:
+    url: stdin:///commits.json
   monados:
     url: monados/Taskfile.yml
+  release:
+    url: .github/release.yml
+  renovate:
+    url: .github/renovate.json
   root:
     url: Taskfile.yml
+  settings:
+    url: .github/settings.json
   setup:
     url: .github/actions/setup/action.yml
   workflows:
@@ -20,6 +28,8 @@ templates:
     url: tools/maps/templates/ci.tmpl
   commands:
     url: tools/maps/templates/commands.tmpl
+  types:
+    url: tools/maps/templates/types.tmpl
   workflows:
     url: tools/maps/templates/workflows.tmpl
 ...

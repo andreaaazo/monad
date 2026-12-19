@@ -74,6 +74,11 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
     so GitHub refuses an action that is not pinned, and not only zizmor;
   - private vulnerability reporting, where `../SECURITY.md` sends reports;
   - the label `red`, which `../scripts/ci/alert` needs;
+  - the labels `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`,
+    `revert`, `style` and `test`, one for each type of commitlint, which
+    `../scripts/ci/label` adds (`claude_docs/topics/ci.md`, "Labels"), created by the owner
+    on 2026-12-19 and read back by `task settings:check`; a type with no label fails
+    `task check` (`claude_docs/topics/ci/checks.md`, "The maps");
   - no rule `code_quality` in `main-branch`: Code Quality is for Team or Enterprise Cloud
     only (`data/reusables/gated-features/code-quality-availability.md` of `github/docs`);
   - `can_admins_bypass: false` on every environment; the REST API has no field for it
@@ -124,7 +129,9 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
 
 - Four Apps, one for each job that writes (the user decided): `monad-deps` for Renovate,
   `monad-bench` for the results of the benchmarks, `monad-release` for the release,
-  `monad-settings` for Settings. Their permissions are on the page of each App, in no file.
+  `monad-settings` for Settings. Each `alert`, ISO and Label write with the `GITHUB_TOKEN`
+  instead (`claude_docs/topics/ci.md`, "Which job holds which key"). Their permissions are
+  on the page of each App, in no file.
 - A permission added to an App waits for its owner to accept it on the installation:
   "Updated permissions won't take effect on an installation … until the new permissions are
   approved" (`modifying-a-github-app-registration.md:80` of `github/docs` at
@@ -157,11 +164,27 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
   Variables, so the audit `github-app` of zizmor is ignored on that line, with the reason.
   Once the action has those inputs, a token that asks named permissions proves only what
   it asked, not what the App holds.
+- No App reviews the pull requests (the user decided, ADR 0022): the AI review stays in
+  `/revisiona`, before them. CodeRabbit asks Checks, code, commit statuses, issues, pull
+  requests and Workflows, read and write
+  (`docs.coderabbit.ai/platforms/github-com.md:94-106`, read on 2026-12-19), and the
+  Claude App more (`code.claude.com/docs/en/github-actions.md:157-175`): with code write
+  either could edit the notes of a release or delete it (`immutable-releases.md:22,25` of
+  `github/docs` at `92b5c4d58ad6`, inferred from the permission), and with issues write
+  close a `red` issue, which no ruleset holds.
+- GitGuardian, whose check `main-branch` requires, is an App of a third party; its
+  permissions are in no file, and the installations cannot be read with the login of the
+  owner (above).
 
 ## Open points
 
 - `monad-events` is in "Evaluate" since 2026-12-16 (`gh api` on 2026-12-18): "Active"
   once its insights show a week with nothing blocked, on 2026-12-23 at the earliest.
+  Until then nothing of ours is known to block `pull_request_target`: GitHub blocks it by
+  default in public repositories since 2026-12-02 (GitHub changelog of 2026-11-02, read on
+  2026-12-19), but that default "does not replace an applicable event policy that you
+  have already configured" (`securely-using-pull_request_target.md:60` of `github/docs`
+  at `92b5c4d58ad6`), and whether it holds beside a policy in "Evaluate" is not verified.
 - The bypass lists, who may move `stable`, skip the review, write a side branch or make a
   tag, are compared only when the owner runs `task settings:check`.
 - Once, on 2026-12-16, `task settings:check` exited 201 with its output hidden; three runs

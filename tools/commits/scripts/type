@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'type: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'type: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_DATAERR=65
+readonly EX_SOFTWARE=70
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly TYPE_PATTERN='^([a-z]+)\('
+
+header=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<USAGE
+Usage: ${PROGRAM_NAME} [-h | --help] [--] HEADER
+
+Print the type of HEADER, the title of a pull request or the header of a
+commit: the lower-case word before the scope in parentheses, as commitlint
+reads it for its rule type-enum. lint --title runs it on each title that
+commitlint accepts, so a title it cannot read fails before its merge; the
+workflow Labels runs it on the title of each merged pull request, and labels
+the pull request with the type. It needs no tool.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status: 0 when the type is printed, 65 when HEADER has none.
+USAGE
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  local -a operands=()
+
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --)
+        shift
+        operands+=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        operands+=("${1}")
+        shift
+        ;;
+    esac
+  done
+
+  if ((${#operands[@]} == 0)); then
+    usage_error 'missing required argument: HEADER'
+  fi
+
+  if ((${#operands[@]} > 1)); then
+    usage_error "unexpected argument: ${operands[1]}"
+  fi
+
+  header=${operands[0]}
+}
+
+main() {
+  parse_arguments "$@"
+  readonly header
+
+  if [[ ! ${header} =~ ${TYPE_PATTERN} ]]; then
+    printf '%s: error: no type in lower case followed by its scope in parentheses: %s\n' \
+      "${PROGRAM_NAME}" "${header}" >&2
+    exit "${EX_DATAERR}"
+  fi
+
+  printf '%s\n' "${BASH_REMATCH[1]}"
+}
+
+main "$@"

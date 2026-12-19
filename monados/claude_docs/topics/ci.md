@@ -19,11 +19,12 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 ## The workflows
 
-- Seven files in `../.github/workflows/`: CI (`ci.yml`), on every pull request into `main`
+- Eight files in `../.github/workflows/`: CI (`ci.yml`), on every pull request into `main`
   and after each merge; monadOS (`monados.yml`), which calls monadOS Benchmarks
-  (`monados-benchmarks.yml`), monadOS Release (`monados-release.yml`) and monadOS Release
-  Token (`monados-release-token.yml`), in `claude_docs/topics/release.md`; Renovate
-  (`renovate.yml`) and Settings (`settings.yml`), in their parts. The map of all of them is
+  (`monados-benchmarks.yml`), monadOS Release (`monados-release.yml`), monadOS Release
+  Token (`monados-release-token.yml`), in `claude_docs/topics/release.md`; Labels
+  (`labels.yml`), below; Renovate (`renovate.yml`) and Settings (`settings.yml`), in their
+  parts. The map of all of them is
   in "How CI Works" of `../CONTRIBUTING.md`, drawn from the workflows by `../tools/maps/`
   (`claude_docs/topics/ci/checks.md`).
 - CI runs the four tasks of the root `task verify`, one job each: Checks (`task check`),
@@ -51,8 +52,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - The rulesets name the gates, not each job: GitHub knows a required check by its name
   only, so a new job or a renamed one changes nothing on GitHub, only the `needs` of the
   gate, which `tools/maps` checks.
-- monadOS Release, monadOS Release Token, Renovate and Settings have no gate: no ruleset
-  requires them, so their `alert` needs every other job.
+- monadOS Release, monadOS Release Token, Labels, Renovate and Settings have no gate: no
+  ruleset requires them, so their `alert` needs every other job.
 
 ## The setup of a job
 
@@ -66,7 +67,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - mise is installed by the root script and the cache keyed by `../scripts/ci/cache-key`
   (the user decided): `jdx/mise-action` is not proposed again.
 - `kvm: true` on each job that starts a virtual machine: VM (slices), VM (hosts), ISO and
-  each Measure. `nix: false` on Commits, Compare and each `alert`, which need no Nix.
+  each Measure. `nix: false` on Commits, Compare, Label and each `alert`, which need no
+  Nix.
   `modules: false` on each `alert` (`claude_docs/topics/ci/alerts.md`) and on each job
   that writes or holds a key (below).
 - Five kinds of job run no setup: the gates, which run only `exit 1`; Take the token of
@@ -94,9 +96,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   whole workflow, so GitHub gives its token no access to the cache. Without it, a tool
   planted in the cache by any job on `main` would run with the identity that signs the ISO
   or with the key that moves `stable`. They are ISO, Propose, every `alert`, and the whole
-  of monadOS Release, monadOS Release Token, Renovate and Settings; each installs its
-  tools cold, about 50 seconds more, none on the critical path. Rejected: an input of the
-  setup that skips the restore, since the token keeps its access; a key for each job,
+  of monadOS Release, monadOS Release Token, Labels, Renovate and Settings; each installs
+  its tools cold, about 50 seconds more, none on the critical path. Rejected: an input of
+  the setup that skips the restore, since the token keeps its access; a key for each job,
   since `main` still writes every key; no cache at all, 50 seconds more on every job of
   every pull request.
 - `actions/cache` v6.1.0, the latest on 2026-12-18, does not read the mode: it asks,
@@ -113,6 +115,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 | Checks, Commits, Lockfiles, Test (CI); VM (slices), VM (hosts), each Measure (monadOS) | the `GITHUB_TOKEN`, read only |
 | Choose (monadOS Release) | the `GITHUB_TOKEN`, with `actions: read` for the runs of monadOS and their ISO |
 | each `alert` | the `GITHUB_TOKEN`, with `issues: write` |
+| Label the merged pull request (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write`, to add a label |
 | ISO (monadOS) | `id-token: write` and `attestations: write`, to sign the attestation of the ISO |
 | Propose the result (monadOS Benchmarks) | the token of `monad-bench`: contents and pull requests |
 | Renovate | the token of `monad-deps`, workflows write among its permissions |
@@ -128,10 +131,11 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   the pull requests of the results, on which CI would wait for an approval; `monad-deps`
   for the results too, whose key can also change the workflows. The Apps and the
   environments: `claude_docs/topics/ci/github.md`.
-- Two exceptions use the `GITHUB_TOKEN` for a write: each `alert`, since an environment
+- Three exceptions use the `GITHUB_TOKEN` for a write: each `alert`, since an environment
   that only `main` may use is out of reach of a pull request
-  (`claude_docs/topics/ci/alerts.md`), and ISO, which signs with the identity of the
-  workflow (`claude_docs/topics/release.md`).
+  (`claude_docs/topics/ci/alerts.md`); ISO, which signs with the identity of the workflow
+  (`claude_docs/topics/release.md`); and Label, which only adds a label, runs only after a
+  merge into `main`, and so needs no key to keep (the user decided, ADR 0021).
 - Any code in a job can read its key: every step of a runner of GitHub has passwordless
   `sudo`, and a compromised action "would have access to all secrets"
   (`github-hosted-runners.md:80` and `secure-use.md:131-133` of `github/docs` at
@@ -146,6 +150,40 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   reaches Publish only with the first release of a commit that holds it.
 - Every action is pinned by its full commit, which GitHub enforces and Renovate moves
   (`claude_docs/topics/ci/github.md`, `claude_docs/topics/ci/renovate.md`).
+
+## Labels
+
+- Labels (`../.github/workflows/labels.yml`) runs after each push to `main`, for the notes
+  of the next release (`claude_docs/topics/release.md`). Its job Label runs
+  `../scripts/ci/label`: the ` (#N)` that GitHub puts at the end of the header of a squash
+  commit names the pull request; its title, which the notes show, gives the type, read by
+  `../tools/commits/scripts/type`, the parse that `task lint:title` runs before the merge;
+  and the label of that name is added to it. The script calls `type` by its path: the root
+  composes the modules, as the root Taskfile includes them, and `type` is the one script
+  of `../tools/commits/` that needs none of its tools, which this job does not install.
+- It reads the title, not the header: `squash_merge_commit_title` is `COMMIT_OR_PR_TITLE`
+  in `../.github/settings.json`, "the commit's title (if only one commit)"
+  (`src/rest/data/fpt-2022-11-28/repos.json` of `github/docs` at `92b5c4d58ad6`).
+- It writes with the `GITHUB_TOKEN` and `pull-requests: write` alone (ADR 0021, the user
+  decided): "`pull-requests: write` permits an action to add a label to a pull request"
+  (`data/reusables/actions/github-token-scope-descriptions.md:30` of `github/docs` at
+  `92b5c4d58ad6`), and the three endpoints it calls take `pull_requests` among their
+  permissions (`src/github-apps/data/fpt-2022-11-28/server-to-server-permissions.json`,
+  the same commit). Through `gh api`, not `gh pr edit`, which also asks for the reviewers,
+  the projects, the milestone and the assignees of the pull request
+  (`pkg/cmd/pr/edit/edit.go:302` and `316-320` of `cli/cli` at v2.107.0), each one more
+  thing that a token or a deprecation can refuse.
+- It reads the label before it adds it, so a type with no label fails and no label is ever
+  created by the job. A red opens an issue through its `alert`; a pull request left
+  without its label lands in "Other changes".
+- One run at a time: its concurrency is the whole workflow with `queue: max`, so a burst
+  of merges waits in line, and GitHub cancels only the runs past 100 that wait
+  (`actions-group-concurrency.md:18` of `github/docs` at `92b5c4d58ad6`); and two alerts
+  never race. Rejected: a group for each commit, as CI on `main`, which needs a second
+  group for its `alert` (`claude_docs/topics/ci/alerts.md`, "Order").
+- `tools/maps` compares whole the keys of its top, its permissions and defaults, its
+  trigger, its concurrency, its jobs, the keys, permissions and steps of Label, and its
+  `if` with the one of monadOS Release Token, and fails on any secret.
 
 ## Built to last
 
@@ -162,31 +200,15 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   every rule, the settings of GitHub as a file, lists derived from the repo; never a tool,
   a job or a service without a present use (principle 10). `/devops-analizza` audits the
   CI/CD against it, and `/devops-implementa` applies what the user approves.
-- Nine invariants, each with what keeps it:
-  - small: a new slice, host, tool or module of `../tools/` changes no workflow, and a
-    benchmark or a job changes one list; kept by `tools/maps` (the lists of the
-    benchmarks, the `needs` of each gate and `alert`) and by the pattern
-    `tools/[a-z][a-z0-9-]*` of `renovate.yml`;
-  - thin YAML: each `run:` calls one task or one script, at most piped to `tee` or
-    redirected into a `GITHUB_*` file, so what a step decides lives where ShellCheck lints
-    it and another CI could call it; the scripts that only CI runs are in
-    `../scripts/ci/`. Three exceptions stay in YAML: the `exit 1` of each gate, the page
-    of a benchmark shown in the summary, and the steps of the setup, its seam to the files
-    of GitHub and the install of mise, the part another CI replaces. No check, by choice;
-  - automatic: every pin moves by Renovate, under one release age;
-  - pinned: actions by full commit, which GitHub enforces; the runner by its version,
-    `ubuntu-26.04`; an explicit shell and timeout; tools locked with their checksums; kept
-    by zizmor, actionlint, `tools/maps` and `task lock:check`;
-  - least privilege: the table above; kept by zizmor, `tools/maps` and the environments
-    of `../.github/settings.json`;
-  - the settings of GitHub in a file (`claude_docs/topics/ci/github.md`);
-  - a verifiable release (`claude_docs/topics/release.md`);
-  - loud: each workflow that runs on `main` or on a schedule opens an issue when it fails
-    (`claude_docs/topics/ci/alerts.md`);
-  - local parity: each job runs a task a developer runs, and each job but the gates and
-    the alerts has its row in "When a Check Fails" of `../CONTRIBUTING.md`, whose first
-    cell names the job and its workflow as GitHub shows them: `Checks, in the CI
-    workflow`, `Benchmark (…) / Measure, in the monadOS workflow`.
+- Ten invariants, each with its check, are the target architecture of ADR 0023 (the user
+  decided): small, thin YAML, automatic, pinned, least privilege, the settings of GitHub
+  in a file, a verifiable release, loud, local parity, and labels by type. A change to the
+  list is a new ADR. Thin YAML keeps what a step decides where ShellCheck lints it and
+  another CI could call it; the setup stays in YAML as the seam to the files of GitHub
+  and the install of mise, the part another CI replaces. The first cell of each row of
+  "When a Check Fails" of `../CONTRIBUTING.md` names the job and its workflow as GitHub
+  shows them: `Checks, in the CI workflow`, `Benchmark (…) / Measure, in the monadOS
+  workflow`.
 
 ## What tools/maps checks of every workflow
 
@@ -195,8 +217,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   the permissions, shell, concurrency, names, timeouts and runners above; the `needs` of
   each gate and `alert`; an `alert` in each workflow that runs on `main` or on a schedule;
   `cache-mode: none` and `modules: false` on each job that writes or holds a key; the
-  attestation of the job ISO, what starts monadOS Release, and the workflow that takes its
-  token (`claude_docs/topics/release.md`); the guards of Propose
+  attestation of the job ISO, what starts monadOS Release, the workflow that takes its
+  token, and Labels (`claude_docs/topics/release.md`); the guards of Propose
   (`claude_docs/code/benchmarks.md`); the concurrency of the `alert` of `ci.yml`; a row
   for each job.
 - A job writes or holds a key when it has an environment, a permission `write`, or a
@@ -222,18 +244,35 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 ## Open points
 
+- The title of a merged pull request can change until Label runs: its author, or anyone
+  who can triage, can then make the job add any label that exists, such as `red` or
+  `dependencies`, since `type` takes any lower-case word before `(` and the job does not
+  install commitlint to check it. Such a label only moves the pull request in the notes,
+  or tags it. Seen by the critic on 2026-12-19; not fixed.
+- The rule of each `alert` compares its `needs` and its step, not its `if`: an `alert`
+  whose `if` never holds passes `task check` (tried by the critic on 2026-12-19).
+- The pull requests merged before the one that adds Labels carry no label of their type,
+  so the next notes list them under "Other changes". The owner can label each, with
+  `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit>
+  ../scripts/ci/label` for each commit; not done on 2026-12-19.
+- Not yet seen on GitHub: a run of Labels. The permission is read in the docs, not tried;
+  the first merge after the change proves it, with the label on its pull request.
+
 - Two pinned `gh`: the root `mise.toml`, for `../scripts/ci/alert` and
   `../scripts/settings`, and the nixpkgs of monados, for `release:publish`, both 2.107.0
   on 2026-12-18. Choose (`scripts/release/choose`) and `../scripts/ci/auto-merge` take the
   `gh` of the runner, which moves with the image, not with a lock.
 - Thin YAML has no check, by choice: a new step of logic in YAML is seen at the next
   audit.
-- `../scripts/ci/auto-merge`, `changed`, `raise-open-files` and `renovate-constraints`,
-  and `lint --title` of `../tools/commits/scripts/lint`, have no test. They were tried with
-  stubs on 2026-12-16 and ran green on GitHub on 2026-12-17 (in Propose the result,
-  Measure, VM (hosts), Renovate and Commits), but no test fails when one is reverted: a
+- `../scripts/ci/auto-merge`, `changed`, `label`, `raise-open-files` and
+  `renovate-constraints`, and `lint --title` of `../tools/commits/scripts/lint`, have no
+  test. They were tried with stubs on 2026-12-16, `label` on 2026-12-19, and all but
+  `label` ran green on GitHub on 2026-12-17 (in Propose the result, Measure, VM (hosts),
+  Renovate and Commits), but no test fails when one is reverted: a
   test of a Bash script with stubs would be a new level of test, a decision with its ADR
-  (principle 13, `claude_docs/code/tests.md`). Two would fail in silence: a `changed` that
+  (principle 13, `claude_docs/code/tests.md`), which the user left to a later
+  `/qa-analizza` (2026-12-19); `type` of `../tools/commits/scripts/` has none either, but
+  `task lint:title` runs it on every pull request. Two would fail in silence: a `changed` that
   always printed `changed=false` would propose no result and turn nothing red, and
   `auto-merge` runs in Propose the result, which is `continue-on-error`.
 - The rules of `tools/maps` have no test of their own: a rule relaxed or dropped still
