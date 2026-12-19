@@ -19,6 +19,8 @@ From a fresh clone to a merged pull request.
   <a href="#setup">Setup</a> •
   <a href="#making-a-change">Making a Change</a> •
   <a href="#names">Names</a> •
+  <a href="#how-the-commands-fit-together">Commands</a> •
+  <a href="#how-ci-works">CI</a> •
   <a href="#when-a-check-fails">When a Check Fails</a> •
   <a href="#where-things-go">Where Things Go</a>
 </p>
@@ -27,26 +29,21 @@ From a fresh clone to a merged pull request.
 
 ## Setup
 
-You need Linux on x86_64, the only platform the tools are locked for, with
-Git, [mise](https://mise.jdx.dev/getting-started.html) and
-[Nix](https://nixos.org/download). Everything else is pinned in the repository.
+You need Linux on x86_64, Git, [mise](https://mise.jdx.dev/getting-started.html) and
+[Nix](https://nixos.org/download). The rest is pinned in the repository.
 
 ```bash
 git clone git@github.com:andreaaazo/monad.git
 cd monad
 scripts/bootstrap # Installs Task
-task bootstrap    # Installs the pinned tools of every module
-task verify       # Runs everything CI runs on a pull request but its title: it must pass before you start
+task bootstrap    # Installs the pinned tools
+task verify       # Runs what CI runs on a pull request but the title: it must pass first
 ```
 
-The title of a pull request is linted on its own: `PR_TITLE='<title>' task lint:title`.
+If `task` is not found, [activate mise](https://mise.jdx.dev/getting-started.html) in
+your shell.
 
-If `task` is not found, [activate mise](https://mise.jdx.dev/getting-started.html)
-in your shell. `task` shows the commands of the folder you are in: the root has
-the ones for the whole repository, and each module has its own.
-
-GitHub refuses unsigned commits on every branch. To sign them with your SSH
-key:
+GitHub refuses unsigned commits. To sign with your SSH key:
 
 ```bash
 git config --global gpg.format ssh
@@ -54,8 +51,7 @@ git config --global user.signingkey ~/.ssh/id_ed25519.pub
 git config --global commit.gpgsign true
 ```
 
-Then add the same public key to GitHub as a **Signing Key**: the one you use
-to push is an Authentication Key, and does not count.
+Then add that key to GitHub as a **Signing Key**: an Authentication Key does not count.
 
 ## Making a Change
 
@@ -66,41 +62,34 @@ to push is an Authentication Key, and does not count.
    git switch --create feat/short-description
    ```
 
-2. Commit as you go. `task fmt` formats the whole repository, and
-   `task commit` asks for the type, the scope and the subject, then commits
-   what is staged.
-3. Run `task verify`, then push and open a pull request with the template
-   filled in. Open it as a **draft** while the work is not finished: CI runs
-   on drafts too.
-4. If `main` moved in the meantime, bring your branch up to date:
+2. Commit as you go: `task fmt` formats the repository, `task commit` commits what is
+   staged.
+3. Run `task verify`, push, and open a pull request with the template filled in. Open it
+   as a **draft** until it is done: CI runs on drafts too.
+4. If `main` moved, rebase:
 
    ```bash
    git fetch origin && git rebase origin/main
    git push --force-with-lease
    ```
 
-A pull request can be merged when:
-
-- `Gate`, which needs every CI job, and `GitGuardian Security Checks` pass
-- the branch is up to date with `main`
-- every review conversation is resolved
-- the [code owner](.github/CODEOWNERS) has approved it
-
-The only way to merge is **squash**: one pull request becomes one commit on
-`main`, so keep each one to a single topic.
+A pull request merges when `Gate` and `GitGuardian Security Checks` pass, the branch is
+up to date with `main`, every conversation is resolved and the
+[code owner](.github/CODEOWNERS) approved it. Merges are **squash** only: one pull
+request, one commit, one topic.
 
 ## Names
 
 Commits and pull request titles follow
-[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), and CI
-checks both: `type(scope): subject`.
+[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), checked by CI:
+`type(scope): subject`. To check a title locally: `PR_TITLE='<title>' task lint:title`.
 
 | Part | Rule |
 | --- | --- |
 | `type` | `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `style`, `chore` or `revert` |
 | `scope` | required: `monados`, `checks`, `commits`, `maps`, `monad-yamlfmt`, `mise`, `deps`, `readme`, or `repo` for anything else |
-| `subject` | all lowercase, with no punctuation at the end |
-| Whole line | 92 characters at most: GitHub adds ` (#123)` to a title, and 100 is the limit |
+| `subject` | lowercase, no final punctuation |
+| Whole line | 92 characters at most: GitHub appends ` (#123)`, and the limit is 100 |
 
 ```text
 feat(monados): add the network slice       valid
@@ -108,15 +97,12 @@ feat(monados): Add the network slice.      uppercase letter, final dot
 add the network slice                      no type, no scope
 ```
 
-The squash commit takes the pull request title, or the commit message when
-the pull request has a single commit: both must be right.
-
-Branches are named `type/short-description`, for example
-`fix/lock-check-message`.
+The squash commit takes the title, or the commit message when there is one commit: both
+must be right. Branches are named `type/short-description`, as `fix/lock-check-message`.
 
 ## How the Commands Fit Together
 
-`task` lists the commands of the folder you are in. Some of them only run others:
+`task` lists the commands of the folder you are in. Some only run others:
 
 <!-- map: commands -->
 
@@ -153,66 +139,48 @@ flowchart LR
 
 <!-- end of map: commands -->
 
-In the root, a command also runs the one of the same name in every module that has
-it: `task check` checks `monados/` too.
+A command of the root also runs the one of the same name in each module that has it:
+`task check` checks `monados/` too.
 
 ## How CI Works
 
-A change reaches the machines in three steps, each a workflow:
+A change reaches the machines through three workflows:
 
-1. **CI** runs on every pull request, in about 2 minutes, and starts no virtual
-   machine. Only its `Gate` job can stop a merge into `main`.
-2. **monadOS** runs after every merge, in about 45 minutes, except the ones that bring
-   only new results of the benchmarks. In virtual machines it tries single slices, uses
-   every host, builds the ISO and installs a host from it, and starts **monadOS
-   Benchmarks** once for each benchmark. Its `monadOS Gate` job is green only when all of
-   them are, and without it nothing is published.
-3. **monadOS Release** runs on Sunday evening, in a few minutes, and tests nothing
-   again. It takes the last commit of `main` where CI and monadOS are green, checks that
-   monadOS built its ISO, publishes that ISO, and moves the branch `stable` to that
-   commit. It runs again on Monday morning, in case GitHub did not start it on Sunday;
-   that run also publishes a commit that turned green since Sunday evening, and does
-   nothing when `stable` is already on the last green commit.
+1. **CI**: every pull request, about 2 minutes, no virtual machine. Only its `Gate` can
+   block a merge.
+2. **monadOS**: after a merge, about 45 minutes. In virtual machines it tests the slices,
+   the hosts and an installation from the ISO, and runs the benchmarks. Nothing is
+   published unless `monadOS Gate` is green.
+3. **monadOS Release**: a few minutes, no test. It publishes the ISO of the last commit
+   of `main` green in CI and monadOS, and moves `stable` there. It runs again on Monday,
+   for a skipped Sunday or a commit green since.
 
-A merge that changes the workflow of monadOS Release starts **monadOS Release Token**: it
-takes the token of the release and publishes nothing, so a permission that GitHub does not
-grant to `monad-release` shows at once, not at the next release.
+GitHub refuses any push to `stable` but that of monadOS Release, the owner's too.
 
-After every merge, **Labels** adds to the pull request the label of the type of its
-title, such as `feat` or `fix`, so the notes of the next release list each type under a
-heading of its own (`.github/release.yml`). A pull request with no such label is listed
-under "Other changes".
+When monadOS is red, `main` goes on, but the machines get no update, security fixes
+included, until a newer commit is green. For a failure no change caused, such as a slow
+runner, press "Re-run failed jobs". A running monadOS is never cancelled: of the merges
+meanwhile only the last waits, since it holds the others.
 
-A monadOS that started always ends. Of the merges that come meanwhile only the last one
-waits for its turn: the changes of the others are in it. So many merges in a row still
-leave a green commit.
+**monadOS Release Token** only takes the token of the release, so a permission GitHub
+does not grant to `monad-release` fails at the merge, not at the release.
 
-When a gate is red on `main`, or on the pull request of a bot, or when a workflow that
-runs on a schedule fails, the **Alert** job of that workflow opens an issue with the
-label `red`, or comments on the one already open. Close it once the workflow is green
-again.
+**Labels** gives each merged pull request the label of the type of its title, so the
+release notes group it by type (`.github/release.yml`); one with no label lands in
+"Other changes".
 
-**Settings** compares the settings of the repository on GitHub, which no other file
-holds, with [`.github/settings.json`](.github/settings.json), every morning and after a
-merge that changes that file. Its token only reads, so it leaves out what GitHub shows
-only to a token that writes: the Actions policies, the bypass lists of the rulesets and
-the merge settings; `task settings:check`, logged in as the owner, compares them too.
-After you change a setting on GitHub on purpose, run `task settings` and commit the
-file: until then Settings, or your `task settings:check`, is red.
+When a gate is red on `main` or on the pull request of a bot, or a scheduled workflow
+fails, its **Alert** job opens an issue labelled `red`, or comments on the open one.
+Close it once the workflow is green.
 
-When monadOS is red, `main` goes on and monadOS Release publishes the last green commit
-before it. If it is not the fault of a change, such as a slow runner, press "Re-run
-failed jobs": it runs only those again. While no newer commit is green the machines get
-no update, security fixes included.
+**Settings** compares the settings on GitHub with
+[`.github/settings.json`](.github/settings.json). Its token only reads, so it skips the
+Actions policies, the bypass lists of the rulesets and the merge settings:
+`task settings:check`, logged in as the owner, compares them too.
 
-The machines update from `stable`. Nobody works on that branch, and Renovate does
-not update it: only monadOS Release moves it, and GitHub refuses a push from anybody
-else, the owner included.
-
-A benchmark that ends well, and whose history gets a new entry, opens a pull request
-with it, without waiting for the others, also when one of them is red. Its table is
-always in the summary of its run. Those pull requests, and the ones of Renovate, merge
-by themselves once `Gate` passes.
+A benchmark with a new entry in its history opens a pull request with it, even when
+another is red; its table is always in the summary of its run. These pull requests, and
+those of Renovate, merge by themselves once `Gate` passes.
 
 <!-- map: ci -->
 
@@ -316,69 +284,63 @@ flowchart TD
 
 <!-- end of map: ci -->
 
-monadOS Release, Renovate and Settings can also be started by hand, from the Actions
-tab. The times are those of Zurich. The tasks of the virtual machines, of the benchmarks and of
-the release are in `monados/`.
+Times are those of Zurich. Both maps are drawn from the workflows and the Taskfiles;
+the arrows no file states, such as `stable` to your machines, are in
+`tools/maps/templates/ci.tmpl`.
 
-Both maps are drawn from the workflows and the Taskfiles. When `task check` says that
-one is not in line, run `task docs`. The few arrows that no file describes, such as
-the one from `stable` to your machines, are written in `tools/maps/templates/ci.tmpl`.
-
-On a machine, `nh os switch --ask` installs the last release, whatever the folder
-of the repository holds. A fix that cannot wait for Sunday: merge it, wait until
-monadOS is green, then start monadOS Release by hand. To try your own work until
-the next reboot, name the folder: `nh os test /persist/monad/monados`. A new file is
-seen only after `git add`.
+On a machine, `nh os switch --ask` installs the last release, whatever the checkout
+holds. To try your work until the next reboot: `nh os test /persist/monad/monados`; a
+new file counts only after `git add`. A fix that cannot wait for Sunday: merge it, wait
+for monadOS to be green, then start monadOS Release from the Actions tab.
 
 ## When a Check Fails
 
-A CI job that runs a task fails where that task fails, so you can reproduce it
-locally. The jobs that publish, propose a result or update the dependencies hold a key
-that only CI has: their log says what failed. Each job but the gates and the alerts
-has its row, or `task check` fails:
+A job fails where its task fails: run that task locally. A job that holds a key only CI
+has shows the cause in its log. Read the message first: many say what to do. The jobs of
+monadOS need KVM and run after the merge, so their fix is a new pull request; after a fix
+outside the repository, press "Re-run failed jobs". Each job but the gates and the alerts
+needs a row here, or `task check` fails.
 
 | CI job | Run | Usual fix |
 | --- | --- | --- |
-| Checks, in the CI workflow | `task check` | `task fmt` for the formatting. `task docs` when `monados/docs/options.md` or a map of this page is not in line. `task annotate` when a license is missing. `git add` when a file is not tracked by Git |
-| Commits, in the CI workflow | `task lint:commits`, and `PR_TITLE='<title>' task lint:title` for the title of the pull request | `git commit --amend` for the last commit, `git rebase --interactive origin/main` for an older one, then `git push --force-with-lease`. A wrong title is edited on GitHub |
+| Checks, in the CI workflow | `task check` | `task fmt` for formatting, `task docs` for `monados/docs/options.md` or a map, `task annotate` for a license, `git add` for an untracked file |
+| Commits, in the CI workflow | `task lint:commits`, and `PR_TITLE='<title>' task lint:title` | `git commit --amend`, or `git rebase --interactive origin/main` for an older commit, then `git push --force-with-lease`. A title is edited on GitHub |
 | Lockfiles, in the CI workflow | `task lock:check` | `task lock`, then commit the lockfiles |
 | Test, in the CI workflow | `task test:unit` | fix the code, or the test when the behaviour changed on purpose |
-| VM (slices), in the monadOS workflow | `task test:slice` in `monados/` | the message names the slice and what it lost. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
-| VM (hosts), in the monadOS workflow | `task test:host` in `monados/` | the message names the host and every check that failed. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
-| ISO, in the monadOS workflow | `task test:iso` in `monados/` | the last step in the log says where the installation stopped. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
-| Benchmark (audio) / Measure, in the monadOS workflow | `task bench:audio` in `monados/` | the message names the setting of `monados/modules/audio/` that lost its effect. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
-| Benchmark (boot) / Measure, in the monadOS workflow | `task bench:boot` in `monados/` | `monados/modules/boot/splash.nix` no longer brings the passphrase forward. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
-| Benchmark (disks) / Measure, in the monadOS workflow | `task bench:disks` in `monados/` | the message names what `monados/modules/disks/layout.nix` lost. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
-| Benchmark (memory) / Measure, in the monadOS workflow | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost, or quotes the line of the kernel log of each process killed beside the program: a run left the memory full after the kill of its program, as data that do not shrink did in zram, so that run does not belong on that machine. When it says that the kernel log does not show the kill of the program, the kernel wrote that line in another form: read it in the log. `TimeoutError: timed out` after 5 minutes means the shell of the test driver is gone: the kernel log above it names who killed it. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
-| Benchmark (network) / Measure, in the monadOS workflow | `task bench:network` in `monados/` | the message names the setting of `monados/modules/network/` that lost its effect. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
-| Benchmark (…) / Propose the result, in the monadOS workflow | not on the PC: the log of the run | with `continue-on-error`, it should leave monadOS green, which no run has shown yet: the result is only missing from the page of the benchmark. A warning that the pull request is still open: press "Update branch" on it, or wait for the next result |
-| Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in both CI and monadOS: find the red one, press "Re-run failed jobs" or fix it in a new pull request, then start monadOS Release by hand |
-| Publish the ISO and move stable, in the monadOS Release workflow | not on the PC: the log of the run | the message names what failed: the checksum, the attestation of the ISO, the immutable releases, a tag with no release, a release already published where `gh release verify-asset` does not find this ISO, or the move of `stable`. When GitHub refuses the token of `monad-release`, a permission the workflow asks waits on its installation: accept it there, then start it by hand. The tag and `verify-asset` fail the same way when GitHub does not answer: start monadOS Release again before you delete anything, since the tag of a deleted release can never be used again. A tag is deleted only with the ruleset `all-tags` set to Disabled, and to Active again after. Once the cause is gone, start it by hand: a release already published with this ISO is kept, and `stable` moves |
-| Take the token of monad-release, in the monadOS Release Token workflow | not on the PC: the log of the run | the log names the cause. When GitHub does not grant a permission that `.github/workflows/monados-release.yml` asks, accept it on the installation of `monad-release`, in the settings of your account, under Applications, Installed GitHub Apps; when no request waits there, add it first on the page of the App, under Permissions & events. When GitHub refuses the key, only the owner can renew it, in the environment `monad-release`. Then press "Re-run failed jobs". When a new version of the action fails, the fix is a new pull request |
-| Compare, in the Settings workflow | `task settings:check`, logged in as the owner: it compares what Settings compares, and what the token of `monad-settings` cannot see | the diff names the setting that changed on GitHub. Changed on purpose: `task settings`, then commit `.github/settings.json`. Otherwise undo it on GitHub. A message that says "the token sees": `monad-settings` can write, so take that permission away on the page of the App. One that says "GitHub did not return": the App cannot read that setting; give it the permission that reads it, never one that writes, and if only a write shows it, it joins what `--read-only` of `scripts/settings` leaves out |
-| Renovate, in the Renovate workflow | not on the PC: the log of the run | the log names the cause. When GitHub refuses the token of `monad-deps`, its key or its installation changed on GitHub, and only the owner can renew them. While it stays red, its issue gets a comment at every run, each hour |
-| Label the merged pull request, in the Labels workflow | `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit> scripts/ci/label`: it writes the label | the log names the cause. A type with no label on GitHub: create the label there, run `task settings`, commit `.github/settings.json`, then press "Re-run failed jobs". A title whose type cannot be read: edit it on GitHub, then press "Re-run failed jobs". Until then the pull request lands in "Other changes" of the next release notes |
+| VM (slices), in the monadOS workflow | `task test:slice` in `monados/` | the message names the slice and what it lost |
+| VM (hosts), in the monadOS workflow | `task test:host` in `monados/` | the message names the host and each failed check |
+| ISO, in the monadOS workflow | `task test:iso` in `monados/` | the last step in the log says where the installation stopped |
+| Benchmark (audio) / Measure, in the monadOS workflow | `task bench:audio` in `monados/` | the message names the setting of `monados/modules/audio/` that lost its effect |
+| Benchmark (boot) / Measure, in the monadOS workflow | `task bench:boot` in `monados/` | `monados/modules/boot/splash.nix` no longer brings the passphrase forward |
+| Benchmark (disks) / Measure, in the monadOS workflow | `task bench:disks` in `monados/` | the message names what `monados/modules/disks/layout.nix` lost |
+| Benchmark (memory) / Measure, in the monadOS workflow | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost, or a process killed beside the program: that run does not belong on that machine. "Does not say so": find the kill in the kernel log. `TimeoutError`: the kernel log above names who killed the shell of the driver |
+| Benchmark (network) / Measure, in the monadOS workflow | `task bench:network` in `monados/` | the message names the setting of `monados/modules/network/` that lost its effect |
+| Benchmark (…) / Propose the result, in the monadOS workflow | its log | only the benchmark page lacks the result; monadOS should stay green (not verified). "Still open": press "Update branch", or wait for the next result |
+| Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in CI and monadOS: re-run or fix the red one, then start monadOS Release by hand |
+| Publish the ISO and move stable, in the monadOS Release workflow | its log | token refused: accept the permission waiting where `monad-release` is installed. Once fixed, start monadOS Release by hand |
+| Take the token of monad-release, in the monadOS Release Token workflow | its log | permission not granted: accept it where `monad-release` is installed, after adding it to the App if none waits. Refused key: renew it in its environment |
+| Compare, in the Settings workflow | `task settings:check`, as the owner | "GitHub did not return": give the App read access to it, never write; if only write shows it, make `--read-only` of `scripts/settings` skip it |
+| Renovate, in the Renovate workflow | its log | token of `monad-deps` refused: its key or its installation changed; renew them. While red, its issue gets a comment every hour |
+| Label the merged pull request, in the Labels workflow | `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit> scripts/ci/label`: it writes the label | follow the message |
 
-When GitGuardian finds a secret, revoke it first: it is public from the moment
-it is pushed, and deleting it in a new commit does not hide it.
+If GitGuardian finds a secret, revoke it first: once pushed it is public, and a new
+commit does not hide it.
 
 ## Where Things Go
 
 | Path | What it is | Before you change it |
 | --- | --- | --- |
-| `monados/` | the NixOS configuration of every machine | read [`monados/README.md`](monados/README.md): the design characteristics every change is judged against |
+| `monados/` | the NixOS configuration of every machine | read [`monados/README.md`](monados/README.md): its design characteristics judge every change |
 | `tools/checks/` | formatters and linters of the whole repository | a stricter rule must pass on every existing file |
 | `tools/monad-yamlfmt/` | the YAML formatter, in Go | every change comes with its test |
-| `tools/commits/` | the rules for commit messages | a new module adds its scope here |
-| `tools/maps/` | the maps of this page, drawn from the workflows and the Taskfiles, and the checks that every list of the benchmarks agrees and that every workflow keeps the rules of CI | run `task docs`, and look at the maps on GitHub |
+| `tools/commits/` | the rules of commit messages | a new module adds its scope here |
+| `tools/maps/` | the maps of this page, and the checks that the benchmarks are listed alike and that every workflow keeps the rules of CI | run `task docs`, and look at the maps on GitHub |
 | `assets/` | logo and brand book | export from the masters in `source/`, never edit an export |
 
-- **Versions** are pinned, and Renovate updates them. If you change one by
-  hand, run `task lock` and commit the lockfiles with it.
-- **Licenses**: every file carries an SPDX header. `task annotate` adds the
-  missing ones: run it before you commit a new file. It writes a `.license` file
-  next to a file that cannot hold a comment. A new generated file goes in
-  [`REUSE.toml`](REUSE.toml) first, because a header inside would be lost.
-- **Vulnerabilities** are never reported in an issue: see
-  [`SECURITY.md`](SECURITY.md).
+- **Versions** are pinned, and Renovate updates them. One changed by hand: run
+  `task lock` and commit the lockfiles with it.
+- **Licenses**: every file has an SPDX header. `task annotate` adds the missing ones,
+  in a `.license` file beside a file that cannot hold a comment. A new generated file
+  goes in [`REUSE.toml`](REUSE.toml) first: a header inside it would be lost.
+- **Vulnerabilities** never go in an issue: see [`SECURITY.md`](SECURITY.md).
 - Everyone who takes part follows the [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
