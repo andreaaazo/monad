@@ -18,11 +18,11 @@ queues 1000 packets.
 
 | Measure | NixOS default | monados |
 | --- | --- | --- |
-| Name looked up after 20 s of silence, median | 35 ms | 83 ms |
-| Name looked up right after another, median | 23 ms | 23 ms |
-| Clock one hour ahead, right after, median | 0.33 s | 5.27 s |
+| Name looked up after 20 s of silence, median | 37 ms | 90 ms |
+| Name looked up right after another, median | 26 ms | 26 ms |
+| Clock one hour ahead, right after, median | 0.32 s | 5.19 s |
 | False clock on the network refused | no | yes |
-| Upload to a far server, median | 107 Mbit/s | 284 Mbit/s |
+| Upload to a far server, median | 105 Mbit/s | 318 Mbit/s |
 
 ## Wi-Fi
 
@@ -30,19 +30,19 @@ queues 1000 packets.
 
 | Measure | NixOS default | `saving` | `fast` |
 | --- | --- | --- | --- |
-| Wait of a packet, median | 49 ms | 48 ms | 0.20 ms |
-| Wait of a packet, 95 of 100 under | 96 ms | 98 ms | 0.24 ms |
-| Wait of a packet during an upload on the slow line, median | 406 ms | 41 ms | 40 ms |
-| Upload on the lossy line | 9.41 Mbit/s | 70 Mbit/s | 72 Mbit/s |
-| From connecting to an address, median | 155 ms | 160 ms | 157 ms |
+| Wait of a packet, median | 51 ms | 46 ms | 0.21 ms |
+| Wait of a packet, 95 of 100 under | 99 ms | 97 ms | 0.30 ms |
+| Wait of a packet during an upload on the slow line, median | 412 ms | 39 ms | 41 ms |
+| Upload on the lossy line | 8.76 Mbit/s | 74 Mbit/s | 78 Mbit/s |
+| From connecting to an address, median | 138 ms | 133 ms | 125 ms |
 
 ### Losing the network
 
 | Measure | NixOS default | `saving` | `fast` |
 | --- | --- | --- | --- |
-| Network away for a minute, found again after | 28 s | 29 s | 27 s |
+| Network away for a minute, found again after | 28 s | 28 s | 28 s |
 | Lost network found again, worst case | 307 s | 307 s | 67 s |
-| Silence while moving to another access point, median | 265 ms | 246 ms | 146 ms |
+| Silence while moving to another access point, median | 262 ms | 244 ms | 248 ms |
 
 ### Privacy
 
@@ -65,6 +65,14 @@ An entry is added when a setting or the list of the measures changes, or when a
 result that does not depend on the speed of the machine moves by at least 10%.
 The other results are compared only with those of the same processor, through
 their difference from the default of the same run, shown in brackets.
+
+### 2026-12-19, `488526915a16`
+
+Measured on `INTEL(R) XEON(R) PLATINUM 8573C` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+| Measure | Where | Before | After | |
+| --- | --- | --- | --- | --- |
+| Losing the network: Silence while moving to another access point, median | `fast` | 146 ms | 248 ms | worse |
 
 ### 2026-12-19, `fdd264ddfa1d`
 
