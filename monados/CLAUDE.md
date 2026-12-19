@@ -45,6 +45,21 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - No tool is assumed: find the one the project uses, from "Commands", its files, or what
   the machine has, and say which one you used.
 
+## Writing
+
+What a person reads is as short as its reader needs: a commit header, a pull request, a
+README, `../CONTRIBUTING.md`, a doc, an answer. The reader is the owner, who knows the
+project.
+
+- The point first, then only what the reader acts on.
+- A fact is said once, in one sentence: nothing the diff, the code, a generated file or
+  another section already says.
+- No story of how it was found and no option not taken: they stay in the report or the
+  ADR of the change. A claim names its source in a few words, never the trial behind it.
+- Budgets: a commit header, 72 characters; the body of a pull request, 200 words, 300 for
+  a one-way door; a bullet, three lines; a table cell, 25 words. Past one, cut: never
+  split to fit.
+
 ## Commands
 
 The skills name each command by its name here, never by its text. A command the project
