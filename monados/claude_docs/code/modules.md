@@ -51,7 +51,8 @@ turns them on; a role does (`claude_docs/code/roles.md`).
   - everything the slice sets lives in one file per topic, named after the topic and not
     the program (`wifi.nix`, not `iwd.nix`), also when it holds one setting (the user
     decided). The name says where a setting is, and removing a topic deletes one file
-    and one import.
+    and one import. One exception, in the home slice: a topic with a file that is not a
+    module is a folder (the user decided, ADR 0012; `claude_docs/code/modules/home.md`).
 - The slices sit side by side, with no folder that groups them: fifteen need none (the
   user decided).
 - An assertion lives in the file of the topic that needs it, so it goes with that topic:
