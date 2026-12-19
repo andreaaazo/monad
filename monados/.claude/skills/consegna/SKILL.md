@@ -102,7 +102,8 @@ to this:
   2. add each path of the change, and only those;
   3. the commit with its header;
   4. bring the branch up to date with the default branch;
-  5. the verify;
+  5. the verify, in a clean worktree of the commit, removed after, since other work in the
+     checkout can fail it or pass it;
   6. push, and open the pull request against the default branch, with its title and body.
   The second, the close block, runs once the checks pass and stops at the first failure.
   It waits for every required check, also one that starts only after other jobs, never

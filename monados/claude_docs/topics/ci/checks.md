@@ -118,6 +118,9 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - `task docs` of the root draws the two maps of `../CONTRIBUTING.md` from the Taskfiles
   and the workflows, with gomplate and `../tools/maps/templates/`; `docs:check` fails on
   one not in line, so a new task or workflow needs `task docs` (the user decided).
+- In its table of failures the cell of the memory benchmark holds 45 words, past the 25
+  of a cell, since `monados/modules/memory/benchmark/measures.py` prints none of its four
+  fixes (the user decided, 2026-12-19).
 - First it checks that the benchmarks are listed alike everywhere
   (`claude_docs/code/benchmarks.md`), the types of the commits, and the rules of
   `claude_docs/topics/ci.md`. A failure exits 65 and says what to add.
