@@ -38,6 +38,7 @@ readonly PROGRAM_NAME=${0##*/}
 title=''
 title_given=false
 number=''
+print_config=false
 target_dir=''
 
 on_error() {
@@ -54,7 +55,7 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [--title TITLE [--number NUMBER]] DIRECTORY
+Usage: ${PROGRAM_NAME} [-h | --help] [--title TITLE [--number NUMBER] | --print-config] DIRECTORY
 
 Lint the message of every commit in the history of the project in
 DIRECTORY with commitlint. Warnings count as failures, and a shallow clone
@@ -62,14 +63,18 @@ is refused.
 
 Options:
   --title TITLE    Lint TITLE, the title of a pull request, instead, as the
-                   header of its squash commit: no message is ignored.
+                   header of its squash commit: no message is ignored. Then
+                   read its type with the script type beside this one, as the
+                   workflow Labels reads it for the label of the pull request.
   --number NUMBER  With --title, lint "TITLE (#NUMBER)" too, the header that
                    GitHub writes when it squashes pull request NUMBER. An
                    empty NUMBER lints the title alone.
+  --print-config   Lint nothing: print the configuration that commitlint
+                   resolves, with the rules it extends, as JSON.
   -h, --help       Show this help and exit.
 
 Exit status: 0 when every message is valid, 2 on warnings only, 3 on an
-error.
+error, 65 when the type of TITLE cannot be read.
 EOF
 }
 
@@ -110,6 +115,11 @@ parse_arguments() {
         shift 2
         ;;
 
+      --print-config)
+        print_config=true
+        shift
+        ;;
+
       --)
         shift
         operands+=("$@")
@@ -144,6 +154,7 @@ validate_arguments() {
 
   if [[ ${title_given} == true ]]; then
     [[ -n ${title} ]] || usage_error 'the title is empty'
+    [[ ${print_config} == false ]] || usage_error '--print-config lints nothing: drop --title'
   elif [[ -n ${number} ]]; then
     usage_error '--number needs --title'
   fi
@@ -199,7 +210,7 @@ lint_title() {
 main() {
   parse_arguments "$@"
   validate_arguments
-  readonly title title_given number target_dir
+  readonly title title_given number print_config target_dir
 
   local source_path script_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
@@ -231,10 +242,25 @@ main() {
   "${mise_bin}" -C "${script_dir}" which node >/dev/null \
     || die "${EX_UNAVAILABLE}" "Node.js is not pinned or not installed for: ${script_dir}"
 
+  if [[ ${print_config} == true ]]; then
+    exec "${mise_bin}" -C "${script_dir}" exec -- "${commitlint_bin}" \
+      --config "${config_file}" \
+      --cwd "${project_dir}" \
+      --print-config json
+  fi
+
   if [[ ${title_given} == true ]]; then
     lint_title "${title}"
     if [[ -n ${number} ]]; then
       lint_title "${title} (#${number})"
+    fi
+
+    local type_status=0
+    "${script_dir}/type" -- "${title}" >/dev/null || type_status=$?
+    readonly type_status
+
+    if ((type_status != 0)); then
+      exit "${type_status}"
     fi
     exit 0
   fi

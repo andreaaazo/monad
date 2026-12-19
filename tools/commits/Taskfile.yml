@@ -28,7 +28,8 @@ tasks:
           the pull request}" --number "${PR_NUMBER:-}"
     desc: >-
       Lint the title of a pull request, PR_TITLE, with commitlint, and with
-      PR_NUMBER its squash commit too: PR_TITLE='<title>' task lint:title
+      PR_NUMBER its squash commit too, then read its type: PR_TITLE='<title>'
+      task lint:title
     dir: "{{.ROOT_DIR}}"
   lock:
     cmds:

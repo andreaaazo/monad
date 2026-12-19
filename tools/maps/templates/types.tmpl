@@ -1,0 +1,48 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/ -}}
+{{- $rules := (ds "commits").rules }}
+{{- test.Assert "the configuration of commitlint has no rule type-enum: the types of the commits cannot be read" (has $rules "type-enum") }}
+{{- $types := coll.Sort (index (index $rules "type-enum") 2) }}
+{{- test.Assert "the rule type-enum of commitlint lists no type" (gt (len $types) 0) }}
+{{- $renovate := ds "renovate" }}
+{{- $bots := coll.Slice }}
+{{- if has $renovate "semanticCommitType" }}
+{{-   $bots = $bots | coll.Append $renovate.semanticCommitType }}
+{{- end }}
+{{- if has $renovate "packageRules" }}
+{{-   range $renovate.packageRules }}
+{{-     if has . "semanticCommitType" }}{{ $bots = $bots | coll.Append .semanticCommitType }}{{ end }}
+{{-   end }}
+{{- end }}
+{{- range $bots }}
+{{-   test.Assert (printf "Renovate writes the type %s in .github/renovate.json, which commitlint does not allow" .) (has $types .) }}
+{{- end }}
+{{- $changelog := (ds "release").changelog }}
+{{- if has $changelog "exclude" }}
+{{-   test.Assert "the exclude of .github/release.yml leaves out more than authors: a label there drops a whole type from the notes, so keep only authors" (eq (coll.Sort (coll.Keys $changelog.exclude) | data.ToJSON) `["authors"]`) }}
+{{- end }}
+{{- $labels := coll.Slice }}
+{{- range $changelog.categories }}
+{{-   test.Assert (printf "the category %s of .github/release.yml has no label, or more than one: give it one, a type of commitlint, dependencies or *" .title) (and (has . "labels") (eq (len .labels) 1)) }}
+{{-   $label := conv.ToString (index .labels 0) }}
+{{-   $labels = $labels | coll.Append $label }}
+{{-   if has $bots $label }}
+{{-     test.Assert (printf "the category %s of .github/release.yml takes the pull requests of Renovate, of type %s: give it exclude.labels with dependencies alone, beside labels and title, so that they land under the label dependencies" .title $label) (and (eq (coll.Sort (coll.Keys .) | data.ToJSON) `["exclude","labels","title"]`) (eq (data.ToJSON .exclude) `{"labels":["dependencies"]}`)) }}
+{{-   else }}
+{{-     test.Assert (printf "the category %s of .github/release.yml has more than labels and title: an exclude there takes pull requests away from their heading, so drop it" .title) (eq (coll.Sort (coll.Keys .) | data.ToJSON) `["labels","title"]`) }}
+{{-   end }}
+{{- end }}
+{{- $have := join (coll.Sort $labels) ", " }}
+{{- $want := join (coll.Sort ($types | coll.Append "dependencies" | coll.Append "*")) ", " }}
+{{- test.Assert (printf "the categories of .github/release.yml have the labels %s: they must have %s, one for each type of commitlint, one for dependencies and one for *" $have $want) (eq $have $want) }}
+{{- test.Assert "the last category of .github/release.yml is not the one of *: move it last, since it takes each pull request that no category before it took" (eq (index $labels (sub (len $labels) 1)) "*") }}
+{{- $names := coll.Slice }}
+{{- range (ds "settings").labels }}
+{{-   $names = $names | coll.Append .name }}
+{{- end }}
+{{- range $types }}
+{{-   test.Assert (printf "GitHub has no label %s in .github/settings.json, so the workflow Labels would fail on the first pull request of that type: create it on GitHub, run task settings, and commit .github/settings.json" .) (has $names .) }}
+{{- end -}}

@@ -110,7 +110,11 @@ of report. The skill names it and never starts it: the user does, in a new sessi
 
 - `/revisiona eval` has no case yet: `claude_docs/evals/README.md` says how to seed one.
   The first case seeds a mark "(the user decided)" with no answer of the user behind it, a
-  fault that critics found twice, on 2026-12-18 and 2026-12-19.
+  fault that critics found twice, on 2026-12-18 and 2026-12-19. A second case seeds a
+  check of a configuration that compares only a part of what it guards: the categories of
+  `.github/release.yml` read by their labels alone, so that an exclude or a category moved
+  passed; found by the critic on 2026-12-19, after the jobs of the probe of the release the
+  same day (the user's yes, 2026-12-19).
 - On 2026-12-18 a new session, asked to fix the red CI of #79, named `/sre-indaga` with its
   argument, but ended the chain at `/implementa`, without `/revisiona` and `/consegna`,
   and diagnosed and weighed three fixes before the skill. A sharper line of "The skills"

@@ -9,6 +9,9 @@ paths:
   .github/workflows/ci.yml:
     ignore:
       - unexpected key "queue" for "concurrency" section
+  .github/workflows/labels.yml:
+    ignore:
+      - unexpected key "queue" for "concurrency" section
   .github/workflows/monados-benchmarks.yml:
     ignore:
       - unexpected key "queue" for "concurrency" section

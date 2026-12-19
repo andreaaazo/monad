@@ -130,9 +130,29 @@
       "name": "bug"
     },
     {
+      "color": "c5def5",
+      "description": "Type of a merged pull request, read from its title",
+      "name": "build"
+    },
+    {
+      "color": "c5def5",
+      "description": "Type of a merged pull request, read from its title",
+      "name": "chore"
+    },
+    {
+      "color": "c5def5",
+      "description": "Type of a merged pull request, read from its title",
+      "name": "ci"
+    },
+    {
       "color": "ededed",
       "description": null,
       "name": "dependencies"
+    },
+    {
+      "color": "c5def5",
+      "description": "Type of a merged pull request, read from its title",
+      "name": "docs"
     },
     {
       "color": "0075ca",
@@ -150,6 +170,16 @@
       "name": "enhancement"
     },
     {
+      "color": "c5def5",
+      "description": "Type of a merged pull request, read from its title",
+      "name": "feat"
+    },
+    {
+      "color": "c5def5",
+      "description": "Type of a merged pull request, read from its title",
+      "name": "fix"
+    },
+    {
       "color": "7057ff",
       "description": "Good for newcomers",
       "name": "good first issue"
@@ -165,6 +195,11 @@
       "name": "invalid"
     },
     {
+      "color": "c5def5",
+      "description": "Type of a merged pull request, read from its title",
+      "name": "perf"
+    },
+    {
       "color": "d876e3",
       "description": "Further information is requested",
       "name": "question"
@@ -173,6 +208,26 @@
       "color": "d73a4a",
       "description": "A workflow failed: close this issue once it is green again",
       "name": "red"
+    },
+    {
+      "color": "c5def5",
+      "description": "Type of a merged pull request, read from its title",
+      "name": "refactor"
+    },
+    {
+      "color": "c5def5",
+      "description": "Type of a merged pull request, read from its title",
+      "name": "revert"
+    },
+    {
+      "color": "c5def5",
+      "description": "Type of a merged pull request, read from its title",
+      "name": "style"
+    },
+    {
+      "color": "c5def5",
+      "description": "Type of a merged pull request, read from its title",
+      "name": "test"
     },
     {
       "color": "ffffff",

@@ -1,0 +1,71 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+cache-mode: none
+concurrency:
+  cancel-in-progress: false
+  group: ${{ github.workflow }}
+  queue: max
+defaults:
+  run:
+    shell: bash
+jobs:
+  alert:
+    if: >-
+      ${{ failure() && !cancelled() }}
+    name: Alert
+    needs:
+      - label
+    permissions:
+      contents: read
+      issues: write  # zizmor: ignore[undocumented-permissions] # Opens or comments the issue that says the workflow is red.
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned tools of the root
+        uses: ./.github/actions/setup
+        with:
+          modules: false
+          nix: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        name: >-
+          Open an issue that says the workflow is red, or comment on the open
+          one
+        run: scripts/ci/alert
+    timeout-minutes: 10
+  label:
+    if: >-
+      github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main'
+    name: Label the merged pull request
+    permissions:
+      contents: read
+      pull-requests: write  # zizmor: ignore[undocumented-permissions] # Adds the label of its type to the pull request that the commit merged.
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned tools of the root
+        uses: ./.github/actions/setup
+        with:
+          modules: false
+          nix: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        name: Label the pull request with the type of its title
+        run: scripts/ci/label
+    timeout-minutes: 10
+name: Labels
+"on":
+  push:
+    branches:
+      - main
+permissions:
+  contents: read
+...

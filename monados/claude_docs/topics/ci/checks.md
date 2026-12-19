@@ -13,10 +13,10 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 
 - The root `task check` runs the checks of `../tools/checks/` (the format and the lint of
   every language), of `../tools/monad-yamlfmt/` (its Go code), of `../tools/maps/` (the
-  maps of `../CONTRIBUTING.md`, the lists of the benchmarks and the rules of the
-  workflows) and of monados (the installer, `docs/options.md` and every host, without
-  building them: `claude_docs/code/scripts.md`). It passes before anything is handed
-  over, and the job Checks of CI runs it.
+  maps of `../CONTRIBUTING.md`, the lists of the benchmarks and of the types of the
+  commits, and the rules of the workflows) and of monados (the installer,
+  `docs/options.md` and every host, without building them: `claude_docs/code/scripts.md`).
+  It passes before anything is handed over, and the job Checks of CI runs it.
 - Each module of `../tools/` pins its tools in its own `mise.toml` and `mise.lock`, and
   has the tasks `bootstrap`, `lock`, `lock:check` and `outdated`, which the root tasks of
   the same name call for each module. A script runs the tool that `mise -C <module> which`
@@ -135,11 +135,19 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   repo, the subject is in lower case with no punctuation at its end, and the header holds
   92 characters without the ` (#N)` that GitHub adds to a squash commit.
 - `task lint:title` lints the title of a pull request as the header of its squash commit,
-  and with `PR_NUMBER` also `TITLE (#NUMBER)`, with no message ignored. Anybody who opens
-  a pull request writes its title, so it passes through `PR_TITLE` in the environment,
-  which the shell of Task expands as one word: Task runs the templates in `CLI_ARGS`, so a
-  title after `--` would be linted with its `{{…}}` already run (tried with Task 3.55.0 on
-  2026-12-16: `{{.HOME}}` became the home folder).
+  and with `PR_NUMBER` also `TITLE (#NUMBER)`, with no message ignored. Then it reads the
+  type of the title with `../tools/commits/scripts/type`, the parse that Labels runs after
+  the merge (`claude_docs/topics/release.md`), so a title it cannot read fails here first.
+  The parse takes the lower-case word before `(`: commitlint reads the type as `\w*`
+  before an optional scope (`headerPattern` of
+  `conventional-changelog-conventionalcommits` 10.4.1, the one the lock of
+  `../tools/commits/` installs, read on 2026-12-19), and here the scope is required and
+  each type of `type-enum` is lower case, so the two agree on every title commitlint
+  accepts. The script needs no tool, so a job without the tools of the modules runs it.
+  Anybody who opens a pull request writes its title, so it passes through `PR_TITLE` in
+  the environment, which the shell of Task expands as one word: Task runs the templates in
+  `CLI_ARGS`, so a title after `--` would be linted with its `{{…}}` already run (tried
+  with Task 3.55.0 on 2026-12-16: `{{.HOME}}` became the home folder).
 - `task commit` asks for the type, the scope and the subject with czg, with the scopes of
   commitlint, then commits what is staged.
 
@@ -150,11 +158,28 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   templates of `../tools/maps/templates/`; its `docs:check` fails when one is not in line,
   so a new task or a new workflow needs `task docs` too (the user decided).
 - Before it draws, it checks that the benchmarks are listed alike everywhere
-  (`claude_docs/code/benchmarks.md`) and that every workflow keeps the rules of
-  `claude_docs/topics/ci.md`. Any failure exits 65 with a message that says what to add.
+  (`claude_docs/code/benchmarks.md`), that the types of the commits are (below), and that
+  every workflow keeps the rules of `claude_docs/topics/ci.md`. Any failure exits 65 with
+  a message that says what to add.
+- The types are those of the rule `type-enum` that `commitlint --print-config json` prints
+  (`@commitlint/cli/src/cli.ts:236-242` at v21.3.0, read on 2026-12-19), with the rules of
+  `@commitlint/config-conventional`: `--print-config` of `../tools/commits/scripts/lint`
+  runs it, and `docs` gives its JSON to gomplate on the standard input, the datasource
+  `commits` (`stdin:`). The Taskfile of `../tools/maps/` passes that script as
+  `--commitlint`, as `../tools/checks/` passes monad-yamlfmt as `--formatter`. Each type
+  has a category of `../.github/release.yml` with that one label and its title alone,
+  beside one for `dependencies` and, last, one for `*`; the category of each type that
+  Renovate writes (`semanticCommitType` of `../.github/renovate.json`) also leaves out the
+  label `dependencies`, and no other; the `exclude` of the file names only authors; and
+  each type has a label in `../.github/settings.json`. So a new type in a version of
+  commitlint fails on the pull request of Renovate that brings it, and the owner adds its
+  label and its category there.
 
 ## Open points
 
+- The types and the scopes in "Names" of `../CONTRIBUTING.md` are copies of commitlint by
+  hand, and no check compares them; seen on 2026-12-19, out of the change that checks the
+  types against the release notes.
 - `../tools/checks/Taskfile.cpp.yml`, with `scripts/cpp/`, `config/cpp/` and the pins of
   clang-format and clang-tidy, serves no module: no Taskfile includes it and the repo
   holds no C++ (`grep` on 2026-12-18), against principle 10. Found on 2026-12-18; not

@@ -11,19 +11,19 @@ tasks:
     cmds:
       - task: docs:check
     desc: >-
-      Check the maps of CONTRIBUTING.md, the lists of the benchmarks and the
-      rules of the workflows
+      Check the maps of CONTRIBUTING.md, the lists of the benchmarks and of the
+      types of the commits, and the rules of the workflows
   default:
     cmds:
       - task --list --sort alphanumeric
     silent: true
   docs:
     cmds:
-      - "{{.SCRIPTS}}/docs"
+      - "{{.SCRIPTS}}/docs --commitlint {{.COMMITLINT}}"
     desc: Draw the maps of CONTRIBUTING.md from the workflows and the Taskfiles
   docs:check:
     cmds:
-      - "{{.SCRIPTS}}/docs --check"
+      - "{{.SCRIPTS}}/docs --check --commitlint {{.COMMITLINT}}"
     desc: Check the maps of CONTRIBUTING.md without changing them
   lock:
     cmds:
@@ -38,6 +38,7 @@ tasks:
       - "{{.SCRIPTS}}/outdated"
     desc: List the pinned tools that have a newer release
 vars:
+  COMMITLINT: "{{.TASKFILE_DIR}}/../commits/scripts/lint"
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"
 ...

@@ -49,9 +49,9 @@ How a red workflow reaches the owner. A part of `claude_docs/topics/ci.md`.
 
 ## The token
 
-- The job writes with the `GITHUB_TOKEN` and `issues: write`, one of the two exceptions to
-  one App for each job that writes (`claude_docs/topics/ci.md`): an environment that only
-  `main` may use is out of reach of a pull request.
+- The job writes with the `GITHUB_TOKEN` and `issues: write`, one of the three exceptions
+  to one App for each job that writes (`claude_docs/topics/ci.md`): an environment that
+  only `main` may use is out of reach of a pull request.
 - On a pull request GitHub runs the workflow of its merge commit, "in the context of the
   merge commit" (`events-that-trigger-workflows.md` of `github/docs` at `dc428f9a2c66`,
   read on 2026-12-16), so in CI the job `alert`, as the pull request defines it, and the
@@ -80,7 +80,9 @@ How a red workflow reaches the owner. A part of `claude_docs/topics/ci.md`.
   2026-12-16). A group that also named `github.run_id` would be new at each run, and
   serialize nothing. `tools/maps` fails when that group is gone, cancels, does not queue,
   or is anything else.
-- The other workflows run one at a time already, by the group of the whole workflow.
+- The other workflows run one at a time already, by the group of the whole workflow;
+  Labels with `queue: max`, so that no run of a burst of merges is dropped
+  (`claude_docs/topics/ci.md`, "Labels").
 - The gate of each workflow needs every job of it but `alert`, which needs the gate; a
   workflow without a gate has its `alert` need every other job. `tools/maps` checks both.
 - While Renovate stays red, its issue gets a comment at each run
@@ -88,8 +90,8 @@ How a red workflow reaches the owner. A part of `claude_docs/topics/ci.md`.
 
 ## Open points
 
-- Not yet seen on GitHub: an `alert` of Renovate, Settings or monadOS Release Token, nor
-  two red pushes in a row on the group of the `alert` of CI.
+- Not yet seen on GitHub: an `alert` of Renovate, Settings, monadOS Release Token or
+  Labels, nor two red pushes in a row on the group of the `alert` of CI.
 - The link of each issue to the table of failures has no check: the anchor
   `#when-a-check-fails` of `../scripts/ci/alert`, changed or dropped, breaks it in
   silence; a renamed heading fails `tools/maps`, whose rule of the rows reads it.
