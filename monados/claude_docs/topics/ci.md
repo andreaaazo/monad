@@ -154,7 +154,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 ## Labels
 
 - Labels (`../.github/workflows/labels.yml`) runs after each push to `main`, for the notes
-  of the next release (`claude_docs/topics/release.md`). Its job Label runs
+  of the next release (`claude_docs/topics/release.md`); its first run, on the merge of
+  #131 (`28beb85`, run 50469528772, 2026-12-19), added `ci` to it. Its job Label runs
   `../scripts/ci/label`: the ` (#N)` that GitHub puts at the end of the header of a squash
   commit names the pull request; its title, which the notes show, gives the type, read by
   `../tools/commits/scripts/type`, the parse that `task lint:title` runs before the merge;
@@ -255,9 +256,6 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   so the next notes list them under "Other changes". The owner can label each, with
   `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit>
   ../scripts/ci/label` for each commit; not done on 2026-12-19.
-- Not yet seen on GitHub: a run of Labels. The permission is read in the docs, not tried;
-  the first merge after the change proves it, with the label on its pull request.
-
 - Two pinned `gh`: the root `mise.toml`, for `../scripts/ci/alert` and
   `../scripts/settings`, and the nixpkgs of monados, for `release:publish`, both 2.107.0
   on 2026-12-18. Choose (`scripts/release/choose`) and `../scripts/ci/auto-merge` take the
@@ -266,9 +264,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   audit.
 - `../scripts/ci/auto-merge`, `changed`, `label`, `raise-open-files` and
   `renovate-constraints`, and `lint --title` of `../tools/commits/scripts/lint`, have no
-  test. They were tried with stubs on 2026-12-16, `label` on 2026-12-19, and all but
-  `label` ran green on GitHub on 2026-12-17 (in Propose the result, Measure, VM (hosts),
-  Renovate and Commits), but no test fails when one is reverted: a
+  test. They were tried with stubs on 2026-12-16, `label` on 2026-12-19, and all ran
+  green on GitHub, on 2026-12-17 (in Propose the result, Measure, VM (hosts), Renovate and
+  Commits) and `label` on 2026-12-19 (in Labels), but no test fails when one is reverted: a
   test of a Bash script with stubs would be a new level of test, a decision with its ADR
   (principle 13, `claude_docs/code/tests.md`), which the user left to a later
   `/qa-analizza` (2026-12-19); `type` of `../tools/commits/scripts/` has none either, but
