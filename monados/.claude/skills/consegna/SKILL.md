@@ -72,17 +72,19 @@ to this:
   named to the user, who adds it.
 - The body of the pull request fills that template, in a file outside the repo, since it
   lives on the forge: under its headings, or these when it has none, and nothing else:
-  - Summary: what changes and why, in two lines; a one-way door is said in its first
-    line. A change that fixes what an open issue reports, such as the alert of a red run,
-    ends the Summary with `Closes #<number>`, found among the open issues of the forge, so
-    that the merge closes it.
-  - Changes: the main changes, each with the test that covers it and its level, and
-    whether that test was seen to fail without the change or runs only in CI.
-  - Reason: the problem and why this approach, from the report it comes from; then what
-    it risks (its door, the deployments it reaches), the way back (a revert, the previous
-    release, or the plan of a one-way door), and what was not verified. A step the user
-    did outside the repository is written as done only with its proof, a read or what the
-    user shows; otherwise it goes under what was not verified, with what will prove it.
+  - The body holds the budget of "Writing" of `CLAUDE.md`; what is cut stays in the
+    report of the implementation.
+  - Summary: what changes and why, in two sentences; a one-way door is said in the
+    first. A change that fixes what an open issue reports, such as the alert of a red
+    run, ends the Summary with `Closes #<number>`, found among the open issues of the
+    forge, so that the merge closes it.
+  - Changes: at most five bullets of one sentence, what changes and never how it was
+    found. The last one is the tests: their level, whether they were seen to fail without
+    the change, and what only CI shows.
+  - Reason: the problem in one sentence, why this approach in one; then one line for the
+    risk and the way back, and one for what was not verified. A step the user did outside
+    the repository is written as done only with its proof, a read or what the user shows;
+    otherwise it goes under what was not verified, with what will prove it.
 - If it takes more than one pull request, say in which order they go, and what to wait
   for between them.
 

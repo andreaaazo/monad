@@ -103,7 +103,7 @@ of report. The skill names it and never starts it: the user does, in a new sessi
 
 | Skill | The user | CI | A deployment | The last one, with its date and the bar it changed |
 | --- | --- | --- | --- | --- |
-| `/consegna` | 3 | 1 | 0 | 2026-12-19, #98: its body wrote as done a permission of `monad-release` that its installation had not accepted, so the release went red two days later; a step of the user outside the repository is now done only with its proof. The same day, #121: its body did not close #102, the issue of the red CI it fixed; its Summary now ends with `Closes #<number>` |
+| `/consegna` | 4 | 1 | 0 | 2026-12-19, #98: its body wrote as done a permission of `monad-release` that its installation had not accepted, so the release went red two days later; a step of the user outside the repository is now done only with its proof. The same day, #121: its body did not close #102, the issue of the red CI it fixed; its Summary now ends with `Closes #<number>`. The same day, #129: its body told the report again in 1021 words; it now holds the budget of "Writing" of `CLAUDE.md` |
 | every other skill | 0 | 0 | 0 | none |
 
 ## Open points
