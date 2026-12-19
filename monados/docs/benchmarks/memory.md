@@ -10,21 +10,20 @@ two waits has no meaning.
 
 | Measure | NixOS default | monados |
 | --- | --- | --- |
-| Data that shrinks to a third, 99 reads of 100 under | 264 µs | 98 µs |
-| Data that shrinks to a third, written to the disk | 1362 MiB | 1 MiB |
-| Data that does not shrink, 99 reads of 100 under | 259 µs | 230 µs |
-| Data that does not shrink, written to the disk | 1362 MiB | 1078 MiB |
-| RAM of the kernel tables, with the memory still free | 27 MiB | 27 MiB |
+| Data that shrinks to a third, 99 reads of 100 under | 289 µs | 102 µs |
+| Data that shrinks to a third, written to the disk | 1361 MiB | 1 MiB |
+| Data that does not shrink, 99 reads of 100 under | 297 µs | 264 µs |
+| Data that does not shrink, written to the disk | 1342 MiB | 1223 MiB |
+| RAM of the kernel tables, with the memory still free | 27 MiB | 28 MiB |
 
 ## Without a swap disk
 
 | Measure | NixOS default | monados |
 | --- | --- | --- |
-| Data that shrinks to a third, 99 reads of 100 under | killed | 76 µs |
-| Data that does not shrink, 99 reads of 100 under | killed | killed |
+| Data that shrinks to a third, 99 reads of 100 under | killed | 97 µs |
 | RAM of the kernel tables, with the memory still free | 21 MiB | 31 MiB |
 
-Versions: Linux 6.18.68, NixOS 27.05.20261215.0e38b80, fio 3.42.
+Versions: Linux 6.18.68, NixOS 27.05.20261216.23bf328, fio 3.42.
 
 ## History
 
@@ -32,6 +31,19 @@ An entry is added when a setting or the list of the measures changes, or when a
 result that does not depend on the speed of the machine moves by at least 10%.
 The other results are compared only with those of the same processor, through
 their difference from the default of the same run, shown in brackets.
+
+### 2026-12-19, `0d22db9926dc`
+
+Versions:
+
+- Linux from `6.18.67` to `6.18.68`
+- NixOS from `27.05.20261209.a349d4b` to `27.05.20261216.23bf328`
+
+Measures removed:
+
+- Without a swap disk: Data that does not shrink, the program is not killed
+
+No result moved clearly.
 
 ### 2026-12-14, `c1e4c3883542`
 
