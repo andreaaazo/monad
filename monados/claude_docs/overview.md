@@ -73,6 +73,7 @@ its facts.
   that changes only the results of the benchmarks starts no run.
 - On Sunday at 20:17 and Monday at 08:17, time of Europe/Zurich, or by hand, monadOS
   Release (`../.github/workflows/monados-release.yml`) publishes the last commit green in
-  both, with that ISO.
+  both, with that ISO. A merge that changes that workflow starts monadOS Release Token,
+  which takes the token of the release and publishes nothing.
 - Details: `claude_docs/topics/ci.md`, `claude_docs/topics/release.md`; the levels of the
   tests, `claude_docs/code/tests.md`.

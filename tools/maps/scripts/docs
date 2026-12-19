@@ -77,10 +77,12 @@ CONTRIBUTING.md, but for the gate and the alert; a gate that needs every other
 job but the alert; an alert in each workflow that runs on main or on a schedule,
 which runs scripts/ci/alert with the tools of the root only, an input that the
 setup action honours; the attestation of the .iso that the job ISO of monados.yml
-keeps; the test of the entry of a benchmark in each step of the job that proposes
-it, and not in the job; and no cache in a job that writes or holds a key: an
-environment, a permission write, or a secret in the job or in the env of its
-workflow. Install gomplate with bootstrap first.
+keeps; a release that starts only on its schedule or by hand, and the workflow that
+takes its token, and does no more, after a merge that changes monados-release.yml, with
+the very step and environment of the release; the test of the entry of a benchmark in
+each step of the job that proposes it, and not in the job; and no cache in a job that
+writes or holds a key: an environment, a permission write, or a secret in the job or in
+the env of its workflow. Install gomplate with bootstrap first.
 
 Options:
   --check     Change nothing: show how the maps would differ.

@@ -38,6 +38,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-   $test := index . 1 }}
 {{-   if and (or (eq $condition $test) (strings.HasPrefix (print $test " &&") $condition)) (not (strings.Contains "||" $condition)) }}true{{ end }}
 {{- end }}
+{{- define "token" }}
+{{-   range . }}
+{{-     if has . "uses" }}{{ if strings.HasPrefix "actions/create-github-app-token@" .uses }}{{ coll.Omit "id" . | data.ToJSON }}{{ end }}{{ end }}
+{{-   end }}
+{{- end }}
 {{- $failures := regexp.Find `(?s)\n## When a Check Fails\n.*?\n## ` (file.Read "CONTRIBUTING.md") }}
 {{- test.Assert "CONTRIBUTING.md has no section When a Check Fails, followed by another section" (ne $failures "") }}
 {{- range $file := ds "workflows" }}
@@ -120,6 +125,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-   end }}
 {{- end }}
 {{- test.Assert "the job ISO of monados.yml does not attest the ISO it keeps: add a step with no if that uses actions/attest, whose subject-path names the .iso inside the path it uploads with no if, the attestation that release:publish verifies" (and (ne $kept "") (strings.HasPrefix (print $kept "/") $attested) (strings.HasSuffix ".iso" $attested) (not (strings.Contains ".." $attested))) }}
+{{- $release := ds "workflows" "monados-release.yml" }}
+{{- test.Assert "monados-release.yml starts on more than its schedule and a start by hand: drop the rest, since each run can publish a release that nobody can take back" (eq (coll.Sort (coll.Keys (index $release "on")) | data.ToJSON) `["schedule","workflow_dispatch"]`) }}
+{{- test.Assert "no workflow monados-release-token.yml takes the token of the release after a merge: add it back, or a permission that GitHub refuses shows only at the next release" (has (ds "workflows") "monados-release-token.yml") }}
+{{- $probe := ds "workflows" "monados-release-token.yml" }}
+{{- test.Assert "monados-release-token.yml does not run after each merge that changes monados-release.yml, and only then: make its on one push, with main alone in branches, and in paths .github/workflows/monados-release-token.yml, then .github/workflows/monados-release.yml" (eq (index $probe "on" | data.ToJSON) `{"push":{"branches":["main"],"paths":[".github/workflows/monados-release-token.yml",".github/workflows/monados-release.yml"]}}`) }}
+{{- test.Assert "monados-release-token.yml does more than take the token of the release: keep the jobs alert and take, and no other" (eq (coll.Sort (coll.Keys $probe.jobs) | data.ToJSON) `["alert","take"]`) }}
+{{- $take := $probe.jobs.take }}
+{{- $publish := $release.jobs.publish }}
+{{- test.Assert "the job take of monados-release-token.yml can be skipped or hide its red: give it environment, if, name, runs-on, steps and timeout-minutes, nothing else, and the if of the job choose of monados-release.yml" (and (eq (coll.Sort (coll.Keys $take) | data.ToJSON) `["environment","if","name","runs-on","steps","timeout-minutes"]`) (eq (conv.ToString $take.if) (conv.ToString (index $release.jobs.choose "if")))) }}
+{{- $wanted := tmpl.Exec "token" $publish.steps }}
+{{- test.Assert "the job take of monados-release-token.yml does not ask GitHub what the job publish of monados-release.yml asks: give it the environment of publish and one step, the one that creates its token, whole but for its id" (and (ne $wanted "") (eq (len $take.steps) 1) (eq (tmpl.Exec "token" $take.steps) $wanted) (eq (data.ToJSON $take.environment) (index $publish "environment" | data.ToJSON))) }}
 {{- $propose := (ds "workflows" "monados-benchmarks.yml").jobs.propose }}
 {{- test.Assert "the job propose of monados-benchmarks.yml reads needs in its own if: test the entry in the if of each of its steps, so that the job runs and monadOS Gate never sees it skipped" (not (strings.Contains "needs" (strings.ToLower (conv.ToString (index $propose "if"))))) }}
 {{- range $propose.steps }}

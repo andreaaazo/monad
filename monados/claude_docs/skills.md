@@ -103,12 +103,14 @@ of report. The skill names it and never starts it: the user does, in a new sessi
 
 | Skill | The user | CI | A deployment | The last one, with its date and the bar it changed |
 | --- | --- | --- | --- | --- |
-| `/consegna` | 3 | 0 | 0 | 2026-12-19, #121: its body did not close #102, the issue of the red CI it fixed, so the user closed it by hand; its Summary now ends with `Closes #<number>` |
+| `/consegna` | 3 | 1 | 0 | 2026-12-19, #98: its body wrote as done a permission of `monad-release` that its installation had not accepted, so the release went red two days later; a step of the user outside the repository is now done only with its proof. The same day, #121: its body did not close #102, the issue of the red CI it fixed; its Summary now ends with `Closes #<number>` |
 | every other skill | 0 | 0 | 0 | none |
 
 ## Open points
 
 - `/revisiona eval` has no case yet: `claude_docs/evals/README.md` says how to seed one.
+  The first case seeds a mark "(the user decided)" with no answer of the user behind it, a
+  fault that critics found twice, on 2026-12-18 and 2026-12-19.
 - On 2026-12-18 a new session, asked to fix the red CI of #79, named `/sre-indaga` with its
   argument, but ended the chain at `/implementa`, without `/revisiona` and `/consegna`,
   and diagnosed and weighed three fixes before the skill. A sharper line of "The skills"

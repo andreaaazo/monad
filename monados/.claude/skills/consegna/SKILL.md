@@ -80,7 +80,9 @@ to this:
     whether that test was seen to fail without the change or runs only in CI.
   - Reason: the problem and why this approach, from the report it comes from; then what
     it risks (its door, the deployments it reaches), the way back (a revert, the previous
-    release, or the plan of a one-way door), and what was not verified.
+    release, or the plan of a one-way door), and what was not verified. A step the user
+    did outside the repository is written as done only with its proof, a read or what the
+    user shows; otherwise it goes under what was not verified, with what will prove it.
 - If it takes more than one pull request, say in which order they go, and what to wait
   for between them.
 

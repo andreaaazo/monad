@@ -19,12 +19,12 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 ## The workflows
 
-- Six files in `../.github/workflows/`: CI (`ci.yml`), on every pull request into `main`
+- Seven files in `../.github/workflows/`: CI (`ci.yml`), on every pull request into `main`
   and after each merge; monadOS (`monados.yml`), which calls monadOS Benchmarks
-  (`monados-benchmarks.yml`), and monadOS Release (`monados-release.yml`), in
-  `claude_docs/topics/release.md`; Renovate (`renovate.yml`) and Settings
-  (`settings.yml`), in their parts. The map of all of them is in "How CI Works" of
-  `../CONTRIBUTING.md`, drawn from the workflows by `../tools/maps/`
+  (`monados-benchmarks.yml`), monadOS Release (`monados-release.yml`) and monadOS Release
+  Token (`monados-release-token.yml`), in `claude_docs/topics/release.md`; Renovate
+  (`renovate.yml`) and Settings (`settings.yml`), in their parts. The map of all of them is
+  in "How CI Works" of `../CONTRIBUTING.md`, drawn from the workflows by `../tools/maps/`
   (`claude_docs/topics/ci/checks.md`).
 - CI runs the four tasks of the root `task verify`, one job each: Checks (`task check`),
   Commits (`task lint:commits`), Lockfiles (`task lock:check`) and Test
@@ -51,8 +51,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - The rulesets name the gates, not each job: GitHub knows a required check by its name
   only, so a new job or a renamed one changes nothing on GitHub, only the `needs` of the
   gate, which `tools/maps` checks.
-- monadOS Release, Renovate and Settings have no gate: no ruleset requires them, so their
-  `alert` needs every other job.
+- monadOS Release, monadOS Release Token, Renovate and Settings have no gate: no ruleset
+  requires them, so their `alert` needs every other job.
 
 ## The setup of a job
 
@@ -69,9 +69,10 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   each Measure. `nix: false` on Commits, Compare and each `alert`, which need no Nix.
   `modules: false` on each `alert` (`claude_docs/topics/ci/alerts.md`) and on each job
   that writes or holds a key (below).
-- Four kinds of job run no setup: the gates, which run only `exit 1`; Renovate, which runs
-  its image; Choose of monadOS Release and Propose of the benchmarks, which run the `gh` of
-  the runner (see "Open points").
+- Five kinds of job run no setup: the gates, which run only `exit 1`; Take the token of
+  monadOS Release Token, which runs one action; Renovate, which runs its image; Choose of
+  monadOS Release and Propose of the benchmarks, which run the `gh` of the runner (see
+  "Open points").
 - What only one workflow does stays in that workflow, not in an action (the user
   decided): the setup is the one action, since every job needs it.
 - Every checkout passes `persist-credentials: false`, so no later step finds the token in
@@ -90,10 +91,10 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   mise installs its tools cold, about 70 seconds instead of 20. Rejected: a larger cache,
   which costs money for no reason.
 - A job that writes or holds a key reads no cache: `cache-mode: none` on the job or on its
-  whole workflow, so GitHub gives its token no access to the cache.
-  Without it, a tool planted in the cache by any job on `main` would run with the identity
-  that signs the ISO or with the key that moves `stable`. They are ISO, Propose, every
-  `alert`, and the whole of monadOS Release, Renovate and Settings; each installs its
+  whole workflow, so GitHub gives its token no access to the cache. Without it, a tool
+  planted in the cache by any job on `main` would run with the identity that signs the ISO
+  or with the key that moves `stable`. They are ISO, Propose, every `alert`, and the whole
+  of monadOS Release, monadOS Release Token, Renovate and Settings; each installs its
   tools cold, about 50 seconds more, none on the critical path. Rejected: an input of the
   setup that skips the restore, since the token keeps its access; a key for each job,
   since `main` still writes every key; no cache at all, 50 seconds more on every job of
@@ -117,6 +118,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 | Renovate | the token of `monad-deps`, workflows write among its permissions |
 | Compare (Settings) | the token of `monad-settings`, which only reads |
 | Publish (monadOS Release) | the token of `monad-release`: contents write, attestations read |
+| Take the token (monadOS Release Token) | the same, which the action revokes when the job ends |
 
 - Every workflow asks only to read at its top; a job asks what it writes. A job that
   writes uses the token of its own GitHub App, whose private key is a secret of an
@@ -134,12 +136,12 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   `sudo`, and a compromised action "would have access to all secrets"
   (`github-hosted-runners.md:80` and `secure-use.md:131-133` of `github/docs` at
   `c5b9dcb2f554`, read on 2026-12-16). So each job that writes or holds a key passes
-  `modules: false` to the setup: beside its key run only mise, the
-  `task`, `gh` and `jq` of the root, and, for Publish and ISO, Nix. They need no more:
-  `../scripts/settings` resolves only that `gh` and `jq`, `release:publish` builds its own
-  `gh` with Nix, and `test:iso` and `release:build` need only Nix and git. Renovate and
-  Propose run no setup: the code of others beside their keys is the job itself, the image
-  of Renovate and `create-pull-request`.
+  `modules: false` to the setup: beside its key run only mise, the `task`, `gh` and `jq`
+  of the root, and, for Publish and ISO, Nix. They need no more: `../scripts/settings`
+  resolves only that `gh` and `jq`, `release:publish` builds its own `gh` with Nix, and
+  `test:iso` and `release:build` need only Nix and git. Renovate, Propose and Take the
+  token run no setup: the code of others beside their keys is the job itself, the image of
+  Renovate and `create-pull-request`.
 - Publish runs the setup action of the commit it publishes, so a change to the setup
   reaches Publish only with the first release of a commit that holds it.
 - Every action is pinned by its full commit, which GitHub enforces and Renovate moves
@@ -193,7 +195,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   the permissions, shell, concurrency, names, timeouts and runners above; the `needs` of
   each gate and `alert`; an `alert` in each workflow that runs on `main` or on a schedule;
   `cache-mode: none` and `modules: false` on each job that writes or holds a key; the
-  attestation of the job ISO (`claude_docs/topics/release.md`); the guards of Propose
+  attestation of the job ISO, what starts monadOS Release, and the workflow that takes its
+  token (`claude_docs/topics/release.md`); the guards of Propose
   (`claude_docs/code/benchmarks.md`); the concurrency of the `alert` of `ci.yml`; a row
   for each job.
 - A job writes or holds a key when it has an environment, a permission `write`, or a
