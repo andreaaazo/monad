@@ -95,6 +95,12 @@ DESKTOP = {
         "0",
     ),
 }
+DRIVER = {
+    "abm-level-of-amdgpu": (
+        f"{ROOT} modprobe amdgpu; cat /sys/module/amdgpu/parameters/abmlevel",
+        "0",
+    ),
+}
 
 
 def read(machine: QemuMachine, name: str, command: str) -> str:
@@ -173,7 +179,7 @@ def main(
         log_in(machine, person)
         wrong = compare(machine, PROTECTED | RUNNING | home)
         wrong += open_desktop(machine, person)
-        wrong += compare(machine, marks)
+        wrong += compare(machine, DRIVER | marks)
         identity = read(machine, "machine-id", "cat /etc/machine-id")
 
         machine.send_console(f"{ROOT} systemctl reboot\n")

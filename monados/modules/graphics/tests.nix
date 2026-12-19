@@ -106,6 +106,85 @@ in
     expected = false;
   };
 
+  testStartsTheDriverOfAmdCardsWithAbmOffOnEveryMachine = {
+    expr =
+      lib.mapCartesianProduct
+        (
+          {
+            battery,
+            cards,
+            vendor_name,
+            virtualisation,
+          }:
+          lib.filter (lib.hasPrefix "amdgpu.abmlevel")
+            (machine {
+              cpus = [
+                {
+                  inherit vendor_name;
+                  features = [
+                    "aes"
+                    "cppc"
+                  ];
+                }
+              ];
+              hardware.graphics_card = cards;
+              host = workstation { inherit battery; };
+              inherit virtualisation;
+            }).config.boot.kernelParams
+        )
+        {
+          battery = [
+            true
+            false
+          ];
+          cards = [
+            [ amd ]
+            [ intel ]
+            [
+              amd
+              recentNvidia
+            ]
+            [
+              amd
+              oldNvidia
+            ]
+          ];
+          vendor_name = [
+            "AuthenticAMD"
+            "GenuineIntel"
+          ];
+          virtualisation = [
+            "none"
+            "kvm"
+          ];
+        };
+    expected = lib.replicate 32 [ "amdgpu.abmlevel=0" ];
+  };
+
+  testStartsTheDriverOfAmdCardsWithAbmOffOnAMachineLikeVader = {
+    expr =
+      lib.filter (lib.hasPrefix "amdgpu.abmlevel")
+        (machine {
+          cpus = [
+            {
+              vendor_name = "AuthenticAMD";
+              features = [
+                "aes"
+                "hypervisor"
+              ];
+            }
+          ];
+          hardware = {
+            graphics_card = [ (card "1234" "1111") ];
+            monitor = [ { detail.width_millimetres = 600; } ];
+            system.form_factor = "desktop";
+          };
+          host = workstation { hibernation = true; };
+          virtualisation = "kvm";
+        }).config.boot.kernelParams;
+    expected = [ "amdgpu.abmlevel=0" ];
+  };
+
   testNeedsACard = {
     expr = evaluate (withCards [ ]);
     expectedError.msg = "monad.graphics chooses the drivers from the facter report";

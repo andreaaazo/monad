@@ -126,7 +126,9 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
 
 ## Phase 4: decide
 
-- Write the non-goals first: what this design leaves out on purpose, and why.
+- Write the non-goals first: what this design leaves out on purpose, and why. A non-goal
+  that gives less than the request asked is a question to the user, never only a line of
+  the report.
 - Weigh the options on the design characteristics, with weights you state once at the
   top of the report. Choose one for each choice.
 - Then argue against it: write the strongest case for the runner-up, and what would
@@ -159,9 +161,15 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
   argued in the report.
 - Cut the plan into increments: each one a pull request that is green and reverted
   alone, in the order they ship, so that `/implementa` takes one at a time.
-- Argue each choice as "An argued choice" of `claude_docs/README.md` says.
+- Argue each choice as "An argued choice" of `claude_docs/README.md` says. Before the
+  Risks of a choice, search the docs and the ADRs of the area for each file and each limit
+  it writes: each other writer, and each part that shares that limit, is a row of its
+  Risks.
 - Give its tests: the level of each, and what runs on the machine of the user (the fast
-  checks and the unit tests of "Commands" of `CLAUDE.md`) and what only in CI.
+  checks and the unit tests of "Commands" of `CLAUDE.md`) and what only in CI. For each
+  value the design writes, name the test that fails when it is changed, deleted, or put
+  under one more condition: each fact of the host and of the report that a slice reads, and
+  its opposite. Try it in a scratch copy; a value that no test holds is said in the Goals.
 
 ## Report
 

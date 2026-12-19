@@ -5,6 +5,7 @@
 {
   imports = [
     ./acceleration.nix
+    ./amd.nix
     ./initrd.nix
     ./nvidia.nix
     ./options.nix
