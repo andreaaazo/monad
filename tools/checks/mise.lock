@@ -78,7 +78,7 @@ uv = { path = ".mise/locks/pypi-reuse/6.3.0", digest = "sha256:f4dfa9a56091b9693
 version = "1.38.0"
 backend = "pypi:yamllint"
 specifiers = ["1.38.0"]
-uv = { path = ".mise/locks/pypi-yamllint/1.38.0", digest = "sha256:f8d060fbc39cbbe34a8363a287f5968ae0088b2ca1bc7f8632a823b53f384a62" }
+uv = { path = ".mise/locks/pypi-yamllint/1.38.0", digest = "sha256:f38ad3fe40b5f2d53be5c8aca23b0780d82b6cdb93efcf1f4de297196263048c" }
 
 [[tools."pypi:zizmor"]]
 version = "1.33.1"
@@ -146,12 +146,12 @@ url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/8560610
 provenance = "github-attestations"
 
 [[tools.uv]]
-version = "0.13.14"
+version = "0.13.15"
 backend = "aqua:astral-sh/uv"
-specifiers = ["0.13.14"]
+specifiers = ["0.13.15"]
 
 [tools.uv."platforms.linux-x64"]
-checksum = "sha256:7102a7a85acbd33cd847451ead0b1e955ce28029e17ddb6bcc2bbc35f8fa2595"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.14/uv-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/860951552"
+checksum = "sha256:0bfe1e1319fcf977189b2cae1e39de6525f9412714a580b5c6d209d03e7dceab"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.15/uv-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/869648597"
 provenance = "github-attestations"
