@@ -128,6 +128,17 @@ of `scripts/release/` does: `claude_docs/code/scripts.md`; the benchmarks:
   that holds its ISO. A commit that is red, still runs or was not tested does not keep
   back the one before. When `stable` is already there, Publish is skipped and nothing
   fails; when no commit is green, Choose fails.
+- monadOS Release Token (`../.github/workflows/monados-release-token.yml`) takes the token
+  of `monad-release` after each merge into `main` that changes `monados-release.yml` or
+  itself, and publishes nothing: its one step is the one of Publish, word for word but for
+  its `id`, and the action revokes the token when the job ends. A workflow of its own, so
+  that no merge can ever start a release (ADR 0018, the user decided). A permission that
+  the installation does not grant, or a new version of the action that breaks, turns it red
+  within minutes, and its `alert` opens an issue, not at the next release as on 2026-12-19.
+  Once the cause is gone, "Re-run failed jobs" proves it, for 30 days. `tools/maps`
+  compares whole its trigger, its jobs, the keys of its job, its step and its environment
+  with what they must be, and fails when `monados-release.yml` starts on anything but its
+  schedule or by hand.
 - A merge during a release changes nothing: the commit is already chosen. One release at
   a time, by the concurrency group of the workflow.
 - Publish checks out the chosen commit, takes the ISO from the run that tested it, and
@@ -180,8 +191,10 @@ of `scripts/release/` does: `claude_docs/code/scripts.md`; the benchmarks:
   a `develop` branch, or channels such as `rc` and `edge`, one more step without one more
   test; the merge queue of GitHub, for organizations only.
 - Publish acts as `monad-release`, a GitHub App that writes contents and reads
-  attestations, and nothing else: its token asks both, so the App must hold both. The
-  token of the workflow is not used: any workflow can ask for it, on any branch.
+  attestations, and nothing else: its token asks both, so its installation must hold both,
+  or GitHub refuses the token and Publish fails before it publishes
+  (`claude_docs/topics/ci/github.md`, "The GitHub Apps and their keys"). The token of the
+  workflow is not used: any workflow can ask for it, on any branch.
 - Two rulesets guard `stable`:
   - `stable-branch-release` forbids everybody to create or update it, but `monad-release`,
     "Exempt" in its bypass list;
@@ -198,10 +211,13 @@ of `scripts/release/` does: `claude_docs/code/scripts.md`; the benchmarks:
   named `Gate` in a workflow of any branch reports it. So they hold only while no key that
   can move `stable` can also add a workflow, and `monad-release` gets no Workflows write
   until a design binds the gates to a source that a workflow on a side branch cannot
-  produce. They also trust every change that reaches `main`: `monad-deps` writes workflows
-  and merges its own pull requests without a review (the user decided), and on a pull
-  request GitHub runs its own workflow files; `side-branches` keeps every other key off
-  the branch of such a pull request (`claude_docs/topics/ci/github.md`).
+  produce (the user decided). It does not need it to move `stable`: on 2026-12-19 its
+  token, which asked contents write and attestations read only, moved it from `7e15659` to
+  `d3c1e81`, past six changed workflow files (run 50422299203). They also trust every
+  change that reaches `main`: `monad-deps` writes workflows and merges its own pull
+  requests without a review (the user decided), and on a pull request GitHub runs its own
+  workflow files; `side-branches` keeps every other key off the branch of such a pull
+  request (`claude_docs/topics/ci/github.md`).
 - The rules of `main` cannot be copied: the merge is a squash, so a pull request would put
   on `stable` a commit that nobody tested. The owner can still change the rules
   themselves; GitHub has no way to forbid that on a personal repository.
@@ -228,27 +244,26 @@ of `scripts/release/` does: `claude_docs/code/scripts.md`; the benchmarks:
 
 ## Open points
 
-- Not yet tried: the check of the attestation and of a release already published by
-  `release:publish`, and the notes of `../.github/release.yml`, which only a run of
-  monadOS Release shows; the next is due on Sunday 2026-12-20 at 20:17 Europe/Zurich, on
-  a commit green after the attestation reached `main` (`9bd1732` or later). No test fails
-  when a check is taken out of `release:publish`: a test of a Bash script with a stub
-  `gh` would be a new level of test, a decision with its ADR (principle 13,
-  `claude_docs/code/tests.md`).
-- Not verified: whether GitHub lets `monad-release`, which has no Workflows permission,
-  move `stable` past a change to a workflow. "Update a reference" takes either Contents
-  write, or Contents and Workflows write, and does not say when (`git.json` of
-  `github/docs` at `59e1cdd2c227`, read on 2026-12-16). `stable` is at `7e15659`, and every
-  green commit since is past changes to workflows (#80, #98), so the run of 2026-12-20
-  tries the move. The owner can probe it first, with a fine-grained token of one day for
-  this repository with Contents write only, by fast-forwarding a branch past a change to a
-  workflow; without the probe, that run is the trial. Accepted: this point goes. Refused:
-  `monad-release` still gets no Workflows write, a design by `/progetta` at the full level
-  comes first (the user decided), and until it is in place each release after a change to a
-  workflow is published, stops before `stable`, and its `alert` opens an issue. The
-  candidates named, not weighed: a rule "Require deployments to succeed" on `stable`; a
-  GitHub App that only writes checks, as the source of `monadOS Gate`; a check on each
-  machine, before `nh os switch`, that `stable` is the commit of an attested release.
+- Not yet tried: the check of a release already published by `release:publish`
+  (`gh release verify-asset`), which runs only when a release stopped before `stable`
+  moved. The check of the attestation and the notes of `../.github/release.yml` ran on
+  2026-12-19 (run 50422299203). No test fails when a check is taken out of
+  `release:publish`: a test of a Bash script with a stub `gh` would be a new level of
+  test, a decision with its ADR (principle 13, `claude_docs/code/tests.md`).
+- A key of `monad-release` renewed, or a permission taken away from its installation,
+  changes no file, so monadOS Release Token does not run: the next release shows it, or
+  "Re-run all jobs" on its last run, within 30 days.
+- Not tried: the move of `stable` to a commit whose workflows `main` has changed since. On
+  2026-12-19 those of `d3c1e81` were still the ones of `main`, and for the OAuth scope
+  `workflow` GitHub lets a file pass only "if the same file (with both the same path and
+  contents) exists on another branch" (`scopes-for-oauth-apps.md:77` of `github/docs` at
+  `92b5c4d58ad6`); that an App follows the same rule is inferred. If GitHub refuses, the
+  release is published, stops before `stable`, and its `alert` opens an issue; then
+  `monad-release` still gets no Workflows write, and a design by `/progetta` at the full
+  level comes first (the user decided). The candidates named, not weighed: a rule "Require
+  deployments to succeed" on `stable`; a GitHub App that only writes checks, as the source
+  of `monadOS Gate`; a check on each machine, before `nh os switch`, that `stable` is the
+  commit of an attested release.
 - The ISO grows towards 2 GiB: 80 MiB left on 2026-12-17. The next step is to measure in
   CI the filter `-Xbcj x86` of xz, which keeps one offline ISO; only if that is not
   enough, the ISO in two files of the release.

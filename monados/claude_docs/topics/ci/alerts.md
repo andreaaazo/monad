@@ -11,9 +11,9 @@ How a red workflow reaches the owner. A part of `claude_docs/topics/ci.md`.
 ## The job alert
 
 - Every workflow that runs on `main` or on a schedule ends with a job `alert`: after the
-  gate in `ci.yml` and `monados.yml`, after every other job in monadOS Release, Renovate
-  and Settings. It runs when a job it needs failed and the run was not cancelled; in CI
-  only on a push to `main` or on a pull request whose author is a bot
+  gate in `ci.yml` and `monados.yml`, after every other job in monadOS Release, monadOS
+  Release Token, Renovate and Settings. It runs when a job it needs failed and the run was
+  not cancelled; in CI only on a push to `main` or on a pull request whose author is a bot
   (`user.type == 'Bot'`). A person sees the red of their own pull request.
 - Why: GitHub notifies only who started a run, or who created a schedule or last changed
   or enabled it, as that user's settings ask (`notifications-for-workflow-runs.md` of
@@ -43,7 +43,9 @@ How a red workflow reaches the owner. A part of `claude_docs/topics/ci.md`.
 - The setup runs with `modules: false` and `nix: false`, so a tool of a module that cannot
   be installed, the red it may report, does not stop it too.
 - Seen on GitHub: issue #102, "CI is red on pull request #79", opened on 2026-12-17 by the
-  `alert` of CI on the pull request of `monad-deps`, with 3 comments by 2026-12-18.
+  `alert` of CI on the pull request of `monad-deps`, with 3 comments by 2026-12-18; #124,
+  "monadOS Release is red on main", 14 seconds after its job failed, and #125, "monadOS is
+  red on main", both on 2026-12-19.
 
 ## The token
 
@@ -86,8 +88,8 @@ How a red workflow reaches the owner. A part of `claude_docs/topics/ci.md`.
 
 ## Open points
 
-- Not yet seen on GitHub: an `alert` of monadOS, monadOS Release, Renovate or Settings,
-  nor two red pushes in a row on the group of the `alert` of CI.
+- Not yet seen on GitHub: an `alert` of Renovate, Settings or monadOS Release Token, nor
+  two red pushes in a row on the group of the `alert` of CI.
 - The link of each issue to the table of failures has no check: the anchor
   `#when-a-check-fails` of `../scripts/ci/alert`, changed or dropped, breaks it in
   silence; a renamed heading fails `tools/maps`, whose rule of the rows reads it.

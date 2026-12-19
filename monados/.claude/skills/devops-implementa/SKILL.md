@@ -100,6 +100,8 @@ The practice of the industry for a pipeline that lasts:
   invariant it guards (drop a job from a gate, float a version, remove a permission),
   run the check there, and see it fail with a message that says what to fix. Then it
   passes in the working tree.
+- A check of a configuration compares the whole of what it guards (a trigger, a job) with
+  what it must be, never looks for one part of it: what is added beside that part passes.
 - For each setting left to the user: a read of the forge or of the registry, never a
   write, that shows it is applied, and the output it must give; when no read exists, what
   the user shows.

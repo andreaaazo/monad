@@ -125,6 +125,18 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
 - Four Apps, one for each job that writes (the user decided): `monad-deps` for Renovate,
   `monad-bench` for the results of the benchmarks, `monad-release` for the release,
   `monad-settings` for Settings. Their permissions are on the page of each App, in no file.
+- A permission added to an App waits for its owner to accept it on the installation:
+  "Updated permissions won't take effect on an installation … until the new permissions are
+  approved" (`modifying-a-github-app-registration.md:80` of `github/docs` at
+  `92b5c4d58ad6`, read on 2026-12-19). Until then GitHub answers 422, "The permissions
+  requested are not granted to this installation", to a token that asks it, as it did to
+  `monad-release` on 2026-12-19, whose request was still waiting. So the proof is the page
+  of the installation (Settings, Applications, Installed GitHub Apps, Configure), never
+  the page of the App. The login of the owner reads neither through the API (404, 403 and
+  401, tried on 2026-12-19): `GET /repos/{owner}/{repo}/installation` shows them only to a
+  JWT signed with the key of the App (`apps.json` at the same commit). The same page says
+  that GitHub sends the request by email; the owner did not see one. For `monad-release`,
+  monadOS Release Token shows it at the merge (`claude_docs/topics/release.md`).
 - The private key of each is a secret of an environment named after it:
   `RENOVATE_APP_PRIVATE_KEY` in `monad-deps`, `BENCHMARK_APP_PRIVATE_KEY` in
   `monad-bench`, `RELEASE_APP_PRIVATE_KEY` in `monad-release`, `SETTINGS_APP_PRIVATE_KEY`

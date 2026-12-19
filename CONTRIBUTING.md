@@ -174,6 +174,10 @@ A change reaches the machines in three steps, each a workflow:
    that run also publishes a commit that turned green since Sunday evening, and does
    nothing when `stable` is already on the last green commit.
 
+A merge that changes the workflow of monadOS Release starts **monadOS Release Token**: it
+takes the token of the release and publishes nothing, so a permission that GitHub does not
+grant to `monad-release` shows at once, not at the next release.
+
 A monadOS that started always ends. Of the merges that come meanwhile only the last one
 waits for its turn: the changes of the others are in it. So many merges in a row still
 leave a green commit.
@@ -233,6 +237,13 @@ flowchart TD
     end
     monados_benchmarks_measure --> monados_benchmarks_propose
 
+    subgraph monados_release_token ["monadOS Release Token: after a merge that changes .github/workflows/monados-release-token.yml or .github/workflows/monados-release.yml"]
+        monados_release_token_alert["Alert"]
+        monados_release_token_take["Take the token of monad-release"]
+    end
+    monados_release_token_take --> monados_release_token_alert
+    main --> monados_release_token_take
+
     subgraph monados_release ["monadOS Release: Sunday 20:17, Monday 08:17, by hand"]
         monados_release_alert["Alert"]
         monados_release_choose["Choose the last green commit"]
@@ -283,6 +294,7 @@ flowchart TD
     monados_gate -->|"the last green commit"| monados_release_choose
     monados_benchmarks_propose -->|"new result"| pr
     ci_alert -->|"when the gate is red"| red[("Issue with the label red")]
+    monados_release_token_alert -->|"when it fails"| red
     monados_release_alert -->|"when it fails"| red
     monados_alert -->|"when the gate is red"| red
     renovate_alert -->|"when it fails"| red
@@ -328,7 +340,8 @@ has its row, or `task check` fails:
 | Benchmark (network) / Measure, in the monadOS workflow | `task bench:network` in `monados/` | the message names the setting of `monados/modules/network/` that lost its effect. It needs KVM and runs on `main` after the merge, so the fix is a new pull request |
 | Benchmark (…) / Propose the result, in the monadOS workflow | not on the PC: the log of the run | with `continue-on-error`, it should leave monadOS green, which no run has shown yet: the result is only missing from the page of the benchmark. A warning that the pull request is still open: press "Update branch" on it, or wait for the next result |
 | Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in both CI and monadOS: find the red one, press "Re-run failed jobs" or fix it in a new pull request, then start monadOS Release by hand |
-| Publish the ISO and move stable, in the monadOS Release workflow | not on the PC: the log of the run | the message names what failed: the checksum, the attestation of the ISO, the immutable releases, a tag with no release, a release already published where `gh release verify-asset` does not find this ISO, or the move of `stable`. The tag and `verify-asset` fail the same way when GitHub does not answer: start monadOS Release again before you delete anything, since the tag of a deleted release can never be used again. A tag is deleted only with the ruleset `all-tags` set to Disabled, and to Active again after. Once the cause is gone, start it by hand: a release already published with this ISO is kept, and `stable` moves |
+| Publish the ISO and move stable, in the monadOS Release workflow | not on the PC: the log of the run | the message names what failed: the checksum, the attestation of the ISO, the immutable releases, a tag with no release, a release already published where `gh release verify-asset` does not find this ISO, or the move of `stable`. When GitHub refuses the token of `monad-release`, a permission the workflow asks waits on its installation: accept it there, then start it by hand. The tag and `verify-asset` fail the same way when GitHub does not answer: start monadOS Release again before you delete anything, since the tag of a deleted release can never be used again. A tag is deleted only with the ruleset `all-tags` set to Disabled, and to Active again after. Once the cause is gone, start it by hand: a release already published with this ISO is kept, and `stable` moves |
+| Take the token of monad-release, in the monadOS Release Token workflow | not on the PC: the log of the run | the log names the cause. When GitHub does not grant a permission that `.github/workflows/monados-release.yml` asks, accept it on the installation of `monad-release`, in the settings of your account, under Applications, Installed GitHub Apps; when no request waits there, add it first on the page of the App, under Permissions & events. When GitHub refuses the key, only the owner can renew it, in the environment `monad-release`. Then press "Re-run failed jobs". When a new version of the action fails, the fix is a new pull request |
 | Compare, in the Settings workflow | `task settings:check`, logged in as the owner: it compares what Settings compares, and what the token of `monad-settings` cannot see | the diff names the setting that changed on GitHub. Changed on purpose: `task settings`, then commit `.github/settings.json`. Otherwise undo it on GitHub. A message that says "the token sees": `monad-settings` can write, so take that permission away on the page of the App. One that says "GitHub did not return": the App cannot read that setting; give it the permission that reads it, never one that writes, and if only a write shows it, it joins what `--read-only` of `scripts/settings` leaves out |
 | Renovate, in the Renovate workflow | not on the PC: the log of the run | the log names the cause. When GitHub refuses the token of `monad-deps`, its key or its installation changed on GitHub, and only the owner can renew them. While it stays red, its issue gets a comment at every run, each hour |
 
