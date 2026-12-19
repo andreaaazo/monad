@@ -103,7 +103,7 @@ of report. The skill names it and never starts it: the user does, in a new sessi
 
 | Skill | The user | CI | A deployment | The last one, with its date and the bar it changed |
 | --- | --- | --- | --- | --- |
-| `/consegna` | 2 | 0 | 0 | 2026-12-18, #108: its report answered the user in English, though its bar asks for the language of the user, as `CLAUDE.md` says; `CLAUDE.md` now says "Answer the user in Italian" |
+| `/consegna` | 3 | 0 | 0 | 2026-12-19, #121: its body did not close #102, the issue of the red CI it fixed, so the user closed it by hand; its Summary now ends with `Closes #<number>` |
 | every other skill | 0 | 0 | 0 | none |
 
 ## Open points

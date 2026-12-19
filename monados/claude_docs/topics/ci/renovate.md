@@ -89,10 +89,10 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
 - The group of the tools, #79, is red since 2026-12-17 in Checks, at `monados:go:check`:
   golangci-lint 2.16.0 brings gosec v2.30.0, which reads a named constant as a mode and
   finds `publicFolder`, 0o755, in `keepLog` of the installer (G301). One red update holds
-  back every tool of the group. Its alert is issue #102. The fix writes that log at the
-  root of the persistence slice and creates no folder (the user decided, ADR 0011). It
-  passes golangci-lint 2.15.0 and 2.16.0, so it goes to `main` first, and Renovate
-  rebases #79. #79 green after the rebase shows the rest: its run stopped at
-  `monados:go:check`, so `monados:docs:check` and `monados:flake:check` have not run with
-  its tools. The Go 1.27.5 it brings has built the YAML formatter and passed its
-  `go:check` there (run 50401390108).
+  back every tool of the group. The fix writes that log at the root of the persistence
+  slice and creates no folder (the user decided, ADR 0011). It passes golangci-lint 2.15.0
+  and 2.16.0, so it went to `main` first, in #121 on 2026-12-19, with the alert, issue
+  #102, closed by hand. Renovate rebases #79 at its next run. #79 green after the rebase
+  shows the rest: its run stopped at `monados:go:check`, so `monados:docs:check` and
+  `monados:flake:check` have not run with its tools. The Go 1.27.5 it brings has built the
+  YAML formatter and passed its `go:check` there (run 50401390108).
