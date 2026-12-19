@@ -10,7 +10,7 @@ lockfile_platforms = ["linux-x64"]
 locked = true
 
 [tools]
-go = "1.27.4"
+go = "1.27.5"
 
 [env]
 GOTOOLCHAIN = "local"
