@@ -56,9 +56,11 @@ project.
   another section already says.
 - No story of how it was found and no option not taken: they stay in the report or the
   ADR of the change. A claim names its source in a few words, never the trial behind it.
-- Budgets: a commit header, 72 characters; the body of a pull request, 200 words, 300 for
-  a one-way door; a bullet, three lines; a table cell, 25 words. Past one, cut: never
-  split to fit.
+- Budgets: a commit header, 72 characters; a pull request body, 200 words, 300 for a
+  one-way door; a bullet, 40; a table cell, 25; docs, ADRs and reports, by "Limits" of
+  `claude_docs/README.md`.
+- Past a budget, cut. When what the reader acts on still does not fit, ask the user for
+  a higher one for that text: never drop it, never split to fit.
 
 ## Commands
 
