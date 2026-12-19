@@ -79,6 +79,8 @@ new section takes its row here.
 - A claim that nothing does something (creates a folder, sets a mode, retries) is read in
   each program that acts there, down to the one that runs it, never only in the code that
   calls it.
+- A change that adds an effect to a setting writes it in the description of that setting,
+  from which its docs are generated: a person reads there what turning it on does.
 
 ## State and data
 
@@ -167,6 +169,12 @@ from one release to the next.
 - A test that evaluates a configuration sees only the conditions its fixture meets: it
   runs on each value of the settings that gate what it checks, or names the ones it does
   not see.
+- A test of what a machine gets runs on the kind of machine it is for, a real one when it
+  is for real hardware, and on each form of the opposite of each fact the code reads: "not
+  only recent cards" is both no such card and an old one.
+- A rule the change sets for later work, such as how a fixture is built, is written into
+  the open points that send each later increment it binds: that increment follows them,
+  not the rule.
 - A fixture never gives the value that the fault would give: a test that compares results
   cannot tell them apart, so it asks who set the value, or uses another one.
 - A check that is moved or removed keeps what it proved before, or the change says what

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0010. The backlight of AMD panels keeps its colours in every profile: TLP does not turn ABM on
 
-- Status: Accepted
+- Status: Superseded by 0015
 - Date: 2026-12-18
 - Area: `modules/power`
 - Decided by: user

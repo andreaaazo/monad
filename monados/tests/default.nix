@@ -17,6 +17,7 @@ let
       cpus ? [ { features = [ "aes" ]; } ],
       memoryBytes ? 1073741824,
       hardware ? { },
+      virtualisation ? null,
       settings ? { },
     }:
     nixosSystem {
@@ -27,30 +28,33 @@ let
           monad.host = {
             name = "example";
             facter = builtins.toFile "facter.json" (
-              builtins.toJSON {
-                version = 1;
-                system = "x86_64-linux";
-                hardware = {
-                  cpu = cpus;
-                  graphics_card = [
-                    {
-                      vendor.hex = "1002";
-                      device.value = 29631;
-                    }
-                  ];
-                  memory = [
-                    {
-                      resources = [
-                        {
-                          type = "phys_mem";
-                          range = memoryBytes;
-                        }
-                      ];
-                    }
-                  ];
+              builtins.toJSON (
+                {
+                  version = 1;
+                  system = "x86_64-linux";
+                  hardware = {
+                    cpu = cpus;
+                    graphics_card = [
+                      {
+                        vendor.hex = "1002";
+                        device.value = 29631;
+                      }
+                    ];
+                    memory = [
+                      {
+                        resources = [
+                          {
+                            type = "phys_mem";
+                            range = memoryBytes;
+                          }
+                        ];
+                      }
+                    ];
+                  }
+                  // hardware;
                 }
-                // hardware;
-              }
+                // lib.optionalAttrs (virtualisation != null) { inherit virtualisation; }
+              )
             );
           };
         }
@@ -90,6 +94,7 @@ in
   installer = import ../installer/program/tests.nix arguments;
   iso = import ../installer/iso/tests.nix arguments;
   keyboard = import ../modules/keyboard/tests.nix arguments;
+  machine = import ./machine.nix arguments;
   memory = import ../modules/memory/tests.nix arguments;
   network = import ../modules/network/tests.nix arguments;
   nix = import ../modules/nix/tests.nix arguments;
