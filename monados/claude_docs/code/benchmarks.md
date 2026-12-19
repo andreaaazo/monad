@@ -77,6 +77,11 @@ in `claude_docs/topics/release.md`.
   adds one line that calls its `main(driver, machines)`, so no Nix is written in the
   Python: what it needs, the versions and the settings, is in `/etc/benchmark.json` of
   each machine, from the evaluated configuration.
+- A rule of a `measures.py` that needs no machine, as the one that reads the kernel log
+  of the memory benchmark, has its unit tests beside it, in `test_measures.py`, run by
+  `test:unit` with its own line there (principle 4). The driver gives `history` through
+  `extraPythonPackages`; the test adds `benchmarks/` to its path, since `python -I` reads
+  no `PYTHONPATH`. Ruff takes the asserts of `unittest` there, as in `benchmarks/`.
 - `main` receives the driver and the machines, in two groups for the network: the driver
   of NixOS defines them as global names, which no linter can check in the file alone. A
   failure is a `raise AssertionError`, not an `assert`, which Ruff refuses.

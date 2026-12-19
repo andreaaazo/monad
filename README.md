@@ -109,6 +109,26 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > 3. Check that the ISO job of the monadOS workflow is green.
 > 4. Delete this note.
 
+> [!IMPORTANT]
+> **Priority: move the memory benchmark of monados to a timeout of the NixOS
+> test driver, then delete this note.**
+>
+> The NixOS test driver waits for the answer of each command with no timeout
+> on the host: the timeout of a command runs inside the virtual machine, so
+> when the kernel kills the shell of the driver there, the test waits for its
+> global timeout, 20 minutes, and says only `timeout reached`.
+> `monados/modules/memory/benchmark/measures.py` sets a timeout of 5 minutes on
+> the socket of that shell, so a command with no answer fails after 5 minutes,
+> and its trace names the line of the script that sent it. The report is
+> [NixOS/nixpkgs#604564](https://github.com/NixOS/nixpkgs/issues/604564).
+> Check it until a fix is merged, then:
+>
+> 1. Wait for the lock file maintenance pull request to bring the fix to
+>    `monados/flake.lock`, or run `task update -- nixpkgs` in `monados/`.
+> 2. Remove `bound_the_shell` and `SHELL_TIMEOUT` from `measures.py`.
+> 3. Check that the Benchmark (memory) job of the monadOS workflow is green.
+> 4. Delete this note.
+
 <h1 align="center">
    <img src="https://github.com/andreaaazo/monad/blob/main/assets/logo/lockup-horizontal/png/monad_lockup-h_full-colour_on-paper_4096.png" width="200px">
    <br>

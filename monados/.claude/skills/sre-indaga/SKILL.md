@@ -128,6 +128,8 @@ release and of what rolls it back, at the version the project pins.
 - Its door, by `.claude/skills/revisiona/checklist.md`.
 - The regression test: its level, what it asserts, and its proof: red on the bad commit
   and green with the fix, in a scratch copy, when the unit tests run it.
+- The fix is replayed on the evidence of the failing run, step by step: say whether that
+  run would have ended green, or only failed in another way.
 - Argue the fix as "An argued choice" of `claude_docs/README.md` says.
 - A fault that passed a skill, at every severity: that skill and its proposal, by "The
   proposal" of `claude_docs/skills/learning.md`. A fault of CI or of a deployment: once
