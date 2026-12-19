@@ -31,8 +31,12 @@ How a red workflow reaches the owner. A part of `claude_docs/topics/ci.md`.
 - The job runs `../scripts/ci/alert`: one issue with the label `red` for each workflow and
   branch or pull request, titled `<workflow> is red on <place>`, opened at the first red
   and commented at each one after, while it is open. The issue links to "When a Check
-  Fails" of `../CONTRIBUTING.md`, which has a row for each job. The owner closes it once
-  the workflow is green; nothing closes it by itself.
+  Fails" of `../CONTRIBUTING.md`, which has a row for each job.
+- The pull request of the fix closes it, with `Closes #<number>` in its body (the user
+  decided): GitHub closes a linked issue when the pull request is merged into the default
+  branch (`linking-a-pull-request-to-an-issue.md` of `github/docs` at `ec65af578012`, read
+  on 2026-12-19). With no such line the owner closes it, since the script never does. A
+  red after that opens a new issue, because the script looks only among the open ones.
 - The script uses the `gh` pinned in the root `mise.toml`, so Renovate relocks the root
   too (`claude_docs/topics/ci/renovate.md`). The label `red` must exist on GitHub, or the
   job fails and says so; `../.github/settings.json` records it.

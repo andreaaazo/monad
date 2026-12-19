@@ -73,7 +73,9 @@ to this:
 - The body of the pull request fills that template, in a file outside the repo, since it
   lives on the forge: under its headings, or these when it has none, and nothing else:
   - Summary: what changes and why, in two lines; a one-way door is said in its first
-    line.
+    line. A change that fixes what an open issue reports, such as the alert of a red run,
+    ends the Summary with `Closes #<number>`, found among the open issues of the forge, so
+    that the merge closes it.
   - Changes: the main changes, each with the test that covers it and its level, and
     whether that test was seen to fail without the change or runs only in CI.
   - Reason: the problem and why this approach, from the report it comes from; then what
