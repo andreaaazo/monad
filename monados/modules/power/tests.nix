@@ -110,6 +110,16 @@ let
     form_factor = "laptop";
   };
 
+  anOldIntelLaptop = real {
+    host = workstation { battery = true; };
+    cpu = {
+      features = [ "aes" ];
+      vendor_name = "GenuineIntel";
+    };
+    cards = [ haswell ];
+    form_factor = "laptop";
+  };
+
   aLaptopWithAmd = real {
     host = workstation (fast // { battery = true; });
     cpu = zen;
@@ -221,6 +231,7 @@ let
   };
 
   intel = card "8086" "a7a0";
+  haswell = card "8086" "0416";
   amd = card "1002" "73bf";
   emulated = card "1234" "1111";
   nvidia = card "10de" "1e02";
@@ -230,6 +241,8 @@ let
     CPU_BOOST_ON_SAV = 0;
     CPU_ENERGY_PERF_POLICY_ON_AC = "performance";
     CPU_ENERGY_PERF_POLICY_ON_SAV = "power";
+    CPU_MIN_PERF_ON_AC = 100;
+    CPU_MIN_PERF_ON_SAV = 0;
     INTEL_GPU_POWER_PROFILE_ON_AC = "base";
     INTEL_GPU_POWER_PROFILE_ON_SAV = "power_saving";
     PLATFORM_PROFILE_ON_AC = "performance";
@@ -271,6 +284,11 @@ in
 {
   testHoldsALaptop = {
     expr = aLaptop;
+    expected = holds laptop;
+  };
+
+  testHoldsAnOldIntelLaptop = {
+    expr = anOldIntelLaptop;
     expected = holds laptop;
   };
 

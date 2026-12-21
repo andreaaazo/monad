@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Power
 
-- Budget: 1150 words (the user decided, 2026-12-20)
+- Budget: 1250 words (the user decided, 2026-12-21)
 
 ## Files
 
@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema |
 | `profiles.nix` | TLP, with the two profiles |
-| `tests.nix` | TLP on, `tlp-pd` off, its settings and the registers closed, on seven machines (ADR 0032); each key known to TLP |
+| `tests.nix` | TLP on, `tlp-pd` off, its settings and the registers closed, on eight machines (ADR 0032); each key known to TLP |
 | `vm-test/` | `test:slice`: the profile follows a test charger |
 
 ## How it works
@@ -26,6 +26,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   | --- | --- | --- |
   | preference of the CPU (EPP, or EPB on an older Intel) | `performance` | `power` |
   | turbo | on | off |
+  | floor of an Intel CPU, % of its top turbo | 100 | 0 |
   | fans and power limits of the firmware | `performance` | `balanced` |
   | power profile of an Intel card on `xe` | `base` | `power_saving` |
   | performance level of an AMD card on `amdgpu` | `auto` | `low` |
@@ -43,7 +44,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   charger; 0 without one (`tlp-func-base.in`).
 - The firmware gets `balanced` on battery, not `low-power`, which some laptops lack and TLP
   1.10 skips in silence (`asus-wmi.c`, `dell-pc.c`).
-- The governor is not set (the user decided): the kernel picks one for each driver.
+- TLP writes the floor only where `intel_pstate` runs; the kernel raises 0 to the CPU's
+  lowest (`intel_pstate.c`). `sudo tlp balanced` writes no key here: the floor stays.
+- Not measured: the speed the floor keeps on mains (ADR 0013). `nvidia-powerd`'s cap wins
+  over it (`intel_pstate.c`, ADR 0006): where Dynamic Boost acts, a game at 100 and at 0; if 0
+  is faster, the floor goes.
+- The governor is not set: the kernel picks one for each driver.
 - The cards join the two profiles with TLP's values (the user decided, ADR 0005), where
   their file exists (`45-tlp-func-gpu`); on mains the kernel's, so a card goes back after
   `power-saver`. TLP overwrites a `manual` level of CoreCtrl or LACT.
@@ -85,24 +91,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- Decided and not in the code yet, by the increments of
-  `claude_docs/reports/designs/2026-12-19-the-two-tlp-profiles-at-their-extremes-2.md`; until
-  they ship, the line on the governor holds:
-  - the processor at its maximum on mains, increments 3 and 7 (ADR 0013);
+- Decided, not in the code yet
+  (`claude_docs/reports/designs/2026-12-19-the-two-tlp-profiles-at-their-extremes-2.md`):
+  - the governor on mains where ADR 0013 allows, increment 7;
   - the PCIe links awake on mains, as the firmware left them on battery, increment 4;
   - the SATA links at full power on a machine with no battery, by a parameter of the
     kernel, increment 5;
   - the PCI devices awake on mains and asleep on battery, increment 6 (ADR 0014).
 - They take the corrections of
   `claude_docs/reports/reviews/2026-12-19-design-the-two-tlp-profiles-at-their-extremes-3.md`
-  (findings 1, 5 to 9 and 11), and their fixtures give `virtualisation` to `machine`, `"none"`
-  or `"kvm"`, not `onBareMetal` (`claude_docs/code/tests.md`).
+  (findings 1, 5 to 9 and 11).
 - No real CPU, card or laptop is tested (the user decided, ADR 0008).
 - The module of TLP turns off `systemd-rfkill` (`tlp.nix`): a radio off by `rfkill` is on
   after a reboot.
 - auto-cpufreq, system76-power and `powertop --auto-tune` were never weighed against TLP.
 - A `radeon` card numbered before an `amdgpu` one stops TLP before it (`45-tlp-func-gpu`).
-- After a revert, a card left on `low` or `power_saving` stays there until a restart.
+- After a revert, a card left on `low` or `power_saving` stays there until a restart, and so
+  does the floor: at 100, or at the top without turbo once on battery (`intel_pstate.c`).
 - TLP 1.11 maps `_ON_AC` to `_ON_PRF` and `_ON_BAT` to `_ON_BAL` (`rename.conf`), keeps
   `_ON_SAV`, and can bring back `low-power` beside `balanced` (the user decided to wait);
   the slice then moves every key at once.
