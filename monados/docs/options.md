@@ -1322,7 +1322,7 @@ list of relative path
 
 
 
-Whether to enable the power profiles of the processor, of the firmware and of the Intel (` xe `) and AMD (` amdgpu `) graphics cards: ` performance ` on mains, ` power-saver ` on battery\.
+Whether to enable the two power profiles of the machine: ` performance ` on mains, ` power-saver ` on battery\.
 
 
 

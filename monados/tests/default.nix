@@ -75,6 +75,11 @@ let
       packages
       ;
 
+    card = vendor: device: {
+      vendor.hex = vendor;
+      device.value = lib.fromHexString device;
+    };
+
     workstation =
       changes: lib.recursiveUpdate example { role.workstation = changes; };
 

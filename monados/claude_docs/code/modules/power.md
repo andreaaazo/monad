@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema |
 | `profiles.nix` | TLP, with the two profiles |
-| `tests.nix` | the unit tests: the switch with and without a battery, the registers of the CPU closed |
+| `tests.nix` | TLP on, `tlp-pd` off, its settings and the registers closed, on seven machines (ADR 0032); each key known to TLP |
 | `vm-test/` | `test:slice`: the profile follows a test charger |
 
 ## How it works
@@ -58,9 +58,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The mode of the processor's driver is not set here (ADR 0007); nixpkgs starts an AMD
   machine that is not virtual with `amd_pstate=active` (`facter/amd-cpu.nix`).
 - TLP runs at the boot, at a move of the charger and around a suspension (`tlp.rules.in`).
-- `vm-test/`, in `test:slice` (ADR 0008): `tlp-stat --mode` must follow the test charger
-  from `performance/AC` to `power-saver/SAV` and back, with no failed unit; its first step
-  shows only that TLP started, and none the values on hardware.
+- The unit tests hold what the slice writes word for word on laptops and desktops, physical
+  and virtual, both makers, both settings, one with `vader`'s values (the user decided, ADR
+  0032); each key is in TLP's source (ADR 0017).
+- The edge case: a virtual laptop whose report has no form.
+- `vm-test/`, in `test:slice` (ADR 0008), on `q35` as `task run`: `tlp-stat --mode` must
+  follow the test charger from `performance/AC` to `power-saver/SAV` and back, with no
+  failed unit; its first step shows only that TLP started.
 
 ## Rejected
 
@@ -91,10 +95,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - the PCI devices awake on mains and asleep on battery, increment 6 (ADR 0014).
 - They take the corrections of
   `claude_docs/reports/reviews/2026-12-19-design-the-two-tlp-profiles-at-their-extremes-3.md`
-  (findings 1, 4 to 9 and 11), and their fixtures give `virtualisation` to `machine`, `"none"`
+  (findings 1, 5 to 9 and 11), and their fixtures give `virtualisation` to `machine`, `"none"`
   or `"kvm"`, not `onBareMetal` (`claude_docs/code/tests.md`).
-- Increment 2 holds TLP's values word for word, the cards' too (`claude_docs/code/tests.md`);
-  until then no test fails when one is removed.
 - No real CPU, card or laptop is tested (the user decided, ADR 0008).
 - The module of TLP turns off `systemd-rfkill` (`tlp.nix`): a radio off by `rfkill` is on
   after a reboot.

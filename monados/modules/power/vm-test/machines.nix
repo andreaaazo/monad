@@ -20,6 +20,7 @@
     boot.kernelModules = [ "test_power" ];
 
     virtualisation = {
+      qemu.options = [ "-machine q35" ];
       graphics = false;
       restrictNetwork = true;
       vlans = [ ];
