@@ -56,8 +56,9 @@ Options:
   --bootspec FILE  The boot.json that slot copies.
 
 Exit status: 0 when every step passed, 1 when the ESP holds a file that is not
-from the store or the menu names an unsigned one, 64 for a wrong argument, 65
-when --bootspec lacks a field, 70 when a program it runs fails.
+from the store, the menu names an unsigned one or the ESP has no PARTUUID, 64
+for a wrong argument, 65 when --bootspec lacks a field, 70 when a program it
+runs fails or lsblk finds no disk or no partition number for the ESP.
 EOF
 }
 
@@ -367,12 +368,14 @@ step_entry() {
     || die "${EX_SOFTWARE}" "no file system is mounted at ${esp}"
   disk=$(lsblk --noheadings --nodeps --output PKNAME -- "${source}") \
     || die "${EX_SOFTWARE}" "lsblk finds no disk under ${source}"
-  part=$(lsblk --noheadings --nodeps --output PARTN -- "${source}") \
+  part=$(lsblk --properties-by blkid --noheadings --nodeps --output PARTN -- "${source}") \
     || die "${EX_SOFTWARE}" "lsblk finds no partition number for ${source}"
-  partuuid=$(lsblk --noheadings --nodeps --output PARTUUID -- "${source}") \
+  partuuid=$(lsblk --properties-by blkid --noheadings --nodeps --output PARTUUID -- "${source}") \
     || die "${EX_SOFTWARE}" "lsblk finds no PARTUUID for ${source}"
   partuuid=${partuuid// /}
   [[ -n ${partuuid} ]] || die "${EX_REFUSED}" "${source} has no PARTUUID: the ESP needs GPT"
+  [[ -n ${disk} ]] || die "${EX_SOFTWARE}" "lsblk finds no disk under ${source}"
+  [[ -n ${part} ]] || die "${EX_SOFTWARE}" "lsblk finds no partition number for ${source}"
   entries=$(efibootmgr) || die "${EX_SOFTWARE}" "efibootmgr cannot read the firmware's entries"
   ours=$(grep --extended-regexp '^Boot[0-9A-F]{4}[* ] monadOS([[:space:]]|$)' <<<"${entries}") \
     || (($? == 1)) || die "${EX_SOFTWARE}" "grep could not read the firmware's entries"

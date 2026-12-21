@@ -19,7 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `grub/` | `early.cfg`, inside our image; `boot.cfg`, which picks a menu; `slot.cfg` |
 | `splash.nix` | Plymouth |
 | `tests.nix` | nix-unit: the assertions and what GRUB needs |
-| `seal-test.nix` | every cut of the seal, with keys made in its build |
+| `seal-test.nix` | every cut of the seal, and `entry` |
 | `vm-test/` | `test:slice`: cuts of an update, Secure Boot on and off |
 
 ## How it works
@@ -31,7 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   a generation of the menu (`claude_docs/code/modules/nix.md`).
 - The kernels go to the ESP, since GRUB cannot read the encrypted disk: 48 MiB
   per generation for vader (measured).
-- `timeout = 2`: the menu was the longest wait of the boot (trial).
+- `timeout = 2`: the menu was the boot's longest wait (trial).
 - `Windows`, our entry, with Secure Boot off only (`pgp.c` wants a `.sig` beside
   `bootmgfw.efi`); GRUB looks for it at each boot.
 - `Firmware` opens the firmware's settings, `fwsetup`.
@@ -59,7 +59,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     serial, in its signed `parameters`; a slot that holds it takes only the serial;
   - `image`: our GRUB, signed, at `EFI/monados` and the removable path, rebuilt when the
     seal or a key changes;
-  - `entry`: one entry `monadOS`, on the ESP's partition, when `canTouchEfiVariables`.
+  - `entry`: one entry `monadOS`, on the ESP's partition, when `canTouchEfiVariables`;
+    `lsblk` asks blkid, since `nixos-install`, run by `test:host`, hides udev's database.
 - The image holds `early.cfg`, the GnuPG key and `--disable-shim-lock`; the command line
   stays (ADR 0048). `early.cfg` runs in GRUB's core parser, which knows no comment and
   no `if`, on the disk GRUB started from (`kern/main.c:119-223`): it reads
@@ -71,7 +72,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The keys, under `monad.boot.keys`, root only: sbctl's, and GnuPG's RSA 4096 without a
   passphrase, since GRUB reads no ed25519 (trial). The installer makes them; the seal
   stops GnuPG when it ends.
-- The slice refuses `boot.initrd.secrets`: a slot starts the initrd of bootspec alone.
+- The slice refuses `boot.initrd.secrets`: a slot starts bootspec's initrd alone.
 
 ## Why GRUB
 
@@ -84,7 +85,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `test-seal` cuts after every prefix of the steps and checks which version starts;
   also four versions in a row, a kept or missing signature, changed or swapped files,
-  other seals or keys, the exit codes.
+  other seals or keys, the exit codes; and `entry`, with stand-ins of its programs.
 - `test:slice` installs from a second VM beside a clone of the ESP signed by the same
   key; then, Secure Boot on and off: each cut after `sync`, the slot of the higher
   serial, an older version through the submenu (`next_entry`), and with it on, a stale
@@ -95,11 +96,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Benchmark
 
 - `task bench:boot`, about 3 minutes: Plymouth as NixOS turns it on against the slice,
-  with `/boot` and `/persist` in memory; result in `docs/benchmarks/boot.md`.
+  with `/boot` and `/persist` in memory.
 - The prompt is there when QEMU's screen holds still for 12 seconds and a key then
   changes it; a key typed before is lost.
-- The limit, seen to fail without `UseSimpledrm`: over three starts each, the median of
-  the slice is at least 2 seconds before the default.
+- The limit: over three starts each, the median of the slice is at least 2 seconds before
+  the default.
 
 ## Rejected
 
