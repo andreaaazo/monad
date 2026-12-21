@@ -138,7 +138,7 @@ jobs:
       - name: Test single slices in virtual machines
         run: task test:slice
         working-directory: monados
-    timeout-minutes: 30
+    timeout-minutes: 60
 name: monadOS
 "on":
   push:

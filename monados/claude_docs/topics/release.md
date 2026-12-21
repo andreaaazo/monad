@@ -49,6 +49,8 @@ Three speeds, so each new test has its place (the user decided):
 - One job for each kind of test, all at once, so the name of the red one says what is
   broken (the user decided): VM (slices) runs `test:slice`, VM (hosts) `test:host`, ISO
   `test:iso` then `release:build`.
+- VM (slices) has 60 minutes, so the `globalTimeout` of its tests fits it whole, and
+  `test:slice` prints the time of each (the user decided, ADR 0044).
 - Benchmark runs the five benchmarks through
   `../.github/workflows/monados-benchmarks.yml`, which measures each and proposes its
   result. Rejected: a matrix for the long tests, full of conditions.
@@ -203,6 +205,9 @@ Three speeds, so each new test has its place (the user decided):
 
 ## Open points
 
+- The timeouts of the VM tests are copied in each `machines.nix` and the workflow: nothing
+  checks that those of `test:slice` sum within 55 of the 60 minutes of VM (slices) (ADR
+  0044). An increment that adds a test reads the sum.
 - Not yet tried: the check of a release already published by `release:publish`
   (`gh release verify-asset`), which runs only when a release stopped before `stable`
   moved.

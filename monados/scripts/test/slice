@@ -154,17 +154,18 @@ main() {
   work_dir=$(mktemp --directory)
   readonly work_dir
 
-  local name failed=0
+  local name started failed=0
   while IFS= read -r name; do
     mkdir -- "${work_dir}/${name}"
+    started=${SECONDS}
     if XDG_RUNTIME_DIR=${work_dir}/${name} "${tests}/${name}/bin/nixos-test-driver" \
       --no-interactive \
       --output_directory "${work_dir}/${name}" \
       </dev/null >"${work_dir}/${name}.log" 2>&1; then
-      printf '%s: passed\n' "${name}"
+      printf '%s: passed in %d s\n' "${name}" "$((SECONDS - started))"
     else
       cat -- "${work_dir}/${name}.log" >&2
-      printf '%s: failed\n' "${name}" >&2
+      printf '%s: failed in %d s\n' "${name}" "$((SECONDS - started))" >&2
       failed=1
     fi
   done <<<"${names}"
