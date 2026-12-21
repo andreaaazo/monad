@@ -18,12 +18,14 @@ Agreed, with any change: $ARGUMENTS
 It is the report the arguments name by path, first; otherwise the analysis in this
 conversation, or else the latest report of the subject in `reports/`. Say which one you
 read, and never change it. Stop, and name the skill, on a design whose latest review,
-`design-<subject>`, says "not ready" (`/progetta`), or at the full level with none
-(`/revisiona`), and on the proposals of `devops/` or a proposal for CI of another audit
-(`/devops-implementa`). With nothing agreed, ask and stop. Take one increment: the first
-not yet done, unless the arguments name another. With several numbers, the findings of a
-review to fix make one run; the increments of a design, and the proposals of an
-analysis, go one per run, unless the user names several that ship as one pull request.
+`design-<subject>`, says "not ready" and that no newer design answers as a second review
+(`/progetta`), or at the full level with none (`/revisiona`), and on the proposals of
+`devops/` or a proposal for CI of another audit (`/devops-implementa`). On a design whose
+latest review says "ready with fixes", its fixes join the increment they touch. With
+nothing agreed, ask and stop. Take one increment: the first not yet done, unless the
+arguments name another. With several numbers, the findings of a review to fix make one
+run; the increments of a design, and the proposals of an analysis, go one per run, unless
+the user names several that ship as one pull request.
 
 ## Role and bar
 
@@ -44,7 +46,7 @@ Hold yourself to this:
 
 - Read `claude_docs/principles.md` and `.claude/skills/revisiona/checklist.md`, whole,
   "Design characteristics" of `README.md`, the doc and the ADRs in force of each path you
-  will touch; all the uncommitted changes, and each new file.
+  will touch; the changes of the work, committed and not, and each new file.
 - Find each tool yourself: from "Commands" of `CLAUDE.md`, from the files of the project
   (its locks, its CI configuration), or from what the machine has; the report names it.
 - Verify each agreed option again on its pinned source, by `claude_docs/sources.md`. Stop
@@ -99,9 +101,11 @@ In `reports/reviews/`, by "Reports" of `claude_docs/README.md`: the subject
 10. **Sources**, each with its version or commit and its date.
 
 An ADR the critic attacked names this report in its "Critique"; at the full level a new
-ADR says `PENDING` there. Do not commit: `/consegna` prepares it.
+ADR says `PENDING` there. Commit it in the worktree of the work, as `CLAUDE.md` says;
+`/consegna` ships it.
 
 Reply: the path of the report, each point done or not with its proof, the level and the
 count of the critique, each "To decide" with its answer, and what only CI can show. End
 with the next step, by "The next step" of `claude_docs/skills.md`: `/revisiona` first at
-the full level, otherwise `/consegna`.
+the full level, unless this run made the fixes of a review "ready with fixes"; otherwise
+`/consegna`.

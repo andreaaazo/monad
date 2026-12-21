@@ -3,14 +3,16 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: consegna
-description: Prepare the uncommitted changes to ship as a release engineer would, once every check passed and no review holds them back, one increment, one commit and a pull request that tells the reviewer what changed, why, how it was tested, what it risks and the way back, and what the owner checks after the deployment, from the reports on disk so that a new session ships too, without running the commands.
+description: Ship a work as a release engineer would, once every check passed and no review holds it back: its worktree brought up to date with the default branch, its conflicts resolved there, and the work brought into the checkout of the user squashed and not committed; one increment, one commit and a pull request that tells the reviewer what changed, why, how it was tested, what it risks and the way back, and what the owner checks after the deployment, from the reports on disk so that a new session ships too, without running the commands.
 argument-hint: "[context for the pull request]"
 disable-model-invocation: true
 disallowed-tools: Agent WebFetch
 ---
 
-Prepare the uncommitted changes to ship, and nothing else. Never commit, push or open a
-pull request: the user makes every commit and runs the commands. Answer in the language
+Ship the work of this worktree, and nothing else: up to date with the default branch,
+verified, and brought into the checkout of the user squashed and not committed. Never
+push, open a pull request, or commit in the checkout of the user: the user makes that
+commit and runs the commands. Answer in the language
 of the user, as `CLAUDE.md` says.
 
 Context, if any: $ARGUMENTS
@@ -32,8 +34,9 @@ to this:
 
 ## Before writing
 
-- Read the current branch, the uncommitted changes and each untracked file. Other
-  sessions may write too: report the changes that do not belong here, and leave them out.
+- Read the work in its worktree: the commits of its branch since the default branch, what
+  is not committed, and each untracked file. Started outside the worktree of a work, ask
+  which work ships, and enter its worktree.
 - The reports and docs that the runs of this change wrote in `claude_docs/`, and each
   line of a bar or of `CLAUDE.md` the user said yes to in those runs, belong to it. A
   report of an analysis with no code change ships alone, as its own change.
@@ -52,21 +55,45 @@ to this:
   `claude_docs/critique.md`: the higher of yours and the one in the report of the
   implementation, so that a level set too low by its author is set again here.
 - Read the latest review of this change in `claude_docs/reports/reviews/`, `changes`, its
-  path or part, or its branch, dated on or after the report of the implementation, or on
-  the day of the change when the user made it by hand. It stops the delivery when it says
-  "not ready": name the skill that made the change, or the user, with its findings. A
-  change of the project at the full level with no such review stops too, whoever made
-  it: name `/revisiona`. A change of the pipeline has its full critique in the report of
-  `/devops-implementa`, by the bar of that skill (ADR 0001).
+  path or part, or its branch, dated on or after the report of the implementation, or
+  named by it as the review whose fixes it made, or on the day of the change when the
+  user made it by hand. It stops the delivery when it says "not ready", or "ready with
+  fixes" while no report of the implementation names it and makes its fixes: name the
+  skill that made the change, or the user, with its findings. A change of the project at
+  the full level with no such review stops too, whoever made it: name `/revisiona`. A
+  change of the pipeline has its full critique in the report of `/devops-implementa`, by
+  the bar of that skill (ADR 0001).
+
+## Up to date
+
+- Commit what the work left uncommitted, as `CLAUDE.md` says.
+- Fetch the default branch from the forge, and merge it into the branch of the work, in
+  its worktree. Resolve each conflict there, keeping what both sides mean, and say how; a
+  conflict whose answer is a choice goes to the user, with `AskUserQuestion`. An ADR whose
+  number the default branch already holds moves to the next free one, with its line of
+  the register and each link to it. Commit the merge. For a fix of the open pull request
+  of this work, merge nothing: the squash then brings the fix alone.
 
 ## Verify
 
-- Run the verify of "Commands" of `CLAUDE.md`, what CI runs on a pull request. If one of
+- Run the verify of "Commands" of `CLAUDE.md` in the worktree, after the merge: what CI
+  runs on a pull request. If one of
   its checks fails, stop and say why.
 - Start nothing longer: say what only CI will show.
 - Count the words of each doc, ADR and report of the change. A doc or an ADR past its
   budget ("Limits" of `claude_docs/README.md`), written or made longer by the change,
   stops the delivery; a report past it is only named.
+
+## Into the checkout of the user
+
+- The checkout of the user, the main worktree of the repository, is on the default branch
+  and equal to it on the forge after a fetch, with nothing staged or changed in its
+  tracked files; for a fix of the open pull request of this work, on the branch of that
+  pull request. Otherwise stop, and say what holds it.
+- Bring the work there squashed and not committed: a squash merge of the branch of the
+  work, which stages its changes and commits nothing, so that the user reads them as git
+  shows them. When this session may not run git in the checkout, the first command of
+  the user does it.
 
 ## Rules of this repo
 
@@ -98,20 +125,21 @@ to this:
   project. Find each tool yourself: from "Commands" of `CLAUDE.md`, from the files of the
   project (its CI configuration, where it is hosted), or from what the machine has, and
   name it. The first ends with the pull request open:
-  1. a new branch for the change;
-  2. add each path of the change, and only those;
+  1. in the checkout, the squash merge of the branch of the work, unless this session
+     made it;
+  2. a new branch for the change, which keeps the staged changes of the squash;
   3. the commit with its header;
-  4. bring the branch up to date with the default branch;
-  5. the verify, in a clean worktree of the commit, removed after, since other work in the
-     checkout can fail it or pass it;
-  6. push, and open the pull request against the default branch, with its title and body.
+  4. push, and open the pull request against the default branch, with its title and body.
+  For a fix of an open pull request: the squash, the commit and the push alone.
   The second, the close block, runs once the checks pass and stops at the first failure.
   It waits for every required check, also one that starts only after other jobs, never
   only for the checks that exist. For a one-way door it starts, before the merge, with
   the backup and the test before the release that its migration plan names, from the
   report of the implementation:
-  7. merge it by the method the docs of `claude_docs/topics/` name;
-  8. back to the default branch, update it, and delete the local branch.
+  5. merge it by the method the docs of `claude_docs/topics/` name;
+  6. back to the default branch, update it, and delete the local branch, by force after a
+     squash merge, which git does not count as merged;
+  7. remove the worktree of the work, and delete its branch by force, for the same reason.
 - What the verify said, what only CI will show, and the job to watch.
 - The door and the way back, in one line.
 - After the release: once it reaches its users (a deployment, a published version, a
@@ -122,4 +150,4 @@ to this:
 - End with the next step, by "The next step" of `claude_docs/skills.md`: once the pull
   request is merged, the skill that made the change (`/implementa` or
   `/devops-implementa`), with the path of its design or report, for the next increment or
-  proposal; "none" when it was the last.
+  proposal, as a new work; "none" when it was the last.
