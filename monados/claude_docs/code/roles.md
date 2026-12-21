@@ -75,4 +75,5 @@ What a machine is for, exactly one per host: each file of `roles/` adds a varian
 
 ## Open points
 
-- The server role has no layout, so no server host can exist yet.
+- The server role has no layout, so no server host can exist yet. It stays empty until
+  boot, network and users are adapted to the server (ADR 0039).

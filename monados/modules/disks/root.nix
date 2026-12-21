@@ -9,10 +9,18 @@
   ...
 }:
 let
-  root =
-    config.disko.devices.disk.main.content.partitions.system.content.content.subvolumes."@root";
+  root = "@root";
 
-  inherit (config.fileSystems.${root.mountpoint}) device;
+  inherit
+    ((import ./system.nix {
+      persist = config.monad.persistence.root;
+      inherit (config.monad.nix) repository;
+    }).${root}
+    )
+    mountpoint
+    ;
+
+  inherit (config.fileSystems.${mountpoint}) device;
 
   unlocked = "${utils.escapeSystemdPath device}.device";
 in
@@ -35,7 +43,7 @@ in
       };
       script = ''
         top=/run/reset-root
-        root=$top/${root.name}
+        root=$top/${root}
         previous=$top/@previous
 
         mount --mkdir --options subvolid=5 -- ${device} "$top"

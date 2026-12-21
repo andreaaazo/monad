@@ -100,6 +100,14 @@ Fast,Extreme,Minimal,Up-to-date,New,Essential,Indispensable,Private,Protected,Se
 - Volatile Logs: Configure journald with `Storage=volatile` to keep logs
   exclusively in RAM.
 
+###### Server disks
+
+- Every server hardware, one disk or many, of any kind; a disk added joins.
+- One dead disk loses nothing, and stops nothing while it runs.
+- A corrupted block is never returned.
+- Back alone after a reboot; a disk taken out reads as noise.
+- The most speed, then the most space, each measured.
+
 ###### Audio
 
 - Real-Time Priority: Enable `security.rtkit.enable` to grant maximum processing

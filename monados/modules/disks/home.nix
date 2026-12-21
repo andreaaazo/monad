@@ -4,11 +4,17 @@
 
 { config, lib, ... }:
 let
-  home =
-    config.disko.devices.disk.main.content.partitions.system.content.content.subvolumes."@home";
+  inherit
+    ((import ./system.nix {
+      persist = config.monad.persistence.root;
+      inherit (config.monad.nix) repository;
+    })."@home"
+    )
+    mountpoint
+    ;
 in
 {
   config = lib.mkIf config.monad.disks.enable {
-    fileSystems.${home.mountpoint}.neededForBoot = true;
+    fileSystems.${mountpoint}.neededForBoot = true;
   };
 }
