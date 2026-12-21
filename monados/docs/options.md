@@ -1366,6 +1366,62 @@ boolean
 
 
 
+## monad\.secrets\.enable
+
+
+
+Whether to enable the secrets of the repo, encrypted with sops, which this machine decrypts with its own age key\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/secrets/options\.nix](../modules/secrets/options.nix)
+
+
+
+## monad\.secrets\.keyFile
+
+
+
+Where sops-nix reads the age key of this machine: a file under the persistence root\.
+
+
+
+*Type:*
+absolute path not in the Nix store *(read only)*
+
+
+
+*Default:*
+
+```nix
+"${config.monad.persistence.root}/keys/age.txt"
+```
+
+*Declared by:*
+ - [modules/secrets/options\.nix](../modules/secrets/options.nix)
+
+
+
 ## monad\.users\.enable
 
 

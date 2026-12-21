@@ -48,7 +48,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Plymouth shows the path of the keymap in the store under the prompt, where the name of
   the layout should be. It is up to the theme: to fix with it.
 - A layout for each keyboard comes with Hyprland, which sets it by the name of the device
-  (`hl.device` with `kb_layout`, in the pinned 0.57.2). The list goes in the workstation
-  role, once for every machine, by name and never by Bluetooth address: the repo is
-  public. Before the desktop, Linux has one layout for all the keyboards, and Bluetooth
-  is not up at the passphrase.
+  (`hl.device` with `kb_layout`, in the pinned 0.57.2) and reads no Bluetooth address.
+  The list names each keyboard by its Bluetooth address, encrypted with sops (the user
+  decided, 2026-12-19): sops-nix decrypts it only at runtime, so what applies it runs in
+  the session, not in the configuration Nix builds. Before the desktop, Linux has one
+  layout for all the keyboards, and Bluetooth is not up at the passphrase.

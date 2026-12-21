@@ -11,10 +11,11 @@ composition root; with them, how every Nix that does work is the pinned one.
 
 ## The inputs
 
-- `flake.nix` takes `nixpkgs` (`nixos-unstable`), `disko`, `flake-parts`, `home-manager`
-  and `impermanence`. Each of the others follows `nixpkgs`, and `impermanence` follows
-  `home-manager` too, so `flake.lock` holds one of each: the root and five inputs (read
-  on 2026-12-18).
+- `flake.nix` takes `nixpkgs` (`nixos-unstable`), `disko`, `flake-parts`, `home-manager`,
+  `impermanence` and `sops-nix`. Each of the others follows `nixpkgs`, and `impermanence`
+  follows `home-manager` too, so `flake.lock` holds one of each: the root and six inputs
+  (read on 2026-12-20). The ISO carries the source of each input, so a second `nixpkgs`
+  would grow it.
 - `systems = [ "x86_64-linux" ]`, and the outputs import `./flake-modules` alone, so
   `flake.nix` holds no logic: every output is wired in the composition root
   (`claude_docs/code/flake-modules.md`).
@@ -35,8 +36,8 @@ composition root; with them, how every Nix that does work is the pinned one.
   unit tests and the tasks share (`claude_docs/code/benchmarks.md`,
   `claude_docs/code/tests.md`, `claude_docs/code/scripts.md`).
 - There is no `src/` (the user decided): almost everything here is code, Nix needs no
-  such folder, and none of the five pinned inputs has one (checked on their store paths
-  on 2026-12-18). The folder of what every machine needs is named `core/`
+  such folder, and none of the six pinned inputs has one (checked on their store paths
+  on 2026-12-18 and 2026-12-20). The folder of what every machine needs is named `core/`
   (`claude_docs/code/core.md`).
 - A new top folder is a new layer: it gets its row in the table of
   `claude_docs/overview.md` and in the map of `CLAUDE.md`.

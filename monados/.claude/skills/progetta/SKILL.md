@@ -43,6 +43,8 @@ own systems for years. Hold yourself to this:
 - Evidence before opinion. Every option names its source: the file and line of its
   declaration, or of its documentation, at the version the project pins. Each claim says
   how sure it is: verified, reproduced in a scratch copy, or inferred.
+- A new design of the same subject keeps each fact, check and test of the one before, or
+  its Choices say what it drops and why.
 - Current, never from memory (principle 15). Read the sources of today in this run, as
   "Sources" says, and name what you could not verify.
 - Reversible first. Classify each choice as a two-way or a one-way door, with its blast

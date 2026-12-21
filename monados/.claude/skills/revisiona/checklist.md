@@ -139,6 +139,8 @@ from one release to the next.
 ## Security
 
 - Each surface the change adds answers a need and a threat, by principle 16.
+- Revoking a reader of data encrypted with a shared key rotates that key, or says what the
+  reader can still open: the history it saw, and each value written after.
 - A secret never enters a place that others can read: the repository, a build artifact,
   an image, the logs.
 - Input from outside (a request, a file, a message) is validated where it enters and
