@@ -15,7 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `options.nix` | the schema |
 | `profiles.nix` | TLP, with the two profiles |
 | `tests.nix` | TLP on, `tlp-pd` off, its settings and the registers closed, on eight machines (ADR 0032); each key known to TLP |
-| `vm-test/` | `test:slice`: the profile follows a test charger |
+| `vm-test/` | `test:slice`: the profile and the ASPM policy follow a test charger |
 
 ## How it works
 
@@ -28,6 +28,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   | turbo | on | off |
   | floor of an Intel CPU, % of its top turbo | 100 | 0 |
   | fans and power limits of the firmware | `performance` | `balanced` |
+  | PCIe links (ASPM) | `performance` | `default`, the firmware's |
   | power profile of an Intel card on `xe` | `base` | `power_saving` |
   | performance level of an AMD card on `amdgpu` | `auto` | `low` |
 
@@ -50,6 +51,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   over it (`intel_pstate.c`, ADR 0006): where Dynamic Boost acts, a game at 100 and at 0; if 0
   is faster, the floor goes.
 - The governor is not set: the kernel picks one for each driver.
+- Where the firmware keeps ASPM, the kernel refuses the write (`pci_root.c`):
+  `sudo tlp-stat -e` adds "(using BIOS preferences)" (`tlp-stat.in`). TLP writes `default`
+  before a suspension, none for `balanced` (`05-tlp-func-pm`).
+- Not measured: the wake from L1 that `performance` spares a link, 64 µs or more, up to 3.1 ms
+  with L1.2 (`aspm.c`).
 - The cards join the two profiles with TLP's values (the user decided, ADR 0005), where
   their file exists (`45-tlp-func-gpu`); on mains the kernel's, so a card goes back after
   `power-saver`. TLP overwrites a `manual` level of CoreCtrl or LACT.
@@ -68,9 +74,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   and virtual, both makers, both settings, one with `vader`'s values (the user decided, ADR
   0032); each key is in TLP's source (ADR 0017).
 - The edge case: a virtual laptop whose report has no form.
-- `vm-test/`, in `test:slice` (ADR 0008), on `q35` as `task run`: `tlp-stat --mode` must
-  follow the test charger from `performance/AC` to `power-saver/SAV` and back, with no
-  failed unit; its first step shows only that TLP started.
+- `vm-test/`, in `test:slice` (ADR 0008), on `q35` as `task run`: `tlp-stat --mode` and the
+  ASPM policy must follow the test charger from `performance/AC` to `power-saver/SAV` and
+  back, with no failed unit.
 
 ## Rejected
 
@@ -94,7 +100,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Decided, not in the code yet
   (`claude_docs/reports/designs/2026-12-19-the-two-tlp-profiles-at-their-extremes-2.md`):
   - the governor on mains where ADR 0013 allows, increment 7;
-  - the PCIe links awake on mains, as the firmware left them on battery, increment 4;
   - the SATA links at full power on a machine with no battery, by a parameter of the
     kernel, increment 5;
   - the PCI devices awake on mains and asleep on battery, increment 6 (ADR 0014).
@@ -106,8 +111,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   after a reboot.
 - auto-cpufreq, system76-power and `powertop --auto-tune` were never weighed against TLP.
 - A `radeon` card numbered before an `amdgpu` one stops TLP before it (`45-tlp-func-gpu`).
-- After a revert, a card left on `low` or `power_saving` stays there until a restart, and so
-  does the floor: at 100, or at the top without turbo once on battery (`intel_pstate.c`).
+- After a revert, a card left on `low` or `power_saving`, and the ASPM policy, stay until a
+  restart; so does the floor, at 100, or at the top without turbo once on battery
+  (`intel_pstate.c`).
 - TLP 1.11 maps `_ON_AC` to `_ON_PRF` and `_ON_BAT` to `_ON_BAL` (`rename.conf`), keeps
   `_ON_SAV`, and can bring back `low-power` beside `balanced` (the user decided to wait);
   the slice then moves every key at once.

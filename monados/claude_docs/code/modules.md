@@ -30,7 +30,7 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 | `network/` | wired and Wi-Fi, DNS, time, firewall, TCP |
 | `nix/` | the cleanup of the store, flakes, the repo, the updates |
 | `persistence/` | what survives a reboot, and the read-only `/etc` |
-| `power/` | the power profiles of the processor, the firmware and the graphics cards |
+| `power/` | the power profiles of the processor, the firmware, the graphics cards and the PCIe links |
 | `secrets/` | the secrets of the repo, decrypted with the key of the machine |
 | `users/` | the person who uses the machine, and the privileges |
 
