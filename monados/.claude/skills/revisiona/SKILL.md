@@ -3,8 +3,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: revisiona
-description: Review code or a design of the project as a principal reviewer of its stack would, a path, a part, a pull request, a branch, a design, the uncommitted changes or the seeded faults of an evaluation, against its principles, its bar and the pinned sources, read again by independent critics at the level its risk asks, with a verdict that follows from the findings, and keep the review as a report, without changing the code.
-argument-hint: "[path, part, pull request number, branch, design report, or eval with an optional normal; empty for the uncommitted changes]"
+description: Review code or a design of the project as a principal reviewer of its stack would, a path, a part, a pull request, a branch, a design, the changes of a work or the seeded faults of an evaluation, against its principles, its bar and the pinned sources, read again by independent critics at the level its risk asks, with a verdict that follows from the findings, and keep the review as a report, without changing the code.
+argument-hint: "[path, part, pull request number, branch, design report, or eval with an optional normal; empty for the changes of the work]"
 disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
@@ -17,7 +17,7 @@ incomplete, an ADR of a decision taken, the row of an escape) and each proposal 
 said yes to in this run. Run any trial in a scratch copy, outside the working tree, and
 never a long test.
 
-What to review, empty for the uncommitted changes, `eval` or `eval normal` for the seeded
+What to review, empty for the changes of the work, `eval` or `eval normal` for the seeded
 faults: $ARGUMENTS
 
 First read today's date and the current commit. Find each tool yourself: from "Commands"
@@ -45,7 +45,16 @@ for. Hold yourself to this:
 - No finding for its own sake. When the code is right, say so in one line, without
   filling.
 - The verdict follows from the findings, by the rule of the "Scale of gravity" of
-  `checklist.md`: never "ready" with a blocking finding standing.
+  `checklist.md`: never "ready" or "ready with fixes" with a blocking finding standing.
+- At most two reviews of the same work: a design and the designs that answer its
+  reviews, or a change and the fixes of its reviews; a new request of the user starts a
+  new work. The second follows a "not ready", and reads, with its critics, only the
+  findings of the first and what changed to answer them.
+- What still stands after a second review goes to "To decide", each finding with a
+  recommendation. For a blocking one in code, the user may choose a reread of its fix
+  alone, as a third review; otherwise its fix, once the user chose it, counts as
+  important, and in a design the review of its code reads it. Any other third review runs
+  only when the user asks.
 - Define every technical term the first time you use it.
 
 ## Precedence
@@ -76,9 +85,9 @@ Read every source as `claude_docs/sources.md` says. Read it before the first sou
   - a design: a report of `claude_docs/reports/designs/`, read whole, with the code and
     the docs of every path its plan touches, and the spec or plan it names, whose
     requirements and non-goals join the bar;
-  - nothing named: the uncommitted changes, all of them: the diff of the working tree
-    against the current commit, and each new file, read whole, since no diff shows it.
-    Other sessions may write in it too: say what does not belong to the change;
+  - nothing named: the changes of the work, all of them: the diff of its worktree against
+    the point where its branch left the default branch, and each new file, read whole,
+    since no diff shows it;
   - `eval`, or `eval normal`: the seeded faults of `claude_docs/evals/revisiona/`, as
     `claude_docs/evals/README.md` says: a scratch copy at its commit, outside the working
     tree, its patch applied there, and that diff reviewed as any other. Never open its
@@ -89,7 +98,8 @@ Read every source as `claude_docs/sources.md` says. Read it before the first sou
   of `claude_docs/sources.md` says: what changed in what the project uses of it, the
   release notes in between, and the versions that move in what ships.
 - The doc of each path it touches, its ADRs in force, and the earlier reviews of the same
-  path in `claude_docs/reports/reviews/`: what they found, and whether it was fixed.
+  path in `claude_docs/reports/reviews/`: what they found, whether it was fixed, and
+  whether this run is the second review of the same work.
 - The level of this run, by "The level of a run" of `claude_docs/critique.md`: the level
   of the change or of the design it reviews, with the rule that sets it; `eval` is full,
   and `eval normal` normal.
@@ -100,7 +110,8 @@ At the normal level, first launch one `critic` subagent with the whole of
 `checklist.md`; at the full level, two at once, each with one half of it, as its table
 "The two halves" says. In the background, as `claude_docs/critique.md` says, so they
 read while you do. Each gets the same work (the diff, the files or the design report,
-with how to read them), its sections, the "Scale of gravity" and
+with how to read them; at a second review, what "The brief" of `claude_docs/critique.md`
+gives it), its sections, the "Scale of gravity" and
 `claude_docs/principles.md`. Never your own findings, and for `eval` never the folder of
 the evaluations. Then look, yourself, for:
 
@@ -150,8 +161,9 @@ scale: an answered "To decide" no longer holds the work back, only an unanswered
 Write it in `claude_docs/reports/reviews/`, by "Reports" of `claude_docs/README.md`: the
 title `# Review of <subject>, YYYY-MM-DD`. Then, in this order:
 
-1. **Verdict**: "ready" or "not ready" by the rule of the "Scale of gravity", and why,
-   in three lines at most; then the level of the run.
+1. **Verdict**: "ready", "ready with fixes" or "not ready" by the rule of the "Scale of
+   gravity", and why, in three lines at most; then the level of the run, and whether it
+   is the first or the second review of the work.
 2. **Findings**, numbered so that `/implementa` can name them, the most serious first:
    for each, its `file:line`, what breaks and where, the fix and its reason, its gravity,
    how sure it is, and who found it: you, a critic, or both. A finding left "To decide"
@@ -176,13 +188,14 @@ In each ADR of the change whose "Critique" is marked `PENDING`, replace the mark
 path of this report and its strongest finding.
 
 Reply to the user in the language of the user, as `CLAUDE.md` says: the path of the
-report, "ready" or "not ready", the level, the findings in short, the count of the
+report, the verdict, the level, the findings in short, the count of the
 critique, each "To decide" with its answer, and the one-way doors; for `eval`, the recall
 of each reader. End with the next step, by "The next step" of `claude_docs/skills.md`:
 - code ready: `/consegna`;
-- code not ready: `/implementa <path of this report> <numbers to fix>`;
-- a change of the pipeline not ready:
+- code ready with fixes, or not ready: `/implementa <path of this report> <numbers to
+  fix>`;
+- a change of the pipeline ready with fixes, or not ready:
   `/devops-implementa <path of this report> <numbers to fix>`;
 - a design not ready: `/progetta <path of this review>`;
-- a design ready: `/implementa <path of the design>`;
+- a design ready, or ready with fixes: `/implementa <path of the design>`;
 - `eval`: "none".

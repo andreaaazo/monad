@@ -25,8 +25,9 @@ subagent returns is taken on trust.
 
 ## The brief
 
-- The work, whole: the diff with its docs and ADRs, the design, the report. The bar, file
-  by file. For a design, the request as the user gave it.
+- The work, whole: the diff with its docs and ADRs, the design, the report; at a second
+  review of the same work, only the findings of the first and the diff that answers them.
+  The bar, file by file. For a design, the request as the user gave it.
 - Never the verdict of the author, nor what it should find.
 - The question: "Find what is wrong. Each finding with evidence anyone can rerun." For a
   diff, the fidelity of its docs too: read the doc of each path first, write what it says
@@ -104,6 +105,7 @@ The skill reruns the evidence of each finding, then writes one verdict with its 
   faults (a value changed, a condition inverted, an element left out), runs the unit tests
   of "Commands" of `CLAUDE.md` on each, and returns the test that failed or "survived". A
   survivor is accepted with the test that kills it, or rejected with the job that sees it.
-- Never in an isolated worktree, which does not hold the change not yet committed.
+- Never in an isolated worktree of its own: it reads the worktree of the work, with what
+  is not committed yet.
 - After five runs, a subagent that gave nothing in a skill is proposed for removal, by the
   counts that `/staff-pianifica claude_docs` reads; it leaves only on the user's yes.
