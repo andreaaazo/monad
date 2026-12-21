@@ -87,23 +87,22 @@ The skill reruns the evidence of each finding, then writes one verdict with its 
 ## Subagents
 
 - At most three in a run (ADR 0001). A finding sent back starts no new one.
-- A critic runs at medium effort (the user decided), set by `effort: medium` in the
-  frontmatter of `.claude/agents/critic.md`; an `effort` given at a launch, or
-  `CLAUDE_CODE_EFFORT_LEVEL`, overrides it
+- A critic runs at medium effort (the user decided), set in the frontmatter of
+  `.claude/agents/critic.md`; an `effort` at launch, or `CLAUDE_CODE_EFFORT_LEVEL`,
+  overrides it
   (`https://code.claude.com/docs/en/sub-agents.md`, read on 2026-12-18).
-- The reply of a critic holds 400 words (the user decided, 2026-12-19):
-  `.claude/agents/critic.md` says it, drops the minor findings first, and never a
-  blocking or important one.
-- Launch them in the background, and wait for the whole reply before the verdicts.
+- The reply of a critic holds 400 words (the user decided, 2026-12-19), dropping the minor
+  findings first, never a blocking or important one.
+- Launch them in the background; the verdicts wait for the whole reply.
 - The `tools` of the critic are an allowlist; the permission mode of the session holds
   the rest.
-- Each brief names the files the subagent reads first, `CLAUDE.md` among them, whatever
-  it loads by itself.
-- A mutation trial, general-purpose and in its own scratch copy, makes four to six small
+- Each brief names the files the subagent reads first, `CLAUDE.md` among them.
+- A mutation trial, general-purpose, in its own scratch copy, makes four to six small
   faults (a value changed, a condition inverted, an element left out), runs the unit tests
-  of `CLAUDE.md` on each, and returns the test that failed or "survived". A
-  survivor is accepted with the test that kills it, or rejected with the job that sees it.
+  of `CLAUDE.md` on each, and returns the test that failed or "survived". A survivor is
+  accepted with the test that kills it, or rejected with the check that sees it before the
+  merge; one that only the long tests see is accepted, unless no lower level can run it.
 - Never in an isolated worktree of its own: it reads the worktree of the work, with what
-  is not committed yet.
+  is not committed.
 - After five runs, a subagent that gave nothing in a skill is proposed for removal, by the
-  counts that `/staff-pianifica claude_docs` reads; it leaves only on the user's yes.
+  counts that `/staff-pianifica claude_docs` reads; it leaves on the user's yes.

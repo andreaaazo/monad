@@ -43,6 +43,8 @@ new section takes its row here.
   back with a revert.
 - Blast radius: the deployments it reaches, what stops if it is wrong (start, access,
   login, network, the service itself, data), and what would tell the owner.
+- A message that tells the owner what to do names only steps that exist, the one that
+  loses the least first.
 - One change, one increment: a diff that holds two steps that could ship apart, each
   green and reverted alone, is split into one pull request each, so a revert takes back
   one step and a reviewer holds one idea.

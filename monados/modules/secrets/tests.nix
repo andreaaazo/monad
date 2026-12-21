@@ -104,6 +104,51 @@ in
     ];
   };
 
+  testChecksTheKeyBeforeTheSecretsAndASwitch = {
+    expr =
+      let
+        inherit
+          (machine {
+            settings = reading (builtins.toFile "key.pub" "${key}\n") (file { });
+          })
+          config
+          pkgs
+          ;
+        check = lib.getExe (
+          import ./check.nix {
+            declared = key;
+            keyFile = "/persist/keys/age.txt";
+            inherit lib pkgs;
+          }
+        );
+      in
+      {
+        unit =
+          config.systemd.services.sops-install-secrets.serviceConfig.ExecCondition
+          == check;
+        switch = config.system.preSwitchChecks.secrets == "${check} --switch";
+      };
+    expected = {
+      unit = true;
+      switch = true;
+    };
+  };
+
+  testChecksNothingWithoutAValue = {
+    expr =
+      let
+        inherit ((machine { settings = reading null (file { }); })) config;
+      in
+      {
+        unit = config.systemd.services ? sops-install-secrets;
+        switch = config.system.preSwitchChecks ? secrets;
+      };
+    expected = {
+      unit = false;
+      switch = false;
+    };
+  };
+
   testReadsTheFileOfTheVmTest = {
     expr = evaluate {
       settings = reading ./vm-test/key.pub ./vm-test/trial.sops.json;

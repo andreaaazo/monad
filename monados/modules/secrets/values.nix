@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.monad.secrets;
 
@@ -30,6 +35,16 @@ let
 
   listed = value: key != null && lib.elem key (recipients value.file);
 
+  declared = lib.filterAttrs (_: listed) cfg.values;
+
+  check = lib.getExe (
+    import ./check.nix {
+      declared = key;
+      inherit (cfg) keyFile;
+      inherit lib pkgs;
+    }
+  );
+
   files = lib.unique (map (value: value.file) (lib.attrValues cfg.values));
 
   namesOf =
@@ -38,7 +53,7 @@ let
       lib.attrNames (lib.filterAttrs (_: value: value.file == file) cfg.values)
     );
 
-  check =
+  checkFile =
     file:
     let
       content = read file;
@@ -81,7 +96,15 @@ in
       owner = value.user;
       inherit (value) path;
       sopsFile = value.file;
-    }) (lib.filterAttrs (_: listed) cfg.values);
+    }) declared;
+
+    systemd.services = lib.mkIf (declared != { }) {
+      sops-install-secrets.serviceConfig.ExecCondition = check;
+    };
+
+    system.preSwitchChecks = lib.mkIf (declared != { }) {
+      secrets = "${check} --switch";
+    };
 
     warnings = lib.mapAttrsToList (
       name: value:
@@ -98,6 +121,6 @@ in
       assertion = config.users.users ? ${value.user};
       message = "monad.secrets.values.${name}: ${value.user} is not an account of this machine.";
     }) cfg.values
-    ++ lib.concatMap check files;
+    ++ lib.concatMap checkFile files;
   };
 }

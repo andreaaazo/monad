@@ -12,9 +12,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema |
 | `key.nix` | the key of the machine for sops-nix, and the assertions |
-| `values.nix` | the values a machine decrypts, the warning and the assertions of their files |
-| `tests.nix` | the unit tests: the key, its path, no SSH key, what the slice needs, the values |
-| `vm-test/` | `test:slice`: a value after a reboot, with the key and the file of the test |
+| `values.nix` | the values a machine decrypts, the warning, the assertions of their files |
+| `check.nix`, `check.sh` | what a machine does with the declared key, another, a damaged one or none |
+| `check-test.nix` | its test, `test-secrets-key`, before the merge |
+| `tests.nix` | the unit tests: the key, its path, no SSH key, what the slice needs, the values, where the check of the key runs |
+| `vm-test/` | `test:slice`: a missing, damaged, other and right key, and a consumer |
 
 ## How it works
 
@@ -35,6 +37,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - systemd-sysusers would turn it on too, but nixpkgs refuses it with the normal user and
   the password of root that the users slice makes
   (`nixos/modules/system/boot/systemd/sysusers.nix`): the message names userborn alone.
+- With a value declared, `monad-secrets-key` compares the key of the machine with the
+  declared one, as `ExecCondition=` of `sops-install-secrets` and, with `--switch`, in
+  `system.preSwitchChecks` (ADR 0033). It brings age, 23.4 MiB, to that machine.
+- The same key exits 0; another warns and exits 1, which skips the unit, or 0 with
+  `--switch`; a missing or damaged key, or any failure of the script, 255, which fails the
+  unit and refuses the switch (systemd 262.2, `man/systemd.service.xml`).
+- For the unit a message starts with its level, `<4>` or `<3>`, read by the journal
+  (`SyslogLevelPrefix=`).
+- A lost key needs no reinstall, which formats the disks: the message gives the
+  command for a new one, then its `key.pub` goes in a pull request, as after a reinstall.
 - With no secret declared, sops-nix makes no unit and adds nothing to the system
   (`modules/sops/default.nix`, `mkIf (cfg.secrets != { })`).
 - sops-nix follows `nixpkgs` and pins sops 3.13.3 and age 1.3.1 (its `go.mod`), which
@@ -42,8 +54,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   once a secret exists.
 - `monad.secrets.values.<name>`, `file`, `user` and the read-only `path`, declares a
   secret of sops-nix, JSON, 0o400, only when its file lists the key at `recipient`, which
-  the role passes from `monad.host.recipient`, so the slice and its VM test need no host: `null` and a missing
-  `key.pub` declare nothing and say nothing; another key warns, which `flake:check` refuses.
+  the role passes from `monad.host.recipient`, so the slice and its VM test need no host:
+  `null` and a missing `key.pub` declare nothing and say nothing; another key warns, which
+  `flake:check` refuses.
 - The assertions read each file at evaluation: its names are its values and `sops`, each
   value starts with `ENC[AES256_GCM,`, each key with `age1pq1`, and `sops` holds no reader
   but the age keys. They catch mistakes, not forgery.
@@ -57,17 +70,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- The next increments of
-  `claude_docs/reports/designs/2026-12-20-secrets-with-sops-nix-4.md` hold the reinstall
-  of ADR 0033, with the steps of `vm-test/` for another, a missing and a damaged key, and
-  the enrollment.
+- The next increment of `claude_docs/reports/designs/2026-12-20-secrets-with-sops-nix-4.md`
+  holds the enrollment.
 - The last message of the installer and the warning of a value name `task secrets:sync`
   once the increment of the enrollment adds it.
 - The first consumer, the keyboards, starts its service with `ConditionPathExists=` on
-  the `path` of its value and `After=sops-install-secrets.service`; a VM test of a host
-  that reads a value gets the key of the test by `--post-format-files` of disko.
+  the `path` of its value and `After=sops-install-secrets.service`.
+- A virtual machine of a host that reads a value, `test:host` and `task run`, gets the key
+  of the test by `--post-format-files` (`core/vm.nix`): with none, `nixos-install` runs the
+  same check and refuses.
 - No value is declared yet on a host, so no unit runs there.
-- Not verified: whether GitGuardian flags `vm-test/key.txt`; if it does, its incident is
-  marked a test credential (the user decided, 2026-12-21).
+- GitGuardian let `vm-test/key.txt` pass (#163); if it flags it, its incident is marked a
+  test credential (the user decided, 2026-12-21).
 - Not measured: the build of `sops-install-secrets` in the job of the slices, which its
   first run after the merge shows.

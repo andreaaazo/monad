@@ -9,11 +9,11 @@ in
 {
   name = "secrets";
 
-  globalTimeout = 5 * 60;
+  globalTimeout = 10 * 60;
 
   qemu.forceAccel = true;
 
-  nodes.monados = {
+  nodes.monados = { config, pkgs, ... }: {
     imports = [ slices ];
 
     monad = {
@@ -28,8 +28,20 @@ in
       };
     };
 
+    environment.systemPackages = [ pkgs.age ];
     networking.resolvconf.enable = false;
     services.userborn.enable = true;
+    system.switch.enable = true;
+    systemd.services.trial = {
+      after = [ "sops-install-secrets.service" ];
+      wantedBy = [ "multi-user.target" ];
+      unitConfig.ConditionPathExists = config.monad.secrets.values.trial.path;
+      serviceConfig = {
+        ExecStart = "${pkgs.coreutils}/bin/true";
+        RemainAfterExit = true;
+        Type = "oneshot";
+      };
+    };
     time.timeZone = "UTC";
     users = {
       mutableUsers = false;
