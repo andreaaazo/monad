@@ -68,6 +68,7 @@ type programs struct {
 	answers map[string]string
 	failing string
 	ran     []string
+	configs []string
 }
 
 func (fake *programs) Read(
@@ -96,31 +97,36 @@ func (fake *programs) Read(
 }
 
 func (fake *programs) Run(_ context.Context, name string, arguments ...string) error {
+	if configErr := fake.keepConfig(name, arguments); configErr != nil {
+		return configErr
+	}
+
 	run := strings.Join(append([]string{name}, arguments...), " ")
 	if failure := fake.record(run); failure != nil {
 		return failure
 	}
-	if name != "age-keygen" {
+	if name != ageKeygen {
 		return nil
 	}
 
-	output := slices.Index(arguments, "--output")
-	if output < 0 || output+1 >= len(arguments) {
-		return errProgram
-	}
-	key, openErr := os.OpenFile(arguments[output+1], os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
-	if openErr != nil {
-		return openErr
-	}
-	if _, writeErr := key.WriteString("AGE-SECRET-KEY-PQ-1TRIAL\n"); writeErr != nil {
-		return errors.Join(writeErr, key.Close())
-	}
-
-	return key.Close()
+	return writeTrialKey(arguments)
 }
 
 func (fake *programs) Talk(ctx context.Context, name string, arguments ...string) error {
 	return fake.Run(ctx, name, arguments...)
+}
+
+func (fake *programs) keepConfig(name string, arguments []string) error {
+	if name != "sbctl" || len(arguments) < 2 || arguments[0] != "--config" {
+		return nil
+	}
+	settings, readErr := os.ReadFile(arguments[1])
+	if readErr != nil {
+		return readErr
+	}
+	fake.configs = append(fake.configs, string(settings))
+
+	return nil
 }
 
 func (fake *programs) record(run string) error {
@@ -160,6 +166,107 @@ func TestInstallErasesTheDisksOnlyAfterEverythingIsBuilt(t *testing.T) {
 			t.Fatalf("%q is out of order in %q", name, fake.ran)
 		}
 		before = position
+	}
+}
+
+func TestInstallMakesTheKeysOfTheBootBeforeTheSystem(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
+	if installErr != nil {
+		t.Fatal(installErr)
+	}
+
+	keys := paths.Target + "/persist/keys/sbctl"
+	order := []string{
+		"/format",
+		"sbctl --config ",
+		"gpg --homedir " + keys + "/gnupg --batch --passphrase  --quick-gen-key monadOS boot" +
+			" rsa4096 sign never",
+		"gpg --homedir " + keys + "/gnupg --batch --yes --export --output " + keys + "/grub.pub",
+		"gpgconf --homedir " + keys + "/gnupg --kill gpg-agent",
+		"nixos-install --root " + paths.Target,
+	}
+	before := -1
+	for _, name := range order {
+		position := slices.IndexFunc(fake.ran, func(run string) bool {
+			return strings.HasPrefix(run, name)
+		})
+		if position <= before {
+			t.Fatalf("%q is out of order in %q", name, fake.ran)
+		}
+		before = position
+	}
+
+	settings := "keydir: " + keys + "/keys\nguid: " + keys + "/GUID\nfiles_db: " + keys +
+		"/files.json\nbundles_db: " + keys + "/bundles.json\n"
+	if !slices.Equal(fake.configs, []string{settings}) {
+		t.Errorf("sbctl read %q, want %q", fake.configs, settings)
+	}
+	for _, folder := range []string{keys, keys + "/gnupg"} {
+		if mode := modeOf(t, folder); mode != 0o700 {
+			t.Errorf("%s has the mode %o, want 700", folder, mode)
+		}
+	}
+}
+
+func TestInstallStopsWhenAKeyOfTheBootIsNotMade(t *testing.T) {
+	t.Parallel()
+
+	gnupg := "gpg --homedir TARGET/persist/keys/sbctl/gnupg --batch "
+	for name, failing := range map[string]string{
+		"sbctl fails":           "sbctl ",
+		"GnuPG makes no key":    gnupg + "--passphrase  --quick-gen-key",
+		"GnuPG exports nothing": gnupg + "--yes --export",
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			fake, human, paths := trial(t)
+			fake.failing = strings.Replace(failing, "TARGET", paths.Target, 1)
+			if installer(fake, human, paths).Install(t.Context(), "trial") == nil {
+				t.Fatal("Install() did not fail")
+			}
+			if slices.ContainsFunc(fake.ran, func(run string) bool {
+				return strings.HasPrefix(run, "nixos-install")
+			}) {
+				t.Errorf(
+					"Install() installed the system without the keys of the boot: %q",
+					fake.ran,
+				)
+			}
+		})
+	}
+}
+
+func TestInstallMakesNoKeysForAHostWithoutTheBootSlice(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	var decided plan
+	if decodeErr := json.Unmarshal([]byte(fake.answers["nix eval"]), &decided); decodeErr != nil {
+		t.Fatal(decodeErr)
+	}
+	decided.Keys = nil
+	//nolint:gosec // It is the name of a file, and not a password.
+	encoded, encodeErr := json.Marshal(decided)
+	if encodeErr != nil {
+		t.Fatal(encodeErr)
+	}
+	fake.answers["nix eval"] = string(encoded)
+
+	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
+	if installErr != nil {
+		t.Fatal(installErr)
+	}
+
+	for _, program := range []string{"sbctl ", "gpg ", "gpgconf "} {
+		if slices.ContainsFunc(fake.ran, func(run string) bool {
+			return strings.HasPrefix(run, program)
+		}) {
+			t.Errorf("a host without the boot slice ran %q: %q", program, fake.ran)
+		}
 	}
 }
 
@@ -501,31 +608,26 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 	t.Helper()
 
 	folder := t.TempDir()
+	target := filepath.Join(folder, "mnt")
 	paths := Paths{
 		System: fstest.MapFS{
 			"dev/disk/by-id/nvme-eui.1": &fstest.MapFile{
 				Data: []byte("../../nvme0n1"), Mode: fs.ModeSymlink,
 			},
 			"proc/self/mountinfo": &fstest.MapFile{Data: []byte(
-				"22 1 0:21 / " + filepath.Join(
-					folder,
-					"mnt",
-				) + " rw - btrfs /dev/mapper/main rw\n" +
-					"23 22 0:21 /@persist " + filepath.Join(
-					folder,
-					"mnt",
-					"persist",
-				) +
+				"22 1 0:21 / " + target + " rw - btrfs /dev/mapper/main rw\n" +
+					"23 22 0:21 /@persist " + filepath.Join(target, "persist") +
 					" rw - btrfs /dev/mapper/main rw\n",
 			)},
 		},
 		Log:     filepath.Join(folder, "installer.log"),
-		Target:  filepath.Join(folder, "mnt"),
+		Target:  target,
 		Working: filepath.Join(folder, "monad"),
 	}
 	write(t, filepath.Join(paths.Working+".iso", redactFile), "report: report")
 	write(t, paths.Log, "the log")
 
+	keys := "/persist/keys/sbctl"
 	//nolint:gosec // It is the name of a file, and not a password.
 	decided, encodeErr := json.Marshal(plan{
 		Disks:       []string{"/dev/disk/by-id/nvme-eui.1"},
@@ -533,6 +635,7 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		Group:       os.Getgid(),
 		Key:         "/persist/keys/age.txt",
 		KeyMap:      "/keymap",
+		Keys:        &keys,
 		Log:         "/persist/installer.log",
 		MainDisk:    "/dev/disk/by-id/nvme-eui.1",
 		Name:        "alice",
@@ -570,4 +673,20 @@ func write(t *testing.T, name, content string) {
 	if writeErr := os.WriteFile(name, []byte(content), 0o600); writeErr != nil {
 		t.Fatal(writeErr)
 	}
+}
+
+func writeTrialKey(arguments []string) error {
+	output := slices.Index(arguments, outputFlag)
+	if output < 0 || output+1 >= len(arguments) {
+		return errProgram
+	}
+	key, openErr := os.OpenFile(arguments[output+1], os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if openErr != nil {
+		return openErr
+	}
+	if _, writeErr := key.WriteString("AGE-SECRET-KEY-PQ-1TRIAL\n"); writeErr != nil {
+		return errors.Join(writeErr, key.Close())
+	}
+
+	return key.Close()
 }

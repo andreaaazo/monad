@@ -27,6 +27,31 @@ let
         mkpasswd --method=yescrypt --salt='$y$j9T$monadosv' ${password} >"$out"
       '';
 
+  boot = config.monad.boot;
+
+  bootKeys = lib.optionalString boot.enable ''
+    if [[ ! -d keys ]]; then
+      rm --recursive --force -- keys.new
+      mkdir --mode=0700 keys.new keys.new/gnupg
+      printf 'keydir: %s\nguid: %s\nfiles_db: %s\nbundles_db: %s\n' "$state/keys.new/keys" \
+        "$state/keys.new/GUID" "$state/keys.new/files.json" "$state/keys.new/bundles.json" >sbctl.conf
+      if ! {
+        sbctl --config sbctl.conf create-keys &&
+          gpg --homedir keys.new/gnupg --batch --passphrase "" \
+            --quick-gen-key "monadOS boot" rsa4096 sign never &&
+          gpg --homedir keys.new/gnupg --batch --yes --export --output keys.new/grub.pub &&
+          gpgconf --homedir keys.new/gnupg --kill all &&
+          rm --force -- keys.new/gnupg/S.*
+      } >keys.log 2>&1; then
+        printf 'The keys of ${hostName} could not be made. Log: %s\n' "$state/keys.log" >&2
+        exit 1
+      fi
+      mv -- keys.new keys
+    fi
+  '';
+
+  bootKeysCopy = lib.optionalString boot.enable "--post-format-files \"$state/keys\" ${lib.escapeShellArg boot.keys}";
+
   notice = "Password of ${
     lib.concatStringsSep ", " ([ "the disks" ] ++ lib.attrNames accounts)
   }: ${password}";
@@ -56,7 +81,9 @@ in
     name = "run-${hostName}-vm";
     runtimeInputs = [
       pkgs.coreutils
+      pkgs.gnupg
       pkgs.qemu_kvm
+      pkgs.sbctl
       pkgs.util-linux
     ];
     text = ''
@@ -72,6 +99,7 @@ in
         flock "$lock"
       fi
 
+      ${bootKeys}
       if [[ ! -f installed || $(<installed) != "$installer" ]]; then
         rm --force -- installed efivars.fd ./*.qcow2
 
@@ -86,7 +114,7 @@ in
               user.hashedPasswordFile
             ]) (lib.attrValues accounts)
           )
-        } >install.log 2>&1; then
+        } ${bootKeysCopy} >install.log 2>&1; then
           printf 'The install of ${hostName} failed. Log: %s\n' "$state/install.log" >&2
           exit 1
         fi

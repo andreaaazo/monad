@@ -96,7 +96,7 @@ one of “fast”, “saving”
 
 
 
-Whether to enable the start of the machine: GRUB, which finds Windows on another disk at every boot, then Plymouth, which asks for the passphrase of the disk\.
+Whether to enable the start of the machine: GRUB, signed by keys of the machine kept under monad\.persistence\.root (so monad\.persistence must be on), with one firmware entry monadOS, which finds Windows on another disk while Secure Boot is off, then Plymouth, which asks for the passphrase of the disk\.
 
 
 
@@ -117,6 +117,30 @@ false
 
 ```nix
 true
+```
+
+*Declared by:*
+ - [modules/boot/options\.nix](../modules/boot/options.nix)
+
+
+
+## monad\.boot\.keys
+
+
+
+Where the keys that sign GRUB live, readable by root only: sbctl’s under ` keys/ ` with its ` GUID `, GnuPG’s under ` gnupg/ `, and its public half as ` grub.pub `\. The installer makes them; each switch signs with them\.
+
+
+
+*Type:*
+absolute path not in the Nix store *(read only)*
+
+
+
+*Default:*
+
+```nix
+"${config.monad.persistence.root}/keys/sbctl"
 ```
 
 *Declared by:*

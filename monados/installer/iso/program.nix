@@ -30,9 +30,11 @@ in
     systemPackages = [
       installer
       pkgs.age
+      pkgs.gnupg
       pkgs.mkpasswd
       pkgs.nixfmt
       pkgs.nixos-facter
+      pkgs.sbctl
     ];
   };
 

@@ -91,7 +91,7 @@ One layout for all, decided by the user.
 
   | Slice | Used by |
   | --- | --- |
-  | `persistence` | `audio`, `bluetooth`, `disks`, `home`, `network`, `nix`, `secrets`, `users` |
+  | `persistence` | `audio`, `bluetooth`, `boot`, `disks`, `home`, `network`, `nix`, `secrets`, `users` |
   | `users` | `audio`, `home`, `nix` |
   | `nix` | `disks` |
 

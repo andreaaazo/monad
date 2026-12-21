@@ -6,106 +6,119 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Boot
 
-- Budget: 1000 words (the user decided, 2026-12-19)
+- Budget: 1100 words (the user decided, 2026-12-21)
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
-| `options.nix` | the schema: the switch only |
-| `loader.nix` | GRUB, the entries of its menu, and the assertion that the ESP is mounted |
+| `options.nix` | the schema: the switch, `keys`, the assertion of persistence |
+| `loader.nix` | GRUB as NixOS writes it, the entries, the hooks of the seal, the assertions |
+| `seal.nix`, `seal.sh` | the seal, which signs what GRUB reads |
+| `image-modules.nix` | the modules inside our GRUB, read by the seal and the VM test |
+| `grub/` | `early.cfg`, inside our image; `boot.cfg`, which picks a menu; `slot.cfg` |
 | `splash.nix` | Plymouth |
-| `tests.nix` | the unit test of the assertion |
+| `tests.nix` | nix-unit: the assertions and what GRUB needs |
+| `seal-test.nix` | every cut of the seal, with keys made in its build |
+| `vm-test/` | `test:slice`: cuts of an update, Secure Boot on and off |
 
 ## How it works
 
-- `monad.boot.enable`, turned on by the workstation. A slice, not part of `core/`: a
-  server may want another boot loader.
-- The boot loader is GRUB, UEFI only as the ISO, and Plymouth draws the boot after the
-  choice (the user decided): it starts in the initrd and covers the rest, the prompt for
-  the passphrase included (trial).
-- `configurationLimit = 3`: the menu shows the last 3 generations (the user decided), so
-  after three bad rebuilds only the ISO gets back in; `nixos-rebuild test` tries a change
-  without adding one.
-- The Nix slice reads this number, so it never deletes a generation of the menu
-  (`claude_docs/code/modules/nix.md`).
-- The kernels are copied to the ESP, since GRUB cannot read them on the encrypted disk:
-  48 MiB per generation for vader (measured).
-- `timeout = 2`, not 5: the menu was the longer wait of the boot (trial); any key stops
-  the countdown.
-- `Windows` is an entry of our own in `extraEntries`: GRUB looks for
-  `/EFI/Microsoft/Boot/bootmgfw.efi` on every disk at every boot, so the entry follows
-  the disk without a rebuild (trial, with a stand-in).
-- GRUB sees only the disks the firmware started: with a "fast boot" one can be missing.
-- `Firmware` restarts into the settings of the firmware (`fwsetup`), the way to any other
-  system.
-- The ESP must be mounted at `boot.loader.efi.efiSysMountPoint`, or GRUB would be written
-  in `/`, which the next boot empties: an assertion refuses the host.
-- `grub.enable = true` needs no `mkForce`: the perlless profile of `core/` turns GRUB off
-  with `mkDefault` (pinned source, `profiles/perlless.nix`).
-- `UseSimpledrm=1`: without it Plymouth ignores the display of the firmware for 8
-  seconds, waiting for the graphics driver, which the graphics slice keeps out of the
-  initrd. It may flicker when the driver takes over; the benchmark holds it.
-- The themes are the defaults of NixOS until the look of monadOS is approved; a theme is
-  then one more file, `theme.nix`.
+- `monad.boot.enable`, on in the workstation; a server may want another loader.
+- GRUB, UEFI only, and Plymouth after the choice (the user decided): it covers the rest,
+  the prompt for the passphrase included (trial).
+- `configurationLimit = 3` (the user decided), which the Nix slice reads to never delete
+  a generation of the menu (`claude_docs/code/modules/nix.md`).
+- The kernels go to the ESP, since GRUB cannot read the encrypted disk: 48 MiB
+  per generation for vader (measured).
+- `timeout = 2`: the menu was the longest wait of the boot (trial).
+- `Windows`, our entry, with Secure Boot off only (`pgp.c` wants a `.sig` beside
+  `bootmgfw.efi`); GRUB looks for it at each boot.
+- `Firmware` opens the firmware's settings, `fwsetup`.
+- Assertions refuse an unmounted ESP, and one where NixOS does not write GRUB's files
+  (`mirroredBoots`); the keys need persistence on.
+- `grub.enable` needs no `mkForce`: the perlless profile sets it with `mkDefault`.
+- `UseSimpledrm=1`: without it Plymouth waits 8 seconds for the graphics driver, which
+  the graphics slice keeps out of the initrd; the benchmark holds it.
+- NixOS's themes, until monadOS's look is approved.
+
+## The seal
+
+- `efiSupport = false`: NixOS writes the menu, the kernels and the theme, and installs no
+  GRUB (ADR 0045). `extraPrepareConfig` deletes the menu's signature before NixOS renames
+  the new menu; `extraInstallCommands` runs the seal on the `boot.json` of `$1`, the
+  version NixOS starts first (`install-grub.pl:19,567`).
+- NixOS deletes every unlisted file of `/boot/kernels`, signatures included, before any
+  hook (`install-grub.pl:671-675`): the menu's old signature would vouch for unsigned
+  kernels.
+- Its steps, each synced; a file is written beside and renamed, a slot signed last:
+  - `files`: sbctl signs each kernel again from the store, other files of `kernels/`
+    come back from it when they differ, GnuPG signs all but the menu;
+  - `commit`: checks the signatures of every file `files` signs, then signs the menu;
+  - `slot`: the slot of the lower serial takes the default version whole and the next
+    serial, in its signed `parameters`; a slot that holds it takes only the serial;
+  - `image`: our GRUB, signed, at `EFI/monados` and the removable path, rebuilt when the
+    seal or a key changes;
+  - `entry`: one entry `monadOS`, on the ESP's partition, when `canTouchEfiVariables`.
+- The image holds `early.cfg`, the GnuPG key and `--disable-shim-lock`; the command line
+  stays (ADR 0048). `early.cfg` runs in GRUB's core parser, which knows no comment and
+  no `if`, on the disk GRUB started from (`kern/main.c:119-223`): it reads
+  `monados/boot.cfg`, else a slot, else `exit` to the firmware's next entry.
+- `boot.cfg` turns the signatures off when `$lockdown` is not `y`, then reads the menu,
+  else the slot of the higher serial, then the other.
+- A slot keeps its folder in `$slot`, since GRUB restores `config_directory` before an
+  entry runs (`normal/main.c:189-196`); its timeout comes in `parameters`.
+- The keys, under `monad.boot.keys`, root only: sbctl's, and GnuPG's RSA 4096 without a
+  passphrase, since GRUB reads no ed25519 (trial). The installer makes them; the seal
+  stops GnuPG when it ends.
+- The slice refuses `boot.initrd.secrets`: a slot starts the initrd of bootspec alone.
 
 ## Why GRUB
 
-- Chosen for its look (the user decided): a theme places every element freely through
-  `theme.txt`, with one icon per entry, any font, images with transparency and rounded
-  boxes (trial).
-- GRUB animates nothing but the countdown (pinned source, `gfxmenu`), so the animations
-  belong to Plymouth, never to a patched GRUB.
-- It costs about 138 MiB in the closure, against 13 for Limine; part of it is Perl, which
-  the install script of NixOS needs at every rebuild, not at boot
+- Its look (the user decided): `theme.txt` places every element, one icon per entry, any
+  font, transparent images (trial); it animates only the countdown, so Plymouth does.
+- About 138 MiB in the closure against 13 for Limine, partly Perl
   (`claude_docs/code/core.md`).
 
-## Secure Boot with GRUB
+## Tests
 
-- `boot.loader.grub` has no option for Secure Boot: it goes through
-  `extraGrubInstallArgs` and `extraInstallCommands`, with signatures of our own renewed
-  at every rebuild.
-- It worked in a VM on an image of `grub-mkstandalone`, not through the NixOS module,
-  built with `--disable-shim-lock`, `--pubkey` and its modules inside (`pgp`,
-  `gcry_rsa`, `gcry_sha512`): a missing one cannot be loaded later (trial).
-- The Secure Boot key signs GRUB and the kernel; a GPG key signs every file GRUB reads,
-  with `check_signatures=enforce`: an unsigned GRUB or kernel, and a changed
-  configuration or initrd, are refused.
-- GRUB then refuses a system without a signature of ours, so Windows too, and has no
-  command to restart into an entry of the firmware.
+- `test-seal` cuts after every prefix of the steps and checks which version starts;
+  also four versions in a row, a kept or missing signature, changed or swapped files,
+  other seals or keys, the exit codes.
+- `test:slice` installs from a second VM beside a clone of the ESP signed by the same
+  key; then, Secure Boot on and off: each cut after `sync`, the slot of the higher
+  serial, an older version through the submenu (`next_entry`), and with it on, a stale
+  entry. It reads the version and its source in `/proc/cmdline`, checks the menu's
+  `insmod` against `image-modules.nix` (`vbe` aside), and fails on GRUB's errors,
+  which the serial console shows only until `gfxterm` (`install-grub.pl:359`).
 
 ## Benchmark
 
-- `task bench:boot`, about 3 minutes: two machines, Plymouth as NixOS turns it on and
-  the slice, with a `/boot` in memory to meet its assertion. Its result is in
-  `docs/benchmarks/boot.md`.
-- The prompt is there when the screen that QEMU photographs has not changed for 12
-  seconds, and a key typed then must change it; a screen still changing after 2 minutes
-  fails.
-- Nothing is typed before: the key would be lost, and the machine would wait until the
-  limit of 20 minutes.
-- Only the question is there, from `systemd-ask-password` before `sysroot.mount`, without
-  an encrypted disk, whose time does not depend on this slice.
+- `task bench:boot`, about 3 minutes: Plymouth as NixOS turns it on against the slice,
+  with `/boot` and `/persist` in memory; result in `docs/benchmarks/boot.md`.
+- The prompt is there when QEMU's screen holds still for 12 seconds and a key then
+  changes it; a key typed before is lost.
 - The limit, seen to fail without `UseSimpledrm`: over three starts each, the median of
-  the slice is at least 2 seconds before the default; the median, because on a busy PC
-  one start took twice as long.
+  the slice is at least 2 seconds before the default.
 
 ## Rejected
 
 | Option | Why not |
 | --- | --- |
-| Limine | the look of GRUB (the user decided); Limine has Secure Boot and restarts into Windows by name, but its menu is text, and icons need undocumented tricks |
-| A GRUB patched for animations (`a1ive/grub`) | not maintained since 2023; Plymouth animates the boot instead |
-| lanzaboote | it is built on systemd-boot, and the boot loader is GRUB |
-| `useOSProber` | it looks for other systems at the rebuild, not at boot, so the menu depends on the disks connected then |
-| A password for GRUB | without Secure Boot a USB stick gets around it; the encryption of the disk protects the data |
-| `default = "saved"` | an old generation would start again without a word |
+| Limine | the look of GRUB (the user decided, ADR 0030) |
+| `grub-install`, signed after | no signed set while it signs (ADR 0045) |
+| A GRUB patched for animations | not maintained since 2023 |
+| lanzaboote | built on systemd-boot |
+| `useOSProber` | it looks at the rebuild, not at boot |
+| A password for GRUB | typed at every edit and rollback (ADR 0048) |
+| `--disable-cli` | it edits NixOS's menu (ADR 0048) |
+| `default = "saved"` | an old generation would start again silently |
 
 ## Open points
 
-- Secure Boot and Windows on another disk exclude each other as tried: the user decides
-  which one matters, or how to have both.
-- Not tested: real hardware, NVIDIA and a real Windows.
-- Hibernation works with GRUB in a VM: the machine came back with its memory after the
-  menu and the passphrase; the watchdog then restarts the VM
-  (`claude_docs/code/modules/disks.md`).
+- Increment 2, not written: the installer enrolls the keys (ADR 0046); until then a
+  machine starts with Secure Boot off.
+- `grub-reboot` with Secure Boot on: GRUB refuses the unsigned `grubenv` until the next
+  rebuild signs it (inferred); the seal signs it as found (a non-goal of the spec).
+- The VM test cuts between steps after `sync`, never within a write.
+- Not tested: real hardware, a firmware that tries no next entry, NVIDIA, a real Windows.

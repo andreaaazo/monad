@@ -84,6 +84,10 @@ Fast,Extreme,Minimal,Up-to-date,New,Essential,Indispensable,Private,Protected,Se
 - Instant Boot: Enable `boot.initrd.systemd.enable` to use systemd in initrd,
   bypassing slow Bash scripts.
 - Zero Bloat: Strip all default NixOS packages and disable the legacy `xterm`.
+- Secure Boot: install and run with Secure Boot on, through every update, on any
+  UEFI PC that allows it, by the written steps of the release.
+- Windows on the same PC keeps Secure Boot on, and stays a choice of the boot
+  menu.
 
 ###### Network
 
@@ -155,8 +159,6 @@ Automatic discovery on others NVME's on the bootloader, so we can select the OS
 to boot from different NVME's. E.g. NVME1: Windows NVME2: Linux Let Linux
 discover the other NVME too, so you can choose the boot point directly on Linux
 and not on the BIOS Bootloader.
-
-> This can be achieved only with GRUB Bootloader
 
 ##### List of other things
 

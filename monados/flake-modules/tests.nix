@@ -15,4 +15,8 @@
     module = config.flake.nixosModules.default;
     packages = config.flake.packages.x86_64-linux;
   };
+
+  perSystem = { pkgs, ... }: {
+    packages.test-seal = import ../modules/boot/seal-test.nix { inherit lib pkgs; };
+  };
 }

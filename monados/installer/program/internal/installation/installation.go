@@ -109,6 +109,7 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			step{name: "check the persistence root is mounted", run: todo.checkMounted},
 			step{name: "write the password", run: todo.writePassword},
 			step{name: "write the machine key", run: todo.writeKey},
+			step{name: "make the keys of the boot", run: todo.makeBootKeys},
 			step{name: "install the system", run: todo.installSystem},
 			step{name: "copy the repository", run: todo.copyRepository},
 			step{name: "keep the log", run: todo.keepLog},

@@ -18,7 +18,8 @@ runs.
 | `slices.nix` | the test of no single slice: a slice that is off sets nothing outside `monad` |
 | `machine.nix` | the test of `machine`: where it writes the kind of machine, read through nixpkgs |
 
-- A part's tests live in its folder: `tests.nix`, `*_test.go` or `test_*.py`.
+- A part's tests live in its folder: `tests.nix`, `*-test.nix`, `*_test.go` or
+  `test_*.py`.
 
 ## The levels
 
@@ -32,13 +33,13 @@ runs.
 - The static checks are those of `../tools/checks` (`claude_docs/topics/ci/checks.md`) and
   `docs:check`. `flake:check` evaluates every host, the ISO, the drivers of the tests, the
   benchmarks and the docs, with `abort-on-warn` (`claude_docs/code/flake-modules.md`).
-- No level builds a host before the merge (see "Open points"). The benchmarks fail only
-  when a setting lost its effect (`claude_docs/code/benchmarks.md`).
+- No level builds a host before the merge (see "Open points").
 
 ## Unit tests
 
 - `scripts/test/unit` runs the Python tests of the benchmarks, the Go tests by building the
-  package `installer`, and nix-unit on `lib.tests` of the flake.
+  package `installer`, the cuts of the boot's seal by building `test-seal`, and nix-unit on
+  `lib.tests` of the flake.
 - A test of power reads TLP's pinned source while Nix evaluates, the only use of that
   pattern (the user decided, ADR 0017).
 - A refusal is tested by its message; a new test is seen once to fail without its rule.

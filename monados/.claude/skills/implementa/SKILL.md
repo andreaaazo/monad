@@ -36,6 +36,11 @@ Hold yourself to this:
   nothing that was not agreed.
 - A test that never failed proves nothing: every new test is seen to fail without the
   change it covers, then to pass with it.
+- A test of a fallback checks which one it falls back to, not only that one starts.
+- A step that a stamp or a cache key skips holds in that key every input of what it
+  builds.
+- A program that starts a helper, as an agent or a daemon, stops it at every exit,
+  whatever it ran.
 - You do not approve your own work: at the normal level a critic that did not write it
   attacks your diff before you hand it over, and each of its findings gets a verdict
   with evidence; at the full level, the critics of `/revisiona` do.

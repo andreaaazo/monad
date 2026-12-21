@@ -54,6 +54,8 @@ yourself to this:
     when an action, then an outcome anyone can check;
   - a requirement that is a solution in disguise ("add a button", "use a queue") is
     rewritten as the need it serves;
+  - a requirement on a part made of several kinds (keys, stores, versions) names each
+    kind it covers, since a design keeps one and changes another;
   - the qualities users feel are requirements too, where they matter: the latency at a
     percentile, the availability, the size, the start time, the accessibility. Each has
     its target and its source, or is marked "proposed"; `/perf-analizza` reads them as

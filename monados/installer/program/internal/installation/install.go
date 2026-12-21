@@ -22,9 +22,13 @@ const (
 	gibibyte        = 1 << 30
 	logFile         = 0o600
 	mebibyte        = 1 << 20
+	outputFlag      = "--output"
 	privateFile     = 0o400
 	privateFolder   = 0o700
 	revisionSetting = "monad.revision"
+	gnupgBatch      = "--batch"
+	gnupgHome       = "--homedir"
+	gnupgProgram    = "gpg"
 )
 
 const nextFormat = `
@@ -295,6 +299,50 @@ func (todo *job) sayNext(context.Context) error {
 	)
 }
 
+func (todo *job) makeBootKeys(ctx context.Context) (err error) {
+	if todo.plan.Keys == nil {
+		return nil
+	}
+	folder := filepath.Join(todo.paths.Target, *todo.plan.Keys)
+	gnupg := filepath.Join(folder, "gnupg")
+	if folderErr := os.MkdirAll(gnupg, privateFolder); folderErr != nil {
+		return folderErr
+	}
+
+	scratch, scratchErr := os.MkdirTemp("", "monad-keys")
+	if scratchErr != nil {
+		return scratchErr
+	}
+	defer func() {
+		err = errors.Join(err, os.RemoveAll(scratch))
+	}()
+
+	config := filepath.Join(scratch, "sbctl.conf")
+	settings := fmt.Sprintf("keydir: %s\nguid: %s\nfiles_db: %s\nbundles_db: %s\n",
+		filepath.Join(folder, "keys"), filepath.Join(folder, "GUID"),
+		filepath.Join(folder, "files.json"), filepath.Join(folder, "bundles.json"))
+	if writeErr := os.WriteFile(config, []byte(settings), privateFile); writeErr != nil {
+		return writeErr
+	}
+	keysErr := todo.programs.Run(ctx, "sbctl", "--config", config, "create-keys")
+	if keysErr != nil {
+		return keysErr
+	}
+
+	keyErr := todo.programs.Run(ctx, gnupgProgram, gnupgHome, gnupg, gnupgBatch,
+		"--passphrase", "", "--quick-gen-key", "monadOS boot", "rsa4096", "sign", "never")
+	if keyErr != nil {
+		return keyErr
+	}
+	exportErr := todo.programs.Run(ctx, gnupgProgram, gnupgHome, gnupg, gnupgBatch, "--yes",
+		"--export", outputFlag, filepath.Join(folder, "grub.pub"))
+	if exportErr != nil {
+		return exportErr
+	}
+
+	return todo.programs.Run(ctx, "gpgconf", gnupgHome, gnupg, "--kill", "gpg-agent")
+}
+
 func (todo *job) writePassword(context.Context) error {
 	file := filepath.Join(todo.paths.Target, todo.plan.Password)
 	if folderErr := os.MkdirAll(filepath.Dir(file), privateFolder); folderErr != nil {
@@ -310,7 +358,7 @@ func (todo *job) writeKey(ctx context.Context) error {
 		return folderErr
 	}
 
-	if makeErr := todo.programs.Run(ctx, ageKeygen, "-pq", "--output", key); makeErr != nil {
+	if makeErr := todo.programs.Run(ctx, ageKeygen, "-pq", outputFlag, key); makeErr != nil {
 		return fmt.Errorf("make it: %w", makeErr)
 	}
 	if modeErr := os.Chmod(key, privateFile); modeErr != nil {

@@ -78,11 +78,10 @@ What every machine needs, whatever its role: always on, behind no option.
 - `testMode`, an option marked internal, gives LUKS the password `disko` without asking;
   the supported way is another key in the LUKS settings (`imageBuilder.extraConfig`), so
   not the layout of the machine.
-- `efivars.fd`, a file of the build of disko, is kept with the disks: the entry of GRUB
-  is written there; the documented way is `efiInstallAsRemovable`, so not the GRUB of
-  the machine.
-- `test:host` starts it for every host after each merge, so an update that breaks it is
-  seen before a release (`claude_docs/code/tests.md`).
+- `efivars.fd`, a file of the build of disko, is kept with the disks: the boot slice
+  writes its entry there.
+- With the boot slice on, it makes throwaway keys of the boot once, in `keys/` beside the
+  disks, which disko copies to `monad.boot.keys`: the VM signs its boot as a machine does.
 
 ## Open points
 

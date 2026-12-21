@@ -66,11 +66,29 @@ in
         slices
       ];
 
-      monad.boot.enable = true;
+      monad = {
+        boot.enable = true;
+        persistence.enable = true;
+      };
 
-      virtualisation.fileSystems."/boot" = {
-        device = "tmpfs";
-        fsType = "tmpfs";
+      networking.resolvconf.enable = false;
+      services.userborn.enable = true;
+      time.timeZone = "UTC";
+      users = {
+        mutableUsers = false;
+        users.root.hashedPassword = lib.mkForce null;
+      };
+
+      virtualisation.fileSystems = {
+        "/boot" = {
+          device = "tmpfs";
+          fsType = "tmpfs";
+        };
+        "/persist" = {
+          device = "tmpfs";
+          fsType = "tmpfs";
+          neededForBoot = true;
+        };
       };
     };
   };

@@ -54,8 +54,9 @@ Usage: ${PROGRAM_NAME} [-h | --help]
 
 Run the unit tests: what the types and the assertions accept and refuse, what
 the slices derive from the data of a host, when the history of a benchmark
-gets a new entry, which kills in its kernel log fail the memory benchmark, and
-what the installer asks and does. No machine is built.
+gets a new entry, which kills in its kernel log fail the memory benchmark, what
+the installer asks and does, and that each cut of the signing of the boot leaves
+a signed set that starts. No machine is built.
 
 The tests of the slices and of the installer are read as CI reads them: only
 the files that Git tracks. Run git add on a new file first.
@@ -149,6 +150,10 @@ main() {
   "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
     --print-build-logs "${flake}#installer" \
     || die 1 'the installer does not build, or its tests failed'
+
+  "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
+    --print-build-logs "${flake}#test-seal" \
+    || die 1 'a cut of the signing of the boot leaves no signed set that starts'
 
   exec "${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" \
     --flake "${flake}#lib.tests"
