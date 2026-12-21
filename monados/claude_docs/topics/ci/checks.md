@@ -80,7 +80,8 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 ## JSON, YAML and TOML
 
 - Biome formats JSON with sorted keys, but skips every `facter.json` and `.mise/locks`:
-  it would become a second owner of a generated file.
+  it would become a second owner of a generated file. It skips every `*.sops.json` too:
+  sorted keys would break the MAC of sops.
 - monad-yamlfmt formats YAML and yamllint checks it, both strict: so the jobs of a
   workflow are in alphabetical order, and `on` is quoted.
 - monad-yamlfmt is a Go program in `../tools/monad-yamlfmt/` on `google/yamlfmt`: it adds

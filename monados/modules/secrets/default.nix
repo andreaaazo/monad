@@ -6,5 +6,6 @@
   imports = [
     ./key.nix
     ./options.nix
+    ./values.nix
   ];
 }
