@@ -45,7 +45,8 @@ of the flake, and hold no logic.
 - `mkHost` builds each from `nixosModules.default` and two data modules. The first is
   the value of `hosts/<name>/host.nix` as `monad.host`, with `_file` set to that path,
   so an error points at the host file. The second, with `_file = hosts.nix`, sets
-  `monad.host.name` (the folder) and `monad.host.facter` (the path of `facter.json`):
+  `monad.host.name` (the folder), `monad.host.facter` (the path of `facter.json`) and
+  `monad.host.recipient` (the path of `key.pub`, which may not exist yet):
   they follow from the folder, so no host file holds them, and the contract refuses one
   that tries (`claude_docs/code/contracts.md`). `facter` is only the path: NixOS reads the
   report itself.

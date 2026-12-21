@@ -88,6 +88,8 @@ It erases disks, so it is a critical part (`claude_docs/overview.md`).
 - It refuses wrong answers, stops before the erase on `no`, builds the hosts of
   `hosts.nix`, is interrupted while it copies the system, installs again on the same
   disks, and checks the installed system.
+- Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
+  of `monad.host.recipient`.
 - The checks run as the person, so one that cannot read a path must fail: `bound` compares
   the two folders with `-ef`, since two `stat` compared as text were equal when both
   failed (trial).
@@ -118,7 +120,7 @@ It erases disks, so it is a critical part (`claude_docs/overview.md`).
 | `internal/terminal/` | how it talks to the person |
 | `default.nix` | the package, built with `CGO_ENABLED=0`; its build runs the Go tests |
 | `schema.nix` | the questions, derived from the types of `monad.host` |
-| `tests.nix` | the unit tests of `schema.nix`, and of where the plan puts the log |
+| `tests.nix` | the unit tests of `schema.nix`, and of where the plan puts the log and the key |
 
 - `installer install <host>` installs a new host or one already in the repo;
   `installer prepare <host>` stops once its two files are written and checked. A bad
@@ -130,12 +132,13 @@ It erases disks, so it is a critical part (`claude_docs/overview.md`).
 What it does, in order (`internal/installation/installation.go`):
 
 1. It copies the repo of the ISO to `/root/monad`, renamed once whole; a second run finds
-   it there.
+   it there. `install` then drops its `key.pub`.
 2. It runs nixos-facter, filters the report with `redact.nix`, rewrites `facter.json`
    whole, and shows what changed.
 3. It checks `host.nix`, and rewrites it only when something is missing or does not match
    this machine.
-4. It evaluates the host, before it touches a disk. `prepare` stops here.
+4. It evaluates the host, before it touches a disk. `prepare` stops here: no key,
+   `key.pub` kept.
 5. It builds the system and the script of disko in the RAM, then checks the room on the
    main disk (`monad.disks.reservedSize`) and every file on the USB stick
    (`nix store verify`).
@@ -145,11 +148,16 @@ What it does, in order (`internal/installation/installation.go`):
 8. It asks for the password twice; only its hash is written, in `passwords/<name>` under
    `/persist`.
 9. It runs the script of disko, which asks for the passphrase of each disk and shows its
-   recovery key, then `nixos-install --system`.
+   recovery key; checks that `/persist` is mounted, writes the password and the key, runs
+   `nixos-install --system`.
 10. It copies the repo to `monad.nix.repository`, gives it to the person, keeps the log,
     and prints how to tie the copy to GitHub: `git fetch`, then `git reset` to
     `monad.revision`, a commit that must be on GitHub.
 
+- The machine key (ADR 0028), at `monad.secrets.keyFile`: `keys/` 0o700 by `os.Mkdir`,
+  which fails on a missing `/persist` or an existing `keys/`; `age-keygen -pq --output`,
+  never overwriting; mode 0o400; `age-keygen -y` into the copy's
+  `hosts/<host>/key.pub`.
 - The copy of the repo is at `/persist/monad`, on a subvolume of its own, `@monad` (the
   user decided): the home stays clean, and `@persist` is `noexec`, so the scripts of the
   repo would not run there.
@@ -191,7 +199,7 @@ How it reads the machine:
 
 The installer is optional, as in NixOS: without it, write `host.nix`, run nixos-facter
 through the filter (`claude_docs/code/hosts.md`), load the layout of the keyboard and
-write the hash of the password by hand.
+write the hash of the password and the key by hand.
 
 ## Open points
 
@@ -208,9 +216,6 @@ write the hash of the password by hand.
 - The `mkForce` of `services.getty.helpLine` has nothing to override on the pinned
   nixpkgs, where the minimal profile turns the documentation off: it is no longer the
   point (principle 6).
-- "Write the password" creates its folder with `os.MkdirAll`, so it would create a
-  missing `/persist` on `@root` without a word, and the log would follow it, lost at the
-  first boot. Disko mounts `/persist` before it. Not fixed.
 - A failure after "install the system" names its step, its error and the log, not that
   the system is installed: a person may run the installer again and erase the disks
   again. Not fixed.

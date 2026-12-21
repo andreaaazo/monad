@@ -25,6 +25,7 @@ import (
 const (
 	hostFile     = "host.nix"
 	hostsFolder  = "monados/hosts"
+	keyFile      = "key.pub"
 	publicFile   = 0o644
 	publicFolder = 0o755
 	redactFile   = "monados/contracts/host/redact.nix"
@@ -37,18 +38,20 @@ var planExpression string
 var writeExpression string
 
 type plan struct {
-	Format     string   `json:"format"`
-	KeyMap     string   `json:"keyMap"`
-	Log        string   `json:"log"`
-	MainDisk   string   `json:"mainDisk"`
-	Name       string   `json:"name"`
-	Password   string   `json:"password"`
-	Repository string   `json:"repository"`
-	System     string   `json:"system"`
-	Disks      []string `json:"disks"`
-	Reserved   uint64   `json:"reserved"`
-	Group      int      `json:"group"`
-	User       int      `json:"user"`
+	Format      string   `json:"format"`
+	Key         string   `json:"key"`
+	KeyMap      string   `json:"keyMap"`
+	Log         string   `json:"log"`
+	MainDisk    string   `json:"mainDisk"`
+	Name        string   `json:"name"`
+	Password    string   `json:"password"`
+	Persistence string   `json:"persistence"`
+	Repository  string   `json:"repository"`
+	System      string   `json:"system"`
+	Disks       []string `json:"disks"`
+	Reserved    uint64   `json:"reserved"`
+	Group       int      `json:"group"`
+	User        int      `json:"user"`
 }
 
 func (todo *job) completeHost(ctx context.Context) error {

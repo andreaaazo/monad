@@ -78,6 +78,9 @@ new section takes its row here.
   that merges them. A conflict that fails at build or start is right; a definition
   dropped without a word, because another one overrides it, is a fault. Find who defines
   it by the means the doc of its path names.
+- An option that each of its givers must set fails when one does not: a type with an
+  empty value, as `nullOr`, gives that value without a word (nixpkgs `lib/modules.nix`,
+  `emptyValue`).
 - A deprecated or renamed option, interface or dependency: the warnings of the build and
   of the tools stay empty (principle 15).
 - A file, unit or path that upstream ships is verified in the output of the pinned

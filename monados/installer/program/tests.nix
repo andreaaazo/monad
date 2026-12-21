@@ -69,4 +69,12 @@ in
     expr = (plan config).log;
     expected = "/persist/installer.log";
   };
+
+  testWritesTheKeyWhereTheSecretsReadIt = {
+    expr = { inherit ((plan config)) key persistence; };
+    expected = {
+      key = "/persist/keys/age.txt";
+      persistence = "/persist";
+    };
+  };
 }

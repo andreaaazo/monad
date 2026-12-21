@@ -6,6 +6,7 @@
   monad.host = {
     name = "reference";
     facter = ./reference.json;
+    recipient = null;
     role.workstation = {
       audio = "fast";
       battery = true;

@@ -33,4 +33,18 @@ in
     expr = iso.config.system.build.image.usbBootable;
     expected = true;
   };
+
+  testCarriesAgeForTheKeyOfTheMachine = {
+    expr =
+      lib.elem iso.pkgs.age
+        (import ./program.nix {
+          inherit lib;
+          inherit (iso) pkgs;
+          installer = null;
+          reference = null;
+          repository = null;
+          revision = null;
+        }).environment.systemPackages;
+    expected = true;
+  };
 }

@@ -32,6 +32,12 @@ in
           type = lib.types.uniq lib.types.path;
           description = "Path of `facter.json`, the nixos-facter report of the host.";
         };
+        recipient = lib.mkOption {
+          type = lib.types.uniq (
+            lib.types.nullOr lib.types.path // { emptyValue = { }; }
+          );
+          description = "Path of `key.pub`, the public age key that the installer writes for the machine; `null` for a machine that is never installed.";
+        };
         role = lib.mkOption {
           type = lib.types.attrTag { };
           description = "Role of the machine, with its settings. Exactly one.";

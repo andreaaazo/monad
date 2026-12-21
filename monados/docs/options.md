@@ -568,6 +568,22 @@ string
 
 
 
+## monad\.host\.recipient
+
+
+
+Path of ` key.pub `, the public age key that the installer writes for the machine; ` null ` for a machine that is never installed\.
+
+
+
+*Type:*
+null or absolute path
+
+*Declared by:*
+ - [contracts/host](../contracts/host)
+
+
+
 ## monad\.host\.role
 
 
@@ -1402,7 +1418,7 @@ true
 
 
 
-Where sops-nix reads the age key of this machine: a file under the persistence root\.
+Where sops-nix reads the age key of this machine: a post-quantum key under the persistence root, readable by root only, which the installer writes\.
 
 
 

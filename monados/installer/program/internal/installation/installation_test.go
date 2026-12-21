@@ -13,6 +13,8 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -22,6 +24,7 @@ import (
 )
 
 const (
+	hostKey = "monados/hosts/trial/key.pub"
 	hostNix = "monados/hosts/trial/host.nix"
 	report  = `{"hardware": {"cpu": [{"model": 1, "model_name": "New"}],
 		"disk": [{"model": "Fast"}], "system": {"model": "PC"}}}`
@@ -93,7 +96,27 @@ func (fake *programs) Read(
 }
 
 func (fake *programs) Run(_ context.Context, name string, arguments ...string) error {
-	return fake.record(strings.Join(append([]string{name}, arguments...), " "))
+	run := strings.Join(append([]string{name}, arguments...), " ")
+	if failure := fake.record(run); failure != nil {
+		return failure
+	}
+	if name != "age-keygen" {
+		return nil
+	}
+
+	output := slices.Index(arguments, "--output")
+	if output < 0 || output+1 >= len(arguments) {
+		return errProgram
+	}
+	key, openErr := os.OpenFile(arguments[output+1], os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if openErr != nil {
+		return openErr
+	}
+	if _, writeErr := key.WriteString("AGE-SECRET-KEY-PQ-1TRIAL\n"); writeErr != nil {
+		return errors.Join(writeErr, key.Close())
+	}
+
+	return key.Close()
 }
 
 func (fake *programs) Talk(ctx context.Context, name string, arguments ...string) error {
@@ -123,7 +146,10 @@ func TestInstallErasesTheDisksOnlyAfterEverythingIsBuilt(t *testing.T) {
 		"nix build --no-link --print-out-paths /format.drv^out",
 		"nix path-info --closure-size --json --json-format 2 /system",
 		"nix store verify --recursive --no-trust /system /format", "loadkeys /keymap",
-		"mkpasswd", "/format", "nixos-install --root " + paths.Target + " --system /system", "git",
+		"mkpasswd", "/format",
+		"age-keygen -pq --output " + paths.Target + "/persist/keys/age.txt",
+		"age-keygen -y " + paths.Target + "/persist/keys/age.txt",
+		"nixos-install --root " + paths.Target + " --system /system", "git",
 	}
 	before := -1
 	for _, name := range order {
@@ -222,6 +248,89 @@ func TestInstallLeavesThePasswordAndTheRepository(t *testing.T) {
 	}
 }
 
+func TestInstallWritesTheKeyOfTheMachine(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
+	if installErr != nil {
+		t.Fatal(installErr)
+	}
+
+	key := paths.Target + "/persist/keys/age.txt"
+	if mode := modeOf(t, key); mode != 0o400 {
+		t.Errorf("the key has mode %v", mode)
+	}
+	if mode := modeOf(t, filepath.Dir(key)); mode != 0o700 {
+		t.Errorf("the folder of the key has mode %v", mode)
+	}
+	public := paths.Target + "/persist/monad/" + hostKey
+	if content := read(t, public); content != "age1pq1trial\n" {
+		t.Errorf("key.pub is %q", content)
+	}
+	told := "with the public key of the machine in\nkey.pub"
+	if said := strings.Join(human.said, "\n"); !strings.Contains(said, told) {
+		t.Errorf("%q is not in %q", told, said)
+	}
+}
+
+func TestInstallForgetsTheOldKeyBeforeItEvaluates(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	write(t, filepath.Join(paths.Working+".iso", hostKey), "age1pq1old\n")
+	fake.failing = "nix eval"
+	if installer(fake, human, paths).Install(t.Context(), "trial") == nil {
+		t.Fatal("Install() did not fail")
+	}
+	_, statErr := os.Stat(filepath.Join(paths.Working, hostKey))
+	if !errors.Is(statErr, fs.ErrNotExist) {
+		t.Errorf("the old key.pub is still there: %v", statErr)
+	}
+}
+
+func TestInstallRefusesAPersistenceThatIsNotMounted(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	system, isMap := paths.System.(fstest.MapFS)
+	if !isMap {
+		t.Fatal("the system of the trial is not a map")
+	}
+	system["proc/self/mountinfo"] = &fstest.MapFile{
+		Data: []byte("22 1 0:21 / " + paths.Target + " rw - btrfs /dev/mapper/main rw\n" +
+			"24 22 0:22 /@data " + paths.Target + "/persist/bulk/data" +
+			" rw - btrfs /dev/mapper/bulk rw\n"),
+	}
+	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
+	if !errors.Is(installErr, errNotMounted) ||
+		!strings.HasPrefix(installErr.Error(), "check the persistence root is mounted: ") {
+		t.Fatalf("Install() did not stop at the mount: %v", installErr)
+	}
+	if _, statErr := os.Stat(paths.Target + "/persist"); !errors.Is(statErr, fs.ErrNotExist) {
+		t.Errorf("something was written under the persistence root: %v", statErr)
+	}
+}
+
+func TestInstallNeverReplacesAKey(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	if folderErr := os.MkdirAll(paths.Target+"/persist/keys", privateFolder); folderErr != nil {
+		t.Fatal(folderErr)
+	}
+	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
+	if !errors.Is(installErr, fs.ErrExist) ||
+		!strings.HasPrefix(installErr.Error(), "write the machine key: ") {
+		t.Fatalf("Install() did not stop at the key: %v", installErr)
+	}
+	for _, run := range fake.ran {
+		if strings.HasPrefix(run, "age-keygen") {
+			t.Errorf("Install() ran %q", run)
+		}
+	}
+}
+
 func TestInstallCreatesNoFolderForTheLog(t *testing.T) {
 	t.Parallel()
 
@@ -253,9 +362,24 @@ func TestPrepareWritesTheFilesAndStops(t *testing.T) {
 		t.Errorf("the host file is %q", host)
 	}
 	for _, run := range fake.ran {
-		if strings.HasPrefix(run, "nix build") || run == "/format" {
+		if strings.HasPrefix(run, "nix build") || strings.HasPrefix(run, "age-keygen") ||
+			run == "/format" {
 			t.Errorf("Prepare() ran %q", run)
 		}
+	}
+}
+
+func TestPrepareKeepsTheKeyOfTheHost(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	write(t, filepath.Join(paths.Working+".iso", hostKey), "age1pq1kept\n")
+	prepareErr := installer(fake, human, paths).Prepare(t.Context(), "trial")
+	if prepareErr != nil {
+		t.Fatal(prepareErr)
+	}
+	if content := read(t, filepath.Join(paths.Working, hostKey)); content != "age1pq1kept\n" {
+		t.Errorf("key.pub is now %q", content)
 	}
 }
 
@@ -282,6 +406,32 @@ func TestPrepareKeepsAHostThatIsRight(t *testing.T) {
 		if !strings.Contains(said, change) {
 			t.Errorf("%q is not in %q", change, said)
 		}
+	}
+}
+
+func TestThePlanReadsTheNamesThatNixGives(t *testing.T) {
+	t.Parallel()
+
+	_, body, found := strings.Cut(planExpression, "\nin\n")
+	if !found {
+		t.Fatal("nix/plan.nix has no body")
+	}
+	matches := regexp.MustCompile(`(?m)^ {2}(\w+) =`).FindAllStringSubmatch(body, -1)
+	given := make([]string, 0, len(matches))
+	for _, match := range matches {
+		given = append(given, match[1])
+	}
+
+	fields := reflect.TypeFor[plan]()
+	read := make([]string, 0, fields.NumField())
+	for field := range fields.Fields() {
+		read = append(read, field.Tag.Get("json"))
+	}
+
+	slices.Sort(given)
+	slices.Sort(read)
+	if !slices.Equal(given, read) {
+		t.Errorf("nix/plan.nix gives %q, the plan reads %q", given, read)
 	}
 }
 
@@ -352,9 +502,23 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 
 	folder := t.TempDir()
 	paths := Paths{
-		System: fstest.MapFS{"dev/disk/by-id/nvme-eui.1": &fstest.MapFile{
-			Data: []byte("../../nvme0n1"), Mode: fs.ModeSymlink,
-		}},
+		System: fstest.MapFS{
+			"dev/disk/by-id/nvme-eui.1": &fstest.MapFile{
+				Data: []byte("../../nvme0n1"), Mode: fs.ModeSymlink,
+			},
+			"proc/self/mountinfo": &fstest.MapFile{Data: []byte(
+				"22 1 0:21 / " + filepath.Join(
+					folder,
+					"mnt",
+				) + " rw - btrfs /dev/mapper/main rw\n" +
+					"23 22 0:21 /@persist " + filepath.Join(
+					folder,
+					"mnt",
+					"persist",
+				) +
+					" rw - btrfs /dev/mapper/main rw\n",
+			)},
+		},
 		Log:     filepath.Join(folder, "installer.log"),
 		Target:  filepath.Join(folder, "mnt"),
 		Working: filepath.Join(folder, "monad"),
@@ -364,18 +528,20 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 
 	//nolint:gosec // It is the name of a file, and not a password.
 	decided, encodeErr := json.Marshal(plan{
-		Disks:      []string{"/dev/disk/by-id/nvme-eui.1"},
-		Format:     "/format.drv",
-		Group:      os.Getgid(),
-		KeyMap:     "/keymap",
-		Log:        "/persist/installer.log",
-		MainDisk:   "/dev/disk/by-id/nvme-eui.1",
-		Name:       "alice",
-		Password:   "/persist/passwords/alice",
-		Repository: "/persist/monad",
-		Reserved:   1048575,
-		System:     "/system.drv",
-		User:       os.Getuid(),
+		Disks:       []string{"/dev/disk/by-id/nvme-eui.1"},
+		Format:      "/format.drv",
+		Group:       os.Getgid(),
+		Key:         "/persist/keys/age.txt",
+		KeyMap:      "/keymap",
+		Log:         "/persist/installer.log",
+		MainDisk:    "/dev/disk/by-id/nvme-eui.1",
+		Name:        "alice",
+		Password:    "/persist/passwords/alice",
+		Persistence: "/persist",
+		Repository:  "/persist/monad",
+		Reserved:    1048575,
+		System:      "/system.drv",
+		User:        os.Getuid(),
 	})
 	if encodeErr != nil {
 		t.Fatal(encodeErr)
@@ -384,7 +550,8 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 	return &programs{answers: map[string]string{
 		"lsblk": `{"blockdevices": [{"name": "nvme0n1", "type": "disk", "tran": "nvme",
 			"size": 1099511627776, "model": "Fast", "mountpoints": [null]}]}`,
-		"mkpasswd": "$y$hash\n",
+		"age-keygen -y": "age1pq1trial\n",
+		"mkpasswd":      "$y$hash\n",
 		"nix build --no-link --print-out-paths /format.drv^out": "/format\n",
 		"nix build --no-link --print-out-paths /system.drv^out": "/system\n",
 		"nix eval":      string(decided),
