@@ -29,12 +29,14 @@ let
       cpu,
       cards,
       form_factor,
+      network ? [ ],
     }:
     slice (machine {
       inherit host;
       cpus = [ cpu ];
       hardware = {
         graphics_card = cards;
+        network_controller = network;
         system = { inherit form_factor; };
       };
       virtualisation = "none";
@@ -107,16 +109,27 @@ let
       intel
       nvidia
     ];
+    network = [ ax210 ];
     form_factor = "laptop";
   };
 
   anOldIntelLaptop = real {
-    host = workstation { battery = true; };
+    host = workstation {
+      battery = true;
+      disks.main = {
+        device = "/dev/disk/by-id/ata-example";
+        type = "hdd";
+      };
+    };
     cpu = {
       features = [ "aes" ];
       vendor_name = "GenuineIntel";
     };
-    cards = [ haswell ];
+    cards = [
+      haswell
+      maxwell
+    ];
+    network = [ realtek ];
     form_factor = "laptop";
   };
 
@@ -232,6 +245,9 @@ let
 
   intel = card "8086" "a7a0";
   haswell = card "8086" "0416";
+  maxwell = card "10de" "1392";
+  realtek = card "10ec" "8168";
+  ax210 = card "8086" "2725";
   amd = card "1002" "73bf";
   emulated = card "1234" "1111";
   nvidia = card "10de" "1e02";
@@ -245,6 +261,8 @@ let
     CPU_MIN_PERF_ON_SAV = 0;
     INTEL_GPU_POWER_PROFILE_ON_AC = "base";
     INTEL_GPU_POWER_PROFILE_ON_SAV = "power_saving";
+    PCIE_ASPM_ON_AC = "performance";
+    PCIE_ASPM_ON_SAV = "default";
     PLATFORM_PROFILE_ON_AC = "performance";
     PLATFORM_PROFILE_ON_SAV = "balanced";
     RADEON_DPM_PERF_LEVEL_ON_AC = "auto";

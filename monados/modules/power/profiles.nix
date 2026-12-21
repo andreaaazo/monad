@@ -32,6 +32,9 @@ in
         INTEL_GPU_POWER_PROFILE_ON_SAV = "power_saving";
         RADEON_DPM_PERF_LEVEL_ON_AC = "auto";
         RADEON_DPM_PERF_LEVEL_ON_SAV = "low";
+
+        PCIE_ASPM_ON_AC = "performance";
+        PCIE_ASPM_ON_SAV = "default";
       };
     };
   };
