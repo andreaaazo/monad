@@ -18,6 +18,7 @@
     ./nix
     ./persistence
     ./power
+    ./secrets
     ./users
   ];
 }

@@ -91,6 +91,7 @@ in
         enable = true;
         inherit (cfg) battery;
       };
+      secrets.enable = true;
       users = {
         enable = true;
         name = cfg.user;

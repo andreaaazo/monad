@@ -48,7 +48,7 @@ What a machine is for, exactly one per host: each file of `roles/` adds a varian
   pinned nixpkgs). Rejected: the disks slice reading the role, and a second copy of the
   type of a disk in the role.
 - The workstation turns on audio, bluetooth, boot, desktop, disks, firmware, graphics,
-  home, keyboard, memory, network, nix, persistence, power and users, and passes
+  home, keyboard, memory, network, nix, persistence, power, secrets and users, and passes
   `battery` to the disks, the graphics and the power. Which slices use the options of
   others is in `claude_docs/code/modules.md`.
 - `disks` in the role is a group of options, not a submodule: a missing disk then fails

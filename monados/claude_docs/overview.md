@@ -18,7 +18,7 @@ its facts.
    `claude_docs/code/hosts.md`.
 2. `flake-modules/hosts.nix` builds `nixosConfigurations.<name>` for every folder of
    `hosts/`, from `nixosModules.default` of `flake-modules/nixos-modules.nix` (the slices
-   with disko, home-manager and impermanence, the contract, `core/` and `roles/`), with
+   with disko, home-manager, impermanence and sops-nix, the contract, `core/` and `roles/`), with
    the data of the host as `monad.host`. Details: `claude_docs/code/flake-modules.md`.
 3. The contract, `contracts/host/`, types `monad.host` as a submodule and reads it whole
    with `deepSeq`, so a wrong value fails at evaluation. Details:
@@ -59,7 +59,8 @@ its facts.
 - The critical parts: `modules/disks/` (the layout and the keys, applied at install),
   `modules/persistence/` (what survives the root emptied at boot), `modules/boot/`,
   `modules/users/` (the accounts and their privileges), `modules/network/` (the firewall
-  and DNS), `modules/nix/` (where a machine updates from), `contracts/host/`,
+  and DNS), `modules/nix/` (where a machine updates from), `modules/secrets/` (the key of each
+  machine), `contracts/host/`,
   `installer/` (it erases a disk), `scripts/release/` and `../.github/`. They set the
   full level of `claude_docs/critique.md`.
 

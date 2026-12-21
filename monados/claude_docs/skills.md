@@ -110,11 +110,10 @@ subjects collide between kinds of report. The skill names it and never starts it
 ## Open points
 
 - `/revisiona eval` has no case yet: `claude_docs/evals/README.md` says how to seed one.
-  The first case seeds a mark "(the user decided)" with no answer of the user behind it,
-  which critics found twice. The second seeds a check of a configuration that compares
-  only a part of what it guards, as the categories of `.github/release.yml` read by their
-  labels alone, so that an exclude or a moved category passed (the user's yes,
-  2026-12-19).
+  Its cases, by the user's yes (2026-12-19, 2026-12-20), seed: a mark "(the user decided)"
+  the user never gave; a check that compares only a part of what it guards, as
+  `.github/release.yml` read by its labels alone; a new field of every host with no rule
+  for later VM fixtures; a revision that silently drops a check of the one before.
 - On 2026-12-18 a session sent to fix the red CI of #79 named `/sre-indaga` but ended at
   `/implementa`, without `/revisiona` and `/consegna`. A sharper line of "The skills" of
   `CLAUDE.md` was proposed, and the user kept the current one: propose it again only when

@@ -48,7 +48,8 @@ were not tried.
 
 ### Nix
 
-- `flake.lock` pins the inputs: nixpkgs, disko, flake-parts, home-manager, impermanence.
+- `flake.lock` pins the inputs: nixpkgs, disko, flake-parts, home-manager, impermanence,
+  sops-nix.
   From `monados/`, the store path of each pinned source, with nix of the machine; it leaves
   `flake.lock` as it is:
 

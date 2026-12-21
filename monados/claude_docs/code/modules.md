@@ -31,6 +31,7 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 | `nix/` | the cleanup of the store, flakes, the repo, the updates |
 | `persistence/` | what survives a reboot, and the read-only `/etc` |
 | `power/` | the power profiles of the processor, the firmware and the graphics cards |
+| `secrets/` | the secrets of the repo, decrypted with the key of the machine |
 | `users/` | the person who uses the machine, and the privileges |
 
 ## A capability is a slice
@@ -57,7 +58,7 @@ One layout for all, decided by the user.
   decided): removing a topic deletes one file and one import.
 - One exception, in the home slice: a topic with a file that is not a module is a folder
   (the user decided, ADR 0012; `claude_docs/code/modules/home.md`).
-- The slices sit side by side, with no folder that groups them: fifteen need none (the
+- The slices sit side by side, with no folder that groups them: sixteen need none (the
   user decided).
 - An assertion lives in the file of the topic that needs it: what a read-only `/etc`
   needs is in `persistence/etc.nix`.
@@ -90,7 +91,7 @@ One layout for all, decided by the user.
 
   | Slice | Used by |
   | --- | --- |
-  | `persistence` | `audio`, `bluetooth`, `disks`, `home`, `network`, `nix`, `users` |
+  | `persistence` | `audio`, `bluetooth`, `disks`, `home`, `network`, `nix`, `secrets`, `users` |
   | `users` | `audio`, `home`, `nix` |
   | `nix` | `disks` |
 
@@ -105,7 +106,7 @@ One layout for all, decided by the user.
 
 ## `modules/default.nix`
 
-- It lists the fifteen slices by hand (principle 6). A new slice adds its folder and one
+- It lists the sixteen slices by hand (principle 6). A new slice adds its folder and one
   line here, its unit tests in `tests/default.nix`, its doc and its line in the table
   above; removing it deletes the same.
 - `flake-modules/nixos-modules.nix` exports it as `nixosModules.slices`, which the VM

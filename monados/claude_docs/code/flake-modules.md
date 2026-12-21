@@ -26,12 +26,12 @@ of the flake, and hold no logic.
 
 - `nixos-modules.nix` says once what monados is made of, for the hosts, the ISO, the
   docs, the tests and the benchmarks (the user decided):
-  - `nixosModules.slices`: the NixOS modules of disko, home-manager and impermanence,
-    and `../modules`. It is what a slice needs to be built without a host, as the
+  - `nixosModules.slices`: the NixOS modules of disko, home-manager, impermanence and
+    sops-nix, and `../modules`. It is what a slice needs to be built without a host, as the
     benchmarks and `test:slice` do;
   - `nixosModules.default`: `slices`, `../contracts/host`, `../core` and `../roles`. It
     is what every machine is made of.
-- disko, home-manager and impermanence are frameworks, so the composition root wires
+- disko, home-manager, impermanence and sops-nix are frameworks, so the composition root wires
   them, and `inputs` never reaches a module: passed through `specialArgs`, it would let
   any slice reach any input (the user decided).
 - The composition root has no logic: no conversion, no condition. The user rejected a

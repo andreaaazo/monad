@@ -101,6 +101,7 @@ in
   persistence = import ../modules/persistence/tests.nix arguments;
   power = import ../modules/power/tests.nix arguments;
   roles = import ../roles/tests.nix arguments;
+  secrets = import ../modules/secrets/tests.nix arguments;
   slices = import ./slices.nix arguments;
   users = import ../modules/users/tests.nix arguments;
 }
