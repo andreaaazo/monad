@@ -55,16 +55,22 @@ new section takes its row here.
   decision of the user; a check fails.
 - Important: it works today, but fails on another system, at the next update, or
   silently: a setting that another one overrides, a test missing at the level that would
-  catch it, an option not verified, a doc or a generated page out of line.
-- Minor: names, order, clarity; nothing that changes what a deployment does.
+  catch it, an option not verified, a doc outside `claude_docs/` or a generated page out
+  of line.
+- Minor: names, order, clarity, a fact of `claude_docs/` out of line that meets no gravity
+  above; nothing that changes what a deployment does.
+- In a design, a detail that only the code settles, as a name, a flag or an exit code, is
+  minor when the design names the test of its increment that catches it.
 - Each finding says how sure it is: verified (on the source, with its path and line),
   reproduced (in a scratch copy, with the command), or inferred (by reasoning only, with
   what would verify it).
-- The verdict follows from the findings, never from a feeling: "not ready" while a
-  blocking finding stands, a finding left "To decide" is unanswered, or an important
-  finding is neither fixed nor written as an open point of its doc with its reason, by
-  the author or the user, never by the review itself; "ready" otherwise, with the minor
-  findings listed. A design and a change alike.
+- The verdict follows from the findings, never from a feeling, for a design and a change
+  alike: "not ready" while a blocking finding stands or a finding left "To decide" is
+  unanswered; "ready with fixes" while an important finding stands, each with its fix and
+  the check that proves it, which the author makes with no new review; "ready"
+  otherwise, with the minor findings listed. An important finding with no fix goes to
+  "To decide"; one written as an open point of its doc with its reason, by the author or
+  the user, no longer stands.
 
 ## Configuration and composition
 

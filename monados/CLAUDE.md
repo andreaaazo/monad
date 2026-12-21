@@ -31,9 +31,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `claude_docs/` and this file are the exception: Claude keeps them in line by itself, in
   the turn of the decision or the change (ADR 0001); under "dimmi soltanto", once
   the user lets you edit.
-- Never commit, push or open pull requests: the user does, and makes and signs every
-  commit. A commit message is one header line, `type(scope): subject`: no body, no
-  trailers, no Co-Authored-By.
+- A work is what one pull request ships: an increment with its design, reviews and fixes,
+  or a report that ships alone. It has its own git worktree, `.claude/worktrees/<work>`,
+  made from the default branch of the forge by its first skill, the one started with no
+  worktree named; each next step names it, and a skill started elsewhere enters it first
+  (ADR 0043).
+- A skill that changed files ends with one commit of them in that worktree, as the user
+  alone and signed as git is set. A commit message is one header line,
+  `type(scope): subject`: no body, no trailers, no Co-Authored-By.
+- Never push, open a pull request, or commit in the checkout of the user: `/consegna`
+  brings the work there, squashed and not committed, and the user commits, pushes and
+  opens the pull request.
 - Nothing but this file, `.claude/` and `claude_docs/` names or points to `claude_docs/` or
   what it holds, directly or not (a path, an ADR, a report, a sentence that sends the
   reader there): not the code, a commit, a branch, a pull request, an issue or a README.

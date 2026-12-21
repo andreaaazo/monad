@@ -227,5 +227,5 @@ Reply to the user in the language of the user, as `CLAUDE.md` says: the path of 
 report, the Summary with its level, the goals, the chosen and the rejected options in
 short, the increments, the one-way doors, and each "To decide" with its answer. End with
 the next step, by "The next step" of `claude_docs/skills.md`: at the full level,
-`/revisiona <path of the design>`, for a design review; otherwise
-`/implementa <path of the design>`, for the first increment.
+`/revisiona <path of the design>`, for a design review, unless the design answers a
+second review; otherwise `/implementa <path of the design>`, for the first increment.

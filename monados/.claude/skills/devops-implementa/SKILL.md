@@ -43,8 +43,8 @@ it breaks. Hold yourself to this:
 
 - Read `CLAUDE.md`, `claude_docs/principles.md`, the topics of `claude_docs/topics/`
   that cover CI and the release, and the doc and the ADRs of each path you will touch.
-  Read what the working tree changed since the last commit, and each untracked file:
-  other sessions may write too.
+  Read the changes of the work, its branch against the default branch and what is not
+  committed, and each untracked file.
 - Find the tool of each step yourself, from "Commands" of `CLAUDE.md`, from the files of
   the project (its locks, its CI configuration), or from what the machine has, and name
   it in the report.
@@ -105,7 +105,8 @@ The practice of the industry for a pipeline that lasts:
 - For each setting left to the user: a read of the forge or of the registry, never a
   write, that shows it is applied, and the output it must give; when no read exists, what
   the user shows.
-- Read the whole diff yourself, from the last commit and with every untracked file,
+- Read the whole diff of the work yourself, from the default branch and with every
+  untracked file,
   against "Rules of this repo for CI/CD" and "Built to last", and fix what breaks one
   within what was approved.
 - Write the docs and the ADRs first, as "After writing" says, so the critic reads them
@@ -157,8 +158,7 @@ Keep your report in `claude_docs/reports/reviews/`, by "Reports" of
 Each ADR the critic attacked names this report in its "Critique". `/consegna` reads it,
 so it ships from a new session too.
 
-Do not commit:
-`/consegna` prepares it.
+Commit it in the worktree of the work, as `CLAUDE.md` says; `/consegna` ships it.
 
 Reply in the language of the user, as `CLAUDE.md` says: the path of your report, each
 proposal done or not with its proof in short, the settings left to the user, the level and
