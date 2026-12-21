@@ -39,6 +39,8 @@ runs.
 
 - `scripts/test/unit` runs the Python tests of the benchmarks, the Go tests by building the
   package `installer`, and nix-unit on `lib.tests` of the flake.
+- A test of power reads TLP's pinned source while Nix evaluates, the only use of that
+  pattern (the user decided, ADR 0017).
 - A refusal is tested by its message; a new test is seen once to fail without its rule.
 - A test covers a rule of ours, never what NixOS does, nor a setting word for word unless it
   is a decision of the owner that breaks in silence (the user decided).
@@ -49,7 +51,8 @@ runs.
 - With no `virtualisation` from a test, nixpkgs takes the machine for neither real nor
   virtual. A real machine gives `none`, a virtual one `kvm`, in the report, so a condition
   on either is seen (the user decided).
-- `evaluate` returns the `type` of the toplevel, which checks the assertions only.
+- `evaluate` returns the `type` of the toplevel, which checks the assertions only; `card`, a
+  card of the report from its ids in hex, as `lspci -n` prints.
 
 ## Tests in virtual machines
 
@@ -80,6 +83,3 @@ runs.
 - What only a build sees, as a time zone that does not exist, is caught first by
   `test:host`, after the merge; a level that builds every host on a pull request is not
   decided.
-- Decided and not in the code yet: a unit test of the power slice that reads the pinned
-  source of TLP while Nix evaluates, the only use allowed of that pattern (the user decided,
-  ADR 0017).

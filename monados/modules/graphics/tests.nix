@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  card,
   evaluate,
   lib,
   machine,
@@ -10,11 +11,6 @@
   ...
 }:
 let
-  card = vendor: device: {
-    vendor.hex = vendor;
-    device.value = lib.fromHexString device;
-  };
-
   amd = card "1002" "73bf" // {
     driver_modules = [ "amdgpu" ];
   };

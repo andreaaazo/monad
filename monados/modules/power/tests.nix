@@ -2,26 +2,310 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ machine, workstation, ... }:
+{
+  card,
+  lib,
+  machine,
+  workstation,
+  ...
+}:
 let
-  settings =
-    battery:
-    (machine { host = workstation { inherit battery; }; })
-    .config.services.tlp.settings;
+  slice = system: {
+    inherit (system.config.services.tlp) enable settings;
+    daemon = system.config.services.tlp.pd.enable;
+    registers = system.config.hardware.cpu.x86.msr.enable;
+  };
+
+  holds = settings: {
+    enable = true;
+    inherit settings;
+    daemon = false;
+    registers = false;
+  };
+
+  real =
+    {
+      host,
+      cpu,
+      cards,
+      form_factor,
+    }:
+    slice (machine {
+      inherit host;
+      cpus = [ cpu ];
+      hardware = {
+        graphics_card = cards;
+        system = { inherit form_factor; };
+      };
+      virtualisation = "none";
+    });
+
+  virtual =
+    {
+      host,
+      cpu,
+      cards,
+      system ? { },
+      hypervisor ? "kvm",
+    }:
+    slice (machine {
+      inherit host;
+      cpus = [ cpu ];
+      hardware = {
+        graphics_card = cards;
+        inherit system;
+      };
+      virtualisation = hypervisor;
+    });
+
+  fast = {
+    audio = "fast";
+    bluetooth = "fast";
+    hibernation = true;
+    wifi = "fast";
+  };
+
+  vader = {
+    role.workstation = fast // {
+      battery = false;
+      desktop = "hyprland";
+      disks = {
+        bulk = {
+          device = "/dev/disk/by-id/ata-vader-bulk";
+          holds = [
+            "data"
+            "gaming"
+          ];
+          type = "hdd";
+        };
+        main = {
+          device = "/dev/disk/by-id/nvme-vader-main";
+          holds = [
+            "ai"
+            "vms"
+          ];
+          type = "nvme";
+        };
+      };
+      keyboardLayout = "ch";
+      user = "vader";
+    };
+    stateVersion = "27.05";
+    timeZone = "Europe/Zurich";
+  };
+
+  aLaptop = real {
+    host = workstation { battery = true; };
+    cpu = {
+      features = [
+        "hwp"
+        "hwp_epp"
+      ];
+      vendor_name = "GenuineIntel";
+    };
+    cards = [
+      intel
+      nvidia
+    ];
+    form_factor = "laptop";
+  };
+
+  aLaptopWithAmd = real {
+    host = workstation (fast // { battery = true; });
+    cpu = zen;
+    cards = [
+      amd
+      nvidia
+    ];
+    form_factor = "laptop";
+  };
+
+  aDesktop = real {
+    host = workstation (fast // { battery = false; });
+    cpu = zen;
+    cards = [ amd ];
+    form_factor = "desktop";
+  };
+
+  anIntelDesktop = real {
+    host = workstation {
+      battery = false;
+      disks.main.type = "ssd";
+    };
+    cpu = {
+      features = [
+        "hwp"
+        "hwp_epp"
+      ];
+      vendor_name = "GenuineIntel";
+    };
+    cards = [ intel ];
+    form_factor = "desktop";
+  };
+
+  aVirtualLaptop = virtual {
+    host = workstation { battery = true; };
+    cpu = virtualIntel;
+    cards = [ emulated ];
+  };
+
+  aVirtualDesktop = virtual {
+    host = workstation { battery = false; };
+    hypervisor = "oracle";
+    cpu = virtualIntel;
+    cards = [ intel ];
+  };
+
+  aVirtualDesktopLikeVader = virtual {
+    host = vader;
+    cpu = {
+      features = [
+        "fpu"
+        "de"
+        "pse"
+        "tsc"
+        "msr"
+        "pae"
+        "mce"
+        "cx8"
+        "apic"
+        "sep"
+        "mtrr"
+        "pge"
+        "mca"
+        "cmov"
+        "pat"
+        "pse36"
+        "clflush"
+        "mmx"
+        "fxsr"
+        "sse"
+        "sse2"
+        "ht"
+        "syscall"
+        "nx"
+        "lm"
+        "rep_good"
+        "nopl"
+        "xtopology"
+        "cpuid"
+        "extd_apicid"
+        "tsc_known_freq"
+        "pni"
+        "cx16"
+        "x2apic"
+        "aes"
+        "hypervisor"
+        "lahf_lm"
+        "cmp_legacy"
+        "3dnowprefetch"
+        "vmmcall"
+      ];
+      vendor_name = "AuthenticAMD";
+    };
+    cards = [ emulated ];
+    system.form_factor = "desktop";
+  };
+
+  zen = {
+    features = [ "cppc" ];
+    vendor_name = "AuthenticAMD";
+  };
+
+  virtualIntel = {
+    features = [
+      "aes"
+      "hypervisor"
+    ];
+    vendor_name = "GenuineIntel";
+  };
+
+  intel = card "8086" "a7a0";
+  amd = card "1002" "73bf";
+  emulated = card "1234" "1111";
+  nvidia = card "10de" "1e02";
+
+  everywhere = {
+    CPU_BOOST_ON_AC = 1;
+    CPU_BOOST_ON_SAV = 0;
+    CPU_ENERGY_PERF_POLICY_ON_AC = "performance";
+    CPU_ENERGY_PERF_POLICY_ON_SAV = "power";
+    INTEL_GPU_POWER_PROFILE_ON_AC = "base";
+    INTEL_GPU_POWER_PROFILE_ON_SAV = "power_saving";
+    PLATFORM_PROFILE_ON_AC = "performance";
+    PLATFORM_PROFILE_ON_SAV = "balanced";
+    RADEON_DPM_PERF_LEVEL_ON_AC = "auto";
+    RADEON_DPM_PERF_LEVEL_ON_SAV = "low";
+    TLP_DISABLE_DEFAULTS = 1;
+    TLP_PROFILE_AC = "PRF";
+    TLP_PROFILE_BAT = "SAV";
+    TLP_PROFILE_DEFAULT = "PRF";
+  };
+
+  laptop = everywhere // {
+    TLP_AUTO_SWITCH = 1;
+  };
+
+  desktop = everywhere // {
+    TLP_AUTO_SWITCH = 0;
+  };
+
+  known =
+    let
+      source = (machine { }).config.services.tlp.package.src;
+    in
+    lib.concatMap
+      (
+        file:
+        lib.filter lib.isString (builtins.split "[^A-Z0-9_]+" (builtins.readFile file))
+      )
+      (
+        [
+          "${source}/rename.conf"
+          "${source}/tlp-func-base.in"
+          "${source}/tlp-readconfs.in"
+        ]
+        ++ lib.filesystem.listFilesRecursive "${source}/func.d"
+      );
 in
 {
-  testFollowsTheChargerWithABattery = {
-    expr = (settings true).TLP_AUTO_SWITCH;
-    expected = 1;
+  testHoldsALaptop = {
+    expr = aLaptop;
+    expected = holds laptop;
   };
 
-  testNeverSwitchesWithoutABattery = {
-    expr = (settings false).TLP_AUTO_SWITCH;
-    expected = 0;
+  testHoldsALaptopWithAmd = {
+    expr = aLaptopWithAmd;
+    expected = holds laptop;
   };
 
-  testKeepsTheRegistersOfTheProcessorClosed = {
-    expr = (machine { }).config.hardware.cpu.x86.msr.enable;
-    expected = false;
+  testHoldsADesktop = {
+    expr = aDesktop;
+    expected = holds desktop;
+  };
+
+  testHoldsAnIntelDesktop = {
+    expr = anIntelDesktop;
+    expected = holds desktop;
+  };
+
+  testHoldsAVirtualLaptop = {
+    expr = aVirtualLaptop;
+    expected = holds laptop;
+  };
+
+  testHoldsAVirtualDesktopWithIntel = {
+    expr = aVirtualDesktop;
+    expected = holds desktop;
+  };
+
+  testHoldsAVirtualDesktopLikeVader = {
+    expr = aVirtualDesktopLikeVader;
+    expected = holds desktop;
+  };
+
+  testWritesOnlyTheKeysThatTlpReads = {
+    expr = lib.subtractLists known (lib.attrNames aDesktop.settings);
+    expected = [ ];
   };
 }

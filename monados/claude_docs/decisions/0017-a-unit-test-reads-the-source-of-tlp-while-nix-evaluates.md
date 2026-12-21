@@ -41,7 +41,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   a whole name, in `func.d/`, `rename.conf` and the readers of TLP's pinned source.
 - Why it wins: driver 1 over `system.checks`; it loses on driver 2, accepted by the owner.
 - The limit: a unit test only, never a module, so no host waits for a build to evaluate.
-- Details: `claude_docs/code/tests.md`, once implemented.
+- Details: `claude_docs/code/modules/power.md`; the limit, `claude_docs/code/tests.md`.
 
 ## Rejected
 
