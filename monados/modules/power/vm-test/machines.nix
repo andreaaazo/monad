@@ -18,6 +18,7 @@
     };
 
     boot.kernelModules = [ "test_power" ];
+    boot.kernelParams = [ "ahci.mobile_lpm_policy=1" ];
 
     virtualisation = {
       qemu.options = [ "-machine q35" ];

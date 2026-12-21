@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
+SATA = "/sys/module/ahci/parameters/mobile_lpm_policy"
 CHARGER = "/sys/module/test_power/parameters/ac_online"
 ASPM = "/sys/module/pcie_aspm/parameters/policy"
 MAINS = "performance/AC"
@@ -33,6 +34,7 @@ def charger(machine: QemuMachine, state: str) -> None:
 
 def main(machine: QemuMachine) -> None:
     machine.wait_for_unit("tlp.service")
+    machine.succeed(f"modprobe ahci && grep --quiet --line-regexp 1 {SATA}")
     profile(machine, MAINS)
     links(machine, "performance")
     charger(machine, "off")

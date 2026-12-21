@@ -14,14 +14,19 @@ let
     inherit (system.config.services.tlp) enable settings;
     daemon = system.config.services.tlp.pd.enable;
     registers = system.config.hardware.cpu.x86.msr.enable;
+    sata = lib.filter (lib.hasPrefix "ahci.") system.config.boot.kernelParams;
   };
 
-  holds = settings: {
+  holds = settings: sata: {
     enable = true;
-    inherit settings;
+    inherit settings sata;
     daemon = false;
     registers = false;
   };
+
+  forALaptop = holds laptop [ ];
+
+  forADesktop = holds desktop [ "ahci.mobile_lpm_policy=1" ];
 
   real =
     {
@@ -133,6 +138,19 @@ let
     form_factor = "laptop";
   };
 
+  aLaptopWithoutItsBattery = real {
+    host = workstation { battery = false; };
+    cpu = {
+      features = [
+        "hwp"
+        "hwp_epp"
+      ];
+      vendor_name = "GenuineIntel";
+    };
+    cards = [ intel ];
+    form_factor = "laptop";
+  };
+
   aLaptopWithAmd = real {
     host = workstation (fast // { battery = true; });
     cpu = zen;
@@ -162,7 +180,10 @@ let
       ];
       vendor_name = "GenuineIntel";
     };
-    cards = [ intel ];
+    cards = [
+      intel
+      nvidia
+    ];
     form_factor = "desktop";
   };
 
@@ -302,42 +323,47 @@ in
 {
   testHoldsALaptop = {
     expr = aLaptop;
-    expected = holds laptop;
+    expected = forALaptop;
   };
 
   testHoldsAnOldIntelLaptop = {
     expr = anOldIntelLaptop;
-    expected = holds laptop;
+    expected = forALaptop;
+  };
+
+  testHoldsALaptopWithoutItsBattery = {
+    expr = aLaptopWithoutItsBattery;
+    expected = forADesktop;
   };
 
   testHoldsALaptopWithAmd = {
     expr = aLaptopWithAmd;
-    expected = holds laptop;
+    expected = forALaptop;
   };
 
   testHoldsADesktop = {
     expr = aDesktop;
-    expected = holds desktop;
+    expected = forADesktop;
   };
 
   testHoldsAnIntelDesktop = {
     expr = anIntelDesktop;
-    expected = holds desktop;
+    expected = forADesktop;
   };
 
   testHoldsAVirtualLaptop = {
     expr = aVirtualLaptop;
-    expected = holds laptop;
+    expected = forALaptop;
   };
 
   testHoldsAVirtualDesktopWithIntel = {
     expr = aVirtualDesktop;
-    expected = holds desktop;
+    expected = forADesktop;
   };
 
   testHoldsAVirtualDesktopLikeVader = {
     expr = aVirtualDesktopLikeVader;
-    expected = holds desktop;
+    expected = forADesktop;
   };
 
   testWritesOnlyTheKeysThatTlpReads = {

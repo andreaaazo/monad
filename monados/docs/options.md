@@ -1394,7 +1394,7 @@ true
 
 
 
-Whether the machine has a battery\. With one the profile follows the charger, without one it is always ` performance `\.
+Whether the machine has a battery\. With one the profile follows the charger\. Without one it is always ` performance `, and the SATA links stay at full power\.
 
 
 
