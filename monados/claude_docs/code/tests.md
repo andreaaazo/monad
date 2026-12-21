@@ -18,7 +18,7 @@ runs.
 | `slices.nix` | the test of no single slice: a slice that is off sets nothing outside `monad` |
 | `machine.nix` | the test of `machine`: where it writes the kind of machine, read through nixpkgs |
 
-- The tests of a part live in its folder, in `tests.nix`, `*_test.go` or `test_*.py`.
+- A part's tests live in its folder: `tests.nix`, `*_test.go` or `test_*.py`.
 
 ## The levels
 
@@ -59,10 +59,11 @@ runs.
 - Three, each a job of monadOS (the user decided): `test:slice`, one slice, in
   `modules/<slice>/vm-test/`; `test:host`, every host whole, in `core/vm-test/`;
   `test:iso`, the installation from the ISO, in `installer/vm-test/`.
-- They test what only a whole machine shows; what one slice shows alone stays in
-  `test:slice`. Each has `machines.nix` and `steps.py`; a slice adds its line to
-  `flake-modules/vm-tests.nix`, a host none; `test:iso` is in `flake-modules/installer.nix`.
-- The scripts run them outside the Nix build, which may lack `/dev/kvm`.
+- What one slice shows alone stays in `test:slice`. Each has `machines.nix` and
+  `steps.py`; a slice adds its line to `flake-modules/vm-tests.nix`, a host none;
+  `test:iso` is in `flake-modules/installer.nix`.
+- The scripts run them outside the Nix build, which may lack `/dev/kvm`. Each sets a
+  `globalTimeout` under its job's: a hung test fails with its log.
 - `test:host` starts the machine of `task run`, types the passphrase, logs in, and checks:
   - the system: no failed unit, `sudo` asks the password, `/etc` read-only, the firewall
     on, no TCP port beyond the loopback;
@@ -72,7 +73,7 @@ runs.
     each host as built, with no new job of CI (the user decided);
   - after a reboot: `/` and the home empty again, the persistent files kept, the same
     `machine-id`.
-- It assumes a workstation: a host of another role fails the steps of the person and of the
+- It assumes a workstation: another role fails the steps of the person and of the
   driver. It names every check that failed, since a start takes minutes.
 - It types with the US layout, as QEMU sends key positions, and needs a hard limit of
   524288 open files.
