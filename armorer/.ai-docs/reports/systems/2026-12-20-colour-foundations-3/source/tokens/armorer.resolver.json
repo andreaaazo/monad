@@ -1,0 +1,61 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "description": "The colour tokens of Armorer: the primitives, then the appearance, then the context of the view.",
+  "modifiers": {
+    "context": {
+      "contexts": {
+        "brand": [
+          {
+            "$ref": "theme/dark.tokens.json"
+          },
+          {
+            "$ref": "context/brand.tokens.json"
+          }
+        ],
+        "evidence": [],
+        "product": []
+      },
+      "default": "evidence",
+      "description": "The context of the view, by the dials of Visual Alignment: Brand is dark on Void Black in both appearances."
+    },
+    "theme": {
+      "contexts": {
+        "dark": [
+          {
+            "$ref": "theme/dark.tokens.json"
+          }
+        ],
+        "light": [
+          {
+            "$ref": "theme/light.tokens.json"
+          }
+        ]
+      },
+      "default": "light",
+      "description": "The appearance the reader chose, or the one of the system by default."
+    }
+  },
+  "name": "Armorer colour",
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/primitive"
+    },
+    {
+      "$ref": "#/modifiers/theme"
+    },
+    {
+      "$ref": "#/modifiers/context"
+    }
+  ],
+  "sets": {
+    "primitive": {
+      "description": "The brand colours, the neutral ramp and the chromatic steps.",
+      "sources": [
+        {
+          "$ref": "primitive.tokens.json"
+        }
+      ]
+    }
+  },
+  "version": "2025.10"
+}

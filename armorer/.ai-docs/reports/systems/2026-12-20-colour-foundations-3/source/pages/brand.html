@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en" data-theme="dark" data-context="brand">
+<head>
+<meta charset="utf-8">
+<title>Brand context</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="armorer.css">
+<style>
+  html, body { margin: 0; background: var(--color-surface-page); }
+  body { width: 1920px; height: 1080px; position: relative; overflow: hidden; color: var(--color-text-primary); -webkit-font-smoothing: antialiased; }
+  .frame { position: absolute; inset: 48px; border: 1px solid var(--color-border-structure); }
+  .label { position: absolute; top: 96px; left: 128px; font: 500 20px/28px Mono, monospace; }
+  .title { position: absolute; top: 640px; left: 128px; margin: 0; font: 500 88px/96px Inter, sans-serif; letter-spacing: -0.02em; color: var(--color-text-display); }
+  .trule { position: absolute; top: 776px; left: 128px; width: 760px; height: 1px; background: var(--color-border-structure); }
+  .node { position: absolute; top: 767px; left: 879px; box-sizing: content-box; width: 14px; height: 14px; border-radius: 50%; background: var(--color-mark-node); border: 2px solid var(--color-mark-ring); box-shadow: 0 0 0 2px var(--color-surface-page); }
+  .line { position: absolute; top: 760px; left: 920px; font: 400 26px/32px Inter, sans-serif; color: var(--color-text-secondary); }
+  .foot { position: absolute; bottom: 96px; left: 128px; font: 500 20px/28px Mono, monospace; }
+  ::selection { background: var(--color-surface-highlight); color: var(--color-text-inverse); }
+  @media (forced-colors: active) { .rule, .rule0, .srule, .trule, .vr, .b, .line { forced-color-adjust: none; background: CanvasText; } }
+</style>
+</head>
+<body>
+  <div class="frame"></div>
+  <div class="label">Monad · Armorer</div>
+  <h1 class="title">Colour foundations</h1>
+  <div class="trule"></div><i class="node" data-graphic="core"></i>
+  <div class="line">Ruled in blue, written in ink, marked once.</div>
+  <div class="foot">Brand context · dark on Void Black · 2026-12-20</div>
+</body>
+</html>

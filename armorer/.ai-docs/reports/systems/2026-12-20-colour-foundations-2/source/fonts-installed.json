@@ -1,0 +1,479 @@
+[
+  {
+    "copyright": "Copyright \u00a9 2010 Linotype GmbH, www.linotype.com. All rights reserved. This font software ",
+    "family": "DIN Next W1G",
+    "file": "~/.local/share/fonts/11DINNextW1G-UltraLightIt.otf",
+    "full": "DIN Next W1G UltraLight Italic",
+    "sha256": "b2bfea3a6fa4c41b7ce771776706fd731ba2fcf3e93151a6b08b8153bb046b5f",
+    "subfamily": "Ultra Light Italic",
+    "version": "Version 1.00"
+  },
+  {
+    "copyright": "Copyright \u00a9 2010 Linotype GmbH, www.linotype.com. All rights reserved. This font software ",
+    "family": "DIN Next W1G",
+    "file": "~/.local/share/fonts/1DINNextW1G-UltraLightIt.otf",
+    "full": "DIN Next W1G UltraLight Italic",
+    "sha256": "b2bfea3a6fa4c41b7ce771776706fd731ba2fcf3e93151a6b08b8153bb046b5f",
+    "subfamily": "Ultra Light Italic",
+    "version": "Version 1.00"
+  },
+  {
+    "copyright": "Copyright \u00a9 2010 Linotype GmbH, www.linotype.com. All rights reserved. This font software ",
+    "family": "DIN Next W1G",
+    "file": "~/.local/share/fonts/DINNextW1G-Black.otf",
+    "full": "DIN Next W1G Black",
+    "sha256": "d45519ebee63ef43cccc9861307628efa7ceec3f2330bd1f9582f23c9753696f",
+    "subfamily": "Black",
+    "version": "Version 1.00"
+  },
+  {
+    "copyright": "Copyright \u00a9 2010 Linotype GmbH, www.linotype.com. All rights reserved. This font software ",
+    "family": "DIN Next W1G",
+    "file": "~/.local/share/fonts/DINNextW1G-BlackItalic.otf",
+    "full": "DIN Next W1G Black Italic",
+    "sha256": "dabcb4417c5673df5a933c3476903bb61d8d1c2c048fc069735646821869e28e",
+    "subfamily": "Black Italic",
+    "version": "Version 1.00"
+  },
+  {
+    "copyright": "Copyright \u00a9 2010 Linotype GmbH, www.linotype.com. All rights reserved. This font software ",
+    "family": "DIN Next W1G",
+    "file": "~/.local/share/fonts/DINNextW1G-Bold.otf",
+    "full": "DIN Next W1G Bold",
+    "sha256": "b313d130b1ef34f9b9171658d3d98377be8e38a920504552fa39281a3adb59e2",
+    "subfamily": "Bold",
+    "version": "Version 1.00"
+  },
+  {
+    "copyright": "Copyright \u00a9 2010 Linotype GmbH, www.linotype.com. All rights reserved. This font software ",
+    "family": "DIN Next W1G",
+    "file": "~/.local/share/fonts/DINNextW1G-BoldItalic.otf",
+    "full": "DIN Next W1G Bold Italic",
+    "sha256": "2cc01e2d84547500fc09afef1592cab9a30bebc836eeda9af10772b155ff34b1",
+    "subfamily": "Bold Italic",
+    "version": "Version 1.00"
+  },
+  {
+    "copyright": "Copyright \u00a9 2010 Linotype GmbH, www.linotype.com. All rights reserved. This font software ",
+    "family": "DIN Next W1G",
+    "file": "~/.local/share/fonts/DINNextW1G-Heavy.otf",
+    "full": "DIN Next W1G Heavy",
+    "sha256": "d8010662eb694a11e1aca34ddfe65995eb2cdd113ddcde11683a67bed119fe8c",
+    "subfamily": "Heavy",
+    "version": "Version 1.00"
+  },
+  {
+    "copyright": "Copyright \u00a9 2010 Linotype GmbH, www.linotype.com. All rights reserved. This font software ",
+    "family": "DIN Next W1G",
+    "file": "~/.local/share/fonts/DINNextW1G-HeavyItalic.otf",
+    "full": "DIN Next W1G Heavy Italic",
+    "sha256": "1dcbc711cf6a5b2dc6a5774fa6ba303e682fccfd09783697b64138b47bba88f7",
+    "subfamily": "Heavy Italic",
+    "version": "Version 1.00"
+  },
+  {
+    "copyright": "Copyright \u00a9 2010 Linotype GmbH, www.linotype.com. All rights reserved. This font software ",
+    "family": "DIN Next W1G",
+    "file": "~/.local/share/fonts/DINNextW1G-Italic.otf",
+    "full": "DIN Next W1G Italic",
+    "sha256": "2d05a37136ced42cd3dc51b304855398da6ac8457fd84ebd80c3e798bddbb791",
+    "subfamily": "Italic",
+    "version": "Version 1.00"
+  },
+  {
+    "copyright": "Copyright \u00a9 2010 Linotype GmbH, www.linotype.com. All rights reserved. This font software ",
+    "family": "DIN Next W1G",
+    "file": "~/.local/share/fonts/DINNextW1G-Light.otf",
+    "full": "DIN Next W1G Light",
+    "sha256": "3d862f517230a0d31f37a8863f0d22a09e51b81abdef25bc0c45fb4025ec387d",
+    "subfamily": "Light",
+    "version": "Version 1.00"
+  },
+  {
+    "copyright": "Copyright \u00a9 2010 Linotype GmbH, www.linotype.com. All rights reserved. This font software ",
+    "family": "DIN Next W1G",
+    "file": "~/.local/share/fonts/DINNextW1G-LightItalic.otf",
+    "full": "DIN Next W1G Light Italic",
+    "sha256": "98d532e89c14c5b7060a4b8c67208cd5a04719c48b6f7a205caf637021d5f234",
+    "subfamily": "Light Italic",
+    "version": "Version 1.00"
+  },
+  {
+    "copyright": "Copyright \u00a9 2010 Linotype GmbH, www.linotype.com. All rights reserved. This font software ",
+    "family": "DIN Next W1G",
+    "file": "~/.local/share/fonts/DINNextW1G-Medium.otf",
+    "full": "DIN Next W1G Medium",
+    "sha256": "a4c864d447fab4bee37f37c059128c88802f9e949a6406c71ecfc3863c16441b",
+    "subfamily": "Medium",
+    "version": "Version 1.00"
+  },
+  {
+    "copyright": "Copyright \u00a9 2010 Linotype GmbH, www.linotype.com. All rights reserved. This font software ",
+    "family": "DIN Next W1G",
+    "file": "~/.local/share/fonts/DINNextW1G-MediumItalic.otf",
+    "full": "DIN Next W1G Medium Italic",
+    "sha256": "2ad2abbf1146c2c0c5a4bc53f9c521aec79262f95332ce2a90beb3b5b65e2479",
+    "subfamily": "Medium Italic",
+    "version": "Version 1.00"
+  },
+  {
+    "copyright": "Copyright \u00a9 2010 Linotype GmbH, www.linotype.com. All rights reserved. This font software ",
+    "family": "DIN Next W1G",
+    "file": "~/.local/share/fonts/DINNextW1G-Regular.otf",
+    "full": "DIN Next W1G Regular",
+    "sha256": "9f7cb2294b48363c6a537c928712ddad5f1a0d03cbbd3dbf16e97f8f0880c91a",
+    "subfamily": "Regular",
+    "version": "Version 1.00"
+  },
+  {
+    "copyright": "Copyright \u00a9 2010 Linotype GmbH, www.linotype.com. All rights reserved. This font software ",
+    "family": "DIN Next W1G",
+    "file": "~/.local/share/fonts/DINNextW1G-UltraLight.otf",
+    "full": "DIN Next W1G UltraLight",
+    "sha256": "af61431ab0ce1a47d2c710dd1454a24dc8a79cb6b83b0841997eee80cac91d8e",
+    "subfamily": "Ultra Light",
+    "version": "Version 1.00"
+  },
+  {
+    "copyright": "Copyright \u00a9 2010 Linotype GmbH, www.linotype.com. All rights reserved. This font software ",
+    "family": "DIN Next W1G",
+    "file": "~/.local/share/fonts/DINNextW1G-UltraLightIt.otf",
+    "full": "DIN Next W1G UltraLight Italic",
+    "sha256": "b2bfea3a6fa4c41b7ce771776706fd731ba2fcf3e93151a6b08b8153bb046b5f",
+    "subfamily": "Ultra Light Italic",
+    "version": "Version 1.00"
+  },
+  {
+    "copyright": "Copyright 2021, Kris Sowersby, Klim Type Foundry.",
+    "family": "Copyright Klim Type Foundry",
+    "file": "~/.local/share/fonts/TiemposText-Bold.ttf",
+    "full": "Tiempos Text Bold Bold",
+    "sha256": "161f0cabc36b09faff6a4a0f6e721bed2f02f818b2d633b21f7412c2bc0f89d2",
+    "subfamily": "Not Licensed for Desktop Use",
+    "version": "Version 1.006;hotconv 1.0.116;makeotfexe 2.5.65601;0"
+  },
+  {
+    "copyright": "Copyright 2021, Kris Sowersby, Klim Type Foundry.",
+    "family": "Copyright Klim Type Foundry",
+    "file": "~/.local/share/fonts/TiemposText-BoldItalic.ttf",
+    "full": "Tiempos Text Bold Bold Italic",
+    "sha256": "355d2ac91d2023ab987bb4502ca344d4569720465010ddea4bf533ccd9a1f77c",
+    "subfamily": "Not Licensed for Desktop Use",
+    "version": "Version 1.006;hotconv 1.0.116;makeotfexe 2.5.65601;0"
+  },
+  {
+    "copyright": "Copyright 2021, Kris Sowersby, Klim Type Foundry.",
+    "family": "Copyright Klim Type Foundry",
+    "file": "~/.local/share/fonts/TiemposText-Medium.ttf",
+    "full": "Tiempos Text Medium",
+    "sha256": "3725441fbc18df1eac42a17f2293193f4259452b712343f9a4e0fa696adfa51d",
+    "subfamily": "Not Licensed for Desktop Use",
+    "version": "Version 1.006;hotconv 1.0.116;makeotfexe 2.5.65601;0"
+  },
+  {
+    "copyright": "Copyright 2021, Kris Sowersby, Klim Type Foundry.",
+    "family": "Copyright Klim Type Foundry",
+    "file": "~/.local/share/fonts/TiemposText-MediumItalic.ttf",
+    "full": "Tiempos Text Medium Italic",
+    "sha256": "254719a5ca40d9bb43901c300e16d4981580fb20a9ee8a2a3360e647d420e827",
+    "subfamily": "Not Licensed for Desktop Use",
+    "version": "Version 1.006;hotconv 1.0.116;makeotfexe 2.5.65601;0"
+  },
+  {
+    "copyright": "Copyright 2021, Kris Sowersby, Klim Type Foundry.",
+    "family": "Copyright Klim Type Foundry",
+    "file": "~/.local/share/fonts/TiemposText-Regular.ttf",
+    "full": "Tiempos Text Regular",
+    "sha256": "a9c3d63fbc99b24e4460e90e66e15468aa7f9b84e8b3bc391194aef9be5efa49",
+    "subfamily": "Not Licensed for Desktop Use",
+    "version": "Version 1.006;hotconv 1.0.116;makeotfexe 2.5.65601;0"
+  },
+  {
+    "copyright": "Copyright 2021, Kris Sowersby, Klim Type Foundry.",
+    "family": "Copyright Klim Type Foundry",
+    "file": "~/.local/share/fonts/TiemposText-RegularItalic.ttf",
+    "full": "Tiempos Text Regular Italic",
+    "sha256": "a028fbbfa2028b8285930ba261c703535cdd8e459565fa9e7a981b71f59e9d75",
+    "subfamily": "Not Licensed for Desktop Use",
+    "version": "Version 1.006;hotconv 1.0.116;makeotfexe 2.5.65601;0"
+  },
+  {
+    "copyright": "Copyright 2021, Kris Sowersby, Klim Type Foundry.",
+    "family": "Copyright Klim Type Foundry",
+    "file": "~/.local/share/fonts/TiemposText-Semibold.ttf",
+    "full": "Tiempos Text Semibold",
+    "sha256": "e8f5d3a3e10de9f0bff4039b9ca90d650b8c5e1ad4d866fbfbe22666d7a1f5a3",
+    "subfamily": "Not Licensed for Desktop Use",
+    "version": "Version 1.006;hotconv 1.0.116;makeotfexe 2.5.65601;0"
+  },
+  {
+    "copyright": "Copyright 2021, Kris Sowersby, Klim Type Foundry.",
+    "family": "Copyright Klim Type Foundry",
+    "file": "~/.local/share/fonts/TiemposText-SemiboldItalic.ttf",
+    "full": "Tiempos Text Semibold Bold Italic",
+    "sha256": "8cf6ad3b741a897141954f53bbe27c025256dd979913307d48b7a3e8bd445cc2",
+    "subfamily": "Not Licensed for Desktop Use",
+    "version": "Version 1.006;hotconv 1.0.116;makeotfexe 2.5.65601;0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Fine Black",
+    "file": "~/.local/share/fonts/TestTiemposFine-Black.otf",
+    "full": "Test Tiempos Fine Black",
+    "sha256": "d1a56dfafaa69cbc0f19f950c12bb4db22b3fd6340d12d75c601f2c69a6c5f41",
+    "subfamily": "Regular",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Fine Black",
+    "file": "~/.local/share/fonts/TestTiemposFine-BlackItalic.otf",
+    "full": "Test Tiempos Fine Blk Italic",
+    "sha256": "284e7a54ae4440339b21732229a7170c4b1aeda9687aaf245bf31bde0b2684bd",
+    "subfamily": "Italic",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Fine",
+    "file": "~/.local/share/fonts/TestTiemposFine-Bold.otf",
+    "full": "Test Tiempos Fine Bold",
+    "sha256": "adb8cd2233dfdb6c1e86d9d2e8ad404238fdbed8a920cd5472b9e5266088f65b",
+    "subfamily": "Bold",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Fine",
+    "file": "~/.local/share/fonts/TestTiemposFine-BoldItalic.otf",
+    "full": "Test Tiempos Fine Bold Italic",
+    "sha256": "e332389bc5046669a3ac6aba668955d69da46c2c7c3625489a9698a7bfd7070b",
+    "subfamily": "Bold Italic",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Fine Light",
+    "file": "~/.local/share/fonts/TestTiemposFine-Light.otf",
+    "full": "Test Tiempos Fine Light",
+    "sha256": "9c5e02e425ffe7c3ad1208e9f1cd86ce38c6edb2817d8951e68016cdfd45a36f",
+    "subfamily": "Regular",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Fine Light",
+    "file": "~/.local/share/fonts/TestTiemposFine-LightItalic.otf",
+    "full": "Test Tiempos Fine Lt Italic",
+    "sha256": "586f95bd366d3173b7d9414b1b2ebef604adaea6178e40a7e31f73c009c3eb8c",
+    "subfamily": "Italic",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Fine Medium",
+    "file": "~/.local/share/fonts/TestTiemposFine-Medium.otf",
+    "full": "Test Tiempos Fine Medium",
+    "sha256": "5af55c3a98ac3fd112bf7b2784ea7c8d489054db08bf337baab49d7fb8cd928d",
+    "subfamily": "Regular",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Fine Medium",
+    "file": "~/.local/share/fonts/TestTiemposFine-MediumItalic.otf",
+    "full": "Test Tiempos Fine Med Italic",
+    "sha256": "ce820c7601ac5774eed05b8e5b8a6711be5f8f78e4465205ef4289cffa8fa03f",
+    "subfamily": "Italic",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Fine",
+    "file": "~/.local/share/fonts/TestTiemposFine-Regular.otf",
+    "full": "Test Tiempos Fine",
+    "sha256": "0f01a243b0bed1e029bd3499b9c80018386c22af99747219f48dcd34c3961eed",
+    "subfamily": "Regular",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Fine",
+    "file": "~/.local/share/fonts/TestTiemposFine-RegularItalic.otf",
+    "full": "Test Tiempos Fine Italic",
+    "sha256": "461a7e808e8ec7555c10bd03ee4c6203b7006d5d0997b0b321d42d464702cf95",
+    "subfamily": "Italic",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Fine Semibold",
+    "file": "~/.local/share/fonts/TestTiemposFine-Semibold.otf",
+    "full": "Test Tiempos Fine Semibold",
+    "sha256": "6371fd711134206604c6c28beaa0cd0b277487cc1f144043eeaaa45beecbf0a3",
+    "subfamily": "Regular",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Fine Semibold",
+    "file": "~/.local/share/fonts/TestTiemposFine-SemiboldItalic.otf",
+    "full": "Test Tiempos Fine SmBd Italic",
+    "sha256": "d9c089aa561729b352422b0de46785245068f038e1ca05bed2c8d068bcc2adbe",
+    "subfamily": "Italic",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Headline Black",
+    "file": "~/.local/share/fonts/TestTiemposHeadline-Black.otf",
+    "full": "Test Tiempos Headline Black",
+    "sha256": "bf98a7b035f094fbd76fd6ef092e167e26b09460072e2ddefd9f1f58fb5bc63c",
+    "subfamily": "Regular",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Headline Black",
+    "file": "~/.local/share/fonts/TestTiemposHeadline-BlackItalic.otf",
+    "full": "Test Tiempos Hln Blk Italic",
+    "sha256": "4826eb99f2a0cfc010b6b23fe7a4624d5d0757f08889e113c3c2ad11d8931b02",
+    "subfamily": "Italic",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Headline",
+    "file": "~/.local/share/fonts/TestTiemposHeadline-Bold.otf",
+    "full": "Test Tiempos Headline Bold",
+    "sha256": "dc94bd657a8b7f89da6bccef3e030866e2e76a9708306f49a199588eec79426c",
+    "subfamily": "Bold",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Headline",
+    "file": "~/.local/share/fonts/TestTiemposHeadline-BoldItalic.otf",
+    "full": "Test Tiempos Hln Bd Italic",
+    "sha256": "869132d312faf003d5eb79f8d1c6e2776b3d1d65d3c38058e790886c4e371830",
+    "subfamily": "Bold Italic",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Headline Light",
+    "file": "~/.local/share/fonts/TestTiemposHeadline-Light.otf",
+    "full": "Test Tiempos Headline Light",
+    "sha256": "a466a45a8ee1b9cd111a6506c33aee577875c20f3c9868c9ab9d44f1e4aa096b",
+    "subfamily": "Regular",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Headline Light",
+    "file": "~/.local/share/fonts/TestTiemposHeadline-LightItalic.otf",
+    "full": "Test Tiempos Hln Lt Italic",
+    "sha256": "14223c0c7380f849ca9edb92eb37c7fa210b2a5be6069e7dd87506daca30b91c",
+    "subfamily": "Italic",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Headline Medium",
+    "file": "~/.local/share/fonts/TestTiemposHeadline-Medium.otf",
+    "full": "Test Tiempos Headline Med",
+    "sha256": "639fdebdccd7120556e88cc60639f89a6bab522b4c0dc4e623cda5595fe2e2d8",
+    "subfamily": "Regular",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Headline Medium",
+    "file": "~/.local/share/fonts/TestTiemposHeadline-MediumItalic.otf",
+    "full": "Test Tiempos Hln Med Italic",
+    "sha256": "3470add265ee77eb11467fc31286b6664211dc8fa5fe93569c562ef1547a0d1e",
+    "subfamily": "Italic",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Headline",
+    "file": "~/.local/share/fonts/TestTiemposHeadline-Regular.otf",
+    "full": "Test Tiempos Headline",
+    "sha256": "b0356e41c11498322e0e502ad16ef61524171c7146be11d67608af1e6c7ac81c",
+    "subfamily": "Regular",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Headline",
+    "file": "~/.local/share/fonts/TestTiemposHeadline-RegularItalic.otf",
+    "full": "Test Tiempos Headline Italic",
+    "sha256": "035c855e6aa1a1c1d09248081400f868daa55dd40503e5077b20d993fa3e450f",
+    "subfamily": "Italic",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Headline Semibold",
+    "file": "~/.local/share/fonts/TestTiemposHeadline-Semibold.otf",
+    "full": "Test Tiempos Headline SmBd",
+    "sha256": "26ba9998953d28115f17ca74b5b6e550f301a66b7f6b5972b8a4d53e72b197a1",
+    "subfamily": "Regular",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2023, Kris Sowersby, Klim Type Foundry.",
+    "family": "Test Tiempos Headline Semibold",
+    "file": "~/.local/share/fonts/TestTiemposHeadline-SemiboldItalic.otf",
+    "full": "Test Tiempos Hln SmB Italic",
+    "sha256": "827023e4e429252cc136a7c4ab2385f14b24ffed4b9c32495b0ce4ddfbf04bba",
+    "subfamily": "Italic",
+    "version": "Version 1.012;hotconv 1.1.0;makeotfexe 2.6.0"
+  },
+  {
+    "copyright": "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)",
+    "family": "Inter",
+    "file": "~/.local/share/fonts/Inter-VariableFont_opsz,wght.ttf",
+    "full": "Inter Regular",
+    "sha256": "0be2399ea925f1f83ff974764761da9860ec50742ed29a5d4c1ffd0c5c7ac3a8",
+    "subfamily": "Regular",
+    "version": "Version 4.001;git-66647c0bb"
+  },
+  {
+    "copyright": "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)",
+    "family": "Inter",
+    "file": "~/.local/share/fonts/Inter-Italic-VariableFont_opsz,wght.ttf",
+    "full": "Inter Italic",
+    "sha256": "6136f73372fedc37b80fd1a8ec3e21734073ff17376f3672718f186779672e7a",
+    "subfamily": "Italic",
+    "version": "Version 4.001;git-66647c0bb"
+  },
+  {
+    "copyright": "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsM",
+    "family": "JetBrains Mono",
+    "file": "~/snap/chromium/common/armorer-routes/kit/fonts/JetBrainsMono-Bold.woff2",
+    "full": "JetBrains Mono Bold",
+    "sha256": "c503cc5ec5f8b2c7666b7ecda1adf44bd45f2e6579b2eba0fc292150416588a2",
+    "subfamily": "Bold",
+    "version": "Version 2.304; ttfautohint (v1.8.4.7-5d5b)"
+  },
+  {
+    "copyright": "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsM",
+    "family": "JetBrains Mono Medium",
+    "file": "~/snap/chromium/common/armorer-routes/kit/fonts/JetBrainsMono-Medium.woff2",
+    "full": "JetBrains Mono Medium",
+    "sha256": "086c48dfbea9ddaff1320f7e09399b8e2924e88ce67453721255db3bdbb5a353",
+    "subfamily": "Regular",
+    "version": "Version 2.304; ttfautohint (v1.8.4.7-5d5b)"
+  },
+  {
+    "copyright": "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsM",
+    "family": "JetBrains Mono",
+    "file": "~/snap/chromium/common/armorer-routes/kit/fonts/JetBrainsMono-Regular.woff2",
+    "full": "JetBrains Mono Regular",
+    "sha256": "a9cb1cd82332b23a47e3a1239d25d13c86d16c4220695e34b243effa999f45f2",
+    "subfamily": "Regular",
+    "version": "Version 2.304; ttfautohint (v1.8.4.7-5d5b)"
+  }
+]

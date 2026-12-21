@@ -1,0 +1,46 @@
+[
+  {
+    "bg": "#F3F1F4",
+    "fg": "#41414C",
+    "kind": "text",
+    "lc": 85.4,
+    "ok": false,
+    "page": "audit-fixture.html",
+    "rule": "lookup",
+    "size": 16,
+    "weight": 400,
+    "what": "Secondary ink at 16 px and weight 400: m"
+  },
+  {
+    "bg": "#F3F1F4",
+    "fg": "#41414C",
+    "kind": "text",
+    "lc": 85.4,
+    "ok": false,
+    "page": "audit-fixture.html",
+    "rule": "declared non-fluent in another colour",
+    "size": 18,
+    "weight": 400,
+    "what": "Marked non-fluent in secondary ink: must"
+  },
+  {
+    "bg": "#F3F1F4",
+    "fg": "#B6BAD3",
+    "kind": "graphic",
+    "lc": 28.7,
+    "ok": false,
+    "page": "audit-fixture.html",
+    "rule": "unlisted pair",
+    "what": "span. fill"
+  },
+  {
+    "bg": "#F3F1F4",
+    "fg": "#B184FF",
+    "kind": "graphic",
+    "lc": 45.1,
+    "ok": false,
+    "page": "audit-fixture.html",
+    "rule": "unlisted pair",
+    "what": "span. fill"
+  }
+]

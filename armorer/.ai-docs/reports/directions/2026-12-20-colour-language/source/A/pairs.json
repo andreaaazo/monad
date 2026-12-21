@@ -1,0 +1,952 @@
+[
+  {
+    "bg": "#0E0C12",
+    "fg": "#D1D0D4",
+    "name": "dark: text/secondary on surface/page [evidence, product, stylescape: header label, column headers, State column, Figure 1, ticks, captions]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#17151C",
+    "fg": "#D1D0D4",
+    "name": "dark: text/secondary on surface/raised [evidence, product, stylescape: header label, column headers, State column, Figure 1, ticks, captions]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#1F1C25",
+    "fg": "#D1D0D4",
+    "name": "dark: text/secondary on surface/hover [evidence, product, stylescape: header label, column headers, State column, Figure 1, ticks, captions]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#26232D",
+    "fg": "#D1D0D4",
+    "name": "dark: text/secondary on surface/selected [evidence, product, stylescape: header label, column headers, State column, Figure 1, ticks, captions]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#4E4C54",
+    "name": "light: text/secondary on surface/page [evidence, product, stylescape: header label, column headers, State column, Figure 1, ticks, captions]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#4E4C54",
+    "name": "light: text/secondary on surface/raised [evidence, product, stylescape: header label, column headers, State column, Figure 1, ticks, captions]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#EFEEF1",
+    "fg": "#4E4C54",
+    "name": "light: text/secondary on surface/hover [evidence, product, stylescape: header label, column headers, State column, Figure 1, ticks, captions]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#EAE9EC",
+    "fg": "#4E4C54",
+    "name": "light: text/secondary on surface/selected [evidence, product, stylescape: header label, column headers, State column, Figure 1, ticks, captions]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#D1D0D4",
+    "name": "dark: text/secondary on surface/page [stylescape: sub line]",
+    "size": 18,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#D1D0D4",
+    "name": "dark: text/secondary on surface/page [evidence: kicker]",
+    "size": 20,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#4E4C54",
+    "name": "light: text/secondary on surface/page [evidence: kicker]",
+    "size": 20,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/page [evidence, stylescape: the result]",
+    "size": 36,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/page [evidence, stylescape: the result]",
+    "size": 36,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/page [body text: method, limitation, caption, state messages, error message]",
+    "size": 16,
+    "use": "body",
+    "weight": 400
+  },
+  {
+    "bg": "#26232D",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/selected [body text: method, limitation, caption, state messages, error message]",
+    "size": 16,
+    "use": "body",
+    "weight": 400
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/page [body text: method, limitation, caption, state messages, error message]",
+    "size": 16,
+    "use": "body",
+    "weight": 400
+  },
+  {
+    "bg": "#EAE9EC",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/selected [body text: method, limitation, caption, state messages, error message]",
+    "size": 16,
+    "use": "body",
+    "weight": 400
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/page [mono data 16 px 400: role names, values, table cells, OKLCH labels]",
+    "size": 16,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "#17151C",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/raised [mono data 16 px 400: role names, values, table cells, OKLCH labels]",
+    "size": 16,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "#1F1C25",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/hover [mono data 16 px 400: role names, values, table cells, OKLCH labels]",
+    "size": 16,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "#26232D",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/selected [mono data 16 px 400: role names, values, table cells, OKLCH labels]",
+    "size": 16,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/page [mono data 16 px 400: role names, values, table cells, OKLCH labels]",
+    "size": 16,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/raised [mono data 16 px 400: role names, values, table cells, OKLCH labels]",
+    "size": 16,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "#EFEEF1",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/hover [mono data 16 px 400: role names, values, table cells, OKLCH labels]",
+    "size": 16,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "#EAE9EC",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/selected [mono data 16 px 400: role names, values, table cells, OKLCH labels]",
+    "size": 16,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/page [labels and headings 16 px 500 and 600: names, State, Buttons, chart names]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#17151C",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/raised [labels and headings 16 px 500 and 600: names, State, Buttons, chart names]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#1F1C25",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/hover [labels and headings 16 px 500 and 600: names, State, Buttons, chart names]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#26232D",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/selected [labels and headings 16 px 500 and 600: names, State, Buttons, chart names]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/page [labels and headings 16 px 500 and 600: names, State, Buttons, chart names]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/raised [labels and headings 16 px 500 and 600: names, State, Buttons, chart names]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#EFEEF1",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/hover [labels and headings 16 px 500 and 600: names, State, Buttons, chart names]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#EAE9EC",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/selected [labels and headings 16 px 500 and 600: names, State, Buttons, chart names]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#26232D",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/selected [switch: selected segment check; selected row check glyph]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#EAE9EC",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/selected [switch: selected segment check; selected row check glyph]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#17151C",
+    "fg": "#D1D0D4",
+    "name": "dark: text/secondary on surface/raised [switch: unselected segment labels on the control fill]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#4E4C54",
+    "name": "light: text/secondary on surface/raised [switch: unselected segment labels on the control fill]",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#DEDDE0",
+    "name": "dark: text/display on surface/page [product: page title, 40 px]",
+    "size": 40,
+    "use": "large",
+    "weight": 500
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#434148",
+    "name": "light: text/display on surface/page [product: page title, 40 px]",
+    "size": 40,
+    "use": "large",
+    "weight": 500
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#DEDDE0",
+    "name": "dark: text/display on surface/page [stylescape: idea, 64 px]",
+    "size": 64,
+    "use": "large",
+    "weight": 600
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#DEDDE0",
+    "name": "dark: text/display on surface/page [stylescape: type sample, 44 px]",
+    "size": 44,
+    "use": "large",
+    "weight": 600
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/page [stylescape: voice line, 26 px]",
+    "size": 26,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "#F2F1F2",
+    "fg": "#0E0C12",
+    "name": "dark: text/on-action on action/primary [primary button label: rest, focus]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#121114",
+    "fg": "#FEFCFF",
+    "name": "light: text/on-action on action/primary [primary button label: rest, focus]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#DEDDE0",
+    "fg": "#0E0C12",
+    "name": "dark: text/on-action on action/primary-hover [primary button label: hover]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#29282D",
+    "fg": "#FEFCFF",
+    "name": "light: text/on-action on action/primary-hover [primary button label: hover]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#CBCACE",
+    "fg": "#0E0C12",
+    "name": "dark: text/on-action on action/primary-pressed [primary button label: pressed]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#3E3C43",
+    "fg": "#FEFCFF",
+    "name": "light: text/on-action on action/primary-pressed [primary button label: pressed]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#F2F1F2",
+    "name": "dark: action/primary on surface/page [primary button shape against the page]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#121114",
+    "name": "light: action/primary on surface/page [primary button shape against the page]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/page [stylescape: the result in the light fragment, 28 px]",
+    "size": 28,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#DEDDE0",
+    "name": "dark: action/primary-hover on surface/page [primary button shape against the page: hover]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#29282D",
+    "name": "light: action/primary-hover on surface/page [primary button shape against the page: hover]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#CBCACE",
+    "name": "dark: action/primary-pressed on surface/page [primary button shape against the page: pressed]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#3E3C43",
+    "name": "light: action/primary-pressed on surface/page [primary button shape against the page: pressed]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/page [secondary button label: rest, hover, pressed; Adjust]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#17151C",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/raised [secondary button label: rest, hover, pressed; Adjust]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#1F1C25",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/hover [secondary button label: rest, hover, pressed; Adjust]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#26232D",
+    "fg": "#F2F1F2",
+    "name": "dark: text/primary on surface/selected [secondary button label: rest, hover, pressed; Adjust]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/page [secondary button label: rest, hover, pressed; Adjust]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/raised [secondary button label: rest, hover, pressed; Adjust]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#EFEEF1",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/hover [secondary button label: rest, hover, pressed; Adjust]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#EAE9EC",
+    "fg": "#121114",
+    "name": "light: text/primary on surface/selected [secondary button label: rest, hover, pressed; Adjust]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#D1D0D4",
+    "name": "dark: text/secondary on surface/page [disabled button labels]",
+    "size": 16,
+    "use": "spot",
+    "weight": 600
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#4E4C54",
+    "name": "light: text/secondary on surface/page [disabled button labels]",
+    "size": 16,
+    "use": "spot",
+    "weight": 600
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#D1D0D4",
+    "name": "dark: text/secondary on surface/page [disabled row text: role and value, 16 px 500]",
+    "size": 16,
+    "use": "spot",
+    "weight": 500
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#4E4C54",
+    "name": "light: text/secondary on surface/page [disabled row text: role and value, 16 px 500]",
+    "size": 16,
+    "use": "spot",
+    "weight": 500
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#E8C4C0",
+    "name": "dark: state/error on surface/page [destructive label and the state words]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#17151C",
+    "fg": "#E8C4C0",
+    "name": "dark: state/error on surface/raised [destructive label and the state words]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#1F1C25",
+    "fg": "#E8C4C0",
+    "name": "dark: state/error on surface/hover [destructive label and the state words]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#26232D",
+    "fg": "#E8C4C0",
+    "name": "dark: state/error on surface/selected [destructive label and the state words]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#88433F",
+    "name": "light: state/error on surface/page [destructive label and the state words]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#88433F",
+    "name": "light: state/error on surface/raised [destructive label and the state words]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#EFEEF1",
+    "fg": "#88433F",
+    "name": "light: state/error on surface/hover [destructive label and the state words]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#EAE9EC",
+    "fg": "#88433F",
+    "name": "light: state/error on surface/selected [destructive label and the state words]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#E7CA8F",
+    "name": "dark: state/warning on surface/page [state word warning]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#17151C",
+    "fg": "#E7CA8F",
+    "name": "dark: state/warning on surface/raised [state word warning]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#6B573B",
+    "name": "light: state/warning on surface/page [state word warning]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#6B573B",
+    "name": "light: state/warning on surface/raised [state word warning]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#E7CA8F",
+    "name": "dark: state/warning on surface/page [state icon warning]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#17151C",
+    "fg": "#E7CA8F",
+    "name": "dark: state/warning on surface/raised [state icon warning]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#6B573B",
+    "name": "light: state/warning on surface/page [state icon warning]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#6B573B",
+    "name": "light: state/warning on surface/raised [state icon warning]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#94E4A5",
+    "name": "dark: state/success on surface/page [state word success]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#17151C",
+    "fg": "#94E4A5",
+    "name": "dark: state/success on surface/raised [state word success]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#3F6547",
+    "name": "light: state/success on surface/page [state word success]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#3F6547",
+    "name": "light: state/success on surface/raised [state word success]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#94E4A5",
+    "name": "dark: state/success on surface/page [state icon success]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#17151C",
+    "fg": "#94E4A5",
+    "name": "dark: state/success on surface/raised [state icon success]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#3F6547",
+    "name": "light: state/success on surface/page [state icon success]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#3F6547",
+    "name": "light: state/success on surface/raised [state icon success]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#B3D3E7",
+    "name": "dark: state/info on surface/page [state word info]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#17151C",
+    "fg": "#B3D3E7",
+    "name": "dark: state/info on surface/raised [state word info]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#3E6073",
+    "name": "light: state/info on surface/page [state word info]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#3E6073",
+    "name": "light: state/info on surface/raised [state word info]",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#B3D3E7",
+    "name": "dark: state/info on surface/page [state icon info]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#17151C",
+    "fg": "#B3D3E7",
+    "name": "dark: state/info on surface/raised [state icon info]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#3E6073",
+    "name": "light: state/info on surface/page [state icon info]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#3E6073",
+    "name": "light: state/info on surface/raised [state icon info]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#E8C4C0",
+    "name": "dark: state/error on surface/page [state icon error; error row icon; destructive boundary]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#17151C",
+    "fg": "#E8C4C0",
+    "name": "dark: state/error on surface/raised [state icon error; error row icon; destructive boundary]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#1F1C25",
+    "fg": "#E8C4C0",
+    "name": "dark: state/error on surface/hover [state icon error; error row icon; destructive boundary]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#26232D",
+    "fg": "#E8C4C0",
+    "name": "dark: state/error on surface/selected [state icon error; error row icon; destructive boundary]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#88433F",
+    "name": "light: state/error on surface/page [state icon error; error row icon; destructive boundary]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#88433F",
+    "name": "light: state/error on surface/raised [state icon error; error row icon; destructive boundary]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#EFEEF1",
+    "fg": "#88433F",
+    "name": "light: state/error on surface/hover [state icon error; error row icon; destructive boundary]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#EAE9EC",
+    "fg": "#88433F",
+    "name": "light: state/error on surface/selected [state icon error; error row icon; destructive boundary]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#9F9DA4",
+    "name": "dark: border/strong on surface/page [control boundaries (inside: control fill, hover, pressed; outside: page), swatch rings, switch, axis, disabled dashes]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#17151C",
+    "fg": "#9F9DA4",
+    "name": "dark: border/strong on surface/raised [control boundaries (inside: control fill, hover, pressed; outside: page), swatch rings, switch, axis, disabled dashes]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#1F1C25",
+    "fg": "#9F9DA4",
+    "name": "dark: border/strong on surface/hover [control boundaries (inside: control fill, hover, pressed; outside: page), swatch rings, switch, axis, disabled dashes]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#26232D",
+    "fg": "#9F9DA4",
+    "name": "dark: border/strong on surface/selected [control boundaries (inside: control fill, hover, pressed; outside: page), swatch rings, switch, axis, disabled dashes]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#87848E",
+    "name": "light: border/strong on surface/page [control boundaries (inside: control fill, hover, pressed; outside: page), swatch rings, switch, axis, disabled dashes]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#87848E",
+    "name": "light: border/strong on surface/raised [control boundaries (inside: control fill, hover, pressed; outside: page), swatch rings, switch, axis, disabled dashes]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#EFEEF1",
+    "fg": "#87848E",
+    "name": "light: border/strong on surface/hover [control boundaries (inside: control fill, hover, pressed; outside: page), swatch rings, switch, axis, disabled dashes]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#EAE9EC",
+    "fg": "#87848E",
+    "name": "light: border/strong on surface/selected [control boundaries (inside: control fill, hover, pressed; outside: page), swatch rings, switch, axis, disabled dashes]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#ABAAB0",
+    "name": "dark: data/series-1 on surface/page [data series bars]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#76727D",
+    "name": "light: data/series-1 on surface/page [data series bars]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#F2F1F2",
+    "name": "dark: focus/ring on surface/page [focus ring: rows (inset) and buttons (2 px gap of page)]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#17151C",
+    "fg": "#F2F1F2",
+    "name": "dark: focus/ring on surface/raised [focus ring: rows (inset) and buttons (2 px gap of page)]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#1F1C25",
+    "fg": "#F2F1F2",
+    "name": "dark: focus/ring on surface/hover [focus ring: rows (inset) and buttons (2 px gap of page)]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#26232D",
+    "fg": "#F2F1F2",
+    "name": "dark: focus/ring on surface/selected [focus ring: rows (inset) and buttons (2 px gap of page)]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#121114",
+    "name": "light: focus/ring on surface/page [focus ring: rows (inset) and buttons (2 px gap of page)]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#121114",
+    "name": "light: focus/ring on surface/raised [focus ring: rows (inset) and buttons (2 px gap of page)]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#EFEEF1",
+    "fg": "#121114",
+    "name": "light: focus/ring on surface/hover [focus ring: rows (inset) and buttons (2 px gap of page)]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#EAE9EC",
+    "fg": "#121114",
+    "name": "light: focus/ring on surface/selected [focus ring: rows (inset) and buttons (2 px gap of page)]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#0E0C12",
+    "fg": "#B184FF",
+    "name": "dark: mark/crest on surface/page [crest: the result mark, the lit 100% line, the lit line of the current row, all on the page step]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F5F5F6",
+    "fg": "#B184FF",
+    "name": "light: mark/crest on surface/page [crest: the result mark, the lit 100% line, the lit line of the current row, all on the page step]",
+    "use": "nontext"
+  },
+  {
+    "bg": "#060509",
+    "fg": "#D1D0D4",
+    "name": "brand: label \"Armorer \u00b7 Colour\", mono 20 px 500, text/secondary on the brightest artwork pixel beneath (#060509)",
+    "size": 20,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#3B2C55",
+    "fg": "#DEDDE0",
+    "name": "brand: title \"Controlled Performance\", 112 px 600, text/display on the brightest artwork pixel beneath (#3B2C55)",
+    "size": 112,
+    "use": "large",
+    "weight": 600
+  },
+  {
+    "bg": "#5B4382",
+    "fg": "#D1D0D4",
+    "name": "brand: the promise line, 26 px 400, text/secondary on the brightest artwork pixel beneath (#5B4382)",
+    "size": 26,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "#030306",
+    "fg": "#B184FF",
+    "name": "brand: the origin, mark/crest on the brightest artwork pixel beneath (#030306)",
+    "use": "nontext"
+  }
+]

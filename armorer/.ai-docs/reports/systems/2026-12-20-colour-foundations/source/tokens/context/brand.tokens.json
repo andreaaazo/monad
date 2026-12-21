@@ -1,0 +1,18 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "color": {
+    "$type": "color",
+    "mark": {
+      "ring": {
+        "$description": "In the Brand context the ground itself holds the node.",
+        "$value": "{primitive.brand.void}"
+      }
+    },
+    "surface": {
+      "page": {
+        "$description": "In the Brand context the page is Void Black, the ground of the artwork.",
+        "$value": "{primitive.brand.void}"
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.dark{
+  --surface-page:#0E0C12;
+  --surface-raised:#17151C;
+  --surface-hover:#1F1C25;
+  --surface-selected:#26232D;
+  --border-hairline:#262E5C;
+  --border-strong:#9F9DA4;
+  --data-series-1:#ABAAB0;
+  --text-secondary:#D1D0D4;
+  --text-display:#DEDDE0;
+  --text-primary:#F2F1F2;
+  --action-primary:#F2F1F2;
+  --action-primary-hover:#DEDDE0;
+  --action-primary-pressed:#CBCACE;
+  --text-on-action:#0E0C12;
+  --focus-ring:#F2F1F2;
+  --mark-crest:#B184FF;
+  --state-error:#E8C4C0;
+  --state-warning:#E7CA8F;
+  --state-success:#94E4A5;
+  --state-info:#B3D3E7;
+}
+.light{
+  --surface-page:#F5F5F6;
+  --surface-raised:#FEFCFF;
+  --surface-hover:#EFEEF1;
+  --surface-selected:#EAE9EC;
+  --border-hairline:#CBD0E4;
+  --border-strong:#87848E;
+  --data-series-1:#76727D;
+  --text-secondary:#4E4C54;
+  --text-display:#434148;
+  --text-primary:#121114;
+  --action-primary:#121114;
+  --action-primary-hover:#29282D;
+  --action-primary-pressed:#3E3C43;
+  --text-on-action:#FEFCFF;
+  --focus-ring:#121114;
+  --mark-crest:#B184FF;
+  --state-error:#88433F;
+  --state-warning:#6B573B;
+  --state-success:#3F6547;
+  --state-info:#3E6073;
+}
+:root{
+  --brand-primary:#B184FF;
+  --brand-secondary:#7883B2;
+  --brand-accent:#BF8557;
+  --brand-void:#030306;
+  --brand-paper:#FEFCFF;
+}

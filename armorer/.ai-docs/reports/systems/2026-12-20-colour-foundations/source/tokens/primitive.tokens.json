@@ -1,0 +1,395 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "primitive": {
+    "$description": "Primitive values: no product reads them; semantic tokens alias them.",
+    "$type": "color",
+    "brand": {
+      "accent": {
+        "$description": "Resonance Ember, immutable: the rare warm counterpoint of artwork. No semantic token aliases it.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.664587963,
+            0.094639557,
+            58.81
+          ]
+        }
+      },
+      "paper": {
+        "$description": "Paper White, immutable: the light endpoint of the neutrals. No semantic token aliases it; the light surfaces derive from it.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9934,
+            0.00448,
+            314.81
+          ]
+        }
+      },
+      "primary": {
+        "$description": "Signal Violet, immutable: the brand's highest-emphasis chromatic signal (Figma, Color Specification). Aliased only by color.mark.node.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.709587963,
+            0.176901996,
+            298.81
+          ]
+        }
+      },
+      "secondary": {
+        "$description": "Flux Blue, immutable: the supporting chromatic flow of structure and connection. Aliased only by color.border.structure.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.619587963,
+            0.072021312,
+            273.81
+          ]
+        }
+      },
+      "void": {
+        "$description": "Void Black, immutable: the dark endpoint of the neutrals, and the ground of brand moments. Aliased only by the Brand context.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.1015,
+            0.0087,
+            273.81
+          ]
+        }
+      }
+    },
+    "chromatic": {
+      "27": {
+        "42": {
+          "$description": "Chromatic step at H 27, L 0.42, C 0.09: 53% of the sRGB maximum chroma at its L and H, under Signal Violet's 100%.",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.42,
+              0.09,
+              27
+            ]
+          }
+        },
+        "47": {
+          "$description": "Chromatic step at H 27, L 0.47, C 0.1: 52% of the sRGB maximum chroma at its L and H, under Signal Violet's 100%.",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.47,
+              0.1,
+              27
+            ]
+          }
+        },
+        "84": {
+          "$description": "Chromatic step at H 27, L 0.84, C 0.05: 57% of the sRGB maximum chroma at its L and H, under Signal Violet's 100%.",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.84,
+              0.05,
+              27
+            ]
+          }
+        }
+      },
+      "80": {
+        "45": {
+          "$description": "Chromatic step at H 80, L 0.45, C 0.06: 64% of the sRGB maximum chroma at its L and H, under Signal Violet's 100%.",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.45,
+              0.06,
+              80
+            ]
+          }
+        },
+        "84": {
+          "$description": "Chromatic step at H 80, L 0.84, C 0.05: 32% of the sRGB maximum chroma at its L and H, under Signal Violet's 100%.",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.84,
+              0.05,
+              80
+            ]
+          }
+        }
+      },
+      "150": {
+        "45": {
+          "$description": "Chromatic step at H 150, L 0.45, C 0.07: 56% of the sRGB maximum chroma at its L and H, under Signal Violet's 100%.",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.45,
+              0.07,
+              150
+            ]
+          }
+        },
+        "84": {
+          "$description": "Chromatic step at H 150, L 0.84, C 0.065: 28% of the sRGB maximum chroma at its L and H, under Signal Violet's 100%.",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.84,
+              0.065,
+              150
+            ]
+          }
+        }
+      },
+      "274": {
+        "72": {
+          "$description": "Chromatic step at H 273.81, L 0.72, C 0.05: 34% of the sRGB maximum chroma at its L and H, under Signal Violet's 100%.",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.72,
+              0.05,
+              273.81
+            ]
+          }
+        }
+      }
+    },
+    "neutral": {
+      "13": {
+        "$description": "Neutral at L 0.13, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.13,
+            0.0097,
+            275.12
+          ]
+        }
+      },
+      "16": {
+        "$description": "Neutral at L 0.16, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.16,
+            0.0107,
+            276.5
+          ]
+        }
+      },
+      "19": {
+        "$description": "Neutral at L 0.19, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.19,
+            0.0118,
+            277.88
+          ]
+        }
+      },
+      "20": {
+        "$description": "Neutral at L 0.2, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2,
+            0.0121,
+            278.34
+          ]
+        }
+      },
+      "24": {
+        "$description": "Neutral at L 0.24, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.24,
+            0.0135,
+            280.18
+          ]
+        }
+      },
+      "30": {
+        "$description": "Neutral at L 0.3, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.3,
+            0.0155,
+            282.93
+          ]
+        }
+      },
+      "38": {
+        "$description": "Neutral at L 0.38, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.38,
+            0.0183,
+            286.61
+          ]
+        }
+      },
+      "41": {
+        "$description": "Neutral at L 0.41, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.41,
+            0.0188,
+            287.99
+          ]
+        }
+      },
+      "52": {
+        "$description": "Neutral at L 0.52, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.52,
+            0.0161,
+            293.05
+          ]
+        }
+      },
+      "60": {
+        "$description": "Neutral at L 0.6, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.6,
+            0.0141,
+            296.73
+          ]
+        }
+      },
+      "63": {
+        "$description": "Neutral at L 0.63, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.63,
+            0.0134,
+            298.1
+          ]
+        }
+      },
+      "70": {
+        "$description": "Neutral at L 0.7, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.7,
+            0.0117,
+            301.32
+          ]
+        }
+      },
+      "77": {
+        "$description": "Neutral at L 0.77, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.77,
+            0.0099,
+            304.54
+          ]
+        }
+      },
+      "84": {
+        "$description": "Neutral at L 0.84, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.84,
+            0.0082,
+            307.76
+          ]
+        }
+      },
+      "86": {
+        "$description": "Neutral at L 0.86, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.86,
+            0.0077,
+            308.68
+          ]
+        }
+      },
+      "90": {
+        "$description": "Neutral at L 0.9, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9,
+            0.0068,
+            310.52
+          ]
+        }
+      },
+      "91": {
+        "$description": "Neutral at L 0.91, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.91,
+            0.0065,
+            310.98
+          ]
+        }
+      },
+      "93": {
+        "$description": "Neutral at L 0.93, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.93,
+            0.006,
+            311.9
+          ]
+        }
+      },
+      "95": {
+        "$description": "Neutral at L 0.95, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.95,
+            0.0055,
+            312.81
+          ]
+        }
+      },
+      "96": {
+        "$description": "Neutral at L 0.96, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.96,
+            0.0053,
+            313.27
+          ]
+        }
+      },
+      "99": {
+        "$description": "Neutral at L 0.99, on the ramp from Void Black to Paper White: H = 273.81 + 41 × (L − 0.1015) / 0.8919; C rises from 0.0087 at Void Black to 0.019 at L 0.40, then falls to 0.00448 at Paper White.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.99,
+            0.0046,
+            314.65
+          ]
+        }
+      }
+    }
+  }
+}
