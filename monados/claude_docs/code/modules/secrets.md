@@ -44,9 +44,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- No machine has a key yet: the installer makes it in the next increment of
-  `claude_docs/reports/designs/2026-12-20-secrets-with-sops-nix-4.md`, which also holds
-  the values, the reinstall of ADR 0033, the enrollment and the VM test of the slice.
-- The increment of the installer writes into the description of `monad.secrets.keyFile`
-  what it makes: a post-quantum key, readable by root only.
+- The installer makes the key of each machine it installs; the next increments of
+  `claude_docs/reports/designs/2026-12-20-secrets-with-sops-nix-4.md` hold the values,
+  the reinstall of ADR 0033, the enrollment and the VM test of the slice.
+- The last message of the installer names `task secrets:sync` once the increment of the
+  enrollment adds it.
 - No secret is declared yet, so no unit runs and `/run/secrets` does not exist.

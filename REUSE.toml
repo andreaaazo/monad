@@ -15,6 +15,7 @@ path = [
   "monados/docs/benchmarks/**",
   "monados/docs/options.md",
   "monados/hosts/*/facter.json",
+  "monados/hosts/*/key.pub",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Andrea Zorzi"

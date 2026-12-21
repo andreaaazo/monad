@@ -97,7 +97,8 @@ func New(
 func (installation *Installation) Install(ctx context.Context, host string) error {
 	return installation.work(ctx, host, func(todo *job) []step {
 		return append(
-			todo.preparation(),
+			append([]step{{name: "forget the old key of the host", run: todo.forgetKey}},
+				todo.preparation()...),
 			step{name: "build the system", run: todo.build},
 			step{name: "check the room on the disk", run: todo.checkRoom},
 			step{name: "check the USB stick", run: todo.checkStick},
@@ -105,7 +106,9 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			step{name: "ask before erasing", run: todo.confirm},
 			step{name: "ask for the password", run: todo.askPassword},
 			step{name: "format the disks", run: todo.eraseDisks},
+			step{name: "check the persistence root is mounted", run: todo.checkMounted},
 			step{name: "write the password", run: todo.writePassword},
+			step{name: "write the machine key", run: todo.writeKey},
 			step{name: "install the system", run: todo.installSystem},
 			step{name: "copy the repository", run: todo.copyRepository},
 			step{name: "keep the log", run: todo.keepLog},

@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # hosts
 
 The data of each machine, one folder `hosts/<name>/` each: its choices in `host.nix`, its
-hardware in `facter.json`. No logic and no comments, by principle 12.
+hardware in `facter.json`, its public key in `key.pub`. No logic and no comments, by principle 12.
 
 ## What is chosen and what is measured
 
@@ -41,8 +41,8 @@ hardware in `facter.json`. No logic and no comments, by principle 12.
   it, a reinstall does not change its look. `tests/host.nix` and `hosts/vader/host.nix`
   are complete examples.
 - One host is one machine at a time. Reinstalling reuses its folder: the installer keeps
-  `host.nix`, completes it when something is missing or does not match the machine, and
-  rewrites `facter.json`.
+  `host.nix`, completes it when something is missing or does not match the machine,
+  rewrites `facter.json`, and makes a new `key.pub`.
 
 ## facter.json
 
@@ -74,6 +74,10 @@ hardware in `facter.json`. No logic and no comments, by principle 12.
   user decided), which now writes it.
 - Generated, it carries no header: `../REUSE.toml` gives it its license.
 
+## key.pub
+
+- Its private half stays in `/persist/keys/age.txt`; `../REUSE.toml` licenses it.
+
 ## vader
 
 - vader is a placeholder for a future machine (the user decided), so the whole
@@ -81,6 +85,7 @@ hardware in `facter.json`. No logic and no comments, by principle 12.
 - Its `host.nix` holds fictitious data: a main disk `nvme-vader-main` and a bulk disk
   `ata-vader-bulk` under `/dev/disk/by-id/`, which match no real disk, hibernation, no
   battery, the user `vader`.
+- Its `key.pub` is a key thrown away.
 - Its `facter.json` is a real report (format `version` 1) of a throwaway QEMU VM with a
   `qemu64` CPU with AES, 16 GiB of RAM and no disk, so it holds only virtual hardware,
   filtered like any other.

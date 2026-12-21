@@ -13,6 +13,7 @@ let
         "_module"
         "facter"
         "name"
+        "recipient"
       ]
     );
 

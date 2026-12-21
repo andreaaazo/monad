@@ -13,7 +13,7 @@
       readOnly = true;
       default = "${config.monad.persistence.root}/keys/age.txt";
       defaultText = lib.literalExpression ''"''${config.monad.persistence.root}/keys/age.txt"'';
-      description = "Where sops-nix reads the age key of this machine: a file under the persistence root.";
+      description = "Where sops-nix reads the age key of this machine: a post-quantum key under the persistence root, readable by root only, which the installer writes.";
     };
   };
 }

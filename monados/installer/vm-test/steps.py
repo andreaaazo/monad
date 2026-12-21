@@ -45,6 +45,14 @@ ANSWERS = (
     ("timeZone", "Europe/Zurigo\nEurope/Zurich"),
 )
 
+KEY = (
+    'test "$(age-keygen -y /mnt/persist/keys/age.txt)" = "$(cat "$(nix eval'
+    f" --raw path:/mnt/persist/monad/monados#nixosConfigurations.{HOST}"
+    '.config.monad.host.recipient)")"'
+    " && stat --format '%U %a' /mnt/persist/keys/age.txt /mnt/persist/keys"
+    " | paste --serial --delimiters ' '"
+)
+
 CHECKS = {
     "state": "systemctl is-system-running --wait",
     "failed": "systemctl --failed --quiet --plain | wc -l",
@@ -151,7 +159,8 @@ def interrupt(machine: QemuMachine) -> None:
 
 def install(machine: QemuMachine) -> None:
     format_disks(machine)
-    answer(machine, "Done", "reboot", BUILD)
+    answer(machine, "Done", f'echo "key=[$({KEY})]"', BUILD)
+    answer(machine, r"key=\[root 400 root 700\]", "reboot", BUILD)
 
 
 def unlock(machine: QemuMachine) -> None:

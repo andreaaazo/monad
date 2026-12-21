@@ -11,11 +11,13 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 )
 
 const (
+	ageKeygen       = "age-keygen"
 	eraseWord       = "erase"
 	gibibyte        = 1 << 30
 	logFile         = 0o600
@@ -34,13 +36,17 @@ After the first login, tie the repository to the one on GitHub:
   git fetch origin
   git reset "$(git config get %s)"
   git branch --set-upstream-to=origin/main
-Then git status shows what the installer wrote: send it with a pull request.
+Then git status shows what the installer wrote, with the public key of the machine in
+key.pub: send it with a pull request.
 From the first release that has it, nh os switch updates this machine.`
 
 const eachDisk = `
 Each disk now asks twice for the passphrase that will open it.
 Then it shows a recovery key: write it down, away from this machine.
 `
+
+const notMountedFormat = `%w %s: the password and the key would stay on the root,
+which the first boot erases`
 
 const tooSmallFormat = `%w, and no disk was touched: %s.
 This host needs %d GiB for its system, /boot and the swap file, which takes twice
@@ -51,8 +57,9 @@ var (
 	errDamaged = errors.New(
 		"the USB stick is damaged, and no disk was touched: write the ISO again, on another stick",
 	)
-	errNoDisk   = errors.New("this machine has no disk")
-	errTooSmall = errors.New("the main disk is too small")
+	errNoDisk     = errors.New("this machine has no disk")
+	errNotMounted = errors.New("nothing is mounted at")
+	errTooSmall   = errors.New("the main disk is too small")
 )
 
 func (todo *job) askPassword(ctx context.Context) error {
@@ -91,6 +98,22 @@ func (todo *job) build(ctx context.Context) error {
 	todo.system, todo.format = system, format
 
 	return nil
+}
+
+func (todo *job) checkMounted(context.Context) error {
+	root := filepath.Join(todo.paths.Target, todo.plan.Persistence)
+
+	table, readErr := fs.ReadFile(todo.paths.System, "proc/self/mountinfo")
+	if readErr != nil {
+		return fmt.Errorf("read the mounts: %w", readErr)
+	}
+	for line := range strings.Lines(string(table)) {
+		if fields := strings.Fields(line); len(fields) > 4 && fields[4] == root {
+			return nil
+		}
+	}
+
+	return fmt.Errorf(notMountedFormat, errNotMounted, root)
 }
 
 func (todo *job) checkRoom(ctx context.Context) error {
@@ -188,6 +211,15 @@ func (todo *job) eraseDisks(ctx context.Context) error {
 	return todo.programs.Talk(ctx, todo.format)
 }
 
+func (todo *job) forgetKey(context.Context) error {
+	removeErr := todo.repository.Remove(path.Join(hostsFolder, todo.host, keyFile))
+	if removeErr != nil && !errors.Is(removeErr, fs.ErrNotExist) {
+		return removeErr
+	}
+
+	return nil
+}
+
 func (todo *job) giveRepository(target string) (err error) {
 	copied, openErr := os.OpenRoot(target)
 	if openErr != nil {
@@ -270,4 +302,25 @@ func (todo *job) writePassword(context.Context) error {
 	}
 
 	return os.WriteFile(file, todo.password, privateFile)
+}
+
+func (todo *job) writeKey(ctx context.Context) error {
+	key := filepath.Join(todo.paths.Target, todo.plan.Key)
+	if folderErr := os.Mkdir(filepath.Dir(key), privateFolder); folderErr != nil {
+		return folderErr
+	}
+
+	if makeErr := todo.programs.Run(ctx, ageKeygen, "-pq", "--output", key); makeErr != nil {
+		return fmt.Errorf("make it: %w", makeErr)
+	}
+	if modeErr := os.Chmod(key, privateFile); modeErr != nil {
+		return modeErr
+	}
+
+	public, readErr := todo.programs.Read(ctx, "", ageKeygen, "-y", key)
+	if readErr != nil {
+		return fmt.Errorf("read its public half: %w", readErr)
+	}
+
+	return todo.repository.WriteFile(path.Join(hostsFolder, todo.host, keyFile), public, publicFile)
 }

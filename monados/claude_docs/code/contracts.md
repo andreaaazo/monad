@@ -20,23 +20,23 @@ layer, which depends on `lib` only.
 ## What the contract holds
 
 - Only what every host has, a server too, so a field here is a field of every machine
-  (the user decided): `name`, `facter`, `stateVersion`, `timeZone` and `role`. Every
-  option has a description, and the submodule is closed: a host file that sets anything
-  else fails ("The option `monad.host.desktop' does not exist", a test).
+  (the user decided): `name`, `facter`, `recipient`, `stateVersion`, `timeZone` and
+  `role`. Every option has a description, and the submodule is closed: a host file that
+  sets anything else fails ("The option `monad.host.desktop' does not exist", a test).
 - The disks, the person and every other choice of a workstation are settings of its role
   (`claude_docs/code/roles.md`): the server will have another structure (the user
   decided for the disks), and the person is not a field of every host either.
 - There is no `system`: the facter module of NixOS sets `nixpkgs.hostPlatform` with
   `mkDefault` from the report.
-- `name` and `facter` are written by `flake-modules/hosts.nix`, from the folder. Both are
-  `lib.types.uniq`, so a host file that sets them fails, even with the same value
-  ("is defined multiple times", a test): `str` and `path` alone accept equal definitions
-  from two files without a word. Each field has one owner, and `uniq` enforces it.
+- `name`, `facter` and `recipient` come from the folder, by `flake-modules/hosts.nix`, all
+  `lib.types.uniq`, so a host file that sets them fails, even with the
+  same value ("is defined multiple times", a test): `str` and `path` alone accept equal
+  definitions from two files without a word. Each field has one owner, and `uniq`
+  enforces it.
 - `stateVersion` is the release of the first install, so its type refuses one newer than
   `lib.trivial.release` of the pinned nixpkgs (27.05 on 2026-12-18); NixOS checks its
   format only. It is a type and not an assertion because home-manager reads the value
-  too, and its own error, without the name of our field, came first (seen when the type
-  was written; not tried again).
+  too, and its own error, without the name of our field, came first (seen once).
 - `timeZone` is in the contract because it depends on where the machine is, and every
   machine has one, a server too (the user decided): neither a constant of `core/` nor a
   setting of the workstation. Its type, `UTC` or `Area/City`, refuses a name that cannot
@@ -44,6 +44,9 @@ layer, which depends on `lib` only.
   toplevel is built (`claude_docs/code/core.md`).
 - `role` is an `attrTag` with no variant: each file of `roles/` adds its own
   (`claude_docs/code/roles.md`).
+- `recipient` (ADR 0028): `null` in `tests/default.nix` and `installer/iso/reference.nix`;
+  its `nullOr` drops its empty value, so a forgetful giver fails (`lib/modules.nix`,
+  tested).
 
 ## Read whole
 
@@ -51,7 +54,7 @@ layer, which depends on `lib` only.
   type is checked only when its value is read, so without it a setting that no module
   reads would pass unchecked. The example that first showed it, a `/dev/nvme0n1` as the
   main disk, is refused even without it on the pinned disko, which reads the device
-  through `disko.devices._config` (tried on 2026-12-18 in a copy without the `deepSeq`).
+  through `disko.devices._config` (tried 2026-12-18).
 
 ## The filter of the report
 

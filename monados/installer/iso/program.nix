@@ -29,6 +29,7 @@ in
     };
     systemPackages = [
       installer
+      pkgs.age
       pkgs.mkpasswd
       pkgs.nixfmt
       pkgs.nixos-facter

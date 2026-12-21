@@ -30,6 +30,7 @@ let
           monad.host = {
             inherit name;
             facter = dir + "/facter.json";
+            recipient = dir + "/key.pub";
           };
           system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
         }

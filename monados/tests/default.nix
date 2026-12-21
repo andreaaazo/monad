@@ -27,6 +27,7 @@ let
           _file = toString ./default.nix;
           monad.host = {
             name = "example";
+            recipient = null;
             facter = builtins.toFile "facter.json" (
               builtins.toJSON (
                 {
