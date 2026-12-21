@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## What Armorer is
 
 - Armorer is the design system for Monad, in `armorer/`. Its input is the Figma file
-  below. No runtime has been selected.
+  below. Its code is written in Go (the user decided, ADR 0020); none is built yet.
 - The Figma file *Personal Brand → Main* defines the brand: its strategy, the selected
   art direction, the colours and their uses, the type and the UI kit specimens (ADR
   0004). Before any work, read it through the Figma MCP server: Brand Foundations and
@@ -47,7 +47,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (ADR 0017).
 - A skill that changed files ends with one commit of them in that worktree, as the user
   alone and signed as git is set. A commit message is one header line,
-  `type(scope): subject`: no body, no trailers, no Co-Authored-By.
+  `type(scope): subject`, with a type and a scope that `../CONTRIBUTING.md` lists under
+  "Names": no body, no trailers, no Co-Authored-By.
 - Never push, open a pull request, or commit in the checkout of the user: `/consegna`
   brings the work there, squashed and not committed, and the user commits, pushes and
   opens the pull request.
@@ -70,7 +71,7 @@ several commands, in order.
 
 | Name | Command | What it runs |
 | --- | --- | --- |
-| the fast checks | `cmp AGENTS.md CLAUDE.md && git diff --check -- .` | instruction parity and whitespace on unstaged tracked changes |
+| the fast checks | `cmp AGENTS.md CLAUDE.md && git diff --check -- . && task --dir .. check` | instruction parity, whitespace on unstaged tracked changes, and the check CI runs on the whole repository: formats, lints and licences (36.6 s on 2026-12-21) |
 | the unit tests | none | no implementation yet |
 | the verify | none | no Armorer verification task yet |
 | the docs | none | hand-written documents only |

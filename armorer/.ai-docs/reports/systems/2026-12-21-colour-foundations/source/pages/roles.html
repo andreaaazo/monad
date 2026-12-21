@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Colour roles</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="armorer.css">
+<script src="data.js"></script>
+<script>
+  const view = location.hash.slice(1) || 'light';
+  document.documentElement.dataset.theme = view === 'light' ? 'light' : 'dark';
+  if (view === 'brand') document.documentElement.dataset.context = 'brand';
+</script>
+<style>
+  html, body { margin: 0; background: var(--color-surface-page); }
+  body { width: 1440px; color: var(--color-text-primary); font: 400 18px/26px Inter, sans-serif; font-feature-settings: 'tnum' 1; -webkit-font-smoothing: antialiased; padding: 40px 88px 48px; box-sizing: border-box; }
+  .head { display: flex; justify-content: space-between; font: 500 18px/26px Mono, monospace; }
+  .rule { height: 1px; background: var(--color-border-structure); margin: 16px 0 24px; }
+  h1 { font: 600 22px/30px Inter, sans-serif; margin: 0 0 4px; }
+  .sub { font: 500 18px/26px Inter, sans-serif; color: var(--color-text-secondary); margin: 0 0 24px; }
+  .t { display: grid; grid-template-columns: 40px 390px 270px 96px 1fr; column-gap: 16px; }
+  .t > div { border-top: 1px solid var(--color-border-control); padding: 7px 0; min-height: 24px; }
+  .t .h { border-top: 0; font: 500 18px/26px Inter, sans-serif; color: var(--color-text-secondary); padding-bottom: 8px; }
+  .sw { width: 32px; height: 24px; box-sizing: border-box; border: 1px solid var(--color-border-control); }
+  .n { font: 500 18px/26px Mono, monospace; }
+  .a { font: 500 18px/26px Mono, monospace; }
+  .x { font: 500 18px/26px Mono, monospace; }
+  .d { font: 400 18px/26px Inter, sans-serif; }
+  .grp { font: 600 18px/26px Inter, sans-serif; }
+  ::selection { background: var(--color-surface-highlight); color: var(--color-text-inverse); }
+  @media (forced-colors: active) { .rule, .rule0, .srule, .vr, .b, .line { forced-color-adjust: none; background: CanvasText; } }
+</style>
+</head>
+<body>
+  <div class="head"><span>Armorer · Colour foundations</span><span id="label"></span></div>
+  <div class="rule"></div>
+  <h1>Colour roles</h1>
+  <p class="sub" id="sub"></p>
+  <div class="t" id="t">
+    <div class="h"></div><div class="h">Token</div><div class="h">Alias</div><div class="h">sRGB</div><div class="h">Role</div>
+  </div>
+  <script>
+    const labels = { light: ['Light · Evidence and Product', 'The light appearance, read in the contexts Evidence and Product.'], dark: ['Dark · Evidence and Product', 'The dark appearance, read in the contexts Evidence and Product.'], brand: ['Brand · dark on Void Black', 'The Brand context: the dark appearance, with the page and the ring of the node on Void Black.'] };
+    document.getElementById('label').textContent = labels[view][0];
+    document.getElementById('sub').textContent = labels[view][1] + ' ' + Object.keys(SYS.views[view]).length + ' tokens.';
+    const t = document.getElementById('t');
+    for (const [k, e] of Object.entries(SYS.views[view])) {
+      t.insertAdjacentHTML('beforeend', `<div><div class="sw" data-audit="specimen" style="background:var(--${k.replaceAll('.', '-')})"></div></div><div class="n">${k}</div><div class="a">${e.ref.replace('primitive.', '')}</div><div class="x">${e.hex}</div><div class="d">${SYS.desc[k]}</div>`);
+    }
+  </script>
+</body>
+</html>

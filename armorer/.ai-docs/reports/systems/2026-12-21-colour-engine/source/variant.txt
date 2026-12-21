@@ -1,0 +1,54 @@
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+50 role values change
+light color.surface.highlight: {primitive.neutral.20} -> {primitive.neutral.69}
+light color.text.primary: {primitive.neutral.20} -> {primitive.neutral.37}
+light color.text.secondary: {primitive.neutral.38} -> {primitive.neutral.47}
+light color.text.display: {primitive.neutral.38} -> {primitive.neutral.71}
+light color.text.disabled: {primitive.neutral.52} -> {primitive.neutral.62}
+light color.text.placeholder: {primitive.neutral.52} -> {primitive.neutral.62}
+light color.text.inverse: {primitive.neutral.99} -> {primitive.neutral.85}
+light color.border.control: {primitive.neutral.60} -> {primitive.neutral.65}
+light color.border.control.hover: {primitive.neutral.20} -> {primitive.neutral.65}
+light color.border.control.pressed: {primitive.neutral.20} -> {primitive.neutral.65}
+light color.mark.ring: {primitive.neutral.20} -> {primitive.neutral.69}
+light color.focus.ring: {primitive.neutral.20} -> {primitive.neutral.65}
+light color.action.primary: {primitive.neutral.20} -> {primitive.neutral.69}
+light color.action.primary.hover: {primitive.neutral.30} -> {primitive.neutral.69}
+light color.action.primary.pressed: {primitive.neutral.38} -> {primitive.neutral.69}
+light color.action.destructive.pressed: {primitive.chromatic.27.42} -> {primitive.chromatic.27.70}
+light color.state.error: {primitive.chromatic.27.47} -> {primitive.chromatic.27.55}
+light color.state.warning: {primitive.chromatic.80.45} -> {primitive.chromatic.80.54}
+light color.state.success: {primitive.chromatic.150.45} -> {primitive.chromatic.150.54}
+light color.state.info: {primitive.neutral.20} -> {primitive.neutral.55}
+light color.data.series.1: {primitive.neutral.41} -> {primitive.neutral.69}
+light color.data.series.2: {primitive.neutral.50} -> {primitive.neutral.69}
+light color.data.series.3: {primitive.neutral.58} -> {primitive.neutral.69}
+light color.data.series.4: {primitive.neutral.66} -> {primitive.neutral.69}
+light color.data.series: {primitive.neutral.41} -> {primitive.neutral.69}
+dark color.surface.highlight: {primitive.neutral.95} -> {primitive.neutral.69}
+dark color.text.primary: {primitive.neutral.95} -> {primitive.neutral.89}
+dark color.text.secondary: {primitive.neutral.86} -> {primitive.neutral.83}
+dark color.text.display: {primitive.neutral.90} -> {primitive.neutral.66}
+dark color.text.disabled: {primitive.neutral.77} -> {primitive.neutral.72}
+dark color.text.placeholder: {primitive.neutral.77} -> {primitive.neutral.75}
+dark color.text.inverse: {primitive.neutral.19} -> {primitive.neutral.40}
+dark color.border.structure: {primitive.chromatic.274.72} -> {primitive.chromatic.274.69}
+dark color.border.control: {primitive.neutral.70} -> {primitive.neutral.69}
+dark color.border.control.hover: {primitive.neutral.95} -> {primitive.neutral.69}
+dark color.border.control.pressed: {primitive.neutral.95} -> {primitive.neutral.69}
+dark color.focus.ring: {primitive.neutral.95} -> {primitive.neutral.69}
+dark color.action.primary: {primitive.neutral.95} -> {primitive.neutral.69}
+dark color.action.primary.hover: {primitive.neutral.90} -> {primitive.neutral.69}
+dark color.action.primary.pressed: {primitive.neutral.86} -> {primitive.neutral.69}
+dark color.action.destructive.pressed: {primitive.chromatic.27.84} -> {primitive.chromatic.27.69}
+dark color.state.error: {primitive.chromatic.27.84} -> {primitive.chromatic.27.78}
+dark color.state.warning: {primitive.chromatic.80.84} -> {primitive.chromatic.80.78}
+dark color.state.success: {primitive.chromatic.150.84} -> {primitive.chromatic.150.77}
+dark color.state.info: {primitive.neutral.95} -> {primitive.neutral.78}
+dark color.data.series.1: {primitive.neutral.86} -> {primitive.neutral.69}
+dark color.data.series.2: {primitive.neutral.81} -> {primitive.neutral.69}
+dark color.data.series.3: {primitive.neutral.76} -> {primitive.neutral.69}
+dark color.data.series.4: {primitive.neutral.70} -> {primitive.neutral.69}
+dark color.data.series: {primitive.neutral.70} -> {primitive.neutral.69}

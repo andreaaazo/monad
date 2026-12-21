@@ -47,7 +47,7 @@ From the mandatories of the colour-language brief (ADR 0005, ADR 0006).
 | What | Values |
 | --- | --- |
 | Platforms the project ships to, each at its pinned version | none pinned: the colour language is platform-agnostic; crit renders are pages in Chromium 159 |
-| Themes and modes | contexts Brand, Evidence, Product; Brand dark; Evidence and Product in light and dark, chosen by the user, remembered, following the system by default; Evidence designed light first; Product's first appearance to be tested; no high-contrast mode (the user decided). In the tokens: the modifier `theme`, light or dark, and the modifier `context`, evidence, product or brand, of the DTCG Resolver; Brand is dark on Void Black in both themes (ADR 0010); the platform's forced colours are honoured, and a Brand or theme section may sit inside a page (ADR 0018) |
+| Themes and modes | contexts Brand, Evidence, Product; Brand dark; Evidence and Product in light and dark: the reader's explicit choice, remembered, then the preference of the system, then light, a technical fallback only (the user decided, ADR 0025); Evidence designed light first; Product's first appearance to be tested; no high-contrast mode (the user decided). In the tokens: the modifier `theme`, light or dark, and the modifier `context`, evidence, product or brand, evidence by default (ADR 0025), of the DTCG Resolver; Brand is dark on Void Black in both themes (ADR 0010); the platform's forced colours are honoured, and a Brand or theme section may sit inside a page (ADR 0018) |
 | Densities | not set by the colour language |
 | Scale factors | renders at 1 |
 | Window classes | not set by the colour language |
@@ -62,7 +62,7 @@ From the mandatories of the colour-language brief (ADR 0005, ADR 0006).
 | The route | `/direzione-esplora` | 2026-12-20 | 0007 | `.ai-docs/reports/directions/2026-12-20-colour-language.md` |
 | The identity | `/brand-disegna` | not in the brief | | |
 | The name | `/copy-scrive` | not in the brief | | |
-| The foundations of the system | `/sistema-progetta` | 2026-12-20, colour, third round | 0008, 0009, 0011, 0012, 0013, 0015, 0018 | `.ai-docs/reports/systems/2026-12-20-colour-foundations-3.md` |
+| The foundations of the system | `/sistema-progetta` | 2026-12-20, colour, third round; its fixes 2026-12-21 | 0008, 0009, 0011, 0012, 0013, 0018, 0019 | `.ai-docs/reports/systems/2026-12-21-colour-foundations.md` |
 | Each component, until it is built | `/sistema-progetta` | not in the brief | | |
 | The structure of each experience, until it is built | `/ux-progetta` | not in the brief | | |
 | The latest release | `/consegna` | not in the brief | | |
@@ -130,10 +130,23 @@ on 2026-12-20).
 
 ## System
 
+- Language: the resolver, the generator and their tests are written in Go (the user
+  decided, ADR 0020); the renders and the Figma sync, later, read what the Go code
+  generates.
 - Format: the DTCG Format, Color and Resolver modules 2025.10, Final Community Group
-  Report of 28 October 2025. The `.tokens.json` files and one `.resolver.json` in the
-  repository are the only source. They hold OKLCH and no `hex`; code and Figma
-  Variables are generated from them (the user decided, ADR 0008).
+  Report of 28 October 2025, for what is authored and what is generated. They hold OKLCH
+  and no `hex` (the user decided, ADR 0008, superseded by ADR 0024 on the source).
+- Engine (the user decided, ADR 0024): decisions are authored by hand in DTCG (the five
+  anchors, the chromatic steps, the role pins per theme and context, the resolver
+  document, the contrast rules, the constraints), with the neutral rule's parameters in
+  a file of their own; what a signed rule derives is generated, the neutral primitives
+  for the steps the roles reference, into a committed DTCG file kept in line by a check.
+  Its stages do not mix: decisions, generation, resolution, validation, export. Roles
+  stay authored: order, distinct states and every pair on every ground are checks that
+  fail, never corrections. Provenance is a generated file of each token's kind, source,
+  rule and measured properties; no hand-written description carries a measure.
+  Generation from seeds, roles from targets and chromatic steps from a rule are
+  deferred, each with its trigger, with no abstraction for them.
 - Grammar of names: `color.<category>.<role>[.<variant>][.<state>]`, with the categories
   surface, text, border, mark, focus, action, state and data. A variant may be the
   ordinal of a set; each state is its own token; a role that exists in one state only is
@@ -141,17 +154,19 @@ on 2026-12-20).
   Primitives are `primitive.brand.<Figma label>`, `primitive.neutral.<L × 100>` and
   `primitive.chromatic.<H rounded>.<L × 100>`. A name never holds a hue word, a size in
   pixels or a product (the user decided, ADR 0009, ADR 0013).
-- The source: the five DTCG files and `contrast.json`, with its schema, written by hand;
-  the CSS, the resolved views and the matrix of pairs are generated from them by a
-  resolver that follows the DTCG Resolver and refuses by name what it does not support
+- The source: the DTCG decisions, `contrast.json` and the constraints, each with its
+  schema where it is ours, and the neutral rule's file, written by hand; the neutral
+  primitives, the CSS, the resolved views, the matrix of pairs and the provenance are
+  generated from them, read by a resolver that follows the DTCG Resolver and refuses by name what it does not support
   (`$extends`, a `$ref` value). The CSS orders theme and context as two cascade layers.
   Nesting is supported for a Brand section or a theme section inside a page; nothing
-  nests inside a Brand section (ADR 0018).
+  nests inside a Brand section (ADR 0018); such a section draws its own ink and ground.
 - Fonts: all 53 installed files of the four families enter the repository, commercial
   ones and the Test Tiempos trial cuts included, each with its version and SHA-256; the
-  licence texts of DIN Next W1G and Tiempos start as placeholders the owner replaces
-  (the user decided, ADR 0015). The repository is public: the commit publishes them,
-  and nothing undoes that.
+  licence texts of DIN Next W1G and Tiempos start as placeholders the owner replaces.
+  They go alone, in an increment of their own, and their hashes and `reuse lint` are
+  checked on the user's machine before the push that publishes them (the user decided,
+  ADR 0019).
 - Version: none built yet. 0.x until the first persistent consumer: code, or Figma once
   its variables are used in persistent production designs or published libraries. From
   1.0.0 a rename, a removal or a change of meaning is a major version, through an alias
@@ -161,9 +176,10 @@ on 2026-12-20).
 - Contribution: a need names its view, the missing role and why the existing roles
   fail. `/sistema-progetta` judges it and the owner signs; `/progetta` and `/implementa`
   build it; `/consegna` ships it with its changelog. A need never becomes a local value.
-- The token files exist only in the report `.ai-docs/reports/systems/2026-12-20-colour-foundations-3.md`, `source/tokens/`. The brief
-  leaves tokens in code out, and the first increment waits for `/direzione-critica` at
-  the full level (deliverable 4 of the brief; the user decided).
+- The token files exist only in the report `.ai-docs/reports/systems/2026-12-21-colour-foundations.md`, `source/tokens/`, until
+  an increment of the engine brings them to `armorer/tokens/`, resolved by the Go module
+  at `armorer/` (ADR 0023). The first increment, the resolver, is designed in
+  `.ai-docs/reports/designs/2026-12-21-dtcg-mechanism.md`.
 
 ## Existing material
 
@@ -220,8 +236,21 @@ were available. Local styles and external libraries remain unverified.
 - The excellent level reference of a brand composition is missing; find one
   before the first crit of a brand composition.
 - Choose how the generated Figma Variables reach the file, and the check that catches
-  drift (ADR 0008). The folder of the tokens in the repository is proposed as
-  `armorer/tokens/` and not yet decided.
+  drift (ADR 0008).
+- For the design of the engine's increment 2, the neutral generator
+  (`.ai-docs/reports/designs/2026-12-21-dtcg-mechanism.md`, "For the next increments"):
+  - the steps come from the roles, and the two anchors of the rule from the primitives;
+    both enter with the decisions, in increment 3. So the generated file, its task and
+    its check enter there too, and the design of increment 2 says where its generator
+    reads the anchors until then;
+  - the generator reads the files written by hand alone, never its own output: the roles
+    and contexts name exactly the 22 signed steps;
+  - Go may fuse a product and a sum on some processors, with another last digit: an
+    explicit `float64(…)`, or a proof that rounding hides it, keeps the file identical
+    on every machine.
+- No output resolves the tokens with an empty input, which gives light with evidence and
+  loses the preference of the system: the increment of the CSS tests the order of ADR
+  0025.
 - Full ARC Gold waits for the fonts to be qualified and for the type brief (the user
   decided on 2026-12-20). Text pairs are measured at 18 px, the content minimum of ADR
   0006, until the type brief sets the sizes (ADR 0018).

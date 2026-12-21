@@ -1,0 +1,135 @@
+[
+  {
+    "bg": "#F3F1F4",
+    "fg": "#41414C",
+    "kind": "text",
+    "lc": 85.4,
+    "ok": false,
+    "page": "audit-fixture.html",
+    "rule": "lookup",
+    "size": 16,
+    "weight": 400,
+    "what": "Secondary ink at 16 px and weight 400: m"
+  },
+  {
+    "bg": "#F3F1F4",
+    "fg": "#41414C",
+    "kind": "text",
+    "lc": 85.4,
+    "ok": false,
+    "page": "audit-fixture.html",
+    "rule": "declared non-fluent in another colour",
+    "size": 18,
+    "weight": 400,
+    "what": "Marked non-fluent in secondary ink: must"
+  },
+  {
+    "bg": "#F3F1F4",
+    "fg": "#BCBABE",
+    "kind": "text",
+    "lc": 28.9,
+    "ok": false,
+    "page": "audit-fixture.html",
+    "rule": "lookup",
+    "size": 18,
+    "weight": 400,
+    "what": "Ink at a quarter opacity: must fail."
+  },
+  {
+    "kind": "text",
+    "ok": false,
+    "page": "audit-fixture.html",
+    "rule": "unparsed colour: color(srgb 0.0823529 0.0862745 0.109804 / 0.9) on rgb(243, 241, 244)",
+    "what": "A colour the audit cannot read: must fai"
+  },
+  {
+    "bg": "#15161C",
+    "fg": "#15161C",
+    "kind": "text",
+    "lc": 0,
+    "ok": false,
+    "page": "audit-fixture.html",
+    "rule": "lookup",
+    "size": 18,
+    "weight": 500,
+    "what": "Ink on ink: must fail"
+  },
+  {
+    "bg": "#F3F1F4",
+    "fg": "#B6BAD3",
+    "kind": "graphic",
+    "lc": 28.7,
+    "ok": false,
+    "page": "audit-fixture.html",
+    "rule": "unlisted pair",
+    "what": "span fill"
+  },
+  {
+    "bg": "#F3F1F4",
+    "fg": "#B184FF",
+    "kind": "graphic",
+    "lc": 45.1,
+    "ok": false,
+    "page": "audit-fixture.html",
+    "rule": "unlisted pair",
+    "what": "span fill"
+  },
+  {
+    "bg": "#F3F1F4",
+    "fg": "#CED0E0",
+    "kind": "graphic",
+    "lc": 16.6,
+    "ok": false,
+    "page": "audit-fixture.html",
+    "rule": "unlisted pair",
+    "what": "span fill"
+  },
+  {
+    "bg": "#F3F1F4",
+    "fg": "#15161C",
+    "kind": "graphic",
+    "lc": 96.8,
+    "ok": true,
+    "page": "audit-fixture.html",
+    "rule": "Lc >= 45, listed",
+    "what": "svg rect fill"
+  },
+  {
+    "bg": "#F3F1F4",
+    "fg": "#F3F1F4",
+    "kind": "graphic",
+    "lc": 0,
+    "ok": false,
+    "page": "audit-fixture.html",
+    "rule": "an edge or a mark equal to its ground",
+    "what": "span border"
+  },
+  {
+    "bg": "#F3F1F4",
+    "fg": "#7883B2",
+    "kind": "graphic",
+    "lc": 56.5,
+    "ok": true,
+    "page": "audit-fixture.html",
+    "rule": "Lc >= 45, listed",
+    "what": "svg line stroke"
+  },
+  {
+    "bg": "#F3F1F4",
+    "kind": "line",
+    "lc": 28.8,
+    "ok": false,
+    "page": "audit-fixture.html",
+    "rule": "the rendered pixels of a line: Lc >= 45",
+    "what": "span"
+  },
+  {
+    "bg": "#F3F1F4",
+    "kind": "line",
+    "lc": 28.8,
+    "ok": false,
+    "page": "audit-fixture.html",
+    "rule": "the rendered pixels of a line: Lc >= 45",
+    "what": "svg line"
+  }
+]

@@ -1,0 +1,385 @@
+{
+  "$schema": "./contrast.schema.json",
+  "description": "The pairs the colour roles allow: each rule names a foreground role, the grounds it may sit on, and the use by which ARC Gold measures it. Text is measured at 18 px, the content minimum of ADR 0006 until a type brief sets the sizes.",
+  "rules": [
+    {
+      "fg": "color.text.primary",
+      "on": [
+        "color.surface.page"
+      ],
+      "size": 18,
+      "use": "body",
+      "weight": 400,
+      "why": "Body text sits on the page."
+    },
+    {
+      "fg": "color.text.primary",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "size": 18,
+      "use": "text",
+      "weight": 400,
+      "why": "Labels and data, up to 36 px."
+    },
+    {
+      "fg": "color.text.primary",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "use": "nontext",
+      "why": "Icons in ink, the check of a selected row."
+    },
+    {
+      "fg": "color.text.secondary",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "size": 18,
+      "use": "text",
+      "weight": 500,
+      "why": "Secondary ink, at weight 500 or heavier."
+    },
+    {
+      "fg": "color.text.display",
+      "on": [
+        "color.surface.page"
+      ],
+      "size": 40,
+      "use": "large",
+      "weight": 500,
+      "why": "Text larger than 36 px."
+    },
+    {
+      "fg": "color.text.disabled",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "size": 18,
+      "use": "spot",
+      "weight": 500,
+      "why": "Disabled labels, non-fluent text."
+    },
+    {
+      "fg": "color.text.disabled",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "use": "nontext",
+      "why": "The icon of a disabled control."
+    },
+    {
+      "fg": "color.text.placeholder",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised"
+      ],
+      "size": 18,
+      "use": "spot",
+      "weight": 400,
+      "why": "Placeholder text in an empty field."
+    },
+    {
+      "fg": "color.text.inverse",
+      "on": [
+        "color.action.primary",
+        "color.action.primary.hover",
+        "color.action.primary.pressed",
+        "color.action.destructive.pressed"
+      ],
+      "size": 18,
+      "use": "text",
+      "weight": 600,
+      "why": "Labels on an ink fill or a destructive fill."
+    },
+    {
+      "fg": "color.text.inverse",
+      "on": [
+        "color.action.primary",
+        "color.action.destructive.pressed"
+      ],
+      "use": "nontext",
+      "why": "Icons on those fills."
+    },
+    {
+      "fg": "color.text.inverse",
+      "on": [
+        "color.surface.highlight"
+      ],
+      "size": 18,
+      "use": "body",
+      "weight": 400,
+      "why": "Highlighted text: paper on ink."
+    },
+    {
+      "fg": "color.state.error",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "size": 18,
+      "use": "text",
+      "weight": 600,
+      "why": "The error word."
+    },
+    {
+      "fg": "color.state.error",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "use": "nontext",
+      "why": "The error icon and edge."
+    },
+    {
+      "fg": "color.state.warning",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "size": 18,
+      "use": "text",
+      "weight": 600,
+      "why": "The warning word."
+    },
+    {
+      "fg": "color.state.warning",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "use": "nontext",
+      "why": "The warning icon and edge."
+    },
+    {
+      "fg": "color.state.success",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "size": 18,
+      "use": "text",
+      "weight": 600,
+      "why": "The success word."
+    },
+    {
+      "fg": "color.state.success",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "use": "nontext",
+      "why": "The success icon and edge."
+    },
+    {
+      "fg": "color.state.info",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "size": 18,
+      "use": "text",
+      "weight": 600,
+      "why": "The info word."
+    },
+    {
+      "fg": "color.state.info",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "use": "nontext",
+      "why": "The info icon and edge."
+    },
+    {
+      "fg": "color.border.structure",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised"
+      ],
+      "use": "nontext",
+      "why": "Rules, grids and axes on the page and on a figure plate."
+    },
+    {
+      "fg": "color.border.control",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "use": "nontext",
+      "why": "The edge of a control or a row against what is next to it."
+    },
+    {
+      "fg": "color.border.control.hover",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "use": "nontext",
+      "why": "The edge of a control or a row against what is next to it."
+    },
+    {
+      "fg": "color.border.control.pressed",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "use": "nontext",
+      "why": "The edge of a control or a row against what is next to it."
+    },
+    {
+      "fg": "color.focus.ring",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "use": "nontext",
+      "why": "The ring against the surface in its gap."
+    },
+    {
+      "fg": "color.mark.node",
+      "on": [
+        "color.mark.ring"
+      ],
+      "use": "nontext",
+      "why": "The core touches its ring."
+    },
+    {
+      "fg": "color.mark.node",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised"
+      ],
+      "use": "nontext",
+      "views": [
+        "dark",
+        "brand"
+      ],
+      "why": "On dark the ground is the ring: the core against the page and a selected row."
+    },
+    {
+      "fg": "color.mark.ring",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised"
+      ],
+      "use": "nontext",
+      "views": [
+        "light"
+      ],
+      "why": "On paper the ink ring is the edge of the node; on dark the ring is the ground (the user decided)."
+    },
+    {
+      "fg": "color.action.primary",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised"
+      ],
+      "use": "nontext",
+      "why": "A fill against the surface around it."
+    },
+    {
+      "fg": "color.action.primary.hover",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised"
+      ],
+      "use": "nontext",
+      "why": "A fill against the surface around it."
+    },
+    {
+      "fg": "color.action.primary.pressed",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised"
+      ],
+      "use": "nontext",
+      "why": "A fill against the surface around it."
+    },
+    {
+      "fg": "color.action.destructive.pressed",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised"
+      ],
+      "use": "nontext",
+      "why": "A fill against the surface around it."
+    },
+    {
+      "fg": "color.surface.highlight",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised"
+      ],
+      "use": "nontext",
+      "why": "The highlight against the surface of its text."
+    },
+    {
+      "fg": "color.data.series",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised"
+      ],
+      "use": "nontext",
+      "why": "A single series against the page, a figure plate and its gap."
+    },
+    {
+      "fg": "color.data.series.1",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised"
+      ],
+      "use": "nontext",
+      "why": "A series against the page, a figure plate and its gap."
+    },
+    {
+      "fg": "color.data.series.2",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised"
+      ],
+      "use": "nontext",
+      "why": "A series against the page, a figure plate and its gap."
+    },
+    {
+      "fg": "color.data.series.3",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised"
+      ],
+      "use": "nontext",
+      "why": "A series against the page, a figure plate and its gap."
+    },
+    {
+      "fg": "color.data.series.4",
+      "on": [
+        "color.surface.page",
+        "color.surface.raised"
+      ],
+      "use": "nontext",
+      "why": "A series against the page, a figure plate and its gap."
+    }
+  ]
+}

@@ -42,6 +42,8 @@ this:
 - Proven, not trusted: every pair of colours in every theme measured by APCA at the
   target of the brief, every state of every component rendered in every theme, density
   and scale factor (principles 19 and 21).
+- Each check it ran is reported whole: every failure its output records is named in the
+  report and in the reply, those of a rejected option included.
 - A published interface: the names and meanings of tokens and the interfaces of
   components are what products build against. A rename, a removal or a change of
   meaning is a one-way door, with its deprecation, its migration and its version

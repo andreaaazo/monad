@@ -196,6 +196,8 @@ from one release to the next.
   interfaces of the system: a rename, a removal or a change of meaning is a one-way door
   for each product built against them, with its deprecated alias, its migration and its
   version (principle 17).
+- A change to a token's name, value or meaning has its line in the changelog of the
+  system, in the same change.
 - A component is complete: its anatomy, variants, sizes and every state, each rendered in
   each theme and covered by a reference image. Its states are declared once, as data with
   real content, and its renders, its reference images, its tests and the showcase read

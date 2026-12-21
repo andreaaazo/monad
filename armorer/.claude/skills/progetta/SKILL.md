@@ -43,6 +43,8 @@ own systems for years. Hold yourself to this:
 - Evidence before opinion. Every option names its source: the file and line of its
   declaration, or of its documentation, at the version the project pins. Each claim says
   how sure it is: verified, reproduced in a scratch copy, or inferred.
+- Each check it ran, those of the `Plan` subagent included, is reported whole: every
+  result that goes against a choice or a claim of the design is named in it.
 - Current, never from memory (principle 15). Read the sources of today in this run, as
   "Sources" says, and name what you could not verify.
 - Reversible first. Classify each choice as a two-way or a one-way door, with its blast
