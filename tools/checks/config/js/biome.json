@@ -60,7 +60,7 @@
     },
     {
       "includes": [
-        "armorer/.ai-docs/reports/**/source/**"
+        "armorer/**/source/**"
       ],
       "linter": {
         "enabled": false
