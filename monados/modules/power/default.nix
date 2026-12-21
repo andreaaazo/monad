@@ -6,5 +6,6 @@
   imports = [
     ./options.nix
     ./profiles.nix
+    ./sata.nix
   ];
 }

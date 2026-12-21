@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Power
 
-- Budget: 1250 words (the user decided, 2026-12-21)
+- Budget: 1600 words (the user decided, 2026-12-21)
 
 ## Files
 
@@ -14,8 +14,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema |
 | `profiles.nix` | TLP, with the two profiles |
-| `tests.nix` | TLP on, `tlp-pd` off, its settings and the registers closed, on eight machines (ADR 0032); each key known to TLP |
-| `vm-test/` | `test:slice`: the profile and the ASPM policy follow a test charger |
+| `sata.nix` | with no battery, the SATA links at full power, by a parameter of the kernel |
+| `tests.nix` | TLP on, `tlp-pd` off, its settings, the registers closed and the parameter of `ahci`, on nine machines (ADR 0032); each key known to TLP |
+| `vm-test/` | `test:slice`: the profile and the ASPM policy follow a test charger; `ahci` reads its parameter |
 
 ## How it works
 
@@ -54,6 +55,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Where the firmware keeps ASPM, the kernel refuses the write (`pci_root.c`):
   `sudo tlp-stat -e` adds "(using BIOS preferences)" (`tlp-stat.in`). TLP writes `default`
   before a suspension, none for `balanced` (`05-tlp-func-pm`).
+- With no battery, `ahci.mobile_lpm_policy=1`, "no power savings" (`libata.h`), holds each
+  SATA link at full power, on any chipset (`ahci.c`). TLP gets no key for SATA, so `sudo tlp
+  power-saver` leaves them; with a battery the kernel chooses (ADR 0014).
+- Not measured: the wake the parameter spares a SATA link, 10 ms at most from slumber, 20
+  from DevSleep (`Kconfig`). The kernel gives DevSleep where the machine suspends to idle
+  (`ahci.c`): there a desktop draws more asleep.
 - Not measured: the wake from L1 that `performance` spares a link, 64 µs or more, up to 3.1 ms
   with L1.2 (`aspm.c`).
 - The cards join the two profiles with TLP's values (the user decided, ADR 0005), where
@@ -73,10 +80,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The unit tests hold what the slice writes word for word on laptops and desktops, physical
   and virtual, both makers, both settings, one with `vader`'s values (the user decided, ADR
   0032); each key is in TLP's source (ADR 0017).
-- The edge case: a virtual laptop whose report has no form.
+- The edge cases: a virtual laptop whose report has no form, and a laptop declared with no
+  battery, which gets what a desktop gets.
 - `vm-test/`, in `test:slice` (ADR 0008), on `q35` as `task run`: `tlp-stat --mode` and the
   ASPM policy must follow the test charger from `performance/AC` to `power-saver/SAV` and
-  back, with no failed unit.
+  back, with no failed unit; loaded, `ahci` reads 1 from the machine's parameter.
 
 ## Rejected
 
@@ -100,12 +108,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Decided, not in the code yet
   (`claude_docs/reports/designs/2026-12-19-the-two-tlp-profiles-at-their-extremes-2.md`):
   - the governor on mains where ADR 0013 allows, increment 7;
-  - the SATA links at full power on a machine with no battery, by a parameter of the
-    kernel, increment 5;
   - the PCI devices awake on mains and asleep on battery, increment 6 (ADR 0014).
 - They take the corrections of
   `claude_docs/reports/reviews/2026-12-19-design-the-two-tlp-profiles-at-their-extremes-3.md`
-  (findings 1, 5 to 9 and 11).
+  (findings 1, 5, 6, 8, 9 and 11).
 - No real CPU, card or laptop is tested (the user decided, ADR 0008).
 - The module of TLP turns off `systemd-rfkill` (`tlp.nix`): a radio off by `rfkill` is on
   after a reboot.
