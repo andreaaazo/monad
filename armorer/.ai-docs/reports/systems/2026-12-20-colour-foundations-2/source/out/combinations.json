@@ -1,0 +1,146 @@
+[
+  {
+    "context": "evidence",
+    "diff": [],
+    "expected": "light/evidence",
+    "ok": true,
+    "scheme": "light",
+    "setting": "light"
+  },
+  {
+    "context": "product",
+    "diff": [],
+    "expected": "light/product",
+    "ok": true,
+    "scheme": "light",
+    "setting": "light"
+  },
+  {
+    "context": "brand",
+    "diff": [],
+    "expected": "light/brand",
+    "ok": true,
+    "scheme": "light",
+    "setting": "light"
+  },
+  {
+    "context": "evidence",
+    "diff": [],
+    "expected": "light/evidence",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "light"
+  },
+  {
+    "context": "product",
+    "diff": [],
+    "expected": "light/product",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "light"
+  },
+  {
+    "context": "brand",
+    "diff": [],
+    "expected": "light/brand",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "light"
+  },
+  {
+    "context": "evidence",
+    "diff": [],
+    "expected": "dark/evidence",
+    "ok": true,
+    "scheme": "light",
+    "setting": "dark"
+  },
+  {
+    "context": "product",
+    "diff": [],
+    "expected": "dark/product",
+    "ok": true,
+    "scheme": "light",
+    "setting": "dark"
+  },
+  {
+    "context": "brand",
+    "diff": [],
+    "expected": "dark/brand",
+    "ok": true,
+    "scheme": "light",
+    "setting": "dark"
+  },
+  {
+    "context": "evidence",
+    "diff": [],
+    "expected": "dark/evidence",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "dark"
+  },
+  {
+    "context": "product",
+    "diff": [],
+    "expected": "dark/product",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "dark"
+  },
+  {
+    "context": "brand",
+    "diff": [],
+    "expected": "dark/brand",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "dark"
+  },
+  {
+    "context": "evidence",
+    "diff": [],
+    "expected": "light/evidence",
+    "ok": true,
+    "scheme": "light",
+    "setting": "auto"
+  },
+  {
+    "context": "product",
+    "diff": [],
+    "expected": "light/product",
+    "ok": true,
+    "scheme": "light",
+    "setting": "auto"
+  },
+  {
+    "context": "brand",
+    "diff": [],
+    "expected": "light/brand",
+    "ok": true,
+    "scheme": "light",
+    "setting": "auto"
+  },
+  {
+    "context": "evidence",
+    "diff": [],
+    "expected": "dark/evidence",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "auto"
+  },
+  {
+    "context": "product",
+    "diff": [],
+    "expected": "dark/product",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "auto"
+  },
+  {
+    "context": "brand",
+    "diff": [],
+    "expected": "dark/brand",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "auto"
+  }
+]

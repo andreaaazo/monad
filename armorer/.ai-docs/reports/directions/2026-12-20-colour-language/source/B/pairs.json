@@ -1,0 +1,646 @@
+[
+  {
+    "bg": "#F4F1F6",
+    "fg": "#14151C",
+    "name": "light · running head, mono labels, chart labels, row names, switch labels · text/primary on surface/page",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#121319",
+    "fg": "#EFEEF0",
+    "name": "dark · running head, mono labels, chart labels, row names, switch labels · text/primary on surface/page",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#14151C",
+    "name": "light · data values, table cells, role values (mono 400) · text/primary on surface/page",
+    "size": 16,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "#121319",
+    "fg": "#EFEEF0",
+    "name": "dark · data values, table cells, role values (mono 400) · text/primary on surface/page",
+    "size": 16,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#14151C",
+    "name": "light · body: caption, method, limitation, promise · text/primary on surface/page",
+    "size": 16,
+    "use": "body",
+    "weight": 400
+  },
+  {
+    "bg": "#121319",
+    "fg": "#EFEEF0",
+    "name": "dark · body: caption, method, limitation, promise · text/primary on surface/page",
+    "size": 16,
+    "use": "body",
+    "weight": 400
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#14151C",
+    "name": "light · page titles · text/primary on surface/page",
+    "size": 20,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#121319",
+    "fg": "#EFEEF0",
+    "name": "dark · page titles · text/primary on surface/page",
+    "size": 20,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#14151C",
+    "name": "light · the result, Evidence · text/primary on surface/page",
+    "size": 32,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#121319",
+    "fg": "#EFEEF0",
+    "name": "dark · the result, Evidence · text/primary on surface/page",
+    "size": 32,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#41414C",
+    "name": "light · secondary: axis title, table head, ticks, tags, kickers · text/secondary on surface/page",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#121319",
+    "fg": "#D2D0D4",
+    "name": "dark · secondary: axis title, table head, ticks, tags, kickers · text/secondary on surface/page",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#41414C",
+    "name": "light · secondary on hover and selected rows · text/secondary on surface/raised",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#1D1D24",
+    "fg": "#D2D0D4",
+    "name": "dark · secondary on hover and selected rows · text/secondary on surface/raised",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#14151C",
+    "name": "light · row names and values on hover and selected rows (mono 400) · text/primary on surface/raised",
+    "size": 16,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "#1D1D24",
+    "fg": "#EFEEF0",
+    "name": "dark · row names and values on hover and selected rows (mono 400) · text/primary on surface/raised",
+    "size": 16,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#14151C",
+    "name": "light · selected switch segment · text/primary on surface/raised",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#1D1D24",
+    "fg": "#EFEEF0",
+    "name": "dark · selected switch segment · text/primary on surface/raised",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#41414C",
+    "name": "light · disabled row and disabled button labels · text/disabled on surface/page",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#121319",
+    "fg": "#D2D0D4",
+    "name": "dark · disabled row and disabled button labels · text/disabled on surface/page",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#14151C",
+    "name": "light · secondary and destructive labels at rest, hover and focus · text/primary on surface/raised",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#1D1D24",
+    "fg": "#EFEEF0",
+    "name": "dark · secondary and destructive labels at rest, hover and focus · text/primary on surface/raised",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#EBE8EE",
+    "fg": "#14151C",
+    "name": "light · secondary button label pressed · text/primary on surface/pressed",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#0B0C11",
+    "fg": "#EFEEF0",
+    "name": "dark · secondary button label pressed · text/primary on surface/pressed",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#14151C",
+    "fg": "#FEFCFF",
+    "name": "light · primary button label · text/inverse on action/primary",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#EFEEF0",
+    "fg": "#121319",
+    "name": "dark · primary button label · text/inverse on action/primary",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#2C2D36",
+    "fg": "#FEFCFF",
+    "name": "light · primary button label, hover · text/inverse on action/primary-hover",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#DFDDE1",
+    "fg": "#121319",
+    "name": "dark · primary button label, hover · text/inverse on action/primary-hover",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#06070C",
+    "fg": "#FEFCFF",
+    "name": "light · primary button label, pressed · text/inverse on action/primary-pressed",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#D2D0D4",
+    "fg": "#121319",
+    "name": "dark · primary button label, pressed · text/inverse on action/primary-pressed",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#8A423B",
+    "name": "light · state word: error · state/error on surface/page",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#121319",
+    "fg": "#EABFB9",
+    "name": "dark · state word: error · state/error on surface/page",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#725D38",
+    "name": "light · state word: warning · state/warning on surface/page",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#121319",
+    "fg": "#DAC9A6",
+    "name": "dark · state word: warning · state/warning on surface/page",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#3D6646",
+    "name": "light · state word: success · state/success on surface/page",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#121319",
+    "fg": "#ADD7B5",
+    "name": "dark · state word: success · state/success on surface/page",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#14151C",
+    "name": "light · state word: information · state/info on surface/page",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#121319",
+    "fg": "#EFEEF0",
+    "name": "dark · state word: information · state/info on surface/page",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#41414C",
+    "name": "light · display: stylescape idea and type sample, 44 to 48 px · text/display on surface/page",
+    "size": 44,
+    "use": "large",
+    "weight": 500
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#41414C",
+    "name": "light · stylescape subline, 18 px · text/secondary on surface/page",
+    "size": 18,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#7883B2",
+    "name": "light · hairline: section rules, grid, chart axes · border/hairline on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#121319",
+    "fg": "#9AA3C5",
+    "name": "dark · hairline: section rules, grid, chart axes · border/hairline on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#7883B2",
+    "name": "light · hairline on the wide sheet's Paper White ground · border/hairline on surface/raised",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#4C4C57",
+    "name": "light · data bar against the page and against the node's gap · data/series-1 on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#121319",
+    "fg": "#9F9DA4",
+    "name": "dark · data bar against the page and against the node's gap · data/series-1 on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#14151C",
+    "fg": "#B184FF",
+    "name": "light · node against its ring · mark/node on mark/ring",
+    "use": "nontext"
+  },
+  {
+    "bg": "#121319",
+    "fg": "#B184FF",
+    "name": "dark · node against its ring · mark/node on mark/ring",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#14151C",
+    "name": "light · node ring against the page · mark/ring on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#14151C",
+    "name": "light · node ring against a raised row or segment · mark/ring on surface/raised",
+    "use": "nontext"
+  },
+  {
+    "bg": "#121319",
+    "fg": "#B184FF",
+    "name": "dark · node bare on the carbon page · mark/node on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#14151C",
+    "name": "light · focus ring on the page (button offset, focused row) · focus/ring on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#121319",
+    "fg": "#EFEEF0",
+    "name": "dark · focus ring on the page (button offset, focused row) · focus/ring on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#14151C",
+    "name": "light · focus ring on a raised row · focus/ring on surface/raised",
+    "use": "nontext"
+  },
+  {
+    "bg": "#1D1D24",
+    "fg": "#EFEEF0",
+    "name": "dark · focus ring on a raised row · focus/ring on surface/raised",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#817F88",
+    "name": "light · neutral edge against the page: controls, list rows, table rules · border/control on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#121319",
+    "fg": "#9F9DA4",
+    "name": "dark · neutral edge against the page: controls, list rows, table rules · border/control on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#817F88",
+    "name": "light · neutral edge against a raised face or row · border/control on surface/raised",
+    "use": "nontext"
+  },
+  {
+    "bg": "#1D1D24",
+    "fg": "#9F9DA4",
+    "name": "dark · neutral edge against a raised face or row · border/control on surface/raised",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#14151C",
+    "name": "light · control edge, hover and pressed (ink) · text/primary on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#121319",
+    "fg": "#EFEEF0",
+    "name": "dark · control edge, hover and pressed (ink) · text/primary on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#14151C",
+    "name": "light · primary fill against the page · action/primary on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#121319",
+    "fg": "#EFEEF0",
+    "name": "dark · primary fill against the page · action/primary on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#2C2D36",
+    "name": "light · primary fill, hover, against the page · action/primary-hover on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#121319",
+    "fg": "#DFDDE1",
+    "name": "dark · primary fill, hover, against the page · action/primary-hover on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#06070C",
+    "name": "light · primary fill, pressed, against the page · action/primary-pressed on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#121319",
+    "fg": "#D2D0D4",
+    "name": "dark · primary fill, pressed, against the page · action/primary-pressed on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#8A423B",
+    "name": "light · error icon and error edge · state/error on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#121319",
+    "fg": "#EABFB9",
+    "name": "dark · error icon and error edge · state/error on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#725D38",
+    "name": "light · warning icon · state/warning on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#121319",
+    "fg": "#DAC9A6",
+    "name": "dark · warning icon · state/warning on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#3D6646",
+    "name": "light · success icon · state/success on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#121319",
+    "fg": "#ADD7B5",
+    "name": "dark · success icon · state/success on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#14151C",
+    "name": "light · information icon · state/info on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#121319",
+    "fg": "#EFEEF0",
+    "name": "dark · information icon · state/info on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#14151C",
+    "name": "light · wide sheet: labels and verdicts on its Paper White ground · text/primary on surface/raised",
+    "size": 15,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#817F88",
+    "name": "light · wide sheet: frame of each version · border/control on surface/raised",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#14151C",
+    "name": "light · wide sheet: frame of the kept version · text/primary on surface/raised",
+    "use": "nontext"
+  },
+  {
+    "bg": "#773731",
+    "fg": "#FEFCFF",
+    "name": "light · destructive label, pressed (the only fill) · text/inverse on action/destructive",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#EABFB9",
+    "fg": "#121319",
+    "name": "dark · destructive label, pressed (the only fill) · text/inverse on action/destructive",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "#773731",
+    "fg": "#FEFCFF",
+    "name": "light · destructive icon, pressed · text/inverse on action/destructive",
+    "use": "nontext"
+  },
+  {
+    "bg": "#EABFB9",
+    "fg": "#121319",
+    "name": "dark · destructive icon, pressed · text/inverse on action/destructive",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#773731",
+    "name": "light · destructive fill, pressed, against the page · action/destructive on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#121319",
+    "fg": "#EABFB9",
+    "name": "dark · destructive fill, pressed, against the page · action/destructive on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#8A423B",
+    "name": "light · destructive edge and icon against the raised face · state/error on surface/raised",
+    "use": "nontext"
+  },
+  {
+    "bg": "#1D1D24",
+    "fg": "#EABFB9",
+    "name": "dark · destructive edge and icon against the raised face · state/error on surface/raised",
+    "use": "nontext"
+  },
+  {
+    "bg": "#F4F1F6",
+    "fg": "#41414C",
+    "name": "light · disabled destructive icon · text/disabled on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#121319",
+    "fg": "#D2D0D4",
+    "name": "dark · disabled destructive icon · text/disabled on surface/page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#030306",
+    "fg": "#EFEEF0",
+    "name": "dark · brand label, mono 20 px · text/primary on surface/void",
+    "size": 20,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#030306",
+    "fg": "#EFEEF0",
+    "name": "dark · brand line, 26 px · text/primary on surface/void",
+    "size": 26,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "#030306",
+    "fg": "#D2D0D4",
+    "name": "dark · brand title, 88 px · text/display on surface/void",
+    "size": 88,
+    "use": "large",
+    "weight": 500
+  },
+  {
+    "bg": "#030306",
+    "fg": "#9AA3C5",
+    "name": "dark · brand frame and title rule on Void Black · border/hairline on surface/void",
+    "use": "nontext"
+  },
+  {
+    "bg": "#030306",
+    "fg": "#B184FF",
+    "name": "dark · brand node on Void Black (ring and gap are the ground) · mark/node on surface/void",
+    "use": "nontext"
+  }
+]

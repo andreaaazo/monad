@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" class="t-light">
+<head>
+<meta charset="utf-8">
+<title>Colour roles</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<script src="palette.js"></script>
+<script>
+  const want = location.hash.slice(1).split(',').filter(Boolean);
+  if (want.length) document.documentElement.className = want.join(' ');
+</script>
+<style>
+  html, body { margin: 0; background: var(--surface-page); }
+  body { width: 1440px; height: 900px; position: relative; overflow: hidden; color: var(--text-primary);
+    font: 400 16px/24px Inter, sans-serif; -webkit-font-smoothing: antialiased; }
+  .a { position: absolute; margin: 0; }
+  .mono { font-family: Mono, monospace; }
+  .rule { position: absolute; left: 88px; width: 1264px; height: 1px; background: var(--border-hairline); }
+  .runhead { top: 36px; left: 88px; font: 500 16px/24px Mono, monospace; }
+  .title { top: 96px; left: 88px; font: 600 20px/28px Inter, sans-serif; letter-spacing: -0.005em; }
+  .kicker { font: 500 16px/24px Inter, sans-serif; color: var(--text-secondary); }
+
+  .node { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--mark-node);
+    box-shadow: 0 0 0 2px var(--mark-ring), 0 0 0 4px var(--ground, var(--surface-page)); }
+  .node.s { width: 10px; height: 10px; }
+
+  .list { top: 144px; left: 88px; width: 664px; }
+  .row { position: relative; display: grid; grid-template-columns: 32px 20px 220px 1fr auto; align-items: center; column-gap: 0; height: 60px;
+    border-top: 1px solid var(--border-control); padding-right: 16px; --ground: var(--surface-page); }
+  .row.head { height: 36px; border-top: 0; }
+  .row.head span { font: 500 16px/24px Inter, sans-serif; color: var(--text-secondary); }
+  .row:last-child { border-bottom: 1px solid var(--border-control); }
+  .row > :nth-child(1) { justify-self: center; }
+  .sw { width: 20px; height: 20px; box-sizing: border-box; border: 1px solid var(--border-control); }
+  .name { padding-left: 16px; font: 500 16px/24px Mono, monospace; }
+  .val { font: 400 16px/24px Mono, monospace; }
+  .tag { font: 500 16px/24px Inter, sans-serif; color: var(--text-secondary); text-align: right; }
+  .hover, .selected { background: var(--surface-raised); --ground: var(--surface-raised); }
+  .selected .name { font-weight: 700; }
+  .focused { box-shadow: inset 0 0 0 2px var(--focus-ring); }
+  .disabled .name, .disabled .val, .disabled .tag { color: var(--text-disabled); }
+  .disabled .val { font-weight: 500; }
+  .disabled .sw { border-style: dashed; background: transparent !important; }
+  .error { box-shadow: inset 3px 0 0 var(--state-error); }
+  .error .msg { font: 500 16px/24px Inter, sans-serif; }
+
+  .ico { width: 20px; height: 20px; display: block; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+  .btn { box-sizing: border-box; height: 40px; width: 76px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border-radius: 2px; font: 600 16px/24px Inter, sans-serif; border: 1px solid transparent; }
+  .p { background: var(--action-primary); color: var(--text-inverse); }
+  .p.h { background: var(--action-primary-hover); } .p.x { background: var(--action-primary-pressed); }
+  .s2 { background: var(--surface-raised); color: var(--text-primary); border-color: var(--border-control); }
+  .s2.h { border-color: var(--text-primary); } .s2.x { background: var(--surface-pressed); border-color: var(--text-primary); }
+  .d { background: var(--surface-raised); color: var(--text-primary); border-color: var(--state-error); }
+  .d .ico { color: var(--state-error); width: 16px; height: 16px; }
+  .d.h { box-shadow: inset 0 0 0 1px var(--state-error); }
+  .d.x { background: var(--action-destructive); border-color: var(--action-destructive); color: var(--text-inverse); }
+  .d.x .ico { color: var(--text-inverse); }
+  .off .ico { color: var(--text-disabled); width: 16px; height: 16px; }
+  .f { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .off { background: transparent; color: var(--text-disabled); border: 1px dashed var(--border-control); }
+  .small { width: auto; height: 32px; padding: 0 12px; }
+
+  .actions { top: 144px; left: 792px; width: 560px; }
+  .bgrid { display: grid; grid-template-columns: 100px repeat(5, 84px); column-gap: 8px; row-gap: 20px; align-items: center; justify-items: center; }
+  .bgrid > .kicker:nth-child(6n+1) { justify-self: start; }
+  .bgrid .btn { width: 84px; gap: 6px; }
+  .bgrid .kicker { white-space: nowrap; }
+  .states { top: 452px; left: 792px; width: 560px; display: grid; grid-template-columns: 1fr 1fr; row-gap: 16px; }
+  .state { display: flex; align-items: center; gap: 10px; font: 600 16px/24px Inter, sans-serif; }
+  .appear { top: 24px; right: 88px; display: flex; border: 1px solid var(--border-control); border-radius: 2px; }
+  .seg { height: 38px; padding: 0 16px; display: flex; align-items: center; gap: 10px; font: 500 16px/24px Inter, sans-serif; }
+  .seg + .seg { border-left: 1px solid var(--border-control); }
+  .seg.on { background: var(--surface-raised); --ground: var(--surface-raised); font-weight: 600; }
+  .key { top: 704px; left: 88px; width: 664px; display: flex; gap: 32px; align-items: center; }
+  .key span { display: inline-flex; align-items: center; gap: 10px; }
+  .ring { width: 20px; height: 20px; box-sizing: border-box; box-shadow: inset 0 0 0 2px var(--focus-ring); background: var(--surface-raised); }
+  .dash { width: 20px; height: 20px; box-sizing: border-box; border: 1px dashed var(--border-control); }
+</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="i-error" viewBox="0 0 20 20"><path d="M7 2.5h6l4.5 4.5v6L13 17.5H7L2.5 13V7z"/><path d="M10 6.5v4.5"/><path d="M10 13.6v.01"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 20 20"><path d="M10 2.8l7.6 13.7H2.4z"/><path d="M10 8v4"/><path d="M10 14.4v.01"/></symbol>
+    <symbol id="i-success" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.6"/><path d="M6.6 10.2l2.3 2.3 4.6-4.8"/></symbol>
+    <symbol id="i-info" viewBox="0 0 20 20"><rect x="2.6" y="2.6" width="14.8" height="14.8" rx="1"/><path d="M10 9v5"/><path d="M10 6.2v.01"/></symbol>
+  </svg>
+
+  <span class="a runhead">Armorer · Colour</span>
+  <div class="a appear" role="radiogroup" aria-label="Appearance">
+    <span class="seg">Light</span><span class="seg">Dark</span><span class="seg on"><i class="node s"></i>System</span>
+  </div>
+  <div class="rule" style="top:72px"></div>
+  <h1 class="a title">Colour roles</h1>
+
+  <div class="a list" id="list">
+    <div class="row head"><span></span><span></span><span style="padding-left:16px">Role</span><span>OKLCH</span><span>Shown</span></div>
+  </div>
+
+  <div class="a key">
+    <span class="kicker"><i class="node"></i>selected</span>
+    <span class="kicker"><i class="ring"></i>focused</span>
+    <span class="kicker"><i class="dash"></i>disabled</span>
+    <span class="kicker" style="color:var(--state-error)"><svg class="ico"><use href="#i-error"/></svg><span style="color:var(--text-secondary)">in error</span></span>
+  </div>
+
+  <div class="a actions">
+    <div class="bgrid">
+      <span></span><span class="kicker">Rest</span><span class="kicker">Hover</span><span class="kicker">Pressed</span><span class="kicker">Focus</span><span class="kicker">Disabled</span>
+      <span class="kicker">Primary</span><span class="btn p">Apply</span><span class="btn p h">Apply</span><span class="btn p x">Apply</span><span class="btn p f">Apply</span><span class="btn off">Apply</span>
+      <span class="kicker">Secondary</span><span class="btn s2">Revert</span><span class="btn s2 h">Revert</span><span class="btn s2 x">Revert</span><span class="btn s2 f">Revert</span><span class="btn off">Revert</span>
+      <span class="kicker">Destructive</span><span class="btn d"><svg class="ico"><use href="#i-error"/></svg>Delete</span><span class="btn d h"><svg class="ico"><use href="#i-error"/></svg>Delete</span><span class="btn d x"><svg class="ico"><use href="#i-error"/></svg>Delete</span><span class="btn d f"><svg class="ico"><use href="#i-error"/></svg>Delete</span><span class="btn off"><svg class="ico"><use href="#i-error"/></svg>Delete</span>
+    </div>
+  </div>
+  <div class="rule" style="top:420px;left:792px;width:560px"></div>
+  <div class="a states">
+    <span class="state" style="color:var(--state-error)"><svg class="ico"><use href="#i-error"/></svg>Error</span>
+    <span class="state" style="color:var(--state-warning)"><svg class="ico"><use href="#i-warning"/></svg>Warning</span>
+    <span class="state" style="color:var(--state-success)"><svg class="ico"><use href="#i-success"/></svg>Success</span>
+    <span class="state" style="color:var(--state-info)"><svg class="ico"><use href="#i-info"/></svg>Information</span>
+  </div>
+
+  <script>
+    const theme = document.documentElement.classList.contains('t-dark') ? 'dark' : 'light';
+    const roles = PALETTE.themes[theme];
+    const rows = [
+      ['text/primary', 'rest'], ['text/secondary', 'hover'], ['surface/page', 'selected'], ['surface/raised', 'focused'],
+      ['border/hairline', 'selected focused'], ['focus/ring', 'disabled'], ['state/error', 'rest'], ['data/series-1', 'error']
+    ];
+    const fmt = r => r.oklch.map((v, i) => i === 2 ? (+v).toFixed(2) : (+v).toFixed(4)).join('  ');
+    const list = document.getElementById('list');
+    for (const [role, state] of rows) {
+      const r = document.createElement('div');
+      r.className = 'row ' + state;
+      const cssVar = 'var(--' + role.replace('/', '-') + ')';
+      const mark = state.includes('selected') ? '<i class="node"></i>' : state === 'error' ? '<svg class="ico" style="color:var(--state-error)"><use href="#i-error"/></svg>' : '<span></span>';
+      const middle = state === 'error' ? '<span class="msg">Pair fails ARC Gold: Lc 41.2, needs 45</span>' : `<span class="val">${fmt(roles[role])}</span>`;
+      const end = state === 'error' ? '<span class="btn s2 small">Adjust</span>' : `<span class="tag">${state.replace(' ', ', ')}</span>`;
+      r.innerHTML = `${mark}<span class="sw" style="background:${cssVar}"></span><span class="name">${role}</span>${middle}${end}`;
+      list.appendChild(r);
+    }
+  </script>
+</body>
+</html>

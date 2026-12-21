@@ -1,0 +1,150 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "color": {
+    "$type": "color",
+    "action": {
+      "destructive": {
+        "pressed": {
+          "$description": "The only destructive fill: while pressed, or inside its confirmation; at rest a destructive action is ink with an error edge and icon.",
+          "$value": "{primitive.chromatic.27.42}"
+        }
+      },
+      "primary": {
+        "$root": {
+          "$description": "The fill of the primary action: ink.",
+          "$value": "{primitive.neutral.20}"
+        },
+        "hover": {
+          "$description": "The fill of the primary action while hovered: one step toward the page.",
+          "$value": "{primitive.neutral.30}"
+        },
+        "pressed": {
+          "$description": "The fill of the primary action while pressed: one step further toward the page than hover.",
+          "$value": "{primitive.neutral.38}"
+        }
+      }
+    },
+    "border": {
+      "control": {
+        "$root": {
+          "$description": "The neutral edge of a control, a list row or a table rule at rest.",
+          "$value": "{primitive.neutral.60}"
+        },
+        "hover": {
+          "$description": "The edge of a control while it is hovered.",
+          "$value": "{primitive.neutral.20}"
+        },
+        "pressed": {
+          "$description": "The edge of a control while it is pressed.",
+          "$value": "{primitive.neutral.20}"
+        }
+      },
+      "structure": {
+        "$description": "Evidence structure only: section rules, chart grids and axes, the frame of a cover.",
+        "$value": "{primitive.brand.secondary}"
+      }
+    },
+    "data": {
+      "series": {
+        "$root": {
+          "$description": "A single series: at the weight of the route, quieter than the ink of the result.",
+          "$value": "{primitive.neutral.41}"
+        },
+        "1": {
+          "$description": "The first series, the subject of the figure: the strongest of the four in each theme. Each series has its direct label, its marker and a gap of the page from its neighbours.",
+          "$value": "{primitive.neutral.41}"
+        },
+        "2": {
+          "$description": "The second series. Each series has its direct label, its marker and a gap of the page from its neighbours.",
+          "$value": "{primitive.neutral.50}"
+        },
+        "3": {
+          "$description": "The third series. Each series has its direct label, its marker and a gap of the page from its neighbours.",
+          "$value": "{primitive.neutral.58}"
+        },
+        "4": {
+          "$description": "The fourth series, the faintest; past four, small multiples, or one series against the rest. Each series has its direct label, its marker and a gap of the page from its neighbours.",
+          "$value": "{primitive.neutral.66}"
+        }
+      }
+    },
+    "focus": {
+      "ring": {
+        "$description": "The focus indicator: a 2 px ring of ink with a 2 px gap of the surface between ring and control, outside a control and inside the edge of a row or a cell; measured against that surface, never against the fill of the control; never violet.",
+        "$value": "{primitive.neutral.20}"
+      }
+    },
+    "mark": {
+      "node": {
+        "$description": "The one node: the result, the selection or the origin; one meaning per view. Drawn with its ring as an edge, so that it keeps a form under forced colours.",
+        "$value": "{primitive.brand.primary}"
+      },
+      "ring": {
+        "$description": "The ring that holds the node: ink on paper, the ground itself on dark.",
+        "$value": "{primitive.neutral.20}"
+      }
+    },
+    "state": {
+      "error": {
+        "$description": "Error ink: its icon, its word and its edge.",
+        "$value": "{primitive.chromatic.27.47}"
+      },
+      "info": {
+        "$description": "Information is ink: its icon and its word.",
+        "$value": "{primitive.neutral.20}"
+      },
+      "success": {
+        "$description": "Success ink: its icon and its word.",
+        "$value": "{primitive.chromatic.150.45}"
+      },
+      "warning": {
+        "$description": "Warning ink: its icon and its word.",
+        "$value": "{primitive.chromatic.80.45}"
+      }
+    },
+    "surface": {
+      "highlight": {
+        "$description": "Highlighted text, as when the reader selects it to copy: set in reverse, its text in color.text.inverse; the selection is its only cue, so it meets Lc 45 against the surface around it.",
+        "$value": "{primitive.neutral.20}"
+      },
+      "page": {
+        "$description": "The reading surface: under all body text, data and charts.",
+        "$value": "{primitive.neutral.96}"
+      },
+      "pressed": {
+        "$description": "A control or a row while it is pressed.",
+        "$value": "{primitive.neutral.93}"
+      },
+      "raised": {
+        "$description": "The faces of controls, hovered rows, and selected rows with their mark (the node for the one current choice, a check in ink for each of several), and the plate of a figure: lighter than the page in light, higher in dark; never under body text.",
+        "$value": "{primitive.neutral.99}"
+      }
+    },
+    "text": {
+      "disabled": {
+        "$description": "Disabled labels: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control also keeps its dashed edge and loses its fill.",
+        "$value": "{primitive.neutral.52}"
+      },
+      "display": {
+        "$description": "Ink for text larger than 36 px, held at or under Lc 90.",
+        "$value": "{primitive.neutral.38}"
+      },
+      "inverse": {
+        "$description": "Labels on an ink fill or on a state fill.",
+        "$value": "{primitive.neutral.99}"
+      },
+      "placeholder": {
+        "$description": "Placeholder text in an empty field: a hint, never a plausible value, and never the only label of its field; non-fluent text by ARC Gold.",
+        "$value": "{primitive.neutral.52}"
+      },
+      "primary": {
+        "$description": "Ink: body, data, labels and the result, up to 36 px; above 36 px, color.text.display.",
+        "$value": "{primitive.neutral.20}"
+      },
+      "secondary": {
+        "$description": "Secondary ink: axis titles, table heads, ticks, kickers; at weight 500 or heavier.",
+        "$value": "{primitive.neutral.38}"
+      }
+    }
+  }
+}

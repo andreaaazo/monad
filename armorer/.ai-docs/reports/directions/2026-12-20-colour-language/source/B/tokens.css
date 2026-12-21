@@ -1,0 +1,69 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:root {
+  --brand-primary: #B184FF;
+  --brand-secondary: #7883B2;
+  --brand-accent: #BF8557;
+  --brand-void: #030306;
+  --brand-paper: #FEFCFF;
+  --x-paper-P1: #FEFCFF;
+  --x-paper-P2: #F7F6FA;
+  --x-paper-P3: #F3F1F7;
+  --x-paper-P4: #F1F2F8;
+  --x-paper-P5: #F4F1F6;
+  --x-paper-P6: #EFEDF4;
+  --x-paper-P7: #EAE8F1;
+  --x-paper-P8: #F4F0FD;
+  --x-rule-neutral: #817F87;
+  --x-sheet-ground: #FEFCFF;
+}
+.t-light {
+  --surface-page: #F4F1F6;
+  --surface-raised: #FEFCFF;
+  --surface-pressed: #EBE8EE;
+  --surface-void: #030306;
+  --text-primary: #14151C;
+  --text-display: #41414C;
+  --text-secondary: #41414C;
+  --text-disabled: #41414C;
+  --text-inverse: #FEFCFF;
+  --border-hairline: #7883B2;
+  --border-control: #817F88;
+  --mark-node: #B184FF;
+  --mark-ring: #14151C;
+  --focus-ring: #14151C;
+  --action-primary: #14151C;
+  --action-primary-hover: #2C2D36;
+  --action-primary-pressed: #06070C;
+  --action-destructive: #773731;
+  --state-error: #8A423B;
+  --state-warning: #725D38;
+  --state-success: #3D6646;
+  --state-info: #14151C;
+  --data-series-1: #4C4C57;
+}
+.t-dark {
+  --surface-page: #121319;
+  --surface-raised: #1D1D24;
+  --surface-pressed: #0B0C11;
+  --surface-void: #030306;
+  --text-primary: #EFEEF0;
+  --text-display: #D2D0D4;
+  --text-secondary: #D2D0D4;
+  --text-disabled: #D2D0D4;
+  --text-inverse: #121319;
+  --border-hairline: #9AA3C5;
+  --border-control: #9F9DA4;
+  --mark-node: #B184FF;
+  --mark-ring: #121319;
+  --focus-ring: #EFEEF0;
+  --action-primary: #EFEEF0;
+  --action-primary-hover: #DFDDE1;
+  --action-primary-pressed: #D2D0D4;
+  --action-destructive: #EABFB9;
+  --state-error: #EABFB9;
+  --state-warning: #DAC9A6;
+  --state-success: #ADD7B5;
+  --state-info: #EFEEF0;
+  --data-series-1: #9F9DA4;
+}

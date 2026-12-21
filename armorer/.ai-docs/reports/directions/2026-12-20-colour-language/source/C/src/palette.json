@@ -1,0 +1,272 @@
+{
+  "dark": {
+    "border/hairline": {
+      "hex": "#2E2D32",
+      "oklch": [
+        0.3,
+        0.0096,
+        299
+      ]
+    },
+    "data/bar": {
+      "hex": "#9F9EA2",
+      "oklch": [
+        0.7,
+        0.0064,
+        299
+      ]
+    },
+    "data/scale": {
+      "hex": "#96A2D2",
+      "oklch": [
+        0.72,
+        0.072,
+        273.81
+      ]
+    },
+    "signal/crest": {
+      "hex": "#B184FF",
+      "oklch": [
+        0.709587963,
+        0.176901996,
+        298.81
+      ]
+    },
+    "state/error": {
+      "hex": "#E1938C",
+      "oklch": [
+        0.74,
+        0.095,
+        25
+      ]
+    },
+    "state/info": {
+      "hex": "#6CB5DE",
+      "oklch": [
+        0.74,
+        0.0942,
+        235
+      ]
+    },
+    "state/success": {
+      "hex": "#6EC081",
+      "oklch": [
+        0.74,
+        0.1223,
+        150
+      ]
+    },
+    "state/warning": {
+      "hex": "#C9A566",
+      "oklch": [
+        0.74,
+        0.092,
+        80
+      ]
+    },
+    "surface/face": {
+      "hex": "#1B1A1F",
+      "oklch": [
+        0.22,
+        0.0102,
+        299
+      ]
+    },
+    "surface/page": {
+      "hex": "#0A080D",
+      "oklch": [
+        0.14,
+        0.0109,
+        299
+      ]
+    },
+    "surface/raised": {
+      "hex": "#1B1A1F",
+      "oklch": [
+        0.22,
+        0.0102,
+        299
+      ]
+    },
+    "surface/selected": {
+      "hex": "#252328",
+      "oklch": [
+        0.26,
+        0.0099,
+        299
+      ]
+    },
+    "text/disabled": {
+      "hex": "#B8B7BB",
+      "oklch": [
+        0.78,
+        0.0058,
+        299
+      ]
+    },
+    "text/large": {
+      "hex": "#D1D0D4",
+      "oklch": [
+        0.86,
+        0.0051,
+        299
+      ]
+    },
+    "text/primary": {
+      "hex": "#EBEAEE",
+      "oklch": [
+        0.94,
+        0.0045,
+        299
+      ]
+    },
+    "text/secondary": {
+      "hex": "#D1D0D4",
+      "oklch": [
+        0.86,
+        0.0051,
+        299
+      ]
+    }
+  },
+  "ladder": "L = 0.14 + 0.08 k, k = 0..10; C = 0.012 - 0.008 L; H = 299",
+  "light": {
+    "border/hairline": {
+      "hex": "#D1D0D4",
+      "oklch": [
+        0.86,
+        0.0051,
+        299
+      ]
+    },
+    "data/bar": {
+      "hex": "#58575C",
+      "oklch": [
+        0.46,
+        0.0083,
+        299
+      ]
+    },
+    "data/scale": {
+      "hex": "#5C6693",
+      "oklch": [
+        0.52,
+        0.072,
+        273.81
+      ]
+    },
+    "signal/crest": {
+      "hex": "#B184FF",
+      "oklch": [
+        0.709587963,
+        0.176901996,
+        298.81
+      ]
+    },
+    "state/error": {
+      "hex": "#943F3B",
+      "oklch": [
+        0.48,
+        0.1168,
+        25
+      ]
+    },
+    "state/info": {
+      "hex": "#39637B",
+      "oklch": [
+        0.48,
+        0.0611,
+        235
+      ]
+    },
+    "state/success": {
+      "hex": "#3A6A45",
+      "oklch": [
+        0.48,
+        0.0793,
+        150
+      ]
+    },
+    "state/warning": {
+      "hex": "#6F5A35",
+      "oklch": [
+        0.48,
+        0.0597,
+        80
+      ]
+    },
+    "surface/anchor": {
+      "hex": "#FEFCFF",
+      "oklch": [
+        0.9934,
+        0.00448,
+        314.81
+      ]
+    },
+    "surface/face": {
+      "hex": "#FEFCFF",
+      "oklch": [
+        0.9934,
+        0.00448,
+        314.81
+      ]
+    },
+    "surface/page": {
+      "hex": "#EBEAEE",
+      "oklch": [
+        0.94,
+        0.0045,
+        299
+      ]
+    },
+    "surface/raised": {
+      "hex": "#FEFCFF",
+      "oklch": [
+        0.9934,
+        0.00448,
+        314.81
+      ]
+    },
+    "surface/selected": {
+      "hex": "#DEDDE1",
+      "oklch": [
+        0.9,
+        0.0048,
+        299
+      ]
+    },
+    "text/disabled": {
+      "hex": "#6F6E73",
+      "oklch": [
+        0.54,
+        0.0077,
+        299
+      ]
+    },
+    "text/large": {
+      "hex": "#2E2D32",
+      "oklch": [
+        0.3,
+        0.0096,
+        299
+      ]
+    },
+    "text/primary": {
+      "hex": "#0A080D",
+      "oklch": [
+        0.14,
+        0.0109,
+        299
+      ]
+    },
+    "text/secondary": {
+      "hex": "#434147",
+      "oklch": [
+        0.38,
+        0.009,
+        299
+      ]
+    }
+  },
+  "route": "C Instrument"
+}

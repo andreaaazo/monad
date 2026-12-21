@@ -1,0 +1,10 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@font-face { font-family: Inter; font-weight: 300; src: url(../kit/fonts/Inter-Light.woff2) format('woff2'); }
+@font-face { font-family: Inter; font-weight: 400; src: url(../kit/fonts/Inter-Regular.woff2) format('woff2'); }
+@font-face { font-family: Inter; font-weight: 500; src: url(../kit/fonts/Inter-Medium.woff2) format('woff2'); }
+@font-face { font-family: Inter; font-weight: 600; src: url(../kit/fonts/Inter-SemiBold.woff2) format('woff2'); }
+@font-face { font-family: Inter; font-weight: 700; src: url(../kit/fonts/Inter-Bold.woff2) format('woff2'); }
+@font-face { font-family: Mono; font-weight: 400; src: url(../kit/fonts/JetBrainsMono-Regular.woff2) format('woff2'); }
+@font-face { font-family: Mono; font-weight: 500; src: url(../kit/fonts/JetBrainsMono-Medium.woff2) format('woff2'); }
+@font-face { font-family: Mono; font-weight: 700; src: url(../kit/fonts/JetBrainsMono-Bold.woff2) format('woff2'); }

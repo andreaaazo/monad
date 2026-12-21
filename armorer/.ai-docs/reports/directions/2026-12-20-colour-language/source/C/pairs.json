@@ -1,0 +1,332 @@
+[
+  {
+    "bg": "#0A080D",
+    "fg": "#EBEAEE",
+    "name": "dark body on page",
+    "use": "body"
+  },
+  {
+    "bg": "#1B1A1F",
+    "fg": "#EBEAEE",
+    "name": "dark body on raised/hover",
+    "use": "body"
+  },
+  {
+    "bg": "#0A080D",
+    "fg": "#D1D0D4",
+    "name": "dark secondary 16/500 on page",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#1B1A1F",
+    "fg": "#D1D0D4",
+    "name": "dark secondary 16/500 on raised",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#0A080D",
+    "fg": "#D1D0D4",
+    "name": "dark readout 96/300 on page",
+    "size": 96,
+    "use": "large",
+    "weight": 300
+  },
+  {
+    "bg": "#0A080D",
+    "fg": "#D1D0D4",
+    "name": "dark title 40/300 on page",
+    "size": 40,
+    "use": "large",
+    "weight": 300
+  },
+  {
+    "bg": "#1B1A1F",
+    "fg": "#B184FF",
+    "name": "dark crest on raised",
+    "use": "nontext"
+  },
+  {
+    "bg": "#0A080D",
+    "fg": "#E1938C",
+    "name": "dark state error icon on page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#0A080D",
+    "fg": "#C9A566",
+    "name": "dark state warning icon on page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#0A080D",
+    "fg": "#6EC081",
+    "name": "dark state success icon on page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#0A080D",
+    "fg": "#6CB5DE",
+    "name": "dark state info icon on page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#EBEAEE",
+    "fg": "#0A080D",
+    "name": "dark primary button label",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#D1D0D4",
+    "fg": "#0A080D",
+    "name": "dark primary button hover label",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#D1D0D4",
+    "fg": "#0A080D",
+    "name": "dark primary button pressed label",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#0A080D",
+    "fg": "#D1D0D4",
+    "name": "dark secondary button border",
+    "use": "nontext"
+  },
+  {
+    "bg": "#EBEAEE",
+    "fg": "#0A080D",
+    "name": "light body on page",
+    "use": "body"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#0A080D",
+    "name": "light body on raised/hover",
+    "use": "body"
+  },
+  {
+    "bg": "#EBEAEE",
+    "fg": "#434147",
+    "name": "light secondary 16/500 on page",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#434147",
+    "name": "light secondary 16/500 on raised",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#EBEAEE",
+    "fg": "#2E2D32",
+    "name": "light readout 96/300 on page",
+    "size": 96,
+    "use": "large",
+    "weight": 300
+  },
+  {
+    "bg": "#EBEAEE",
+    "fg": "#2E2D32",
+    "name": "light title 40/300 on page",
+    "size": 40,
+    "use": "large",
+    "weight": 300
+  },
+  {
+    "bg": "#EBEAEE",
+    "fg": "#943F3B",
+    "name": "light state error icon on page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#EBEAEE",
+    "fg": "#6F5A35",
+    "name": "light state warning icon on page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#EBEAEE",
+    "fg": "#3A6A45",
+    "name": "light state success icon on page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#EBEAEE",
+    "fg": "#39637B",
+    "name": "light state info icon on page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#0A080D",
+    "fg": "#EBEAEE",
+    "name": "light primary button label",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#434147",
+    "fg": "#EBEAEE",
+    "name": "light primary button hover label",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#2E2D32",
+    "fg": "#EBEAEE",
+    "name": "light primary button pressed label",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#EBEAEE",
+    "fg": "#434147",
+    "name": "light secondary button border",
+    "use": "nontext"
+  },
+  {
+    "bg": "#252328",
+    "fg": "#EBEAEE",
+    "name": "dark selected row label 16/500 on selected",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#DEDDE1",
+    "fg": "#0A080D",
+    "name": "light selected row label 16/500 on selected",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#0A080D",
+    "fg": "#B8B7BB",
+    "name": "dark disabled 16/500 on page",
+    "size": 16,
+    "use": "spot",
+    "weight": 500
+  },
+  {
+    "bg": "#0A080D",
+    "fg": "#B8B7BB",
+    "name": "dark disabled button edge on page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#1B1A1F",
+    "fg": "#9F9EA2",
+    "name": "dark bar on dial face",
+    "use": "nontext"
+  },
+  {
+    "bg": "#1B1A1F",
+    "fg": "#96A2D2",
+    "name": "dark scale tick on dial face",
+    "use": "nontext"
+  },
+  {
+    "bg": "#1B1A1F",
+    "fg": "#B184FF",
+    "name": "dark crest needle on dial face",
+    "use": "nontext"
+  },
+  {
+    "bg": "#0A080D",
+    "fg": "#B184FF",
+    "name": "dark focus ring on anchor",
+    "use": "nontext"
+  },
+  {
+    "bg": "#252328",
+    "fg": "#EBEAEE",
+    "name": "dark switch ink edge on selected",
+    "use": "nontext"
+  },
+  {
+    "bg": "#EBEAEE",
+    "fg": "#6F6E73",
+    "name": "light disabled 16/500 on page",
+    "size": 16,
+    "use": "spot",
+    "weight": 500
+  },
+  {
+    "bg": "#EBEAEE",
+    "fg": "#6F6E73",
+    "name": "light disabled button edge on page",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#58575C",
+    "name": "light bar on dial face",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#5C6693",
+    "name": "light scale tick on dial face",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#B184FF",
+    "name": "light crest needle on dial face",
+    "use": "nontext"
+  },
+  {
+    "bg": "#FEFCFF",
+    "fg": "#B184FF",
+    "name": "light focus ring on anchor",
+    "use": "nontext"
+  },
+  {
+    "bg": "#DEDDE1",
+    "fg": "#0A080D",
+    "name": "light switch ink edge on selected",
+    "use": "nontext"
+  },
+  {
+    "bg": "#4D3A6F",
+    "fg": "#D1D0D4",
+    "name": "brand label 20/500 on the brightest artwork under it",
+    "size": 20,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "#4D3A6F",
+    "fg": "#D1D0D4",
+    "name": "brand title 96/300 on the brightest artwork under it",
+    "size": 96,
+    "use": "large",
+    "weight": 300
+  },
+  {
+    "bg": "#6A4F98",
+    "fg": "#EBEAEE",
+    "name": "brand line 26/400 on the brightest artwork under it",
+    "size": 26,
+    "use": "text",
+    "weight": 400
+  }
+]

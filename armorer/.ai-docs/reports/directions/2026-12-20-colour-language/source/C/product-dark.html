@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html><head><meta charset="utf-8"><style>@font-face{font-family:Inter;src:url(../kit/fonts/Inter-Light.woff2);font-weight:300}
+@font-face{font-family:Inter;src:url(../kit/fonts/Inter-Regular.woff2);font-weight:400}
+@font-face{font-family:Inter;src:url(../kit/fonts/Inter-Medium.woff2);font-weight:500}
+@font-face{font-family:Inter;src:url(../kit/fonts/Inter-SemiBold.woff2);font-weight:600}
+@font-face{font-family:Mono;src:url(../kit/fonts/JetBrainsMono-Regular.woff2);font-weight:400}
+@font-face{font-family:Mono;src:url(../kit/fonts/JetBrainsMono-Medium.woff2);font-weight:500}:root{--surface-page:#0A080D;--surface-raised:#1B1A1F;--surface-selected:#252328;--border-hairline:#2E2D32;--text-primary:#EBEAEE;--text-secondary:#D1D0D4;--text-large:#D1D0D4;--data-bar:#9F9EA2;--data-scale:#96A2D2;--signal-crest:#B184FF;--state-error:#E1938C;--state-warning:#C9A566;--state-success:#6EC081;--state-info:#6CB5DE;--text-disabled:#B8B7BB;--surface-face:#1B1A1F;--surface-anchor:#0A080D}*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--surface-page);color:var(--text-primary);font:400 16px/1.5 Inter;font-feature-settings:"tnum"}
+.mono{font-family:Mono}
+.label{font:500 16px/1.4 Mono;color:var(--text-secondary);letter-spacing:.01em}
+.spot{color:var(--text-disabled)}
+.hair{border-color:var(--border-hairline)}
+.crest{display:inline-block;width:4px;height:28px;background:var(--signal-crest);vertical-align:middle}
+.anchor{background:var(--surface-anchor);padding:6px}
+body{width:1440px;height:900px;overflow:hidden}
+.top{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;background:var(--surface-anchor);border-bottom:1px solid var(--border-hairline)}
+.grid{display:grid;grid-template-columns:640px 1fr;gap:48px;padding:28px 40px}
+h2{font:500 16px Mono;color:var(--text-secondary);margin:0 0 12px;letter-spacing:.01em}
+.row{display:grid;grid-template-columns:28px 1fr 150px;align-items:center;height:48px;padding:0 12px;border-bottom:1px solid var(--border-hairline);font:400 16px Mono;position:relative}
+.row .st{font:500 16px Inter;color:var(--text-secondary)}
+.row.hover{background:var(--surface-raised)}
+.row.sel{background:var(--surface-selected);font-weight:500}.row.sel .st{color:var(--text-primary)}
+.row.dis{color:var(--text-disabled);font-weight:500} .row.dis .st{color:var(--text-disabled)}
+.row.focus{box-shadow:inset 0 0 0 3px var(--surface-anchor),inset 0 0 0 6px var(--signal-crest),inset 0 0 0 9px var(--surface-anchor)}
+.row.err{color:var(--text-primary)} .row.err .st{color:var(--text-primary)}
+.chk{font:600 16px Inter}
+.errline{display:flex;align-items:center;gap:10px;padding:10px 12px;font:400 16px Inter;border-bottom:1px solid var(--border-hairline)}
+.btns{display:grid;grid-template-columns:repeat(5,auto);gap:12px 12px;align-items:center;justify-content:start;margin-bottom:28px}
+.b{font:500 16px Inter;height:44px;padding:0 18px;display:inline-flex;align-items:center;gap:8px;border:2px solid transparent}
+.p{background:var(--text-primary);color:var(--surface-page)}
+.p.h{background:var(--text-secondary)}
+.s{border-color:var(--text-secondary);color:var(--text-primary)}
+.s.h{background:var(--surface-raised)}
+.d{border-color:var(--state-error);color:var(--text-primary)}
+.d.h{background:var(--surface-raised)}
+.pr{transform:translateY(1px)} .p.pr{background:var(--text-large)}
+.f{box-shadow:0 0 0 3px var(--surface-anchor),0 0 0 6px var(--signal-crest),0 0 0 9px var(--surface-anchor)}
+.x{background:transparent;border:2px dashed var(--text-disabled);color:var(--text-disabled)}
+.colh{font:500 16px Mono;color:var(--text-secondary)}
+.states{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px}
+.state{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border-hairline);font:400 16px Inter}
+.seg{display:inline-flex;border:1px solid var(--text-secondary)}
+.seg span{padding:10px 18px;font:500 16px Inter}
+.seg .on{background:var(--surface-selected);box-shadow:inset 0 0 0 2px var(--text-primary)}
+.seg .fo{box-shadow:inset 0 0 0 3px var(--surface-anchor),inset 0 0 0 6px var(--signal-crest),inset 0 0 0 9px var(--surface-anchor)}
+</style></head><body><div class="top"><span class="label">Armorer · Colour roles</span><span class="label">Product · dark</span></div>
+<div class="grid"><div><h2>Roles</h2><div class="row "><span></span><span>text/primary</span><span class="st">rest</span></div><div class="row hover"><span></span><span>text/secondary</span><span class="st">hover</span></div><div class="row sel"><span class="chk">✓</span><span>surface/page</span><span class="st">selected</span></div><div class="row focus"><span></span><span>surface/raised</span><span class="st">focused</span></div><div class="row sel focus"><span class="chk">✓</span><span>border/hairline</span><span class="st">selected, focused</span></div><div class="row dis"><span></span><span>focus/ring</span><span class="st">disabled</span></div><div class="row "><span></span><span>data/series-1</span><span class="st">rest</span></div><div class="row err"><span style="color:var(--state-error)"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M6.5 2h7L18 6.5v7L13.5 18h-7L2 13.5v-7Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 7.5l5 5M12.5 7.5l-5 5" stroke="currentColor" stroke-width="2"/></svg></span><span>state/error</span><span class="st">error</span></div><div class="errline"><span style="color:var(--state-error)"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M6.5 2h7L18 6.5v7L13.5 18h-7L2 13.5v-7Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 7.5l5 5M12.5 7.5l-5 5" stroke="currentColor" stroke-width="2"/></svg></span><span style="flex:1">Pair fails ARC Gold: Lc 41.2, needs 45</span><span class="b s" style="height:36px">Adjust</span></div></div>
+<div><h2>Buttons</h2><div class="btns"><span class="colh">rest</span><span class="colh">hover</span><span class="colh">pressed</span><span class="colh">focus</span><span class="colh">disabled</span><span class="b p">Save</span><span class="b p h">Save</span><span class="b p pr">Save</span><span class="b p f">Save</span><span class="b x">Save</span><span class="b s">Cancel</span><span class="b s h">Cancel</span><span class="b s pr">Cancel</span><span class="b s f">Cancel</span><span class="b x">Cancel</span><span class="b d">Delete</span><span class="b d h">Delete</span><span class="b d pr">Delete</span><span class="b d f">Delete</span><span class="b x">Delete</span></div><h2>States</h2><div class="states"><div class="state"><span style="color:var(--state-error)"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M6.5 2h7L18 6.5v7L13.5 18h-7L2 13.5v-7Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 7.5l5 5M12.5 7.5l-5 5" stroke="currentColor" stroke-width="2"/></svg></span><span><b style="font-weight:600">Error</b> · contrast below the floor</span></div><div class="state"><span style="color:var(--state-warning)"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 2 L18 17 H2 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8v4M10 14v1.5" stroke="currentColor" stroke-width="2"/></svg></span><span><b style="font-weight:600">Warning</b> · value near the floor</span></div><div class="state"><span style="color:var(--state-success)"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 10l3 3 5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><b style="font-weight:600">Success</b> · every pair passes</span></div><div class="state"><span style="color:var(--state-info)"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9v6M10 5v1.5" stroke="currentColor" stroke-width="2"/></svg></span><span><b style="font-weight:600">Info</b> · measured with APCA 0.1.9</span></div></div><h2>Appearance</h2><div class="seg"><span>Light</span><span class="on">✓ Dark</span><span class="fo">System</span></div></div></div></body></html>

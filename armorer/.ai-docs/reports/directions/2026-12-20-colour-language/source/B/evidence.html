@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" class="t-light h-rules n-joint joint">
+<head>
+<meta charset="utf-8">
+<title>Intensity of the brand colours</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<script>
+  const want = location.hash.slice(1).split(',').filter(Boolean);
+  if (want.length) document.documentElement.className = want.join(' ');
+</script>
+<style>
+  .p-P1 { --surface-page: var(--x-paper-P1); } .p-P2 { --surface-page: var(--x-paper-P2); }
+  .p-P3 { --surface-page: var(--x-paper-P3); } .p-P4 { --surface-page: var(--x-paper-P4); }
+  .p-P5 { --surface-page: var(--x-paper-P5); } .p-P6 { --surface-page: var(--x-paper-P6); }
+  .p-P7 { --surface-page: var(--x-paper-P7); } .p-P8 { --surface-page: var(--x-paper-P8); }
+  .h-neutral { --border-hairline: var(--x-rule-neutral); }
+
+  html, body { margin: 0; background: var(--surface-page); }
+  body { width: 1440px; height: 900px; position: relative; overflow: hidden; color: var(--text-primary);
+    font: 400 16px/24px Inter, sans-serif; font-feature-settings: 'tnum' 1; -webkit-font-smoothing: antialiased;
+    --y-result: 136px; --y-r2: 248px; --y-chart: 268px; --y-r3: 476px; --y-table: 492px; --y-r4: 656px; --y-foot: 676px; }
+  .joint body { --y-chart: 164px; --y-r2: 72px; --y-r3: 412px; --y-table: 428px; --y-r4: 604px; --y-foot: 628px; }
+  .a { position: absolute; margin: 0; }
+  .g { position: absolute; left: 0; width: 1440px; height: 0; }
+
+  .rule { position: absolute; left: 88px; width: 1264px; height: 1px; background: var(--border-hairline); }
+  .joint .rule.r2 { display: none; }
+  .vgrid, .cross, .ledger { display: none; }
+  .h-grid .vgrid { display: block; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border-hairline); }
+  .h-cross .rule { display: none; }
+  .h-cross .cross { display: block; position: absolute; width: 13px; height: 13px; transform: translate(-6px, -6px); }
+  .cross::before, .cross::after { content: ''; position: absolute; background: var(--border-hairline); }
+  .cross::before { left: 6px; top: 0; width: 1px; height: 13px; }
+  .cross::after { top: 6px; left: 0; height: 1px; width: 13px; }
+  .h-ledger .ledger { display: block; position: absolute; background: repeating-linear-gradient(to bottom, transparent 0 23px, var(--border-hairline) 23px 24px); }
+  .h-ledger tbody tr:last-child { border-bottom: 1px solid var(--border-hairline); }
+
+  .runhead { top: 36px; left: 88px; width: 1264px; display: flex; justify-content: space-between; font: 500 16px/24px Mono, monospace; }
+  .title { top: 96px; left: 88px; font: 600 20px/28px Inter, sans-serif; letter-spacing: -0.005em; }
+  .result { top: var(--y-result); left: 88px; width: 900px; font: 500 34px/42px Inter, sans-serif; letter-spacing: -0.017em; }
+  .joint .result { top: calc(var(--y-chart) + 32px); left: 736px; width: 616px; font-size: 32px; line-height: 40px; letter-spacing: -0.016em; }
+
+  .node { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--mark-node); box-shadow: 0 0 0 2px var(--mark-ring), 0 0 0 4px var(--surface-page); transform: translate(-7px, -7px); display: none; }
+  .n-bare .node { box-shadow: none; }
+  .n-ring .node { box-shadow: 0 0 0 2px var(--mark-ring); }
+  .n-head .at-result, .n-triple .at-result, .n-joint .at-joint, .n-triple .at-bar, .n-triple .at-row, .n-origin .at-origin { display: block; }
+  .at-result { left: 60px; top: calc(var(--y-result) + 24px); }
+
+  .chart { top: var(--y-chart); }
+  .axis-title { top: 0; left: 304px; font: 500 16px/24px Inter, sans-serif; color: var(--text-secondary); }
+  .grid-x { position: absolute; top: 32px; height: 140px; width: 1px; background: var(--border-hairline); }
+  .tick { top: 176px; width: 80px; margin-left: -40px; text-align: center; font: 500 16px/24px Mono, monospace; color: var(--text-secondary); }
+  .label { left: 88px; font: 500 16px/24px Inter, sans-serif; }
+  .bar { position: absolute; left: 304px; height: 14px; background: var(--data-series-1); }
+  .val { left: 1168px; width: 184px; text-align: right; font: 400 16px/24px Mono, monospace; }
+  .vj { display: none; font: 400 16px/24px Mono, monospace; }
+  .joint .b1 { width: 400px !important; } .joint .b2 { width: 240px !important; } .joint .b3 { width: 140px !important; }
+  .joint .gw, .joint .tw, .joint .val { display: none; }
+  .gj, .tj { display: none; }
+  .joint .gj, .joint .tj, .joint .vj { display: block; }
+
+  .tbl { top: var(--y-table); }
+  table { position: absolute; top: 0; left: 88px; width: 1264px; border-collapse: collapse; }
+  th, td { padding: 0; height: 36px; text-align: right; vertical-align: middle; }
+  th { font: 500 16px/24px Inter, sans-serif; color: var(--text-secondary); }
+  td { font: 400 16px/24px Mono, monospace; }
+  th:first-child, td:first-child { text-align: left; font-family: Inter, sans-serif; }
+  td:first-child { font-weight: 500; }
+  tbody tr { border-top: 1px solid var(--border-control); }
+  col { width: 216px; } col:first-child { width: 184px; }
+
+  .foot { top: var(--y-foot); }
+  .caption { top: 0; left: 88px; width: 616px; }
+  .notes { top: 0; left: 736px; width: 400px; }
+  .limit { top: 0; left: 1168px; width: 184px; }
+  .notes b, .limit b { display: block; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="vgrid" style="left:88px"></div><div class="vgrid" style="left:288px"></div><div class="vgrid" style="left:504px"></div>
+  <div class="vgrid" style="left:720px"></div><div class="vgrid" style="left:936px"></div><div class="vgrid" style="left:1152px"></div><div class="vgrid" style="left:1352px"></div>
+
+  <div class="rule" style="top:72px"></div>
+  <div class="rule r2" style="top:var(--y-r2)"></div>
+  <div class="rule" style="top:var(--y-r3)"></div>
+  <div class="rule" style="top:var(--y-r4)"></div>
+  <div class="g" style="top:72px"><i class="cross" style="left:88px"></i><i class="cross" style="left:288px"></i><i class="cross" style="left:720px"></i><i class="cross" style="left:1152px"></i><i class="cross" style="left:1352px"></i></div>
+  <div class="g" style="top:var(--y-r3)"><i class="cross" style="left:88px"></i><i class="cross" style="left:288px"></i><i class="cross" style="left:720px"></i><i class="cross" style="left:1152px"></i><i class="cross" style="left:1352px"></i></div>
+  <div class="g" style="top:var(--y-r4)"><i class="cross" style="left:88px"></i><i class="cross" style="left:288px"></i><i class="cross" style="left:720px"></i><i class="cross" style="left:1152px"></i><i class="cross" style="left:1352px"></i></div>
+
+  <header class="a runhead"><span>Armorer · Colour</span><span>2026-12-19</span></header>
+  <h1 class="a title">Intensity of the brand colours</h1>
+  <p class="a result">Signal Violet uses 100% of the chroma sRGB allows at its lightness and hue.</p>
+  <span class="node at-result"></span>
+  <span class="node at-origin" style="left:88px;top:72px"></span>
+
+  <div class="g chart">
+    <p class="a axis-title">Share of the sRGB maximum chroma</p>
+    <i class="grid-x gw" style="left:304px"></i><i class="grid-x gw" style="left:512px"></i><i class="grid-x gw" style="left:720px"></i><i class="grid-x gw" style="left:928px"></i><i class="grid-x gw" style="left:1136px"></i>
+    <i class="grid-x gj" style="left:304px"></i><i class="grid-x gj" style="left:404px"></i><i class="grid-x gj" style="left:504px"></i><i class="grid-x gj" style="left:604px"></i><i class="grid-x gj" style="left:704px"></i>
+    <span class="a tick tw" style="left:304px">0%</span><span class="a tick tw" style="left:512px">25%</span><span class="a tick tw" style="left:720px">50%</span><span class="a tick tw" style="left:928px">75%</span><span class="a tick tw" style="left:1136px">100%</span>
+    <span class="a tick tj" style="left:304px">0%</span><span class="a tick tj" style="left:404px">25%</span><span class="a tick tj" style="left:504px">50%</span><span class="a tick tj" style="left:604px">75%</span><span class="a tick tj" style="left:704px">100%</span>
+    <span class="a label" style="top:40px">Signal Violet</span>
+    <span class="a label" style="top:88px">Resonance Ember</span>
+    <span class="a label" style="top:136px">Flux Blue</span>
+    <i class="bar b1" style="top:45px;width:832px"></i>
+    <i class="bar b2" style="top:93px;width:499px"></i>
+    <i class="bar b3" style="top:141px;width:291px"></i>
+    <span class="a val" style="top:40px">100%</span>
+    <span class="a val" style="top:88px">60%</span>
+    <span class="a val" style="top:136px">35%</span>
+    <span class="a vj" style="top:88px;left:556px">60%</span>
+    <span class="a vj" style="top:136px;left:456px">35%</span>
+    <span class="node at-bar" style="left:1136px;top:52px"></span>
+    <span class="node at-joint" style="left:704px;top:52px"></span>
+  </div>
+
+  <div class="g tbl">
+    <table>
+      <colgroup><col><col><col><col><col><col></colgroup>
+      <thead><tr><th>Name</th><th>L</th><th>C</th><th>H</th><th>sRGB maximum C</th><th>Share</th></tr></thead>
+      <tbody>
+        <tr><td>Signal Violet</td><td>0.7096</td><td>0.1769</td><td>298.81</td><td>0.1769</td><td>100%</td></tr>
+        <tr><td>Resonance Ember</td><td>0.6646</td><td>0.0946</td><td>58.81</td><td>0.1577</td><td>60%</td></tr>
+        <tr><td>Flux Blue</td><td>0.6196</td><td>0.0720</td><td>273.81</td><td>0.2058</td><td>35%</td></tr>
+      </tbody>
+    </table>
+    <span class="node at-row" style="left:60px;top:54px"></span>
+  </div>
+
+  <div class="g foot">
+    <i class="ledger" style="top:0;left:88px;width:616px;height:168px"></i>
+    <p class="a caption">Each bar divides the chroma of a brand colour by the largest chroma sRGB can show at the same OKLCH lightness and hue. Signal Violet sits on the edge of the gamut: no sRGB colour of its lightness and hue is more chromatic. Resonance Ember stops at 60% and Flux Blue at 35%, so of the three chromatic colours only the violet is at full intensity. Shares are rounded to the nearest whole percent; the table lists, to four decimals, the OKLCH coordinates behind each share.</p>
+    <p class="a notes"><b>Method</b>Computed with the CSS Color 4 matrices, by bisection on linear sRGB, 2026-12-19.</p>
+    <p class="a limit"><b>Limitation</b>sRGB only. In Display P3 the violet uses 92%.</p>
+  </div>
+</body>
+</html>

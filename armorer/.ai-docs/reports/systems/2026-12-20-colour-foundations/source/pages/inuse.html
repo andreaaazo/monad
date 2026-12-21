@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Colour roles in use</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="armorer.css">
+<script src="data.js"></script>
+<script>
+  const view = location.hash.slice(1) || 'light';
+  document.documentElement.dataset.theme = view;
+</script>
+<style>
+  html, body { margin: 0; background: var(--color-surface-page); }
+  body { width: 1440px; height: 900px; position: relative; overflow: hidden; color: var(--color-text-primary); font: 400 16px/24px Inter, sans-serif; font-feature-settings: 'tnum' 1; -webkit-font-smoothing: antialiased; }
+  .a { position: absolute; }
+  .head { top: 40px; left: 88px; width: 1264px; display: flex; justify-content: space-between; font: 500 16px/24px Mono, monospace; }
+  .rule { left: 88px; width: 1264px; height: 1px; background: var(--color-border-structure); }
+  .k { font: 500 16px/24px Inter, sans-serif; color: var(--color-text-secondary); margin: 0 0 12px; }
+  .tok { font: 400 15px/20px Mono, monospace; color: var(--color-text-secondary); }
+  .ico { width: 20px; height: 20px; display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+  .surf { left: 88px; top: 112px; width: 456px; }
+  .panel { box-sizing: border-box; height: 148px; padding: 12px 18px; border: 1px solid var(--color-border-control); margin-bottom: 12px; }
+  .panel.raised { background: var(--color-surface-raised); } .panel.pressed { background: var(--color-surface-pressed); }
+  .panel .l1 { display: flex; justify-content: space-between; }
+  .panel .ink { font: 400 16px/24px Inter, sans-serif; margin-top: 6px; }
+  .panel .sec { font: 500 16px/24px Inter, sans-serif; color: var(--color-text-secondary); }
+  .panel .st { display: flex; gap: 18px; margin-top: 10px; }
+  .state { display: flex; align-items: center; gap: 6px; font: 600 16px/24px Inter, sans-serif; }
+  .dis { display: inline-block; font: 500 16px/22px Inter, sans-serif; color: var(--color-text-disabled); border: 1px dashed var(--color-border-control); padding: 0 8px; margin-left: 8px; }
+
+  .act { left: 576px; top: 112px; width: 456px; }
+  .bg { display: grid; grid-template-columns: 96px repeat(4, 84px); column-gap: 8px; row-gap: 12px; align-items: center; }
+  .bg .c { font: 500 16px/24px Inter, sans-serif; color: var(--color-text-secondary); text-align: center; }
+  .bg .r { font: 500 16px/24px Inter, sans-serif; color: var(--color-text-secondary); }
+  .btn { box-sizing: border-box; height: 40px; width: 84px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border-radius: 2px; font: 600 16px/24px Inter, sans-serif; border: 1px solid transparent; }
+  .p { background: var(--color-action-primary); color: var(--color-text-inverse); }
+  .p.h { background: var(--color-action-primary-hover); } .p.x { background: var(--color-action-primary-pressed); }
+  .s2 { background: var(--color-surface-raised); color: var(--color-text-primary); border-color: var(--color-border-control); }
+  .s2.h { border-color: var(--color-border-control-hover); } .s2.x { background: var(--color-surface-pressed); border-color: var(--color-border-control-hover); }
+  .d { background: var(--color-surface-raised); color: var(--color-text-primary); border-color: var(--color-state-error); }
+  .d .ico { color: var(--color-state-error); width: 16px; height: 16px; }
+  .d.h { box-shadow: inset 0 0 0 1px var(--color-state-error); }
+  .d.x { background: var(--color-action-destructive-pressed); border-color: var(--color-action-destructive-pressed); color: var(--color-text-inverse); }
+  .d.x .ico { color: var(--color-text-inverse); }
+  .f { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+  .list { margin-top: 36px; }
+  .row { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; height: 48px; border-top: 1px solid var(--color-border-control); padding: 0 12px 0 4px; }
+  .row:last-child { border-bottom: 1px solid var(--color-border-control); }
+  .row.sel { background: var(--color-surface-raised); font-weight: 500; }
+  .row.foc { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; }
+  .row .v { font: 400 16px/24px Mono, monospace; }
+  .node { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--color-mark-node); box-shadow: 0 0 0 2px var(--color-mark-ring), 0 0 0 4px var(--ground, var(--color-surface-page)); }
+
+  .ev { left: 1088px; top: 112px; width: 264px; }
+  .chart { position: relative; height: 252px; margin-top: 4px; }
+  .bar { position: absolute; left: 0; height: 24px; }
+  .lab { position: absolute; left: 0; font: 500 16px/24px Inter, sans-serif; display: flex; align-items: center; gap: 6px; }
+  .val { position: absolute; font: 400 16px/24px Mono, monospace; }
+  .vr { position: absolute; top: 0; bottom: 28px; width: 1px; background: var(--color-border-structure); }
+  .tick { position: absolute; bottom: 0; font: 500 16px/24px Mono, monospace; color: var(--color-text-secondary); transform: translateX(-50%); }
+  .mk { width: 12px; height: 12px; display: block; }
+  .res { font: 500 20px/28px Inter, sans-serif; margin-top: 20px; }
+  .ana { left: 88px; top: 680px; width: 1264px; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 32px; }
+  .ana .s { display: flex; align-items: center; gap: 16px; height: 48px; }
+  .bigd { width: 24px; height: 24px; }
+  .foot { left: 88px; top: 820px; width: 1264px; font: 400 16px/24px Inter, sans-serif; color: var(--color-text-secondary); }
+</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="i-error" viewBox="0 0 20 20"><path d="M7 2.5h6l4.5 4.5v6L13 17.5H7L2.5 13V7z"/><path d="M10 6.5v4.5"/><path d="M10 13.6v.01"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 20 20"><path d="M10 2.8l7.6 13.7H2.4z"/><path d="M10 8v4"/><path d="M10 14.4v.01"/></symbol>
+    <symbol id="i-success" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.6"/><path d="M6.6 10.2l2.3 2.3 4.6-4.8"/></symbol>
+    <symbol id="i-info" viewBox="0 0 20 20"><rect x="2.6" y="2.6" width="14.8" height="14.8" rx="1"/><path d="M10 9v5"/><path d="M10 6.2v.01"/></symbol>
+  </svg>
+  <div class="a head"><span>Armorer · Colour foundations</span><span id="label"></span></div>
+  <div class="a rule" style="top:80px"></div>
+
+  <div class="a surf">
+    <p class="k">Surfaces, ink and states</p>
+    <div id="panels"></div>
+  </div>
+
+  <div class="a act">
+    <p class="k">Actions, selection and focus</p>
+    <div class="bg" id="bg"></div>
+    <div class="list">
+      <div class="row sel"><i class="node" style="--ground:var(--color-surface-raised)"></i><span>surface.page</span><span class="v" id="v1"></span></div>
+      <div class="row foc"><span></span><span>surface.raised</span><span class="v" id="v2"></span></div>
+      <div class="row"><span></span><span>surface.pressed</span><span class="v" id="v3"></span></div>
+    </div>
+  </div>
+
+  <div class="a ev">
+    <p class="k">Data series against this page, Lc</p>
+    <div class="chart" id="chart"></div>
+    <p class="res" id="res"></p>
+  </div>
+
+  <div class="a rule" style="top:648px"></div>
+  <div class="a ana">
+    <div><p class="k">The node</p><div class="s"><i class="node bigd"></i><span class="tok">mark.node, mark.ring, gap</span></div></div>
+    <div><p class="k">Focus</p><div class="s"><span class="btn s2 f">Revert</span><span class="tok">focus.ring</span></div></div>
+    <div><p class="k">Structure</p><div class="s"><span style="display:block;width:120px;height:1px;background:var(--color-border-structure)"></span><span class="tok">border.structure</span></div></div>
+    <div><p class="k">Control edge</p><div class="s"><span style="display:block;width:120px;height:1px;background:var(--color-border-control)"></span><span class="tok">border.control</span></div></div>
+  </div>
+  <div class="a foot" id="foot"></div>
+
+  <script>
+    const V = SYS.views[view];
+    document.getElementById('label').textContent = view === 'light' ? 'Light · Evidence and Product' : 'Dark · Evidence and Product';
+    const ic = (n, c) => `<svg class="ico" style="color:var(--color-state-${c})"><use href="#i-${n}"/></svg>`;
+    const states = `<div class="st">${[['error', 'Error'], ['warning', 'Warning'], ['success', 'Success'], ['info', 'Information']].map(([s, w]) => `<span class="state" style="color:var(--color-state-${s})">${ic(s, s)}${w}</span>`).join('')}</div>`;
+    document.getElementById('panels').innerHTML = [['page', 'surface.page'], ['raised', 'surface.raised'], ['pressed', 'surface.pressed']].map(([c, t]) =>
+      `<div class="panel ${c}"><div class="l1"><span class="tok">${t}</span><span class="tok">${V['color.' + t].hex}</span></div><div class="ink">Ink at 16 px 400: Lc ${SYS.matrix.find(m => m.view === view && m.fg === 'text.primary' && m.bg === t && m.use === 'text').lc.toFixed(1)}</div><div class="sec">Secondary at 16 px 500<span class="dis">Disabled</span></div>${states}</div>`).join('');
+    const del = '<svg class="ico"><use href="#i-error"/></svg>';
+    let g = '<span></span>' + ['Rest', 'Hover', 'Pressed', 'Focus'].map(c => `<span class="c">${c}</span>`).join('');
+    g += '<span class="r">Primary</span>' + ['', 'h', 'x', 'f'].map(s => `<span class="btn p ${s}">Apply</span>`).join('');
+    g += '<span class="r">Secondary</span>' + ['', 'h', 'x', 'f'].map(s => `<span class="btn s2 ${s}">Revert</span>`).join('');
+    g += '<span class="r">Destructive</span>' + ['', 'h', 'x', 'f'].map(s => `<span class="btn d ${s}">${del}Delete</span>`).join('');
+    document.getElementById('bg').innerHTML = g;
+    ['page', 'raised', 'pressed'].forEach((s, i) => document.getElementById('v' + (i + 1)).textContent = V['color.surface.' + s].oklch.map((x, j) => j === 2 ? x.toFixed(2) : x.toFixed(4)).join(' '));
+    const marks = ['<svg class="mk" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>', '<svg class="mk" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" fill="currentColor"/></svg>', '<svg class="mk" viewBox="0 0 12 12"><path d="M6 0.8L11.4 11H0.6z" fill="currentColor"/></svg>', '<svg class="mk" viewBox="0 0 12 12"><path d="M6 0.5L11.5 6L6 11.5L0.5 6z" fill="currentColor"/></svg>'];
+    const rows = [1, 2, 3, 4].map(i => SYS.matrix.find(m => m.view === view && m.fg === 'data.series.' + i && m.bg === 'surface.page'));
+    const x0 = 0, w = 192, scale = v => x0 + Math.abs(v) / 100 * w;
+    let c = '';
+    [0, 45, 100].forEach(t => { c += `<div class="vr" style="left:${scale(t)}px"></div><div class="tick" style="left:${scale(t)}px">${t}</div>`; });
+    rows.forEach((r, i) => {
+      const y = i * 54;
+      c += `<div class="lab" style="top:${y}px;color:var(--color-data-series-${i + 1})">${marks[i]}<span style="color:var(--color-text-primary)">Series ${i + 1}</span></div>`;
+      c += `<div class="bar" style="top:${y + 26}px;width:${scale(r.lc) - 4}px;background:var(--color-data-series-${i + 1})"></div>`;
+      c += `<div class="val" style="top:${y + 26}px;left:204px;width:60px;text-align:right">${Math.abs(r.lc).toFixed(1)}</div>`;
+    });
+    const weakest = rows[3];
+    c += `<i class="node" style="position:absolute;left:${scale(weakest.lc) - 2}px;top:${3 * 54 + 31}px"></i>`;
+    document.getElementById('chart').innerHTML = c;
+    document.getElementById('res').textContent = `The faintest series clears the floor of Lc 45 by ${(Math.abs(weakest.lc) - 45).toFixed(1)}.`;
+    const all = SYS.matrix.filter(m => m.view === view);
+    document.getElementById('foot').textContent = `Every value on this page is a token of the ${view} appearance. ${all.length} pairs of this appearance measured by APCA 0.1.9 at ARC Gold: ${all.filter(m => !m.ok).length} failing.`;
+  </script>
+</body>
+</html>

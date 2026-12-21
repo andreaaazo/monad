@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Where the node goes</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="armorer.css">
+<script>document.documentElement.dataset.theme = location.hash.slice(1) || 'light';</script>
+<style>
+  html, body { margin: 0; background: var(--color-surface-page); }
+  body { width: 1440px; height: 900px; position: relative; overflow: hidden; color: var(--color-text-primary); font: 400 18px/26px Inter, sans-serif; font-feature-settings: 'tnum' 1; -webkit-font-smoothing: antialiased; }
+  .head { position: absolute; top: 40px; left: 88px; width: 1264px; display: flex; justify-content: space-between; font: 500 18px/26px Mono, monospace; }
+  .rule0 { position: absolute; top: 80px; left: 88px; width: 1264px; height: 1px; background: var(--color-border-structure); }
+  .grid { position: absolute; top: 112px; left: 88px; width: 1264px; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 40px; row-gap: 32px; }
+  .cell { height: 352px; display: flex; flex-direction: column; }
+  .cap { display: flex; align-items: center; gap: 8px; font: 600 18px/26px Inter, sans-serif; }
+  .why { font: 500 18px/26px Inter, sans-serif; color: var(--color-text-secondary); margin: 2px 0 14px; min-height: 48px; }
+  .stage { flex: 1; position: relative; border-top: 1px solid var(--color-border-control); padding-top: 20px; }
+  .ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .node { display: inline-block; box-sizing: content-box; width: 14px; height: 14px; border-radius: 50%; background: var(--color-mark-node); border: 2px solid var(--color-mark-ring); box-shadow: 0 0 0 2px var(--ground, var(--color-surface-page)); margin: -2px; }
+  ::selection { background: var(--color-surface-highlight); color: var(--color-text-inverse); }
+  .bars { position: relative; height: 132px; }
+  .bl { position: absolute; left: 0; width: 112px; font: 500 18px/26px Inter, sans-serif; }
+  .b { position: absolute; left: 120px; height: 16px; background: var(--color-data-series); }
+  .v { position: absolute; font: 400 18px/26px Mono, monospace; }
+  .vr { position: absolute; top: -8px; height: 104px; width: 1px; background: var(--color-border-structure); }
+  .res { font: 500 22px/30px Inter, sans-serif; margin: 0; }
+  .srule { position: relative; height: 1px; background: var(--color-border-structure); margin: 6px 0 18px; }
+  .meta { font: 400 18px/26px Inter, sans-serif; margin-top: 16px; }
+  .opt { display: grid; grid-template-columns: 28px 1fr; align-items: center; height: 48px; border-top: 1px solid var(--color-border-control); padding-left: 4px; }
+  .opt:last-child { border-bottom: 1px solid var(--color-border-control); }
+  .opt.sel { background: var(--color-surface-raised); font-weight: 500; }
+  .k { font: 500 18px/26px Inter, sans-serif; color: var(--color-text-secondary); margin-bottom: 8px; }
+  .field { display: grid; grid-template-columns: 120px 1fr; align-items: center; row-gap: 12px; }
+  .inp { height: 40px; box-sizing: border-box; border: 1px solid var(--color-border-control); background: var(--color-surface-raised); padding: 7px 12px; font: 400 18px/26px Mono, monospace; }
+  .btn { margin-top: 20px; height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 2px; font: 600 18px/26px Inter, sans-serif; background: var(--color-action-primary); color: var(--color-text-inverse); }
+  .wrong-text { color: var(--color-mark-node); }
+  .wrong-fill { background: var(--color-mark-node); color: var(--color-text-primary); }
+  @media (forced-colors: active) { .rule, .rule0, .srule, .vr, .b, .line { forced-color-adjust: none; background: CanvasText; } }
+</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="i-do" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.6"/><path d="M6.6 10.2l2.3 2.3 4.6-4.8"/></symbol>
+    <symbol id="i-dont" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.6"/><path d="M7.2 7.2l5.6 5.6M12.8 7.2l-5.6 5.6"/></symbol>
+  </svg>
+  <div class="head"><span>Armorer · Colour foundations</span><span>Where the node goes</span></div>
+  <div class="rule0"></div>
+  <div class="grid">
+    <div class="cell">
+      <div class="cap"><svg class="ico"><use href="#i-do"/></svg>Do: a chart puts it at the joint</div>
+      <div class="why">Where the result's bar meets the rule that measures it.</div>
+      <div class="stage">
+        <div class="bars">
+          <div class="vr" style="left:120px"></div><div class="vr" style="left:320px"></div>
+          <div class="bl" style="top:0">Signal Violet</div><div class="b" data-graphic style="top:4px;width:194px"></div><i class="node" data-graphic="core" style="position:absolute;left:313px;top:5px"></i>
+          <div class="bl" style="top:40px">Ember</div><div class="b" data-graphic style="top:44px;width:120px"></div><div class="v" style="top:40px;left:248px">60%</div>
+          <div class="bl" style="top:80px">Flux Blue</div><div class="b" data-graphic style="top:84px;width:70px"></div><div class="v" style="top:80px;left:198px">35%</div>
+        </div>
+        <p class="res">Signal Violet uses 100% of the chroma sRGB allows.</p>
+      </div>
+    </div>
+    <div class="cell">
+      <div class="cap"><svg class="ico"><use href="#i-do"/></svg>Do: with no chart, on the rule of the result</div>
+      <div class="why">The section rule meets the result where its sentence starts.</div>
+      <div class="stage">
+        <div class="k" style="padding-left:28px">Result</div>
+        <div class="srule"><i class="node" data-graphic="core" style="position:absolute;left:0;top:-7px"></i></div>
+        <p class="res" style="padding-left:28px" id="gold"></p>
+        <p class="meta" style="padding-left:28px">Measured by APCA 0.1.9, each pair at the strictest size and weight it serves.</p>
+      </div>
+    </div>
+    <div class="cell">
+      <div class="cap"><svg class="ico"><use href="#i-do"/></svg>Do: in a product view, it is the selection</div>
+      <div class="why">One choice of several; focus stays a ring of ink.</div>
+      <div class="stage">
+        <div class="k">Appearance</div>
+        <div class="opt"><span></span><span>Light</span></div>
+        <div class="opt"><span></span><span>Dark</span></div>
+        <div class="opt sel"><i class="node" data-graphic="core" style="--ground:var(--color-surface-raised)"></i><span>Match the system</span></div>
+      </div>
+    </div>
+    <div class="cell">
+      <div class="cap"><svg class="ico"><use href="#i-do"/></svg>Do: no result, no selection, no node</div>
+      <div class="why">A form has nothing to mark; ink carries the action.</div>
+      <div class="stage">
+        <div class="field">
+          <span class="k" style="margin:0">Format</span><span class="inp">PDF</span>
+          <span class="k" style="margin:0">Pages</span><span class="inp">Evidence, light</span>
+        </div>
+        <span class="btn">Export</span>
+      </div>
+    </div>
+    <div class="cell">
+      <div class="cap"><svg class="ico"><use href="#i-dont"/></svg>Don't: a node on every row</div>
+      <div class="why">Repeated, it marks nothing; the card refuses repeated supporting elements.</div>
+      <div class="stage">
+        <div class="opt"><i class="node" data-graphic="core"></i><span>Light</span></div>
+        <div class="opt"><i class="node" data-graphic="core"></i><span>Dark</span></div>
+        <div class="opt"><i class="node" data-graphic="core"></i><span>Match the system</span></div>
+      </div>
+    </div>
+    <div class="cell">
+      <div class="cap"><svg class="ico"><use href="#i-dont"/></svg>Don't: violet as text or as a fill</div>
+      <div class="why">A violet word fails Gold; a violet button makes a second meaning.</div>
+      <div class="stage">
+        <p class="res wrong-text" data-audit="counter-example">Signal Violet uses 100% of the chroma sRGB allows.</p>
+        <span class="btn wrong-fill" data-audit="counter-example">Export</span>
+      </div>
+    </div>
+  </div>
+  <script src="data.js"></script>
+  <script>
+    const th = document.documentElement.dataset.theme, all = SYS.matrix.filter(m => m.view === th);
+    document.getElementById('gold').textContent = `Every pair of the ${th} theme passes ARC Gold: ${all.filter(m => m.ok).length} of ${all.length}.`;
+  </script>
+</body>
+</html>

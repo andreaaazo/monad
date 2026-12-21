@@ -1,0 +1,1580 @@
+{
+  "dark/brand": {
+    "color.action.destructive.pressed": {
+      "hex": "#EABFB9",
+      "oklch": [
+        0.84,
+        0.05,
+        27
+      ],
+      "ref": "primitive.chromatic.27.84"
+    },
+    "color.action.primary": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.action.primary.hover": {
+      "hex": "#DFDDE1",
+      "oklch": [
+        0.9,
+        0.0068,
+        310.52
+      ],
+      "ref": "primitive.neutral.90"
+    },
+    "color.action.primary.pressed": {
+      "hex": "#D2D0D5",
+      "oklch": [
+        0.86,
+        0.0077,
+        308.68
+      ],
+      "ref": "primitive.neutral.86"
+    },
+    "color.border.control": {
+      "hex": "#9F9DA5",
+      "oklch": [
+        0.7,
+        0.0117,
+        301.32
+      ],
+      "ref": "primitive.neutral.70"
+    },
+    "color.border.control.hover": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.border.control.pressed": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.border.structure": {
+      "hex": "#9AA3C5",
+      "oklch": [
+        0.72,
+        0.05,
+        273.81
+      ],
+      "ref": "primitive.chromatic.274.72"
+    },
+    "color.data.series.1": {
+      "hex": "#9F9DA5",
+      "oklch": [
+        0.7,
+        0.0117,
+        301.32
+      ],
+      "ref": "primitive.neutral.70"
+    },
+    "color.data.series.2": {
+      "hex": "#B2B0B6",
+      "oklch": [
+        0.76,
+        0.0102,
+        304.08
+      ],
+      "ref": "primitive.neutral.76"
+    },
+    "color.data.series.3": {
+      "hex": "#C2BFC6",
+      "oklch": [
+        0.81,
+        0.009,
+        306.38
+      ],
+      "ref": "primitive.neutral.81"
+    },
+    "color.data.series.4": {
+      "hex": "#D2D0D5",
+      "oklch": [
+        0.86,
+        0.0077,
+        308.68
+      ],
+      "ref": "primitive.neutral.86"
+    },
+    "color.focus.ring": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.mark.node": {
+      "hex": "#B184FF",
+      "oklch": [
+        0.709587963,
+        0.176901996,
+        298.81
+      ],
+      "ref": "primitive.brand.primary"
+    },
+    "color.mark.ring": {
+      "hex": "#030306",
+      "oklch": [
+        0.1015,
+        0.0087,
+        273.81
+      ],
+      "ref": "primitive.brand.void"
+    },
+    "color.state.error": {
+      "hex": "#EABFB9",
+      "oklch": [
+        0.84,
+        0.05,
+        27
+      ],
+      "ref": "primitive.chromatic.27.84"
+    },
+    "color.state.info": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.state.success": {
+      "hex": "#ADD7B5",
+      "oklch": [
+        0.84,
+        0.065,
+        150
+      ],
+      "ref": "primitive.chromatic.150.84"
+    },
+    "color.state.warning": {
+      "hex": "#DCC8A6",
+      "oklch": [
+        0.84,
+        0.05,
+        80
+      ],
+      "ref": "primitive.chromatic.80.84"
+    },
+    "color.surface.highlight": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.surface.page": {
+      "hex": "#030306",
+      "oklch": [
+        0.1015,
+        0.0087,
+        273.81
+      ],
+      "ref": "primitive.brand.void"
+    },
+    "color.surface.pressed": {
+      "hex": "#0C0D12",
+      "oklch": [
+        0.16,
+        0.0107,
+        276.5
+      ],
+      "ref": "primitive.neutral.16"
+    },
+    "color.surface.raised": {
+      "hex": "#1E1F26",
+      "oklch": [
+        0.24,
+        0.0135,
+        280.18
+      ],
+      "ref": "primitive.neutral.24"
+    },
+    "color.text.disabled": {
+      "hex": "#B5B3B9",
+      "oklch": [
+        0.77,
+        0.0099,
+        304.54
+      ],
+      "ref": "primitive.neutral.77"
+    },
+    "color.text.display": {
+      "hex": "#DFDDE1",
+      "oklch": [
+        0.9,
+        0.0068,
+        310.52
+      ],
+      "ref": "primitive.neutral.90"
+    },
+    "color.text.inverse": {
+      "hex": "#121319",
+      "oklch": [
+        0.19,
+        0.0118,
+        277.88
+      ],
+      "ref": "primitive.neutral.19"
+    },
+    "color.text.placeholder": {
+      "hex": "#D2D0D5",
+      "oklch": [
+        0.86,
+        0.0077,
+        308.68
+      ],
+      "ref": "primitive.neutral.86"
+    },
+    "color.text.primary": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.text.secondary": {
+      "hex": "#D2D0D5",
+      "oklch": [
+        0.86,
+        0.0077,
+        308.68
+      ],
+      "ref": "primitive.neutral.86"
+    }
+  },
+  "dark/evidence": {
+    "color.action.destructive.pressed": {
+      "hex": "#EABFB9",
+      "oklch": [
+        0.84,
+        0.05,
+        27
+      ],
+      "ref": "primitive.chromatic.27.84"
+    },
+    "color.action.primary": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.action.primary.hover": {
+      "hex": "#DFDDE1",
+      "oklch": [
+        0.9,
+        0.0068,
+        310.52
+      ],
+      "ref": "primitive.neutral.90"
+    },
+    "color.action.primary.pressed": {
+      "hex": "#D2D0D5",
+      "oklch": [
+        0.86,
+        0.0077,
+        308.68
+      ],
+      "ref": "primitive.neutral.86"
+    },
+    "color.border.control": {
+      "hex": "#9F9DA5",
+      "oklch": [
+        0.7,
+        0.0117,
+        301.32
+      ],
+      "ref": "primitive.neutral.70"
+    },
+    "color.border.control.hover": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.border.control.pressed": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.border.structure": {
+      "hex": "#9AA3C5",
+      "oklch": [
+        0.72,
+        0.05,
+        273.81
+      ],
+      "ref": "primitive.chromatic.274.72"
+    },
+    "color.data.series.1": {
+      "hex": "#9F9DA5",
+      "oklch": [
+        0.7,
+        0.0117,
+        301.32
+      ],
+      "ref": "primitive.neutral.70"
+    },
+    "color.data.series.2": {
+      "hex": "#B2B0B6",
+      "oklch": [
+        0.76,
+        0.0102,
+        304.08
+      ],
+      "ref": "primitive.neutral.76"
+    },
+    "color.data.series.3": {
+      "hex": "#C2BFC6",
+      "oklch": [
+        0.81,
+        0.009,
+        306.38
+      ],
+      "ref": "primitive.neutral.81"
+    },
+    "color.data.series.4": {
+      "hex": "#D2D0D5",
+      "oklch": [
+        0.86,
+        0.0077,
+        308.68
+      ],
+      "ref": "primitive.neutral.86"
+    },
+    "color.focus.ring": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.mark.node": {
+      "hex": "#B184FF",
+      "oklch": [
+        0.709587963,
+        0.176901996,
+        298.81
+      ],
+      "ref": "primitive.brand.primary"
+    },
+    "color.mark.ring": {
+      "hex": "#121319",
+      "oklch": [
+        0.19,
+        0.0118,
+        277.88
+      ],
+      "ref": "primitive.neutral.19"
+    },
+    "color.state.error": {
+      "hex": "#EABFB9",
+      "oklch": [
+        0.84,
+        0.05,
+        27
+      ],
+      "ref": "primitive.chromatic.27.84"
+    },
+    "color.state.info": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.state.success": {
+      "hex": "#ADD7B5",
+      "oklch": [
+        0.84,
+        0.065,
+        150
+      ],
+      "ref": "primitive.chromatic.150.84"
+    },
+    "color.state.warning": {
+      "hex": "#DCC8A6",
+      "oklch": [
+        0.84,
+        0.05,
+        80
+      ],
+      "ref": "primitive.chromatic.80.84"
+    },
+    "color.surface.highlight": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.surface.page": {
+      "hex": "#121319",
+      "oklch": [
+        0.19,
+        0.0118,
+        277.88
+      ],
+      "ref": "primitive.neutral.19"
+    },
+    "color.surface.pressed": {
+      "hex": "#0C0D12",
+      "oklch": [
+        0.16,
+        0.0107,
+        276.5
+      ],
+      "ref": "primitive.neutral.16"
+    },
+    "color.surface.raised": {
+      "hex": "#1E1F26",
+      "oklch": [
+        0.24,
+        0.0135,
+        280.18
+      ],
+      "ref": "primitive.neutral.24"
+    },
+    "color.text.disabled": {
+      "hex": "#B5B3B9",
+      "oklch": [
+        0.77,
+        0.0099,
+        304.54
+      ],
+      "ref": "primitive.neutral.77"
+    },
+    "color.text.display": {
+      "hex": "#DFDDE1",
+      "oklch": [
+        0.9,
+        0.0068,
+        310.52
+      ],
+      "ref": "primitive.neutral.90"
+    },
+    "color.text.inverse": {
+      "hex": "#121319",
+      "oklch": [
+        0.19,
+        0.0118,
+        277.88
+      ],
+      "ref": "primitive.neutral.19"
+    },
+    "color.text.placeholder": {
+      "hex": "#D2D0D5",
+      "oklch": [
+        0.86,
+        0.0077,
+        308.68
+      ],
+      "ref": "primitive.neutral.86"
+    },
+    "color.text.primary": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.text.secondary": {
+      "hex": "#D2D0D5",
+      "oklch": [
+        0.86,
+        0.0077,
+        308.68
+      ],
+      "ref": "primitive.neutral.86"
+    }
+  },
+  "dark/product": {
+    "color.action.destructive.pressed": {
+      "hex": "#EABFB9",
+      "oklch": [
+        0.84,
+        0.05,
+        27
+      ],
+      "ref": "primitive.chromatic.27.84"
+    },
+    "color.action.primary": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.action.primary.hover": {
+      "hex": "#DFDDE1",
+      "oklch": [
+        0.9,
+        0.0068,
+        310.52
+      ],
+      "ref": "primitive.neutral.90"
+    },
+    "color.action.primary.pressed": {
+      "hex": "#D2D0D5",
+      "oklch": [
+        0.86,
+        0.0077,
+        308.68
+      ],
+      "ref": "primitive.neutral.86"
+    },
+    "color.border.control": {
+      "hex": "#9F9DA5",
+      "oklch": [
+        0.7,
+        0.0117,
+        301.32
+      ],
+      "ref": "primitive.neutral.70"
+    },
+    "color.border.control.hover": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.border.control.pressed": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.border.structure": {
+      "hex": "#9AA3C5",
+      "oklch": [
+        0.72,
+        0.05,
+        273.81
+      ],
+      "ref": "primitive.chromatic.274.72"
+    },
+    "color.data.series.1": {
+      "hex": "#9F9DA5",
+      "oklch": [
+        0.7,
+        0.0117,
+        301.32
+      ],
+      "ref": "primitive.neutral.70"
+    },
+    "color.data.series.2": {
+      "hex": "#B2B0B6",
+      "oklch": [
+        0.76,
+        0.0102,
+        304.08
+      ],
+      "ref": "primitive.neutral.76"
+    },
+    "color.data.series.3": {
+      "hex": "#C2BFC6",
+      "oklch": [
+        0.81,
+        0.009,
+        306.38
+      ],
+      "ref": "primitive.neutral.81"
+    },
+    "color.data.series.4": {
+      "hex": "#D2D0D5",
+      "oklch": [
+        0.86,
+        0.0077,
+        308.68
+      ],
+      "ref": "primitive.neutral.86"
+    },
+    "color.focus.ring": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.mark.node": {
+      "hex": "#B184FF",
+      "oklch": [
+        0.709587963,
+        0.176901996,
+        298.81
+      ],
+      "ref": "primitive.brand.primary"
+    },
+    "color.mark.ring": {
+      "hex": "#121319",
+      "oklch": [
+        0.19,
+        0.0118,
+        277.88
+      ],
+      "ref": "primitive.neutral.19"
+    },
+    "color.state.error": {
+      "hex": "#EABFB9",
+      "oklch": [
+        0.84,
+        0.05,
+        27
+      ],
+      "ref": "primitive.chromatic.27.84"
+    },
+    "color.state.info": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.state.success": {
+      "hex": "#ADD7B5",
+      "oklch": [
+        0.84,
+        0.065,
+        150
+      ],
+      "ref": "primitive.chromatic.150.84"
+    },
+    "color.state.warning": {
+      "hex": "#DCC8A6",
+      "oklch": [
+        0.84,
+        0.05,
+        80
+      ],
+      "ref": "primitive.chromatic.80.84"
+    },
+    "color.surface.highlight": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.surface.page": {
+      "hex": "#121319",
+      "oklch": [
+        0.19,
+        0.0118,
+        277.88
+      ],
+      "ref": "primitive.neutral.19"
+    },
+    "color.surface.pressed": {
+      "hex": "#0C0D12",
+      "oklch": [
+        0.16,
+        0.0107,
+        276.5
+      ],
+      "ref": "primitive.neutral.16"
+    },
+    "color.surface.raised": {
+      "hex": "#1E1F26",
+      "oklch": [
+        0.24,
+        0.0135,
+        280.18
+      ],
+      "ref": "primitive.neutral.24"
+    },
+    "color.text.disabled": {
+      "hex": "#B5B3B9",
+      "oklch": [
+        0.77,
+        0.0099,
+        304.54
+      ],
+      "ref": "primitive.neutral.77"
+    },
+    "color.text.display": {
+      "hex": "#DFDDE1",
+      "oklch": [
+        0.9,
+        0.0068,
+        310.52
+      ],
+      "ref": "primitive.neutral.90"
+    },
+    "color.text.inverse": {
+      "hex": "#121319",
+      "oklch": [
+        0.19,
+        0.0118,
+        277.88
+      ],
+      "ref": "primitive.neutral.19"
+    },
+    "color.text.placeholder": {
+      "hex": "#D2D0D5",
+      "oklch": [
+        0.86,
+        0.0077,
+        308.68
+      ],
+      "ref": "primitive.neutral.86"
+    },
+    "color.text.primary": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.text.secondary": {
+      "hex": "#D2D0D5",
+      "oklch": [
+        0.86,
+        0.0077,
+        308.68
+      ],
+      "ref": "primitive.neutral.86"
+    }
+  },
+  "light/brand": {
+    "color.action.destructive.pressed": {
+      "hex": "#EABFB9",
+      "oklch": [
+        0.84,
+        0.05,
+        27
+      ],
+      "ref": "primitive.chromatic.27.84"
+    },
+    "color.action.primary": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.action.primary.hover": {
+      "hex": "#DFDDE1",
+      "oklch": [
+        0.9,
+        0.0068,
+        310.52
+      ],
+      "ref": "primitive.neutral.90"
+    },
+    "color.action.primary.pressed": {
+      "hex": "#D2D0D5",
+      "oklch": [
+        0.86,
+        0.0077,
+        308.68
+      ],
+      "ref": "primitive.neutral.86"
+    },
+    "color.border.control": {
+      "hex": "#9F9DA5",
+      "oklch": [
+        0.7,
+        0.0117,
+        301.32
+      ],
+      "ref": "primitive.neutral.70"
+    },
+    "color.border.control.hover": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.border.control.pressed": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.border.structure": {
+      "hex": "#9AA3C5",
+      "oklch": [
+        0.72,
+        0.05,
+        273.81
+      ],
+      "ref": "primitive.chromatic.274.72"
+    },
+    "color.data.series.1": {
+      "hex": "#9F9DA5",
+      "oklch": [
+        0.7,
+        0.0117,
+        301.32
+      ],
+      "ref": "primitive.neutral.70"
+    },
+    "color.data.series.2": {
+      "hex": "#B2B0B6",
+      "oklch": [
+        0.76,
+        0.0102,
+        304.08
+      ],
+      "ref": "primitive.neutral.76"
+    },
+    "color.data.series.3": {
+      "hex": "#C2BFC6",
+      "oklch": [
+        0.81,
+        0.009,
+        306.38
+      ],
+      "ref": "primitive.neutral.81"
+    },
+    "color.data.series.4": {
+      "hex": "#D2D0D5",
+      "oklch": [
+        0.86,
+        0.0077,
+        308.68
+      ],
+      "ref": "primitive.neutral.86"
+    },
+    "color.focus.ring": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.mark.node": {
+      "hex": "#B184FF",
+      "oklch": [
+        0.709587963,
+        0.176901996,
+        298.81
+      ],
+      "ref": "primitive.brand.primary"
+    },
+    "color.mark.ring": {
+      "hex": "#030306",
+      "oklch": [
+        0.1015,
+        0.0087,
+        273.81
+      ],
+      "ref": "primitive.brand.void"
+    },
+    "color.state.error": {
+      "hex": "#EABFB9",
+      "oklch": [
+        0.84,
+        0.05,
+        27
+      ],
+      "ref": "primitive.chromatic.27.84"
+    },
+    "color.state.info": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.state.success": {
+      "hex": "#ADD7B5",
+      "oklch": [
+        0.84,
+        0.065,
+        150
+      ],
+      "ref": "primitive.chromatic.150.84"
+    },
+    "color.state.warning": {
+      "hex": "#DCC8A6",
+      "oklch": [
+        0.84,
+        0.05,
+        80
+      ],
+      "ref": "primitive.chromatic.80.84"
+    },
+    "color.surface.highlight": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.surface.page": {
+      "hex": "#030306",
+      "oklch": [
+        0.1015,
+        0.0087,
+        273.81
+      ],
+      "ref": "primitive.brand.void"
+    },
+    "color.surface.pressed": {
+      "hex": "#0C0D12",
+      "oklch": [
+        0.16,
+        0.0107,
+        276.5
+      ],
+      "ref": "primitive.neutral.16"
+    },
+    "color.surface.raised": {
+      "hex": "#1E1F26",
+      "oklch": [
+        0.24,
+        0.0135,
+        280.18
+      ],
+      "ref": "primitive.neutral.24"
+    },
+    "color.text.disabled": {
+      "hex": "#B5B3B9",
+      "oklch": [
+        0.77,
+        0.0099,
+        304.54
+      ],
+      "ref": "primitive.neutral.77"
+    },
+    "color.text.display": {
+      "hex": "#DFDDE1",
+      "oklch": [
+        0.9,
+        0.0068,
+        310.52
+      ],
+      "ref": "primitive.neutral.90"
+    },
+    "color.text.inverse": {
+      "hex": "#121319",
+      "oklch": [
+        0.19,
+        0.0118,
+        277.88
+      ],
+      "ref": "primitive.neutral.19"
+    },
+    "color.text.placeholder": {
+      "hex": "#D2D0D5",
+      "oklch": [
+        0.86,
+        0.0077,
+        308.68
+      ],
+      "ref": "primitive.neutral.86"
+    },
+    "color.text.primary": {
+      "hex": "#F0EDF1",
+      "oklch": [
+        0.95,
+        0.0055,
+        312.81
+      ],
+      "ref": "primitive.neutral.95"
+    },
+    "color.text.secondary": {
+      "hex": "#D2D0D5",
+      "oklch": [
+        0.86,
+        0.0077,
+        308.68
+      ],
+      "ref": "primitive.neutral.86"
+    }
+  },
+  "light/evidence": {
+    "color.action.destructive.pressed": {
+      "hex": "#773731",
+      "oklch": [
+        0.42,
+        0.09,
+        27
+      ],
+      "ref": "primitive.chromatic.27.42"
+    },
+    "color.action.primary": {
+      "hex": "#15161C",
+      "oklch": [
+        0.2,
+        0.0121,
+        278.34
+      ],
+      "ref": "primitive.neutral.20"
+    },
+    "color.action.primary.hover": {
+      "hex": "#2C2D36",
+      "oklch": [
+        0.3,
+        0.0155,
+        282.93
+      ],
+      "ref": "primitive.neutral.30"
+    },
+    "color.action.primary.pressed": {
+      "hex": "#41414C",
+      "oklch": [
+        0.38,
+        0.0183,
+        286.61
+      ],
+      "ref": "primitive.neutral.38"
+    },
+    "color.border.control": {
+      "hex": "#817F88",
+      "oklch": [
+        0.6,
+        0.0141,
+        296.73
+      ],
+      "ref": "primitive.neutral.60"
+    },
+    "color.border.control.hover": {
+      "hex": "#15161C",
+      "oklch": [
+        0.2,
+        0.0121,
+        278.34
+      ],
+      "ref": "primitive.neutral.20"
+    },
+    "color.border.control.pressed": {
+      "hex": "#15161C",
+      "oklch": [
+        0.2,
+        0.0121,
+        278.34
+      ],
+      "ref": "primitive.neutral.20"
+    },
+    "color.border.structure": {
+      "hex": "#7883B2",
+      "oklch": [
+        0.619587963,
+        0.072021312,
+        273.81
+      ],
+      "ref": "primitive.brand.secondary"
+    },
+    "color.data.series.1": {
+      "hex": "#4A4954",
+      "oklch": [
+        0.41,
+        0.0188,
+        287.99
+      ],
+      "ref": "primitive.neutral.41"
+    },
+    "color.data.series.2": {
+      "hex": "#63626C",
+      "oklch": [
+        0.5,
+        0.0166,
+        292.13
+      ],
+      "ref": "primitive.neutral.50"
+    },
+    "color.data.series.3": {
+      "hex": "#7B7982",
+      "oklch": [
+        0.58,
+        0.0146,
+        295.81
+      ],
+      "ref": "primitive.neutral.58"
+    },
+    "color.data.series.4": {
+      "hex": "#939199",
+      "oklch": [
+        0.66,
+        0.0126,
+        299.48
+      ],
+      "ref": "primitive.neutral.66"
+    },
+    "color.focus.ring": {
+      "hex": "#15161C",
+      "oklch": [
+        0.2,
+        0.0121,
+        278.34
+      ],
+      "ref": "primitive.neutral.20"
+    },
+    "color.mark.node": {
+      "hex": "#B184FF",
+      "oklch": [
+        0.709587963,
+        0.176901996,
+        298.81
+      ],
+      "ref": "primitive.brand.primary"
+    },
+    "color.mark.ring": {
+      "hex": "#15161C",
+      "oklch": [
+        0.2,
+        0.0121,
+        278.34
+      ],
+      "ref": "primitive.neutral.20"
+    },
+    "color.state.error": {
+      "hex": "#8A423B",
+      "oklch": [
+        0.47,
+        0.1,
+        27
+      ],
+      "ref": "primitive.chromatic.27.47"
+    },
+    "color.state.info": {
+      "hex": "#15161C",
+      "oklch": [
+        0.2,
+        0.0121,
+        278.34
+      ],
+      "ref": "primitive.neutral.20"
+    },
+    "color.state.success": {
+      "hex": "#376040",
+      "oklch": [
+        0.45,
+        0.07,
+        150
+      ],
+      "ref": "primitive.chromatic.150.45"
+    },
+    "color.state.warning": {
+      "hex": "#67522D",
+      "oklch": [
+        0.45,
+        0.06,
+        80
+      ],
+      "ref": "primitive.chromatic.80.45"
+    },
+    "color.surface.highlight": {
+      "hex": "#15161C",
+      "oklch": [
+        0.2,
+        0.0121,
+        278.34
+      ],
+      "ref": "primitive.neutral.20"
+    },
+    "color.surface.page": {
+      "hex": "#F3F1F4",
+      "oklch": [
+        0.96,
+        0.0053,
+        313.27
+      ],
+      "ref": "primitive.neutral.96"
+    },
+    "color.surface.pressed": {
+      "hex": "#E9E7EB",
+      "oklch": [
+        0.93,
+        0.006,
+        311.9
+      ],
+      "ref": "primitive.neutral.93"
+    },
+    "color.surface.raised": {
+      "hex": "#FDFBFE",
+      "oklch": [
+        0.99,
+        0.0046,
+        314.65
+      ],
+      "ref": "primitive.neutral.99"
+    },
+    "color.text.disabled": {
+      "hex": "#696772",
+      "oklch": [
+        0.52,
+        0.0161,
+        293.05
+      ],
+      "ref": "primitive.neutral.52"
+    },
+    "color.text.display": {
+      "hex": "#41414C",
+      "oklch": [
+        0.38,
+        0.0183,
+        286.61
+      ],
+      "ref": "primitive.neutral.38"
+    },
+    "color.text.inverse": {
+      "hex": "#FDFBFE",
+      "oklch": [
+        0.99,
+        0.0046,
+        314.65
+      ],
+      "ref": "primitive.neutral.99"
+    },
+    "color.text.placeholder": {
+      "hex": "#63626C",
+      "oklch": [
+        0.5,
+        0.0166,
+        292.13
+      ],
+      "ref": "primitive.neutral.50"
+    },
+    "color.text.primary": {
+      "hex": "#15161C",
+      "oklch": [
+        0.2,
+        0.0121,
+        278.34
+      ],
+      "ref": "primitive.neutral.20"
+    },
+    "color.text.secondary": {
+      "hex": "#41414C",
+      "oklch": [
+        0.38,
+        0.0183,
+        286.61
+      ],
+      "ref": "primitive.neutral.38"
+    }
+  },
+  "light/product": {
+    "color.action.destructive.pressed": {
+      "hex": "#773731",
+      "oklch": [
+        0.42,
+        0.09,
+        27
+      ],
+      "ref": "primitive.chromatic.27.42"
+    },
+    "color.action.primary": {
+      "hex": "#15161C",
+      "oklch": [
+        0.2,
+        0.0121,
+        278.34
+      ],
+      "ref": "primitive.neutral.20"
+    },
+    "color.action.primary.hover": {
+      "hex": "#2C2D36",
+      "oklch": [
+        0.3,
+        0.0155,
+        282.93
+      ],
+      "ref": "primitive.neutral.30"
+    },
+    "color.action.primary.pressed": {
+      "hex": "#41414C",
+      "oklch": [
+        0.38,
+        0.0183,
+        286.61
+      ],
+      "ref": "primitive.neutral.38"
+    },
+    "color.border.control": {
+      "hex": "#817F88",
+      "oklch": [
+        0.6,
+        0.0141,
+        296.73
+      ],
+      "ref": "primitive.neutral.60"
+    },
+    "color.border.control.hover": {
+      "hex": "#15161C",
+      "oklch": [
+        0.2,
+        0.0121,
+        278.34
+      ],
+      "ref": "primitive.neutral.20"
+    },
+    "color.border.control.pressed": {
+      "hex": "#15161C",
+      "oklch": [
+        0.2,
+        0.0121,
+        278.34
+      ],
+      "ref": "primitive.neutral.20"
+    },
+    "color.border.structure": {
+      "hex": "#7883B2",
+      "oklch": [
+        0.619587963,
+        0.072021312,
+        273.81
+      ],
+      "ref": "primitive.brand.secondary"
+    },
+    "color.data.series.1": {
+      "hex": "#4A4954",
+      "oklch": [
+        0.41,
+        0.0188,
+        287.99
+      ],
+      "ref": "primitive.neutral.41"
+    },
+    "color.data.series.2": {
+      "hex": "#63626C",
+      "oklch": [
+        0.5,
+        0.0166,
+        292.13
+      ],
+      "ref": "primitive.neutral.50"
+    },
+    "color.data.series.3": {
+      "hex": "#7B7982",
+      "oklch": [
+        0.58,
+        0.0146,
+        295.81
+      ],
+      "ref": "primitive.neutral.58"
+    },
+    "color.data.series.4": {
+      "hex": "#939199",
+      "oklch": [
+        0.66,
+        0.0126,
+        299.48
+      ],
+      "ref": "primitive.neutral.66"
+    },
+    "color.focus.ring": {
+      "hex": "#15161C",
+      "oklch": [
+        0.2,
+        0.0121,
+        278.34
+      ],
+      "ref": "primitive.neutral.20"
+    },
+    "color.mark.node": {
+      "hex": "#B184FF",
+      "oklch": [
+        0.709587963,
+        0.176901996,
+        298.81
+      ],
+      "ref": "primitive.brand.primary"
+    },
+    "color.mark.ring": {
+      "hex": "#15161C",
+      "oklch": [
+        0.2,
+        0.0121,
+        278.34
+      ],
+      "ref": "primitive.neutral.20"
+    },
+    "color.state.error": {
+      "hex": "#8A423B",
+      "oklch": [
+        0.47,
+        0.1,
+        27
+      ],
+      "ref": "primitive.chromatic.27.47"
+    },
+    "color.state.info": {
+      "hex": "#15161C",
+      "oklch": [
+        0.2,
+        0.0121,
+        278.34
+      ],
+      "ref": "primitive.neutral.20"
+    },
+    "color.state.success": {
+      "hex": "#376040",
+      "oklch": [
+        0.45,
+        0.07,
+        150
+      ],
+      "ref": "primitive.chromatic.150.45"
+    },
+    "color.state.warning": {
+      "hex": "#67522D",
+      "oklch": [
+        0.45,
+        0.06,
+        80
+      ],
+      "ref": "primitive.chromatic.80.45"
+    },
+    "color.surface.highlight": {
+      "hex": "#15161C",
+      "oklch": [
+        0.2,
+        0.0121,
+        278.34
+      ],
+      "ref": "primitive.neutral.20"
+    },
+    "color.surface.page": {
+      "hex": "#F3F1F4",
+      "oklch": [
+        0.96,
+        0.0053,
+        313.27
+      ],
+      "ref": "primitive.neutral.96"
+    },
+    "color.surface.pressed": {
+      "hex": "#E9E7EB",
+      "oklch": [
+        0.93,
+        0.006,
+        311.9
+      ],
+      "ref": "primitive.neutral.93"
+    },
+    "color.surface.raised": {
+      "hex": "#FDFBFE",
+      "oklch": [
+        0.99,
+        0.0046,
+        314.65
+      ],
+      "ref": "primitive.neutral.99"
+    },
+    "color.text.disabled": {
+      "hex": "#696772",
+      "oklch": [
+        0.52,
+        0.0161,
+        293.05
+      ],
+      "ref": "primitive.neutral.52"
+    },
+    "color.text.display": {
+      "hex": "#41414C",
+      "oklch": [
+        0.38,
+        0.0183,
+        286.61
+      ],
+      "ref": "primitive.neutral.38"
+    },
+    "color.text.inverse": {
+      "hex": "#FDFBFE",
+      "oklch": [
+        0.99,
+        0.0046,
+        314.65
+      ],
+      "ref": "primitive.neutral.99"
+    },
+    "color.text.placeholder": {
+      "hex": "#63626C",
+      "oklch": [
+        0.5,
+        0.0166,
+        292.13
+      ],
+      "ref": "primitive.neutral.50"
+    },
+    "color.text.primary": {
+      "hex": "#15161C",
+      "oklch": [
+        0.2,
+        0.0121,
+        278.34
+      ],
+      "ref": "primitive.neutral.20"
+    },
+    "color.text.secondary": {
+      "hex": "#41414C",
+      "oklch": [
+        0.38,
+        0.0183,
+        286.61
+      ],
+      "ref": "primitive.neutral.38"
+    }
+  }
+}
