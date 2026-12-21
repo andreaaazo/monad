@@ -13,6 +13,7 @@ in
   group = config.users.groups.${person.group}.gid;
   key = config.monad.secrets.keyFile;
   keyMap = "${config.console.keyMap}";
+  keys = if config.monad.boot.enable then config.monad.boot.keys else null;
   log = "${config.monad.persistence.root}/installer.log";
   mainDisk = config.monad.disks.main.device;
   name = config.monad.users.name;

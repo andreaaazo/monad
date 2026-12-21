@@ -1,0 +1,404 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck shell=bash # writeShellApplication runs it with bash, with no shebang of its own.
+# shellcheck disable=SC2154 # The MONAD_ variables come from runtimeEnv of seal.nix.
+
+set -o errtrace -o noglob
+shopt -s inherit_errexit
+unset CDPATH
+
+readonly EX_REFUSED=1
+readonly EX_USAGE=64
+readonly EX_DATAERR=65
+readonly EX_SOFTWARE=70
+readonly PROGRAM_NAME=monad-boot-seal
+readonly order=(files commit slot image entry)
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] [--steps] [--esp DIR] [--keys DIR] [--store DIR]
+                       [--bootspec FILE] [STEP...]
+
+Sign what GRUB reads on the ESP, so that at every moment one signed set starts:
+  files    sbctl signs each kernel of kernels/ again from its store path, every
+           other file there that differs comes back from it; GnuPG signs every
+           file but the menu
+  commit   checks the signatures of every file that files signs, then GnuPG
+           signs grub/grub.cfg, last
+  slot     the slot of the lower serial takes the version of --bootspec, the
+           boot.json of the menu's first entry, signed whole with the next serial;
+           a slot that holds it only takes the next serial
+  image    GRUB's image, signed, at EFI/monados and at the removable path, and
+           the dispatcher monados/boot.cfg, when the seal or a key changed
+  entry    the firmware's entry "monadOS" on the ESP's partition, made when
+           missing; only when NixOS may touch the EFI variables
+With no STEP, every step in this order; at its end, every process of GnuPG stops.
+
+Options:
+  -h, --help       Show this help and exit.
+  --steps          Print the order of the steps and exit.
+  --esp DIR        The ESP; default: ${MONAD_ESP}.
+  --keys DIR       The keys; default: ${MONAD_KEYS}.
+  --store DIR      The store kernels/ comes from; default: /nix/store.
+  --bootspec FILE  The boot.json that slot copies.
+
+Exit status: 0 when every step passed, 1 when the ESP holds a file that is not
+from the store or the menu names an unsigned one, 64 for a wrong argument, 65
+when --bootspec lacks a field, 70 when a program it runs fails.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  shift
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "$*" >&2
+  exit "${status}"
+}
+
+esp=${MONAD_ESP}
+keys=${MONAD_KEYS}
+store=/nix/store
+bootspec=
+steps=()
+
+while (($# > 0)); do
+  case ${1} in
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    --steps)
+      printf '%s\n' "${order[@]}"
+      exit 0
+      ;;
+    --esp)
+      (($# >= 2)) || die "${EX_USAGE}" "--esp needs a directory"
+      esp=${2}
+      shift 2
+      ;;
+    --keys)
+      (($# >= 2)) || die "${EX_USAGE}" "--keys needs a directory"
+      keys=${2}
+      shift 2
+      ;;
+    --store)
+      (($# >= 2)) || die "${EX_USAGE}" "--store needs a directory"
+      store=${2}
+      shift 2
+      ;;
+    --bootspec)
+      (($# >= 2)) || die "${EX_USAGE}" "--bootspec needs a file"
+      bootspec=${2}
+      shift 2
+      ;;
+    files | commit | slot | image | entry)
+      steps+=("${1}")
+      shift
+      ;;
+    *)
+      usage >&2
+      die "${EX_USAGE}" "unknown argument: ${1}"
+      ;;
+  esac
+done
+
+readonly esp keys store bootspec
+readonly gnupg=${keys}/gnupg
+work=$(mktemp --directory)
+readonly work
+readonly config=${work}/sbctl.conf
+stop() {
+  gpgconf --homedir "${gnupg}" --kill all >/dev/null 2>&1 || true
+  rm --recursive --force -- "${work}"
+}
+trap stop EXIT
+printf 'keydir: %s\nguid: %s\nfiles_db: %s\nbundles_db: %s\n' \
+  "${keys}/keys" "${keys}/GUID" "${keys}/files.json" "${keys}/bundles.json" >"${config}"
+
+sign_gpg() {
+  local -r file=${1}
+  gpg --homedir "${gnupg}" --batch --yes --detach-sign --digest-algo SHA512 \
+    --output "${file}.sig.new" -- "${file}" \
+    || die "${EX_SOFTWARE}" "GnuPG could not sign ${file}"
+  sync -- "${file}.sig.new"
+  mv --force -- "${file}.sig.new" "${file}.sig"
+}
+
+signed_gpg() {
+  [[ -f ${1}.sig ]] \
+    && gpg --homedir "${gnupg}" --batch --verify -- "${1}.sig" "${1}" >/dev/null 2>&1
+}
+
+signed_pe() {
+  sbverify --cert "${keys}/keys/db/db.pem" "${1}" >/dev/null 2>&1
+}
+
+replace() {
+  local -r file=${1}
+  sync -- "${file}.new"
+  mv --force -- "${file}.new" "${file}"
+}
+
+from_store() {
+  local -r file=${1}
+  local -r name=${file##*/}
+  local -r list=${work}/found
+  local -a found
+  local base source
+  find "${store}" -mindepth 1 -maxdepth 1 -name "${name%%-*}-*" >"${list}" \
+    || die "${EX_SOFTWARE}" "find could not search ${store}"
+  mapfile -t found <"${list}"
+  ((${#found[@]} == 1)) || die "${EX_REFUSED}" "${file} comes from no single store path"
+  base=${found[0]##*/}
+  [[ ${name} == "${base}-"* ]] || die "${EX_REFUSED}" "${file} is not named after ${found[0]}"
+  source=${found[0]}/${name#"${base}-"}
+  [[ -f ${source} ]] || die "${EX_REFUSED}" "the store holds no ${source} for ${file}"
+  printf '%s' "${source}"
+}
+
+restore() {
+  local -r file=${1}
+  local source differs=0
+  source=$(from_store "${file}") || exit
+  if [[ ${file} == *-bzImage ]]; then
+    sbctl --config "${config}" sign --output "${file}.new" "${source}" >/dev/null \
+      || die "${EX_SOFTWARE}" "sbctl could not sign ${source} into ${file}"
+  else
+    cmp --silent -- "${source}" "${file}" || differs=$?
+    case ${differs} in
+      0) return 0 ;;
+      1) cp -- "${source}" "${file}.new" ;;
+      *) die "${EX_SOFTWARE}" "cmp could not compare ${file} with ${source}" ;;
+    esac
+  fi
+  replace "${file}"
+}
+
+signed_files() {
+  find "${esp}" -type f ! -path "${esp}/EFI/*" ! -path "${esp}/monados/*" \
+    ! -path "${esp}/grub/grub.cfg" ! -name '*.sig' ! -name '*.new' ! -name '*.tmp' \
+    -print0 >"${1}" || die "${EX_SOFTWARE}" "find could not list ${esp}"
+}
+
+step_files() {
+  local -r list=${work}/files
+  local file
+  signed_files "${list}"
+  while IFS= read -r -d '' file; do
+    if [[ ${file} == "${esp}/kernels/"* ]]; then
+      restore "${file}"
+    fi
+    signed_gpg "${file}" || sign_gpg "${file}"
+  done <"${list}"
+  sync --file-system -- "${esp}"
+}
+
+step_commit() {
+  local -r menu=${esp}/grub/grub.cfg list=${work}/signed
+  local file
+  [[ -f ${menu} ]] || die "${EX_REFUSED}" "no menu to commit: ${menu}"
+  signed_files "${list}"
+  while IFS= read -r -d '' file; do
+    signed_gpg "${file}" || die "${EX_REFUSED}" "GnuPG has not signed ${file}"
+    if [[ ${file} == "${esp}/kernels/"*-bzImage ]]; then
+      signed_pe "${file}" || die "${EX_REFUSED}" "sbctl has not signed ${file}"
+    fi
+  done <"${list}"
+  sign_gpg "${menu}"
+  sync --file-system -- "${esp}"
+}
+
+bootspec_field() {
+  jq --exit-status --raw-output ".\"org.nixos.bootspec.v1\".${1}" "${bootspec}" \
+    || die "${EX_DATAERR}" "${bootspec} holds no ${1}"
+}
+
+slot_holds() {
+  local -r folder=${esp}/monados/${1} toplevel=${2}
+  local held
+  signed_gpg "${folder}/grub.cfg" && signed_pe "${folder}/kernel" || return 1
+  held=$(grub-editenv "${folder}/parameters" list) || return 1
+  [[ ${held} == *"toplevel=${toplevel}"* ]]
+}
+
+slot_serial() {
+  local -r folder=${esp}/monados/${1} pattern=$'(^|\n)serial=([0-9]+)(\n|$)'
+  local held
+  if ! signed_gpg "${folder}/grub.cfg" || ! signed_gpg "${folder}/parameters"; then
+    printf '0'
+    return 0
+  fi
+  held=$(grub-editenv "${folder}/parameters" list) || held=
+  if [[ ${held} =~ ${pattern} ]]; then
+    printf '%s' "${BASH_REMATCH[2]}"
+  else
+    printf '0'
+  fi
+}
+
+next_serial() {
+  local serial_a serial_b
+  serial_a=$(slot_serial a)
+  serial_b=$(slot_serial b)
+  printf '%s' "$(((serial_a > serial_b ? serial_a : serial_b) + 1))"
+}
+
+renewed_slot() {
+  local slot serial_a serial_b
+  for slot in a b; do
+    if [[ ! -f ${esp}/monados/${slot}/grub.cfg.sig ]]; then
+      printf '%s' "${slot}"
+      return 0
+    fi
+  done
+  serial_a=$(slot_serial a)
+  serial_b=$(slot_serial b)
+  if ((serial_a <= serial_b)); then
+    printf 'a'
+  else
+    printf 'b'
+  fi
+}
+
+put_first() {
+  local -r slot=${1} folder=${esp}/monados/${1}
+  local other mine theirs serial
+  other=a
+  if [[ ${slot} == a ]]; then
+    other=b
+  fi
+  mine=$(slot_serial "${slot}")
+  theirs=$(slot_serial "${other}")
+  ((mine > theirs)) && return 0
+  serial=$(next_serial)
+  rm --force -- "${folder}/parameters.new" "${folder}/parameters.new.sig"
+  cp -- "${folder}/parameters" "${folder}/parameters.new"
+  grub-editenv "${folder}/parameters.new" set "serial=${serial}"
+  sign_gpg "${folder}/parameters.new"
+  replace "${folder}/parameters"
+  mv --force -- "${folder}/parameters.new.sig" "${folder}/parameters.sig"
+  sync --file-system -- "${esp}"
+}
+
+step_slot() {
+  local toplevel kernel initrd init options slot serial folder file
+  [[ -n ${bootspec} ]] || die "${EX_USAGE}" "slot needs --bootspec"
+  toplevel=$(bootspec_field toplevel) || exit
+  kernel=$(bootspec_field kernel) || exit
+  initrd=$(bootspec_field initrd) || exit
+  init=$(bootspec_field init) || exit
+  options=$(bootspec_field 'kernelParams | join(" ")') || exit
+  for slot in a b; do
+    if slot_holds "${slot}" "${toplevel}"; then
+      put_first "${slot}"
+      return 0
+    fi
+  done
+  slot=$(renewed_slot)
+  serial=$(next_serial)
+  folder=${esp}/monados/${slot}
+  rm --force -- "${folder}/grub.cfg.sig"
+  sync --file-system -- "${esp}"
+  rm --recursive --force -- "${folder}"
+  mkdir --parents -- "${folder}"
+  sbctl --config "${config}" sign --output "${folder}/kernel" "${kernel}" >/dev/null \
+    || die "${EX_SOFTWARE}" "sbctl could not sign ${kernel} into ${folder}"
+  cp -- "${initrd}" "${folder}/initrd"
+  grub-editenv "${folder}/parameters" create
+  grub-editenv "${folder}/parameters" set "parameters=init=${init} ${options}" \
+    "serial=${serial}" "timeout=${MONAD_TIMEOUT}" "toplevel=${toplevel}"
+  cp -- "${MONAD_GRUB_FILES}/slot.cfg" "${folder}/grub.cfg"
+  for file in kernel initrd parameters; do
+    sign_gpg "${folder}/${file}"
+  done
+  sync --file-system -- "${esp}"
+  sign_gpg "${folder}/grub.cfg"
+  sync --file-system -- "${esp}"
+}
+
+step_image() {
+  local -r stamp=${esp}/EFI/monados/inputs image=${work}/grubx64.efi
+  local self keys_hash inputs
+  self=$(readlink --canonicalize-existing -- "${0}")
+  keys_hash=$(sha256sum -- "${keys}/grub.pub" "${keys}/keys/db/db.pem")
+  inputs="${self}"$'\n'"${keys_hash}"
+  if [[ -f ${stamp} && -f ${esp}/EFI/monados/grubx64.efi && -f ${esp}/EFI/BOOT/BOOTX64.EFI ]] \
+    && [[ $(<"${stamp}") == "${inputs}" ]] && signed_gpg "${esp}/monados/boot.cfg"; then
+    return 0
+  fi
+  mkdir --parents -- "${esp}/monados" "${esp}/EFI/monados" "${esp}/EFI/BOOT"
+  cp -- "${MONAD_GRUB_FILES}/boot.cfg" "${esp}/monados/boot.cfg.new"
+  sign_gpg "${esp}/monados/boot.cfg.new"
+  replace "${esp}/monados/boot.cfg"
+  mv --force -- "${esp}/monados/boot.cfg.new.sig" "${esp}/monados/boot.cfg.sig"
+  sync --file-system -- "${esp}"
+  # shellcheck disable=SC2086 # MONAD_GRUB_MODULES is a list of module names, split on purpose.
+  grub-mkimage --format=x86_64-efi --output="${image}" --prefix=/grub \
+    --config="${MONAD_GRUB_FILES}/early.cfg" --pubkey="${keys}/grub.pub" \
+    --disable-shim-lock ${MONAD_GRUB_MODULES} \
+    || die "${EX_SOFTWARE}" "grub-mkimage could not build GRUB's image"
+  sbctl --config "${config}" sign --output "${esp}/EFI/monados/grubx64.efi.new" "${image}" >/dev/null \
+    || die "${EX_SOFTWARE}" "sbctl could not sign GRUB's image"
+  replace "${esp}/EFI/monados/grubx64.efi"
+  sync --file-system -- "${esp}"
+  cp -- "${esp}/EFI/monados/grubx64.efi" "${esp}/EFI/BOOT/BOOTX64.EFI.new"
+  replace "${esp}/EFI/BOOT/BOOTX64.EFI"
+  printf '%s' "${inputs}" >"${stamp}.new"
+  replace "${stamp}"
+  sync --file-system -- "${esp}"
+}
+
+step_entry() {
+  local source disk part partuuid entries ours line held=false
+  source=$(findmnt --noheadings --output SOURCE --target "${esp}") \
+    || die "${EX_SOFTWARE}" "no file system is mounted at ${esp}"
+  disk=$(lsblk --noheadings --nodeps --output PKNAME -- "${source}") \
+    || die "${EX_SOFTWARE}" "lsblk finds no disk under ${source}"
+  part=$(lsblk --noheadings --nodeps --output PARTN -- "${source}") \
+    || die "${EX_SOFTWARE}" "lsblk finds no partition number for ${source}"
+  partuuid=$(lsblk --noheadings --nodeps --output PARTUUID -- "${source}") \
+    || die "${EX_SOFTWARE}" "lsblk finds no PARTUUID for ${source}"
+  partuuid=${partuuid// /}
+  [[ -n ${partuuid} ]] || die "${EX_REFUSED}" "${source} has no PARTUUID: the ESP needs GPT"
+  entries=$(efibootmgr) || die "${EX_SOFTWARE}" "efibootmgr cannot read the firmware's entries"
+  ours=$(grep --extended-regexp '^Boot[0-9A-F]{4}[* ] monadOS([[:space:]]|$)' <<<"${entries}") \
+    || (($? == 1)) || die "${EX_SOFTWARE}" "grep could not read the firmware's entries"
+  while IFS= read -r line; do
+    [[ -n ${line} ]] || continue
+    if [[ ${line,,} == *"${partuuid,,}"* ]]; then
+      held=true
+    else
+      efibootmgr --bootnum "${line:4:4}" --delete-bootnum >/dev/null \
+        || die "${EX_SOFTWARE}" "efibootmgr could not delete Boot${line:4:4}"
+    fi
+  done <<<"${ours}"
+  [[ ${held} == true ]] && return 0
+  efibootmgr --create --disk "/dev/${disk// /}" --part "${part// /}" --label monadOS \
+    --loader '\EFI\monados\grubx64.efi' >/dev/null \
+    || die "${EX_SOFTWARE}" "efibootmgr could not make the entry monadOS on /dev/${disk}"
+}
+
+if ((${#steps[@]} == 0)); then
+  steps=(files commit slot image)
+  if [[ ${MONAD_ENTRY} == true ]]; then
+    steps+=(entry)
+  fi
+fi
+
+for step in "${steps[@]}"; do
+  printf '%s: %s\n' "${PROGRAM_NAME}" "${step}" >&2
+  "step_${step}"
+done

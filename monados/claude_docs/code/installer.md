@@ -41,8 +41,7 @@ It erases disks, so it is a critical part (`claude_docs/overview.md`).
 - Rejected too: a copy of each host, since a new host would not install; `image.repart`,
   which does not build on Ubuntu; `zstd`, too large for 2 GiB.
 - `task iso:build` builds it and prints its path. It reads the flake through
-  `git+file://`, because the ISO holds the whole repo: a file Git does not track is not
-  in it.
+  `git+file://`, because the ISO holds the whole repo: an untracked file is left out.
 - A file of a GitHub release must be under 2 GiB, hence `xz` with a dictionary of the
   whole block and the x86 filter, and only some firmware.
 - `reference.nix` is a workstation with the three makers of graphics cards, both makers of
@@ -148,8 +147,8 @@ What it does, in order (`internal/installation/installation.go`):
 8. It asks for the password twice; only its hash is written, in `passwords/<name>` under
    `/persist`.
 9. It runs the script of disko, which asks for the passphrase of each disk and shows its
-   recovery key; checks that `/persist` is mounted, writes the password and the key, runs
-   `nixos-install --system`.
+   recovery key; checks that `/persist` is mounted, writes the password, the key and the
+   boot's keys, runs `nixos-install --system`.
 10. It copies the repo to `monad.nix.repository`, gives it to the person, keeps the log,
     and prints how to tie the copy to GitHub: `git fetch`, then `git reset` to
     `monad.revision`, a commit that must be on GitHub.
@@ -162,7 +161,7 @@ What it does, in order (`internal/installation/installation.go`):
   user decided): the home stays clean, and `@persist` is `noexec`, so the scripts of the
   repo would not run there.
 - Stopped halfway, the same command starts again: `/root/monad` and `host.nix` are kept,
-  and the script of disko first closes what the attempt before left open.
+  and the script of disko first closes what the last attempt left open.
 - The log is `/var/log/installer.log` on the ISO, readable by `root` only; it holds
   neither the password nor what the script of disko prints, the recovery keys.
 - A finished installation copies it to `/persist/installer.log` on the machine, at 0o600,
@@ -190,7 +189,7 @@ How it reads the machine:
 - The type of a disk, from `lsblk`: transport `nvme` is `nvme`, another rotating one is
   `hdd`, the rest is `ssd`. The stick of the ISO, mounted at `/iso`, is not listed.
 - The battery: a `Battery` in `/sys/class/power_supply` whose `scope` is not `Device`, as
-  the one of a mouse is.
+  a mouse's is.
 - Always `/dev/disk/by-id/…`, the link to the whole disk: first `nvme-eui.…`,
   `nvme-uuid.…` or `wwn-…`, which tell no serial, since `host.nix` is public; never
   `nvme-nvme.…`, built from the serial (pinned source, `drivers/nvme/host/sysfs.c`).
@@ -199,7 +198,7 @@ How it reads the machine:
 
 The installer is optional, as in NixOS: without it, write `host.nix`, run nixos-facter
 through the filter (`claude_docs/code/hosts.md`), load the layout of the keyboard and
-write the hash of the password and the key by hand.
+write the hash of the password, the key and the boot's keys by hand.
 
 ## Open points
 

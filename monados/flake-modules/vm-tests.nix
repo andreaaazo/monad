@@ -24,6 +24,7 @@
         );
 
         test-slice = pkgs.linkFarm "test-slice" {
+          boot = slice ../modules/boot/vm-test/machines.nix;
           disks = slice ../modules/disks/vm-test/machines.nix;
           persistence = slice ../modules/persistence/vm-test/machines.nix;
           power = slice ../modules/power/vm-test/machines.nix;

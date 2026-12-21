@@ -41,6 +41,7 @@ type plan struct {
 	Format      string   `json:"format"`
 	Key         string   `json:"key"`
 	KeyMap      string   `json:"keyMap"`
+	Keys        *string  `json:"keys"`
 	Log         string   `json:"log"`
 	MainDisk    string   `json:"mainDisk"`
 	Name        string   `json:"name"`

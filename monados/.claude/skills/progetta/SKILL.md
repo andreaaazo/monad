@@ -43,6 +43,12 @@ own systems for years. Hold yourself to this:
 - Evidence before opinion. Every option names its source: the file and line of its
   declaration, or of its documentation, at the version the project pins. Each claim says
   how sure it is: verified, reproduced in a scratch copy, or inferred.
+- A command the design will run is run once, with its flags, in a scratch copy, as the
+  code will run it; one that needs real firmware or hardware is marked not verified.
+- A step the design adds after a program that rewrites files names what that program
+  removes or replaces before the step runs, and what starts when the step stops halfway.
+- A file the design writes for a program to read is tried in that program, as the design
+  writes it, to the end of the path it serves: a menu until its entry starts.
 - A new design of the same subject keeps each fact, check and test of the one before, or
   its Choices say what it drops and why.
 - Current, never from memory (principle 15). Read the sources of today in this run, as
