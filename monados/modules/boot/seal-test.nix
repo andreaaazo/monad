@@ -5,13 +5,39 @@
 { lib, pkgs }:
 let
   seal =
-    timeout:
-    import ./seal.nix {
-      entry = false;
-      esp = "/boot";
-      keys = "/persist/keys/sbctl";
-      inherit lib pkgs timeout;
-    };
+    settings:
+    import ./seal.nix (
+      {
+        entry = false;
+        esp = "/boot";
+        keys = "/persist/keys/sbctl";
+        inherit lib pkgs;
+      }
+      // settings
+    );
+
+  partitionWithoutUdev = pkgs.symlinkJoin {
+    name = "partition-without-udev";
+    paths = [
+      (pkgs.writeShellScriptBin "findmnt" ''[[ "$*" == *" --target /boot" ]] && echo /dev/vdb2'')
+      (pkgs.writeShellScriptBin "lsblk" ''
+        case "$*" in
+          *" --output PKNAME -- /dev/vdb2") echo "$PKNAME" ;;
+          "--properties-by blkid "*" --output PARTN -- /dev/vdb2") echo "$PARTN" ;;
+          "--properties-by blkid "*" --output PARTUUID -- /dev/vdb2") echo "$PARTUUID" ;;
+          *) echo ;;
+        esac
+      '')
+    ];
+  };
+
+  firmware = pkgs.writeShellScriptBin "efibootmgr" ''
+    if (($# == 0)); then
+      echo "$ENTRIES"
+    else
+      echo "$*" >>"$CALLS"
+    fi
+  '';
 in
 pkgs.runCommand "test-seal"
   {
@@ -28,9 +54,19 @@ pkgs.runCommand "test-seal"
   ''
     set -o errexit -o nounset -o pipefail
     export HOME=$TMPDIR
-    first_seal=${seal 7}/bin/monad-boot-seal
-    other_seal=${seal 8}/bin/monad-boot-seal
-    null_seal=${seal null}/bin/monad-boot-seal
+    first_seal=${seal { timeout = 7; }}/bin/monad-boot-seal
+    other_seal=${seal { timeout = 8; }}/bin/monad-boot-seal
+    null_seal=${seal { timeout = null; }}/bin/monad-boot-seal
+    entry_seal=${
+      seal {
+        entry = true;
+        timeout = 2;
+        pkgs = pkgs // {
+          efibootmgr = firmware;
+          util-linux = partitionWithoutUdev;
+        };
+      }
+    }/bin/monad-boot-seal
     keys=$TMPDIR/keys
     store=$TMPDIR/store
     mkdir --mode=0700 --parents "$keys/gnupg" "$store"
@@ -315,6 +351,35 @@ pkgs.runCommand "test-seal"
     for flag in --esp --keys --store --bootspec; do
       exits 64 "$flag"
     done
+
+    export CALLS=$TMPDIR/calls ENTRIES PKNAME PARTN PARTUUID
+    entry() {
+      local -r case=$1 wanted=$2 message=$3 calls=$4
+      local status=0
+      : >"$CALLS"
+      "$entry_seal" entry 2>"$TMPDIR/seal.log" || status=$?
+      if ((status != wanted)) || [[ $(<"$CALLS") != "$calls" ]] ||
+        ! grep --quiet --fixed-strings -- "$message" "$TMPDIR/seal.log"; then
+        cat "$TMPDIR/seal.log" "$CALLS" >&2
+        echo "$case: exited $status, not $wanted with \"$message\" and the calls \"$calls\"" >&2
+        exit 1
+      fi
+    }
+    windows=$'Boot0000* Windows Boot Manager\tHD(2,GPT,aaaa-02,0x800,0x32000)/bootmgfw.efi'
+    stale=$'Boot000A* monadOS\tHD(2,GPT,bbbb-02,0x800,0x32000)/grubx64.efi'
+    ours=$'Boot0004* monadOS\tHD(2,GPT,cccc-02,0x800,0x32000)/grubx64.efi'
+    delete="--bootnum 000A --delete-bootnum"
+    create="--create --disk /dev/vdb --part 2 --label monadOS --loader \EFI\monados\grubx64.efi"
+    PKNAME=vdb PARTN=2 PARTUUID=cccc-02
+    ENTRIES=$windows
+    entry "a firmware with no entry of ours" 0 "monad-boot-seal: entry" "$create"
+    ENTRIES=$windows$'\n'$stale
+    entry "an entry of another partition" 0 "monad-boot-seal: entry" "$delete"$'\n'"$create"
+    PARTUUID="" entry "an ESP with no PARTUUID" 1 "/dev/vdb2 has no PARTUUID" ""
+    PKNAME="" entry "an ESP under no disk" 70 "lsblk finds no disk under /dev/vdb2" ""
+    PARTN="" entry "an ESP with no partition number" 70 "lsblk finds no partition number for /dev/vdb2" ""
+    ENTRIES=$windows$'\n'$ours$'\n'$stale
+    entry "an entry of the ESP before another" 0 "monad-boot-seal: entry" "$delete"
 
     nulled=$TMPDIR/nulled/esp
     mkdir --parents "$nulled"

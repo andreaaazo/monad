@@ -6,6 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The skills
 
+- Budget: 1600 words (the user decided, 2026-12-22)
+
 What holds for every skill (ADR 0001); each `SKILL.md` says its role, its steps and its
 subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
 
@@ -105,15 +107,24 @@ subjects collide between kinds of report. The skill names it and never starts it
 | --- | --- | --- | --- | --- |
 | `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify ran in the checkout, where the untracked `armorer/` failed `reuse lint`; it now runs in a clean worktree of the commit |
 | all the skills, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words; docs and reports now hold the budgets of "Limits" of `claude_docs/README.md` |
+| `/revisiona` | 0 | 2 | 0 | 2026-12-21: `os.Mkdir` of a folder the format fills (#155); `entry` on udev's database inside `nixos-install` (#161); two evaluation cases to seed |
 | every other skill | 0 | 0 | 0 | none |
 
 ## Open points
 
 - `/revisiona eval` has no case yet: `claude_docs/evals/README.md` says how to seed one.
-  Its cases, by the user's yes (2026-12-19, 2026-12-20), seed: a mark "(the user decided)"
-  the user never gave; a check that compares only a part of what it guards, as
-  `.github/release.yml` read by its labels alone; a new field of every host with no rule
-  for later VM fixtures; a revision that silently drops a check of the one before.
+  Its cases, by the user's yes (2026-12-19 to 2026-12-22), seed:
+  - a mark "(the user decided)" the user never gave;
+  - a check that compares only a part of what it guards, as `.github/release.yml` read by
+    its labels alone;
+  - a new field of every host with no rule for later VM fixtures;
+  - a revision that silently drops a check of the one before;
+  - a step that reads what udev's database holds, run where that database is missing, as
+    the chroot of `nixos-install`, and tested only where it is there;
+  - a step that makes a folder with `os.Mkdir` where an earlier step already writes,
+    tested through a stand-in of that step that writes nothing;
+  - a fix whose report says that no test before the merge can show it, where the program
+    takes a stand-in that does.
 - On 2026-12-18 a session sent to fix the red CI of #79 named `/sre-indaga` but ended at
   `/implementa`, without `/revisiona` and `/consegna`. A sharper line of "The skills" of
   `CLAUDE.md` was proposed, and the user kept the current one: propose it again only when
