@@ -91,6 +91,8 @@ origin, at the version the project pins. Read it before the first source.
   settles it, ask the user with `AskUserQuestion` as soon as you know it, at the latest
   at the end of Phase 2: at most three questions, each with your recommendation. Wait
   for the answers before Phase 3.
+- Each option asked of the user names, read at its source, its cost on each weighted
+  characteristic and what it rules out later.
 
 ## Phase 2: inventory
 
@@ -156,6 +158,8 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
   `Plan` now, as Phase 3 says, before you compare.
 - Walk `checklist.md` over the design, section by section, and change what it would
   find.
+- A moved or renamed option names every reader of its old path, found by a search of the
+  code, in the files of its increment.
 - When the project has several deployments, split what each one chooses in its data
   from what stays fixed in the code (principle 12).
 - At the full level, compare with the design of the `Plan` subagent: each option it

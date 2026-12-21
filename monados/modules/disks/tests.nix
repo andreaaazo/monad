@@ -54,6 +54,13 @@ let
       host = workstation { inherit hibernation; };
     }).config.monad.disks.reservedSize;
 
+  mounts =
+    host:
+    lib.mapAttrs (_: fileSystem: lib.remove "x-initrd.mount" fileSystem.options) (
+      lib.filterAttrs (_: fileSystem: fileSystem.fsType == "btrfs")
+        (machine { inherit host; }).config.fileSystems
+    );
+
   inherit ((machine { }).config.boot.initrd.systemd.services) reset-root;
 in
 {
@@ -134,6 +141,16 @@ in
     };
   };
 
+  testEmptiesTheRootSubvolume = {
+    expr = lib.hasInfix "root=$top/@root\n" reset-root.script;
+    expected = true;
+  };
+
+  testMountsTheHomeInTheInitrd = {
+    expr = (machine { }).config.fileSystems."/persist/home".neededForBoot;
+    expected = true;
+  };
+
   testEmptiesTheRootOncePerBoot = {
     expr = reset-root.serviceConfig.RemainAfterExit;
     expected = true;
@@ -152,6 +169,127 @@ in
       lib.filterAttrs (_: fileSystem: fileSystem.fsType == "tmpfs")
         (machine { }).config.fileSystems;
     expected = { };
+  };
+
+  testMountsTheSubvolumesOfTheSystemWithTheirOptions = {
+    expr =
+      map
+        (
+          hibernation:
+          mounts (workstation {
+            inherit hibernation;
+          })
+        )
+        [
+          false
+          true
+        ];
+    expected =
+      let
+        subvolumes = {
+          "/" = [
+            "noatime"
+            "compress=zstd:1"
+            "nosuid"
+            "nodev"
+            "subvol=@root"
+          ];
+          "/nix" = [
+            "noatime"
+            "compress=zstd:1"
+            "nosuid"
+            "nodev"
+            "subvol=@nix"
+          ];
+          "/persist" = [
+            "noatime"
+            "compress=zstd:1"
+            "nosuid"
+            "nodev"
+            "noexec"
+            "subvol=@persist"
+          ];
+          "/persist/home" = [
+            "noatime"
+            "compress=zstd:1"
+            "nosuid"
+            "nodev"
+            "subvol=@home"
+          ];
+          "/persist/monad" = [
+            "noatime"
+            "compress=zstd:1"
+            "nosuid"
+            "nodev"
+            "subvol=@monad"
+          ];
+          "/persist/cache" = [
+            "noatime"
+            "compress=zstd:1"
+            "subvol=@cache"
+          ];
+          "/.snapshots" = [
+            "noatime"
+            "compress=zstd:1"
+            "nosuid"
+            "nodev"
+            "noexec"
+            "subvol=@snapshots"
+          ];
+        };
+      in
+      [
+        subvolumes
+        (
+          subvolumes
+          // {
+            "/.swap" = [
+              "noatime"
+              "compress=zstd:1"
+              "nosuid"
+              "nodev"
+              "noexec"
+              "subvol=@swap"
+            ];
+          }
+        )
+      ];
+  };
+
+  testMountsTheDataSubvolumesWithTheirOptions = {
+    expr = lib.getAttrs [ "/persist/models" "/persist/vms" "/persist/bulk/data" ] (
+      mounts (disks {
+        main.holds = [
+          "ai"
+          "vms"
+        ];
+        inherit bulk;
+      })
+    );
+    expected = {
+      "/persist/models" = [
+        "noatime"
+        "compress=zstd:1"
+        "nosuid"
+        "nodev"
+        "subvol=@models"
+      ];
+      "/persist/vms" = [
+        "noatime"
+        "compress=zstd:1"
+        "nosuid"
+        "nodev"
+        "subvol=@vms"
+      ];
+      "/persist/bulk/data" = [
+        "noatime"
+        "autodefrag"
+        "nosuid"
+        "nodev"
+        "nofail"
+        "subvol=@data"
+      ];
+    };
   };
 
   testLetsTheScriptsOfTheRepositoryRun = {

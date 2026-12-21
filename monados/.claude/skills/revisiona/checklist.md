@@ -80,6 +80,8 @@ new section takes its row here.
   it by the means the doc of its path names.
 - A deprecated or renamed option, interface or dependency: the warnings of the build and
   of the tools stay empty (principle 15).
+- A file, unit or path that upstream ships is verified in the output of the pinned
+  package: its build may move it or leave it out.
 - Code that re-derives what a dependency computes, such as the order or the defaults it
   applies, reads every input that dependency reads, or its doc names those it leaves out.
 - A claim that nothing does something (creates a folder, sets a mode, retries) is read in

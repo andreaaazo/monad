@@ -37,6 +37,7 @@ How this folder is made and kept; finding a doc is in `CLAUDE.md`.
 - In words (the user decided, 2026-12-19): a doc of a path or a topic holds 800; an ADR
   600; a report 800 without its "Independent critique", a design or a plan 1200; the
   rest is in "Writing" of `CLAUDE.md`.
+- Words are counted with `wc -w`, the critique left out for a report.
 - Past a budget, cut, the proof and the story first; a file already past it must not
   grow. A budget the user raised is written under the title of its file:
   `- Budget: <words> words (the user decided, <date>)`.

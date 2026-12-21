@@ -16,11 +16,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `layout.nix` | `disko.devices`, and the assertions on the RAM and that the persistence slice is on |
 | `report.nix` | what the slice reads from the facter report: `aes` and `memoryBytes`. A value, not a module |
 | `keys.nix` | where the key of the bulk disk is kept on the system. A value, not a module |
+| `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec`. A value, not a module |
 | `home.nix` | `@home` mounted in the initrd |
 | `crypttab.nix` | the line of the bulk disk in `/etc/crypttab` |
 | `initrd.nix` | the Adiantum modules the initrd loads on demand, without AES |
 | `root.nix` | `/` emptied at every boot |
-| `tests.nix` | the unit tests: types, assertions, the order of `reset-root`, LUKS and btrfs by disk, the swap, the bulk disk |
+| `tests.nix` | the unit tests: types, assertions, `reset-root`, `@home` in the initrd, LUKS and btrfs by disk, the mount options, the swap, the bulk disk |
 | `vm-test/` | a disk formatted by the script of the layout, encrypted, with two reboots: `/` emptied, `@previous` kept for one boot, `/persist` kept |
 
 ## How it works
@@ -34,6 +35,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The layout mounts under `monad.persistence.root`, which the persistence slice owns:
   `@persist` there, `@home` and `@cache` below it. `@monad` is mounted at
   `monad.nix.repository`, which the Nix slice owns.
+- `system.nix` lists the system's subvolumes once, for `layout.nix`; `root.nix` and
+  `home.nix` take their mount point there and find it in `config.fileSystems`, not in
+  `disko.devices`, so another layout can carry them (the server's,
+  `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`).
 - `home.nix` sets `neededForBoot` on `@home`: impermanence creates the directories of a
   home in the initrd, and without `@home` there systemd creates their sources on it as
   `root:root 0755`, readable by every account (trial).
@@ -67,8 +72,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   | `vms` | `@vms` | never | no |
 
 - Work, code and documents, is always on the main disk, in `@home` at `/persist/home`.
-  The system subvolumes (`@root`, `@nix`, `@persist`, `@home`, `@monad`, `@cache`,
-  `@snapshots`, `@swap`) are compressed with `zstd:1` (benchmark).
+  The subvolumes of `system.nix` and `@swap` are compressed with `zstd:1` (benchmark).
 - `compress=` is a mount option of the whole file system, so a kind not to compress
   there gets `btrfs property set … compression none` in the `postCreateHook`
   (`properties`), and `@vms` gets `chattr +C`.
@@ -204,4 +208,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   battery.
 - The programs that use `@models` and `@vms` (`OLLAMA_MODELS`, `HF_HOME`, the pool of
   libvirt) are pointed there by the slice that installs them, not by disko.
+- Increment A of the server's design guards `crypttab.nix`, which reads `bulk`, and the
+  assertions of `layout.nix` on `hibernation`, with the layout their tests need (the user
+  decided).
 - Later phases: TPM.

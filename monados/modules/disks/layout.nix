@@ -36,6 +36,8 @@ let
 
   keys = import ./keys.nix { inherit persist; };
 
+  system = import ./system.nix { inherit persist repository; };
+
   installKey = "/tmp/bulk.key";
 
   hardened = [
@@ -207,44 +209,22 @@ in
                       "monad"
                     ];
                     postCreateHook = properties main true;
-                    subvolumes = {
-                      "@root" = {
-                        mountpoint = "/";
-                        mountOptions = btrfs main true ++ hardened;
+                    subvolumes =
+                      lib.mapAttrs (_: subvolume: {
+                        inherit (subvolume) mountpoint;
+                        mountOptions =
+                          btrfs main true
+                          ++ lib.optionals subvolume.hardened hardened
+                          ++ lib.optional subvolume.noexec "noexec";
+                      }) system
+                      // dataSubvolumes main persist true [ ]
+                      // lib.optionalAttrs hibernation {
+                        "@swap" = {
+                          mountpoint = "/.swap";
+                          mountOptions = btrfs main true ++ hardened ++ [ "noexec" ];
+                          swap.swapfile.size = "${toString swapSize}M";
+                        };
                       };
-                      "@nix" = {
-                        mountpoint = "/nix";
-                        mountOptions = btrfs main true ++ hardened;
-                      };
-                      "@persist" = {
-                        mountpoint = persist;
-                        mountOptions = btrfs main true ++ hardened ++ [ "noexec" ];
-                      };
-                      "@home" = {
-                        mountpoint = "${persist}/home";
-                        mountOptions = btrfs main true ++ hardened;
-                      };
-                      "@monad" = {
-                        mountpoint = repository;
-                        mountOptions = btrfs main true ++ hardened;
-                      };
-                      "@cache" = {
-                        mountpoint = "${persist}/cache";
-                        mountOptions = btrfs main true;
-                      };
-                      "@snapshots" = {
-                        mountpoint = "/.snapshots";
-                        mountOptions = btrfs main true ++ hardened ++ [ "noexec" ];
-                      };
-                    }
-                    // dataSubvolumes main persist true [ ]
-                    // lib.optionalAttrs hibernation {
-                      "@swap" = {
-                        mountpoint = "/.swap";
-                        mountOptions = btrfs main true ++ hardened ++ [ "noexec" ];
-                        swap.swapfile.size = "${toString swapSize}M";
-                      };
-                    };
                   };
                 };
               };

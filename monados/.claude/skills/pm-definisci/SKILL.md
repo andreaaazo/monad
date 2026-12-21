@@ -189,6 +189,8 @@ Judge the findings, both as `critique.md` says; the spec changes for each accept
 
 ## Report
 
+Each "To decide" is asked only after a critic has read its premise and its options.
+
 Before you write it, ask each "To decide", each proposal of "The proposal" of
 `claude_docs/skills/learning.md`, and the text proposed for `README.md`, with
 `AskUserQuestion`, as "To decide" of `claude_docs/skills.md` says. The text for
