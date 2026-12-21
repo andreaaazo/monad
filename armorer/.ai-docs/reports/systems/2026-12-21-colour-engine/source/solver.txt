@@ -1,0 +1,53 @@
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+Intents:
+- ink (text.primary, action.primary, focus.ring, border.control hover and pressed, state.info, surface.highlight, and mark.ring in light): the nearest step at or above |Lc| 95 on the page
+- text.secondary and text.display: the nearest step at or above |Lc| of ink minus 10
+- text.disabled and text.placeholder: the nearest step at or above |Lc| 60
+- border.control: the nearest step at or above |Lc| 50
+- action.primary hover and pressed: rest moved 0.10 and 0.18 of L toward the page, less where text.inverse would fall under |Lc| 75
+- state error, warning and success: same H and C as signed, the nearest L at or above |Lc| 75
+- data.series.1 to .4: the nearest steps at or above |Lc| 80, 70, 60, 50; the single series as series.1
+- border.structure in dark: same H and C as signed, the nearest L at or above |Lc| 50
+- mark.ring in dark: left as signed, an authored exception (the ground itself holds the node), neither solved nor counted
+- action.destructive.pressed: same H and C as signed, the L nearest the page under which text.inverse holds |Lc| 75
+- text.inverse: the paper-side extreme of the three surfaces; hover and pressed shrink their shift until text.inverse holds |Lc| 75 on them (a joint constraint)
+
+14 of 50 solved pins equal the signed pins; 36 depart, by ΔL: 12 by 0.01, 6 by 0.02, 1 by 0.03, 0 by 0.04, 13 by 0.05, 4 by more (largest 0.18)
+light color.text.primary: {primitive.neutral.20} -> {primitive.neutral.25}
+light color.action.primary: {primitive.neutral.20} -> {primitive.neutral.25}
+light color.focus.ring: {primitive.neutral.20} -> {primitive.neutral.25}
+light color.border.control.hover: {primitive.neutral.20} -> {primitive.neutral.25}
+light color.border.control.pressed: {primitive.neutral.20} -> {primitive.neutral.25}
+light color.state.info: {primitive.neutral.20} -> {primitive.neutral.25}
+light color.surface.highlight: {primitive.neutral.20} -> {primitive.neutral.25}
+light color.mark.ring: {primitive.neutral.20} -> {primitive.neutral.25}
+light color.text.disabled: {primitive.neutral.52} -> {primitive.neutral.59}
+light color.text.placeholder: {primitive.neutral.52} -> {primitive.neutral.59}
+light color.border.control: {primitive.neutral.60} -> {primitive.neutral.65}
+light color.action.primary.hover: {primitive.neutral.30} -> {primitive.neutral.35}
+light color.action.primary.pressed: {primitive.neutral.38} -> {primitive.neutral.43}
+light color.state.error: {primitive.chromatic.27.47} -> {primitive.chromatic.27.48}
+light color.state.warning: {primitive.chromatic.80.45} -> {primitive.chromatic.80.47}
+light color.state.success: {primitive.chromatic.150.45} -> {primitive.chromatic.150.46}
+light color.data.series.1: {primitive.neutral.41} -> {primitive.neutral.43}
+light color.data.series.2: {primitive.neutral.50} -> {primitive.neutral.51}
+light color.data.series.3: {primitive.neutral.58} -> {primitive.neutral.59}
+light color.data.series: {primitive.neutral.41} -> {primitive.neutral.43}
+light color.action.destructive.pressed: {primitive.chromatic.27.42} -> {primitive.chromatic.27.57}
+dark color.text.secondary: {primitive.neutral.86} -> {primitive.neutral.91}
+dark color.text.display: {primitive.neutral.90} -> {primitive.neutral.91}
+dark color.border.control: {primitive.neutral.70} -> {primitive.neutral.71}
+dark color.text.inverse: {primitive.neutral.19} -> {primitive.neutral.16}
+dark color.action.primary.hover: {primitive.neutral.90} -> {primitive.neutral.85}
+dark color.action.primary.pressed: {primitive.neutral.86} -> {primitive.neutral.84}
+dark color.state.error: {primitive.chromatic.27.84} -> {primitive.chromatic.27.86}
+dark color.state.warning: {primitive.chromatic.80.84} -> {primitive.chromatic.80.85}
+dark color.data.series.1: {primitive.neutral.86} -> {primitive.neutral.88}
+dark color.data.series.2: {primitive.neutral.81} -> {primitive.neutral.82}
+dark color.data.series.3: {primitive.neutral.76} -> {primitive.neutral.77}
+dark color.data.series.4: {primitive.neutral.70} -> {primitive.neutral.71}
+dark color.data.series: {primitive.neutral.70} -> {primitive.neutral.88}
+dark color.border.structure: {primitive.chromatic.274.72} -> {primitive.chromatic.274.71}
+dark color.action.destructive.pressed: {primitive.chromatic.27.84} -> {primitive.chromatic.27.85}

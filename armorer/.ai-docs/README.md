@@ -62,10 +62,12 @@ same text under two names.
 - It ships in the commit of the change it served, by `/consegna`; a report of an analysis
   with no code change ships alone, as its own change.
 - A report that shows renders keeps them in a folder beside it, named as the report
-  without `.md`, each file named by what it shows; they ship and stay with it. For a
-  design before code, the source of each render (the vectors or the page, and the command
-  that turned it into the image) is kept there too, in `source/`: a render can be made
-  again, and a later round changes the source, never draws it again from the image.
+  without `.md`, each file named by what it shows; they ship and stay with it (the user
+  decided, ADR 0021), each at its size of use, and one an earlier report of the work
+  shipped is named by its path, never copied again. For a design before code, the source
+  of each render (the vectors or the page, and the command that turned it into the image)
+  is kept there too, in `source/`: a render can be made again, and a later round changes
+  the source, never draws it again from the image.
 - An image of the work of others (a reference, a product of the category) is saved
   outside the working tree, in the one folder that "Level references" of
   `.ai-docs/topics/design.md` names, each file named by its origin and its date; the

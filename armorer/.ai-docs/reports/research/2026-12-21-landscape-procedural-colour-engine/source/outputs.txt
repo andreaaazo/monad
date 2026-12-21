@@ -1,0 +1,11 @@
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+solve-shared-target.mjs, run on 2026-12-21 with apca-w3 0.1.9 (npm) beside it, before this research:
+light text.primary: signed neutral.20 Lc 96.8; lightest-contrast step meeting Lc 75: neutral.47 Lc 75.9
+light text.secondary: signed neutral.38 Lc 85.4; lightest-contrast step meeting Lc 75: neutral.47 Lc 75.9
+dark text.primary: signed neutral.95 Lc -96.0; lightest-contrast step meeting Lc 75: neutral.85 Lc -75.6
+dark text.secondary: signed neutral.86 Lc -77.9; lightest-contrast step meeting Lc 75: neutral.85 Lc -75.6
+
+chroma-roundtrip.mjs over ../../../systems/2026-12-21-colour-foundations/source/tokens/primitive.tokens.json, run by the critic on 2026-12-21 (its reply, finding 8):
+C shifts by 0.0002 to 0.0007 when rebuilt from the rounded percentage; the sRGB hex changes for 2 of 8 steps: 80.84 #DCC8A6 -> #DCC8A7, 274.72 #9AA3C5 -> #9AA3C4; the other 6 are the same. Within H 27 the percentages are 53, 52 and 57.

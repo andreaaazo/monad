@@ -65,7 +65,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Critique
 
-- PENDING: the run was at the full level; `/direzione-critica` reads the report next.
+- `.ai-docs/reports/crits/2026-12-21-design-systems-colour-foundations-3.md`: ready with fixes. The strongest objection: the chart grid and the leader sit on half pixels and render at Lc 28.8, while the graphic audit reads their declared colour and passes them (finding 1, critic A, measured by the lead). Accepted, with six other important findings, for `/sistema-progetta` with no new crit (the user decided).
 
 ## Consequences
 

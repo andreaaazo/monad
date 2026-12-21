@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0008. The tokens are DTCG 2025.10 data in the repository, the only source, and code and Figma Variables are generated from them
 
-- Status: Accepted
+- Status: Superseded by 0024
 - Date: 2026-12-20
 - Area: `design`
 - Decided by: user

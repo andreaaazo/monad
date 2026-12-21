@@ -1,0 +1,30 @@
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+signed light | series.1 over series.2, ΔLc: 10.2, at least 8 | holds
+signed light | series.2 over series.3, ΔLc: 10.4, at least 8 | holds
+signed light | series.3 over series.4, ΔLc: 11.5, at least 8 | holds
+signed light | text.primary over text.secondary, ΔLc: 11.4, at least 10 | holds
+signed light | text.secondary over text.placeholder, ΔLc: 15.6, at least 10 | holds
+signed light | action.primary rest to hover, steps of L: 10, at least 4 | holds
+signed light | action.primary hover to pressed, steps of L: 8, at least 4 | holds
+signed light | mark.node on mark.ring, Lc: 47.9, at least 45 | holds
+signed light | border.control on surface.pressed, Lc: 53.1, at least 45 | holds
+signed dark | series.1 over series.2, ΔLc: 9.8, at least 8 | holds
+signed dark | series.2 over series.3, ΔLc: 8.7, at least 8 | holds
+signed dark | series.3 over series.4, ΔLc: 10.2, at least 8 | holds
+signed dark | text.primary over text.secondary, ΔLc: 18.2, at least 10 | holds
+signed dark | text.secondary over text.placeholder, ΔLc: 16.8, at least 10 | holds
+signed dark | action.primary rest to hover, steps of L: 5, at least 4 | holds
+signed dark | action.primary hover to pressed, steps of L: 4, at least 4 | holds
+signed dark | mark.node on mark.ring, Lc: 48.1, at least 45 | holds
+signed dark | border.control on surface.pressed, Lc: 49.5, at least 45 | holds
+seed: dark series.1 made the faintest | refused: series.1 over series.2, ΔLc -20.5
+seed: dark placeholder equal to secondary | refused: text.secondary over text.placeholder, ΔLc 0
+seed: light ring at the lightness of the node | refused: mark.node on mark.ring, Lc 0
+seed: light border.control one step past its edge, neutral.66 | refused: border.control on surface.pressed, Lc 44.4
+seed: light border.control at its edge, neutral.65 (must hold) | holds
+variant B, least contrast light | series.1 over series.2, ΔLc 0; series.2 over series.3, ΔLc 0; series.3 over series.4, ΔLc 0; action.primary rest to hover, steps of L 0; action.primary hover to pressed, steps of L 0; mark.node on mark.ring, Lc 0
+variant B, least contrast dark | series.1 over series.2, ΔLc 0; series.2 over series.3, ΔLc 0; series.3 over series.4, ΔLc 0; action.primary rest to hover, steps of L 0; action.primary hover to pressed, steps of L 0
+variant C, target solver light | text.primary over text.secondary, ΔLc 9.6
+variant C, target solver dark | text.primary over text.secondary, ΔLc 8.2; action.primary hover to pressed, steps of L 1

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Audit fixture</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="armorer.css">
+<style>
+  html, body { margin: 0; background: var(--color-surface-page); }
+  body { width: 1440px; height: 900px; font: 400 18px/26px Inter, sans-serif; color: var(--color-text-primary); padding: 40px; box-sizing: border-box; }
+  p { margin: 0 0 18px; }
+</style>
+</head>
+<body>
+  <p style="font: 400 16px/24px Inter; color: var(--color-text-secondary)">Secondary ink at 16 px and weight 400: must fail the lookup.</p>
+  <p data-use="non-fluent" style="color: var(--color-text-secondary)">Marked non-fluent in secondary ink: must fail the declaration.</p>
+  <span style="display:block;width:200px;height:1px;background:var(--color-border-structure);opacity:0.5"></span>
+  <span style="display:block;margin:20px 0;width:14px;height:14px;border-radius:50%;background:var(--color-mark-node)"></span>
+  <p style="opacity:0.25">Ink at a quarter opacity: must fail.</p>
+  <div style="opacity:0.3"><span style="display:block;width:200px;height:4px;background:var(--color-border-structure)"></span></div>
+  <p style="margin-top:18px;color:color-mix(in srgb, var(--color-text-primary), transparent 10%)">A colour the audit cannot read: must fail.</p>
+  <svg width="300" height="40"><rect x="0" y="0" width="300" height="40" style="fill:var(--color-text-primary)"/><text x="10" y="26" style="fill:var(--color-text-primary);font:500 18px Inter">Ink on ink: must fail</text></svg>
+  <span style="display:block;margin:18px 0;width:120px;height:30px;border:1px solid var(--color-surface-page)"></span>
+  <svg width="300" height="20"><line x1="0" x2="300" y1="10" y2="10" style="stroke:var(--color-border-structure)"/></svg>
+</body>
+</html>

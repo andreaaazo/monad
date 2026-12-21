@@ -1,0 +1,76 @@
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# T1. The neutral rule against the signed neutrals
+22 of 22 neutrals equal, component by component, to neutral(L) with C rounded to 4 decimals and H to 2
+steps used by roles: 22; listed: 22; equal sets: true
+
+# T2 and T3. Is each signed step the least-contrast step that passes its rules?
+role | view | signed | least-contrast passing | same | signed Lc on its first ground
+color.surface.highlight | light | neutral L 0.2 | L 0.69 | no | Lc 96.8
+color.text.primary | light | neutral L 0.2 | L 0.42 | no | Lc 96.8
+color.text.secondary | light | neutral L 0.38 | L 0.47 | no | Lc 85.4
+color.text.display | light | neutral L 0.38 | L 0.71 | no | Lc 85.4
+color.text.disabled | light | neutral L 0.52 | L 0.62 | no | Lc 69.8
+color.text.placeholder | light | neutral L 0.52 | L 0.62 | no | Lc 69.8
+color.text.inverse | light | neutral L 0.99 | L 0.85 | no | Lc -104.7
+color.border.control | light | neutral L 0.6 | L 0.65 | no | Lc 58.9
+color.border.control.hover | light | neutral L 0.2 | L 0.65 | no | Lc 96.8
+color.border.control.pressed | light | neutral L 0.2 | L 0.65 | no | Lc 96.8
+color.mark.ring | light | neutral L 0.2 | L 0.69 | no | Lc 96.8
+color.focus.ring | light | neutral L 0.2 | L 0.65 | no | Lc 96.8
+color.action.primary | light | neutral L 0.2 | L 0.69 | no | Lc 96.8
+color.action.primary.hover | light | neutral L 0.3 | L 0.69 | no | Lc 92.3
+color.action.primary.pressed | light | neutral L 0.38 | L 0.69 | no | Lc 85.4
+color.action.destructive.pressed | light | chromatic H 27 C 0.09 L 0.42 | L 0.7 | no | Lc 81.9
+color.state.error | light | chromatic H 27 C 0.1 L 0.47 | L 0.55 | no | Lc 76.6
+color.state.warning | light | chromatic H 80 C 0.06 L 0.45 | L 0.54 | no | Lc 77.9
+color.state.success | light | chromatic H 150 C 0.07 L 0.45 | L 0.54 | no | Lc 77.0
+color.state.info | light | neutral L 0.2 | L 0.55 | no | Lc 96.8
+color.data.series.1 | light | neutral L 0.41 | L 0.69 | no | Lc 82.3
+color.data.series.2 | light | neutral L 0.5 | L 0.69 | no | Lc 72.1
+color.data.series.3 | light | neutral L 0.58 | L 0.69 | no | Lc 61.7
+color.data.series.4 | light | neutral L 0.66 | L 0.69 | no | Lc 50.2
+color.data.series | light | neutral L 0.41 | L 0.69 | no | Lc 82.3
+color.surface.highlight | dark | neutral L 0.95 | L 0.69 | no | Lc -96.0
+color.text.primary | dark | neutral L 0.95 | L 0.86 | no | Lc -96.0
+color.text.secondary | dark | neutral L 0.86 | L 0.83 | no | Lc -77.9
+color.text.display | dark | neutral L 0.9 | L 0.66 | no | Lc -85.8
+color.text.disabled | dark | neutral L 0.77 | L 0.72 | no | Lc -61.0
+color.text.placeholder | dark | neutral L 0.77 | L 0.75 | no | Lc -61.0
+color.text.inverse | dark | neutral L 0.19 | L 0.4 | no | Lc 95.0
+color.border.structure | dark | chromatic H 273.81 C 0.05 L 0.72 | L 0.69 | no | Lc -52.3
+color.border.control | dark | neutral L 0.7 | L 0.69 | no | Lc -49.1
+color.border.control.hover | dark | neutral L 0.95 | L 0.69 | no | Lc -96.0
+color.border.control.pressed | dark | neutral L 0.95 | L 0.69 | no | Lc -96.0
+color.focus.ring | dark | neutral L 0.95 | L 0.69 | no | Lc -96.0
+color.action.primary | dark | neutral L 0.95 | L 0.69 | no | Lc -96.0
+color.action.primary.hover | dark | neutral L 0.9 | L 0.69 | no | Lc -85.8
+color.action.primary.pressed | dark | neutral L 0.86 | L 0.69 | no | Lc -77.9
+color.action.destructive.pressed | dark | chromatic H 27 C 0.05 L 0.84 | L 0.69 | no | Lc -73.1
+color.state.error | dark | chromatic H 27 C 0.05 L 0.84 | L 0.78 | no | Lc -73.1
+color.state.warning | dark | chromatic H 80 C 0.05 L 0.84 | L 0.78 | no | Lc -74.0
+color.state.success | dark | chromatic H 150 C 0.065 L 0.84 | L 0.77 | no | Lc -75.4
+color.state.info | dark | neutral L 0.95 | L 0.78 | no | Lc -96.0
+color.data.series.1 | dark | neutral L 0.86 | L 0.69 | no | Lc -77.9
+color.data.series.2 | dark | neutral L 0.81 | L 0.69 | no | Lc -68.0
+color.data.series.3 | dark | neutral L 0.76 | L 0.69 | no | Lc -59.3
+color.data.series.4 | dark | neutral L 0.7 | L 0.69 | no | Lc -49.1
+color.data.series | dark | neutral L 0.7 | L 0.69 | no | Lc -49.1
+
+0 of 50 measured roles sit exactly at the least-contrast step their rules allow; 50 hold headroom
+chromatic: 0 of 9 at the least-contrast L
+
+# Shares of the sRGB maximum chroma of the authored chromatic steps
+chromatic.27.42: C 0.09 of Cmax 0.1712 = 52.58%
+chromatic.27.47: C 0.1 of Cmax 0.1915 = 52.21%
+chromatic.27.84: C 0.05 of Cmax 0.0880 = 56.80%
+chromatic.80.45: C 0.06 of Cmax 0.0932 = 64.38%
+chromatic.80.84: C 0.05 of Cmax 0.1552 = 32.22%
+chromatic.150.45: C 0.07 of Cmax 0.1239 = 56.48%
+chromatic.150.84: C 0.065 of Cmax 0.2313 = 28.10%
+chromatic.274.72: C 0.05 of Cmax 0.1456 = 34.34%
+
+# Hierarchy held by the signed pins
+light: text.primary Lc 96.8, text.secondary 85.4, ΔLc 11.4; series 1..4 Lc 82.3, 72.1, 61.7, 50.2
+dark: text.primary Lc -96.0, text.secondary -77.9, ΔLc 18.2; series 1..4 Lc -77.9, -68.0, -59.3, -49.1

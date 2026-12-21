@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0015. The four families enter the repository from the owner's installed originals, each with its version and hash, under the owner's licences
 
-- Status: Accepted
+- Status: Superseded by 0019
 - Date: 2026-12-20
 - Area: `design`
 - Decided by: user

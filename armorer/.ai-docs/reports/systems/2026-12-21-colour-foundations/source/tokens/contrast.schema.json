@@ -1,0 +1,125 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "description": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "rules": {
+      "items": {
+        "additionalProperties": false,
+        "else": {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "size"
+                ]
+              },
+              {
+                "required": [
+                  "weight"
+                ]
+              }
+            ]
+          }
+        },
+        "if": {
+          "properties": {
+            "use": {
+              "enum": [
+                "body",
+                "text",
+                "large",
+                "spot"
+              ]
+            }
+          }
+        },
+        "properties": {
+          "fg": {
+            "pattern": "^color(\\.[a-z0-9]+)+$",
+            "type": "string"
+          },
+          "on": {
+            "items": {
+              "pattern": "^color(\\.[a-z0-9]+)+$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "size": {
+            "maximum": 200,
+            "minimum": 10,
+            "type": "integer"
+          },
+          "use": {
+            "enum": [
+              "body",
+              "text",
+              "large",
+              "spot",
+              "nontext"
+            ]
+          },
+          "views": {
+            "items": {
+              "enum": [
+                "light",
+                "dark",
+                "brand"
+              ]
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "weight": {
+            "enum": [
+              100,
+              200,
+              300,
+              400,
+              500,
+              600,
+              700,
+              800,
+              900
+            ]
+          },
+          "why": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "fg",
+          "use",
+          "on",
+          "why"
+        ],
+        "then": {
+          "required": [
+            "size",
+            "weight"
+          ]
+        },
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "rules",
+    "description"
+  ],
+  "title": "Armorer contrast rules",
+  "type": "object"
+}

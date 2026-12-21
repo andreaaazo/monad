@@ -1,0 +1,14 @@
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+per-role targets at the signed Lc rounded down to a whole number: 41 of 50 reproduced
+   light color.surface.highlight: 0.2 -> 0.22
+   light color.text.primary: 0.2 -> 0.22
+   light color.border.control.hover: 0.2 -> 0.22
+   light color.border.control.pressed: 0.2 -> 0.22
+   light color.mark.ring: 0.2 -> 0.22
+   light color.focus.ring: 0.2 -> 0.22
+   light color.action.primary: 0.2 -> 0.22
+   light color.state.info: 0.2 -> 0.22
+   dark color.text.inverse: 0.19 -> 0.22
+per-role targets at the exact signed Lc: 50 of 50 reproduced
