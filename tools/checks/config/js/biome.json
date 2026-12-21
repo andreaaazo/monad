@@ -57,6 +57,14 @@
           }
         }
       }
+    },
+    {
+      "includes": [
+        "armorer/.ai-docs/reports/**/source/**"
+      ],
+      "linter": {
+        "enabled": false
+      }
     }
   ]
 }

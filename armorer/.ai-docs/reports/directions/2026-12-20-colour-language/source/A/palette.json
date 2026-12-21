@@ -1,0 +1,508 @@
+{
+  "brand": {
+    "brand/accent": {
+      "hex": "#BF8557",
+      "name": "Resonance Ember",
+      "oklch": [
+        0.664587963,
+        0.094639557,
+        58.81
+      ],
+      "share_of_srgb_max": 0.6
+    },
+    "brand/paper": {
+      "hex": "#FEFCFF",
+      "name": "Paper White",
+      "oklch": [
+        0.9934,
+        0.00448,
+        314.81
+      ],
+      "share_of_srgb_max": 1.0
+    },
+    "brand/primary": {
+      "hex": "#B184FF",
+      "name": "Signal Violet",
+      "oklch": [
+        0.709587963,
+        0.176901996,
+        298.81
+      ],
+      "share_of_srgb_max": 1.0
+    },
+    "brand/secondary": {
+      "hex": "#7883B2",
+      "name": "Flux Blue",
+      "oklch": [
+        0.619587963,
+        0.072021312,
+        273.81
+      ],
+      "share_of_srgb_max": 0.35
+    },
+    "brand/void": {
+      "hex": "#030306",
+      "name": "Void Black",
+      "oklch": [
+        0.1015,
+        0.0087,
+        273.81
+      ],
+      "share_of_srgb_max": 0.135
+    }
+  },
+  "gamut": "sRGB; every value in gamut, hex is the exact sRGB encoding",
+  "hue": 298.81,
+  "idea": "One light, dimmed by rank: grounds, text and data take Signal Violet's hue and the structure lines Void Black's, each at a measured share of the chroma sRGB allows; only the crest, Signal Violet itself, is at full.",
+  "line_hue": "273.81, the hue of Void Black and Flux Blue: the Signal Violet card refuses repeated low-priority or supporting elements, and the Flux Blue card takes frequent chromatic structures. The share, 40%, is the one the artwork's lines hold.",
+  "ranks": {
+    "content": "6.0% of the sRGB maximum chroma at the role's lightness, hue 298.81",
+    "crest": "100.0% of the sRGB maximum chroma at the role's lightness, hue 298.81",
+    "ground": "13.5% of the sRGB maximum chroma at the role's lightness, hue 298.81",
+    "line": "40.0% of the sRGB maximum chroma at the role's lightness, hue 273.81",
+    "state": "50% of the sRGB maximum chroma at the state's own lightness and hue"
+  },
+  "roles": {
+    "action/primary": {
+      "dark": {
+        "hex": "#F2F1F2",
+        "oklch": [
+          0.96,
+          0.0013,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "light": {
+        "hex": "#121114",
+        "oklch": [
+          0.18,
+          0.0058,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "rank": "content",
+      "use": "fill of the primary action"
+    },
+    "action/primary-hover": {
+      "dark": {
+        "hex": "#DEDDE0",
+        "oklch": [
+          0.9,
+          0.0034,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "light": {
+        "hex": "#29282D",
+        "oklch": [
+          0.28,
+          0.009,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "rank": "content",
+      "use": "fill of the primary action under the pointer"
+    },
+    "action/primary-pressed": {
+      "dark": {
+        "hex": "#CBCACE",
+        "oklch": [
+          0.84,
+          0.0055,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "light": {
+        "hex": "#3E3C43",
+        "oklch": [
+          0.36,
+          0.0116,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "rank": "content",
+      "use": "fill of the primary action while pressed"
+    },
+    "border/hairline": {
+      "dark": {
+        "hex": "#262E5C",
+        "oklch": [
+          0.32,
+          0.0812,
+          273.81
+        ],
+        "share_of_srgb_max": 0.4
+      },
+      "light": {
+        "hex": "#CBD0E4",
+        "oklch": [
+          0.86,
+          0.0275,
+          273.81
+        ],
+        "share_of_srgb_max": 0.4
+      },
+      "rank": "line",
+      "use": "structure lines: rules, grid, row separators, the outline of panels; at Void Black's and Flux Blue's hue, never the violet; decorative, groups also read by space"
+    },
+    "border/strong": {
+      "dark": {
+        "hex": "#9F9DA4",
+        "oklch": [
+          0.7,
+          0.011,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "light": {
+        "hex": "#87848E",
+        "oklch": [
+          0.62,
+          0.0144,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "rank": "content",
+      "use": "boundaries that must be seen: controls, axis, the edge of a selection"
+    },
+    "data/series-1": {
+      "dark": {
+        "hex": "#ABAAB0",
+        "oklch": [
+          0.74,
+          0.0094,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "light": {
+        "hex": "#76727D",
+        "oklch": [
+          0.56,
+          0.0171,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "rank": "content",
+      "use": "the data series; never the crest"
+    },
+    "focus/ring": {
+      "dark": {
+        "hex": "#F2F1F2",
+        "oklch": [
+          0.96,
+          0.0013,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "light": {
+        "hex": "#121114",
+        "oklch": [
+          0.18,
+          0.0058,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "rank": "content",
+      "use": "keyboard focus, 2 px outside the element with a 2 px gap; neutral, so the violet keeps one meaning per view"
+    },
+    "mark/crest": {
+      "dark": {
+        "hex": "#B184FF",
+        "oklch": [
+          0.7096,
+          0.1769,
+          298.81
+        ],
+        "share_of_srgb_max": 1.0
+      },
+      "light": {
+        "hex": "#B184FF",
+        "oklch": [
+          0.7096,
+          0.1769,
+          298.81
+        ],
+        "share_of_srgb_max": 1.0
+      },
+      "rank": "crest",
+      "use": "the crest: one meaning per view (the origin in Brand, the result in Evidence, where you are in Product); a node, a marker or a rule beside what matters, never text, never a fill"
+    },
+    "state/error": {
+      "dark": {
+        "hex": "#E8C4C0",
+        "oklch": [
+          0.85,
+          0.0408,
+          25.0
+        ],
+        "share_of_srgb_max": 0.5
+      },
+      "light": {
+        "hex": "#88433F",
+        "oklch": [
+          0.47,
+          0.0953,
+          25.0
+        ],
+        "share_of_srgb_max": 0.5
+      },
+      "rank": "state",
+      "use": "error, always with its icon and its word"
+    },
+    "state/info": {
+      "dark": {
+        "hex": "#B3D3E7",
+        "oklch": [
+          0.85,
+          0.0436,
+          235.0
+        ],
+        "share_of_srgb_max": 0.5
+      },
+      "light": {
+        "hex": "#3E6073",
+        "oklch": [
+          0.47,
+          0.0499,
+          235.0
+        ],
+        "share_of_srgb_max": 0.5
+      },
+      "rank": "state",
+      "use": "information, always with its icon and its word"
+    },
+    "state/success": {
+      "dark": {
+        "hex": "#94E4A5",
+        "oklch": [
+          0.85,
+          0.117,
+          150.0
+        ],
+        "share_of_srgb_max": 0.5
+      },
+      "light": {
+        "hex": "#3F6547",
+        "oklch": [
+          0.47,
+          0.0647,
+          150.0
+        ],
+        "share_of_srgb_max": 0.5
+      },
+      "rank": "state",
+      "use": "success, always with its icon and its word"
+    },
+    "state/warning": {
+      "dark": {
+        "hex": "#E7CA8F",
+        "oklch": [
+          0.85,
+          0.0828,
+          85.0
+        ],
+        "share_of_srgb_max": 0.5
+      },
+      "light": {
+        "hex": "#6B573B",
+        "oklch": [
+          0.47,
+          0.0496,
+          75.0
+        ],
+        "share_of_srgb_max": 0.5
+      },
+      "rank": "state",
+      "use": "warning, always with its icon and its word"
+    },
+    "surface/hover": {
+      "dark": {
+        "hex": "#1F1C25",
+        "oklch": [
+          0.235,
+          0.017,
+          298.81
+        ],
+        "share_of_srgb_max": 0.135
+      },
+      "light": {
+        "hex": "#EFEEF1",
+        "oklch": [
+          0.95,
+          0.0037,
+          298.81
+        ],
+        "share_of_srgb_max": 0.135
+      },
+      "rank": "ground",
+      "use": "a row or control under the pointer"
+    },
+    "surface/page": {
+      "dark": {
+        "hex": "#0E0C12",
+        "oklch": [
+          0.16,
+          0.0116,
+          298.81
+        ],
+        "share_of_srgb_max": 0.135
+      },
+      "light": {
+        "hex": "#F5F5F6",
+        "oklch": [
+          0.97,
+          0.0022,
+          298.81
+        ],
+        "share_of_srgb_max": 0.135
+      },
+      "rank": "ground",
+      "use": "the reading and working ground, under all text and data, figures and lists included; in light, darker than Paper White"
+    },
+    "surface/raised": {
+      "dark": {
+        "hex": "#17151C",
+        "oklch": [
+          0.2,
+          0.0145,
+          298.81
+        ],
+        "share_of_srgb_max": 0.135
+      },
+      "light": {
+        "hex": "#FEFCFF",
+        "oklch": [
+          0.9934,
+          0.0045,
+          314.81
+        ],
+        "share_of_srgb_max": 1.0
+      },
+      "rank": "ground",
+      "use": "controls: buttons, the appearance switch; in light, Paper White, the brightest element of the page, so the reading surface stays below it. Panels take the page step and are drawn by border/hairline"
+    },
+    "surface/selected": {
+      "dark": {
+        "hex": "#26232D",
+        "oklch": [
+          0.265,
+          0.0192,
+          298.81
+        ],
+        "share_of_srgb_max": 0.135
+      },
+      "light": {
+        "hex": "#EAE9EC",
+        "oklch": [
+          0.935,
+          0.0049,
+          298.81
+        ],
+        "share_of_srgb_max": 0.135
+      },
+      "rank": "ground",
+      "use": "a selected row or segment, always with a second cue"
+    },
+    "text/display": {
+      "dark": {
+        "hex": "#DEDDE0",
+        "oklch": [
+          0.9,
+          0.0034,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "light": {
+        "hex": "#434148",
+        "oklch": [
+          0.38,
+          0.0123,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "rank": "content",
+      "use": "text above 36 px, held at or under Lc 90"
+    },
+    "text/on-action": {
+      "dark": {
+        "hex": "#0E0C12",
+        "oklch": [
+          0.16,
+          0.0116,
+          298.81
+        ],
+        "share_of_srgb_max": 0.135
+      },
+      "light": {
+        "hex": "#FEFCFF",
+        "oklch": [
+          0.9934,
+          0.0045,
+          314.81
+        ],
+        "share_of_srgb_max": 1.0
+      },
+      "rank": "ground",
+      "use": "label on the primary action"
+    },
+    "text/primary": {
+      "dark": {
+        "hex": "#F2F1F2",
+        "oklch": [
+          0.96,
+          0.0013,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "light": {
+        "hex": "#121114",
+        "oklch": [
+          0.18,
+          0.0058,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "rank": "content",
+      "use": "body text and the result; the strongest neutral step"
+    },
+    "text/secondary": {
+      "dark": {
+        "hex": "#D1D0D4",
+        "oklch": [
+          0.86,
+          0.0048,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "light": {
+        "hex": "#4E4C54",
+        "oklch": [
+          0.42,
+          0.0135,
+          298.81
+        ],
+        "share_of_srgb_max": 0.06
+      },
+      "rank": "content",
+      "use": "labels and secondary text, at 16 px 500, 18 px 400 or larger"
+    }
+  },
+  "route": "A, Engineered Field"
+}

@@ -1,0 +1,252 @@
+[
+  {
+    "context": "evidence",
+    "diff": [],
+    "expected": "light/evidence",
+    "kind": "root",
+    "ok": true,
+    "scheme": "light",
+    "setting": "light"
+  },
+  {
+    "context": "product",
+    "diff": [],
+    "expected": "light/product",
+    "kind": "root",
+    "ok": true,
+    "scheme": "light",
+    "setting": "light"
+  },
+  {
+    "context": "brand",
+    "diff": [],
+    "expected": "light/brand",
+    "kind": "root",
+    "ok": true,
+    "scheme": "light",
+    "setting": "light"
+  },
+  {
+    "context": "evidence",
+    "diff": [],
+    "expected": "light/evidence",
+    "kind": "root",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "light"
+  },
+  {
+    "context": "product",
+    "diff": [],
+    "expected": "light/product",
+    "kind": "root",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "light"
+  },
+  {
+    "context": "brand",
+    "diff": [],
+    "expected": "light/brand",
+    "kind": "root",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "light"
+  },
+  {
+    "context": "evidence",
+    "diff": [],
+    "expected": "dark/evidence",
+    "kind": "root",
+    "ok": true,
+    "scheme": "light",
+    "setting": "dark"
+  },
+  {
+    "context": "product",
+    "diff": [],
+    "expected": "dark/product",
+    "kind": "root",
+    "ok": true,
+    "scheme": "light",
+    "setting": "dark"
+  },
+  {
+    "context": "brand",
+    "diff": [],
+    "expected": "dark/brand",
+    "kind": "root",
+    "ok": true,
+    "scheme": "light",
+    "setting": "dark"
+  },
+  {
+    "context": "evidence",
+    "diff": [],
+    "expected": "dark/evidence",
+    "kind": "root",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "dark"
+  },
+  {
+    "context": "product",
+    "diff": [],
+    "expected": "dark/product",
+    "kind": "root",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "dark"
+  },
+  {
+    "context": "brand",
+    "diff": [],
+    "expected": "dark/brand",
+    "kind": "root",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "dark"
+  },
+  {
+    "context": "evidence",
+    "diff": [],
+    "expected": "light/evidence",
+    "kind": "root",
+    "ok": true,
+    "scheme": "light",
+    "setting": "auto"
+  },
+  {
+    "context": "product",
+    "diff": [],
+    "expected": "light/product",
+    "kind": "root",
+    "ok": true,
+    "scheme": "light",
+    "setting": "auto"
+  },
+  {
+    "context": "brand",
+    "diff": [],
+    "expected": "light/brand",
+    "kind": "root",
+    "ok": true,
+    "scheme": "light",
+    "setting": "auto"
+  },
+  {
+    "context": "evidence",
+    "diff": [],
+    "expected": "dark/evidence",
+    "kind": "root",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "auto"
+  },
+  {
+    "context": "product",
+    "diff": [],
+    "expected": "dark/product",
+    "kind": "root",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "auto"
+  },
+  {
+    "context": "brand",
+    "diff": [],
+    "expected": "dark/brand",
+    "kind": "root",
+    "ok": true,
+    "scheme": "dark",
+    "setting": "auto"
+  },
+  {
+    "diff": [],
+    "expected": "dark/brand",
+    "kind": "nested",
+    "ok": true,
+    "root": "light",
+    "scheme": "light",
+    "section": {
+      "context": "brand"
+    }
+  },
+  {
+    "diff": [],
+    "expected": "dark/brand",
+    "kind": "nested",
+    "ok": true,
+    "root": "dark",
+    "scheme": "dark",
+    "section": {
+      "context": "brand"
+    }
+  },
+  {
+    "diff": [],
+    "expected": "dark/brand",
+    "kind": "nested",
+    "ok": true,
+    "root": "auto",
+    "scheme": "dark",
+    "section": {
+      "context": "brand"
+    }
+  },
+  {
+    "diff": [],
+    "expected": "dark/brand",
+    "kind": "nested",
+    "ok": true,
+    "root": "auto",
+    "scheme": "light",
+    "section": {
+      "context": "brand"
+    }
+  },
+  {
+    "diff": [],
+    "expected": "dark/evidence",
+    "kind": "nested",
+    "ok": true,
+    "root": "light",
+    "scheme": "light",
+    "section": {
+      "theme": "dark"
+    }
+  },
+  {
+    "diff": [],
+    "expected": "light/evidence",
+    "kind": "nested",
+    "ok": true,
+    "root": "dark",
+    "scheme": "dark",
+    "section": {
+      "theme": "light"
+    }
+  },
+  {
+    "diff": [],
+    "expected": "light/evidence",
+    "kind": "nested",
+    "ok": true,
+    "root": "auto",
+    "scheme": "dark",
+    "section": {
+      "theme": "light"
+    }
+  },
+  {
+    "diff": [],
+    "expected": "dark/evidence",
+    "kind": "nested",
+    "ok": true,
+    "root": "auto",
+    "scheme": "light",
+    "section": {
+      "theme": "dark"
+    }
+  }
+]

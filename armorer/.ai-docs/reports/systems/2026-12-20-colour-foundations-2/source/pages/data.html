@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Data series</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="armorer.css">
+<script src="data.js"></script>
+<script>
+  const view = location.hash.slice(1) || 'light';
+  document.documentElement.dataset.theme = view;
+</script>
+<style>
+  html, body { margin: 0; background: var(--color-surface-page); }
+  body { width: 1440px; height: 900px; position: relative; overflow: hidden; color: var(--color-text-primary); font: 400 18px/26px Inter, sans-serif; font-feature-settings: 'tnum' 1; -webkit-font-smoothing: antialiased; }
+  .a { position: absolute; }
+  .head { top: 36px; left: 72px; width: 1296px; display: flex; justify-content: space-between; font: 500 18px/26px Mono, monospace; }
+  .rule { left: 72px; width: 1296px; height: 1px; background: var(--color-border-structure); }
+  .k { font: 500 18px/26px Inter, sans-serif; color: var(--color-text-secondary); margin: 0; }
+  .res { font: 500 22px/30px Inter, sans-serif; margin: 0; }
+  svg text { font: 500 18px Mono, monospace; fill: var(--color-text-secondary); }
+  svg text.lab { font: 500 18px Inter, sans-serif; fill: var(--color-text-primary); }
+  .foot { left: 72px; top: 836px; width: 1296px; font: 500 18px/26px Inter, sans-serif; color: var(--color-text-secondary); }
+</style>
+</head>
+<body>
+  <div class="a head"><span>Armorer · Colour foundations</span><span id="label"></span></div>
+  <div class="a rule" style="top:76px"></div>
+  <div class="a" style="left:72px;top:100px;width:520px">
+    <p class="k">One series: share of the sRGB maximum chroma</p>
+    <svg id="bars" width="520" height="220" style="margin-top:12px"></svg>
+    <p class="res">Signal Violet uses 100% of the chroma sRGB allows at its lightness and hue.</p>
+  </div>
+  <div class="a" style="left:664px;top:100px;width:704px">
+    <p class="k">Four series: largest sRGB chroma by lightness, at four hues</p>
+    <svg id="lines" width="704" height="640" style="margin-top:12px"></svg>
+  </div>
+  <div class="a foot" id="foot"></div>
+  <script>
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (svg, tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; svg.appendChild(e); return e; };
+    document.getElementById('label').textContent = view === 'light' ? 'Light · Evidence' : 'Dark · Evidence';
+    const S = 'var(--color-border-structure)', ser = i => `var(--color-data-series-${i})`;
+    const bars = document.getElementById('bars'), x0 = 176, w = 300;
+    [0, 50, 100].forEach(t => { el(bars, 'line', { x1: x0 + t / 100 * w + 0.5, x2: x0 + t / 100 * w + 0.5, y1: 0, y2: 176, stroke: S }); el(bars, 'text', { x: x0 + t / 100 * w, y: 206, 'text-anchor': 'middle' }, t + '%'); });
+    [['Signal Violet', 100], ['Resonance Ember', 60], ['Flux Blue', 35]].forEach(([n, v], i) => {
+      const y = 20 + i * 52;
+      el(bars, 'text', { x: 0, y: y + 17, class: 'lab' }, n);
+      el(bars, 'rect', { x: x0, y, width: v / 100 * w - (v === 100 ? 6 : 0), height: 22, style: `fill:${ser(1)}` });
+      if (v !== 100) el(bars, 'text', { x: x0 + v / 100 * w + 10, y: y + 17 }, v + '%');
+    });
+    const nodeAt = (svg, cx, cy) => { el(svg, 'circle', { cx, cy, r: 11, style: 'fill:var(--color-surface-page)' }); el(svg, 'circle', { cx, cy, r: 9, style: 'fill:var(--color-mark-ring)' }); el(svg, 'circle', { cx, cy, r: 7, style: 'fill:var(--color-mark-node)' }); };
+    nodeAt(bars, x0 + w + 0.5, 31);
+
+    const lines = document.getElementById('lines'), L0 = 70, W = 520, T = 10, H = 460, cmaxTop = 0.32;
+    const px = L => L0 + (L - 0.05) / 0.9 * W, py = c => T + H - c / cmaxTop * H;
+    [0.1, 0.3, 0.5, 0.7, 0.9].forEach(L => { el(lines, 'line', { x1: px(L), x2: px(L), y1: T, y2: T + H, stroke: S, 'stroke-opacity': 0.5 }); el(lines, 'text', { x: px(L), y: T + H + 28, 'text-anchor': 'middle' }, L.toFixed(1)); });
+    [0, 0.1, 0.2, 0.3].forEach(c => { el(lines, 'line', { x1: L0, x2: L0 + W, y1: py(c) + 0.5, y2: py(c) + 0.5, stroke: S }); el(lines, 'text', { x: L0 - 12, y: py(c) + 6, 'text-anchor': 'end' }, c.toFixed(1)); });
+    const marks = [(s, x, y) => el(s, 'circle', { cx: x, cy: y, r: 4.5 }), (s, x, y) => el(s, 'rect', { x: x - 4.5, y: y - 4.5, width: 9, height: 9 }), (s, x, y) => el(s, 'path', { d: `M${x} ${y - 5.5}L${x + 5.5} ${y + 4.5}L${x - 5.5} ${y + 4.5}Z` }), (s, x, y) => el(s, 'path', { d: `M${x} ${y - 5.5}L${x + 5.5} ${y}L${x} ${y + 5.5}L${x - 5.5} ${y}Z` })];
+    SYS.chroma.forEach((sv, i) => {
+      const pts = sv.points.map(([L, c]) => [px(L), py(c)]);
+      el(lines, 'polyline', { points: pts.map(p => p.join(',')).join(' '), fill: 'none', style: `stroke:${ser(i + 1)}`, 'stroke-width': 2 });
+      const g = el(lines, 'g', { style: `fill:${ser(i + 1)};stroke:var(--color-surface-page);stroke-width:2;paint-order:stroke` });
+      pts.forEach(([x, y], j) => { if (j % 3 === 1) marks[i](g, x, y); });
+      const lx = L0 + (i % 2) * 300, ly = T + H + 92 + Math.floor(i / 2) * 32, lg = el(lines, 'g', { style: `fill:${ser(i + 1)}` });
+      el(lines, 'line', { x1: lx, x2: lx + 36, y1: ly, y2: ly, style: `stroke:${ser(i + 1)}`, 'stroke-width': 2 });
+      marks[i](lg, lx + 18, ly);
+      el(lines, 'text', { x: lx + 48, y: ly + 6, class: 'lab' }, `${sv.name}, H ${sv.H}`);
+    });
+    nodeAt(lines, px(0.7096), py(0.1769));
+    el(lines, 'line', { x1: px(0.7096) + 0.5, x2: px(0.7096) + 0.5, y1: py(0.1769) - 12, y2: py(0.268), stroke: S });
+    el(lines, 'text', { x: px(0.7096) + 10, y: py(0.275), class: 'lab' }, 'Signal Violet itself');
+    el(lines, 'text', { x: px(0.7096) + 10, y: py(0.275) + 24 }, 'L 0.71, C 0.177');
+    el(lines, 'text', { x: L0 + W / 2, y: T + H + 56, 'text-anchor': 'middle' }, 'L');
+    const all = SYS.matrix.filter(m => m.view === view && m.fg.startsWith('color.data'));
+    document.getElementById('foot').textContent = `Data series against the page and a figure plate: ${all.length} pairs, ${all.filter(m => !m.ok).length} failing. Each line has its label and its marker; the node marks the result.`;
+  </script>
+</body>
+</html>

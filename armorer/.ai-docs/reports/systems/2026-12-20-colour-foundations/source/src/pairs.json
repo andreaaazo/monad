@@ -1,0 +1,494 @@
+[
+  {
+    "bg": "surface.page",
+    "fg": "text.primary",
+    "name": "body text on the page",
+    "size": 16,
+    "use": "body",
+    "weight": 400
+  },
+  {
+    "bg": "surface.page",
+    "fg": "text.primary",
+    "name": "labels and data at 16 px 400 on the page",
+    "size": 16,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "surface.page",
+    "fg": "text.secondary",
+    "name": "secondary text at 16 px 500 on the page",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "surface.page",
+    "fg": "text.disabled",
+    "name": "disabled labels at 16 px 500 on the page",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "surface.page",
+    "fg": "state.error",
+    "name": "error word at 16 px 600 on the page",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "surface.page",
+    "fg": "state.error",
+    "name": "error icon on the page",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.page",
+    "fg": "state.warning",
+    "name": "warning word at 16 px 600 on the page",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "surface.page",
+    "fg": "state.warning",
+    "name": "warning icon on the page",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.page",
+    "fg": "state.success",
+    "name": "success word at 16 px 600 on the page",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "surface.page",
+    "fg": "state.success",
+    "name": "success icon on the page",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.page",
+    "fg": "state.info",
+    "name": "info word at 16 px 600 on the page",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "surface.page",
+    "fg": "state.info",
+    "name": "info icon on the page",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.page",
+    "fg": "border.control",
+    "name": "control edge at rest against the page",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.page",
+    "fg": "border.control.hover",
+    "name": "control edge, hover and pressed, against the page",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.page",
+    "fg": "focus.ring",
+    "name": "focus ring against the page",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.page",
+    "fg": "mark.ring",
+    "name": "node ring against the page",
+    "use": "nontext",
+    "views": [
+      "light"
+    ]
+  },
+  {
+    "bg": "surface.raised",
+    "fg": "text.primary",
+    "name": "labels and data at 16 px 400 on a raised face or row",
+    "size": 16,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "surface.raised",
+    "fg": "text.secondary",
+    "name": "secondary text at 16 px 500 on a raised face or row",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "surface.raised",
+    "fg": "text.disabled",
+    "name": "disabled labels at 16 px 500 on a raised face or row",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "surface.raised",
+    "fg": "state.error",
+    "name": "error word at 16 px 600 on a raised face or row",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "surface.raised",
+    "fg": "state.error",
+    "name": "error icon on a raised face or row",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.raised",
+    "fg": "state.warning",
+    "name": "warning word at 16 px 600 on a raised face or row",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "surface.raised",
+    "fg": "state.warning",
+    "name": "warning icon on a raised face or row",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.raised",
+    "fg": "state.success",
+    "name": "success word at 16 px 600 on a raised face or row",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "surface.raised",
+    "fg": "state.success",
+    "name": "success icon on a raised face or row",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.raised",
+    "fg": "state.info",
+    "name": "info word at 16 px 600 on a raised face or row",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "surface.raised",
+    "fg": "state.info",
+    "name": "info icon on a raised face or row",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.raised",
+    "fg": "border.control",
+    "name": "control edge at rest against a raised face or row",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.raised",
+    "fg": "border.control.hover",
+    "name": "control edge, hover and pressed, against a raised face or row",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.raised",
+    "fg": "focus.ring",
+    "name": "focus ring against a raised face or row",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.raised",
+    "fg": "mark.ring",
+    "name": "node ring against a raised face or row",
+    "use": "nontext",
+    "views": [
+      "light"
+    ]
+  },
+  {
+    "bg": "surface.pressed",
+    "fg": "text.primary",
+    "name": "labels and data at 16 px 400 on a pressed control or row",
+    "size": 16,
+    "use": "text",
+    "weight": 400
+  },
+  {
+    "bg": "surface.pressed",
+    "fg": "text.secondary",
+    "name": "secondary text at 16 px 500 on a pressed control or row",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "surface.pressed",
+    "fg": "text.disabled",
+    "name": "disabled labels at 16 px 500 on a pressed control or row",
+    "size": 16,
+    "use": "text",
+    "weight": 500
+  },
+  {
+    "bg": "surface.pressed",
+    "fg": "state.error",
+    "name": "error word at 16 px 600 on a pressed control or row",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "surface.pressed",
+    "fg": "state.error",
+    "name": "error icon on a pressed control or row",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.pressed",
+    "fg": "state.warning",
+    "name": "warning word at 16 px 600 on a pressed control or row",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "surface.pressed",
+    "fg": "state.warning",
+    "name": "warning icon on a pressed control or row",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.pressed",
+    "fg": "state.success",
+    "name": "success word at 16 px 600 on a pressed control or row",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "surface.pressed",
+    "fg": "state.success",
+    "name": "success icon on a pressed control or row",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.pressed",
+    "fg": "state.info",
+    "name": "info word at 16 px 600 on a pressed control or row",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "surface.pressed",
+    "fg": "state.info",
+    "name": "info icon on a pressed control or row",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.pressed",
+    "fg": "border.control",
+    "name": "control edge at rest against a pressed control or row",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.pressed",
+    "fg": "border.control.hover",
+    "name": "control edge, hover and pressed, against a pressed control or row",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.pressed",
+    "fg": "focus.ring",
+    "name": "focus ring against a pressed control or row",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.pressed",
+    "fg": "mark.ring",
+    "name": "node ring against a pressed control or row",
+    "use": "nontext",
+    "views": [
+      "light"
+    ]
+  },
+  {
+    "bg": "surface.page",
+    "fg": "text.display",
+    "name": "display text, 40 px 500, on the page",
+    "size": 40,
+    "use": "large",
+    "weight": 500
+  },
+  {
+    "bg": "surface.page",
+    "fg": "border.structure",
+    "name": "structure: rules, grids, axes, against the page",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.raised",
+    "fg": "border.structure",
+    "name": "structure against a figure plate",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.page",
+    "fg": "data.series.1",
+    "name": "data series 1 against the page and its gap",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.page",
+    "fg": "data.series.2",
+    "name": "data series 2 against the page and its gap",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.page",
+    "fg": "data.series.3",
+    "name": "data series 3 against the page and its gap",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.page",
+    "fg": "data.series.4",
+    "name": "data series 4 against the page and its gap",
+    "use": "nontext"
+  },
+  {
+    "bg": "mark.ring",
+    "fg": "mark.node",
+    "name": "the node against its ring",
+    "use": "nontext"
+  },
+  {
+    "bg": "action.primary",
+    "fg": "text.inverse",
+    "name": "primary action label, rest, 16 px 600",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "surface.page",
+    "fg": "action.primary",
+    "name": "primary action fill, rest, against the page",
+    "use": "nontext"
+  },
+  {
+    "bg": "action.primary.hover",
+    "fg": "text.inverse",
+    "name": "primary action label, hover, 16 px 600",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "surface.page",
+    "fg": "action.primary.hover",
+    "name": "primary action fill, hover, against the page",
+    "use": "nontext"
+  },
+  {
+    "bg": "action.primary.pressed",
+    "fg": "text.inverse",
+    "name": "primary action label, pressed, 16 px 600",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "surface.page",
+    "fg": "action.primary.pressed",
+    "name": "primary action fill, pressed, against the page",
+    "use": "nontext"
+  },
+  {
+    "bg": "action.destructive.pressed",
+    "fg": "text.inverse",
+    "name": "destructive label, pressed, 16 px 600",
+    "size": 16,
+    "use": "text",
+    "weight": 600
+  },
+  {
+    "bg": "action.destructive.pressed",
+    "fg": "text.inverse",
+    "name": "destructive icon on its pressed fill",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.page",
+    "fg": "action.destructive.pressed",
+    "name": "destructive pressed fill against the page",
+    "use": "nontext"
+  },
+  {
+    "bg": "surface.page",
+    "fg": "text.primary",
+    "name": "brand label, 20 px 500, on Void Black",
+    "size": 20,
+    "use": "text",
+    "views": [
+      "brand"
+    ],
+    "weight": 500
+  },
+  {
+    "bg": "surface.page",
+    "fg": "text.secondary",
+    "name": "brand line, 26 px 400, on Void Black",
+    "size": 26,
+    "use": "text",
+    "views": [
+      "brand"
+    ],
+    "weight": 400
+  },
+  {
+    "bg": "surface.page",
+    "fg": "text.display",
+    "name": "brand title, 88 px 500, on Void Black",
+    "size": 88,
+    "use": "large",
+    "views": [
+      "brand"
+    ],
+    "weight": 500
+  },
+  {
+    "bg": "surface.page",
+    "fg": "border.structure",
+    "name": "cover frame and title rule on Void Black",
+    "use": "nontext",
+    "views": [
+      "brand"
+    ]
+  },
+  {
+    "bg": "surface.page",
+    "fg": "mark.node",
+    "name": "the node on Void Black, the ground as its ring",
+    "use": "nontext",
+    "views": [
+      "brand"
+    ]
+  }
+]
