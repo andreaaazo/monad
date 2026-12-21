@@ -87,23 +87,21 @@ The skill reruns the evidence of each finding, then writes one verdict with its 
 ## Subagents
 
 - At most three in a run (ADR 0001). A finding sent back starts no new one.
-- A critic runs at medium effort (the user decided): `effort: medium` in the frontmatter
-  of `.claude/agents/critic.md` sets it. An `effort` given at a launch, or
+- A critic runs at medium effort (the user decided), set by `effort: medium` in the
+  frontmatter of `.claude/agents/critic.md`; an `effort` given at a launch, or
   `CLAUDE_CODE_EFFORT_LEVEL`, overrides it
-  (`https://code.claude.com/docs/en/sub-agents.md`, "Supported frontmatter fields" and
-  "Choose an effort level", read on 2026-12-18 with Claude Code 2.1.352).
+  (`https://code.claude.com/docs/en/sub-agents.md`, read on 2026-12-18).
 - The reply of a critic holds 400 words (the user decided, 2026-12-19):
   `.claude/agents/critic.md` says it, drops the minor findings first, and never a
   blocking or important one.
-- Launch them in the background, and wait for them before the verdicts: a verdict needs
-  the whole reply.
-- The `tools` of the critic are an allowlist, so it gets no tool it was not given; the
-  permission mode of the session holds the rest.
+- Launch them in the background, and wait for the whole reply before the verdicts.
+- The `tools` of the critic are an allowlist; the permission mode of the session holds
+  the rest.
 - Each brief names the files the subagent reads first, `CLAUDE.md` among them, whatever
-  the subagent loads by itself.
+  it loads by itself.
 - A mutation trial, general-purpose and in its own scratch copy, makes four to six small
   faults (a value changed, a condition inverted, an element left out), runs the unit tests
-  of "Commands" of `CLAUDE.md` on each, and returns the test that failed or "survived". A
+  of `CLAUDE.md` on each, and returns the test that failed or "survived". A
   survivor is accepted with the test that kills it, or rejected with the job that sees it.
 - Never in an isolated worktree of its own: it reads the worktree of the work, with what
   is not committed yet.

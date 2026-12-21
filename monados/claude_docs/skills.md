@@ -23,7 +23,7 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
 | `/progetta` | principal engineer and systems architect | designs a change, argued, in increments |
 | `/implementa` | the engineer who owns this code from now on | implements one increment, with its tests |
 | `/revisiona` | principal reviewer | reviews a design or the code against the checklist |
-| `/consegna` | release engineer | brings the work into the checkout of the user, squashed, and gives the commands of the commit and the pull request |
+| `/consegna` | release engineer | brings the work squashed into the checkout of the user, with the commands of the commit and the pull request |
 | `/devops-analizza` | principal DevOps and release engineer | audits CI/CD and the release |
 | `/devops-implementa` | the release engineer who owns the pipeline from now on | implements the approved proposals |
 | `/security-analizza` | principal security engineer | models the threats and audits the controls |
@@ -39,9 +39,8 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
   level `/revisiona` reads the design, then the code; at the others, when the user asks.
   "Not ready" stops the next step; "ready with fixes" goes on once its fixes are made,
   with no new review. A work gets at most two reviews, then the user decides (ADR 0034).
-- A product idea: `/pm-definisci`, then `/progetta` for one feature, or `/staff-pianifica`
-  when it joins a larger plan. The direction: `/staff-pianifica`, then the skill of its
-  first increment. The CI/CD:
+- A product idea: `/pm-definisci`, then `/progetta` or `/staff-pianifica`. The direction:
+  `/staff-pianifica`, then the skill of its first increment. The CI/CD:
   `/devops-analizza`, then `/devops-implementa`, then `/consegna`: a change of the
   pipeline gets its full critique in `/devops-implementa`, by its bar (ADR 0001).
   Security, reliability, performance and quality: `/security-analizza`, `/sre-analizza`,
@@ -54,9 +53,8 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
 Every reply of a skill ends with one line, `Next step:`, then the skill to start, in the
 worktree of the work, with the path of the report it acts on and the numbers, exact and
 ready to copy, or "none", with its reason in a few words. A path, never a subject alone:
-subjects collide between kinds of report. The skill names it and never starts it: the
-user does, in a new session (ADR 0001). When the run stops on "not ready", the next step
-is what unblocks it.
+subjects collide between kinds of report. The skill names it and never starts it (ADR
+0001). When the run stops on "not ready", the next step is what unblocks it.
 
 | After | Next step |
 | --- | --- |
@@ -80,14 +78,14 @@ is what unblocks it.
   `claude_docs/skills/learning.md`), with `AskUserQuestion`, at most four at once, each
   with its recommendation, before it writes its report.
 - The report writes each answer beside its question: in its section "To decide", or, in a
-  report that has none, beside the finding it settles. An answered "To decide" no longer
-  holds the work back; only an unanswered one does.
+  report that has none, beside the finding it settles. Only an unanswered "To decide"
+  holds the work back.
 
 ## What every skill holds
 
 - The same "Precedence" where it judges a choice, `disallowed-tools: WebFetch` (it holds
   for the turn that starts the skill; later turns keep it by words), and no fact of the
-  code: it reads them from the docs when it runs, so a skill never drifts from the code.
+  code: it reads them from the docs, so a skill never drifts from the code.
 - No tool of the project in its text: it names what to find, and finds the tool from
   "Commands" of `CLAUDE.md`, the files of the project, or what the machine has.
 
@@ -105,21 +103,19 @@ is what unblocks it.
 
 | Skill | The user | CI | A deployment | The last one, with its date and the bar it changed |
 | --- | --- | --- | --- | --- |
-| `/consegna` | 5 | 1 | 0 | 2026-12-19: its first block ran the verify in the checkout, where the untracked `armorer/` failed `reuse lint` before the push; its verify now runs in a clean worktree of the commit |
-| all the skills, by the length of what they write | 1 | 0 | 0 | 2026-12-19: a report ran to 4200 words on average; docs and reports now hold the budgets of "Limits" of `claude_docs/README.md` |
+| `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify ran in the checkout, where the untracked `armorer/` failed `reuse lint`; it now runs in a clean worktree of the commit |
+| all the skills, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words; docs and reports now hold the budgets of "Limits" of `claude_docs/README.md` |
 | every other skill | 0 | 0 | 0 | none |
 
 ## Open points
 
 - `/revisiona eval` has no case yet: `claude_docs/evals/README.md` says how to seed one.
-  The first case seeds a mark "(the user decided)" with no answer of the user behind it, a
-  fault that critics found twice, on 2026-12-18 and 2026-12-19. A second case seeds a
-  check of a configuration that compares only a part of what it guards: the categories of
-  `.github/release.yml` read by their labels alone, so that an exclude or a category moved
-  passed; found by the critic on 2026-12-19, after the jobs of the probe of the release the
-  same day (the user's yes, 2026-12-19).
-- On 2026-12-18 a new session, asked to fix the red CI of #79, named `/sre-indaga` with its
-  argument, but ended the chain at `/implementa`, without `/revisiona` and `/consegna`,
-  and diagnosed and weighed three fixes before the skill. A sharper line of "The skills"
-  of `CLAUDE.md` was proposed, and the user kept the current one: propose it again only
-  when the same miss comes back, naming this one.
+  The first case seeds a mark "(the user decided)" with no answer of the user behind it,
+  which critics found twice. The second seeds a check of a configuration that compares
+  only a part of what it guards, as the categories of `.github/release.yml` read by their
+  labels alone, so that an exclude or a moved category passed (the user's yes,
+  2026-12-19).
+- On 2026-12-18 a session sent to fix the red CI of #79 named `/sre-indaga` but ended at
+  `/implementa`, without `/revisiona` and `/consegna`. A sharper line of "The skills" of
+  `CLAUDE.md` was proposed, and the user kept the current one: propose it again only when
+  the same miss comes back, naming this one.
