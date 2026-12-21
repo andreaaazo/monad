@@ -91,7 +91,10 @@ in
         enable = true;
         inherit (cfg) battery;
       };
-      secrets.enable = true;
+      secrets = {
+        enable = true;
+        inherit (config.monad.host) recipient;
+      };
       users = {
         enable = true;
         name = cfg.user;

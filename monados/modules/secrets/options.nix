@@ -15,5 +15,41 @@
       defaultText = lib.literalExpression ''"''${config.monad.persistence.root}/keys/age.txt"'';
       description = "Where sops-nix reads the age key of this machine: a post-quantum key under the persistence root, readable by root only, which the installer writes.";
     };
+    recipient = lib.mkOption {
+      type = lib.types.nullOr lib.types.path // {
+        emptyValue = { };
+      };
+      description = "Path of `key.pub`, the public age key of this machine, which does not exist before its install; `null` for a machine that is never installed.";
+    };
+    values = lib.mkOption {
+      type = lib.types.attrsOf (
+        lib.types.submodule (
+          { name, ... }: {
+            options = {
+              file = lib.mkOption {
+                type = lib.types.path;
+                description = "The file of the repo, encrypted with sops as JSON, that holds the value under its name.";
+              };
+              user = lib.mkOption {
+                type = lib.types.str;
+                description = "The account that reads the value.";
+              };
+              path = lib.mkOption {
+                type = lib.types.pathWith {
+                  absolute = true;
+                  inStore = false;
+                };
+                readOnly = true;
+                default = "/run/secrets/${name}";
+                defaultText = lib.literalExpression ''"/run/secrets/''${name}"'';
+                description = "Where the value is, readable by `user` alone, once this machine decrypts it. A service that reads it starts only when it exists, with `ConditionPathExists=` and `After=sops-install-secrets.service`.";
+              };
+            };
+          }
+        )
+      );
+      default = { };
+      description = "The values this machine decrypts, by name. One is declared only when its file lists the key at `recipient`; when that key exists and the file does not list it, the evaluation warns.";
+    };
   };
 }

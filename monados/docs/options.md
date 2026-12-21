@@ -1462,6 +1462,102 @@ absolute path not in the Nix store *(read only)*
 
 
 
+## monad\.secrets\.recipient
+
+
+
+Path of ` key.pub `, the public age key of this machine, which does not exist before its install; ` null ` for a machine that is never installed\.
+
+
+
+*Type:*
+null or absolute path
+
+*Declared by:*
+ - [modules/secrets/options\.nix](../modules/secrets/options.nix)
+
+
+
+## monad\.secrets\.values
+
+
+
+The values this machine decrypts, by name\. One is declared only when its file lists the key at ` recipient `; when that key exists and the file does not list it, the evaluation warns\.
+
+
+
+*Type:*
+attribute set of (submodule)
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+*Declared by:*
+ - [modules/secrets/options\.nix](../modules/secrets/options.nix)
+
+
+
+## monad\.secrets\.values\.\<name>\.file
+
+
+
+The file of the repo, encrypted with sops as JSON, that holds the value under its name\.
+
+
+
+*Type:*
+absolute path
+
+*Declared by:*
+ - [modules/secrets/options\.nix](../modules/secrets/options.nix)
+
+
+
+## monad\.secrets\.values\.\<name>\.path
+
+
+
+Where the value is, readable by ` user ` alone, once this machine decrypts it\. A service that reads it starts only when it exists, with ` ConditionPathExists= ` and ` After=sops-install-secrets.service `\.
+
+
+
+*Type:*
+absolute path not in the Nix store *(read only)*
+
+
+
+*Default:*
+
+```nix
+"/run/secrets/${name}"
+```
+
+*Declared by:*
+ - [modules/secrets/options\.nix](../modules/secrets/options.nix)
+
+
+
+## monad\.secrets\.values\.\<name>\.user
+
+
+
+The account that reads the value\.
+
+
+
+*Type:*
+string
+
+*Declared by:*
+ - [modules/secrets/options\.nix](../modules/secrets/options.nix)
+
+
+
 ## monad\.users\.enable
 
 
