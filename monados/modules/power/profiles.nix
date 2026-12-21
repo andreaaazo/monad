@@ -19,6 +19,8 @@ in
         TLP_PROFILE_AC = "PRF";
         TLP_PROFILE_BAT = "SAV";
 
+        CPU_MIN_PERF_ON_AC = 100;
+        CPU_MIN_PERF_ON_SAV = 0;
         CPU_BOOST_ON_AC = 1;
         CPU_BOOST_ON_SAV = 0;
         CPU_ENERGY_PERF_POLICY_ON_AC = "performance";
