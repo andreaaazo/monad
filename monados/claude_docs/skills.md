@@ -124,7 +124,9 @@ subjects collide between kinds of report. The skill names it and never starts it
   - a step that makes a folder with `os.Mkdir` where an earlier step already writes,
     tested through a stand-in of that step that writes nothing;
   - a fix whose report says that no test before the merge can show it, where the program
-    takes a stand-in that does.
+    takes a stand-in that does;
+  - a gate of two branches whose tests try a fact in one branch only, so a gate that asks
+    it in the other passes.
 - On 2026-12-18 a session sent to fix the red CI of #79 named `/sre-indaga` but ended at
   `/implementa`, without `/revisiona` and `/consegna`. A sharper line of "The skills" of
   `CLAUDE.md` was proposed, and the user kept the current one: propose it again only when

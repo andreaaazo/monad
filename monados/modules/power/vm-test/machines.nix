@@ -12,6 +12,12 @@
   nodes.monados = {
     imports = [ slices ];
 
+    hardware.facter.report = {
+      version = 1;
+      system = "x86_64-linux";
+      hardware.cpu = [ { features = [ "aes" ]; } ];
+    };
+
     monad.power = {
       enable = true;
       battery = true;

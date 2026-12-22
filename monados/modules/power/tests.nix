@@ -156,6 +156,13 @@ let
   };
 
   aLaptopWithAmd = real {
+    host = workstation { battery = true; };
+    cpu = zenPlus;
+    cards = [ picasso ];
+    form_factor = "laptop";
+  };
+
+  aRecentLaptopWithAmd = real {
     host = workstation (fast // { battery = true; });
     cpu = zen;
     cards = [
@@ -171,7 +178,7 @@ let
 
   aDesktop = real {
     host = workstation (fast // { battery = false; });
-    cpu = zen;
+    cpu = zenPlus;
     cards = [ amd ];
     form_factor = "desktop";
   };
@@ -266,9 +273,78 @@ let
     system.form_factor = "desktop";
   };
 
+  machineWith =
+    { battery, form_factor }:
+    changes:
+    slice (
+      machine (
+        {
+          cpus = [ zen ];
+          hardware = {
+            graphics_card = [ amd ];
+            system = { inherit form_factor; };
+          };
+          host = workstation { inherit battery; };
+          virtualisation = "none";
+        }
+        // changes
+      )
+    );
+
+  laptopWith = machineWith {
+    battery = true;
+    form_factor = "laptop";
+  };
+
+  desktopWith = machineWith {
+    battery = false;
+    form_factor = "desktop";
+  };
+
+  started = mode: {
+    settings.boot.kernelParams = lib.mkAfter [ "amd_pstate=${mode}" ];
+  };
+
+  notActive = [
+    "disable"
+    "guided"
+    "passive"
+  ];
+
+  aDesktopWithTwoOldProcessors = desktopWith {
+    cpus = [
+      intelWithoutHwp
+      intelWithoutHwp
+    ];
+  };
+
+  aLaptopWithTwoProcessors = laptopWith {
+    cpus = [
+      zen
+      zenPlus
+    ];
+  };
+
+  aLaptopWhoseKernelGetsNoMode = laptopWith { virtualisation = "kvm"; };
+
+  aLaptopWithNoProcessor = laptopWith { cpus = [ ]; };
+
   zen = {
     features = [ "cppc" ];
     vendor_name = "AuthenticAMD";
+  };
+
+  zenPlus = {
+    features = [
+      "aes"
+      "hw_pstate"
+    ];
+    vendor_name = "AuthenticAMD";
+  };
+
+  intelWithoutHwp = {
+    features = [ "aes" ];
+    vendor_name = "GenuineIntel";
   };
 
   virtualIntel = {
@@ -297,6 +373,7 @@ let
   };
   emulated = card "1234" "1111";
   nvidia = card "10de" "1e02";
+  picasso = card "1002" "15d8";
 
   everywhere = {
     CPU_BOOST_ON_AC = 1;
@@ -343,9 +420,12 @@ let
     TLP_AUTO_SWITCH = 1;
   };
 
-  desktop = everywhere // {
-    TLP_AUTO_SWITCH = 0;
+  governor = {
+    CPU_SCALING_GOVERNOR_ON_AC = "performance";
+    CPU_SCALING_GOVERNOR_ON_SAV = "powersave";
   };
+
+  desktop = everywhere // governor // { TLP_AUTO_SWITCH = 0; };
 
   known =
     let
@@ -414,6 +494,56 @@ rec {
   testHoldsAVirtualDesktopLikeVader = {
     expr = aVirtualDesktopLikeVader;
     expected = forADesktop;
+  };
+
+  testHoldsTheGovernorOfARecentLaptopWithAmd = {
+    expr = aRecentLaptopWithAmd;
+    expected = aLaptop // {
+      settings = laptop // governor;
+    };
+  };
+
+  testHoldsTheGovernorOfASavingLaptopWithOneCard = {
+    expr = (laptopWith { }).settings;
+    expected = laptop // governor;
+  };
+
+  testHoldsTheGovernorOfADesktopNotStartedActive = {
+    expr = map (mode: (desktopWith (started mode)).settings) notActive;
+    expected = [
+      desktop
+      desktop
+      desktop
+    ];
+  };
+
+  testHoldsTheGovernorOfADesktopWithTwoOldProcessors = {
+    expr = aDesktopWithTwoOldProcessors.settings;
+    expected = desktop;
+  };
+
+  testLeavesTheGovernorOfALaptopNotStartedActive = {
+    expr = map (mode: (laptopWith (started mode)).settings) notActive;
+    expected = [
+      laptop
+      laptop
+      laptop
+    ];
+  };
+
+  testLeavesTheGovernorWhenOneProcessorOfTwoLacksCppc = {
+    expr = aLaptopWithTwoProcessors.settings;
+    expected = laptop;
+  };
+
+  testLeavesTheGovernorOfALaptopWhoseKernelGetsNoMode = {
+    expr = aLaptopWhoseKernelGetsNoMode.settings;
+    expected = laptop;
+  };
+
+  testRefusesALaptopWhoseReportListsNoProcessor = {
+    expr = aLaptopWithNoProcessor.settings;
+    expectedError.msg = "The facter report lists no CPU.";
   };
 
   testWritesOnlyTheKeysThatTlpReads = {

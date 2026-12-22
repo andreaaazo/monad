@@ -4,6 +4,7 @@
 
 {
   imports = [
+    ./governor.nix
     ./options.nix
     ./pci.nix
     ./profiles.nix

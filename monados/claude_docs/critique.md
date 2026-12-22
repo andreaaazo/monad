@@ -20,8 +20,7 @@ subagent returns is taken on trust.
 
 - The skill sets it at its start, from the doors and the blast radius of the checklist, with
   its rule. In doubt, the higher; it may rise, never fall. A level the user names wins.
-- A run that fixes the findings of a review has at least the level of that review: it is
-  the same change.
+- A run that fixes the findings of a review has at least the level of that review.
 
 ## The brief
 
@@ -48,7 +47,7 @@ The skill reruns the evidence of each finding, then writes one verdict with its 
 
 - Rejected findings of gravity blocking or important go back to the same critic once, in
   one message (`SendMessage`), with their counter-evidence: it withdraws them, or keeps
-  them with new evidence, and what it keeps goes to "To decide". A minor one does not.
+  them with new evidence, and what it keeps goes to "To decide".
 - A row takes the number of its finding, `1a` and `1b` when split; a second subagent takes
   a letter in all it writes (`### Reply A`, `A1`, `- Count A:`), a mutation trial M. The
   gravity is the one of the reply, never changed; each blocking or important row of it has
@@ -79,7 +78,7 @@ The skill reruns the evidence of each finding, then writes one verdict with its 
 ### Rebuttal
 ```
 
-- Brief, reply and rebuttal are word for word: anyone can rerun them against a verdict.
+- Brief, reply and rebuttal are word for word.
 - With no subagent, the first line alone, then "No subagent ran."
 - `Plan` adds the line `- Plan:`, the options it found that the author did not and the
   choices it changed; a trial, `- Trials:`, each hypothesis with its result rerun.
@@ -100,9 +99,9 @@ The skill reruns the evidence of each finding, then writes one verdict with its 
 - A mutation trial, general-purpose, in its own scratch copy, makes four to six small
   faults (a value changed, a condition inverted, an element left out), runs the unit tests
   of `CLAUDE.md` on each, and returns the test that failed or "survived". A survivor is
-  accepted with the test that kills it, or rejected with the check that sees it before the
-  merge; one that only the long tests see is accepted, unless no lower level can run it.
-- Never in an isolated worktree of its own: it reads the worktree of the work, with what
-  is not committed.
+  accepted with the test that kills it, which tries the fact it read in every branch of the
+  condition, not only in the one it changed, or rejected with the check that sees it before
+  the merge; one that only the long tests see is accepted, unless no lower level can run it.
+- Never in an isolated worktree: it reads that of the work, with what is not committed.
 - After five runs, a subagent that gave nothing in a skill is proposed for removal, by the
   counts that `/staff-pianifica claude_docs` reads; it leaves on the user's yes.
