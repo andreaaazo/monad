@@ -94,7 +94,8 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
   (the user decided), so the auto-merge of GitHub does not wait for the review of the
   owner; "For pull requests only" counts only when the App merges by itself.
 - So Renovate no longer runs again when CI ends on its pull requests: of two opened
-  together, the second falls behind `main` and waits for its next run to be rebased.
+  together, the second falls behind `main`, and the run that the merge of the first starts
+  rebases it (`claude_docs/topics/ci/renovate.md`).
 - Without `side-branches`, any key that writes contents could push to the branch of a pull
   request of a bot, which its auto-merge would merge as that bot without review.
 - The bypasses of `side-branches` are "Always allow", which leaves an entry in the rule

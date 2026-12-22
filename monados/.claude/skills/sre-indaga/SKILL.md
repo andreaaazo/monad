@@ -160,10 +160,11 @@ Then, in this order:
    the skill that let it pass, if any, with its proposal and the answer of the user.
 6. **Detection**, only for SEV 1 and SEV 2: what told the owner, how long it took, and
    what should have.
-7. **Fix**: the options, the choice and the case for the runner-up, then the actions,
-   numbered so that `/implementa`, or `/devops-implementa` for the CI/CD, can name
-   them; what is left to decide, with the answer of the user. An issue to open upstream
-   comes as its text: the user opens it.
+7. **Fix**: the drivers, the options in a matrix with their evidence, the choice with the
+   driver it loses on, the case for the runner-up, the risks each with its proof, and the
+   confirmation, then the actions, numbered so that `/implementa`, or
+   `/devops-implementa` for the CI/CD, can name them; what is left to decide, with the
+   answer of the user. An issue to open upstream comes as its text: the user opens it.
 8. **Regression test**: its level, what it asserts, and its proof.
 9. **Lessons**, only for SEV 1 and SEV 2: what went well or badly, and where luck helped.
 10. **Independent critique**: as `claude_docs/critique.md` says, its level first, for

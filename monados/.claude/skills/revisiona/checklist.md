@@ -203,6 +203,8 @@ from one release to the next.
 - A test of what a machine gets runs on the kind of machine it is for, a real one when it
   is for real hardware, and on each form of the opposite of each fact the code reads: "not
   only recent cards" is both no such card and an old one.
+- A test that sends a command outside the machine it tests, as to the monitor of QEMU,
+  asserts its answer: dropped, a refusal shows only as a timeout.
 - A rule the change sets for later work, such as how a fixture is built, is written into
   the open points that send each later increment it binds: that increment follows them,
   not the rule.

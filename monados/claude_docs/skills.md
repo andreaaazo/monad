@@ -109,7 +109,7 @@ subjects collide between kinds of report. The skill names it and never starts it
 | --- | --- | --- | --- | --- |
 | `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify ran in the checkout, where the untracked `armorer/` failed `reuse lint`; it now runs in a clean worktree of the commit |
 | all the skills, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words; docs and reports now hold the budgets of "Limits" of `claude_docs/README.md` |
-| `/revisiona` | 0 | 2 | 0 | 2026-12-21: `os.Mkdir` of a folder the format fills (#155); `entry` on udev's database inside `nixos-install` (#161); two evaluation cases to seed |
+| `/revisiona` | 0 | 3 | 0 | 2026-12-22: `device_del` refused by QEMU on Q35, its answer dropped (#175); a line of "Tests" of its checklist, a case to seed |
 | every other skill | 0 | 0 | 0 | none |
 
 ## Open points
@@ -130,7 +130,8 @@ subjects collide between kinds of report. The skill names it and never starts it
   - a fix whose report says that no test before the merge can show it, where the program
     takes a stand-in that does;
   - a gate of two branches whose tests try a fact in one branch only, so a gate that asks
-    it in the other passes.
+    it in the other passes;
+  - a test that drops the answer of the command that makes its fault.
 - On 2026-12-18 a session sent to fix the red CI of #79 named `/sre-indaga` but ended at
   `/implementa`, without `/revisiona` and `/consegna`. A sharper line of "The skills" of
   `CLAUDE.md` was proposed, and the user kept the current one: propose it again only when

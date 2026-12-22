@@ -181,7 +181,8 @@ Actions policies, the bypass lists of the rulesets and the merge settings:
 
 A benchmark with a new entry in its history opens a pull request with it, even when
 another is red; its table is always in the summary of its run. These pull requests, and
-those of Renovate, merge by themselves once `Gate` passes.
+those of Renovate, merge by themselves once `Gate` passes. After each merge of its own
+Renovate starts again and updates the others; after any other merge its run is skipped.
 
 <!-- map: ci -->
 
@@ -253,11 +254,12 @@ flowchart TD
     main --> monados_iso
     main --> monados_slices
 
-    subgraph renovate ["Renovate: every hour at minute 41, by hand"]
+    subgraph renovate ["Renovate: after a merge, every hour at minute 41, by hand"]
         renovate_alert["Alert"]
         renovate_renovate["Renovate"]
     end
     renovate_renovate --> renovate_alert
+    main --> renovate_renovate
 
     subgraph settings ["Settings: after a merge that changes .github/settings.json, every day 06:23, by hand"]
         settings_alert["Alert"]
@@ -321,7 +323,7 @@ needs a row here, or `task check` fails.
 | Publish the ISO and move stable, in the monadOS Release workflow | its log | token refused: accept the permission waiting where `monad-release` is installed. Once fixed, start monadOS Release by hand |
 | Take the token of monad-release, in the monadOS Release Token workflow | its log | permission not granted: accept it where `monad-release` is installed, after adding it to the App if none waits. Refused key: renew it in its environment |
 | Compare, in the Settings workflow | `task settings:check`, as the owner | "GitHub did not return": give the App read access to it, never write; if only write shows it, make `--read-only` of `scripts/settings` skip it |
-| Renovate, in the Renovate workflow | its log | token of `monad-deps` refused: its key or its installation changed; renew them. While red, its issue gets a comment every hour |
+| Renovate, in the Renovate workflow | its log | token of `monad-deps` refused: its key or its installation changed; renew them. While red, its issue gets a comment at each run |
 | Label the merged pull request, in the Labels workflow | `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit> scripts/ci/label`: it writes the label | follow the message |
 
 If GitGuardian finds a secret, revoke it first: once pushed it is public, and a new

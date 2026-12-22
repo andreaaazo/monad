@@ -6,6 +6,7 @@ cache-mode: none
 concurrency:
   cancel-in-progress: false
   group: monad-deps
+  queue: max
 defaults:
   run:
     shell: bash
@@ -43,6 +44,8 @@ jobs:
       name: monad-deps
     if: >-
       github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main'
+      && (github.event_name != 'push' || github.event.sender.login ==
+      'monad-deps[bot]')
     name: Renovate
     runs-on: ubuntu-26.04
     steps:
@@ -91,6 +94,9 @@ jobs:
     timeout-minutes: 55
 name: Renovate
 "on":
+  push:
+    branches:
+      - main
   schedule:
     - cron: 41 * * * *
       timezone: Europe/Zurich

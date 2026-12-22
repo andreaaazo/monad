@@ -174,7 +174,7 @@
       }
     },
     {
-      "description": "Refresh the flake.lock of every flake on every run, every hour: GitHub starts the cron late or not at all, so no hour window. The mise locks need none: every tool update relocks them. It has no release age, so the checks are left to GitHub.",
+      "description": "Refresh the flake.lock of every flake on every run: GitHub starts the cron late or not at all, so no hour window. The mise locks need none: every tool update relocks them. It has no release age, so the checks are left to GitHub.",
       "ignoreTests": true,
       "matchUpdateTypes": [
         "lockFileMaintenance"

@@ -149,6 +149,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- test.Assert "the job label of labels.yml does not ask exactly what adds a label: give it contents: read and pull-requests: write, and no other permission" (eq (data.ToJSON $label.permissions) `{"contents":"read","pull-requests":"write"}`) }}
 {{- $alerter := $labeller.jobs.alert.steps }}
 {{- test.Assert "the job label of labels.yml runs more than its checkout, its setup and scripts/ci/label: give it the first two steps of its alert, then one step with no if that runs scripts/ci/label with GH_TOKEN set to the GITHUB_TOKEN, and no other" (and (eq (len $label.steps) 3) (eq (len $alerter) 3) (eq (index $label.steps 0 | data.ToJSON) (index $alerter 0 | data.ToJSON)) (eq (index $label.steps 1 | data.ToJSON) (index $alerter 1 | data.ToJSON)) (eq (coll.Omit "name" (index $label.steps 2) | data.ToJSON) `{"env":{"GH_TOKEN":"${{ github.token }}"},"run":"scripts/ci/label"}`)) }}
+{{- $updater := ds "workflows" "renovate.yml" }}
+{{- $starts := index $updater "on" }}
+{{- test.Assert "renovate.yml does not start after each push to main, on its schedule and by hand, and only then: give its on a push with main alone in branches, a schedule and workflow_dispatch, and nothing else, or its green pull requests wait for the schedule, one at each run" (and (eq (coll.Sort (coll.Keys $starts) | data.ToJSON) `["push","schedule","workflow_dispatch"]`) (eq (index $starts "push" | data.ToJSON) `{"branches":["main"]}`)) }}
+{{- test.Assert "renovate.yml can drop the run that its own merge starts, or run two at once: make its concurrency the group monad-deps, with cancel-in-progress: false and queue: max, and nothing else" (eq (index $updater "concurrency" | data.ToJSON) `{"cancel-in-progress":false,"group":"monad-deps","queue":"max"}`) }}
+{{- $own := "github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main' && (github.event_name != 'push' || github.event.sender.login == 'monad-deps[bot]')" }}
+{{- test.Assert (printf "the job renovate of renovate.yml does not run for a push only when monad-deps made it: make its if %s" $own) (eq (conv.ToString (index $updater.jobs.renovate "if")) $own) }}
+{{- test.Assert "the job renovate of renovate.yml can be skipped or hide its red: give it environment, if, name, runs-on, steps and timeout-minutes, nothing else" (eq (coll.Sort (coll.Keys $updater.jobs.renovate) | data.ToJSON) `["environment","if","name","runs-on","steps","timeout-minutes"]`) }}
+{{- range $updater.jobs.renovate.steps }}
+{{-   test.Assert (printf "the step %s of the job renovate of renovate.yml can be skipped or hide its red: take its if and its continue-on-error away" .name) (not (or (has . "if") (has . "continue-on-error"))) }}
+{{- end }}
 {{- $propose := (ds "workflows" "monados-benchmarks.yml").jobs.propose }}
 {{- test.Assert "the job propose of monados-benchmarks.yml reads needs in its own if: test the entry in the if of each of its steps, so that the job runs and monadOS Gate never sees it skipped" (not (strings.Contains "needs" (strings.ToLower (conv.ToString (index $propose "if"))))) }}
 {{- range $propose.steps }}
