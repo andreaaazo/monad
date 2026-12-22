@@ -20,7 +20,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >    ships.
 > 2. In `.github/renovate.json`, remove the rule for `tools/*/mise.toml` with
 >    the `postUpgradeTasks`: updates then run Renovate's own `mise lock` of the
->    tools that changed.
+>    tools that changed. In the same change, delete
+>    `tools/maps/templates/relock.tmpl` and every mention of the relock in
+>    `tools/maps/` and `CONTRIBUTING.md`.
 > 3. Turn lock file maintenance back on for every manager: set the top-level
 >    `lockFileMaintenance.enabled` to `true` and drop the override under `nix`,
 >    so one pull request, twice a day, runs `mise lock --bump` and

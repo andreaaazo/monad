@@ -1,0 +1,47 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/ -}}
+{{- define "globbed" }}
+{{-   $file := index . 0 }}
+{{-   range index . 1 }}{{ if path.Match . $file }}true{{ end }}{{ end }}
+{{- end }}
+{{- define "covered" }}
+{{-   $folder := index . 0 }}
+{{-   range index . 1 }}{{ if strings.HasSuffix "/**" . }}{{ if path.Match (strings.TrimSuffix "/**" .) $folder }}true{{ end }}{{ end }}{{ end }}
+{{- end }}
+{{- define "allowed" }}
+{{-   $command := index . 0 }}
+{{-   range index . 1 }}{{ if regexp.Match . $command }}true{{ end }}{{ end }}
+{{- end }}
+{{- $relocks := coll.Slice }}
+{{- range (ds "renovate").packageRules }}
+{{-   if has . "postUpgradeTasks" }}{{ $relocks = $relocks | coll.Append . }}{{ end }}
+{{- end }}
+{{- test.Assert (printf "%d rules of .github/renovate.json have postUpgradeTasks: keep one, the one that relocks every module, since of two that match a file Renovate runs only the last" (len $relocks)) (eq (len $relocks) 1) }}
+{{- $relock := index $relocks 0 }}
+{{- test.Assert "the rule of .github/renovate.json with postUpgradeTasks must have description, matchFileNames and postUpgradeTasks, and nothing else, since another matcher leaves out some updates of those files" (eq (coll.Sort (coll.Keys $relock) | data.ToJSON) `["description","matchFileNames","postUpgradeTasks"]`) }}
+{{- test.Assert "the rule of .github/renovate.json with postUpgradeTasks leaves out files with a ! in matchFileNames: name the files it takes" (not (regexp.Match `"!` (data.ToJSON $relock.matchFileNames))) }}
+{{- test.Assert "postUpgradeTasks of .github/renovate.json must have commands, executionMode, fileFilters and installTools, with mise in the last, and nothing else, since each other key changes how the commands run" (and (eq (coll.Sort (coll.Keys $relock.postUpgradeTasks) | data.ToJSON) `["commands","executionMode","fileFilters","installTools"]`) (has $relock.postUpgradeTasks.installTools "mise")) }}
+{{- $patterns := coll.Slice }}
+{{- range (ds "workflows" "renovate.yml").jobs.renovate.steps }}
+{{-   if and (has . "uses") (has . "env") }}{{ if and (strings.HasPrefix "renovatebot/github-action@" .uses) (has .env "RENOVATE_ALLOWED_COMMANDS") }}{{ $patterns = data.JSONArray .env.RENOVATE_ALLOWED_COMMANDS }}{{ end }}{{ end }}
+{{- end }}
+{{- $commands := coll.Slice }}
+{{- range $module := coll.Prepend "." (coll.Sort (ds "mise").monorepo.config_roots) }}
+{{-   $config := path.Join $module "mise.toml" }}
+{{-   $lock := path.Join $module "mise.lock" }}
+{{-   $graphs := path.Join $module ".mise/locks" }}
+{{-   test.Assert (printf "Renovate does not relock after an update of %s: add it to matchFileNames of the rule with postUpgradeTasks in .github/renovate.json" $config) (ne (tmpl.Exec "globbed" (coll.Slice $config $relock.matchFileNames)) "") }}
+{{-   test.Assert (printf "Renovate does not commit %s: add it to fileFilters of postUpgradeTasks in .github/renovate.json" $lock) (ne (tmpl.Exec "globbed" (coll.Slice $lock $relock.postUpgradeTasks.fileFilters)) "") }}
+{{-   if file.Exists $graphs }}
+{{-     test.Assert (printf "Renovate does not commit %s/**: add it to fileFilters of postUpgradeTasks in .github/renovate.json" $graphs) (ne (tmpl.Exec "covered" (coll.Slice $graphs $relock.postUpgradeTasks.fileFilters)) "") }}
+{{-     if regexp.Match `"pypi-` (file.ReadDir $graphs | data.ToJSON) }}{{ $commands = $commands | coll.Append (printf "env MISE_SAFE=1 mise -C %s install --locked uv" $module) }}{{ end }}
+{{-   end }}
+{{-   $commands = $commands | coll.Append (printf "env MISE_SAFE=1 mise -C %s lock --bump" $module) }}
+{{- end }}
+{{- test.Assert (printf "commands of postUpgradeTasks in .github/renovate.json do not relock the root and every module, and nothing else: make them %s" (data.ToJSON $commands)) (eq (data.ToJSON $relock.postUpgradeTasks.commands) (data.ToJSON $commands)) }}
+{{- range $commands }}
+{{-   test.Assert (printf "Renovate may not run %s: allow it in RENOVATE_ALLOWED_COMMANDS of the step of .github/workflows/renovate.yml that runs renovatebot/github-action" .) (ne (tmpl.Exec "allowed" (coll.Slice . $patterns)) "") }}
+{{- end -}}

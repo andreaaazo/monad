@@ -1,0 +1,33 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/ -}}
+{{- $files := strings.Split "\n" (include "mise-files") }}
+{{- test.Assert "git tracks no mise.toml at the root: the modules cannot be read" (has $files "mise.toml") }}
+{{- $roots := (ds "mise").monorepo.config_roots }}
+{{- range $roots }}
+{{-   test.Assert (printf "config_roots of mise.toml lists %s, where git tracks no mise.toml: take it out" .) (has $files (path.Join . "mise.toml")) }}
+{{- end }}
+{{- $root := ds "root" }}
+{{- $calls := coll.Slice }}
+{{- range $root.tasks }}
+{{-   range .cmds }}{{ if test.IsKind "map" . }}{{ if has . "task" }}{{ $calls = $calls | coll.Append .task }}{{ end }}{{ end }}{{ end }}
+{{- end }}
+{{- range $file := $files }}
+{{-   if ne $file "mise.toml" }}
+{{-     $module := path.Dir $file }}
+{{-     $taskfile := path.Join $module "Taskfile.yml" }}
+{{-     test.Assert (printf "%s pins tools, and config_roots of mise.toml does not list %s: add it there" $file $module) (has $roots $module) }}
+{{-     $name := "" }}
+{{-     range $key, $include := $root.includes }}
+{{-       if test.IsKind "map" $include }}{{ if eq (path.Clean $include.taskfile) $taskfile }}{{ $name = $key }}{{ end }}{{ end }}
+{{-     end }}
+{{-     test.Assert (printf "%s pins tools, and no include of Taskfile.yml has taskfile: ./%s: add one" $file $taskfile) (ne $name "") }}
+{{-     range $task, $_ := (file.Read $taskfile | data.YAML).tasks }}
+{{-       if and (has $root.tasks $task) (not (has (coll.Slice "default" "verify") $task)) }}
+{{-         test.Assert (printf "no task of Taskfile.yml calls %s:%s: call it from one, such as %s" $name $task $task) (has $calls (printf "%s:%s" $name $task)) }}
+{{-       end }}
+{{-     end }}
+{{-   end }}
+{{- end -}}

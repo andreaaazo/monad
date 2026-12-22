@@ -5,6 +5,10 @@
 datasources:
   commits:
     url: stdin:///commits.json
+  mise:
+    url: mise.toml
+  mise-files:
+    url: env:///MISE_FILES
   monados:
     url: monados/Taskfile.yml
   release:
@@ -28,6 +32,10 @@ templates:
     url: tools/maps/templates/ci.tmpl
   commands:
     url: tools/maps/templates/commands.tmpl
+  modules:
+    url: tools/maps/templates/modules.tmpl
+  relock:
+    url: tools/maps/templates/relock.tmpl
   types:
     url: tools/maps/templates/types.tmpl
   workflows:

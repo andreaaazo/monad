@@ -165,6 +165,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 ## What tools/maps checks of every workflow
 
+- What it checks of the modules is in `claude_docs/topics/ci/checks.md`, "The maps".
 - The `docs:check` of `../tools/maps/`, so the root `task check`, fails when a workflow
   breaks a rule of `templates/workflows.tmpl`: the rules of this doc and of its parts,
   which its usage text lists.
@@ -202,8 +203,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Two would fail in silence: a `changed` that always printed `changed=false` would propose
   no result, and `auto-merge` runs in Propose the result, which is `continue-on-error`.
 - The rules of `tools/maps` have no test of their own: a rule relaxed or dropped still
-  passes `task check`. A test with workflows broken on purpose would be a new level of
-  test; not proposed.
+  passes `task check`. A test with workflows or lists broken on purpose, a new
+  level of test, is a work of its own, by `/qa-analizza` (the user decided, 2026-12-22).
 - No check holds that a key that can move `stable` cannot write workflows
   (`claude_docs/topics/release.md`): a job that asked `permission-workflows` with the key
   of `monad-release` would pass, and the permissions of the Apps are in no file.
