@@ -5,6 +5,7 @@
 {
   config,
   lib,
+  options,
   pkgs,
   ...
 }:
@@ -28,8 +29,6 @@ let
 
   mebibyte = 1024 * 1024;
 
-  bootSize = 4 * 1024;
-
   swapSize =
     assert lib.assertMsg (memoryBytes > 0) noMemory;
     2 * ((memoryBytes + mebibyte - 1) / mebibyte);
@@ -40,46 +39,14 @@ let
 
   installKey = "/tmp/bulk.key";
 
-  hardened = [
-    "nosuid"
-    "nodev"
-  ];
-
-  btrfs =
-    disk: compress:
-    [ "noatime" ]
-    ++ lib.optional compress "compress=zstd:1"
-    ++ lib.optional (disk.type == "hdd") "autodefrag";
-
-  luks =
-    {
-      name,
-      disk,
-      content,
-    }:
-    {
-      type = "luks";
-      inherit name content;
-      extraFormatArgs =
-        lib.optionals (!aes) [
-          "--cipher"
-          "xchacha12,aes-adiantum-plain64"
-        ]
-        ++ [
-          "--sector-size"
-          "4096"
-          "--luks2-metadata-size"
-          "64k"
-        ];
-      settings = lib.optionalAttrs (disk.type != "hdd") {
-        allowDiscards = true;
-        bypassWorkqueues = aes && disk.type == "ssd";
-      };
-      extraOpenArgs = lib.optionals (aes && disk.type == "nvme" && battery) [
-        "--perf-no_write_workqueue"
-      ];
-      enrollRecovery = true;
-    };
+  inherit (import ./shared.nix { inherit lib aes; })
+    bootSize
+    espOptions
+    hardened
+    btrfs
+    luks
+    subvolumes
+    ;
 
   kinds = {
     ai = {
@@ -150,128 +117,125 @@ let
     );
 in
 {
-  config = lib.mkIf cfg.enable {
-    assertions = [
+  config = lib.mkIf cfg.enable (
+    lib.mkMerge [
       {
-        assertion = config.monad.persistence.enable;
-        message = "monad.disks empties / at every boot, so only monad.persistence keeps the state of the system: enable monad.persistence.";
+        assertions = [
+          {
+            assertion = config.monad.persistence.enable;
+            message = "monad.disks empties / at every boot, so only monad.persistence keeps the state of the system: enable monad.persistence.";
+          }
+        ];
       }
-      {
-        assertion = !hibernation || memoryBytes > 0;
-        message = noMemory;
-      }
-    ];
+      (lib.mkIf options.monad.disks.main.isDefined {
+        assertions = [
+          {
+            assertion = !hibernation || memoryBytes > 0;
+            message = noMemory;
+          }
+        ];
 
-    monad.disks.reservedSize = bootSize + (if hibernation then swapSize else 0);
+        monad.disks.reservedSize = bootSize + (if hibernation then swapSize else 0);
 
-    disko.devices = {
-      disk = {
-        main = {
-          type = "disk";
-          inherit (main) device;
-          content = {
-            type = "gpt";
-            partitions = {
-              ESP = {
-                size = "${toString bootSize}M";
-                type = "EF00";
-                content = {
-                  type = "filesystem";
-                  format = "vfat";
-                  extraArgs = [
-                    "-F"
-                    "32"
-                  ];
-                  mountpoint = "/boot";
-                  mountOptions = [
-                    "fmask=0177"
-                    "dmask=0077"
-                    "noexec"
-                    "nosuid"
-                    "nodev"
-                    "nosymfollow"
-                  ];
-                };
-              };
-              system = {
-                size = "100%";
-                type = "8309";
-                content = luks {
-                  name = "system";
-                  disk = main;
-                  content = {
-                    type = "btrfs";
-                    extraArgs = [
-                      "-f"
-                      "--csum"
-                      "xxhash"
-                      "-L"
-                      "monad"
-                    ];
-                    postCreateHook = properties main true;
-                    subvolumes =
-                      lib.mapAttrs (_: subvolume: {
-                        inherit (subvolume) mountpoint;
-                        mountOptions =
-                          btrfs main true
-                          ++ lib.optionals subvolume.hardened hardened
-                          ++ lib.optional subvolume.noexec "noexec";
-                      }) system
-                      // dataSubvolumes main persist true [ ]
-                      // lib.optionalAttrs hibernation {
-                        "@swap" = {
-                          mountpoint = "/.swap";
-                          mountOptions = btrfs main true ++ hardened ++ [ "noexec" ];
-                          swap.swapfile.size = "${toString swapSize}M";
-                        };
+        disko.devices = {
+          disk = {
+            main = {
+              type = "disk";
+              inherit (main) device;
+              content = {
+                type = "gpt";
+                partitions = {
+                  ESP = {
+                    size = "${toString bootSize}M";
+                    type = "EF00";
+                    content = {
+                      type = "filesystem";
+                      format = "vfat";
+                      extraArgs = [
+                        "-F"
+                        "32"
+                      ];
+                      mountpoint = "/boot";
+                      mountOptions = espOptions;
+                    };
+                  };
+                  system = {
+                    size = "100%";
+                    type = "8309";
+                    content = luks {
+                      name = "system";
+                      disk = main;
+                      inherit battery;
+                      content = {
+                        type = "btrfs";
+                        extraArgs = [
+                          "-f"
+                          "--csum"
+                          "xxhash"
+                          "-L"
+                          "monad"
+                        ];
+                        postCreateHook = properties main true;
+                        subvolumes =
+                          subvolumes main system
+                          // dataSubvolumes main persist true [ ]
+                          // lib.optionalAttrs hibernation {
+                            "@swap" = {
+                              mountpoint = "/.swap";
+                              mountOptions = btrfs main true ++ hardened ++ [ "noexec" ];
+                              swap.swapfile.size = "${toString swapSize}M";
+                            };
+                          };
                       };
+                    };
                   };
+                };
+              };
+            };
+          }
+          // lib.optionalAttrs (bulk != null) {
+            bulk = {
+              type = "disk";
+              inherit (bulk) device;
+              content = {
+                type = "gpt";
+                partitions.bulk = {
+                  size = "100%";
+                  type = "8309";
+                  content =
+                    luks {
+                      name = "bulk";
+                      disk = bulk;
+                      inherit battery;
+                      content = {
+                        type = "btrfs";
+                        extraArgs = [
+                          "-f"
+                          "--csum"
+                          "xxhash"
+                          "-L"
+                          "bulk"
+                        ];
+                        postMountHook = ''
+                          [ ! -e ${installKey} ] || install -D -m 0400 ${installKey} ${config.disko.rootMountPoint}${keys.bulk}
+                        '';
+                        postCreateHook = properties bulk bulkCompress;
+                        subvolumes = dataSubvolumes bulk "${persist}/bulk" bulkCompress [ "nofail" ];
+                      };
+                    }
+                    // {
+                      initrdUnlock = false;
+                      preCreateHook = ''
+                        [ -e ${installKey} ] || (umask 077 && dd if=/dev/urandom of=${installKey} bs=64 count=1 status=none)
+                      '';
+                      additionalKeyFiles = [ installKey ];
+                    };
                 };
               };
             };
           };
         };
-      }
-      // lib.optionalAttrs (bulk != null) {
-        bulk = {
-          type = "disk";
-          inherit (bulk) device;
-          content = {
-            type = "gpt";
-            partitions.bulk = {
-              size = "100%";
-              type = "8309";
-              content =
-                luks {
-                  name = "bulk";
-                  disk = bulk;
-                  content = {
-                    type = "btrfs";
-                    extraArgs = [
-                      "-f"
-                      "--csum"
-                      "xxhash"
-                      "-L"
-                      "bulk"
-                    ];
-                    postMountHook = ''
-                      [ ! -e ${installKey} ] || install -D -m 0400 ${installKey} ${config.disko.rootMountPoint}${keys.bulk}
-                    '';
-                    postCreateHook = properties bulk bulkCompress;
-                    subvolumes = dataSubvolumes bulk "${persist}/bulk" bulkCompress [ "nofail" ];
-                  };
-                }
-                // {
-                  initrdUnlock = false;
-                  preCreateHook = ''
-                    [ -e ${installKey} ] || (umask 077 && dd if=/dev/urandom of=${installKey} bs=64 count=1 status=none)
-                  '';
-                  additionalKeyFiles = [ installKey ];
-                };
-            };
-          };
-        };
-      };
-    };
-  };
+      })
+    ]
+  );
 }

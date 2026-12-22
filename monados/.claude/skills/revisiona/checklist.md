@@ -117,6 +117,8 @@ new section takes its row here.
   must hold everywhere it may run, where the feature is missing too.
 - A change to the way back itself (what deploys, the migrations, the release channel) is
   not undone by a rollback: test the way back before the release.
+- A step that formats, wipes or enrolls, run again on what is already there, changes
+  nothing or stops: name what guards it.
 
 ## Deployment and update
 
@@ -141,6 +143,8 @@ from one release to the next.
   its hardening, the sandbox and the limits its platform offers, against the
   documentation of that platform at its pinned version.
 - Its order: what it waits for and what it starts; it waits only for what it needs.
+- What stops it: when a device, a mount or a unit it depends on disappears, name each unit
+  that stops with it, generated ones too.
 - A port is opened only on purpose.
 
 ## Security
@@ -181,6 +185,8 @@ from one release to the next.
   with one far from it.
 - An assertion compares with the value its spec or decision states, written as a
   literal, never with the constant or the expression the code under test reads.
+- A test of what the code writes (a setting, a hook, a unit) compares it whole, as a
+  literal: a filter or one picked field lets the rest change unseen.
 - A test that evaluates a configuration sees only the conditions its fixture meets: it
   runs on each value of the settings that gate what it checks, or names the ones it does
   not see.
@@ -194,3 +200,5 @@ from one release to the next.
   cannot tell them apart, so it asks who set the value, or uses another one.
 - A check that is moved or removed keeps what it proved before, or the change says what
   it gives up and where else it is proved.
+- A test that replaces a step of what it tests (a key, an enrollment, a mount) proves
+  nothing of that step: the report names each step it replaces.

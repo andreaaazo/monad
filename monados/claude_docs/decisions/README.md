@@ -61,3 +61,4 @@ this is the history of the project.
 | [0046](0046-the-installer-stops-on-a-former-monados-and-the-way-back-removes-only-our-entries.md) | 2026-12-20 | `installer/program` | The installer stops on a former monadOS, and the way back removes only our entries; it supersedes 0031 |
 | [0047](0047-grub-s-command-line-stays-off-and-the-seal-marks-every-entry-of-the-menu-unrestricted.md) | 2026-12-21 | `modules/boot` | GRUB's command line stays off, and the seal marks every entry of the menu unrestricted |
 | [0048](0048-grub-keeps-its-command-line-and-nixos-s-menu-stays-as-nixos-writes-it.md) | 2026-12-21 | `modules/boot` | GRUB keeps its command line, and NixOS's menu stays as NixOS writes it; it supersedes 0047 |
+| [0049](0049-a-server-finds-each-member-by-the-path-of-its-declared-disk.md) | 2026-12-21 | `modules/disks` | A server finds each member of its sets by `<device>-part<k>` of its declared disk, not by its partition label |

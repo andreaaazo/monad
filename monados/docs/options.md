@@ -321,6 +321,30 @@ one of “nvme”, “ssd”, “hdd”
 
 
 
+## monad\.disks\.data
+
+
+
+Mount point of each data set of a server, for the ` RequiresMountsFor ` of the services that use it: a set whose disk is missing stays unmounted\.
+
+
+
+*Type:*
+attribute set of absolute path *(read only)*
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
 ## monad\.disks\.hibernation
 
 
@@ -424,6 +448,142 @@ What the layout takes on the main disk before any file, in MiB: ` /boot ` and th
 
 *Type:*
 positive integer, meaning >0 *(read only)*
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.disks\.server
+
+
+
+Disks of a server: the system on md RAID1 over dm-integrity, and the fast data, on every disk\. Not with ` main `\.
+
+
+
+*Type:*
+submodule
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.disks\.server\.alone
+
+
+
+Whether the server has one disk, whose death loses everything: true for one disk, refused for two or more\.
+
+
+
+*Type:*
+boolean
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.disks\.server\.disks
+
+
+
+The disks, in their order at format: disk ` <n> ` holds the partitions ` esp-<n> `, ` system-<n> ` and ` data-<n> `\. A new disk is added at the end\.
+
+
+
+*Type:*
+non-empty (list of (submodule))
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.disks\.server\.disks\.\*\.device
+
+
+
+Path of the whole disk in ` /dev/disk/by-id `\.
+
+
+
+*Type:*
+path of a whole disk in /dev/disk/by-id, not of a partition
+
+
+
+*Example:*
+
+```nix
+"/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7KHNJ0X000000X"
+```
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.disks\.server\.disks\.\*\.type
+
+
+
+Kind of disk: ` nvme `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
+
+
+
+*Type:*
+one of “nvme”, “ssd”, “hdd”
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.disks\.server\.fastStack
+
+
+
+How the fast data were formatted, which a disk that joins keeps: ` md `, RAID1 over dm-integrity under LUKS and btrfs; ` btrfs `, RAID1 of btrfs over LUKS on each disk\.
+
+
+
+*Type:*
+one of “md”, “btrfs”
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.disks\.server\.stick
+
+
+
+PARTUUID of the GPT partition of the USB stick whose first 4096 bytes unlock the system\. Without the stick, the boot asks for the recovery passphrase\.
+
+
+
+*Type:*
+string matching the pattern \[0-9a-f]{8}-(\[0-9a-f]{4}-){3}\[0-9a-f]{12}
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.disks\.server\.systemSize
+
+
+
+Size of the member of the system on each disk, in MiB\. The rest of the disk, after its ESP, holds the fast data\.
+
+
+
+*Type:*
+positive integer, meaning >0
 
 *Declared by:*
  - [modules/disks/options\.nix](../modules/disks/options.nix)
