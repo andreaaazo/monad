@@ -12,22 +12,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | What it holds |
 | --- | --- |
+| `governor.nix` | the governor, behind its gate |
 | `options.nix` | the schema |
 | `pci.nix` | the PCI devices that sleep on battery, and the drivers left alone |
 | `profiles.nix` | TLP, with the two profiles |
-| `sata.nix` | with no battery, the SATA links at full power, by a parameter of the kernel |
-| `tests.nix` | TLP on, `tlp-pd` and `powertop` off, its settings, the registers closed, the parameter of `ahci`, on ten machines (ADR 0032); each key known to TLP |
-| `vm-test/` | `test:slice`: the profile, the ASPM policy and the PCI devices follow a test charger; `ahci` reads its parameter; the listed drivers exist |
+| `report.nix` | whether every processor lists `cppc`; a value, not a module |
+| `sata.nix` | with no battery, the SATA links at full power |
+| `tests.nix` | the unit tests |
+| `vm-test/` | `test:slice`, a machine with a test charger |
 
 ## How it works
 
-- TLP (1.10.2) sets the profiles of the processor, the firmware and the Intel and AMD
-  cards; the workstation passes `battery`. Two profiles, no `balanced` (the user decided):
+- TLP (1.10.2) sets two profiles, no `balanced` (the user decided); the workstation passes
+  `battery`:
 
   | What | `performance` | `power-saver` |
   | --- | --- | --- |
   | preference of the CPU (EPP, or EPB on an older Intel) | `performance` | `power` |
   | turbo | on | off |
+  | governor, past its gate | `performance` | `powersave` |
   | floor of an Intel CPU, % of its top turbo | 100 | 0 |
   | fans and power limits of the firmware | `performance` | `balanced` |
   | PCI devices, but those of the list | `on`, awake | `auto`, asleep when idle |
@@ -46,35 +49,44 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   devices, Wake-on-LAN, Wi-Fi, sound, SATA links, USB and the NMI watchdog.
 - `TLP_AUTO_SWITCH = 1` with a battery, since 2 keeps a profile set by hand past the
   charger; 0 without one (`tlp-func-base.in`).
-- The firmware gets `balanced` on battery, not `low-power`, which some laptops lack and TLP
-  1.10 skips in silence (`asus-wmi.c`, `dell-pc.c`).
+- On battery the firmware gets `balanced`: some laptops lack `low-power`, and TLP 1.10 skips
+  it in silence (`asus-wmi.c`, `dell-pc.c`).
 - TLP writes the floor only where `intel_pstate` runs; the kernel raises 0 to the CPU's
-  lowest (`intel_pstate.c`). `sudo tlp balanced` writes no key here: the floor stays.
-- Not measured: the speed the floor keeps on mains (ADR 0013). `nvidia-powerd`'s cap wins
-  over it (`intel_pstate.c`, ADR 0006): where Dynamic Boost acts, a game at 100 and at 0; if 0
-  is faster, the floor goes.
-- The governor is not set: the kernel picks one for each driver.
+  lowest (`intel_pstate.c`).
+- `powersave` follows the load on an active driver, and holds the lowest frequency on a
+  passive one (`cpufreq_powersave.c`). So with a battery the governor is set only when every
+  processor lists `cppc` and the last `amd_pstate=` is `active`; else the kernel picks one
+  (ADR 0013). A passive desktop crawls in a `power-saver` by hand (accepted).
+- nixpkgs starts a real AMD machine `active` (`facter/amd-cpu.nix`), not this slice (ADR
+  0007). With no mode the firmware may keep the driver out. The gate misses a mode typed in
+  the boot menu, the spelling `amd-pstate=`, a missing `_CPC` table, another driver before
+  it, and a failed start (`amd-pstate.c`).
+- On the active driver `performance` holds an AMD processor from its nominal frequency, or
+  the minimum its firmware sets, and the kernel refuses `power`, so TLP writes the governor
+  first (`amd-pstate.c`, `tlp.in`).
+- Not measured: the speed the floor and the governor keep on mains. `nvidia-powerd`'s cap
+  wins over both (`intel_pstate.c`, `amd-pstate.c`, ADR 0006): where Dynamic Boost acts, a
+  game with and without the one that holds the CPU; if faster without, it goes.
 - The list of `pci.nix` leaves alone the graphics cards, the sound, USB and USB-C functions
   the kernel ties to them (`quirks.c`) and the PCIe ports above: one held awake keeps the
   card on, a port by inference (ADR 0004, 0014).
-- TLP knows a device by its driver, or by an address that moves. So all sound on
-  `snd_hda_intel` and all USB controllers stay out too; `mei_me` is TLP's own default
+- TLP knows a device by its driver, or by an address that moves. So the sound on
+  `snd_hda_intel` and every USB controller stay out; `mei_me` is TLP's own default
   (`defaults.conf`).
 - Under `auto` a device sleeps if its driver lets it or, with none, with the port above it
   (`pci-driver.c`): not an NVMe disk nor, by inference, a SATA controller, whose ports forbid
   it (`libata-transport.c`).
-- `sudo tlp balanced` reads `_ON_BAT` for the devices (`05-tlp-func-pm`): they go as on
-  battery.
-- Not measured: what the sleep of a device saves on battery, and the wake that `on` spares
-  it on mains, 10 ms from D3hot, 100 from D3cold (`drivers/pci/pci.h`).
+- `sudo tlp balanced` reads `_ON_BAT` (`05-tlp-func-pm`): the devices go as on battery; the
+  floor, the governor and ASPM stay.
+- Not measured: what the sleep of a device saves, and the wake that `on` spares it, 10 ms
+  from D3hot, 100 from D3cold (`drivers/pci/pci.h`).
 - Where the firmware keeps ASPM, the kernel refuses the write (`pci_root.c`):
   `sudo tlp-stat -e` adds "(using BIOS preferences)" (`tlp-stat.in`). TLP writes `default`
-  before a suspension, none for `balanced` (`05-tlp-func-pm`).
-- With no battery, `ahci.mobile_lpm_policy=1`, "no power savings" (`libata.h`), holds each
-  SATA link at full power, on any chipset (`ahci.c`). TLP gets no key for SATA, so `sudo tlp
-  power-saver` leaves them; with a battery the kernel chooses (ADR 0014).
+  before a suspension.
+- With no battery, `ahci.mobile_lpm_policy=1` holds each SATA link at full power (`libata.h`,
+  `ahci.c`), also in a `power-saver` by hand; with a battery the kernel chooses (ADR 0014).
 - Not measured: the wake the parameter spares a SATA link, 10 ms at most from slumber, 20
-  from DevSleep (`Kconfig`). The kernel gives DevSleep where the machine suspends to idle
+  from DevSleep (`Kconfig`), which the kernel gives where the machine suspends to idle
   (`ahci.c`): there a desktop draws more asleep.
 - Not measured: the wake from L1 that `performance` spares a link, 64 µs or more, up to 3.1 ms
   with L1.2 (`aspm.c`).
@@ -82,24 +94,21 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   their file exists (`45-tlp-func-gpu`); on mains the kernel's, so a card goes back after
   `power-saver`. TLP overwrites a `manual` level of CoreCtrl or LACT.
 - Left out: `i915`, of Tiger Lake to Meteor Lake and Arc DG1, DG2 (`xe_pci.c`), whose keys
-  are frequencies with no default (`tlp.conf.in`); `radeon`; NVIDIA, alike in both profiles
-  (the user decided, ADR 0004); ABM (ADR 0016).
-- Not measured: the power the cards save, and what it costs that each write wakes a sleeping
-  discrete card (`amdgpu_pm.c`, ADR 0008); `tlp-stat -g` shows their values. `low` may make
-  a game stutter.
+  are rejected below; `radeon`; NVIDIA, alike in both profiles
+  (the user decided, ADR 0004).
+- Not measured: the power the cards save, and the wake of a sleeping discrete card at each
+  write (`amdgpu_pm.c`); `tlp-stat -g` shows their values.
 - `hardware.cpu.x86.msr.enable` is off by `mkForce`, over the module of TLP (`tlp.nix`): it
-  opens the registers of the CPU to `root`, and TLP needs it not. A unit test holds it.
-- The mode of the processor's driver is not set here (ADR 0007); nixpkgs starts an AMD
-  machine that is not virtual with `amd_pstate=active` (`facter/amd-cpu.nix`).
-- TLP runs at the boot, at a move of the charger and around a suspension (`tlp.rules.in`).
-- The unit tests hold what the slice writes word for word on laptops and desktops, physical
-  and virtual, both makers, both settings, one with `vader`'s values (the user decided, ADR
-  0032); each key is in TLP's source (ADR 0017).
-- The edge cases: a virtual laptop whose report has no form, and a laptop declared with no
-  battery, which gets what a desktop gets.
-- `vm-test/`, in `test:slice` (ADR 0008), on `q35` as `task run`: the profile, the ASPM
-  policy and the `virtio-pci` devices follow the test charger, with no failed unit; a sound
-  card of the list stays `on`; loaded, `ahci` reads 1.
+  opens the registers of the CPU to `root`.
+- TLP runs at boot, when the charger moves and around a suspension (`tlp.rules.in`).
+- The unit tests hold what the slice writes word for word, and `tlp-pd` and `powertop` off,
+  on eleven laptops and desktops, physical and virtual, both makers, both settings, one with
+  `vader`'s values (the user decided, ADR 0032); each key is in TLP's source (ADR 0017).
+- Edge cases: a virtual laptop without form; a laptop declared without battery; a laptop or
+  desktop not started active; one with two processors; no processor, refused.
+- `vm-test/` (ADR 0008), on `q35`: the profile, the ASPM policy and the `virtio-pci` devices
+  follow the charger; a sound card of the list stays `on`; the listed drivers exist; `ahci`
+  reads 1.
 
 ## Rejected
 
@@ -107,8 +116,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | power-profiles-daemon | `balanced` cannot be removed, and its values are in the program (the user decided) |
 | TuneD | a daemon in Python, always running, whose switch asks for `balanced` too (the user decided) |
-| `low-power`, or its name in `host.nix` | some laptops lack it, and a wrong name gives no error (the user decided) |
-| One preference of the CPU, without profiles | the same value on mains and on battery (the user decided) |
+| `low-power`, or its name in `host.nix` | a wrong name gives no error (the user decided) |
+| One preference of the CPU | the same value on mains and on battery (the user decided) |
 | The three profiles of the README, as specialisations or as TLP profiles | they wait for the plan of the kernel (the user decided, ADR 0005) |
 | `auto` for an AMD card in `power-saver` | it saves nothing; it would win if `low` stuttered |
 | `high` for an AMD card in `performance` | the highest clocks all day, where `auto` raises them on demand (the user decided) |
@@ -120,23 +129,21 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- Decided, not in the code yet: the governor on mains where ADR 0013 allows, increment 7 of
-  `claude_docs/reports/designs/2026-12-19-the-two-tlp-profiles-at-their-extremes-2.md`. It
-  takes findings 1 and 5 of
-  `claude_docs/reports/reviews/2026-12-19-design-the-two-tlp-profiles-at-their-extremes-3.md`,
-  on the machines of ADR 0032, not the design's `onBareMetal`.
+- On the first AMD laptop past the gate, `scaling_driver` must read `amd-pstate-epp`, or it
+  crawls on battery.
 - On the first discrete card, on mains: the functions beside it read `auto` in
   `power/control` (`quirks.c`), the card as before the switch. One with no driver, held
   awake, keeps it on (ADR 0014).
-- No test sees NVIDIA's driver renamed, nor one split in two, as `xhci-pci-renesas` was.
-- No real CPU, card or laptop is tested (the user decided, ADR 0008).
+- No test sees NVIDIA's driver renamed, nor one split in two.
+- No real CPU, card or laptop is tested (the user decided, ADR 0008), and no job of CI reads
+  the governor.
 - The module of TLP turns off `systemd-rfkill` (`tlp.nix`): a radio off by `rfkill` is on
   after a reboot.
-- auto-cpufreq, system76-power and `powertop --auto-tune` were never weighed against TLP.
+- auto-cpufreq, system76-power and `powertop --auto-tune` were never weighed.
 - A `radeon` card numbered before an `amdgpu` one stops TLP before it (`45-tlp-func-gpu`).
-- After a revert, a card left on `low` or `power_saving`, the PCI devices and the ASPM
-  policy stay until a restart; so does the floor, at 100, or at the top without turbo once
-  on battery (`intel_pstate.c`).
+- After a revert, these stay until a restart: a card on `low` or `power_saving`, the PCI
+  devices, the ASPM policy, the floor, at 100 or, on battery, at the top without turbo
+  (`intel_pstate.c`), and the governor, under which `power` is refused.
 - TLP 1.11 maps `_ON_AC` to `_ON_PRF` and `_ON_BAT` to `_ON_BAL` (`rename.conf`), keeps
   `_ON_SAV`, and can bring back `low-power` beside `balanced` (the user decided to wait);
   the slice then moves every key at once.

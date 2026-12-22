@@ -46,7 +46,7 @@ active mode (the user decided); the mode is not set (ADR 0007).
   `amd_pstate=` is `active`.
 - Why it wins: driver 1 over Intel alone, driver 2 over the governor everywhere; it loses on
   driver 3, accepted by the owner.
-- Details: `claude_docs/code/modules/power.md`, once implemented.
+- Details: `claude_docs/code/modules/power.md`.
 
 ## Rejected
 

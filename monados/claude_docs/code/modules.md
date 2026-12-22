@@ -63,8 +63,8 @@ One layout for all, decided by the user.
 - An assertion lives in the file of the topic that needs it: what a read-only `/etc`
   needs is in `persistence/etc.nix`.
 - A file of functions or values is not a module: the files that use it import it, and
-  `default.nix` does not list it (`report.nix` of `disks/` and `graphics/`, `keys.nix`
-  of `disks/`).
+  `default.nix` does not list it (`report.nix` of `disks/`, `graphics/` and `power/`,
+  `keys.nix` of `disks/`).
 - `tests.nix` holds the unit tests of the slice. It is not a module: `tests/default.nix`
   lists it, so a new one is added there too (`claude_docs/code/tests.md`).
 - `vm-test/` tests what only a whole machine shows: `machines.nix` is a NixOS test,

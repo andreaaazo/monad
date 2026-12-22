@@ -1522,7 +1522,7 @@ list of relative path
 
 
 
-Whether to enable the two power profiles of the machine: ` performance ` on mains, ` power-saver ` on battery\.
+Whether to enable the two power profiles of the machine: ` performance ` on mains, ` power-saver ` on battery\. ` performance ` holds the speed of the processor up, with a battery only where ` power-saver ` can let it go again\.
 
 
 
