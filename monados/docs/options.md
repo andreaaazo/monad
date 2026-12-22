@@ -32,7 +32,7 @@ true
 
 
 
-What the sound card favours: ` fast ` keeps it awake after the first sound, so the next one starts at once, ` saving ` lets it sleep after 5 seconds of silence\. Microphones and Bluetooth headphones always sleep\.
+What the sound card favours: ` fast ` keeps it awake after the first sound, so the next one starts at once, ` saving ` lets it sleep after 5 seconds of silence; on mains, ` monad.power ` keeps that of many recent laptops awake\. Microphones and Bluetooth headphones always sleep\.
 
 
 
@@ -822,7 +822,7 @@ submodule
 
 
 
-What the sound card favours: ` fast ` keeps it awake after the first sound, so the next one starts at once, ` saving ` lets it sleep after 5 seconds of silence\. Microphones and Bluetooth headphones always sleep\.
+What the sound card favours: ` fast ` keeps it awake after the first sound, so the next one starts at once, ` saving ` lets it sleep after 5 seconds of silence; on mains, ` monad.power ` keeps that of many recent laptops awake\. Microphones and Bluetooth headphones always sleep\.
 
 
 

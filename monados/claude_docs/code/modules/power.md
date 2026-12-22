@@ -13,10 +13,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | File | What it holds |
 | --- | --- |
 | `options.nix` | the schema |
+| `pci.nix` | the PCI devices that sleep on battery, and the drivers left alone |
 | `profiles.nix` | TLP, with the two profiles |
 | `sata.nix` | with no battery, the SATA links at full power, by a parameter of the kernel |
-| `tests.nix` | TLP on, `tlp-pd` off, its settings, the registers closed and the parameter of `ahci`, on nine machines (ADR 0032); each key known to TLP |
-| `vm-test/` | `test:slice`: the profile and the ASPM policy follow a test charger; `ahci` reads its parameter |
+| `tests.nix` | TLP on, `tlp-pd` and `powertop` off, its settings, the registers closed, the parameter of `ahci`, on ten machines (ADR 0032); each key known to TLP |
+| `vm-test/` | `test:slice`: the profile, the ASPM policy and the PCI devices follow a test charger; `ahci` reads its parameter; the listed drivers exist |
 
 ## How it works
 
@@ -29,6 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   | turbo | on | off |
   | floor of an Intel CPU, % of its top turbo | 100 | 0 |
   | fans and power limits of the firmware | `performance` | `balanced` |
+  | PCI devices, but those of the list | `on`, awake | `auto`, asleep when idle |
   | PCIe links (ASPM) | `performance` | `default`, the firmware's |
   | power profile of an Intel card on `xe` | `base` | `power_saving` |
   | performance level of an AMD card on `amdgpu` | `auto` | `low` |
@@ -52,6 +54,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   over it (`intel_pstate.c`, ADR 0006): where Dynamic Boost acts, a game at 100 and at 0; if 0
   is faster, the floor goes.
 - The governor is not set: the kernel picks one for each driver.
+- The list of `pci.nix` leaves alone the graphics cards, the sound, USB and USB-C functions
+  the kernel ties to them (`quirks.c`) and the PCIe ports above: one held awake keeps the
+  card on, a port by inference (ADR 0004, 0014).
+- TLP knows a device by its driver, or by an address that moves. So all sound on
+  `snd_hda_intel` and all USB controllers stay out too; `mei_me` is TLP's own default
+  (`defaults.conf`).
+- Under `auto` a device sleeps if its driver lets it or, with none, with the port above it
+  (`pci-driver.c`): not an NVMe disk nor, by inference, a SATA controller, whose ports forbid
+  it (`libata-transport.c`).
+- `sudo tlp balanced` reads `_ON_BAT` for the devices (`05-tlp-func-pm`): they go as on
+  battery.
+- Not measured: what the sleep of a device saves on battery, and the wake that `on` spares
+  it on mains, 10 ms from D3hot, 100 from D3cold (`drivers/pci/pci.h`).
 - Where the firmware keeps ASPM, the kernel refuses the write (`pci_root.c`):
   `sudo tlp-stat -e` adds "(using BIOS preferences)" (`tlp-stat.in`). TLP writes `default`
   before a suspension, none for `balanced` (`05-tlp-func-pm`).
@@ -82,9 +97,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   0032); each key is in TLP's source (ADR 0017).
 - The edge cases: a virtual laptop whose report has no form, and a laptop declared with no
   battery, which gets what a desktop gets.
-- `vm-test/`, in `test:slice` (ADR 0008), on `q35` as `task run`: `tlp-stat --mode` and the
-  ASPM policy must follow the test charger from `performance/AC` to `power-saver/SAV` and
-  back, with no failed unit; loaded, `ahci` reads 1 from the machine's parameter.
+- `vm-test/`, in `test:slice` (ADR 0008), on `q35` as `task run`: the profile, the ASPM
+  policy and the `virtio-pci` devices follow the test charger, with no failed unit; a sound
+  card of the list stays `on`; loaded, `ahci` reads 1.
 
 ## Rejected
 
@@ -105,21 +120,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- Decided, not in the code yet
-  (`claude_docs/reports/designs/2026-12-19-the-two-tlp-profiles-at-their-extremes-2.md`):
-  - the governor on mains where ADR 0013 allows, increment 7;
-  - the PCI devices awake on mains and asleep on battery, increment 6 (ADR 0014).
-- They take the corrections of
-  `claude_docs/reports/reviews/2026-12-19-design-the-two-tlp-profiles-at-their-extremes-3.md`
-  (findings 1, 5, 6, 8, 9 and 11).
+- Decided, not in the code yet: the governor on mains where ADR 0013 allows, increment 7 of
+  `claude_docs/reports/designs/2026-12-19-the-two-tlp-profiles-at-their-extremes-2.md`. It
+  takes findings 1 and 5 of
+  `claude_docs/reports/reviews/2026-12-19-design-the-two-tlp-profiles-at-their-extremes-3.md`,
+  on the machines of ADR 0032, not the design's `onBareMetal`.
+- On the first discrete card, on mains: the functions beside it read `auto` in
+  `power/control` (`quirks.c`), the card as before the switch. One with no driver, held
+  awake, keeps it on (ADR 0014).
+- No test sees NVIDIA's driver renamed, nor one split in two, as `xhci-pci-renesas` was.
 - No real CPU, card or laptop is tested (the user decided, ADR 0008).
 - The module of TLP turns off `systemd-rfkill` (`tlp.nix`): a radio off by `rfkill` is on
   after a reboot.
 - auto-cpufreq, system76-power and `powertop --auto-tune` were never weighed against TLP.
 - A `radeon` card numbered before an `amdgpu` one stops TLP before it (`45-tlp-func-gpu`).
-- After a revert, a card left on `low` or `power_saving`, and the ASPM policy, stay until a
-  restart; so does the floor, at 100, or at the top without turbo once on battery
-  (`intel_pstate.c`).
+- After a revert, a card left on `low` or `power_saving`, the PCI devices and the ASPM
+  policy stay until a restart; so does the floor, at 100, or at the top without turbo once
+  on battery (`intel_pstate.c`).
 - TLP 1.11 maps `_ON_AC` to `_ON_PRF` and `_ON_BAT` to `_ON_BAL` (`rename.conf`), keeps
   `_ON_SAV`, and can bring back `low-power` beside `balanced` (the user decided to wait);
   the slice then moves every key at once.

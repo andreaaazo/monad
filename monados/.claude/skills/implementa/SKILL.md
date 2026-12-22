@@ -69,11 +69,15 @@ Hold yourself to this:
 - Each new or changed test of the unit tests: in a scratch copy, revert the change it
   covers and see it fail for the reason it names. One that only CI runs: name its job and
   what its red looks like.
+- An increment of a design: in a scratch copy with it in place, revert each earlier
+  increment alone; the code has no conflict and the unit tests pass.
 - At the full level, then launch the mutation trial of "Subagents" of
   `claude_docs/critique.md`, and rerun each survivor.
 - Rewrite the doc of each path, and write the ADR of each decision that passes the bar, by
   `claude_docs/README.md`. What is not verified or not done, or what else you find, goes
   into "Open points" and your report.
+- Each option, of any module, whose effect the change alters: its description says the new
+  effect.
 - Read the whole diff against the checklist, and fix what you find. For a change that
   reaches a deployment, compare the surface of each system it reaches, before and after,
   by the means the docs of the project name, in `claude_docs/topics/`, or by reading the

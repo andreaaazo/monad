@@ -64,7 +64,7 @@ What a machine is for, exactly one per host: each file of `roles/` adds a varian
 
 - The Wi-Fi, the Bluetooth and the audio each take `fast` or `saving`, chosen in
   `host.nix` as the disks are (the user decided): the choice is the person's. The
-  processor and the PCIe links follow the charger instead
+  processor, the PCI devices and their links follow the charger instead
   (`claude_docs/code/modules/power.md`).
 - There is no option for "has Wi-Fi" or "has Bluetooth": without the hardware the
   services stay idle and do not fail.

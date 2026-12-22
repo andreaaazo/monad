@@ -45,7 +45,7 @@ mains; SATA at full power only with no battery, by the kernel (the user decided)
   `ahci.mobile_lpm_policy=1`.
 - Not measured: waking from L1 takes µs (`aspm.c`).
 - Why it wins: alone at the extremes with the cards kept; it loses on driver 2, accepted.
-- Details: `claude_docs/code/modules/power.md`, once implemented.
+- Details: `claude_docs/code/modules/power.md`.
 
 ## Rejected
 

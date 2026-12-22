@@ -5,6 +5,7 @@
 {
   imports = [
     ./options.nix
+    ./pci.nix
     ./profiles.nix
     ./sata.nix
   ];

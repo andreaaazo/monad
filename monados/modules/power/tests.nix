@@ -13,6 +13,7 @@ let
   slice = system: {
     inherit (system.config.services.tlp) enable settings;
     daemon = system.config.services.tlp.pd.enable;
+    powertop = system.config.powerManagement.powertop.enable;
     registers = system.config.hardware.cpu.x86.msr.enable;
     sata = lib.filter (lib.hasPrefix "ahci.") system.config.boot.kernelParams;
   };
@@ -21,6 +22,7 @@ let
     enable = true;
     inherit settings sata;
     daemon = false;
+    powertop = false;
     registers = false;
   };
 
@@ -31,6 +33,7 @@ let
   real =
     {
       host,
+      devices ? { },
       cpu,
       cards,
       form_factor,
@@ -43,7 +46,8 @@ let
         graphics_card = cards;
         network_controller = network;
         system = { inherit form_factor; };
-      };
+      }
+      // devices;
       virtualisation = "none";
     });
 
@@ -158,6 +162,10 @@ let
       amd
       nvidia
     ];
+    devices = {
+      network_controller = [ mt7922 ];
+      sound = [ acp ];
+    };
     form_factor = "laptop";
   };
 
@@ -165,6 +173,13 @@ let
     host = workstation (fast // { battery = false; });
     cpu = zen;
     cards = [ amd ];
+    form_factor = "desktop";
+  };
+
+  aDesktopWithNvidiaAlone = real {
+    host = workstation (fast // { battery = false; });
+    cpu = zen;
+    cards = [ nvidia ];
     form_factor = "desktop";
   };
 
@@ -270,6 +285,16 @@ let
   realtek = card "10ec" "8168";
   ax210 = card "8086" "2725";
   amd = card "1002" "73bf";
+  mt7922 = card "14c3" "0616" // {
+    driver = "mt7921e";
+    driver_modules = [ "mt7921e" ];
+    drivers = [ "mt7921e" ];
+  };
+  acp = card "1022" "15e2" // {
+    driver = "snd_pci_ps";
+    driver_modules = [ "snd_pci_ps" ];
+    drivers = [ "snd_pci_ps" ];
+  };
   emulated = card "1234" "1111";
   nvidia = card "10de" "1e02";
 
@@ -288,6 +313,26 @@ let
     PLATFORM_PROFILE_ON_SAV = "balanced";
     RADEON_DPM_PERF_LEVEL_ON_AC = "auto";
     RADEON_DPM_PERF_LEVEL_ON_SAV = "low";
+    RUNTIME_PM_DRIVER_DENYLIST = [
+      "amdgpu"
+      "ehci-pci"
+      "i2c-designware-pci"
+      "i915"
+      "mei_me"
+      "nouveau"
+      "nvidia"
+      "nvidia-gpu"
+      "ohci-pci"
+      "pcieport"
+      "radeon"
+      "snd_hda_intel"
+      "uhci_hcd"
+      "xe"
+      "xhci-pci-renesas"
+      "xhci_hcd"
+    ];
+    RUNTIME_PM_ON_AC = "on";
+    RUNTIME_PM_ON_BAT = "auto";
     TLP_DISABLE_DEFAULTS = 1;
     TLP_PROFILE_AC = "PRF";
     TLP_PROFILE_BAT = "SAV";
@@ -320,7 +365,7 @@ let
         ++ lib.filesystem.listFilesRecursive "${source}/func.d"
       );
 in
-{
+rec {
   testHoldsALaptop = {
     expr = aLaptop;
     expected = forALaptop;
@@ -344,6 +389,11 @@ in
   testHoldsADesktop = {
     expr = aDesktop;
     expected = forADesktop;
+  };
+
+  testHoldsADesktopWithNvidiaAlone = {
+    expr = aDesktopWithNvidiaAlone;
+    inherit (testHoldsADesktop) expected;
   };
 
   testHoldsAnIntelDesktop = {
