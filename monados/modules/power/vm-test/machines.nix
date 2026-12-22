@@ -21,7 +21,12 @@
     boot.kernelParams = [ "ahci.mobile_lpm_policy=1" ];
 
     virtualisation = {
-      qemu.options = [ "-machine q35" ];
+      qemu.options = [
+        "-machine q35"
+        "-audiodev none,id=card"
+        "-device intel-hda"
+        "-device hda-duplex,audiodev=card"
+      ];
       graphics = false;
       restrictNetwork = true;
       vlans = [ ];

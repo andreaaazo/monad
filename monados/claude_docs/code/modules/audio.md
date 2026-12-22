@@ -40,6 +40,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `node.name`), for wakeups of the CPU in silence.
 - `fast` leaves out the microphones, which close in both modes, and the Bluetooth
   headphones, which would spend their battery.
+- A sound device on SOF or AMD's `snd_pci_ps`, as in many recent laptops, follows the power
+  profile: awake on mains with `saving` too. One on `snd_hda_intel` is left to its driver
+  (ADR 0014).
 - `rtkit` gives PipeWire and the browsers a real-time priority of 20, and stops a thread
   that holds the CPU for 200 ms. What it and `fast` gain is in
   `docs/benchmarks/audio.md`.
