@@ -70,27 +70,37 @@ Usage: ${PROGRAM_NAME} [-h | --help] [--check] --commitlint PROGRAM
 Draw the maps of CONTRIBUTING.md, the one of the commands and the one of CI, from the
 Taskfiles and the workflows. First check that the benchmarks of monados are the same
 everywhere they are listed by hand: the tasks, the matrix of monadOS and the table of
-failures of CONTRIBUTING.md, against monados/scripts/bench/. Then check that the types
-of the commit messages, those of the rule type-enum of the configuration that PROGRAM
---print-config prints, each have a category of their own in .github/release.yml, beside
-one for the label dependencies and, last, one for *, each category with that one label
-and its title alone, but the category of each type that Renovate writes, which also
-leaves out dependencies; that the release notes exclude only authors; and that each
-type has a label in .github/settings.json. Then check that every workflow keeps the
-rules of CI: permissions read only at its top, a shell and a concurrency; for each job
-a name, a timeout and an image of Ubuntu named by its version, and a row in the table
-of failures of CONTRIBUTING.md, but for the gate and the alert; a gate that needs every
-other job but the alert; an alert in each workflow that runs on main or on a schedule,
-which runs scripts/ci/alert with the tools of the root only, an input that the setup
-action honours; the attestation of the .iso that the job ISO of monados.yml keeps; a
-release that starts only on its schedule or by hand, and the workflow that takes its
-token, and does no more, after a merge that changes monados-release.yml, with the very
-step and environment of the release; the test of the entry of a benchmark in each step
-of the job that proposes it, and not in the job; and no cache in a job that writes or
-holds a key: an environment, a permission write, or a secret in the job or in the env
-of its workflow; and the workflow labels.yml, whole, which labels each merged pull
-request with its type after each push to main, with the GITHUB_TOKEN and pull-requests
-write alone, one run at a time. Install gomplate with bootstrap first.
+failures of CONTRIBUTING.md, against monados/scripts/bench/. Then check that each
+mise.toml that Git tracks, but the one of the root, has its folder in the config_roots
+of the root mise.toml, which lists no other, its Taskfile.yml in the includes of the
+root one, and each task whose name the root has too, but default and verify, called by
+a task of the root; and that Renovate relocks the root and each of config_roots after
+an update of its tools: the one rule of .github/renovate.json with postUpgradeTasks,
+with no matcher but matchFileNames and no ! in it, matches its mise.toml, commits its
+mise.lock and its .mise/locks, installs mise, and runs its mise lock --bump, after the
+install of uv where .mise/locks has a tool of PyPI, with no other command or setting;
+and RENOVATE_ALLOWED_COMMANDS, in the step of .github/workflows/renovate.yml that runs
+Renovate, allows each. Then check that the types of the commit messages, those of the
+rule type-enum of the configuration that PROGRAM --print-config prints, each have a
+category of their own in .github/release.yml, beside one for the label dependencies
+and, last, one for *, each category with that one label and its title alone, but the
+category of each type that Renovate writes, which also leaves out dependencies; that
+the release notes exclude only authors; and that each type has a label in
+.github/settings.json. Then check that every workflow keeps the rules of CI:
+permissions read only at its top, a shell and a concurrency; for each job a name, a
+timeout and an image of Ubuntu named by its version, and a row in the table of failures
+of CONTRIBUTING.md, but for the gate and the alert; a gate that needs every other job
+but the alert; an alert in each workflow that runs on main or on a schedule, which runs
+scripts/ci/alert with the tools of the root only, an input that the setup action
+honours; the attestation of the .iso that the job ISO of monados.yml keeps; a release
+that starts only on its schedule or by hand, and the workflow that takes its token, and
+does no more, after a merge that changes monados-release.yml, with the very step and
+environment of the release; the test of the entry of a benchmark in each step of the
+job that proposes it, and not in the job; and no cache in a job that writes or holds a
+key: an environment, a permission write, or a secret in the job or in the env of its
+workflow; and the workflow labels.yml, whole, which labels each merged pull request
+with its type after each push to main, with the GITHUB_TOKEN and pull-requests write
+alone, one run at a time. Install gomplate with bootstrap first.
 
 The types come from PROGRAM, run as PROGRAM --print-config DIRECTORY on the root of
 the repository: tools/commits/scripts/lint.
@@ -102,8 +112,8 @@ Options:
   -h, --help             Show this help and exit.
 
 Exit status: 0 when the maps are drawn, 65 when they cannot be, the benchmarks or
-the types differ or a workflow breaks a rule, 69 when PROGRAM fails. With --check:
-0 when they are in line, 1 when they are not.
+the types differ, a module is left out or a workflow breaks a rule, 69 when PROGRAM
+or git fails. With --check: 0 when they are in line, 1 when they are not.
 EOF
 }
 
@@ -204,7 +214,18 @@ main() {
 
   cd -- "${root_dir}"
 
-  "${gomplate_bin}" --config "${config_file}" <<<"${commits_config}" >"${drawn}" \
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
+
+  local mise_files
+  mise_files=$("${git_bin}" -c core.quotePath=false ls-files -- ':(glob)**/mise.toml') \
+    || die "${EX_UNAVAILABLE}" "git cannot list the mise.toml files of: ${root_dir}"
+  readonly mise_files
+
+  MISE_FILES=${mise_files} \
+    "${gomplate_bin}" --config "${config_file}" <<<"${commits_config}" >"${drawn}" \
     || die "${EX_DATAERR}" "gomplate cannot draw the maps of: ${root_dir}/${page}"
 
   if [[ ${check_only} != true ]]; then

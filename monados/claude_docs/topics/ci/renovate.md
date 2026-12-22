@@ -67,10 +67,10 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
   (`ignoreTests`). A pull request that falls behind `main` is rebased at the next run.
 - After a tool update it relocks the root and every module with `mise lock --bump`
   (`postUpgradeTasks`, allowed by `RENOVATE_ALLOWED_COMMANDS` in the workflow), with the
-  `uv` that mise needs for the PyPI tools. The root pins `task`, `gh` and `jq`; without it
-  in the list, a new `task` would leave the root `mise.lock` stale and the group red. The
-  workflow allows any module of `../tools/` by its pattern, `tools/[a-z][a-z0-9-]*`, so a
-  new module changes `renovate.json` and the root `mise.toml`, not the workflow.
+  `uv` that mise needs for the PyPI tools. `../tools/maps/templates/relock.tmpl` fails on
+  the root or a module left out; of the globs it reads only `*` inside a folder and a
+  final `/**`. The workflow allows any module of `../tools/` by its pattern,
+  `tools/[a-z][a-z0-9-]*`, so a new one there leaves the workflow alone.
 - It locks with the mise that CI installs: `RENOVATE_CONSTRAINTS` comes from
   `../scripts/ci/renovate-constraints`, which asks `install-mise --print-version`.
 

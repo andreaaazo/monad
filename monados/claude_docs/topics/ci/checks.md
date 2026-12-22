@@ -123,8 +123,10 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   of a cell, since `monados/modules/memory/benchmark/measures.py` prints none of its four
   fixes (the user decided, 2026-12-19).
 - First it checks that the benchmarks are listed alike everywhere
-  (`claude_docs/code/benchmarks.md`), the types of the commits, and the rules of
-  `claude_docs/topics/ci.md`. A failure exits 65 and says what to add.
+  (`claude_docs/code/benchmarks.md`), the modules, the types of the commits, and the
+  rules of `claude_docs/topics/ci.md`. A failure exits 65 and says what to add.
+- The root `config_roots` and `Taskfile.yml` hold each module git tracks. A root task, of
+  any name, calls each task it shares with the root, but `default` and `verify`.
 - The types are the `type-enum` that `--print-config` of `../tools/commits/scripts/lint`
   prints, which the Taskfile of `../tools/maps/` passes as `--commitlint`.
 - Each type has a label in `../.github/settings.json` and a category of
