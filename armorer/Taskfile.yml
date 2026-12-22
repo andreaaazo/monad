@@ -1,0 +1,65 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+includes:
+  go:
+    internal: true
+    taskfile: ../tools/checks/Taskfile.go.yml
+tasks:
+  bootstrap:
+    cmds:
+      - "{{.SCRIPTS}}/bootstrap"
+    desc: Install the pinned tools
+  check:
+    cmds:
+      - task: go:check
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
+    desc: Check formatting and lint
+  default:
+    cmds:
+      - task --list --sort alphanumeric
+    silent: true
+  fmt:
+    cmds:
+      - task: go:fmt
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
+    desc: Format Go code with golangci-lint
+  fmt:check:
+    cmds:
+      - task: go:fmt:check
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
+    desc: Check Go formatting without changing files with golangci-lint
+  lint:
+    cmds:
+      - task: go:lint
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
+    desc: Lint Go code with golangci-lint and go mod tidy
+  lock:
+    cmds:
+      - "{{.SCRIPTS}}/lock"
+    desc: Lock the dependencies
+  lock:check:
+    cmds:
+      - "{{.SCRIPTS}}/lock --check"
+    desc: Check the lockfile without changing it
+  outdated:
+    cmds:
+      - "{{.SCRIPTS}}/outdated"
+    desc: List the pinned tools that have a newer release
+  test:
+    cmds:
+      - task: test:unit
+    desc: Run every test
+  test:unit:
+    cmds:
+      - "{{.SCRIPTS}}/test"
+    desc: Run the unit tests
+vars:
+  SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
+version: "3"
+...

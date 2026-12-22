@@ -14,16 +14,16 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 ## What runs
 
 - The root `task check` runs the checks of `../tools/checks/` (every language), of
-  `../tools/monad-yamlfmt/` (its Go code), of `../tools/maps/` (below) and of monados
-  (`claude_docs/code/scripts.md`). The job Checks of CI runs it.
-- Each module of `../tools/` pins its tools in its own `mise.toml` and `mise.lock`, and
-  has the tasks `bootstrap`, `lock`, `lock:check` and `outdated`.
+  `../armorer/` and `../tools/monad-yamlfmt/` (their Go code), of `../tools/maps/`
+  (below) and of monados (`claude_docs/code/scripts.md`). The job Checks of CI runs it.
+- `../armorer/` and each module of `../tools/` pin their tools in their own `mise.toml` and
+  `mise.lock`, and have the tasks `bootstrap`, `lock`, `lock:check` and `outdated`.
 - A script runs the tool that `mise -C <module> which` names, never one found on the
   machine (principle 6).
 - `../tools/checks/` has one script for each language in `scripts/<language>/` and its
   configuration in `config/<language>/`; Bash is ShellCheck and shfmt, the rest is below.
-- Go is checked by module: monados and monad-yamlfmt include `Taskfile.go.yml`, which runs
-  golangci-lint and `go mod tidy -diff`.
+- Go is checked by module: monados, armorer and monad-yamlfmt include `Taskfile.go.yml`,
+  which runs golangci-lint and `go mod tidy -diff`.
 
 ## Go
 
@@ -58,6 +58,8 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - `../REUSE.toml` holds the generated files, which a header would put out of line, and
   `../assets/`, where a license next to a file wins. A new generated file goes there.
   Rejected: a `.license` file next to each.
+- It holds the test suite of the design tokens too, under the license and the holder of its
+  authors: its files may not change by a byte.
 - `task annotate` touches only the files REUSE finds without a license. It asks first and
   knows a script by its first line, since REUSE knows a file by its name.
 - Its `main` ends with `exit 0`: it may write the header into itself, and Bash would go on
@@ -85,7 +87,9 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 
 - Biome formats JSON with sorted keys, but skips every `facter.json` and `.mise/locks`:
   it would become a second owner of a generated file. It skips every `*.sops.json` too:
-  sorted keys would break the MAC of sops.
+  sorted keys would break the MAC of sops. And it skips the test suite of the design
+  tokens in `../armorer/internal/dtcg/testdata/`, whose bytes are those of its authors: a
+  test compares their digest.
 - monad-yamlfmt formats YAML and yamllint checks it, both strict: so the jobs of a
   workflow are in alphabetical order, and `on` is quoted.
 - monad-yamlfmt is a Go program on `google/yamlfmt`: it adds fixers and refuses a result

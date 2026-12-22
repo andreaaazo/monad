@@ -3,6 +3,9 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 includes:
+  armorer:
+    internal: true
+    taskfile: ./armorer/Taskfile.yml
   checks:
     internal: true
     taskfile: ./tools/checks/Taskfile.yml
@@ -27,6 +30,7 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/bootstrap"
       - task: checks:bootstrap
+      - task: armorer:bootstrap
       - task: monad-yamlfmt:bootstrap
       - task: commits:bootstrap
       - task: maps:bootstrap
@@ -35,6 +39,7 @@ tasks:
   check:
     cmds:
       - task: checks:check
+      - task: armorer:check
       - task: monad-yamlfmt:check
       - task: maps:check
       - task: monados:check
@@ -55,18 +60,21 @@ tasks:
   fmt:
     cmds:
       - task: checks:fmt
+      - task: armorer:fmt
       - task: monad-yamlfmt:fmt
       - task: monados:fmt
     desc: Format the whole repo
   fmt:check:
     cmds:
       - task: checks:fmt:check
+      - task: armorer:fmt:check
       - task: monad-yamlfmt:fmt:check
       - task: monados:fmt:check
     desc: Check the whole repo is formatted
   lint:
     cmds:
       - task: checks:lint
+      - task: armorer:lint
       - task: monad-yamlfmt:lint
       - task: monados:lint
     desc: Lint the whole repo
@@ -84,6 +92,7 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/lock"
       - task: checks:lock
+      - task: armorer:lock
       - task: monad-yamlfmt:lock
       - task: commits:lock
       - task: maps:lock
@@ -93,6 +102,7 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/lock --check"
       - task: checks:lock:check
+      - task: armorer:lock:check
       - task: monad-yamlfmt:lock:check
       - task: commits:lock:check
       - task: maps:lock:check
@@ -102,6 +112,7 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/outdated"
       - task: checks:outdated
+      - task: armorer:outdated
       - task: monad-yamlfmt:outdated
       - task: commits:outdated
       - task: maps:outdated
@@ -126,11 +137,13 @@ tasks:
       in CI, and that it sees no more
   test:
     cmds:
+      - task: armorer:test
       - task: monad-yamlfmt:test
       - task: monados:test
     desc: Run every test of the whole repo. Long, so CI runs it before a release
   test:unit:
     cmds:
+      - task: armorer:test:unit
       - task: monad-yamlfmt:test
       - task: monados:test:unit
     desc: Run the unit tests of the whole repo, without a virtual machine

@@ -1,0 +1,961 @@
+{
+  "format/negative/borders/border-composite-color-wrong-type.json": {
+    "feature": "border",
+    "kind": "Unsupported"
+  },
+  "format/negative/borders/border-missing-color.json": {
+    "feature": "border",
+    "kind": "Unsupported"
+  },
+  "format/negative/borders/border-missing-style.json": {
+    "feature": "border",
+    "kind": "Unsupported"
+  },
+  "format/negative/borders/border-missing-width.json": {
+    "feature": "border",
+    "kind": "Unsupported"
+  },
+  "format/negative/borders/border-style-wrong-type.json": {
+    "feature": "border",
+    "kind": "Unsupported"
+  },
+  "format/negative/borders/border-wrong-color-type.json": {
+    "feature": "border",
+    "kind": "Unsupported"
+  },
+  "format/negative/colors/color-alpha-out-of-range.json": {
+    "feature": "alpha",
+    "kind": "Unsupported"
+  },
+  "format/negative/colors/color-component-out-of-range.json": {
+    "feature": "srgb",
+    "kind": "Unsupported"
+  },
+  "format/negative/colors/color-components-not-array.json": {
+    "kind": "MemberType"
+  },
+  "format/negative/colors/color-hex-not-string.json": {
+    "feature": "hex",
+    "kind": "Unsupported"
+  },
+  "format/negative/colors/color-hex-with-alpha.json": {
+    "feature": "alpha",
+    "kind": "Unsupported"
+  },
+  "format/negative/colors/color-hex-wrong-format.json": {
+    "feature": "hex",
+    "kind": "Unsupported"
+  },
+  "format/negative/colors/color-hsl-hue-equals-360.json": {
+    "feature": "hsl",
+    "kind": "Unsupported"
+  },
+  "format/negative/colors/color-hsl-negative-lightness.json": {
+    "feature": "hsl",
+    "kind": "Unsupported"
+  },
+  "format/negative/colors/color-hsl-saturation-over-100.json": {
+    "feature": "hsl",
+    "kind": "Unsupported"
+  },
+  "format/negative/colors/color-lab-lightness-over-100.json": {
+    "feature": "lab",
+    "kind": "Unsupported"
+  },
+  "format/negative/colors/color-lch-negative-chroma.json": {
+    "feature": "lch",
+    "kind": "Unsupported"
+  },
+  "format/negative/colors/color-missing-colorSpace.json": {
+    "kind": "MissingMember"
+  },
+  "format/negative/colors/color-missing-components.json": {
+    "kind": "MissingMember"
+  },
+  "format/negative/colors/color-mixed-none-and-invalid.json": {
+    "kind": "InvalidValue"
+  },
+  "format/negative/colors/color-negative-alpha.json": {
+    "feature": "alpha",
+    "kind": "Unsupported"
+  },
+  "format/negative/colors/color-negative-component.json": {
+    "feature": "srgb",
+    "kind": "Unsupported"
+  },
+  "format/negative/colors/color-oklab-lightness-over-1.json": {
+    "feature": "oklab",
+    "kind": "Unsupported"
+  },
+  "format/negative/colors/color-oklch-hue-equals-360.json": {
+    "kind": "Range"
+  },
+  "format/negative/colors/color-unknown-colorSpace.json": {
+    "kind": "InvalidValue"
+  },
+  "format/negative/colors/color-wrong-component-count.json": {
+    "kind": "InvalidValue"
+  },
+  "format/negative/cubicBezier/cubicBezier-negative-x.json": {
+    "feature": "cubicBezier",
+    "kind": "Unsupported"
+  },
+  "format/negative/cubicBezier/cubicBezier-string-value.json": {
+    "feature": "cubicBezier",
+    "kind": "Unsupported"
+  },
+  "format/negative/cubicBezier/cubicBezier-wrong-length.json": {
+    "feature": "cubicBezier",
+    "kind": "Unsupported"
+  },
+  "format/negative/cubicBezier/cubicBezier-x-out-of-range.json": {
+    "feature": "cubicBezier",
+    "kind": "Unsupported"
+  },
+  "format/negative/dimensions/dimension-missing-unit.json": {
+    "feature": "dimension",
+    "kind": "Unsupported"
+  },
+  "format/negative/dimensions/dimension-missing-value.json": {
+    "feature": "dimension",
+    "kind": "Unsupported"
+  },
+  "format/negative/dimensions/dimension-string-value.json": {
+    "feature": "dimension",
+    "kind": "Unsupported"
+  },
+  "format/negative/dimensions/dimension-wrong-unit.json": {
+    "feature": "dimension",
+    "kind": "Unsupported"
+  },
+  "format/negative/durations/duration-missing-unit.json": {
+    "feature": "duration",
+    "kind": "Unsupported"
+  },
+  "format/negative/durations/duration-missing-value.json": {
+    "feature": "duration",
+    "kind": "Unsupported"
+  },
+  "format/negative/durations/duration-wrong-unit.json": {
+    "feature": "duration",
+    "kind": "Unsupported"
+  },
+  "format/negative/fontFamily/fontFamily-array-with-number.json": {
+    "feature": "fontFamily",
+    "kind": "Unsupported"
+  },
+  "format/negative/fontFamily/fontFamily-number.json": {
+    "feature": "fontFamily",
+    "kind": "Unsupported"
+  },
+  "format/negative/fontWeight/fontWeight-out-of-range-high.json": {
+    "feature": "fontWeight",
+    "kind": "Unsupported"
+  },
+  "format/negative/fontWeight/fontWeight-out-of-range-low.json": {
+    "feature": "fontWeight",
+    "kind": "Unsupported"
+  },
+  "format/negative/fontWeight/fontWeight-unknown-string.json": {
+    "feature": "fontWeight",
+    "kind": "Unsupported"
+  },
+  "format/negative/fontWeight/fontWeight-wrong-case.json": {
+    "feature": "fontWeight",
+    "kind": "Unsupported"
+  },
+  "format/negative/gradients/gradient-empty-array.json": {
+    "feature": "gradient",
+    "kind": "Unsupported"
+  },
+  "format/negative/gradients/gradient-missing-color.json": {
+    "feature": "gradient",
+    "kind": "Unsupported"
+  },
+  "format/negative/gradients/gradient-missing-position.json": {
+    "feature": "gradient",
+    "kind": "Unsupported"
+  },
+  "format/negative/gradients/gradient-position-string.json": {
+    "feature": "gradient",
+    "kind": "Unsupported"
+  },
+  "format/negative/group/both-value-and-children.json": {
+    "kind": "TokenAndGroup"
+  },
+  "format/negative/group/circular-extends.json": {
+    "feature": "$extends",
+    "kind": "Unsupported"
+  },
+  "format/negative/group/extends-nonexistent.json": {
+    "feature": "$extends",
+    "kind": "Unsupported"
+  },
+  "format/negative/group/extends-token.json": {
+    "feature": "$extends",
+    "kind": "Unsupported"
+  },
+  "format/negative/metadata/deprecated-number.json": {
+    "kind": "MemberType"
+  },
+  "format/negative/metadata/deprecated-object.json": {
+    "kind": "MemberType"
+  },
+  "format/negative/metadata/description-not-string.json": {
+    "kind": "MemberType"
+  },
+  "format/negative/metadata/extensions-not-object.json": {
+    "kind": "MemberType"
+  },
+  "format/negative/metadata/token-missing-type.json": {
+    "kind": "MissingType"
+  },
+  "format/negative/metadata/type-not-string.json": {
+    "kind": "MemberType"
+  },
+  "format/negative/metadata/type-unknown.json": {
+    "kind": "InvalidType"
+  },
+  "format/negative/metadata/unsupported-dollar-property.json": {
+    "kind": "UnknownMember"
+  },
+  "format/negative/metadata/value-null.json": {
+    "kind": "MemberType"
+  },
+  "format/negative/numbers/number-object.json": {
+    "feature": "number",
+    "kind": "Unsupported"
+  },
+  "format/negative/numbers/number-string.json": {
+    "feature": "number",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/circular-reference-chain.json": {
+    "feature": "dimension",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/color-curly-brace-in-subvalue.json": {
+    "feature": "number",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/composite-json-pointer-missing-required.json": {
+    "feature": "shadow",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/composite-ref-to-number-for-dimension.json": {
+    "feature": "border",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/composite-ref-to-partial-color.json": {
+    "feature": "shadow",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/composite-ref-wrong-subvalue-type.json": {
+    "feature": "dimension",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/cubicBezier-curly-brace-in-subvalue.json": {
+    "feature": "cubicBezier",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/dimension-curly-brace-in-subvalue.json": {
+    "feature": "dimension",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/duration-curly-brace-in-subvalue.json": {
+    "feature": "duration",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/gradient-ref-to-non-gradient-stop.json": {
+    "feature": "gradient",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-array-as-string.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-circular-with-ref.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-double-slash.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-empty-path.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-incomplete-dimension.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-malformed-syntax.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-missing-hash.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-missing-value.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-mixed-ref-syntax.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-negative-array-index.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-nonexistent.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-space-in-path.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-to-description.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-to-group.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-to-metadata.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-trailing-slash.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-type-mismatch.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-wrong-array-index.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-wrong-property.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/json-pointer-wrong-separator.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/ref-and-value-both-present.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/reference-empty.json": {
+    "kind": "InvalidAlias"
+  },
+  "format/negative/references/reference-nonexistent.json": {
+    "kind": "MissingTarget"
+  },
+  "format/negative/references/reference-syntax-missing-brace.json": {
+    "kind": "InvalidAlias"
+  },
+  "format/negative/references/reference-to-wrong-subvalue.json": {
+    "feature": "number",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/reference-type-mismatch.json": {
+    "feature": "dimension",
+    "kind": "Unsupported"
+  },
+  "format/negative/references/reference-with-spaces.json": {
+    "kind": "MissingTarget"
+  },
+  "format/negative/references/self-reference.json": {
+    "kind": "Cycle"
+  },
+  "format/negative/references/stroke-dashArray-ref-wrong-type.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/negative/shadows/shadow-array-with-non-object.json": {
+    "feature": "shadow",
+    "kind": "Unsupported"
+  },
+  "format/negative/shadows/shadow-missing-blur.json": {
+    "feature": "shadow",
+    "kind": "Unsupported"
+  },
+  "format/negative/shadows/shadow-missing-color.json": {
+    "feature": "shadow",
+    "kind": "Unsupported"
+  },
+  "format/negative/shadows/shadow-missing-offsetX.json": {
+    "feature": "shadow",
+    "kind": "Unsupported"
+  },
+  "format/negative/shadows/shadow-missing-offsetY.json": {
+    "feature": "shadow",
+    "kind": "Unsupported"
+  },
+  "format/negative/shadows/shadow-missing-spread.json": {
+    "feature": "shadow",
+    "kind": "Unsupported"
+  },
+  "format/negative/shadows/shadow-wrong-inset-type.json": {
+    "feature": "shadow",
+    "kind": "Unsupported"
+  },
+  "format/negative/strokeStyles/strokeStyle-dashArray-non-dimension.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/negative/strokeStyles/strokeStyle-empty-dashArray.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/negative/strokeStyles/strokeStyle-missing-dashArray.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/negative/strokeStyles/strokeStyle-missing-lineCap.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/negative/strokeStyles/strokeStyle-unknown-string.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/negative/strokeStyles/strokeStyle-wrong-lineCap.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/negative/token-name/token-name-curly-brace.json": {
+    "kind": "InvalidName"
+  },
+  "format/negative/token-name/token-name-period.json": {
+    "kind": "InvalidName"
+  },
+  "format/negative/token-name/token-name-starts-with-dollar.json": {
+    "kind": "InvalidName"
+  },
+  "format/negative/transitions/transition-missing-delay.json": {
+    "feature": "transition",
+    "kind": "Unsupported"
+  },
+  "format/negative/transitions/transition-missing-duration.json": {
+    "feature": "transition",
+    "kind": "Unsupported"
+  },
+  "format/negative/transitions/transition-missing-timingFunction.json": {
+    "feature": "transition",
+    "kind": "Unsupported"
+  },
+  "format/negative/typography/typography-composite-dimension-wrong-type.json": {
+    "feature": "typography",
+    "kind": "Unsupported"
+  },
+  "format/negative/typography/typography-lineHeight-wrong-type.json": {
+    "feature": "typography",
+    "kind": "Unsupported"
+  },
+  "format/negative/typography/typography-missing-fontFamily.json": {
+    "feature": "typography",
+    "kind": "Unsupported"
+  },
+  "format/negative/typography/typography-missing-fontSize.json": {
+    "feature": "typography",
+    "kind": "Unsupported"
+  },
+  "format/negative/typography/typography-missing-fontWeight.json": {
+    "feature": "typography",
+    "kind": "Unsupported"
+  },
+  "format/negative/typography/typography-missing-letterSpacing.json": {
+    "feature": "typography",
+    "kind": "Unsupported"
+  },
+  "format/negative/typography/typography-missing-lineHeight.json": {
+    "feature": "typography",
+    "kind": "Unsupported"
+  },
+  "format/positive/borders/border-basic.json": {
+    "feature": "border",
+    "kind": "Unsupported"
+  },
+  "format/positive/borders/border-custom-dash.json": {
+    "feature": "border",
+    "kind": "Unsupported"
+  },
+  "format/positive/borders/border-dashed.json": {
+    "feature": "border",
+    "kind": "Unsupported"
+  },
+  "format/positive/colors/a98-rgb.json": {
+    "feature": "a98-rgb",
+    "kind": "Unsupported"
+  },
+  "format/positive/colors/alpha-fully-transparent.json": {
+    "feature": "alpha",
+    "kind": "Unsupported"
+  },
+  "format/positive/colors/display-p3.json": {
+    "feature": "display-p3",
+    "kind": "Unsupported"
+  },
+  "format/positive/colors/hsl-basic.json": {
+    "feature": "hsl",
+    "kind": "Unsupported"
+  },
+  "format/positive/colors/hsl-with-none.json": {
+    "feature": "hsl",
+    "kind": "Unsupported"
+  },
+  "format/positive/colors/hwb-basic.json": {
+    "feature": "hwb",
+    "kind": "Unsupported"
+  },
+  "format/positive/colors/lab-basic.json": {
+    "feature": "lab",
+    "kind": "Unsupported"
+  },
+  "format/positive/colors/lch-basic.json": {
+    "feature": "lch",
+    "kind": "Unsupported"
+  },
+  "format/positive/colors/oklab-basic.json": {
+    "feature": "oklab",
+    "kind": "Unsupported"
+  },
+  "format/positive/colors/oklch-basic.json": {
+    "kind": "Accepted"
+  },
+  "format/positive/colors/prophoto-rgb.json": {
+    "feature": "prophoto-rgb",
+    "kind": "Unsupported"
+  },
+  "format/positive/colors/rec2020.json": {
+    "feature": "rec2020",
+    "kind": "Unsupported"
+  },
+  "format/positive/colors/srgb-basic.json": {
+    "feature": "srgb",
+    "kind": "Unsupported"
+  },
+  "format/positive/colors/srgb-linear.json": {
+    "feature": "srgb-linear",
+    "kind": "Unsupported"
+  },
+  "format/positive/colors/srgb-with-alpha.json": {
+    "feature": "alpha",
+    "kind": "Unsupported"
+  },
+  "format/positive/colors/xyz-d50.json": {
+    "feature": "xyz-d50",
+    "kind": "Unsupported"
+  },
+  "format/positive/colors/xyz-d65.json": {
+    "feature": "xyz-d65",
+    "kind": "Unsupported"
+  },
+  "format/positive/cubicBezier/basic.json": {
+    "feature": "cubicBezier",
+    "kind": "Unsupported"
+  },
+  "format/positive/cubicBezier/extreme-values.json": {
+    "feature": "cubicBezier",
+    "kind": "Unsupported"
+  },
+  "format/positive/dimensions/extreme-dimension-values.json": {
+    "feature": "dimension",
+    "kind": "Unsupported"
+  },
+  "format/positive/dimensions/fractional-value.json": {
+    "feature": "dimension",
+    "kind": "Unsupported"
+  },
+  "format/positive/dimensions/px-basic.json": {
+    "feature": "dimension",
+    "kind": "Unsupported"
+  },
+  "format/positive/dimensions/rem-basic.json": {
+    "feature": "dimension",
+    "kind": "Unsupported"
+  },
+  "format/positive/dimensions/zero-value.json": {
+    "feature": "dimension",
+    "kind": "Unsupported"
+  },
+  "format/positive/durations/fractional-seconds.json": {
+    "feature": "duration",
+    "kind": "Unsupported"
+  },
+  "format/positive/durations/milliseconds.json": {
+    "feature": "duration",
+    "kind": "Unsupported"
+  },
+  "format/positive/durations/seconds.json": {
+    "feature": "duration",
+    "kind": "Unsupported"
+  },
+  "format/positive/durations/zero-ms.json": {
+    "feature": "duration",
+    "kind": "Unsupported"
+  },
+  "format/positive/fontFamily/family-array.json": {
+    "feature": "fontFamily",
+    "kind": "Unsupported"
+  },
+  "format/positive/fontFamily/family-single-element.json": {
+    "feature": "fontFamily",
+    "kind": "Unsupported"
+  },
+  "format/positive/fontFamily/family-string.json": {
+    "feature": "fontFamily",
+    "kind": "Unsupported"
+  },
+  "format/positive/fontWeight/extreme-font-weights.json": {
+    "feature": "fontWeight",
+    "kind": "Unsupported"
+  },
+  "format/positive/fontWeight/weight-black.json": {
+    "feature": "fontWeight",
+    "kind": "Unsupported"
+  },
+  "format/positive/fontWeight/weight-extra-bold.json": {
+    "feature": "fontWeight",
+    "kind": "Unsupported"
+  },
+  "format/positive/fontWeight/weight-hairline.json": {
+    "feature": "fontWeight",
+    "kind": "Unsupported"
+  },
+  "format/positive/fontWeight/weight-numeric.json": {
+    "feature": "fontWeight",
+    "kind": "Unsupported"
+  },
+  "format/positive/fontWeight/weight-string.json": {
+    "feature": "fontWeight",
+    "kind": "Unsupported"
+  },
+  "format/positive/fontWeight/weight-thin.json": {
+    "feature": "fontWeight",
+    "kind": "Unsupported"
+  },
+  "format/positive/fontWeight/weight-ultra-black.json": {
+    "feature": "fontWeight",
+    "kind": "Unsupported"
+  },
+  "format/positive/gradients/gradient-basic.json": {
+    "feature": "gradient",
+    "kind": "Unsupported"
+  },
+  "format/positive/gradients/gradient-missing-start.json": {
+    "feature": "gradient",
+    "kind": "Unsupported"
+  },
+  "format/positive/gradients/gradient-single-stop.json": {
+    "feature": "gradient",
+    "kind": "Unsupported"
+  },
+  "format/positive/gradients/gradient-three-stop.json": {
+    "feature": "gradient",
+    "kind": "Unsupported"
+  },
+  "format/positive/group/empty-group.json": {
+    "kind": "Accepted"
+  },
+  "format/positive/group/extends-nested-override.json": {
+    "feature": "$extends",
+    "kind": "Unsupported"
+  },
+  "format/positive/group/group-extends.json": {
+    "feature": "$extends",
+    "kind": "Unsupported"
+  },
+  "format/positive/group/multi-level-extends.json": {
+    "feature": "$extends",
+    "kind": "Unsupported"
+  },
+  "format/positive/group/nested-groups.json": {
+    "feature": "srgb",
+    "kind": "Unsupported"
+  },
+  "format/positive/group/root-token.json": {
+    "feature": "srgb",
+    "kind": "Unsupported"
+  },
+  "format/positive/group/type-inheritance.json": {
+    "feature": "srgb",
+    "kind": "Unsupported"
+  },
+  "format/positive/metadata/deprecated-boolean.json": {
+    "feature": "$deprecated",
+    "kind": "Unsupported"
+  },
+  "format/positive/metadata/deprecated-string.json": {
+    "feature": "$deprecated",
+    "kind": "Unsupported"
+  },
+  "format/positive/metadata/with-extensions.json": {
+    "feature": "$extensions",
+    "kind": "Unsupported"
+  },
+  "format/positive/numbers/negative.json": {
+    "feature": "number",
+    "kind": "Unsupported"
+  },
+  "format/positive/numbers/positive.json": {
+    "feature": "number",
+    "kind": "Unsupported"
+  },
+  "format/positive/numbers/zero.json": {
+    "feature": "number",
+    "kind": "Unsupported"
+  },
+  "format/positive/references/chained-reference.json": {
+    "feature": "srgb",
+    "kind": "Unsupported"
+  },
+  "format/positive/references/color-components-array-ref.json": {
+    "feature": "srgb",
+    "kind": "Unsupported"
+  },
+  "format/positive/references/color-components-ref-hsl.json": {
+    "feature": "hsl",
+    "kind": "Unsupported"
+  },
+  "format/positive/references/composite-subvalue-refs.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/positive/references/composite-with-refs.json": {
+    "feature": "dimension",
+    "kind": "Unsupported"
+  },
+  "format/positive/references/cross-composite-refs.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/positive/references/curly-brace-alias.json": {
+    "feature": "srgb",
+    "kind": "Unsupported"
+  },
+  "format/positive/references/gradient-array-refs.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/positive/references/json-pointer-basic.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/positive/references/json-pointer-subproperty.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/positive/references/multi-source-composite.json": {
+    "feature": "border",
+    "kind": "Unsupported"
+  },
+  "format/positive/references/nested-composite-refs.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/positive/references/strokestyle-dasharray-ref.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/positive/references/typography-property-refs.json": {
+    "feature": "$ref",
+    "kind": "Unsupported"
+  },
+  "format/positive/shadows/shadow-array.json": {
+    "feature": "shadow",
+    "kind": "Unsupported"
+  },
+  "format/positive/shadows/shadow-basic.json": {
+    "feature": "shadow",
+    "kind": "Unsupported"
+  },
+  "format/positive/shadows/shadow-with-inset.json": {
+    "feature": "shadow",
+    "kind": "Unsupported"
+  },
+  "format/positive/strokeStyles/custom-dash-butt-cap.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/positive/strokeStyles/custom-dash-square-cap.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/positive/strokeStyles/custom-dash.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/positive/strokeStyles/dashed.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/positive/strokeStyles/dotted.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/positive/strokeStyles/double.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/positive/strokeStyles/groove.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/positive/strokeStyles/inset.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/positive/strokeStyles/outset.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/positive/strokeStyles/ridge.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/positive/strokeStyles/solid.json": {
+    "feature": "strokeStyle",
+    "kind": "Unsupported"
+  },
+  "format/positive/transitions/transition-basic.json": {
+    "feature": "transition",
+    "kind": "Unsupported"
+  },
+  "format/positive/transitions/transition-with-delay.json": {
+    "feature": "transition",
+    "kind": "Unsupported"
+  },
+  "format/positive/typography/typography-basic.json": {
+    "feature": "typography",
+    "kind": "Unsupported"
+  },
+  "format/positive/typography/typography-negative-letterspacing.json": {
+    "feature": "typography",
+    "kind": "Unsupported"
+  },
+  "format/positive/typography/typography-rem-fontsize.json": {
+    "feature": "typography",
+    "kind": "Unsupported"
+  },
+  "format/positive/typography/typography-string-weight.json": {
+    "feature": "typography",
+    "kind": "Unsupported"
+  },
+  "resolver/negative/circular-reference-in-sets.json": {
+    "feature": "set reference",
+    "kind": "Unsupported"
+  },
+  "resolver/negative/duplicate-names-in-resolution-order.json": {
+    "feature": "inline sets and modifiers",
+    "kind": "Unsupported"
+  },
+  "resolver/negative/empty-resolution-order.json": {
+    "kind": "EmptyOrder"
+  },
+  "resolver/negative/inline-modifier-missing-name.json": {
+    "feature": "inline sets and modifiers",
+    "kind": "Unsupported"
+  },
+  "resolver/negative/inline-modifier-missing-type.json": {
+    "feature": "inline sets and modifiers",
+    "kind": "Unsupported"
+  },
+  "resolver/negative/inline-set-missing-name.json": {
+    "feature": "inline sets and modifiers",
+    "kind": "Unsupported"
+  },
+  "resolver/negative/inline-set-missing-type.json": {
+    "feature": "inline sets and modifiers",
+    "kind": "Unsupported"
+  },
+  "resolver/negative/missing-resolution-order.json": {
+    "kind": "MissingMember"
+  },
+  "resolver/negative/missing-version.json": {
+    "kind": "MissingMember"
+  },
+  "resolver/negative/modifier-empty-contexts.json": {
+    "kind": "ContextCount"
+  },
+  "resolver/negative/modifier-missing-contexts.json": {
+    "kind": "MissingMember"
+  },
+  "resolver/negative/modifier-referencing-modifier.json": {
+    "kind": "ModifierReference"
+  },
+  "resolver/negative/modifier-single-context.json": {
+    "kind": "ContextCount"
+  },
+  "resolver/negative/modifier-with-additional-properties.json": {
+    "kind": "UnknownMember"
+  },
+  "resolver/negative/reference-to-resolution-order-item.json": {
+    "kind": "InvalidReference"
+  },
+  "resolver/negative/root-with-additional-properties.json": {
+    "kind": "UnknownMember"
+  },
+  "resolver/negative/set-missing-sources.json": {
+    "kind": "MissingMember"
+  },
+  "resolver/negative/set-referencing-modifier.json": {
+    "kind": "ModifierReference"
+  },
+  "resolver/negative/set-with-additional-properties.json": {
+    "kind": "UnknownMember"
+  },
+  "resolver/negative/wrong-version.json": {
+    "kind": "Version"
+  },
+  "resolver/positive/minimal-resolver.json": {
+    "feature": "inline sets and modifiers",
+    "kind": "Unsupported"
+  },
+  "resolver/positive/resolver-modifier-referencing-set.json": {
+    "feature": "inline tokens",
+    "kind": "Unsupported"
+  },
+  "resolver/positive/resolver-with-defs.json": {
+    "feature": "inline tokens",
+    "kind": "Unsupported"
+  },
+  "resolver/positive/resolver-with-empty-context-array.json": {
+    "feature": "inline tokens",
+    "kind": "Unsupported"
+  },
+  "resolver/positive/resolver-with-extensions.json": {
+    "feature": "$extensions",
+    "kind": "Unsupported"
+  },
+  "resolver/positive/resolver-with-inline-modifier.json": {
+    "feature": "inline sets and modifiers",
+    "kind": "Unsupported"
+  },
+  "resolver/positive/resolver-with-inline-set.json": {
+    "feature": "inline sets and modifiers",
+    "kind": "Unsupported"
+  },
+  "resolver/positive/resolver-with-modifiers.json": {
+    "feature": "inline tokens",
+    "kind": "Unsupported"
+  },
+  "resolver/positive/resolver-with-multiple-modifiers.json": {
+    "feature": "inline tokens",
+    "kind": "Unsupported"
+  },
+  "resolver/positive/resolver-with-sets.json": {
+    "feature": "inline tokens",
+    "kind": "Unsupported"
+  }
+}

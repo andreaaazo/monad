@@ -147,6 +147,10 @@ select_json_files() {
         continue
         ;;
 
+      armorer/internal/dtcg/testdata/dtcg-2025.10/*)
+        continue
+        ;;
+
       biome.json | */biome.json | biome.jsonc | */biome.jsonc)
         continue
         ;;

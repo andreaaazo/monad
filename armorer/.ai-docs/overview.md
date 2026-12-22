@@ -22,11 +22,29 @@ Armorer is the design system in the Monad monorepo (the user decided on
 There is no import from Figma, dependency on monados, runtime, token generator,
 deployment or release. No consumer has to change when these documents change.
 
+## The Go module
+
+`armorer/` is one Go module, `github.com/andreaaazo/monad/armorer`, with no dependency
+(ADR 0023). It builds nothing yet: its tests are its only user.
+
+| Part | What it is | Its doc |
+| --- | --- | --- |
+| `internal/dtcg/` | reads the tokens, and resolves them for one theme and context | `.ai-docs/code/internal/dtcg.md` |
+| `Taskfile.yml`, `scripts/`, `mise.toml` | its tasks, their scripts and its pinned Go | `.ai-docs/code/scripts.md` |
+
+- **The layers:** the data will live in `tokens/`, with the tests of its decisions; the
+  mechanism lives in `internal/`, and names no token, role or theme of Armorer
+  (principle 12).
+- **The root knows it by name** in `../Taskfile.yml`, `../mise.toml`,
+  `../.github/renovate.json`, the allowed commands of
+  `../.github/workflows/renovate.yml`, and the scopes of
+  `../tools/commits/config/commitlint.config.mjs`. The root `task check` fails when one
+  of the first four leaves it out.
+
 ## Checks
 
-- The root `../.github/workflows/ci.yml` runs `task check` from `../Taskfile.yml`.
-  It includes the repository licensing check and checks for other modules.
-  There is no Armorer task in that file at commit `0571be449dd1`.
+- The root `../.github/workflows/ci.yml` runs `task check`, `task lock:check` and
+  `task test:unit` from `../Taskfile.yml`. Each runs the one of Armorer too.
 - For a documentation change, check relative links and every new file too.
   Git's ordinary diff omits untracked files. The licensing tool and its pin
   are in `.ai-docs/sources.md`.

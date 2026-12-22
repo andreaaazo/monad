@@ -72,8 +72,8 @@ jobs:
           LOG_LEVEL: ${{ vars.RENOVATE_LIVE == 'true' && 'info' || 'debug' }}
           RENOVATE_ALLOWED_COMMANDS: >-
             ["^env MISE_SAFE=1 mise -C tools/checks install --locked uv$", "^env
-            MISE_SAFE=1 mise -C (\\.|monados|tools/[a-z][a-z0-9-]*) lock(
-            --bump)?$"]
+            MISE_SAFE=1 mise -C (\\.|armorer|monados|tools/[a-z][a-z0-9-]*)
+            lock( --bump)?$"]
           RENOVATE_BINARY_SOURCE: install
           RENOVATE_CONSTRAINTS: ${{ steps.mise.outputs.constraints }}
           RENOVATE_DRY_RUN: >-

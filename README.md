@@ -187,6 +187,7 @@ remains effortlessly modifiable, intuitive to use and ready for the future. It f
 Every module inside the repo:
 
 - monados
+- armorer
 - tools/checks
 - tools/monad-yamlfmt
 - tools/commits

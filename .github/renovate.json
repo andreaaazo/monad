@@ -144,6 +144,7 @@
     {
       "description": "Relock the root and every module with mise lock --bump after a tool update, with the uv that mise needs for the pypi graphs and Renovate does not provide.",
       "matchFileNames": [
+        "armorer/mise.toml",
         "mise.toml",
         "monados/mise.toml",
         "tools/*/mise.toml"
@@ -151,6 +152,7 @@
       "postUpgradeTasks": {
         "commands": [
           "env MISE_SAFE=1 mise -C . lock --bump",
+          "env MISE_SAFE=1 mise -C armorer lock --bump",
           "env MISE_SAFE=1 mise -C monados lock --bump",
           "env MISE_SAFE=1 mise -C tools/checks install --locked uv",
           "env MISE_SAFE=1 mise -C tools/checks lock --bump",
@@ -160,6 +162,7 @@
         ],
         "executionMode": "branch",
         "fileFilters": [
+          "armorer/mise.lock",
           "mise.lock",
           "monados/mise.lock",
           "tools/*/mise.lock",

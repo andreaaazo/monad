@@ -49,7 +49,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   bytes) enter the public repository under the W3C 3-clause BSD License, read at the
   origin, byte for byte as served, pinned by SHA-256, and the suite by its digest and its
   tree.
-- Details: `.ai-docs/overview.md`, once the module exists.
+- Details: `.ai-docs/overview.md`, `.ai-docs/code/internal/dtcg.md`.
 
 ## Rejected
 

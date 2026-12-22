@@ -49,7 +49,15 @@ pins, and only the lines it needs (principle 15; ADR 0001).
 
 ## The pinned versions
 
-- Armorer has no runtime dependencies or token format pin. The standards in
+- Armorer has no runtime dependencies. Go is pinned by `mise.toml` and `mise.lock`; its
+  standard library is read with `go doc`, run through `mise exec`, and in `src/` of the
+  installed Go.
+- The token format is DTCG 2025.10. Its text and its official test suite are read in
+  `design-tokens/community-group` at commit `882ebd6716abef9a46d8ef5fb12e82009d6cee2e`
+  (2026-09-08): `technical-reports/{format,color,resolver}/` and
+  `test-suite/tests/2025.10/`. The suite is copied byte for byte in
+  `internal/dtcg/testdata/dtcg-2025.10/`, and a test computes its digest.
+- The other standards in
   `.ai-docs/reports/studies/2026-12-19-design-system-references.md` are candidates.
   Read the exact dated editions linked there.
 - Shared checks use `../tools/checks/mise.toml` and `../tools/checks/mise.lock`.

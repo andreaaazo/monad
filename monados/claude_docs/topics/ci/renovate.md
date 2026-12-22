@@ -70,7 +70,8 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
   `uv` that mise needs for the PyPI tools. `../tools/maps/templates/relock.tmpl` fails on
   the root or a module left out; of the globs it reads only `*` inside a folder and a
   final `/**`. The workflow allows any module of `../tools/` by its pattern,
-  `tools/[a-z][a-z0-9-]*`, so a new one there leaves the workflow alone.
+  `tools/[a-z][a-z0-9-]*`, so a new one there leaves the workflow alone; a module of the
+  root, as monados and armorer, is allowed by its name.
 - It locks with the mise that CI installs: `RENOVATE_CONSTRAINTS` comes from
   `../scripts/ci/renovate-constraints`, which asks `install-mise --print-version`.
 
