@@ -10,5 +10,6 @@
     ./layout.nix
     ./options.nix
     ./root.nix
+    ./server.nix
   ];
 }

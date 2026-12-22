@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Disks
 
-- Budget: 2400 words (the user decided, 2026-12-19)
+- Budget: 2900 words (the user decided, 2026-12-21)
 
 ## Files
 
@@ -15,14 +15,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `options.nix` | the schema: the disks, `hibernation`, `battery`, the type of a disk, and `reservedSize`, which the layout computes and the installer reads |
 | `layout.nix` | `disko.devices`, and the assertions on the RAM and that the persistence slice is on |
 | `report.nix` | what the slice reads from the facter report: `aes` and `memoryBytes`. A value, not a module |
-| `keys.nix` | where the key of the bulk disk is kept on the system. A value, not a module |
+| `keys.nix` | where the keys of the bulk disk and of the fast data are kept on the system. A value, not a module |
+| `shared.nix` | what both layouts share. A value, not a module |
+| `server.nix` | the layout of `monad.disks.server`, its initrd, `mdadm.conf`, crypttab and `layout.json` |
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec`. A value, not a module |
 | `home.nix` | `@home` mounted in the initrd |
 | `crypttab.nix` | the line of the bulk disk in `/etc/crypttab` |
 | `initrd.nix` | the Adiantum modules the initrd loads on demand, without AES |
 | `root.nix` | `/` emptied at every boot |
-| `tests.nix` | the unit tests: types, assertions, `reset-root`, `@home` in the initrd, LUKS and btrfs by disk, the mount options, the swap, the bulk disk |
-| `vm-test/` | a disk formatted by the script of the layout, encrypted, with two reboots: `/` emptied, `@previous` kept for one boot, `/persist` kept |
+| `tests.nix` | the unit tests: types, assertions, `reset-root`, `@home` in the initrd, LUKS and btrfs by disk, the mount options, the swap, the bulk disk, the server |
+| `vm-test/` | `machines.nix`: the workstation, with two reboots; `server.nix`, `joined.nix` and `server.py`: the server |
 
 ## How it works
 
@@ -37,8 +39,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `monad.nix.repository`, which the Nix slice owns.
 - `system.nix` lists the system's subvolumes once, for `layout.nix`; `root.nix` and
   `home.nix` take their mount point there and find it in `config.fileSystems`, not in
-  `disko.devices`, so another layout can carry them (the server's,
-  `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`).
+  `disko.devices`, so both layouts carry them.
 - `home.nix` sets `neededForBoot` on `@home`: impermanence creates the directories of a
   home in the initrd, and without `@home` there systemd creates their sources on it as
   `root:root 0755`, readable by every account (trial).
@@ -142,6 +143,49 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   is the way: its type is `nullOr lines`, so lines from other slices merge. Its device is
   the one disko computes.
 
+## The server
+
+Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
+
+- `isDefined` of `main` or `server` picks the layout. The `apply` of `server` holds its
+  refusals, kinds mixed until increment B.
+- Disk `<n>`: `esp-<n>`, 4 GiB at `/boot/esp-<n>`, `nofail`; `system-<n>`, `systemSize`;
+  `data-<n>`, the rest; partitions 1 to 3 by `priority`. A unit test pins the names.
+- Every partition is `<device>-part<k>`, for disko too, not its label, which an old disk
+  put back repeats (the user decided, ADR 0049).
+- The system: `md_system`, RAID1 over dm-integrity on each disk (`integrity-system-<n>`,
+  crc32c, the journal, 4096-byte sectors), then LUKS `system`, then btrfs with the
+  subvolumes of `system.nix`.
+- The fast data, `@fast` at `/persist/fast`, by `fastStack`: `md` puts `md_fast` over
+  `integrity-fast-<n>` under LUKS `fast`; `btrfs`, btrfs RAID1 over LUKS `fast-<n>` on
+  each `data-<n>`. A server alone is `md`: a second disk joins it.
+- disko has no dm-integrity type, so a workaround (principle 8): each `mdraid` member's
+  `preCreateHook` formats and opens it, and its `device` names it.
+- A second `format` loses nothing: a member with integrity's signature and no md
+  superblock was cut halfway, and stops it; an array whose members hold one is assembled,
+  since disko would create it over them.
+- `--assume-clean`, as the format wipes each member.
+- The system unlocks with the first 4096 bytes of the stick's partition, waiting 10 s,
+  then asks for the recovery passphrase (ADR 0037). The fast data open in stage 2 from
+  `/persist/keys/fast.key`: on `md` by crypttab, on `btrfs` by `unlock-fast-<n>`.
+- `unlock-fast-<n>` is crypttab's own unit with `Requires` for `BindsTo`: bound, a dead
+  disk stops its LUKS, then the mount and the services on it (`transaction.c:1135-1222`).
+- One recovery passphrase, made and printed at install, is added to every LUKS by
+  `additionalKeyFiles`: `enrollRecovery` unlocks with the whole stick, which LUKS refuses.
+- `mdadm.conf`: `CREATE names=yes`, for `md_system` and `md_fast`; `PROGRAM` is `logger`
+  by its store path, as mdmonitor uses `execl`.
+- Integrity opens in the initrd from `/etc/integritytab`, `allow-discards` on an SSD, by
+  `dm_integrity` and systemd's `systemd-integritysetup` with its generator.
+- A disk missing, `md_system` starts reduced after 30 s; the fast data stay unmounted
+  (ADR 0035): `md_fast`'s timer is masked in both stages, and btrfs does not mount
+  reduced.
+- `/etc/monad-disks/layout.json` is for the program of increment C; `monad.disks.data`
+  gives the mount points to `RequiresMountsFor`.
+- VM test `server.nix`: a second format, a block changed on each leg, a disk pulled under
+  synced writes, a degraded write, the replace; then, the new disk declared, a boot with
+  the recovery passphrase and one with a disk missing.
+- VM test `joined.nix`: a disk alone, a second joined by hand, a boot with one missing.
+
 ## Benchmark
 
 - `task bench:disks`, about 30 minutes. It formats each disk with the disko script built
@@ -208,7 +252,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   battery.
 - The programs that use `@models` and `@vms` (`OLLAMA_MODELS`, `HF_HOME`, the pool of
   libvirt) are pointed there by the slice that installs them, not by disko.
-- Increment A of the server's design guards `crypttab.nix`, which reads `bulk`, and the
-  assertions of `layout.nix` on `hibernation`, with the layout their tests need (the user
-  decided).
+- The server's VM tests never ran whole: first in CI, after the merge.
+- Their stick is no USB: a unit test holds `usb_storage` and `uas`.
+- A `format` run again from a restarted ISO stops, but a `mount` after it puts a wrong key
+  in `/persist/keys`, the bulk disk's too; the passphrase still opens them.
+- The installer of the ISO formats no server yet (ADR 0039); it will need
+  `boot.swraid`, or `mdadm --create` waits for `/dev/md/<name>`.
 - Later phases: TPM.

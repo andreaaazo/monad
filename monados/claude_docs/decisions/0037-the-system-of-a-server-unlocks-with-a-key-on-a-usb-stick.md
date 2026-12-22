@@ -40,7 +40,7 @@ user chose "Chiavetta USB inserita (Recommended)" on 2026-12-19.
   `keyFile` and `keyFileTimeout` (`luksroot.nix:168-196`, nixpkgs `23bf3288`); without the
   stick, the boot asks for the passphrase.
 - Why it wins: on driver 1, with the same protection as TPM2 today.
-- Details: the design above, choice 5.
+- Details: the design above, choice 5; `claude_docs/code/modules/disks.md`, "The server".
 
 ## Rejected
 
