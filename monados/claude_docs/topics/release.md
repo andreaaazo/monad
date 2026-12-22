@@ -206,8 +206,9 @@ Three speeds, so each new test has its place (the user decided):
 ## Open points
 
 - The timeouts of the VM tests are copied in each test: nothing checks that those of
-  `test:slice` sum within 55 of the 60 minutes of VM (slices) (ADR 0044). They sum to 90,
-  40 of `boot`; a green run took 17 before the server's 25.
+  `test:slice` sum within 55 of the 60 minutes of VM (slices) (ADR 0044). They sum to 105,
+  40 of `boot`; a green run took 17 before the server's 40. The job is split after
+  increment B (the user decided, 2026-12-22).
 - Not yet tried: the check of a release already published by `release:publish`
   (`gh release verify-asset`), which runs only when a release stopped before `stable`
   moved.

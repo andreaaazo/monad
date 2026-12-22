@@ -87,6 +87,22 @@ let
           type = diskType;
           description = "Kind of disk: `nvme`; `ssd` for a SATA or USB SSD or eMMC; `hdd` for a rotational disk.";
         };
+        set = lib.mkOption {
+          type = types.enum [
+            "fast"
+            "large"
+            "none"
+          ];
+          description = ''
+            Which data the partition `data-<n>` of the disk holds:
+
+            - `fast`: services, builds and games, at `/persist/fast`. Disks of one kind, the fastest at format.
+            - `large`: archives, at `/persist/large`, on two disks or more.
+            - `none`: nothing, until a second disk makes the large data with it.
+
+            The system is mirrored on the `fast` disks and on the partner. Every other disk holds a spare of it, which takes the place of a disk that dies.
+          '';
+        };
       };
     }
   );
@@ -95,7 +111,12 @@ let
     server:
     let
       count = lib.length server.disks;
-      kinds = lib.unique (map (disk: disk.type) server.disks);
+      inSet = set: lib.filter (disk: disk.set == set) server.disks;
+      fast = inSet "fast";
+      kinds = lib.unique (map (disk: disk.type) fast);
+      mirrors = lib.any (
+        disk: disk.device == server.partner && !lib.elem disk.type kinds
+      ) server.disks;
     in
     lib.foldr (check: value: lib.throwIf check.when check.message value) server [
       {
@@ -119,8 +140,36 @@ let
         message = "monad.disks.server lists a disk twice.";
       }
       {
-        when = lib.length kinds != 1;
-        message = "monad.disks.server mixes kinds of disk (${lib.concatStringsSep ", " kinds}): only disks of one kind are laid out.";
+        when = fast == [ ];
+        message = "monad.disks.server has no disk in its fast set.";
+      }
+      {
+        when = lib.length kinds > 1;
+        message = "monad.disks.server mixes kinds of disk in its fast set (${lib.concatStringsSep ", " kinds}).";
+      }
+      {
+        when = lib.length (inSet "large") == 1;
+        message = "monad.disks.server has one disk in its large set, which would hold no copy: set it to none until a second joins.";
+      }
+      {
+        when = server.partner == null && count > 1 && lib.length fast == 1;
+        message = "monad.disks.server has one disk in its fast set: name the partner that mirrors it.";
+      }
+      {
+        when = server.partner != null && lib.length fast > 1;
+        message = "monad.disks.server.partner mirrors a lone disk of the fast set, which has ${toString (lib.length fast)}.";
+      }
+      {
+        when = server.partner != null && !mirrors;
+        message = "monad.disks.server.partner is not one of its disks out of the fast set, of another kind than the fast one.";
+      }
+      {
+        when = (server.partner == null) != (server.partnerSize == null);
+        message = "monad.disks.server states partner and partnerSize together, or both null.";
+      }
+      {
+        when = server.partner != null && server.fastStack != "md";
+        message = "monad.disks.server.fastStack is md with a partner, which btrfs would read from as much as from the fast disk.";
       }
     ];
 in
@@ -146,11 +195,20 @@ in
           options = {
             disks = lib.mkOption {
               type = declared (types.nonEmptyListOf serverDisk);
-              description = "The disks, in their order at format: disk `<n>` holds the partitions `esp-<n>`, `system-<n>` and `data-<n>`. A new disk is added at the end.";
+              description = "The disks, in their order at format: disk `<n>` holds the partitions `esp-<n>`, `system-<n>` and `data-<n>`, and the partner `partner-<n>`. A new disk is added at the end.";
             };
             systemSize = lib.mkOption {
               type = types.ints.positive;
-              description = "Size of the member of the system on each disk, in MiB. The rest of the disk, after its ESP, holds the fast data.";
+              description = "Size of the member of the system on each disk, in MiB. The rest of the disk, after its ESP, holds its data.";
+            };
+            partner = lib.mkOption {
+              type = declared (types.nullOr wholeDisk);
+              description = "Path of the disk that mirrors a lone `fast` disk, for the system and the fast data, or `null`. It is of another kind and out of `fast`: each write waits for it, and reads avoid it when it is slower than the `fast` disk.";
+              example = "/dev/disk/by-id/ata-WDC_WD40EFPX-68C6CN0_WD-WX12D3000000";
+            };
+            partnerSize = lib.mkOption {
+              type = declared (types.nullOr types.ints.positive);
+              description = "Size of `partner-<n>`, the copy of the fast data on the partner, in MiB, or `null` without a partner. It is at least that of `data-<n>` on the fast disk, or the format stops. The rest of the partner is its own `data-<n>`.";
             };
             fastStack = lib.mkOption {
               type = types.enum [
@@ -171,7 +229,7 @@ in
         }
       );
       apply = refuse;
-      description = "Disks of a server: the system on md RAID1 over dm-integrity, and the fast data, on every disk. Not with `main`.";
+      description = "Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data. Not with `main`.";
     };
     data = lib.mkOption {
       type = types.attrsOf types.path;

@@ -14,15 +14,21 @@ if TYPE_CHECKING:
 
 FIRST = "empty0.qcow2"
 PULLED = "empty1.qcow2"
+RENEWED = "empty2.qcow2"
 STICK = "empty3.qcow2"
 
 KEY = "/persist/keys/fast.key"
 FAST = "/persist/fast"
+LARGE = "/persist/large"
 WRITES = 200
 SYSTEM = 1536
 DATA = 2500
+SMALL = 512
 REDUCED = 640
 LOG = ("/persist/r2", f"{FAST}/r2")
+LOGS = (*LOG, f"{LARGE}/r2")
+MIRRORED = {0: "in_sync", 1: "in_sync,write_mostly"}
+SPARE = "write_mostly,spare"
 QUIET = "status=none"
 TIMER = dt.timedelta(seconds=45)
 MAPPED = r"'dev-mapper-fast\x2d1.device'"
@@ -70,6 +76,16 @@ def copy(source: QemuMachine, target: QemuMachine) -> None:
         shutil.copyfile(image, target.state_dir / image.name)
 
 
+def opens(machine: QemuMachine, recovery: str, *devices: str) -> None:
+    machine.succeed(
+        *(
+            f"echo -n {recovery} | cryptsetup open --test-passphrase"
+            f" --key-file=- {device}"
+            for device in devices
+        )
+    )
+
+
 def boot(
     machine: QemuMachine, *, typed: str | None = None, fast: bool = True
 ) -> None:
@@ -92,11 +108,15 @@ def partition(serial: str, number: int) -> str:
     return f"/dev/disk/by-id/virtio-{serial}-part{number}"
 
 
-def partitions(machine: QemuMachine, serial: str) -> None:
+def partitions(
+    machine: QemuMachine, serial: str, *, n: int = 1, system: int = SYSTEM
+) -> None:
     machine.succeed(
-        "sgdisk --new=1:0:+4096M --typecode=1:EF00 --change-name=1:esp-1"
-        f" --new=2:0:+{SYSTEM}M --change-name=2:system-1"
-        f" --new=3:0:0 --change-name=3:data-1 /dev/disk/by-id/virtio-{serial}",
+        "sgdisk --align-end"
+        f" --new=1:0:+4096M --typecode=1:EF00 --change-name=1:esp-{n}"
+        f" --new=2:0:+{system}M --change-name=2:system-{n}"
+        f" --new=3:0:0 --change-name=3:data-{n}"
+        f" /dev/disk/by-id/virtio-{serial}",
         "udevadm settle",
     )
 
@@ -145,28 +165,61 @@ def mismatches(machine: QemuMachine, name: str) -> int:
     return int(fields[fields.index("integrity") + 1])
 
 
-def md_leg(machine: QemuMachine, leg: str, other: str, at: int) -> None:
-    corrupted, spare = (
-        "integrity-system-" + str("ab".index(serial)) for serial in (leg, other)
+def members(machine: QemuMachine, array: str) -> dict[str, set[str]]:
+    lines = machine.succeed(
+        f"for i in /sys/block/md_{array}/md/dev-*; do"
+        " echo $(cat /sys/class/block/${i##*/dev-}/dm/name) $(cat $i/state);"
+        " done"
+    ).splitlines()
+    return {
+        name: set(state.split(","))
+        for name, state in (line.split() for line in lines)
+    }
+
+
+def entry(machine: QemuMachine, name: str) -> str:
+    dm = machine.succeed(f"basename $(readlink -f /dev/mapper/{name})")
+    return f"/sys/block/md_{name.split('-')[1]}/md/dev-{dm.strip()}"
+
+
+def whole(machine: QemuMachine, array: str) -> None:
+    state = f"/sys/block/md_{array}/md"
+    machine.wait_until_succeeds(
+        f"grep -qx 0 {state}/degraded && grep -qx idle {state}/sync_action",
+        timeout=WAIT,
     )
-    dm = machine.succeed(f"basename $(readlink -f /dev/mapper/{spare})")
-    state = f"/sys/block/md_system/md/dev-{dm.strip()}/state"
-    before = mismatches(machine, corrupted)
-    digest = machine.succeed("sha256sum /persist/r3")
-    corrupt(machine, partition(leg, 2), at)
+
+
+def md_leg(
+    machine: QemuMachine, leg: tuple[str, str], other: str, path: str, at: int
+) -> None:
+    name, device = leg
+    array = name.split("-")[1]
+    held = members(machine, array)
+    entries = {each: entry(machine, each) for each in (name, other)}
+    before = mismatches(machine, name)
+    digest = machine.succeed(f"sha256sum {path}")
+    corrupt(machine, device, at)
     machine.succeed(
-        f"echo writemostly > {state}",
-        f"dd if=/dev/md/system of=/dev/null bs=1M iflag=direct {QUIET}",
-        f"echo -writemostly > {state}",
+        f"echo -writemostly > {entries[name]}/state",
+        f"echo writemostly > {entries[other]}/state",
+        f"dd if=/dev/md/{array} of=/dev/null bs=1M iflag=direct {QUIET}",
+        *(
+            f"echo {'' if 'write_mostly' in held[each] else '-'}writemostly"
+            f" > {state}/state"
+            for each, state in entries.items()
+        ),
         "echo 3 > /proc/sys/vm/drop_caches",
     )
-    if mismatches(machine, corrupted) <= before:
-        message = f"no read of {corrupted} met its corrupted block"
+    if mismatches(machine, name) <= before:
+        message = f"no read of {name} met its corrupted block"
         raise AssertionError(message)
-    if machine.succeed("sha256sum /persist/r3") != digest:
-        message = f"a block changed under {corrupted} changed the data"
+    if machine.succeed(f"sha256sum {path}") != digest:
+        message = f"a block changed under {name} changed the data"
         raise AssertionError(message)
-    machine.succeed("grep -q '\\[UU\\]' /proc/mdstat")
+    if members(machine, array) != held:
+        message = f"a block changed under {name} changed {array}'s members"
+        raise AssertionError(message)
 
 
 def btrfs_leg(machine: QemuMachine, leg: str, at: int) -> None:
@@ -190,32 +243,41 @@ def btrfs_leg(machine: QemuMachine, leg: str, at: int) -> None:
         raise AssertionError(message)
 
 
-def written(machine: QemuMachine) -> None:
+def written(machine: QemuMachine, log: tuple[str, ...] = LOG) -> None:
     expected = "".join(f"{i}\n" for i in range(1, WRITES + 1))
-    for path in LOG:
+    for path in log:
         if machine.succeed(f"cat {path}") != expected:
             message = f"a synced write to {path} is lost"
             raise AssertionError(message)
 
 
-def pull_under_writes(machine: QemuMachine) -> None:
-    writes = " && ".join(f"echo $i >> {path} && sync {path}" for path in LOG)
+def pull_under_writes(
+    machine: QemuMachine, serial: str, log: tuple[str, ...] = LOG
+) -> None:
+    writes = " && ".join(f"echo $i >> {path} && sync {path}" for path in log)
     machine.succeed(
         f"(for i in $(seq 1 {WRITES}); do {writes} || exit 1; done;"
         " touch /run/written) >/dev/null 2>&1 &"
     )
-    machine.wait_until_succeeds(f"test $(wc -l < {LOG[0]}) -ge {WRITES // 4}")
-    machine.send_monitor_command("device_del b")
-    machine.wait_until_fails("test -e /dev/disk/by-id/virtio-b")
+    machine.wait_until_succeeds(f"test $(wc -l < {log[0]}) -ge {WRITES // 4}")
+    disk = f"/dev/disk/by-id/virtio-{serial}"
+    machine.succeed(
+        f"echo 1 > /sys/block/$(basename $(realpath {disk}))/device/../remove"
+    )
+    machine.wait_until_fails(f"test -e {disk}")
     machine.wait_until_succeeds("test -e /run/written", timeout=WAIT)
     machine.succeed(f"mountpoint -q {FAST}")
-    written(machine)
+    written(machine, log)
+
+
+def fast_set(machine: QemuMachine) -> str:
+    uuid = machine.succeed(f"findmnt -no UUID {FAST}").strip()
+    return f"/sys/fs/btrfs/{uuid}"
 
 
 def singles(machine: QemuMachine) -> bool:
-    uuid = machine.succeed(f"findmnt -no UUID {FAST}").strip()
     status, _ = machine.execute(
-        f"ls -d /sys/fs/btrfs/{uuid}/allocation/*/single"
+        f"ls -d {fast_set(machine)}/allocation/*/single"
     )
     return status == 0
 
@@ -239,10 +301,8 @@ def degrade(machine: QemuMachine) -> None:
 
 def replace(machine: QemuMachine) -> None:
     partitions(machine, "c")
-    devid = machine.succeed(
-        f"btrfs filesystem show {FAST} | grep -i missing"
-        " | grep -o 'devid *[0-9]*'"
-    ).split()[-1]
+    missing = f"{fast_set(machine)}/devinfo/*/missing"
+    devid = machine.succeed(f"grep -lx 1 {missing}").split("/")[-2]
     machine.succeed(
         "mdadm /dev/md/system --fail /dev/mapper/integrity-system-1 || true",
         "mdadm /dev/md/system --remove failed",
@@ -262,26 +322,26 @@ def replace(machine: QemuMachine) -> None:
     if singles(machine):
         message = "a single chunk is left after the replace"
         raise AssertionError(message)
-    machine.fail(f"btrfs filesystem show {FAST} | grep -i missing")
+    machine.succeed(f"test $(grep -lx 0 {missing} | wc -l) -eq 2")
 
 
-def changes(machine: QemuMachine) -> tuple[int, int, int]:
-    legs = (
-        (partition("a", 2), SYSTEM, 128),
-        (partition("a", 3), DATA, 32),
-        (partition("b", 3), DATA, 32),
-    )
+def changes(
+    machine: QemuMachine,
+    legs: tuple[tuple[str, int, int], ...],
+    files: tuple[tuple[str, int], ...],
+) -> list[int]:
     before = [hashes(machine, leg, size) for leg, size, _ in legs]
     machine.succeed(
-        f"dd if=/dev/urandom of=/persist/r3 bs=1M count=600 {QUIET}",
-        f"dd if=/dev/urandom of={FAST}/r3 bs=1M count=1024 {QUIET}",
+        *(
+            f"dd if=/dev/urandom of={path} bs=1M count={size} {QUIET}"
+            for path, size in files
+        ),
         "sync",
     )
-    system, data_a, data_b = (
+    return [
         written_at(old, hashes(machine, leg, size), skip)
         for old, (leg, size, skip) in zip(before, legs, strict=True)
-    )
-    return system, data_a, data_b
+    ]
 
 
 def replaced(
@@ -294,21 +354,26 @@ def replaced(
     recovery = install(installer, machine, scripts, stick)
 
     boot(machine)
-    machine.succeed(
-        "grep -q '^md_system : active raid1' /proc/mdstat",
-        *(
-            f"echo -n {recovery} | cryptsetup open --test-passphrase"
-            f" --key-file=- {partition(serial, 3)}"
-            for serial in ("a", "b")
+    machine.succeed("grep -q '^md_system : active raid1' /proc/mdstat")
+    opens(machine, recovery, partition("a", 3), partition("b", 3))
+    system, data_a, data_b = changes(
+        machine,
+        (
+            (partition("a", 2), SYSTEM, 128),
+            (partition("a", 3), DATA, 32),
+            (partition("b", 3), DATA, 32),
         ),
+        (("/persist/r3", 600), (f"{FAST}/r3", 1024)),
     )
-    system, data_a, data_b = changes(machine)
-    md_leg(machine, "a", "b", system)
-    md_leg(machine, "b", "a", system)
+    legs = [
+        (f"integrity-system-{n}", partition(s, 2)) for n, s in enumerate("ab")
+    ]
+    for leg, (other, _) in zip(legs, reversed(legs), strict=True):
+        md_leg(machine, leg, other, "/persist/r3", system)
     btrfs_leg(machine, "a", data_a)
     btrfs_leg(machine, "b", data_b)
 
-    pull_under_writes(machine)
+    pull_under_writes(machine, "b")
     degrade(machine)
     replace(machine)
     machine.shutdown()
@@ -322,8 +387,9 @@ def replaced(
     renewed.shutdown()
     moved.rename(renewed.state_dir / STICK)
 
-    aside(renewed, FIRST)
+    aside(renewed, RENEWED)
     boot(renewed, fast=False)
+    renewed.wait_until_succeeds("test -e /dev/mapper/fast-0", timeout=WAIT)
     renewed.succeed(
         "grep -q '\\[2/1\\]' /proc/mdstat",
         f"test $(wc -l < {LOG[0]}) -eq {WRITES}",
@@ -372,3 +438,160 @@ def joined(
     )
     machine.fail(f"mountpoint -q {FAST}")
     machine.fail("grep -q '^md_fast : active' /proc/mdstat")
+
+
+def expect(machine: QemuMachine, array: str, roles: dict[int, str]) -> None:
+    expected = {
+        f"integrity-{array}-{n}": set(state.split(","))
+        for n, state in roles.items()
+    }
+    found = members(machine, array)
+    if found != expected:
+        message = f"{array} holds {found}, not {expected}"
+        raise AssertionError(message)
+
+
+def sectors_read(machine: QemuMachine, name: str) -> int:
+    dm = machine.succeed(f"basename $(readlink -f /dev/mapper/{name})")
+    return int(machine.succeed(f"cat /sys/block/{dm.strip()}/stat").split()[2])
+
+
+def read_from_fast(machine: QemuMachine) -> None:
+    names = ("integrity-fast-0", "integrity-fast-1")
+    machine.succeed("udevadm settle")
+    fast, partner = (sectors_read(machine, name) for name in names)
+    machine.succeed(
+        f"dd if=/dev/md/fast of=/dev/null bs=1M iflag=direct {QUIET}"
+    )
+    if sectors_read(machine, names[0]) <= fast:
+        message = "a read of the fast data did not reach the fast disk"
+        raise AssertionError(message)
+    if sectors_read(machine, names[1]) != partner:
+        message = "a read of the fast data reached the partner"
+        raise AssertionError(message)
+
+
+def promote(machine: QemuMachine) -> None:
+    partitions(machine, "e", n=4, system=SMALL)
+    for array, number in (("system", 2), ("fast", 3)):
+        old, new = (f"integrity-{array}-{n}" for n in (1, 4))
+        machine.succeed(
+            *member("e", number, new),
+            f"mdadm /dev/md/{array} --add /dev/mapper/{new}",
+            f"mdadm /dev/md/{array} --replace /dev/mapper/{old}"
+            f" --with /dev/mapper/{new}",
+        )
+        machine.wait_until_succeeds(
+            f"grep -q faulty {entry(machine, old)}/state", timeout=WAIT
+        )
+        machine.succeed(f"mdadm /dev/md/{array} --remove /dev/mapper/{old}")
+    spare = "integrity-system-1"
+    machine.succeed(f"mdadm /dev/md/system --add-spare /dev/mapper/{spare}")
+    machine.succeed(f"echo writemostly > {entry(machine, spare)}/state")
+
+
+def boot_whole(machine: QemuMachine) -> None:
+    boot(machine)
+    machine.wait_for_unit("persist-large.mount")
+    for array in ("system", "fast"):
+        whole(machine, array)
+
+
+def refill(machine: QemuMachine) -> None:
+    partitions(machine, "e", n=4, system=SMALL)
+    machine.succeed(
+        *member("e", 3, "integrity-fast-4"),
+        "mdadm /dev/md/fast --add /dev/mapper/integrity-fast-4",
+    )
+    machine.wait_until_succeeds(
+        "test -e /sys/block/md_fast/md/rd0", timeout=WAIT
+    )
+    machine.succeed("systemctl start persist-fast.mount")
+    written(machine, (LOGS[1],))
+    whole(machine, "fast")
+
+
+def lose_fast(machine: QemuMachine) -> None:
+    pull_under_writes(machine, "a", LOGS)
+    whole(machine, "system")
+    held = members(machine, "system")
+    if (
+        "in_sync" not in held["integrity-system-1"]
+        or "in_sync" in held.get("integrity-system-0", set())
+        or not any("in_sync" in held[f"integrity-system-{n}"] for n in (2, 3))
+    ):
+        message = f"no spare took the place of the dead disk: {held}"
+        raise AssertionError(message)
+    machine.shutdown()
+
+    aside(machine, FIRST)
+    boot(machine, fast=False)
+    machine.wait_for_unit("persist-large.mount")
+    machine.wait_until_succeeds(
+        "journalctl --boot --unit systemd-cryptsetup@fast"
+        " | grep -q 'md_fast holds 1 of its 2 disks'"
+    )
+    machine.fail(f"mountpoint -q {FAST}")
+    whole(machine, "system")
+    written(machine, (LOGS[0], LOGS[2]))
+    refill(machine)
+    machine.shutdown()
+
+
+def lose_partner(machine: QemuMachine) -> None:
+    aside(machine, PULLED)
+    boot(machine, fast=False)
+    whole(machine, "system")
+    machine.sleep(duration=TIMER)
+    for path in (FAST, LARGE):
+        machine.fail(f"mountpoint -q {path}")
+    machine.fail("grep -q '^md_fast : active' /proc/mdstat")
+    machine.shutdown()
+
+
+def partnered(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    renewed: QemuMachine,
+    scripts: tuple[str, str],
+    stick: str,
+) -> None:
+    recovery = install(installer, machine, scripts, stick)
+
+    boot_whole(machine)
+    opens(machine, recovery, partition("b", 3), partition("c", 3))
+    expect(machine, "system", {**MIRRORED, 2: SPARE, 3: SPARE})
+    expect(machine, "fast", MIRRORED)
+    machine.succeed(f'test -z "$(wipefs {partition("d", 3)})"')
+    read_from_fast(machine)
+    legs = (
+        ("integrity-fast-0", partition("a", 3)),
+        ("integrity-fast-1", partition("b", 4)),
+    )
+    places = changes(
+        machine,
+        tuple((device, SMALL, 64) for _, device in legs),
+        ((f"{FAST}/r3", 128),),
+    )
+    for leg, (other, _), at in zip(legs, reversed(legs), places, strict=True):
+        md_leg(machine, leg, other, f"{FAST}/r3", at)
+    lose_fast(machine)
+
+    copy(installer, machine)
+    lose_partner(machine)
+
+    copy(installer, machine)
+    boot_whole(machine)
+    machine.succeed(f"echo kept > {FAST}/promoted", "sync")
+    promote(machine)
+    machine.shutdown()
+    copy(machine, renewed)
+
+    boot_whole(renewed)
+    expect(
+        renewed,
+        "system",
+        {0: "in_sync", 4: "in_sync", **dict.fromkeys((1, 2, 3), SPARE)},
+    )
+    expect(renewed, "fast", {0: "in_sync", 4: "in_sync"})
+    renewed.succeed(f"grep -qx kept {FAST}/promoted")

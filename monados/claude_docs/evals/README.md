@@ -70,6 +70,8 @@ the levels of `claude_docs/critique.md`.
 
 ## Open points
 
-- No case yet: until the first one, the recall of `/revisiona` is not measured.
+- No case yet: until the first one, the recall of `/revisiona` is not measured. It is
+  written after increment B of the server's disks, on its commit in `main` (the user
+  decided, 2026-12-22).
 - The reviewer, and a critic that searches the repo, could read `expected.md` before
   their findings: only words prevent it, and the report says when the reviewer opened it.

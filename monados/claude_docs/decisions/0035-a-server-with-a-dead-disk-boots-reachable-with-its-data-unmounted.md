@@ -52,7 +52,7 @@ there, and the owner reads the state in one command (R7 of the spec).
   stopped, until the owner acts. It binds whichever file system the design chooses.
 - Why it wins: on both drivers. It loses the services until the owner acts, accepted
   against "never lose data".
-- Details: the spec of the disks of the server, until the layout has its doc.
+- Details: `claude_docs/code/modules/disks.md`, "The server".
 
 ## Rejected
 

@@ -27,6 +27,7 @@
           boot = slice ../modules/boot/vm-test/machines.nix;
           disks = slice ../modules/disks/vm-test/machines.nix;
           disks-joined = slice ../modules/disks/vm-test/joined.nix;
+          disks-partner = slice ../modules/disks/vm-test/partner.nix;
           disks-server = slice ../modules/disks/vm-test/server.nix;
           persistence = slice ../modules/persistence/vm-test/machines.nix;
           power = slice ../modules/power/vm-test/machines.nix;

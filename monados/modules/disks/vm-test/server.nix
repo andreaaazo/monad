@@ -6,15 +6,12 @@
 let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
-  serials = [
-    "a"
-    "b"
-    "c"
-  ];
+  sizes = lib.genAttrs [ "a" "b" "c" ] (_: 8192);
 
   nvme = serial: {
     device = "/dev/disk/by-id/virtio-${serial}";
     type = "nvme";
+    set = "fast";
   };
 in
 {
@@ -25,24 +22,28 @@ in
   qemu.forceAccel = true;
 
   nodes = {
-    installer = servers.installer serials;
+    installer = servers.installer sizes;
 
-    monados = servers.server serials {
+    monados = servers.server sizes {
       disks = map nvme [
         "a"
         "b"
       ];
       systemSize = 1536;
+      partner = null;
+      partnerSize = null;
       fastStack = "btrfs";
       alone = false;
     };
 
-    renewed = servers.server serials {
+    renewed = servers.server sizes {
       disks = map nvme [
         "a"
         "c"
       ];
       systemSize = 1536;
+      partner = null;
+      partnerSize = null;
       fastStack = "btrfs";
       alone = false;
     };

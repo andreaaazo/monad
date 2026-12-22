@@ -68,6 +68,13 @@ let
   nvme = serial: {
     device = "/dev/disk/by-id/nvme-${serial}";
     type = "nvme";
+    set = "fast";
+  };
+
+  hdd = set: serial: {
+    device = "/dev/disk/by-id/ata-${serial}";
+    type = "hdd";
+    inherit set;
   };
 
   serverSettings = changes: {
@@ -80,6 +87,8 @@ let
             (nvme "b")
           ];
           systemSize = 1536;
+          partner = null;
+          partnerSize = null;
           fastStack = "btrfs";
           alone = false;
           inherit stick;
@@ -104,6 +113,30 @@ let
     fastStack = "md";
     alone = true;
   };
+
+  partnered = server {
+    disks = [
+      (nvme "a")
+      (hdd "large" "b")
+      (hdd "large" "c")
+      (hdd "none" "d")
+    ];
+    partner = "/dev/disk/by-id/ata-b";
+    partnerSize = 2600;
+    fastStack = "md";
+  };
+
+  tiered = server {
+    disks = [
+      (nvme "a")
+      (nvme "b")
+      (hdd "large" "c")
+      (hdd "large" "d")
+      (hdd "large" "e")
+    ];
+  };
+
+  refused = changes: (server changes).config.disko.devices;
 
   script =
     text:
@@ -528,18 +561,170 @@ in
     expectedError.msg = "monad.disks.server lists a disk twice";
   };
 
-  testRefusesKindsMixedOnAServer = {
+  testRefusesKindsMixedInTheFastSet = {
+    expr = refused {
+      disks = [
+        (nvme "a")
+        (hdd "fast" "b")
+      ];
+    };
+    expectedError.msg = "monad.disks.server mixes kinds of disk in its fast set \\(nvme, hdd\\)";
+  };
+
+  testRefusesAServerWithNoFastDisk = {
+    expr = refused {
+      disks = [
+        (hdd "large" "a")
+        (hdd "large" "b")
+      ];
+    };
+    expectedError.msg = "monad.disks.server has no disk in its fast set";
+  };
+
+  testRefusesALargeSetOfOneDisk = {
+    expr = refused {
+      disks = [
+        (nvme "a")
+        (nvme "b")
+        (hdd "large" "c")
+      ];
+    };
+    expectedError.msg = "monad.disks.server has one disk in its large set";
+  };
+
+  testNamesThePartnerOfALoneFastDisk = {
+    expr = refused {
+      disks = [
+        (nvme "a")
+        (hdd "none" "b")
+      ];
+      fastStack = "md";
+    };
+    expectedError.msg = "monad.disks.server has one disk in its fast set: name the partner";
+  };
+
+  testRefusesAPartnerOfTwoFastDisks = {
+    expr = refused {
+      disks = [
+        (nvme "a")
+        (nvme "b")
+        (hdd "none" "c")
+      ];
+      partner = "/dev/disk/by-id/ata-c";
+      partnerSize = 2600;
+      fastStack = "md";
+    };
+    expectedError.msg = "monad.disks.server.partner mirrors a lone disk of the fast set, which has 2";
+  };
+
+  testKeepsThePartnerAmongTheOtherDisks = {
     expr =
-      (server {
-        disks = [
-          (nvme "a")
+      map
+        (
+          { disks, partner }:
+          (builtins.tryEval (
+            builtins.deepSeq
+              (server {
+                inherit disks partner;
+                partnerSize = 2600;
+                fastStack = "md";
+              }).config.monad.disks.server
+              true
+          )).success
+        )
+        [
           {
-            device = "/dev/disk/by-id/ata-b";
-            type = "hdd";
+            disks = [
+              (nvme "a")
+              (hdd "none" "b")
+            ];
+            partner = "/dev/disk/by-id/ata-b";
+          }
+          {
+            disks = [
+              (hdd "fast" "a")
+              (nvme "b" // { set = "none"; })
+            ];
+            partner = "/dev/disk/by-id/nvme-b";
+          }
+          {
+            disks = [
+              (nvme "a")
+              (hdd "none" "b")
+            ];
+            partner = "/dev/disk/by-id/ata-c";
+          }
+          {
+            disks = [
+              (nvme "a")
+              (hdd "none" "b")
+            ];
+            partner = "/dev/disk/by-id/nvme-a";
+          }
+          {
+            disks = [
+              (nvme "a")
+              (nvme "b" // { set = "none"; })
+            ];
+            partner = "/dev/disk/by-id/nvme-b";
           }
         ];
+    expected = [
+      true
+      true
+      false
+      false
+      false
+    ];
+  };
+
+  testStatesThePartnerWithItsSize = {
+    expr = refused {
+      disks = [
+        (nvme "a")
+        (hdd "none" "b")
+      ];
+      partner = "/dev/disk/by-id/ata-b";
+      fastStack = "md";
+    };
+    expectedError.msg = "monad.disks.server states partner and partnerSize together";
+  };
+
+  testRefusesTheSizeOfNoPartner = {
+    expr = refused { partnerSize = 2600; };
+    expectedError.msg = "monad.disks.server states partner and partnerSize together";
+  };
+
+  testKeepsTheDataOfAPartnerOnMd = {
+    expr = refused {
+      disks = [
+        (nvme "a")
+        (hdd "none" "b")
+      ];
+      partner = "/dev/disk/by-id/ata-b";
+      partnerSize = 2600;
+    };
+    expectedError.msg = "monad.disks.server.fastStack is md with a partner";
+  };
+
+  testStatesThePartnerOfAServer = {
+    expr =
+      (machine {
+        host = example // {
+          role.server = { };
+        };
+        settings = lib.updateManyAttrsByPath [
+          {
+            path = [
+              "monad"
+              "disks"
+              "server"
+            ];
+            update = settings: removeAttrs settings [ "partner" ];
+          }
+        ] (serverSettings { });
       }).config.disko.devices;
-    expectedError.msg = "monad.disks.server mixes kinds of disk \\(nvme, hdd\\)";
+    expectedError.msg = "monad.disks.server.partner' was accessed but has no value defined";
   };
 
   testNamesTheLayoutOfAServer = {
@@ -695,13 +880,17 @@ in
           (initrd {
             device = "/dev/disk/by-id/ata-";
             type = "ssd";
+            set = "fast";
           }).systemd.contents."/etc/integritytab".text;
         hdd =
           (initrd {
             device = "/dev/disk/by-id/ata-";
             type = "hdd";
+            set = "fast";
           }).systemd.contents."/etc/integritytab".text;
         md = alone.config.boot.initrd.systemd.contents."/etc/integritytab".text;
+        partner =
+          partnered.config.boot.initrd.systemd.contents."/etc/integritytab".text;
         module = lib.elem "dm_integrity" withDiscards.availableKernelModules;
         units = map (path: baseNameOf path.source) (
           lib.filter (
@@ -725,6 +914,14 @@ in
       md = ''
         integrity-system-0 /dev/disk/by-id/nvme-a-part2 - nofail,allow-discards
         integrity-fast-0 /dev/disk/by-id/nvme-a-part3 - nofail,allow-discards
+      '';
+      partner = ''
+        integrity-system-0 /dev/disk/by-id/nvme-a-part2 - nofail,allow-discards
+        integrity-system-1 /dev/disk/by-id/ata-b-part2 - nofail
+        integrity-system-2 /dev/disk/by-id/ata-c-part2 - nofail
+        integrity-system-3 /dev/disk/by-id/ata-d-part2 - nofail
+        integrity-fast-0 /dev/disk/by-id/nvme-a-part3 - nofail,allow-discards
+        integrity-fast-1 /dev/disk/by-id/ata-b-part4 - nofail
       '';
       module = true;
       units = [
@@ -913,6 +1110,7 @@ in
         {
           device = "/dev/disk/by-id/nvme-a";
           type = "nvme";
+          set = "fast";
           partitions = {
             esp = "/dev/disk/by-id/nvme-a-part1";
             system = "/dev/disk/by-id/nvme-a-part2";
@@ -930,10 +1128,13 @@ in
         system = {
           array = "md_system";
           members = [ "integrity-system-0" ];
+          spares = [ ];
         };
       };
       inherit stick;
       systemSize = 1536;
+      partner = null;
+      partnerSize = null;
     };
   };
 
@@ -967,6 +1168,9 @@ in
           in
           if content == null then null else content.extraArgs
         ) devices.disk;
+        arrayed = lib.mapAttrs (
+          _: array: array.content.content.extraArgs
+        ) aloneDevices.mdadm;
         keys =
           map (luks: { inherit (luks) enrollRecovery additionalKeyFiles settings; })
             [
@@ -975,7 +1179,7 @@ in
               (data "disk-1")
               aloneDevices.mdadm.fast.content
             ];
-        fast = fileSystems."/persist/fast".options;
+        fast = { inherit (fileSystems."/persist/fast") device options; };
         modules = lib.subtractLists alone.config.boot.initrd.availableKernelModules [
           "dm_integrity"
           "usb_storage"
@@ -1039,7 +1243,6 @@ in
         carrier = {
           disk-0 = null;
           disk-1 = [
-            "-f"
             "--csum"
             "xxhash"
             "-L"
@@ -1048,7 +1251,22 @@ in
             "raid1"
             "-m"
             "raid1"
-            "/dev/mapper/fast-0"
+            "/dev/mapper/fast-1"
+          ];
+        };
+        arrayed = {
+          fast = [
+            "--csum"
+            "xxhash"
+            "-L"
+            "fast"
+          ];
+          system = [
+            "-f"
+            "--csum"
+            "xxhash"
+            "-L"
+            "monad"
           ];
         };
         keys = map opened [
@@ -1061,14 +1279,552 @@ in
           { keyFile = "/tmp/fast.key"; }
           { keyFile = "/tmp/fast.key"; }
         ];
-        fast = [
+        fast = {
+          device = "/dev/mapper/fast-0";
+          options = [
+            "noatime"
+            "nosuid"
+            "nodev"
+            "nofail"
+            "subvol=@fast"
+          ];
+        };
+        modules = [ ];
+      };
+  };
+
+  testWritesTheLayoutOfAPartner = {
+    expr =
+      let
+        layout =
+          builtins.fromJSON
+            partnered.config.environment.etc."monad-disks/layout.json".text;
+      in
+      {
+        inherit (layout)
+          mounts
+          partner
+          partnerSize
+          sets
+          ;
+        disks = map (disk: disk.set) layout.disks;
+        partitions = map (disk: disk.partitions.partner or null) layout.disks;
+      };
+    expected = {
+      mounts = {
+        fast = "/persist/fast";
+        large = "/persist/large";
+      };
+      partner = "/dev/disk/by-id/ata-b";
+      partnerSize = 2600;
+      sets = {
+        fast = {
+          array = "md_fast";
+          members = [
+            "integrity-fast-0"
+            "integrity-fast-1"
+          ];
+        };
+        large.members = [
+          "large-1"
+          "large-2"
+        ];
+        system = {
+          array = "md_system";
+          members = [
+            "integrity-system-0"
+            "integrity-system-1"
+          ];
+          spares = [
+            "integrity-system-2"
+            "integrity-system-3"
+          ];
+        };
+      };
+      disks = [
+        "fast"
+        "large"
+        "large"
+        "none"
+      ];
+      partitions = [
+        null
+        "/dev/disk/by-id/ata-b-part4"
+        null
+        null
+      ];
+    };
+  };
+
+  testLeavesThePartnerItsPartition = {
+    expr = lib.mapAttrs (
+      _: disk:
+      lib.mapAttrs (_: partition: {
+        number = partition._index;
+        inherit (partition) device end;
+        held = partition.content.type or null;
+      }) (removeAttrs disk.content.partitions [ "esp" ])
+    ) partnered.config.disko.devices.disk;
+    expected =
+      let
+        partition = device: number: end: held: {
+          device = "/dev/disk/by-id/${device}-part${toString number}";
+          inherit number end held;
+        };
+      in
+      {
+        disk-0 = {
+          system = partition "nvme-a" 2 "+1536M" "mdraid";
+          data = partition "nvme-a" 3 "-0" "mdraid";
+        };
+        disk-1 = {
+          system = partition "ata-b" 2 "+1536M" null;
+          data = partition "ata-b" 3 "-2600M" "luks";
+          partner = partition "ata-b" 4 "-0" null;
+        };
+        disk-2 = {
+          system = partition "ata-c" 2 "+1536M" null;
+          data = partition "ata-c" 3 "-0" "luks";
+        };
+        disk-3 = {
+          system = partition "ata-d" 2 "+1536M" null;
+          data = partition "ata-d" 3 "-0" null;
+        };
+      };
+  };
+
+  testJoinsTheSlowerDisksAtFormat = {
+    expr =
+      let
+        inherit (partnered.config.disko.devices) disk mdadm;
+      in
+      lib.mapAttrs (_: script) {
+        fast = disk.disk-0.postCreateHook;
+        partner = disk.disk-1.postCreateHook;
+        spare = disk.disk-3.postCreateHook;
+        array = mdadm.fast.preCreateHook;
+        remount = mdadm.fast.preMountHook;
+        mirrored = mdadm.fast.postCreateHook;
+        spared = mdadm.system.postCreateHook;
+        tiered = tiered.config.disko.devices.mdadm.system.postCreateHook;
+        alone = alone.config.disko.devices.mdadm.system.postCreateHook;
+      };
+    expected =
+      let
+        format = part: name: ''
+          signature=$(head -c 7 ${part})
+          if [ "$signature" = integrt ]; then
+            [ -e /dev/mapper/${name} ] || integritysetup open ${part} ${name}
+            mdadm --examine /dev/mapper/${name} > /dev/null || {
+              echo "${part}: a format cut halfway, or a block that does not read. Destroy the layout to format it again." >&2
+              exit 1
+            }
+          else
+            integritysetup format --batch-mode --sector-size 4096 ${part}
+            integritysetup open ${part} ${name}
+          fi
+        '';
+        spare = n: ''
+          mdadm --examine /dev/mapper/integrity-system-${n} > /dev/null 2>&1 || mdadm /dev/md/system --add-spare /dev/mapper/integrity-system-${n}
+          member=/sys/class/block/$(basename "$(realpath /dev/md/system)")/md/dev-$(basename "$(realpath /dev/mapper/integrity-system-${n})")
+          echo writemostly > "$member/state"
+        '';
+      in
+      lib.mapAttrs (_: script) {
+        fast = "";
+        partner = ''
+          ${format "/dev/disk/by-id/ata-b-part2" "integrity-system-1"}
+          ${format "/dev/disk/by-id/ata-b-part4" "integrity-fast-1"}
+        '';
+        spare = format "/dev/disk/by-id/ata-d-part2" "integrity-system-3";
+        array = ''
+          if [ ! -e /dev/md/fast ] && { mdadm --examine /dev/mapper/integrity-fast-0 || mdadm --examine /dev/mapper/integrity-fast-1; } > /dev/null 2>&1; then
+            mdadm --assemble /dev/md/fast /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1
+          fi
+        '';
+        remount = ''
+          [ -e /dev/mapper/integrity-fast-0 ] || integritysetup open --allow-discards /dev/disk/by-id/nvme-a-part3 integrity-fast-0
+          [ -e /dev/mapper/integrity-fast-1 ] || integritysetup open /dev/disk/by-id/ata-b-part4 integrity-fast-1
+        '';
+        mirrored = ''
+          mdadm --examine /dev/mapper/integrity-fast-1 > /dev/null 2>&1 || mdadm /dev/md/fast --add-spare /dev/mapper/integrity-fast-1
+          member=/sys/class/block/$(basename "$(realpath /dev/md/fast)")/md/dev-$(basename "$(realpath /dev/mapper/integrity-fast-1)")
+          echo writemostly > "$member/state"
+          mdadm --grow /dev/md/fast --raid-devices=2
+          timeout 30 sh -c 'until [ "$(cat "$1")" != none ]; do sleep 0.1; done' sh "$member/slot"
+        '';
+        spared = ''
+          ${spare "1"}
+          mdadm --grow /dev/md/system --raid-devices=2
+          timeout 30 sh -c 'until [ "$(cat "$1")" != none ]; do sleep 0.1; done' sh "$member/slot"
+          ${spare "2"}
+          ${spare "3"}
+        '';
+        tiered = ''
+          ${spare "2"}
+          ${spare "3"}
+          ${spare "4"}
+        '';
+        alone = "";
+      };
+  };
+
+  testAvoidsTheReadsOfSlowerDisksOnly = {
+    expr =
+      let
+        kinds = [
+          "nvme"
+          "ssd"
+          "hdd"
+        ];
+        disk =
+          type: set: serial:
+          hdd set serial // { inherit type; };
+        avoids = array: lib.hasInfix "echo writemostly" array.postCreateHook;
+      in
+      {
+        spares = lib.genAttrs kinds (
+          fast:
+          lib.filter (
+            type:
+            avoids
+              (server {
+                disks = [
+                  (disk fast "fast" "a")
+                  (disk fast "fast" "b")
+                  (disk type "none" "c")
+                ];
+              }).config.disko.devices.mdadm.system
+          ) kinds
+        );
+        partner =
+          lib.mapAttrs (_: avoids)
+            (server {
+              disks = [
+                (hdd "fast" "a")
+                (disk "nvme" "none" "b")
+              ];
+              partner = "/dev/disk/by-id/ata-b";
+              partnerSize = 2600;
+              fastStack = "md";
+            }).config.disko.devices.mdadm;
+      };
+    expected = {
+      spares = {
+        nvme = [
+          "ssd"
+          "hdd"
+        ];
+        ssd = [ "hdd" ];
+        hdd = [ ];
+      };
+      partner = {
+        fast = false;
+        system = false;
+      };
+    };
+  };
+
+  testKeepsAnArrayClosedWithADiskMissing = {
+    expr =
+      let
+        guard =
+          serverMachine:
+          serverMachine.config.systemd.services."systemd-cryptsetup@fast" or null;
+        kept = guard partnered;
+      in
+      {
+        script = script kept.preStart;
+        inherit (kept) overrideStrategy restartIfChanged;
+        alone = (guard alone).preStart == kept.preStart;
+        btrfs = guard (server { });
+      };
+    expected = {
+      script = script ''
+        slots=(/sys/block/md_fast/md/rd*)
+        read -r expected < /sys/block/md_fast/md/raid_disks
+        if ((''${#slots[@]} != expected)); then
+          echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the missing one is added again, with mdadm --re-add, or replaced." >&2
+          exit 1
+        fi
+      '';
+      overrideStrategy = "asDropin";
+      restartIfChanged = false;
+      alone = true;
+      btrfs = null;
+    };
+  };
+
+  testMakesTheLargeDataOnTheSlowerDisks = {
+    expr =
+      let
+        inherit (partnered.config) disko fileSystems monad;
+        data = name: disko.devices.disk.${name}.content.partitions.data.content;
+        unlock =
+          partnered.config.systemd.services.unlock-large-2.serviceConfig.ExecStart;
+        content =
+          serverMachine: name:
+          serverMachine.config.disko.devices.disk.${name}.content.partitions.data.content.content;
+        three = server {
+          disks = [
+            (nvme "a")
+            (nvme "b")
+            (nvme "c")
+          ];
+        };
+        grown = server {
+          disks = [
+            (nvme "a")
+            (hdd "large" "b")
+            (hdd "large" "c")
+            (hdd "none" "d")
+            (hdd "large" "e")
+          ];
+          partner = "/dev/disk/by-id/ata-b";
+          partnerSize = 2600;
+          fastStack = "md";
+        };
+      in
+      {
+        inherit (monad.disks) data;
+        without = (server { }).config.monad.disks.data;
+        first = (data "disk-1").content;
+        carrier = (data "disk-2").content.extraArgs;
+        copies =
+          map (extraArgs: lib.last (lib.splitString "-m " (toString extraArgs)))
+            [
+              (content tiered "disk-4").extraArgs
+              (content three "disk-2").extraArgs
+            ];
+        hooks = lib.mapAttrs (_: script) {
+          key = lib.head (lib.splitString "\n" (data "disk-2").preCreateHook);
+          installed = (data "disk-2").content.postMountHook;
+          inherit unlock;
+        };
+        keys =
+          map (name: { inherit (data name) enrollRecovery additionalKeyFiles settings; })
+            [
+              "disk-1"
+              "disk-2"
+            ];
+        mount = { inherit (fileSystems."/persist/large") device options; };
+        grown = grown.config.fileSystems."/persist/large".device;
+      };
+    expected = {
+      data = {
+        fast = "/persist/fast";
+        large = "/persist/large";
+      };
+      without.fast = "/persist/fast";
+      first = null;
+      carrier = [
+        "--csum"
+        "xxhash"
+        "-L"
+        "large"
+        "-d"
+        "raid1"
+        "-m"
+        "raid1"
+        "/dev/mapper/large-2"
+      ];
+      copies = [
+        "raid1c3 /dev/mapper/large-3 /dev/mapper/large-4"
+        "raid1c3 /dev/mapper/fast-1 /dev/mapper/fast-2"
+      ];
+      hooks = lib.mapAttrs (_: script) {
+        key = "[ -e /tmp/large.key ] || (umask 077 && dd if=/dev/urandom of=/tmp/large.key bs=64 count=1 status=none)";
+        installed = "[ ! -e /tmp/large.key ] || install -D -m 0400 /tmp/large.key /mnt/persist/keys/large.key";
+        unlock = "systemd-cryptsetup attach large-2 /dev/disk/by-id/ata-c-part3 /persist/keys/large.key luks,password-cache=yes";
+      };
+      keys = lib.replicate 2 {
+        enrollRecovery = false;
+        additionalKeyFiles = [ "/tmp/recovery" ];
+        settings.keyFile = "/tmp/large.key";
+      };
+      grown = "/dev/mapper/large-1";
+      mount = {
+        device = "/dev/mapper/large-1";
+        options = [
           "noatime"
+          "autodefrag"
           "nosuid"
           "nodev"
           "nofail"
-          "subvol=@fast"
+          "subvol=@large"
         ];
-        modules = [ ];
+      };
+    };
+  };
+
+  testUnlocksEveryDiskOfABtrfsSet = {
+    expr =
+      map
+        (
+          serverMachine:
+          lib.filter (lib.hasPrefix "unlock-") (
+            lib.attrNames serverMachine.config.systemd.services
+          )
+        )
+        [
+          (server { })
+          alone
+          partnered
+          tiered
+        ];
+    expected = [
+      [
+        "unlock-fast-0"
+        "unlock-fast-1"
+      ]
+      [ ]
+      [
+        "unlock-large-1"
+        "unlock-large-2"
+      ]
+      [
+        "unlock-fast-0"
+        "unlock-fast-1"
+        "unlock-large-2"
+        "unlock-large-3"
+        "unlock-large-4"
+      ]
+    ];
+  };
+
+  testTakesTheKindOfASetFromItsOwnDisks = {
+    expr =
+      let
+        inherit
+          (server {
+            disks = [
+              (hdd "none" "a")
+              (nvme "b")
+            ];
+            partner = "/dev/disk/by-id/ata-a";
+            partnerSize = 2600;
+            fastStack = "md";
+          })
+          config
+          ;
+        mixed = server {
+          disks = [
+            (nvme "a")
+            (nvme "b")
+            (hdd "large" "c" // { type = "ssd"; })
+            (hdd "large" "d")
+          ];
+        };
+        defragments =
+          mountPoint: fileSystems:
+          lib.elem "autodefrag" fileSystems.${mountPoint}.options;
+      in
+      {
+        discards = lib.mapAttrs (
+          _: array: array.content.settings.allowDiscards
+        ) config.disko.devices.mdadm;
+        partnerFirst = map (mountPoint: defragments mountPoint config.fileSystems) [
+          "/"
+          "/persist/fast"
+        ];
+        mixed = map (mountPoint: defragments mountPoint mixed.config.fileSystems) [
+          "/persist/fast"
+          "/persist/large"
+        ];
+        settings =
+          map
+            (
+              name:
+              mixed.config.disko.devices.disk.${name}.content.partitions.data.content.settings
+            )
+            [
+              "disk-2"
+              "disk-3"
+            ];
+      };
+    expected = {
+      discards = {
+        fast = true;
+        system = true;
+      };
+      partnerFirst = [
+        false
+        false
+      ];
+      mixed = [
+        false
+        true
+      ];
+      settings = [
+        {
+          allowDiscards = true;
+          bypassWorkqueues = true;
+          keyFile = "/tmp/large.key";
+        }
+        { keyFile = "/tmp/large.key"; }
+      ];
+    };
+  };
+
+  testMakesASetOnTheLastDiskThatDiskoOpens = {
+    expr =
+      let
+        inherit
+          ((server {
+            disks =
+              map nvme [
+                "a"
+                "b"
+              ]
+              ++ map (hdd "large") [
+                "c"
+                "d"
+                "e"
+                "f"
+                "g"
+                "h"
+                "i"
+                "j"
+                "k"
+              ];
+          }).config.disko.devices
+          )
+          disk
+          ;
+      in
+      lib.mapAttrs (_: content: content.extraArgs) (
+        lib.filterAttrs (_: content: content != null) (
+          lib.mapAttrs (_: held: held.content.partitions.data.content.content) disk
+        )
+      );
+    expected =
+      let
+        made =
+          set: metadata: legs:
+          [
+            "--csum"
+            "xxhash"
+            "-L"
+            set
+            "-d"
+            "raid1"
+            "-m"
+            metadata
+          ]
+          ++ legs;
+      in
+      {
+        disk-1 = made "fast" "raid1" [ "/dev/mapper/fast-1" ];
+        disk-9 = made "large" "raid1c3" [
+          "/dev/mapper/large-3"
+          "/dev/mapper/large-4"
+          "/dev/mapper/large-5"
+          "/dev/mapper/large-6"
+          "/dev/mapper/large-7"
+          "/dev/mapper/large-8"
+          "/dev/mapper/large-9"
+          "/dev/mapper/large-10"
+        ];
       };
   };
 }
