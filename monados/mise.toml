@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 [settings]
+activate_aggressive = true
 lockfile = true
 lockfile_platforms = ["linux-x64"]
 
@@ -13,4 +14,14 @@ locked = true
 go = "1.27.5"
 
 [env]
+GOAMD64 = ""
+GOARCH = ""
+GOENV = "off"
+GOEXPERIMENT = ""
+GOFIPS140 = ""
+GOFLAGS = ""
+GOLANGCI_DIFF_PROCESSOR_PATCH = ""
+GOOS = ""
+GOPACKAGESDRIVER = "off"
 GOTOOLCHAIN = "local"
+GOWORK = "off"

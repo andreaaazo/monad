@@ -17,8 +17,7 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   `../tools/monad-yamlfmt/` (its Go code), of `../tools/maps/` (below) and of monados
   (`claude_docs/code/scripts.md`). The job Checks of CI runs it.
 - Each module of `../tools/` pins its tools in its own `mise.toml` and `mise.lock`, and
-  has the tasks `bootstrap`, `lock`, `lock:check` and `outdated`, which the root tasks of
-  the same name call.
+  has the tasks `bootstrap`, `lock`, `lock:check` and `outdated`.
 - A script runs the tool that `mise -C <module> which` names, never one found on the
   machine (principle 6).
 - `../tools/checks/` has one script for each language in `scripts/<language>/` and its
@@ -28,8 +27,13 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 
 ## Go
 
-- A newer golangci-lint finds what the one before missed, in the tests too: gosec fails a
-  fake that creates a folder at 0o755 (G301) (trial).
+- Each `mise.toml` that pins Go shuts out eleven settings of the machine, and keeps mise's
+  tools first in `PATH` with `activate_aggressive` (the user decided):
+  `GOFLAGS=-run=Nothing` ran no test, in green (trial). An empty value leaves the default;
+  `GOTOOLCHAIN=local` keeps Go from downloading another.
+- `scripts/go/lint` gives each a wrong value and fails on one that gets in. Other
+  scripts check `GOTOOLCHAIN` alone, so only `task check` proves them.
+- A newer golangci-lint finds what the one before missed, in the tests too (trial).
 - nolintlint, with `allow-unused: false`, fails a `//nolint` that the pinned linter does
   not need: a directive for a newer linter goes in the change of its update, and a fix
   that passes both versions can go first.
@@ -53,14 +57,13 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   the rest.
 - `../REUSE.toml` holds the generated files, which a header would put out of line, and
   `../assets/`, where a license next to a file wins. A new generated file goes there.
-  Rejected: a `.license` file next to each, about 250.
+  Rejected: a `.license` file next to each.
 - `task annotate` touches only the files REUSE finds without a license. It asks first and
-  knows a script by its first line, since REUSE knows a file by its name: one called
-  `build` is of Bazel.
-- Its `main` ends with `exit 0`: it may write the header into its own file, and Bash would
-  go on reading from a file that has moved.
-- `../LICENSE` is a copy of `../LICENSES/AGPL-3.0-or-later.txt`: REUSE wants the second
-  and ignores the copy, GitHub looks for the first.
+  knows a script by its first line, since REUSE knows a file by its name.
+- Its `main` ends with `exit 0`: it may write the header into itself, and Bash would go on
+  reading the old file.
+- `../LICENSE` is a copy of `../LICENSES/AGPL-3.0-or-later.txt`: REUSE wants the second,
+  GitHub looks for the first.
 
 ## Python
 
@@ -85,9 +88,9 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   sorted keys would break the MAC of sops.
 - monad-yamlfmt formats YAML and yamllint checks it, both strict: so the jobs of a
   workflow are in alphabetical order, and `on` is quoted.
-- monad-yamlfmt is a Go program in `../tools/monad-yamlfmt/` on `google/yamlfmt`: it adds
-  fixers and refuses a result that changes what the YAML means. The YAML tasks build it
-  first; its tests run in the root `task test:unit`.
+- monad-yamlfmt is a Go program on `google/yamlfmt`: it adds fixers and refuses a result
+  that changes what the YAML means. The YAML tasks build it first; its tests run in the
+  root `task test:unit`.
 - Tombi formats and lints TOML, and validates each file against its SchemaStore schema: a
   schema it cannot fetch fails.
 
@@ -110,9 +113,8 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   with `PR_NUMBER` also `TITLE (#NUMBER)`, then reads its type with
   `../tools/commits/scripts/type`, the parse Labels runs after the merge.
 - That parse takes the lower-case word before `(`, as commitlint does on every title it
-  accepts (pinned source, `conventional-changelog-conventionalcommits`), and needs no
-  tool.
-- The title passes through `PR_TITLE` in the environment: Task runs the templates in
+  accepts (pinned source, `conventional-changelog-conventionalcommits`).
+- The title passes through `PR_TITLE`: Task runs the templates in
   `CLI_ARGS`, so a title after `--` would be linted with its `{{…}}` already run (trial).
 
 ## The maps
@@ -134,18 +136,17 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   `../.github/release.yml` with that one label, beside one for `dependencies` and, last,
   one for `*`; its `exclude` names only authors.
 - The category of each type that Renovate writes (`semanticCommitType`) also leaves out
-  the label `dependencies`. So a new type of commitlint fails on the pull request of
-  Renovate that brings it.
+  the label `dependencies`.
 
 ## Open points
 
 - The types and the scopes in "Names" of `../CONTRIBUTING.md` are copied by hand from
   commitlint, and no check compares them.
-- `../tools/checks/Taskfile.cpp.yml`, with `scripts/cpp/`, `config/cpp/` and the pins of
-  clang-format and clang-tidy, serves no module, against principle 10. Not proposed.
-- The audit `self-repository` of zizmor is off in `config/github/zizmor.yml`, and no file
-  says why.
-- The TOML lint fetches its schemas at each run, unpinned, against principle 5. Not
-  proposed.
-- `../tools/` holds comments that explain, in `commitlint.config.mjs` and the Go code of
-  monad-yamlfmt; no file says whether principle 7 binds `../tools/`.
+- The C++ checks of `../tools/checks/` serve no module, against principle 10.
+- zizmor's audit `self-repository` is off, unexplained.
+- The TOML schemas are fetched unpinned, against principle 5.
+- `CGO_ENABLED` reaches Go; no file uses cgo.
+- `_.path`, in `mise.local.toml` or, outside the lint, mise's global file, gives another
+  `go`.
+- `../tools/` holds comments that explain (`commitlint.config.mjs`, monad-yamlfmt); no file
+  says whether principle 7 binds it.
