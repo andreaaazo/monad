@@ -30,3 +30,9 @@ path = "assets/**"
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Andrea Zorzi"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = "armorer/internal/dtcg/testdata/dtcg-2025.10/**"
+precedence = "override"
+SPDX-FileCopyrightText = "Contributors to the Design Tokens Community Group"
+SPDX-License-Identifier = "LicenseRef-W3C-BSD-3-Clause"

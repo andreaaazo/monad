@@ -57,6 +57,7 @@ export default {
       2,
       "always",
       [
+        "armorer",
         "checks",
         "commits",
         "deps",

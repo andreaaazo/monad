@@ -178,8 +178,7 @@ on 2026-12-20).
   build it; `/consegna` ships it with its changelog. A need never becomes a local value.
 - The token files exist only in the report `.ai-docs/reports/systems/2026-12-21-colour-foundations.md`, `source/tokens/`, until
   an increment of the engine brings them to `armorer/tokens/`, resolved by the Go module
-  at `armorer/` (ADR 0023). The first increment, the resolver, is designed in
-  `.ai-docs/reports/designs/2026-12-21-dtcg-mechanism.md`.
+  at `armorer/` (ADR 0023). The resolver is built: `.ai-docs/code/internal/dtcg.md`.
 
 ## Existing material
 

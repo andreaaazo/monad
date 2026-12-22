@@ -9,7 +9,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## What Armorer is
 
 - Armorer is the design system for Monad, in `armorer/`. Its input is the Figma file
-  below. Its code is written in Go (the user decided, ADR 0020); none is built yet.
+  below. Its code is written in Go (the user decided, ADR 0020): today the reader of the
+  tokens, with no tokens yet.
 - The Figma file *Personal Brand → Main* defines the brand: its strategy, the selected
   art direction, the colours and their uses, the type and the UI kit specimens (ADR
   0004). Before any work, read it through the Figma MCP server: Brand Foundations and
@@ -72,8 +73,8 @@ several commands, in order.
 | Name | Command | What it runs |
 | --- | --- | --- |
 | the fast checks | `cmp AGENTS.md CLAUDE.md && git diff --check -- . && task --dir .. check` | instruction parity, whitespace on unstaged tracked changes, and the check CI runs on the whole repository: formats, lints and licences (36.6 s on 2026-12-21) |
-| the unit tests | none | no implementation yet |
-| the verify | none | no Armorer verification task yet |
+| the unit tests | `task test:unit` | the Go tests of Armorer, under a second |
+| the verify | `task --dir .. verify`, then `PR_TITLE='type(scope): subject' task --dir .. lint:title` | what CI runs on a pull request: the fast checks, the commit messages, the locks and the unit tests of the whole repository, then the title |
 | the docs | none | hand-written documents only |
 | the long tests | none | no Armorer suite yet |
 | the renders | none | no component renderer yet |
@@ -93,6 +94,8 @@ of what is seen made from a render (19).
 | Path | What it is |
 | --- | --- |
 | `README.md` | scope, design characteristics and proposed first trial |
+| `internal/dtcg/` | the reader of the design tokens, and the official test suite it runs |
+| `go.mod`, `mise.toml`, `Taskfile.yml`, `scripts/` | the Go module, its pinned Go, its tasks and the script of each |
 | `.ai-docs/`, `.claude/` | what Claude knows of the project, and its skills |
 | `.agents/`, `.codex/` | the same skills and critics for Codex: links, no second text |
 
