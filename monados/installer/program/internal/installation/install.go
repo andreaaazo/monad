@@ -354,8 +354,17 @@ func (todo *job) writePassword(context.Context) error {
 
 func (todo *job) writeKey(ctx context.Context) error {
 	key := filepath.Join(todo.paths.Target, todo.plan.Key)
-	if folderErr := os.Mkdir(filepath.Dir(key), privateFolder); folderErr != nil {
+	if _, statErr := os.Lstat(key); statErr == nil {
+		return fmt.Errorf("never replace %s: %w", key, fs.ErrExist)
+	}
+
+	folder := filepath.Dir(key)
+	if folderErr := os.MkdirAll(folder, privateFolder); folderErr != nil {
 		return folderErr
+	}
+	//nolint:gosec // G302 wants 0600, and a folder needs its search bit.
+	if modeErr := os.Chmod(folder, privateFolder); modeErr != nil {
+		return modeErr
 	}
 
 	if makeErr := todo.programs.Run(ctx, ageKeygen, "-pq", outputFlag, key); makeErr != nil {
