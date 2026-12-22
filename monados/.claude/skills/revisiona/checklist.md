@@ -121,6 +121,9 @@ new section takes its row here.
   not undone by a rollback: test the way back before the release.
 - A step that formats, wipes or enrolls, run again on what is already there, changes
   nothing or stops: name what guards it.
+- A guard for a device that goes missing is tried with the device dead while the system
+  ran, not only absent at its start: what survives records the death, and may start
+  without it.
 
 ## Deployment and update
 
@@ -138,6 +141,8 @@ from one release to the next.
   say what stands for it: a fix forward, a withdrawn version.
 - An update that writes where data already exists (a file, a key, a table) says whether
   it overwrites, fails or merges.
+- An element added to a declared list on a system already deployed, as a disk, moves
+  nothing that the ones already there use: compare what the system gets before and after.
 
 ## Services
 
@@ -202,6 +207,8 @@ from one release to the next.
   not the rule.
 - A fixture never gives the value that the fault would give: a test that compares results
   cannot tell them apart, so it asks who set the value, or uses another one.
+- A guard that keeps something closed is tested opening again too, by the step its message
+  names.
 - A check that is moved or removed keeps what it proved before, or the change says what
   it gives up and where else it is proved.
 - A test that replaces a step of what it tests (a key, an enrollment, a mount) proves

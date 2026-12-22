@@ -5,4 +5,5 @@
 { persist }: {
   bulk = "${persist}/keys/bulk.key";
   fast = "${persist}/keys/fast.key";
+  large = "${persist}/keys/large.key";
 }

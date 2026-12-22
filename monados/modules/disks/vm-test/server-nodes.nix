@@ -14,11 +14,9 @@ let
     };
   };
 
-  images = serials: {
+  images = sizes: {
     virtualisation = {
-      emptyDiskImages = map (serial: disk serial 8192) serials ++ [
-        (disk "stick" 64)
-      ];
+      emptyDiskImages = lib.mapAttrsToList disk sizes ++ [ (disk "stick" 64) ];
       graphics = false;
       restrictNetwork = true;
       vlans = [ ];
@@ -28,8 +26,8 @@ in
 {
   inherit stick;
 
-  installer = serials: { pkgs, ... }: {
-    imports = [ (images serials) ];
+  installer = sizes: { pkgs, ... }: {
+    imports = [ (images sizes) ];
 
     boot = {
       supportedFilesystems = [ "btrfs" ];
@@ -43,34 +41,37 @@ in
   };
 
   server =
-    serials: settings:
+    sizes: settings:
     { config, pkgs, ... }:
     let
-      md = settings.fastStack == "md";
+      inherit (config.disko) devices;
 
-      system = config.disko.devices.mdadm.system.content;
+      contents =
+        map (array: array.content) (lib.attrValues devices.mdadm)
+        ++ map (held: held.content.partitions.data.content) (
+          lib.attrValues devices.disk
+        );
 
-      carrier = "disk-${toString (lib.length settings.disks - 1)}";
-
-      fast =
-        if md then
-          config.disko.devices.mdadm.fast.content
-        else
-          config.disko.devices.disk.${carrier}.content.partitions.data.content;
-
-      mount = device: subvolumes: name: extra: {
-        ${subvolumes.${name}.mountpoint} = {
-          inherit device;
-          fsType = "btrfs";
-          options = subvolumes.${name}.mountOptions ++ [ "subvol=${name}" ];
-        }
-        // extra;
-      };
-
+      mount =
+        name: extra:
+        let
+          filesystem =
+            (lib.findFirst (content: content ? content.subvolumes.${name}) null contents)
+            .content;
+          subvolume = filesystem.subvolumes.${name};
+        in
+        {
+          ${subvolume.mountpoint} = {
+            inherit (filesystem) device;
+            fsType = "btrfs";
+            options = subvolume.mountOptions ++ [ "subvol=${name}" ];
+          }
+          // extra;
+        };
     in
     {
       imports = [
-        (images serials)
+        (images sizes)
         slices
       ];
 
@@ -106,13 +107,9 @@ in
       virtualisation = {
         diskImage = null;
         fileSystems =
-          mount "/dev/mapper/system" system.content.subvolumes "@root" {
-            neededForBoot = true;
-          }
-          // mount "/dev/mapper/system" system.content.subvolumes "@persist" {
-            neededForBoot = true;
-          }
-          // mount "/dev/mapper/${fast.name}" fast.content.subvolumes "@fast" { };
+          mount "@root" { neededForBoot = true; }
+          // mount "@persist" { neededForBoot = true; }
+          // lib.concatMapAttrs (set: _: mount "@${set}" { }) config.monad.disks.data;
         useDefaultFilesystems = false;
       };
     };

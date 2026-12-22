@@ -34,7 +34,7 @@ let
 
   integritysetup = lib.getExe' pkgs.cryptsetup "integritysetup";
 
-  installKey = "/tmp/fast.key";
+  installKey = set: "/tmp/${set}.key";
 
   recovery = "/tmp/recovery";
 
@@ -44,35 +44,65 @@ let
     esp = 1;
     system = 2;
     data = 3;
+    partner = 4;
   };
 
-  fastMount = "${persist}/fast";
+  mountPoint = set: "${persist}/${set}";
 
   md = server.fastStack == "md";
 
   disks = lib.imap0 (index: disk: disk // { n = toString index; }) server.disks;
 
-  kind = lib.head server.disks;
+  inSet = set: lib.filter (disk: disk.set == set) disks;
+
+  fast = inSet "fast";
+
+  large = inSet "large";
+
+  isPartner = disk: disk.device == server.partner;
+
+  partners = lib.filter isPartner disks;
+
+  spares = lib.filter (disk: disk.set != "fast" && !isPartner disk) disks;
+
+  kind = lib.head fast;
+
+  speeds = {
+    hdd = 0;
+    ssd = 1;
+    nvme = 2;
+  };
+
+  slower = disk: speeds.${disk.type} < speeds.${kind.type};
+
+  slowest = legs: lib.findFirst (disk: disk.type == "hdd") (lib.head legs) legs;
 
   diskName = disk: "disk-${disk.n}";
 
-  carrier = lib.last (lib.sort (a: b: diskName a < diskName b) disks);
+  carrier = set: lib.last (lib.sort (a: b: diskName a < diskName b) (inSet set));
 
   partition = part: disk: "${disk.device}-part${toString numbers.${part}}";
 
-  parts = {
-    system = "system";
-    fast = "data";
-  };
+  part =
+    set: disk:
+    if set == "system" then
+      "system"
+    else if isPartner disk then
+      "partner"
+    else
+      "data";
 
-  sets = [ "system" ] ++ lib.optional md "fast";
+  members = {
+    system = disks;
+  }
+  // lib.optionalAttrs md { fast = fast ++ partners; };
 
   integrity = set: disk: "integrity-${set}-${disk.n}";
 
-  discards = kind.type != "hdd";
+  discards = disk: disk.type != "hdd";
 
   open = set: disk: ''
-    ${integritysetup} open ${lib.optionalString discards "--allow-discards "}${partition parts.${set} disk} ${integrity set disk}
+    ${integritysetup} open ${lib.optionalString (discards disk) "--allow-discards "}${partition (part set disk) disk} ${integrity set disk}
   '';
 
   opened = set: disk: "/dev/mapper/${integrity set disk}";
@@ -81,29 +111,48 @@ let
     [ -e ${opened set disk} ] || ${open set disk}
   '';
 
-  member =
+  format =
     set: disk:
     let
-      held = partition parts.${set} disk;
+      held = partition (part set disk) disk;
     in
-    {
-      type = "mdraid";
-      name = set;
-      device = opened set disk;
-      preCreateHook = ''
-        signature=$(head -c 7 ${held})
-        if [ "$signature" = integrt ]; then
-          ${reopen set disk}
-          mdadm --examine ${opened set disk} > /dev/null || {
-            echo "${held}: a format cut halfway, or a block that does not read. Destroy the layout to format it again." >&2
-            exit 1
-          }
-        else
-          ${integritysetup} format --batch-mode --sector-size 4096 ${held}
-          ${open set disk}
-        fi
-      '';
-    };
+    ''
+      signature=$(head -c 7 ${held})
+      if [ "$signature" = integrt ]; then
+        ${reopen set disk}
+        mdadm --examine ${opened set disk} > /dev/null || {
+          echo "${held}: a format cut halfway, or a block that does not read. Destroy the layout to format it again." >&2
+          exit 1
+        }
+      else
+        ${integritysetup} format --batch-mode --sector-size 4096 ${held}
+        ${open set disk}
+      fi
+    '';
+
+  member = set: disk: {
+    type = "mdraid";
+    name = set;
+    device = opened set disk;
+    preCreateHook = format set disk;
+  };
+
+  joins =
+    disk:
+    lib.optional (disk.set != "fast") "system"
+    ++ lib.optional (isPartner disk) "fast";
+
+  spare = set: disk: ''
+    mdadm --examine ${opened set disk} > /dev/null 2>&1 || mdadm /dev/md/${set} --add-spare ${opened set disk}
+    member=/sys/class/block/$(basename "$(realpath /dev/md/${set})")/md/dev-$(basename "$(realpath ${opened set disk})")
+    ${lib.optionalString (slower disk) ''echo writemostly > "$member/state"''}
+  '';
+
+  mirror = set: disk: ''
+    ${spare set disk}
+    mdadm --grow /dev/md/${set} --raid-devices=2
+    timeout 30 sh -c 'until [ "$(cat "$1")" != none ]; do sleep 0.1; done' sh "$member/slot"
+  '';
 
   array = set: content: {
     type = "mdadm";
@@ -116,14 +165,19 @@ let
       if [ ! -e /dev/md/${set} ] && { ${
         lib.concatMapStringsSep " || " (
           disk: "mdadm --examine ${opened set disk}"
-        ) disks
+        ) members.${set}
       }; } > /dev/null 2>&1; then
         mdadm --assemble /dev/md/${set} ${
-          lib.concatMapStringsSep " " (opened set) disks
+          lib.concatMapStringsSep " " (opened set) members.${set}
         }
       fi
     '';
-    preMountHook = lib.concatMapStrings (reopen set) disks;
+    postCreateHook =
+      lib.concatMapStrings (mirror set) partners
+      + lib.optionalString (set == "system") (
+        lib.concatMapStrings (spare set) spares
+      );
+    preMountHook = lib.concatMapStrings (reopen set) members.${set};
     inherit content;
   };
 
@@ -133,44 +187,47 @@ let
   '';
 
   keyed =
-    name: content:
+    {
+      name,
+      set,
+      disk,
+      content,
+    }:
     let
       base = luks {
-        inherit name content;
-        disk = kind;
+        inherit name disk content;
         battery = false;
       };
     in
     base
     // {
       settings = base.settings // {
-        keyFile = installKey;
+        keyFile = installKey set;
       };
       initrdUnlock = false;
       enrollRecovery = false;
       additionalKeyFiles = [ recovery ];
       preCreateHook = ''
-        [ -e ${installKey} ] || (umask 077 && dd if=/dev/urandom of=${installKey} bs=64 count=1 status=none)
+        [ -e ${installKey set} ] || (umask 077 && dd if=/dev/urandom of=${installKey set} bs=64 count=1 status=none)
         ${recoverable}
       '';
     };
 
-  fastFilesystem = extraArgs: {
+  filesystem = set: extraArgs: {
     type = "btrfs";
     extraArgs = [
-      "-f"
       "--csum"
       "xxhash"
       "-L"
-      "fast"
+      set
     ]
     ++ extraArgs;
     postMountHook = ''
-      [ ! -e ${installKey} ] || install -D -m 0400 ${installKey} ${config.disko.rootMountPoint}${keys.fast}
+      [ ! -e ${installKey set} ] || install -D -m 0400 ${installKey set} ${config.disko.rootMountPoint}${keys.${set}}
     '';
-    subvolumes."@fast" = {
-      mountpoint = fastMount;
-      mountOptions = btrfs kind false ++ hardened ++ [ "nofail" ];
+    subvolumes."@${set}" = {
+      mountpoint = mountPoint set;
+      mountOptions = btrfs (slowest (inSet set)) false ++ hardened ++ [ "nofail" ];
     };
   };
 
@@ -209,12 +266,12 @@ let
       '';
     };
 
-  fastLuks = disk: "fast-${disk.n}";
+  leg = disk: "${disk.set}-${disk.n}";
 
   unlock =
     disk:
     let
-      name = fastLuks disk;
+      name = leg disk;
       member = partition "data" disk;
       device = "${utils.escapeSystemdPath member}.device";
       mapped = utils.escapeSystemdPath "/dev/mapper/${name}";
@@ -244,7 +301,7 @@ let
       unitConfig = {
         DefaultDependencies = false;
         IgnoreOnIsolate = true;
-        RequiresMountsFor = keys.fast;
+        RequiresMountsFor = keys.${disk.set};
       };
       serviceConfig = {
         Type = "oneshot";
@@ -252,59 +309,90 @@ let
         TimeoutSec = "infinity";
         KeyringMode = "shared";
         OOMScoreAdjust = 500;
-        ExecStart = "${cryptsetup} attach ${name} ${member} ${keys.fast} luks,password-cache=yes";
+        ExecStart = "${cryptsetup} attach ${name} ${member} ${keys.${disk.set}} luks,password-cache=yes";
         ExecStop = "${cryptsetup} detach ${name}";
       };
     };
 
   dataContent =
     disk:
-    if md then
+    if disk.set == "none" then
+      null
+    else if disk.set == "fast" && md then
       member "fast" disk
     else
-      keyed (fastLuks disk) (
-        if disk == carrier then
-          fastFilesystem (
-            [
-              "-d"
-              "raid1"
-              "-m"
-              "raid1"
-            ]
-            ++ map (other: "/dev/mapper/${fastLuks other}") (lib.remove carrier disks)
-          )
-        else
-          null
-      );
+      let
+        legs = inSet disk.set;
+      in
+      keyed {
+        name = leg disk;
+        inherit (disk) set;
+        inherit disk;
+        content =
+          if disk == carrier disk.set then
+            filesystem disk.set (
+              [
+                "-d"
+                "raid1"
+                "-m"
+                (if lib.length legs > 2 then "raid1c3" else "raid1")
+              ]
+              ++ map (other: "/dev/mapper/${leg other}") (lib.tail legs)
+            )
+            // {
+              device = "/dev/mapper/${leg (lib.head legs)}";
+            }
+          else
+            null;
+      };
 
   layout = {
-    inherit (server) systemSize fastStack stick;
+    inherit (server)
+      systemSize
+      partner
+      partnerSize
+      fastStack
+      stick
+      ;
     disks = map (disk: {
-      inherit (disk) device type;
-      partitions = lib.genAttrs [ "esp" "system" "data" ] (part: partition part disk);
+      inherit (disk) device type set;
+      partitions = lib.genAttrs (
+        [
+          "esp"
+          "system"
+          "data"
+        ]
+        ++ lib.optional (isPartner disk) "partner"
+      ) (part: partition part disk);
     }) disks;
     sets = {
       system = {
         array = "md_system";
-        members = map (integrity "system") disks;
+        members = map (integrity "system") (fast ++ partners);
+        spares = map (integrity "system") spares;
       };
       fast =
         if md then
           {
             array = "md_fast";
-            members = map (integrity "fast") disks;
+            members = map (integrity "fast") members.fast;
           }
         else
-          { members = map fastLuks disks; };
-    };
-    mounts.fast = fastMount;
+          { members = map leg fast; };
+    }
+    // lib.optionalAttrs (large != [ ]) { large.members = map leg large; };
+    inherit mounts;
   };
+
+  mounts = lib.genAttrs (
+    [ "fast" ] ++ lib.optional (large != [ ]) "large"
+  ) mountPoint;
 in
 {
   config =
     lib.mkIf (config.monad.disks.enable && options.monad.disks.server.isDefined)
       {
-        monad.disks.data.fast = fastMount;
+        monad.disks.data = mounts;
 
         disko.devices = {
           disk = lib.listToAttrs (
@@ -313,6 +401,7 @@ in
               lib.nameValuePair (diskName disk) {
                 type = "disk";
                 inherit (disk) device;
+                postCreateHook = lib.concatMapStrings (set: format set disk) (joins disk);
                 content = {
                   type = "gpt";
                   partitions = {
@@ -338,14 +427,22 @@ in
                       priority = numbers.system;
                       device = partition "system" disk;
                       size = "${toString server.systemSize}M";
-                      content = member "system" disk;
+                      content = if disk.set == "fast" then member "system" disk else null;
                     };
                     data = {
                       label = "data-${disk.n}";
                       priority = numbers.data;
                       device = partition "data" disk;
-                      size = "100%";
+                      end = if isPartner disk then "-${toString server.partnerSize}M" else "-0";
                       content = dataContent disk;
+                    };
+                  }
+                  // lib.optionalAttrs (isPartner disk) {
+                    partner = {
+                      label = "partner-${disk.n}";
+                      priority = numbers.partner;
+                      device = partition "partner" disk;
+                      size = "100%";
                     };
                   };
                 };
@@ -357,7 +454,12 @@ in
             system = array "system" systemLuks;
           }
           // lib.optionalAttrs md {
-            fast = array "fast" (keyed "fast" (fastFilesystem [ ]));
+            fast = array "fast" (keyed {
+              name = "fast";
+              set = "fast";
+              disk = kind;
+              content = filesystem "fast" [ ];
+            });
           };
         };
 
@@ -388,9 +490,9 @@ in
               contents."/etc/integritytab".text = lib.concatMapStrings (
                 set:
                 lib.concatMapStrings (disk: ''
-                  ${integrity set disk} ${partition parts.${set} disk} - nofail${lib.optionalString discards ",allow-discards"}
-                '') disks
-              ) sets;
+                  ${integrity set disk} ${partition (part set disk) disk} - nofail${lib.optionalString (discards disk) ",allow-discards"}
+                '') members.${set}
+              ) ([ "system" ] ++ lib.optional md "fast");
 
               units = lib.optionalAttrs md {
                 "mdadm-last-resort@md_fast.timer".enable = false;
@@ -403,7 +505,22 @@ in
           units = lib.optionalAttrs md {
             "mdadm-last-resort@md_fast.timer".enable = false;
           };
-          services = lib.optionalAttrs (!md) (lib.listToAttrs (map unlock disks));
+          services =
+            lib.listToAttrs (map unlock (lib.optionals (!md) fast ++ large))
+            // lib.optionalAttrs md {
+              "systemd-cryptsetup@fast" = {
+                overrideStrategy = "asDropin";
+                restartIfChanged = false;
+                preStart = ''
+                  slots=(/sys/block/md_fast/md/rd*)
+                  read -r expected < /sys/block/md_fast/md/raid_disks
+                  if ((''${#slots[@]} != expected)); then
+                    echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the missing one is added again, with mdadm --re-add, or replaced." >&2
+                    exit 1
+                  fi
+                '';
+              };
+            };
         };
 
         environment.etc = {

@@ -458,7 +458,7 @@ positive integer, meaning >0 *(read only)*
 
 
 
-Disks of a server: the system on md RAID1 over dm-integrity, and the fast data, on every disk\. Not with ` main `\.
+Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data\. Not with ` main `\.
 
 
 
@@ -490,7 +490,7 @@ boolean
 
 
 
-The disks, in their order at format: disk ` <n> ` holds the partitions ` esp-<n> `, ` system-<n> ` and ` data-<n> `\. A new disk is added at the end\.
+The disks, in their order at format: disk ` <n> ` holds the partitions ` esp-<n> `, ` system-<n> ` and ` data-<n> `, and the partner ` partner-<n> `\. A new disk is added at the end\.
 
 
 
@@ -520,6 +520,28 @@ path of a whole disk in /dev/disk/by-id, not of a partition
 ```nix
 "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7KHNJ0X000000X"
 ```
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.disks\.server\.disks\.\*\.set
+
+
+
+Which data the partition ` data-<n> ` of the disk holds:
+
+ - ` fast `: services, builds and games, at ` /persist/fast `\. Disks of one kind, the fastest at format\.
+ - ` large `: archives, at ` /persist/large `, on two disks or more\.
+ - ` none `: nothing, until a second disk makes the large data with it\.
+
+The system is mirrored on the ` fast ` disks and on the partner\. Every other disk holds a spare of it, which takes the place of a disk that dies\.
+
+
+
+*Type:*
+one of “fast”, “large”, “none”
 
 *Declared by:*
  - [modules/disks/options\.nix](../modules/disks/options.nix)
@@ -558,6 +580,46 @@ one of “md”, “btrfs”
 
 
 
+## monad\.disks\.server\.partner
+
+
+
+Path of the disk that mirrors a lone ` fast ` disk, for the system and the fast data, or ` null `\. It is of another kind and out of ` fast `: each write waits for it, and reads avoid it when it is slower than the ` fast ` disk\.
+
+
+
+*Type:*
+null or path of a whole disk in /dev/disk/by-id, not of a partition
+
+
+
+*Example:*
+
+```nix
+"/dev/disk/by-id/ata-WDC_WD40EFPX-68C6CN0_WD-WX12D3000000"
+```
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.disks\.server\.partnerSize
+
+
+
+Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB, or ` null ` without a partner\. It is at least that of ` data-<n> ` on the fast disk, or the format stops\. The rest of the partner is its own ` data-<n> `\.
+
+
+
+*Type:*
+null or (positive integer, meaning >0)
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
 ## monad\.disks\.server\.stick
 
 
@@ -578,7 +640,7 @@ string matching the pattern \[0-9a-f]{8}-(\[0-9a-f]{4}-){3}\[0-9a-f]{12}
 
 
 
-Size of the member of the system on each disk, in MiB\. The rest of the disk, after its ESP, holds the fast data\.
+Size of the member of the system on each disk, in MiB\. The rest of the disk, after its ESP, holds its data\.
 
 
 

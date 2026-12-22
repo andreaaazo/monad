@@ -69,6 +69,8 @@ Hold yourself to this:
 - Each new or changed test of the unit tests: in a scratch copy, revert the change it
   covers and see it fail for the reason it names. One that only CI runs: name its job and
   what its red looks like.
+- A new test in a virtual machine is tried here once before it is handed over, in pieces
+  of under two minutes from saved images: CI is not where its own mistakes are found.
 - An increment of a design: in a scratch copy with it in place, revert each earlier
   increment alone; the code has no conflict and the unit tests pass.
 - At the full level, then launch the mutation trial of "Subagents" of
