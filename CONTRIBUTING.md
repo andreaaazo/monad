@@ -125,6 +125,7 @@ flowchart LR
         monados_check["check"]
         monados_check --> monados_docs_check["docs:check"]
         monados_check --> monados_flake_check["flake:check"]
+        monados_check --> monados_secrets_check["secrets:check"]
         monados_test["test"]
         monados_test --> monados_test_unit["test:unit"]
         monados_test --> monados_test_slice["test:slice"]

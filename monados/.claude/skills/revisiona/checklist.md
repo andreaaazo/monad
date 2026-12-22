@@ -100,6 +100,8 @@ new section takes its row here.
 - What the change writes, and where: state that must outlive a restart or an update is
   kept where the project keeps it; what is kept and what is not is the choice its doc
   records, and what is kept, logs included, has its retention.
+- A step that tells a person their data is saved says it only once the data has reached
+  its disk, and a failed write stops it.
 - The identifiers that kept data or other systems depend on (record keys, user IDs,
   public IDs) keep their values from one release to the next. A change that renumbers or
   reuses them gives the kept data to other owners or makes it unreadable: the doc of the
@@ -157,6 +159,8 @@ from one release to the next.
 - Input from outside (a request, a file, a message) is validated where it enters and
   encoded where it is used; every action checks who may do it, where the user cannot
   bypass the check.
+- A step where a person lets in a key, an account or a reader shows the identity it lets
+  in, so that they can compare it with its source.
 - A new privilege, role, permission or capability: each widens what the code that holds
   it can do.
 - A new source of code or binaries (a registry, a base image, a step of CI), or a key

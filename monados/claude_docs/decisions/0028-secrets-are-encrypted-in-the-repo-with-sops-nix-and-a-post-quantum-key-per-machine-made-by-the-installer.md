@@ -42,7 +42,7 @@ sets when a machine is enrolled.
 - The installer enrolls the machine with it before it builds the system. A skip warns
   at each evaluation, is refused in CI, and fails the unit at boot.
 - Why it wins: CI sees the recipients sops wrote.
-- Details: `claude_docs/code/modules/secrets.md`, once written.
+- Details: `claude_docs/code/modules/secrets.md`.
 
 ## Rejected
 

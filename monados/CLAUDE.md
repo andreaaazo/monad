@@ -109,7 +109,7 @@ each claim with its source (15), and the user's yes on a one-way door (17).
 | `installer/` | the offline ISO in `iso/`, its Go program in `program/`, their test in `vm-test/` |
 | `docs/` | what a person reads, all generated: `options.md` and the pages of the benchmarks |
 | `benchmarks/` | what the benchmarks share, and their histories in `results/`, written by CI |
-| `scripts/` | one Bash script per task, at the path of its name |
+| `scripts/` | one Bash script per task, at the path of its name, with its test beside it when it has one |
 | `tests/` | what the tests share; the tests of a slice live in its folder |
 | `Taskfile.yml`, `mise.toml`, `mise.lock` | the tasks of monados, and its pinned Go |
 | `claude_docs/`, `.claude/` | what Claude knows of the project, and its skills |

@@ -41,7 +41,7 @@ syncs them again anyway, and that a rerun of the installation panics sops.
 - Why it wins: one place changes the encrypted files, the owner key never meets the ISO,
   and the installer has no step to rerun. It loses the secrets of the first boot, which
   nothing reads today.
-- Details: `claude_docs/code/modules/secrets.md`, once written.
+- Details: `claude_docs/code/modules/secrets.md`.
 
 ## Rejected
 

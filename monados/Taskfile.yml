@@ -46,7 +46,9 @@ tasks:
           MODULE: "{{.INSTALLER}}"
       - task: docs:check
       - task: flake:check
-    desc: Check the installer, docs/options.md and every host
+      - task: secrets:check
+    desc: >-
+      Check the installer, docs/options.md, every host and who reads the secrets
   default:
     cmds:
       - task --list --sort alphanumeric
@@ -109,6 +111,22 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/run {{.CLI_ARGS}}"
     desc: Install a host in a VM and start it, e.g. task run -- vader
+    interactive: true
+  secrets:check:
+    cmds:
+      - "{{.SCRIPTS}}/secrets/sync --check"
+    desc: Check that each file of the secrets is encrypted for its readers alone
+  secrets:owner:
+    cmds:
+      - "{{.SCRIPTS}}/secrets/owner {{.CLI_ARGS}}"
+    desc: >-
+      Make the key of the owner of the secrets, in two copies out of the repo
+    interactive: true
+  secrets:sync:
+    cmds:
+      - "{{.SCRIPTS}}/secrets/sync {{.CLI_ARGS}}"
+    desc: >-
+      Encrypt the secrets for their readers, with a copy of the key of the owner
     interactive: true
   test:
     cmds:

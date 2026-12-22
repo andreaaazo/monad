@@ -54,6 +54,7 @@ pkgs.runCommand "test-secrets-key"
     says '^monad-secrets-key: warning: the key of this machine is not the one this release declares'
     enroll=$(grep --only-matching --extended-regexp "/nix/store/[^ ]+ -y '[^']+'" "$said") \
       || fail 'the message holds no command that prints the key'
+    says 'on the PC of the owner, run task secrets:sync -- COPY, with a copy of the key of the owner'
     [[ $(bash -c "$enroll") == "$(age-keygen -y "$keys/another")" ]] \
       || fail 'the command does not print the key to enroll'
 
