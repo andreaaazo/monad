@@ -31,17 +31,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `claude_docs/` and this file are the exception: Claude keeps them in line by itself, in
   the turn of the decision or the change (ADR 0001); under "dimmi soltanto", once
   the user lets you edit.
-- A work is what one pull request ships: an increment with its design, reviews and fixes,
-  or a report that ships alone. It has its own git worktree, `.claude/worktrees/<work>`,
-  made from the default branch of the forge by its first skill, the one started with no
-  worktree named; each next step names it, and a skill started elsewhere enters it first
-  (ADR 0043).
+- A work is what one pull request ships: an increment with its design and the fixes of its
+  critique, at most 1000 changed lines with its tests, or a report that ships alone. It
+  has its own git worktree, `.claude/worktrees/<work>`, made from the default branch of the
+  forge, or from the branch of the open pull request it fixes, by its first skill, the one
+  started with no worktree named; each next step names it, and a skill started elsewhere
+  enters it first (ADR 0043).
 - A skill that changed files ends with one commit of them in that worktree, as the user
   alone and signed as git is set. A commit message is one header line,
   `type(scope): subject`: no body, no trailers, no Co-Authored-By.
 - Never push, open a pull request, or commit in the checkout of the user: `/consegna`
   brings the work there, squashed and not committed, and the user commits, pushes and
   opens the pull request.
+- While the long tests are red on the default branch, the work that repairs them comes
+  first, and the skills merge nothing else (ADR 0051).
 - Nothing but this file, `.claude/` and `claude_docs/` names or points to `claude_docs/` or
   what it holds, directly or not (a path, an ADR, a report, a sentence that sends the
   reader there): not the code, a commit, a branch, a pull request, an issue or a README.
@@ -139,8 +142,10 @@ The skills of `.claude/` act as the roles of an engineering company; the user st
 in a session of its own (ADR 0001). "The flow" and "The next step" of
 `claude_docs/skills.md` say which comes after which.
 
-- A product idea: `/pm-definisci`. A change: `/progetta`, `/implementa` one increment at a
-  time, `/consegna`; `/revisiona` at the full level. The direction: `/staff-pianifica`.
+- A product idea: `/pm-definisci`. A change: `/implementa`, one increment at a time, with
+  its critics and their fixes, then `/consegna`; before them `/progetta`, only for a
+  one-way door, or in a critical part with more than one real solution. A second reading,
+  when the user asks: `/revisiona`. The direction: `/staff-pianifica`.
   CI/CD: `/devops-analizza`, then `/devops-implementa`. Security, reliability,
   performance and quality: `/security-analizza`, `/sre-analizza`, `/perf-analizza`,
   `/qa-analizza`. Before a launch: `/sre-analizza prr`. A failure: `/sre-indaga`. A

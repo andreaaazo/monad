@@ -3,8 +3,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: progetta
-description: Design a part or a change of the project as a principal engineer of its stack would, from the problem and its goals, with every option of the pinned stack weighed, each choice argued, put through a pre-mortem and attacked by an independent critic at the level its risk asks, its doors, blast radius, surface and rollout named, planned in increments, and keep the design as a report, before any code is written.
-argument-hint: "[what to design, the path of a spec, the path of a plan and the number of its increment, or the path of a design review not ready]"
+description: Design a part or a change of the project as a principal engineer of its stack would, from the problem and its goals, with every option of the pinned stack weighed, each choice argued, put through a pre-mortem and attacked once by independent critics at the level its risk asks, its doors, blast radius, surface and rollout named, planned in increments, and keep the design as a report, before any code is written.
+argument-hint: "[what to design, the path of a spec, the path of a plan and the number of its increment, or the path of a design to change]"
 disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
@@ -43,12 +43,8 @@ own systems for years. Hold yourself to this:
 - Evidence before opinion. Every option names its source: the file and line of its
   declaration, or of its documentation, at the version the project pins. Each claim says
   how sure it is: verified, reproduced in a scratch copy, or inferred.
-- A command the design will run is run once, with its flags, in a scratch copy, as the
-  code will run it; one that needs real firmware or hardware is marked not verified.
-- A step the design adds after a program that rewrites files names what that program
-  removes or replaces before the step runs, and what starts when the step stops halfway.
-- A file the design writes for a program to read is tried in that program, as the design
-  writes it, to the end of the path it serves: a menu until its entry starts.
+- Short: what is built and why, within its budget. The code, the flags and the exit codes
+  belong to the increment, which tries them; a fact that a choice rests on is tried here.
 - A new design of the same subject keeps each fact, check and test of the one before, or
   its Choices say what it drops and why.
 - Current, never from memory (principle 15). Read the sources of today in this run, as
@@ -91,6 +87,9 @@ origin, at the version the project pins. Read it before the first source.
   whether it holds, with its evidence (a principle, an ADR, a choice of the user, a
   source), and what the design does where a part does not hold. A part that does not
   hold is said, never built.
+- Whether it needs a design at all: one is due for a one-way door, or in a critical part
+  of `claude_docs/overview.md` with more than one real solution (ADR 0051). Otherwise say
+  so, name `/implementa <the change>`, and go on only when the user still wants it.
 - The level of this run, by "The level of a run" of `claude_docs/critique.md`, from the
   doors and the blast radius the request implies, with the rule that sets it.
 - When the request leaves open a choice that changes the design, and no doc or ADR
@@ -112,9 +111,8 @@ Read everything before you design anything:
   of every path the change touches.
 - The earlier designs of the same subject in `claude_docs/reports/designs/`. A report is
   a photo of its date: verify each of its facts again before you use it.
-- The design review the arguments name by path, or else the latest of the same subject,
-  `design-<subject>` in `claude_docs/reports/reviews/`: the new design answers each of
-  its findings.
+- The findings on the design to change, in `claude_docs/handover.md` or in the latest
+  `design-<subject>` of `claude_docs/reports/reviews/`: the design answers each of them.
 - The systems the project runs on that it concerns, as `claude_docs/overview.md` names
   them, and what their docs say of them.
 
@@ -171,8 +169,9 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
 - At the full level, compare with the design of the `Plan` subagent: each option it
   found that you did not joins your list and is weighed; each choice where it differs is
   argued in the report.
-- Cut the plan into increments: each one a pull request that is green and reverted
-  alone, in the order they ship, so that `/implementa` takes one at a time.
+- Cut the plan into increments: each one a pull request of at most 1000 changed lines,
+  tests included and generated files left out, that is green and reverted alone, in the
+  order they ship, so that `/implementa` takes one at a time.
 - Argue each choice as "An argued choice" of `claude_docs/README.md` says. Before the
   Risks of a choice, search the docs and the ADRs of the area for each file and each limit
   it writes: each other writer, and each part that shares that limit, is a row of its
@@ -185,13 +184,13 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
 
 ## Report
 
-At the full level, the two critics of `/revisiona` read the design instead, and each new
-ADR is marked `PENDING` in its "Critique". At the normal level, before you write the
-report, launch one `critic` subagent with the draft of the design, the request and its
-goals as the user gave them, and the bar (`claude_docs/principles.md`, the checklist, the
-ADRs in force of its area), with the question of a design of "The brief" of
-`claude_docs/critique.md`. Judge its findings, as `critique.md` says; the design changes
-for each accepted one.
+Before you write the report, launch the critics on the draft of the design: one `critic` at
+the normal level with the whole checklist, two at once at the full level, each with one
+half, as its table "The two halves" says. Each gets the request and its goals as the user
+gave them, the bar (`claude_docs/principles.md`, its sections with the "Scale of gravity",
+the ADRs in force of its area), and the question of a design of "The brief" of
+`claude_docs/critique.md`. Judge their findings, as `critique.md` says; the design changes
+for each accepted one, and no second review follows.
 
 Then, before you write the report, ask each "To decide", and each proposal of "The
 proposal" of `claude_docs/skills/learning.md`, with `AskUserQuestion`, as "To decide" of
@@ -232,12 +231,11 @@ order:
 16. **Sources**: every source read, with its version or commit and its date. Then what
     you could not verify.
 
-When the user changes the design in this conversation, write it as a new report of the
-same subject. A decision the user takes on it gets its ADR.
+When the user changes the design, rewrite it in place until its first increment ships, then
+as a new report of the same subject. A decision the user takes on it gets its ADR.
 
 Reply to the user in the language of the user, as `CLAUDE.md` says: the path of the
 report, the Summary with its level, the goals, the chosen and the rejected options in
 short, the increments, the one-way doors, and each "To decide" with its answer. End with
-the next step, by "The next step" of `claude_docs/skills.md`: at the full level,
-`/revisiona <path of the design>`, for a design review, unless the design answers a
-second review; otherwise `/implementa <path of the design>`, for the first increment.
+the next step, by "The next step" of `claude_docs/skills.md`: `/implementa <path of the
+design> 1`.

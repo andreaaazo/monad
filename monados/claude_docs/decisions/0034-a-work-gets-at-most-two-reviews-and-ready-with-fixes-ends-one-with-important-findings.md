@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0034. A work gets at most two reviews, and "ready with fixes" ends one with important findings
 
-- Status: Accepted
+- Status: Superseded by 0051
 - Date: 2026-12-20
 - Area: `.claude/skills`
 - Decided by: Claude, approved by user

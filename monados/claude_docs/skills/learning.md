@@ -26,7 +26,7 @@ or missed corrects them, and what Claude changes alone (ADR 0001).
 ## The measure
 
 - Each report of a skill names its skill, `- Skill: /<name>`, and follows the numbered
-  items of the "Report" of that skill, or of its mode (`claude_docs/README.md`, "Reports").
+  items of its "Report"; a change leaves its count in its pull request.
 - No tool sums the runs: the retrospective reads the lines `- Skill:`, `- Level:` and
   `- Count` of the reports, then the verdicts it needs. Nothing is stored, so nothing
   drifts (principle 9).

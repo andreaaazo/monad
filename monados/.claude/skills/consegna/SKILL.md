@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: consegna
-description: Ship a work as a release engineer would, once every check passed and no review holds it back: its worktree brought up to date with the default branch, its conflicts resolved there, and the work brought into the checkout of the user squashed and not committed; one increment, one commit and a pull request that tells the reviewer what changed, why, how it was tested, what it risks and the way back, and what the owner checks after the deployment, from the reports on disk so that a new session ships too, without running the commands.
+description: Ship a work as a release engineer would, once every check passed and no finding holds it back: its worktree brought up to date with the default branch, its conflicts resolved there, and the work brought into the checkout of the user squashed and not committed; one increment, one commit and a pull request that tells the reviewer what changed, why, how it was tested, what it risks and the way back, and what the owner checks after the deployment, from the handover on disk so that a new session ships too, without running the commands.
 argument-hint: "[context for the pull request]"
 disable-model-invocation: true
 disallowed-tools: Agent WebFetch
@@ -25,8 +25,9 @@ to this:
 - Nothing ships unchecked: every check passes on the tree that ships before a command is
   written, and what only CI can show is said, with the job to watch.
 - One increment, one commit, one pull request, and what does not belong to it stays out.
-- Nothing ships that a review holds back: the verdict of the latest review stands until
-  a newer one changes it.
+- Nothing ships with a blocking finding standing, or a "To decide" unanswered.
+- Nothing is merged on a default branch whose long tests are red, but the work that repairs
+  them.
 - Nothing is lost: no command you write discards work that is not in a commit.
 - A reviewer can judge the pull request without asking: what changed, why, how it was
   tested, what it risks, and the way back.
@@ -41,28 +42,28 @@ to this:
   line of a bar or of `CLAUDE.md` the user said yes to in those runs, belong to it. A
   report of an analysis with no code change ships alone, as its own change.
 - Read the contributing guide and the pull request template, where the forge reads them.
-- Read where the change comes from: the report of the implementation,
-  `implementation-<subject>` in `claude_docs/reports/reviews/`, with the proof of each
-  test, what was not verified, the way back and the critique, and the report it
-  implements. They are on disk, so this works in a new session.
-- A finding of that critique left "To decide" and unanswered stops the delivery until the
-  user answers it. A change that `/implementa` or `/devops-implementa` made with no
-  report of its implementation stops too: name the skill. A change the user made by hand
-  has no such report, and the pull request says that no critic read it, unless a review
-  did.
+- Read where the change comes from: the handover of the work, `claude_docs/handover.md` in
+  its worktree, with the proof of each test, the critique, what was not verified and the
+  way back; and the design or report it implements. They are on disk, so this works in a
+  new session. A work begun before ADR 0051 has instead `implementation-<subject>` and its
+  latest review, in `claude_docs/reports/reviews/`: read as the handover, they ship with it,
+  and a "not ready", or a "ready with fixes" whose fixes no later run made, stops it.
+- A blocking finding that stands, or one left "To decide" and unanswered, stops the
+  delivery until it is fixed or the user answers. A change that `/implementa` or
+  `/devops-implementa` made with no handover stops too, and so does one whose code
+  changed after the last commit the handover names, that of its first line or of a later
+  review, other than by the merge below: name the skill, or `/revisiona` when the user made
+  that change by hand. A
+  change the user made by hand has none, and the pull request says that no critic read it,
+  unless a review did.
 - Classify the change by `.claude/skills/revisiona/checklist.md`: a two-way or a one-way
   door, and its blast radius. Then its level, by "The level of a run" of
-  `claude_docs/critique.md`: the higher of yours and the one in the report of the
-  implementation, so that a level set too low by its author is set again here.
-- Read the latest review of this change in `claude_docs/reports/reviews/`, `changes`, its
-  path or part, or its branch, dated on or after the report of the implementation, or
-  named by it as the review whose fixes it made, or on the day of the change when the
-  user made it by hand. It stops the delivery when it says "not ready", or "ready with
-  fixes" while no report of the implementation names it and makes its fixes: name the
-  skill that made the change, or the user, with its findings. A change of the project at
-  the full level with no such review stops too, whoever made it: name `/revisiona`. A
-  change of the pipeline has its full critique in the report of `/devops-implementa`, by
-  the bar of that skill (ADR 0001).
+  `claude_docs/critique.md`. When yours is higher than every level the handover names,
+  that of its critique or of its review, too few critics read the work: stop, and name
+  `/revisiona`.
+- Read the last run of the long tests on the default branch that ended green or red, on the
+  forge, the cancelled ones left out. Red, and not repaired by this work: the pull request
+  may open, and the merge waits, as "Report" says.
 
 ## Up to date
 
@@ -80,6 +81,8 @@ to this:
   runs on a pull request. If one of
   its checks fails, stop and say why.
 - Start nothing longer: say what only CI will show.
+- Count the changed lines of the work, tests included and generated files left out: past
+  1000, name it to the user, with where it could be cut.
 - Count the words of each doc, ADR and report of the change. A doc or an ADR past its
   budget ("Limits" of `claude_docs/README.md`), written or made longer by the change,
   stops the delivery; a report past it is only named.
@@ -102,8 +105,7 @@ to this:
   named to the user, who adds it.
 - The body of the pull request fills that template, in a file outside the repo, since it
   lives on the forge: under its headings, or these when it has none, and nothing else:
-  - The body holds the budget of "Writing" of `CLAUDE.md`; what is cut stays in the
-    report of the implementation.
+  - The body holds the budget of "Writing" of `CLAUDE.md`.
   - Summary: what changes and why, in two sentences; a one-way door is said in the
     first. A change that fixes what an open issue reports, such as the alert of a red
     run, ends the Summary with `Closes #<number>`, found among the open issues of the
@@ -112,7 +114,8 @@ to this:
     found. The last one is the tests: their level, whether they were seen to fail without
     the change, and what only CI shows.
   - Reason: the problem in one sentence, why this approach in one; then one line for the
-    risk and the way back, and one for what was not verified. A step the user did outside
+    risk and the way back, one for the critique (its level, and for each critic its
+    findings, fixed and rejected), and one for what was not verified. A step the user did outside
     the repository is written as done only with its proof, a read or what the user shows;
     otherwise it goes under what was not verified, with what will prove it.
 - If it takes more than one pull request, say in which order they go, and what to wait
@@ -132,10 +135,12 @@ to this:
   4. push, and open the pull request against the default branch, with its title and body.
   For a fix of an open pull request: the squash, the commit and the push alone.
   The second, the close block, runs once the checks pass and stops at the first failure.
+  When the long tests of the default branch are red and this work does not repair them, it
+  starts with a command that fails until a later run is green, and the reply says so first.
   It waits for every required check, also one that starts only after other jobs, never
   only for the checks that exist. For a one-way door it starts, before the merge, with
   the backup and the test before the release that its migration plan names, from the
-  report of the implementation:
+  handover:
   5. merge it by the method the docs of `claude_docs/topics/` name;
   6. back to the default branch, update it, and delete the local branch, by force after a
      squash merge, which git does not count as merged;
@@ -144,10 +149,11 @@ to this:
 - The door and the way back, in one line.
 - After the release: once it reaches its users (a deployment, a published version, a
   store rollout), how it takes effect, the read-only commands that show the change
-  works, from the report of the implementation and verified on their source, and the
+  works, from the handover and verified on their source, and the
   signal that sends the owner back to the previous release; "nothing to check" for a
   change that reaches no user.
 - End with the next step, by "The next step" of `claude_docs/skills.md`: once the pull
   request is merged, the skill that made the change (`/implementa` or
   `/devops-implementa`), with the path of its design or report, for the next increment or
-  proposal, as a new work; "none" when it was the last.
+  proposal, as a new work, or with the rest of a cut increment, word for word from the
+  handover, which goes with the worktree; "none" when it was the last.

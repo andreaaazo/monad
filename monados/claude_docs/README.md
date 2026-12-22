@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # claude_docs
 
-How this folder is made and kept; finding a doc is in `CLAUDE.md`.
+How this folder is made and kept.
 
 ## What is here
 
@@ -27,8 +27,7 @@ How this folder is made and kept; finding a doc is in `CLAUDE.md`.
 - Only the facts of today, each in one sentence: its reason in a clause, its proof in a
   few words, as (pinned source, its file), (trial) or (not verified). Source lines, runs,
   dates and numbers stay in the report.
-- Absolute dates. "(the user decided)" after a choice of the user. Nothing that the code or a
-  generated file already says.
+- Absolute dates. "(the user decided)" after a choice of the user.
 
 ## Limits
 
@@ -37,9 +36,9 @@ How this folder is made and kept; finding a doc is in `CLAUDE.md`.
 - In words (the user decided, 2026-12-19): a doc of a path or a topic holds 800; an ADR
   600; a report 800 without its "Independent critique", a design or a plan 1200; the
   rest is in "Writing" of `CLAUDE.md`.
-- Words are counted with `wc -w`, the critique left out for a report.
-- Past a budget, cut, the proof and the story first; a file already past it must not
-  grow. A budget the user raised is written under the title of its file:
+- Words are counted with `wc -w` before the run ends, the critique left out for a report.
+- Past a budget, cut; a file already past it must not grow. A budget the user raised is
+  written under the title of its file:
   `- Budget: <words> words (the user decided, <date>)`.
 - Past 300 lines, `X.md` stays, keeps what holds for every part and lists them at its top,
   and its parts go in a folder `X/`, by the subfolders of the code when it has them.
@@ -48,21 +47,27 @@ How this folder is made and kept; finding a doc is in `CLAUDE.md`.
 
 - An analysis keeps its report in `reports/<kind>/YYYY-MM-DD-<subject>.md`, in kebab-case,
   with `-2` for a second one of the day. The kind is the one its skill names, or
-  `studies`, outside the skills, kept when the user asks or when it leads to an ADR. In
-  `reviews`, the subject is the path or part, `pr-<number>`, the branch, `changes`,
-  `design-<subject>`, `eval`, `eval-normal`, or `implementation-<subject>`.
+  `studies`, outside the skills, kept when the user asks or when it leads to an ADR. A
+  review and an implementation keep none (ADR 0051): `reviews` takes only `eval` and
+  `eval-normal`.
 - It is in English, and starts with the license header, its title, `- Skill: /<name>`, and
   the commit it read. Its sections are the numbered items of the "Report" of its skill,
   or of the section of the mode it ran (the `prr` of `/sre-analizza`), in order, each a
   heading `## <Title>` with no number; an item "only for" or "at the ... level" that does
   not apply is left out. "Independent critique", by `critique.md`,
   comes before "Sources".
-- Before its run ends, its skill counts its words and cuts it to its budget ("Limits").
-- Once its run has ended, it is never rewritten, moved or renamed: what it found and still
-  holds goes to the docs, what the user decided on it to the ADRs, and a changed design is
-  a new report. Verify each of its facts again before you use it.
-- It ships in the commit of the change it served, by `/consegna`; a report of an analysis
-  with no code change ships alone, as its own change.
+- Once its run has ended, it is never rewritten, but a design until its first increment
+  ships: what still holds goes to the docs, what the user decided to the ADRs. Verify each
+  of its facts again before you use it.
+- It ships in the commit of the change it served; one with no code change ships alone.
+
+## The handover
+
+- `claude_docs/handover.md`, in the worktree of the work, ignored by git: what a run leaves
+  to the next session, in 400 words without its review, under the headings its skill
+  names.
+- Written after the commit it covers, whose hash is its first line. The skill that makes
+  the change rewrites it; `/revisiona` only adds its section.
 
 ## An argued choice
 
@@ -76,8 +81,7 @@ Each decision, of an ADR or of a report:
 - **Rejected**: each other one, the driver it loses on, its evidence, what would make it win.
 - **Risks**: each with its mitigation and the test that proves it, or it is called a hope.
 - **Confirmation**: what fails when the code leaves the decision, or "none" and why.
-- **Critique**: the report that holds it, the strongest objection and how it ended, or
-  `PENDING` and why.
+- **Critique**: the strongest objection and how it ended, or `PENDING` and why.
 
 ## When to write what
 
