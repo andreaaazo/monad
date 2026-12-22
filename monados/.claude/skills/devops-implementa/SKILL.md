@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: devops-implementa
-description: Implement the CI/CD and DevOps proposals of /devops-analizza that the user approved, the proposals for CI of another audit, or the fix of the CI/CD of an incident, verified again on current sources, with checks proven to fail, a read-only proof for each setting left to the user, attacked by an independent critic at the level its risk asks, and their docs and ADRs, and keep its report with the proofs so that it ships from a new session, then check them.
+description: Implement the CI/CD and DevOps proposals of /devops-analizza that the user approved, the proposals for CI of another audit, or the fix of the CI/CD of an incident, verified again on current sources, with checks proven to fail, a read-only proof for each setting left to the user, attacked by an independent critic at the level its risk asks, and their docs and ADRs, and leave its handover with the proofs so that it ships from a new session, then check them.
 argument-hint: "[path of the report (an audit, an incident, or the CI proposals of another audit), the numbers approved, and changes to them]"
 disable-model-invocation: true
 disallowed-tools: WebFetch
@@ -20,10 +20,11 @@ The proposals are those of the report the arguments name by its path: an audit o
 `claude_docs/reports/devops/`; the fix of the CI/CD that a report of
 `claude_docs/reports/incidents/` names; or a proposal for CI (a benchmark, a test job, a
 load test) of a report of `performance/`, `quality/` or `reliability/` in
-`claude_docs/reports/`. Otherwise, those of the analysis in this
+`claude_docs/reports/`; or the findings of `claude_docs/handover.md` that the arguments
+number. Otherwise, those of the analysis in this
 conversation, or else of the latest report in `claude_docs/reports/devops/`. Say which one
 you read. If nothing is named, ask which proposals and stop. Never change a report: what
-was done goes into the docs, the ADRs and your own report.
+was done goes into the docs, the ADRs and your handover.
 
 ## Role and bar
 
@@ -47,7 +48,7 @@ it breaks. Hold yourself to this:
   committed, and each untracked file.
 - Find the tool of each step yourself, from "Commands" of `CLAUDE.md`, from the files of
   the project (its locks, its CI configuration), or from what the machine has, and name
-  it in the report.
+  it in the handover.
 - Verify each proposal again on the sources of today, as `claude_docs/sources.md` says:
   the latest release of each tool and step of CI, its full commit, its inputs as
   documented at that commit, and any deprecation since the analysis. If one no longer
@@ -114,7 +115,8 @@ The practice of the industry for a pipeline that lasts:
   `claude_docs/critique.md` says, with the whole diff of this change, docs and ADRs
   included, the approved proposals, and the bar: `claude_docs/principles.md`, the topics
   of CI and the release, the ADRs in force of their areas, and the two sections of rules
-  of this skill. Never your verdict or your proofs.
+  of this skill. Never your verdict or your proofs. A run that only makes the fixes of
+  `/revisiona` launches one, on the diff that fixes a blocking finding, or none.
 - Wait for it in this turn when you can, and judge its findings, both as `critique.md`
   says. Fix each accepted one within what was approved; what is outside goes into the
   "Open points" of its topic.
@@ -132,16 +134,15 @@ The practice of the industry for a pipeline that lasts:
   each invariant and its check; a later change to it supersedes that ADR. A proposal
   approved but not done goes into the "Open points" of its topic.
 
-## Report
+## Handover
 
 Before you write it, ask each "To decide" of the critique, and each proposal of "The
 proposal" of `claude_docs/skills/learning.md`, with `AskUserQuestion`, as "To decide" of
-`claude_docs/skills.md` says. The report writes each answer beside its question, in the
-critique; only an unanswered one holds the change back.
+`claude_docs/skills.md` says; only an unanswered one holds the change back.
 
-Keep your report in `claude_docs/reports/reviews/`, by "Reports" of
-`claude_docs/README.md`, with the subject `implementation-<subject>`, the title
-`# Implementation of <subject>, YYYY-MM-DD`. Then, in this order:
+Commit the work in its worktree, as `CLAUDE.md` says, then write `claude_docs/handover.md`,
+by "The handover" of `claude_docs/README.md`, keeping what still holds of the one before;
+no report goes into the repo (ADR 0051). In this order:
 
 1. **Approved**: the proposals it implements and the report they come from, and the
    level of the run with the rule that set it.
@@ -152,17 +153,15 @@ Keep your report in `claude_docs/reports/reviews/`, by "Reports" of
 4. **Checks**: what the fast checks and the unit tests said, and what only CI can show.
 5. **Verified**: what was verified, and what was not.
 6. **Way back**: how to undo it.
-7. **Independent critique**: as `claude_docs/critique.md` says, its level first.
-8. **Sources**: every source read, with its version or commit and its date.
+7. **Critique**: its level, its count, one line for each blocking or important finding,
+   and each "To decide" with its answer.
 
-Each ADR the critic attacked names this report in its "Critique". `/consegna` reads it,
-so it ships from a new session too.
+Each ADR the critic attacked holds its strongest objection in its "Critique". `/consegna`
+reads the handover, so it ships from a new session too.
 
-Commit it in the worktree of the work, as `CLAUDE.md` says; `/consegna` ships it.
-
-Reply in the language of the user, as `CLAUDE.md` says: the path of your report, each
-proposal done or not with its proof in short, the settings left to the user, the level and
-the count of the critique, each "To decide" with its answer, and what only CI can show.
+Reply in the language of the user, as `CLAUDE.md` says: each proposal done or not with its
+proof in short, the settings left to the user, the level and the count of the critique,
+each "To decide" with its answer, and what only CI can show.
 End with the next step, by "The next step" of `claude_docs/skills.md`: `/consegna`, at
 every level. At the full level this change had its full critique here, by the bar of this
 skill; `/revisiona` reads it only when the user asks.

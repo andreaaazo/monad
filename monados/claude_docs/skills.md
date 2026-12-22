@@ -23,8 +23,8 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
 | `/pm-definisci` | principal product manager, who works backwards from the user | defines what to build and why: the problem, the metrics, the requirements with their acceptance criteria |
 | `/staff-pianifica` | staff engineer, who owns the technical direction | plans the next increments from `README.md`, or the area `claude_docs` |
 | `/progetta` | principal engineer and systems architect | designs a change, argued, in increments |
-| `/implementa` | the engineer who owns this code from now on | implements one increment, with its tests |
-| `/revisiona` | principal reviewer | reviews a design or the code against the checklist |
+| `/implementa` | the engineer who owns this code from now on | implements one increment, with its tests, its critics and their fixes |
+| `/revisiona` | principal reviewer | reads a design or the code again, when the user asks |
 | `/consegna` | release engineer | brings the work squashed into the checkout of the user, with the commands of the commit and the pull request |
 | `/devops-analizza` | principal DevOps and release engineer | audits CI/CD and the release |
 | `/devops-implementa` | the release engineer who owns the pipeline from now on | implements the approved proposals |
@@ -37,10 +37,12 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
 
 ## The flow
 
-- A change: `/progetta`, `/implementa` one increment at a time, `/consegna`. At the full
-  level `/revisiona` reads the design, then the code; at the others, when the user asks.
-  "Not ready" stops the next step; "ready with fixes" goes on once its fixes are made,
-  with no new review. A work gets at most two reviews, then the user decides (ADR 0034).
+- A change: `/implementa`, then `/consegna`, two steps for each pull request (ADR 0051).
+  `/progetta` comes first only for a one-way door, or in a critical part with more than one
+  real solution. Each runs the critics of its level and makes their fixes in the same run;
+  `/revisiona` reads a work again only when the user asks.
+- While the long tests are red on the default branch, the work that repairs them comes
+  first, and the skills merge nothing else.
 - A product idea: `/pm-definisci`, then `/progetta` or `/staff-pianifica`. The direction:
   `/staff-pianifica`, then the skill of its first increment. The CI/CD:
   `/devops-analizza`, then `/devops-implementa`, then `/consegna`: a change of the
@@ -62,10 +64,10 @@ subjects collide between kinds of report. The skill names it and never starts it
 | --- | --- |
 | `/pm-definisci` | `/progetta <path of the spec>`; `/staff-pianifica <path of the spec>`, when it joins a larger plan |
 | `/staff-pianifica` | the skill of the first increment, with the path of the plan and its number |
-| `/progetta` | `/revisiona <path of the design>` at the full level, unless it answers a second review; otherwise `/implementa <path of the design>` |
-| `/implementa` | `/revisiona`, empty for the changes of the work, at the full level, unless it made the fixes of a review "ready with fixes"; otherwise `/consegna` |
-| `/revisiona` | code ready: `/consegna`; code ready with fixes, or not ready: `/implementa <path of the review> <numbers to fix>`, or `/devops-implementa` for the pipeline; a design not ready: `/progetta <path of the review>`; a design ready, or ready with fixes: `/implementa <path of the design>`; `eval`: "none" |
-| `/consegna` | once the pull request is merged, the skill that made the change, with the path of its design or report, for the next increment or proposal, as a new work; "none" when it was the last |
+| `/progetta` | `/implementa <path of the design> 1` |
+| `/implementa` | `/consegna`; stopped for want of a design, `/progetta <the change>` |
+| `/revisiona` | to fix: `/implementa claude_docs/handover.md <numbers>`, `/devops-implementa` for the pipeline, `/progetta <path of the design>` for a design; ready: `/consegna`, or `/implementa <path of the design>`; `eval`: "none" |
+| `/consegna` | once the pull request is merged, the skill that made the change, with the path of its design or report, for the next increment or proposal, or with the rest of a cut increment, as a new work; "none" when it was the last |
 | `/devops-analizza` | `/devops-implementa <path of the report> <numbers to approve>` |
 | `/devops-implementa` | `/consegna` |
 | `/security-analizza`, `/sre-analizza` | `/implementa <path of the report> <numbers to approve>` |
@@ -79,9 +81,9 @@ subjects collide between kinds of report. The skill names it and never starts it
 - A run asks each of its "To decide", and each of its proposals ("The proposal" of
   `claude_docs/skills/learning.md`), with `AskUserQuestion`, at most four at once, each
   with its recommendation, before it writes its report.
-- The report writes each answer beside its question: in its section "To decide", or, in a
-  report that has none, beside the finding it settles. Only an unanswered "To decide"
-  holds the work back.
+- The report, or the handover, writes each answer beside its question: in its section "To
+  decide", or, when it has none, beside the finding it settles. Only an unanswered "To
+  decide" holds the work back.
 
 ## What every skill holds
 
@@ -112,6 +114,8 @@ subjects collide between kinds of report. The skill names it and never starts it
 
 ## Open points
 
+- Renovate and the benchmarks merge by themselves on a red default branch: a required
+  check would stop them, for `/devops-analizza`.
 - `/revisiona eval` has no case yet: `claude_docs/evals/README.md` says how to seed one.
   Its cases, by the user's yes (2026-12-19 to 2026-12-22), seed:
   - a mark "(the user decided)" the user never gave;

@@ -7,8 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The independent critique
 
 How a skill gets its work attacked by a reader that did not write it (ADR 0001). It
-starts with an empty context, but shares the blind spots of the model: nothing a
-subagent returns is taken on trust.
+shares the blind spots of the model: nothing a subagent returns is taken on trust.
 
 ## The level of a run
 
@@ -16,23 +15,22 @@ subagent returns is taken on trust.
 | --- | --- | --- |
 | light | nothing a deployment or the pipeline runs: docs that change no rule, tests added with no assertion weakened, names; a spec clarified with no requirement changed; an incident of SEV 3 whose fix touches no critical part of `claude_docs/overview.md` | none |
 | normal | every other run: a two-way door that reaches a deployment or the pipeline; a skill or the critic, whose failure is silent; an incident of SEV 2 whose fix touches no critical part of `claude_docs/overview.md`; an audit with a focus | one critic |
-| full | a one-way door; what can stop a deployment, lose its data or open it: the critical parts that `claude_docs/overview.md` names, users and privileges, what listens, keys and secrets; a job of CI that writes or holds a key; the release; an incident of SEV 1; an audit of every dimension, where the project has a subject for it; the readiness of a first launch to users | up to three, as the skill says |
+| full | a one-way door; a change in a critical part that `claude_docs/overview.md` names, or of users and privileges, what listens, keys and secrets; a job of CI that writes or holds a key; the release; an incident of SEV 1; an audit of every dimension, where the project has a subject for it; the readiness of a first launch to users | up to three, as the skill says |
 
-- The skill sets it at its start, from the doors and the blast radius of the checklist, with
-  its rule. In doubt, the higher; it may rise, never fall. A level the user names wins.
-- A run that fixes the findings of a review has at least the level of that review.
+- The skill sets it at its start, by the paths and the doors of the change, with its rule:
+  full is only what its row lists, never what a change might reach. A door in doubt is
+  one-way. The level never falls; one the user names wins.
 
 ## The brief
 
-- The work, whole: the diff with its docs and ADRs, the design, the report; at a second
-  review of the same work, only the findings of the first and the diff that answers them.
-  The bar, file by file. For a design, the request as the user gave it.
+- The work, whole: the diff with its docs and ADRs, the design, the report. The bar, file
+  by file. For a design, the request as the user gave it.
 - Never the verdict of the author, nor what it should find.
 - The question: "Find what is wrong. Each finding with evidence anyone can rerun." For a
   diff, the fidelity of its docs too: read the doc of each path first, write what it says
   the change does, then find where the code does otherwise. For a design: does it do what
   was asked, no less and no more?
-- By words: no `WebFetch`, no long test, nothing written in the working tree.
+- No `WebFetch`, no long test, nothing written in the working tree.
 
 ## The verdicts
 
@@ -45,9 +43,12 @@ The skill reruns the evidence of each finding, then writes one verdict with its 
 - To decide: evidence cannot settle it, as a trade-off, a taste or a one-way door; why, and
   the recommendation, for the user.
 
-- Rejected findings of gravity blocking or important go back to the same critic once, in
-  one message (`SendMessage`), with their counter-evidence: it withdraws them, or keeps
-  them with new evidence, and what it keeps goes to "To decide".
+A work is read once (ADR 0051), and goes on when no blocking finding stands and each "To
+decide" has its answer:
+
+- One message (`SendMessage`) takes back to its critic, once, the diff that fixes each
+  blocking finding, and the counter-evidence of each blocking or important one rejected: it
+  withdraws it, or keeps it with new evidence, and what it keeps goes to "To decide".
 - A row takes the number of its finding, `1a` and `1b` when split; a second subagent takes
   a letter in all it writes (`### Reply A`, `A1`, `- Count A:`), a mutation trial M. The
   gravity is the one of the reply, never changed; each blocking or important row of it has
@@ -78,8 +79,10 @@ The skill reruns the evidence of each finding, then writes one verdict with its 
 ### Rebuttal
 ```
 
-- Brief, reply and rebuttal are word for word.
-- With no subagent, the first line alone, then "No subagent ran."
+- Brief, reply and rebuttal are word for word. A design and a handover ("The handover" of
+  `claude_docs/README.md`) hold only the level, the count and one line for each blocking or
+  important finding: its verdict, its fix, its `bar:` when it has one.
+- With no subagent, the first line alone.
 - `Plan` adds the line `- Plan:`, the options it found that the author did not and the
   choices it changed; a trial, `- Trials:`, each hypothesis with its result rerun.
 
@@ -92,7 +95,7 @@ The skill reruns the evidence of each finding, then writes one verdict with its 
   (`https://code.claude.com/docs/en/sub-agents.md`, read on 2026-12-18).
 - The reply of a critic holds 400 words (the user decided, 2026-12-19), dropping the minor
   findings first, never a blocking or important one.
-- Launch them in the background; the verdicts wait for the whole reply.
+- Launch them in the background; wait for the whole reply.
 - The `tools` of the critic are an allowlist; the permission mode of the session holds
   the rest.
 - Each brief names the files the subagent reads first, `CLAUDE.md` among them.
@@ -103,5 +106,4 @@ The skill reruns the evidence of each finding, then writes one verdict with its 
   condition, not only in the one it changed, or rejected with the check that sees it before
   the merge; one that only the long tests see is accepted, unless no lower level can run it.
 - Never in an isolated worktree: it reads that of the work, with what is not committed.
-- After five runs, a subagent that gave nothing in a skill is proposed for removal, by the
-  counts that `/staff-pianifica claude_docs` reads; it leaves on the user's yes.
+- `/staff-pianifica claude_docs` proposes to remove one that gave nothing in five runs.

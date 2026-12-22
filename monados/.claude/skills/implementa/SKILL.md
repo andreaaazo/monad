@@ -3,8 +3,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: implementa
-description: Implement what was agreed, one increment at a time and nothing else, with tests proven to fail without it, its docs and ADRs, its critique and its report.
-argument-hint: "[path of the report, or its subject; the numbers of its increments or findings; changes to what was agreed]"
+description: Implement what was agreed, one increment at a time and nothing else, with tests proven to fail without it, its docs and ADRs, its independent critics and their fixes, and its handover.
+argument-hint: "[path of the design or report, or the change itself; the numbers of its increments or findings; changes to what was agreed]"
 disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
@@ -15,14 +15,20 @@ without a path are in `claude_docs/`.
 
 Agreed, with any change: $ARGUMENTS
 
-It is the report the arguments name by path, first; otherwise the analysis in this
+It is the report the arguments name by path, first, or the findings of
+`claude_docs/handover.md`; otherwise the change the arguments ask for, the analysis in this
 conversation, or else the latest report of the subject in `reports/`. Say which one you
-read, and never change it. Stop, and name the skill, on a design whose latest review,
-`design-<subject>`, says "not ready" and that no newer design answers as a second review
-(`/progetta`), or at the full level with none (`/revisiona`), and on the proposals of
-`devops/` or a proposal for CI of another audit (`/devops-implementa`). On a design whose
-latest review says "ready with fixes", its fixes join the increment they touch. With
-nothing agreed, ask and stop. Take one increment: the first not yet done, unless the
+read, and never change it. Stop, and name the skill:
+
+- `/progetta`, on a one-way door, or in a critical part of `claude_docs/overview.md` where
+  more than one solution is real, that no design, ADR or postmortem settles; and on a
+  design with a "To decide" unanswered;
+- `/devops-implementa`, on the proposals of `devops/`, or a proposal for CI of another
+  audit.
+
+A design with a review in `reports/reviews/`, written before ADR 0051, stops on "not ready"
+(`/progetta`); the fixes of "ready with fixes" join the increment they touch. With nothing
+agreed, ask and stop. Take one increment: the first not yet done, unless the
 arguments name another. With several numbers, the findings of a review to fix make one
 run; the increments of a design, and the proposals of an analysis, go one per run, unless
 the user names several that ship as one pull request.
@@ -41,9 +47,15 @@ Hold yourself to this:
   builds.
 - A program that starts a helper, as an agent or a daemon, stops it at every exit,
   whatever it ran.
-- You do not approve your own work: at the normal level a critic that did not write it
-  attacks your diff before you hand it over, and each of its findings gets a verdict
-  with evidence; at the full level, the critics of `/revisiona` do.
+- A command the design gives is run once, with its flags, in a scratch copy, as the code
+  will run it; one that needs real firmware or hardware is marked not verified.
+- A step added after a program that rewrites files: know what that program removes or
+  replaces before the step runs, and what starts when the step stops halfway.
+- A file written for a program to read is tried in that program, as the code writes it, to
+  the end of the path it serves: a menu until its entry starts.
+- You do not approve your own work: critics that did not write it attack your diff before
+  you hand it over, one at the normal level, two at the full; each finding gets a verdict
+  with evidence, and you never dismiss a blocking or an important one alone.
 - When what was agreed meets the code and no longer holds, stop on that point and say
   why: never bend the code to fit a design that is wrong.
 
@@ -53,13 +65,16 @@ Hold yourself to this:
   "Design characteristics" of `README.md`, the doc and the ADRs in force of each path you
   will touch; the changes of the work, committed and not, and each new file.
 - Find each tool yourself: from "Commands" of `CLAUDE.md`, from the files of the project
-  (its locks, its CI configuration), or from what the machine has; the report names it.
+  (its locks, its CI configuration), or from what the machine has; the handover names it.
 - Verify each agreed option again on its pinned source, by `claude_docs/sources.md`. Stop
   on one that no longer holds or breaks a principle, say why, and go on with the others.
 - Name the door of each point, by the checklist. A one-way point is written only with its
   migration plan, its backup and its test before the release: otherwise stop on it.
 - Set the level of the run, by "The level of a run" of `claude_docs/critique.md`. List
   the files you will touch, in order, and go on without waiting.
+- An increment that would pass 1000 changed lines, tests included and generated files left
+  out, is cut before it is written: ship its first part, and write the rest in
+  the handover, as the argument of the next `/implementa`.
 
 ## Write and prove
 
@@ -84,39 +99,40 @@ Hold yourself to this:
   reaches a deployment, compare the surface of each system it reaches, before and after,
   by the means the docs of the project name, in `claude_docs/topics/`, or by reading the
   code when none exists.
-- At the normal level, launch one `critic`, by `claude_docs/critique.md`; its bar:
-  `claude_docs/principles.md`, the checklist, the ADRs in force. Fix each accepted finding
-  within what was agreed.
+- Then launch the critics, in the background, by `claude_docs/critique.md`: at the normal
+  level one `critic` with the whole checklist; at the full level two at once, each with one
+  half, as its table "The two halves" says. Their bar: `claude_docs/principles.md`, their
+  sections with the "Scale of gravity", the ADRs in force. A run that only makes the fixes
+  of `/revisiona` launches one, on the diff that fixes a blocking finding, or none.
+- Judge their findings, and fix within what was agreed each accepted one, blocking or
+  important; a minor one only when it takes a line or two, else it goes into the handover.
 - Run the fast checks and the unit tests of "Commands" of `CLAUDE.md`, nothing longer.
 
-## Report
+## Handover
 
 Before you write it, ask each "To decide" of the critique, and each proposal of "The
 proposal" of `claude_docs/skills/learning.md`, with `AskUserQuestion`, as "To decide" of
-`claude_docs/skills.md` says. The report writes each answer beside its question, in the
-critique; only an unanswered one holds the change back.
+`claude_docs/skills.md` says; only an unanswered one holds the change back.
 
-In `reports/reviews/`, by "Reports" of `claude_docs/README.md`: the subject
-`implementation-<subject>`, the title `# Implementation of <subject>, YYYY-MM-DD`. Then:
+Commit the work in its worktree, as `CLAUDE.md` says, then write `claude_docs/handover.md`,
+by "The handover" of `claude_docs/README.md`, keeping what still holds of the one before;
+no report goes into the repo (ADR 0051):
 
-1. **Agreed**: the report and its increment, and the level with its rule.
-2. **Points**: each done or not, its files, its door, the proof of each test.
-3. **Mutation trial**, at the full level: each mutant and its result.
-4. **Surface**: each entry that changed on a system, its need, threat and test, or "none".
-5. **Rollout**: how the release reaches its users and takes effect, the checks the owner
+1. **Agreed**: the design or the request, its increment, and the level with its rule.
+2. **Points**: each done or not, its door, the proof of each test; each entry that changed
+   on the surface of a system, with its need, threat and test; the rest of an
+   increment that was cut.
+3. **Critique**: its level, its count, one line for each blocking or important finding, the
+   minor ones left, each "To decide" with its answer; at the full level, each mutant that
+   survived and what kills it now.
+4. **Rollout**: how the release reaches its users and takes effect, the checks the owner
    runs after it, verified on their source, and the signal to roll back.
-6. **Checks**: what the fast checks and the unit tests said, and what only CI can show.
-7. **Verified**, and what was not.
-8. **Way back**.
-9. **Independent critique**, by `claude_docs/critique.md`.
-10. **Sources**, each with its version or commit and its date.
+5. **Checks**: what the fast checks and the unit tests said, what only CI can show, and
+   what was not verified.
+6. **Way back**.
 
-An ADR the critic attacked names this report in its "Critique"; at the full level a new
-ADR says `PENDING` there. Commit it in the worktree of the work, as `CLAUDE.md` says;
-`/consegna` ships it.
+An ADR the critics attacked holds their strongest objection in its "Critique".
 
-Reply: the path of the report, each point done or not with its proof, the level and the
-count of the critique, each "To decide" with its answer, and what only CI can show. End
-with the next step, by "The next step" of `claude_docs/skills.md`: `/revisiona` first at
-the full level, unless this run made the fixes of a review "ready with fixes"; otherwise
-`/consegna`.
+Reply: each point done or not with its proof, the level and the count of the critique,
+what its findings changed, each "To decide" with its answer, and what only CI can show. End
+with the next step, by "The next step" of `claude_docs/skills.md`: `/consegna`.

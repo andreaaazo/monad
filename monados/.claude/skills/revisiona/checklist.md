@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The bar of a review
 
-What a principal reviewer checks beyond the principles. `/revisiona` walks it whole,
-`/progetta` designs so that it finds nothing, and the critic of each skill judges by it.
+What a principal reviewer checks beyond the principles. `/implementa` and `/revisiona`
+walk it whole, `/progetta` designs so that it finds nothing, and each critic judges by it.
 It does not repeat `claude_docs/principles.md`: read that first. It holds how software
 fails, never a fact of this project: the paths, parts, deployments and workflows are in
 the docs of `claude_docs/`. A fact of a tool or a framework added here names its source
@@ -17,7 +17,7 @@ line number, which moves at each update; verify it before you cite it, as
 
 ## The two halves
 
-At the full level, `/revisiona` gives each of its two critics one half of these sections,
+At the full level, each of the two critics of a skill gets one half of these sections,
 as this table says; both get the "Scale of gravity" and `claude_docs/principles.md`. A
 new section takes its row here.
 
@@ -47,7 +47,8 @@ new section takes its row here.
   loses the least first.
 - One change, one increment: a diff that holds two steps that could ship apart, each
   green and reverted alone, is split into one pull request each, so a revert takes back
-  one step and a reviewer holds one idea.
+  one step and a reviewer holds one idea; so is one past 1000 changed lines, tests
+  included and generated files left out.
 
 ## Scale of gravity
 

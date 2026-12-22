@@ -72,7 +72,8 @@ place of the `README.md`: run when the user asks. The phases read it so:
 
 - Phase 1 reads, beside the docs and the ADRs of the area,
   `claude_docs/skills/learning.md`; the lines `- Skill:`, `- Level:` and `- Count` of the
-  reports since the last plan, with the verdicts and lessons they lead to; the rows of
+  reports since the last plan, with the verdicts and lessons they lead to; the line of the
+  critique in the body of each pull request merged since then; the rows of
   "Escapes" of `claude_docs/skills.md`; the latest evaluations of `claude_docs/evals/`;
   and the checks of the pull requests and the runs of CI after each merge since the last
   plan, read from the forge.
