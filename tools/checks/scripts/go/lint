@@ -34,6 +34,19 @@ readonly EX_SOFTWARE=70
 readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
+readonly -a GO_SETTINGS=(
+  'GOAMD64='
+  'GOARCH='
+  'GOENV=off'
+  'GOEXPERIMENT='
+  'GOFIPS140='
+  'GOFLAGS='
+  'GOLANGCI_DIFF_PROCESSOR_PATCH='
+  'GOOS='
+  'GOPACKAGESDRIVER=off'
+  'GOTOOLCHAIN=local'
+  'GOWORK=off'
+)
 
 target_dir=''
 
@@ -55,13 +68,17 @@ Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
 Lint the Go module in DIRECTORY, the directory with its go.mod, with
 golangci-lint, then check go.mod and go.sum with go mod tidy -diff. Both
-always run, once the golangci-lint configuration matches its schema.
+always run, once the golangci-lint configuration matches its schema and
+the mise.toml that pins Go for the module keeps the machine out: it shuts
+out ${#GO_SETTINGS[@]} settings, each given a wrong value that must not pass, and keeps
+the tools of mise first in the PATH.
 
 Options:
   -h, --help  Show this help and exit.
 
 Exit status: 0 when both are clean, otherwise the higher of their
-statuses. ${EX_CONFIG} when the configuration does not match its schema.
+statuses. ${EX_CONFIG} when the configuration does not match its schema, or the
+mise.toml lets the machine in.
 EOF
 }
 
@@ -122,6 +139,57 @@ validate_arguments() {
     || die "${EX_NOINPUT}" "readable directory not found: ${target_dir}"
 }
 
+check_go_settings() {
+  local -r mise_bin=${1}
+  local -r module_dir=${2}
+
+  local env_bin
+  env_bin=$(type -P env) \
+    || die "${EX_UNAVAILABLE}" 'env executable not found in PATH'
+  readonly env_bin
+
+  local -r -a names=("${GO_SETTINGS[@]%%=*}")
+  local -r -a seeds=("${names[@]/%/=from-the-machine}")
+
+  local -A reached=()
+  local variable
+  # shellcheck disable=SC2312 # The status of the substitution is checked by `wait "$!"`.
+  while IFS='' read -r -d '' variable; do
+    reached[${variable%%=*}]=${variable#*=}
+  done < <(
+    "${env_bin}" "${seeds[@]}" \
+      "${mise_bin}" -C "${module_dir}" exec -- "${env_bin}" --null \
+      || exit "$?"
+  )
+  wait "$!" \
+    || die "${EX_UNAVAILABLE}" "mise cannot run a command for: ${module_dir}"
+
+  local missing=''
+  local setting value
+  for setting in "${GO_SETTINGS[@]}"; do
+    value=${reached[${setting%%=*}]-}
+    if [[ ${value} != "${setting#*=}" ]]; then
+      missing+="${missing:+; }${setting%%=*} = \"${setting#*=}\", not \"${value}\""
+    fi
+  done
+
+  [[ -z ${missing} ]] \
+    || die "${EX_CONFIG}" "the mise files that apply to ${module_dir} must set, under [env]: ${missing}"
+}
+
+check_path_order() {
+  local -r mise_bin=${1}
+  local -r module_dir=${2}
+
+  local aggressive
+  aggressive=$("${mise_bin}" -C "${module_dir}" settings get activate_aggressive) \
+    || die "${EX_UNAVAILABLE}" "mise cannot read its settings for: ${module_dir}"
+  readonly aggressive
+
+  [[ ${aggressive} == true ]] \
+    || die "${EX_CONFIG}" "the mise files that apply to ${module_dir} must set, under [settings]: activate_aggressive = true, not ${aggressive}"
+}
+
 main() {
   parse_arguments "$@"
   validate_arguments
@@ -149,24 +217,23 @@ main() {
     || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
   readonly mise_bin
 
+  export MISE_IGNORED_CONFIG_PATHS="${XDG_CONFIG_HOME:-${HOME}/.config}/mise:/etc/mise"
+  unset MISE_ACTIVATE_AGGRESSIVE
+
   local golangci_bin
   golangci_bin=$("${mise_bin}" -C "${script_dir}" which golangci-lint) \
     || die "${EX_UNAVAILABLE}" "golangci-lint is not pinned or not installed for: ${script_dir}"
   readonly golangci_bin
 
-  "${golangci_bin}" config verify --config "${config_file}" \
-    || die "${EX_CONFIG}" "golangci-lint rejected its configuration: ${config_file}"
-
   "${mise_bin}" -C "${module_dir}" which go >/dev/null \
     || die "${EX_UNAVAILABLE}" "Go is not pinned or not installed for: ${module_dir}"
 
-  local toolchain
-  toolchain=$("${mise_bin}" -C "${module_dir}" exec -- go env GOTOOLCHAIN) \
-    || die "${EX_UNAVAILABLE}" "Go cannot run for: ${module_dir}"
-  readonly toolchain
+  check_go_settings "${mise_bin}" "${module_dir}"
+  check_path_order "${mise_bin}" "${module_dir}"
 
-  [[ ${toolchain} == local ]] \
-    || die "${EX_CONFIG}" "GOTOOLCHAIN must be local in ${module_dir}/mise.toml, not: ${toolchain}"
+  "${mise_bin}" -C "${module_dir}" exec -- "${golangci_bin}" config verify \
+    --config "${config_file}" \
+    || die "${EX_CONFIG}" "golangci-lint rejected its configuration: ${config_file}"
 
   cd -- "${module_dir}"
 

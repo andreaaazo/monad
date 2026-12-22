@@ -192,11 +192,10 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Two pinned `gh`: the root `mise.toml`, for `../scripts/ci/alert` and
   `../scripts/settings`, and the nixpkgs of monados, for `release:publish`. Choose and
   `../scripts/ci/auto-merge` take the `gh` of the runner, which moves with the image.
-- Thin YAML has no check, by choice: a new step of logic in YAML is seen at the next
-  audit.
+- Thin YAML has no check, by choice: the next audit sees a new step of logic.
 - `../scripts/ci/auto-merge`, `changed`, `label`, `raise-open-files` and
-  `renovate-constraints`, and `lint --title` and `type` of `../tools/commits/scripts/`,
-  have no test: none fails when one is reverted.
+  `renovate-constraints`, `lint --title` and `type` of `../tools/commits/scripts/`, and
+  `go/lint` of `../tools/checks/scripts/` have no test: none fails when one is reverted.
 - A test of a Bash script with stubs would be a new level of test, a decision with its ADR
   (principle 13, `claude_docs/code/tests.md`), which the user left to a later
   `/qa-analizza` (2026-12-19).

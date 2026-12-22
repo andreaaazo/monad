@@ -81,8 +81,8 @@ tool that mise pins here (`mise.toml`, `mise.lock`). The release scripts are in
 ## mise
 
 - `mise.toml` pins Go for the checks of the installer, with `mise.lock` for `linux-x64`;
-  `bootstrap` installs it with `mise install --locked`, and `GOTOOLCHAIN=local` keeps Go
-  from downloading another.
+  `bootstrap` installs it with `--locked`. What keeps the machine's Go out is in
+  `claude_docs/topics/ci/checks.md`.
 - The ISO builds the program with the Go of nixpkgs, so the `go` line of
   `installer/program/go.mod` says the language only, `go 1.27`: a newer version would
   not build (`claude_docs/topics/ci/renovate.md`).

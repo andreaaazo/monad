@@ -168,7 +168,7 @@ main() {
   readonly toolchain
 
   [[ ${toolchain} == local ]] \
-    || die "${EX_CONFIG}" "GOTOOLCHAIN must be local in ${module_dir}/mise.toml, not: ${toolchain}"
+    || die "${EX_CONFIG}" "the mise files that apply to ${module_dir} must set, under [env]: GOTOOLCHAIN = \"local\", not \"${toolchain}\""
 
   cd -- "${module_dir}"
 

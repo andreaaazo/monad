@@ -65,9 +65,13 @@ were not tried.
 
 ### Go
 
-- `mise.toml` and `mise.lock` pin Go, with `GOTOOLCHAIN=local`; `installer/program/go.mod`
-  needs nothing but the standard library. Its source is in `$(go env GOROOT)/src`, run
-  from `monados/`.
+- `mise.toml` and `mise.lock` pin Go; `installer/program/go.mod` needs nothing but the
+  standard library. Its source is in `$(go env GOROOT)/src`, run from `monados/`.
+- How Go reads a setting of the machine is in `cmd/go/internal/cfg/cfg.go` there, `Getenv`
+  and `EnvFile`; `GOPACKAGESDRIVER`, which Go itself does not read, in
+  `go/packages/external.go` of the `golang.org/x/tools` that golangci-lint pins.
+- What golangci-lint reads from the shell is each `os.Getenv` of its source, at the tag of
+  the version in `../tools/checks/mise.lock`.
 - The release notes of a version are `_content/doc/go1.NN.md` of `golang/website`, read
   with `gh api repos/golang/website/contents/_content/doc/go1.27.md`.
 
