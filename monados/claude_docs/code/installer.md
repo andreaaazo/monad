@@ -153,10 +153,10 @@ What it does, in order (`internal/installation/installation.go`):
     and prints how to tie the copy to GitHub: `git fetch`, then `git reset` to
     `monad.revision`, a commit that must be on GitHub.
 
-- The machine key (ADR 0028), at `monad.secrets.keyFile`: `keys/` 0o700 by `os.Mkdir`,
-  which fails on a missing `/persist` or an existing `keys/`; `age-keygen -pq --output`,
-  never overwriting; mode 0o400; `age-keygen -y` into the copy's
-  `hosts/<host>/key.pub`.
+- The machine key (ADR 0028), at `monad.secrets.keyFile`: `age-keygen -pq`, never
+  overwriting, then 0o400; `age-keygen -y` into the copy's `hosts/<host>/key.pub`.
+- The installer owns the mode of `keys/`, 0o700: the format makes it first, 0o755, for
+  `bulk.key`.
 - The copy of the repo is at `/persist/monad`, on a subvolume of its own, `@monad` (the
   user decided): the home stays clean, and `@persist` is `noexec`, so the scripts of the
   repo would not run there.
@@ -198,12 +198,12 @@ How it reads the machine:
 
 The installer is optional, as in NixOS: without it, write `host.nix`, run nixos-facter
 through the filter (`claude_docs/code/hosts.md`), load the layout of the keyboard and
-write the hash of the password, the key and the boot's keys by hand.
+write the hash of the password, the key and the boot's keys by hand, `keys/` at 0o700.
 
 ## Open points
 
 - The refusals of the room on the disk and of a damaged USB stick have unit tests only:
-  `test:iso` passes through both checks, never fails them.
+  `test:iso` never fails them.
 - Not tested: a real machine, a real USB stick. If the screen stays black, the menu has
   "Options", then "No modesetting".
 - Two machines stop at the build, before any disk is touched: a guest of VirtualBox,

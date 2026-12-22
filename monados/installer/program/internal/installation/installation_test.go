@@ -65,6 +65,7 @@ func (human *person) Text(
 }
 
 type programs struct {
+	format  func() error
 	answers map[string]string
 	failing string
 	ran     []string
@@ -113,7 +114,11 @@ func (fake *programs) Run(_ context.Context, name string, arguments ...string) e
 }
 
 func (fake *programs) Talk(ctx context.Context, name string, arguments ...string) error {
-	return fake.Run(ctx, name, arguments...)
+	if runErr := fake.Run(ctx, name, arguments...); runErr != nil || fake.format == nil {
+		return runErr
+	}
+
+	return fake.format()
 }
 
 func (fake *programs) keepConfig(name string, arguments []string) error {
@@ -423,9 +428,8 @@ func TestInstallNeverReplacesAKey(t *testing.T) {
 	t.Parallel()
 
 	fake, human, paths := trial(t)
-	if folderErr := os.MkdirAll(paths.Target+"/persist/keys", privateFolder); folderErr != nil {
-		t.Fatal(folderErr)
-	}
+	key := paths.Target + "/persist/keys/age.txt"
+	write(t, key, "the first key")
 	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
 	if !errors.Is(installErr, fs.ErrExist) ||
 		!strings.HasPrefix(installErr.Error(), "write the machine key: ") {
@@ -435,6 +439,48 @@ func TestInstallNeverReplacesAKey(t *testing.T) {
 		if strings.HasPrefix(run, "age-keygen") {
 			t.Errorf("Install() ran %q", run)
 		}
+	}
+	if content := read(t, key); content != "the first key" {
+		t.Errorf("the key is now %q", content)
+	}
+}
+
+func TestInstallWritesTheKeyBesideTheKeyOfTheBulkDisk(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	folder := paths.Target + "/persist/keys"
+	fake.format = func() error { return writeBulkKey(folder) }
+	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
+	if installErr != nil {
+		t.Fatal(installErr)
+	}
+
+	if content := read(t, folder+"/bulk.key"); content != "the bulk key" {
+		t.Errorf("the key of the bulk disk is now %q", content)
+	}
+	for name, want := range map[string]fs.FileMode{
+		folder: 0o700, folder + "/age.txt": 0o400, folder + "/bulk.key": 0o400,
+	} {
+		if mode := modeOf(t, name); mode != want {
+			t.Errorf("%s has the mode %o, want %o", name, mode, want)
+		}
+	}
+}
+
+func TestInstallClosesTheFolderOfTheKeysBeforeItMakesOne(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	folder := paths.Target + "/persist/keys"
+	fake.format = func() error { return writeBulkKey(folder) }
+	fake.failing = "age-keygen -pq"
+	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
+	if !errors.Is(installErr, errProgram) {
+		t.Fatalf("Install() did not stop at the key: %v", installErr)
+	}
+	if mode := modeOf(t, folder); mode != 0o700 {
+		t.Errorf("%s has the mode %o, want 700", folder, mode)
 	}
 }
 
@@ -673,6 +719,14 @@ func write(t *testing.T, name, content string) {
 	if writeErr := os.WriteFile(name, []byte(content), 0o600); writeErr != nil {
 		t.Fatal(writeErr)
 	}
+}
+
+func writeBulkKey(folder string) error {
+	if folderErr := os.MkdirAll(folder, 0o750); folderErr != nil {
+		return folderErr
+	}
+
+	return os.WriteFile(folder+"/bulk.key", []byte("the bulk key"), 0o400)
 }
 
 func writeTrialKey(arguments []string) error {
