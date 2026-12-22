@@ -51,8 +51,269 @@ let
     settings:
     lib.filter (lib.hasPrefix "monad.secrets.values.trial:")
       (machine { inherit settings; }).config.warnings;
+
+  stored =
+    name: text: builtins.unsafeDiscardStringContext (builtins.toFile name text);
+
+  sealed =
+    name: recipients:
+    stored "${name}.sops.json" (
+      builtins.readFile (file {
+        inherit recipients;
+      })
+    );
+
+  host = key: files: {
+    config.monad = {
+      host.recipient = stored "key.pub" "${key}\n";
+      secrets = {
+        enable = true;
+        values = lib.listToAttrs (
+          lib.imap0 (index: file: {
+            name = "value${toString index}";
+            value = { inherit file; };
+          }) files
+        );
+      };
+    };
+  };
+
+  plan =
+    changes:
+    import ./plan.nix (
+      {
+        files = [ ];
+        hosts = { };
+        inherit lib;
+        owner = stored "owner.pub" "age1pq1owner\n";
+        root = builtins.storeDir;
+      }
+      // changes
+    );
+
+  refusal = message: changes: {
+    expr = plan changes;
+    expectedError.msg = message;
+  };
 in
 {
+  testPlansWhoEntersAndWhoLeavesEachFile = {
+    expr =
+      let
+        exact = sealed "exact" [
+          "age1pq1alpha"
+          "age1pq1owner"
+        ];
+        oneOff = sealed "one-off" [
+          "age1pq1alphb"
+          "age1pq1owner"
+        ];
+        shared = sealed "shared" [
+          "age1pq1gone"
+          "age1pq1alpha"
+          "age1pq1owner"
+        ];
+        unread = sealed "unread" [
+          "age1pq1beta"
+          "age1pq1lost"
+        ];
+        changes = plan {
+          files = [
+            exact
+            oneOff
+            shared
+            unread
+            ./vm-test/trial.sops.json
+          ];
+          hosts = {
+            alpha = host "age1pq1alpha" [
+              exact
+              oneOff
+              shared
+            ];
+            beta = host "age1pq1beta" [ shared ];
+          };
+        };
+        named = {
+          inherit
+            exact
+            oneOff
+            shared
+            unread
+            ;
+        };
+      in
+      lib.mapAttrs (_: file: changes.${baseNameOf file} or null) named
+      // {
+        others = lib.attrNames (
+          removeAttrs changes (map baseNameOf (lib.attrValues named))
+        );
+      };
+    expected = {
+      exact = null;
+      oneOff = {
+        add."host alpha" = "age1pq1alpha";
+        remove = [ "age1pq1alphb" ];
+      };
+      shared = {
+        add."host beta" = "age1pq1beta";
+        remove = [ "age1pq1gone" ];
+      };
+      unread = {
+        add."the owner" = "age1pq1owner";
+        remove = [
+          "age1pq1beta"
+          "age1pq1lost"
+        ];
+      };
+      others = [ ];
+    };
+  };
+
+  testPlansTheValuesOfAMachine = {
+    expr =
+      let
+        secret = sealed "values" [ "age1pq1owner" ];
+        recipient = stored "key.pub" "${key}\n";
+      in
+      lib.attrValues (plan {
+        files = [ secret ];
+        hosts.example = machine {
+          settings = lib.recursiveUpdate (reading recipient secret) {
+            monad.host.recipient = lib.mkForce recipient;
+          };
+        };
+      });
+    expected = [
+      {
+        add."host example" = key;
+        remove = [ ];
+      }
+    ];
+  };
+
+  testPlansNoReaderWithTheSecretsOff = {
+    expr =
+      let
+        secret = sealed "values" [ "age1pq1owner" ];
+      in
+      plan {
+        files = [ secret ];
+        hosts.alpha = lib.recursiveUpdate (host "age1pq1alpha" [ secret ]) {
+          config.monad.secrets.enable = false;
+        };
+      };
+    expected = { };
+  };
+
+  testPlansNothingWithoutAFileNorAnOwner = {
+    expr = plan {
+      hosts.alpha = host "age1pq1alpha" [ ];
+      owner = ./absent/owner.pub;
+    };
+    expected = { };
+  };
+
+  testRefusesAFileWithoutAnOwner =
+    refusal
+      "owner.pub is not in Git: run git add on it, or, when it does not exist, make the key of the owner with task secrets:owner"
+      {
+        files = [ (sealed "values" [ "age1pq1owner" ]) ];
+        owner = ./absent/owner.pub;
+      };
+
+  testRefusesAHostWithoutItsKey = refusal "no key.pub in the folder of alpha" {
+    hosts.alpha.config.monad = {
+      host.recipient = ./absent/key.pub;
+      secrets = {
+        enable = true;
+        values = { };
+      };
+    };
+  };
+
+  testRefusesOneKeyForTwoHosts =
+    refusal "one key is given to host alpha and host beta"
+      {
+        hosts = {
+          alpha = host "age1pq1alpha" [ ];
+          beta = host "age1pq1alpha" [ ];
+        };
+      };
+
+  testRefusesTheKeyOfTheOwnerInAHost =
+    refusal "one key is given to host alpha and the owner"
+      { hosts.alpha = host "age1pq1owner" [ ]; };
+
+  testRefusesTwoKeysInTheKeyPubOfAHost =
+    refusal "the key of host alpha is not a post-quantum age key"
+      { hosts.alpha = host "age1pq1alpha,age1pq1other" [ ]; };
+
+  testRefusesTwoLinesInTheKeyPubOfAHost =
+    refusal "the key of host alpha is not a post-quantum age key"
+      { hosts.alpha = host "age1pq1alpha\nage1pq1other" [ ]; };
+
+  testRefusesAClassicKeyBesideTheOwnerInAFile =
+    refusal "lists a key that is not a post-quantum age key"
+      {
+        files = [
+          (sealed "values" [
+            "age1pq1owner"
+            "age1classic"
+          ])
+        ];
+      };
+
+  testRefusesTwoKeysInOneReaderOfAFile =
+    refusal "lists a key that is not a post-quantum age key"
+      { files = [ (sealed "values" [ "age1pq1owner,age1pq1other" ]) ]; };
+
+  testRefusesAValueInClearBesideAnEncryptedOne =
+    refusal "holds a value that sops did not encrypt"
+      {
+        files = [
+          (stored "values.sops.json" (
+            builtins.toJSON {
+              shut = encrypted;
+              open = "trial";
+              sops.age = [ { recipient = "age1pq1owner"; } ];
+            }
+          ))
+        ];
+      };
+
+  testRefusesTheKeyOfTheVmTestInAHost =
+    refusal "the key of host alpha is not a post-quantum age key"
+      { hosts.alpha = host (lib.trim (builtins.readFile ./vm-test/key.pub)) [ ]; };
+
+  testRefusesAnOwnerThatIsNotPostQuantum =
+    refusal "the key of the owner is not a post-quantum age key"
+      { owner = stored "owner.pub" "age1pqowner\n"; };
+
+  testRefusesAFileOutsideTheRepo = refusal "is not a [*].sops.json file" {
+    hosts.alpha = host "age1pq1alpha" [ (sealed "values" [ "age1pq1owner" ]) ];
+  };
+
+  testRefusesAKeyListedTwice = refusal "lists a key twice" {
+    files = [
+      (sealed "values" [
+        "age1pq1owner"
+        "age1pq1owner"
+      ])
+    ];
+  };
+
+  testRefusesTheKeyOfTheVmTestInAFileNoHostReads =
+    refusal "lists the key of the VM test"
+      {
+        files = [
+          (sealed "values" [
+            "age1pq1owner"
+            (lib.trim (builtins.readFile ./vm-test/key.pub))
+          ])
+        ];
+      };
+
   testDeclaresTheValuesOfAFileThatListsTheKey = {
     expr = lib.mapAttrs (_: secret: {
       inherit (secret)
@@ -80,7 +341,11 @@ in
           in
           {
             declared = lib.attrNames (sops settings).secrets;
-            warned = lib.length (warned settings);
+            warned = lib.length (
+              lib.filter (lib.hasInfix "on the PC of the owner, run task secrets:sync -- COPY, with a copy of the key of the owner") (
+                warned settings
+              )
+            );
           }
         )
         [

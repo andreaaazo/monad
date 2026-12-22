@@ -30,16 +30,19 @@ runs.
 | unit | a rule of ours | `test:unit` | the PC, CI |
 | virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | CI only, after each merge (ADR 0001) |
 
-- The static checks are those of `../tools/checks` (`claude_docs/topics/ci/checks.md`) and
-  `docs:check`. `flake:check` evaluates every host, the ISO, the drivers of the tests, the
-  benchmarks and the docs, with `abort-on-warn` (`claude_docs/code/flake-modules.md`).
+- The static checks are those of `../tools/checks` (`claude_docs/topics/ci/checks.md`),
+  `docs:check` and `secrets:check`. `flake:check` evaluates every host, the ISO, the
+  drivers of the tests, the benchmarks and the docs, with `abort-on-warn`
+  (`claude_docs/code/flake-modules.md`).
 - No level builds a host before the merge (see "Open points").
 
 ## Unit tests
 
-- `scripts/test/unit` runs the Python tests of the benchmarks, builds the packages
-  `installer`, with its Go tests, `test-seal` and `test-secrets-key`, two scripts run on
-  every case, and runs nix-unit on `lib.tests`.
+- `scripts/test/unit` runs the Python tests of the benchmarks and of `scripts/secrets/`,
+  builds `installer`, with its Go tests, `test-seal` and `test-secrets-key`, two scripts,
+  and runs nix-unit on `lib.tests`.
+- The test of `scripts/secrets/` types into a terminal of its own, on a small flake with
+  two hosts that are data (ADR 0050).
 - A test of power reads TLP's pinned source while Nix evaluates, the only use of that
   pattern (the user decided, ADR 0017).
 - A refusal is tested by its message; a new test is seen once to fail without its rule.
@@ -50,8 +53,7 @@ runs.
 - The machine is built from `tests/host.nix` and a report made in the test, never from
   `hosts/`; each test changes only what it is about.
 - With no `virtualisation` from a test, nixpkgs takes the machine for neither real nor
-  virtual. A real machine gives `none`, a virtual one `kvm`, in the report, so a condition
-  on either is seen (the user decided).
+  virtual: a real one gives `none`, a virtual one `kvm`, in the report (the user decided).
 - `evaluate` returns the `type` of the toplevel, which checks the assertions only; `card`, a
   card of the report from its ids in hex, as `lspci -n` prints.
 
@@ -76,12 +78,10 @@ runs.
     `machine-id`.
 - It assumes a workstation: another role fails the steps of the person and of the
   driver. It names every check that failed, since a start takes minutes.
-- It types with the US layout, as QEMU sends key positions, and needs a hard limit of
-  524288 open files.
+- It types with the US layout, as QEMU sends key positions.
 - A VM has no Wi-Fi, Bluetooth or real card.
 
 ## Open points
 
-- What only a build sees, as a time zone that does not exist, is caught first by
-  `test:host`, after the merge; a level that builds every host on a pull request is not
-  decided.
+- What only a build sees, as a time zone that does not exist, is caught by `test:host`,
+  after the merge; a level that builds each host before it is not decided.

@@ -40,8 +40,7 @@ against ADR 0029, which keeps a machine not enrolled free of failed units.
   the machine reads its secrets again with no step of the owner.
 - Any other error of decryption fails explicitly. A service that needs a secret that is
   missing does not start.
-- Details: the design that answers the review, and `claude_docs/code/modules/secrets.md`,
-  once written.
+- Details: `claude_docs/code/modules/secrets.md`.
 
 ## Rejected
 

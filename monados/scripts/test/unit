@@ -56,8 +56,9 @@ Run the unit tests: what the types and the assertions accept and refuse, what
 the slices derive from the data of a host, when the history of a benchmark
 gets a new entry, which kills in its kernel log fail the memory benchmark, what
 the installer asks and does, that each cut of the signing of the boot leaves a
-signed set that starts, and what a machine does with another key of its secrets,
-a damaged one or none. No machine is built.
+signed set that starts, what a machine does with another key of its secrets, a
+damaged one or none, and that the key of the owner is made, encrypts the secrets
+for their readers and is recovered. No machine is built.
 
 The tests of the slices and of the installer are read as CI reads them: only
 the files that Git tracks. Run git add on a new file first.
@@ -147,6 +148,10 @@ main() {
   "${python}/bin/python3" -I -B -m unittest discover \
     --start-directory "${module_dir}/modules/memory/benchmark" \
     || die 1 'the tests of the memory benchmark failed'
+
+  "${python}/bin/python3" -I -B -m unittest discover \
+    --start-directory "${module_dir}/scripts/secrets" \
+    || die 1 'the tests of secrets:owner and secrets:sync failed'
 
   "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
     --print-build-logs "${flake}#installer" \

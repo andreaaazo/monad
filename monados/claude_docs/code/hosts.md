@@ -77,6 +77,8 @@ hardware in `facter.json`, its public key in `key.pub`. No logic and no comments
 ## key.pub
 
 - Its private half stays in `/persist/keys/age.txt`; `../REUSE.toml` licenses it.
+- `secrets:check` refuses a host without it: commit its files after the install, not
+  after `prepare`.
 
 ## vader
 
@@ -94,6 +96,4 @@ hardware in `facter.json`, its public key in `key.pub`. No logic and no comments
 
 ## Open points
 
-- nixos-facter has not run through the filter on a real machine: the filter was tried on
-  reports already written (`claude_docs/code/contracts.md`), and the installer runs it
-  in `test:iso` in a VM only.
+- nixos-facter has not run through the filter on a real machine, only in `test:iso`.

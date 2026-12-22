@@ -72,8 +72,9 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   renames rules in a patch release.
 - The preview is off for the format, whose style can change at every patch and would stop
   the updates of Renovate.
-- In monados no docstring is asked for (`D1`, principle 7), a benchmark is not a package
-  (`INP001`), and the tests of the history use `unittest` (`PT009`).
+- monados asks for no docstring (`D1`, principle 7), benchmarks and tests are no package
+  (`INP001`), tests use `unittest` (`PT009`), those of scripts start programs (`S404`,
+  `S603`, `S606`).
 - The paths of `per-file-ignores` start from the current directory, so the scripts move to
   the root of the repo first.
 

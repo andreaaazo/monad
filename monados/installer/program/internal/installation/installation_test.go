@@ -380,9 +380,14 @@ func TestInstallWritesTheKeyOfTheMachine(t *testing.T) {
 	if content := read(t, public); content != "age1pq1trial\n" {
 		t.Errorf("key.pub is %q", content)
 	}
-	told := "with the public key of the machine in\nkey.pub"
-	if said := strings.Join(human.said, "\n"); !strings.Contains(said, told) {
-		t.Errorf("%q is not in %q", told, said)
+	said := strings.Join(human.said, "\n")
+	for _, told := range []string{
+		"with the public key of the machine in\nkey.pub",
+		"\ntask secrets:sync -- COPY, with a copy of the key of the owner.\n",
+	} {
+		if !strings.Contains(said, told) {
+			t.Errorf("%q is not in %q", told, said)
+		}
 	}
 }
 
