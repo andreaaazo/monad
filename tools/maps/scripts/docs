@@ -100,7 +100,10 @@ job that proposes it, and not in the job; and no cache in a job that writes or h
 key: an environment, a permission write, or a secret in the job or in the env of its
 workflow; and the workflow labels.yml, whole, which labels each merged pull request
 with its type after each push to main, with the GITHUB_TOKEN and pull-requests write
-alone, one run at a time. Install gomplate with bootstrap first.
+alone, one run at a time; and the start of the workflow renovate.yml: after each push to
+main, on its schedule and by hand, one run at a time with none dropped, its job skipped
+for a push that monad-deps did not make, and for nothing else, with no red hidden.
+Install gomplate with bootstrap first.
 
 The types come from PROGRAM, run as PROGRAM --print-config DIRECTORY on the root of
 the repository: tools/commits/scripts/lint.

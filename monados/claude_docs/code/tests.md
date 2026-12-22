@@ -72,14 +72,14 @@ runs.
     on, no TCP port beyond the loopback;
   - the person: the login, the layout of the keyboard, Hyprland, PipeWire with a sound
     card, no failed unit;
-  - the driver of AMD cards holds `abmlevel` at 0 (ADR 0016), checked here, in the test of
-    each host as built, with no new job of CI (the user decided);
+  - the driver of AMD cards holds `abmlevel` at 0 (ADR 0016), checked here, with no
+    new job of CI (the user decided);
   - after a reboot: `/` and the home empty again, the persistent files kept, the same
     `machine-id`.
 - It assumes a workstation: another role fails the steps of the person and of the
   driver. It names every check that failed, since a start takes minutes.
 - It types with the US layout, as QEMU sends key positions.
-- A VM has no Wi-Fi, Bluetooth or real card.
+- A VM has no Wi-Fi, Bluetooth or real card, and is Q35, whose disks QEMU cannot unplug.
 
 ## Open points
 

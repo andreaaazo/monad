@@ -68,7 +68,7 @@ How a red workflow reaches the owner. A part of `claude_docs/topics/ci.md`.
   red; with `max`, up to 100 wait in line (`actions-group-concurrency.md` of
   `github/docs`). A group that named `github.run_id` would serialize nothing.
 - The other workflows run one at a time already, by the group of the whole workflow;
-  Labels with `queue: max`, so that no run of a burst of merges is dropped
+  Labels and Renovate with `queue: max`, so that no run of a burst of merges is dropped
   (`claude_docs/topics/ci.md`, "Labels").
 - The gate of each workflow needs every job of it but `alert`, which needs the gate; a
   workflow without a gate has its `alert` need every other job. `tools/maps` checks both.

@@ -11,11 +11,14 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
 
 ## How it runs
 
-- `renovate.yml` runs at minute 41 of every hour, Europe/Zurich, and by hand, only on
-  `main` of `andreaaazo/monad`. The schedule of GitHub starts late or
-  drops runs: from 12 to 15 December 2026 a cron of twice a day started 4 runs of 9, 3 to 9
-  hours late. So a run that GitHub drops costs an hour, not half a day. The concurrency
-  group `monad-deps` keeps one run at a time.
+- `renovate.yml` runs only on `main` of `andreaaazo/monad`: at minute 41 of every hour,
+  Europe/Zurich, which GitHub starts late or drops ("Open points"), by hand, and after each
+  merge of its own (the user decided, ADR 0053).
+- On a push to `main` the `if` of its job skips one that `monad-deps[bot]` did not send, by
+  `github.event.sender`: zizmor refuses `github.actor` (`bot-conditions`).
+- The group `monad-deps` keeps one run at a time, with `queue: max`, or a run to skip would
+  replace one that waits. `tools/maps` holds the triggers, the group, that `if`, and that
+  nothing else skips the job or hides its red.
 - Rejected: the hosted app of Mend, which runs only "a limited set of approved
   `postUpgradeTasks` commands", so `mise lock --bump` would likely fail, and gives a third
   party write access to the repo.
@@ -23,16 +26,15 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
   (`claude_docs/topics/ci/github.md`). The variable `RENOVATE_LIVE` turns the dry run off;
   it is `true` in `../.github/settings.json`.
 - The engine is the image `renovate/renovate` of Docker Hub, pinned by tag and digest.
-  Renovate updates it as any image, with the release age of 7 days: its Docker
+  Renovate updates it as any image, after 7 days: its Docker
   datasource dates a release only on Docker Hub, from `tag_last_pushed`
   (`lib/modules/datasource/docker/index.ts` at 44.257.9), and with the default
-  `minimumReleaseAgeBehaviour`, `timestamp-required`, an update without a date never
-  ripens. So the image of `ghcr.io`, the default of the action, stayed on 44.257.9 from
-  22 November to 16 December, while 45.38.0 was out. Runners of GitHub are not subject to
+  `minimumReleaseAgeBehaviour`, `timestamp-required`, an update without a date, as on
+  `ghcr.io`, the default of the action, never ripens. Runners of GitHub are not subject to
   the pull limits of Docker Hub (`data/reusables/actions/jobs/dockerhub-ratelimit-ghr.md`
   of `github/docs`). Rejected: `minimumReleaseAgeBehaviour: timestamp-optional`, which
-  lifts the release age on the dependency that holds `workflows: write`; the
-  `renovate-version` input alone, which still pulls from `ghcr.io`, with no digest.
+  lifts the release age on the dependency that holds `workflows: write`; the input
+  `renovate-version` alone, from `ghcr.io` with no digest.
 
 ## What it proposes
 
@@ -41,30 +43,29 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
   `../scripts/ci/install-mise`, the version of Biome in the `$schema` of its
   configuration, and the commit of the fork of statix in `../tools/checks/mise.toml`,
   which the manager `mise` leaves alone.
-- It waits 7 days before it takes a new version of a tool or of an action. The lock file
+- It waits 7 days before a new version of a tool or an action. The lock file
   maintenance of the flakes waits for nothing and runs at every run: `nixos-unstable` is
   already tested. The `mise.lock` files need none: every tool update relocks them.
-- `prHourlyLimit` is 0: its default, 2 pull requests an hour, counts
-  the lock file maintenance too, and on 15 December it held `flake.lock` back by 2766
-  commits of nixpkgs. `prConcurrentLimit`, 10 by default, stays as the brake; the groups
-  keep the branches to four or five.
+- `prHourlyLimit` is 0: its default, 2 an hour, counts the lock file maintenance too, and
+  held `flake.lock` back. `prConcurrentLimit`, 10 by default, stays as the brake; the
+  groups keep the branches to four or five.
 - Three groups: every tool in one pull request, majors included; the actions apart, since
   they change CI itself; `renovate.yml` apart, since CI lints that file on the pull request
-  but Renovate runs from it only once it is on `main`, so one that breaks is reverted.
+  but Renovate runs from it only on `main`, at once, so one that breaks is reverted.
 - It leaves the `go` line of a `go.mod` alone, its default: Go is
-  pinned once, by mise, and the `go` line says the language, `go 1.27`. A rule that bumped
-  it broke the group of 15 December: the `go.mod` asked 1.27.5 while mise pinned 1.27.4.
-  Rejected: grouping the `go` of mise and of gomod, two places for one version again.
-- Its commits are `chore(deps): …`, which the commit lint accepts, and carry the label
-  `dependencies`, by which the notes of a release group them
-  (`claude_docs/topics/release.md`).
+  pinned once, by mise, and the `go` line says the language, `go 1.27`; bumped, it can ask
+  a newer Go than mise pins.
+  Rejected: one group for both, two places for one version.
+- Its commits are `chore(deps): …`, with the label `dependencies`, by which the notes of a
+  release group them (`claude_docs/topics/release.md`).
 
 ## How it merges
 
 - Each pull request merges by itself once CI passes, by the auto-merge of GitHub, as
   `monad-deps`, which the ruleset `main-branch-review` exempts from the review of the
   owner; the ruleset `main-branch` requires the checks, so Renovate skips its own
-  (`ignoreTests`). A pull request that falls behind `main` is rebased at the next run.
+  (`ignoreTests`). Each merge puts the others behind `main`, and the run it starts rebases
+  them; after any other merge they wait for the next.
 - After a tool update it relocks the root and every module with `mise lock --bump`
   (`postUpgradeTasks`, allowed by `RENOVATE_ALLOWED_COMMANDS` in the workflow), with the
   `uv` that mise needs for the PyPI tools. `../tools/maps/templates/relock.tmpl` fails on
@@ -77,13 +78,14 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
 
 ## Open points
 
-- The hourly cron reached `main` on 2026-12-17 at 01:07 UTC; by 2026-12-18 at 05:51 UTC
-  GitHub had started 5 runs in 29 hours, 3.9 to 7.6 hours apart (`gh run list`,
-  2026-12-18). The choice named this condition, gaps over 3 hours, as the one to weigh
-  again, and named its next step: Renovate on the homelab, on a systemd timer. Not
-  proposed yet.
+- Not yet seen: the `sender` of an auto-merge. Were it `ghost`, as GitHub allows,
+  `gh run list --workflow renovate.yml --event push` would show every run `skipped`.
+- From 17 to 22 December 2026 GitHub started the hourly cron 2.3 to 9.9 hours apart, 5.4
+  on average. Over 3 hours, the next step is Renovate on the homelab, on a systemd timer:
+  no such machine yet.
+- When a PyPI tool moves, `renovate/artifacts` is red: Renovate's own `mise lock` runs
+  before `postUpgradeTasks` installs `uv` and relocks. No ruleset requires it (#167).
 - Renovate 45 is not yet proposed: on 2026-12-18 the Dependency Dashboard (issue #5)
   lists `renovate/renovate` 44.257.9 to 45.41.3 under "Pending Status Checks", with no
-  branch. The releases 45.15.x of 4 December are older than 7 days on GitHub; whether
-  Docker Hub dates their tags later, as a tag pushed again looks new, the risk this choice
-  accepted, is not verified.
+  branch, though 45.15.x, of 4 December, was older than 7 days on GitHub. Whether Docker
+  Hub dates a tag pushed again as new: not verified.
