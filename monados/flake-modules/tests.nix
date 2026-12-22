@@ -17,6 +17,11 @@
   };
 
   perSystem = { pkgs, ... }: {
-    packages.test-seal = import ../modules/boot/seal-test.nix { inherit lib pkgs; };
+    packages = {
+      test-seal = import ../modules/boot/seal-test.nix { inherit lib pkgs; };
+      test-secrets-key = import ../modules/secrets/check-test.nix {
+        inherit lib pkgs;
+      };
+    };
   };
 }

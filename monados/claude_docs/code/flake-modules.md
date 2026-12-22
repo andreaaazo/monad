@@ -20,7 +20,7 @@ of the flake, and hold no logic.
 | `docs.nix` | `packages.<system>.docs` |
 | `benchmarks.nix` | `packages.<system>.benchmark-<name>`, one for each benchmark of a slice |
 | `vm-tests.nix` | `packages.<system>.test-slice` and `test-host` |
-| `tests.nix` | `lib.tests`, the unit tests |
+| `tests.nix` | `lib.tests`, `test-seal`, `test-secrets-key`, the unit tests |
 
 ## One list of modules
 

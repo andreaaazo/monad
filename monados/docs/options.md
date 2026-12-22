@@ -1482,7 +1482,7 @@ null or absolute path
 
 
 
-The values this machine decrypts, by name\. One is declared only when its file lists the key at ` recipient `; when that key exists and the file does not list it, the evaluation warns\.
+The values this machine decrypts, by name\. One is declared only when its file lists the key at ` recipient `; when that key exists and the file does not list it, the evaluation warns\. With one declared, the machine compares its own key with ` recipient ` at each start and before each switch: another key skips the values and warns, until a release declares it; a missing or damaged key fails their unit and refuses the switch\.
 
 
 

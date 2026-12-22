@@ -37,9 +37,9 @@ runs.
 
 ## Unit tests
 
-- `scripts/test/unit` runs the Python tests of the benchmarks, the Go tests by building the
-  package `installer`, the cuts of the boot's seal by building `test-seal`, and nix-unit on
-  `lib.tests` of the flake.
+- `scripts/test/unit` runs the Python tests of the benchmarks, builds the packages
+  `installer`, with its Go tests, `test-seal` and `test-secrets-key`, two scripts run on
+  every case, and runs nix-unit on `lib.tests`.
 - A test of power reads TLP's pinned source while Nix evaluates, the only use of that
   pattern (the user decided, ADR 0017).
 - A refusal is tested by its message; a new test is seen once to fail without its rule.

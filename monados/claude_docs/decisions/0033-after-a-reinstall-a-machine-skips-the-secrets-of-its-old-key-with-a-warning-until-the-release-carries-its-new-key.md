@@ -59,11 +59,14 @@ against ADR 0029, which keeps a machine not enrolled free of failed units.
 
 - `test:slice`: a matching, a different, a missing and a damaged key, and a consumer
   that stays inactive; unit tests of the condition and of `system.preSwitchChecks`.
+- Written in `modules/secrets/vm-test/`, which CI runs after the merge, and, before it, in
+  `modules/secrets/check-test.nix` and `tests.nix`.
 
 ## Critique
 
-- PENDING: `claude_docs/reports/designs/2026-12-20-secrets-with-sops-nix-4.md` designs
-  it; it answers a fourth review, so by ADR 0034 no critic reads it before `/implementa`.
+- `claude_docs/reports/reviews/2026-12-22-changes-2.md`, on its code: for a lost key the
+  message sent the owner to a reinstall, which erases the disks, where a new key made in
+  place is enough.
 
 ## Consequences
 
