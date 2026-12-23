@@ -9,8 +9,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Budget: 2300 words (the user decided, 2026-12-19)
 
 The ISO that installs every host without a network (`installer/iso/`), the Go program it
-runs (`installer/program/`), and the test that installs from it (`installer/vm-test/`).
-It erases disks, so it is a critical part (`claude_docs/overview.md`).
+runs (`installer/program/`), the test that installs from it (`installer/vm-test/`), and the
+steps (`installer/README.md`). It erases disks: a critical part
+(`claude_docs/overview.md`).
 
 ## Files of the ISO
 
@@ -93,8 +94,8 @@ It erases disks, so it is a critical part (`claude_docs/overview.md`).
   decided). It builds the system and the script of disko before it formats, then runs
   `nixos-install --system`.
 - Rejected: `disko-install`, which fills the RAM first; `nixos-anywhere`, which needs a
-  second PC; Bash; Python (the user decided).
-- Rejected too: a library of menus; `nixos-install --flake`, which builds after the format.
+  second PC; a library of menus; `nixos-install --flake`, which builds after the format;
+  Bash; Python (the user decided).
 
 | Path | What it holds |
 | --- | --- |
@@ -152,8 +153,8 @@ What it does, in order (`internal/installation/installation.go`):
   script of disko first closes what was left open.
 - The log is `/var/log/installer.log` on the ISO, readable by `root` only; it holds
   neither the password nor what the script of disko prints, the recovery keys.
-- A finished installation copies it to `/persist/installer.log`, at 0o600, owned by
-  `root` (the user decided, ADR 0011).
+- A finished installation copies it to `/persist/installer.log`, 0o600, of `root` (the user
+  decided, ADR 0011).
 - It lies in no folder of its own: impermanence copies the mode of a folder and its parents
   onto the root (trial; ADRs 0009 and 0011).
 
@@ -181,7 +182,8 @@ How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052
 - The steps restore the factory keys only when a former monadOS no longer starts: they
   drop later updates of db and dbx (the user decided).
 - A certificate Go cannot read is not ours: the ASUS's has a negative serial (trial).
-- The repair and the way back are steps of the release (`scripts/release/publish`).
+- The repair and the way back are in `installer/README.md`; unit tests hold their
+  commands but `loadkeys` (ADR 0067).
 
 How it treats `host.nix`:
 

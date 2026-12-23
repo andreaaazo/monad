@@ -1,0 +1,69 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# Installer
+
+Installs any host of monados, new or not, without a network. These steps are for the ISO of
+the same version: read them on the branch
+[`stable`](https://github.com/andreaaazo/monad/blob/stable/monados/installer/README.md), or on
+the tag of a release. A [release](https://github.com/andreaaazo/monad/releases) without
+this page holds its ISO, and its own steps in its notes.
+
+## Install
+
+1. Build the ISO, on a PC with Linux on x86_64 and [Nix](https://nixos.org/download). It
+   takes long, and leaves the ISO in `result/iso/`. For a release, put its tag in place of
+   `stable`:
+
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' build \
+     'github:andreaaazo/monad/stable?dir=monados#iso'
+   ```
+
+2. Write it on a USB stick larger than the ISO, which is erased:
+   `sudo dd if=result/iso/<file>.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=fsync`.
+   Keep the stick: the repairs below start from it.
+3. To have Secure Boot on, before you start from the stick:
+   - if Windows is on the PC, keep its BitLocker recovery key at hand: Windows may
+     ask for it once a key of the firmware changes;
+   - in the settings of the firmware, delete the Platform Key (PK) alone, or choose
+     "Setup Mode". Never clear all the keys: Windows and the cards need them.
+
+   Otherwise turn Secure Boot off there: with it on, the firmware refuses the stick.
+4. Start the machine from the stick, and run `installer install <name of the host>`.
+   It adds the keys of the machine to those of the firmware. When the firmware takes
+   none, it says so before it erases a disk, and asks whether to leave Secure Boot off.
+5. Restart, and run `sudo sbctl status`: it says whether Secure Boot is on. If it is not,
+   turn it on in the settings of the firmware.
+
+## A Machine with Secure Boot On Does Not Start
+
+Turn Secure Boot off in the settings of the firmware, with no change to its keys. If
+monadOS then starts, the firmware may lack the keys of the machine: see below. Otherwise
+start from the stick, which types as a US keyboard (`loadkeys it`, for example, changes
+it), and open the disk:
+`cryptsetup open /dev/disk/by-partlabel/disk-main-system system`, then
+`mount --mkdir --options subvol=@persist /dev/mapper/system /mnt`. Then turn Secure Boot
+on again.
+
+## The Firmware Lacks the Keys of the Machine
+
+The installer could not add them, or an update of the firmware put its own back. Do step 3
+of "Install" again, start from the stick, run `installer enroll <name of the host>`, which
+asks for the passphrase of the disk and erases nothing, and restart.
+
+## Take the Keys of monadOS Out of the Firmware
+
+Have the BitLocker recovery key at hand. monadOS then starts with Secure Boot off only.
+
+1. On monadOS, run
+   `sudo sbctl reset --partial db --cert-files /persist/keys/sbctl/keys/db/db.pem`, then
+   `sudo sbctl reset --partial KEK --cert-files /persist/keys/sbctl/keys/KEK/KEK.pem`.
+   The keys of the maker and of Microsoft stay, and so does the KEK 2023 of Microsoft
+   that the installer added where it was missing.
+2. Run `cmp --ignore-initial=4 /sys/firmware/efi/efivars/db{,Default}-*`. If it prints
+   nothing, restore the factory keys in the settings of the firmware: the PK of the maker
+   comes back. Otherwise leave them: Windows may need a key that they lack.

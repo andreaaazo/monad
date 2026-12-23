@@ -138,9 +138,8 @@ Three speeds, so each new test has its place (the user decided):
   stopped after the release.
 - It stops without `GH_TOKEN`, which only the workflow has (the user decided): `gh` would
   otherwise use the login saved on the PC, and publish an ISO that nobody has installed.
-- GitHub writes what changed since the last release (`--generate-notes`), below our text
-  on the ISO and Secure Boot, which gives `gh attestation verify` with the flags that
-  `release:publish` passes, from one list for both.
+- GitHub writes what changed since the last release (`--generate-notes`), below our link
+  to `installer/README.md` at the tag (ADR 0067). No test holds that link.
 - `../.github/release.yml` leaves out the pull requests of `monad-bench[bot]` and groups
   the others by type: one category for each type of commitlint (the user decided, one for
   each type), then `dependencies`, chores without that label, and "Other changes".
@@ -218,17 +217,18 @@ Three speeds, so each new test has its place (the user decided):
 - A key of `monad-release` renewed, or a permission taken away from its installation,
   changes no file, so monadOS Release Token does not run: the next release shows it, or
   "Re-run all jobs" on its last run, within 30 days.
-- Not tried: the move of `stable` to a commit whose workflows `main` has changed since;
-  that an App follows the rule of the OAuth scope `workflow` is inferred. If GitHub
-  refuses, the release stops before `stable`.
+- GitHub refuses a release on a commit whose workflows `main` has changed since, without
+  Workflows write (`rest/releases`); one passed on 2026-12-21, its file the same on `stable`
+  (inferred why). If GitHub refuses, a newer green commit goes.
 - Then `monad-release` still gets no Workflows write, and a design by `/progetta` at the
   full level comes first (the user decided).
 - Its candidates, not weighed: a rule "Require deployments to succeed" on `stable`; a
   GitHub App that only writes checks, as the source of `monadOS Gate`; a check on each
   machine, before `nh os switch`, that `stable` is an attested release.
-- With kitty and its font the ISO passes 2 GiB by about 97 MiB (measured apart, ADR
+- With kitty the ISO passes 2 GiB by about 97 MiB (measured apart, ADR
   0064), so `release:build` stops and `stable` stays. The user accepted it (2026-12-23):
-  the ISO will leave GitHub for a website of theirs, not yet designed.
+  the ISO leaves the release (ADR 0066, not yet built).
+- The link of `installer/README.md` to `stable` is dead until a release holds that page.
 - `monad-release`, its environment and the rulesets of `stable` were made by hand on
   GitHub; `../.github/settings.json` records them. Settings checks them every day, but
   for the bypass lists, which only the owner's `task settings:check` sees.

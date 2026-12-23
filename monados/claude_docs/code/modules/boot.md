@@ -72,7 +72,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The keys, under `monad.boot.keys`, root only: sbctl's, and GnuPG's RSA 4096 without a
   passphrase, since GRUB reads no ed25519. The installer makes and enrolls them;
   the seal stops GnuPG when it ends. `/etc/sbctl/sbctl.conf` gives them to the person's
-  `sbctl`, for the steps of the release.
+  `sbctl`, for `installer/README.md`.
 - The slice refuses `boot.initrd.secrets`: a slot starts bootspec's initrd alone.
 
 ## Why GRUB

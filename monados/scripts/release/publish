@@ -38,6 +38,7 @@ readonly PROGRAM_NAME=${0##*/}
 readonly CHANNEL=stable
 readonly BUILDER=.github/workflows/monados.yml
 readonly BUILT_ON=refs/heads/main
+readonly STEPS=monados/installer/README.md
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
@@ -63,9 +64,10 @@ Publish the files that release/build wrote in FOLDER as a release of GitHub, on
 the commit checked out here, and print its address. First it checks the
 attestation of the ISO: that ${BUILDER} built it from this commit, on
 ${BUILT_ON}. GitHub signs the release by itself when the repository has
-immutable releases, and lists what changed since the last one. A commit that is
-already published is left as it is, once gh release verify-asset shows that its
-release holds this ISO.
+immutable releases, and lists in its notes what changed since the last one,
+below a link to the steps of the installation. A commit that is already
+published is left as it is, once gh release verify-asset shows that its release
+holds this ISO.
 
 Then move the branch ${CHANNEL} to that commit: the machines update from it. It only
 goes forward, so an older commit is refused.
@@ -83,64 +85,6 @@ the ISO has no attestation of ${BUILDER} for it, the tag has no release, or gh
 release verify-asset does not find this ISO in the release already published
 (both also when GitHub does not answer them), 69 when GitHub does not move
 ${CHANNEL}, and 78 when GH_TOKEN is missing.
-EOF
-}
-
-notes() {
-  local -r tag=${1}
-  local -r repository=${2}
-  local -r mebibytes=${3}
-  shift 3
-  local verify_arguments
-  verify_arguments=$(printf ' %q' "$@")
-  readonly verify_arguments
-
-  cat <<EOF
-Installs any host of monados, new or not, without a network.
-
-1. Check the file: \`sha256sum --check SHA256SUMS\` says that it is whole,
-   \`gh release verify-asset ${tag} ${tag}.iso --repo ${repository}\` that it is
-   the one of this release, signed by GitHub, and
-   \`gh attestation verify ${tag}.iso${verify_arguments}\`
-   that monadOS built it from the commit of this release.
-2. Write it on a USB stick of ${mebibytes} MiB or more, which is erased:
-   \`sudo dd if=${tag}.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=fsync\`.
-3. To have Secure Boot on, before you start from the stick:
-   - if Windows is on the PC, keep its BitLocker recovery key at hand: Windows may
-     ask for it once a key of the firmware changes;
-   - in the settings of the firmware, delete the Platform Key (PK) alone, or choose
-     "Setup Mode". Never clear all the keys: Windows and the cards need them.
-   Otherwise turn Secure Boot off there: with it on, the firmware refuses the stick.
-4. Start the machine from the stick, and run \`installer install <name of the host>\`.
-   It adds the keys of the machine to those of the firmware. When the firmware takes
-   none, it says so before it erases a disk, and asks whether to leave Secure Boot off.
-5. Restart, and run \`sudo sbctl status\`: it says whether Secure Boot is on. If it is not,
-   turn it on in the settings of the firmware.
-
-**A machine with Secure Boot on does not start.** Turn Secure Boot off in the settings
-of the firmware, with no change to its keys. If monadOS then starts, the firmware may lack
-the keys of the machine: see below. Otherwise start from the stick, which types as a US
-keyboard (\`loadkeys it\`, for example, changes it), and open the disk:
-\`cryptsetup open /dev/disk/by-partlabel/disk-main-system system\`, then
-\`mount --mkdir --options subvol=@persist /dev/mapper/system /mnt\`. Then turn Secure Boot
-on again.
-
-**The firmware lacks the keys of the machine**, since the installer could not add them, or
-an update of the firmware put its own back. Do step 3 again, start from the stick, run
-\`installer enroll <name of the host>\`, which asks for the passphrase of the disk and
-erases nothing, and restart.
-
-**Take the keys of monadOS out of the firmware**, with the BitLocker recovery key at
-hand. monadOS then starts with Secure Boot off only.
-
-1. On monadOS, run
-   \`sudo sbctl reset --partial db --cert-files /persist/keys/sbctl/keys/db/db.pem\`, then
-   \`sudo sbctl reset --partial KEK --cert-files /persist/keys/sbctl/keys/KEK/KEK.pem\`.
-   The keys of the maker and of Microsoft stay, and so does the KEK 2023 of Microsoft
-   that the installer added where it was missing.
-2. Run \`cmp --ignore-initial=4 /sys/firmware/efi/efivars/db{,Default}-*\`. If it prints
-   nothing, restore the factory keys in the settings of the firmware: the PK of the maker
-   comes back. Otherwise leave them: Windows may need a key that they lack.
 EOF
 }
 
@@ -270,12 +214,6 @@ main() {
   "${gh}/bin/gh" attestation verify "${release_dir}/${file}" "${attestation_flags[@]}" \
     || die "${EX_DATAERR}" "${file} has no attestation that ${BUILDER} built it from ${commit} on ${BUILT_ON}"
 
-  local size
-  size=$(stat --format=%s -- "${release_dir}/${file}")
-  readonly size
-  local -r mebibyte=$((1024 * 1024))
-  local -r mebibytes=$(((size + mebibyte - 1) / mebibyte))
-
   local published
   published=$("${gh}/bin/gh" api --jq ".[].ref | select(. == \"refs/tags/${tag}\")" \
     "repos/${repository}/git/matching-refs/tags/${tag}")
@@ -284,10 +222,9 @@ main() {
   if [[ -n ${published} ]]; then
     printf '%s exists already: the release is not made again.\n' "${tag}"
   else
-    notes "${tag}" "${repository}" "${mebibytes}" "${attestation_flags[@]}" \
-      | "${gh}/bin/gh" release create --target "${commit}" --title "${tag}" \
-        --notes-file - --generate-notes \
-        -- "${tag}" "${release_dir}/${file}" "${release_dir}/SHA256SUMS"
+    "${gh}/bin/gh" release create --target "${commit}" --title "${tag}" --generate-notes \
+      --notes "To install a machine with this version: <https://github.com/${repository}/blob/${tag}/${STEPS}>." \
+      -- "${tag}" "${release_dir}/${file}" "${release_dir}/SHA256SUMS"
   fi
 
   local immutable

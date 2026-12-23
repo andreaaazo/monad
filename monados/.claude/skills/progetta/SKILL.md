@@ -139,6 +139,8 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
   the report.
 - Weigh the options on the design characteristics, with weights you state once at the
   top of the report. Choose one for each choice.
+- For each check the design removes, list each fact it proved, and for each the code that
+  proves it now, read for what it lets through.
 - Then argue against it: write the strongest case for the runner-up, and what would
   prove your choice wrong. Keep the choice only if it holds, and say why.
 - Write a pre-mortem: it is six months later, and this design stopped a deployment or had
@@ -155,6 +157,8 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
   published version, a store rollout), what runs while old and new coexist, the
   read-only commands that show it works, each verified on its source, and the signal
   that sends the owner back to the previous release, or what stands for a rollback.
+- Read each page, step and link the change adds as a person will on the day of its merge:
+  with `main` new and the last release still old.
 - Classify each choice as a two-way or a one-way door, with its blast radius. A one-way
   door gets its migration plan, its backup and its test before the release, and goes to
   "To decide". Then set the level again from these doors: the higher of it and the one
