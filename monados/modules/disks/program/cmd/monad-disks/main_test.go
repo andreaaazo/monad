@@ -32,7 +32,7 @@ const declared = `{"systemSize": 512,
 		"fast": {"array": "md_fast", "members": [
 			{"name": "integrity-fast-0", "disk": "/disk/a", "partition": "/disk/a-part3"},
 			{"name": "integrity-fast-1", "disk": "/disk/b", "partition": "/disk/b-part4"}]},
-		"large": {"members": [
+		"large": {"metadata": "raid1", "members": [
 			{"name": "large-1", "disk": "/disk/b", "partition": "/disk/b-part3"},
 			{"name": "large-2", "disk": "/disk/c", "partition": "/disk/c-part3"}]},
 		"system": {"array": "md_system", "members": [
@@ -110,6 +110,22 @@ system: not whole
   /disk/d: integrity-system-3 is not in its array
 `,
 		},
+		"a btrfs whose join was cut before its end": {
+			files: map[string]string{
+				btrfs + "allocation/metadata/raid1c3": folder,
+				btrfs + "allocation/metadata/single":  folder,
+				layout: strings.Replace(
+					declared, "raid1", "raid1c3", 1,
+				),
+			},
+			want: `fast: whole
+large: not whole
+  its metadata has one copy of what a missing disk did not get
+  its metadata is raid1, not raid1c3: run monad-disks join on the last disk of the set
+  its system is raid1, not raid1c3: run monad-disks join on the last disk of the set
+system: whole
+`,
+		},
 		"a spare that takes the place of a faulty disk": {
 			files: map[string]string{
 				system + "degraded":       "1",
@@ -184,7 +200,13 @@ func TestStatusNamesTheDiskOfEachError(t *testing.T) {
 	files := server(t, map[string]string{btrfs + "devinfo/2/error_stats": "invalid"}, "disk/c")
 	answers(t, "status", files, 1, "fast: whole\nlarge: not whole\n  /disk/c: the disk is "+
 		"missing\nsystem: not whole\n  /disk/c: the disk is missing\n")
-	answers(t, "status", server(t, map[string]string{system + "sync_action": "check"}), 0,
+	answers(t, "status", server(t, map[string]string{
+		system + "sync_action": "check", btrfs + "allocation/metadata/raid1c3": folder,
+	}), 0,
+		"fast: whole\nlarge: whole\nsystem: whole\n")
+	answers(t, "status", server(t, map[string]string{
+		layout: strings.Replace(declared, "raid1", "raid1c3", 1),
+	}, btrfs+"allocation/metadata/raid1", btrfs+"allocation/system/raid1"), 0,
 		"fast: whole\nlarge: whole\nsystem: whole\n")
 	if name := sets.NameDevice(t.TempDir(), "7"); name != "device 7" {
 		t.Errorf("NameDevice() = %s, want device 7 where there is no btrfs", name)
@@ -217,13 +239,7 @@ func TestRunRefusesWhatItCannotAnswer(t *testing.T) {
 func answers(t *testing.T, arguments string, files fs.FS, code int, want string) {
 	t.Helper()
 
-	namer := func(mount, device string) string {
-		return map[string]string{
-			"/persist/large 1": "large-1", "/persist/large 2": "dm-7",
-			"/persist/large 3": "device 3",
-		}[mount+" "+device]
-	}
-	host := &sets.Host{Files: files, Namer: namer, Claim: nil, Run: nil}
+	host := &sets.Host{Files: files, Namer: named, Ask: nil, Claim: nil, Run: nil}
 	found, status := run(t.Context(), strings.Fields(arguments), host, 1000)
 	if status != code || found != want {
 		t.Errorf("run(%s) = %d, %q, want %d, %q", arguments, status, found, code, want)
@@ -234,6 +250,12 @@ func mounted(points ...any) string {
 	const line = "30 21 0:28 /@data %s rw - btrfs /dev/mapper/data rw,ssd\n"
 
 	return fmt.Sprintf(strings.Repeat(line, len(points)), points...)
+}
+
+func named(mount, device string) string {
+	return map[string]string{
+		"/persist/large 1": "large-1", "/persist/large 2": "dm-7", "/persist/large 3": "device 3",
+	}[mount+" "+device]
 }
 
 func place(t *testing.T, name, content string) {
@@ -268,6 +290,9 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		"proc/self/mountinfo":                 mounted("/", "/persist/fast", "/persist/large"),
 		btrfs + "allocation/global_size":      "1",
 		btrfs + "allocation/data/raid1/total": "1",
+		btrfs + "allocation/metadata/raid1":   folder,
+		btrfs + "allocation/system/raid1":     folder,
+		btrfs + "exclusive_operation":         "none",
 	}
 	for device, held := range []string{
 		"integrity-system-0 sda2", "integrity-system-1 sdb2", "integrity-system-2 sdc2",

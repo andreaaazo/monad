@@ -274,6 +274,10 @@ let
 
   leg = disk: "${disk.set}-${disk.n}";
 
+  onBtrfs = disk: disk.set == "large" || (disk.set == "fast" && !md);
+
+  metadata = set: if lib.length (inSet set) > 2 then "raid1c3" else "raid1";
+
   unlock =
     disk:
     let
@@ -324,7 +328,7 @@ let
     disk:
     if disk.set == "none" then
       null
-    else if disk.set == "fast" && md then
+    else if !onBtrfs disk then
       member "fast" disk
     else
       let
@@ -341,7 +345,7 @@ let
                 "-d"
                 "raid1"
                 "-m"
-                (if lib.length legs > 2 then "raid1c3" else "raid1")
+                (metadata disk.set)
               ]
               ++ map (other: "/dev/mapper/${leg other}") (lib.tail legs)
             )
@@ -371,6 +375,30 @@ let
           (lib.sort (a: b: numbers.${a} < numbers.${b}) (lib.attrNames (formatted disk)))
     );
 
+  unlocked = disk: "--key-file ${keys.${disk.set}} ${partition "data" disk}";
+
+  encryption =
+    disk:
+    let
+      inherit ((formatted disk).data) content;
+      inherit (content) settings;
+    in
+    [
+      "cryptsetup luksFormat --batch-mode ${toString content.extraFormatArgs} ${unlocked disk}"
+      (toString (
+        [ "cryptsetup open --persistent" ]
+        ++ lib.optional (settings.allowDiscards or false) "--allow-discards"
+        ++ lib.optionals (settings.bypassWorkqueues or false) [
+          "--perf-no_read_workqueue"
+          "--perf-no_write_workqueue"
+        ]
+        ++ [
+          (unlocked disk)
+          content.name
+        ]
+      ))
+    ];
+
   steps =
     disk:
     [
@@ -380,7 +408,8 @@ let
     ++ lib.concatMap (set: [
       "integritysetup ${formatting (partition (part set disk) disk)}"
       "integritysetup ${opening set disk}"
-    ]) (lib.filter (set: lib.elem disk members.${set}) (lib.attrNames members));
+    ]) (lib.filter (set: lib.elem disk members.${set}) (lib.attrNames members))
+    ++ lib.optionals (onBtrfs disk) (encryption disk);
 
   layout = {
     inherit (server)
@@ -402,6 +431,11 @@ let
       ) (part: partition part disk);
       table = table disk;
       format = steps disk;
+      recovery =
+        if onBtrfs disk then
+          "cryptsetup luksAddKey --batch-mode ${unlocked disk} -"
+        else
+          null;
       writeMostly = slower disk;
     }) disks;
     sets = {
@@ -417,9 +451,9 @@ let
             members = map (integrityOf "fast") members.fast;
           }
         else
-          { members = map legOf fast; };
+          btrfsSet "fast";
     }
-    // lib.optionalAttrs (large != [ ]) { large.members = map legOf large; };
+    // lib.optionalAttrs (large != [ ]) { large = btrfsSet "large"; };
     inherit mounts;
   };
 
@@ -432,6 +466,11 @@ let
   integrityOf = set: disk: held (integrity set disk) (part set disk) disk;
 
   legOf = disk: held (leg disk) "data" disk;
+
+  btrfsSet = set: {
+    metadata = metadata set;
+    members = map legOf (inSet set);
+  };
 
   mounts = lib.genAttrs (
     [ "fast" ] ++ lib.optional (large != [ ]) "large"

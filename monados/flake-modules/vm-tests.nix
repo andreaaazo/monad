@@ -26,6 +26,7 @@
         test-slice = pkgs.linkFarm "test-slice" {
           boot = slice ../modules/boot/vm-test/machines.nix;
           disks = slice ../modules/disks/vm-test/machines.nix;
+          disks-grown = slice ../modules/disks/vm-test/grown.nix;
           disks-joined = slice ../modules/disks/vm-test/joined.nix;
           disks-partner = slice ../modules/disks/vm-test/partner.nix;
           disks-server = slice ../modules/disks/vm-test/server.nix;

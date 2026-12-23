@@ -148,6 +148,8 @@ from one release to the next.
   it overwrites, fails or merges.
 - An element added to a declared list on a system already deployed, as a disk, moves
   nothing that the ones already there use: compare what the system gets before and after.
+- A program that compares what is declared with what is there is tried with more there than
+  declared, as after a rollback: it neither calls that a fault to mend, nor takes it away.
 
 ## Services
 
