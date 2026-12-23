@@ -57,10 +57,10 @@ url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/8
 provenance = "github-attestations"
 
 [[tools."pypi:clang-format"]]
-version = "23.1.5"
+version = "23.1.8"
 backend = "pypi:clang-format"
-specifiers = ["23.1.5"]
-uv = { path = ".mise/locks/pypi-clang-format/23.1.5", digest = "sha256:7ada0ea4350a2d3b396e37c52e6c012e77e7fb5d6176a9b4fa3dbe6311b57672" }
+specifiers = ["23.1.8"]
+uv = { path = ".mise/locks/pypi-clang-format/23.1.8", digest = "sha256:0141952895604f31ccc3a20e0e1865c4eb91482a6a0f1c8190ae02d7cd9e0591" }
 
 [[tools."pypi:clang-tidy"]]
 version = "23.1.7"
