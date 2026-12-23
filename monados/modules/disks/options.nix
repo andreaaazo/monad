@@ -229,7 +229,7 @@ in
         }
       );
       apply = refuse;
-      description = "Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data. Not with `main`.";
+      description = "Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data. Not with `main`. `monad-disks status`, for any account, says whether each of them is whole, and names the disk that is not.";
     };
     data = lib.mkOption {
       type = types.attrsOf types.path;

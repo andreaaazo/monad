@@ -114,6 +114,14 @@ let
     alone = true;
   };
 
+  layoutOf =
+    built:
+    builtins.fromJSON built.config.environment.etc."monad-disks/layout.json".text;
+
+  namesOf = lib.mapAttrsRecursive (
+    _: held: if lib.isList held then map (one: one.name) held else held
+  );
+
   partnered = server {
     disks = [
       (nvme "a")
@@ -1102,9 +1110,9 @@ in
   };
 
   testWritesTheLayoutForItsProgram = {
-    expr =
-      builtins.fromJSON
-        alone.config.environment.etc."monad-disks/layout.json".text;
+    expr = layoutOf alone // {
+      sets = namesOf (layoutOf alone).sets;
+    };
     expected = {
       disks = [
         {
@@ -1293,20 +1301,46 @@ in
       };
   };
 
+  testGivesTheProgramTheDiskOfEachMember = {
+    expr = {
+      members = map (held: "${held.name} ${held.disk} ${baseNameOf held.partition}") (
+        lib.concatMap (set: set.members ++ set.spares or [ ]) (
+          lib.attrValues (layoutOf partnered).sets
+          ++ lib.attrValues (layoutOf (server { })).sets
+        )
+      );
+      programs = lib.count (package: lib.getName package == "monad-disks") (
+        partnered.config.environment.systemPackages
+        ++ (server { }).config.environment.systemPackages
+      );
+    };
+    expected = {
+      members = [
+        "integrity-fast-0 /dev/disk/by-id/nvme-a nvme-a-part3"
+        "integrity-fast-1 /dev/disk/by-id/ata-b ata-b-part4"
+        "large-1 /dev/disk/by-id/ata-b ata-b-part3"
+        "large-2 /dev/disk/by-id/ata-c ata-c-part3"
+        "integrity-system-0 /dev/disk/by-id/nvme-a nvme-a-part2"
+        "integrity-system-1 /dev/disk/by-id/ata-b ata-b-part2"
+        "integrity-system-2 /dev/disk/by-id/ata-c ata-c-part2"
+        "integrity-system-3 /dev/disk/by-id/ata-d ata-d-part2"
+        "fast-0 /dev/disk/by-id/nvme-a nvme-a-part3"
+        "fast-1 /dev/disk/by-id/nvme-b nvme-b-part3"
+        "integrity-system-0 /dev/disk/by-id/nvme-a nvme-a-part2"
+        "integrity-system-1 /dev/disk/by-id/nvme-b nvme-b-part2"
+      ];
+      programs = 2;
+    };
+  };
+
   testWritesTheLayoutOfAPartner = {
     expr =
       let
-        layout =
-          builtins.fromJSON
-            partnered.config.environment.etc."monad-disks/layout.json".text;
+        layout = layoutOf partnered;
       in
       {
-        inherit (layout)
-          mounts
-          partner
-          partnerSize
-          sets
-          ;
+        inherit (layout) mounts partner partnerSize;
+        sets = namesOf layout.sets;
         disks = map (disk: disk.set) layout.disks;
         partitions = map (disk: disk.partitions.partner or null) layout.disks;
       };

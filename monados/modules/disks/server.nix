@@ -368,21 +368,31 @@ let
     sets = {
       system = {
         array = "md_system";
-        members = map (integrity "system") (fast ++ partners);
-        spares = map (integrity "system") spares;
+        members = map (integrityOf "system") (fast ++ partners);
+        spares = map (integrityOf "system") spares;
       };
       fast =
         if md then
           {
             array = "md_fast";
-            members = map (integrity "fast") members.fast;
+            members = map (integrityOf "fast") members.fast;
           }
         else
-          { members = map leg fast; };
+          { members = map legOf fast; };
     }
-    // lib.optionalAttrs (large != [ ]) { large.members = map leg large; };
+    // lib.optionalAttrs (large != [ ]) { large.members = map legOf large; };
     inherit mounts;
   };
+
+  held = name: part: disk: {
+    inherit name;
+    disk = disk.device;
+    partition = partition part disk;
+  };
+
+  integrityOf = set: disk: held (integrity set disk) (part set disk) disk;
+
+  legOf = disk: held (leg disk) "data" disk;
 
   mounts = lib.genAttrs (
     [ "fast" ] ++ lib.optional (large != [ ]) "large"
@@ -522,6 +532,8 @@ in
               };
             };
         };
+
+        environment.systemPackages = [ (pkgs.callPackage ./program { }) ];
 
         environment.etc = {
           "monad-disks/layout.json".text = builtins.toJSON layout;

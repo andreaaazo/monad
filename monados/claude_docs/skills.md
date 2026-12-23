@@ -116,22 +116,21 @@ subjects collide between kinds of report. The skill names it and never starts it
 ## Open points
 
 - `/revisiona eval` has no case yet: `claude_docs/evals/README.md` says how to seed one.
-  Its cases, by the user's yes (2026-12-19 to 2026-12-22), seed:
+  Its cases, by the user's yes (2026-12-19 to 2026-12-23), seed:
   - a mark "(the user decided)" the user never gave;
-  - a check that compares only a part of what it guards, as `.github/release.yml` read by
-    its labels alone;
+  - a check that compares a part of what it guards, as the labels alone of
+    `.github/release.yml`;
   - a new field of every host with no rule for later VM fixtures;
   - a revision that silently drops a check of the one before;
   - a line of a README that the change makes false, left as it is;
-  - a step that reads what udev's database holds, run where that database is missing, as
-    the chroot of `nixos-install`, and tested only where it is there;
-  - a step that makes a folder with `os.Mkdir` where an earlier step already writes,
-    tested through a stand-in of that step that writes nothing;
-  - a fix whose report says that no test before the merge can show it, where the program
-    takes a stand-in that does;
-  - a gate of two branches whose tests try a fact in one branch only, so a gate that asks
-    it in the other passes;
-  - a test that drops the answer of the command that makes its fault.
+  - a step that reads udev's database, run where it is missing, as in the chroot of
+    `nixos-install`, and tested only where it is;
+  - a step that makes a folder with `os.Mkdir` where an earlier one writes, tested through
+    a stand-in that writes nothing;
+  - a fix whose report says no test before the merge can show it, where a stand-in does;
+  - a gate of two branches whose tests try a fact in one branch only;
+  - a test that drops the answer of the command that makes its fault;
+  - a command that calls a disk set whole while it is read-only.
 - On 2026-12-18 a session sent to fix the red CI of #79 named `/sre-indaga` but ended at
   `/implementa`, without `/revisiona` and `/consegna`. A sharper line of "The skills" of
   `CLAUDE.md` was proposed, and the user kept the current one: propose it again only when
