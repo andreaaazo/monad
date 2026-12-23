@@ -720,7 +720,7 @@ true
 
 
 
-Whether the machine has a battery\. With one, the driver of NVIDIA moves power between the processor and the card, to the one that needs it\.
+Whether the machine has a battery\. With one, the driver of NVIDIA moves power between the processor and the card, to the one that needs it, and cuts the power of an idle GTX 16, MX450, MX550 or T series card beside an Intel or AMD one\.
 
 
 

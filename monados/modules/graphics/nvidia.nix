@@ -7,6 +7,8 @@ let
   cfg = config.monad.graphics;
 
   report = import ./report.nix { inherit config lib; };
+
+  turnsTheCardOff = cfg.battery && report.leavesTheNvidiaOnBesideAnother;
 in
 {
   config = lib.mkIf (cfg.enable && report.hasOnlyRecentNvidia) {
@@ -14,6 +16,10 @@ in
       dynamicBoost.enable = cfg.battery;
       open = true;
       nvidiaSettings = false;
+      powerManagement.finegrained = turnsTheCardOff;
+      prime = lib.mkIf turnsTheCardOff (
+        report.addresses // { offload.enable = true; }
+      );
     };
 
     nixpkgs.config.allowUnfreePackages = [ "nvidia-x11" ];

@@ -70,8 +70,9 @@ Fast,Extreme,Minimal,Up-to-date,New,Essential,Indispensable,Private,Protected,Se
   Wayland glitches).
 - Beta Driver: Use `config.boot.kernelPackages.nvidiaPackages.beta` for the
   latest features.
-- Power Management Disabled: Set `enable` and `finegrained` to false to prevent
-  GPU wake-up latency.
+- Power Management: Set `enable` to false, and `finegrained` to true only on a
+  notebook with a GTX 16, MX450, MX550 or T series card beside an Intel or AMD
+  one, so that the idle card turns off.
 - Bloat-Free: Set `nvidiaSettings` to false to remove the outdated X11 GUI
   control panel.
 - Modprobe Tweaks: Add `NVreg_UsePageAttributeTable=1` (maximizes CPU-to-VRAM

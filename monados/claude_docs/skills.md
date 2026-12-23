@@ -123,6 +123,7 @@ subjects collide between kinds of report. The skill names it and never starts it
     its labels alone;
   - a new field of every host with no rule for later VM fixtures;
   - a revision that silently drops a check of the one before;
+  - a line of a README that the change makes false, left as it is;
   - a step that reads what udev's database holds, run where that database is missing, as
     the chroot of `nixos-install`, and tested only where it is there;
   - a step that makes a folder with `os.Mkdir` where an earlier step already writes,
