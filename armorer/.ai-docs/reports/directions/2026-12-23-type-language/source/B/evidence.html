@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>monados asks for the disk passphrase in half the time · Monad</title>
+<link rel="stylesheet" href="../kit/fonts.css">
+<link rel="stylesheet" href="../kit/colour.css">
+<link rel="stylesheet" href="route.css">
+<style>
+.first { margin-top: var(--space-two); }
+.sample { margin-top: var(--space-quarter); }
+.alone { margin-top: var(--space-line); }
+.byline { margin-top: var(--space-half); }
+.method { margin-top: var(--space-line); }
+.method p, .again p:first-of-type { margin-top: 0; }
+.next { margin-top: var(--space-three); }
+h2 + .alone { margin-top: 0; }
+
+table, caption, tbody, tr, th, td { display: block; }
+table { margin-top: var(--space-line); }
+thead { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+tbody tr { margin-top: var(--space-line); }
+tbody th { font-weight: 500; }
+td { font-variant-numeric: tabular-nums; }
+.measure { display: block; font-family: "Inter"; font-weight: 400; font-size-adjust: none; }
+.also { position: relative; padding-inline-start: var(--gutter); }
+.of { position: absolute; inset-inline-start: calc(var(--gutter) + 7rem); }
+
+footer { margin-block: var(--space-four) var(--space-two); }
+
+@container (max-width: 18rem) {
+  .of { position: static; }
+}
+@container (min-width: 60rem) {
+  .first { margin-top: var(--space-three); }
+  .alone { grid-column: 1; max-width: 34rem; }
+  thead { display: block; position: static; width: auto; height: auto; clip-path: none; margin-top: calc(-1 * var(--line-text)); }
+  tr, tbody tr.row { display: grid; grid-template-columns: 58.5786% 9.25rem 9.25rem minmax(0, 1fr); align-items: baseline; }
+  tbody tr { margin-top: var(--space-half); }
+  .also { padding-inline-start: 0; }
+  .of, .on { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="name">Monad</p>
+  <nav aria-label="Monad"><a href="#">Work</a> <a href="#">Notes</a> <a href="#">CV</a></nav>
+</header>
+<main>
+<article>
+  <div class="first lead row meets">
+    <div class="says"><h1 class="ends claim">monados asks for the disk passphrase in half the time</h1></div>
+    <p class="proves result"><i class="node"></i><span data-one="result"><span class="unit">7.34 s</span> <span class="against">against <span class="unit">15 s</span></span></span></p>
+  </div>
+  <div class="row"><p class="proves sample">with the NixOS default. Median, from the power on to the passphrase on the screen. 3&nbsp;boots each.</p></div>
+  <div class="row">
+    <div class="alone">
+      <p data-voice="opening">An encrypted computer starts twice: once for the machine, and once for the person who types the passphrase. We measured the wait before the second one.</p>
+      <p class="byline" data-secondary>Andrea Zorzi, 14&nbsp;December 2026</p>
+    </div>
+    <section class="proves method">
+      <h2>What was measured</h2>
+      <p>The time goes from the power on to the passphrase of the disk on the screen. The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine. The first disk image to start, the initrd, therefore cannot use the card.</p>
+    </section>
+  </div>
+  <section class="next">
+    <div class="row meets">
+      <div class="says"><h2 class="ends">This is not the time to a usable desktop</h2></div>
+      <p class="proves">GRUB is not started: its menu waits for <span class="unit">2 s</span> more. A real machine adds the time of its own firmware.</p>
+    </div>
+    <p class="alone" data-voice="judgement">Read it as a comparison between two systems on one machine, not&nbsp;as&nbsp;the speed of yours.</p>
+  </section>
+  <section class="next">
+    <h2>Where monados is slower</h2>
+    <p class="alone">A default is rarely wrong everywhere.</p>
+    <table role="table">
+      <caption>Network by cable</caption>
+      <thead role="rowgroup"><tr role="row"><td role="cell"></td><th role="columnheader" scope="col">monados</th><th role="columnheader" scope="col">NixOS default</th><th role="columnheader" scope="col">Samples</th></tr></thead>
+      <tbody role="rowgroup">
+      <tr class="row meets" role="row">
+        <th class="says" role="rowheader" scope="row"><span class="ends">By cable, the first name after a silence takes longer</span> <span class="measure">Name looked up after 20 s of silence, median</span></th>
+        <td class="proves" role="cell">83 ms<span class="of"> monados</span></td>
+        <td class="also" role="cell">35 ms<span class="of"> NixOS default</span></td>
+        <td class="also" role="cell"><span class="on">Samples: </span>5 silences</td>
+      </tr>
+      <tr class="row" role="row">
+        <th class="says" role="rowheader" scope="row"><span class="measure">Name looked up right after another, median</span></th>
+        <td class="proves" role="cell">23 ms<span class="of"> monados</span></td>
+        <td class="also" role="cell">22 ms<span class="of"> NixOS default</span></td>
+        <td class="also" role="cell"><span class="on">Samples: </span>10 names in a row</td>
+      </tr>
+      <tr class="row meets" role="row">
+        <th class="says" role="rowheader" scope="row"><span class="ends">So does a clock that is one hour wrong</span> <span class="measure">Clock one hour ahead, right after, median</span></th>
+        <td class="proves" role="cell">5.26 s<span class="of"> monados</span></td>
+        <td class="also" role="cell">0.34 s<span class="of"> NixOS default</span></td>
+        <td class="also" role="cell"><span class="on">Samples: </span>3 clocks</td>
+      </tr>
+      <tr class="row meets" role="row">
+        <th class="says" role="rowheader" scope="row"><span class="ends">In exchange, a false clock on the network is refused</span></th>
+        <td class="proves" role="cell">yes<span class="of"> monados</span></td>
+        <td class="also" role="cell">no<span class="of"> NixOS default</span></td>
+        <td class="also" role="cell"><span class="on">Samples: </span>1 false clock</td>
+      </tr>
+      <tr class="row meets" role="row">
+        <th class="says" role="rowheader" scope="row"><span class="ends">And an upload to a far server is faster</span> <span class="measure">Upload to a far server, median</span></th>
+        <td class="proves" role="cell">273 Mbit/s<span class="of"> monados</span></td>
+        <td class="also" role="cell">119 Mbit/s<span class="of"> NixOS default</span></td>
+        <td class="also" role="cell"><span class="on">Samples: </span>3 uploads</td>
+      </tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="next row">
+    <div class="proves again">
+      <h2>Run it again</h2>
+      <p><code>task bench:boot</code></p>
+      <p>Linux <code>6.18.68</code>, NixOS <code>27.05.20261215.0e38b80</code>, Plymouth <code>26.134.222</code>. Kept in the entry of 14&nbsp;December 2026, commit <code>dca72a4411ff</code>.</p>
+      <p><a href="#">Read the script of the benchmark</a></p>
+    </div>
+  </section>
+</article>
+</main>
+<footer data-secondary>Monad, AGPL-3.0-or-later</footer>
+</div>
+</body>
+</html>

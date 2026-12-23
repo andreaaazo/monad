@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Andrea Zorzi, CV</title>
+<link rel="stylesheet" href="route.css">
+<style>
+@page { size: A4; margin: 0; }
+:root { --line: 1.5rem; --text: 1rem; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { width: 794px; height: 1122px; overflow: hidden; }
+.a4 { --edge: calc(var(--line) * 2); --in: calc(var(--line) * 6); --n: 4; --close: -0.02em; padding: calc(var(--line) * 2) calc(var(--line) * 2) 0; }
+.rise { --bearing: 0.015em; }
+.rise .stem { margin-left: -0.03em; }
+.field { max-width: none; }
+.claim { margin-top: var(--line); }
+section { margin-top: calc(var(--line) * 2); }
+h2.label { margin-bottom: var(--line); }
+h3.name ~ h3.name { margin-top: calc(var(--line) * 1.5); }
+.name + p { margin-top: calc(var(--line) / 4); }
+li { margin-top: calc(var(--line) / 2); padding-left: var(--line); }
+.how { display: block; }
+.end { margin-top: calc(var(--line) * 2); }
+</style>
+</head>
+<body>
+<main class="a4">
+<h1 class="rise" data-one><i class="node"></i><span>Andrea</span> <span class="stem">Zorzi</span></h1>
+<p class="field claim">Complex ideas engineered with critical problem solving and precision into complete, verifiable and performant systems.</p>
+<section class="field">
+<h2 class="label">Selected work, from November 2026</h2>
+<h3 class="name">monados</h3>
+<p>A NixOS system for one owner, with an encrypted disk and a root that is empty again at each boot. Five benchmarks compare it with the defaults: audio, boot, disks, memory, network.</p>
+<ul>
+<li>Disk passphrase on the screen after 7.34&nbsp;s, <span class="how">against 15&nbsp;s (median, 3&nbsp;boots each, virtual machine).</span></li>
+<li>Upload to a far server by cable at 273&nbsp;Mbit/s, <span class="how">against 119&nbsp;Mbit/s (median, 3&nbsp;uploads, simulated line).</span></li>
+<li>Space of the programs on disk 209&nbsp;MiB, <span class="how">against 400&nbsp;MiB (median, 3&nbsp;runs, virtual machine).</span></li>
+</ul>
+<h3 class="name">Armorer</h3>
+<p>The design system of Monad. Every colour pair is measured with APCA before it is used; 87&nbsp;pairs of the page of the colours in use, 0&nbsp;failing.</p>
+<h3 class="name">Monad</h3>
+<p>One public repository, under the AGPL-3.0-or-later. Each change passes the same checks: formats, lints, licences, locked tools and tests.</p>
+</section>
+<section class="field">
+<h2 class="name">Where monados is slower</h2>
+<p>Names looked up after 20&nbsp;s of silence take 83&nbsp;ms, <span class="how">against 35&nbsp;ms (median, 5&nbsp;silences, simulated line).</span></p>
+</section>
+<p class="field end" data-secondary>Experience, education and contacts are added by the owner.</p>
+</main>
+</body>
+</html>

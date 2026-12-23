@@ -1,0 +1,16 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@font-face { font-family: "Barlow"; font-weight: 100; src: url("fonts/Barlow-Thin.woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 200; src: url("fonts/Barlow-ExtraLight.woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 300; src: url("fonts/Barlow-Light.woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 400; src: url("fonts/Barlow-Regular.woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 400; font-style: italic; src: url("fonts/Barlow-Italic.woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 500; src: url("fonts/Barlow-Medium.woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; src: url("fonts/Barlow-SemiBold.woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 700; src: url("fonts/Barlow-Bold.woff2"); }
+@font-face { font-family: "Inter"; font-weight: 100 900; src: url("fonts/InterVariable.ttf"); }
+@font-face { font-family: "Inter"; font-weight: 100 900; font-style: italic; src: url("fonts/InterVariable-Italic.ttf"); }
+@font-face { font-family: "Literata"; font-weight: 200 900; src: url("fonts/Literata-VF.woff2"); }
+@font-face { font-family: "Literata"; font-weight: 200 900; font-style: italic; src: url("fonts/Literata-Italic-VF.woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; src: url("fonts/JetBrainsMono-VF.ttf"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-style: italic; src: url("fonts/JetBrainsMono-Italic-VF.ttf"); }

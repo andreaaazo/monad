@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>monados asks for the disk passphrase in half the time</title>
+<link rel="stylesheet" href="route.css">
+<style>
+.opens { margin-top: calc(var(--line) * 1.5); }
+.opens .speaks { margin-top: calc(var(--line) / 2); }
+.result { margin-top: calc(var(--line) * 1.5); }
+.result figcaption { margin-top: calc(var(--line) / 2); }
+.result figcaption p + p { margin-top: calc(var(--line) / 2); }
+section { margin-top: calc(var(--line) * 3); }
+table, caption { display: block; text-align: left; }
+table { margin-top: calc(var(--line) * 1.5); }
+tbody { display: grid; grid-template-columns: auto 1fr; column-gap: 0.28em; margin-left: var(--in); padding: calc(var(--line) / 2 - 1px) 0 calc(var(--line) / 2); border-top: var(--hair); }
+tbody:last-child { border-bottom: var(--hair); }
+td { font-variant-numeric: tabular-nums; }
+tr { display: contents; }
+th { font-weight: 400; text-align: left; }
+.what { grid-column: 1 / -1; }
+.what span { display: block; text-wrap: balance; }
+.lost { border: 0; padding-bottom: var(--line); column-gap: 0; }
+.lost .rise { --n: 1.25; --close: -0.01em; margin-left: 0; }
+.lost td.rise { margin-left: calc(var(--bearing) * -1); padding-right: 0.22em; }
+.lost .what { margin-bottom: calc(var(--line) / 2); }
+footer { margin-top: calc(var(--line) * 4); }
+@container (max-width: 22rem) {
+  .lost .rise { --n: 1; }
+}
+@container (max-width: 17rem) {
+  .lost { grid-template-columns: 1fr; }
+  tbody { grid-template-columns: 1fr; }
+}
+@container (min-width: 46rem) {
+  .opens { margin-top: calc(var(--line) * 2); }
+  .opens .speaks { margin-top: var(--line); }
+  .result { margin-top: calc(var(--line) * 3); }
+  .result figcaption { margin-top: var(--line); }
+  .lost { margin-left: 0; padding-bottom: calc(var(--line) * 1.5); }
+  .lost .what { margin: 0 0 var(--line) var(--in); }
+  .lost .rise { --n: 2; }
+}
+@container (min-width: 60rem) {
+  tbody:not(.lost) { grid-template-columns: calc(var(--line) * 15) auto 1fr; }
+  tbody:not(.lost) .what { grid-column: 1; grid-row: 1 / 3; }
+}
+@container (min-width: 79.5rem) {
+  .result .rise > span { margin-right: calc(var(--line) * -1); }
+}
+</style>
+</head>
+<body>
+<div class="page"><div class="sheet">
+<header class="top">
+<a class="label" href="#">Monad</a>
+<nav aria-label="Site"><a href="#">Work</a><a href="#">Notes</a><a href="#">CV</a></nav>
+</header>
+<main>
+<article>
+<div class="field opens">
+<h1 class="name">monados asks for the disk pass&shy;phrase in half the time</h1>
+<p class="quiet" data-secondary>Andrea Zorzi, 14&nbsp;December 2026</p>
+<p class="speaks" data-voice="opening">An encrypted computer starts twice: once for the machine, and once for the person who types the passphrase. We measured the wait before the second one.</p>
+</div>
+<figure class="result">
+<p class="rise figures" data-one="won"><i class="node"></i><span><span class="fig">7.34&nbsp;s</span> <span class="joint">with </span>monados,</span> <span><span class="fig">15&nbsp;s</span> <span class="joint">with the </span>NixOS default.</span></p>
+<figcaption class="field">
+<p>Median of 3&nbsp;boots each, from the power on to the passphrase on the screen. The machine is virtual, with UEFI and two processors.</p>
+<p>GRUB is not started: its menu waits for 2&nbsp;s more. This is not the time to a usable desktop, and a real machine adds the time of its own firmware.</p>
+<p class="speaks" data-voice="judgement">Read it as a comparison between two systems on one machine, not as the speed of yours.</p>
+</figcaption>
+</figure>
+<section class="field">
+<h2 class="name">The machine</h2>
+<p>Its graphics card has its driver outside the initrd, as on a real machine. The first disk image to start, the initrd, therefore cannot use the card.</p>
+</section>
+<section>
+<div class="field">
+<h2 class="name">Where monados is slower</h2>
+<p>A default is rarely wrong everywhere. By cable, the first name after a silence takes longer, and so does a clock that is one hour wrong. In exchange a false clock on the network is refused, and an upload to a far server is faster.</p>
+</div>
+<table role="table">
+<caption class="label field">Network by cable</caption>
+<tbody class="lost" role="rowgroup">
+<tr role="row"><th class="what" role="rowheader" scope="rowgroup" rowspan="2"><span>Name looked up after 20&nbsp;s of silence,</span> <span>median of 5&nbsp;silences</span></th><td class="rise figures" data-one="lost" role="cell"><span class="fig">83&nbsp;ms</span></td><th class="rise figures" data-one="lost" role="rowheader" scope="row"><span class="joint">with </span>monados,</th></tr>
+<tr role="row"><td class="rise figures" data-one="lost" role="cell"><span class="fig">35&nbsp;ms</span></td><th class="rise figures" data-one="lost" role="rowheader" scope="row"><span class="joint">with the </span>NixOS default.</th></tr>
+</tbody>
+<tbody role="rowgroup">
+<tr role="row"><th class="what" role="rowheader" scope="rowgroup" rowspan="2"><span>Name looked up right after another,</span> <span>median of 10&nbsp;names in a row</span></th><td role="cell">23&nbsp;ms</td><th role="rowheader" scope="row">with monados</th></tr>
+<tr role="row"><td role="cell">22&nbsp;ms</td><th role="rowheader" scope="row">with the NixOS default</th></tr>
+</tbody>
+<tbody role="rowgroup">
+<tr role="row"><th class="what" role="rowheader" scope="rowgroup" rowspan="2"><span>Clock one hour ahead, right after,</span> <span>median of 3&nbsp;clocks</span></th><td role="cell">5.26&nbsp;s</td><th role="rowheader" scope="row">with monados</th></tr>
+<tr role="row"><td role="cell">0.34&nbsp;s</td><th role="rowheader" scope="row">with the NixOS default</th></tr>
+</tbody>
+<tbody role="rowgroup">
+<tr role="row"><th class="what" role="rowheader" scope="rowgroup" rowspan="2"><span>False clock on the network refused,</span> <span>1&nbsp;false clock</span></th><td role="cell">yes,</td><th role="rowheader" scope="row">with monados</th></tr>
+<tr role="row"><td role="cell">no,</td><th role="rowheader" scope="row">with the NixOS default</th></tr>
+</tbody>
+<tbody role="rowgroup">
+<tr role="row"><th class="what" role="rowheader" scope="rowgroup" rowspan="2"><span>Upload to a far server,</span> <span>median of 3&nbsp;uploads</span></th><td role="cell">273&nbsp;Mbit/s</td><th role="rowheader" scope="row">with monados</th></tr>
+<tr role="row"><td role="cell">119&nbsp;Mbit/s</td><th role="rowheader" scope="row">with the NixOS default</th></tr>
+</tbody>
+</table>
+</section>
+<section class="field">
+<h2 class="name">Run it again</h2>
+<pre><code>task bench:boot</code></pre>
+<p>Linux <code>6.18.68</code>, NixOS <code>27.05.20261215.0e38b80</code>, Plymouth <code>26.134.222</code>. Kept in the entry of 14&nbsp;December 2026, commit <code>dca72a4411ff</code>.</p>
+<p><a href="#">Read the script of the benchmark</a></p>
+</section>
+</article>
+</main>
+<footer class="field quiet" data-secondary>Monad, AGPL-3.0-or-later</footer>
+</div></div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{"page":"evidence.html","w":390,"h":844,"theme":"as authored","height":2833,"sizes":{"18":71,"26":1,"52":3},"jump":2.89,"texts":75,"lowestLc":85.4,"longestLine":38,"problems":0}
+{"page":"product.html","w":1440,"h":900,"theme":"dark","height":900,"sizes":{"16":9,"18":29,"26":1},"jump":1.44,"texts":39,"lowestLc":73.1,"longestLine":0,"problems":0}
+{"page":"product.html","w":390,"h":844,"theme":"as authored","height":1591,"sizes":{"16":9,"18":29,"26":1},"jump":1.44,"texts":39,"lowestLc":76.6,"longestLine":40,"problems":0}
+{"page":"product.html","w":1440,"h":900,"theme":"as authored","height":900,"sizes":{"16":9,"18":29,"26":1},"jump":1.44,"texts":39,"lowestLc":76.6,"longestLine":0,"problems":0}
+{"page":"evidence.html","w":320,"h":640,"theme":"as authored","height":3123,"sizes":{"18":71,"26":1,"42":3},"jump":2.33,"texts":75,"lowestLc":85.4,"longestLine":34,"problems":0}
+{"page":"evidence.html","w":1440,"h":900,"theme":"as authored","height":1689,"sizes":{"18":56,"26":1,"52":3},"jump":2.89,"texts":60,"lowestLc":85.4,"longestLine":64,"problems":0}
+{"page":"evidence.html","w":1440,"h":900,"theme":"dark","height":1689,"sizes":{"18":56,"26":1,"52":3},"jump":2.89,"texts":60,"lowestLc":85.8,"longestLine":64,"problems":0}
+{"page":"slide.html","w":1920,"h":1080,"theme":"as authored","height":1080,"sizes":{"18":7,"26":1,"52":3},"jump":2.89,"texts":11,"lowestLc":85.4,"longestLine":56,"problems":0}
+{"page":"cover.html","w":1200,"h":630,"theme":"as authored","height":630,"sizes":{"18.2":1,"36.08":3},"jump":2,"texts":4,"lowestLc":86.5,"longestLine":27,"problems":0}
+{"page":"cv.html","w":794,"h":1123,"theme":"as authored","height":1123,"sizes":{"16":30,"36":1},"jump":2.25,"texts":31,"lowestLc":96.8,"longestLine":51,"problems":0}
+{"page":"brand.html","w":1440,"h":900,"theme":"as authored","height":1338,"sizes":{"18":8,"26":4,"36":3,"112":1},"jump":6.22,"texts":16,"lowestLc":86.5,"longestLine":61,"problems":0}
+{"page":"brand.html","w":390,"h":844,"theme":"as authored","height":1386,"sizes":{"18":8,"26":4,"36":3,"62.3":1},"jump":3.46,"texts":16,"lowestLc":86.5,"longestLine":38,"problems":0}

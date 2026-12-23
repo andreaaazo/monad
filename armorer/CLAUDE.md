@@ -12,12 +12,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   below. Its code is written in Go (the user decided, ADR 0020): today the reader of the
   tokens and the generator of the neutrals, with no tokens yet.
 - The Figma file *Personal Brand → Main* defines the brand: its strategy, the selected
-  art direction, the colours and their uses, the type and the UI kit specimens (ADR
-  0004). Before any work, read it through the Figma MCP server: Brand Foundations and
-  Color Specification whole, but for its old Brand Book frame, then the frames the task
-  needs. Its link stays out of the repo, which is public. If the Figma MCP does not
-  answer or the file cannot be found, stop at once and tell the user. Where a doc
-  differs from the file, the file wins: say so, and fix the doc.
+  art direction, the colours and their uses (ADR 0004). Before any work, read it through
+  the Figma MCP server: Brand Foundations and Color Specification whole, but for its old
+  Brand Book frame, then the frames the task needs. Its link stays out of the repo, which
+  is public. If the Figma MCP does not answer or the file cannot be found, stop at once
+  and tell the user. Where a doc differs from the file, the file wins: say so, and fix the
+  doc.
+- The type of that file is a template and no source: never open its page Typography, nor
+  the type specimens of its UI Kit (the user decided, ADR 0029). Armorer's type comes from
+  its own brief, ADRs 0030 and 0031.
 - `README.md` holds, under "Design characteristics", what every change is judged against,
   and the specs of what the project must do: the skills judge and plan by them.
 - Never read `../assets/`: its brand book and exports are old, and the brand comes only

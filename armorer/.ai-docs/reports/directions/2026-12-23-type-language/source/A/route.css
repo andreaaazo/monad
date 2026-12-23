@@ -1,0 +1,73 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@import url("../kit/colour.css");
+@import url("../kit/fonts.css");
+
+:root {
+  --line: 1.75rem;
+  --text: 1.125rem;
+  --control: 1rem;
+  --hair: 1px solid var(--color-border-structure);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { font: 400 var(--text)/var(--line) "Inter"; font-optical-sizing: auto; }
+a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 3px; border-radius: 2px; }
+code { font: 400 var(--text)/var(--line) "JetBrains Mono"; font-variant-ligatures: none; overflow-wrap: anywhere; }
+ul { list-style: none; }
+
+.page { container-type: inline-size; max-width: 90rem; margin-inline: auto; }
+.sheet { --edge: var(--line); --in: 0rem; --n: 1.5; padding: var(--line) var(--edge) calc(var(--line) * 2); }
+
+.name { font: 500 var(--line)/var(--line) "Barlow"; text-wrap: balance; }
+.label { font: 500 var(--text)/var(--line) "Barlow"; }
+.speaks { font-family: "Literata"; }
+.quiet { color: var(--color-text-secondary); }
+
+.rise, .pair { --bearing: 0.045em; font: 400 calc(var(--line) * var(--n))/calc(6 / 7) "Barlow"; letter-spacing: var(--close, -0.01em); overflow-wrap: anywhere; text-wrap-style: balance; }
+.rise { position: relative; margin-left: calc(var(--bearing) * -1); color: var(--color-text-display); }
+.rise > span:not(.joint), .pair > span { display: block; }
+.rise .stem { margin-left: -0.036em; }
+.figures { --bearing: 0.02em; }
+.pair { --n: 1; --close: 0; }
+.fig { white-space: nowrap; word-spacing: -0.03em; }
+.node { display: block; width: 0.875rem; height: 0.875rem; border-radius: 50%; background: var(--color-mark-node); border: 2px solid var(--color-mark-ring); }
+.rise .node { position: absolute; left: calc(var(--edge) / -2 - 0.4375rem + var(--bearing)); top: calc(0.48em - 0.4375rem); }
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: var(--line); }
+.top nav { display: flex; flex-wrap: wrap; column-gap: var(--line); }
+.top a { text-decoration: none; }
+.top nav a:hover { text-decoration: underline; }
+
+.field { margin-left: var(--in); max-width: calc(var(--line) * 23); }
+.field.wide { max-width: none; }
+p, figcaption { text-wrap: pretty; }
+.field p + p { margin-top: var(--line); }
+.name + p { margin-top: calc(var(--line) / 2); }
+.field pre { margin: var(--line) 0 var(--line) var(--line); white-space: pre-wrap; }
+
+@container (max-width: 45.99rem) {
+  .joint { display: none; }
+}
+@container (min-width: 46rem) {
+  .sheet { --edge: calc(var(--line) * 2); --in: calc(var(--line) * 5); --n: 2; padding-top: calc(var(--line) * 2); }
+}
+@container (min-width: 64rem) {
+  .sheet { --n: 3; --close: -0.02em; }
+}
+@container (min-width: 69rem) {
+  .sheet { --in: calc(var(--line) * 15); }
+}
+@container (min-width: 79.5rem) {
+  .sheet { --n: 4; --close: -0.02em; }
+}
+@container (max-width: 22rem) {
+  .sheet { --n: 1.25; }
+  h1.name { line-height: calc(var(--line) * 1.5); }
+}
+@container (max-width: 17rem) {
+  .sheet { --n: 1; --edge: calc(var(--line) * 0.75); }
+  .name { overflow-wrap: anywhere; }
+}

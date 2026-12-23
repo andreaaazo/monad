@@ -45,6 +45,8 @@ builds on. Hold yourself to this:
   recruiting, of a leading question, of what people say about themselves.
 - An insight is not obvious and changes what the work should do ("they do X because Y,
   so the design should Z"); a finding that changes nothing is noted, not promoted.
+- Every criterion the request names has its finding, or a limit that says why it has none,
+  and its row in the table that compares the options.
 - Seen, not described (principle 19): an evaluation judges renders and the steps a
   person takes, each finding at its render and place.
 - Define every term of the craft the first time you use it.

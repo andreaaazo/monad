@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmarks: choose the run to compare</title>
+<link rel="stylesheet" href="route.css">
+<style>
+.sheet { --n: 1.25; padding-top: var(--line); padding-bottom: var(--line); }
+.rise { margin-top: var(--line); }
+fieldset { border: 0; min-width: 0; }
+input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.runs { margin-top: var(--line); border-top: var(--hair); }
+.run { border-bottom: var(--hair); position: relative; }
+.run::before { content: ""; position: absolute; inset: -1px calc(var(--line) / -2) 0; border-radius: 2px; }
+.run > :not(input) { position: relative; }
+.run label { display: grid; align-items: baseline; grid-template-columns: var(--line) 1fr; padding: calc(var(--line) / 2) 0 calc(var(--line) / 2 - 1px); cursor: pointer; }
+.run label > * { grid-column: 2; }
+.run .dot { grid-column: 1; grid-row: 1; align-self: start; margin-top: calc((var(--line) - 1rem) / 2); }
+.run label > span { text-wrap: balance; }
+.meta { display: flex; flex-wrap: wrap; column-gap: calc(var(--line) / 2); }
+.dot { display: inline-block; width: 1rem; height: 1rem; border: 1.5px solid var(--color-border-control); border-radius: 50%; }
+.run.hover::before, .run:hover::before { background: var(--color-surface-raised); }
+.run.hover .dot, .run:hover .dot { border-color: var(--color-border-control-hover); }
+.run input:checked + label .dot { width: 0.875rem; height: 0.875rem; margin: calc((var(--line) - 0.875rem) / 2 + 2px) 0 0 1px; background: var(--color-mark-node); border: 2px solid var(--color-mark-ring); }
+.run input:checked + label .label { font: 500 var(--line)/var(--line) "Barlow"; }
+.run.focus::before, .run:has(input:focus-visible)::before { outline: 2px solid var(--color-focus-ring); outline-offset: -1px; }
+.run.focus, .run:has(input:focus-visible) { z-index: 1; }
+.near { padding: 0 0 var(--line) var(--line); }
+.near .pair { display: block; margin-bottom: calc(var(--line) / 4); }
+.failed label { cursor: default; padding-bottom: 0; }
+.failed .dot { border-style: dashed; }
+.error { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--line) / 2) var(--line); margin-left: var(--line); padding: calc(var(--line) / 2) 0; }
+.error svg { color: var(--color-state-error); width: 1.125rem; height: 1.125rem; flex: none; vertical-align: -0.1875rem; margin-right: 0.5rem; }
+button { font: 500 var(--control)/var(--line) "Inter"; min-height: calc(var(--line) * 1.75); padding: 0 var(--line); border: 1px solid var(--color-border-control); border-radius: 2px; background: transparent; color: var(--color-text-primary); cursor: pointer; }
+button:hover { border-color: var(--color-border-control-hover); }
+button:active { background: var(--color-surface-pressed); }
+button.primary { background: var(--color-action-primary); border-color: var(--color-action-primary); color: var(--color-text-inverse); }
+button.primary:hover { background: var(--color-action-primary-hover); }
+.settings { margin-top: var(--line); }
+.setting legend { float: left; }
+.options { display: flex; flex-wrap: wrap; column-gap: var(--line); clear: both; }
+.options label { display: flex; align-items: center; gap: 0.625rem; min-height: calc(var(--line) * 1.75); font: 500 var(--control)/var(--line) "Inter"; cursor: pointer; }
+.options input:checked + label .dot { border: 5px solid var(--color-text-primary); }
+.options input:focus-visible + label { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; border-radius: 2px; }
+.options input:disabled + label { color: var(--color-text-secondary); cursor: default; }
+.options input:disabled + label .dot { border-style: dashed; }
+.why { flex-basis: 100%; }
+.actions { display: flex; flex-wrap: wrap; gap: calc(var(--line) / 2); margin-top: var(--line); }
+@container (max-width: 45.99rem) {
+  .actions button { flex: 1 1 100%; }
+  .setting + .setting { margin-top: calc(var(--line) / 2); }
+}
+@container (max-width: 17rem) {
+  .sheet { --n: 1; }
+  .near { padding-left: 0; }
+}
+@container (min-width: 46rem) {
+  .sheet { --n: 2; --close: -0.01em; padding-top: var(--line); }
+}
+@container (min-width: 69rem) {
+  .meta { display: contents; }
+  .run code { justify-self: end; }
+  .run label { grid-template-columns: var(--line) calc(var(--in) - var(--line)) 1fr calc(var(--line) * 7) calc(var(--line) * 5); }
+  .run label > * { grid-column: auto; }
+  .near, .error { padding-left: var(--in); margin-left: 0; }
+  .setting { display: grid; grid-template-columns: var(--in) 1fr; align-items: center; }
+  .setting legend { float: none; display: contents; }
+  .why { flex-basis: auto; align-self: center; }
+  .actions { padding-left: var(--in); }
+}
+</style>
+</head>
+<body>
+<div class="page"><div class="sheet">
+<header class="top">
+<p class="label">Benchmarks</p>
+</header>
+<main>
+<form onsubmit="return false">
+<fieldset aria-labelledby="task">
+<h1 class="rise" id="task" data-one>Choose the run to compare</h1>
+<div class="runs">
+<div class="run hover"><input type="radio" name="run" id="audio"><label for="audio"><i class="dot"></i><span class="label">Audio</span> <span>Wait for the sound card after a silence</span> <span class="meta"><span>14&nbsp;December 2026</span> <code>c1e4c3883542</code></span></label></div>
+<div class="run"><input type="radio" name="run" id="boot" checked><label for="boot"><i class="dot"></i><span class="label">Boot</span> <span>Passphrase of the disk on the screen</span> <span class="meta"><span>14&nbsp;December 2026</span> <code>dca72a4411ff</code></span></label>
+<div class="near" role="status">
+<p><span class="pair"><span><span class="fig">7.34&nbsp;s</span> <span class="joint">with </span>monados,</span> <span><span class="fig">15&nbsp;s</span> <span class="joint">with the </span>NixOS default.</span></span> Median of 3&nbsp;boots each.</p>
+</div></div>
+<div class="run focus"><input type="radio" name="run" id="disks"><label for="disks"><i class="dot"></i><span class="label">Disks</span> <span>Space, reading and writing, by kind of disk</span> <span class="meta"><span>17&nbsp;December 2026</span> <code>9bd173202ea6</code></span></label></div>
+<div class="run failed"><input type="radio" name="run" id="memory" disabled aria-describedby="memory-error"><label for="memory"><i class="dot"></i><span class="label">Memory</span> <span>Reads of a program larger than the memory</span> <span class="meta"><span>19&nbsp;December 2026</span></span></label>
+<div class="error"><p id="memory-error"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="9" cy="9" r="8"/><path d="M9 4.5v5.5M9 12.25v1.75"/></svg>Not loaded: the file of this run was not found.</p> <button type="button" data-ui>Try again</button></div></div>
+<div class="run"><input type="radio" name="run" id="network"><label for="network"><i class="dot"></i><span class="label">Network</span> <span>Names, clocks and transfers, by cable and by Wi-Fi</span> <span class="meta"><span>23&nbsp;December 2026</span> <code>9ed757370ff2</code></span></label></div>
+</div>
+</fieldset>
+<div class="settings">
+<fieldset class="setting" aria-labelledby="with"><span class="label" id="with">Compare with</span><div class="options" data-ui><input type="radio" name="with" id="default" checked><label for="default"><i class="dot"></i>NixOS default</label><input type="radio" name="with" id="before"><label for="before"><i class="dot"></i>Entry before</label></div></fieldset>
+<fieldset class="setting" aria-labelledby="show"><span class="label" id="show">Show</span><div class="options" data-ui><input type="radio" name="show" id="every" checked><label for="every"><i class="dot"></i>Every measure</label><input type="radio" name="show" id="ten"><label for="ten"><i class="dot"></i>Differences of at least 10%</label></div></fieldset>
+<fieldset class="setting" aria-labelledby="unit"><span class="label" id="unit">Unit of time</span><div class="options"><input type="radio" name="unit" id="s" checked><label for="s" data-ui><i class="dot"></i>Seconds</label><input type="radio" name="unit" id="ms" disabled aria-describedby="ms-why"><label for="ms" data-ui><i class="dot"></i>Milliseconds</label><p class="why" id="ms-why">Boot has only seconds.</p></div></fieldset>
+</div>
+<div class="actions"><button type="submit" class="primary" data-ui>Compare the run</button><button type="button" data-ui>Copy the result</button></div>
+</form>
+</main>
+</div></div>
+</body>
+</html>

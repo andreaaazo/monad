@@ -1,0 +1,125 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:root {
+  --size-control: 1rem;
+  --size-text: 1.125rem;
+  --size-claim: 1.625rem;
+  --size-name: 2.25rem;
+  --size-result: 3.25rem;
+  --size-opening: 7rem;
+  --line-control: 1.5rem;
+  --line-text: 1.75rem;
+  --space-quarter: 0.4375rem;
+  --space-half: 0.875rem;
+  --space-line: 1.75rem;
+  --space-two: 3.5rem;
+  --space-three: 5.25rem;
+  --space-four: 7rem;
+  --margin: 1.25rem;
+  --gap: 0.5625rem;
+  --node: 14px;
+  --hair: 1px;
+  --gutter: 2.625rem;
+  --dash: 0.3375rem;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: "Inter";
+  font-size: var(--size-text);
+  line-height: var(--line-text);
+  font-weight: 400;
+}
+h1, h2, h3, h4, th, caption, legend, .name { font-family: "Barlow"; font-weight: 600; font-size: inherit; line-height: inherit; text-align: start; font-size-adjust: 0.532; }
+code, samp { font-family: "JetBrains Mono"; font-size: inherit; font-variant-ligatures: none; overflow-wrap: anywhere; }
+p { text-wrap: pretty; }
+a { color: inherit; text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+nav a { text-decoration-line: none; }
+nav a:hover { text-decoration-line: underline; }
+:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 3px; border-radius: 2px; }
+[data-voice] { font-family: "Literata"; }
+.unit { white-space: nowrap; }
+.against { display: inline-block; max-width: 100%; }
+
+.page { container-type: inline-size; max-width: 82.5rem; margin-inline: auto; padding-inline: var(--margin); }
+.top { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-line); padding-block: var(--space-line); }
+.top nav { display: flex; flex-wrap: wrap; justify-content: end; gap: 0 var(--space-line); }
+
+.row { display: grid; grid-template-columns: minmax(0, 1fr); }
+.says { position: relative; overflow-x: clip; }
+.ends { display: inline-block; max-width: 100%; text-wrap: balance; }
+.proves { position: relative; padding-inline-start: var(--gutter); }
+.proves > * + p { margin-top: var(--space-half); }
+.meets > .proves::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(0.5lh + 0.06em);
+  width: calc(var(--gutter) - var(--gap));
+  height: var(--hair);
+  background: var(--color-border-structure);
+}
+.meets:has(.node) > .proves::before { width: calc(var(--gutter) - var(--gap) - var(--node) / 2); }
+.node {
+  position: absolute;
+  inset-inline-start: calc(var(--gutter) - var(--gap) - var(--node));
+  top: calc(0.5lh + 0.06em - var(--node) / 2);
+  width: var(--node);
+  height: var(--node);
+  border-radius: 50%;
+  background: var(--color-mark-node);
+  border: calc(var(--node) / 7) solid var(--color-mark-ring);
+}
+
+.lead { --dash: 0.6875rem; }
+.claim { font-family: "Barlow"; font-size: min(var(--size-claim), 11.5cqi); line-height: calc(1em * 32 / 26); font-weight: 600; font-size-adjust: 0.532; }
+.name-size { font-size: min(var(--size-name), 14cqi); line-height: calc(1em * 42 / 36); letter-spacing: -0.01em; font-weight: 500; font-size-adjust: none; }
+.result { font-size: min(var(--size-result), 15cqi); line-height: calc(1em * 56 / 52); letter-spacing: -0.02em; color: var(--color-text-display); text-wrap: balance; }
+.opening-size { margin-inline-start: -0.06em; font-size: min(var(--size-opening), 17.8cqi); line-height: 1; letter-spacing: -0.03em; font-weight: 500; font-size-adjust: none; color: var(--color-text-display); }
+
+.opening-size > .ends { text-wrap: wrap; max-width: 6.5em; }
+
+@container (max-width: 18rem) {
+  .row { --gutter: 1.5rem; --gap: 0.25rem; }
+}
+.proves > p, .alone { max-width: 38rem; }
+
+@container (min-width: 60rem) {
+  .top, .row { grid-template-columns: minmax(0, 1.41421fr) minmax(0, 1fr); column-gap: 0; align-items: baseline; }
+  .top nav { justify-content: start; }
+  .says { margin-inline-end: var(--gap); }
+  .meets:has(.node) > .says { margin-inline-end: calc(var(--gap) + var(--node) / 2); }
+  .says:not(.opening-size) > .ends { max-width: 30rem; }
+  .meets > .says > .ends::after {
+    content: "";
+    display: inline-block;
+    width: 200rem;
+    height: var(--hair);
+    margin-inline: 0.5em calc(-200rem - 0.5em);
+    vertical-align: var(--dash);
+    background: var(--color-border-structure);
+  }
+  .proves { grid-column: 2; padding-inline-start: 0; }
+  .meets > .proves::before { content: none; }
+  .node { inset-inline-start: calc(-1 * var(--gap) - var(--node)); top: calc(0.5lh + 0.3638em - var(--dash) - var(--node) / 2 - var(--hair) / 2); }
+}
+.sheet {
+  & .top, & .row { grid-template-columns: minmax(0, 1.41421fr) minmax(0, 1fr); column-gap: 0; align-items: baseline; }
+  & .top nav { justify-content: start; }
+  & .says { margin-inline-end: var(--gap); }
+  & .meets:has(.node) > .says { margin-inline-end: calc(var(--gap) + var(--node) / 2); }
+  & .says:not(.opening-size) > .ends { max-width: 30rem; }
+  & .meets > .says > .ends::after {
+    content: "";
+    display: inline-block;
+    width: 200rem;
+    height: var(--hair);
+    margin-inline: 0.5em calc(-200rem - 0.5em);
+    vertical-align: var(--dash);
+    background: var(--color-border-structure);
+  }
+  & .proves { grid-column: 2; padding-inline-start: 0; }
+  & .meets > .proves::before { content: none; }
+  & .node { inset-inline-start: calc(-1 * var(--gap) - var(--node)); top: calc(0.5lh + 0.3638em - var(--dash) - var(--node) / 2 - var(--hair) / 2); }
+}

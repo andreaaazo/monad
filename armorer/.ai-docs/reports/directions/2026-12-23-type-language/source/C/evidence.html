@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>monados asks for the disk passphrase in half the time</title>
+<link rel="stylesheet" href="route.css">
+<style>
+section .opening { margin-top: 0; }
+.heading { margin-top: 3.5rem; }
+.by { margin-top: .5rem; }
+main > .duo { margin-top: 4.375rem; }
+main > div > .opening { margin-top: 5.25rem; }
+section { margin-top: 5.25rem; }
+section h2 { margin-bottom: .5rem; }
+section p + p { margin-top: 1.125rem; }
+.wide { max-width: 45rem; }
+.loss { margin: 1.75rem 0 2.625rem; }
+.table { margin-top: 2.625rem; }
+.under { margin-top: .875rem; }
+dl { display: grid; grid-template-columns: 7rem 1fr; row-gap: .25rem; margin-top: 1.125rem; }
+dd code { overflow-wrap: anywhere; }
+footer { margin-top: 7rem; padding: 1.75rem 0; border-top: 1px solid var(--color-border-structure); }
+@container page (max-width: 78rem) { .heading { margin-top: 1.75rem; } main > .duo { margin-top: 2.625rem; } main > div > .opening { margin-top: 3.5rem; } section { margin-top: 4.375rem; } }
+@container page (max-width: 40rem) {
+  table, tbody, tr, th[scope="row"], td, caption { display: block; } thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tr { padding: .875rem 0; } th, td { padding: 0; text-align: left; } td::before { content: attr(data-of); display: inline-block; min-width: min(9.5rem, 100%); } td { white-space: normal; }
+  th[scope="row"] { font-weight: 600; }
+}
+</style></head>
+<body><div class="page">
+<header class="top"><a class="name" href="#">Monad</a><nav aria-label="Site"><ul><li><a href="#">Work</a></li><li><a href="#">Notes</a></li><li><a href="#">CV</a></li></ul></nav></header>
+<main>
+<div class="heading on-axis"><h1>monados asks for the disk <br>passphrase in half the time</h1><p class="secondary by" data-secondary>Andrea Zorzi, 14 December 2026</p></div>
+<div class="duo" data-fit="4" data-one style="--n:4;--w:2.36">
+<p class="unit"><span class="claim"><span class="rise fig">7.34&nbsp;s</span><i class="node"></i></span> <span class="proof">with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots. The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine.</span></p>
+<p class="unit"><span class="claim"><span class="rise fig">15&nbsp;s</span></span> <span class="proof">with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu waits for 2&nbsp;s more. This is not the time to a usable desktop, and a real machine adds the time of its own firmware.</span></p></div>
+<div class="on-axis">
+<p class="opening text" data-voice="opening">An encrypted computer starts twice: once for the machine, and once for the person who types the passphrase. We measured the wait before the second one.</p>
+<section class="text"><h2>What was measured</h2><p>The time goes from the power on to the passphrase of the disk on the screen. The first disk image to start, the initrd, holds no driver for the graphics card, and therefore cannot use the card.</p></section>
+<section class="text"><h2>What this does not say</h2><p class="opening" data-voice="judgement">Read it as a comparison between two systems on one machine, not as the speed of yours.</p></section>
+</div>
+<section><h2 class="on-axis">Where monados is slower</h2>
+<div class="duo loss" data-fit="2" data-one style="--n:2;--w:2.65">
+<p class="unit"><span class="claim"><span class="rise fig">83&nbsp;ms</span></span> <span class="proof">with monados, to look up the first name after 20&nbsp;s of silence, by cable. Median of 5&nbsp;silences.</span></p>
+<p class="unit"><span class="claim"><span class="rise fig">35&nbsp;ms</span></span> <span class="proof">with the NixOS default, to look up the same name after the same silence. Median of 5&nbsp;silences.</span></p></div>
+<div class="on-axis"><p class="text">A default is rarely wrong everywhere. By cable, the first name after a silence takes longer, and so does a clock that is one hour wrong. In exchange a false clock on the network is refused, and an upload to a far server is faster.</p>
+<div class="wide table"><table><caption>Network by cable</caption><thead><tr><th scope="col">Measure</th><th scope="col">NixOS default</th><th scope="col">monados</th></tr></thead><tbody>
+<tr><th scope="row">Name looked up after 20&nbsp;s of silence, median</th><td data-of="NixOS default">35&nbsp;ms</td><td data-of="monados">83&nbsp;ms</td></tr>
+<tr><th scope="row">Name looked up right after another, median</th><td data-of="NixOS default">22&nbsp;ms</td><td data-of="monados">23&nbsp;ms</td></tr>
+<tr><th scope="row">Clock one hour ahead, right after, median</th><td data-of="NixOS default">0.34&nbsp;s</td><td data-of="monados">5.26&nbsp;s</td></tr>
+<tr><th scope="row">False clock on the network refused</th><td data-of="NixOS default">no</td><td data-of="monados">yes</td></tr>
+<tr><th scope="row">Upload to a far server, median</th><td data-of="NixOS default">119&nbsp;Mbit/s</td><td data-of="monados">273&nbsp;Mbit/s</td></tr></tbody></table>
+<p class="under">Samples: 5 silences, 10 names in a row, 3 clocks, 3 uploads, 1 false clock.</p></div></div></section>
+<section class="on-axis text"><h2>Run it again</h2><p>The benchmark is one command, and its script is public. The result is kept in the entry of 14 December 2026, commit <code>dca72a4411ff</code>.</p><p class="cmd"><code>task bench:boot</code></p>
+<dl><dt>Linux</dt><dd><code>6.18.68</code></dd><dt>NixOS</dt><dd><code>27.05.20261215.0e38b80</code></dd><dt>Plymouth</dt><dd><code>26.134.222</code></dd></dl>
+<p style="margin-top:1.75rem"><a href="#">Read the script of the benchmark</a></p></section>
+</main>
+<footer class="secondary" data-secondary>Monad, AGPL-3.0-or-later</footer>
+</div><script type="module" src="unit.js"></script></body></html>

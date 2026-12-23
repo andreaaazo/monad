@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light"><meta charset="utf-8"><title>Wide sheet 1</title>
+<link rel="stylesheet" href="../kit/fonts.css"><link rel="stylesheet" href="../kit/colour.css">
+<style>
+body{margin:0;width:2400px;font:400 18px/28px Inter;display:grid;grid-template-columns:repeat(3,800px);background:var(--color-surface-page);color:var(--color-text-primary)}
+.v{height:380px;box-sizing:border-box;padding:28px 40px;border-right:1px solid var(--color-border-structure);border-bottom:1px solid var(--color-border-structure);position:relative;overflow:hidden}
+.k{font:500 16px/24px Inter;color:var(--color-text-secondary);margin:0 0 34px}
+.u{display:flex;align-items:flex-end;column-gap:20px}
+.r{color:var(--color-text-display);text-box:trim-both cap alphabetic;white-space:nowrap}
+.p{text-box:trim-both cap alphabetic;white-space:nowrap}
+.b{font-family:Barlow}.i{font-family:Inter}
+</style><body><script>
+const P3=["with monados,","15 s with the NixOS default,","median of 3 boots each"];
+const size=(n,face,t=18,lh=28)=>((n-1)*lh+t*.7275)/(face==="Barlow"?.7:.7275);
+const V=[];
+const fig=(n,face,w,lines,opt={})=>`<div class="u" style="${opt.u??""}"><div class="r" style="font:${w} ${size(n,face)}px/1 ${face};letter-spacing:${opt.ls??0}em;${opt.r??""}">${opt.f??"7.34 s"}</div><div class="p">${lines.join("<br>")}</div></div>`;
+V.push(["Figure, 3 lines, Barlow 600",fig(3,"Barlow",600,P3)]);
+V.push(["Figure, 3 lines, Barlow 300",fig(3,"Barlow",300,P3)]);
+V.push(["Figure, 3 lines, Barlow 200",fig(3,"Barlow",200,P3)]);
+V.push(["Figure, 3 lines, Inter 300, tight",fig(3,"Inter",300,P3,{ls:-.03})]);
+V.push(["Figure, 3 lines, Inter 600",fig(3,"Inter",600,P3,{ls:-.03})]);
+V.push(["Figure, 4 lines, Barlow 500",fig(4,"Barlow",500,["from the power on to the passphrase","with monados. The NixOS default","takes 15 s. Median of 3 boots each,","in a virtual machine."])]);
+V.push(["Figure, 5 lines, Barlow 400",fig(5,"Barlow",400,["from the power on to the","passphrase with monados;","15 s with the NixOS default.","Median of 3 boots each,","in a virtual machine."])]);
+V.push(["Unit starts the first line of proof",fig(3,"Barlow",500,["s to the passphrase of the disk,","15 s with the NixOS default,","median of 3 boots each"],{f:"7.34"})]);
+V.push(["Unit two thirds tall",fig(3,"Barlow",500,P3,{f:'7.34<span style="font-size:.66em;margin-left:.12em">s</span>'})]);
+const rows=(n,face,w,rs,lines,ls=0)=>{const s=size(n,face);return `<div style="display:grid;row-gap:28px">${rs.slice(0,-1).map(x=>`<div class="r" style="font:${w} ${s}px/1 ${face};letter-spacing:${ls}em">${x}</div>`).join("")}<div class="u"><div class="r" style="font:${w} ${s}px/1 ${face};letter-spacing:${ls}em">${rs.at(-1)}</div><div class="p">${lines.join("<br>")}</div></div></div>`};
+V.push(["Words, 2 lines tall, Barlow 500",rows(2,"Barlow",500,["monados asks for the","disk passphrase in","half the time"],["7.34 s, not the 15 s of the default,","median of 3 boots each"])]);
+V.push(["Words, 3 lines tall, Barlow 500",rows(3,"Barlow",500,["Passphrase in","half the time"],["7.34 s, monados","15 s, default","3 boots each"])]);
+V.push(["Words, 2 lines tall, Inter 500",rows(2,"Inter",500,["monados asks for the","disk passphrase in","half the time"],["7.34 s, not the 15 s of the default,","median of 3 boots each"],-.03)]);
+V.push(["Proof before the claim",`<div class="u"><div class="p" style="text-align:right">With monados<br>against 15 s by default<br>median of 3 boots each</div><div class="r b" style="font-weight:500;font-size:${size(3,"Barlow")}px;line-height:1">7.34 s</div></div>`]);
+V.push(["Both figures as tall, one proof",`<div class="u"><div class="r b" style="font-weight:600;font-size:${size(3,"Barlow")}px;line-height:1">7.34 s</div><div class="p">monados</div><div class="r b" style="font-weight:300;font-size:${size(3,"Barlow")}px;line-height:1">15 s</div><div class="p">NixOS<br>default</div></div>`]);
+V.push(["The initial of its sentence, 3 lines, run on",`<div style="width:620px"><span class="b" style="float:left;font-weight:500;font-size:${size(3,"Barlow")}px;line-height:70px;margin:5px 16px 0 0;color:var(--color-text-display)">7.34 s</span>from the power on to the passphrase of the disk with monados. The NixOS default takes 15 s. Median of 3 boots each, in a virtual machine with UEFI, whose graphics card has its driver outside the initrd, as on a real machine.</div>`]);
+document.body.innerHTML=V.map(([k,h],i)=>`<section class="v"><p class="k">${i+1}. ${k}</p>${h}</section>`).join("");
+</script></body></html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>Wide sheet 1: where claim and proof meet</title>
+<link rel="stylesheet" href="../kit/fonts.css"><link rel="stylesheet" href="../kit/colour.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:2304px;padding:48px;font-family:Inter;font-size:18px;line-height:28px}
+header{display:flex;gap:48px;margin-bottom:32px}
+h1{font:600 26px/36px Barlow}
+.sheet{display:grid;grid-template-columns:repeat(3,704px);gap:40px 48px}
+figcaption{height:56px;display:flex;gap:14px;font-family:Inter;font-weight:500}
+figcaption b{font-family:Barlow;font-weight:600;font-feature-settings:"tnum"}
+.t{width:1440px;height:800px;zoom:.4889;position:relative;overflow:hidden;background:var(--color-surface-raised);padding:84px 80px}
+.r{display:grid;grid-template-columns:var(--l,530px) var(--p,640px);column-gap:var(--g,60px);align-items:baseline;margin-bottom:var(--s,48px);position:relative}
+.c{font-family:Barlow;font-weight:600}
+.k{overflow-x:clip}
+.k>span{display:inline-block;position:relative}
+.one,.one .c{font-size:36px;line-height:42px}
+.one .c{font-weight:500}
+.one .p small{display:block;font-size:18px;line-height:28px;margin-top:14px}
+.base .k>span::after,.dash .k>span::after{content:"";position:absolute;height:1px;width:1300px;background:var(--color-border-structure);margin-left:.6em}
+.base .k>span::after{margin-top:calc(.5lh + .36em)}
+.dash .k>span::after{margin-top:calc(.5lh + .1em)}
+.k{width:calc(100% + var(--x,0px))}
+.node{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--color-mark-node);border:2px solid var(--color-mark-ring)}
+</style></head><body><header><h1>Wide sheet 1: where claim and proof meet</h1></header><main class="sheet">
+<style>
+.rule .r{border-top:1px solid var(--color-border-structure);padding-top:14px}
+.big .r:first-child,.big .r:first-child .c{font-size:18px;line-height:28px}.big .r:first-child .c{font-size:56px;line-height:60px;font-weight:500}
+.full .one{grid-template-columns:1fr auto;column-gap:0}
+.full .one .k{--x:0px;padding-right:24px}
+.inter .c{font-family:Inter;font-weight:650}
+.rev .c{font-weight:400}.rev .p{font-weight:600}.rev .one .c{font-weight:300}
+</style><figure><figcaption><b>01</b><span>Two equal columns, first lines level, nothing between</span></figcaption><div class="t " id="v1" style="--l:600px;--p:600px;--g:80px"><div class="r one"><div class="c">monados asks for the disk passphrase in half the time</div><div class="p">7.34 s, against 15 s<small>with the NixOS default. Median, from the power on to the passphrase on the screen. 3 boots each.</small></div></div>
+<div class="r"><div class="c">The time goes from the power on to the passphrase of the disk on the screen</div><div class="p">The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine.</div></div>
+<div class="r"><div class="c">This is not the time to a usable desktop</div><div class="p">GRUB is not started: its menu waits for 2 s more. A real machine adds the time of its own firmware.</div></div>
+<div class="r"><div class="c">Name looked up after 20 s of silence</div><div class="p">83 ms, against 35 ms. Median, 5 silences.</div></div>
+</div></figure>
+<figure><figcaption><b>02</b><span>A rule over each row, a short name beside a long text</span></figcaption><div class="t rule" id="v2" style="--l:320px;--p:640px;--g:80px;--s:28px"><div class="r one"><div class="c">monados asks for the disk passphrase in half the time</div><div class="p">7.34 s, against 15 s<small>with the NixOS default. Median, from the power on to the passphrase on the screen. 3 boots each.</small></div></div>
+<div class="r"><div class="c">The time goes from the power on to the passphrase of the disk on the screen</div><div class="p">The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine.</div></div>
+<div class="r"><div class="c">This is not the time to a usable desktop</div><div class="p">GRUB is not started: its menu waits for 2 s more. A real machine adds the time of its own firmware.</div></div>
+<div class="r"><div class="c">Name looked up after 20 s of silence</div><div class="p">83 ms, against 35 ms. Median, 5 silences.</div></div>
+</div></figure>
+<figure><figcaption><b>03</b><span>The proof first: the figure leads, the claim follows</span></figcaption><div class="t " id="v3" style="--l:480px;--p:640px;--g:60px"><div class="r one"><div class="p">7.34 s, against 15 s<small>with the NixOS default. Median, from the power on to the passphrase on the screen. 3 boots each.</small></div><div class="c">monados asks for the disk passphrase in half the time</div></div>
+<div class="r"><div class="p">The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine.</div><div class="c">The time goes from the power on to the passphrase of the disk on the screen</div></div>
+<div class="r"><div class="p">GRUB is not started: its menu waits for 2 s more. A real machine adds the time of its own firmware.</div><div class="c">This is not the time to a usable desktop</div></div>
+<div class="r"><div class="p">83 ms, against 35 ms. Median, 5 silences.</div><div class="c">Name looked up after 20 s of silence</div></div>
+</div></figure>
+<figure><figcaption><b>04</b><span>A spine: the claim ends on it, the proof starts from it</span></figcaption><div class="t spine" id="v4" style="--l:600px;--p:600px;--g:80px"><i style="position:absolute;left:720px;top:84px;bottom:0;width:1px;background:var(--color-border-structure)"></i><div class="r one"><div class="k" style="text-align:right"><span class="c">monados asks for the disk passphrase in half the time</span></div><div class="p">7.34 s, against 15 s<small>with the NixOS default. Median, from the power on to the passphrase on the screen. 3 boots each.</small></div></div>
+<div class="r"><div class="k" style="text-align:right"><span class="c">The time goes from the power on to the passphrase of the disk on the screen</span></div><div class="p">The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine.</div></div>
+<div class="r"><div class="k" style="text-align:right"><span class="c">This is not the time to a usable desktop</span></div><div class="p">GRUB is not started: its menu waits for 2 s more. A real machine adds the time of its own firmware.</div></div>
+<div class="r"><div class="k" style="text-align:right"><span class="c">Name looked up after 20 s of silence</span></div><div class="p">83 ms, against 35 ms. Median, 5 silences.</div></div>
+</div></figure>
+<figure><figcaption><b>05</b><span>Run on: one sentence, the voice changes where it falls</span></figcaption><div class="t run" id="v5" style=""><p class="one" style="margin-bottom:48px;max-width:1240px"><span class="c">monados asks for the disk passphrase in half the time:</span> 7.34 s, against 15 s<br><span style=font-size:18px;line-height:28px>with the NixOS default. Median, from the power on to the passphrase on the screen. 3 boots each.</span></p><p class="" style="margin-bottom:48px;max-width:640px"><span class="c">The time goes from the power on to the passphrase of the disk on the screen:</span> The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine.</p><p class="" style="margin-bottom:48px;max-width:640px"><span class="c">This is not the time to a usable desktop:</span> GRUB is not started: its menu waits for 2 s more. A real machine adds the time of its own firmware.</p><p class="" style="margin-bottom:48px;max-width:640px"><span class="c">Name looked up after 20 s of silence:</span> 83 ms, against 35 ms. Median, 5 silences.</p></div></figure>
+<figure><figcaption><b>06</b><span>Terrace: the proof under its claim, moved in to the joint</span></figcaption><div class="t ter" id="v6" style="--l:530px;--p:640px;--g:60px"><div class="one" style="margin-bottom:40px"><div class="c" style="max-width:900px">monados asks for the disk passphrase in half the time</div><div class="p" style="margin-left:590px;max-width:640px">7.34 s, against 15 s<small>with the NixOS default. Median, from the power on to the passphrase on the screen. 3 boots each.</small></div></div><div class="" style="margin-bottom:40px"><div class="c" style="max-width:900px">The time goes from the power on to the passphrase of the disk on the screen</div><div class="p" style="margin-left:590px;max-width:640px">The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine.</div></div><div class="" style="margin-bottom:40px"><div class="c" style="max-width:900px">This is not the time to a usable desktop</div><div class="p" style="margin-left:590px;max-width:640px">GRUB is not started: its menu waits for 2 s more. A real machine adds the time of its own firmware.</div></div><div class="" style="margin-bottom:40px"><div class="c" style="max-width:900px">Name looked up after 20 s of silence</div><div class="p" style="margin-left:590px;max-width:640px">83 ms, against 35 ms. Median, 5 silences.</div></div></div></figure>
+<figure><figcaption><b>07</b><span>Step: the proof starts on the line where the claim ends</span></figcaption><div class="t " id="v7" style="--l:460px;--p:640px;--g:130px"><div class="r one"><div class="k"><span class="c">monados asks for the disk passphrase in half the time</span></div><div class="p">7.34 s, against 15 s<small>with the NixOS default. Median, from the power on to the passphrase on the screen. 3 boots each.</small></div></div>
+<div class="r"><div class="k"><span class="c">The time goes from the power on to the passphrase of the disk on the screen</span></div><div class="p">The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine.</div></div>
+<div class="r"><div class="k"><span class="c">This is not the time to a usable desktop</span></div><div class="p">GRUB is not started: its menu waits for 2 s more. A real machine adds the time of its own firmware.</div></div>
+<div class="r"><div class="k"><span class="c">Name looked up after 20 s of silence</span></div><div class="p">83 ms, against 35 ms. Median, 5 silences.</div></div>
+</div></figure>
+<figure><figcaption><b>08</b><span>Step, with a hairline on the baseline from claim to proof</span></figcaption><div class="t base" id="v8" style="--l:460px;--p:640px;--g:130px;--x:106px"><div class="r one"><div class="k"><span class="c">monados asks for the disk passphrase in half the time</span></div><div class="p">7.34 s, against 15 s<small>with the NixOS default. Median, from the power on to the passphrase on the screen. 3 boots each.</small></div></div>
+<div class="r"><div class="k"><span class="c">The time goes from the power on to the passphrase of the disk on the screen</span></div><div class="p">The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine.</div></div>
+<div class="r"><div class="k"><span class="c">This is not the time to a usable desktop</span></div><div class="p">GRUB is not started: its menu waits for 2 s more. A real machine adds the time of its own firmware.</div></div>
+<div class="r"><div class="k"><span class="c">Name looked up after 20 s of silence</span></div><div class="p">83 ms, against 35 ms. Median, 5 silences.</div></div>
+</div></figure>
+<figure><figcaption><b>09</b><span>Step, with the hairline at the height of a dash, a node at the joint</span></figcaption><div class="t dash" id="v9" style="--l:460px;--p:640px;--g:130px;--x:106px"><i class="node" style="left:638px;top:141px"></i><div class="r one"><div class="k"><span class="c">monados asks for the disk passphrase in half the time</span></div><div class="p">7.34 s, against 15 s<small>with the NixOS default. Median, from the power on to the passphrase on the screen. 3 boots each.</small></div></div>
+<div class="r"><div class="k"><span class="c">The time goes from the power on to the passphrase of the disk on the screen</span></div><div class="p">The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine.</div></div>
+<div class="r"><div class="k"><span class="c">This is not the time to a usable desktop</span></div><div class="p">GRUB is not started: its menu waits for 2 s more. A real machine adds the time of its own firmware.</div></div>
+<div class="r"><div class="k"><span class="c">Name looked up after 20 s of silence</span></div><div class="p">83 ms, against 35 ms. Median, 5 silences.</div></div>
+</div></figure>
+</main></body></html>

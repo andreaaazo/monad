@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Andrea Zorzi, CV</title>
+<link rel="stylesheet" href="../kit/fonts.css">
+<link rel="stylesheet" href="../kit/colour.css">
+<link rel="stylesheet" href="route.css">
+<style>
+@page { size: A4; margin: 0; }
+:root { --size-text: 1rem; --line-text: 1.5rem; --space-half: 0.75rem; --space-line: 1.5rem; --space-two: 3rem; --dash: 0.3rem; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media print { html { background-color: transparent; } }
+main { width: 49.625rem; height: 70.1875rem; padding: 3.75rem 3.25rem; }
+.name-size { font-size: var(--size-name); }
+.statement { margin-top: 0.375rem; }
+.statement, .work { max-width: 24.5rem; }
+h2 { margin-top: 3.75rem; }
+.work { margin-top: 2.25rem; }
+h2 + .work { margin-top: var(--space-half); }
+.work { text-wrap: pretty; }
+.work :is(h3, p) { display: inline; }
+table, tbody, th, td { display: block; }
+tr.row { margin-top: var(--space-half); }
+th { font-weight: 500; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <h1 class="name-size" data-one="name">Andrea Zorzi</h1>
+    <div class="row">
+      <p class="statement">Complex ideas engineered with critical problem solving and precision into complete, verifiable and performant systems.</p>
+      <p class="proves" data-secondary>Experience, education and contacts are added by the owner.</p>
+    </div>
+  </header>
+  <section>
+    <h2>Selected work, from November 2026</h2>
+    <div class="work"><h3>monados.</h3> <p>A NixOS system for one owner, with an encrypted disk and a root that is empty again at each boot. Five benchmarks compare it with the defaults: audio, boot, disks, memory, network.</p></div>
+    <table role="table" aria-label="Results of monados"><tbody role="rowgroup">
+      <tr class="row meets" role="row">
+        <th class="says" role="rowheader" scope="row"><span class="ends">Disk passphrase on the screen</span></th>
+        <td class="proves" role="cell"><i class="node"></i><span class="unit">7.34 s</span> <span class="unit">against 15 s</span><br>median, 3 boots each, virtual machine</td>
+      </tr>
+      <tr class="row meets" role="row">
+        <th class="says" role="rowheader" scope="row"><span class="ends">Upload to a far server by cable</span></th>
+        <td class="proves" role="cell"><span class="unit">273 Mbit/s</span> <span class="unit">against 119 Mbit/s</span><br>median, 3 uploads, simulated line</td>
+      </tr>
+      <tr class="row meets" role="row">
+        <th class="says" role="rowheader" scope="row"><span class="ends">Space of the programs on disk</span></th>
+        <td class="proves" role="cell"><span class="unit">209 MiB</span> <span class="unit">against 400 MiB</span><br>median, 3 runs, virtual machine</td>
+      </tr>
+    </tbody></table>
+    <div class="work"><h3>Armorer.</h3> <p>The design system of Monad.</p></div>
+    <table role="table" aria-label="Results of Armorer"><tbody role="rowgroup">
+      <tr class="row meets" role="row">
+        <th class="says" role="rowheader" scope="row"><span class="ends">Every colour pair is measured with APCA before it is used</span></th>
+        <td class="proves" role="cell">87 pairs of the page of the colours in use, 0 failing</td>
+      </tr>
+    </tbody></table>
+    <div class="work"><h3>Monad.</h3> <p>One public repository, under the <span class="unit">AGPL-3.0-or-later</span>. Each change passes the same checks: formats, lints, licences, locked tools and tests.</p></div>
+  </section>
+  <section>
+    <h2>Where monados is slower</h2>
+    <table role="table" aria-label="Where monados is slower"><tbody role="rowgroup">
+      <tr class="row meets" role="row">
+        <th class="says" role="rowheader" scope="row"><span class="ends">Names looked up after 20 s of silence</span></th>
+        <td class="proves" role="cell"><span class="unit">83 ms</span> <span class="unit">against 35 ms</span><br>median, 5 silences, simulated line</td>
+      </tr>
+    </tbody></table>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,52 @@
+== evidence.html --w 1440 --h 900 --theme light
+{"page":"evidence.html","w":1440,"h":900,"theme":"light","height":2717,"sizes":{"18":42,"24":7,"30":2,"138.71":2,"58.71":2},"jump":7.71,"texts":55,"lowestLc":85.4,"longestLine":62,"problems":1}
+  FAIL clipped: 320 px: MeasureNixOS defaultmonados
+== evidence.html --w 1440 --h 900 --theme dark
+{"page":"evidence.html","w":1440,"h":900,"theme":"dark","height":2717,"sizes":{"18":42,"24":7,"30":2,"138.71":2,"58.71":2},"jump":7.71,"texts":55,"lowestLc":77.9,"longestLine":62,"problems":1}
+  FAIL clipped: 320 px: MeasureNixOS defaultmonados
+== evidence.html --w 390 --h 844 --theme light
+{"page":"evidence.html","w":390,"h":844,"theme":"light","height":3713,"sizes":{"18":42,"24":7,"30":2,"138.71":2,"58.71":2},"jump":7.71,"texts":55,"lowestLc":85.4,"longestLine":47,"problems":3}
+  FAIL clipped: 320 px: MeasureNixOS defaultmonados
+  FAIL clipped: 200% text: MeasureNixOS defaultmonados
+  FAIL clipped: reader spacing: MeasureNixOS defaultmonados
+== evidence.html --w 390 --h 844 --theme dark
+{"page":"evidence.html","w":390,"h":844,"theme":"dark","height":3713,"sizes":{"18":42,"24":7,"30":2,"138.71":2,"58.71":2},"jump":7.71,"texts":55,"lowestLc":77.9,"longestLine":47,"problems":3}
+  FAIL clipped: 320 px: MeasureNixOS defaultmonados
+  FAIL clipped: 200% text: MeasureNixOS defaultmonados
+  FAIL clipped: reader spacing: MeasureNixOS defaultmonados
+== evidence.html --w 320 --h 640 --theme light
+{"page":"evidence.html","w":320,"h":640,"theme":"light","height":4037,"sizes":{"18":42,"24":7,"30":2,"98.71":2,"58.71":2},"jump":5.48,"texts":55,"lowestLc":85.4,"longestLine":38,"problems":4}
+  FAIL line height: 1.20 in 3 lines "monados asks for the disk passphrase in half the t"
+  FAIL clipped: 320 px: MeasureNixOS defaultmonados
+  FAIL clipped: 200% text: MeasureNixOS defaultmonados
+  FAIL clipped: reader spacing: MeasureNixOS defaultmonados
+== evidence.html --w 320 --h 640 --theme dark
+{"page":"evidence.html","w":320,"h":640,"theme":"dark","height":4037,"sizes":{"18":42,"24":7,"30":2,"98.71":2,"58.71":2},"jump":5.48,"texts":55,"lowestLc":77.9,"longestLine":38,"problems":4}
+  FAIL line height: 1.20 in 3 lines "monados asks for the disk passphrase in half the t"
+  FAIL clipped: 320 px: MeasureNixOS defaultmonados
+  FAIL clipped: 200% text: MeasureNixOS defaultmonados
+  FAIL clipped: reader spacing: MeasureNixOS defaultmonados
+== product.html --w 1440 --h 900 --theme light
+{"page":"product.html","w":1440,"h":900,"theme":"light","height":900,"sizes":{"18":31,"24":10,"58.71":1},"jump":3.26,"texts":42,"lowestLc":76.6,"longestLine":16,"problems":0}
+== product.html --w 1440 --h 900 --theme dark
+{"page":"product.html","w":1440,"h":900,"theme":"dark","height":900,"sizes":{"18":31,"24":10,"58.71":1},"jump":3.26,"texts":42,"lowestLc":73.1,"longestLine":16,"problems":0}
+== product.html --w 390 --h 844 --theme light
+{"page":"product.html","w":390,"h":844,"theme":"light","height":1798,"sizes":{"18":31,"24":10,"30":1},"jump":1.67,"texts":42,"lowestLc":76.6,"longestLine":35,"problems":0}
+== product.html --w 390 --h 844 --theme dark
+{"page":"product.html","w":390,"h":844,"theme":"dark","height":1798,"sizes":{"18":31,"24":10,"30":1},"jump":1.67,"texts":42,"lowestLc":73.1,"longestLine":35,"problems":0}
+== product.html --w 320 --h 640 --theme light
+{"page":"product.html","w":320,"h":640,"theme":"light","height":1920,"sizes":{"18":31,"24":10,"30":1},"jump":1.67,"texts":42,"lowestLc":76.6,"longestLine":27,"problems":0}
+== product.html --w 320 --h 640 --theme dark
+{"page":"product.html","w":320,"h":640,"theme":"dark","height":1920,"sizes":{"18":31,"24":10,"30":1},"jump":1.67,"texts":42,"lowestLc":73.1,"longestLine":27,"problems":0}
+== brand.html --w 1440 --h 900
+{"page":"brand.html","w":1440,"h":900,"theme":"as authored","height":1444,"sizes":{"18":10,"138.71":2,"58.71":3},"jump":7.71,"texts":15,"lowestLc":78.5,"longestLine":72,"problems":0}
+== brand.html --w 390 --h 844
+{"page":"brand.html","w":390,"h":844,"theme":"as authored","height":1469,"sizes":{"18":10,"30":3,"58.71":2},"jump":3.26,"texts":15,"lowestLc":78.5,"longestLine":44,"problems":0}
+== brand.html --w 320 --h 640
+{"page":"brand.html","w":320,"h":640,"theme":"as authored","height":1480,"sizes":{"18":10,"30":3,"46.63":2},"jump":2.59,"texts":15,"lowestLc":78.5,"longestLine":35,"problems":0}
+== cv.html --fixed --a4 --w 794 --h 1123
+{"page":"cv.html","w":794,"h":1123,"theme":"as authored","height":1123,"sizes":{"16":16,"24":11,"85.2":2,"50.91":2},"jump":5.33,"texts":31,"lowestLc":85.4,"longestLine":51,"problems":0}
+== slide.html --fixed --factor 0.6667 --w 1920 --h 1080
+{"page":"slide.html","w":1920,"h":1080,"theme":"as authored","height":1080,"sizes":{"18":2,"24":3,"30":2,"179.24":2},"jump":9.96,"texts":9,"lowestLc":85.4,"longestLine":39,"problems":0}
+== cover.html --fixed --factor 0.325 --w 1200 --h 630
+{"page":"cover.html","w":1200,"h":630,"theme":"as authored","height":630,"sizes":{"18.2":4,"48.63":1},"jump":2.7,"texts":5,"lowestLc":86.5,"longestLine":36,"problems":0}

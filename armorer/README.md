@@ -32,9 +32,9 @@ default appearance for Product is open.
 
 ## Foundations
 
-- Main pairs DIN Next W1G with headings, Inter with body text and labels, Tiempos
-  Text with serif passages and JetBrains Mono with code. The specimens are a
-  starting point for testing sizes, weights and line heights in context.
+- Barlow sets titles, Inter text and labels, Literata the passages where a person
+  speaks, JetBrains Mono code, commands and identifiers. All four have an open
+  licence. Their sizes, weights and spacing are designed for Armorer.
 
 ## Proposed first trial
 
