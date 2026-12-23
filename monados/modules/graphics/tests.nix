@@ -31,6 +31,16 @@ let
   usesTheNvidiaDriver =
     cards: lib.elem "nvidia" (system cards).services.xserver.videoDrivers;
 
+  parametersOfTheNvidiaDriver =
+    battery: cards:
+    (machine (
+      withCards cards
+      // {
+        host = workstation { inherit battery; };
+        virtualisation = "none";
+      }
+    )).config.hardware.nvidia.moduleParams.nvidia or { };
+
   sharesThePower =
     battery:
     (machine (
@@ -257,6 +267,51 @@ in
   testAcceptsTheLicenseOfNvidia = {
     expr = evaluate (withCards [ recentNvidia ]);
     expected = "derivation";
+  };
+
+  testLetsTheNvidiaCardOfALaptopTurnOffInSuspendFromGa102 = {
+    expr = map (parametersOfTheNvidiaDriver true) [
+      [
+        intel
+        (card "10de" "2200")
+      ]
+      [
+        (card "10de" "2c19")
+        amd
+      ]
+      [ (card "10de" "2200") ]
+      [
+        recentNvidia
+        (card "10de" "2200")
+      ]
+    ];
+    expected = lib.replicate 4 { NVreg_EnableS0ixPowerManagement = 1; };
+  };
+
+  testLeavesTheSuspendOfAnOlderNvidiaCardToItsDriver = {
+    expr = map (parametersOfTheNvidiaDriver true) [
+      [ (card "10de" "21ff") ]
+      [
+        intel
+        recentNvidia
+      ]
+      [
+        oldNvidia
+        (card "10de" "2200")
+      ]
+    ];
+    expected = lib.replicate 3 { };
+  };
+
+  testLeavesTheSuspendOfADesktopToItsDriver = {
+    expr = map (parametersOfTheNvidiaDriver false) [
+      [
+        intel
+        (card "10de" "2200")
+      ]
+      [ (card "10de" "2200") ]
+    ];
+    expected = lib.replicate 2 { };
   };
 
   testKeepsTheDriverOutOfTheInitrd = {

@@ -14,6 +14,9 @@ in
   config = lib.mkIf (cfg.enable && report.hasOnlyRecentNvidia) {
     hardware.nvidia = {
       dynamicBoost.enable = cfg.battery;
+      moduleParams = lib.mkIf (cfg.battery && report.hasNvidiaFromGa102) {
+        nvidia.NVreg_EnableS0ixPowerManagement = 1;
+      };
       open = true;
       nvidiaSettings = false;
       powerManagement.finegrained = turnsTheCardOff;
