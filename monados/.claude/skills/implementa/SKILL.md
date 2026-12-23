@@ -49,6 +49,8 @@ Hold yourself to this:
   a machine that starts in under two minutes.
 - A step written for the owner that does by hand what the code does behind checks keeps
   each of those checks, or runs that code.
+- A step the owner runs around the code, as a deploy, runs for real in its test: a file
+  edited in its place hides what that step waits for or fails on.
 - A command that runs part of another keeps each step the other runs around that part, or
   its doc says why not.
 - A step that a stamp or a cache key skips holds in that key every input of what it

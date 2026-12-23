@@ -32,12 +32,19 @@ const (
 	exitUsage    = 64
 	exitWhole    = 0
 
-	joined    = " is in its sets. monad-disks status shows what is still being copied.\n"
-	joinWords = 2
-	prefix    = "monad-disks: "
+	joined       = " is in its sets. monad-disks status shows what is still being copied.\n"
+	joinName     = "join"
+	joinWords    = 2
+	prefix       = "monad-disks: "
+	noSpace      = "No space left on device"
+	replaced     = " took the place of the disk it replaces.\n"
+	replaceWords = 3
+	unread       = "A btrfs skips what it cannot read: keep the old disk until sudo btrfs scrub " +
+		"start -B, on each mount point of such data, finds no error.\n"
 
 	usage = `Usage: monad-disks status
        monad-disks join <disk>
+       monad-disks replace <old> <new>
 
 status says whether each set of the disks of this server is whole: the system, the
 fast data and the large data. Under a set that is not, it names each disk and what is
@@ -56,9 +63,15 @@ session. Each run spreads them from the start, and status does not see data that
 spread. A btrfs with no room stops it after the disk is in: free some space there, then
 run it again.
 
-Exit status: 0 when every set is whole, or the disk joined; 1 when a set is not whole; 64
-for wrong arguments; 65 when the join is refused; 70 when the kernel cannot be read or a
-step fails; 77 without root; 78 when this machine declares no server disks.
+replace gives a blank disk the place of a dead one, taken out of the server before: declare
+<new> in the place of <old> and deploy, which waits for the ESP of <new> and fails on that
+alone, then run it. It needs root, and asks and formats as join does. The data stay in use,
+and those that a reboot left unmounted come back. The copy can take hours, and stops with
+the session: run it again, and it goes on. At its end it reads the sets as status does.
+
+Exit status: 0 when every set is whole, or the disk is in its sets; 1 when a set is not
+whole; 64 for wrong arguments; 65 when the disk is refused; 70 when the kernel cannot be
+read or a step fails; 77 without root; 78 when this machine declares no server disks.
 `
 )
 
@@ -87,6 +100,31 @@ func ask(terminal io.Reader, output io.Writer) sets.Asker {
 	}
 }
 
+func change(ctx context.Context, host *sets.Host, words []string) (text string, code int) {
+	layout, layoutErr := sets.Declared(host.Files)
+	if layoutErr != nil {
+		return prefix + layoutErr.Error() + "\n", exitConfig
+	}
+	device := words[len(words)-1]
+	enter := func() error { return host.Join(ctx, layout, device) }
+	if words[0] != joinName {
+		enter = func() error { return host.Replace(ctx, layout, words[1], device) }
+	}
+	changeErr := enter()
+	if refusal := sets.RefusalError(""); errors.As(changeErr, &refusal) {
+		return prefix + refusal.Error() + "\n", exitRefused
+	}
+	if changeErr != nil {
+		return prefix + changeErr.Error() + "\n", exitSoftware
+	}
+	if words[0] == joinName {
+		return device + joined, exitWhole
+	}
+	text, code = status(host)
+
+	return device + replaced + text + unread, code
+}
+
 func claim(device string) error {
 	//nolint:gosec // The layout names the disk.
 	held, claimErr := os.OpenFile(device, os.O_RDONLY|syscall.O_EXCL, 0)
@@ -102,7 +140,15 @@ func claim(device string) error {
 
 func command(output io.Writer) sets.Runner {
 	return func(ctx context.Context, given string, words ...string) (string, error) {
-		return execute(ctx, strings.NewReader(given), output, words)
+		said := &strings.Builder{}
+		printed, runErr := execute(
+			ctx, strings.NewReader(given), io.MultiWriter(output, said), words,
+		)
+		if runErr != nil && strings.Contains(said.String(), noSpace) {
+			runErr = fmt.Errorf("%w: %w", runErr, syscall.ENOSPC)
+		}
+
+		return printed, runErr
 	}
 }
 
@@ -123,34 +169,19 @@ func execute(
 	return string(printed), nil
 }
 
-func join(ctx context.Context, host *sets.Host, device string) (text string, code int) {
-	layout, layoutErr := sets.Declared(host.Files)
-	if layoutErr != nil {
-		return prefix + layoutErr.Error() + "\n", exitConfig
-	}
-	joinErr := host.Join(ctx, layout, device)
-	if refusal := sets.RefusalError(""); errors.As(joinErr, &refusal) {
-		return prefix + refusal.Error() + "\n", exitRefused
-	}
-	if joinErr != nil {
-		return prefix + joinErr.Error() + "\n", exitSoftware
-	}
-
-	return device + joined, exitWhole
-}
-
 func run(ctx context.Context, words []string, host *sets.Host, user int) (text string, code int) {
 	switch {
 	case slices.Equal(words, []string{"--help"}):
 		return usage, exitWhole
 	case slices.Equal(words, []string{"status"}):
 		return status(host)
-	case len(words) != joinWords || words[0] != "join":
+	case (len(words) != joinWords || words[0] != joinName) &&
+		(len(words) != replaceWords || words[0] != "replace"):
 		return usage, exitUsage
 	case user != 0:
-		return prefix + "join needs root: run it through sudo\n", exitNoRoot
+		return prefix + words[0] + " needs root: run it through sudo\n", exitNoRoot
 	default:
-		return join(ctx, host, words[1])
+		return change(ctx, host, words)
 	}
 }
 

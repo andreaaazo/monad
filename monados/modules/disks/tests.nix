@@ -1011,6 +1011,22 @@ in
     ];
   };
 
+  testKeepsADeadDiskOfTheDataReadyForSystemd = {
+    expr =
+      lib.all
+        (
+          machine:
+          lib.hasInfix ''
+            SUBSYSTEM=="block", ENV{DM_NAME}=="fast-*|large-*", ENV{ID_FS_USAGE}=="", IMPORT{db}="ID_FS_USAGE"
+          '' machine.config.services.udev.extraRules
+        )
+        [
+          (server { })
+          partnered
+        ];
+    expected = true;
+  };
+
   testKeepsTheDataMountedWhenADiskDies = {
     expr = lib.filter (line: !lib.hasPrefix "Environment=" line) (
       script (server { }).config.systemd.units."unlock-fast-1.service".text

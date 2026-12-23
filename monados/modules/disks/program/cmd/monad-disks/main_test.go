@@ -6,10 +6,12 @@
 package main
 
 import (
+	"encoding/binary"
 	"fmt"
 	"io/fs"
 	"maps"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -208,8 +210,8 @@ func TestStatusNamesTheDiskOfEachError(t *testing.T) {
 		layout: strings.Replace(declared, "raid1", "raid1c3", 1),
 	}, btrfs+"allocation/metadata/raid1", btrfs+"allocation/system/raid1"), 0,
 		"fast: whole\nlarge: whole\nsystem: whole\n")
-	if name := sets.NameDevice(t.TempDir(), "7"); name != "device 7" {
-		t.Errorf("NameDevice() = %s, want device 7 where there is no btrfs", name)
+	if name, size := sets.NameDevice(t.TempDir(), "7"); name != "device 7" || size != 0 {
+		t.Errorf("NameDevice() = %s, %d, want device 7, 0 where there is no btrfs", name, size)
 	}
 }
 
@@ -236,6 +238,19 @@ func TestRunRefusesWhatItCannotAnswer(t *testing.T) {
 	}
 }
 
+func TestTheKernelAnswersWithTheWholeSize(t *testing.T) {
+	t.Parallel()
+
+	const used, total, held = 24, 32, 3072
+	answer := &[4096]byte{}
+	binary.NativeEndian.PutUint64(answer[used:], 1)
+	binary.NativeEndian.PutUint64(answer[total:], 984<<20)
+	copy(answer[held:], "/dev/mapper/large-1")
+	if name, size := sets.Device(answer); name != "/dev/mapper/large-1" || size != 984<<20 {
+		t.Errorf("Device() = %q, %d, want the path and the size of the device", name, size)
+	}
+}
+
 func answers(t *testing.T, arguments string, files fs.FS, code int, want string) {
 	t.Helper()
 
@@ -252,10 +267,15 @@ func mounted(points ...any) string {
 	return fmt.Sprintf(strings.Repeat(line, len(points)), points...)
 }
 
-func named(mount, device string) string {
-	return map[string]string{
-		"/persist/large 1": "large-1", "/persist/large 2": "dm-7", "/persist/large 3": "device 3",
-	}[mount+" "+device]
+func named(mount, device string) (name string, size int) {
+	name = map[string]string{
+		"large 1": "large-1", "large 2": "dm-7", "large 3": "device 3", "large 5": "large-2",
+	}[path.Base(mount)+" "+device]
+	if name == "" {
+		return "device " + device, 0
+	}
+
+	return name, 984 << 20
 }
 
 func place(t *testing.T, name, content string) {

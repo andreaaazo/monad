@@ -6,13 +6,16 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
+	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -56,12 +59,18 @@ var errStep = errors.New("a step failed")
 type trial struct {
 	busy    error
 	changed map[string]string
+	cut     string
 	effects map[string]map[string]string
 	prints  map[string]string
 	fails   string
+	how     error
+	later   map[string]string
 	layout  string
+	old     string
 	gone    []string
 	late    time.Duration
+	leaves  time.Duration
+	times   int
 }
 
 type gift struct {
@@ -126,7 +135,7 @@ func TestJoinRefusesADisk(t *testing.T) {
 		"/disk/e is in use, see lsblk, or cannot be read: a step failed\n": {busy: errStep},
 		"/disk/e cannot be read: a step failed\n":                          {fails: signatures},
 		"/disk/e is not blank, it holds gpt, PMBR: if nothing on it counts, run wipefs --all " +
-			"/disk/e-part1 /disk/e-part2 /disk/e, then join it\n": {
+			"/disk/e-part1 /disk/e-part2 /disk/e, then try again\n": {
 			prints: map[string]string{signatures: strings.Repeat("gpt\n", 2) + "PMBR\n"},
 			changed: map[string]string{
 				"sys/class/block/sde/sde1/partition": "1",
@@ -268,11 +277,11 @@ func TestJoinSaysWhenTheDiskStaysASpare(t *testing.T) {
 			t,
 			&trial{effects: map[string]map[string]string{growFast: {newFast + "slot": ""}}},
 			70,
-			"monad-disks: the new disk is still a spare: /dev/md_fast\n",
+			"monad-disks: the new disk is not a copy yet: /dev/md_fast\n",
 			append(slices.Clone(added), growFast),
 		)
 		if code, text, _ := attempt(t, &trial{late: 20 * time.Second}); code != 0 {
-			t.Errorf("join() = %d, %q, want it to wait for the place", code, text)
+			t.Errorf("run() = %d, %q, want it to wait for the place", code, text)
 		}
 	})
 	joins(t, &trial{effects: map[string]map[string]string{markFast: {fast + "raid_disks": ""}}}, 70,
@@ -348,7 +357,7 @@ func TestJoinSaysWhenTheDataAreNotSpread(t *testing.T) {
 		joins(t, &trial{
 			layout: spread(), changed: unlocked(done), prints: map[string]string{line: ""},
 		}, 70, "monad-disks: /persist/large: the balance was stopped before its end: run "+
-			"the join again\n", []string{spreadData, convert}[:place+1])
+			"monad-disks again\n", []string{spreadData, convert}[:place+1])
 	}
 }
 
@@ -375,6 +384,18 @@ func TestCommandsReachTheMachine(t *testing.T) {
 	}
 }
 
+func TestCommandsTellAFullDisk(t *testing.T) {
+	t.Parallel()
+
+	for exit, want := range map[string]error{"0": nil, "1": syscall.ENOSPC} {
+		full := "echo 'ERROR: x: No space left on device' >&2; exit " + exit
+		_, runErr := command(&strings.Builder{})(t.Context(), "", "sh", "-c", full)
+		if !errors.Is(runErr, want) {
+			t.Errorf("command() = %v after exit %s, want %v", runErr, exit, want)
+		}
+	}
+}
+
 func TestClaimWantsAFreeDisk(t *testing.T) {
 	t.Parallel()
 
@@ -391,45 +412,34 @@ func TestClaimWantsAFreeDisk(t *testing.T) {
 func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 	t.Helper()
 
-	files := map[string]string{
-		layout: test.layout, "disk/e": "->../dev/sde", "sys/class/block/sdf/sdf1": "",
-		"dev/disk/by-partuuid/5d4b": "->../../sdf1",
-		"disk/e-part2":              "->../dev/sde2", "disk/e-part3": "->../dev/sde3",
-		"sys/class/block/sde/queue/logical_block_size": "4096",
-	}
-	if test.layout == "" {
-		files[layout] = copied()
-	}
-	maps.Copy(files, test.changed)
-	root := tree(t, files, test.gone...)
-	effects := outcomes(test)
-	prints := map[string]string{
-		askKey: "typed", convert: relocated, spreadData: relocated, tryFast: largest,
-		trySystem: largest,
-	}
-	maps.Copy(prints, test.prints)
-
-	step := func(_ context.Context, given string, words ...string) (string, error) {
+	root := machine(t, test)
+	ctx, cancel := context.WithTimeout(t.Context(), cmp.Or(test.leaves, 24*time.Hour))
+	defer cancel()
+	becomes(t, root, test.later, test.late)
+	effects, prints := outcomes(test), printed(test)
+	step := func(ctx context.Context, given string, words ...string) (string, error) {
 		line := strings.TrimPrefix(given+" | "+strings.Join(words, " "), " | ")
 		seen = append(seen, line)
-		if line == test.fails {
-			return "", errStep
+		if line == test.fails && (test.times == 0 || test.times >= times(seen, line)) {
+			return "", cmp.Or(test.how, errStep)
 		}
-		happen := func() {
-			for name, content := range effects[line] {
-				place(t, filepath.Join(root, name), content)
-			}
+		if line == test.cut {
+			cancel()
 		}
-		if strings.Contains(line, "--grow") && test.late > 0 {
-			time.AfterFunc(test.late, happen)
-		} else {
-			happen()
+		if ctx.Err() != nil {
+			return "", ctx.Err()
 		}
+		late := time.Duration(0)
+		if strings.Contains(line, "--grow") {
+			late = test.late
+		}
+		becomes(t, root, effects[line], late)
 
 		return prints[line], nil
 	}
-	text, code = run(t.Context(), []string{"join", "/disk/e"}, &sets.Host{
-		Files: os.DirFS(root), Namer: named, Claim: func(string) error { return test.busy },
+	text, code = run(ctx, test.words(), &sets.Host{
+		Files: os.DirFS(root), Namer: namer(os.DirFS(root)),
+		Claim: func(string) error { return test.busy },
 		Ask: func(ctx context.Context, words ...string) (string, error) {
 			return step(ctx, "", words...)
 		},
@@ -437,6 +447,19 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 	}, 0)
 
 	return code, text, seen
+}
+
+func becomes(t *testing.T, root string, files map[string]string, late time.Duration) {
+	t.Helper()
+
+	if late > 0 {
+		time.AfterFunc(late, func() { becomes(t, root, files, 0) })
+
+		return
+	}
+	for name, content := range files {
+		place(t, filepath.Join(root, name), content)
+	}
 }
 
 func copied() string {
@@ -457,13 +480,11 @@ func gives(t *testing.T, gifts map[string]*gift) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			joins(t, &test.trial, 0, "/disk/e"+joined, test.want)
+			done := map[string]string{"join": joined, "replace": renewed}[test.trial.words()[0]]
+			joins(t, &test.trial, 0, "/disk/e"+done, test.want)
 			for place, line := range test.want {
-				failing := test.trial
-				failing.fails = line
-				if code, _, seen := attempt(t, &failing); code == 0 ||
-					!slices.Equal(seen, test.want[:place+1]) {
-					t.Errorf("join() = %d after %q, want it to stop at %q", code, seen, line)
+				if slices.Index(test.want, line) == place {
+					stops(t, test, place)
 				}
 			}
 		})
@@ -475,7 +496,7 @@ func joins(t *testing.T, test *trial, want int, text string, lines []string) {
 
 	code, said, seen := attempt(t, test)
 	if code != want || said != text || !slices.Equal(seen, lines) {
-		t.Errorf("join() = %d, %q, %q, want %d, %q, %q", code, said, seen, want, text, lines)
+		t.Errorf("run() = %d, %q, %q, want %d, %q, %q", code, said, seen, want, text, lines)
 	}
 }
 
@@ -484,6 +505,7 @@ func opened(more map[string]string) map[string]string {
 		"sys/class/block/dm-8/dm/name":     "integrity-system-4",
 		"sys/class/block/dm-9/dm/name":     "integrity-fast-4",
 		"sys/class/block/dm-8/slaves/sde2": "", "sys/class/block/dm-9/slaves/sde3": "",
+		"sys/class/block/sde2/size": "2048000", "sys/class/block/sde3/size": "2048000",
 	}
 	maps.Copy(files, more)
 
@@ -512,13 +534,13 @@ func refuses(t *testing.T, test *trial, want int, text string) {
 
 	code, said, seen := attempt(t, test)
 	if code != want || said != "monad-disks: "+text {
-		t.Errorf("join() = %d, %q, want %d, %q", code, said, want, text)
+		t.Errorf("run() = %d, %q, want %d, %q", code, said, want, text)
 	}
 	for _, line := range seen {
 		if !slices.Contains([]string{
-			signatures, trySystem, tryFast, closeFast, askKey, keyOpens,
+			signatures, trySystem, tryFast, closeFast, askKey, keyOpens, reach, leave,
 		}, line) {
-			t.Errorf("join() ran %q before it refused with %q", line, text)
+			t.Errorf("run() ran %q before it refused with %q", line, text)
 		}
 	}
 }
@@ -538,9 +560,75 @@ func spread() string {
 	).Replace(spare())
 }
 
+func times(seen []string, line string) int {
+	return len(slices.DeleteFunc(slices.Clone(seen), func(one string) bool { return one != line }))
+}
+
 func unlocked(more map[string]string) map[string]string {
 	files := opened(map[string]string{"sys/class/block/dm-9/dm/name": "large-4"})
 	maps.Copy(files, more)
 
 	return files
+}
+
+func namer(files fs.FS) sets.Namer {
+	return func(mount, device string) (name string, size int) {
+		mounts, readErr := fs.ReadFile(files, "proc/self/mountinfo")
+		if readErr != nil || !strings.Contains(string(mounts), " "+mount+" ") {
+			return "dm-1", 0
+		}
+
+		return named(mount, device)
+	}
+}
+
+func printed(test *trial) map[string]string {
+	prints := map[string]string{
+		askKey: "typed", convert: relocated, spreadData: relocated, tryFast: largest,
+		trySystem: largest, emptied: relocated, mirrored: relocated,
+	}
+	maps.Copy(prints, test.prints)
+
+	return prints
+}
+
+func machine(t *testing.T, test *trial) string {
+	t.Helper()
+
+	files := map[string]string{
+		layout: test.layout, "disk/e": "->../dev/sde", "sys/class/block/sdf/sdf1": "",
+		"dev/disk/by-partuuid/5d4b": "->../../sdf1",
+		"disk/e-part2":              "->../dev/sde2", "disk/e-part3": "->../dev/sde3",
+		"sys/class/block/sde/queue/logical_block_size": "4096",
+	}
+	if test.layout == "" {
+		files[layout] = copied()
+	}
+	maps.Copy(files, test.changed)
+
+	return tree(t, files, test.gone...)
+}
+
+func stops(t *testing.T, test *gift, place int) {
+	t.Helper()
+
+	failing := test.trial
+	failing.fails = test.want[place]
+	code, text, seen := attempt(t, &failing)
+	after := []string{failing.fails, emptied, leave}
+	if code < 65 || !strings.Contains(text, errStep.Error()) || len(seen) <= place ||
+		!slices.Equal(seen[:place+1], test.want[:place+1]) ||
+		slices.ContainsFunc(seen[place+1:], func(line string) bool {
+			return failing.fails == reach || !slices.Contains(after, line)
+		}) {
+		t.Errorf("run() = %d, %q after %q, want it to stop at %q", code, text, seen, failing.fails)
+	}
+}
+
+func (test *trial) words() []string {
+	if test.old == "" {
+		return []string{"join", "/disk/e"}
+	}
+
+	return []string{"replace", test.old, "/disk/e"}
 }

@@ -229,7 +229,7 @@ in
         }
       );
       apply = refuse;
-      description = "Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data. Not with `main`. `monad-disks status`, for any account, says whether each of them is whole, and names the disk that is not. `sudo monad-disks join <disk>` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it. It makes no new set.";
+      description = "Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data. Not with `main`. `monad-disks status`, for any account, says whether each of them is whole, and names the disk that is not. `sudo monad-disks join <disk>` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it. It makes no new set. `sudo monad-disks replace <old> <new>` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted.";
     };
     data = lib.mkOption {
       type = types.attrsOf types.path;

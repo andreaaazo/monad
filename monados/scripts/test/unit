@@ -59,8 +59,8 @@ the installer asks and does, that each cut of the signing of the boot leaves a
 signed set that starts, what a machine does with another key of its secrets, a
 damaged one or none, and that the key of the owner is made, encrypts the secrets
 for their readers and is recovered, what monad-disks says of the disks of a
-server and does to join one, and which commit is released and what is written on
-GitHub, a false one. No machine is built.
+server and does to join or to replace one, and which commit is released and what
+is written on GitHub, a false one. No machine is built.
 
 The tests of the slices and of the installer are read as CI reads them: only
 the files that Git tracks. Run git add on a new file first.

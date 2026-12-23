@@ -24,18 +24,18 @@ WRITES = 200
 SYSTEM = 1536
 DATA = 2500
 SMALL = 512
-REDUCED = 640
-ROOM = 256
 LOG = ("/persist/r2", f"{FAST}/r2")
 LOGS = (*LOG, f"{LARGE}/r2")
 MIRRORED = {0: "in_sync", 1: "in_sync,write_mostly"}
 SPARE = "write_mostly,spare"
 REFUSED = 65
+STOPPED = 70
+UNITS_FAILED = 4
 QUIET = "status=none"
 TIMER = dt.timedelta(seconds=45)
-MAPPED = r"'dev-mapper-fast\x2d1.device'"
 WAIT = dt.timedelta(minutes=5)
 STATUS = "runuser --user nobody -- monad-disks status"
+LAYOUT = "/etc/monad-disks/layout.json"
 RECOVERY = re.compile(r"Recovery passphrase[^:]*: ([a-z-]+)")
 
 
@@ -325,70 +325,76 @@ def fast_set(machine: QemuMachine) -> str:
     return f"/sys/fs/btrfs/{uuid}"
 
 
-def singles(machine: QemuMachine) -> bool:
-    status, _ = machine.execute(
-        f"ls -d {fast_set(machine)}/allocation/*/single"
+def crowd(machine: QemuMachine, dropped: str) -> None:
+    machine.succeed(
+        f"mount -o remount,commit=600 {FAST}",
+        f"i=0; while dd if=/dev/urandom of={FAST}/full$i bs=1M count=32"
+        f" oflag=direct {QUIET}; do i=$((i + 1)); done; sync",
+        f"rm $(ls -v {FAST}/full* | {dropped})",
+        f"btrfs filesystem sync {FAST}",
     )
-    return status == 0
-
-
-def unallocated(machine: QemuMachine, device: str) -> int:
-    usage = machine.succeed(f"btrfs device usage --raw {FAST}")
-    fields = usage.split(f"{device}, ID:")[1].split()
-    return int(fields[fields.index("Unallocated:") + 1]) // 1048576
 
 
 def degrade(machine: QemuMachine) -> None:
-    pull(machine, "b")
-    machine.succeed(
-        f"umount {FAST}",
-        "cryptsetup close fast-1",
-        "btrfs device scan --forget",
-    )
-    machine.wait_until_fails(f"systemctl is-active --quiet {MAPPED}")
-    machine.succeed(
-        f"mount -o degraded,subvol=@fast /dev/mapper/fast-0 {FAST}",
-        f"dd if=/dev/urandom of={FAST}/degraded bs=1M count={REDUCED}"
-        f" oflag=direct {QUIET}",
-        "sync",
-    )
-    left = unallocated(machine, "/dev/mapper/fast-0")
-    if left < ROOM:
-        message = (
-            f"the writes left fast-0 {left} MiB unallocated,"
-            f" under the {ROOM} kept for btrfs replace"
-        )
-        raise AssertionError(message)
-    if not singles(machine):
-        message = "a write to the reduced set made no single chunk"
-        raise AssertionError(message)
-    unhealthy(machine, "its data has one copy of what a missing disk")
+    machine.succeed(f"mount -o degraded,subvol=@fast /dev/mapper/fast-1 {FAST}")
 
 
-def replace(machine: QemuMachine) -> None:
-    partitions(machine, "c")
-    missing = f"{fast_set(machine)}/devinfo/*/missing"
-    devid = machine.succeed(f"grep -lx 1 {missing}").split("/")[-2]
-    machine.succeed(
-        "mdadm /dev/md/system --fail /dev/mapper/integrity-system-1 || true",
-        "mdadm /dev/md/system --remove failed",
-        "dmsetup remove integrity-system-1",
-        *member("c", 2, "integrity-system-1"),
-        "mdadm /dev/md/system --add /dev/mapper/integrity-system-1",
-        "mdadm --wait /dev/md/system || true",
-        "grep -q '\\[UU\\]' /proc/mdstat",
-        "cryptsetup luksFormat --batch-mode --sector-size 4096"
-        f" --luks2-metadata-size 64k --key-file {KEY} {partition('c', 3)}",
-        "cryptsetup open --allow-discards --persistent"
-        f" --key-file {KEY} {partition('c', 3)} fast-new",
-        f"btrfs replace start -B {devid} /dev/mapper/fast-new {FAST}",
-        "btrfs balance start -dconvert=raid1,soft,profiles=single"
-        f" -mconvert=raid1,soft,profiles=single {FAST}",
+def deploy(machine: QemuMachine, system: str) -> None:
+    code, said = machine.execute(
+        f"{system}/bin/switch-to-configuration test 2>&1"
     )
-    if singles(machine):
-        message = "a single chunk is left after the replace"
+    failed = [line for line in said.splitlines() if "ailed" in line]
+    if code != UNITS_FAILED or failed != [
+        r"Failed to restart boot-esp\x2d0.mount"
+    ]:
+        message = f"the deploy of a blank disk exits {code}: {said}"
         raise AssertionError(message)
-    machine.succeed(f"test $(grep -lx 0 {missing} | wc -l) -eq 2")
+
+
+def replace(machine: QemuMachine, recovery: str, deployed: str) -> None:
+    command = replacing("a", "c", recovery)
+    pull(machine, "a")
+    refused(machine, command, "is not a disk of this server")
+    mounted = f"findmnt --noheadings --output ID {FAST}"
+    before = machine.succeed(mounted)
+    deploy(machine, deployed)
+    crowd(machine, "sed 1,2d")
+    machine.succeed(
+        "udevadm trigger --action=add --subsystem-match=block --settle",
+        f"(while echo >> {FAST}/steady && sync {FAST}/steady; do sleep 0.1;"
+        " done) >/dev/null 2>&1 &",
+    )
+    if "balance start -dusage=0 -musage=0" not in machine.succeed(command):
+        message = "btrfs had room for the replace, which met no full disk"
+        raise AssertionError(message)
+    if machine.succeed(mounted) != before:
+        message = "the data were unmounted while their disk was replaced"
+        raise AssertionError(message)
+    healthy(machine)
+
+
+def resume(machine: QemuMachine, recovery: str) -> None:
+    command = replacing("z", "c", recovery)
+    for leg in ("fast-0", "fast-1"):
+        machine.wait_until_succeeds(f"test -e /dev/mapper/{leg}", timeout=WAIT)
+    degrade(machine)
+    crowd(machine, "awk 'NR % 2'")
+    machine.succeed(f"umount {FAST}")
+    refused(machine, command, "then run the replace again", STOPPED)
+    machine.succeed(
+        "btrfs balance start -dusage=90 /run/monad-disks/fast",
+        until(
+            command,
+            "btrfs replace status -1 /run/monad-disks/fast"
+            ' | grep -q "^[1-9].*% done"',
+        ),
+    )
+    machine.crash()
+    boot(machine, fast=False)
+    for leg in ("fast-0", "fast-1", "fast-2"):
+        machine.wait_until_succeeds(f"test -e /dev/mapper/{leg}", timeout=WAIT)
+    machine.succeed(command, "dmesg | grep -q 'continuing dev_replace'")
+    healthy(machine)
 
 
 def changes(
@@ -411,13 +417,42 @@ def changes(
     ]
 
 
+def reduce(machine: QemuMachine, recovery: str) -> None:
+    aside(machine, RENEWED)
+    boot(machine, fast=False)
+    machine.wait_until_succeeds("test -e /dev/mapper/fast-1", timeout=WAIT)
+    machine.succeed(
+        "grep -q '\\[2/1\\]' /proc/mdstat",
+        f"test $(wc -l < {LOG[0]}) -eq {WRITES}",
+    )
+    machine.fail(f"mountpoint -q {FAST}")
+    unhealthy(
+        machine,
+        f"not mounted at {FAST}\n  "
+        "/dev/disk/by-id/virtio-c: fast-0 is not open\nsystem",
+    )
+    command = replacing("a", "c", recovery)
+    refused(machine, command, "a is still in this server")
+    pull(machine, "a")
+    degrade(machine)
+    machine.succeed(
+        f"i=0; until ls -d {fast_set(machine)}/allocation/*/single; do"
+        f" dd if=/dev/urandom of={FAST}/degraded$i bs=1M count=64"
+        f" oflag=direct {QUIET} || exit; i=$((i + 1)); done",
+    )
+    machine.succeed(f"umount {FAST}", command)
+    healthy(machine)
+    written(machine)
+
+
 def replaced(
     installer: QemuMachine,
     machine: QemuMachine,
-    renewed: QemuMachine,
+    replacement: tuple[QemuMachine, str],
     scripts: tuple[str, str],
     stick: str,
 ) -> None:
+    renewed, deployed = replacement
     recovery = install(installer, machine, scripts, stick)
 
     boot(machine)
@@ -443,39 +478,43 @@ def replaced(
 
     pull_under_writes(machine, "b")
     come_back(machine)
-    degrade(machine)
-    replace(machine)
+    refused(machine, replacing("b", "a", recovery), "b is still declared")
+    replace(machine, recovery, deployed)
     machine.shutdown()
-    (machine.state_dir / PULLED).unlink()
+    (machine.state_dir / FIRST).unlink()
     copy(machine, renewed)
 
     moved = aside(renewed, STICK)
     boot(renewed, typed=recovery)
     written(renewed)
-    renewed.succeed(f"test -s {FAST}/degraded")
     healthy(renewed)
+    renewed.wait_until_succeeds("mountpoint -q /boot/esp-0", timeout=WAIT)
     renewed.shutdown()
     moved.rename(renewed.state_dir / STICK)
 
-    aside(renewed, RENEWED)
-    boot(renewed, fast=False)
-    renewed.wait_until_succeeds("test -e /dev/mapper/fast-0", timeout=WAIT)
-    renewed.succeed(
-        "grep -q '\\[2/1\\]' /proc/mdstat",
-        f"test $(wc -l < {LOG[0]}) -eq {WRITES}",
-    )
-    renewed.fail(f"mountpoint -q {FAST}")
-    unhealthy(
-        renewed,
-        f"not mounted at {FAST}\n  "
-        "/dev/disk/by-id/virtio-c: fast-1 is not open\nsystem",
+    reduce(renewed, recovery)
+
+
+def asked(command: str, typed: str) -> str:
+    return (
+        f"echo {typed} | script --quiet --return --command"
+        f" 'monad-disks {command}' /dev/null"
     )
 
 
 def joining(serial: str, typed: str) -> str:
-    return (
-        f"echo {typed} | script --quiet --return --command"
-        f" 'monad-disks join /dev/disk/by-id/virtio-{serial}' /dev/null"
+    return asked(f"join /dev/disk/by-id/virtio-{serial}", typed)
+
+
+def replacing(old: str, new: str, typed: str) -> str:
+    disk = "/dev/disk/by-id/virtio-"
+    return asked(f"replace {disk}{old} {disk}{new}", typed)
+
+
+def declare(machine: QemuMachine, old: str, new: str) -> None:
+    machine.succeed(
+        f"sed 's/virtio-{old}/virtio-{new}/g' {LAYOUT} > /run/layout.json",
+        f"mount --bind /run/layout.json $(realpath {LAYOUT})",
     )
 
 
@@ -486,23 +525,25 @@ def until(command: str, condition: str) -> str:
     )
 
 
-def refused(machine: QemuMachine, serial: str, reason: str) -> None:
-    code, said = machine.execute(joining(serial, "wrong"))
-    if code != REFUSED or reason not in said:
-        message = f"join exits {code}, not {REFUSED} with {reason}: {said}"
+def refused(
+    machine: QemuMachine, command: str, reason: str, expected: int = REFUSED
+) -> None:
+    code, said = machine.execute(command)
+    if code != expected or reason not in said:
+        message = f"it exits {code}, not {expected} with {reason}: {said}"
         raise AssertionError(message)
 
 
 def join(machine: QemuMachine) -> None:
     disk = "/dev/disk/by-id/virtio-b"
-    refused(machine, "stick", "is not a disk of this server")
+    refused(machine, joining("stick", "wrong"), "is not a disk of this server")
     machine.fail(
         f"monad-disks join {disk} & timeout 60 sh -c 'until"
         " test -e /dev/mapper/integrity-fast-1; do sleep 0.01; done';"
         " kill $!; wait $!"
     )
     wipe = f"wipefs --all {disk}-part1 {disk}-part2 {disk}-part3 {disk}"
-    refused(machine, "b", f"run {wipe}, then join it")
+    refused(machine, joining("b", "wrong"), f"run {wipe}, then try again")
     machine.succeed(
         wipe,
         f"monad-disks join {disk}",
@@ -512,7 +553,7 @@ def join(machine: QemuMachine) -> None:
         whole(machine, array)
     spare = "/dev/disk/by-id/virtio-c"
     machine.succeed(f"dmsetup create held --table '0 8 linear {spare} 0'")
-    refused(machine, "c", "is in use")
+    refused(machine, joining("c", "wrong"), "is in use")
     machine.succeed(
         "dmsetup remove held",
         f"env --ignore-environment $(command -v monad-disks) join {spare}",
@@ -574,14 +615,18 @@ def header(machine: QemuMachine, serial: str) -> str:
 def grow(machine: QemuMachine, recovery: str) -> None:
     disk = "/dev/disk/by-id/virtio-c"
     unhealthy(machine, "virtio-c: fast-2 is not open")
-    refused(machine, "c", "does not open the system of this server")
+    refused(
+        machine,
+        joining("c", "wrong"),
+        "does not open the system of this server",
+    )
     machine.succeed(
         f'test -z "$(wipefs {disk})"',
         until(joining("c", recovery), "test -e /dev/mapper/fast-2")
         + "; pkill monad-disks; wait $! || true",
     )
     wipe = f"wipefs --all {disk}-part1 {disk}-part2 {disk}-part3 {disk}"
-    refused(machine, "c", f"run {wipe}, then join it")
+    refused(machine, joining("c", "wrong"), f"run {wipe}, then try again")
 
     machine.succeed(
         wipe,
@@ -622,6 +667,15 @@ def grown(
     if header(machine, "c") != header(machine, "a"):
         message = "the disk that joined is not encrypted as the first one"
         raise AssertionError(message)
+    machine.shutdown()
+
+    aside(machine, RENEWED)
+    boot(machine, fast=False)
+    resume(machine, recovery)
+    if machine.succeed(f"sha256sum {FAST}/grown") != digest:
+        message = "the data changed while a disk of theirs was replaced"
+        raise AssertionError(message)
+    expect(machine, "system", dict.fromkeys(range(3), "in_sync"))
 
 
 def expect(machine: QemuMachine, array: str, roles: dict[int, str]) -> None:
@@ -693,17 +747,13 @@ def boot_whole(machine: QemuMachine) -> None:
 
 
 def refill(machine: QemuMachine) -> None:
-    partitions(machine, "e", n=4, system=SMALL)
-    machine.succeed(
-        *member("e", 3, "integrity-fast-4"),
-        "mdadm /dev/md/fast --add /dev/mapper/integrity-fast-4",
-    )
-    machine.wait_until_succeeds(
-        "test -e /sys/block/md_fast/md/rd0", timeout=WAIT
-    )
-    machine.succeed("systemctl start persist-fast.mount")
+    pull(machine, "a")
+    declare(machine, "a", "e")
+    machine.succeed(replacing("a", "e", "none"))
     written(machine, (LOGS[1],))
-    whole(machine, "fast")
+    expect(machine, "fast", MIRRORED)
+    expect(machine, "system", {**MIRRORED, 2: SPARE, 3: SPARE})
+    healthy(machine)
 
 
 def lose_fast(machine: QemuMachine) -> None:
