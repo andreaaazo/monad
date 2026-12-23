@@ -58,6 +58,47 @@ in
     expected = true;
   };
 
+  testCarriesWhatMakesEachFileAndCheckOfTheHome = {
+    expr =
+      let
+        offline = import ./offline.nix {
+          inherit lib;
+          reference = machine {
+            settings.home-manager.users.alice =
+              { pkgs, ... }:
+              let
+                example = name: pkgs.runCommandLocal "example-${name}" { } "touch $out";
+              in
+              {
+                home = {
+                  checks = map example [
+                    "check"
+                    "other-check"
+                  ];
+                  file = {
+                    example.source = example "file";
+                    example-off.enable = false;
+                  };
+                };
+                xdg.configFile.example.source = example "setting";
+              };
+          };
+          sources = [ ];
+        };
+      in
+      lib.sort lib.lessThan (
+        lib.filter (lib.hasPrefix "inputDerivation-example-") (
+          lib.catAttrs "name" (lib.filter lib.isDerivation offline.isoImage.storeContents)
+        )
+      );
+    expected = [
+      "inputDerivation-example-check"
+      "inputDerivation-example-file"
+      "inputDerivation-example-other-check"
+      "inputDerivation-example-setting"
+    ];
+  };
+
   testStartsFromAUsbStick = {
     expr = iso.config.system.build.image.usbBootable;
     expected = true;

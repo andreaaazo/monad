@@ -33,22 +33,24 @@ It erases disks, so it is a critical part (`claude_docs/overview.md`).
 
 ## The ISO
 
-- One ISO holds the system of a reference machine whole, and installs every host, new or
-  not, without a network (the user decided); `nh os switch` then updates the machine.
-- Rejected by the user: an ISO that downloads the system; a second, small ISO with a
-  network. Rejected too: a copy of each host; `image.repart`, which does not build on
-  Ubuntu; `zstd`, too large for 2 GiB.
+- One ISO holds the system of a reference machine, and installs every host, new or not,
+  without a network (the user decided).
+- Rejected by the user: an ISO that downloads the system; a second, small one. Rejected
+  too: a copy of each host; `image.repart`, which does not build on Ubuntu; `zstd`, too
+  large.
 - `task iso:build` reads the flake through
   `git+file://`, because the ISO holds the whole repo: an untracked file is left out.
 - A file of a GitHub release must be under 2 GiB, hence `xz` with a dictionary of the
   whole block and the x86 filter, and only some firmware.
-- `reference.nix` is a workstation with every maker of graphics cards and processors, a
-  fingerprint reader, two disks and hibernation: a real host differs little.
+- `reference.nix` is a workstation with most of what a host can have: a real one differs
+  little.
 - `zram-generator` is listed for the host without a swap file.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
 - `offline.nix` puts in the ISO the system and the format script of the reference, the
-  source of every flake input, and the build tools no system holds, listed by hand:
-  `task test:iso` names a missing one.
+  source of every flake input, what makes its home, built again for each person, and the
+  other build tools, by hand: `task test:iso` names only the first missing.
+- What makes its home is the `inputDerivation` of each check and enabled file, which holds
+  the cores of its builder: another count, another ISO (the user decided).
 - `substitute = true` with no substituter: without it `nixos-install` builds everything
   again (pinned source, `nixos-install.sh`).
 - No Wi-Fi (the user decided). The cable gets DHCP through networkd, behind nftables;
@@ -61,12 +63,11 @@ It erases disks, so it is a critical part (`claude_docs/overview.md`).
 - Workaround (principle 8): `system.build.image` is the ISO of NixOS rebuilt with
   `usbBootable`, under a `mkForce`: `makeUsbBootable` needs `makeBiosBootable`, whose
   Perl the perlless profile refuses (pinned source, `iso-image.nix`).
-- Without it a real firmware may not start the image. It goes when `makeUsbBootable`
-  works.
+- Without it a real firmware may not start it. It goes when `makeUsbBootable` works.
 - Workaround (principle 8): `mksquashfs` 4.7.5 fails by chance on files that are the
   same, 1 ISO in 5 in CI; `squashfs.nix` adds the two fixes of its author (trial).
-- An overlay for the ISO only; `../README.md` says when to delete it.
-- Rejected: `-no-duplicates`, larger; `-mem` and `-processors`, which only make it rarer.
+- An overlay for the ISO only; `../README.md` says until when.
+- Rejected: `-no-duplicates`, larger; `-mem` and `-processors`, only rarer.
 - `services.lvm` stays on: its package holds the rules `cryptsetup` waits for, and
   without them the format of the disks never ends (trial).
 
@@ -74,9 +75,9 @@ It erases disks, so it is a critical part (`claude_docs/overview.md`).
 
 - `installer/vm-test/` is `task test:iso`: the real ISO, from a virtual USB stick, in a
   machine with 4 GiB of RAM, no network card, an NVMe disk and a rotating disk.
-- It refuses wrong answers, stops before the erase on `no`, builds the hosts of
-  `hosts.nix`, is interrupted while it copies the system, installs again on the same
-  disks, and checks the installed system.
+- It refuses wrong answers, stops before the erase on `no`, builds `hosts.nix`, with the
+  cards its machine lacks, is interrupted while it copies the system, installs again on
+  the same disks, and checks the result.
 - Its firmware is as shipped, without PK and KEK 2023. It checks, Secure Boot on, the
   keys, their backup, an update and an older version; the repair with it off; the way
   back, after which the firmware refuses monadOS; `installer enroll`, which undoes it.
@@ -84,9 +85,7 @@ It erases disks, so it is a critical part (`claude_docs/overview.md`).
   nothing ahead, which sudo-rs and cryptsetup drop (trial).
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
   of `monad.host.recipient`.
-- `hosts.nix` holds the cards the test's machine lacks: AMD, Intel, a laptop with Intel and
-  NVIDIA, an old NVIDIA without AES.
-- It needs KVM, 6 GiB of RAM and 15 GiB of disk: CI only.
+- It needs KVM: CI only.
 
 ## The program
 
@@ -186,9 +185,9 @@ How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052
 
 How it treats `host.nix`:
 
-- None: it asks everything, the role first. Complete and right for this machine: it does
-  not touch it. Something missing: it asks only that, and rewrites the file whole, with
-  its license.
+- None: it asks everything, the role first. Complete and right: it
+  does not touch it. Something missing: it asks only that, and rewrites the file whole,
+  with its license.
 - Valid but wrong for this machine, which evaluation cannot see: a `/dev/disk/by-id/…`
   missing here, or a disk already chosen, is asked again; a `type` or `battery` that does
   not match is written once the person agrees.
@@ -210,15 +209,16 @@ write the hash of the password, the key and the boot's keys by hand, `keys/` at 
 
 ## Open points
 
+- The ISO lacks the tools of a file inside a derivation, as a user unit, or made from
+  another one: `task test:iso` sees it.
 - The refusals of the room on the disk and of a damaged USB stick have unit tests only.
-- Not tested: a real machine or USB stick. For a black screen, the menu has "Options",
-  then "No modesetting".
+- Not tested: a real machine or USB stick. For a black screen: "Options", "No modesetting".
 - Two machines stop at the build, before the erase, and need a network and a build by
   hand: a guest of VirtualBox, and the laptop nixpkgs lists for its camera
   (`8086:9A19:17AA:508B`).
 - Privacy: a disk with none of those links has only names with its serial, which `host.nix`
   would publish: the list marks it; what to write is not decided.
-- The `mkForce` of `services.getty.helpLine` overrides nothing: drop it.
+- Drop the `mkForce` of `services.getty.helpLine`: it overrides nothing.
 - A failure after "install the system", but for the enrollment, does not say that the
   system is installed: a person may erase the disks again.
 - The `//nolint:gosec` of `keepLog`, there for G703, hides G306 too (trial);

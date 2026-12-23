@@ -11,6 +11,8 @@
 let
   inherit (reference) config pkgs;
 
+  inherit (config.home-manager.users.${config.monad.users.name}) home;
+
   installed =
     package:
     map (output: package.${output}) (
@@ -24,7 +26,15 @@ let
   ++ lib.concatMap installed config.environment.systemPackages
   ++ lib.concatMap (
     content: lib.optional (content.source != null) content.source
-  ) (lib.attrValues config.boot.initrd.systemd.contents);
+  ) (lib.attrValues config.boot.initrd.systemd.contents)
+  ++ map (built: built.inputDerivation) (
+    home.checks
+    ++ lib.filter lib.isDerivation (
+      lib.catAttrs "source" (
+        lib.filter (file: file.enable) (lib.attrValues home.file)
+      )
+    )
+  );
 in
 {
   isoImage.storeContents =

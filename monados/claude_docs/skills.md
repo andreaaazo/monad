@@ -108,9 +108,10 @@ subjects collide between kinds of report. The skill names it and never starts it
 
 | Skill | The user | CI | A deployment | The last one, with its date and the bar it changed |
 | --- | --- | --- | --- | --- |
-| `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify ran in the checkout, where the untracked `armorer/` failed `reuse lint`; it now runs in a clean worktree of the commit |
-| all the skills, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words; docs and reports now hold the budgets of "Limits" of `claude_docs/README.md` |
+| `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify ran in the checkout, where an untracked folder failed it; it now runs in a clean worktree |
+| all the skills, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words; "Limits" of `claude_docs/README.md` now holds them |
 | `/revisiona` | 0 | 4 | 0 | 2026-12-23: the room of a replace, counted for one layout (#175); a checklist line, a case |
+| `/implementa` | 0 | 1 | 0 | 2026-12-23: the ISO lacked what makes a file of the home (#209); a checklist line, a case |
 | every other skill | 0 | 0 | 0 | none |
 
 ## Open points
@@ -132,8 +133,7 @@ subjects collide between kinds of report. The skill names it and never starts it
   - a test that drops the answer of the command that makes its fault;
   - a command that calls a disk set whole while it is read-only;
   - a cached write that varies a test's room;
-  - a join cut before its `--grow`, where an older spare takes the slot.
-- On 2026-12-18 a session sent to fix the red CI of #79 named `/sre-indaga` but ended at
-  `/implementa`, without `/revisiona` and `/consegna`. A sharper line of "The skills" of
-  `CLAUDE.md` was proposed, and the user kept the current one: propose it again only when
-  the same miss comes back, naming this one.
+  - a join cut before its `--grow`, where an older spare takes the slot;
+  - a file of the home made by a program the ISO lacks.
+- The session of #79 (2026-12-18) skipped `/revisiona` and `/consegna`; the user refused a
+  sharper line of `CLAUDE.md`: propose it on recurrence.
