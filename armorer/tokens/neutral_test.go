@@ -40,6 +40,10 @@ func TestNeutralRuleGivesTheSignedSteps(t *testing.T) {
 		t.Errorf("the ends are %s and %s", rule.From, rule.To)
 	}
 
+	if rule.Group != "primitive.neutral" {
+		t.Errorf("the group is %s", rule.Group)
+	}
+
 	neutral, err := ramp.New(
 		rule,
 		dtcg.Color{Lightness: 0.1015, Chroma: 0.0087, Hue: 273.81},
@@ -105,8 +109,9 @@ func TestNeutralSchemaTakesItsEdges(t *testing.T) {
 		{name: "peak just below full lightness", edit: func(_, peak, _ members) {
 			peak["lightness"] = 0.9999
 		}},
-		{name: "ends of another ramp", edit: func(rule, _, _ members) {
+		{name: "another ramp", edit: func(rule, _, _ members) {
 			rule["from"], rule["to"] = "primitive.chromatic.27.42", "primitive.neutral.99"
+			rule["group"] = "primitive.mixed.27"
 		}},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
@@ -140,11 +145,19 @@ func TestNeutralSchemaRefusesEachFault(t *testing.T) {
 		{name: "from in braces", edit: set("from", "{primitive.brand.void}")},
 		{name: "from is a role", edit: set("from", "color.surface.page")},
 		{name: "from is the whole group", edit: set("from", "primitive")},
+		{name: "from inside a role", edit: set("from", "color.primitive.brand.void")},
 		{name: "from ends in a dot", edit: set("from", "primitive.brand.")},
+		{name: "group is a number", edit: set("group", 1)},
+		{name: "group in braces", edit: set("group", "{primitive.neutral}")},
+		{name: "group of roles", edit: set("group", "color.surface")},
+		{name: "group is every primitive", edit: set("group", "primitive")},
+		{name: "group inside a role", edit: set("group", "color.primitive.neutral")},
+		{name: "group ends in a dot", edit: set("group", "primitive.neutral.")},
 		{name: "to is a number", edit: set("to", 1)},
 		{name: "to in braces", edit: set("to", "{primitive.brand.paper}")},
 		{name: "to is a role", edit: set("to", "color.surface.page")},
 		{name: "to is the whole group", edit: set("to", "primitive")},
+		{name: "to inside a role", edit: set("to", "color.primitive.brand.paper")},
 		{name: "to ends in a dot", edit: set("to", "primitive.brand.")},
 		{name: "peak is a list", edit: set("peak", []any{0.4, 0.019})},
 		{name: "unknown member of the peak", edit: setPeak("hue", 290)},
@@ -165,6 +178,7 @@ func TestNeutralSchemaRefusesEachFault(t *testing.T) {
 		{name: "10 decimals of hue", edit: setRound("hue", 10)},
 		{name: "no schema", edit: func(rule, _, _ members) { delete(rule, "$schema") }},
 		{name: "no from", edit: func(rule, _, _ members) { delete(rule, "from") }},
+		{name: "no group", edit: func(rule, _, _ members) { delete(rule, "group") }},
 		{name: "no to", edit: func(rule, _, _ members) { delete(rule, "to") }},
 		{name: "no peak", edit: func(rule, _, _ members) { delete(rule, "peak") }},
 		{name: "no chroma of the peak", edit: func(_, peak, _ members) { delete(peak, "chroma") }},
@@ -218,7 +232,7 @@ func TestNeutralSchemaDescribesEveryMember(t *testing.T) {
 	slices.Sort(paths)
 
 	want := []string{
-		"", "/$schema", "/from", "/peak", "/peak/chroma", "/peak/lightness", "/round",
+		"", "/$schema", "/from", "/group", "/peak", "/peak/chroma", "/peak/lightness", "/round",
 		"/round/chroma", "/round/hue", "/to",
 	}
 	if !slices.Equal(paths, want) {

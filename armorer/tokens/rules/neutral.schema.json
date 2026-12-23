@@ -12,6 +12,11 @@
       "pattern": "^primitive(\\.[a-z0-9]+)+$",
       "type": "string"
     },
+    "group": {
+      "description": "The path of the group that holds the steps.",
+      "pattern": "^primitive(\\.[a-z0-9]+)+$",
+      "type": "string"
+    },
     "peak": {
       "additionalProperties": false,
       "description": "The point with the most chroma, more than either end.",
@@ -66,6 +71,7 @@
   "required": [
     "$schema",
     "from",
+    "group",
     "peak",
     "round",
     "to"

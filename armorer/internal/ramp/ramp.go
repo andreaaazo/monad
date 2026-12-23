@@ -3,8 +3,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package ramp gives the color of each step between two colors in OKLCH, by a rule kept as
-// data. Hue runs straight from one end to the other. Chroma runs straight up to a peak, then
-// straight down. The same rule and ends give the same steps on every processor.
+// data, and a token for each step that others name. Hue runs straight from one end to the
+// other. Chroma runs straight up to a peak, then straight down. The same rule and ends give
+// the same steps on every processor.
 //
 //nolint:maintidx,wrapcheck // Checks stay linear; every error here already wraps a refusal.
 package ramp

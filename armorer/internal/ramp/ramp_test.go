@@ -153,8 +153,12 @@ func TestRefusalsNameTheFault(t *testing.T) {
 	_, decimals := New(&Rule{Peak: middle(), Round: Round{Chroma: 3}}, dark(), light())
 	_, step := newRamp(t, middle(), light()).At(9)
 	_, gamut := newRamp(t, Peak{Chroma: 0.3, Lightness: 0.5}, light()).At(50)
-	_, from := Read([]byte(`{"to":"b"}`))
-	_, end := Read([]byte(`{"from":"a"}`))
+	_, from := Read([]byte(`{"group":"g","to":"b"}`))
+	_, group := Read([]byte(`{"from":"a","to":"b"}`))
+	_, end := Read([]byte(`{"from":"a","group":"g"}`))
+	_, unknown := Generate(steps(), nil)
+	_, name := Generate(steps(), declared("a.steps.mid"))
+	_, none := Generate(steps(), declared())
 
 	for _, testCase := range []struct {
 		got  error
@@ -165,7 +169,11 @@ func TestRefusalsNameTheFault(t *testing.T) {
 		{got: step, want: ErrStep.Error() + ": 9"},
 		{got: gamut, want: ErrGamut.Error() + ": 50"},
 		{got: from, want: ErrPath.Error() + ": from"},
+		{got: group, want: ErrPath.Error() + ": group"},
 		{got: end, want: ErrPath.Error() + ": to"},
+		{got: unknown, want: ErrEnd.Error() + ": a.dark"},
+		{got: name, want: ErrName.Error() + ": a.steps.mid"},
+		{got: none, want: ErrNoStep.Error() + ": a.steps"},
 	} {
 		if testCase.got == nil || testCase.got.Error() != testCase.want {
 			t.Errorf("got %v, want %s", testCase.got, testCase.want)

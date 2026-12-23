@@ -236,15 +236,15 @@ were available. Local styles and external libraries remain unverified.
   before the first crit of a brand composition.
 - Choose how the generated Figma Variables reach the file, and the check that catches
   drift (ADR 0008).
-- For the engine's increment 3, the token source, after the neutral generator
-  (`.ai-docs/reports/designs/2026-12-23-neutral-generator.md`, "Plan"):
-  - it reads the two anchors by the paths of the neutral rule, collects the steps from the
-    roles and the contexts, which name exactly the 22 signed ones, and adds to the rule the
-    group the steps are written under. The generated file, its task and its check enter
-    there; until then the generator, `internal/ramp`, takes its colors from its tests;
-  - the generator reads the files written by hand alone, never its own output;
-  - it validates the token files with the validator of `.ai-docs/code/tokens.md`, not the
-    one its own design named.
+- The engine's increment 3, the token source, is designed in
+  `.ai-docs/reports/designs/2026-12-23-token-source.md`. Its review,
+  `.ai-docs/reports/reviews/2026-12-23-design-token-source.md`, is "ready with fixes":
+  the fixes are part of the increment, and its table says which pull request takes each.
+  There are three: the mechanism, which is written; the data; then the official schemas.
+  Until the second ships, the generator, `internal/ramp`, takes its colors from its tests.
+- The descriptions of the primitives lose their measures and their origin when the tokens
+  enter, not in the engine's increment 5 (the user decided on 2026-12-23): ADR 0024
+  forbids the measures already. Their words are in that design, "The descriptions".
 - No output resolves the tokens with an empty input, which gives light with evidence and
   loses the preference of the system: the increment of the CSS tests the order of ADR
   0025.
