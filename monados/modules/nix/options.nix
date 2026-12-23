@@ -13,7 +13,7 @@
       readOnly = true;
       default = "${config.monad.persistence.root}/monad";
       defaultText = lib.literalExpression ''"''${config.monad.persistence.root}/monad"'';
-      description = "Where the repository of this flake is kept, owned by the person who uses the machine. The disk layout mounts a file system of its own here, where its scripts can run.";
+      description = "Where the repository of this flake is kept, owned by the person who uses the machine, or by `root` without `monad.users`. The disk layout mounts a file system of its own here, where its scripts can run.";
     };
   };
 }

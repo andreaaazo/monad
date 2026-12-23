@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `server.nix` | PipeWire, started at the login |
 | `priority.nix` | the priority of the sound |
 | `standby.nix` | whether the card sleeps in silence |
-| `volumes.nix` | the volumes kept, and the assertion on the users slice |
+| `volumes.nix` | the volumes kept, while the users slice is on |
 | `tests.nix` | the unit tests |
 
 ## How it works
@@ -51,8 +51,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   of `polkit`.
 - The volumes, the chosen output and the profile of each card are in
   `~/.local/state/wireplumber`, kept through `monad.persistence.users` (the user
-  decided), or the volume is 40% at every boot (trial); so the slice asserts that the
-  users slice is on.
+  decided), or the volume is 40% at every boot (trial). Without the users slice nobody's
+  are kept, and the sound works for every account but `root`.
 - Every other setting keeps its default: all were read on WirePlumber 0.5.20, not again
   on the pinned 0.5.21.
 

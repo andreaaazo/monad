@@ -1,6 +1,6 @@
 ## monad\.audio\.enable
 
-Whether to enable the sound: cards, microphones and Bluetooth headphones, with volumes that survive a reboot\.
+Whether to enable the sound: cards, microphones and Bluetooth headphones, with volumes that survive a reboot for the person of ` monad.users ` only\.
 
 
 
@@ -736,7 +736,7 @@ boolean
 
 
 
-Whether to enable the settings and the programs of the person who uses the machine, through home-manager\.
+Whether to enable the settings and the programs of the person who uses the machine, through home-manager, with those of Hyprland only while ` monad.desktop ` runs it\.
 
 
 
@@ -1440,7 +1440,7 @@ true
 
 
 
-Where the repository of this flake is kept, owned by the person who uses the machine\. The disk layout mounts a file system of its own here, where its scripts can run\.
+Where the repository of this flake is kept, owned by the person who uses the machine, or by ` root ` without ` monad.users `\. The disk layout mounts a file system of its own here, where its scripts can run\.
 
 
 

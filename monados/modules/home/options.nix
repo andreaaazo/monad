@@ -4,7 +4,7 @@
 
 { lib, options, ... }: {
   options.monad.home = {
-    enable = lib.mkEnableOption "the settings and the programs of the person who uses the machine, through home-manager";
+    enable = lib.mkEnableOption "the settings and the programs of the person who uses the machine, through home-manager, with those of Hyprland only while `monad.desktop` runs it";
     keyboardDetection = lib.mkOption {
       type = lib.types.bool;
       description = "Whether the desktop recognizes each keyboard that connects, by USB or Bluetooth, and gives it the layout that `monad.home.keyboards` lists for its name. Without it every keyboard has the layout of the machine.";

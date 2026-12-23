@@ -4,7 +4,7 @@
 
 { lib, ... }: {
   options.monad.audio = {
-    enable = lib.mkEnableOption "the sound: cards, microphones and Bluetooth headphones, with volumes that survive a reboot";
+    enable = lib.mkEnableOption "the sound: cards, microphones and Bluetooth headphones, with volumes that survive a reboot for the person of `monad.users` only";
     mode = lib.mkOption {
       type = lib.types.enum [
         "fast"

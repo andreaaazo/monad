@@ -10,13 +10,6 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = users.enable;
-        message = "monad.nix gives the repository to the person who uses the machine: enable monad.users.";
-      }
-    ];
-
     systemd.tmpfiles.settings.repository = lib.mkIf users.enable {
       ${cfg.repository}.d = {
         user = users.name;

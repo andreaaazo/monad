@@ -54,8 +54,8 @@ What the unit tests share, the levels of the tests and where each runs.
   `hosts/`; each test changes only what it is about.
 - With no `virtualisation` from a test, nixpkgs takes the machine for neither real nor
   virtual: a real one gives `none`, a virtual one `kvm`, in the report (the user decided).
-- `evaluate` returns the `type` of the toplevel, which checks the assertions only; `card`, a
-  card of the report from its ids in hex, as `lspci -n` prints.
+- `evaluate` returns the `type` of the toplevel, so it checks only the assertions; `card`, a
+  card of the report, as `lspci -n` prints; `withoutThePerson`, settings with nobody.
 
 ## Tests in virtual machines
 

@@ -85,6 +85,17 @@ let
       changes: lib.recursiveUpdate example { role.workstation = changes; };
 
     evaluate = changes: (machine changes).config.system.build.toplevel.type;
+
+    withoutThePerson = {
+      monad = {
+        home.enable = lib.mkForce false;
+        users.enable = lib.mkForce false;
+      };
+      users = {
+        allowNoPasswordLogin = true;
+        mutableUsers = false;
+      };
+    };
   };
 in
 {
