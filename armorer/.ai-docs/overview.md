@@ -31,14 +31,14 @@ a JSON Schema validator. It builds nothing yet: its tests are its only user.
 | Part | What it is | Its doc |
 | --- | --- | --- |
 | `tokens/` | the decisions, as data, with their tests: today the neutral rule | `.ai-docs/code/tokens.md` |
-| `internal/dtcg/` | reads the tokens, and resolves them for one theme and context | `.ai-docs/code/internal/dtcg.md` |
+| `internal/dtcg/` | reads the tokens, resolves them for one theme and context, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
 | `internal/oklch/` | tells whether sRGB can show a color | `.ai-docs/code/internal/oklch.md` |
-| `internal/ramp/` | gives the color of each step of a ramp, by a rule | `.ai-docs/code/internal/ramp.md` |
+| `internal/ramp/` | gives the color of each step of a ramp, by a rule, and a token for each step the others name | `.ai-docs/code/internal/ramp.md` |
 | `Taskfile.yml`, `scripts/`, `mise.toml` | its tasks, their scripts and its pinned Go | `.ai-docs/code/scripts.md` |
 
 - **The layers:** the data lives in `tokens/`, with the tests of its decisions; the
   mechanism lives in `internal/`, and names no token, role or theme of Armorer
-  (principle 12). `ramp` uses `oklch`, and both use the `Color` of `dtcg`, which imports
+  (principle 12). `ramp` uses `oklch`, and both use the types of `dtcg`, which imports
   neither.
 - **The root knows it by name** in `../Taskfile.yml`, `../mise.toml`,
   `../.github/renovate.json`, the allowed commands of

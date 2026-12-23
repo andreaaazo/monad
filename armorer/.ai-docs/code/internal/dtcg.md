@@ -6,9 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # internal/dtcg
 
-The reader of the design tokens: a strict subset of DTCG 2025.10 (ADR 0023). It reads a
-resolver document with the token files it names, and resolves them for one choice of
-contexts.
+The reader and the writer of the design tokens: a strict subset of DTCG 2025.10 (ADR 0023).
+It reads a resolver document with the token files it names, resolves them for one choice of
+contexts, and writes a file of colors.
 
 ## How it works
 
@@ -18,6 +18,22 @@ contexts.
 - `Load` opens the folder with `os.Root`, so a link that leaves it is refused by the
   system, on a real folder in a test. `loadFrom` takes any `fs.FS`, for the fixtures in
   memory; it is not `load`, a name the lint refuses beside `Load`.
+- `Declared(dir, name, except)` gives the tokens as each file writes them, resolving
+  nothing: a path of two files comes twice, an alias has no color, and an alias may name a
+  token that is nowhere. It is for a generator, which must see what names a token before
+  that token exists. `except` is the file the generator makes. It is never opened, so a
+  broken or absent one is made again, and the output can never be its own input; it must be
+  a file the document names, or a mistyped name would let it in. The rule is on names: a
+  link to it under another name would be read.
+- `Write(name, description, tokens)` gives the bytes of a token file; it writes no file. It
+  reads them back with the reader, and compares: each token must come back as given, once.
+  This one rule refuses a hue of 360, a token inside another, an alias, whose color is not
+  known, and a path given twice, which would keep the last in silence.
+- **The bytes** are the canonical form of RFC 8785, made by `Canonicalize` of
+  `encoding/json/jsontext`: it fixes the order of the members, the texts and the numbers.
+  It gives no white space: the indent, and the space after a colon, are of the encoder of
+  Go. An update of Go that moved them would show in `TestWriteGivesTheWholeFile`, and
+  making the file again would settle it.
 - Each token file is valid alone: a type comes from a group of the same file, never of
   another. So a file can be read and checked by itself.
 - It names no token, role or theme of Armorer: it is mechanism only (principle 12).
@@ -78,8 +94,9 @@ contexts.
 
 ## Open points
 
-- No test makes the folder fail to close: the one statement of the package that no test
-  runs.
+- No test makes the folder fail to close, nor sees one left open.
+- `Write` handles an error of `Canonicalize` that nothing can cause today: its input was
+  just made by `json.Marshal`.
 - Two resolutions of one document at the same time are not tested. `Resolve` changes
   nothing in the document, and a test holds that two inputs share no list of files.
 - No file of Armorer is read yet: the tokens enter with a later increment

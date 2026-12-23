@@ -5,7 +5,10 @@
 //nolint:maintidx,wrapcheck // Checks stay linear; every error here is already an *Error.
 package dtcg
 
-import "io/fs"
+import (
+	"io/fs"
+	"slices"
+)
 
 func (reader *documentReader) open(files fs.FS) (*Document, error) {
 	document := &Document{name: reader.faults.file}
@@ -78,6 +81,31 @@ func (reader *documentReader) openModifier(files fs.FS, name string) (modifier, 
 	return opened, nil
 }
 
+func (reader *documentReader) fileNames() []string {
+	names := make([]string, 0)
+
+	list := func(sources []sourceMembers) {
+		for _, source := range sources {
+			named, _, _ := parseReference(*source.Ref)
+			names = append(names, reader.locate(named.file))
+		}
+	}
+
+	for _, set := range reader.members.Sets {
+		list(set.Sources)
+	}
+
+	for _, declared := range reader.members.Modifiers {
+		for _, sources := range declared.Contexts {
+			list(sources)
+		}
+	}
+
+	slices.Sort(names)
+
+	return slices.Compact(names)
+}
+
 func checkDeclaredOnce(files []*tokenFile) error {
 	declared := make(map[string]struct{})
 
@@ -97,6 +125,44 @@ func checkDeclaredOnce(files []*tokenFile) error {
 	}
 
 	return nil
+}
+
+func declaredIn(files fs.FS, name, except string) ([]Token, error) {
+	reader, err := openDocument(files, name)
+	if err != nil {
+		return nil, err
+	}
+
+	names := reader.fileNames()
+
+	index := slices.Index(names, except)
+	if index < 0 {
+		return nil, &Error{Kind: InvalidReference, File: name, Detail: except}
+	}
+
+	tokens := make([]Token, 0)
+
+	for _, named := range slices.Delete(names, index, index+1) {
+		file, refusal := openTokenFile(files, named)
+		if refusal != nil {
+			return nil, refusal
+		}
+
+		for _, path := range sortedKeys(file.tokens) {
+			tokens = append(tokens, file.tokens[path])
+		}
+	}
+
+	return tokens, nil
+}
+
+func openDocument(files fs.FS, name string) (*documentReader, error) {
+	content, err := fs.ReadFile(files, name)
+	if err != nil {
+		return nil, &Error{Kind: Read, File: name, Err: err}
+	}
+
+	return readDocument(name, content)
 }
 
 func openTokenFile(files fs.FS, name string) (*tokenFile, error) {

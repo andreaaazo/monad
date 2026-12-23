@@ -45,6 +45,9 @@ own systems for years. Hold yourself to this:
   how sure it is: verified, reproduced in a scratch copy, or inferred.
 - Each check it ran, those of the `Plan` subagent included, is reported whole: every
   result that goes against a choice or a claim of the design is named in it.
+- A design that replaces an earlier one keeps each check and each doc change of it, and
+  each consequence of its ADRs, or names what it drops; for a dropped check, it seeds the
+  fault that check caught and names the test that now fails.
 - Current, never from memory (principle 15). Read the sources of today in this run, as
   "Sources" says, and name what you could not verify.
 - Reversible first. Classify each choice as a two-way or a one-way door, with its blast
@@ -180,7 +183,8 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
 - Give its tests: the level of each, and what runs on the machine of the user (the fast
   checks and the unit tests of "Commands" of `CLAUDE.md`) and what only in CI. For each
   value and condition the design writes, name the test that fails when it is changed or
-  deleted. Try it in a scratch copy; one that no test holds is said in the report.
+  deleted. Try it in a scratch copy; one that no test holds is said in the report. Each
+  example a test refuses differs from an accepted one in one part alone.
 
 ## Report
 

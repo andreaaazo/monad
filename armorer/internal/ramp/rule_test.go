@@ -17,6 +17,7 @@ func TestReadGivesEveryMember(t *testing.T) {
 	got, err := Read([]byte(`{
 		"$schema": "./any.schema.json",
 		"from": "a.dark",
+		"group": "a.steps",
 		"peak": {"chroma": 0.04, "lightness": 0.5},
 		"round": {"chroma": 3, "hue": 1},
 		"to": "a.light"
@@ -28,6 +29,7 @@ func TestReadGivesEveryMember(t *testing.T) {
 	want := Rule{
 		Schema: "./any.schema.json",
 		From:   "a.dark",
+		Group:  "a.steps",
 		To:     "a.light",
 		Peak:   Peak{Chroma: 0.04, Lightness: 0.5},
 		Round:  Round{Chroma: 3, Hue: 1},
@@ -44,12 +46,15 @@ func TestReadRefusesRuleWithoutPaths(t *testing.T) {
 		name    string
 		content string
 	}{
-		{name: "from absent", content: `{"to":"b"}`},
-		{name: "from null", content: `{"from":null,"to":"b"}`},
-		{name: "from empty", content: `{"from":"","to":"b"}`},
-		{name: "to absent", content: `{"from":"a"}`},
-		{name: "to null", content: `{"from":"a","to":null}`},
-		{name: "to empty", content: `{"from":"a","to":""}`},
+		{name: "group absent", content: `{"from":"a","to":"b"}`},
+		{name: "group null", content: `{"from":"a","group":null,"to":"b"}`},
+		{name: "group empty", content: `{"from":"a","group":"","to":"b"}`},
+		{name: "from absent", content: `{"group":"g","to":"b"}`},
+		{name: "from null", content: `{"from":null,"group":"g","to":"b"}`},
+		{name: "from empty", content: `{"from":"","group":"g","to":"b"}`},
+		{name: "to absent", content: `{"from":"a","group":"g"}`},
+		{name: "to null", content: `{"from":"a","group":"g","to":null}`},
+		{name: "to empty", content: `{"from":"a","group":"g","to":""}`},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()

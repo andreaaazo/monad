@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package dtcg reads design tokens written in the 2025.10 format of the Design Tokens
-// Community Group, and resolves them for one combination of modifiers. It reads the subset
-// Armorer writes, and refuses the rest of the format by name.
+// Community Group, resolves them for one combination of modifiers, and writes a file of them.
+// It reads the subset Armorer writes, and refuses the rest of the format by name.
 //
 //nolint:maintidx,wrapcheck // Checks stay linear; every error here is already an *Error.
 package dtcg
@@ -53,22 +53,40 @@ type modifier struct {
 	fallback string
 }
 
-// Load reads the resolver document name and every token file it names, all inside dir.
-func Load(dir, name string) (*Document, error) {
-	root, err := os.OpenRoot(dir)
-	if err != nil {
-		return nil, &Error{Kind: Read, File: name, Err: err}
-	}
+// Declared returns the tokens of each file that the resolver document name names, all inside
+// dir, as the file writes them, by the name of the file and then by path: a path that two files
+// declare comes twice, and an alias has no color. It never opens the file except, which the
+// document must name too.
+func Declared(dir, name, except string) ([]Token, error) {
+	var tokens []Token
 
-	document, err := loadFrom(root.FS(), name)
-	closing := root.Close()
+	err := within(dir, name, func(files fs.FS) error {
+		var err error
 
+		tokens, err = declaredIn(files, name, except)
+
+		return err
+	})
 	if err != nil {
 		return nil, err
 	}
 
-	if closing != nil {
-		return nil, &Error{Kind: Read, File: name, Err: closing}
+	return tokens, nil
+}
+
+// Load reads the resolver document name and every token file it names, all inside dir.
+func Load(dir, name string) (*Document, error) {
+	var document *Document
+
+	err := within(dir, name, func(files fs.FS) error {
+		var err error
+
+		document, err = loadFrom(files, name)
+
+		return err
+	})
+	if err != nil {
+		return nil, err
 	}
 
 	return document, nil
@@ -152,15 +170,30 @@ func (document *Document) choose(input Input) ([]*tokenFile, error) {
 }
 
 func loadFrom(files fs.FS, name string) (*Document, error) {
-	content, err := fs.ReadFile(files, name)
-	if err != nil {
-		return nil, &Error{Kind: Read, File: name, Err: err}
-	}
-
-	declared, err := readDocument(name, content)
+	declared, err := openDocument(files, name)
 	if err != nil {
 		return nil, err
 	}
 
 	return declared.open(files)
+}
+
+func within(dir, name string, read func(files fs.FS) error) error {
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return &Error{Kind: Read, File: name, Err: err}
+	}
+
+	err = read(root.FS())
+	closing := root.Close()
+
+	if err != nil {
+		return err
+	}
+
+	if closing != nil {
+		return &Error{Kind: Read, File: name, Err: closing}
+	}
+
+	return nil
 }
