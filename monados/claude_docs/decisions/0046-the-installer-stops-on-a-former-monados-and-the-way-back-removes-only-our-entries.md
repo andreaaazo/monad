@@ -45,7 +45,7 @@ key of Microsoft (13). The user approved the corrections on 2026-12-20, in the d
   certificates; Microsoft's KEK 2023 stays, said in the steps. The maker's PK through the
   firmware's factory keys only once db equals `dbDefault` (equal on the ASUS, read
   2026-12-20).
-- Details: `claude_docs/code/installer.md`, once increment 2 ships.
+- Details: `claude_docs/code/installer.md`.
 
 ## Migration plan
 

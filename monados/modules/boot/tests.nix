@@ -9,7 +9,7 @@
   ...
 }:
 let
-  inherit ((machine { }).config) boot monad;
+  inherit ((machine { }).config) boot environment monad;
 in
 {
   testRefusesABootPartitionThatIsNotMounted = {
@@ -98,5 +98,22 @@ in
   testKeepsTheKeysUnderThePersistenceRoot = {
     expr = monad.boot.keys;
     expected = "/persist/keys/sbctl";
+  };
+
+  testGivesSbctlTheKeysOfTheMachine = {
+    expr = builtins.fromJSON environment.etc."sbctl/sbctl.conf".text;
+    expected = {
+      bundles_db = "/persist/keys/sbctl/bundles.json";
+      files_db = "/persist/keys/sbctl/files.json";
+      guid = "/persist/keys/sbctl/GUID";
+      keydir = "/persist/keys/sbctl/keys";
+    };
+  };
+
+  testLetsThePersonRunSbctl = {
+    expr = lib.any (
+      package: lib.getName package == "sbctl"
+    ) environment.systemPackages;
+    expected = true;
   };
 }

@@ -300,7 +300,7 @@ func (todo *job) sayNext(context.Context) error {
 	)
 }
 
-func (todo *job) makeBootKeys(ctx context.Context) (err error) {
+func (todo *job) makeBootKeys(ctx context.Context) error {
 	if todo.plan.Keys == nil {
 		return nil
 	}
@@ -310,23 +310,7 @@ func (todo *job) makeBootKeys(ctx context.Context) (err error) {
 		return folderErr
 	}
 
-	scratch, scratchErr := os.MkdirTemp("", "monad-keys")
-	if scratchErr != nil {
-		return scratchErr
-	}
-	defer func() {
-		err = errors.Join(err, os.RemoveAll(scratch))
-	}()
-
-	config := filepath.Join(scratch, "sbctl.conf")
-	settings := fmt.Sprintf("keydir: %s\nguid: %s\nfiles_db: %s\nbundles_db: %s\n",
-		filepath.Join(folder, "keys"), filepath.Join(folder, "GUID"),
-		filepath.Join(folder, "files.json"), filepath.Join(folder, "bundles.json"))
-	if writeErr := os.WriteFile(config, []byte(settings), privateFile); writeErr != nil {
-		return writeErr
-	}
-	keysErr := todo.programs.Run(ctx, "sbctl", "--config", config, "create-keys")
-	if keysErr != nil {
+	if keysErr := todo.sbctl(ctx, "create-keys"); keysErr != nil {
 		return keysErr
 	}
 

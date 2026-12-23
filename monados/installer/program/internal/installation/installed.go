@@ -1,0 +1,138 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:maintidx,wrapcheck // Each step stays explicit; follow names the step that failed.
+package installation
+
+import (
+	"context"
+	"encoding/pem"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+
+	"github.com/andreaaazo/monad/monados/installer/program/internal/firmware"
+)
+
+const (
+	cryptsetup = "cryptsetup"
+	profiles   = "nix/var/nix/profiles"
+)
+
+const openFormat = `
+The disk of %s now asks for its passphrase.
+This USB stick types as a %q keyboard: if a right passphrase is refused, load the layout
+of yours, as "loadkeys it" does, and start again.`
+
+const heldText = `
+The firmware already holds the keys of this machine. If its settings show Secure Boot off,
+turn it on.`
+
+var (
+	errNoSecureBoot = errors.New("this PC has no Secure Boot")
+	errNotPEM       = errors.New("it is not a certificate")
+	errOtherHost    = errors.New("the disk of this PC is of another host")
+	errUnchanged    = errors.New("stopped, and the firmware was not changed")
+)
+
+func (todo *job) openDisk(ctx context.Context) error {
+	sayErr := todo.person.Say(fmt.Sprintf(openFormat, todo.host, todo.image.KeyMap))
+	if sayErr != nil {
+		return sayErr
+	}
+
+	disk := todo.image.Installed
+	openErr := todo.programs.Talk(ctx, cryptsetup, "open", disk.Device, disk.Name)
+	if openErr != nil {
+		return openErr
+	}
+	todo.opened = append(todo.opened, []string{cryptsetup, "close", disk.Name})
+
+	for _, mount := range disk.Mounts {
+		target := filepath.Join(todo.paths.Target, mount.Path)
+		mountErr := todo.programs.Run(
+			ctx, "mount", "--mkdir", "--options", mount.Options, mount.Device, target,
+		)
+		if mountErr != nil {
+			return mountErr
+		}
+		todo.opened = append(todo.opened, []string{"umount", target})
+	}
+
+	return nil
+}
+
+func (todo *job) closeDisk(ctx context.Context) error {
+	var failure error
+	for _, closing := range slices.Backward(todo.opened) {
+		failure = errors.Join(failure, todo.programs.Run(ctx, closing[0], closing[1:]...))
+	}
+
+	return failure
+}
+
+func (todo *job) checkDisk(context.Context) error {
+	folder := filepath.Join(todo.paths.Target, profiles)
+	current, currentErr := os.Readlink(filepath.Join(folder, "system"))
+	if currentErr != nil {
+		return currentErr
+	}
+	system, systemErr := os.Readlink(filepath.Join(folder, current))
+	if systemErr != nil {
+		return systemErr
+	}
+
+	name := `-nixos-system-` + regexp.QuoteMeta(todo.host) + `-\d{2}\.\d{2}\b`
+	if !regexp.MustCompile(name).MatchString(system) {
+		return fmt.Errorf("%w: it holds %s, not %s", errOtherHost, filepath.Base(system), todo.host)
+	}
+
+	return nil
+}
+
+func (todo *job) checkAgain(context.Context) error {
+	own, ownErr := todo.readOwn()
+	if ownErr != nil {
+		return ownErr
+	}
+	found, readErr := firmware.Read(todo.paths.System, own)
+	if readErr != nil {
+		return readErr
+	}
+
+	switch {
+	case found.State == firmware.Absent:
+		return errNoSecureBoot
+	case found.State == firmware.Enrolled:
+		return todo.person.Say(heldText)
+	case found.State == firmware.Ready && !found.Former:
+		return todo.planKeys(found)
+	default:
+		return errors.Join(todo.person.Say(todo.stepsFor(found)), errUnchanged)
+	}
+}
+
+func (todo *job) readOwn() (map[string][]byte, error) {
+	own := make(map[string][]byte)
+	for _, name := range []string{firmware.Allowed, firmware.KEK} {
+		file := filepath.Join(
+			todo.paths.Target, *todo.plan.Keys, keysFolder, name, name+".pem",
+		)
+		//nolint:gosec // The path is the one the ISO gives.
+		content, readErr := os.ReadFile(file)
+		if readErr != nil {
+			return nil, readErr
+		}
+		block, _ := pem.Decode(content)
+		if block == nil {
+			return nil, fmt.Errorf(readFormat, file, errNotPEM)
+		}
+		own[name] = block.Bytes
+	}
+
+	return own, nil
+}

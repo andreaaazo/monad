@@ -140,8 +140,8 @@ Three speeds, so each new test has its place (the user decided):
 - It stops without `GH_TOKEN`, which only the workflow has (the user decided): `gh` would
   otherwise use the login saved on the PC, and publish an ISO that nobody has installed.
 - GitHub writes what changed since the last release (`--generate-notes`), below our text
-  on how to check and use the ISO, which gives `gh attestation verify` with the flags
-  that `release:publish` passes, from one list for both.
+  on the ISO and Secure Boot, which gives `gh attestation verify` with the flags that
+  `release:publish` passes, from one list for both.
 - `../.github/release.yml` leaves out the pull requests of `monad-bench[bot]` and groups
   the others by type: one category for each type of commitlint (the user decided, one for
   each type), then `dependencies`, chores without that label, and "Other changes".

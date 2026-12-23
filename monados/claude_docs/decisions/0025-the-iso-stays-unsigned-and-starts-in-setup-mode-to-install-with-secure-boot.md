@@ -41,7 +41,7 @@ nothing.
   step, and the installer enrolls the keys (ADR 0027).
 - Why it wins: it adds no dependency and no secret; it loses a step per PC, accepted
   since the user takes any written step (spec, interview).
-- Details: `claude_docs/code/installer.md`, once increment 3 ships.
+- Details: `claude_docs/code/installer.md`.
 
 ## Rejected
 

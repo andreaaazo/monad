@@ -43,8 +43,8 @@ runs.
   and runs nix-unit on `lib.tests`.
 - The test of `scripts/secrets/` types into a terminal of its own, on a small flake with
   two hosts that are data (ADR 0050).
-- A test of power reads TLP's pinned source while Nix evaluates, the only use of that
-  pattern (the user decided, ADR 0017).
+- Two unit tests read a pinned source while Nix evaluates, TLP's and sbctl's; never a
+  module (the user decided, ADR 0017).
 - A refusal is tested by its message; a new test is seen once to fail without its rule.
 - A test covers a rule of ours, never what NixOS does, nor a setting word for word unless it
   is a decision of the owner that breaks in silence (the user decided).

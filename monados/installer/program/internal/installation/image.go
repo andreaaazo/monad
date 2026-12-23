@@ -14,13 +14,31 @@ import (
 
 // Image is what the ISO says of itself.
 type Image struct {
-	Folders    map[string]string `json:"folders"`
-	Schema     *schema.Field     `json:"schema"`
-	Nixpkgs    string            `json:"nixpkgs"`
-	Origin     string            `json:"origin"`
-	Release    string            `json:"release"`
-	Repository string            `json:"repository"`
-	Revision   string            `json:"revision"`
+	Folders      map[string]string `json:"folders"`
+	Installed    *Installed        `json:"installed"`
+	Schema       *schema.Field     `json:"schema"`
+	KeyMap       string            `json:"keyMap"`
+	MicrosoftKEK string            `json:"microsoftKek"`
+	Nixpkgs      string            `json:"nixpkgs"`
+	Origin       string            `json:"origin"`
+	Release      string            `json:"release"`
+	Repository   string            `json:"repository"`
+	Revision     string            `json:"revision"`
+}
+
+// Installed says where an installed machine keeps its system and the keys of its boot.
+type Installed struct {
+	Device string  `json:"device"`
+	Keys   string  `json:"keys"`
+	Name   string  `json:"name"`
+	Mounts []Mount `json:"mounts"`
+}
+
+// Mount is a part of that disk.
+type Mount struct {
+	Device  string `json:"device"`
+	Options string `json:"options"`
+	Path    string `json:"path"`
 }
 
 // Decode reads the file the ISO wrote of itself.

@@ -43,6 +43,14 @@ Hold yourself to this:
 - A test that never failed proves nothing: every new test is seen to fail without the
   change it covers, then to pass with it.
 - A test of a fallback checks which one it falls back to, not only that one starts.
+- Each check that stands before a step with no way back, as an erase or an enrollment,
+  has a test for each state that must stop it, one it cannot read included.
+- A test that only CI runs has each of its new steps run once before it is handed over, in
+  a machine that starts in under two minutes.
+- A step written for the owner that does by hand what the code does behind checks keeps
+  each of those checks, or runs that code.
+- A command that runs part of another keeps each step the other runs around that part, or
+  its doc says why not.
 - A step that a stamp or a cache key skips holds in that key every input of what it
   builds.
 - A program that starts a helper, as an agent or a daemon, stops it at every exit,
@@ -84,6 +92,8 @@ Hold yourself to this:
 - Each new or changed test of the unit tests: in a scratch copy, revert the change it
   covers and see it fail for the reason it names. One that only CI runs: name its job and
   what its red looks like.
+- Each line of code the change adds or edits is undone alone in a scratch copy: a test
+  fails for each, or the handover names the line.
 - A new test in a virtual machine is tried here once before it is handed over, in pieces
   of under two minutes from saved images: CI is not where its own mistakes are found.
 - An increment of a design: in a scratch copy with it in place, revert each earlier

@@ -42,6 +42,16 @@ in
       }
     ];
 
+    environment = {
+      etc."sbctl/sbctl.conf".text = builtins.toJSON {
+        bundles_db = "${cfg.keys}/bundles.json";
+        files_db = "${cfg.keys}/files.json";
+        guid = "${cfg.keys}/GUID";
+        keydir = "${cfg.keys}/keys";
+      };
+      systemPackages = [ pkgs.sbctl ];
+    };
+
     boot.loader = {
       timeout = 2;
       efi.canTouchEfiVariables = true;
