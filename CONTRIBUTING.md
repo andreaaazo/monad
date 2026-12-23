@@ -171,8 +171,8 @@ release notes group it by type (`.github/release.yml`); one with no label lands 
 "Other changes".
 
 When a gate is red on `main` or on the pull request of a bot, or a scheduled workflow
-fails, its **Alert** job opens an issue labelled `red`, or comments on the open one.
-Close it once the workflow is green.
+fails, its **Alert** job opens an issue labelled `red` that names the failed jobs, or
+comments on the open one. Close it once the workflow is green.
 
 **Settings** compares the settings on GitHub with
 [`.github/settings.json`](.github/settings.json). Its token only reads, so it skips the
@@ -241,6 +241,7 @@ flowchart TD
         monados_gate["monadOS Gate"]
         monados_hosts["VM (hosts)<br/>task test:host"]
         monados_iso["ISO<br/>task test:iso<br/>task release:build"]
+        monados_list["List the slices<br/>task test:slice"]
         monados_slices["VM (slices)<br/>task test:slice"]
     end
     monados_gate --> monados_alert
@@ -249,10 +250,12 @@ flowchart TD
     monados_benchmark --> monados_gate
     monados_hosts --> monados_gate
     monados_iso --> monados_gate
+    monados_list --> monados_gate
     monados_slices --> monados_gate
     main --> monados_hosts
     main --> monados_iso
-    main --> monados_slices
+    main --> monados_list
+    monados_list --> monados_slices
 
     subgraph renovate ["Renovate: after a merge, every hour at minute 41, by hand"]
         renovate_alert["Alert"]
@@ -310,7 +313,8 @@ needs a row here, or `task check` fails.
 | Commits, in the CI workflow | `task lint:commits`, and `PR_TITLE='<title>' task lint:title` | `git commit --amend`, or `git rebase --interactive origin/main` for an older commit, then `git push --force-with-lease`. A title is edited on GitHub |
 | Lockfiles, in the CI workflow | `task lock:check` | `task lock`, then commit the lockfiles |
 | Test, in the CI workflow | `task test:unit` | fix the code, or the test when the behaviour changed on purpose |
-| VM (slices), in the monadOS workflow | `task test:slice` in `monados/` | the message names the slice and what it lost |
+| List the slices, in the monadOS workflow | `task test:slice -- --list` in `monados/` | the flake does not evaluate: `task check` says where |
+| VM (slices), in the monadOS workflow | `task test:slice -- <slice>` in `monados/`, with the slice in the name of the job | the message names what the slice lost |
 | VM (hosts), in the monadOS workflow | `task test:host` in `monados/` | the message names the host and each failed check |
 | ISO, in the monadOS workflow | `task test:iso` in `monados/` | the last step in the log says where the installation stopped |
 | Benchmark (audio) / Measure, in the monadOS workflow | `task bench:audio` in `monados/` | the message names the setting of `monados/modules/audio/` that lost its effect |

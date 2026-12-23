@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Andrea Zorzi
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
+cache-mode: none
 defaults:
   run:
     shell: bash
@@ -18,10 +19,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up the pinned tools and nix
+      - name: Set up the pinned tools of the root and nix
         uses: ./.github/actions/setup
         with:
           kvm: true
+          modules: false
       - name: Run the benchmark
         run: task "bench:${BENCHMARK}"
         working-directory: monados
@@ -45,7 +47,6 @@ jobs:
           retention-days: 1
     timeout-minutes: 90
   propose:
-    cache-mode: none
     concurrency:
       cancel-in-progress: false
       group: benchmarks-propose

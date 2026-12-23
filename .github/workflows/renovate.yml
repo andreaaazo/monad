@@ -18,6 +18,7 @@ jobs:
     needs:
       - renovate
     permissions:
+      actions: read  # zizmor: ignore[undocumented-permissions] # Reads which jobs of the run failed.
       contents: read
       issues: write  # zizmor: ignore[undocumented-permissions] # Opens or comments the issue that says the workflow is red.
     runs-on: ubuntu-26.04

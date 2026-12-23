@@ -145,8 +145,10 @@ tasks:
     desc: Install a host from the ISO in a VM. Long, so CI runs it
   test:slice:
     cmds:
-      - "{{.SCRIPTS}}/test/slice"
-    desc: Test single slices in VMs. Long, so CI runs it
+      - "{{.SCRIPTS}}/test/slice {{.CLI_ARGS}}"
+    desc: >-
+      Test single slices in VMs, or one, e.g. task test:slice -- power. Long, so
+      CI runs it
   test:unit:
     cmds:
       - "{{.SCRIPTS}}/test/unit"

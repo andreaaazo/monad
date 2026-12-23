@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Andrea Zorzi
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
+cache-mode: none
 concurrency:
   cancel-in-progress: false
   group: ${{ github.workflow }}
@@ -10,13 +11,13 @@ defaults:
     shell: bash
 jobs:
   alert:
-    cache-mode: none
     if: >-
       ${{ failure() && !cancelled() }}
     name: Alert
     needs:
       - gate
     permissions:
+      actions: read  # zizmor: ignore[undocumented-permissions] # Reads which jobs of the run failed.
       contents: read
       issues: write  # zizmor: ignore[undocumented-permissions] # Opens or comments the issue that says the gate is red.
     runs-on: ubuntu-26.04
@@ -59,6 +60,7 @@ jobs:
       - benchmark
       - hosts
       - iso
+      - list
       - slices
     runs-on: ubuntu-26.04
     steps:
@@ -76,16 +78,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up the pinned tools and nix
+      - name: Set up the pinned tools of the root and nix
         uses: ./.github/actions/setup
         with:
           kvm: true
+          modules: false
       - name: Install every host in a virtual machine and use it
         run: ../scripts/ci/raise-open-files 524288 -- task test:host
         working-directory: monados
     timeout-minutes: 60
   iso:
-    cache-mode: none
     name: ISO
     permissions:
       attestations: write  # zizmor: ignore[undocumented-permissions] # Stores the attestation that monadOS built the ISO.
@@ -123,21 +125,48 @@ jobs:
           path: ${{ runner.temp }}/iso
           retention-days: 14
     timeout-minutes: 120
-  slices:
-    name: VM (slices)
+  list:
+    name: List the slices
+    outputs:
+      slices: ${{ steps.list.outputs.slices }}
     runs-on: ubuntu-26.04
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up the pinned tools and nix
+      - name: Set up the pinned tools of the root and nix
+        uses: ./.github/actions/setup
+        with:
+          modules: false
+      - id: list
+        name: List the tests of the slices that the flake has
+        run: task test:slice -- --list >>"${GITHUB_OUTPUT}"
+        working-directory: monados
+    timeout-minutes: 10
+  slices:
+    name: VM (slices)
+    needs: list
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned tools of the root and nix
         uses: ./.github/actions/setup
         with:
           kvm: true
-      - name: Test single slices in virtual machines
-        run: task test:slice
+          modules: false
+      - env:
+          SLICE: ${{ matrix.slice }}
+        name: Test one slice in virtual machines
+        run: task test:slice -- "${SLICE}"
         working-directory: monados
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: ${{ fromJSON(needs.list.outputs.slices) }}
     timeout-minutes: 60
 name: monadOS
 "on":

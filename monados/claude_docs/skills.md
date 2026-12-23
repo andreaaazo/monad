@@ -42,7 +42,8 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
   real solution. Each runs the critics of its level and makes their fixes in the same run;
   `/revisiona` reads a work again only when the user asks.
 - While the long tests are red on the default branch, the work that repairs them comes
-  first, and the skills merge nothing else.
+  first, and the skills merge nothing else. Renovate goes on (the user decided,
+  2026-12-23): a red by chance would hold back every update.
 - A product idea: `/pm-definisci`, then `/progetta` or `/staff-pianifica`. The direction:
   `/staff-pianifica`, then the skill of its first increment. The CI/CD:
   `/devops-analizza`, then `/devops-implementa`, then `/consegna`: a change of the
@@ -114,8 +115,6 @@ subjects collide between kinds of report. The skill names it and never starts it
 
 ## Open points
 
-- Renovate and the benchmarks merge by themselves on a red default branch: a required
-  check would stop them, for `/devops-analizza`.
 - `/revisiona eval` has no case yet: `claude_docs/evals/README.md` says how to seed one.
   Its cases, by the user's yes (2026-12-19 to 2026-12-22), seed:
   - a mark "(the user decided)" the user never gave;

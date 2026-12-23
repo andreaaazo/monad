@@ -72,28 +72,26 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Its key is the sha256 that `cache-key` prints, of `install-mise` and of every
   `mise.toml`, `mise.lock` and dependency lock that Git tracks; it holds `~/.ci` and the
   data of mise.
-- Every job that uses the setup restores it; only `main` saves it, on a miss, by a job
-  that installs every module, since the entries of pull requests passed the 10 GB at
-  which GitHub evicts.
+- Only the jobs of CI restore it; only `main` saves it, on a miss, since the entries of
+  pull requests passed the 10 GB at which GitHub evicts.
 - A pull request that changes a file of mise installs its tools cold, about 70 seconds
   instead of 20. Rejected: a larger cache, which costs money.
-- A job that writes or holds a key reads no cache: `cache-mode: none` takes the cache from
-  its token, or a tool planted there by a job on `main` would run beside the key. It
-  costs about 50 seconds.
+- A job that writes or holds a key, or is in monadOS, reads none: `cache-mode: none` takes
+  it from its token, or a tool planted there by a job on `main` would run beside the key,
+  or turn green what `stable` takes (ADR 0057). Its setup takes 8 seconds, not 25.
 - Rejected: an input of the setup that skips the restore, since the token keeps its
-  access; a key for each job, since `main` still writes every key; no cache at all, 50
-  seconds more on every job.
+  access; a key for each job, since `main` still writes every key; no cache in CI, 50
+  seconds more a job.
 - The pinned `actions/cache` does not read the mode: GitHub refuses it, and it logs one
-  warning, `Failed to restore: ... cache read denied`, then goes on. A newer one skips the
-  request; Renovate brings it.
+  warning, `Failed to restore: ... cache read denied`, then goes on.
 
 ## Which job holds which key
 
 | Job, workflow | Credential |
 | --- | --- |
-| Checks, Commits, Lockfiles, Test (CI); VM (slices), VM (hosts), each Measure (monadOS) | the `GITHUB_TOKEN`, read only |
+| Checks, Commits, Lockfiles, Test (CI); List the slices, VM (slices), VM (hosts), each Measure (monadOS) | the `GITHUB_TOKEN`, read only |
 | Choose (monadOS Release) | the `GITHUB_TOKEN`, with `actions: read` for the runs of monadOS and their ISO |
-| each `alert` | the `GITHUB_TOKEN`, with `issues: write` |
+| each `alert` | the `GITHUB_TOKEN`, with `actions: read` for the failed jobs and `issues: write` |
 | Label the merged pull request (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write`, to add a label |
 | ISO (monadOS) | `id-token: write` and `attestations: write`, to sign the attestation of the ISO |
 | Propose the result (monadOS Benchmarks) | the token of `monad-bench`: contents and pull requests |
@@ -158,10 +156,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Ten invariants, each with its check, are the target architecture of ADR 0023 (the user
   decided): small, thin YAML, automatic, pinned, least privilege, the settings of GitHub
   in a file, a verifiable release, loud, local parity, and labels by type.
-- A change to the list is a new ADR. The setup stays in YAML as the seam to GitHub, the
-  part another CI replaces.
-- The first cell of each row of "When a Check Fails" of `../CONTRIBUTING.md` names the job
-  and its workflow as GitHub shows them: `Checks, in the CI workflow`.
+- The setup stays in YAML as the seam to GitHub, the part another CI replaces.
+- Each row of "When a Check Fails" of `../CONTRIBUTING.md` starts with a job and its
+  workflow: `Checks, in the CI workflow`.
 
 ## What tools/maps checks of every workflow
 
@@ -171,29 +168,29 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   which its usage text lists.
 - A job writes or holds a key when it has an environment, a permission `write`, or a
   secret named in the job or in the `env` of its workflow.
+- Each job of monadOS keeps the same rules; the two jobs of its slices are compared whole.
 - The rule of `modules: false` skips each `alert`, held to the same by its own rule: an
   alert must not fail where the red it reports failed.
 - In the setup, each step that runs `task` and each save of the cache must be guarded by
   `inputs.modules == 'true'`.
 - Guarded is a test of text: the `if` is the test alone or followed by ` &&`, with no
-  `||`. gomplate parses no expression, so another spelling of the same test fails, on the
-  safe side.
+  `||`. gomplate parses no expression, so another spelling of the same test fails.
 
 ## Open points
 
 - The title of a merged pull request can change until Label runs: its author, or anyone
   who can triage, can make the job add any label that exists. It only moves the pull
   request in the notes. Not fixed.
-- The rule of each `alert` compares its `needs` and its step, not its `if`: an `alert`
-  whose `if` never holds passes `task check`.
+- The rules compare the `needs` of an `alert` and of a gate, not their `if`: one that
+  never runs or fails passes.
 - The pull requests merged before Labels carry no label. The owner can label each:
   `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit>
   ../scripts/ci/label`.
 - Two pinned `gh`: the root `mise.toml`, for `../scripts/ci/alert` and
   `../scripts/settings`, and the nixpkgs of monados, for `release:publish`. Choose and
   `../scripts/ci/auto-merge` take the `gh` of the runner, which moves with the image.
-- Thin YAML has no check, by choice: the next audit sees a new step of logic.
-- `../scripts/ci/auto-merge`, `changed`, `label`, `raise-open-files` and
+- The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.
+- `../scripts/ci/alert`, `auto-merge`, `changed`, `label`, `raise-open-files` and
   `renovate-constraints`, `lint --title` and `type` of `../tools/commits/scripts/`, and
   `go/lint` of `../tools/checks/scripts/` have no test: none fails when one is reverted.
 - A test of a Bash script with stubs would be a new level of test, a decision with its ADR

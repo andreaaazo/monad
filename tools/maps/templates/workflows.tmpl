@@ -43,6 +43,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-     if has . "uses" }}{{ if strings.HasPrefix "actions/create-github-app-token@" .uses }}{{ coll.Omit "id" . | data.ToJSON }}{{ end }}{{ end }}
 {{-   end }}
 {{- end }}
+{{- define "checkout" }}
+{{-   if and (strings.HasPrefix "actions/checkout@" (conv.ToString (index . "uses"))) (eq (coll.Omit "name" "uses" . | data.ToJSON) `{"with":{"persist-credentials":false}}`) }}true{{ end }}
+{{- end }}
+{{- $monados := ds "workflows" "monados.yml" }}
+{{- $proving := coll.Slice "monados.yml" }}
+{{- range $monados.jobs }}
+{{-   if has . "uses" }}{{ $proving = $proving | coll.Append (path.Base .uses) }}{{ end }}
+{{- end }}
 {{- $failures := regexp.Find `(?s)\n## When a Check Fails\n.*?\n## ` (file.Read "CONTRIBUTING.md") }}
 {{- test.Assert "CONTRIBUTING.md has no section When a Check Fails, followed by another section" (ne $failures "") }}
 {{- range $file := ds "workflows" }}
@@ -61,9 +69,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-   if not $called }}
 {{-     test.Assert (printf "%s sets no concurrency: add it" $file) (has $workflow "concurrency") }}
 {{-   end }}
+{{-   $proves := has $proving $file }}
+{{-   if $proves }}
+{{-     test.Assert (printf "%s can read the cache in jobs whose green moves stable: set cache-mode: none at its top" $file) (eq (conv.ToString (index $workflow "cache-mode")) "none") }}
+{{-   end }}
 {{-   $others := coll.Slice }}
 {{-   range $name, $job := $workflow.jobs }}
 {{-     test.Assert (printf "the job %s of %s has no name: add one" $name $file) (has $job "name") }}
+{{-     test.Assert (printf "the job %s of %s sets a cache-mode of its own: drop it, so that the none at the top holds in every job whose green moves stable" $name $file) (not (and $proves (has $job "cache-mode"))) }}
 {{-     if not (has (coll.Slice "alert" "gate") $name) }}
 {{-       $others = $others | coll.Append $name }}
 {{-       if and (not $called) (has $job "uses") }}
@@ -80,14 +93,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-       test.Assert (printf "the job %s of %s has no timeout-minutes: add one" $name $file) (has $job "timeout-minutes") }}
 {{-       $runner := conv.ToString (index $job "runs-on") }}
 {{-       test.Assert (printf "the job %s of %s runs on %s: name an image of GitHub by its version, such as ubuntu-26.04" $name $file $runner) (regexp.Match `^ubuntu-\d\d\.04$` $runner) }}
-{{-       if tmpl.Exec "writes" (coll.Slice $job $workflow.permissions (index $workflow "env")) }}
+{{-       if or $proves (tmpl.Exec "writes" (coll.Slice $job $workflow.permissions (index $workflow "env"))) }}
 {{-         $mode := "" }}
 {{-         if has $workflow "cache-mode" }}{{ $mode = index $workflow "cache-mode" }}{{ end }}
 {{-         if has $job "cache-mode" }}{{ $mode = index $job "cache-mode" }}{{ end }}
 {{-         test.Assert (printf "the job %s of %s writes or holds a key, and can read the cache: set cache-mode: none" $name $file) (eq $mode "none") }}
 {{-         if ne $name "alert" }}
 {{-           range $job.steps }}
-{{-             test.Assert (printf "the job %s of %s writes or holds a key, and the step %s installs the tools of every module beside it: set modules: false on each step that uses the setup, so only the tools of the root run in the job" $name $file (conv.ToString (index . "name"))) (ne (tmpl.Exec "setup" .) "every") }}
+{{-             test.Assert (printf "the job %s of %s writes, holds a key or moves stable by its green, and the step %s installs the tools of every module in it: set modules: false on each step that uses the setup, so only the tools of the root run in the job" $name $file (conv.ToString (index . "name"))) (ne (tmpl.Exec "setup" .) "every") }}
 {{-           end }}
 {{-         end }}
 {{-       end }}
@@ -100,6 +113,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-     test.Assert (printf "%s runs on main or on a schedule, and has no job alert: add one, as in renovate.yml" $file) (has $workflow.jobs "alert") }}
 {{-   end }}
 {{-   if has $workflow.jobs "alert" }}
+{{-     test.Assert (printf "the alert of %s does not ask exactly what names the failed jobs and writes the issue: give it actions: read, contents: read and issues: write, and no other permission" $file) (eq (index $workflow.jobs.alert "permissions" | data.ToJSON) `{"actions":"read","contents":"read","issues":"write"}`) }}
 {{-     $watched := $others }}
 {{-     if has $workflow.jobs "gate" }}{{ $watched = coll.Slice "gate" }}{{ end }}
 {{-     template "needs" (coll.Slice (printf "the alert of %s" $file) (coll.Flatten (coll.Slice $workflow.jobs.alert.needs)) $watched) }}
@@ -116,9 +130,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-     test.Assert (printf "the alert of %s installs the tools of every module: set modules: false on each step that uses the setup, and use it at least once, so it does not fail where the red it reports failed" $file) (and $rootOnly (gt $setups 0)) }}
 {{-   end }}
 {{- end }}
+{{- test.Assert "monados.yml has no jobs list and slices: add them back, or no test of a slice runs in a virtual machine" (and (has $monados.jobs "list") (has $monados.jobs "slices")) }}
+{{- $slices := $monados.jobs.slices }}
+{{- $lister := $monados.jobs.list }}
+{{- test.Assert "the job list of monados.yml does not hand on every test the flake has: give it name, outputs, runs-on, steps and timeout-minutes, nothing else, the output slices of its step list, and three steps: a checkout with persist-credentials: false alone, the setup with modules: false alone, and, with the id list, task test:slice -- --list written to GITHUB_OUTPUT in monados" (and (eq (coll.Sort (coll.Keys $lister) | data.ToJSON) `["name","outputs","runs-on","steps","timeout-minutes"]`) (eq (data.ToJSON $lister.outputs) `{"slices":"${{ steps.list.outputs.slices }}"}`) (eq (len $lister.steps) 3) (tmpl.Exec "checkout" (index $lister.steps 0)) (eq (coll.Omit "name" (index $lister.steps 1) | data.ToJSON) `{"uses":"./.github/actions/setup","with":{"modules":false}}`) (eq (coll.Omit "name" (index $lister.steps 2) | data.ToJSON) (dict "id" "list" "run" `task test:slice -- --list >>"${GITHUB_OUTPUT}"` "working-directory" "monados" | data.ToJSON))) }}
+{{- test.Assert "the job slices of monados.yml can leave a test of the flake out, or hide its red: give it name, needs, runs-on, steps, strategy and timeout-minutes, nothing else, fail-fast: false, a matrix with slice alone, read with fromJSON from the output of list, and three steps: a checkout with persist-credentials: false alone, the setup with kvm: true and modules: false alone, and task test:slice with that slice, in monados" (and (eq (coll.Sort (coll.Keys $slices) | data.ToJSON) `["name","needs","runs-on","steps","strategy","timeout-minutes"]`) (eq (data.ToJSON $slices.strategy) `{"fail-fast":false,"matrix":{"slice":"${{ fromJSON(needs.list.outputs.slices) }}"}}`) (eq (len $slices.steps) 3) (tmpl.Exec "checkout" (index $slices.steps 0)) (eq (coll.Omit "name" (index $slices.steps 1) | data.ToJSON) `{"uses":"./.github/actions/setup","with":{"kvm":true,"modules":false}}`) (eq (coll.Omit "name" (index $slices.steps 2) | data.ToJSON) (dict "env" (dict "SLICE" "${{ matrix.slice }}") "run" `task test:slice -- "${SLICE}"` "working-directory" "monados" | data.ToJSON))) }}
 {{- $kept := "" }}
 {{- $attested := "" }}
-{{- range (ds "workflows" "monados.yml").jobs.iso.steps }}
+{{- range $monados.jobs.iso.steps }}
 {{-   if and (has . "uses") (has . "with") (not (has . "if")) }}
 {{-     if and (strings.HasPrefix "actions/upload-artifact@" .uses) (has .with "path") }}{{ $kept = strings.TrimSuffix "/" .with.path }}{{ end }}
 {{-     if and (strings.HasPrefix "actions/attest@" .uses) (has .with "subject-path") }}{{ $attested = index .with "subject-path" }}{{ end }}

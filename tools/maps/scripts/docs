@@ -92,17 +92,21 @@ timeout and an image of Ubuntu named by its version, and a row in the table of f
 of CONTRIBUTING.md, but for the gate and the alert; a gate that needs every other job
 but the alert; an alert in each workflow that runs on main or on a schedule, which runs
 scripts/ci/alert with the tools of the root only, an input that the setup action
-honours; the attestation of the .iso that the job ISO of monados.yml keeps; a release
-that starts only on its schedule or by hand, and the workflow that takes its token, and
-does no more, after a merge that changes monados-release.yml, with the very step and
-environment of the release; the test of the entry of a benchmark in each step of the
-job that proposes it, and not in the job; and no cache in a job that writes or holds a
-key: an environment, a permission write, or a secret in the job or in the env of its
-workflow; and the workflow labels.yml, whole, which labels each merged pull request
-with its type after each push to main, with the GITHUB_TOKEN and pull-requests write
-alone, one run at a time; and the start of the workflow renovate.yml: after each push to
-main, on its schedule and by hand, one run at a time with none dropped, its job skipped
-for a push that monad-deps did not make, and for nothing else, with no red hidden.
+honours, and with the permissions to read actions and contents and to write issues
+alone; the job slices of monados.yml, one for each test that task test:slice -- --list
+prints in the job list, with none left out; the attestation of the .iso that the job ISO
+of monados.yml keeps; a release that starts only on its schedule or by hand, and the
+workflow that takes its token, and does no more, after a merge that changes
+monados-release.yml, with the very step and environment of the release; the test of the
+entry of a benchmark in each step of the job that proposes it, and not in the job; and
+no cache and no tools of a module in a job of monados.yml or of a workflow it calls,
+whose green moves stable, nor in one that writes or holds a key: an environment, a
+permission write, or a secret in the job or in the env of its workflow; and the workflow
+labels.yml, whole, which labels each merged pull request with its type after each push
+to main, with the GITHUB_TOKEN and pull-requests write alone, one run at a time; and the
+start of the workflow renovate.yml: after each push to main, on its schedule and by
+hand, one run at a time with none dropped, its job skipped for a push that monad-deps
+did not make, and for nothing else, with no red hidden.
 Install gomplate with bootstrap first.
 
 The types come from PROGRAM, run as PROGRAM --print-config DIRECTORY on the root of

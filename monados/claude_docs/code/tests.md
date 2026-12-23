@@ -34,7 +34,7 @@ runs.
   `docs:check` and `secrets:check`. `flake:check` evaluates every host, the ISO, the
   drivers of the tests, the benchmarks and the docs, with `abort-on-warn`
   (`claude_docs/code/flake-modules.md`).
-- No level builds a host before the merge (see "Open points").
+- No level builds a host before the merge.
 
 ## Unit tests
 
@@ -59,9 +59,9 @@ runs.
 
 ## Tests in virtual machines
 
-- Three, each a job of monadOS (the user decided): `test:slice`, one slice, in
-  `modules/<slice>/vm-test/`; `test:host`, every host whole, in `core/vm-test/`;
-  `test:iso`, the installation from the ISO, in `installer/vm-test/`.
+- Three, each a job of monadOS (the user decided): `test:slice`, one slice, with a job for
+  each test, in `modules/<slice>/vm-test/`; `test:host`, every host whole, in
+  `core/vm-test/`; `test:iso`, the installation from the ISO, in `installer/vm-test/`.
 - What one slice shows alone stays in `test:slice`. Each has `machines.nix` and
   `steps.py`; a slice adds its line to `flake-modules/vm-tests.nix`, a host none;
   `test:iso` is in `flake-modules/installer.nix`.
@@ -77,7 +77,7 @@ runs.
   - after a reboot: `/` and the home empty again, the persistent files kept, the same
     `machine-id`.
 - It assumes a workstation: another role fails the steps of the person and of the
-  driver. It names every check that failed, since a start takes minutes.
+  driver. It names every check that failed.
 - It types with the US layout, as QEMU sends key positions.
 - A VM has no Wi-Fi, Bluetooth or real card, and is Q35, whose disks QEMU cannot unplug.
 
