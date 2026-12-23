@@ -23,27 +23,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `crypttab.nix` | the line of the bulk disk in `/etc/crypttab` |
 | `initrd.nix` | the Adiantum modules the initrd loads on demand, without AES |
 | `root.nix` | `/` emptied at every boot, always |
-| `program/` | `monad-disks`, in Go: `status` |
+| `program/` | `monad-disks`, in Go: `status`, `join` |
 | `tests.nix` | the unit tests |
 | `vm-test/` | `machines.nix`: the workstation, with two reboots; the others: the server |
 
 ## How it works
 
-- One layout, built from the settings of the host (the user decided). Every value of it
-  is the user's, chosen by benchmark, and never changes without the user;
-  `docs/benchmarks/disks.md` has the last measure.
-- The layout mounts under `monad.persistence.root`, which the persistence slice owns:
-  `@persist` there, `@home` and `@cache` below it. `@monad` is mounted at
-  `monad.nix.repository`, which the Nix slice owns.
-- `root.nix` and `home.nix` take their mount point from `system.nix` and find it in
+- One layout, built from the settings of the host; every value is the user's, chosen by
+  benchmark (the user decided); `docs/benchmarks/disks.md` has the last measure.
+- The layout mounts `@persist` at `monad.persistence.root`, of the persistence slice,
+  `@home` and `@cache` below it, and `@monad` at `monad.nix.repository`, of the Nix slice.
+- `root.nix` and `home.nix` find the mount points of `system.nix` in
   `config.fileSystems`, not in `disko.devices`, so both layouts carry them.
 - `home.nix` sets `neededForBoot` on `@home`: impermanence creates the directories of a
-  home in the initrd, and without `@home` there systemd creates their sources on it as
-  `root:root 0755`, readable by every account (trial).
-- `report.nix` and `keys.nix` are functions, so AES and the paths of the keys are written
-  once: `nofail` would hide a copy that drifts.
-- Every fact is stated: no option of the slice has a default, `bulk` included (the user
-  decided). A host states `bulk = null`, `holds = [ ]`, `false`.
+  home in the initrd; without `@home` systemd makes them `root:root 0755`, readable by
+  every account (trial).
+- `report.nix` and `keys.nix` are functions: `nofail` would hide a copy that drifts.
+- Every fact is stated: no option of the slice has a default (the user decided).
 - Every value goes through `declared` in `options.nix`, which drops `emptyValue` and
   wraps `substSubModules`: without it a missing list or `nullOr` would be read as `[ ]`
   or `null` in silence.
@@ -51,13 +47,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (`claude_docs/code/installer.md`): the pinned nixos-facter does not report them (the
   user decided).
 - A check that `disko --flake` must see is a type or an `apply`, never a NixOS assertion
-  (the user decided): it builds `system.build.diskoScript`, not the toplevel (pinned
-  source, `cli.nix`).
-- So `bulk.holds` is a `nonEmptyListOf`, a second disk being formatted only to hold
-  something, and `monad.disks.bulk` has an `apply` that throws on the device of the main
-  disk.
-- Each kind of `holds` gets a subvolume at `/persist/<dir>` on the main disk and at
-  `/persist/bulk/<dir>`, with `nofail`, on the bulk disk, so a kind can sit on both:
+  (the user decided): it does not build the toplevel (pinned source, `cli.nix`).
+- So `bulk.holds` is a `nonEmptyListOf`, and the `apply` of `monad.disks.bulk` throws on
+  the main disk.
+- Each kind of `holds` gets a subvolume, at `/persist/<dir>` on the main disk and at
+  `/persist/bulk/<dir>`, `nofail`, on the bulk disk:
 
   | Kind | Subvolume | Compressed | Copy-on-write |
   | --- | --- | --- | --- |
@@ -68,9 +62,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Work, code and documents, is always in `@home`, at `/persist/home`.
   The subvolumes of `system.nix` and `@swap` are compressed with `zstd:1` (benchmark).
-- `compress=` is a mount option of the whole file system, so a kind not to compress
-  there gets `btrfs property set … compression none` in the `postCreateHook`
-  (`properties`), and `@vms` gets `chattr +C`.
+- `compress=` holds for the whole file system, so a kind not to compress gets `btrfs
+  property set … compression none` in the `postCreateHook` (`properties`), and `@vms`
+  `chattr +C`.
 - The bulk file system compresses only when one of its kinds does (`bulkCompress`).
 - LUKS (`luks`): LUKS2, `--sector-size 4096`, `--luks2-metadata-size 64k`, a recovery key
   (`enrollRecovery`). Without AES both disks use Adiantum (`--cipher
@@ -90,38 +84,36 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `nosuid` and `nodev` are on every subvolume but `@cache`, and `noexec` on `@persist`,
   `@snapshots` and `@swap`.
 - `/` is on the disk, in `@root`, and empty at every boot (the user decided).
-- `reset-root` runs in the initrd: it creates an empty subvolume and swaps it with `@root`
-  (`mv --exchange`), so there is a root at every moment; the old one stays as `@previous`
-  until the next boot.
-- It runs after `local-fs-pre.target`, so after a resume from hibernation: before it, it
-  would corrupt a system that has the disk open.
+- `reset-root`, in the initrd, creates an empty subvolume and swaps it with `@root` (`mv
+  --exchange`), so there is always a root; the old one stays as `@previous` until the next
+  boot.
+- It runs after `local-fs-pre.target`, so after a resume: before it, it would corrupt the
+  resumed system.
 - `RemainAfterExit`: without it, when `sysroot.mount` required the service, it ran again
   with the root already mounted, and the system stayed on `@previous`.
-- `wantedBy` and not `requiredBy`: when btrfs has no space even for its metadata, the
-  swap fails and the machine starts with the old root, not in the emergency mode of the
-  initrd, which a locked `root` cannot enter.
-- One old root only (the user decided): a forgotten file is there at the next boot, and
-  gone at the one after: `sudo mount --mkdir -o subvolid=5 /dev/mapper/system /run/disk`,
-  then `/run/disk/@previous`.
-- `/tmp` is in `@root` too, so the RAM stays free (the user decided). systemd deletes
-  what is there for more than 10 days, and the next boot the rest.
+- `wantedBy`, not `requiredBy`: when btrfs has no space even for its metadata, the machine
+  starts with the old root, not in the emergency mode, which a locked `root` cannot enter.
+- One old root only (the user decided): a forgotten file is there for one more boot:
+  `sudo mount --mkdir -o subvolid=5 /dev/mapper/system /run/disk`, then
+  `/run/disk/@previous`.
+- `/tmp` is in `@root` too, so the RAM stays free (the user decided); systemd deletes what
+  is older than 10 days.
 - AES: `lib.all (cpu: lib.elem "aes" cpu.features) cpus`, with an assertion that the
-  report lists a CPU. No `or` fallback: a missing field fails.
+  report lists a CPU; a missing field fails.
 - The swap file is twice the RAM (the user decided): the `phys_mem` resources of the
   report, rounded up to MiB.
-- A sum of zero is caught twice, with one message (`noMemory`): a NixOS assertion, for
-  the host, and an `assert` in `swapSize`, for `disko --flake`.
-- The file is also the swap, so at a hibernation it must hold what is already there and
-  the copy of the RAM, and a page in zswap takes room in both; without room the machine
-  stays on.
+- A sum of zero is caught twice (`noMemory`): by a NixOS assertion, and by an `assert` in
+  `swapSize` for `disko --flake`.
+- At a hibernation the file must hold the swap already there and the copy of the RAM, a
+  page in zswap in both; without room the machine stays on.
 - Hibernation: disko sets no `resume=` for a btrfs swap file, only `swapDevices`.
   `systemd-sleep` writes the offset of the file to the EFI variable `HibernateLocation`,
   which the initrd reads (pinned source, `hibernate-util.c`).
-- The bulk disk is unlocked after the switch to the real root (`initrdUnlock = false`),
-  from the key file `/persist/keys/bulk.key` on the encrypted main disk, through
-  `/etc/crypttab` with `nofail`: the boot never waits for it (benchmark).
-- NixOS has no typed option for the crypttab of stage 2, so `environment.etc.crypttab.text`
-  is the way: its type is `nullOr lines`, so lines from other slices merge.
+- The bulk disk is unlocked in stage 2 (`initrdUnlock = false`) by
+  `/persist/keys/bulk.key`, through `/etc/crypttab` with `nofail`: the boot never waits
+  for it (benchmark).
+- The crypttab of stage 2 has no typed option: `environment.etc.crypttab.text`, `nullOr
+  lines`, merges the lines of other slices.
 
 ## The server
 
@@ -153,11 +145,10 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - disko has no dm-integrity type, so a workaround (principle 8): each member's hook
   formats and opens it, and its `device` names it.
 - disko creates an array with every member active, so another: it lists the fast disks,
-  and the array's `postCreateHook` joins the others as a later join does, the partner
-  first:
+  and the array's `postCreateHook` joins the others, the partner first:
   - `--add-spare`, then `writemostly` in sysfs: with `--write-mostly`, mdadm 4.3 to 4.6
     writes the new member as faulty (`Manage.c:1004`; trial).
-  - `--grow`, then a wait for the partner's slot: a spare already there takes it (trial).
+  - `--grow`, then a wait for the partner's slot: the newest spare takes it (trial).
 - A second `format` loses nothing: a member with integrity's signature and no md
   superblock was cut halfway, and stops it; an array whose members hold one is assembled,
   since disko would create it over them; `mkfs.btrfs`, with no `-f`, refuses a disk in use.
@@ -183,18 +174,29 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - `monad-disks status` compares `/etc/monad-disks/layout.json` with the kernel, for any
   account. btrfs counts a repaired block as lost, so each error is a fault until a scrub
   and a reset, stored by the next write (trial). Exit 3 is for increment D: Go uses 2.
+- `sudo monad-disks join <disk>`: a disk declared last and deployed enters its md sets.
+  The JSON gives `table`, `format` and `writeMostly`, from the hooks' strings.
+  - Before it writes, it refuses an array reduced or at work, a faulty member, a disk in
+    use, signed or too small, and an `integrity-<set>-<n>` open on another disk.
+  - Cut halfway, it leaves devices open, `integritysetup`'s temporary one too (trial).
+    The next join closes them, then asks for a `wipefs`, the partitions first: under a new
+    table an old superblock comes back, and udev starts its array (trial).
+  - Once a set holds the disk, it goes on. A member not yet grown is removed and added
+    again: a reboot changes which spare is the newest.
+  - After a join of fast data, a generation without that disk leaves them unmounted.
+  - The new ESP is mounted from the next boot.
 - A disk put back waits for a reboot; md then takes it, or needs `--re-add` when it opens
   first (trial).
 - VM tests: `server.nix`, two disks: a second format, a bad block on each leg, a disk
   pulled under synced writes, 256 MiB left, the replace; `joined.nix`: a second disk
-  joins one alone; `partner.nix`: a spare rebuilding, a boot without each mirror, the
-  fast data open again on a new disk, an NVMe replacing the partner.
+  joins one alone, cut once, then a spare; `partner.nix`: a spare rebuilding, a boot
+  without each mirror, the fast data open again on a new disk, an NVMe replacing the
+  partner.
 
 ## Benchmark
 
-- `task bench:disks`, about 30 minutes. It formats each disk with the disko script built
-  from `layout.nix`, so it measures the layout in use, against disko with LUKS and btrfs
-  and no options.
+- `task bench:disks`, about 30 minutes. It formats each disk with the disko script of
+  `layout.nix`, against disko with LUKS and btrfs and no options.
 - Only `enrollRecovery` is off, as it waits for a person.
 - The scenarios: a desktop and a laptop with an NVMe, a SATA SSD, an HDD as the second
   disk, and a CPU without AES.
@@ -209,9 +211,9 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   | large file and CPU per GiB | the cipher, the sectors of 4096 bytes, the queues, `xxhash` |
   | random reads and writes of 4 KiB, latency | the basic measures of a disk |
 
-- The NVMe is `null_blk` in memory, so the cipher is the limit and not QEMU; two udev
-  rules name it, since those of systemd skip `nullb*`. The SATA SSD and the HDD are held
-  by the `throttling` of QEMU.
+- The NVMe is `null_blk` in memory, so the cipher is the limit; two udev rules name it, as
+  systemd's skip `nullb*`. The SATA SSD and the HDD are held by the `throttling` of
+  QEMU.
 - The CPU without AES is `qemu64`, through `virtualisation.qemu.options`.
 - Each layout runs three times, in turns; a difference counts from 10%, with the three
   runs all better or all worse.
@@ -239,8 +241,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 
 ## Open points
 
-- Adiantum and the empty `/` are tested in VMs only; the speed of `/` on an HDD is not
-  known.
+- Adiantum and the empty `/` are tested in VMs only.
 - Hibernation is not tested on hardware. Through `HibernateLocation` systemd waits at most
   2 minutes for the device; whether that time includes the LUKS prompt is not verified.
 - In a VM the watchdog of the chipset (`iTCO_wdt`), whose driver does not set the timer
@@ -251,6 +252,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   libvirt) are pointed there by the slice that installs them.
 - No VM stick is USB: unit tests hold `usb_storage`, `uas`.
 - For the rest of increment C:
+  - `join` refuses a disk of a btrfs set, whose LUKS needs the passphrase.
   - Only the initrd opens integrity: a later member, as an HDD, stays out, named by
     `status`; once open, md takes it (trial).
   - A fast disk replaces the partner before it is declared, against choice 6 of the

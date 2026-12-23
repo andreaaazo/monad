@@ -127,6 +127,8 @@ new section takes its row here.
 - A guard for a device that goes missing is tried with the device dead while the system
   ran, not only absent at its start: what survives records the death, and may start
   without it.
+- A program that changes disks in steps is cut between them and run again, after a restart
+  too: what the first run left may still be open, or come back in another order.
 
 ## Deployment and update
 

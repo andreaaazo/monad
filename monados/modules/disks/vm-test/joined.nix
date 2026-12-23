@@ -6,7 +6,7 @@
 let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
-  sizes = lib.genAttrs [ "a" "b" ] (_: 8192);
+  sizes = lib.genAttrs [ "a" "b" "c" ] (_: 8192);
 
   nvme = serial: {
     device = "/dev/disk/by-id/virtio-${serial}";
@@ -34,9 +34,16 @@ in
     };
 
     monados = servers.server sizes {
-      disks = map nvme [
-        "a"
-        "b"
+      disks = [
+        (nvme "a")
+        (nvme "b")
+        (
+          nvme "c"
+          // {
+            type = "hdd";
+            set = "none";
+          }
+        )
       ];
       systemSize = 1536;
       partner = null;

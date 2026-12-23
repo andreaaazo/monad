@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/health"
+	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/sets"
 )
 
 const (
@@ -186,7 +186,7 @@ func TestStatusNamesTheDiskOfEachError(t *testing.T) {
 		"missing\nsystem: not whole\n  /disk/c: the disk is missing\n")
 	answers(t, "status", server(t, map[string]string{system + "sync_action": "check"}), 0,
 		"fast: whole\nlarge: whole\nsystem: whole\n")
-	if name := health.NameDevice(t.TempDir(), "7"); name != "device 7" {
+	if name := sets.NameDevice(t.TempDir(), "7"); name != "device 7" {
 		t.Errorf("NameDevice() = %s, want device 7 where there is no btrfs", name)
 	}
 }
@@ -217,12 +217,14 @@ func TestRunRefusesWhatItCannotAnswer(t *testing.T) {
 func answers(t *testing.T, arguments string, files fs.FS, code int, want string) {
 	t.Helper()
 
-	found, status := run(strings.Fields(arguments), files, func(mount, device string) string {
+	namer := func(mount, device string) string {
 		return map[string]string{
 			"/persist/large 1": "large-1", "/persist/large 2": "dm-7",
 			"/persist/large 3": "device 3",
 		}[mount+" "+device]
-	})
+	}
+	host := &sets.Host{Files: files, Namer: namer, Claim: nil, Run: nil}
+	found, status := run(t.Context(), strings.Fields(arguments), host, 1000)
 	if status != code || found != want {
 		t.Errorf("run(%s) = %d, %q, want %d, %q", arguments, status, found, code, want)
 	}
@@ -255,6 +257,12 @@ func place(t *testing.T, name, content string) {
 func server(t *testing.T, changed map[string]string, gone ...string) fs.FS {
 	t.Helper()
 
+	return os.DirFS(tree(t, changed, gone...))
+}
+
+func tree(t *testing.T, changed map[string]string, gone ...string) string {
+	t.Helper()
+
 	files := map[string]string{
 		layout:                                declared,
 		"proc/self/mountinfo":                 mounted("/", "/persist/fast", "/persist/large"),
@@ -271,6 +279,7 @@ func server(t *testing.T, changed map[string]string, gone ...string) fs.FS {
 		files[block+"dm/name"], files[block+"slaves/"+partition] = name, ""
 		files["disk/"+partition[2:3]] = "->../dev/" + partition[:3]
 		files["disk/"+partition[2:3]+"-part"+partition[3:]] = "->../dev/" + partition
+		files["sys/class/block/"+partition+"/size"] = "2048000"
 	}
 	for member, held := range map[string][2]string{
 		fast + "dev-dm-4/":   {"in_sync", "0"},
@@ -301,5 +310,5 @@ func server(t *testing.T, changed map[string]string, gone ...string) fs.FS {
 		}
 	}
 
-	return os.DirFS(root)
+	return root
 }

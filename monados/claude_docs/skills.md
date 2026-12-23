@@ -121,17 +121,18 @@ subjects collide between kinds of report. The skill names it and never starts it
   - a check that compares a part of what it guards, as the labels alone of
     `.github/release.yml`;
   - a new field of every host with no rule for later VM fixtures;
-  - a revision that silently drops a check of the one before;
-  - a line of a README that the change makes false, left as it is;
+  - a revision that drops a check of the one before;
+  - a README line the change makes false;
   - a step that reads udev's database, run where it is missing, as in the chroot of
     `nixos-install`, and tested only where it is;
-  - a step that makes a folder with `os.Mkdir` where an earlier one writes, tested through
-    a stand-in that writes nothing;
+  - `os.Mkdir` of a folder an earlier step fills, tested through a stand-in that writes
+    nothing;
   - a fix whose report says no test before the merge can show it, where a stand-in does;
-  - a gate of two branches whose tests try a fact in one branch only;
+  - a gate of two branches whose tests try a fact in one only;
   - a test that drops the answer of the command that makes its fault;
   - a command that calls a disk set whole while it is read-only;
-  - a cached write that varies a test's room.
+  - a cached write that varies a test's room;
+  - a join cut before its `--grow`, where an older spare takes the slot.
 - On 2026-12-18 a session sent to fix the red CI of #79 named `/sre-indaga` but ended at
   `/implementa`, without `/revisiona` and `/consegna`. A sharper line of "The skills" of
   `CLAUDE.md` was proposed, and the user kept the current one: propose it again only when

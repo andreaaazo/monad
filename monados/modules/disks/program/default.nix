@@ -2,10 +2,37 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ buildGoModule }:
+{
+  buildGoModule,
+  coreutils,
+  cryptsetup,
+  dosfstools,
+  gptfdisk,
+  lib,
+  lvm2,
+  makeBinaryWrapper,
+  mdadm,
+  systemd,
+  util-linux,
+}:
 buildGoModule {
   pname = "monad-disks";
   version = "1";
   src = ./.;
   vendorHash = null;
+  nativeBuildInputs = [ makeBinaryWrapper ];
+  postInstall = ''
+    wrapProgram $out/bin/monad-disks --set PATH ${
+      lib.makeBinPath [
+        coreutils
+        cryptsetup
+        dosfstools
+        gptfdisk
+        lvm2
+        mdadm
+        systemd
+        util-linux
+      ]
+    }
+  '';
 }

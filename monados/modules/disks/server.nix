@@ -101,8 +101,14 @@ let
 
   discards = disk: disk.type != "hdd";
 
+  opening =
+    set: disk:
+    "open ${lib.optionalString (discards disk) "--allow-discards "}${partition (part set disk) disk} ${integrity set disk}";
+
+  formatting = held: "format --batch-mode --sector-size 4096 ${held}";
+
   open = set: disk: ''
-    ${integritysetup} open ${lib.optionalString (discards disk) "--allow-discards "}${partition (part set disk) disk} ${integrity set disk}
+    ${integritysetup} ${opening set disk}
   '';
 
   opened = set: disk: "/dev/mapper/${integrity set disk}";
@@ -125,7 +131,7 @@ let
           exit 1
         }
       else
-        ${integritysetup} format --batch-mode --sector-size 4096 ${held}
+        ${integritysetup} ${formatting held}
         ${open set disk}
       fi
     '';
@@ -346,6 +352,36 @@ let
             null;
       };
 
+  formatted = disk: config.disko.devices.disk.${diskName disk}.content.partitions;
+
+  table =
+    disk:
+    lib.concatStringsSep " " (
+      [ "--align-end" ]
+      ++
+        map
+          (
+            name:
+            let
+              number = toString numbers.${name};
+              held = (formatted disk).${name};
+            in
+            "--new=${number}:${held.start}:${held.end} --typecode=${number}:${held.type} --change-name=${number}:${held.label}"
+          )
+          (lib.sort (a: b: numbers.${a} < numbers.${b}) (lib.attrNames (formatted disk)))
+    );
+
+  steps =
+    disk:
+    [
+      "udevadm settle --timeout=120"
+      "mkfs.vfat ${toString (formatted disk).esp.content.extraArgs} ${partition "esp" disk}"
+    ]
+    ++ lib.concatMap (set: [
+      "integritysetup ${formatting (partition (part set disk) disk)}"
+      "integritysetup ${opening set disk}"
+    ]) (lib.filter (set: lib.elem disk members.${set}) (lib.attrNames members));
+
   layout = {
     inherit (server)
       systemSize
@@ -364,6 +400,9 @@ let
         ]
         ++ lib.optional (isPartner disk) "partner"
       ) (part: partition part disk);
+      table = table disk;
+      format = steps disk;
+      writeMostly = slower disk;
     }) disks;
     sets = {
       system = {

@@ -2,11 +2,11 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Package health reads from the kernel, with no privilege, whether each set of
-// the server is whole.
+// Package sets reads from the kernel, with no privilege, whether each set of the
+// server is whole, and joins a disk to them.
 //
 //nolint:maintidx // Each fact is read by one explicit function.
-package health
+package sets
 
 import (
 	"encoding/json"
@@ -25,14 +25,17 @@ import (
 
 const (
 	blocks     = "sys/class/block"
+	checking   = "check"
 	degraded   = "degraded"
 	deviceInfo = 0xd000941e
 	layoutFile = "etc/monad-disks/layout.json"
 	legs       = "/devices/"
 	mountPoint = 4
 	oneCopy    = " has one copy of what a missing disk did not get"
+	raidDisks  = "raid_disks"
 	role       = "state"
 	slot       = "slot"
+	syncAction = "sync_action"
 	system     = "system"
 	unmounted  = "not mounted at "
 	unplaced   = "none"
@@ -46,6 +49,8 @@ var ErrIncomplete = errors.New("the layout names no disk of the system")
 type Layout struct {
 	Mounts map[string]string   `json:"mounts"`
 	Sets   map[string]declared `json:"sets"`
+	Stick  string              `json:"stick"`
+	Disks  []disk              `json:"disks"`
 }
 
 // Set is what is wrong with one set: nothing when it is whole.
@@ -58,6 +63,13 @@ type declared struct {
 	Array   string   `json:"array"`
 	Members []member `json:"members"`
 	Spares  []member `json:"spares"`
+}
+
+type disk struct {
+	Device      string   `json:"device"`
+	Table       string   `json:"table"`
+	Format      []string `json:"format"`
+	WriteMostly bool     `json:"writeMostly"`
 }
 
 type member struct {
@@ -121,13 +133,7 @@ func NameDevice(mount, device string) string {
 
 // Read compares each declared set with what the kernel says in files.
 func Read(files fs.FS, namer Namer, layout *Layout) ([]Set, error) {
-	machine := &server{files: files, namer: namer, opened: make(map[string]string)}
-	for _, device := range machine.children(blocks) {
-		if name := machine.value(path.Join(blocks, device.Name()), "dm/name"); name != "" {
-			machine.opened[name] = device.Name()
-		}
-	}
-
+	machine := look(files, namer)
 	sets := make([]Set, 0, len(layout.Sets))
 	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
 		set, mount := layout.Sets[name], layout.Mounts[name]
@@ -145,15 +151,14 @@ func Read(files fs.FS, namer Namer, layout *Layout) ([]Set, error) {
 }
 
 func (machine *server) array(set declared, mount string) []string {
-	folder := path.Join("sys/block", set.Array, "md")
+	folder := path.Join(arrays, set.Array, "md")
 	entries, copies, spares := folder+"/dev-", machine.copyFault, machine.spareFault
-	work := machine.work(folder, set.Array)
 	if machine.value(folder, degraded) == "" {
-		copies, spares, work = nil, nil, []string{set.Array + " does not run"}
+		copies, spares = nil, nil
 	}
 
 	return slices.Concat(
-		machine.closed(mount), work,
+		machine.closed(mount), machine.work(folder, set.Array),
 		machine.members(set.Members, entries, copies),
 		machine.members(set.Spares, entries, spares),
 	)
@@ -167,8 +172,7 @@ func (machine *server) carrier(held member) string {
 	if !open {
 		return held.Name + " is not open"
 	}
-	partition, present := machine.target(held.Partition)
-	if !present || !machine.exists(path.Join(blocks, device, "slaves", partition)) {
+	if !machine.rests(device, held.Partition) {
 		return held.Name + " is open on a disk that went away"
 	}
 
@@ -313,6 +317,12 @@ func (machine *server) remember(readErr error) {
 	}
 }
 
+func (machine *server) rests(device, link string) bool {
+	partition, present := machine.target(link)
+
+	return present && machine.exists(path.Join(blocks, device, "slaves", partition))
+}
+
 func (machine *server) spareFault(folder, name string) string {
 	if fault := broken(machine.value(folder, role)); fault != "" {
 		return name + fault
@@ -352,12 +362,16 @@ func (machine *server) volume(set declared, mount string) []string {
 
 func (machine *server) work(folder, array string) []string {
 	var faults []string
-	if lost := machine.value(folder, degraded); lost != "0" {
+	lost := machine.value(folder, degraded)
+	if lost == "" {
+		return []string{array + " does not run"}
+	}
+	if lost != "0" {
 		faults = append(faults, fmt.Sprintf(
-			"%s misses %s of its %s disks", array, lost, machine.value(folder, "raid_disks"),
+			"%s misses %s of its %s disks", array, lost, machine.value(folder, raidDisks),
 		))
 	}
-	if action := machine.value(folder, "sync_action"); action != "idle" && action != "check" {
+	if action := machine.value(folder, syncAction); action != "idle" && action != checking {
 		faults = append(faults, fmt.Sprintf(
 			"%s is at work: %s (%s)", array, action, machine.value(folder, "sync_completed"),
 		))
@@ -381,4 +395,15 @@ func clean(stats string) bool {
 	return !slices.ContainsFunc(strings.Split(stats, "\n"), func(counter string) bool {
 		return !strings.HasSuffix(counter, " 0")
 	})
+}
+
+func look(files fs.FS, namer Namer) *server {
+	machine := &server{files: files, namer: namer, opened: make(map[string]string)}
+	for _, device := range machine.children(blocks) {
+		if name := machine.value(path.Join(blocks, device.Name()), "dm/name"); name != "" {
+			machine.opened[name] = device.Name()
+		}
+	}
+
+	return machine
 }
