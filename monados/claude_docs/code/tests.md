@@ -83,5 +83,5 @@ runs.
 
 ## Open points
 
-- What only a build sees, as a time zone that does not exist, is caught by `test:host`,
-  after the merge; a level that builds each host before it is not decided.
+- Only after the merge: what only a build sees, as a wrong time zone, by `test:host`,
+  earlier not decided; a build tool the ISO lacks, by `test:iso` (the user decided).

@@ -124,7 +124,8 @@ release and of what rolls it back, at the version the project pins.
 - The fix: every real option (revert, pin a dependency back, fix in the repo, fix
   upstream), weighed on the principles; a workaround only when no supported way exists,
   said and explained (principle 8). Choose one, and write the strongest case for the
-  runner-up.
+  runner-up. The report names the search made on the pinned sources for a mechanism that
+  already does it, with its result.
 - Its door, by `.claude/skills/revisiona/checklist.md`.
 - The regression test: its level, what it asserts, and its proof: red on the bad commit
   and green with the fix, in a scratch copy, when the unit tests run it.

@@ -187,6 +187,9 @@ from one release to the next.
 - A dependency that a rule of the project forbids, direct or pulled in by another one.
 - A dependency that adds build time in CI, and wherever else it is built: name what it
   costs, and whether a cached artifact exists.
+- A file or a check that a machine builds for itself names the programs that make it, and
+  each place that builds it without a network holds them all: read every one, not only the
+  first that fails.
 - What ships grows with each dependency added: name what it pulls in.
 - A change that relies on how a dependency behaves today holds after the update of it
   that the project already waits for (an open pull request named in its docs or its
