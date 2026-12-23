@@ -11,7 +11,6 @@ in
 {
   config = lib.mkIf (cfg.enable && users.enable) {
     home-manager.users.${users.name} = {
-      fonts.fontconfig.enable = false;
       manual.manpages.enable = false;
       programs.man.enable = false;
       xdg.mime.enable = !config.xdg.mime.enable;

@@ -70,8 +70,8 @@ runs.
 - `test:host` starts the machine of `task run`, types the passphrase, logs in, and checks:
   - the system: no failed unit, `sudo` asks the password, `/etc` read-only, the firewall
     on, no TCP port beyond the loopback;
-  - the person: the login, the layout of the keyboard, Hyprland, PipeWire with a sound
-    card, no failed unit;
+  - the person: the login, the keyboard layout, the fonts, Hyprland, kitty,
+    PipeWire with a sound card, no failed unit;
   - the driver of AMD cards holds `abmlevel` at 0 (ADR 0016), checked here, with no
     new job of CI (the user decided);
   - after a reboot: `/` and the home empty again, the persistent files kept, the same
