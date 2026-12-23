@@ -37,7 +37,7 @@ tool that mise pins here (`mise.toml`, `mise.lock`). The release scripts are in
 | `update -- [input…]` | moves every input of `flake.lock`, or those named |
 | `outdated` | lists what has a newer release |
 | `verify` | `check`, `lock:check` and `test:unit` |
-| `test:unit`, `test:slice -- [<test>]`, `test:host`, `test:iso` | the unit tests, those in virtual machines (`claude_docs/code/tests.md`); `test` runs the four |
+| `test:unit`, `test:slice -- [<test>]`, `test:host`, `test:iso` | the unit tests, those in virtual machines (`claude_docs/code/tests.md`); `test` runs the four; `--list` runs none (`claude_docs/topics/ci/slices.md`) |
 | `secrets:owner`, `secrets:sync`, `secrets:check` | the key of the owner, and who reads each secret (`claude_docs/code/modules/secrets.md`) |
 | `run -- <host>` | installs a host in a virtual machine and starts it (`claude_docs/code/core.md`) |
 | `iso:build` | builds the ISO and prints its path (`claude_docs/code/installer.md`) |
@@ -49,10 +49,9 @@ tool that mise pins here (`mise.toml`, `mise.lock`). The release scripts are in
 - `fmt` and `lint` are about the Go code only, through
   `../tools/checks/Taskfile.go.yml`; the rest is checked by the root `task check`
   (`claude_docs/topics/ci/checks.md`).
-- The root `verify` adds `lint:commits` to the `verify` of each module: what CI runs on a
-  pull request, but the title, `task lint:title` with `PR_TITLE`.
-- What only the root has is in `claude_docs/topics/ci.md` and
-  `claude_docs/topics/ci/github.md`.
+- The root `verify` adds `lint:commits` to that of each module: what CI runs on a pull
+  request, but the title, `task lint:title` with `PR_TITLE`, and the changed slices.
+- What only the root has: `claude_docs/topics/ci.md`, `claude_docs/topics/ci/github.md`.
 - `update` checks each input it is given against the root inputs of `flake.lock`: the
   pinned Nix only warns about an unknown input and exits 0 (trial).
 - It reads the lock with `nix-instantiate`: `nix eval` applies no `--argstr` to an
@@ -71,10 +70,10 @@ tool that mise pins here (`mise.toml`, `mise.lock`). The release scripts are in
 - Every script follows one template: copy `scripts/flake/check`, or `scripts/docs` for a
   `--check` mode.
 - Nix is the pinned one of `claude_docs/code/flake.md`; mise runs with
-  `MISE_IGNORED_CONFIG_PATHS`, so the global configuration never leaks in (principle 6).
+  `MISE_IGNORED_CONFIG_PATHS`, so the global configuration never leaks in.
 - A `--check` mode changes nothing, prints a unified diff and exits 1 on a difference.
-- The exit codes are those of `sysexits.h`, declared by each script and said in its usage
-  text; 1 means a check or a test failed.
+- The exit codes are those of `sysexits.h`, declared by each script and its usage text; 1
+  means a check or a test failed.
 - A script carries its license inside, after its first line; shfmt and shellcheck check
   every script, from `../tools/checks`.
 

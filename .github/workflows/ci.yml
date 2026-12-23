@@ -86,7 +86,9 @@ jobs:
     needs:
       - check
       - commits
+      - list
       - lock
+      - slices
       - test
     runs-on: ubuntu-26.04
     steps:
@@ -96,6 +98,29 @@ jobs:
         name: Fail unless every job succeeded
         run: exit 1
     timeout-minutes: 5
+  list:
+    cache-mode: none
+    name: List the slices
+    outputs:
+      slices: ${{ steps.list.outputs.slices }}
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository with the commit it is merged into
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set up the pinned tools of the root and nix
+        uses: ./.github/actions/setup
+        with:
+          modules: false
+      - env:
+          SINCE: ${{ github.event_name == 'pull_request' && 'HEAD^' || 'HEAD' }}
+        id: list
+        name: List the tests of the slices, and which the pull request changes
+        run: task test:slice -- --list --since "${SINCE}" >>"${GITHUB_OUTPUT}"
+        working-directory: monados
+    timeout-minutes: 10
   lock:
     name: Lockfiles
     runs-on: ubuntu-26.04
@@ -111,6 +136,34 @@ jobs:
         name: Check every lock of the repository
         run: task lock:check
     timeout-minutes: 15
+  slices:
+    cache-mode: none
+    name: VM (slices)
+    needs: list
+    runs-on: ubuntu-26.04
+    steps:
+      - if: matrix.changed
+        name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - if: matrix.changed
+        name: Set up the pinned tools of the root and nix
+        uses: ./.github/actions/setup
+        with:
+          kvm: true
+          modules: false
+      - env:
+          SLICE: ${{ matrix.slice }}
+        if: matrix.changed
+        name: Test one slice in virtual machines
+        run: task test:slice -- "${SLICE}"
+        working-directory: monados
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.list.outputs.slices) }}
+    timeout-minutes: 60
   test:
     name: Test
     runs-on: ubuntu-26.04

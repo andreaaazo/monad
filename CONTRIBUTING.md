@@ -34,7 +34,7 @@ git clone git@github.com:andreaaazo/monad.git
 cd monad
 scripts/bootstrap # Installs Task
 task bootstrap    # Installs the pinned tools
-task verify       # Runs what CI runs on a pull request but the title: it must pass first
+task verify       # Runs what CI runs on a pull request but the title and the VMs: it must pass first
 ```
 
 If `task` is not found, [activate mise](https://mise.jdx.dev/getting-started.html) in
@@ -144,7 +144,8 @@ A command of the root also runs the one of the same name in each module that has
 
 A change reaches the machines through three workflows:
 
-1. **CI**: every pull request, about 2 minutes, no virtual machine. Only its `Gate` can
+1. **CI**: every pull request, about 4 minutes, or about 15 when it changes a slice with
+   tests in virtual machines, or nixpkgs: it then runs those tests. Only its `Gate` can
    block a merge.
 2. **monadOS**: after a merge, about 45 minutes. In virtual machines it tests the slices,
    the hosts and an installation from the ISO, and runs the benchmarks. Nothing is
@@ -190,7 +191,9 @@ flowchart TD
         ci_check["Checks<br/>task check"]
         ci_commits["Commits<br/>task lint:commits<br/>task lint:title"]
         ci_gate["Gate"]
+        ci_list["List the slices<br/>task test:slice"]
         ci_lock["Lockfiles<br/>task lock:check"]
+        ci_slices["VM (slices)<br/>task test:slice"]
         ci_test["Test<br/>task test:unit"]
     end
     ci_gate --> ci_alert
@@ -198,9 +201,13 @@ flowchart TD
     pr --> ci_commits
     ci_check --> ci_gate
     ci_commits --> ci_gate
+    ci_list --> ci_gate
     ci_lock --> ci_gate
+    ci_slices --> ci_gate
     ci_test --> ci_gate
+    pr --> ci_list
     pr --> ci_lock
+    ci_list --> ci_slices
     pr --> ci_test
 
     subgraph labels ["Labels: after a merge"]
@@ -299,10 +306,10 @@ for monadOS to be green, then start monadOS Release from the Actions tab.
 ## When a Check Fails
 
 A job fails where its task fails: run that task locally. A job that holds a key only CI
-has shows the cause in its log. Read the message first: many say what to do. The jobs of
-monadOS need KVM and run after the merge, so their fix is a new pull request; after a fix
-outside the repository, press "Re-run failed jobs". Each job but the gates and the alerts
-needs a row here, or `task check` fails.
+has shows the cause in its log. Read the message first: many say what to do. VM (slices)
+and the jobs of monadOS need KVM; those of monadOS run after the merge, so their fix is a
+new pull request. After a fix outside the repository, press "Re-run failed jobs". Each job
+but the gates and the alerts needs a row here, or `task check` fails.
 
 | CI job | Run | Usual fix |
 | --- | --- | --- |
@@ -310,6 +317,8 @@ needs a row here, or `task check` fails.
 | Commits, in the CI workflow | `task lint:commits`, and `PR_TITLE='<title>' task lint:title` | `git commit --amend`, or `git rebase --interactive origin/main` for an older commit, then `git push --force-with-lease`. A title is edited on GitHub |
 | Lockfiles, in the CI workflow | `task lock:check` | `task lock`, then commit the lockfiles |
 | Test, in the CI workflow | `task test:unit` | fix the code, or the test when the behaviour changed on purpose |
+| List the slices, in the CI workflow | `task test:slice -- --list --since origin/main` in `monados/` | the flake does not evaluate: `task check` says where. "at commit": the error above says what `main` lacks |
+| VM (slices), in the CI workflow | `task test:slice -- <slice>` in `monados/`, with the slice in the name of the job | the message names what the slice lost |
 | List the slices, in the monadOS workflow | `task test:slice -- --list` in `monados/` | the flake does not evaluate: `task check` says where |
 | VM (slices), in the monadOS workflow | `task test:slice -- <slice>` in `monados/`, with the slice in the name of the job | the message names what the slice lost |
 | VM (hosts), in the monadOS workflow | `task test:host` in `monados/` | the message names the host and each failed check |

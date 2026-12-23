@@ -12,6 +12,7 @@ The pipeline of the repo on a pull request and after each merge: its workflows, 
 is set up, which job holds which key, and the architecture every workflow keeps. Its parts:
 
 - `claude_docs/topics/ci/checks.md`: what the root `task check` runs on the whole repo;
+- `claude_docs/topics/ci/slices.md`: the tests of the slices a pull request changes;
 - `claude_docs/topics/ci/alerts.md`: how a red workflow reaches the owner;
 - `claude_docs/topics/ci/renovate.md`: how Renovate keeps every pin up to date;
 - `claude_docs/topics/ci/github.md`: the settings of the repository on GitHub, its
@@ -24,13 +25,11 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Eight files in `../.github/workflows/`: CI, on every pull request into `main` and after
   each merge; monadOS, monadOS Benchmarks, monadOS Release and monadOS Release Token
   (`claude_docs/topics/release.md`); Labels, below; Renovate and Settings, in their parts.
-- Their map is in "How CI Works" of `../CONTRIBUTING.md`, drawn by `../tools/maps/`
-  (`claude_docs/topics/ci/checks.md`).
+- Their map is in "How CI Works" of `../CONTRIBUTING.md`, drawn by `../tools/maps/`.
 - CI runs the four tasks of the root `task verify`, one job each: Checks, Commits,
-  Lockfiles and Test. Commits also runs `task lint:title`, which needs the title, so a
-  developer runs on the PC what CI runs (principle 14).
-- A pull request runs CI again when its title is edited (`edited`), so a title fixed on
-  GitHub is linted again.
+  Lockfiles and Test. Commits also runs `task lint:title`, which needs the title.
+- A pull request runs CI again when its title or its body is edited (`edited`), so a title
+  fixed there is linted again.
 - A new push to a pull request cancels the CI of the one before. On `main` each commit
   has its own group, which nothing cancels (the user decided): the ruleset of `stable`
   wants `Gate` green on the commit released.
@@ -72,13 +71,14 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Its key is the sha256 that `cache-key` prints, of `install-mise` and of every
   `mise.toml`, `mise.lock` and dependency lock that Git tracks; it holds `~/.ci` and the
   data of mise.
-- Only the jobs of CI restore it; only `main` saves it, on a miss, since the entries of
-  pull requests passed the 10 GB at which GitHub evicts.
+- Only Checks, Commits, Lockfiles and Test restore it; only `main` saves it, on a miss: the
+  entries of pull requests passed the 10 GB of GitHub.
 - A pull request that changes a file of mise installs its tools cold, about 70 seconds
   instead of 20. Rejected: a larger cache, which costs money.
-- A job that writes or holds a key, or is in monadOS, reads none: `cache-mode: none` takes
-  it from its token, or a tool planted there by a job on `main` would run beside the key,
-  or turn green what `stable` takes (ADR 0057). Its setup takes 8 seconds, not 25.
+- A job that writes or holds a key, tests the slices or is in monadOS reads none:
+  `cache-mode: none` takes it from its token, or a tool planted there by a job on `main`
+  would run beside the key, or turn green what `stable` takes (ADR 0057). Its setup takes 8
+  seconds, not 25.
 - Rejected: an input of the setup that skips the restore, since the token keeps its
   access; a key for each job, since `main` still writes every key; no cache in CI, 50
   seconds more a job.
@@ -89,7 +89,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 | Job, workflow | Credential |
 | --- | --- |
-| Checks, Commits, Lockfiles, Test (CI); List the slices, VM (slices), VM (hosts), each Measure (monadOS) | the `GITHUB_TOKEN`, read only |
+| Checks, Commits, Lockfiles, Test (CI); List the slices, VM (slices) (both); VM (hosts), each Measure (monadOS) | the `GITHUB_TOKEN`, read only |
 | Choose (monadOS Release) | the `GITHUB_TOKEN`, with `actions: read` for the runs of monadOS and their ISO |
 | each `alert` | the `GITHUB_TOKEN`, with `actions: read` for the failed jobs and `issues: write` |
 | Label the merged pull request (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write`, to add a label |
@@ -168,7 +168,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   which its usage text lists.
 - A job writes or holds a key when it has an environment, a permission `write`, or a
   secret named in the job or in the `env` of its workflow.
-- Each job of monadOS keeps the same rules; the two jobs of its slices are compared whole.
+- Each job of monadOS keeps the same rules; the jobs of the slices are compared whole.
 - The rule of `modules: false` skips each `alert`, held to the same by its own rule: an
   alert must not fail where the red it reports failed.
 - In the setup, each step that runs `task` and each save of the cache must be guarded by
