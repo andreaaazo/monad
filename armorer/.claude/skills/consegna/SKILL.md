@@ -139,7 +139,9 @@ to this:
   It waits for every required check, also one that starts only after other jobs, never
   only for the checks that exist. For a one-way door it starts, before the merge, with
   the backup and the test before the release that its migration plan names, from the
-  report of the implementation:
+  report of the implementation. A door that opens at the push, such as a file of others
+  in a public repository, has that test in the first block instead, after the commit and
+  joined to the push by `&&`:
   5. merge it by the method the docs of `.ai-docs/topics/` name;
   6. back to the default branch, update it, and delete the local branch, by force after a
      squash merge, which git does not count as merged;

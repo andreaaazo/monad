@@ -69,7 +69,8 @@ Hold yourself to this:
   what its red looks like.
 - Then the other way round: change or delete alone each value, condition and message of
   the code written, in a scratch copy, and see a test fail; one that no test holds goes
-  into the report.
+  into the report. Replace each with a near one too, narrower and wider, and give each check
+  one input of the size, place and kind it meets in real use.
 - At the full level, then launch the mutation trial of "Subagents" of
   `.ai-docs/critique.md`, and rerun each survivor.
 - Rewrite the doc of each path, and write the ADR of each decision that passes the bar, by
