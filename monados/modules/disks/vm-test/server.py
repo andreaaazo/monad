@@ -30,6 +30,7 @@ LOG = ("/persist/r2", f"{FAST}/r2")
 LOGS = (*LOG, f"{LARGE}/r2")
 MIRRORED = {0: "in_sync", 1: "in_sync,write_mostly"}
 SPARE = "write_mostly,spare"
+REFUSED = 65
 QUIET = "status=none"
 TIMER = dt.timedelta(seconds=45)
 MAPPED = r"'dev-mapper-fast\x2d1.device'"
@@ -471,19 +472,42 @@ def replaced(
     )
 
 
-def join(machine: QemuMachine) -> None:
-    partitions(machine, "b")
-    for array, number in (("system", 2), ("fast", 3)):
-        machine.succeed(
-            *member("b", number, f"integrity-{array}-1"),
-            f"mdadm /dev/md/{array} --add /dev/mapper/integrity-{array}-1",
-            f"mdadm --grow /dev/md/{array} --raid-devices=2",
-            f"mdadm --wait /dev/md/{array} || true",
-        )
-    machine.succeed(
-        "test $(grep -c '\\[UU\\]' /proc/mdstat) -eq 2",
-        f"grep -qx kept {FAST}/joined",
+def refused(machine: QemuMachine, serial: str, reason: str) -> None:
+    code, said = machine.execute(
+        f"monad-disks join /dev/disk/by-id/virtio-{serial} 2>&1"
     )
+    if code != REFUSED or reason not in said:
+        message = f"join exits {code}, not {REFUSED} with {reason}: {said}"
+        raise AssertionError(message)
+
+
+def join(machine: QemuMachine) -> None:
+    disk = "/dev/disk/by-id/virtio-b"
+    refused(machine, "stick", "is not a disk of this server")
+    machine.fail(
+        f"monad-disks join {disk} & timeout 60 sh -c 'until"
+        " test -e /dev/mapper/integrity-fast-1; do sleep 0.01; done';"
+        " kill $!; wait $!"
+    )
+    wipe = f"wipefs --all {disk}-part1 {disk}-part2 {disk}-part3 {disk}"
+    refused(machine, "b", f"run {wipe}, then join it")
+    machine.succeed(
+        wipe,
+        f"monad-disks join {disk}",
+        f"monad-disks join {disk}",
+    )
+    for array in ("system", "fast"):
+        whole(machine, array)
+    spare = "/dev/disk/by-id/virtio-c"
+    machine.succeed(f"dmsetup create held --table '0 8 linear {spare} 0'")
+    refused(machine, "c", "is in use")
+    machine.succeed(
+        "dmsetup remove held",
+        f"env --ignore-environment $(command -v monad-disks) join {spare}",
+    )
+    expect(machine, "system", {0: "in_sync", 1: "in_sync", 2: SPARE})
+    expect(machine, "fast", {0: "in_sync", 1: "in_sync"})
+    machine.succeed(f"grep -qx kept {FAST}/joined")
 
 
 def joined(
@@ -510,6 +534,7 @@ def joined(
     machine.shutdown()
 
     aside(machine, FIRST)
+    aside(machine, RENEWED)
     boot(machine, fast=False)
     machine.sleep(duration=TIMER)
     machine.succeed(

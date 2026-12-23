@@ -1,0 +1,377 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:goconst,godoclint,maintidx // Names and fixtures are the specification.
+package main
+
+import (
+	"context"
+	"errors"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"testing/synctest"
+	"time"
+
+	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/sets"
+)
+
+const (
+	addFast   = "mdadm /dev/md_fast --add-spare /dev/mapper/integrity-fast-4"
+	addSystem = "mdadm /dev/md_system --add-spare /dev/mapper/integrity-system-4"
+	closeFast = "dmsetup remove --retry integrity-fast-4"
+	disks     = `{"stick": "5d4b", "disks": [{"device": "/disk/e", "table": "--new=2",
+		"format": ["make e"]}], "systemSize"`
+	growFast   = "mdadm --grow /dev/md_fast --raid-devices=3"
+	growSystem = "mdadm --grow /dev/md_system --raid-devices=3"
+	largest    = "Partition size: 256000 sectors (1000.0 MiB)\n"
+	markFast   = "writemostly | tee /sys/block/md_fast/md/dev-dm-9/state"
+	markSystem = "writemostly | tee /sys/block/md_system/md/dev-dm-8/state"
+	newFast    = "sys/block/md_fast/md/dev-dm-9/"
+	newSystem  = "sys/block/md_system/md/dev-dm-8/"
+	partitions = "sgdisk --new=2 /disk/e"
+	signatures = "wipefs --noheadings --output TYPE /disk/e"
+	takeFast   = "mdadm /dev/md_fast --remove /dev/mapper/integrity-fast-4"
+	tryFast    = "sgdisk --pretend --new=2 --info=3 /disk/e"
+	trySystem  = "sgdisk --pretend --new=2 --info=2 /disk/e"
+	unready    = "monad-disks: no disk can join now:\n  "
+)
+
+var errStep = errors.New("a step failed")
+
+type trial struct {
+	busy    error
+	changed map[string]string
+	effects map[string]map[string]string
+	prints  map[string]string
+	fails   string
+	layout  string
+	gone    []string
+	late    time.Duration
+}
+
+func TestJoinGivesTheDiskToEachSet(t *testing.T) {
+	t.Parallel()
+
+	mirrors := []string{
+		signatures, tryFast, trySystem, partitions, "make e",
+		addFast, markFast, growFast, addSystem, markSystem, growSystem,
+	}
+	for name, test := range map[string]struct {
+		want  []string
+		trial trial
+	}{
+		"a copy of the system and of the fast data": {mirrors, trial{layout: copied()}},
+		"a spare of the system": {
+			[]string{signatures, trySystem, partitions, "make e", addSystem},
+			trial{layout: spare()},
+		},
+		"what a join cut before the sets left open": {
+			append([]string{
+				closeFast, "dmsetup remove --retry integrity-system-4",
+				"dmsetup remove --retry temporary-cryptsetup-1",
+			}, mirrors...),
+			trial{layout: copied(), changed: opened(map[string]string{
+				"sys/class/block/dm-10/dm/name": "temporary-cryptsetup-1",
+				"sys/class/block/dm-11/dm/name": "temporary-cryptsetup-2",
+				"sys/class/block/dm-12/dm/name": "home", "sys/class/block/dm-10/slaves/sde2": "",
+				"sys/class/block/dm-11/slaves/sdz2": "", "sys/class/block/dm-12/slaves/sde2": "",
+			})},
+		},
+		"the sets that a join cut halfway left out": {
+			[]string{takeFast, addFast, markFast, growFast, addSystem, markSystem, growSystem},
+			trial{layout: copied(), changed: opened(map[string]string{
+				newFast + "state": "spare,write_mostly", newFast + "slot": "none",
+			})},
+		},
+		"nothing, once each copy has its place": {
+			nil, trial{layout: copied(), changed: opened(map[string]string{
+				newFast + "state": "write_mostly", newFast + "slot": "2", fast + "degraded": "1",
+				newSystem + "state": "in_sync,write_mostly", newSystem + "slot": "2",
+			})},
+		},
+		"nothing, once the spare is there": {
+			nil, trial{layout: spare(), changed: opened(map[string]string{
+				newSystem + "state": "spare", newSystem + "slot": "none", system + "degraded": "1",
+			})},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			joins(t, &test.trial, 0, "/disk/e"+joined, test.want)
+			for place, line := range test.want {
+				failing := test.trial
+				failing.fails = line
+				if code, _, seen := attempt(t, &failing); code == 0 ||
+					!slices.Equal(seen, test.want[:place+1]) {
+					t.Errorf("join() = %d after %q, want it to stop at %q", code, seen, line)
+				}
+			}
+		})
+	}
+}
+
+func TestJoinRefusesADisk(t *testing.T) {
+	t.Parallel()
+
+	for want, test := range map[string]trial{
+		"/disk/e is not a disk of this server: declare it, and deploy\n": {layout: declared},
+		"/disk/e is missing\n": {gone: []string{"disk/e"}},
+		"/disk/e is the stick that unlocks this server\n": {changed: map[string]string{
+			"dev/disk/by-partuuid/5d4b": "->../../sde1", "sys/class/block/sde/sde1": "",
+		}},
+		"/disk/e is in use, see lsblk, or cannot be read: a step failed\n": {busy: errStep},
+		"/disk/e cannot be read: a step failed\n":                          {fails: signatures},
+		"/disk/e is not blank, it holds gpt, PMBR: if nothing on it counts, run wipefs --all " +
+			"/disk/e-part1 /disk/e-part2 /disk/e, then join it\n": {
+			prints: map[string]string{signatures: strings.Repeat("gpt\n", 2) + "PMBR\n"},
+			changed: map[string]string{
+				"sys/class/block/sde/sde1/partition": "1",
+				"sys/class/block/sde/sde2/partition": "2",
+			},
+		},
+		"/disk/e has no room for its partitions: a step failed\n": {fails: tryFast},
+		"/disk/e is too small: /disk/e-part3 would hold 999 MiB, and the smallest of md_fast " +
+			"holds 1000 MiB\n": {
+			prints:  map[string]string{tryFast: "Partition size: 255999 sectors (1000.0 MiB)\n"},
+			changed: map[string]string{"sys/class/block/sda3/size": "4096000"},
+		},
+		"/disk/e is too small: /disk/e-part2 would hold 999 MiB, and the smallest of md_system " +
+			"holds 1000 MiB\n": {
+			prints: map[string]string{trySystem: "Partition size: 2047999 sectors (1000.0 MiB)\n"},
+			changed: map[string]string{
+				"sys/class/block/sde/queue/logical_block_size": "512",
+				"sys/class/block/sdb2/size":                    "4096000",
+			},
+			layout: spare(),
+		},
+	} {
+		refuses(t, &test, 65, want)
+	}
+}
+
+func TestJoinNeedsRootAndAServer(t *testing.T) {
+	t.Parallel()
+
+	answers(t, "join /disk/e", nil, 77, "monad-disks: join needs root: run it through sudo\n")
+	answers(t, "join", nil, 64, usage)
+	answers(t, "join /disk/e /disk/f", nil, 64, usage)
+	refuses(t, &trial{gone: []string{layout}}, 78,
+		"read the layout: open "+layout+": no such file or directory\n")
+}
+
+func TestJoinRefusesASet(t *testing.T) {
+	t.Parallel()
+
+	for want, test := range map[string]trial{
+		"no disk can join now:\n  md_fast is being checked\n  md_system is being checked\n": {
+			changed: opened(map[string]string{
+				newFast + "state": "spare", newFast + "slot": "none", fast + "sync_action": "check",
+				system + "sync_action": "check",
+			}),
+		},
+		"no disk can join now:\n  integrity-system-4 is faulty\n": {
+			layout: spare(), changed: opened(map[string]string{
+				newSystem + "state": "faulty", newSystem + "slot": "none",
+			}),
+		},
+		"no disk can join now:\n  md_fast misses 1 of its 2 disks\n  md_fast is at work: " +
+			"repair (none)\n": {
+			changed: map[string]string{fast + "degraded": "1", fast + "sync_action": "repair"},
+		},
+		"no disk can join now:\n  md_fast does not run\n": {gone: []string{fast}},
+		"no disk can join now:\n  integrity-fast-4 is open on another disk: a new disk is " +
+			"declared last, and one put back needs a reboot\n": {
+			changed: opened(map[string]string{
+				newFast + "state": "in_sync", newFast + "slot": "2",
+				"disk/e-part3": "->../dev/sdg3",
+			}),
+		},
+		"no disk can join now:\n  md_fast holds its 4 disks already\n": {
+			changed: map[string]string{fast + "raid_disks": "4"},
+		},
+		"no disk can join now:\n  md_system misses 1 of its 2 disks\n": {
+			layout: spare(), changed: map[string]string{system + "degraded": "1"},
+		},
+		"large-4 is for a btrfs, and join adds a disk to md only\n": {
+			layout: strings.Replace(spare(), `"/disk/c-part3"}`, `"/disk/c-part3"},
+				{"name": "large-4", "disk": "/disk/e", "partition": "/disk/e-part3"}`, 1),
+		},
+	} {
+		refuses(t, &test, 65, want)
+	}
+}
+
+func TestJoinSaysWhenTheDiskStaysASpare(t *testing.T) {
+	t.Parallel()
+
+	added := []string{signatures, tryFast, trySystem, partitions, "make e", addFast, markFast}
+	synctest.Test(t, func(t *testing.T) {
+		joins(
+			t,
+			&trial{effects: map[string]map[string]string{growFast: {newFast + "slot": ""}}},
+			70,
+			"monad-disks: the new disk is still a spare: /dev/md_fast\n",
+			append(slices.Clone(added), growFast),
+		)
+		if code, text, _ := attempt(t, &trial{late: 20 * time.Second}); code != 0 {
+			t.Errorf("join() = %d, %q, want it to wait for the place", code, text)
+		}
+	})
+	joins(t, &trial{effects: map[string]map[string]string{markFast: {fast + "raid_disks": ""}}}, 70,
+		`monad-disks: read the kernel: strconv.Atoi: parsing "": invalid syntax`+"\n", added)
+}
+
+func TestJoinStopsOnWhatItCannotRead(t *testing.T) {
+	t.Parallel()
+
+	for want, changed := range map[string]map[string]string{
+		"read sys/class/block/dm-0/dm/name: is a directory\n": {
+			"sys/class/block/dm-0/dm/name": folder,
+		},
+		"read sys/block/md_fast/md/sync_action: is a directory\n": {fast + "sync_action": folder},
+		`strconv.Atoi: parsing "": invalid syntax` + "\n": {
+			"sys/class/block/sde/queue/logical_block_size": "",
+		},
+		`strconv.Atoi: parsing "two": invalid syntax` + "\n": {fast + "raid_disks": "two"},
+	} {
+		refuses(t, &trial{changed: changed}, 70, "read the kernel: "+want)
+	}
+	refuses(t, &trial{changed: opened(nil), fails: closeFast}, 70, "a step failed\n")
+	refuses(t, &trial{prints: map[string]string{tryFast: ""}}, 70,
+		`read the kernel: strconv.Atoi: parsing "": invalid syntax`+"\n")
+}
+
+func TestCommandsReachTheMachine(t *testing.T) {
+	t.Parallel()
+
+	output := &strings.Builder{}
+	printed, runErr := command(output)(t.Context(), "typed", "sh", "-c", "cat; echo said >&2")
+	said := "monad-disks: sh -c cat; echo said >&2\nsaid\n"
+	if printed != "typed" || output.String() != said || runErr != nil {
+		t.Errorf("command() = %q, %v and says %q, want %q", printed, runErr, output, said)
+	}
+	limited, stop := context.WithTimeout(t.Context(), time.Second)
+	defer stop()
+	loop := "trap 'exit 7' TERM; while :; do sleep 0.1; done"
+	_, runErr = command(output)(limited, "", "sh", "-c", loop)
+	if runErr == nil || !strings.HasSuffix(runErr.Error(), "done: exit status 7") {
+		t.Errorf("command() = %v, want the program asked to end", runErr)
+	}
+	free := filepath.Join(t.TempDir(), "disk")
+	if claimErr := claim(free); !errors.Is(claimErr, os.ErrNotExist) {
+		t.Errorf("claim() = %v, want no such disk", claimErr)
+	}
+	place(t, free, "")
+	if claimErr := claim(free); claimErr != nil {
+		t.Errorf("claim() = %v, want a free disk", claimErr)
+	}
+}
+
+func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
+	t.Helper()
+
+	files := map[string]string{
+		layout: test.layout, "disk/e": "->../dev/sde", "sys/class/block/sdf/sdf1": "",
+		"dev/disk/by-partuuid/5d4b": "->../../sdf1",
+		"disk/e-part2":              "->../dev/sde2", "disk/e-part3": "->../dev/sde3",
+		"sys/class/block/sde/queue/logical_block_size": "4096",
+	}
+	if test.layout == "" {
+		files[layout] = copied()
+	}
+	maps.Copy(files, test.changed)
+	root := tree(t, files, test.gone...)
+	effects := map[string]map[string]string{
+		"make e":   opened(nil),
+		addFast:    {newFast + "state": "spare", newFast + "slot": "none"},
+		addSystem:  {newSystem + "state": "spare", newSystem + "slot": "none"},
+		growFast:   {newFast + "slot": "2"},
+		growSystem: {newSystem + "slot": "2"},
+	}
+	maps.Copy(effects, test.effects)
+	prints := map[string]string{tryFast: largest, trySystem: largest}
+	maps.Copy(prints, test.prints)
+
+	text, code = run(t.Context(), []string{"join", "/disk/e"}, &sets.Host{
+		Files: os.DirFS(root), Namer: nil, Claim: func(string) error { return test.busy },
+		Run: func(_ context.Context, given string, words ...string) (string, error) {
+			line := strings.TrimPrefix(given+" | "+strings.Join(words, " "), " | ")
+			seen = append(seen, line)
+			if line == test.fails {
+				return "", errStep
+			}
+			happen := func() {
+				for name, content := range effects[line] {
+					place(t, filepath.Join(root, name), content)
+				}
+			}
+			if strings.Contains(line, "--grow") && test.late > 0 {
+				time.AfterFunc(test.late, happen)
+			} else {
+				happen()
+			}
+
+			return prints[line], nil
+		},
+	}, 0)
+
+	return code, text, seen
+}
+
+func copied() string {
+	return strings.NewReplacer(
+		`{"systemSize"`, strings.Replace(disks, `["make e"]`, `["make e"], "writeMostly": true`, 1),
+		`"/disk/b-part4"}`, `"/disk/b-part4"}, {"name": "integrity-fast-4",
+			"disk": "/disk/e", "partition": "/disk/e-part3"}, {"name": "integrity-fast-5",
+			"disk": "/disk/f", "partition": "/disk/f-part3"}`,
+		`"/disk/b-part2"}`, `"/disk/b-part2"}, {"name": "integrity-system-4",
+			"disk": "/disk/e", "partition": "/disk/e-part2"}`,
+	).Replace(declared)
+}
+
+func joins(t *testing.T, test *trial, want int, text string, lines []string) {
+	t.Helper()
+
+	code, said, seen := attempt(t, test)
+	if code != want || said != text || !slices.Equal(seen, lines) {
+		t.Errorf("join() = %d, %q, %q, want %d, %q, %q", code, said, seen, want, text, lines)
+	}
+}
+
+func opened(more map[string]string) map[string]string {
+	files := map[string]string{
+		"sys/class/block/dm-8/dm/name":     "integrity-system-4",
+		"sys/class/block/dm-9/dm/name":     "integrity-fast-4",
+		"sys/class/block/dm-8/slaves/sde2": "", "sys/class/block/dm-9/slaves/sde3": "",
+	}
+	maps.Copy(files, more)
+
+	return files
+}
+
+func refuses(t *testing.T, test *trial, want int, text string) {
+	t.Helper()
+
+	code, said, seen := attempt(t, test)
+	if code != want || said != "monad-disks: "+text {
+		t.Errorf("join() = %d, %q, want %d, %q", code, said, want, text)
+	}
+	for _, line := range seen {
+		if !slices.Contains([]string{signatures, trySystem, tryFast, closeFast}, line) {
+			t.Errorf("join() ran %q before it refused with %q", line, text)
+		}
+	}
+}
+
+func spare() string {
+	first := `"spares": [{"name": "integrity-system-4", "disk": "/disk/e",
+			"partition": "/disk/e-part2"},`
+
+	return strings.NewReplacer(`{"systemSize"`, disks, `"spares": [`, first).Replace(declared)
+}

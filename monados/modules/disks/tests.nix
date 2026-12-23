@@ -1124,6 +1124,16 @@ in
             system = "/dev/disk/by-id/nvme-a-part2";
             data = "/dev/disk/by-id/nvme-a-part3";
           };
+          table = "--align-end --new=1:0:+4096M --typecode=1:EF00 --change-name=1:esp-0 --new=2:0:+1536M --typecode=2:8300 --change-name=2:system-0 --new=3:0:-0 --typecode=3:8300 --change-name=3:data-0";
+          format = [
+            "udevadm settle --timeout=120"
+            "mkfs.vfat -F 32 /dev/disk/by-id/nvme-a-part1"
+            "integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/nvme-a-part3"
+            "integritysetup open --allow-discards /dev/disk/by-id/nvme-a-part3 integrity-fast-0"
+            "integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/nvme-a-part2"
+            "integritysetup open --allow-discards /dev/disk/by-id/nvme-a-part2 integrity-system-0"
+          ];
+          writeMostly = false;
         }
       ];
       fastStack = "md";
@@ -1330,6 +1340,36 @@ in
         "integrity-system-1 /dev/disk/by-id/nvme-b nvme-b-part2"
       ];
       programs = 2;
+    };
+  };
+
+  testGivesTheProgramTheStepsOfASlowerDisk = {
+    expr = {
+      inherit (lib.elemAt (layoutOf partnered).disks 1) table format writeMostly;
+      spare = {
+        inherit (lib.elemAt (layoutOf partnered).disks 3) format writeMostly;
+      };
+    };
+    expected = {
+      table = "--align-end --new=1:0:+4096M --typecode=1:EF00 --change-name=1:esp-1 --new=2:0:+1536M --typecode=2:8300 --change-name=2:system-1 --new=3:0:-2600M --typecode=3:8300 --change-name=3:data-1 --new=4:0:-0 --typecode=4:8300 --change-name=4:partner-1";
+      format = [
+        "udevadm settle --timeout=120"
+        "mkfs.vfat -F 32 /dev/disk/by-id/ata-b-part1"
+        "integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/ata-b-part4"
+        "integritysetup open /dev/disk/by-id/ata-b-part4 integrity-fast-1"
+        "integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/ata-b-part2"
+        "integritysetup open /dev/disk/by-id/ata-b-part2 integrity-system-1"
+      ];
+      writeMostly = true;
+      spare = {
+        format = [
+          "udevadm settle --timeout=120"
+          "mkfs.vfat -F 32 /dev/disk/by-id/ata-d-part1"
+          "integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/ata-d-part2"
+          "integritysetup open /dev/disk/by-id/ata-d-part2 integrity-system-3"
+        ];
+        writeMostly = true;
+      };
     };
   };
 
