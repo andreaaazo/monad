@@ -149,6 +149,34 @@ in
     };
   };
 
+  testTheStepsNameWhatAnInstalledMachineHas = {
+    expr =
+      let
+        inherit (written.installed) device keys name;
+        root = lib.last written.installed.mounts;
+        subvolume = lib.last (lib.splitString "," root.options);
+      in
+      lib.filter (words: !lib.hasInfix words (builtins.readFile ../README.md)) [
+        "cryptsetup open ${device} ${name}`"
+        "mount --mkdir --options ${subvolume} ${root.device} /mnt`"
+        "sbctl reset --partial db --cert-files ${keys}/keys/db/db.pem`"
+        "sbctl reset --partial KEK --cert-files ${keys}/keys/KEK/KEK.pem`"
+      ];
+    expected = [ ];
+  };
+
+  testTheStepsBuildTheIsoAndEraseADiskOnlyToInstall = {
+    expr =
+      lib.filter (words: !lib.hasInfix words (builtins.readFile ../README.md))
+        [
+          "'github:andreaaazo/monad/stable?dir=monados#iso'"
+          "`installer install <name of the host>`."
+          "`installer enroll <name of the host>`, which"
+          "`cmp --ignore-initial=4 /sys/firmware/efi/efivars/db{,Default}-*`. If it prints"
+        ];
+    expected = [ ];
+  };
+
   testCarriesTheProgramsThatMakeAndEnrollTheKeys = {
     expr = map (package: package.pname) (
       lib.subtractLists (program null).environment.systemPackages [

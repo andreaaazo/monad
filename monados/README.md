@@ -83,7 +83,8 @@ Fast,Extreme,Minimal,Up-to-date,New,Essential,Indispensable,Private,Protected,Se
   bypassing slow Bash scripts.
 - Zero Bloat: Strip all default NixOS packages and disable the legacy `xterm`.
 - Secure Boot: install and run with Secure Boot on, through every update, on any
-  UEFI PC that allows it, by the written steps of the release.
+  UEFI PC that allows it, by the written steps of
+  [`installer/README.md`](installer/README.md).
 - Windows on the same PC keeps Secure Boot on, and stays a choice of the boot
   menu.
 
