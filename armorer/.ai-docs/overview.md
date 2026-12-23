@@ -35,7 +35,8 @@ published.
 | `cmd/generate/` | prints the neutral tokens that the rule derives | `.ai-docs/code/cmd.md` |
 | `fonts/` | refuses every font in the whole repository, by a test, until the open ones enter | `.ai-docs/code/fonts.md` |
 | `internal/dtcg/` | reads the tokens, resolves them for one theme and context, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
-| `internal/oklch/` | tells whether sRGB can show a color | `.ai-docs/code/internal/oklch.md` |
+| `internal/oklch/` | tells whether sRGB can show a color, and gives its bytes | `.ai-docs/code/internal/oklch.md` |
+| `internal/contrast/` | measures the contrast of a color on its ground, from the bytes `oklch` gives | `.ai-docs/code/internal/contrast.md` |
 | `internal/ramp/` | gives the color of each step of a ramp, by a rule, and a token for each step the others name | `.ai-docs/code/internal/ramp.md` |
 | `Taskfile.yml`, `scripts/`, `mise.toml` | its tasks, their scripts and its pinned Go | `.ai-docs/code/scripts.md` |
 

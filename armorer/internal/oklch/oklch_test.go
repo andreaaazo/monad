@@ -107,3 +107,46 @@ func TestInSRGBAtTheEdgeOfTheGamut(t *testing.T) {
 		})
 	}
 }
+
+func TestToRGBGivesTheBytesOfTheSignedColors(t *testing.T) {
+	t.Parallel()
+
+	for want, color := range map[RGB]dtcg.Color{
+		{0xB1, 0x84, 0xFF}: {Lightness: 0.709587963, Chroma: 0.176901996, Hue: 298.81},
+		{0x78, 0x83, 0xB2}: {Lightness: 0.619587963, Chroma: 0.072021312, Hue: 273.81},
+		{0xBF, 0x85, 0x57}: {Lightness: 0.664587963, Chroma: 0.094639557, Hue: 58.81},
+		{0x03, 0x03, 0x06}: {Lightness: 0.1015, Chroma: 0.0087, Hue: 273.81},
+		{0xFE, 0xFC, 0xFF}: {Lightness: 0.9934, Chroma: 0.00448, Hue: 314.81},
+		{0xB2, 0xB0, 0xB6}: {Lightness: 0.76, Chroma: 0.0102, Hue: 304.08},
+	} {
+		if got, inside := ToRGB(color); got != want || !inside {
+			t.Errorf("%+v is %v, %v; want %v", color, got, inside, want)
+		}
+	}
+}
+
+func TestToRGBNeverClips(t *testing.T) {
+	t.Parallel()
+
+	for name, color := range map[string]dtcg.Color{
+		"far outside":            {Lightness: 0.7, Chroma: 0.4, Hue: 150},
+		"blue just above 1":      {Lightness: 0.709587963, Chroma: 0.1769019977, Hue: 298.81},
+		"lightness not a number": {Lightness: math.NaN()},
+	} {
+		if got, inside := ToRGB(color); inside || got != (RGB{}) {
+			t.Errorf("%s gives %v, %v", name, got, inside)
+		}
+	}
+}
+
+func TestEncodeGivesTheValuesOfTheStandard(t *testing.T) {
+	t.Parallel()
+
+	for channel, want := range map[float64]float64{
+		0.0031: 0.040052, 0.0032: 0.04132335862709915, 0.5: 0.7353569830524495,
+	} {
+		if got := encode(channel); math.Abs(got-want) > allowedError {
+			t.Errorf("%v gives %v, want %v", channel, got, want)
+		}
+	}
+}

@@ -99,6 +99,11 @@ constant, and not verified on a source. Every other fact names its source.
   between a written licence from its author and another method of contrast (principle
   21). Where it does, the project pins the version (principle 6) and moves the pin to
   each new release of `apca-w3` before a release of its own.
+- Armorer uses no library: it writes the formula in Go from its published document, and
+  claims no compliance. The user chose to publish it, and accepted the risk (ADR 0034):
+  whether the terms above, or the notice of that document, reach a formula written again
+  is a legal question that nothing here settles. Nobody opens the code, the tests or the
+  data of `apca-w3` or `SAPC-APCA`.
 - WCAG 3 is a Working Draft (10 September 2026; the Editor's Draft of 9 December 2026;
   both read on 2026-12-19). Its requirements are core or supplemental, each with a
   status such as Developing. Nine of its values read "@@ ... to be determined" in the

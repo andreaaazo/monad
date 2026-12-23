@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Package oklch tells which colors of OKLCH sRGB can show. It converts them as the sample
-// code of CSS Color 4 does, in its Candidate Recommendation Draft of 17 December 2026.
+// Package oklch tells which colors of OKLCH sRGB can show, and gives them in sRGB. It
+// converts them as the sample code of CSS Color 4 does, in its Candidate Recommendation Draft
+// of 17 December 2026.
 //
 //nolint:maintidx // The conversion stays in one place, as the standard writes it.
 package oklch
@@ -15,9 +16,18 @@ import (
 )
 
 const (
+	encodedOffset  = 0.055
+	encodedPower   = 1 / 2.4
+	encodedScale   = 1.055
 	gamutTolerance = 1e-9
 	halfTurn       = 180
+	largestByte    = 255
+	linearLimit    = 0.0031308
+	linearSlope    = 12.92
 )
+
+// RGB is a color of sRGB, one byte for each channel: red, green, blue.
+type RGB [3]uint8
 
 type (
 	matrix [3]vector
@@ -35,6 +45,22 @@ func InSRGB(color dtcg.Color) bool {
 	return true
 }
 
+// ToRGB gives the color as a screen of sRGB shows it, each channel rounded once to a byte. It
+// tells false for a color that sRGB does not hold, and never brings it back inside.
+func ToRGB(color dtcg.Color) (RGB, bool) {
+	var shown RGB
+
+	if !InSRGB(color) {
+		return shown, false
+	}
+
+	for index, channel := range linearSRGB(color) {
+		shown[index] = uint8(math.Round(encode(channel) * largestByte))
+	}
+
+	return shown, true
+}
+
 func (rows matrix) times(column vector) vector {
 	var product vector
 
@@ -43,6 +69,14 @@ func (rows matrix) times(column vector) vector {
 	}
 
 	return product
+}
+
+func encode(channel float64) float64 {
+	if channel <= linearLimit {
+		return linearSlope * channel
+	}
+
+	return encodedScale*math.Pow(channel, encodedPower) - encodedOffset
 }
 
 func linearSRGB(color dtcg.Color) vector {
