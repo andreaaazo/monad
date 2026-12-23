@@ -70,8 +70,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A slot keeps its folder in `$slot`, since GRUB restores `config_directory` before an
   entry runs (`normal/main.c:189-196`); its timeout comes in `parameters`.
 - The keys, under `monad.boot.keys`, root only: sbctl's, and GnuPG's RSA 4096 without a
-  passphrase, since GRUB reads no ed25519 (trial). The installer makes them; the seal
-  stops GnuPG when it ends.
+  passphrase, since GRUB reads no ed25519. The installer makes and enrolls them;
+  the seal stops GnuPG when it ends. `/etc/sbctl/sbctl.conf` gives them to the person's
+  `sbctl`, for the steps of the release.
 - The slice refuses `boot.initrd.secrets`: a slot starts bootspec's initrd alone.
 
 ## Why GRUB
@@ -117,9 +118,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- Increment 2, not written: the installer enrolls the keys (ADR 0046); until then a
-  machine starts with Secure Boot off.
 - `grub-reboot` with Secure Boot on: GRUB refuses the unsigned `grubenv` until the next
-  rebuild signs it (inferred); the seal signs it as found (a non-goal of the spec).
+  rebuild signs it (inferred; a non-goal of the spec). After a signed `next_entry` GRUB
+  rewrites it, and the default starts next (trial).
 - The VM test cuts between steps after `sync`, never within a write.
 - Not tested: real hardware, a firmware that tries no next entry, NVIDIA, a real Windows.

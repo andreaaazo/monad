@@ -28,6 +28,7 @@ const (
 	exitSuccess = 0
 	exitUsage   = 64
 
+	enrollAction  = "enroll"
 	installAction = "install"
 	prepareAction = "prepare"
 
@@ -42,11 +43,14 @@ const (
 
 	usage = `Usage: installer prepare HOST
        installer install HOST
+       installer enroll HOST
 
 Installs a machine from this ISO, without a network.
 
   prepare  write the files of HOST in /root/monad and check them; no disk is touched
   install  do the same, then erase the disks of HOST and install it
+  enroll   open the disk of HOST, installed already, and add the keys of its boot to the
+           firmware, for Secure Boot; no disk is erased
 
 HOST is the name of the machine. When it is new, the installer asks what it needs.
 When it exists already, the installer asks only what is missing or does not match.
@@ -56,6 +60,23 @@ When it exists already, the installer asks only what is missing or does not matc
 func main() {
 	os.Exit(runMain())
 }
+
+type stoppedError struct {
+	cause  error
+	action string
+	host   string
+}
+
+func (stopped *stoppedError) Error() string {
+	told := fmt.Sprintf("%s %s: %v", stopped.action, stopped.host, stopped.cause)
+	if errors.Is(stopped.cause, installation.ErrLogKept) {
+		return told
+	}
+
+	return told + "\n" + logHint
+}
+
+func (stopped *stoppedError) Unwrap() error { return stopped.cause }
 
 func runMain() int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -74,7 +95,7 @@ func run(
 		return report(stdout, usage, exitSuccess)
 	}
 	if len(arguments) != 2 ||
-		!slices.Contains([]string{installAction, prepareAction}, arguments[0]) {
+		!slices.Contains([]string{enrollAction, installAction, prepareAction}, arguments[0]) {
 		return report(stderr, usage, exitUsage)
 	}
 
@@ -128,10 +149,7 @@ func execute(
 		Working: "/root/monad",
 	}, person, programs, log)
 
-	action, host := installer.Install, arguments[1]
-	if arguments[0] == prepareAction {
-		action = installer.Prepare
-	}
+	action, host := choose(installer, arguments[0]), arguments[1]
 
 	log.InfoContext(
 		ctx,
@@ -142,10 +160,24 @@ func execute(
 	if actionErr := action(ctx, host); actionErr != nil {
 		log.ErrorContext(ctx, "stopped", slog.Any(errorKey, actionErr))
 
-		return fmt.Errorf("%s %s: %w\n%s", arguments[0], host, actionErr, logHint)
+		return &stoppedError{action: arguments[0], cause: actionErr, host: host}
 	}
 
 	return nil
+}
+
+func choose(
+	installer *installation.Installation,
+	action string,
+) func(ctx context.Context, host string) error {
+	switch action {
+	case enrollAction:
+		return installer.Enroll
+	case prepareAction:
+		return installer.Prepare
+	default:
+		return installer.Install
+	}
 }
 
 func exitCode(failure error) int {

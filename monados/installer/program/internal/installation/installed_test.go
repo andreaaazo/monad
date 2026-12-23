@@ -1,0 +1,461 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
+package installation
+
+import (
+	"context"
+	"encoding/pem"
+	"errors"
+	"io/fs"
+	"os"
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/andreaaazo/monad/monados/installer/program/internal/firmware/firmwaretest"
+)
+
+type owned struct {
+	*attempt
+
+	allowed  string
+	exchange string
+}
+
+func TestEnrollAddsOnlyTheKeysThatAreMissing(t *testing.T) {
+	t.Parallel()
+
+	enroll := "sbctl --config CONFIG enroll-keys --append --ignore-immutable --partial "
+	for name, trial := range map[string]struct {
+		change func(machine *owned)
+		added  []string
+	}{
+		"none is there": {
+			func(*owned) {}, []string{enroll + "db", enroll + "KEK --custom", enroll + "PK"},
+		},
+		"the last run stopped after the first": {
+			func(machine *owned) { machine.variables[dbVariable] += machine.allowed },
+			[]string{enroll + "KEK --custom", enroll + "PK"},
+		},
+		"only the PK was deleted": {
+			func(machine *owned) {
+				machine.variables[dbVariable] += machine.allowed
+				machine.variables[kekVariable] += machine.exchange
+			},
+			[]string{enroll + "PK"},
+		},
+		"the way back left the key of Microsoft": {
+			func(machine *owned) {
+				machine.variables[kekVariable] += firmwaretest.List(
+					firmwaretest.Custom,
+					firmwaretest.Certificate(t, "Microsoft Corporation KEK 2K CA 2023"),
+				)
+			},
+			[]string{enroll + "db", enroll + "KEK", enroll + "PK"},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			machine := again(t, trial.change)
+			if machine.failure != nil {
+				t.Fatal(machine.failure)
+			}
+			want := slices.Concat(
+				opens(machine.paths), []string{"sync --file-system " + machine.keys},
+				trial.added, closes(machine.paths),
+			)
+			if ran := machine.ran(); !slices.Equal(ran, want) {
+				t.Errorf("Enroll() ran %q, want %q", ran, want)
+			}
+			machine.checkConfig(t)
+			machine.checkBackup(t, "1")
+			machine.checkSaid(t, []string{
+				"\nThe disk of trial now asks for its passphrase.\n" +
+					"This USB stick types as a \"layout of the stick\" keyboard: if a right" +
+					" passphrase is refused, load the layout\nof yours, as \"loadkeys it\"" +
+					" does, and start again.",
+				"The firmware now holds the keys of this machine.",
+			})
+		})
+	}
+}
+
+func TestEnrollStopsWhereTheInstallationAsks(t *testing.T) {
+	t.Parallel()
+
+	for name, trial := range map[string]struct {
+		change func(machine *owned)
+		steps  string
+	}{
+		"not in Setup Mode": {
+			func(machine *owned) { machine.variables[setupVariable] = "\x00" },
+			"  2. In the settings of the firmware, delete the Platform Key (PK) alone",
+		},
+		"not in Setup Mode, with one of the two keys": {
+			func(machine *owned) {
+				machine.variables[setupVariable] = "\x00"
+				machine.variables[dbVariable] += machine.allowed
+			},
+			"  2. In the settings of the firmware, delete the Platform Key (PK) alone",
+		},
+		"not in Setup Mode, with the other one": {
+			func(machine *owned) {
+				machine.variables[setupVariable] = "\x00"
+				machine.variables[kekVariable] += machine.exchange
+			},
+			"  2. In the settings of the firmware, delete the Platform Key (PK) alone",
+		},
+		"no key of the maker": {
+			func(machine *owned) { machine.variables[dbVariable] = machine.allowed },
+			"  1. In the settings of the firmware, restore the factory keys.\n",
+		},
+		"no key of the maker, beside both of ours": {
+			func(machine *owned) {
+				machine.variables[dbVariable] += machine.allowed
+				machine.variables[kekVariable] += machine.exchange
+				delete(machine.variables, dbxVariable)
+			},
+			"  1. In the settings of the firmware, restore the factory keys.\n",
+		},
+		"another monadOS": {
+			func(machine *owned) { machine.variables[dbVariable] += entry(t, "Database Key") },
+			"sudo sbctl reset --partial db --cert-files /persist/keys/sbctl/keys/db/db.pem\n",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			machine := again(t, trial.change)
+			machine.checkUntouched(t, errUnchanged)
+			machine.checkSaid(t, []string{
+				trial.steps,
+				"\n  3. Start from this USB stick again, and run: installer enroll trial",
+			})
+		})
+	}
+}
+
+func TestEnrollReadsWhatTheISOWrites(t *testing.T) {
+	t.Parallel()
+
+	image, decodeErr := Decode([]byte(`{
+		"keyMap": "us",
+		"microsoftKek": "/kek.der",
+		"installed": {
+			"device": "/dev/system", "keys": "/persist/keys/sbctl", "name": "opened",
+			"mounts": [{"device": "/dev/opened", "options": "subvol=@nix", "path": "/nix"}]
+		}
+	}`))
+	if decodeErr != nil {
+		t.Fatal(decodeErr)
+	}
+	want := &Image{
+		Installed: &Installed{
+			Device: "/dev/system", Keys: "/persist/keys/sbctl", Name: "opened",
+			Mounts: []Mount{{Device: "/dev/opened", Options: "subvol=@nix", Path: "/nix"}},
+		},
+		KeyMap: "us", MicrosoftKEK: "/kek.der",
+	}
+	if !reflect.DeepEqual(image, want) {
+		t.Errorf("Decode() = %+v, want %+v", image, want)
+	}
+}
+
+func TestEnrollStopsOnAFirmwareThatSbctlCannotKeep(t *testing.T) {
+	t.Parallel()
+
+	machine := again(t, func(machine *owned) {
+		machine.variables[kekVariable] += firmwaretest.Kind(strings.Repeat("k", 16), "a key")
+	})
+	machine.checkUntouched(t, errUnchanged)
+	machine.checkSaid(t, []string{"monadOS starts with Secure Boot off only."})
+}
+
+func TestEnrollLeavesAFirmwareThatHoldsBothKeys(t *testing.T) {
+	t.Parallel()
+
+	for name, list := range map[string]string{
+		"alone":                       "",
+		"beside a list sbctl refuses": firmwaretest.Kind(strings.Repeat("k", 16), "a key"),
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			machine := again(t, func(machine *owned) {
+				machine.variables[setupVariable] = "\x00"
+				machine.variables[dbVariable] += machine.allowed + list
+				machine.variables[kekVariable] += machine.exchange
+			})
+			machine.checkUntouched(t, nil)
+			machine.checkSaid(t, []string{"The firmware already holds the keys of this machine."})
+		})
+	}
+}
+
+func TestEnrollRefusesADiskOfAnotherHost(t *testing.T) {
+	t.Parallel()
+
+	for _, system := range []string{
+		"other-27.05.1", "trial-2-27.05.1", "a-trial-27.05.1", "trial-27", "trial",
+	} {
+		t.Run(system, func(t *testing.T) {
+			t.Parallel()
+
+			machine := again(t, func(machine *owned) { machine.holds(t, system) })
+			machine.checkUntouched(t, errOtherHost)
+		})
+	}
+}
+
+func TestEnrollStopsOnAMachineItCannotRead(t *testing.T) {
+	t.Parallel()
+
+	for name, trial := range map[string]struct {
+		change func(machine *owned)
+		want   error
+	}{
+		"no Secure Boot": {
+			func(machine *owned) { clear(machine.variables) }, errNoSecureBoot,
+		},
+		"no system": {
+			func(machine *owned) { machine.remove(t, "/nix") }, fs.ErrNotExist,
+		},
+		"no generation": {
+			func(machine *owned) {
+				machine.remove(t, "/nix/var/nix/profiles/system-7-link")
+			}, fs.ErrNotExist,
+		},
+		"no key": {
+			func(machine *owned) { machine.remove(t, "/persist/keys/sbctl/keys/KEK/KEK.pem") },
+			fs.ErrNotExist,
+		},
+		"a key that is none": {
+			func(machine *owned) { write(t, machine.keys+"/keys/db/db.pem", "none") }, errNotPEM,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			machine := again(t, trial.change)
+			machine.checkUntouched(t, trial.want)
+		})
+	}
+}
+
+func TestEnrollClosesWhatItOpened(t *testing.T) {
+	t.Parallel()
+
+	for name, trial := range map[string]struct {
+		change func(machine *owned)
+		opened int
+	}{
+		"the passphrase is wrong": {
+			func(machine *owned) { machine.fake.failing = "cryptsetup open" }, 0,
+		},
+		"the first part is not mounted": {
+			func(machine *owned) { machine.fake.refusing = "subvol=@nix" }, 1,
+		},
+		"the second part is not mounted": {
+			func(machine *owned) { machine.fake.refusing = "subvol=@persist" }, 2,
+		},
+		"a key is not added": {
+			func(machine *owned) { machine.fake.refusing = "--partial KEK" }, 3,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			machine := again(t, trial.change)
+			if !errors.Is(machine.failure, errProgram) || errors.Is(machine.failure, ErrLogKept) {
+				t.Errorf("Enroll() = %v, want %v alone", machine.failure, errProgram)
+			}
+			machine.checkSaid(t, []string{"This USB stick types as a \"layout of the stick\""})
+			all := closes(machine.paths)
+			machine.checkClosed(t, all[len(all)-trial.opened:])
+		})
+	}
+}
+
+func TestEnrollClosesTheDiskWhenItIsInterrupted(t *testing.T) {
+	t.Parallel()
+
+	ctx, cancel := context.WithCancel(t.Context())
+	machine := owner(t, func(machine *owned) {
+		machine.fake.format = func() error {
+			cancel()
+
+			return nil
+		}
+	})
+	machine.failure = installer(machine.fake, machine.human, machine.paths).Enroll(ctx, "trial")
+	if !errors.Is(machine.failure, context.Canceled) {
+		t.Errorf("Enroll() = %v, want %v", machine.failure, context.Canceled)
+	}
+	machine.checkClosed(t, []string{"cryptsetup close opened"})
+}
+
+func TestEnrollSaysThatTheDiskIsStillOpen(t *testing.T) {
+	t.Parallel()
+
+	machine := again(t, func(machine *owned) { machine.fake.failing = "umount" })
+	if !errors.Is(machine.failure, errProgram) {
+		t.Errorf("Enroll() = %v, want %v", machine.failure, errProgram)
+	}
+	machine.checkClosed(t, closes(machine.paths))
+}
+
+func TestEnrollKeepsTheOlderBackups(t *testing.T) {
+	t.Parallel()
+
+	machine := again(t, func(machine *owned) {
+		write(t, machine.keys+"/backup/1/db.esl", "the first")
+		write(t, machine.keys+"/keys/custom/KEK/microsoft-2023.der", "an older one")
+	})
+	if machine.failure != nil {
+		t.Fatal(machine.failure)
+	}
+	if content := read(t, machine.keys+"/backup/1/db.esl"); content != "the first" {
+		t.Errorf("the first backup is now %q", content)
+	}
+	machine.checkBackup(t, "2")
+	if copied := machine.copied(t); copied != microsoft {
+		t.Errorf("the folder of sbctl holds %q, want %q", copied, microsoft)
+	}
+}
+
+func TestEnrollStopsWhenItCannotKeepABackup(t *testing.T) {
+	t.Parallel()
+
+	machine := again(t, func(machine *owned) {
+		if folderErr := os.Mkdir(machine.keys+"/backup", 0o500); folderErr != nil {
+			t.Error(folderErr)
+		}
+	})
+	if !errors.Is(machine.failure, fs.ErrPermission) {
+		t.Errorf("Enroll() = %v, want %v", machine.failure, fs.ErrPermission)
+	}
+	if slices.ContainsFunc(machine.fake.ran, enrolls) {
+		t.Errorf("Enroll() added a key with no backup: %q", machine.fake.ran)
+	}
+}
+
+func (machine *owned) checkClosed(t *testing.T, want []string) {
+	t.Helper()
+
+	var closed []string
+	for _, run := range machine.ran() {
+		if strings.HasPrefix(run, "umount ") || strings.HasPrefix(run, "cryptsetup close ") {
+			closed = append(closed, run)
+		}
+	}
+	if !slices.Equal(closed, want) {
+		t.Errorf("Enroll() closed %q, want %q", closed, want)
+	}
+}
+
+func (machine *owned) checkConfig(t *testing.T) {
+	t.Helper()
+
+	settings := "keydir: " + machine.keys + "/keys\nguid: " + machine.keys +
+		"/GUID\nfiles_db: " + machine.keys + "/files.json\nbundles_db: " + machine.keys +
+		"/bundles.json\n"
+	if configs := slices.Compact(machine.fake.configs); !slices.Equal(configs, []string{settings}) {
+		t.Errorf("sbctl read %q, want %q", configs, settings)
+	}
+}
+
+func (machine *owned) checkUntouched(t *testing.T, want error) {
+	t.Helper()
+
+	if !errors.Is(machine.failure, want) {
+		t.Errorf("Enroll() = %v, want %v", machine.failure, want)
+	}
+	opened := slices.Concat(opens(machine.paths), closes(machine.paths))
+	if ran := machine.ran(); !slices.Equal(ran, opened) {
+		t.Errorf("Enroll() ran %q, want %q", ran, opened)
+	}
+	if _, statErr := os.Stat(machine.keys + "/backup"); !errors.Is(statErr, fs.ErrNotExist) {
+		t.Errorf("Enroll() kept the keys of a firmware it did not change: %v", statErr)
+	}
+}
+
+func (machine *owned) holds(t *testing.T, system string) {
+	t.Helper()
+
+	machine.remove(t, "/nix")
+	profiles := machine.paths.Target + "/nix/var/nix/profiles"
+	if folderErr := os.MkdirAll(profiles, privateFolder); folderErr != nil {
+		t.Fatal(folderErr)
+	}
+	for link, target := range map[string]string{
+		"system": "system-7-link", "system-7-link": "/nix/store/0a1b-nixos-system-" + system,
+	} {
+		if linkErr := os.Symlink(target, profiles+"/"+link); linkErr != nil {
+			t.Fatal(linkErr)
+		}
+	}
+}
+
+func (machine *owned) remove(t *testing.T, name string) {
+	t.Helper()
+
+	if removeErr := os.RemoveAll(machine.paths.Target + name); removeErr != nil {
+		t.Fatal(removeErr)
+	}
+}
+
+func again(t *testing.T, change func(machine *owned)) *owned {
+	t.Helper()
+
+	machine := owner(t, change)
+	machine.failure = installer(
+		machine.fake, machine.human, machine.paths,
+	).Enroll(t.Context(), "trial")
+
+	return machine
+}
+
+func closes(paths Paths) []string {
+	return []string{
+		"umount " + paths.Target + "/persist", "umount " + paths.Target + "/nix",
+		"cryptsetup close opened",
+	}
+}
+
+func opens(paths Paths) []string {
+	mount := "mount --mkdir --options subvol=@"
+
+	return []string{
+		"cryptsetup open /dev/system opened",
+		mount + "nix /dev/opened " + paths.Target + "/nix",
+		mount + "persist /dev/opened " + paths.Target + "/persist",
+	}
+}
+
+func owner(t *testing.T, change func(machine *owned)) *owned {
+	t.Helper()
+
+	machine := &owned{}
+	machine.attempt = prepared(t, []func(tried *attempt){func(tried *attempt) {
+		machine.attempt = tried
+		machine.holds(t, "trial-27.05.1")
+		for name, list := range map[string]*string{
+			"db/db": &machine.allowed, "KEK/KEK": &machine.exchange,
+		} {
+			common := map[string]string{"db/db": "Database Key", "KEK/KEK": "Key Exchange Key"}
+			certificate := firmwaretest.Certificate(t, common[name])
+			*list = firmwaretest.List(firmwaretest.Maker, certificate)
+			write(t, tried.keys+"/keys/"+name+".pem", string(pem.EncodeToMemory(
+				&pem.Block{Type: "CERTIFICATE", Bytes: []byte(certificate)},
+			)))
+		}
+		change(machine)
+	}})
+
+	return machine
+}

@@ -36,8 +36,9 @@ var (
 )
 
 type person struct {
-	word string
-	said []string
+	agrees *bool
+	word   string
+	said   []string
 }
 
 func (*person) Choose(context.Context, string, []string) (int, error) { return 0, errTyped }
@@ -46,7 +47,14 @@ func (*person) ChooseSome(context.Context, string, []string, int) ([]int, error)
 	return nil, errTyped
 }
 
-func (*person) Confirm(context.Context, string) (bool, error) { return false, errTyped }
+func (human *person) Confirm(_ context.Context, question string) (bool, error) {
+	human.said = append(human.said, question)
+	if human.agrees == nil {
+		return false, errTyped
+	}
+
+	return *human.agrees, nil
+}
 
 func (human *person) Say(message string) error {
 	human.said = append(human.said, message)
@@ -65,11 +73,12 @@ func (human *person) Text(
 }
 
 type programs struct {
-	format  func() error
-	answers map[string]string
-	failing string
-	ran     []string
-	configs []string
+	format   func() error
+	answers  map[string]string
+	failing  string
+	refusing string
+	ran      []string
+	configs  []string
 }
 
 func (fake *programs) Read(
@@ -97,7 +106,10 @@ func (fake *programs) Read(
 	return nil, errProgram
 }
 
-func (fake *programs) Run(_ context.Context, name string, arguments ...string) error {
+func (fake *programs) Run(ctx context.Context, name string, arguments ...string) error {
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
 	if configErr := fake.keepConfig(name, arguments); configErr != nil {
 		return configErr
 	}
@@ -136,7 +148,8 @@ func (fake *programs) keepConfig(name string, arguments []string) error {
 
 func (fake *programs) record(run string) error {
 	fake.ran = append(fake.ran, run)
-	if fake.failing != "" && strings.HasPrefix(run, fake.failing) {
+	if fake.failing != "" && strings.HasPrefix(run, fake.failing) ||
+		fake.refusing != "" && strings.Contains(run, fake.refusing) {
 		return errProgram
 	}
 
@@ -249,17 +262,7 @@ func TestInstallMakesNoKeysForAHostWithoutTheBootSlice(t *testing.T) {
 	t.Parallel()
 
 	fake, human, paths := trial(t)
-	var decided plan
-	if decodeErr := json.Unmarshal([]byte(fake.answers["nix eval"]), &decided); decodeErr != nil {
-		t.Fatal(decodeErr)
-	}
-	decided.Keys = nil
-	//nolint:gosec // It is the name of a file, and not a password.
-	encoded, encodeErr := json.Marshal(decided)
-	if encodeErr != nil {
-		t.Fatal(encodeErr)
-	}
-	fake.answers["nix eval"] = string(encoded)
+	withoutBoot(t, fake)
 
 	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
 	if installErr != nil {
@@ -614,19 +617,32 @@ func TestInstallRefusesANameThatCannotBe(t *testing.T) {
 		"", "-trial", "Trial", "../trial", "a b", strings.Repeat("a", 64),
 	} {
 		fake, human, paths := trial(t)
-		refusal := installer(fake, human, paths).Install(t.Context(), name)
-		if !errors.Is(refusal, ErrHostName) || len(fake.ran) != 0 {
-			t.Errorf("Install(%q) = %v, want %v", name, refusal, ErrHostName)
+		started := installer(fake, human, paths)
+		for _, refusal := range []error{
+			started.Install(t.Context(), name), started.Enroll(t.Context(), name),
+		} {
+			if !errors.Is(refusal, ErrHostName) || len(fake.ran) != 0 {
+				t.Errorf("the name %q gives %v, want %v", name, refusal, ErrHostName)
+			}
 		}
 	}
 }
 
 func installer(fake *programs, human *person, paths Paths) *Installation {
 	return New(&Image{
-		Origin:     "https://example.org/monad.git",
-		Release:    "27.05",
-		Repository: paths.Working + ".iso",
-		Revision:   "1234",
+		Installed: &Installed{
+			Device: "/dev/system", Keys: "/persist/keys/sbctl", Name: "opened",
+			Mounts: []Mount{
+				{Device: "/dev/opened", Options: "subvol=@nix", Path: "/nix"},
+				{Device: "/dev/opened", Options: "subvol=@persist", Path: "/persist"},
+			},
+		},
+		KeyMap:       "layout of the stick",
+		MicrosoftKEK: paths.Working + ".der",
+		Origin:       "https://example.org/monad.git",
+		Release:      "27.05",
+		Repository:   paths.Working + ".iso",
+		Revision:     "1234",
 		Schema: &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
 			"stateVersion": {Kind: schema.Text},
 		}},

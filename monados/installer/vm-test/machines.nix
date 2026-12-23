@@ -29,9 +29,10 @@ let
 
   paths = {
     emulator = "${hostPkgs.qemu_test}/bin/qemu-system-x86_64";
-    firmware = "${hostPkgs.OVMF.fd}/FV";
+    firmware = "${hostPkgs.OVMFFull.fd}/FV";
     hosts = disc;
     iso = "${iso}/iso/${iso.name}";
+    variables = "${lib.getExe' hostPkgs.python3Packages.virt-firmware "virt-fw-vars"}";
   };
 in
 {

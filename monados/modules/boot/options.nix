@@ -17,7 +17,7 @@ in
       readOnly = true;
       default = "${config.monad.persistence.root}/keys/sbctl";
       defaultText = lib.literalExpression ''"''${config.monad.persistence.root}/keys/sbctl"'';
-      description = "Where the keys that sign GRUB live, readable by root only: sbctl's under `keys/` with its `GUID`, GnuPG's under `gnupg/`, and its public half as `grub.pub`. The installer makes them; each switch signs with them.";
+      description = "Where the keys that sign GRUB live, readable by root only: sbctl's under `keys/` with its `GUID`, GnuPG's under `gnupg/`, and its public half as `grub.pub`. The installer makes them and adds them to the firmware; each switch signs with them, and `sbctl` finds them through `/etc/sbctl/sbctl.conf`.";
     };
   };
 

@@ -67,7 +67,7 @@ func (todo *job) completeHost(ctx context.Context) error {
 	if readErr == nil {
 		decodeErr := todo.readNix(ctx, &current, "", expression(string(written)))
 		if decodeErr != nil {
-			return fmt.Errorf("read %s: %w", name, decodeErr)
+			return fmt.Errorf(readFormat, name, decodeErr)
 		}
 	}
 

@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, nixosSystem, ... }:
+{
+  lib,
+  machine,
+  nixosSystem,
+  ...
+}:
 let
   iso = nixosSystem {
     modules = [
@@ -13,6 +18,21 @@ let
       }
     ];
   };
+
+  program =
+    reference:
+    import ./program.nix {
+      inherit lib reference;
+      inherit (iso) config pkgs;
+      installer = null;
+      repository = null;
+      revision = null;
+    };
+
+  written = builtins.fromJSON (
+    builtins.unsafeDiscardStringContext
+      (program (machine { })).environment.etc."installer.json".text
+  );
 in
 {
   testIsCompressedWithoutTheRacesOfMksquashfs = {
@@ -34,17 +54,47 @@ in
     expected = true;
   };
 
-  testCarriesAgeForTheKeyOfTheMachine = {
-    expr =
-      lib.elem iso.pkgs.age
-        (import ./program.nix {
-          inherit lib;
-          inherit (iso) pkgs;
-          installer = null;
-          reference = null;
-          repository = null;
-          revision = null;
-        }).environment.systemPackages;
-    expected = true;
+  testCarriesTheKeyThatMicrosoftPublishes = {
+    expr = builtins.hashFile "sha1" (
+      import ./microsoft-kek.nix { inherit (iso) pkgs; }
+    );
+    expected = "459ab6fb5e284d272d5e3e6abc8ed663829d632b";
+  };
+
+  testSaysOnWhichLayoutItTypes = {
+    expr = written.keyMap;
+    expected = "us";
+  };
+
+  testSaysWhereAnInstalledMachineKeepsItsKeys = {
+    expr = written.installed;
+    expected = {
+      device = "/dev/disk/by-partlabel/disk-main-system";
+      keys = "/persist/keys/sbctl";
+      mounts = [
+        {
+          device = "/dev/mapper/system";
+          options = "x-initrd.mount,noatime,compress=zstd:1,nosuid,nodev,subvol=@nix";
+          path = "/nix";
+        }
+        {
+          device = "/dev/mapper/system";
+          options = "x-initrd.mount,noatime,compress=zstd:1,nosuid,nodev,noexec,subvol=@persist";
+          path = "/persist";
+        }
+      ];
+      name = "system";
+    };
+  };
+
+  testCarriesTheProgramsThatMakeAndEnrollTheKeys = {
+    expr = map (package: package.pname) (
+      lib.subtractLists (program null).environment.systemPackages [
+        iso.pkgs.age
+        iso.pkgs.gnupg
+        iso.pkgs.sbctl
+      ]
+    );
+    expected = [ ];
   };
 }

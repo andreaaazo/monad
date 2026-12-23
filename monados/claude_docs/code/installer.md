@@ -16,13 +16,14 @@ It erases disks, so it is a critical part (`claude_docs/overview.md`).
 
 | File | What it holds |
 | --- | --- |
-| `default.nix` | the list of the modules of the ISO, by hand |
+| `default.nix` | the modules of the ISO, by hand |
 | `hardware.nix` | the drivers and the firmware |
 | `image.nix` | the format of the image |
+| `microsoft-kek.nix` | Microsoft's KEK 2023, from sbctl's source |
 | `network.nix` | the cable, with DHCP, and the firewall |
 | `nix.nix` | Nix with flakes and no registry, and Git |
 | `offline.nix` | what a host needs to be built without a network |
-| `program.nix` | the installer, and what it must know of the repo, in `/etc/installer.json` |
+| `program.nix` | the installer, and what it must know, in `/etc/installer.json` |
 | `recovery.nix` | what opens the disks of a machine that does not start |
 | `reference.nix` | the machine whose system is in the ISO; not a module of the ISO |
 | `reference.json` | its hardware, read as the `facter.json` of a host |
@@ -33,50 +34,39 @@ It erases disks, so it is a critical part (`claude_docs/overview.md`).
 ## The ISO
 
 - One ISO holds the system of a reference machine whole, and installs every host, new or
-  not, without a network (the user decided). It installs the version it holds; `nh os
-  switch` then updates the machine (`claude_docs/topics/release.md`).
-- Rejected: an ISO that downloads the system, which needs a network and could give
-  another system from another commit (the user decided); two ISOs, a small one with a
-  network and one with everything (the user decided).
-- Rejected too: a copy of each host, since a new host would not install; `image.repart`,
-  which does not build on Ubuntu; `zstd`, too large for 2 GiB.
-- `task iso:build` builds it and prints its path. It reads the flake through
+  not, without a network (the user decided); `nh os switch` then updates the machine.
+- Rejected by the user: an ISO that downloads the system; a second, small ISO with a
+  network. Rejected too: a copy of each host; `image.repart`, which does not build on
+  Ubuntu; `zstd`, too large for 2 GiB.
+- `task iso:build` reads the flake through
   `git+file://`, because the ISO holds the whole repo: an untracked file is left out.
 - A file of a GitHub release must be under 2 GiB, hence `xz` with a dictionary of the
   whole block and the x86 filter, and only some firmware.
-- `reference.nix` is a workstation with the three makers of graphics cards, both makers of
-  processors, a fingerprint reader, two disks and hibernation, so a real host differs in
-  a few small files, built without a network.
-- One reference, not two with and without hibernation, each with its own initrd;
-  `zram-generator` is listed for the host without a swap file.
-- `reference.json` is a file of the repo and not a `builtins.toFile`: `flake:check` runs
-  with `--no-build`, so a file made while evaluating cannot be read.
+- `reference.nix` is a workstation with every maker of graphics cards and processors, a
+  fingerprint reader, two disks and hibernation: a real host differs little.
+- `zram-generator` is listed for the host without a swap file.
+- `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
 - `offline.nix` puts in the ISO the system and the format script of the reference, the
   source of every flake input, and the build tools no system holds, listed by hand:
   `task test:iso` names a missing one.
-- `substitute = true` with no substituter: `nixos-install` copies the system from the
-  store of the ISO as a substituter, and without it builds everything again (pinned
-  source, `nixos-install.sh`).
-- No Wi-Fi (the user decided): the installation needs no network. The cable gets DHCP
-  through networkd, behind nftables; `root` has an empty password, and no service lets
-  anyone in from the network.
+- `substitute = true` with no substituter: without it `nixos-install` builds everything
+  again (pinned source, `nixos-install.sh`).
+- No Wi-Fi (the user decided). The cable gets DHCP through networkd, behind nftables;
+  `root` has an empty password, and no service lets anyone in from the network.
 - `hardware.enableAllHardware` brings the drivers of every disk and all the firmware,
   which `mkForce false` takes back: the ISO keeps only that of the AMD and Intel graphics
   cards and of the Realtek network cards.
-- nixos-facter reports only a card whose driver starts, hence that firmware; NVIDIA's is
-  large, and NixOS drops `nouveau` from the report.
+- nixos-facter reports only a card whose driver starts, hence that firmware; NixOS drops
+  `nouveau` from the report.
 - Workaround (principle 8): `system.build.image` is the ISO of NixOS rebuilt with
   `usbBootable`, under a `mkForce`: `makeUsbBootable` needs `makeBiosBootable`, whose
   Perl the perlless profile refuses (pinned source, `iso-image.nix`).
-- Without it the image has no partition table, and a real firmware may not start it. A
-  unit test checks it; it goes when `makeUsbBootable` works alone.
+- Without it a real firmware may not start the image. It goes when `makeUsbBootable`
+  works.
 - Workaround (principle 8): `mksquashfs` 4.7.5 fails by chance on files that are the
   same, 1 ISO in 5 in CI; `squashfs.nix` adds the two fixes of its author (trial).
-- It is an overlay for the ISO only, since `make-iso9660-image.nix` ignores an `override`.
-  It stops by itself with 4.7.6; a unit test checks the fixes, and `../README.md` says
-  when to delete it.
-- Rejected: `-no-duplicates`, which grows the ISO by up to 70 MiB; `-mem` and
-  `-processors`, which only make the fault rarer.
+- An overlay for the ISO only; `../README.md` says when to delete it.
+- Rejected: `-no-duplicates`, larger; `-mem` and `-processors`, which only make it rarer.
 - `services.lvm` stays on: its package holds the rules `cryptsetup` waits for, and
   without them the format of the disks never ends (trial).
 
@@ -87,42 +77,43 @@ It erases disks, so it is a critical part (`claude_docs/overview.md`).
 - It refuses wrong answers, stops before the erase on `no`, builds the hosts of
   `hosts.nix`, is interrupted while it copies the system, installs again on the same
   disks, and checks the installed system.
+- Its firmware is as shipped, without PK and KEK 2023. It checks, Secure Boot on, the
+  keys, their backup, an update and an older version; the repair with it off; the way
+  back, after which the firmware refuses monadOS; `installer enroll`, which undoes it.
+- Its steps pause at a prompt with no newline, which the driver never sees, and type
+  nothing ahead, which sudo-rs and cryptsetup drop (trial).
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
   of `monad.host.recipient`.
-- The checks run as the person, so one that cannot read a path must fail: `bound` compares
-  the two folders with `-ef`, since two `stat` compared as text were equal when both
-  failed (trial).
-- `hosts.nix` exists because the machine of the test has only a virtual card: AMD,
-  Intel, a laptop with Intel and NVIDIA, and an old NVIDIA without AES.
-- It needs KVM, 6 GiB of RAM and about 15 GiB of disk, so it runs in CI only, in about 27
-  minutes with `release:build` (`claude_docs/code/tests.md`).
+- `hosts.nix` holds the cards the test's machine lacks: AMD, Intel, a laptop with Intel and
+  NVIDIA, an old NVIDIA without AES.
+- It needs KVM, 6 GiB of RAM and 15 GiB of disk: CI only.
 
 ## The program
 
 - One program in Go, with no library but the standard one, built in the ISO (the user
   decided). It builds the system and the script of disko before it formats, then runs
   `nixos-install --system`.
-- Rejected: `disko-install`, which downloads the whole system in the RAM before it
-  formats; `nixos-anywhere`, which needs a second PC; Bash, with no types; Python, whose
-  types another program checks and which needs its interpreter (the user decided).
-- Rejected too: a library of menus, since questions on one line work on every screen and
-  over a serial line; `nixos-install --flake`, which builds after the format.
+- Rejected: `disko-install`, which fills the RAM first; `nixos-anywhere`, which needs a
+  second PC; Bash; Python (the user decided).
+- Rejected too: a library of menus; `nixos-install --flake`, which builds after the format.
 
 | Path | What it holds |
 | --- | --- |
 | `cmd/installer/` | the command, and where everything is on the ISO |
 | `internal/command/` | how it runs another program, and logs it |
+| `internal/firmware/` | the keys that the firmware holds |
 | `internal/installation/` | the steps, in order; `nix/` has the two expressions it gives to Nix |
 | `internal/interview/` | what it asks, and what it can tell by itself |
 | `internal/machine/` | the disks and the battery of the machine |
-| `internal/schema/` | the questions, as read from the ISO |
+| `internal/schema/` | the questions, read from the ISO |
 | `internal/terminal/` | how it talks to the person |
 | `default.nix` | the package, built with `CGO_ENABLED=0`; its build runs the Go tests |
 | `schema.nix` | the questions, derived from the types of `monad.host` |
 | `tests.nix` | the unit tests of `schema.nix`, and of where the plan puts the log and the key |
 
 - `installer install <host>` installs a new host or one already in the repo;
-  `installer prepare <host>` stops once its two files are written and checked. A bad
+  `installer prepare <host>` stops once its two files are written and checked;
+  `installer enroll <host>` adds the keys of an installed one to the firmware. A bad
   name exits 64, as wrong arguments do; any other failure exits 1.
 - The questions come from the schema: an option added to a role is asked with no change
   to the installer, and a type `schema.nix` does not know fails the evaluation of the
@@ -137,7 +128,7 @@ What it does, in order (`internal/installation/installation.go`):
 3. It checks `host.nix`, and rewrites it only when something is missing or does not match
    this machine.
 4. It evaluates the host, before it touches a disk. `prepare` stops here: no key,
-   `key.pub` kept.
+   `key.pub` kept. `install` reads the keys of the firmware (below).
 5. It builds the system and the script of disko in the RAM, then checks the room on the
    main disk (`monad.disks.reservedSize`) and every file on the USB stick
    (`nix store verify`).
@@ -149,28 +140,49 @@ What it does, in order (`internal/installation/installation.go`):
 9. It runs the script of disko, which asks for the passphrase of each disk and shows its
    recovery key; checks that `/persist` is mounted, writes the password, the key and the
    boot's keys, runs `nixos-install --system`.
-10. It copies the repo to `monad.nix.repository`, gives it to the person, keeps the log,
-    and prints how to tie the copy to GitHub: `git fetch`, then `git reset` to
-    `monad.revision`, a commit that must be on GitHub.
+10. It copies the repo to `monad.nix.repository`, gives it to the person, enrolls the
+    keys of the boot, keeps the log, and prints how to tie the copy to GitHub, at
+    `monad.revision`.
 
 - The machine key (ADR 0028), at `monad.secrets.keyFile`: `age-keygen -pq`, never
   overwriting, then 0o400; `age-keygen -y` into the copy's `hosts/<host>/key.pub`.
-- The installer owns the mode of `keys/`, 0o700: the format makes it first, 0o755, for
-  `bulk.key`.
+- It sets `keys/` to 0o700: the format makes it first, 0o755, for `bulk.key`.
 - The copy of the repo is at `/persist/monad`, on a subvolume of its own, `@monad` (the
-  user decided): the home stays clean, and `@persist` is `noexec`, so the scripts of the
-  repo would not run there.
-- Stopped halfway, the same command starts again: `/root/monad` and `host.nix` are kept,
-  and the script of disko first closes what the last attempt left open.
+  user decided): `@persist` is `noexec`, so its scripts would not run there.
+- Stopped halfway, `install` starts again: `/root/monad` and `host.nix` are kept, and the
+  script of disko first closes what was left open.
 - The log is `/var/log/installer.log` on the ISO, readable by `root` only; it holds
   neither the password nor what the script of disko prints, the recovery keys.
-- A finished installation copies it to `/persist/installer.log` on the machine, at 0o600,
-  owned by `root` (the user decided, ADR 0011).
-- It lies at the root of the persistence slice: impermanence copies the mode of each
-  folder it persists, and of its parents, onto the root, so a `/persist/var` at 0o700
-  would make `/var` 0o700 (trial; ADRs 0009 and 0011).
-- "Keep the log" creates no folder, so a missing `/persist` fails the step; a machine
-  installed from an earlier ISO keeps its log at `/persist/var/log/installer.log`.
+- A finished installation copies it to `/persist/installer.log`, at 0o600, owned by
+  `root` (the user decided, ADR 0011).
+- It lies in no folder of its own: impermanence copies the mode of a folder and its parents
+  onto the root (trial; ADRs 0009 and 0011).
+
+How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052, 0061, 0062):
+
+| Before the build | What it does |
+| --- | --- |
+| no `SetupMode` | nothing |
+| not in Setup Mode, an empty db or dbx, or a list sbctl loses | gives the steps, if any; goes on, Secure Boot off, only on a yes |
+| in Setup Mode, with "Database Key" or "Key Exchange Key" | gives the steps, and stops |
+| otherwise | enrolls at the end |
+
+- To enroll: KEK, db and dbx go to a new `backup/<number>/` beside the boot's keys, then
+  `sbctl enroll-keys --append --partial` adds db, KEK and PK, with Microsoft's KEK 2023
+  only beside its KEK 2011. A failure leaves Setup Mode and names `installer enroll`;
+  `install` alone keeps its log.
+- sbctl 0.18 refuses a list but of X.509 or SHA-256, and cuts one of external keys as it
+  writes it back (trial).
+- `installer enroll` opens the disk that `/etc/installer.json` names, checks the host by the
+  name of its current system, skips a key of its own already there, and closes the disk at
+  every exit. The ISO, as it starts, clears a hibernation (trial).
+- `enroll` cannot load the layout of the host, which is on that disk: it says the stick's,
+  `keyMap` of `installer.json`, and names `loadkeys`.
+- Not in Setup Mode, with both keys of this machine, Secure Boot works beside any list.
+- The steps restore the factory keys only when a former monadOS no longer starts: they
+  drop later updates of db and dbx (the user decided).
+- A certificate Go cannot read is not ours: the ASUS's has a negative serial (trial).
+- The repair and the way back are steps of the release (`scripts/release/publish`).
 
 How it treats `host.nix`:
 
@@ -181,48 +193,36 @@ How it treats `host.nix`:
   missing here, or a disk already chosen, is asked again; a `type` or `battery` that does
   not match is written once the person agrees.
 - It never asks what it can tell by itself: `type`, `battery`, and the `stateVersion` of
-  a new host, the release of the ISO. One already there is kept: moving it is the user's
-  choice.
+  a new host, the release of the ISO. One already there is kept.
 
 How it reads the machine:
 
 - The type of a disk, from `lsblk`: transport `nvme` is `nvme`, another rotating one is
-  `hdd`, the rest is `ssd`. The stick of the ISO, mounted at `/iso`, is not listed.
-- The battery: a `Battery` in `/sys/class/power_supply` whose `scope` is not `Device`, as
-  a mouse's is.
+  `hdd`, the rest is `ssd`. The stick of the ISO is not listed.
+- The battery: a `Battery` in `/sys/class/power_supply` whose `scope` is not `Device`.
 - Always `/dev/disk/by-id/…`, the link to the whole disk: first `nvme-eui.…`,
   `nvme-uuid.…` or `wwn-…`, which tell no serial, since `host.nix` is public; never
-  `nvme-nvme.…`, built from the serial (pinned source, `drivers/nvme/host/sysfs.c`).
-- The path of a disk matters only when disko formats: the installed system finds its
-  disks by partition label.
+  `nvme-nvme.…`, built from the serial (pinned source).
 
-The installer is optional, as in NixOS: without it, write `host.nix`, run nixos-facter
+The installer is optional: without it, write `host.nix`, run nixos-facter
 through the filter (`claude_docs/code/hosts.md`), load the layout of the keyboard and
 write the hash of the password, the key and the boot's keys by hand, `keys/` at 0o700.
 
 ## Open points
 
-- The refusals of the room on the disk and of a damaged USB stick have unit tests only:
-  `test:iso` never fails them.
-- Not tested: a real machine, a real USB stick. If the screen stays black, the menu has
-  "Options", then "No modesetting".
-- Two machines stop at the build, before any disk is touched: a guest of VirtualBox,
-  whose drivers are built from source, and the laptop nixpkgs lists for its camera
-  (`8086:9A19:17AA:508B`). They need a network and a build by hand.
-- Privacy: a disk with no `nvme-eui.…`, `nvme-uuid.…` or `wwn-…` link has only names
-  with its serial, which `host.nix` would publish. The list of the disks marks it; what
-  to write then is not decided.
-- The `mkForce` of `services.getty.helpLine` has nothing to override on the pinned
-  nixpkgs, where the minimal profile turns the documentation off: it is no longer the
-  point (principle 6).
-- A failure after "install the system" names its step, its error and the log, not that
-  the system is installed: a person may run the installer again and erase the disks
-  again. Not fixed.
-- The `//nolint:gosec` of the `os.WriteFile` of `keepLog`, there for G703, hides G306 too
-  (trial); `TestInstallLeavesThePasswordAndTheRepository` holds the mode of the log
-  instead, expecting 0o600 as written, not `logFile`.
-- No test holds "keep the log" before "say what comes next": swapped, the unit tests
-  pass (trial). Not done (the user decided): today's order is right, and the harm of a
-  swap is a wrong line before the error.
-- The last message gives the path of the log, not that only `root` reads it: a person who
-  opens it without `sudo` is refused.
+- The refusals of the room on the disk and of a damaged USB stick have unit tests only.
+- Not tested: a real machine or USB stick. For a black screen, the menu has "Options",
+  then "No modesetting".
+- Two machines stop at the build, before the erase, and need a network and a build by
+  hand: a guest of VirtualBox, and the laptop nixpkgs lists for its camera
+  (`8086:9A19:17AA:508B`).
+- Privacy: a disk with none of those links has only names with its serial, which `host.nix`
+  would publish: the list marks it; what to write is not decided.
+- The `mkForce` of `services.getty.helpLine` overrides nothing: drop it.
+- A failure after "install the system", but for the enrollment, does not say that the
+  system is installed: a person may erase the disks again.
+- The `//nolint:gosec` of `keepLog`, there for G703, hides G306 too (trial);
+  `TestInstallLeavesThePasswordAndTheRepository` holds the mode of the log instead.
+- No test holds "keep the log" before "say what comes next" (the user decided).
+- The last message does not say that only `root` reads the log.
+- Ctrl+C at a passphrase kills cryptsetup before it turns the echo on again (trial).

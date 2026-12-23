@@ -17,19 +17,34 @@ import (
 	"os"
 	"regexp"
 
+	"github.com/andreaaazo/monad/monados/installer/program/internal/firmware"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/interview"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
 )
 
-const nameKey = "name"
+const (
+	errorKey   = "error"
+	nameKey    = "name"
+	readFormat = "read %s: %w"
+)
 
 var (
+	// ErrLogKept says that the installation failed late, and that the disk has its log.
+	ErrLogKept = errors.New("the log is kept on the disk")
 	// ErrHostName refuses the name of a host.
 	ErrHostName = errors.New(
 		"the name of a host has small letters, digits and dashes, and starts with a letter",
 	)
 
 	errStopped = errors.New("stopped, and no disk was touched")
+)
+
+const (
+	enrollAction  = "enroll"
+	installAction = "install"
+
+	checkFirmwareStep = "check the keys of the firmware"
+	enrollKeysStep    = "enroll the keys of the boot"
 )
 
 // Installation installs the hosts of one ISO.
@@ -67,17 +82,22 @@ type job struct {
 	*Installation
 
 	facts      *machine.Facts
+	firmware   *firmware.Keys
 	plan       *plan
 	repository *os.Root
+	action     string
 	format     string
 	host       string
 	system     string
+	microsoft  []byte
+	opened     [][]string
 	password   []byte
 }
 
 type step struct {
 	run  func(ctx context.Context) error
 	name string
+	late bool
 }
 
 // New returns an Installation.
@@ -93,12 +113,35 @@ func New(
 	}
 }
 
+// Enroll adds the keys of a host installed already to those of the firmware.
+func (installation *Installation) Enroll(ctx context.Context, host string) (err error) {
+	if nameErr := checkName(host); nameErr != nil {
+		return nameErr
+	}
+
+	todo := &job{
+		Installation: installation, action: enrollAction, host: host,
+		plan: &plan{Keys: &installation.image.Installed.Keys},
+	}
+	defer func() {
+		err = errors.Join(err, todo.closeDisk(context.WithoutCancel(ctx)))
+	}()
+
+	return todo.follow(ctx, []step{
+		{name: "open the disk", run: todo.openDisk},
+		{name: "check whose disk it is", run: todo.checkDisk},
+		{name: checkFirmwareStep, run: todo.checkAgain},
+		{name: enrollKeysStep, run: todo.enrollKeys},
+	})
+}
+
 // Install prepares a host, erases its disks and installs it.
 func (installation *Installation) Install(ctx context.Context, host string) error {
 	return installation.work(ctx, host, func(todo *job) []step {
 		return append(
 			append([]step{{name: "forget the old key of the host", run: todo.forgetKey}},
 				todo.preparation()...),
+			step{name: checkFirmwareStep, run: todo.checkFirmware},
 			step{name: "build the system", run: todo.build},
 			step{name: "check the room on the disk", run: todo.checkRoom},
 			step{name: "check the USB stick", run: todo.checkStick},
@@ -112,6 +155,7 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			step{name: "make the keys of the boot", run: todo.makeBootKeys},
 			step{name: "install the system", run: todo.installSystem},
 			step{name: "copy the repository", run: todo.copyRepository},
+			step{name: enrollKeysStep, run: todo.enrollKeys, late: true},
 			step{name: "keep the log", run: todo.keepLog},
 			step{name: "say what comes next", run: todo.sayNext},
 		)
@@ -138,8 +182,8 @@ func (installation *Installation) work(
 	host string,
 	steps func(todo *job) []step,
 ) (err error) {
-	if !regexp.MustCompile(`^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$`).MatchString(host) {
-		return fmt.Errorf("%w: %q", ErrHostName, host)
+	if nameErr := checkName(host); nameErr != nil {
+		return nameErr
 	}
 
 	repository, openErr := installation.openRepository()
@@ -150,12 +194,38 @@ func (installation *Installation) work(
 		err = errors.Join(err, repository.Close())
 	}()
 
-	todo := &job{Installation: installation, host: host, repository: repository}
-	for _, next := range steps(todo) {
-		installation.log.InfoContext(ctx, "step", slog.String(nameKey, next.name))
-		if stepErr := next.run(ctx); stepErr != nil {
-			return fmt.Errorf("%s: %w", next.name, stepErr)
+	todo := &job{
+		Installation: installation, action: installAction, host: host, repository: repository,
+	}
+
+	return todo.follow(ctx, steps(todo))
+}
+
+func (todo *job) follow(ctx context.Context, steps []step) error {
+	var late error
+	for _, next := range steps {
+		todo.log.InfoContext(ctx, "step", slog.String(nameKey, next.name))
+		stepErr := next.run(ctx)
+		if stepErr == nil {
+			continue
 		}
+		stepErr = fmt.Errorf("%s: %w", next.name, stepErr)
+		if !next.late {
+			return errors.Join(stepErr, late)
+		}
+		todo.log.ErrorContext(ctx, "late", slog.Any(errorKey, stepErr))
+		late = stepErr
+	}
+	if late != nil {
+		return errors.Join(late, ErrLogKept)
+	}
+
+	return nil
+}
+
+func checkName(host string) error {
+	if !regexp.MustCompile(`^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$`).MatchString(host) {
+		return fmt.Errorf("%w: %q", ErrHostName, host)
 	}
 
 	return nil
