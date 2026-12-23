@@ -16,7 +16,8 @@ tasks:
       - task: go:check
         vars:
           MODULE: "{{.TASKFILE_DIR}}"
-    desc: Check formatting and lint
+      - task: generate:check
+    desc: Check formatting, lint and the generated tokens
   default:
     cmds:
       - task --list --sort alphanumeric
@@ -33,6 +34,14 @@ tasks:
         vars:
           MODULE: "{{.TASKFILE_DIR}}"
     desc: Check Go formatting without changing files with golangci-lint
+  generate:
+    cmds:
+      - "{{.SCRIPTS}}/generate"
+    desc: Write the neutral tokens from their rule and the steps the roles name
+  generate:check:
+    cmds:
+      - "{{.SCRIPTS}}/generate --check"
+    desc: Check the generated tokens without changing them
   lint:
     cmds:
       - task: go:lint

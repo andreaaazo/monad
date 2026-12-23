@@ -11,6 +11,7 @@ path = [
   "**/go.sum",
   "**/mise.lock",
   ".github/settings.json",
+  "armorer/tokens/generated/**",
   "monados/benchmarks/results/**",
   "monados/docs/benchmarks/**",
   "monados/docs/options.md",

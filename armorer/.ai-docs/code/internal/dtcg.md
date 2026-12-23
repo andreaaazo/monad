@@ -99,5 +99,3 @@ contexts, and writes a file of colors.
   just made by `json.Marshal`.
 - Two resolutions of one document at the same time are not tested. `Resolve` changes
   nothing in the document, and a test holds that two inputs share no list of files.
-- No file of Armorer is read yet: the tokens enter with a later increment
-  (`.ai-docs/topics/design.md`).

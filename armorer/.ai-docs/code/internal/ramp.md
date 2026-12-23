@@ -8,7 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Gives the color of each step between two colors, by a rule kept as data, and a token for
 each step that others name. It is the neutral generator, but names no token of Armorer
-(principle 12): the rule and its reason are in `.ai-docs/code/tokens.md`.
+(principle 12): the rule and its reason are in `.ai-docs/code/tokens.md`, and the command
+that calls it in `.ai-docs/code/cmd.md`.
 
 ## How it works
 
@@ -54,8 +55,3 @@ each step that others name. It is the neutral generator, but names no token of A
 - Each refusal names what it refused: the member, the peak, the decimals, the path or the
   step. They are plain errors, not kinds as in `internal/dtcg`: they are few, and the
   caller knows the file.
-
-## Open points
-
-- Nothing but tests calls it. The file it is for, and the command that writes it, come with
-  the second pull request of the token source (`.ai-docs/topics/design.md`, "Open points").

@@ -158,6 +158,10 @@ select_json_files() {
         continue
         ;;
 
+      armorer/tokens/generated/*)
+        continue
+        ;;
+
       biome.json | */biome.json | biome.jsonc | */biome.jsonc)
         continue
         ;;

@@ -19,18 +19,20 @@ Armorer is the design system in the Monad monorepo (the user decided on
 | `.ai-docs/topics/colour.md` | Checked transcription of the existing colour specification. |
 | `.ai-docs/reports/studies/2026-12-19-design-system-references.md` | External precedents and questions to test. |
 
-There is no import from Figma, dependency on monados, runtime, generated file,
-deployment or release. No consumer has to change when these documents change.
+There is no import from Figma, dependency on monados, runtime, deployment or release. One
+file is generated, inside the module: the neutral tokens. No consumer reads the tokens yet.
 
 ## The Go module
 
 `armorer/` is one Go module, `github.com/andreaaazo/monad/armorer` (ADR 0023). Its code
 uses the standard library alone, and the lint refuses any other import; its tests also use
-a JSON Schema validator. It builds nothing yet: its tests are its only user.
+a JSON Schema validator. Its one program derives the neutral tokens, and nothing is
+published.
 
 | Part | What it is | Its doc |
 | --- | --- | --- |
-| `tokens/` | the decisions, as data, with their tests: today the neutral rule | `.ai-docs/code/tokens.md` |
+| `tokens/` | the decisions, as data, with their tests: the colour tokens, the neutral rule, and the file generated from it | `.ai-docs/code/tokens.md` |
+| `cmd/generate/` | prints the neutral tokens that the rule derives | `.ai-docs/code/cmd.md` |
 | `internal/dtcg/` | reads the tokens, resolves them for one theme and context, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
 | `internal/oklch/` | tells whether sRGB can show a color | `.ai-docs/code/internal/oklch.md` |
 | `internal/ramp/` | gives the color of each step of a ramp, by a rule, and a token for each step the others name | `.ai-docs/code/internal/ramp.md` |
@@ -39,12 +41,13 @@ a JSON Schema validator. It builds nothing yet: its tests are its only user.
 - **The layers:** the data lives in `tokens/`, with the tests of its decisions; the
   mechanism lives in `internal/`, and names no token, role or theme of Armorer
   (principle 12). `ramp` uses `oklch`, and both use the types of `dtcg`, which imports
-  neither.
+  neither. `cmd/generate` wires them, and alone knows the names of the files.
 - **The root knows it by name** in `../Taskfile.yml`, `../mise.toml`,
   `../.github/renovate.json`, the allowed commands of
   `../.github/workflows/renovate.yml`, and the scopes of
   `../tools/commits/config/commitlint.config.mjs`. The root `task check` fails when one
-  of the first four leaves it out.
+  of the first four leaves it out. `../REUSE.toml` and the JSON scripts of
+  `../tools/checks/` name two of its folders: the generated tokens and the test suite.
 
 ## Checks
 

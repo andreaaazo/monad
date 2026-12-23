@@ -11,8 +11,8 @@ publications and software through shared decisions about colour, type, layout an
 interaction.
 
 The first reference is the existing identity in *Personal Brand → Main* in Figma.
-Armorer currently documents the foundations. It has no published token package or
-component library.
+The colours of Armorer are design tokens, in [`tokens/`](tokens/). There is no published
+package and no component library yet.
 
 ## Design characteristics
 
@@ -32,6 +32,9 @@ default appearance for Product is open.
 
 ## Foundations
 
+- The colours are data in the Design Tokens format, 2025.10, in [`tokens/`](tokens/):
+  a role such as `color.text.primary` says what a colour is for, in light, in dark and in
+  Brand. Every change to one is in the [changelog](CHANGELOG.md).
 - Barlow sets titles, Inter text and labels, Literata the passages where a person
   speaks, JetBrains Mono code, commands and identifiers. All four have an open
   licence. Their sizes, weights and spacing are designed for Armorer.
@@ -59,8 +62,8 @@ result.
 1. Confirm the first audience, platform, use case and accessibility criteria.
 2. Compare the examples at their intended sizes. Agree on the type hierarchy,
    spacing, neutral surfaces, interaction states and allowed colour pairs together.
-3. Define the smallest token schema the examples need. Check references,
-   conversions, contrast and state coverage before generating platform values.
+3. Check the contrast and the state coverage of the colour tokens before generating
+   platform values.
 4. Build the first control from the approved roles. Test keyboard interaction,
    accessible names and states, then compare the renders with the examples.
 5. Before sharing a library, document who reviews changes, how consumers update
