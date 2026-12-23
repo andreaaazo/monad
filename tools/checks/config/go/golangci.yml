@@ -163,6 +163,14 @@ linters:
             - "!**/internal/adapters/**"
             - "!**/internal/composition/**"
           list-mode: lax
+        armorer:
+          allow:
+            - $gostd
+            - github.com/andreaaazo/monad/armorer
+          files:
+            - "**/armorer/**"
+            - "!$test"
+          list-mode: strict
         composition:
           deny:
             - desc: only the entry point builds the composition root

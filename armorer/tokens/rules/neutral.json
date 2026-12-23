@@ -1,0 +1,13 @@
+{
+  "$schema": "./neutral.schema.json",
+  "from": "primitive.brand.void",
+  "peak": {
+    "chroma": 0.019,
+    "lightness": 0.4
+  },
+  "round": {
+    "chroma": 4,
+    "hue": 2
+  },
+  "to": "primitive.brand.paper"
+}

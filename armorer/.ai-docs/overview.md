@@ -19,22 +19,27 @@ Armorer is the design system in the Monad monorepo (the user decided on
 | `.ai-docs/topics/colour.md` | Checked transcription of the existing colour specification. |
 | `.ai-docs/reports/studies/2026-12-19-design-system-references.md` | External precedents and questions to test. |
 
-There is no import from Figma, dependency on monados, runtime, token generator,
+There is no import from Figma, dependency on monados, runtime, generated file,
 deployment or release. No consumer has to change when these documents change.
 
 ## The Go module
 
-`armorer/` is one Go module, `github.com/andreaaazo/monad/armorer`, with no dependency
-(ADR 0023). It builds nothing yet: its tests are its only user.
+`armorer/` is one Go module, `github.com/andreaaazo/monad/armorer` (ADR 0023). Its code
+uses the standard library alone, and the lint refuses any other import; its tests also use
+a JSON Schema validator. It builds nothing yet: its tests are its only user.
 
 | Part | What it is | Its doc |
 | --- | --- | --- |
+| `tokens/` | the decisions, as data, with their tests: today the neutral rule | `.ai-docs/code/tokens.md` |
 | `internal/dtcg/` | reads the tokens, and resolves them for one theme and context | `.ai-docs/code/internal/dtcg.md` |
+| `internal/oklch/` | tells whether sRGB can show a color | `.ai-docs/code/internal/oklch.md` |
+| `internal/ramp/` | gives the color of each step of a ramp, by a rule | `.ai-docs/code/internal/ramp.md` |
 | `Taskfile.yml`, `scripts/`, `mise.toml` | its tasks, their scripts and its pinned Go | `.ai-docs/code/scripts.md` |
 
-- **The layers:** the data will live in `tokens/`, with the tests of its decisions; the
+- **The layers:** the data lives in `tokens/`, with the tests of its decisions; the
   mechanism lives in `internal/`, and names no token, role or theme of Armorer
-  (principle 12).
+  (principle 12). `ramp` uses `oklch`, and both use the `Color` of `dtcg`, which imports
+  neither.
 - **The root knows it by name** in `../Taskfile.yml`, `../mise.toml`,
   `../.github/renovate.json`, the allowed commands of
   `../.github/workflows/renovate.yml`, and the scopes of
