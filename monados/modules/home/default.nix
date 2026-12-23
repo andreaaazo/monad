@@ -4,8 +4,10 @@
 
 {
   imports = [
+    ./desktop.nix
     ./extras.nix
     ./git.nix
+    ./keyboards.nix
     ./options.nix
     ./person.nix
     ./shell.nix

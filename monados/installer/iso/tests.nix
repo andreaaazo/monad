@@ -33,6 +33,15 @@ let
     builtins.unsafeDiscardStringContext
       (program (machine { })).environment.etc."installer.json".text
   );
+
+  pathsOf =
+    path: field:
+    if field ? fields then
+      lib.concatLists (
+        lib.mapAttrsToList (name: pathsOf (path ++ [ name ])) field.fields
+      )
+    else
+      [ path ];
 in
 {
   testIsCompressedWithoutTheRacesOfMksquashfs = {
@@ -59,6 +68,18 @@ in
       import ./microsoft-kek.nix { inherit (iso) pkgs; }
     );
     expected = "459ab6fb5e284d272d5e3e6abc8ed663829d632b";
+  };
+
+  testKnowsWhichNamesExistForEachSettingThatTakesOne = {
+    expr = map (lib.concatStringsSep ".") (
+      lib.filter (path: written.folders ? ${lib.last path}) (
+        pathsOf [ ] written.schema
+      )
+    );
+    expected = [
+      "role.workstation.keyboard.layout"
+      "timeZone"
+    ];
   };
 
   testSaysOnWhichLayoutItTypes = {

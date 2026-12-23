@@ -115,9 +115,9 @@ It erases disks, so it is a critical part (`claude_docs/overview.md`).
   `installer prepare <host>` stops once its two files are written and checked;
   `installer enroll <host>` adds the keys of an installed one to the firmware. A bad
   name exits 64, as wrong arguments do; any other failure exits 1.
-- The questions come from the schema: an option added to a role is asked with no change
-  to the installer, and a type `schema.nix` does not know fails the evaluation of the
-  ISO.
+- The questions come from the schema: a new option needs no change, an unknown type fails
+  the evaluation of the ISO. `folders` of `program.nix` goes by the last name of a
+  setting (a test).
 
 What it does, in order (`internal/installation/installation.go`):
 

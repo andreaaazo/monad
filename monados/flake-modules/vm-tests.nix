@@ -29,6 +29,7 @@
           disks-joined = slice ../modules/disks/vm-test/joined.nix;
           disks-partner = slice ../modules/disks/vm-test/partner.nix;
           disks-server = slice ../modules/disks/vm-test/server.nix;
+          home = slice ../modules/home/vm-test/machines.nix;
           persistence = slice ../modules/persistence/vm-test/machines.nix;
           power = slice ../modules/power/vm-test/machines.nix;
           secrets = slice ../modules/secrets/vm-test/machines.nix;

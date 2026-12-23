@@ -18,7 +18,10 @@
         };
       };
       hibernation = false;
-      keyboardLayout = "us";
+      keyboard = {
+        detection = false;
+        layout = "us";
+      };
       user = "alice";
       wifi = "saving";
     };

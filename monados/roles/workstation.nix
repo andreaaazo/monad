@@ -17,7 +17,7 @@ in
       options.role = lib.mkOption {
         type = lib.types.attrTag {
           workstation = lib.mkOption {
-            description = "Workstation. Every setting but `audio`, `bluetooth`, `desktop`, `keyboardLayout`, `user` and `wifi` shapes the disks at install: changing one later needs a reinstall.";
+            description = "Workstation. Every setting but `audio`, `bluetooth`, `desktop`, `keyboard`, `user` and `wifi` shapes the disks at install: changing one later needs a reinstall.";
             type = lib.types.submodule {
               options = {
                 audio = lib.mkOption { inherit (options.monad.audio.mode) type description; };
@@ -37,8 +37,13 @@ in
                 desktop = lib.mkOption {
                   inherit (options.monad.desktop.compositor) type description;
                 };
-                keyboardLayout = lib.mkOption {
-                  inherit (options.monad.keyboard.layout) type description;
+                keyboard = {
+                  detection = lib.mkOption {
+                    inherit (options.monad.home.keyboardDetection) type description;
+                  };
+                  layout = lib.mkOption {
+                    inherit (options.monad.keyboard.layout) type description;
+                  };
                 };
                 user = lib.mkOption { inherit (options.monad.users.name) type description; };
                 wifi = lib.mkOption { inherit (options.monad.network.wifi) type description; };
@@ -75,10 +80,13 @@ in
         enable = true;
         inherit (cfg) battery;
       };
-      home.enable = true;
+      home = {
+        enable = true;
+        keyboardDetection = cfg.keyboard.detection;
+      };
       keyboard = {
         enable = true;
-        layout = cfg.keyboardLayout;
+        inherit (cfg.keyboard) layout;
       };
       memory.enable = true;
       network = {

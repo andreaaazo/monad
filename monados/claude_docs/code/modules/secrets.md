@@ -75,7 +75,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `owner.pub` does not exist: the owner makes it before the first real file, since the
   passphrase is theirs.
-- The first consumer, the keyboards, starts its service with `ConditionPathExists=` on
+- No consumer yet (ADR 0063). The first starts its service with `ConditionPathExists=` on
   the `path` of its value and `After=sops-install-secrets.service`.
 - A virtual machine of a host that reads a value, `test:host` and `task run`, gets the key
   of the test by `--post-format-files` (`core/vm.nix`): with none, `nixos-install` refuses.
@@ -83,5 +83,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   credential (the user decided, 2026-12-21).
 - A pull request that swaps a `key.pub`, and the same key in the files, passes
   `secrets:check`: read each `key.pub` that changes (for `/security-analizza`).
-- No doc says how to make or change a value: the first consumer does.
+- No doc says how to make a value: the first consumer does.
 - Not tried: a real USB stick.
