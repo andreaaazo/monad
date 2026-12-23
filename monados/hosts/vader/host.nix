@@ -28,7 +28,10 @@
         };
       };
       hibernation = true;
-      keyboardLayout = "us";
+      keyboard = {
+        detection = true;
+        layout = "us";
+      };
       user = "vader";
       wifi = "fast";
     };

@@ -24,9 +24,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   slices could both be on.
 - The slice holds only what the system must do (the user decided). What belongs to the
   person goes to the home slice (`claude_docs/code/modules/home.md`), one step at a time:
-  the settings of Hyprland, the terminal, the fonts, the look. Until then Hyprland writes
-  its example configuration in the home, with the US layout and `SUPER+Q` for a terminal
-  that is not installed; `SUPER+M` exits (seen in a VM).
+  the layouts of the keyboards are there; the keys, the terminal, the fonts and the look
+  are still those of the example configuration of Hyprland, which the home loads:
+  `SUPER+M` exits, `SUPER+Q` is for a terminal that is not installed.
 - It starts from the console, after the login, with `start-hyprland`: the way of its
   wiki, with a restart after a crash and the systemd targets of the session.
 - `programs.hyprland` is the module of NixOS, with the Hyprland of nixpkgs (0.57.2,
@@ -74,5 +74,3 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A role with this slice and without the audio one still gets PipeWire, with ALSA:
   `graphical-desktop.nix` turns it on with any desktop. It is not turned off here,
   because the portal of Hyprland shares the screen through it.
-- A configuration of Hyprland with an error is refused by `Hyprland --verify-config`,
-  which works inside a build: to add with home-manager, whose module does not do it.

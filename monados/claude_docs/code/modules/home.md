@@ -12,18 +12,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | What it holds |
 | --- | --- |
-| `options.nix` | the schema: the switch only |
-| `person.nix` | home-manager for the person of the machine, its state, and the assertion that the users slice is on |
+| `options.nix` | the schema |
+| `desktop.nix` | Hyprland, its layouts, and the check of both |
+| `keyboards.nix` | the keyboards of the person, each with its layout |
+| `person.nix` | home-manager for the person of the machine, and its state |
 | `extras.nix` | what home-manager adds to every home, turned off |
 | `git.nix` | Git, with the name and the email of the commits |
 | `shell.nix` | bash, which gives the programs the variables set here |
-| `tests.nix` | the unit tests: the users slice needed, the file types made once, what the home sets on and off, no home set by another slice |
+| `tests.nix` | the unit tests: what each topic sets, and that no other slice sets a home |
+| `vm-test/` | the layout of a listed keyboard, a second of its name, one not listed |
 
 ## How it works
 
 - Everything that belongs to the person is in `modules/home/` (the user decided); the
-  other slices are the machine. `monad.home.enable`, turned on by the workstation, is
-  its only option.
+  other slices are the machine. The workstation turns on `enable`, and states
+  `keyboardDetection` as its `keyboard.detection`; `keyboards` is set here, one list for
+  all (the user decided).
 - Each topic is one more file, a NixOS module that sets
   `home-manager.users.${users.name}`. It reads the options `monad.*`, and of NixOS only
   the value it needs, never `osConfig`, which opens every option of the system.
@@ -31,33 +35,36 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   users.enable`, so a missing users slice gives that message, not a missing name.
 - home-manager is a module of NixOS and not a command of its own (the user decided): one
   build, one version in the menu of GRUB, one way back.
-- `useGlobalPkgs` uses the nixpkgs of the system; `useUserPackages` puts the programs in
-  `/etc/profiles/per-user`, not in a profile of the home, lost at every reboot.
-- home-manager does not read what NixOS turned off: with every new program, `nh os
-  switch --ask` lists the new packages before it applies them.
-- `programs.man` and the manual of home-manager are off: no man page on the machines
-  (2.5 MiB, 0.4 seconds of evaluation).
-- `xdg.mime` is on only where the one of NixOS is off: with any desktop NixOS already
-  makes the database of file types for the person too (pinned source,
-  `users-groups.nix`).
+- `useUserPackages` puts the programs in `/etc/profiles/per-user`, not in a profile of the
+  home, lost at every reboot.
+- home-manager does not read what NixOS turned off: `nh os switch --ask` lists what is new.
+- `programs.man` and the manual of home-manager are off: no man page on the machines.
+- `xdg.mime` is on only where the one of NixOS is off: with any desktop NixOS makes the
+  file types of the person too (`users-groups.nix`).
 - `fonts.fontconfig` is off while the home has no font (the user decided): it installs
   none. The first font turns it on, or DejaVu Sans is shown without an error (trial).
-- Git is here and not in the Nix slice (the user decided): a machine starts and rebuilds
-  without it, and the name and the email are the person's.
-- `sudo` finds Git through the `PATH` of the person; `root` alone has none.
-- The email is the one GitHub gives to hide the real one. `gitMinimal` has no manual,
-  `send-email` or gitweb.
+- Git is here and not in the Nix slice (the user decided): a machine rebuilds without it.
+- `sudo` finds Git through the `PATH` of the person.
+- The email is the one of GitHub that hides the real one.
 - `programs.bash.enable`: home-manager passes `home.sessionVariables` only through the
-  files of a shell it manages (trial); bash is already the login shell.
+  files of a shell it manages (trial).
 - `.local/state/home-manager` is kept through `monad.persistence.users`: it says which
   links home-manager made last, or a file no longer declared stays in a persisted
   directory for good (trial).
-- home-manager fills the home at every boot, before the login.
+- home-manager fills the home at each boot, before login.
 - A file already in the way makes the switch fail with exit code 4, names it, and is not
   touched; a reboot removes it, unless it is in a persisted directory.
-- `home.enableNixpkgsReleaseCheck` keeps its default: with home-manager and nixpkgs of
-  two releases, its warning fails the fast checks, so twice a year an update of the lock
-  can wait a few days.
+- `home.enableNixpkgsReleaseCheck` keeps its default: its warning fails the fast checks
+  while home-manager and nixpkgs are of two releases.
+- `desktop.nix` gives Hyprland the layout of the machine and, with `keyboardDetection`,
+  each listed keyboard its own whenever it connects (ADR 0063). Hyprland is the package of
+  the desktop slice, and starts its systemd target itself (`Compositor.cpp` of 0.57.2).
+- It loads the example configuration of Hyprland first, or no key would exit, until the
+  step of the keys.
+- `home.checks` stops the build on a layout XKB lacks, for which Hyprland would use `us`
+  (`IKeyboard.cpp`), and on what `Hyprland --verify-config` refuses (trial).
+- An assertion refuses a name Hyprland never gives. Both check the whole list on every
+  machine, also where it is not used.
 - Everything declared here is public, in the repo and in the store: never a secret.
 
 ## Where a program goes
@@ -67,18 +74,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - What only NixOS can set goes in the slice of the machine that owns it: a service, the
   firewall, a group, a portal, a login shell other than bash (NixOS asserts
   `programs.<shell>.enable`).
-- A program can have both halves: Hyprland is in the desktop slice, its keys here.
+- A program can have both halves: Hyprland is in the desktop slice, its settings here.
 - Three unit tests hold this line: what the home sets, on and off, and that no other
-  slice sets a home, through `home-manager.users` or `home-manager.sharedModules`.
+  slice sets a home.
 - A topic whose condition reads something new of the machine adds its value to `fixture`
   of `tests.nix`: without it the first test stops, and names what is missing.
 - A value of NixOS read with `or` does not stop that test, and hides what it guards:
   never give one a fallback (principle 11).
 - One file per topic (the user decided, ADR 0012). A topic is a job of the person, named
-  after it (`terminal.nix`, `editor.nix`), never after a kind (`tools.nix`, `cli.nix`,
-  `packages.nix`), which would take anything.
-- A program with no setting goes in the topic it serves too: with `programs.<name>` when
-  home-manager has that module, with `home.packages` otherwise.
+  after it (`terminal.nix`, `editor.nix`), never after a kind (`tools.nix`).
+- A program with no setting goes in the topic it serves too: with `programs.<name>`, or
+  `home.packages` when home-manager has no module.
 - A topic with a file that is not a module, as Lua or an image, is a folder, with
   `default.nix` as its module (the user decided, ADR 0012); every other topic stays one
   file, however long.
@@ -90,7 +96,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   only: a program that keeps one file is pointed to a kept directory by its own option,
   as `programs.bash.historyFile`.
 - A topic that depends on a choice of the machine waits for a narrower condition too, as
-  the keys of Hyprland on `monad.desktop.compositor`.
+  `desktop.nix` on `monad.desktop.compositor`.
 - A value of another topic is read, never copied: the part of the home is then a
   function, `home-manager.users.${users.name} = { config, ... }: { … }`, where `config`
   is the home.
@@ -115,20 +121,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Option | Why not |
 | --- | --- |
-| The settings of the person in each slice | the slices are the machine; the person is in one place (the user decided) |
-| `home-manager.minimal` | no gain in the time of the evaluation, and every module is then imported by hand |
+| The settings of the person in each slice | the person is in one place (the user decided) |
+| `home-manager.minimal` | no faster evaluation, and every module imported by hand |
 | `home-manager.backupFileExtension` | it moves the file in the way without a word |
-| Topics written as modules of home-manager, with no NixOS around | such a module cannot set `monad.persistence.users` nor read an option of a role: each would need a second way into the home |
+| Topics as modules of home-manager | such a module cannot set `monad.persistence.users` nor read an option of a role: each would need a second way into the home |
 | `osConfig` made an error, so that no topic reads it | home-manager reads it itself (`modules/misc/nix/default.nix`) |
-| The topics found by folder, without the list of `default.nix` | every file there is on, so a new one would change the machines with no line that says it (principle 6) |
-| `mkOutOfStoreSymlink`, to change a file without a rebuild | the file is then no longer the one of the commit |
+| The topics found by folder, without the list of `default.nix` | a new file would change the machines with no line that says it (principle 6) |
+| `mkOutOfStoreSymlink`, to change a file without a rebuild | the file is no longer that of the commit |
 
 ## Open points
 
 - The three tests of the line see only their fixtures: the home alone, and two hosts
-  with opposite audio, battery, Bluetooth, bulk disk, hibernation and Wi-Fi.
+  with opposite audio, battery, Bluetooth, bulk disk, hibernation, `keyboardDetection` and
+  Wi-Fi.
 - Not seen: a home set by another slice only for a keyboard layout, a kind of main disk,
   what a disk holds, a piece of hardware, or two choices those hosts do not combine.
 - Nor one set by the server role, empty today: its first slice adds a server to those
   hosts.
+- The list of keyboards is empty: until its first, `keyboardDetection` changes nothing.
 - Not tested: real hardware, and a reboot into an older version from the menu of GRUB.

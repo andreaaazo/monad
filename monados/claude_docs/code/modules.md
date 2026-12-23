@@ -86,13 +86,15 @@ One layout for all, decided by the user.
 ## How the slices use each other
 
 - Only through the options of another slice, never its files (principle 1). Removing
-  one of these three changes the slices that use it (by `grep` of `monad.<slice>` in
+  one of these five changes the slices that use it (by `grep` of `monad.<slice>` in
   their code):
 
   | Slice | Used by |
   | --- | --- |
   | `persistence` | `audio`, `bluetooth`, `boot`, `disks`, `home`, `network`, `nix`, `secrets`, `users` |
   | `users` | `audio`, `home`, `nix` |
+  | `desktop` | `home` |
+  | `keyboard` | `home` |
   | `nix` | `disks` |
 
 - A slice that uses another asserts that it is on, in the file that needs it, with a

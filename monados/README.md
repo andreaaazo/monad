@@ -161,9 +161,8 @@ and not on the BIOS Bootloader.
 ##### List of other things
 
 - Automatic Claude/Codex in sandboxed environment directly in OS (see Omarchy)
-- Automatic detection of keyboard layout base on Bluetooth IID setting (e.g.
-  Keyboard 1 is US, Keyboard 2 is CH). When connecting Bluetooth with keyboard
-  2, it automatically switches to CH the layout.
+- Automatic layout of each keyboard, USB or Bluetooth, by its name (e.g. Keyboard
+  1 is US, Keyboard 2 is CH). Keyboard 2 writes in CH as soon as it connects.
 - Minecraft installed with already custom server (that is in Homelab), mods, and
   everything already set up.
 - Cheat sheet for every program: hyprland, kitty, vim, minecraft, obsidian, zen

@@ -52,13 +52,16 @@ What a machine is for, exactly one per host: each file of `roles/` adds a varian
   `battery` to the disks, the graphics and the power, and the `recipient` of the host to
   the secrets. Which slices use the options of
   others is in `claude_docs/code/modules.md`.
-- `disks` in the role is a group of options, not a submodule: a missing disk then fails
+- A group in the role is of options, not a submodule: a missing disk then fails
   with its full path, "The option `monad.host.role.workstation.disks.main' was accessed
   but has no value defined" (a test checks the same for `battery`).
 - A setting that shapes the disks, as `hibernation` or `holds`, is read when disko
   formats; changing it later does not change the disk. The description of the workstation
-  says which ones (every setting but `audio`, `bluetooth`, `desktop`, `keyboardLayout`,
+  says which ones (every setting but `audio`, `bluetooth`, `desktop`, `keyboard`,
   `user` and `wifi`), and they stay in `host.nix` with every other choice.
+- `keyboard.detection` says whether the machine gives each keyboard its own layout, by the
+  list of the home: every workstation states it (the user decided).
+- `keyboard` is a group, as `disks` (the user decided).
 
 ## fast or saving
 

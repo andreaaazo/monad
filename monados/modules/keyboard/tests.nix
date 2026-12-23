@@ -4,7 +4,7 @@
 
 { evaluate, workstation, ... }: {
   testRefusesALayoutThatCannotBeAName = {
-    expr = evaluate { host = workstation { keyboardLayout = "ch-de"; }; };
-    expectedError.msg = "monad.host.role.workstation.keyboardLayout' is not of type";
+    expr = evaluate { host = workstation { keyboard.layout = "ch-de"; }; };
+    expectedError.msg = "monad.host.role.workstation.keyboard.layout' is not of type";
   };
 }

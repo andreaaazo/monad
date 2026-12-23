@@ -41,7 +41,7 @@ in
       };
       microsoftKek = import ./microsoft-kek.nix { inherit pkgs; };
       folders = {
-        keyboardLayout = "${pkgs.xkeyboard_config}/share/X11/xkb/symbols";
+        layout = "${pkgs.xkeyboard_config}/share/X11/xkb/symbols";
         timeZone = "${pkgs.tzdata}/share/zoneinfo";
       };
       nixpkgs = toString pkgs.path;

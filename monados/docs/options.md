@@ -764,6 +764,56 @@ true
 
 
 
+## monad\.home\.keyboardDetection
+
+
+
+Whether the desktop recognizes each keyboard that connects, by USB or Bluetooth, and gives it the layout that ` monad.home.keyboards ` lists for its name\. Without it every keyboard has the layout of the machine\.
+
+
+
+*Type:*
+boolean
+
+*Declared by:*
+ - [modules/home/options\.nix](../modules/home/options.nix)
+
+
+
+## monad\.home\.keyboards
+
+
+
+Layout printed on each keyboard of the person, by the name the desktop gives it, which ` hyprctl devices ` lists while it is connected\. Used on the machines with ` monad.home.keyboardDetection `\. A keyboard not listed has the layout of the machine\. One that connects in two ways, as by cable and by Bluetooth, can have two names: list both\. Of two with the same name, the one connected second is listed with ` -1 ` at the end, and has the layout of the machine unless that name is listed too\. Before the desktop, every keyboard has the layout of the machine\.
+
+
+
+*Type:*
+attribute set of string matching the pattern \[a-z]{2,}
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{
+  keychron-k3-keyboard = "ch";
+}
+```
+
+*Declared by:*
+ - [modules/home/options\.nix](../modules/home/options.nix)
+
+
+
 ## monad\.host
 
 
@@ -868,7 +918,7 @@ submodule
 
 
 
-Workstation\. Every setting but ` audio `, ` bluetooth `, ` desktop `, ` keyboardLayout `, ` user ` and ` wifi ` shapes the disks at install: changing one later needs a reinstall\.
+Workstation\. Every setting but ` audio `, ` bluetooth `, ` desktop `, ` keyboard `, ` user ` and ` wifi ` shapes the disks at install: changing one later needs a reinstall\.
 
 
 
@@ -1114,11 +1164,27 @@ boolean
 
 
 
-## monad\.host\.role\.workstation\.keyboardLayout
+## monad\.host\.role\.workstation\.keyboard\.detection
 
 
 
-Layout printed on the keyboard of the machine, as named by XKB: ` us `, or ` ch ` for the Swiss German one\. It is a layout, not a keyboard: two machines can have the same one\.
+Whether the desktop recognizes each keyboard that connects, by USB or Bluetooth, and gives it the layout that ` monad.home.keyboards ` lists for its name\. Without it every keyboard has the layout of the machine\.
+
+
+
+*Type:*
+boolean
+
+*Declared by:*
+ - [roles/workstation\.nix](../roles/workstation.nix)
+
+
+
+## monad\.host\.role\.workstation\.keyboard\.layout
+
+
+
+Layout printed on the keyboard of the machine, as named by XKB: ` us `, or ` ch ` for the Swiss German one\. It is a layout, not a keyboard: two machines can have the same one\. With ` monad.home.keyboardDetection `, a keyboard that ` monad.home.keyboards ` lists has its own in the desktop\.
 
 
 
@@ -1238,7 +1304,7 @@ true
 
 
 
-Layout printed on the keyboard of the machine, as named by XKB: ` us `, or ` ch ` for the Swiss German one\. It is a layout, not a keyboard: two machines can have the same one\.
+Layout printed on the keyboard of the machine, as named by XKB: ` us `, or ` ch ` for the Swiss German one\. It is a layout, not a keyboard: two machines can have the same one\. With ` monad.home.keyboardDetection `, a keyboard that ` monad.home.keyboards ` lists has its own in the desktop\.
 
 
 

@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{ lib, slices, ... }:
+let
+  person = "alice";
+in
+{
+  name = "home";
+
+  globalTimeout = 5 * 60;
+
+  qemu.forceAccel = true;
+
+  nodes.monados = {
+    imports = [ slices ];
+
+    monad = {
+      desktop = {
+        enable = true;
+        compositor = "hyprland";
+      };
+      home = {
+        enable = true;
+        keyboardDetection = true;
+        keyboards.qemu-qemu-usb-keyboard = "ch";
+      };
+      keyboard = {
+        enable = true;
+        layout = "de";
+      };
+      persistence.enable = true;
+      users = {
+        enable = true;
+        name = person;
+      };
+    };
+
+    networking.resolvconf.enable = false;
+    programs.bash.loginShellInit = "start-hyprland";
+    services = {
+      getty.autologinUser = person;
+      userborn.enable = true;
+    };
+    time.timeZone = "UTC";
+    users.users = {
+      root.hashedPassword = lib.mkForce null;
+      ${person}.hashedPasswordFile = lib.mkForce null;
+    };
+
+    virtualisation = {
+      cores = 2;
+      memorySize = 2048;
+      qemu.options = [ "-device qemu-xhci,id=usb" ];
+      restrictNetwork = true;
+      vlans = [ ];
+    };
+  };
+
+  testScript = ''
+    ${builtins.readFile ./steps.py}
+    main(monados, "${person}")
+  '';
+}
