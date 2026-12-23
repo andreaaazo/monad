@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Armorer is the design system for Monad, in `armorer/`. Its input is the Figma file
   below. Its code is written in Go (the user decided, ADR 0020): today the reader of the
-  tokens, with no tokens yet.
+  tokens and the generator of the neutrals, with no tokens yet.
 - The Figma file *Personal Brand → Main* defines the brand: its strategy, the selected
   art direction, the colours and their uses, the type and the UI kit specimens (ADR
   0004). Before any work, read it through the Figma MCP server: Brand Foundations and
@@ -94,8 +94,10 @@ of what is seen made from a render (19).
 | Path | What it is |
 | --- | --- |
 | `README.md` | scope, design characteristics and proposed first trial |
+| `tokens/` | the decisions of the system, as data, with their tests: today the neutral rule |
 | `internal/dtcg/` | the reader of the design tokens, and the official test suite it runs |
-| `go.mod`, `mise.toml`, `Taskfile.yml`, `scripts/` | the Go module, its pinned Go, its tasks and the script of each |
+| `internal/oklch/`, `internal/ramp/` | the check that sRGB can show a color, and the generator of a ramp from its rule |
+| `go.mod`, `go.sum`, `mise.toml`, `Taskfile.yml`, `scripts/` | the Go module, its pinned Go, its tasks and the script of each |
 | `.ai-docs/`, `.claude/` | what Claude knows of the project, and its skills |
 | `.agents/`, `.codex/` | the same skills and critics for Codex: links, no second text |
 

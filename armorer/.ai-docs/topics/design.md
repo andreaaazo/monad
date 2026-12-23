@@ -52,7 +52,7 @@ From the mandatories of the colour-language brief (ADR 0005, ADR 0006).
 | Scale factors | renders at 1 |
 | Window classes | not set by the colour language |
 | Locales, and the longest among them | English |
-| Gamut | sRGB; Display P3 later (the user decided); a token outside sRGB is refused, never clipped (ADR 0010) |
+| Gamut | sRGB; Display P3 later (the user decided); a token outside sRGB is refused, never clipped (`.ai-docs/reports/systems/2026-12-21-colour-engine.md`, Choice F) |
 
 ## Engagement
 
@@ -236,17 +236,15 @@ were available. Local styles and external libraries remain unverified.
   before the first crit of a brand composition.
 - Choose how the generated Figma Variables reach the file, and the check that catches
   drift (ADR 0008).
-- For the design of the engine's increment 2, the neutral generator
-  (`.ai-docs/reports/designs/2026-12-21-dtcg-mechanism.md`, "For the next increments"):
-  - the steps come from the roles, and the two anchors of the rule from the primitives;
-    both enter with the decisions, in increment 3. So the generated file, its task and
-    its check enter there too, and the design of increment 2 says where its generator
-    reads the anchors until then;
-  - the generator reads the files written by hand alone, never its own output: the roles
-    and contexts name exactly the 22 signed steps;
-  - Go may fuse a product and a sum on some processors, with another last digit: an
-    explicit `float64(…)`, or a proof that rounding hides it, keeps the file identical
-    on every machine.
+- For the engine's increment 3, the token source, after the neutral generator
+  (`.ai-docs/reports/designs/2026-12-23-neutral-generator.md`, "Plan"):
+  - it reads the two anchors by the paths of the neutral rule, collects the steps from the
+    roles and the contexts, which name exactly the 22 signed ones, and adds to the rule the
+    group the steps are written under. The generated file, its task and its check enter
+    there; until then the generator, `internal/ramp`, takes its colors from its tests;
+  - the generator reads the files written by hand alone, never its own output;
+  - it validates the token files with the validator of `.ai-docs/code/tokens.md`, not the
+    one its own design named.
 - No output resolves the tokens with an empty input, which gives light with evidence and
   loses the preference of the system: the increment of the CSS tests the order of ADR
   0025.

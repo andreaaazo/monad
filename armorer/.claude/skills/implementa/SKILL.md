@@ -67,6 +67,9 @@ Hold yourself to this:
 - Each new or changed test of the unit tests: in a scratch copy, revert the change it
   covers and see it fail for the reason it names. One that only CI runs: name its job and
   what its red looks like.
+- Then the other way round: change or delete alone each value, condition and message of
+  the code written, in a scratch copy, and see a test fail; one that no test holds goes
+  into the report.
 - At the full level, then launch the mutation trial of "Subagents" of
   `.ai-docs/critique.md`, and rerun each survivor.
 - Rewrite the doc of each path, and write the ADR of each decision that passes the bar, by

@@ -52,6 +52,11 @@ pins, and only the lines it needs (principle 15; ADR 0001).
 - Armorer has no runtime dependencies. Go is pinned by `mise.toml` and `mise.lock`; its
   standard library is read with `go doc`, run through `mise exec`, and in `src/` of the
   installed Go.
+- The validator of the tests is pinned by `go.mod` and `go.sum`. It is read with
+  `go doc github.com/google/jsonschema-go/jsonschema`, run through `mise exec`, and in
+  `google/jsonschema-go` at the tag that `go.mod` names.
+- The conversion of OKLCH is the sample code of CSS Color 4, Candidate Recommendation
+  Draft of 2026-12-17: `https://www.w3.org/TR/2026/CRD-css-color-4-20261217/`.
 - The token format is DTCG 2025.10. Its text and its official test suite are read in
   `design-tokens/community-group` at commit `882ebd6716abef9a46d8ef5fb12e82009d6cee2e`
   (2026-09-08): `technical-reports/{format,color,resolver}/` and

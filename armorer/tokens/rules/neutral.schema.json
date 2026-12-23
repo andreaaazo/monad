@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "The rule that derives the neutral steps between two brand colors, in OKLCH. Hue runs straight from one to the other. Chroma runs straight up to a peak, then straight down.",
+  "properties": {
+    "$schema": {
+      "const": "./neutral.schema.json",
+      "description": "This schema, which editors read."
+    },
+    "from": {
+      "description": "The path of the primitive token at the dark end.",
+      "pattern": "^primitive(\\.[a-z0-9]+)+$",
+      "type": "string"
+    },
+    "peak": {
+      "additionalProperties": false,
+      "description": "The point with the most chroma, more than either end.",
+      "properties": {
+        "chroma": {
+          "description": "The chroma of the peak.",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "lightness": {
+          "description": "The lightness of the peak, between those of the two ends.",
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "chroma",
+        "lightness"
+      ],
+      "type": "object"
+    },
+    "round": {
+      "additionalProperties": false,
+      "description": "How many decimals each step keeps.",
+      "properties": {
+        "chroma": {
+          "description": "The decimals of chroma.",
+          "maximum": 9,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "hue": {
+          "description": "The decimals of hue, in degrees.",
+          "maximum": 9,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "chroma",
+        "hue"
+      ],
+      "type": "object"
+    },
+    "to": {
+      "description": "The path of the primitive token at the light end.",
+      "pattern": "^primitive(\\.[a-z0-9]+)+$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "$schema",
+    "from",
+    "peak",
+    "round",
+    "to"
+  ],
+  "type": "object"
+}

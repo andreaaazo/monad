@@ -178,7 +178,9 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
   alone, in the order they ship, so that `/implementa` takes one at a time.
 - Argue each choice as "An argued choice" of `.ai-docs/README.md` says.
 - Give its tests: the level of each, and what runs on the machine of the user (the fast
-  checks and the unit tests of "Commands" of `CLAUDE.md`) and what only in CI.
+  checks and the unit tests of "Commands" of `CLAUDE.md`) and what only in CI. For each
+  value and condition the design writes, name the test that fails when it is changed or
+  deleted. Try it in a scratch copy; one that no test holds is said in the report.
 
 ## Report
 
