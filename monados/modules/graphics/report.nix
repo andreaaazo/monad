@@ -44,6 +44,8 @@ in
 
   hasIntel = madeBy "8086" != [ ];
 
+  hasNvidiaFromGa102 = lib.any (card: card.device.value >= firstGa102) nvidia;
+
   hasOnlyRecentNvidia =
     nvidia != [ ] && lib.all (card: card.device.value >= firstTuring) nvidia;
 }

@@ -178,6 +178,8 @@ from one release to the next.
 
 - A setting chosen for speed, size or power names its benchmark, or is marked not
   measured with its source, by principle 18.
+- A user's report cited as evidence names its version; a later one by the same person, or
+  at the pinned version, is looked for first.
 - A dependency that a rule of the project forbids, direct or pulled in by another one.
 - A dependency that adds build time in CI, and wherever else it is built: name what it
   costs, and whether a cached artifact exists.
