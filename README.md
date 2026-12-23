@@ -131,6 +131,37 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > 3. Check that the Benchmark (memory) job of the monadOS workflow is green.
 > 4. Delete this note.
 
+> [!IMPORTANT]
+> **Priority: turn off the idle NVIDIA card of RTX 20 and Quadro RTX
+> notebooks too, then delete this note.**
+>
+> The NVIDIA driver can fail to wake the card of a notebook with a TU102,
+> TU104 or TU106 chip, the RTX 20 and Quadro RTX ones, after it cut its
+> power: it allocates a channel as if it held a lock that this path does not
+> take. So `monados/modules/graphics/report.nix` leaves those on, and turns
+> the idle card off only from `0x1F80`, the GTX 16, MX450, MX550 and T series.
+> The report is
+> [NVIDIA/open-gpu-kernel-modules#1677](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1677),
+> and the proposed fix is
+> [NVIDIA/open-gpu-kernel-modules#1501](https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1501).
+> NVIDIA rarely merges a pull request there, and may ship its own fix in a
+> release. Check them until a release of the driver has one, then:
+>
+> 1. Wait for the lock file maintenance pull request to bring that release to
+>    `monados/flake.lock`, or run `task update -- nixpkgs` in `monados/`.
+> 2. Check the fix at the tag of that release: in
+>    `src/nvidia/src/kernel/gpu/gr/arch/turing/kgraphics_tu102.c`,
+>    `kgraphicsCreateBug4208224Channel_TU102` checks who holds the API lock
+>    before it allocates, as with `rmapiLockIsOwner`.
+> 3. In `report.nix`, remove `firstTu117` and the bound that reads it. In
+>    `tests.nix` next to it, the first card that turns off becomes `0x1E02`,
+>    and `0x1F7F` leaves the cards that stay on, whose count drops by one.
+> 4. Name the RTX 20 and the Quadro RTX in the description of `battery` in
+>    `options.nix`, and run `task docs`.
+> 5. On the first notebook with one, after the card wakes, check that
+>    `journalctl --dmesg --boot --grep=NVRM` names no `gpu_suspend.c`.
+> 6. Delete this note.
+
 <h1 align="center">
    <img src="https://github.com/andreaaazo/monad/blob/main/assets/logo/lockup-horizontal/png/monad_lockup-h_full-colour_on-paper_4096.png" width="200px">
    <br>

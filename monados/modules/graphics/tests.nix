@@ -42,6 +42,54 @@ let
         host = workstation { inherit battery; };
       }
     )).config.hardware.nvidia.dynamicBoost.enable;
+
+  at = sysfs_bus_id: card: card // { inherit sysfs_bus_id; };
+
+  gtx16 = at "0000:01:00.0" (card "10de" "1f91");
+
+  virtual = card "1234" "1111";
+
+  idleNvidiaOf =
+    {
+      battery ? true,
+      cards,
+    }:
+    let
+      inherit
+        (machine (
+          withCards cards
+          // {
+            cpus = [
+              {
+                features = [ "aes" ];
+                vendor_name = "GenuineIntel";
+              }
+            ];
+            host = workstation { inherit battery; };
+            virtualisation = "none";
+          }
+        ))
+        config
+        ;
+      inherit (config.hardware.nvidia) powerManagement prime;
+    in
+    {
+      evaluates = config.system.build.toplevel.type;
+      inherit (powerManagement) finegrained;
+      offload = prime.offload.enable;
+      command = prime.offload.enableOffloadCmd;
+      inherit (prime) amdgpuBusId intelBusId nvidiaBusId;
+    };
+
+  leftToItsDriver = {
+    evaluates = "derivation";
+    finegrained = false;
+    offload = false;
+    command = false;
+    amdgpuBusId = "";
+    intelBusId = "";
+    nvidiaBusId = "";
+  };
 in
 {
   testAddsTheVideoDriverOfIntel = {
@@ -83,6 +131,127 @@ in
   testLeavesThePowerOfADesktopAlone = {
     expr = sharesThePower false;
     expected = false;
+  };
+
+  testTurnsTheNvidiaCardOffBesideAnIntelOne = {
+    expr =
+      map
+        (
+          device:
+          idleNvidiaOf {
+            cards = [
+              (at "0000:00:02.0" intel)
+              (at "0001:c1:1f.7" (card "10de" device))
+            ];
+          }
+        )
+        [
+          "1f80"
+          "21ff"
+        ];
+    expected = lib.replicate 2 {
+      evaluates = "derivation";
+      finegrained = true;
+      offload = true;
+      command = false;
+      amdgpuBusId = "";
+      intelBusId = "PCI:0@0:2:0";
+      nvidiaBusId = "PCI:193@1:31:7";
+    };
+  };
+
+  testTurnsTheNvidiaCardOffBesideAnAmdOne = {
+    expr = idleNvidiaOf {
+      cards = [
+        gtx16
+        (at "0000:05:00.0" amd)
+      ];
+    };
+    expected = {
+      evaluates = "derivation";
+      finegrained = true;
+      offload = true;
+      command = false;
+      amdgpuBusId = "PCI:5@0:0:0";
+      intelBusId = "";
+      nvidiaBusId = "PCI:1@0:0:0";
+    };
+  };
+
+  testNeedsTheAddressOfACardItTurnsOff = {
+    expr = idleNvidiaOf {
+      cards = [
+        intel
+        gtx16
+      ];
+    };
+    expectedError.msg = "sysfs_bus_id";
+  };
+
+  testLeavesTheNvidiaCardToItsDriver = {
+    expr = map idleNvidiaOf [
+      {
+        cards = [
+          intel
+          (card "10de" "1f7f")
+        ];
+      }
+      {
+        cards = [
+          intel
+          (card "10de" "2200")
+        ];
+      }
+      { cards = [ gtx16 ]; }
+      {
+        cards = [
+          gtx16
+          gtx16
+        ];
+      }
+      {
+        cards = [
+          intel
+          amd
+          gtx16
+        ];
+      }
+      {
+        cards = [
+          intel
+          gtx16
+          gtx16
+        ];
+      }
+      {
+        cards = [
+          virtual
+          gtx16
+        ];
+      }
+      {
+        cards = [
+          intel
+          gtx16
+          virtual
+        ];
+      }
+      {
+        battery = false;
+        cards = [
+          intel
+          gtx16
+        ];
+      }
+      {
+        battery = false;
+        cards = [
+          amd
+          gtx16
+        ];
+      }
+    ];
+    expected = lib.replicate 10 leftToItsDriver;
   };
 
   testAcceptsTheLicenseOfNvidia = {

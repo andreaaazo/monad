@@ -176,6 +176,8 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
   Risks of a choice, search the docs and the ADRs of the area for each file and each limit
   it writes: each other writer, and each part that shares that limit, is a row of its
   Risks.
+- An open fault that a source reports on hardware or a version in scope is a row of the
+  Risks, even when the change does not cause it.
 - Give its tests: the level of each, and what runs on the machine of the user (the fast
   checks and the unit tests of "Commands" of `CLAUDE.md`) and what only in CI. For each
   value the design writes, name the test that fails when it is changed, deleted, or put
