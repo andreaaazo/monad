@@ -31,7 +31,7 @@ published.
 
 | Part | What it is | Its doc |
 | --- | --- | --- |
-| `tokens/` | the decisions, as data, with their tests: the colour tokens, the neutral rule, and the file generated from it | `.ai-docs/code/tokens.md` |
+| `tokens/` | the decisions, as data, with their tests: the colour tokens, the neutral rule, the file generated from it, and the official schemas that hold them | `.ai-docs/code/tokens.md` |
 | `cmd/generate/` | prints the neutral tokens that the rule derives | `.ai-docs/code/cmd.md` |
 | `fonts/` | refuses every font in the whole repository, by a test, until the open ones enter | `.ai-docs/code/fonts.md` |
 | `internal/dtcg/` | reads the tokens, resolves them for one theme and context, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
@@ -49,7 +49,8 @@ published.
   `../.github/workflows/renovate.yml`, and the scopes of
   `../tools/commits/config/commitlint.config.mjs`. The root `task check` fails when one
   of the first four leaves it out. `../REUSE.toml` and the JSON scripts of
-  `../tools/checks/` name two of its folders: the generated tokens and the test suite.
+  `../tools/checks/` name three of its folders: the generated tokens, the official test suite
+  and the official schemas.
 
 ## Checks
 

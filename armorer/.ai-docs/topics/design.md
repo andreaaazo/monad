@@ -285,12 +285,6 @@ unverified.
 - The level references marked missing are found before the first crit of their medium.
 - Choose how the generated Figma Variables reach the file, and the check that catches
   drift (ADR 0008).
-- The engine's increment 3, the token source, is designed in
-  `.ai-docs/reports/designs/2026-12-23-token-source.md`. Its review,
-  `.ai-docs/reports/reviews/2026-12-23-design-token-source.md`, is "ready with fixes":
-  the fixes are part of the increment, and its table says which pull request takes each.
-  There are three: the mechanism and the data, both written, then the official schemas,
-  which are left.
 - No output resolves the tokens with an empty input, which gives light with evidence and
   loses the preference of the system: the increment of the CSS tests the order of ADR
   0025.

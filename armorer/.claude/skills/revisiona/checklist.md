@@ -179,6 +179,9 @@ from one release to the next.
   cannot tell them apart, so it asks who set the value, or uses another one.
 - A check that is moved or removed keeps what it proved before, or the change says what
   it gives up and where else it is proved.
+- A test that trusts a tool as its judge, as a validator whose updates merge by
+  themselves, is run once with each rule it relies on switched off in a copy of that tool:
+  a rule that can go with every test green gets a fault of its own.
 
 ## Design system
 

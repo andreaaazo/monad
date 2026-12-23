@@ -44,8 +44,9 @@ that mise pins here (`mise.toml`, `mise.lock`).
 - The code follows the strict lint of the repository, as it is. Where it does not fit, a
   directive names the linter and the reason: `maintidx`, whose index falls under its
   limit in any function past a few lines; `wrapcheck`, which asks to wrap an error that is
-  already ours; `funlen`, `goconst` and `godoclint` in tests that are tables; `revive` on
-  the `embed` tag of `encoding/json/v2`, which it does not know.
+  already ours; `funlen` and `goconst` in tests that are tables; `godoclint` in every test,
+  whose name is its description (ADR 0035); `revive` on the `embed` tag of
+  `encoding/json/v2`, which it does not know.
 
 ## Open points
 

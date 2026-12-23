@@ -19,6 +19,7 @@ The decisions of the system, as data, with the tests that hold them: the colours
 | `context/brand.tokens.json` | the two roles that Brand changes, over dark | by hand |
 | `rules/neutral.json`, `rules/neutral.schema.json` | the rule of the neutrals, and its schema | by hand |
 | `generated/neutral.tokens.json` | the neutral steps that the roles name | by `task generate` |
+| `testdata/dtcg-2025.10/` | the two official schemas of DTCG, byte for byte | by the authors of the format (`.ai-docs/sources.md`) |
 
 - The values and the roles are signed: changing one is a change of form, for
   `/sistema-progetta`.
@@ -28,9 +29,11 @@ The decisions of the system, as data, with the tests that hold them: the colours
   a set of its own would add an entry to the order and change no colour, since a token that
   two files of the sets declare is refused either way.
 - JSON holds no comment: each file written by hand has its licence in a `.license` file
-  beside it, the generated one in `../REUSE.toml`.
+  beside it, the generated one and the official schemas in `../REUSE.toml`.
 - Biome formats the files written by hand. It skips `generated/`, whose one owner is the
-  command (`.ai-docs/code/cmd.md`).
+  command (`.ai-docs/code/cmd.md`), and the official schemas: never format or edit them. Their
+  folder has the name of the one of the test suite (`.ai-docs/code/internal/dtcg.md`), so one
+  pattern of the JSON scripts skips both.
 
 ## The neutral rule
 
@@ -91,11 +94,30 @@ The decisions of the system, as data, with the tests that hold them: the colours
     name;
   - a file of a set holds only primitives, one of a theme or a context only roles. The reader
     does not refuse a role beside the primitives that every theme covers: it would never be
-    seen, and a tool that reads that file alone would show it.
+    seen, and a tool that reads that file alone would show it;
+  - each file types its own colors. An alias with no type takes the one of its target, so the
+    reader and the schemas let the type go, and a tool that reads that file alone would not
+    know that its roles are colors.
 - The defaults are a literal (ADR 0025). `evidence` is held by that literal alone: it
   resolves as `product` does today.
 - Every `.tokens.json` in the folder is a source that the document names, and the other way
   round.
+- **`schemas_test.go` holds each file to the official schema that its `$schema` names** (ADR
+  0023), so each file must name one, where the reader lets it be absent. The reader is our own
+  reading of the format, and the schemas are the one of its authors.
+  - **The validator is held too,** since an update of it may change what it does. Each keyword
+    of the schemas that can reach our files was switched off, one at a time, in a copy of it at
+    v0.4.4: a test failed for each. Not held: `format`, which it never applies, and
+    `additionalItems`, which only an easing curve uses.
+  - An unknown flag, a member whose value is `true`, is tried in every object. The schemas take
+    it only beside a `$ref`. They leave open three maps too, `sets`, `modifiers` and
+    `contexts`, whose names are free: there it is refused for its value.
+  - The digest of each schema is a literal of the test. A new edition of the format gets a
+    folder of its own, and the user's yes: publishing files of others is a one-way door.
+  - The schemas do not replace the reader. They take a member beside a `$ref`, an alias to
+    nothing, a default that is no context, and a text in place of a color: they do not carry
+    down the type of a group, so a text passes as a font family. The reader refuses each, and
+    says where: a schema that refuses names only the file.
 - `neutral_test.go` derives the neutrals from the files, without the generated one, and
   compares them with the same table. Every fault of the schema changes one member of the real
   rule, and stops the test when it changes nothing.
@@ -118,8 +140,6 @@ The decisions of the system, as data, with the tests that hold them: the colours
 
 ## Open points
 
-- The files are read by our reader alone, which the official test suite proves. The official
-  schemas validate them with the next pull request of the token source (ADR 0023).
 - No check computes contrast from the tokens yet: the values are those of the signed report,
   measured there with no failing pair of 261. The check is increment 4 of the engine.
 - No role sets text larger than 36 px on a surface other than the page. `color.text.display`

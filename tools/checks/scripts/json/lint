@@ -147,7 +147,7 @@ select_json_files() {
         continue
         ;;
 
-      armorer/internal/dtcg/testdata/dtcg-2025.10/*)
+      armorer/*/testdata/dtcg-2025.10/*)
         continue
         ;;
 

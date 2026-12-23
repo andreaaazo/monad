@@ -72,6 +72,12 @@ pins, and only the lines it needs (principle 15; ADR 0001).
   (2026-09-08): `technical-reports/{format,color,resolver}/` and
   `test-suite/tests/2025.10/`. The suite is copied byte for byte in
   `internal/dtcg/testdata/dtcg-2025.10/`, and a test computes its digest.
+- The two official schemas of DTCG 2025.10, `format.json` and `resolver.json`, are read as
+  served under `https://www.designtokens.org/schemas/2025.10/`, where `schemas/scripts/bundle.ts`
+  of the same repository puts them, made from `schemas/src/2025.10/`. They are copied byte for
+  byte in `tokens/testdata/dtcg-2025.10/`, and a test holds the digest of each. Their licence,
+  the W3C 3-clause BSD, is the one that `LICENSE.md` of that commit gives to "Test Suites and
+  Other Software": that a schema is software is our reading.
 - The other standards in
   `.ai-docs/reports/studies/2026-12-19-design-system-references.md` are candidates.
   Read the exact dated editions linked there.

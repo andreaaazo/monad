@@ -369,12 +369,21 @@ func TestEachFileHoldsItsOwnKind(t *testing.T) {
 			want = "color"
 		}
 
-		file := make(members)
-		decodeFile(t, name, &file)
-
-		for member := range file {
+		for member := range readFile(t, name) {
 			if !strings.HasPrefix(member, "$") && member != want {
 				t.Errorf("%s holds %s, not only %s", name, member, want)
+			}
+		}
+	}
+}
+
+func TestEachFileTypesItsColors(t *testing.T) {
+	t.Parallel()
+
+	for _, name := range namedFiles(t) {
+		for member, value := range readFile(t, name) {
+			if group, isGroup := value.(members); isGroup && group["$type"] != "color" {
+				t.Errorf("%s does not type %s as a color", name, member)
 			}
 		}
 	}
@@ -517,6 +526,36 @@ func namesThatStand(changelog string) map[string]bool {
 	return stands
 }
 
+func objectsOf(root members) []members {
+	objects := make([]members, 0)
+	pending := []any{root}
+
+	for len(pending) > 0 {
+		node := pending[0]
+		pending = pending[1:]
+
+		switch value := node.(type) {
+		case members:
+			objects = append(objects, value)
+			pending = slices.AppendSeq(pending, maps.Values(value))
+		case []any:
+			pending = append(pending, value...)
+		default:
+		}
+	}
+
+	return objects
+}
+
+func readFile(t *testing.T, name string) members {
+	t.Helper()
+
+	file := make(members)
+	decodeFile(t, name, &file)
+
+	return file
+}
+
 func resolve(t *testing.T, input dtcg.Input) []dtcg.Token {
 	t.Helper()
 
@@ -622,27 +661,11 @@ func signedRoles() map[string]pins {
 func textsOf(t *testing.T, name, member string) []string {
 	t.Helper()
 
-	var root any
-
-	decodeFile(t, name, &root)
-
 	texts := make([]string, 0)
-	pending := []any{root}
 
-	for len(pending) > 0 {
-		node := pending[0]
-		pending = pending[1:]
-
-		switch value := node.(type) {
-		case members:
-			if text, isText := value[member].(string); isText {
-				texts = append(texts, text)
-			}
-
-			pending = slices.AppendSeq(pending, maps.Values(value))
-		case []any:
-			pending = append(pending, value...)
-		default:
+	for _, object := range objectsOf(readFile(t, name)) {
+		if text, isText := object[member].(string); isText {
+			texts = append(texts, text)
 		}
 	}
 
