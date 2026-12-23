@@ -98,6 +98,7 @@ in
 
       networking.resolvconf.enable = false;
       services.userborn.enable = true;
+      system.switch.enable = true;
       time.timeZone = "UTC";
       users = {
         mutableUsers = false;

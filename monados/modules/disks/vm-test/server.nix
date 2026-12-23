@@ -13,6 +13,34 @@ let
     type = "nvme";
     set = "fast";
   };
+
+  server = first: { config, ... }: {
+    imports = [
+      (servers.server sizes {
+        disks = map nvme [
+          first
+          "b"
+        ];
+        systemSize = 1536;
+        partner = null;
+        partnerSize = null;
+        fastStack = "btrfs";
+        alone = false;
+      })
+    ];
+
+    virtualisation.fileSystems = lib.mapAttrs' (
+      _: disk:
+      let
+        inherit (disk.content.partitions) esp;
+      in
+      lib.nameValuePair esp.content.mountpoint {
+        inherit (esp) device;
+        fsType = "vfat";
+        options = esp.content.mountOptions ++ [ "x-systemd.device-timeout=10s" ];
+      }
+    ) config.disko.devices.disk;
+  };
 in
 {
   name = "disks-server";
@@ -24,29 +52,8 @@ in
   nodes = {
     installer = servers.installer sizes;
 
-    monados = servers.server sizes {
-      disks = map nvme [
-        "a"
-        "b"
-      ];
-      systemSize = 1536;
-      partner = null;
-      partnerSize = null;
-      fastStack = "btrfs";
-      alone = false;
-    };
-
-    renewed = servers.server sizes {
-      disks = map nvme [
-        "a"
-        "c"
-      ];
-      systemSize = 1536;
-      partner = null;
-      partnerSize = null;
-      fastStack = "btrfs";
-      alone = false;
-    };
+    monados = server "a";
+    renewed = server "c";
   };
 
   testScript = { nodes, ... }: ''
@@ -54,7 +61,7 @@ in
     replaced(
         installer,
         monados,
-        renewed,
+        (renewed, "${nodes.renewed.system.build.toplevel}"),
         (
             "${nodes.monados.system.build.diskoScript}",
             "${nodes.monados.system.build.formatScript}",

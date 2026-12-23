@@ -3,12 +3,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package sets reads from the kernel, with no privilege, whether each set of the
-// server is whole, and joins a disk to them.
+// server is whole, and gives a disk to them.
 //
 //nolint:maintidx // Each fact is read by one explicit function.
 package sets
 
 import (
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -28,15 +29,21 @@ const (
 	blocks     = "sys/class/block"
 	checking   = "check"
 	degraded   = "degraded"
+	devInfo    = "devinfo"
 	deviceInfo = 0xd000941e
+	exclusive  = "exclusive_operation"
+	idle       = "idle"
+	inSync     = "in_sync"
 	layoutFile = "etc/monad-disks/layout.json"
 	legs       = "/devices/"
+	missing    = "missing"
 	mountPoint = 4
 	pair       = "raid1"
 	oneCopy    = " has one copy of what a missing disk did not get"
 	raidDisks  = "raid_disks"
 	role       = "state"
 	single     = "single"
+	slaves     = "slaves"
 	slot       = "slot"
 	syncAction = "sync_action"
 	system     = "system"
@@ -83,8 +90,9 @@ type member struct {
 	Partition string `json:"partition"`
 }
 
-// Namer gives the name of a device of the btrfs mounted at mount, from its number.
-type Namer func(mount, device string) string
+// Namer gives the name of a device of the btrfs mounted at mount, from its number, and
+// the bytes that the btrfs has there, on a device that is gone too.
+type Namer func(mount, device string) (name string, size int)
 
 type judge func(entry, name string) string
 
@@ -112,28 +120,34 @@ func Declared(files fs.FS) (*Layout, error) {
 	return layout, nil
 }
 
+// Device reads what the kernel answers on a device of a btrfs, a btrfs_ioctl_dev_info_args:
+// its path, empty when it is gone, and the bytes that the btrfs has there.
+func Device(answer *[4096]byte) (name string, size int) {
+	const total, held = 32, 3072
+	size = int(binary.NativeEndian.Uint64(answer[total:])) //nolint:gosec // No disk holds 8 EiB.
+
+	return strings.TrimRight(string(answer[held:]), "\x00"), size
+}
+
 // NameDevice is the Namer that asks the kernel, which answers any account.
-func NameDevice(mount, device string) string {
+func NameDevice(mount, device string) (name string, size int) {
 	number, parseErr := strconv.ParseUint(device, 10, 64)
 	folder, openErr := os.Open(mount) //nolint:gosec // The configuration names it.
 	if parseErr != nil || openErr != nil {
-		return "device " + device
+		return "device " + device, 0
 	}
-	answer := struct {
-		number uint64
-		_      [3064]byte
-		path   [1024]byte
-	}{number: number}
-	//nolint:dogsled,gosec // Only the error counts, and the type is btrfs_ioctl_dev_info_args.
+	answer := &[4096]byte{}
+	binary.NativeEndian.PutUint64(answer[:], number)
+	//nolint:dogsled,gosec // Only the error counts, and the answer has the size it asks.
 	_, _, failure := syscall.Syscall(
-		syscall.SYS_IOCTL, folder.Fd(), deviceInfo, uintptr(unsafe.Pointer(&answer)),
+		syscall.SYS_IOCTL, folder.Fd(), deviceInfo, uintptr(unsafe.Pointer(answer)),
 	)
-	name := strings.TrimRight(string(answer.path[:]), "\x00")
+	name, size = Device(answer)
 	if folder.Close() != nil || failure != 0 || name == "" {
-		return "device " + device
+		return "device " + device, size
 	}
 
-	return path.Base(name)
+	return path.Base(name), size
 }
 
 // Read compares each declared set with what the kernel says in files.
@@ -214,7 +228,7 @@ func (machine *server) copyFault(folder, name string) string {
 		return name + fault
 	case machine.value(folder, slot) == unplaced:
 		return name + " is a spare, not a copy"
-	case !strings.Contains(state, "in_sync"):
+	case !strings.Contains(state, inSync):
 		return name + " is being rebuilt"
 	case machine.value(folder, "bad_blocks") != "":
 		return name + " has blocks that it could not write"
@@ -224,11 +238,11 @@ func (machine *server) copyFault(folder, name string) string {
 }
 
 func (machine *server) devices(folder, mount string, members []member) []string {
-	information := path.Join(folder, "devinfo")
+	information := path.Join(folder, devInfo)
 	var faults []string
 	for _, entry := range machine.children(information) {
 		device := path.Join(information, entry.Name())
-		if machine.value(device, "missing") != "0" {
+		if machine.value(device, missing) != "0" {
 			faults = append(faults, "device "+entry.Name()+" is gone")
 
 			continue
@@ -236,7 +250,7 @@ func (machine *server) devices(folder, mount string, members []member) []string 
 		if clean(machine.value(device, "error_stats")) {
 			continue
 		}
-		name := machine.namer(mount, entry.Name())
+		name, _ := machine.namer(mount, entry.Name())
 		place := slices.IndexFunc(members, func(held member) bool {
 			return name == held.Name || name == machine.opened[held.Name]
 		})
@@ -333,7 +347,7 @@ func (machine *server) remember(readErr error) {
 func (machine *server) rests(device, link string) bool {
 	partition, present := machine.target(link)
 
-	return present && machine.exists(path.Join(blocks, device, "slaves", partition))
+	return present && machine.exists(path.Join(blocks, device, slaves, partition))
 }
 
 func (machine *server) spareFault(folder, name string) string {
@@ -396,7 +410,7 @@ func (machine *server) work(folder, array string) []string {
 			"%s misses %s of its %s disks", array, lost, machine.value(folder, raidDisks),
 		))
 	}
-	if action := machine.value(folder, syncAction); action != "idle" && action != checking {
+	if action := machine.value(folder, syncAction); action != idle && action != checking {
 		faults = append(faults, fmt.Sprintf(
 			"%s is at work: %s (%s)", array, action, machine.value(folder, "sync_completed"),
 		))

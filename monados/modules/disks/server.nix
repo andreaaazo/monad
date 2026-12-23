@@ -611,6 +611,10 @@ in
             };
         };
 
+        services.udev.extraRules = ''
+          SUBSYSTEM=="block", ENV{DM_NAME}=="fast-*|large-*", ENV{ID_FS_USAGE}=="", IMPORT{db}="ID_FS_USAGE"
+        '';
+
         environment.systemPackages = [ (pkgs.callPackage ./program { }) ];
 
         environment.etc = {
