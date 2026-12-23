@@ -156,7 +156,8 @@ tasks:
     desc: >-
       Run what CI runs on a pull request: checks, commit messages, lockfiles and
       unit tests, but the title of the pull request: PR_TITLE='<title>' task
-      lint:title
+      lint:title, and the tests of the slices it changes: task test:slice in
+      monados
 vars:
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"

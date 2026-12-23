@@ -16,6 +16,7 @@ runs.
 | `default.nix` | the functions that build a machine from the example host, and the list of every `tests.nix`, by hand |
 | `host.nix` | the example host, a workstation |
 | `slices.nix` | the test of no single slice: a slice that is off sets nothing outside `monad` |
+| `changed.nix` | which slice tests a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `machine.nix` | the test of `machine`: where it writes the kind of machine, read through nixpkgs |
 
 - A part's tests live in its folder: `tests.nix`, `*-test.nix`, `*_test.go` or
@@ -28,13 +29,12 @@ runs.
 | static | what a linter or a parser refuses, a generated file out of line | the root `task check` | the PC, CI |
 | evaluation | an error, a failed assertion or a warning of a host, the ISO or a package | `flake:check`, in `check` | the PC, CI |
 | unit | a rule of ours | `test:unit` | the PC, CI |
-| virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | CI only, after each merge (ADR 0001) |
+| virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): after each merge, a changed slice before |
 
 - The static checks are those of `../tools/checks` (`claude_docs/topics/ci/checks.md`),
   `docs:check` and `secrets:check`. `flake:check` evaluates every host, the ISO, the
   drivers of the tests, the benchmarks and the docs, with `abort-on-warn`
   (`claude_docs/code/flake-modules.md`).
-- No level builds a host before the merge.
 
 ## Unit tests
 
@@ -59,8 +59,8 @@ runs.
 
 ## Tests in virtual machines
 
-- Three, each a job of monadOS (the user decided): `test:slice`, one slice, with a job for
-  each test, in `modules/<slice>/vm-test/`; `test:host`, every host whole, in
+- Three, each a job of monadOS (the user decided): `test:slice`, one slice, a job per
+  test, in `modules/<slice>/vm-test/`; `test:host`, every host whole, in
   `core/vm-test/`; `test:iso`, the installation from the ISO, in `installer/vm-test/`.
 - What one slice shows alone stays in `test:slice`. Each has `machines.nix` and
   `steps.py`; a slice adds its line to `flake-modules/vm-tests.nix`, a host none;
@@ -77,7 +77,7 @@ runs.
   - after a reboot: `/` and the home empty again, the persistent files kept, the same
     `machine-id`.
 - It assumes a workstation: another role fails the steps of the person and of the
-  driver. It names every check that failed.
+  driver. It names each failure.
 - It types with the US layout, as QEMU sends key positions.
 - A VM has no Wi-Fi, Bluetooth or real card, and is Q35, whose disks QEMU cannot unplug.
 

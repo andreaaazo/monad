@@ -103,6 +103,8 @@ The practice of the industry for a pipeline that lasts:
   passes in the working tree.
 - A check of a configuration compares the whole of what it guards (a trigger, a job) with
   what it must be, never looks for one part of it: what is added beside that part passes.
+- A rule that a script decides by (what runs, what is left out) sits where a unit test can
+  read it, and ships with that test: a run in a scratch copy proves it only once.
 - For each setting left to the user: a read of the forge or of the registry, never a
   write, that shows it is applied, and the output it must give; when no read exists, what
   the user shows.

@@ -94,7 +94,9 @@ but the alert; an alert in each workflow that runs on main or on a schedule, whi
 scripts/ci/alert with the tools of the root only, an input that the setup action
 honours, and with the permissions to read actions and contents and to write issues
 alone; the job slices of monados.yml, one for each test that task test:slice -- --list
-prints in the job list, with none left out; the attestation of the .iso that the job ISO
+prints in the job list, with none left out; the same two jobs in ci.yml, with the steps
+of those of monados.yml, run only for a test that the pull request changes; the
+attestation of the .iso that the job ISO
 of monados.yml keeps; a release that starts only on its schedule or by hand, and the
 workflow that takes its token, and does no more, after a merge that changes
 monados-release.yml, with the very step and environment of the release; the test of the

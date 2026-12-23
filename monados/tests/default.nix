@@ -92,6 +92,7 @@ in
   benchmarks = import ../benchmarks/tests.nix arguments;
   bluetooth = import ../modules/bluetooth/tests.nix arguments;
   boot = import ../modules/boot/tests.nix arguments;
+  changed = import ./changed-test.nix arguments;
   contract = import ../contracts/host/tests.nix arguments;
   core = import ../core/tests.nix arguments;
   disks = import ../modules/disks/tests.nix arguments;

@@ -69,8 +69,9 @@ its facts.
 ## The pipeline
 
 - On a pull request into `main`, and after each merge, CI (`../.github/workflows/ci.yml`)
-  runs the tasks of the root `task verify`, one job each, and the title of the pull
-  request; `Gate` is green when all of them are.
+  runs the tasks of the root `task verify`, one job each, the title of the pull request,
+  and the tests in virtual machines of the slices it changes; `Gate` is green when all of
+  them are.
 - After each merge, monadOS (`../.github/workflows/monados.yml`) runs `test:slice`,
   `test:host`, `test:iso` and the five benchmarks, and keeps the ISO it tested; a merge
   that changes only the results of the benchmarks starts no run.
