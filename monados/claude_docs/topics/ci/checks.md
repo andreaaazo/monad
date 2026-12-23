@@ -57,8 +57,8 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   the rest.
 - `../REUSE.toml` holds the generated files, which a header would put out of line. A new
   generated file goes there. Rejected: a `.license` file next to each.
-- It holds the test suite of the design tokens too, under the license and the holder of its
-  authors: its files may not change by a byte.
+- It holds the test suite and the official schemas of the design tokens too, under the license
+  and the holder of their authors: their files may not change by a byte.
 - `task annotate` touches only the files REUSE finds without a license. It asks first and
   knows a script by its first line, since REUSE knows a file by its name.
 - Its `main` ends with `exit 0`: it may write the header into itself, and Bash would go on
@@ -87,9 +87,9 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - Biome formats JSON with sorted keys, but skips every `facter.json` and `.mise/locks`:
   it would become a second owner of a generated file, as of the tokens in
   `../armorer/tokens/generated/`. It skips every `*.sops.json` too: sorted keys would break
-  the MAC of sops. And it skips the test suite of the design tokens in
-  `../armorer/internal/dtcg/testdata/`, whose bytes are those of its authors: a test
-  compares their digest.
+  the MAC of sops. And it skips the test suite and the official schemas of the design tokens,
+  each in a `testdata/dtcg-2025.10/` of `../armorer/`, whose bytes are those of their authors:
+  a test compares their digests.
 - monad-yamlfmt formats YAML and yamllint checks it, both strict: so the jobs of a
   workflow are in alphabetical order, and `on` is quoted.
 - monad-yamlfmt is a Go program on `google/yamlfmt`: it adds fixers and refuses a result
