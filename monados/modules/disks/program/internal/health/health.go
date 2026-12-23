@@ -1,0 +1,384 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Package health reads from the kernel, with no privilege, whether each set of
+// the server is whole.
+//
+//nolint:maintidx // Each fact is read by one explicit function.
+package health
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"maps"
+	"os"
+	"path"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"unsafe"
+)
+
+const (
+	blocks     = "sys/class/block"
+	degraded   = "degraded"
+	deviceInfo = 0xd000941e
+	layoutFile = "etc/monad-disks/layout.json"
+	legs       = "/devices/"
+	mountPoint = 4
+	oneCopy    = " has one copy of what a missing disk did not get"
+	role       = "state"
+	slot       = "slot"
+	system     = "system"
+	unmounted  = "not mounted at "
+	unplaced   = "none"
+	volumes    = "sys/fs/btrfs"
+)
+
+// ErrIncomplete says that the layout holds no disk of the system.
+var ErrIncomplete = errors.New("the layout names no disk of the system")
+
+// Layout is what the configuration of the server declares.
+type Layout struct {
+	Mounts map[string]string   `json:"mounts"`
+	Sets   map[string]declared `json:"sets"`
+}
+
+// Set is what is wrong with one set: nothing when it is whole.
+type Set struct {
+	Name   string
+	Faults []string
+}
+
+type declared struct {
+	Array   string   `json:"array"`
+	Members []member `json:"members"`
+	Spares  []member `json:"spares"`
+}
+
+type member struct {
+	Disk      string `json:"disk"`
+	Name      string `json:"name"`
+	Partition string `json:"partition"`
+}
+
+// Namer gives the name of a device of the btrfs mounted at mount, from its number.
+type Namer func(mount, device string) string
+
+type judge func(entry, name string) string
+
+type server struct {
+	failure error
+	files   fs.FS
+	namer   Namer
+	opened  map[string]string
+}
+
+// Declared reads the layout that the configuration wrote.
+func Declared(files fs.FS) (*Layout, error) {
+	content, readErr := fs.ReadFile(files, layoutFile)
+	if readErr != nil {
+		return nil, fmt.Errorf("read the layout: %w", readErr)
+	}
+	layout := &Layout{}
+	if decodeErr := json.Unmarshal(content, layout); decodeErr != nil {
+		return nil, fmt.Errorf("decode the layout: %w", decodeErr)
+	}
+	if len(layout.Sets[system].Members) == 0 {
+		return nil, ErrIncomplete
+	}
+
+	return layout, nil
+}
+
+// NameDevice is the Namer that asks the kernel, which answers any account.
+func NameDevice(mount, device string) string {
+	number, parseErr := strconv.ParseUint(device, 10, 64)
+	folder, openErr := os.Open(mount) //nolint:gosec // The configuration names it.
+	if parseErr != nil || openErr != nil {
+		return "device " + device
+	}
+	answer := struct {
+		number uint64
+		_      [3064]byte
+		path   [1024]byte
+	}{number: number}
+	//nolint:dogsled,gosec // Only the error counts, and the type is btrfs_ioctl_dev_info_args.
+	_, _, failure := syscall.Syscall(
+		syscall.SYS_IOCTL, folder.Fd(), deviceInfo, uintptr(unsafe.Pointer(&answer)),
+	)
+	name := strings.TrimRight(string(answer.path[:]), "\x00")
+	if folder.Close() != nil || failure != 0 || name == "" {
+		return "device " + device
+	}
+
+	return path.Base(name)
+}
+
+// Read compares each declared set with what the kernel says in files.
+func Read(files fs.FS, namer Namer, layout *Layout) ([]Set, error) {
+	machine := &server{files: files, namer: namer, opened: make(map[string]string)}
+	for _, device := range machine.children(blocks) {
+		if name := machine.value(path.Join(blocks, device.Name()), "dm/name"); name != "" {
+			machine.opened[name] = device.Name()
+		}
+	}
+
+	sets := make([]Set, 0, len(layout.Sets))
+	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
+		set, mount := layout.Sets[name], layout.Mounts[name]
+		if name == system {
+			mount = "/"
+		}
+		faults := machine.array(set, mount)
+		if set.Array == "" {
+			faults = machine.volume(set, mount)
+		}
+		sets = append(sets, Set{Name: name, Faults: faults})
+	}
+
+	return sets, machine.failure
+}
+
+func (machine *server) array(set declared, mount string) []string {
+	folder := path.Join("sys/block", set.Array, "md")
+	entries, copies, spares := folder+"/dev-", machine.copyFault, machine.spareFault
+	work := machine.work(folder, set.Array)
+	if machine.value(folder, degraded) == "" {
+		copies, spares, work = nil, nil, []string{set.Array + " does not run"}
+	}
+
+	return slices.Concat(
+		machine.closed(mount), work,
+		machine.members(set.Members, entries, copies),
+		machine.members(set.Spares, entries, spares),
+	)
+}
+
+func (machine *server) carrier(held member) string {
+	if _, present := machine.target(held.Disk); !present {
+		return "the disk is missing"
+	}
+	device, open := machine.opened[held.Name]
+	if !open {
+		return held.Name + " is not open"
+	}
+	partition, present := machine.target(held.Partition)
+	if !present || !machine.exists(path.Join(blocks, device, "slaves", partition)) {
+		return held.Name + " is open on a disk that went away"
+	}
+
+	return ""
+}
+
+func (machine *server) children(folder string) []fs.DirEntry {
+	entries, listErr := fs.ReadDir(machine.files, folder)
+	machine.remember(listErr)
+
+	return entries
+}
+
+func (machine *server) closed(mount string) []string {
+	faults := []string{unmounted + mount}
+	for line := range strings.Lines(machine.value("proc/self", "mountinfo")) {
+		fields := strings.Fields(line)
+		if len(fields) <= mountPoint || fields[mountPoint] != mount {
+			continue
+		}
+		faults = nil
+		if strings.HasPrefix(fields[len(fields)-1]+",", "ro,") {
+			faults = []string{mount + " is read-only"}
+		}
+	}
+
+	return faults
+}
+
+func (machine *server) copyFault(folder, name string) string {
+	state := machine.value(folder, role)
+	switch fault := broken(state); {
+	case fault != "":
+		return name + fault
+	case machine.value(folder, slot) == unplaced:
+		return name + " is a spare, not a copy"
+	case !strings.Contains(state, "in_sync"):
+		return name + " is being rebuilt"
+	case machine.value(folder, "bad_blocks") != "":
+		return name + " has blocks that it could not write"
+	default:
+		return ""
+	}
+}
+
+func (machine *server) devices(folder, mount string, members []member) []string {
+	information := path.Join(folder, "devinfo")
+	var faults []string
+	for _, entry := range machine.children(information) {
+		device := path.Join(information, entry.Name())
+		if machine.value(device, "missing") != "0" {
+			faults = append(faults, "device "+entry.Name()+" is gone")
+
+			continue
+		}
+		if clean(machine.value(device, "error_stats")) {
+			continue
+		}
+		name := machine.namer(mount, entry.Name())
+		place := slices.IndexFunc(members, func(held member) bool {
+			return name == held.Name || name == machine.opened[held.Name]
+		})
+		mend := fmt.Sprintf(" had errors: as root, run btrfs scrub start -B %s && "+
+			"btrfs device stats --reset %s", mount, mount)
+		if place < 0 {
+			faults = append(faults, name+mend)
+		} else if held := members[place]; machine.carrier(held) == "" {
+			faults = append(faults, held.Disk+": "+held.Name+mend)
+		}
+	}
+
+	return faults
+}
+
+func (machine *server) exists(name string) bool {
+	_, statErr := fs.Lstat(machine.files, name)
+
+	return machine.found(statErr)
+}
+
+func (machine *server) found(readErr error) bool {
+	if errors.Is(readErr, fs.ErrNotExist) {
+		return false
+	}
+	machine.remember(readErr)
+
+	return readErr == nil
+}
+
+func (machine *server) kinds(folder string) []string {
+	allocation := path.Join(folder, "allocation")
+	var faults []string
+	for _, kind := range machine.children(allocation) {
+		if kind.IsDir() && machine.exists(path.Join(allocation, kind.Name(), "single")) {
+			faults = append(faults, "its "+kind.Name()+oneCopy)
+		}
+	}
+
+	return faults
+}
+
+func (machine *server) legFault(entry, name string) string {
+	if machine.exists(entry) {
+		return ""
+	}
+
+	return name + " is not in its btrfs"
+}
+
+func (machine *server) members(members []member, entries string, judged judge) []string {
+	var faults []string
+	for _, held := range members {
+		fault := machine.carrier(held)
+		if fault == "" && judged != nil {
+			fault = judged(entries+machine.opened[held.Name], held.Name)
+		}
+		if fault != "" {
+			faults = append(faults, held.Disk+": "+fault)
+		}
+	}
+
+	return faults
+}
+
+func (machine *server) mountedAs(set declared) string {
+	for _, volume := range machine.children(volumes) {
+		folder := path.Join(volumes, volume.Name())
+		for _, held := range set.Members {
+			device, open := machine.opened[held.Name]
+			if open && machine.exists(folder+legs+device) {
+				return folder
+			}
+		}
+	}
+
+	return ""
+}
+
+func (machine *server) remember(readErr error) {
+	if machine.failure == nil && readErr != nil {
+		machine.failure = fmt.Errorf("read the kernel: %w", readErr)
+	}
+}
+
+func (machine *server) spareFault(folder, name string) string {
+	if fault := broken(machine.value(folder, role)); fault != "" {
+		return name + fault
+	}
+	if machine.value(folder, slot) != unplaced {
+		return "the spare " + name + " is in use"
+	}
+
+	return ""
+}
+
+func (machine *server) target(link string) (name string, found bool) {
+	target, linkErr := fs.ReadLink(machine.files, strings.TrimPrefix(link, "/"))
+
+	return path.Base(target), machine.found(linkErr)
+}
+
+func (machine *server) value(folder, name string) string {
+	content, readErr := fs.ReadFile(machine.files, path.Join(folder, name))
+	machine.found(readErr)
+
+	return strings.TrimSpace(string(content))
+}
+
+func (machine *server) volume(set declared, mount string) []string {
+	folder := machine.mountedAs(set)
+	if folder == "" {
+		return append([]string{unmounted + mount}, machine.members(set.Members, "", nil)...)
+	}
+
+	return slices.Concat(
+		machine.closed(mount), machine.kinds(folder),
+		machine.devices(folder, mount, set.Members),
+		machine.members(set.Members, folder+legs, machine.legFault),
+	)
+}
+
+func (machine *server) work(folder, array string) []string {
+	var faults []string
+	if lost := machine.value(folder, degraded); lost != "0" {
+		faults = append(faults, fmt.Sprintf(
+			"%s misses %s of its %s disks", array, lost, machine.value(folder, "raid_disks"),
+		))
+	}
+	if action := machine.value(folder, "sync_action"); action != "idle" && action != "check" {
+		faults = append(faults, fmt.Sprintf(
+			"%s is at work: %s (%s)", array, action, machine.value(folder, "sync_completed"),
+		))
+	}
+
+	return faults
+}
+
+func broken(state string) string {
+	switch {
+	case state == "":
+		return " is not in its array"
+	case strings.Contains(state, "faulty"):
+		return " is faulty"
+	default:
+		return ""
+	}
+}
+
+func clean(stats string) bool {
+	return !slices.ContainsFunc(strings.Split(stats, "\n"), func(counter string) bool {
+		return !strings.HasSuffix(counter, " 0")
+	})
+}

@@ -65,7 +65,7 @@ were not tried.
 
 ### Go
 
-- `mise.toml` and `mise.lock` pin Go; `installer/program/go.mod` needs nothing but the
+- `mise.toml` and `mise.lock` pin Go; each `program/go.mod` needs nothing but the
   standard library. Its source is in `$(go env GOROOT)/src`, run from `monados/`.
 - How Go reads a setting of the machine is in `cmd/go/internal/cfg/cfg.go` there, `Getenv`
   and `EnvFile`; `GOPACKAGESDRIVER`, which Go itself does not read, in

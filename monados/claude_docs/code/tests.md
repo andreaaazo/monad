@@ -39,8 +39,8 @@ runs.
 ## Unit tests
 
 - `scripts/test/unit` runs the Python tests of the benchmarks and of `scripts/secrets/`,
-  builds `installer`, with its Go tests, `test-seal` and `test-secrets-key`, two scripts,
-  and runs nix-unit on `lib.tests`.
+  builds `installer` and `monad-disks`, with their Go tests, `test-seal` and
+  `test-secrets-key`, and runs nix-unit on `lib.tests`.
 - The test of `scripts/secrets/` types into a terminal of its own, on a small flake with
   two hosts that are data (ADR 0050).
 - Two unit tests read a pinned source while Nix evaluates, TLP's and sbctl's; never a

@@ -1,0 +1,305 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:funlen,goconst,godoclint,maintidx // Names and fixtures are the specification.
+package main
+
+import (
+	"fmt"
+	"io/fs"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/health"
+)
+
+const (
+	btrfs  = "sys/fs/btrfs/1b4e28ba/"
+	clean  = "write_errs 0\nread_errs 0\nflush_errs 0\ncorruption_errs 0\ngeneration_errs 0"
+	fast   = "sys/block/md_fast/md/"
+	folder = "a folder, which cannot be read as a file"
+	layout = "etc/monad-disks/layout.json"
+	system = "sys/block/md_system/md/"
+)
+
+const declared = `{"systemSize": 512,
+	"mounts": {"fast": "/persist/fast", "large": "/persist/large"}, "sets": {
+		"fast": {"array": "md_fast", "members": [
+			{"name": "integrity-fast-0", "disk": "/disk/a", "partition": "/disk/a-part3"},
+			{"name": "integrity-fast-1", "disk": "/disk/b", "partition": "/disk/b-part4"}]},
+		"large": {"members": [
+			{"name": "large-1", "disk": "/disk/b", "partition": "/disk/b-part3"},
+			{"name": "large-2", "disk": "/disk/c", "partition": "/disk/c-part3"}]},
+		"system": {"array": "md_system", "members": [
+			{"name": "integrity-system-0", "disk": "/disk/a", "partition": "/disk/a-part2"},
+			{"name": "integrity-system-1", "disk": "/disk/b", "partition": "/disk/b-part2"}
+		], "spares": [
+			{"name": "integrity-system-2", "disk": "/disk/c", "partition": "/disk/c-part2"},
+			{"name": "integrity-system-3", "disk": "/disk/d", "partition": "/disk/d-part2"}]}}}`
+
+func TestStatusNamesEachFault(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range map[string]struct {
+		files map[string]string
+		want  string
+		gone  []string
+	}{
+		"a dead disk": {
+			gone: []string{"disk/a"},
+			want: `fast: not whole
+  /disk/a: the disk is missing
+large: whole
+system: not whole
+  /disk/a: the disk is missing
+`,
+		},
+		"disks that came back empty, or under another name, or after the initrd": {
+			files: map[string]string{"disk/c-part3": "->../dev/sde3"},
+			gone:  []string{"disk/b-part3", "sys/class/block/dm-3/"},
+			want: `fast: whole
+large: not whole
+  /disk/b: large-1 is open on a disk that went away
+  /disk/c: large-2 is open on a disk that went away
+system: not whole
+  /disk/d: integrity-system-3 is not open
+`,
+		},
+		"sets that never started, for a disk that is dead": {
+			files: map[string]string{
+				"proc/self/mountinfo":   mounted("/", "/persist/large"),
+				fast + "dev-dm-5/state": "write_mostly,spare",
+				fast + "dev-dm-5/slot":  "none",
+			},
+			gone: []string{
+				fast + "degraded", "sys/class/block/dm-4/", "sys/class/block/dm-7/",
+				btrfs + "devices/",
+			},
+			want: `fast: not whole
+  not mounted at /persist/fast
+  md_fast does not run
+  /disk/a: integrity-fast-0 is not open
+large: not whole
+  not mounted at /persist/large
+  /disk/c: large-2 is not open
+system: whole
+`,
+		},
+		"members that never joined": {
+			files: map[string]string{
+				btrfs + "allocation/data/single/total":     "1",
+				btrfs + "allocation/metadata/single/total": "1",
+				btrfs + "devinfo/1/missing":                "1",
+			},
+			gone: []string{
+				btrfs + "devices/dm-6", fast + "dev-dm-5/", system + "dev-dm-3/",
+			},
+			want: `fast: not whole
+  /disk/b: integrity-fast-1 is not in its array
+large: not whole
+  its data has one copy of what a missing disk did not get
+  its metadata has one copy of what a missing disk did not get
+  device 1 is gone
+  /disk/b: large-1 is not in its btrfs
+system: not whole
+  /disk/d: integrity-system-3 is not in its array
+`,
+		},
+		"a spare that takes the place of a faulty disk": {
+			files: map[string]string{
+				system + "degraded":       "1",
+				system + "sync_action":    "recover",
+				system + "sync_completed": "512 / 2048",
+				system + "dev-dm-0/state": "faulty",
+				system + "dev-dm-0/slot":  "none",
+				system + "dev-dm-2/slot":  "0",
+				system + "dev-dm-3/state": "faulty,write_mostly",
+			},
+			want: `fast: whole
+large: whole
+system: not whole
+  md_system misses 1 of its 2 disks
+  md_system is at work: recover (512 / 2048)
+  /disk/a: integrity-system-0 is faulty
+  /disk/c: the spare integrity-system-2 is in use
+  /disk/d: integrity-system-3 is faulty
+`,
+		},
+		"copies that are not whole, and a btrfs mounted elsewhere": {
+			files: map[string]string{
+				"proc/self/mountinfo": mounted("/persist/large/sub", "/persist/fast") +
+					"30 21 0:28 /@root / rw - btrfs /dev/mapper/system ro,ssd",
+				fast + "dev-dm-4/state":        "spare",
+				system + "dev-dm-0/bad_blocks": "8 16",
+				system + "dev-dm-1/state":      "spare,write_mostly",
+				system + "dev-dm-1/slot":       "none",
+				system + "sync_action":         "resync",
+			},
+			gone: []string{btrfs + "devices/dm-7"},
+			want: `fast: not whole
+  /disk/a: integrity-fast-0 is being rebuilt
+large: not whole
+  not mounted at /persist/large
+  /disk/c: large-2 is not in its btrfs
+system: not whole
+  / is read-only
+  md_system is at work: resync (none)
+  /disk/a: integrity-system-0 has blocks that it could not write
+  /disk/b: integrity-system-1 is a spare, not a copy
+`,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			answers(t, "status", server(t, test.files, test.gone...), 1, test.want)
+		})
+	}
+}
+
+func TestStatusNamesTheDiskOfEachError(t *testing.T) {
+	t.Parallel()
+
+	const mend = " had errors: as root, run btrfs scrub start -B /persist/large && " +
+		"btrfs device stats --reset /persist/large\n"
+	for _, counter := range []string{
+		"write_errs", "read_errs", "flush_errs", "corruption_errs", "generation_errs",
+	} {
+		seen := strings.Replace(clean, counter+" 0", counter+" 10", 1)
+		for device, fault := range map[string]string{
+			"1": "/disk/b: large-1" + mend, "2": "/disk/c: large-2" + mend, "3": "device 3" + mend,
+		} {
+			answers(t, "status", server(t, map[string]string{
+				btrfs + "devinfo/3/missing": "0", btrfs + "devinfo/3/error_stats": clean,
+				btrfs + "devinfo/" + device + "/error_stats": seen,
+			}), 1, "fast: whole\nlarge: not whole\n  "+fault+"system: whole\n")
+		}
+	}
+
+	files := server(t, map[string]string{btrfs + "devinfo/2/error_stats": "invalid"}, "disk/c")
+	answers(t, "status", files, 1, "fast: whole\nlarge: not whole\n  /disk/c: the disk is "+
+		"missing\nsystem: not whole\n  /disk/c: the disk is missing\n")
+	answers(t, "status", server(t, map[string]string{system + "sync_action": "check"}), 0,
+		"fast: whole\nlarge: whole\nsystem: whole\n")
+	if name := health.NameDevice(t.TempDir(), "7"); name != "device 7" {
+		t.Errorf("NameDevice() = %s, want device 7 where there is no btrfs", name)
+	}
+}
+
+func TestRunRefusesWhatItCannotAnswer(t *testing.T) {
+	t.Parallel()
+
+	answers(t, "--help", nil, 0, usage)
+	answers(t, "", nil, 64, usage)
+	answers(t, "status fast", nil, 64, usage)
+	answers(t, "status", server(t, nil, layout), 78, "monad-disks: read the layout: open "+
+		layout+": no such file or directory\n")
+	answers(t, "status", server(t, map[string]string{layout: `{"sets": {"system": {}}}`}), 78,
+		"monad-disks: the layout names no disk of the system\n")
+	answers(t, "status", server(t, map[string]string{layout: ""}), 78,
+		"monad-disks: decode the layout: unexpected end of JSON input\n")
+	answers(t, "status", server(t, nil, "sys/fs/btrfs/"), 70,
+		"monad-disks: read the kernel: open sys/fs/btrfs: no such file or directory\n")
+	for _, name := range []string{
+		"proc/self/mountinfo", "sys/class/block/dm-0/dm/name", system + "dev-dm-0/state",
+		btrfs + "devinfo/1/missing",
+	} {
+		answers(t, "status", server(t, map[string]string{name: folder}), 70,
+			"monad-disks: read the kernel: read "+name+": is a directory\n")
+	}
+}
+
+func answers(t *testing.T, arguments string, files fs.FS, code int, want string) {
+	t.Helper()
+
+	found, status := run(strings.Fields(arguments), files, func(mount, device string) string {
+		return map[string]string{
+			"/persist/large 1": "large-1", "/persist/large 2": "dm-7",
+			"/persist/large 3": "device 3",
+		}[mount+" "+device]
+	})
+	if status != code || found != want {
+		t.Errorf("run(%s) = %d, %q, want %d, %q", arguments, status, found, code, want)
+	}
+}
+
+func mounted(points ...any) string {
+	const line = "30 21 0:28 /@data %s rw - btrfs /dev/mapper/data rw,ssd\n"
+
+	return fmt.Sprintf(strings.Repeat(line, len(points)), points...)
+}
+
+func place(t *testing.T, name, content string) {
+	t.Helper()
+
+	target, link := strings.CutPrefix(content, "->")
+	placeErr := os.MkdirAll(filepath.Dir(name), 0o700)
+	switch {
+	case placeErr != nil || content == folder:
+		placeErr = os.MkdirAll(name, 0o700)
+	case link:
+		placeErr = os.Symlink(target, name)
+	default:
+		placeErr = os.WriteFile(name, []byte(content+"\n"), 0o600)
+	}
+	if placeErr != nil {
+		t.Fatal(placeErr)
+	}
+}
+
+func server(t *testing.T, changed map[string]string, gone ...string) fs.FS {
+	t.Helper()
+
+	files := map[string]string{
+		layout:                                declared,
+		"proc/self/mountinfo":                 mounted("/", "/persist/fast", "/persist/large"),
+		btrfs + "allocation/global_size":      "1",
+		btrfs + "allocation/data/raid1/total": "1",
+	}
+	for device, held := range []string{
+		"integrity-system-0 sda2", "integrity-system-1 sdb2", "integrity-system-2 sdc2",
+		"integrity-system-3 sdd2", "integrity-fast-0 sda3", "integrity-fast-1 sdb4",
+		"large-1 sdb3", "large-2 sdc3",
+	} {
+		name, partition, _ := strings.Cut(held, " ")
+		block := fmt.Sprintf("sys/class/block/dm-%d/", device)
+		files[block+"dm/name"], files[block+"slaves/"+partition] = name, ""
+		files["disk/"+partition[2:3]] = "->../dev/" + partition[:3]
+		files["disk/"+partition[2:3]+"-part"+partition[3:]] = "->../dev/" + partition
+	}
+	for member, held := range map[string][2]string{
+		fast + "dev-dm-4/":   {"in_sync", "0"},
+		fast + "dev-dm-5/":   {"in_sync,write_mostly", "1"},
+		system + "dev-dm-0/": {"in_sync", "0"},
+		system + "dev-dm-1/": {"in_sync,write_mostly", "1"},
+		system + "dev-dm-2/": {"write_mostly,spare", "none"},
+		system + "dev-dm-3/": {"write_mostly,spare", "none"},
+	} {
+		array, _, _ := strings.Cut(member, "dev-")
+		files[array+"degraded"], files[array+"raid_disks"] = "0", "2"
+		files[array+"sync_action"], files[array+"sync_completed"] = "idle", "none"
+		files[member+"state"], files[member+"slot"] = held[0], held[1]
+		files[member+"bad_blocks"] = ""
+	}
+	for device, name := range map[string]string{"1/": "dm-6", "2/": "dm-7"} {
+		files[btrfs+"devices/"+name], files[btrfs+"devinfo/"+device+"missing"] = "", "0"
+		files[btrfs+"devinfo/"+device+"error_stats"] = clean
+	}
+	maps.Copy(files, changed)
+
+	root := t.TempDir()
+	for name, content := range files {
+		if !slices.ContainsFunc(gone, func(prefix string) bool {
+			return strings.HasPrefix(name, prefix)
+		}) {
+			place(t, filepath.Join(root, name), content)
+		}
+	}
+
+	return os.DirFS(root)
+}

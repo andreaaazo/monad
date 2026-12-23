@@ -23,6 +23,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `crypttab.nix` | the line of the bulk disk in `/etc/crypttab` |
 | `initrd.nix` | the Adiantum modules the initrd loads on demand, without AES |
 | `root.nix` | `/` emptied at every boot, always |
+| `program/` | `monad-disks`, in Go: `status` |
 | `tests.nix` | the unit tests |
 | `vm-test/` | `machines.nix`: the workstation, with two reboots; the others: the server |
 
@@ -50,11 +51,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (`claude_docs/code/installer.md`): the pinned nixos-facter does not report them (the
   user decided).
 - A check that `disko --flake` must see is a type or an `apply`, never a NixOS assertion
-  (the user decided): it builds `system.build.diskoScript`, not the toplevel, so it never
-  checks assertions (pinned source, `cli.nix`).
+  (the user decided): it builds `system.build.diskoScript`, not the toplevel (pinned
+  source, `cli.nix`).
 - So `bulk.holds` is a `nonEmptyListOf`, a second disk being formatted only to hold
   something, and `monad.disks.bulk` has an `apply` that throws on the device of the main
-  disk: it runs on every path that reads the option.
+  disk.
 - Each kind of `holds` gets a subvolume at `/persist/<dir>` on the main disk and at
   `/persist/bulk/<dir>`, with `nofail`, on the bulk disk, so a kind can sit on both:
 
@@ -78,8 +79,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   being slower than the CPU; an `nvme` with AES on a battery only the write queue
   (`--perf-no_write_workqueue`), to save CPU; an `nvme` without a battery none.
 - An `hdd` has no TRIM (`allowDiscards` only on SSDs), and `autodefrag` (benchmark).
-- disko formats with `--persistent` (pinned source, `lib/types/luks.nix`), so these flags
-  are stored in the LUKS2 header and hold at every boot.
+- disko formats with `--persistent` (pinned source, `lib/types/luks.nix`), so the LUKS2
+  header keeps these flags.
 - Adiantum (`initrd.nix`): the modules are in `boot.initrd.availableKernelModules` under
   the names the kernel requests, `crypto-adiantum`, `crypto-nhpoly1305` and
   `crypto-xchacha12`, so modprobe loads every module of the alias and the fastest wins
@@ -93,7 +94,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (`mv --exchange`), so there is a root at every moment; the old one stays as `@previous`
   until the next boot.
 - It runs after `local-fs-pre.target`, so after a resume from hibernation: before it, it
-  would corrupt a system that still has the disk open. A unit test keeps the order.
+  would corrupt a system that has the disk open.
 - `RemainAfterExit`: without it, when `sysroot.mount` required the service, it ran again
   with the root already mounted, and the system stayed on `@previous`.
 - `wantedBy` and not `requiredBy`: when btrfs has no space even for its metadata, the
@@ -133,7 +134,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   reformat.
 - Disk `<n>`: `esp-<n>`, 4 GiB at `/boot/esp-<n>`, `nofail`; `system-<n>`, `systemSize`;
   `data-<n>`, the rest; on the partner also `partner-<n>`, `partnerSize`, fourth, so the
-  numbers stay when it leaves. A unit test pins the names.
+  numbers stay when it leaves.
 - Every partition is `<device>-part<k>`, for disko too, not its label, which an old disk
   put back repeats (the user decided, ADR 0049).
 - The system: `md_system`, RAID1 over dm-integrity on each disk (`integrity-system-<n>`,
@@ -178,8 +179,12 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   md starts `md_fast` reduced at once. `systemd-cryptsetup@fast` first counts its `rd<N>`
   links, a rebuilding member's too, against `raid_disks`, and fails, until the disk comes
   back with `--re-add` or a new one takes its slot (trial).
-- `/etc/monad-disks/layout.json` is for the program of increment C; `monad.disks.data`
-  gives the mount points to `RequiresMountsFor`.
+- `monad.disks.data` gives the mount points to `RequiresMountsFor`.
+- `monad-disks status` compares `/etc/monad-disks/layout.json` with the kernel, for any
+  account. btrfs counts a repaired block as lost, so each error is a fault until a scrub
+  and a reset, stored by the next write (trial). Exit 3 is for increment D: Go uses 2.
+- A disk put back waits for a reboot; md then takes it, or needs `--re-add` when it opens
+  first (trial).
 - VM tests: `server.nix`, two disks: a second format, a bad block on each leg, a disk
   pulled under synced writes, the replace; `joined.nix`: a second disk joins one alone;
   `partner.nix`: the partner shape, a spare rebuilding, a boot without each mirror, the
@@ -190,8 +195,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - `task bench:disks`, about 30 minutes. It formats each disk with the disko script built
   from `layout.nix`, so it measures the layout in use, against disko with LUKS and btrfs
   and no options.
-- Only `enrollRecovery` is off and the passphrase comes from a file: the recovery key
-  waits for a person, and does not touch the speed.
+- Only `enrollRecovery` is off, as it waits for a person.
 - The scenarios: a desktop and a laptop with an NVMe, a SATA SSD, an HDD as the second
   disk, and a CPU without AES.
 
@@ -227,7 +231,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 | `--perf-high_priority`; single metadata | a higher latency (benchmark); the spare copy of the metadata lost |
 | `zstd:3` on HDD, `zstd:-3` without AES | the same space or worse than `zstd:1`, more CPU or more space (benchmark) |
 | `battery` from the chassis type of the report | the chassis is a guess (the user decided) |
-| A swap file as large as the RAM; `resume=` with `noresume` | no hibernation with the RAM full, worse with zswap; systemd finds the file through `HibernateLocation` (the user decided) |
+| A swap file as large as the RAM; `resume=` with `noresume` | no hibernation with the RAM full, worse with zswap (the user decided) |
 | `/` or `/tmp` in RAM; only the home on the disk | a large file fills it; two ways to do one thing (the user decided) |
 | An empty snapshot; emptying `/` at the shutdown | one more thing to keep; a power cut skips it (the user decided) |
 | `systemd.volatile`, an overlay, a partition with a random key, ZFS or bcachefs for `/` | in RAM; a fixed size and nothing to recover; not in the kernel (the user decided) |
@@ -245,17 +249,17 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - Not measured: an HDD as the system disk, the wear of the SSD, the battery saved.
 - The programs that use `@models` and `@vms` (`OLLAMA_MODELS`, `HF_HOME`, the pool of
   libvirt) are pointed there by the slice that installs them.
-- `disks-server` is red by chance: `btrfs replace` ends in ENOSPC (CI). No stick is USB: a
-  unit test holds `usb_storage` and `uas`.
-- For increment C:
-  - Only the initrd opens integrity: a member that comes later, as an HDD behind NVMe
-    disks, stays out without a word. A spare then rebuilds nothing; a partner leaves the
-    fast data unmounted. C opens it, or `status` names it; its VM test delays a spare.
+- `disks-server` is red by chance: `btrfs replace` ends in ENOSPC (CI, trial). No stick is
+  USB: a unit test holds `usb_storage` and `uas`.
+- For the rest of increment C:
+  - Only the initrd opens integrity: a later member, as an HDD, stays out, named by
+    `status`; once open, md takes it (trial).
   - A fast disk replaces the partner before it is declared, against choice 6 of the
     design: once declared, the partner leaves `integritytab`, and a reboot halfway leaves
     the fast data unmounted. Its VM test reboots there.
+  - A disk back in a btrfs written without it reads whole until a scrub (trial).
   - md drops a TRIM on an HDD partner (`raid1-10.c:125`), so a `check` counts freed blocks
-    as mismatches; `btrfs filesystem show` stops at a read-only mount (trial).
+    as mismatches.
 - A `partnerSize` too small stops the format after the wipe. With a disk of the system
   dead, a spare too, `mount` from an ISO stops.
 - After a restart of the ISO `format` stops, but `mount` then puts a wrong key in

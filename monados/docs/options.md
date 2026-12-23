@@ -458,7 +458,7 @@ positive integer, meaning >0 *(read only)*
 
 
 
-Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data\. Not with ` main `\.
+Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data\. Not with ` main `\. ` monad-disks status `, for any account, says whether each of them is whole, and names the disk that is not\.
 
 
 

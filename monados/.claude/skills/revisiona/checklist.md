@@ -103,6 +103,8 @@ new section takes its row here.
   records, and what is kept, logs included, has its retention.
 - A step that tells a person their data is saved says it only once the data has reached
   its disk, and a failed write stops it.
+- A command that calls a state whole reads each way in which it is not, or its help names
+  those it cannot see.
 - The identifiers that kept data or other systems depend on (record keys, user IDs,
   public IDs) keep their values from one release to the next. A change that renumbers or
   reuses them gives the kept data to other owners or makes it unreadable: the doc of the

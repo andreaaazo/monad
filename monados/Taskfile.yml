@@ -44,11 +44,14 @@ tasks:
       - task: go:check
         vars:
           MODULE: "{{.INSTALLER}}"
+      - task: go:check
+        vars:
+          MODULE: "{{.DISKS}}"
       - task: docs:check
       - task: flake:check
       - task: secrets:check
     desc: >-
-      Check the installer, docs/options.md, every host and who reads the secrets
+      Check the Go code, docs/options.md, every host and who reads the secrets
   default:
     cmds:
       - task --list --sort alphanumeric
@@ -70,13 +73,19 @@ tasks:
       - task: go:fmt
         vars:
           MODULE: "{{.INSTALLER}}"
-    desc: Format the Go code of the installer
+      - task: go:fmt
+        vars:
+          MODULE: "{{.DISKS}}"
+    desc: Format the Go code of the installer and of the disks
   fmt:check:
     cmds:
       - task: go:fmt:check
         vars:
           MODULE: "{{.INSTALLER}}"
-    desc: Check the format of the installer without changing it
+      - task: go:fmt:check
+        vars:
+          MODULE: "{{.DISKS}}"
+    desc: Check the format of the Go code without changing it
   iso:build:
     cmds:
       - "{{.SCRIPTS}}/iso/build"
@@ -86,7 +95,10 @@ tasks:
       - task: go:lint
         vars:
           MODULE: "{{.INSTALLER}}"
-    desc: Lint the Go code of the installer
+      - task: go:lint
+        vars:
+          MODULE: "{{.DISKS}}"
+    desc: Lint the Go code of the installer and of the disks
   lock:
     cmds:
       - "{{.SCRIPTS}}/lock"
@@ -164,6 +176,7 @@ tasks:
       - task: test:unit
     desc: Run checks, lockfile checks and the unit tests
 vars:
+  DISKS: "{{.TASKFILE_DIR}}/modules/disks/program"
   INSTALLER: "{{.TASKFILE_DIR}}/installer/program"
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"

@@ -58,7 +58,8 @@ gets a new entry, which kills in its kernel log fail the memory benchmark, what
 the installer asks and does, that each cut of the signing of the boot leaves a
 signed set that starts, what a machine does with another key of its secrets, a
 damaged one or none, and that the key of the owner is made, encrypts the secrets
-for their readers and is recovered. No machine is built.
+for their readers and is recovered, and what monad-disks says of the disks of a
+server. No machine is built.
 
 The tests of the slices and of the installer are read as CI reads them: only
 the files that Git tracks. Run git add on a new file first.
@@ -156,6 +157,10 @@ main() {
   "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
     --print-build-logs "${flake}#installer" \
     || die 1 'the installer does not build, or its tests failed'
+
+  "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
+    --print-build-logs "${flake}#monad-disks" \
+    || die 1 'monad-disks does not build, or its tests failed'
 
   "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
     --print-build-logs "${flake}#test-seal" \

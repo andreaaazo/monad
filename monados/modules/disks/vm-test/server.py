@@ -33,6 +33,7 @@ QUIET = "status=none"
 TIMER = dt.timedelta(seconds=45)
 MAPPED = r"'dev-mapper-fast\x2d1.device'"
 WAIT = dt.timedelta(minutes=5)
+STATUS = "runuser --user nobody -- monad-disks status"
 RECOVERY = re.compile(r"Recovery passphrase[^:]*: ([a-z-]+)")
 
 
@@ -190,6 +191,17 @@ def whole(machine: QemuMachine, array: str) -> None:
     )
 
 
+def healthy(machine: QemuMachine) -> None:
+    machine.wait_until_succeeds(STATUS, timeout=WAIT)
+
+
+def unhealthy(machine: QemuMachine, *faults: str) -> None:
+    code, said = machine.execute(STATUS)
+    if code != 1 or not all(fault in said for fault in faults):
+        message = f"status exits {code}, not 1 with {faults}: {said}"
+        raise AssertionError(message)
+
+
 def md_leg(
     machine: QemuMachine, leg: tuple[str, str], other: str, path: str, at: int
 ) -> None:
@@ -251,6 +263,14 @@ def written(machine: QemuMachine, log: tuple[str, ...] = LOG) -> None:
             raise AssertionError(message)
 
 
+def pull(machine: QemuMachine, serial: str) -> None:
+    disk = f"/dev/disk/by-id/virtio-{serial}"
+    machine.succeed(
+        f"echo 1 > /sys/block/$(basename $(realpath {disk}))/device/../remove"
+    )
+    machine.wait_until_fails(f"test -e {disk}")
+
+
 def pull_under_writes(
     machine: QemuMachine, serial: str, log: tuple[str, ...] = LOG
 ) -> None:
@@ -260,14 +280,42 @@ def pull_under_writes(
         " touch /run/written) >/dev/null 2>&1 &"
     )
     machine.wait_until_succeeds(f"test $(wc -l < {log[0]}) -ge {WRITES // 4}")
-    disk = f"/dev/disk/by-id/virtio-{serial}"
-    machine.succeed(
-        f"echo 1 > /sys/block/$(basename $(realpath {disk}))/device/../remove"
-    )
-    machine.wait_until_fails(f"test -e {disk}")
+    pull(machine, serial)
     machine.wait_until_succeeds("test -e /run/written", timeout=WAIT)
     machine.succeed(f"mountpoint -q {FAST}")
     written(machine, log)
+
+
+def mend(machine: QemuMachine, *legs: str) -> None:
+    unhealthy(machine, *(f"virtio-{leg} had errors" for leg in legs))
+    machine.succeed(
+        f"btrfs scrub start -B {FAST} && btrfs device stats --reset {FAST}",
+        f"touch {FAST}/mended",
+        "sync",
+    )
+    healthy(machine)
+
+
+def come_back(machine: QemuMachine) -> None:
+    unhealthy(
+        machine,
+        "fast: not whole\n  /dev/disk/by-id/virtio-b: the disk is missing",
+        "md_system misses 1 of its 2 disks\n  /dev/disk/by-id/virtio-b: the",
+    )
+    machine.succeed("echo 1 > /sys/bus/pci/rescan")
+    machine.wait_until_succeeds(f"test -e {partition('b', 3)}")
+    unhealthy(
+        machine,
+        "virtio-b: fast-1 is open on a disk that went away",
+        "virtio-b: integrity-system-1 is open on a disk that went away",
+    )
+    machine.shutdown()
+    boot(machine)
+    machine.succeed(
+        "mdadm /dev/md/system --re-add /dev/mapper/integrity-system-1 || true"
+    )
+    mend(machine, "b: fast-1")
+    written(machine)
 
 
 def fast_set(machine: QemuMachine) -> str:
@@ -283,6 +331,7 @@ def singles(machine: QemuMachine) -> bool:
 
 
 def degrade(machine: QemuMachine) -> None:
+    pull(machine, "b")
     machine.succeed(
         f"umount {FAST}",
         "cryptsetup close fast-1",
@@ -297,6 +346,7 @@ def degrade(machine: QemuMachine) -> None:
     if not singles(machine):
         message = "a write to the reduced set made no single chunk"
         raise AssertionError(message)
+    unhealthy(machine, "its data has one copy of what a missing disk")
 
 
 def replace(machine: QemuMachine) -> None:
@@ -372,8 +422,10 @@ def replaced(
         md_leg(machine, leg, other, "/persist/r3", system)
     btrfs_leg(machine, "a", data_a)
     btrfs_leg(machine, "b", data_b)
+    mend(machine, "a: fast-0", "b: fast-1")
 
     pull_under_writes(machine, "b")
+    come_back(machine)
     degrade(machine)
     replace(machine)
     machine.shutdown()
@@ -384,6 +436,7 @@ def replaced(
     boot(renewed, typed=recovery)
     written(renewed)
     renewed.succeed(f"test -s {FAST}/degraded")
+    healthy(renewed)
     renewed.shutdown()
     moved.rename(renewed.state_dir / STICK)
 
@@ -395,6 +448,11 @@ def replaced(
         f"test $(wc -l < {LOG[0]}) -eq {WRITES}",
     )
     renewed.fail(f"mountpoint -q {FAST}")
+    unhealthy(
+        renewed,
+        f"not mounted at {FAST}\n  "
+        "/dev/disk/by-id/virtio-c: fast-1 is not open\nsystem",
+    )
 
 
 def join(machine: QemuMachine) -> None:
@@ -426,7 +484,13 @@ def joined(
         f"echo kept > {FAST}/joined",
         "sync",
     )
+    unhealthy(
+        machine,
+        "virtio-b: integrity-fast-1 is not open",
+        "virtio-b: integrity-system-1 is not open",
+    )
     join(machine)
+    healthy(machine)
     machine.shutdown()
 
     aside(machine, FIRST)
@@ -438,6 +502,13 @@ def joined(
     )
     machine.fail(f"mountpoint -q {FAST}")
     machine.fail("grep -q '^md_fast : active' /proc/mdstat")
+    unhealthy(
+        machine,
+        "md_fast does not run\n  "
+        "/dev/disk/by-id/virtio-a: integrity-fast-0 is not open\nsystem",
+        "md_system misses 1 of its 2 disks",
+        "virtio-a: integrity-system-0 is not open",
+    )
 
 
 def expect(machine: QemuMachine, array: str, roles: dict[int, str]) -> None:
@@ -469,6 +540,17 @@ def read_from_fast(machine: QemuMachine) -> None:
     if sectors_read(machine, names[1]) != partner:
         message = "a read of the fast data reached the partner"
         raise AssertionError(message)
+
+
+def delay_spare(machine: QemuMachine) -> None:
+    name = "integrity-system-3"
+    machine.succeed(
+        f"mdadm /dev/md/system --remove /dev/mapper/{name}",
+        f"integritysetup close {name}",
+    )
+    unhealthy(machine, f"virtio-d: {name} is not open")
+    machine.succeed(f"integritysetup open {partition('d', 2)} {name}")
+    healthy(machine)
 
 
 def promote(machine: QemuMachine) -> None:
@@ -522,6 +604,7 @@ def lose_fast(machine: QemuMachine) -> None:
     ):
         message = f"no spare took the place of the dead disk: {held}"
         raise AssertionError(message)
+    unhealthy(machine, "virtio-a: the disk is missing", " is in use")
     machine.shutdown()
 
     aside(machine, FIRST)
@@ -564,6 +647,7 @@ def partnered(
     expect(machine, "fast", MIRRORED)
     machine.succeed(f'test -z "$(wipefs {partition("d", 3)})"')
     read_from_fast(machine)
+    delay_spare(machine)
     legs = (
         ("integrity-fast-0", partition("a", 3)),
         ("integrity-fast-1", partition("b", 4)),
@@ -595,3 +679,4 @@ def partnered(
     )
     expect(renewed, "fast", {0: "in_sync", 4: "in_sync"})
     renewed.succeed(f"grep -qx kept {FAST}/promoted")
+    healthy(renewed)
