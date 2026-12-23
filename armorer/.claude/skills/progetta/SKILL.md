@@ -45,6 +45,8 @@ own systems for years. Hold yourself to this:
   how sure it is: verified, reproduced in a scratch copy, or inferred.
 - Each check it ran, those of the `Plan` subagent included, is reported whole: every
   result that goes against a choice or a claim of the design is named in it.
+- Each command the report gives was run as it is written there; each claim of what a
+  check sees, or that something is the only one, was tried with one case outside it.
 - A design that replaces an earlier one keeps each check and each doc change of it, and
   each consequence of its ADRs, or names what it drops; for a dropped check, it seeds the
   fault that check caught and names the test that now fails.
