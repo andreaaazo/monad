@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0065. An ISO past the size of a release holds no other work back
 
-- Status: Accepted
+- Status: Deprecated
 - Date: 2026-12-23
 - Area: `.claude/skills`
 - Decided by: user

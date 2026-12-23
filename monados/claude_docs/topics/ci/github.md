@@ -110,7 +110,7 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
   `monad-bench` for the results of the benchmarks, `monad-release` for the release,
   `monad-settings` for Settings. Their permissions are on the page of each App, in no
   file.
-- Each `alert`, ISO and Label write with the `GITHUB_TOKEN` instead
+- Each `alert` and Label write with the `GITHUB_TOKEN` instead
   (`claude_docs/topics/ci.md`, "Which job holds which key").
 - A permission added to an App waits for its owner to accept it on the installation
   (`modifying-a-github-app-registration.md` of `github/docs`); until then GitHub answers

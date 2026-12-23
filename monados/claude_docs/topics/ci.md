@@ -89,15 +89,14 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 | Job, workflow | Credential |
 | --- | --- |
-| Checks, Commits, Lockfiles, Test (CI); List the slices, VM (slices) (both); VM (hosts), each Measure (monadOS) | the `GITHUB_TOKEN`, read only |
-| Choose (monadOS Release) | the `GITHUB_TOKEN`, with `actions: read` for the runs of monadOS and their ISO |
+| Checks, Commits, Lockfiles, Test (CI); List the slices, VM (slices) (both); VM (hosts), ISO, each Measure (monadOS) | the `GITHUB_TOKEN`, read only |
+| Choose (monadOS Release) | the `GITHUB_TOKEN`, with `actions: read` for the runs of CI and monadOS |
 | each `alert` | the `GITHUB_TOKEN`, with `actions: read` for the failed jobs and `issues: write` |
 | Label the merged pull request (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write`, to add a label |
-| ISO (monadOS) | `id-token: write` and `attestations: write`, to sign the attestation of the ISO |
 | Propose the result (monadOS Benchmarks) | the token of `monad-bench`: contents and pull requests |
 | Renovate | the token of `monad-deps`, workflows write among its permissions |
 | Compare (Settings) | the token of `monad-settings`, which only reads |
-| Publish (monadOS Release) | the token of `monad-release`: contents write, attestations read |
+| Publish (monadOS Release) | the token of `monad-release`: contents write |
 | Take the token (monadOS Release Token) | the same, which the action revokes when the job ends |
 
 - Every workflow asks only to read at its top; a job asks what it writes.
@@ -107,17 +106,16 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Rejected: the `GITHUB_TOKEN` for the pull requests of the results, on which CI would
   wait for an approval; `monad-deps` for the results too, whose key can also change the
   workflows.
-- Three exceptions write with the `GITHUB_TOKEN`: each `alert`
-  (`claude_docs/topics/ci/alerts.md`); ISO, which signs with the identity of the workflow
-  (`claude_docs/topics/release.md`); and Label, below.
+- Two exceptions write with the `GITHUB_TOKEN`: each `alert`
+  (`claude_docs/topics/ci/alerts.md`) and Label, below.
 - Label only adds a label and runs only after a merge into `main`, and so needs no key to
   keep (the user decided, ADR 0021).
 - Any code in a job can read its key: a runner of GitHub has passwordless `sudo`
   (`github-hosted-runners.md` and `secure-use.md` of `github/docs`). So each job that
   writes or holds a key passes `modules: false`.
-- Beside its key run only mise, the `task`, `gh` and `jq` of the root, and, for Publish
-  and ISO, Nix. Renovate, Propose and Take the token run no setup: the code of others
-  beside their keys is the job itself.
+- Beside its key run only mise, the `task`, `gh` and `jq` of the root, and, for Publish,
+  Nix. Renovate, Propose and Take the token run no setup: the code of others beside their
+  keys is the job itself.
 - Publish runs the setup action of the commit it publishes, so a change to the setup
   reaches Publish only with the first release of a commit that holds it.
 
@@ -168,7 +166,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   which its usage text lists.
 - A job writes or holds a key when it has an environment, a permission `write`, or a
   secret named in the job or in the `env` of its workflow.
-- Each job of monadOS keeps the same rules; the jobs of the slices are compared whole.
+- Each job of monadOS keeps the same rules; ISO and the jobs of the slices are compared
+  whole.
 - The rule of `modules: false` skips each `alert`, held to the same by its own rule: an
   alert must not fail where the red it reports failed.
 - In the setup, each step that runs `task` and each save of the cache must be guarded by

@@ -95,11 +95,11 @@ scripts/ci/alert with the tools of the root only, an input that the setup action
 honours, and with the permissions to read actions and contents and to write issues
 alone; the job slices of monados.yml, one for each test that task test:slice -- --list
 prints in the job list, with none left out; the same two jobs in ci.yml, with the steps
-of those of monados.yml, run only for a test that the pull request changes; the
-attestation of the .iso that the job ISO
-of monados.yml keeps; a release that starts only on its schedule or by hand, and the
-workflow that takes its token, and does no more, after a merge that changes
-monados-release.yml, with the very step and environment of the release; the test of the
+of those of monados.yml, run only for a test that the pull request changes; the job iso
+of monados.yml, which installs a host from the ISO and does no more; a release that
+starts only on its schedule or by hand, and the workflow that takes its token, and does
+no more, after a merge that changes monados-release.yml, with the very step and
+environment of the release; the test of the
 entry of a benchmark in each step of the job that proposes it, and not in the job; and
 no cache and no tools of a module in a job of monados.yml or of a workflow it calls,
 whose green moves stable, nor in one that writes or holds a key: an environment, a

@@ -50,9 +50,10 @@ its facts.
 
 ## What ships, and where
 
-- A release is an immutable GitHub release of the ISO tested by monadOS, tagged by the
-  app `monad-release`, which then moves the branch `stable` to its commit
-  (`scripts/release/publish`). A machine updates with `nh os switch` from
+- A release is an immutable GitHub release, with no file, of a commit tested by monadOS,
+  tagged by the app `monad-release`, which then moves the branch `stable` to that commit
+  (`scripts/release/publish`). A person builds the ISO from `stable`
+  (`installer/README.md`). A machine updates with `nh os switch` from
   `github:andreaaazo/monad/stable?dir=monados` (`modules/nix/updates.nix`). It rolls back
   by booting one of the last three versions that the menu of GRUB keeps
   (`modules/boot/loader.nix`, `modules/nix/cleanup.nix`). Details:
@@ -73,11 +74,11 @@ its facts.
   and the tests in virtual machines of the slices it changes; `Gate` is green when all of
   them are.
 - After each merge, monadOS (`../.github/workflows/monados.yml`) runs `test:slice`,
-  `test:host`, `test:iso` and the five benchmarks, and keeps the ISO it tested; a merge
-  that changes only the results of the benchmarks starts no run.
+  `test:host`, `test:iso` and the five benchmarks; a merge that changes only the results
+  of the benchmarks starts no run.
 - On Sunday at 20:17 and Monday at 08:17, time of Europe/Zurich, or by hand, monadOS
   Release (`../.github/workflows/monados-release.yml`) publishes the last commit green in
-  both, with that ISO. A merge that changes that workflow starts monadOS Release Token,
+  both. A merge that changes that workflow starts monadOS Release Token,
   which takes the token of the release and publishes nothing. After each merge, Labels
   (`../.github/workflows/labels.yml`) adds to the pull request the label of its type, by
   which the notes of the release group it.

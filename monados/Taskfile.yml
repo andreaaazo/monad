@@ -111,14 +111,10 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/outdated"
     desc: List the flake inputs and the pinned tools that have a newer release
-  release:build:
-    cmds:
-      - "{{.SCRIPTS}}/release/build {{.CLI_ARGS}}"
-    desc: Build the files of a release in a folder. CI runs it
   release:publish:
     cmds:
-      - "{{.SCRIPTS}}/release/publish {{.CLI_ARGS}}"
-    desc: Publish what release:build wrote and move stable to it. CI runs it
+      - "{{.SCRIPTS}}/release/publish"
+    desc: Publish this commit as a release and move stable to it. CI runs it
   run:
     cmds:
       - "{{.SCRIPTS}}/run {{.CLI_ARGS}}"

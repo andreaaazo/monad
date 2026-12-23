@@ -44,7 +44,7 @@ How a red workflow reaches the owner. A part of `claude_docs/topics/ci.md`.
 ## The token
 
 - The job writes with the `GITHUB_TOKEN`, `actions: read` and `issues: write`, compared by
-  `tools/maps`, one of three exceptions to one App for each job that writes
+  `tools/maps`, one of two exceptions to one App for each job that writes
   (`claude_docs/topics/ci.md`): an environment that only `main` may use is out of reach of
   a pull request.
 - On a pull request GitHub runs the workflow of its merge commit

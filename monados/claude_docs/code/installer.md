@@ -41,8 +41,8 @@ steps (`installer/README.md`). It erases disks: a critical part
   large.
 - `task iso:build` reads the flake through
   `git+file://`, because the ISO holds the whole repo: an untracked file is left out.
-- A file of a GitHub release must be under 2 GiB, hence `xz` with a dictionary of the
-  whole block and the x86 filter, and only some firmware.
+- `xz` with a dictionary of the whole block and the x86 filter, and only some firmware,
+  were for a 2 GiB release (ADR 0066); a faster one is not measured.
 - `reference.nix` is a workstation with most of what a host can have: a real one differs
   little.
 - `zram-generator` is listed for the host without a swap file.

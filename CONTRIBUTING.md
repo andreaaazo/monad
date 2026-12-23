@@ -150,9 +150,9 @@ A change reaches the machines through three workflows:
 2. **monadOS**: after a merge, about 45 minutes. In virtual machines it tests the slices,
    the hosts and an installation from the ISO, and runs the benchmarks. Nothing is
    published unless `monadOS Gate` is green.
-3. **monadOS Release**: a few minutes, no test. It publishes the ISO of the last commit
-   of `main` green in CI and monadOS, and moves `stable` there. It runs again on Monday,
-   for a skipped Sunday or a commit green since.
+3. **monadOS Release**: a few minutes, no test. It publishes the last commit of `main`
+   green in CI and monadOS, with no file, and moves `stable` there. It runs again on
+   Monday, for a skipped Sunday or a commit green since.
 
 GitHub refuses any push to `stable` but that of monadOS Release, the owner's too.
 
@@ -233,7 +233,7 @@ flowchart TD
     subgraph monados_release ["monadOS Release: Sunday 20:17, Monday 08:17, by hand"]
         monados_release_alert["Alert"]
         monados_release_choose["Choose the last green commit"]
-        monados_release_publish["Publish the ISO and move stable<br/>task release:publish"]
+        monados_release_publish["Publish the release and move stable<br/>task release:publish"]
     end
     monados_release_choose --> monados_release_alert
     monados_release_publish --> monados_release_alert
@@ -244,7 +244,7 @@ flowchart TD
         monados_benchmark["Benchmark"]
         monados_gate["monadOS Gate"]
         monados_hosts["VM (hosts)<br/>task test:host"]
-        monados_iso["ISO<br/>task test:iso<br/>task release:build"]
+        monados_iso["ISO<br/>task test:iso"]
         monados_list["List the slices<br/>task test:slice"]
         monados_slices["VM (slices)<br/>task test:slice"]
     end
@@ -278,7 +278,7 @@ flowchart TD
     you(["You"]) --> pr["Pull request"]
     renovate_renovate -->|"new versions"| pr
     ci_gate -->|"all passed"| main[("main")]
-    monados_release_publish --> iso[("Release of the ISO")]
+    monados_release_publish --> release[("Release")]
     monados_release_publish -->|"moves it forward"| stable[("stable")]
     stable --> machines["Your machines<br/>nh os switch --ask"]
     monados_gate -->|"the last green commit"| monados_release_choose
@@ -330,7 +330,7 @@ but the gates and the alerts needs a row here, or `task check` fails.
 | Benchmark (network) / Measure, in the monadOS workflow | `task bench:network` in `monados/` | the message names the setting of `monados/modules/network/` that lost its effect |
 | Benchmark (…) / Propose the result, in the monadOS workflow | its log | only the benchmark page lacks the result; monadOS should stay green (not verified). "Still open": press "Update branch", or wait for the next result |
 | Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in CI and monadOS: re-run or fix the red one, then start monadOS Release by hand |
-| Publish the ISO and move stable, in the monadOS Release workflow | its log | token refused: accept the permission waiting where `monad-release` is installed. Once fixed, start monadOS Release by hand |
+| Publish the release and move stable, in the monadOS Release workflow | its log | token refused: accept the permission waiting where `monad-release` is installed. Once fixed, start monadOS Release by hand |
 | Take the token of monad-release, in the monadOS Release Token workflow | its log | permission not granted: accept it where `monad-release` is installed, after adding it to the App if none waits. Refused key: renew it in its environment |
 | Compare, in the Settings workflow | `task settings:check`, as the owner | "GitHub did not return": give the App read access to it, never write; if only write shows it, make `--read-only` of `scripts/settings` skip it |
 | Renovate, in the Renovate workflow | its log | token of `monad-deps` refused: its key or its installation changed; renew them. While red, its issue gets a comment at each run |
