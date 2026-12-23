@@ -26,8 +26,9 @@ How a red workflow reaches the owner. A part of `claude_docs/topics/ci.md`.
 - The job runs `../scripts/ci/alert`: one issue with the label `red` for each workflow and
   branch or pull request, titled `<workflow> is red on <place>`, opened at the first red
   and commented at each one after, while it is open.
-- The issue links to "When a Check Fails" of `../CONTRIBUTING.md`, which has a row for
-  each job.
+- The issue and each comment name the jobs that failed, also the gate and a Propose the
+  result that turned nothing red, or say that GitHub listed none (ADR 0058).
+- The issue links to "When a Check Fails" of `../CONTRIBUTING.md`, a row for each job.
 - The pull request of the fix closes it, with `Closes #<number>` in its body (the user
   decided), since GitHub closes a linked issue at the merge into the default branch
   (`linking-a-pull-request-to-an-issue.md` of `github/docs`).
@@ -42,9 +43,10 @@ How a red workflow reaches the owner. A part of `claude_docs/topics/ci.md`.
 
 ## The token
 
-- The job writes with the `GITHUB_TOKEN` and `issues: write`, one of the three exceptions
-  to one App for each job that writes (`claude_docs/topics/ci.md`): an environment that
-  only `main` may use is out of reach of a pull request.
+- The job writes with the `GITHUB_TOKEN`, `actions: read` and `issues: write`, compared by
+  `tools/maps`, one of three exceptions to one App for each job that writes
+  (`claude_docs/topics/ci.md`): an environment that only `main` may use is out of reach of
+  a pull request.
 - On a pull request GitHub runs the workflow of its merge commit
   (`events-that-trigger-workflows.md` of `github/docs`), so in CI the job `alert`, as the
   pull request defines it, runs with that token.
@@ -72,8 +74,6 @@ How a red workflow reaches the owner. A part of `claude_docs/topics/ci.md`.
   (`claude_docs/topics/ci.md`, "Labels").
 - The gate of each workflow needs every job of it but `alert`, which needs the gate; a
   workflow without a gate has its `alert` need every other job. `tools/maps` checks both.
-- While Renovate stays red, its issue gets a comment at each run
-  (`claude_docs/topics/ci/renovate.md`).
 
 ## Open points
 

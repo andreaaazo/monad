@@ -37,7 +37,7 @@ tool that mise pins here (`mise.toml`, `mise.lock`). The release scripts are in
 | `update -- [input…]` | moves every input of `flake.lock`, or those named |
 | `outdated` | lists what has a newer release |
 | `verify` | `check`, `lock:check` and `test:unit` |
-| `test:unit`, `test:slice`, `test:host`, `test:iso` | the unit tests, and the tests in virtual machines (`claude_docs/code/tests.md`); `test` runs the four |
+| `test:unit`, `test:slice -- [<test>]`, `test:host`, `test:iso` | the unit tests, those in virtual machines (`claude_docs/code/tests.md`); `test` runs the four |
 | `secrets:owner`, `secrets:sync`, `secrets:check` | the key of the owner, and who reads each secret (`claude_docs/code/modules/secrets.md`) |
 | `run -- <host>` | installs a host in a virtual machine and starts it (`claude_docs/code/core.md`) |
 | `iso:build` | builds the ISO and prints its path (`claude_docs/code/installer.md`) |

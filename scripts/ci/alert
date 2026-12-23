@@ -54,14 +54,17 @@ Usage: ${PROGRAM_NAME} [-h | --help]
 
 Tell the owner that a workflow is red, through an issue with the label
 ${LABEL}: one issue for each workflow and branch or pull request, opened at the
-first red and commented at each one after, while it is open. The issue links to
+first red and commented at each one after, while it is open. Both name the jobs
+of the run that failed, or say that GitHub did not list them: a job whose failure
+turns nothing red, such as Propose the result, is named too. The issue links to
 the table of failures of CONTRIBUTING.md. Close it once the workflow is green
 again.
 
 It reads the run from the variables that GitHub Actions sets (GITHUB_WORKFLOW,
 GITHUB_REF, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_SERVER_URL), and needs
-GH_TOKEN, with the permission to write issues. It uses the gh pinned in the
-root mise configuration, and never the login that gh saved on the machine.
+GH_TOKEN, with the permissions to read actions and to write issues. It uses the
+gh pinned in the root mise configuration, and never the login that gh saved on
+the machine.
 
 Options:
   -h, --help  Show this help and exit.
@@ -152,6 +155,19 @@ main() {
   local -r run=${server}/${repository}/actions/runs/${run_id}
   local -r failures=${server}/${repository}/blob/main/CONTRIBUTING.md#when-a-check-fails
 
+  local failed_jobs
+  failed_jobs=$("${gh_bin}" api --method GET --paginate \
+    "repos/${repository}/actions/runs/${run_id}/jobs?per_page=100" \
+    --jq '.jobs[] | select(.conclusion | IN(null, "success", "skipped", "neutral") | not) | .name') \
+    || failed_jobs=''
+  if [[ -n ${failed_jobs} ]]; then
+    failed_jobs="Failed jobs: ${failed_jobs//$'\n'/, }."
+  else
+    failed_jobs='GitHub did not list its failed jobs.'
+    printf '%s: warning: GitHub did not list the failed jobs of: %s\n' "${PROGRAM_NAME}" "${run}" >&2
+  fi
+  readonly failed_jobs
+
   local issues
   issues=$("${gh_bin}" issue list --repo "${repository}" --label "${LABEL}" \
     --state open --limit 100 --json number,title --jq '.[] | "\(.number)\t\(.title)"') \
@@ -169,12 +185,12 @@ main() {
 
   if [[ -n ${number} ]]; then
     "${gh_bin}" issue comment "${number}" --repo "${repository}" \
-      --body "Red again: ${run}" \
+      --body "Red again: ${run}. ${failed_jobs}" \
       || die "${EX_UNAVAILABLE}" "GitHub refused the comment on issue ${number} of: ${repository}"
   else
     "${gh_bin}" issue create --repo "${repository}" --title "${title}" \
       --label "${LABEL}" \
-      --body "${workflow} failed on ${place}: ${run}. What to do for each job: ${failures}. Close this issue once it is green again; until then, each red adds a comment." \
+      --body "${workflow} failed on ${place}: ${run}. ${failed_jobs} What to do for each job: ${failures}. Close this issue once it is green again; until then, each red adds a comment." \
       || die "${EX_UNAVAILABLE}" "GitHub refused the issue, or the label ${LABEL} does not exist in: ${repository}"
   fi
 }

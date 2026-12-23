@@ -49,11 +49,16 @@ Three speeds, so each new test has its place (the user decided):
 - One job for each kind of test, all at once, so the name of the red one says what is
   broken (the user decided): VM (slices) runs `test:slice`, VM (hosts) `test:host`, ISO
   `test:iso` then `release:build`.
-- VM (slices) has 60 minutes, so the `globalTimeout` of its tests fits it whole, and
-  `test:slice` prints the time of each (the user decided, ADR 0044).
+- VM (slices) is one job for each test, as `VM (slices) (boot)`, from the list the flake
+  gives (the user decided, ADR 0056): a new test changes no workflow, and "Re-run failed
+  jobs" repeats the red one alone.
+- Each has 60 minutes, over the longest `globalTimeout`, the 40 of `boot`; nothing checks
+  it.
+- No job of monadOS reads the cache or installs the tools of a module, since its green
+  moves `stable` (the user decided, ADR 0057).
 - Benchmark runs the five benchmarks through
   `../.github/workflows/monados-benchmarks.yml`, which measures each and proposes its
-  result. Rejected: a matrix for the long tests, full of conditions.
+  result. Rejected: one matrix for all the long tests, full of conditions.
 - `monadOS Gate` is green only when all the others are (the user decided): one name says
   that a commit can be published (`claude_docs/topics/ci.md`, "The gates"). It stops no
   merge.
@@ -84,8 +89,6 @@ Three speeds, so each new test has its place (the user decided):
   it uploads.
 - Rejected: a reusable workflow for SLSA Build Level 3, a level one consumer does not
   use; a key of ours to sign the ISO, a secret to keep, to renew and to lose.
-- The job ISO, as every job of monadOS Release, reads no cache and installs only the tools
-  of the root, then Nix (`claude_docs/topics/ci.md`, "Which job holds which key").
 
 ## monadOS Release
 
@@ -205,10 +208,8 @@ Three speeds, so each new test has its place (the user decided):
 
 ## Open points
 
-- The timeouts of the VM tests are copied in each test: nothing checks that those of
-  `test:slice` sum within 55 of the 60 minutes of VM (slices) (ADR 0044). They sum to 105,
-  40 of `boot`; a green run took 17 before the server's 40. The job is split after
-  increment B (the user decided, 2026-12-22).
+- Not yet seen on GitHub: the split of VM (slices), and its jobs beside the others of a
+  merge, 20 at once, the limit of the Free plan (ADR 0056).
 - Not yet tried: the check of a release already published by `release:publish`
   (`gh release verify-asset`), which runs only when a release stopped before `stable`
   moved.

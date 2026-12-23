@@ -36,6 +36,8 @@ readonly PROGRAM_NAME=${0##*/}
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
+list_only=false
+slice=''
 work_dir=''
 
 on_error() {
@@ -52,16 +54,19 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help]
+Usage: ${PROGRAM_NAME} [-h | --help] [--list | TEST]
 
 Run the tests of single slices that need a whole machine, in virtual machines
 without a window: what survives a reboot, and what reaches the hardware. They
-need KVM.
+need KVM. With TEST, build and run that one alone.
 
 Options:
+  --list      Run nothing: print the name of every test, as the line
+              slices=["a","b"] that a step of GitHub Actions takes as output.
   -h, --help  Show this help and exit.
 
-Exit status is 1 when a test fails: the log of its machines is then printed.
+Exit status is 1 when a test fails: the log of its machines is then printed. It
+is 64 when no test is called TEST.
 EOF
 }
 
@@ -98,19 +103,31 @@ parse_arguments() {
         exit 0
         ;;
 
+      --list)
+        list_only=true
+        shift
+        ;;
+
       -*)
         usage_error "unknown option: ${1}"
         ;;
 
       *)
-        usage_error "unexpected argument: ${1}"
+        [[ -z ${slice} ]] || usage_error "unexpected argument: ${1}"
+        [[ -n ${1} ]] || usage_error 'the name of the test is empty'
+        slice=${1}
+        shift
         ;;
     esac
   done
+
+  [[ ${list_only} != true || -z ${slice} ]] \
+    || usage_error "--list takes no test: ${slice}"
 }
 
 main() {
   parse_arguments "$@"
+  readonly list_only slice
 
   local source_path script_dir module_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
@@ -121,7 +138,7 @@ main() {
   [[ -f ${module_dir}/flake.lock && -r ${module_dir}/flake.lock ]] \
     || die "${EX_CONFIG}" "readable lock file not found: ${module_dir}/flake.lock"
 
-  [[ -r /dev/kvm && -w /dev/kvm ]] \
+  [[ ${list_only} == true || (-r /dev/kvm && -w /dev/kvm) ]] \
     || die "${EX_UNAVAILABLE}" '/dev/kvm is not readable and writable: KVM is off, or this user may not use it'
 
   local bootstrap_nix_bin
@@ -137,28 +154,43 @@ main() {
 
   local -r nix_bin=${pinned_nix}/bin/nix
 
-  local tests
-  tests=$(
-    "${nix_bin}" "${NIX_FLAGS[@]}" build \
-      --no-link \
-      --no-update-lock-file \
-      --print-out-paths \
-      "path:${module_dir}#test-slice"
-  )
-  readonly tests
+  local -r suite="path:${module_dir}#test-slice"
 
-  local names
-  names=$(ls -- "${tests}")
+  if [[ ${list_only} == true ]]; then
+    local list
+    list=$("${nix_bin}" "${NIX_FLAGS[@]}" eval --json --no-update-lock-file \
+      "${suite}.entries" --apply builtins.attrNames)
+    printf 'slices=%s\n' "${list}"
+    return
+  fi
+
+  if [[ -n ${slice} ]]; then
+    local known
+    known=$("${nix_bin}" "${NIX_FLAGS[@]}" eval --raw --no-update-lock-file \
+      "${suite}.entries" --apply 'tests: builtins.concatStringsSep "\n" (builtins.attrNames tests)')
+    [[ $'\n'${known}$'\n' == *$'\n'"${slice}"$'\n'* ]] \
+      || usage_error "no test is called ${slice}; there are: ${known//$'\n'/, }"
+  fi
+
+  local built
+  built=$("${nix_bin}" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
+    --print-out-paths "${suite}${slice:+.entries.${slice}}")
+  readonly built
+
+  local names=${slice}
+  [[ -n ${names} ]] || names=$(ls -- "${built}")
   readonly names
 
   work_dir=$(mktemp --directory)
   readonly work_dir
 
-  local name started failed=0
+  local name driver started failed=0
   while IFS= read -r name; do
+    driver=${built}
+    [[ -n ${slice} ]] || driver=${built}/${name}
     mkdir -- "${work_dir}/${name}"
     started=${SECONDS}
-    if XDG_RUNTIME_DIR=${work_dir}/${name} "${tests}/${name}/bin/nixos-test-driver" \
+    if XDG_RUNTIME_DIR=${work_dir}/${name} "${driver}/bin/nixos-test-driver" \
       --no-interactive \
       --output_directory "${work_dir}/${name}" \
       </dev/null >"${work_dir}/${name}.log" 2>&1; then

@@ -78,10 +78,9 @@ of the flake, and hold no logic.
 - `benchmarks.nix` builds the driver of each NixOS test of `modules/<slice>/benchmark/`,
   with `nixosModules.slices` as the argument `slices` and `benchmarks/` as a Python
   package of the driver (`claude_docs/code/benchmarks.md`). Each benchmark is one line.
-- `vm-tests.nix`: `test-slice` is a folder with the driver of each slice that has a
-  `vm-test/`, one line each, today disks, persistence, power and secrets; `test-host` a folder with one
-  for every host of `nixosConfigurations`, so a new host is tested without a change
-  (`claude_docs/code/tests.md`).
+- `vm-tests.nix`: `test-slice` is a folder with the drivers of the tests of the slices, one
+  line each; `test-host` a folder with one for every host of `nixosConfigurations`, so a
+  new host is tested without a change (`claude_docs/code/tests.md`).
 - `tests.nix` sets `lib.tests` from `tests/`, with `nixosModules.default` and the
   packages of the flake, which `benchmarks/tests.nix` compares with the files of each
   benchmark. They are under `lib` because `nix flake check` knows that output, and warns

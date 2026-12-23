@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0044. VM (slices) has sixty minutes, so the timeouts of its tests fit it
 
-- Status: Accepted
+- Status: Superseded by 0056
 - Date: 2026-12-21
 - Area: `ci`
 - Decided by: user

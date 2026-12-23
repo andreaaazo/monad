@@ -245,8 +245,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - Not measured: an HDD as the system disk, the wear of the SSD, the battery saved.
 - The programs that use `@models` and `@vms` (`OLLAMA_MODELS`, `HF_HOME`, the pool of
   libvirt) are pointed there by the slice that installs them.
-- The server's VM tests never ran whole: first in CI. Their stick is no USB: a unit test
-  holds `usb_storage` and `uas`.
+- `disks-server` is red by chance: `btrfs replace` ends in ENOSPC (CI). No stick is USB: a
+  unit test holds `usb_storage` and `uas`.
 - For increment C:
   - Only the initrd opens integrity: a member that comes later, as an HDD behind NVMe
     disks, stays out without a word. A spare then rebuilds nothing; a partner leaves the
