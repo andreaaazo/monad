@@ -86,8 +86,7 @@ One layout for all, decided by the user.
 ## How the slices use each other
 
 - Only through the options of another slice, never its files (principle 1). Removing
-  one of these five changes the slices that use it (by `grep` of `monad.<slice>` in
-  their code):
+  one changes the slices that use it (by `grep`):
 
   | Slice | Used by |
   | --- | --- |
@@ -97,8 +96,13 @@ One layout for all, decided by the user.
   | `keyboard` | `home` |
   | `nix` | `disks` |
 
-- A slice that uses another asserts that it is on, in the file that needs it, with a
-  message that names the option to turn on.
+- A slice asserts only what it breaks without, or does nothing without, as `home` for
+  `users`; the message names the option to turn on (the user decided, ADR 0068).
+- The rest, but a path, it uses while the other slice is on; the description of its option
+  says what is lost, as `audio` and `nix` for `users`.
+- Every machine uses persistence (the user decided): a slice that empties `/`, or breaks
+  when a reboot loses its files, asserts `monad.persistence.enable`. One that only hands it
+  folders, as `network`, does not.
 - The slice that uses a path owns it, as a read-only option, and the disk layout only
   mounts there: `monad.persistence.root` (`/persist`) and `monad.nix.repository`
   (`/persist/monad`).

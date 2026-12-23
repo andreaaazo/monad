@@ -143,6 +143,8 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
   top of the report. Choose one for each choice.
 - For each check the design removes, list each fact it proved, and for each the code that
   proves it now, read for what it lets through.
+- A rule the design writes is read, word by word, on each case it decides: a verdict its
+  words do not give changes the rule or the verdict.
 - Then argue against it: write the strongest case for the runner-up, and what would
   prove your choice wrong. Keep the choice only if it holds, and say why.
 - Write a pre-mortem: it is six months later, and this design stopped a deployment or had

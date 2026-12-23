@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
-  evaluate,
   lib,
   machine,
+  withoutThePerson,
   workstation,
   ...
 }:
@@ -36,8 +36,37 @@ in
     expected = false;
   };
 
-  testNeedsTheUsers = {
-    expr = evaluate { settings.monad.users.enable = lib.mkForce false; };
-    expectedError.msg = "monad.audio keeps the volumes in the home";
+  testKeepsTheVolumesOfThePerson = {
+    expr =
+      (machine { settings.monad.home.enable = lib.mkForce false; })
+      .config.monad.persistence.users;
+    expected.alice.directories = [ ".local/state/wireplumber" ];
+  };
+
+  testPlaysWithoutThePerson = {
+    expr =
+      let
+        inherit
+          (machine {
+            host = workstation { audio = "fast"; };
+            settings = lib.recursiveUpdate withoutThePerson {
+              monad.desktop.enable = lib.mkForce false;
+            };
+          })
+          config
+          ;
+      in
+      {
+        keepsTheCardAwake = config.services.pipewire.wireplumber.extraConfig ? standby;
+        priority = config.security.rtkit.enable;
+        starts = config.systemd.user.services.pipewire.wantedBy;
+        system = config.system.build.toplevel.type;
+      };
+    expected = {
+      keepsTheCardAwake = true;
+      priority = true;
+      starts = [ "default.target" ];
+      system = "derivation";
+    };
   };
 }

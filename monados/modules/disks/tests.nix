@@ -233,6 +233,18 @@ in
     expectedError.msg = "monad.disks empties / at every boot";
   };
 
+  testNeedsPersistenceOnAServer = {
+    expr = evaluate {
+      host = example // {
+        role.server = { };
+      };
+      settings = lib.recursiveUpdate (serverSettings { }) {
+        monad.persistence.enable = false;
+      };
+    };
+    expectedError.msg = "monad.disks empties / at every boot";
+  };
+
   testEmptiesTheRootAfterAResumeAndBeforeTheMount = {
     expr = {
       resume = lib.elem "local-fs-pre.target" reset-root.after;

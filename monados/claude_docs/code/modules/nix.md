@@ -15,7 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `options.nix` | the schema: the switch, and the read-only place of the repo |
 | `cleanup.nix` | what is deleted, when, and what stays; the assertion that GRUB is the boot loader |
 | `flakes.nix` | the flake commands, nh, who may use Nix, and no channels |
-| `repository.nix` | the owner of the repo, and the assertion that the users slice is on |
+| `repository.nix` | the owner of the repo, while the users slice is on |
 | `updates.nix` | where nh takes a new version of the system from |
 | `tests.nix` | the unit tests |
 
@@ -55,8 +55,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A subvolume of its own because `@persist` is `noexec`, and the scripts of the repo run
   from it; a unit test holds `noexec` off.
 - It belongs to the person, with mode `0700`: `systemd-tmpfiles` sets both at every boot,
-  because disko creates the subvolume as `root`. The installer gives the files inside to
-  the person (`claude_docs/code/installer.md`).
+  because disko creates the subvolume as `root`, whose it stays without the users slice:
+  the cleanup and the updates do not read it. The installer gives the files inside to the
+  person (`claude_docs/code/installer.md`).
 - `programs.nh.flake` is the branch `stable` on GitHub, and not that folder (the user
   decided). The other version must be named: `nh os test /persist/monad/monados` tries
   it until the next reboot.
@@ -93,3 +94,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - Not tested: an installed machine, with the real menu of GRUB.
+- The installer still needs the person: without the users slice its plan stops, before the
+  erase, on a missing attribute (`installation/nix/plan.nix`). For the first role without one
+  (ADR 0039).

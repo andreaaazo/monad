@@ -10,13 +10,6 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = users.enable;
-        message = "monad.audio keeps the volumes in the home of the person who uses the machine: enable monad.users.";
-      }
-    ];
-
     monad.persistence.users = lib.mkIf users.enable {
       ${users.name}.directories = [ ".local/state/wireplumber" ];
     };
