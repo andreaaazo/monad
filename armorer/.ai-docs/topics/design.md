@@ -17,27 +17,24 @@ next. Add signed sections from `.ai-docs/templates/design.md` as the user decide
 
 The scope the owner confirmed on 2026-12-19, for the brief signed the same day:
 
-- Monad is the shared identity. Armorer is the name of the system across
-  Monad's visual products, including the brand, documentation, website and
-  software (the user decided).
-- Define the shared foundations across Monad before applying them to any
-  product (the user decided). The current colour research and strategy are
-  independent of any platform, toolkit or product workflow.
-- The monados shell is a future application of Armorer. Exclude it from
-  the current research question, reference selection, requirements, examples
-  and evaluation criteria (the user decided). The benchmark in `README.md`
-  is also a possible later application.
+- Monad is the shared identity. Armorer is the name of the system across Monad's visual
+  products, including the brand, documentation, website and software (the user decided).
+- Define the shared foundations across Monad before applying them to any product (the user
+  decided). The current colour research and strategy are independent of any platform,
+  toolkit or product workflow.
+- The monados shell is a future application of Armorer. Exclude it from the current
+  research question, reference selection, requirements, examples and evaluation criteria
+  (the user decided). The benchmark in `README.md` is also a possible later application.
 - Retain the Monad mark, Controlled Performance, the five original colours in
   `.ai-docs/topics/colour.md`, and four families, all under an open licence: Barlow,
-  Inter, Literata and JetBrains Mono (the user decided, ADRs 0028 and 0029). Their
-  roles are in "Principles of the product"; scale, weights and spacing are proposed in
+  Inter, Literata and JetBrains Mono (the user decided, ADRs 0028 and 0029). Their roles
+  are in "Principles of the product"; scale, weights and spacing are proposed in
   "Direction" and wait for the foundations of the type.
-- The owner alone approves the work and set no fixed deadline. Keep external
-  reference images and origins in `~/.local/share/armorer/references/` (the
-  user decided).
-- Use desk research only for the current colour strategy (the user decided).
-  Defer interviews and other participant studies unless the owner requests
-  them later. Label assumptions about users separately from observed evidence.
+- The owner alone approves the work and set no fixed deadline. Keep external reference
+  images and origins in `~/.local/share/armorer/references/` (the user decided).
+- Use desk research only for the current colour strategy (the user decided). Defer
+  interviews and other participant studies unless the owner requests them later. Label
+  assumptions about users separately from observed evidence.
 - The owner deferred product trials and implementation choices.
 
 ## What is supported
@@ -111,11 +108,12 @@ Of the type (ADR 0030):
 
 ## Accessibility target
 
-WCAG 3 Editor's Draft of 9 December 2026; contrast by APCA, `apca-w3` 0.1.9; ARC Gold,
-Public Beta Draft of 12 March 2023, with the two colour exchange rules; focus
-indicators and graphical objects at Lc 45 against each adjacent colour (the user
-decided, ADR 0006). The user stated on 2026-12-19 that the licence of `apca-w3` covers
-the uses beyond the web, and keeps APCA in any case.
+WCAG 3 Editor's Draft of 9 December 2026; contrast by APCA, version 0.1.9 of its base
+formula; ARC Gold, Public Beta Draft of 12 March 2023, with the two colour exchange
+rules; focus indicators and graphical objects at Lc 45 against each adjacent colour (the
+user decided, ADR 0006). The formula is Armorer's own Go, written from its published
+document and no port of `apca-w3`, which nobody opens; the contrast a text needs comes
+from ARC's table by font size (the user decided, ADR 0034).
 
 Text (the user decided, ADR 0031), at the size at which a person meets it: 18 px for all
 that is read; 16 px at weight 500 or more for the short text of controls in Product; 12 pt
@@ -239,10 +237,9 @@ folder named as the report.
 
 ## Existing material
 
-The Figma file *Personal Brand → Main* defines the brand. Every session reads it
-first through the Figma MCP, and stops when the MCP or the file is not available.
-Its link and its artwork stay out of the repository, which is public (the user decided,
-ADR 0004).
+The Figma file *Personal Brand → Main* defines the brand. Every session reads it first
+through the Figma MCP, and stops when the MCP or the file is not available. Its link and
+its artwork stay out of the repository, which is public (the user decided, ADR 0004).
 
 Page IDs below refer to Main. The five cards of Color Specification matched
 `.ai-docs/topics/colour.md` on 2026-12-19; their heading still reads "Resonance Magenta".
@@ -305,4 +302,7 @@ unverified.
   whether they take the tabular ones.
 - Full ARC Gold waits for the fonts, qualified by ARC's Font Weight Test, and for the type
   foundations (the user decided on 2026-12-20). Until then text pairs are measured at 18
-  px (ADR 0018); they are measured again at each size and weight those foundations set.
+  px (ADR 0018), then again at each size and weight those foundations set, by increment 4
+  of the engine, `.ai-docs/reports/designs/2026-12-23-contrast.md`: the formula is written,
+  the pairs are next. Its review, `.ai-docs/reports/reviews/2026-12-23-design-contrast.md`,
+  is "ready with fixes"; findings 5 and 9 name the uses that already fall short.

@@ -57,6 +57,16 @@ pins, and only the lines it needs (principle 15; ADR 0001).
   `google/jsonschema-go` at the tag that `go.mod` names.
 - The conversion of OKLCH is the sample code of CSS Color 4, Candidate Recommendation
   Draft of 2026-12-17: `https://www.w3.org/TR/2026/CRD-css-color-4-20261217/`.
+- The contrast formula has one source: `documentation/APCA-W3-LaTeX.md` of
+  `Myndex/SAPC-APCA` at commit `40da6ee29cbe219a357bc7b55a94aa937b2df8e9`, read as a raw
+  file. **Nothing else of that repository or of `apca-w3` is opened,** by Claude or by a
+  subagent, copies on the machine included (the user decided, ADR 0034).
+- The contrast a text needs is in ARC's table "Sorted by Font Size", of 22 May 2022:
+  `https://readtech.org/ARC/tests/visual-readability-contrast/`. The page has no version,
+  so it is pinned by the day it was read, 2026-12-23. It also prints an older equation,
+  0.1.7: it is not the source.
+- The page and the document of the formula, as read that day, are kept in
+  `~/.local/share/armorer/research/2026-12-23-contrast-sources/` (the user decided).
 - The token format is DTCG 2025.10. Its text and its official test suite are read in
   `design-tokens/community-group` at commit `882ebd6716abef9a46d8ef5fb12e82009d6cee2e`
   (2026-09-08): `technical-reports/{format,color,resolver}/` and
