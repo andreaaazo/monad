@@ -202,6 +202,36 @@ in
     expected = true;
   };
 
+  testShowsOnlyTheFontOfTheHome = {
+    expr =
+      let
+        inherit ((machine { }).config.home-manager.users.alice) fonts home;
+        inherit (fonts.fontconfig) configFile defaultFonts enable;
+      in
+      {
+        inherit defaultFonts enable;
+        hidesDejavu =
+          configFile.no-dejavu.enable
+          &&
+            lib.match "/nix/store/[^/]+-dejavu-fonts-minimal-[^/]+/[*]" configFile.no-dejavu.settings.selectfont.rejectfont.glob
+            != null;
+        installsTheFont = lib.any (
+          package: lib.getName package == "nerd-fonts-jetbrains-mono"
+        ) home.packages;
+      };
+    expected = {
+      defaultFonts = {
+        emoji = [ ];
+        monospace = [ "JetBrainsMono Nerd Font" ];
+        sansSerif = [ "JetBrainsMono Nerd Font" ];
+        serif = [ "JetBrainsMono Nerd Font" ];
+      };
+      enable = true;
+      hidesDejavu = true;
+      installsTheFont = true;
+    };
+  };
+
   testGivesEachKeyboardItsLayout = {
     expr = hyprlandSettings {
       monad.home.keyboards = lib.mkForce {

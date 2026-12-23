@@ -24,9 +24,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   slices could both be on.
 - The slice holds only what the system must do (the user decided). What belongs to the
   person goes to the home slice (`claude_docs/code/modules/home.md`), one step at a time:
-  the layouts of the keyboards are there; the keys, the terminal, the fonts and the look
+  the layouts of the keyboards, the terminal and the font are there; the keys and the look
   are still those of the example configuration of Hyprland, which the home loads:
-  `SUPER+M` exits, `SUPER+Q` is for a terminal that is not installed.
+  `SUPER+Q` opens kitty, `SUPER+M` exits.
 - It starts from the console, after the login, with `start-hyprland`: the way of its
   wiki, with a restart after a crash and the systemd targets of the session.
 - `programs.hyprland` is the module of NixOS, with the Hyprland of nixpkgs (0.57.2,
@@ -35,8 +35,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   file (176 MiB, measured).
 - `extras.nix` took vader from 4034 MiB to 3112, against 2514 without a desktop
   (measured):
-  - the 8 font packages of NixOS (`fonts/packages.nix`). One font stays, the DejaVu Sans
-    that fontconfig keeps as a last resort, so the messages of Hyprland are readable;
+  - the 8 font packages of NixOS (`fonts/packages.nix`). The person sees the font of the
+    home alone (ADR 0064); DejaVu Sans, inside fontconfig, stays the last resort of `root`;
   - the speech synthesis (`speechd`);
   - Xwayland, the X server for old programs. Without the program Hyprland does not start
     one (`XWayland.cpp` of 0.57.2);

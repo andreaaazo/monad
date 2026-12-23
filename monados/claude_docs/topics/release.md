@@ -226,9 +226,9 @@ Three speeds, so each new test has its place (the user decided):
 - Its candidates, not weighed: a rule "Require deployments to succeed" on `stable`; a
   GitHub App that only writes checks, as the source of `monadOS Gate`; a check on each
   machine, before `nh os switch`, that `stable` is an attested release.
-- The ISO grows towards 2 GiB, with about 80 MiB left. The next step is to measure in CI
-  the filter `-Xbcj x86` of xz; only if that is not enough, the ISO in two files of the
-  release.
+- With kitty and its font the ISO passes 2 GiB by about 97 MiB (measured apart, ADR
+  0064), so `release:build` stops and `stable` stays. The user accepted it (2026-12-23):
+  the ISO will leave GitHub for a website of theirs, not yet designed.
 - `monad-release`, its environment and the rulesets of `stable` were made by hand on
   GitHub; `../.github/settings.json` records them. Settings checks them every day, but
   for the bypass lists, which only the owner's `task settings:check` sees.

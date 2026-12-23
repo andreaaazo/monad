@@ -17,8 +17,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `keyboards.nix` | the keyboards of the person, each with its layout |
 | `person.nix` | home-manager for the person of the machine, and its state |
 | `extras.nix` | what home-manager adds to every home, turned off |
+| `fonts.nix` | the one font of the person |
 | `git.nix` | Git, with the name and the email of the commits |
 | `shell.nix` | bash, which gives the programs the variables set here |
+| `terminal.nix` | kitty |
 | `tests.nix` | the unit tests: what each topic sets, and that no other slice sets a home |
 | `vm-test/` | the layout of a listed keyboard, a second of its name, one not listed |
 
@@ -41,8 +43,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `programs.man` and the manual of home-manager are off: no man page on the machines.
 - `xdg.mime` is on only where the one of NixOS is off: with any desktop NixOS makes the
   file types of the person too (`users-groups.nix`).
-- `fonts.fontconfig` is off while the home has no font (the user decided): it installs
-  none. The first font turns it on, or DejaVu Sans is shown without an error (trial).
+- `fonts.nix` installs the one font of the person, makes it every default, also of kitty,
+  and hides the DejaVu Sans of fontconfig (ADR 0064), together: kitty needs one (trial).
 - Git is here and not in the Nix slice (the user decided): a machine rebuilds without it.
 - `sudo` finds Git through the `PATH` of the person.
 - The email is the one of GitHub that hides the real one.
@@ -114,7 +116,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `startAsUserService` | a home mounted at the login; the files then come 1.3 seconds after it, so a shell can start without them (trial) |
 | `xdg.enable`, `home.preferXdgDirectories` | several programs that still write in the root of the home |
 | `gtk`, `qt`, `dconf`, `home.pointerCursor` | the look: to decide with it |
-| `fonts.fontconfig` | with the first font of the home |
 | `systemd.user.sessionVariables` | a variable that a service of the person needs: those of the shell do not reach it |
 
 ## Rejected

@@ -66,6 +66,20 @@ KEYMAP = {
         "0",
     ),
 }
+FONTS = {
+    "fonts-not-of-the-person": (
+        "fc-list : family | grep --invert-match --count JetBrainsMono",
+        "0",
+    ),
+    "default-fonts": (
+        (
+            "for name in monospace sans-serif serif;"
+            r" do fc-match --format '%{family[0]}\n' $name; done"
+            " | sort --unique"
+        ),
+        "JetBrainsMono Nerd Font",
+    ),
+}
 SCREEN = {
     "login-on-the-screen": (
         within(60, "loginctl --no-legend | grep --quiet tty1"),
@@ -75,6 +89,16 @@ SCREEN = {
 DESKTOP = {
     "hyprland": (
         within(120, "hyprctl --instance 0 monitors | grep --quiet Monitor"),
+        "0",
+    ),
+    "terminal": (
+        (
+            """hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("kitty")'"""
+            " >/dev/null; "
+        )
+        + within(
+            60, 'hyprctl --instance 0 clients | grep --quiet "class: kitty"'
+        ),
         "0",
     ),
     "sound-server": (
@@ -177,7 +201,7 @@ def main(
     try:
         machine.start(allow_reboot=True)
         log_in(machine, person)
-        wrong = compare(machine, PROTECTED | RUNNING | home)
+        wrong = compare(machine, PROTECTED | RUNNING | FONTS | home)
         wrong += open_desktop(machine, person)
         wrong += compare(machine, DRIVER | marks)
         identity = read(machine, "machine-id", "cat /etc/machine-id")

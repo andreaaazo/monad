@@ -41,9 +41,9 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
   `/progetta` comes first only for a one-way door, or in a critical part with more than one
   real solution. Each runs the critics of its level and makes their fixes in the same run;
   `/revisiona` reads a work again only when the user asks.
-- While the long tests are red on the default branch, the work that repairs them comes
-  first, and the skills merge nothing else. Renovate goes on (the user decided,
-  2026-12-23): a red by chance would hold back every update.
+- While the long tests are red on `main`, the skills merge only their repair, unless only
+  the job ISO is red, for its size (ADR 0065). Renovate goes on (the user decided,
+  2026-12-23): a chance red would stop it.
 - A product idea: `/pm-definisci`, then `/progetta` or `/staff-pianifica`. The direction:
   `/staff-pianifica`, then the skill of its first increment. The CI/CD:
   `/devops-analizza`, then `/devops-implementa`, then `/consegna`: a change of the

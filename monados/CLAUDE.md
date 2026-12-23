@@ -44,7 +44,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   brings the work there, squashed and not committed, and the user commits, pushes and
   opens the pull request.
 - While the long tests are red on the default branch, the work that repairs them comes
-  first, and the skills merge nothing else (ADR 0051).
+  first, and the skills merge nothing else (ADR 0051), unless only the job ISO is red, for
+  the size of the ISO (ADR 0065).
 - Nothing but this file, `.claude/` and `claude_docs/` names or points to `claude_docs/` or
   what it holds, directly or not (a path, an ADR, a report, a sentence that sends the
   reader there): not the code, a commit, a branch, a pull request, an issue or a README.
