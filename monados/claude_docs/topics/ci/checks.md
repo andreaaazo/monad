@@ -55,9 +55,8 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - The license of a file is in one of three places (the user decided): an SPDX header
   inside every file that can hold a comment, `../REUSE.toml`, or a `.license` file next to
   the rest.
-- `../REUSE.toml` holds the generated files, which a header would put out of line, and
-  `../assets/`, where a license next to a file wins. A new generated file goes there.
-  Rejected: a `.license` file next to each.
+- `../REUSE.toml` holds the generated files, which a header would put out of line. A new
+  generated file goes there. Rejected: a `.license` file next to each.
 - It holds the test suite of the design tokens too, under the license and the holder of its
   authors: its files may not change by a byte.
 - `task annotate` touches only the files REUSE finds without a license. It asks first and

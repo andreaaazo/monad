@@ -11,9 +11,8 @@ publications and software through shared decisions about colour, type, layout an
 interaction.
 
 The first reference is the existing identity in *Personal Brand → Main* in Figma.
-The [logo masters](../assets/logo/source/) and [brand book](../assets/brand-book/)
-live alongside this module. Armorer currently documents the foundations. It has no
-published token package or component library.
+Armorer currently documents the foundations. It has no published token package or
+component library.
 
 ## Design characteristics
 

@@ -5,9 +5,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <h1 align="center">
-   <img src="https://github.com/andreaaazo/monad/blob/main/assets/logo.png" width="200px">
-   <br>
-   <br>
    monadOS
    <br>
    <h4 align="center">

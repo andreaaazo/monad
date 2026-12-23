@@ -5,9 +5,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <h1 align="center">
-   <img src="https://github.com/andreaaazo/monad/blob/main/assets/logo/lockup-horizontal/png/monad_lockup-h_full-colour_on-paper_4096.png" width="200px">
-   <br>
-   <br>
    Contributing
    <br>
    <h4 align="center">
@@ -343,7 +340,6 @@ commit does not hide it.
 | `tools/monad-yamlfmt/` | the YAML formatter, in Go | every change comes with its test |
 | `tools/commits/` | the rules of commit messages | a new module adds its scope here |
 | `tools/maps/` | the maps of this page, and the checks of the benchmark lists, of the modules, of Renovate's relock and of the rules of CI | run `task docs`, and look at the maps on GitHub |
-| `assets/` | logo and brand book | export from the masters in `source/`, never edit an export |
 
 - **Versions** are pinned, and Renovate updates them. One changed by hand: run
   `task lock` and commit the lockfiles with it.
