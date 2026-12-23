@@ -89,10 +89,6 @@ jobs:
     timeout-minutes: 60
   iso:
     name: ISO
-    permissions:
-      attestations: write  # zizmor: ignore[undocumented-permissions] # Stores the attestation that monadOS built the ISO.
-      contents: read
-      id-token: write  # zizmor: ignore[undocumented-permissions] # Signs the attestation with the identity of the workflow.
     runs-on: ubuntu-26.04
     steps:
       - name: Check out the repository
@@ -107,23 +103,6 @@ jobs:
       - name: Install a host from the ISO in a virtual machine
         run: task test:iso
         working-directory: monados
-      - name: >-
-          Build the files of the release, and show the size of the ISO in the summary
-        run: >-
-          task release:build -- "${RUNNER_TEMP}/iso" | tee -a "${GITHUB_STEP_SUMMARY}"
-        working-directory: monados
-      - name: Attest that monadOS built the ISO from this commit
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
-        with:
-          subject-path: ${{ runner.temp }}/iso/*.iso
-      - name: Keep the ISO for the release
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          compression-level: 0
-          if-no-files-found: error
-          name: iso
-          path: ${{ runner.temp }}/iso
-          retention-days: 14
     timeout-minutes: 120
   list:
     name: List the slices

@@ -98,6 +98,8 @@ origin, at the version the project pins. Read it before the first source.
   for the answers before Phase 3.
 - Each option asked of the user names, read at its source, its cost on each weighted
   characteristic and what it rules out later.
+- A "To decide" that asks the user for less than an ADR in force, or a rule of the project,
+  requires names it in the question.
 
 ## Phase 2: inventory
 

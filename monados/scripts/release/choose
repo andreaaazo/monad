@@ -52,13 +52,13 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help]
 
-Print the last commit of main that can be released, and the run that tested it:
+Print the last commit of main that can be released:
 
   commit=<commit>
-  run=<number of the run of the monadOS workflow>
 
-It is the last one where both the CI and the monadOS workflow passed, among their
-last ${RUNS} runs. Print nothing when ${CHANNEL} is already on it.
+It is the last one where both the CI and the monadOS workflow passed after a push,
+among their last ${RUNS} runs: a pull request of a fork whose branch is named main
+does not count. Print nothing when ${CHANNEL} is already on it.
 
 Options:
   -h, --help  Show this help and exit.
@@ -84,8 +84,8 @@ usage_error() {
 green() {
   local -r workflow=${1}
 
-  "${gh_bin}" run list --branch main --jq '.[] | "\(.headSha) \(.databaseId)"' \
-    --json databaseId,headSha --limit "${RUNS}" --status success --workflow "${workflow}"
+  "${gh_bin}" run list --branch main --event push --jq '.[].headSha' --json headSha \
+    --limit "${RUNS}" --status success --workflow "${workflow}"
 }
 
 parse_arguments() {
@@ -119,13 +119,13 @@ main() {
     "repos/{owner}/{repo}/git/matching-refs/heads/${CHANNEL}")
   readonly checked tested released
 
-  local commit run
-  while read -r commit run; do
-    if [[ -n ${commit} && $'\n'${checked} == *$'\n'"${commit} "* ]]; then
+  local commit
+  while read -r commit; do
+    if [[ -n ${commit} && $'\n'${checked}$'\n' == *$'\n'"${commit}"$'\n'* ]]; then
       if [[ ${commit} == "${released}" ]]; then
         printf '%s is already on the last green commit: %s\n' "${CHANNEL}" "${commit}" >&2
       else
-        printf 'commit=%s\nrun=%s\n' "${commit}" "${run}"
+        printf 'commit=%s\n' "${commit}"
       fi
       return
     fi

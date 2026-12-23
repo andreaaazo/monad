@@ -45,7 +45,9 @@ jobs:
     name: Choose the last green commit
     outputs:
       commit: ${{ steps.choose.outputs.commit }}
-      run: ${{ steps.choose.outputs.run }}
+    permissions:
+      actions: read  # zizmor: ignore[undocumented-permissions] # Reads the runs of CI and of monadOS.
+      contents: read
     runs-on: ubuntu-26.04
     steps:
       - name: Check out the repository
@@ -63,7 +65,7 @@ jobs:
       deployment: false
       name: monad-release
     if: needs.choose.outputs.commit != ''
-    name: Publish the ISO and move stable
+    name: Publish the release and move stable
     needs: choose
     runs-on: ubuntu-26.04
     steps:
@@ -76,25 +78,17 @@ jobs:
         uses: ./.github/actions/setup
         with:
           modules: false
-      - name: Take the ISO from the run that tested it
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
-        with:
-          github-token: ${{ github.token }}
-          name: iso
-          path: ${{ runner.temp }}/iso
-          run-id: ${{ needs.choose.outputs.run }}
       - id: app
         name: Create a token for monad-release
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          permission-attestations: read
           permission-contents: write
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
       - env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         name: Publish the release and move stable to it
-        run: task release:publish -- "${RUNNER_TEMP}/iso"
+        run: task release:publish
         working-directory: monados
     timeout-minutes: 30
 name: monadOS Release
@@ -106,6 +100,5 @@ name: monadOS Release
       timezone: Europe/Zurich
   workflow_dispatch: null
 permissions:
-  actions: read  # zizmor: ignore[undocumented-permissions] # Reads the runs of monadOS and their ISO.
   contents: read
 ...

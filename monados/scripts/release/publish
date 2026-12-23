@@ -36,13 +36,9 @@ readonly EX_CONFIG=78
 readonly PROGRAM_NAME=${0##*/}
 
 readonly CHANNEL=stable
-readonly BUILDER=.github/workflows/monados.yml
-readonly BUILT_ON=refs/heads/main
 readonly STEPS=monados/installer/README.md
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
-
-folder=''
 
 on_error() {
   local -r status=${1}
@@ -58,33 +54,29 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] FOLDER
+Usage: ${PROGRAM_NAME} [-h | --help]
 
-Publish the files that release/build wrote in FOLDER as a release of GitHub, on
-the commit checked out here, and print its address. First it checks the
-attestation of the ISO: that ${BUILDER} built it from this commit, on
-${BUILT_ON}. GitHub signs the release by itself when the repository has
-immutable releases, and lists in its notes what changed since the last one,
-below a link to the steps of the installation. A commit that is already
-published is left as it is, once gh release verify-asset shows that its release
-holds this ISO.
+Publish the commit checked out here as a release of GitHub, and print its
+address: a tag named after the date and the commit, and no file. GitHub signs
+the release by itself when the repository has immutable releases, and lists in
+its notes what changed since the last one, below a link to the steps of the
+installation. A commit that is already published is left as it is.
 
 Then move the branch ${CHANNEL} to that commit: the machines update from it. It only
 goes forward, so an older commit is refused.
 
-It needs GH_TOKEN, with the permissions to write contents and to read
-attestations, and never uses the login that gh saved on the machine: the
-monadOS Release workflow has one, so a release is not published by accident
-from a PC.
+It does not check that the commit passed its tests: release/choose does.
+
+It needs GH_TOKEN, with the permission to write contents, and never uses the
+login that gh saved on the machine: the monadOS Release workflow has one, so a
+release is not published by accident from a PC.
 
 Options:
   -h, --help  Show this help and exit.
 
-Exit status is 65 when the files do not match their checksum or this commit,
-the ISO has no attestation of ${BUILDER} for it, the tag has no release, or gh
-release verify-asset does not find this ISO in the release already published
-(both also when GitHub does not answer them), 69 when GitHub does not move
-${CHANNEL}, and 78 when GH_TOKEN is missing.
+Exit status is 65 when the tag has no release, also when GitHub does not answer,
+69 when GitHub does not move ${CHANNEL}, and 78 when GH_TOKEN is missing or the
+repository has no immutable releases.
 EOF
 }
 
@@ -115,15 +107,10 @@ parse_arguments() {
         ;;
 
       *)
-        [[ -z ${folder} ]] || usage_error "unexpected argument: ${1}"
-        folder=${1}
+        usage_error "unexpected argument: ${1}"
         ;;
     esac
-    shift
   done
-
-  [[ -n ${folder} ]] || usage_error 'a folder is required'
-  readonly folder
 }
 
 move_channel() {
@@ -156,7 +143,7 @@ main() {
   parse_arguments "$@"
 
   [[ -n ${GH_TOKEN:-} ]] \
-    || die "${EX_CONFIG}" 'GH_TOKEN is missing: CI publishes the ISO, start the monadOS Release workflow on main'
+    || die "${EX_CONFIG}" 'GH_TOKEN is missing: only CI publishes a release, start the monadOS Release workflow on main'
 
   local source_path script_dir module_dir root_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
@@ -172,24 +159,13 @@ main() {
   git_bin=$(type -P git) || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
   readonly git_bin
 
-  local release_dir
-  release_dir=$(cd -- "${folder}" && pwd -P) || die "${EX_DATAERR}" "folder not found: ${folder}"
-  readonly release_dir
-
-  (cd -- "${release_dir}" && sha256sum --check --strict --status -- SHA256SUMS) \
-    || die "${EX_DATAERR}" "the files do not match their checksum: ${release_dir}"
-
-  local file
-  read -r _ file <"${release_dir}/SHA256SUMS"
-  readonly file
-  local -r tag=${file%.iso}
-
-  local commit
+  local commit version
   commit=$("${git_bin}" -C "${root_dir}" rev-parse HEAD)
-  readonly commit
+  version=$(TZ=UTC "${git_bin}" -C "${root_dir}" show --no-patch \
+    --date=format-local:%Y%m%d --format=%cd.%h --abbrev=12 "${commit}")
+  readonly commit version
 
-  [[ ${commit} == "${tag##*.}"* ]] \
-    || die "${EX_DATAERR}" "${file} was not built from the commit checked out here: ${commit}"
+  local -r tag=monados-${version}
 
   local bootstrap_nix_bin
   bootstrap_nix_bin=$(type -P nix) \
@@ -208,12 +184,6 @@ main() {
   repository=$("${gh}/bin/gh" repo view --json nameWithOwner --jq .nameWithOwner)
   readonly repository
 
-  local -ar attestation_flags=(--repo "${repository}" --signer-workflow "${repository}/${BUILDER}"
-    --source-ref "${BUILT_ON}" --source-digest "${commit}" --deny-self-hosted-runners)
-
-  "${gh}/bin/gh" attestation verify "${release_dir}/${file}" "${attestation_flags[@]}" \
-    || die "${EX_DATAERR}" "${file} has no attestation that ${BUILDER} built it from ${commit} on ${BUILT_ON}"
-
   local published
   published=$("${gh}/bin/gh" api --jq ".[].ref | select(. == \"refs/tags/${tag}\")" \
     "repos/${repository}/git/matching-refs/tags/${tag}")
@@ -224,7 +194,7 @@ main() {
   else
     "${gh}/bin/gh" release create --target "${commit}" --title "${tag}" --generate-notes \
       --notes "To install a machine with this version: <https://github.com/${repository}/blob/${tag}/${STEPS}>." \
-      -- "${tag}" "${release_dir}/${file}" "${release_dir}/SHA256SUMS"
+      -- "${tag}"
   fi
 
   local immutable
@@ -234,11 +204,6 @@ main() {
 
   [[ ${immutable} == true ]] \
     || die "${EX_CONFIG}" "${tag} is published, but not signed: turn on the immutable releases in the settings of ${repository}, and delete it"
-
-  if [[ -n ${published} ]]; then
-    "${gh}/bin/gh" release verify-asset -- "${tag}" "${release_dir}/${file}" \
-      || die "${EX_DATAERR}" "${tag} was published before, and gh release verify-asset does not find in it the ${file} that monadOS attested, or GitHub did not answer: ${CHANNEL} does not move; start monadOS Release again before you delete that release, since the name of its tag can never be used again"
-  fi
 
   move_channel "${gh}/bin/gh" "${repository}" "${commit}"
 }

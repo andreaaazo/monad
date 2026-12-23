@@ -65,7 +65,7 @@ flowchart TD
     you(["You"]) --> pr["Pull request"]
     {{ template "job" (coll.Slice "renovate" "renovate") }} -->|"new versions"| pr
     {{ template "job" (coll.Slice "ci" "gate") }} -->|"all passed"| main[("main")]
-    {{ template "job" (coll.Slice "monados-release" "publish") }} --> iso[("Release of the ISO")]
+    {{ template "job" (coll.Slice "monados-release" "publish") }} --> release[("Release")]
     {{ template "job" (coll.Slice "monados-release" "publish") }} -->|"moves it forward"| stable[("stable")]
     stable --> machines["Your machines<br/>nh os switch --ask"]
     {{ template "job" (coll.Slice "monados" "gate") }} -->|"the last green commit"| {{ template "job" (coll.Slice "monados-release" "choose") }}

@@ -58,8 +58,9 @@ gets a new entry, which kills in its kernel log fail the memory benchmark, what
 the installer asks and does, that each cut of the signing of the boot leaves a
 signed set that starts, what a machine does with another key of its secrets, a
 damaged one or none, and that the key of the owner is made, encrypts the secrets
-for their readers and is recovered, and what monad-disks says of the disks of a
-server and does to join one. No machine is built.
+for their readers and is recovered, what monad-disks says of the disks of a
+server and does to join one, and which commit is released and what is written on
+GitHub, a false one. No machine is built.
 
 The tests of the slices and of the installer are read as CI reads them: only
 the files that Git tracks. Run git add on a new file first.
@@ -153,6 +154,10 @@ main() {
   "${python}/bin/python3" -I -B -m unittest discover \
     --start-directory "${module_dir}/scripts/secrets" \
     || die 1 'the tests of secrets:owner and secrets:sync failed'
+
+  "${python}/bin/python3" -I -B -m unittest discover \
+    --start-directory "${module_dir}/scripts/release" \
+    || die 1 'the tests of release:publish and scripts/release/choose failed'
 
   "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
     --print-build-logs "${flake}#installer" \

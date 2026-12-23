@@ -142,15 +142,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- range $i, $step := $proposed.slices.steps }}
 {{-   test.Assert (printf "the step %s of the job slices of ci.yml is not the step %d of the job slices of monados.yml run only for a changed test: copy that step, and add if: matrix.changed" (conv.ToString (index $step "name")) (add $i 1)) (and (eq (conv.ToString (index $step "if")) "matrix.changed") (eq (coll.Omit "if" $step | data.ToJSON) (index $slices.steps $i | data.ToJSON))) }}
 {{- end }}
-{{- $kept := "" }}
-{{- $attested := "" }}
-{{- range $monados.jobs.iso.steps }}
-{{-   if and (has . "uses") (has . "with") (not (has . "if")) }}
-{{-     if and (strings.HasPrefix "actions/upload-artifact@" .uses) (has .with "path") }}{{ $kept = strings.TrimSuffix "/" .with.path }}{{ end }}
-{{-     if and (strings.HasPrefix "actions/attest@" .uses) (has .with "subject-path") }}{{ $attested = index .with "subject-path" }}{{ end }}
-{{-   end }}
-{{- end }}
-{{- test.Assert "the job ISO of monados.yml does not attest the ISO it keeps: add a step with no if that uses actions/attest, whose subject-path names the .iso inside the path it uploads with no if, the attestation that release:publish verifies" (and (ne $kept "") (strings.HasPrefix (print $kept "/") $attested) (strings.HasSuffix ".iso" $attested) (not (strings.Contains ".." $attested))) }}
+{{- test.Assert "monados.yml has no job iso: add it back, or nobody tries the ISO that a person builds from stable" (has $monados.jobs "iso") }}
+{{- $iso := $monados.jobs.iso }}
+{{- test.Assert "the job iso of monados.yml can be skipped, hide its red, or do more than install a host from the ISO: give it name, runs-on, steps and timeout-minutes, nothing else, and three steps: a checkout with persist-credentials: false alone, the setup with kvm: true and modules: false alone, and task test:iso, in monados" (and (eq (coll.Sort (coll.Keys $iso) | data.ToJSON) `["name","runs-on","steps","timeout-minutes"]`) (eq (len $iso.steps) 3) (tmpl.Exec "checkout" (index $iso.steps 0)) (eq (coll.Omit "name" (index $iso.steps 1) | data.ToJSON) `{"uses":"./.github/actions/setup","with":{"kvm":true,"modules":false}}`) (eq (coll.Omit "name" (index $iso.steps 2) | data.ToJSON) `{"run":"task test:iso","working-directory":"monados"}`)) }}
 {{- $release := ds "workflows" "monados-release.yml" }}
 {{- test.Assert "monados-release.yml starts on more than its schedule and a start by hand: drop the rest, since each run can publish a release that nobody can take back" (eq (coll.Sort (coll.Keys (index $release "on")) | data.ToJSON) `["schedule","workflow_dispatch"]`) }}
 {{- test.Assert "no workflow monados-release-token.yml takes the token of the release after a merge: add it back, or a permission that GitHub refuses shows only at the next release" (has (ds "workflows") "monados-release-token.yml") }}

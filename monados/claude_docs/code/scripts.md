@@ -41,10 +41,10 @@ tool that mise pins here (`mise.toml`, `mise.lock`). The release scripts are in
 | `secrets:owner`, `secrets:sync`, `secrets:check` | the key of the owner, and who reads each secret (`claude_docs/code/modules/secrets.md`) |
 | `run -- <host>` | installs a host in a virtual machine and starts it (`claude_docs/code/core.md`) |
 | `iso:build` | builds the ISO and prints its path (`claude_docs/code/installer.md`) |
-| `release:build`, `release:publish` | the release of the ISO (`claude_docs/topics/release.md`) |
+| `release:publish` | the release of a commit (`claude_docs/topics/release.md`) |
 | `bench`, `bench:<name>` | every benchmark, or one (`claude_docs/code/benchmarks.md`) |
 
-- CI only: the tests in virtual machines, `test`, the two of the release and the
+- CI only: the tests in virtual machines, `test`, `release:publish` and the
   benchmarks. `iso:build` runs on the PC when the user asks.
 - `fmt` and `lint` are about the Go code only, through
   `../tools/checks/Taskfile.go.yml`; the rest is checked by the root `task check`
@@ -63,7 +63,7 @@ tool that mise pins here (`mise.toml`, `mise.lock`). The release scripts are in
   and `x:check` is `scripts/x --check` when one script writes and checks, as `docs`,
   `lock` and `secrets/sync`.
 - The test of a script lies beside it, in Python, when the script asks on a terminal or
-  writes what no revert brings back (ADR 0050): `scripts/secrets/test_secrets.py`.
+  writes what no revert brings back (ADR 0050): `test_secrets.py`, `test_release.py`.
 
 ## The template of a script
 
