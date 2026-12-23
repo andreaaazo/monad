@@ -46,7 +46,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   decided). A host states `bulk = null`, `holds = [ ]`, `false`.
 - Every value goes through `declared` in `options.nix`, which drops `emptyValue` and
   wraps `substSubModules`: without it a missing list or `nullOr` would be read as `[ ]`
-  or `null` without a word.
+  or `null` in silence.
 - `type` and `battery` are settings, which the installer reads from the machine
   (`claude_docs/code/installer.md`): the pinned nixos-facter does not report them (the
   user decided).
@@ -107,8 +107,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   what is there for more than 10 days, and the next boot the rest.
 - AES: `lib.all (cpu: lib.elem "aes" cpu.features) cpus`, with an assertion that the
   report lists a CPU. No `or` fallback: a missing field fails.
-- The swap file is twice as large as the RAM (the user decided): the `phys_mem` resources
-  of the report, rounded up to MiB.
+- The swap file is twice the RAM (the user decided): the `phys_mem` resources of the
+  report, rounded up to MiB.
 - A sum of zero is caught twice, with one message (`noMemory`): a NixOS assertion, for
   the host, and an `assert` in `swapSize`, for `disko --flake`.
 - The file is also the swap, so at a hibernation it must hold what is already there and
@@ -186,8 +186,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - A disk put back waits for a reboot; md then takes it, or needs `--re-add` when it opens
   first (trial).
 - VM tests: `server.nix`, two disks: a second format, a bad block on each leg, a disk
-  pulled under synced writes, the replace; `joined.nix`: a second disk joins one alone;
-  `partner.nix`: the partner shape, a spare rebuilding, a boot without each mirror, the
+  pulled under synced writes, 256 MiB left, the replace; `joined.nix`: a second disk
+  joins one alone; `partner.nix`: a spare rebuilding, a boot without each mirror, the
   fast data open again on a new disk, an NVMe replacing the partner.
 
 ## Benchmark
@@ -249,8 +249,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - Not measured: an HDD as the system disk, the wear of the SSD, the battery saved.
 - The programs that use `@models` and `@vms` (`OLLAMA_MODELS`, `HF_HOME`, the pool of
   libvirt) are pointed there by the slice that installs them.
-- `disks-server` is red by chance: `btrfs replace` ends in ENOSPC (CI, trial). No stick is
-  USB: a unit test holds `usb_storage` and `uas`.
+- No VM stick is USB: unit tests hold `usb_storage`, `uas`.
 - For the rest of increment C:
   - Only the initrd opens integrity: a later member, as an HDD, stays out, named by
     `status`; once open, md takes it (trial).
@@ -260,6 +259,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   - A disk back in a btrfs written without it reads whole until a scrub (trial).
   - md drops a TRIM on an HDD partner (`raid1-10.c:125`), so a `check` counts freed blocks
     as mismatches.
+  - `replace` with no unallocated space: ADR 0059. Its VM test writes with
+    `oflag=direct`: cached, the room varies.
 - A `partnerSize` too small stops the format after the wipe. With a disk of the system
   dead, a spare too, `mount` from an ISO stops.
 - After a restart of the ISO `format` stops, but `mount` then puts a wrong key in
