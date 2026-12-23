@@ -45,10 +45,16 @@ wrong with it. It reads the kernel only, and needs no privilege. What a disk mis
 while its btrfs was mounted without it shows only once a read or a scrub meets it.
 
 join formats a blank disk, declared at the end of the list and deployed before, and adds
-it to its sets on md, which stay in use; it refuses one with data in a btrfs set. It
-needs root. It writes whole each partition that md mirrors, and shows no progress; then
-md copies the data by itself. When it stops halfway, run it again. Once a disk of the
-fast data joins, a generation that does not declare it leaves those data unmounted.
+it to its sets, which stay in use. It needs root. It writes whole each partition that md
+mirrors, and shows no progress; then md copies the data by itself. When it stops halfway,
+run it again. Once a disk of the data joins, a generation that does not declare it leaves
+those data unmounted.
+
+For a disk of a btrfs, which must be mounted, join asks the recovery passphrase, and ends
+once the data are spread on the disk too, which can take hours and stops with the
+session. Each run spreads them from the start, and status does not see data that are not
+spread. A btrfs with no room stops it after the disk is in: free some space there, then
+run it again.
 
 Exit status: 0 when every set is whole, or the disk joined; 1 when a set is not whole; 64
 for wrong arguments; 65 when the join is refused; 70 when the kernel cannot be read or a
@@ -61,7 +67,8 @@ func main() {
 		context.Background(), os.Interrupt, syscall.SIGHUP, syscall.SIGTERM,
 	)
 	text, code := run(ctx, os.Args[1:], &sets.Host{
-		Files: os.DirFS("/"), Namer: sets.NameDevice, Claim: claim, Run: command(os.Stderr),
+		Files: os.DirFS("/"), Namer: sets.NameDevice, Claim: claim,
+		Ask: ask(os.Stdin, os.Stderr), Run: command(os.Stderr),
 	}, os.Geteuid())
 	stop()
 	output := os.Stdout
@@ -72,6 +79,12 @@ func main() {
 		code = exitSoftware
 	}
 	os.Exit(code)
+}
+
+func ask(terminal io.Reader, output io.Writer) sets.Asker {
+	return func(ctx context.Context, words ...string) (string, error) {
+		return execute(ctx, terminal, output, words)
+	}
 }
 
 func claim(device string) error {
@@ -89,19 +102,25 @@ func claim(device string) error {
 
 func command(output io.Writer) sets.Runner {
 	return func(ctx context.Context, given string, words ...string) (string, error) {
-		name := strings.Join(words, " ")
-		log.New(output, prefix, 0).Print(name)
-		//nolint:gosec // The layout gives the words, and no shell reads them.
-		program := exec.CommandContext(ctx, words[0], words[1:]...)
-		program.Cancel = func() error { return program.Process.Signal(syscall.SIGTERM) }
-		program.Stdin, program.Stderr = strings.NewReader(given), output
-		printed, runErr := program.Output()
-		if runErr != nil {
-			return "", fmt.Errorf("%s: %w", name, runErr)
-		}
-
-		return string(printed), nil
+		return execute(ctx, strings.NewReader(given), output, words)
 	}
+}
+
+func execute(
+	ctx context.Context, input io.Reader, output io.Writer, words []string,
+) (string, error) {
+	name := strings.Join(words, " ")
+	log.New(output, prefix, 0).Print(name)
+	//nolint:gosec // The layout gives the words, and no shell reads them.
+	program := exec.CommandContext(ctx, words[0], words[1:]...)
+	program.Cancel = func() error { return program.Process.Signal(syscall.SIGTERM) }
+	program.Stdin, program.Stderr = input, output
+	printed, runErr := program.Output()
+	if runErr != nil {
+		return "", fmt.Errorf("%s: %w", name, runErr)
+	}
+
+	return string(printed), nil
 }
 
 func join(ctx context.Context, host *sets.Host, device string) (text string, code int) {

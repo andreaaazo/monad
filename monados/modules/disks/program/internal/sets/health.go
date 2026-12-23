@@ -24,6 +24,7 @@ import (
 )
 
 const (
+	allocation = "allocation"
 	blocks     = "sys/class/block"
 	checking   = "check"
 	degraded   = "degraded"
@@ -31,9 +32,11 @@ const (
 	layoutFile = "etc/monad-disks/layout.json"
 	legs       = "/devices/"
 	mountPoint = 4
+	pair       = "raid1"
 	oneCopy    = " has one copy of what a missing disk did not get"
 	raidDisks  = "raid_disks"
 	role       = "state"
+	single     = "single"
 	slot       = "slot"
 	syncAction = "sync_action"
 	system     = "system"
@@ -60,14 +63,16 @@ type Set struct {
 }
 
 type declared struct {
-	Array   string   `json:"array"`
-	Members []member `json:"members"`
-	Spares  []member `json:"spares"`
+	Array    string   `json:"array"`
+	Metadata string   `json:"metadata"`
+	Members  []member `json:"members"`
+	Spares   []member `json:"spares"`
 }
 
 type disk struct {
 	Device      string   `json:"device"`
 	Table       string   `json:"table"`
+	Recovery    string   `json:"recovery"`
 	Format      []string `json:"format"`
 	WriteMostly bool     `json:"writeMostly"`
 }
@@ -140,9 +145,9 @@ func Read(files fs.FS, namer Namer, layout *Layout) ([]Set, error) {
 		if name == system {
 			mount = "/"
 		}
-		faults := machine.array(set, mount)
+		faults := machine.array(&set, mount)
 		if set.Array == "" {
-			faults = machine.volume(set, mount)
+			faults = machine.volume(&set, mount)
 		}
 		sets = append(sets, Set{Name: name, Faults: faults})
 	}
@@ -150,7 +155,7 @@ func Read(files fs.FS, namer Namer, layout *Layout) ([]Set, error) {
 	return sets, machine.failure
 }
 
-func (machine *server) array(set declared, mount string) []string {
+func (machine *server) array(set *declared, mount string) []string {
 	folder := path.Join(arrays, set.Array, "md")
 	entries, copies, spares := folder+"/dev-", machine.copyFault, machine.spareFault
 	if machine.value(folder, degraded) == "" {
@@ -263,10 +268,9 @@ func (machine *server) found(readErr error) bool {
 }
 
 func (machine *server) kinds(folder string) []string {
-	allocation := path.Join(folder, "allocation")
 	var faults []string
-	for _, kind := range machine.children(allocation) {
-		if kind.IsDir() && machine.exists(path.Join(allocation, kind.Name(), "single")) {
+	for _, kind := range machine.children(path.Join(folder, allocation)) {
+		if kind.IsDir() && machine.exists(path.Join(folder, allocation, kind.Name(), single)) {
 			faults = append(faults, "its "+kind.Name()+oneCopy)
 		}
 	}
@@ -297,18 +301,27 @@ func (machine *server) members(members []member, entries string, judged judge) [
 	return faults
 }
 
-func (machine *server) mountedAs(set declared) string {
+func (machine *server) mountedAs(members []member) string {
 	for _, volume := range machine.children(volumes) {
 		folder := path.Join(volumes, volume.Name())
-		for _, held := range set.Members {
-			device, open := machine.opened[held.Name]
-			if open && machine.exists(folder+legs+device) {
-				return folder
-			}
+		if len(machine.within(folder, members)) > 0 {
+			return folder
 		}
 	}
 
 	return ""
+}
+
+func (machine *server) narrower(folder, metadata string) []string {
+	var faults []string
+	for _, kind := range []string{"metadata", "system"} {
+		if metadata != pair && machine.exists(path.Join(folder, allocation, kind, pair)) {
+			faults = append(faults, fmt.Sprintf("its %s is %s, not %s: run monad-disks "+
+				"join on the last disk of the set", kind, pair, metadata))
+		}
+	}
+
+	return faults
 }
 
 func (machine *server) remember(readErr error) {
@@ -347,17 +360,29 @@ func (machine *server) value(folder, name string) string {
 	return strings.TrimSpace(string(content))
 }
 
-func (machine *server) volume(set declared, mount string) []string {
-	folder := machine.mountedAs(set)
+func (machine *server) volume(set *declared, mount string) []string {
+	folder := machine.mountedAs(set.Members)
 	if folder == "" {
 		return append([]string{unmounted + mount}, machine.members(set.Members, "", nil)...)
 	}
 
 	return slices.Concat(
-		machine.closed(mount), machine.kinds(folder),
+		machine.closed(mount), machine.kinds(folder), machine.narrower(folder, set.Metadata),
 		machine.devices(folder, mount, set.Members),
 		machine.members(set.Members, folder+legs, machine.legFault),
 	)
+}
+
+func (machine *server) within(folder string, members []member) []member {
+	var found []member
+	for _, held := range members {
+		device, open := machine.opened[held.Name]
+		if open && machine.exists(folder+legs+device) {
+			found = append(found, held)
+		}
+	}
+
+	return found
 }
 
 func (machine *server) work(folder, array string) []string {

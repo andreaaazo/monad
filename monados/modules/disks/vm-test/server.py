@@ -472,10 +472,22 @@ def replaced(
     )
 
 
-def refused(machine: QemuMachine, serial: str, reason: str) -> None:
-    code, said = machine.execute(
-        f"monad-disks join /dev/disk/by-id/virtio-{serial} 2>&1"
+def joining(serial: str, typed: str) -> str:
+    return (
+        f"echo {typed} | script --quiet --return --command"
+        f" 'monad-disks join /dev/disk/by-id/virtio-{serial}' /dev/null"
     )
+
+
+def until(command: str, condition: str) -> str:
+    return (
+        f"({command}) >&2 & timeout {WAIT.seconds} sh -c"
+        f" 'until {condition}; do sleep 0.01; done'"
+    )
+
+
+def refused(machine: QemuMachine, serial: str, reason: str) -> None:
+    code, said = machine.execute(joining(serial, "wrong"))
     if code != REFUSED or reason not in said:
         message = f"join exits {code}, not {REFUSED} with {reason}: {said}"
         raise AssertionError(message)
@@ -550,6 +562,66 @@ def joined(
         "md_system misses 1 of its 2 disks",
         "virtio-a: integrity-system-0 is not open",
     )
+
+
+def header(machine: QemuMachine, serial: str) -> str:
+    return machine.succeed(
+        f"cryptsetup luksDump {partition(serial, 3)}"
+        " | grep -E 'cipher:|sector:|Flags:'"
+    )
+
+
+def grow(machine: QemuMachine, recovery: str) -> None:
+    disk = "/dev/disk/by-id/virtio-c"
+    unhealthy(machine, "virtio-c: fast-2 is not open")
+    refused(machine, "c", "does not open the system of this server")
+    machine.succeed(
+        f'test -z "$(wipefs {disk})"',
+        until(joining("c", recovery), "test -e /dev/mapper/fast-2")
+        + "; pkill monad-disks; wait $! || true",
+    )
+    wipe = f"wipefs --all {disk}-part1 {disk}-part2 {disk}-part3 {disk}"
+    refused(machine, "c", f"run {wipe}, then join it")
+
+    machine.succeed(
+        wipe,
+        "sync",
+        until(joining("c", recovery), 'dmesg | grep -q "balance: start"'),
+    )
+    machine.crash()
+    boot(machine)
+    machine.succeed("dmesg | grep 'balance: resume'")
+    unhealthy(machine, "its metadata is raid1, not raid1c3: run monad-disks")
+    machine.wait_until_succeeds(f"monad-disks join {disk}", timeout=WAIT)
+    healthy(machine)
+
+
+def grown(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    scripts: tuple[str, str],
+    stick: str,
+) -> None:
+    recovery = install(installer, machine, scripts, stick)
+
+    boot(machine)
+    machine.succeed(
+        f"dd if=/dev/urandom of={FAST}/grown bs=1M count=1024"
+        f" oflag=direct {QUIET}"
+    )
+    digest = machine.succeed(f"sha256sum {FAST}/grown")
+    grow(machine, recovery)
+    if machine.succeed(f"sha256sum {FAST}/grown") != digest:
+        message = "the data changed while a disk joined them"
+        raise AssertionError(message)
+    expect(machine, "system", dict.fromkeys(range(3), "in_sync"))
+    machine.succeed(
+        f"btrfs device usage {FAST} | grep -A3 'ID: 3$' | grep -q Data,RAID1:"
+    )
+    opens(machine, recovery, partition("c", 3))
+    if header(machine, "c") != header(machine, "a"):
+        message = "the disk that joined is not encrypted as the first one"
+        raise AssertionError(message)
 
 
 def expect(machine: QemuMachine, array: str, roles: dict[int, str]) -> None:

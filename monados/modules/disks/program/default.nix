@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  btrfs-progs,
   buildGoModule,
   coreutils,
   cryptsetup,
@@ -24,6 +25,7 @@ buildGoModule {
   postInstall = ''
     wrapProgram $out/bin/monad-disks --set PATH ${
       lib.makeBinPath [
+        btrfs-progs
         coreutils
         cryptsetup
         dosfstools

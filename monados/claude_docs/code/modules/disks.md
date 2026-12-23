@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Disks
 
-- Budget: 2900 words (the user decided, 2026-12-21)
+- Budget: 3000 words (the user decided, 2026-12-23)
 
 ## Files
 
@@ -60,8 +60,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   | `gaming` | `@gaming` | never | yes |
   | `vms` | `@vms` | never | no |
 
-- Work, code and documents, is always in `@home`, at `/persist/home`.
-  The subvolumes of `system.nix` and `@swap` are compressed with `zstd:1` (benchmark).
+- Work is always in `@home`, at `/persist/home`. The subvolumes of `system.nix` and
+  `@swap` are compressed with `zstd:1` (benchmark).
 - `compress=` holds for the whole file system, so a kind not to compress gets `btrfs
   property set … compression none` in the `postCreateHook` (`properties`), and `@vms`
   `chattr +C`.
@@ -98,8 +98,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `/run/disk/@previous`.
 - `/tmp` is in `@root` too, so the RAM stays free (the user decided); systemd deletes what
   is older than 10 days.
-- AES: `lib.all (cpu: lib.elem "aes" cpu.features) cpus`, with an assertion that the
-  report lists a CPU; a missing field fails.
+- AES counts when every CPU of the report has it; a report with no CPU, or a CPU with no
+  features, fails.
 - The swap file is twice the RAM (the user decided): the `phys_mem` resources of the
   report, rounded up to MiB.
 - A sum of zero is caught twice (`noMemory`): by a NixOS assertion, and by an `assert` in
@@ -174,24 +174,31 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - `monad-disks status` compares `/etc/monad-disks/layout.json` with the kernel, for any
   account. btrfs counts a repaired block as lost, so each error is a fault until a scrub
   and a reset, stored by the next write (trial). Exit 3 is for increment D: Go uses 2.
-- `sudo monad-disks join <disk>`: a disk declared last and deployed enters its md sets.
-  The JSON gives `table`, `format` and `writeMostly`, from the hooks' strings.
-  - Before it writes, it refuses an array reduced or at work, a faulty member, a disk in
-    use, signed or too small, and an `integrity-<set>-<n>` open on another disk.
+- `sudo monad-disks join <disk>`: a disk declared last and deployed enters its sets. The
+  JSON gives its commands, from the hooks' strings and disko's LUKS settings, but
+  `extraOpenArgs`, empty here.
+  - Before it writes, it refuses a set not whole, at work or with disks not declared; a
+    disk in use, signed or too small for md; a member open elsewhere; a passphrase that
+    does not open the system.
+  - On btrfs: LUKS, the passphrase, `device add`, then two balances, the data first: with
+    no room it stops, the metadata untouched, until some is freed (trial).
+  - A canceled balance exits 0 (`cmds/balance.c`), so `join` wants its `Done`. The kernel
+    resumes one cut by the power; `join` refuses until it ends.
+  - `status` sees metadata still on two disks, not data not spread.
+  - After a join of data, a generation without that disk leaves them unmounted.
   - Cut halfway, it leaves devices open, `integritysetup`'s temporary one too (trial).
     The next join closes them, then asks for a `wipefs`, the partitions first: under a new
     table an old superblock comes back, and udev starts its array (trial).
   - Once a set holds the disk, it goes on. A member not yet grown is removed and added
     again: a reboot changes which spare is the newest.
-  - After a join of fast data, a generation without that disk leaves them unmounted.
   - The new ESP is mounted from the next boot.
 - A disk put back waits for a reboot; md then takes it, or needs `--re-add` when it opens
   first (trial).
 - VM tests: `server.nix`, two disks: a second format, a bad block on each leg, a disk
   pulled under synced writes, 256 MiB left, the replace; `joined.nix`: a second disk
-  joins one alone, cut once, then a spare; `partner.nix`: a spare rebuilding, a boot
-  without each mirror, the fast data open again on a new disk, an NVMe replacing the
-  partner.
+  joins one alone, cut once, then a spare; `grown.nix`: a third joins a btrfs, cut twice,
+  once by the power; `partner.nix`: a spare rebuilding, a boot without each mirror, the
+  fast data open again on a new disk, an NVMe replacing the partner.
 
 ## Benchmark
 
@@ -244,15 +251,15 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - Adiantum and the empty `/` are tested in VMs only.
 - Hibernation is not tested on hardware. Through `HibernateLocation` systemd waits at most
   2 minutes for the device; whether that time includes the LUKS prompt is not verified.
-- In a VM the watchdog of the chipset (`iTCO_wdt`), whose driver does not set the timer
-  again (pinned source), restarts the machine within 20 seconds of a resume: to check on
-  a real one; `task run` cannot hibernate.
-- Not measured: an HDD as the system disk, the wear of the SSD, the battery saved.
-- The programs that use `@models` and `@vms` (`OLLAMA_MODELS`, `HF_HOME`, the pool of
-  libvirt) are pointed there by the slice that installs them.
+- In a VM the chipset's watchdog (`iTCO_wdt`), whose driver does not set the timer again
+  (pinned source), restarts the machine within 20 seconds of a resume: check a real one;
+  `task run` cannot hibernate.
+- Not measured: an HDD as system disk, the wear of the SSD, the battery saved.
+- The slice that installs a program points it to `@models` or `@vms` (`OLLAMA_MODELS`,
+  `HF_HOME`, the pool of libvirt).
 - No VM stick is USB: unit tests hold `usb_storage`, `uas`.
 - For the rest of increment C:
-  - `join` refuses a disk of a btrfs set, whose LUKS needs the passphrase.
+  - `join` makes no large set out of two `none`: it refuses, as none is mounted.
   - Only the initrd opens integrity: a later member, as an HDD, stays out, named by
     `status`; once open, md takes it (trial).
   - A fast disk replaces the partner before it is declared, against choice 6 of the

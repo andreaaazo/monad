@@ -21,6 +21,7 @@ import (
 
 const (
 	arrays   = "sys/block"
+	btrfs    = "btrfs"
 	mapped   = "/dev/mapper/"
 	mdadm    = "mdadm"
 	mebibyte = 1 << 20
@@ -30,7 +31,13 @@ const (
 	sgdisk   = "sgdisk"
 )
 
-var errNoPlace = errors.New("the new disk is still a spare")
+var (
+	errNoPlace = errors.New("the new disk is still a spare")
+	errStopped = errors.New("the balance was stopped before its end: run the join again")
+)
+
+// Asker runs a command that asks the person, and returns what the person types.
+type Asker func(ctx context.Context, command ...string) (string, error)
 
 // Runner gives an input to a command, and returns what the command prints.
 type Runner func(ctx context.Context, input string, command ...string) (string, error)
@@ -39,6 +46,7 @@ type Runner func(ctx context.Context, input string, command ...string) (string, 
 type Host struct {
 	Files fs.FS
 	Namer Namer
+	Ask   Asker
 	Claim func(device string) error
 	Run   Runner
 }
@@ -49,10 +57,12 @@ type RefusalError string
 type part struct {
 	member
 
-	array  string
-	peers  []member
-	slower bool
-	spare  bool
+	array    string
+	metadata string
+	mount    string
+	peers    []member
+	slower   bool
+	spare    bool
 }
 
 // Error gives the reason.
@@ -89,7 +99,39 @@ func (host *Host) Join(ctx context.Context, layout *Layout, device string) error
 		}
 	}
 
-	return machine.failure
+	return host.spread(ctx, machine, parts)
+}
+
+func (host *Host) ask(ctx context.Context, layout *Layout, held *disk) (string, error) {
+	if held.Recovery == "" {
+		return "", nil
+	}
+	typed, askErr := host.Ask(ctx, "systemd-ask-password", "-n", "--timeout=0",
+		"Recovery passphrase of this server:")
+	if askErr != nil {
+		return "", refuse("no passphrase was given: %v", askErr)
+	}
+	_, openErr := host.Run(ctx, typed, "cryptsetup", "open", "--test-passphrase",
+		"--key-file=-", "/dev/"+layout.Sets[system].Array)
+	if openErr != nil {
+		return "", refuse("the passphrase does not open the system of this server: %v", openErr)
+	}
+
+	return typed, nil
+}
+
+func (host *Host) balance(ctx context.Context, held *part) error {
+	for _, chunks := range []string{"-d", "-mconvert=" + held.metadata + ",soft"} {
+		printed, runErr := host.Run(ctx, "", btrfs, "balance", "start", chunks, held.mount)
+		if runErr != nil {
+			return runErr
+		}
+		if !strings.HasPrefix(printed, "Done") {
+			return fmt.Errorf("%s: %w", held.mount, errStopped)
+		}
+	}
+
+	return nil
 }
 
 func (host *Host) blank(ctx context.Context, machine *server, stick, device string) error {
@@ -139,6 +181,9 @@ func (host *Host) check(ctx context.Context, machine *server, layout *Layout, he
 }
 
 func (host *Host) enter(ctx context.Context, machine *server, held *part) error {
+	if held.array == "" {
+		return host.extend(ctx, machine, held)
+	}
 	entry := machine.entry(held.array, held.Name)
 	steps := []string{"--remove", "--add-spare"}
 	if !machine.exists(entry) {
@@ -152,19 +197,29 @@ func (host *Host) enter(ctx context.Context, machine *server, held *part) error 
 			return stepErr
 		}
 	}
-	if held.slower && !strings.Contains(machine.value(entry, role), "write_mostly") {
-		_, markErr := host.Run(ctx, "writemostly", "tee", "/"+path.Join(entry, role))
-		if markErr != nil {
-			return markErr
-		}
+	if markErr := host.mark(ctx, machine, held, entry); markErr != nil {
+		return markErr
 	}
 
 	return host.grow(ctx, machine, held)
 }
 
+func (host *Host) extend(ctx context.Context, machine *server, held *part) error {
+	if machine.holds(held) {
+		return nil
+	}
+	_, addErr := host.Run(ctx, "", btrfs, "device", "add", mapped+held.Name, held.mount)
+
+	return addErr
+}
+
 func (host *Host) format(ctx context.Context, machine *server, layout *Layout, held *disk) error {
 	if checkErr := host.check(ctx, machine, layout, held); checkErr != nil {
 		return checkErr
+	}
+	typed, askErr := host.ask(ctx, layout, held)
+	if askErr != nil {
+		return askErr
 	}
 	table := sgdisk + " " + held.Table + " " + held.Device
 	for _, command := range slices.Concat([]string{table}, held.Format) {
@@ -172,8 +227,12 @@ func (host *Host) format(ctx context.Context, machine *server, layout *Layout, h
 			return formatErr
 		}
 	}
+	if held.Recovery == "" {
+		return nil
+	}
+	_, keyErr := host.Run(ctx, typed, strings.Fields(held.Recovery)...)
 
-	return nil
+	return keyErr
 }
 
 func (host *Host) free(ctx context.Context, machine *server, parts []*part) error {
@@ -216,7 +275,19 @@ func (host *Host) grow(ctx context.Context, machine *server, held *part) error {
 	return fmt.Errorf("%w: %s", errNoPlace, array)
 }
 
+func (host *Host) mark(ctx context.Context, machine *server, held *part, entry string) error {
+	if !held.slower || strings.Contains(machine.value(entry, role), "write_mostly") {
+		return nil
+	}
+	_, markErr := host.Run(ctx, "writemostly", "tee", "/"+path.Join(entry, role))
+
+	return markErr
+}
+
 func (host *Host) room(ctx context.Context, machine *server, held *disk, each *part) error {
+	if each.array == "" {
+		return nil
+	}
 	number := strings.TrimPrefix(each.Partition, held.Device+"-part")
 	printed, tableErr := host.Run(ctx, "", slices.Concat([]string{sgdisk, "--pretend"},
 		strings.Fields(held.Table), []string{"--info=" + number, held.Device})...)
@@ -234,6 +305,18 @@ func (host *Host) room(ctx context.Context, machine *server, held *disk, each *p
 	return nil
 }
 
+func (host *Host) spread(ctx context.Context, machine *server, parts []*part) error {
+	for _, held := range parts {
+		if held.array == "" {
+			if balanceErr := host.balance(ctx, held); balanceErr != nil {
+				return balanceErr
+			}
+		}
+	}
+
+	return machine.failure
+}
+
 func (layout *Layout) parts(owner *disk) []*part {
 	var parts []*part
 	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
@@ -241,7 +324,8 @@ func (layout *Layout) parts(owner *disk) []*part {
 		for place, held := range slices.Concat(set.Members, set.Spares) {
 			if held.Disk == owner.Device {
 				parts = append(parts, &part{
-					member: held, array: set.Array, peers: set.Members,
+					member: held, array: set.Array, metadata: set.Metadata,
+					mount: layout.Mounts[name], peers: set.Members,
 					slower: owner.WriteMostly, spare: place >= len(set.Members),
 				})
 			}
@@ -251,14 +335,24 @@ func (layout *Layout) parts(owner *disk) []*part {
 	return parts
 }
 
+func (held *part) full(name string, active int) []string {
+	if active < len(held.peers) {
+		return nil
+	}
+
+	return []string{fmt.Sprintf("%s holds its %d disks already", name, active)}
+}
+
 func (machine *server) admits(parts []*part) (taken bool, refusal error) {
 	faults := make([]string, 0, len(parts))
 	for _, held := range parts {
-		if held.array == "" {
-			return false, refuse("%s is for a btrfs, and join adds a disk to md only", held.Name)
-		}
-		taken = taken || machine.exists(machine.entry(held.array, held.Name))
+		taken = taken || machine.holds(held)
 		faults = append(faults, machine.unready(held)...)
+	}
+	for _, held := range parts {
+		if taken && machine.opened[held.Name] == "" {
+			faults = append(faults, held.Name+" is not open, and another set holds its disk")
+		}
 	}
 	if machine.failure == nil && len(faults) > 0 {
 		return taken, refuse("no disk can join now:\n  %s", strings.Join(faults, "\n  "))
@@ -276,6 +370,15 @@ func (machine *server) count(text string) int {
 
 func (machine *server) entry(array, name string) string {
 	return path.Join(arrays, array, "md", "dev-"+machine.opened[name])
+}
+
+func (machine *server) holds(held *part) bool {
+	if held.array != "" {
+		return machine.exists(machine.entry(held.array, held.Name))
+	}
+	folder := machine.mountedAs(held.peers)
+
+	return folder != "" && slices.Contains(machine.within(folder, held.peers), held.member)
 }
 
 func (machine *server) least(held *part) int {
@@ -306,11 +409,10 @@ func (machine *server) ungrown(held *part) []string {
 	if machine.value(folder, syncAction) == checking {
 		faults = append(faults, held.array+" is being checked")
 	}
-	if active := machine.count(machine.value(folder, raidDisks)); active >= len(held.peers) {
-		faults = append(faults, fmt.Sprintf("%s holds its %d disks already", held.array, active))
-	}
 
-	return faults
+	return append(
+		faults, held.full(held.array, machine.count(machine.value(folder, raidDisks)))...,
+	)
 }
 
 func (machine *server) unready(held *part) []string {
@@ -318,6 +420,9 @@ func (machine *server) unready(held *part) []string {
 	if device != "" && !machine.rests(device, held.Partition) {
 		return []string{held.Name + " is open on another disk: a new disk is declared last, " +
 			"and one put back needs a reboot"}
+	}
+	if held.array == "" {
+		return machine.unspread(held)
 	}
 	if !machine.exists(entry) {
 		return machine.ungrown(held)
@@ -330,6 +435,27 @@ func (machine *server) unready(held *part) []string {
 	}
 
 	return machine.ungrown(held)
+}
+
+func (machine *server) unspread(held *part) []string {
+	folder := machine.mountedAs(held.peers)
+	if folder == "" {
+		return []string{unmounted + held.mount}
+	}
+	faults := slices.Concat(
+		machine.closed(held.mount), machine.kinds(folder),
+		machine.devices(folder, held.mount, held.peers),
+		machine.members(machine.within(folder, held.peers), "", nil),
+	)
+	if work := machine.value(folder, "exclusive_operation"); work != "none" {
+		faults = append(faults, held.mount+" is at work: "+work)
+	}
+	others := len(machine.children(path.Join(folder, "devices")))
+	if machine.holds(held) {
+		others--
+	}
+
+	return append(faults, held.full(held.mount, others)...)
 }
 
 func refuse(format string, values ...any) error {
