@@ -313,7 +313,7 @@ but the gates and the alerts needs a row here, or `task check` fails.
 
 | CI job | Run | Usual fix |
 | --- | --- | --- |
-| Checks, in the CI workflow | `task check` | `task fmt` for formatting, `task docs` for `monados/docs/options.md` or a map, `task annotate` for a license, `git add` for an untracked file |
+| Checks, in the CI workflow | `task check` | `task fmt` for formatting, `task docs` for `monados/docs/options.md` or a map, `task generate` in `armorer/` for its generated tokens, `task annotate` for a license, `git add` for an untracked file |
 | Commits, in the CI workflow | `task lint:commits`, and `PR_TITLE='<title>' task lint:title` | `git commit --amend`, or `git rebase --interactive origin/main` for an older commit, then `git push --force-with-lease`. A title is edited on GitHub |
 | Lockfiles, in the CI workflow | `task lock:check` | `task lock`, then commit the lockfiles |
 | Test, in the CI workflow | `task test:unit` | fix the code, or the test when the behaviour changed on purpose |

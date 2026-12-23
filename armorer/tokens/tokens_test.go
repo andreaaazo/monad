@@ -1,0 +1,672 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:goconst,godoclint,maintidx // Tables of signed values are the specification.
+package tokens
+
+import (
+	"encoding/json/v2"
+	"fmt"
+	"io/fs"
+	"maps"
+	"math"
+	"os"
+	"reflect"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/andreaaazo/monad/armorer/internal/dtcg"
+	"github.com/andreaaazo/monad/armorer/internal/oklch"
+)
+
+const (
+	documentName  = "armorer.resolver.json"
+	primitiveName = "primitive.tokens.json"
+)
+
+type (
+	pins struct{ light, dark string }
+	view struct{ theme, context string }
+)
+
+func TestTokensAreTheSignedOnes(t *testing.T) {
+	t.Parallel()
+
+	for _, shown := range views() {
+		t.Run(shown.theme+" "+shown.context, func(t *testing.T) {
+			t.Parallel()
+
+			got := undescribed(resolve(t, shown.input()))
+			want := shown.signed()
+
+			paths := maps.Clone(got)
+			maps.Copy(paths, want)
+
+			for path := range paths {
+				if got[path] != want[path] {
+					t.Errorf("%s: got %+v, want %+v", path, got[path], want[path])
+				}
+			}
+		})
+	}
+}
+
+func TestTokensAreDescribedAndInsideSRGB(t *testing.T) {
+	t.Parallel()
+
+	for _, shown := range views() {
+		for _, token := range resolve(t, shown.input()) {
+			if token.Description == "" || !oklch.InSRGB(token.Color) {
+				t.Errorf("%+v in %+v has no description, or is outside sRGB", token, shown)
+			}
+		}
+	}
+}
+
+func TestBrandColorsServeOnlyTheRolesTheirCardsName(t *testing.T) {
+	t.Parallel()
+
+	got := make(map[string][]string)
+
+	for _, shown := range views() {
+		tokens := resolve(t, shown.input())
+
+		for _, token := range tokens {
+			if strings.HasPrefix(token.Path, "primitive.brand.") {
+				got[token.Path] = append(got[token.Path], rolesIn(tokens, token.Color)...)
+			}
+		}
+	}
+
+	for path, roles := range got {
+		got[path] = slices.Compact(slices.Sorted(slices.Values(roles)))
+	}
+
+	want := map[string][]string{
+		"primitive.brand.accent":    nil,
+		"primitive.brand.paper":     nil,
+		"primitive.brand.primary":   {"color.mark.node"},
+		"primitive.brand.secondary": {"color.border.structure"},
+		"primitive.brand.void":      {"color.mark.ring", "color.surface.page"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("the brand colors serve %q, want %q", got, want)
+	}
+}
+
+func TestModifiersAreTheSignedOnes(t *testing.T) {
+	t.Parallel()
+
+	want := []dtcg.Modifier{
+		{Name: "theme", Default: "light", Contexts: []string{"dark", "light"}},
+		{Name: "context", Default: "evidence", Contexts: []string{"brand", "evidence", "product"}},
+	}
+	if got := load(t).Modifiers(); !reflect.DeepEqual(got, want) {
+		t.Errorf("got %+v, want %+v", got, want)
+	}
+
+	chosen := resolve(t, dtcg.Input{"theme": "light", "context": "evidence"})
+	if !slices.Equal(resolve(t, nil), chosen) {
+		t.Error("no input is not light with evidence")
+	}
+}
+
+func TestSetsAndModifiersAreDescribed(t *testing.T) {
+	t.Parallel()
+
+	type described struct {
+		Description string `json:"description"`
+	}
+
+	document := new(struct {
+		Modifiers map[string]described `json:"modifiers"`
+		Sets      map[string]described `json:"sets"`
+	})
+	decodeFile(t, documentName, document)
+
+	for _, group := range []map[string]described{document.Modifiers, document.Sets} {
+		for name, member := range group {
+			if member.Description == "" {
+				t.Errorf("%s has no description", name)
+			}
+		}
+	}
+
+	if !strings.Contains(document.Modifiers["theme"].Description, "then light") {
+		t.Error("the description of theme does not name its fallback")
+	}
+}
+
+func TestDocumentNamesEveryTokenFile(t *testing.T) {
+	t.Parallel()
+
+	files := make([]string, 0)
+
+	err := fs.WalkDir(os.DirFS("."), ".", func(path string, _ fs.DirEntry, err error) error {
+		if strings.HasSuffix(path, ".tokens.json") {
+			files = append(files, path)
+		}
+
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if named := namedFiles(t); !slices.Equal(named, files) {
+		t.Errorf("the document names %q, the folder holds %q", named, files)
+	}
+}
+
+func TestChromaticNamesSayHueAndLightness(t *testing.T) {
+	t.Parallel()
+
+	for _, token := range resolve(t, nil) {
+		if strings.HasPrefix(token.Path, "primitive.chromatic.") &&
+			!isChromaticName(token.Path, token.Color) {
+			t.Errorf("%s holds %+v", token.Path, token.Color)
+		}
+	}
+
+	if !isChromaticName("primitive.chromatic.274.58", dtcg.Color{Lightness: 0.58, Hue: 273.5}) {
+		t.Error("the rounded hue is refused")
+	}
+
+	for _, color := range []dtcg.Color{
+		{Lightness: 0.58, Hue: 273.49},
+		{Lightness: 0.58, Hue: 274.5},
+		{Lightness: 0.5801, Hue: 274},
+		{Lightness: 0.5799, Hue: 274},
+	} {
+		if isChromaticName("primitive.chromatic.274.58", color) {
+			t.Errorf("primitive.chromatic.274.58 takes %+v", color)
+		}
+	}
+}
+
+func TestRoleNamesFollowTheGrammar(t *testing.T) {
+	t.Parallel()
+
+	for _, token := range resolve(t, nil) {
+		if isRole(token) && !isRoleName(roleName(token)) {
+			t.Errorf("%s is outside the grammar", token.Path)
+		}
+	}
+
+	for _, name := range []string{
+		"color.border.control", "color.border.control.hover", "color.data.series.4",
+	} {
+		if !isRoleName(name) {
+			t.Errorf("%s is refused", name)
+		}
+	}
+
+	for _, name := range []string{
+		"color.border.control.hover.pressed", "color.border.control.selected",
+		"color.data.series.0", "color.data.series.10", "color.data.series.one",
+		"color.hue.control", "color.border", "color.text.violet", "color.border.control2",
+		"color.surface.raised.selected", "color.state.error.pressed.hover", "colors.border.control",
+	} {
+		if isRoleName(name) {
+			t.Errorf("%s is taken", name)
+		}
+	}
+}
+
+func TestRolesMeanTheSameInBothThemes(t *testing.T) {
+	t.Parallel()
+
+	light := resolve(t, dtcg.Input{"theme": "light"})
+	for index, dark := range resolve(t, dtcg.Input{"theme": "dark"}) {
+		if light[index].Description != dark.Description {
+			t.Errorf("%s is %q in light, %q in dark",
+				dark.Path, light[index].Description, dark.Description)
+		}
+	}
+}
+
+func TestPrimitivesWrittenByHandCarryNoMeasure(t *testing.T) {
+	t.Parallel()
+
+	for _, description := range textsOf(t, primitiveName, "$description") {
+		if strings.ContainsAny(description, "0123456789%") {
+			t.Errorf("%q carries a measure", description)
+		}
+	}
+}
+
+func TestChangelogNamesTheRoles(t *testing.T) {
+	t.Parallel()
+
+	roles := make([]string, 0)
+
+	for _, token := range resolve(t, nil) {
+		if isRole(token) {
+			roles = append(roles, roleName(token))
+		}
+	}
+
+	stands := changelogNames(t)
+
+	for _, role := range roles {
+		if !stands[role] {
+			t.Errorf("%s has no line in the changelog, or its last one removes it", role)
+		}
+	}
+
+	for name, standing := range stands {
+		if standing && !slices.Contains(roles, name) {
+			t.Errorf("%s is in the changelog, neither a role nor removed", name)
+		}
+	}
+}
+
+func TestNewestReleaseSaysWhichNamesStand(t *testing.T) {
+	t.Parallel()
+
+	got := namesThatStand("# Changelog\n" +
+		"\n## [2]\n\n### Removed\n\n- `color.a`.\n\n### Added\n\n- `color.b`, for `color.a`.\n" +
+		"\n## [1]\n\n### Added\n\n- `color.a`, `color.c`.\n" +
+		"\n### Removed\n\n- `color.b`, `color.d`.\n")
+
+	want := map[string]bool{"color.a": false, "color.b": true, "color.c": true, "color.d": false}
+	if !maps.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+func TestRingIsTheGroundOnDarkAndInkOnPaper(t *testing.T) {
+	t.Parallel()
+
+	for _, shown := range views() {
+		same := "color.surface.page"
+		if shown.theme == "light" && shown.context != "brand" {
+			same = "color.text.primary"
+		}
+
+		tokens := undescribed(resolve(t, shown.input()))
+		if ring := tokens["color.mark.ring"]; ring.Color != tokens[same].Color {
+			t.Errorf("the ring in %+v is %+v, not %s", shown, ring.Color, same)
+		}
+	}
+}
+
+func TestRolesKeepTheOrderTheirDescriptionsSay(t *testing.T) {
+	t.Parallel()
+
+	for _, shown := range views() {
+		tokens := undescribed(resolve(t, shown.input()))
+		page := tokens["color.surface.page"].Color.Lightness
+		fromPage := func(role string) float64 {
+			return math.Abs(tokens["color."+role].Color.Lightness - page)
+		}
+
+		for _, pair := range [][2]string{
+			{"action.primary.$root", "action.primary.hover"},
+			{"action.primary.hover", "action.primary.pressed"},
+			{"data.series.1", "data.series.2"},
+			{"data.series.2", "data.series.3"},
+			{"data.series.3", "data.series.4"},
+			{"text.primary", "data.series.$root"},
+		} {
+			if fromPage(pair[0]) <= fromPage(pair[1]) {
+				t.Errorf("%s in %+v is not nearer the page than %s", pair[1], shown, pair[0])
+			}
+		}
+
+		if tokens["color.surface.raised"].Color.Lightness <= page {
+			t.Errorf("the raised surface in %+v is not lighter than the page", shown)
+		}
+	}
+}
+
+func TestChromaticStepsKeepToTheBrand(t *testing.T) {
+	t.Parallel()
+
+	tokens := undescribed(resolve(t, nil))
+	for path, token := range tokens {
+		if strings.HasPrefix(path, "primitive.chromatic.") &&
+			token.Color.Chroma >= tokens["primitive.brand.primary"].Color.Chroma {
+			t.Errorf("%s is not quieter than Signal Violet", path)
+		}
+	}
+
+	line := tokens["primitive.chromatic.274.72"].Color.Hue
+	if flux := tokens["primitive.brand.secondary"].Color.Hue; line != flux {
+		t.Errorf("the structure line has hue %v, Flux Blue %v", line, flux)
+	}
+}
+
+func TestDescriptionsNameRolesThatExist(t *testing.T) {
+	t.Parallel()
+
+	names := regexp.MustCompile(`color(\.[a-z0-9]+)+`)
+
+	for _, shown := range views() {
+		tokens := resolve(t, shown.input())
+
+		for _, token := range tokens {
+			for _, name := range names.FindAllString(token.Description, -1) {
+				if !slices.ContainsFunc(tokens, func(other dtcg.Token) bool {
+					return roleName(other) == name
+				}) {
+					t.Errorf("%s names %s, which is no role", token.Path, name)
+				}
+			}
+		}
+	}
+}
+
+func TestEachFileHoldsItsOwnKind(t *testing.T) {
+	t.Parallel()
+
+	for _, name := range namedFiles(t) {
+		want := "primitive"
+		if strings.HasPrefix(name, "theme/") || strings.HasPrefix(name, "context/") {
+			want = "color"
+		}
+
+		file := make(members)
+		decodeFile(t, name, &file)
+
+		for member := range file {
+			if !strings.HasPrefix(member, "$") && member != want {
+				t.Errorf("%s holds %s, not only %s", name, member, want)
+			}
+		}
+	}
+}
+
+func (shown view) input() dtcg.Input {
+	return dtcg.Input{"theme": shown.theme, "context": shown.context}
+}
+
+func (shown view) pin(path string, signed pins) string {
+	switch {
+	case shown.context == "brand" && (path == "color.mark.ring" || path == "color.surface.page"):
+		return "primitive.brand.void"
+	case shown.context == "brand" || shown.theme == "dark":
+		return "primitive." + signed.dark
+	default:
+		return "primitive." + signed.light
+	}
+}
+
+func (shown view) signed() map[string]dtcg.Token {
+	colors := signedColors()
+	tokens := make(map[string]dtcg.Token)
+
+	for path, color := range colors {
+		tokens[path] = dtcg.Token{Path: path, Color: color}
+	}
+
+	for path, signed := range signedRoles() {
+		alias := shown.pin(path, signed)
+		tokens[path] = dtcg.Token{Path: path, Alias: alias, Color: colors[alias]}
+	}
+
+	return tokens
+}
+
+func changelogNames(t *testing.T) map[string]bool {
+	t.Helper()
+
+	content, err := os.ReadFile("../CHANGELOG.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return namesThatStand(string(content))
+}
+
+func decodeFile(t *testing.T, name string, target any) {
+	t.Helper()
+
+	content, err := fs.ReadFile(os.DirFS("."), name)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = json.Unmarshal(content, target)
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func isChromaticName(name string, color dtcg.Color) bool {
+	hundredths := math.Round(color.Lightness * 100)
+
+	path := fmt.Sprintf("primitive.chromatic.%.0f.%.0f", math.Round(color.Hue), hundredths)
+
+	return name == path && color.Lightness == hundredths/100
+}
+
+func isRole(token dtcg.Token) bool {
+	return !strings.HasPrefix(token.Path, "primitive.")
+}
+
+func isRoleName(name string) bool {
+	hues := []string{
+		"amber", "black", "blue", "brown", "cyan", "gold", "gray", "green", "grey", "indigo",
+		"lime", "magenta", "orange", "pink", "purple", "red", "teal", "turquoise", "violet",
+		"white", "yellow",
+	}
+
+	return regexp.MustCompile(
+		`^color\.(action|border|data|focus|mark|state|surface|text)`+
+			`\.[a-z]+(\.[1-9])?(\.(hover|pressed))?$`,
+	).MatchString(name) && !slices.ContainsFunc(strings.Split(name, "."), func(part string) bool {
+		return slices.Contains(hues, part)
+	})
+}
+
+func load(t *testing.T) *dtcg.Document {
+	t.Helper()
+
+	document, err := dtcg.Load(".", documentName)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return document
+}
+
+func namedFiles(t *testing.T) []string {
+	t.Helper()
+
+	files := slices.DeleteFunc(
+		textsOf(t, documentName, "$ref"),
+		func(reference string) bool { return strings.HasPrefix(reference, "#") },
+	)
+	slices.Sort(files)
+
+	return slices.Compact(files)
+}
+
+func namesInRelease(release string) map[string]bool {
+	names := regexp.MustCompile("`(color\\.[^`]+)`")
+	stands := make(map[string]bool)
+	removing := false
+
+	for line := range strings.Lines(release) {
+		if strings.HasPrefix(line, "### ") {
+			removing = strings.TrimSpace(line) == "### Removed"
+		}
+
+		for _, name := range names.FindAllStringSubmatch(line, -1) {
+			standing, known := stands[name[1]]
+			stands[name[1]] = !removing && (standing || !known)
+		}
+	}
+
+	return stands
+}
+
+func namesThatStand(changelog string) map[string]bool {
+	stands := make(map[string]bool)
+
+	for release := range strings.SplitSeq(changelog, "\n## ") {
+		older := namesInRelease(release)
+		maps.Copy(older, stands)
+		stands = older
+	}
+
+	return stands
+}
+
+func resolve(t *testing.T, input dtcg.Input) []dtcg.Token {
+	t.Helper()
+
+	tokens, err := load(t).Resolve(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return tokens
+}
+
+func roleName(token dtcg.Token) string {
+	return strings.TrimSuffix(token.Path, ".$root")
+}
+
+func rolesIn(tokens []dtcg.Token, color dtcg.Color) []string {
+	paths := make([]string, 0)
+
+	for _, token := range tokens {
+		if isRole(token) && token.Color == color {
+			paths = append(paths, token.Path)
+		}
+	}
+
+	return paths
+}
+
+func signedColors() map[string]dtcg.Color {
+	return map[string]dtcg.Color{
+		"primitive.brand.accent":     {Lightness: 0.664587963, Chroma: 0.094639557, Hue: 58.81},
+		"primitive.brand.paper":      {Lightness: 0.9934, Chroma: 0.00448, Hue: 314.81},
+		"primitive.brand.primary":    {Lightness: 0.709587963, Chroma: 0.176901996, Hue: 298.81},
+		"primitive.brand.secondary":  {Lightness: 0.619587963, Chroma: 0.072021312, Hue: 273.81},
+		"primitive.brand.void":       {Lightness: 0.1015, Chroma: 0.0087, Hue: 273.81},
+		"primitive.chromatic.27.42":  {Lightness: 0.42, Chroma: 0.09, Hue: 27},
+		"primitive.chromatic.27.47":  {Lightness: 0.47, Chroma: 0.1, Hue: 27},
+		"primitive.chromatic.27.84":  {Lightness: 0.84, Chroma: 0.05, Hue: 27},
+		"primitive.chromatic.80.45":  {Lightness: 0.45, Chroma: 0.06, Hue: 80},
+		"primitive.chromatic.80.84":  {Lightness: 0.84, Chroma: 0.05, Hue: 80},
+		"primitive.chromatic.150.45": {Lightness: 0.45, Chroma: 0.07, Hue: 150},
+		"primitive.chromatic.150.84": {Lightness: 0.84, Chroma: 0.065, Hue: 150},
+		"primitive.chromatic.274.72": {Lightness: 0.72, Chroma: 0.05, Hue: 273.81},
+		"primitive.neutral.16":       {Lightness: 0.16, Chroma: 0.0107, Hue: 276.5},
+		"primitive.neutral.19":       {Lightness: 0.19, Chroma: 0.0118, Hue: 277.88},
+		"primitive.neutral.20":       {Lightness: 0.2, Chroma: 0.0121, Hue: 278.34},
+		"primitive.neutral.24":       {Lightness: 0.24, Chroma: 0.0135, Hue: 280.18},
+		"primitive.neutral.30":       {Lightness: 0.3, Chroma: 0.0155, Hue: 282.93},
+		"primitive.neutral.38":       {Lightness: 0.38, Chroma: 0.0183, Hue: 286.61},
+		"primitive.neutral.41":       {Lightness: 0.41, Chroma: 0.0188, Hue: 287.99},
+		"primitive.neutral.50":       {Lightness: 0.5, Chroma: 0.0166, Hue: 292.13},
+		"primitive.neutral.52":       {Lightness: 0.52, Chroma: 0.0161, Hue: 293.05},
+		"primitive.neutral.58":       {Lightness: 0.58, Chroma: 0.0146, Hue: 295.81},
+		"primitive.neutral.60":       {Lightness: 0.6, Chroma: 0.0141, Hue: 296.73},
+		"primitive.neutral.66":       {Lightness: 0.66, Chroma: 0.0126, Hue: 299.48},
+		"primitive.neutral.70":       {Lightness: 0.7, Chroma: 0.0117, Hue: 301.32},
+		"primitive.neutral.76":       {Lightness: 0.76, Chroma: 0.0102, Hue: 304.08},
+		"primitive.neutral.77":       {Lightness: 0.77, Chroma: 0.0099, Hue: 304.54},
+		"primitive.neutral.81":       {Lightness: 0.81, Chroma: 0.009, Hue: 306.38},
+		"primitive.neutral.86":       {Lightness: 0.86, Chroma: 0.0077, Hue: 308.68},
+		"primitive.neutral.90":       {Lightness: 0.9, Chroma: 0.0068, Hue: 310.52},
+		"primitive.neutral.93":       {Lightness: 0.93, Chroma: 0.006, Hue: 311.9},
+		"primitive.neutral.95":       {Lightness: 0.95, Chroma: 0.0055, Hue: 312.81},
+		"primitive.neutral.96":       {Lightness: 0.96, Chroma: 0.0053, Hue: 313.27},
+		"primitive.neutral.99":       {Lightness: 0.99, Chroma: 0.0046, Hue: 314.65},
+	}
+}
+
+func signedRoles() map[string]pins {
+	return map[string]pins{
+		"color.action.destructive.pressed": {light: "chromatic.27.42", dark: "chromatic.27.84"},
+		"color.action.primary.$root":       {light: "neutral.20", dark: "neutral.95"},
+		"color.action.primary.hover":       {light: "neutral.30", dark: "neutral.90"},
+		"color.action.primary.pressed":     {light: "neutral.38", dark: "neutral.86"},
+		"color.border.control.$root":       {light: "neutral.60", dark: "neutral.70"},
+		"color.border.control.hover":       {light: "neutral.20", dark: "neutral.95"},
+		"color.border.control.pressed":     {light: "neutral.20", dark: "neutral.95"},
+		"color.border.structure":           {light: "brand.secondary", dark: "chromatic.274.72"},
+		"color.data.series.$root":          {light: "neutral.41", dark: "neutral.70"},
+		"color.data.series.1":              {light: "neutral.41", dark: "neutral.86"},
+		"color.data.series.2":              {light: "neutral.50", dark: "neutral.81"},
+		"color.data.series.3":              {light: "neutral.58", dark: "neutral.76"},
+		"color.data.series.4":              {light: "neutral.66", dark: "neutral.70"},
+		"color.focus.ring":                 {light: "neutral.20", dark: "neutral.95"},
+		"color.mark.node":                  {light: "brand.primary", dark: "brand.primary"},
+		"color.mark.ring":                  {light: "neutral.20", dark: "neutral.19"},
+		"color.state.error":                {light: "chromatic.27.47", dark: "chromatic.27.84"},
+		"color.state.info":                 {light: "neutral.20", dark: "neutral.95"},
+		"color.state.success":              {light: "chromatic.150.45", dark: "chromatic.150.84"},
+		"color.state.warning":              {light: "chromatic.80.45", dark: "chromatic.80.84"},
+		"color.surface.highlight":          {light: "neutral.20", dark: "neutral.95"},
+		"color.surface.page":               {light: "neutral.96", dark: "neutral.19"},
+		"color.surface.pressed":            {light: "neutral.93", dark: "neutral.16"},
+		"color.surface.raised":             {light: "neutral.99", dark: "neutral.24"},
+		"color.text.disabled":              {light: "neutral.52", dark: "neutral.77"},
+		"color.text.display":               {light: "neutral.38", dark: "neutral.90"},
+		"color.text.inverse":               {light: "neutral.99", dark: "neutral.19"},
+		"color.text.placeholder":           {light: "neutral.52", dark: "neutral.77"},
+		"color.text.primary":               {light: "neutral.20", dark: "neutral.95"},
+		"color.text.secondary":             {light: "neutral.38", dark: "neutral.86"},
+	}
+}
+
+func textsOf(t *testing.T, name, member string) []string {
+	t.Helper()
+
+	var root any
+
+	decodeFile(t, name, &root)
+
+	texts := make([]string, 0)
+	pending := []any{root}
+
+	for len(pending) > 0 {
+		node := pending[0]
+		pending = pending[1:]
+
+		switch value := node.(type) {
+		case members:
+			if text, isText := value[member].(string); isText {
+				texts = append(texts, text)
+			}
+
+			pending = slices.AppendSeq(pending, maps.Values(value))
+		case []any:
+			pending = append(pending, value...)
+		default:
+		}
+	}
+
+	return texts
+}
+
+func undescribed(tokens []dtcg.Token) map[string]dtcg.Token {
+	byPath := make(map[string]dtcg.Token)
+
+	for _, token := range tokens {
+		token.Description = ""
+		byPath[token.Path] = token
+	}
+
+	return byPath
+}
+
+func views() []view {
+	return []view{
+		{theme: "light", context: "evidence"},
+		{theme: "light", context: "product"},
+		{theme: "light", context: "brand"},
+		{theme: "dark", context: "evidence"},
+		{theme: "dark", context: "product"},
+		{theme: "dark", context: "brand"},
+	}
+}

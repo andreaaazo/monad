@@ -1,0 +1,188 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'generate: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'generate: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_DATAERR=65
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CANTCREAT=73
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+check_only=false
+work_dir=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+cleanup() {
+  if [[ -n ${work_dir} ]]; then
+    rm -rf -- "${work_dir}"
+  fi
+}
+
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] [--check]
+
+Write tokens/generated/neutral.tokens.json, the neutral steps that the roles
+name, from the rule tokens/rules/neutral.json. When they cannot be derived,
+the file stays as it is.
+
+Options:
+  --check     Change nothing: show how the file would differ.
+  -h, --help  Show this help and exit.
+
+Exit status: 0 when the file is written, 65 when it cannot be derived. With
+--check: 0 when the file is in line, 1 when it is not.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --check)
+        check_only=true
+        shift
+        ;;
+
+      --)
+        shift
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        usage_error "unexpected argument: ${1}"
+        ;;
+    esac
+  done
+
+  if (($# > 0)); then
+    usage_error "unexpected argument: ${1}"
+  fi
+}
+
+main() {
+  parse_arguments "$@"
+  readonly check_only
+
+  local source_path script_dir module_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  module_dir=$(cd -- "${script_dir}/.." && pwd -P)
+  readonly script_dir module_dir
+
+  [[ -f ${module_dir}/go.mod && -r ${module_dir}/go.mod ]] \
+    || die "${EX_CONFIG}" "readable Go module not found: ${module_dir}/go.mod"
+
+  local mise_bin
+  mise_bin=$(type -P mise) \
+    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
+  readonly mise_bin
+
+  "${mise_bin}" -C "${module_dir}" which go >/dev/null \
+    || die "${EX_UNAVAILABLE}" "Go is not pinned or not installed for: ${module_dir}"
+
+  work_dir=$(mktemp -d) \
+    || die "${EX_CANTCREAT}" 'cannot create a temporary directory'
+  readonly work_dir
+
+  local -r tokens_file=tokens/generated/neutral.tokens.json
+  local -r derived=${work_dir}/neutral.tokens.json
+
+  cd -- "${module_dir}"
+
+  "${mise_bin}" -C "${module_dir}" exec -- go run ./cmd/generate tokens >"${derived}" \
+    || die "${EX_DATAERR}" "cannot derive: ${module_dir}/${tokens_file}"
+
+  if [[ ${check_only} != true ]]; then
+    install -D -m 0644 -- "${derived}" "${tokens_file}"
+    exit 0
+  fi
+
+  local diff_bin
+  diff_bin=$(type -P diff) \
+    || die "${EX_UNAVAILABLE}" 'diff executable not found in PATH'
+  readonly diff_bin
+
+  local diff_status=0
+  "${diff_bin}" -u -N \
+    --label "${tokens_file}" --label "${tokens_file} from its rule" \
+    -- "${tokens_file}" "${derived}" || diff_status=$?
+  readonly diff_status
+
+  if ((diff_status == 1)); then
+    printf '%s: %s is not in line with its rule: run task generate in armorer/\n' \
+      "${PROGRAM_NAME}" "${tokens_file}" >&2
+  fi
+
+  if ((diff_status != 0)); then
+    exit "${diff_status}"
+  fi
+}
+
+main "$@"

@@ -190,6 +190,9 @@ from one release to the next.
   changes moves every token that aliases it, and the change names them.
 - The tokens are data in the format and version the project pins; the code reads what is
   generated from them, rewritten whole and in line byte for byte (principles 9 and 12).
+- A relation that a description promises between tokens (the same as another, the
+  strongest of a group, another role by its name) is compared by a test of its own: a
+  table of the values changes with the value.
 - A theme or a mode is complete: each semantic token has a value in each, and each pair of
   foreground and background it allows meets principle 21 in each.
 - The names and meanings of tokens and the interfaces of components are published

@@ -220,7 +220,8 @@ folder named as the report.
   increment of their own, each with its version and SHA-256, and the hashes and
   `reuse lint` are checked on the user's machine before the push that publishes them
   (the user decided, ADR 0028).
-- Version: none built yet, and no consumer. 0.x until the first persistent consumer: code, or Figma once
+- Version: none released yet, and no consumer: each change has its line in `CHANGELOG.md`,
+  under "Unreleased". 0.x until the first persistent consumer: code, or Figma once
   its variables are used in persistent production designs or published libraries. From
   1.0.0 a rename, a removal or a change of meaning is a major version, through an alias
   marked `$deprecated` for one major version. The sync to Figma keeps each variable's
@@ -228,9 +229,9 @@ folder named as the report.
 - Contribution: a need names its view, the missing role and why the existing roles
   fail. `/sistema-progetta` judges it and the owner signs; `/progetta` and `/implementa`
   build it; `/consegna` ships it with its changelog. A need never becomes a local value.
-- The token files exist only in the report `.ai-docs/reports/systems/2026-12-21-colour-foundations.md`, `source/tokens/`, until
-  an increment of the engine brings them to `armorer/tokens/`, resolved by the Go module
-  at `armorer/` (ADR 0023). The resolver is built: `.ai-docs/code/internal/dtcg.md`.
+- The token files are in `tokens/` (`.ai-docs/code/tokens.md`), read and resolved by the Go
+  module (ADR 0023, `.ai-docs/code/internal/dtcg.md`). Not there yet: `contrast.json`, the
+  constraints and the provenance.
 
 ## Existing material
 
@@ -287,11 +288,8 @@ unverified.
   `.ai-docs/reports/designs/2026-12-23-token-source.md`. Its review,
   `.ai-docs/reports/reviews/2026-12-23-design-token-source.md`, is "ready with fixes":
   the fixes are part of the increment, and its table says which pull request takes each.
-  There are three: the mechanism, which is written; the data; then the official schemas.
-  Until the second ships, the generator, `internal/ramp`, takes its colors from its tests.
-- The descriptions of the primitives lose their measures and their origin when the tokens
-  enter, not in the engine's increment 5 (the user decided on 2026-12-23): ADR 0024
-  forbids the measures already. Their words are in that design, "The descriptions".
+  There are three: the mechanism and the data, both written, then the official schemas,
+  which are left.
 - No output resolves the tokens with an empty input, which gives light with evidence and
   loses the preference of the system: the increment of the CSS tests the order of ADR
   0025.

@@ -7,9 +7,11 @@ package tokens
 
 import (
 	"encoding/json/v2"
+	"maps"
 	"os"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/google/jsonschema-go/jsonschema"
@@ -36,51 +38,28 @@ func TestNeutralRuleGivesTheSignedSteps(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if rule.From != "primitive.brand.void" || rule.To != "primitive.brand.paper" {
-		t.Errorf("the ends are %s and %s", rule.From, rule.To)
-	}
-
-	if rule.Group != "primitive.neutral" {
-		t.Errorf("the group is %s", rule.Group)
-	}
-
-	neutral, err := ramp.New(
-		rule,
-		dtcg.Color{Lightness: 0.1015, Chroma: 0.0087, Hue: 273.81},
-		dtcg.Color{Lightness: 0.9934, Chroma: 0.00448, Hue: 314.81},
-	)
+	declared, err := dtcg.Declared(".", documentName, "generated/neutral.tokens.json")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	for step, want := range map[int]dtcg.Color{
-		16: {Lightness: 0.16, Chroma: 0.0107, Hue: 276.5},
-		19: {Lightness: 0.19, Chroma: 0.0118, Hue: 277.88},
-		20: {Lightness: 0.2, Chroma: 0.0121, Hue: 278.34},
-		24: {Lightness: 0.24, Chroma: 0.0135, Hue: 280.18},
-		30: {Lightness: 0.3, Chroma: 0.0155, Hue: 282.93},
-		38: {Lightness: 0.38, Chroma: 0.0183, Hue: 286.61},
-		41: {Lightness: 0.41, Chroma: 0.0188, Hue: 287.99},
-		50: {Lightness: 0.5, Chroma: 0.0166, Hue: 292.13},
-		52: {Lightness: 0.52, Chroma: 0.0161, Hue: 293.05},
-		58: {Lightness: 0.58, Chroma: 0.0146, Hue: 295.81},
-		60: {Lightness: 0.6, Chroma: 0.0141, Hue: 296.73},
-		66: {Lightness: 0.66, Chroma: 0.0126, Hue: 299.48},
-		70: {Lightness: 0.7, Chroma: 0.0117, Hue: 301.32},
-		76: {Lightness: 0.76, Chroma: 0.0102, Hue: 304.08},
-		77: {Lightness: 0.77, Chroma: 0.0099, Hue: 304.54},
-		81: {Lightness: 0.81, Chroma: 0.009, Hue: 306.38},
-		86: {Lightness: 0.86, Chroma: 0.0077, Hue: 308.68},
-		90: {Lightness: 0.9, Chroma: 0.0068, Hue: 310.52},
-		93: {Lightness: 0.93, Chroma: 0.006, Hue: 311.9},
-		95: {Lightness: 0.95, Chroma: 0.0055, Hue: 312.81},
-		96: {Lightness: 0.96, Chroma: 0.0053, Hue: 313.27},
-		99: {Lightness: 0.99, Chroma: 0.0046, Hue: 314.65},
-	} {
-		got, refusal := neutral.At(step)
-		if refusal != nil || got != want {
-			t.Errorf("step %d is %+v, %v; want %+v", step, got, refusal, want)
-		}
+	steps, err := ramp.Generate(rule, declared)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := make(map[string]dtcg.Color)
+	for _, step := range steps {
+		got[step.Path] = step.Color
+	}
+
+	want := signedColors()
+	maps.DeleteFunc(want, func(path string, _ dtcg.Color) bool {
+		return !strings.HasPrefix(path, "primitive.neutral.")
+	})
+
+	if !maps.Equal(got, want) {
+		t.Errorf("got %+v, want %+v", got, want)
 	}
 }
 
