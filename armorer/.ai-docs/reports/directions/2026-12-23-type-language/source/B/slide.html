@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The disk passphrase is on the screen in half the time</title>
+<link rel="stylesheet" href="../kit/fonts.css">
+<link rel="stylesheet" href="../kit/colour.css">
+<link rel="stylesheet" href="route.css">
+<style>
+html { font-size: 24px; }
+:root { --node: 21px; --hair: 2px; }
+.page { width: 80rem; max-width: none; height: 45rem; padding: 4rem; display: flex; flex-direction: column; justify-content: space-between; }
+.lead { margin-top: 7rem; }
+.sample { margin-top: var(--space-quarter); }
+</style>
+</head>
+<body>
+<main class="page">
+  <section>
+    <div class="lead row meets">
+      <div class="says"><h1 class="ends claim">The disk passphrase is on the screen in half the time</h1></div>
+      <p class="proves result"><i class="node"></i><span data-one="result"><span class="unit">7.34 s</span> <span class="against">against <span class="unit">15 s</span></span></span></p>
+    </div>
+    <div class="row">
+      <div class="proves sample">
+        <p>monados, against the NixOS default. Median, 3&nbsp;boots each.</p>
+        <p>Virtual machine with UEFI. GRUB is not started: its menu waits for <span class="unit">2 s</span> more.</p>
+      </div>
+    </div>
+  </section>
+  <footer class="row" data-secondary>
+    <p class="name">Monad</p>
+    <p class="proves"><code>task bench:boot</code>, 14&nbsp;December 2026</p>
+  </footer>
+</main>
+</body>
+</html>

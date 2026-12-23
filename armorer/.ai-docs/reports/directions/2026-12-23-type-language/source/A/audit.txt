@@ -1,0 +1,12 @@
+{"page":"evidence.html","w":1440,"h":900,"theme":"dark","height":2361,"sizes":{"18":50,"28":4,"56":6,"112":6},"jump":6.22,"texts":66,"lowestLc":77.9,"longestLine":78,"problems":0}
+{"page":"product.html","w":1440,"h":900,"theme":"dark","height":905,"sizes":{"16":9,"18":25,"28":7,"56":1},"jump":3.11,"texts":42,"lowestLc":77.9,"longestLine":0,"problems":0}
+{"page":"product.html","w":1440,"h":900,"theme":"as authored","height":905,"sizes":{"16":9,"18":25,"28":7,"56":1},"jump":3.11,"texts":42,"lowestLc":85.4,"longestLine":0,"problems":0}
+{"page":"evidence.html","w":1440,"h":900,"theme":"as authored","height":2361,"sizes":{"18":50,"28":4,"56":6,"112":6},"jump":6.22,"texts":66,"lowestLc":85.4,"longestLine":78,"problems":0}
+{"page":"evidence.html","w":320,"h":640,"theme":"as authored","height":3203,"sizes":{"18":50,"28":8,"35":4},"jump":1.94,"texts":62,"lowestLc":85.4,"longestLine":33,"problems":0}
+{"page":"product.html","w":390,"h":844,"theme":"as authored","height":1681,"sizes":{"16":9,"18":25,"28":5,"35":1},"jump":1.94,"texts":40,"lowestLc":85.4,"longestLine":32,"problems":0}
+{"page":"evidence.html","w":390,"h":844,"theme":"as authored","height":2737,"sizes":{"18":50,"28":4,"35":4,"42":4},"jump":2.33,"texts":62,"lowestLc":85.4,"longestLine":41,"problems":0}
+{"page":"cv.html","w":794,"h":1123,"theme":"as authored","height":1123,"sizes":{"16":14,"24":4,"96":2},"jump":6,"texts":20,"lowestLc":85.4,"longestLine":73,"problems":0}
+{"page":"cover.html","w":1200,"h":630,"theme":"as authored","height":630,"sizes":{"18.2":1,"41.93":4},"jump":2.33,"texts":5,"lowestLc":86.5,"longestLine":0,"problems":0}
+{"page":"slide.html","w":1920,"h":1080,"theme":"as authored","height":1080,"sizes":{"18":4,"28":1,"98":4},"jump":5.44,"texts":9,"lowestLc":85.4,"longestLine":78,"problems":0}
+{"page":"brand.html","w":390,"h":844,"theme":"as authored","height":1577,"sizes":{"18":10,"28":3,"42":4,"56":2},"jump":3.11,"texts":19,"lowestLc":78.5,"longestLine":38,"problems":0}
+{"page":"brand.html","w":1440,"h":900,"theme":"as authored","height":1837,"sizes":{"18":10,"28":3,"56":6,"140":2},"jump":7.78,"texts":21,"lowestLc":78.5,"longestLine":73,"problems":0}

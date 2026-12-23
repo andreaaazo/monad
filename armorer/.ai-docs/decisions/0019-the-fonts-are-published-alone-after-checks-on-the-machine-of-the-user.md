@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0019. The four families are published alone, in an increment of their own, after their hashes and licences are checked on the machine of the user before the push
 
-- Status: Accepted
+- Status: Superseded by 0028
 - Supersedes: 0015
 - Date: 2026-12-21
 - Area: `design`

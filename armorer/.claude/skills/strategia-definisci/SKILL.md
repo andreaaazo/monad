@@ -43,6 +43,8 @@ studio will answer for years. Hold yourself to this:
   repeat (`.ai-docs/agency.md`, "Insight and idea").
 - Observable success: each criterion names how it will be seen, by a test, a study or a
   count, and when.
+- Full cover: each term that the idea or a principle defines, and each medium that the
+  mandatories name, has the success criterion that would fail it.
 - References that are seen: each level reference is an image you looked at, saved
   outside the working tree and named in the report by its origin, never a name alone.
 - One contract: the idea, each principle and each success criterion are checked against

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>The disk passphrase is on the screen in half the time</title>
+<link rel="stylesheet" href="route.css">
+<style>
+:root { --line: 42px; --text: 27px; }
+body { width: 1920px; height: 1080px; overflow: hidden; }
+main { position: relative; height: 1080px; --edge: calc(var(--line) * 2); --in: calc(var(--line) * 15); --n: 3.5; --close: -0.02em; padding: calc(var(--line) * 5) var(--edge) 0; }
+.name + .rise { margin-top: calc(var(--line) * 2.5); white-space: nowrap; }
+.rise .node { width: 21px; height: 21px; border-width: 3px; left: calc(var(--edge) / -2 - 10.5px + var(--bearing)); top: calc(0.48em - 10.5px); }
+.rise + .note { margin-top: calc(var(--line) * 1.25); }
+.field.foot { position: absolute; bottom: calc(var(--line) * 2); }
+</style>
+</head>
+<body>
+<main>
+<h1 class="name field">The disk passphrase is on the screen in half the time</h1>
+<p class="rise figures" data-one><i class="node"></i><span><span class="fig">7.34&nbsp;s</span> with monados,</span> <span><span class="fig">15&nbsp;s</span> with the NixOS default.</span></p>
+<p class="field note">Median, 3&nbsp;boots each. Virtual machine with UEFI. GRUB is not started: its menu waits for 2&nbsp;s more.</p>
+<footer class="field foot quiet">Monad, <code>task bench:boot</code>, 14&nbsp;December 2026</footer>
+</main>
+</body>
+</html>

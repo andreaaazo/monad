@@ -1,0 +1,3563 @@
+[
+  {
+    "family": "Inter",
+    "role": "body",
+    "styles": {
+      "bold": {
+        "cap_height": 0.728,
+        "px_for_x_height_9": 16.6,
+        "stem": 0.147,
+        "stem_by_x_height": 0.27,
+        "stroke_contrast": 1.29,
+        "x_height": 0.543
+      },
+      "regular": {
+        "cap_height": 0.728,
+        "px_for_x_height_9": 16.6,
+        "stem": 0.088,
+        "stem_by_x_height": 0.163,
+        "stroke_contrast": 1.13,
+        "x_height": 0.543
+      }
+    }
+  },
+  {
+    "family": "JetBrains Mono",
+    "role": "mono",
+    "styles": {
+      "regular": {
+        "cap_height": 0.73,
+        "px_for_x_height_9": 16.4,
+        "stem": 0.09,
+        "stem_by_x_height": 0.164,
+        "stroke_contrast": 1.12,
+        "x_height": 0.55
+      }
+    }
+  },
+  {
+    "axes": [],
+    "family": "Tiempos Text",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "µ→←′″",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "italic_angle": -11.0,
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.702,
+        "overlap_with_reference": 1.0,
+        "px_for_x_height_9": 17.0,
+        "stem": 0.092,
+        "stem_by_x_height": 0.173,
+        "stroke_contrast": 1.87,
+        "weight": 400,
+        "width_by_reference": 1.0,
+        "width_by_reference_with_figures": 1.0,
+        "x_height": 0.53
+      }
+    },
+    "version": "Version 1.006;hotconv 1.0.116;makeotfexe 2.5.65601;0"
+  },
+  {
+    "axes": [],
+    "family": "DIN Next W1G",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "→←′″",
+      "of_reference": {
+        "cyrillic": 1.0,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.68,
+        "overlap_with_inter_bold": 0.805,
+        "overlap_with_reference": 1.0,
+        "px_for_x_height_9": 18.6,
+        "stem": 0.14,
+        "stem_by_x_height": 0.29,
+        "stroke_contrast": 1.21,
+        "weight": 700,
+        "width_by_reference": 1.0,
+        "width_by_reference_with_figures": 1.0,
+        "x_height": 0.483
+      },
+      "medium": {
+        "cap_height": 0.68,
+        "overlap_with_reference": 1.0,
+        "px_for_x_height_9": 18.7,
+        "stem": 0.112,
+        "stem_by_x_height": 0.232,
+        "stroke_contrast": 1.15,
+        "weight": 500,
+        "width_by_reference": 1.0,
+        "width_by_reference_with_figures": 1.0,
+        "x_height": 0.482
+      }
+    },
+    "version": "Version 1.00"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "afacad",
+    "features": [
+      "tnum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "Ω",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.027,
+        "latin": 0.994
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.625,
+        "overlap_with_inter_bold": 0.717,
+        "overlap_with_reference": 0.737,
+        "px_for_x_height_9": 21.6,
+        "stem": 0.122,
+        "stem_by_x_height": 0.292,
+        "stroke_contrast": 1.05,
+        "weight": 700,
+        "width_by_reference": 0.888,
+        "width_by_reference_with_figures": 0.885,
+        "x_height": 0.417
+      },
+      "medium": {
+        "cap_height": 0.625,
+        "overlap_with_reference": 0.684,
+        "px_for_x_height_9": 21.6,
+        "stem": 0.098,
+        "stem_by_x_height": 0.236,
+        "stroke_contrast": 1.06,
+        "weight": 500,
+        "width_by_reference": 0.904,
+        "width_by_reference_with_figures": 0.898,
+        "x_height": 0.417
+      }
+    },
+    "version": "Version 1.000"
+  },
+  {
+    "axes": [
+      "wght",
+      "wdth"
+    ],
+    "family": "archivo",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.053,
+        "latin": 1.0
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.687,
+        "overlap_with_inter_bold": 0.847,
+        "overlap_with_reference": 0.753,
+        "px_for_x_height_9": 17.1,
+        "stem": 0.138,
+        "stem_by_x_height": 0.263,
+        "stroke_contrast": 1.33,
+        "weight": 700,
+        "width_by_reference": 1.062,
+        "width_by_reference_with_figures": 1.061,
+        "x_height": 0.527
+      },
+      "medium": {
+        "cap_height": 0.687,
+        "overlap_with_reference": 0.695,
+        "px_for_x_height_9": 17.1,
+        "stem": 0.103,
+        "stem_by_x_height": 0.196,
+        "stroke_contrast": 1.25,
+        "weight": 500,
+        "width_by_reference": 1.02,
+        "width_by_reference_with_figures": 1.022,
+        "x_height": 0.527
+      }
+    },
+    "version": "Version 2.001"
+  },
+  {
+    "axes": [],
+    "family": "barlow",
+    "features": [
+      "tnum",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "→←",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.053,
+        "latin": 0.975
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.7,
+        "overlap_with_inter_bold": 0.807,
+        "overlap_with_reference": 0.859,
+        "px_for_x_height_9": 17.5,
+        "stem": 0.142,
+        "stem_by_x_height": 0.276,
+        "stroke_contrast": 1.19,
+        "weight": 700,
+        "width_by_reference": 0.997,
+        "width_by_reference_with_figures": 0.981,
+        "x_height": 0.513
+      },
+      "medium": {
+        "cap_height": 0.7,
+        "overlap_with_reference": 0.759,
+        "px_for_x_height_9": 17.7,
+        "stem": 0.097,
+        "stem_by_x_height": 0.19,
+        "stroke_contrast": 1.18,
+        "weight": 500,
+        "width_by_reference": 0.992,
+        "width_by_reference_with_figures": 0.974,
+        "x_height": 0.508
+      }
+    },
+    "version": "Version 1.408"
+  },
+  {
+    "axes": [],
+    "family": "barlowsemicondensed",
+    "features": [
+      "tnum",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "→←",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.053,
+        "latin": 0.975
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.7,
+        "overlap_with_inter_bold": 0.705,
+        "overlap_with_reference": 0.774,
+        "px_for_x_height_9": 17.5,
+        "stem": 0.142,
+        "stem_by_x_height": 0.276,
+        "stroke_contrast": 1.18,
+        "weight": 700,
+        "width_by_reference": 0.91,
+        "width_by_reference_with_figures": 0.892,
+        "x_height": 0.513
+      },
+      "medium": {
+        "cap_height": 0.7,
+        "overlap_with_reference": 0.682,
+        "px_for_x_height_9": 17.7,
+        "stem": 0.095,
+        "stem_by_x_height": 0.187,
+        "stroke_contrast": 1.18,
+        "weight": 500,
+        "width_by_reference": 0.895,
+        "width_by_reference_with_figures": 0.875,
+        "x_height": 0.508
+      }
+    },
+    "version": "Version 1.408"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "besley",
+    "features": [
+      "tnum",
+      "onum"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "→←∆′″",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 0.978
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.75,
+        "overlap_with_reference": 0.686,
+        "px_for_x_height_9": 17.3,
+        "stem": 0.09,
+        "stem_by_x_height": 0.173,
+        "stroke_contrast": 2.33,
+        "weight": 400,
+        "width_by_reference": 1.061,
+        "width_by_reference_with_figures": 1.059,
+        "x_height": 0.52
+      }
+    },
+    "version": "Version 2.001"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "bitter",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.698,
+        "overlap_with_reference": 0.709,
+        "px_for_x_height_9": 16.9,
+        "stem": 0.08,
+        "stem_by_x_height": 0.15,
+        "stroke_contrast": 1.43,
+        "weight": 400,
+        "width_by_reference": 0.984,
+        "width_by_reference_with_figures": 0.987,
+        "x_height": 0.532
+      }
+    },
+    "version": "Version 3.021"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "brygada1918",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": false
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 0.994
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.67,
+        "overlap_with_reference": 0.678,
+        "px_for_x_height_9": 19.6,
+        "stem": 0.08,
+        "stem_by_x_height": 0.174,
+        "stroke_contrast": 2.57,
+        "weight": 400,
+        "width_by_reference": 0.991,
+        "width_by_reference_with_figures": 1.004,
+        "x_height": 0.46
+      }
+    },
+    "version": "Version 3.006"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "castoro",
+    "features": [
+      "lnum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": false
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "≤≥≈≠Ω→←√∞∑∆",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 0.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.7,
+        "overlap_with_reference": 0.68,
+        "px_for_x_height_9": 18.9,
+        "stem": 0.1,
+        "stem_by_x_height": 0.211,
+        "stroke_contrast": 3.09,
+        "weight": 400,
+        "width_by_reference": 0.96,
+        "width_by_reference_with_figures": 0.967,
+        "x_height": 0.475
+      }
+    },
+    "version": "Version 3.000"
+  },
+  {
+    "axes": [],
+    "family": "charissil",
+    "features": [],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.672,
+        "overlap_with_reference": 0.759,
+        "px_for_x_height_9": 18.7,
+        "stem": 0.093,
+        "stem_by_x_height": 0.194,
+        "stroke_contrast": 2.42,
+        "weight": 400,
+        "width_by_reference": 0.968,
+        "width_by_reference_with_figures": 0.989,
+        "x_height": 0.482
+      }
+    },
+    "version": "Version 6.101"
+  },
+  {
+    "axes": [
+      "wght",
+      "slnt",
+      "FLAR",
+      "VOLM"
+    ],
+    "family": "commissioner",
+    "features": [
+      "tnum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": 1.0,
+        "greek": 1.0,
+        "latin": 0.988
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.715,
+        "overlap_with_inter_bold": 0.823,
+        "overlap_with_reference": 0.783,
+        "px_for_x_height_9": 17.8,
+        "stem": 0.15,
+        "stem_by_x_height": 0.297,
+        "stroke_contrast": 1.25,
+        "weight": 700,
+        "width_by_reference": 1.028,
+        "width_by_reference_with_figures": 1.017,
+        "x_height": 0.505
+      },
+      "medium": {
+        "cap_height": 0.715,
+        "overlap_with_reference": 0.712,
+        "px_for_x_height_9": 17.9,
+        "stem": 0.107,
+        "stem_by_x_height": 0.213,
+        "stroke_contrast": 1.2,
+        "weight": 500,
+        "width_by_reference": 1.032,
+        "width_by_reference_with_figures": 1.016,
+        "x_height": 0.502
+      }
+    },
+    "version": "Version 1.012"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "crimsonpro",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "→←",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.573,
+        "overlap_with_reference": 0.735,
+        "px_for_x_height_9": 21.4,
+        "stem": 0.075,
+        "stem_by_x_height": 0.179,
+        "stroke_contrast": 1.93,
+        "weight": 400,
+        "width_by_reference": 0.852,
+        "width_by_reference_with_figures": 0.86,
+        "x_height": 0.42
+      }
+    },
+    "version": "Version 1.003"
+  },
+  {
+    "axes": [
+      "wdth",
+      "slnt",
+      "wght"
+    ],
+    "family": "dinish",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "≤≥≈≠Ω→←√∞∑∆",
+      "of_reference": {
+        "cyrillic": 1.0,
+        "greek": 0.027,
+        "latin": 0.985
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.69,
+        "overlap_with_inter_bold": 0.734,
+        "overlap_with_reference": 0.82,
+        "px_for_x_height_9": 17.3,
+        "stem": 0.123,
+        "stem_by_x_height": 0.237,
+        "stroke_contrast": 1.12,
+        "weight": 700,
+        "width_by_reference": 0.953,
+        "width_by_reference_with_figures": 0.919,
+        "x_height": 0.52
+      },
+      "medium": {
+        "cap_height": 0.692,
+        "overlap_with_reference": 0.738,
+        "px_for_x_height_9": 17.6,
+        "stem": 0.087,
+        "stem_by_x_height": 0.169,
+        "stroke_contrast": 1.13,
+        "weight": 500,
+        "width_by_reference": 0.954,
+        "width_by_reference_with_figures": 0.915,
+        "x_height": 0.512
+      }
+    },
+    "version": "Version 4.007; git-efeeee31-release"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "domine",
+    "features": [
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": false
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "≤≥≈≠Ω→←√∞∑∆′″",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 0.333,
+        "latin": 0.997
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.722,
+        "overlap_with_reference": 0.748,
+        "px_for_x_height_9": 16.7,
+        "stem": 0.098,
+        "stem_by_x_height": 0.182,
+        "stroke_contrast": 2.06,
+        "weight": 400,
+        "width_by_reference": 1.029,
+        "width_by_reference_with_figures": 1.032,
+        "x_height": 0.54
+      }
+    },
+    "version": "Version 2.000"
+  },
+  {
+    "axes": [
+      "wght",
+      "wdth"
+    ],
+    "family": "encodesans",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.053,
+        "latin": 0.994
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.74,
+        "overlap_with_inter_bold": 0.733,
+        "overlap_with_reference": 0.777,
+        "px_for_x_height_9": 16.5,
+        "stem": 0.145,
+        "stem_by_x_height": 0.265,
+        "stroke_contrast": 1.35,
+        "weight": 700,
+        "width_by_reference": 0.929,
+        "width_by_reference_with_figures": 0.907,
+        "x_height": 0.547
+      },
+      "medium": {
+        "cap_height": 0.742,
+        "overlap_with_reference": 0.66,
+        "px_for_x_height_9": 16.5,
+        "stem": 0.097,
+        "stem_by_x_height": 0.177,
+        "stroke_contrast": 1.28,
+        "weight": 500,
+        "width_by_reference": 0.889,
+        "width_by_reference_with_figures": 0.867,
+        "x_height": 0.545
+      }
+    },
+    "version": "Version 3.002"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "exo2",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": false
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "→←",
+      "of_reference": {
+        "cyrillic": 1.0,
+        "greek": 0.053,
+        "latin": 0.994
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.69,
+        "overlap_with_inter_bold": 0.789,
+        "overlap_with_reference": 0.766,
+        "px_for_x_height_9": 18.2,
+        "stem": 0.148,
+        "stem_by_x_height": 0.301,
+        "stroke_contrast": 1.44,
+        "weight": 700,
+        "width_by_reference": 1.069,
+        "width_by_reference_with_figures": 1.041,
+        "x_height": 0.493
+      },
+      "medium": {
+        "cap_height": 0.69,
+        "overlap_with_reference": 0.669,
+        "px_for_x_height_9": 18.4,
+        "stem": 0.097,
+        "stem_by_x_height": 0.198,
+        "stroke_contrast": 1.3,
+        "weight": 500,
+        "width_by_reference": 1.047,
+        "width_by_reference_with_figures": 1.023,
+        "x_height": 0.488
+      }
+    },
+    "version": "Version 2.010"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "faustina",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "→←",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.648,
+        "overlap_with_reference": 0.754,
+        "px_for_x_height_9": 18.2,
+        "stem": 0.082,
+        "stem_by_x_height": 0.165,
+        "stroke_contrast": 1.51,
+        "weight": 400,
+        "width_by_reference": 0.885,
+        "width_by_reference_with_figures": 0.882,
+        "x_height": 0.495
+      }
+    },
+    "version": "Version 1.200"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "frankruhllibre",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "≈Ω→←∞′″",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 0.333,
+        "latin": 0.904
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.662,
+        "overlap_with_reference": 0.727,
+        "px_for_x_height_9": 19.2,
+        "stem": 0.083,
+        "stem_by_x_height": 0.178,
+        "stroke_contrast": 2.95,
+        "weight": 400,
+        "width_by_reference": 0.933,
+        "width_by_reference_with_figures": 0.953,
+        "x_height": 0.468
+      }
+    },
+    "version": "Version 6.004"
+  },
+  {
+    "axes": [
+      "opsz",
+      "wght",
+      "SOFT",
+      "WONK"
+    ],
+    "family": "fraunces",
+    "features": [
+      "case"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": false
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "Ω→←√∞∑∆",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 0.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.702,
+        "overlap_with_reference": 0.67,
+        "px_for_x_height_9": 19.1,
+        "stem": 0.105,
+        "stem_by_x_height": 0.223,
+        "stroke_contrast": 2.64,
+        "weight": 400,
+        "width_by_reference": 0.995,
+        "width_by_reference_with_figures": 1.013,
+        "x_height": 0.47
+      }
+    },
+    "version": "Version 1.000;[b76b70a41]"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "funneldisplay",
+    "features": [
+      "tnum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "≤≥≈≠µΩ→←√∞∑∆′″",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.013,
+        "latin": 0.907
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.675,
+        "overlap_with_inter_bold": 0.794,
+        "overlap_with_reference": 0.705,
+        "px_for_x_height_9": 18.0,
+        "stem": 0.138,
+        "stem_by_x_height": 0.277,
+        "stroke_contrast": 1.15,
+        "weight": 700,
+        "width_by_reference": 1.097,
+        "width_by_reference_with_figures": 1.065,
+        "x_height": 0.5
+      },
+      "medium": {
+        "cap_height": 0.675,
+        "overlap_with_reference": 0.65,
+        "px_for_x_height_9": 18.0,
+        "stem": 0.113,
+        "stem_by_x_height": 0.227,
+        "stroke_contrast": 1.15,
+        "weight": 500,
+        "width_by_reference": 1.096,
+        "width_by_reference_with_figures": 1.068,
+        "x_height": 0.5
+      }
+    },
+    "version": "Version 1.000"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "geist",
+    "features": [
+      "tnum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": 1.0,
+        "greek": 0.08,
+        "latin": 0.966
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.71,
+        "overlap_with_inter_bold": 0.876,
+        "overlap_with_reference": 0.794,
+        "px_for_x_height_9": 16.8,
+        "stem": 0.15,
+        "stem_by_x_height": 0.28,
+        "stroke_contrast": 1.33,
+        "weight": 700,
+        "width_by_reference": 1.103,
+        "width_by_reference_with_figures": 1.085,
+        "x_height": 0.537
+      },
+      "medium": {
+        "cap_height": 0.712,
+        "overlap_with_reference": 0.733,
+        "px_for_x_height_9": 16.9,
+        "stem": 0.107,
+        "stem_by_x_height": 0.2,
+        "stroke_contrast": 1.2,
+        "weight": 500,
+        "width_by_reference": 1.068,
+        "width_by_reference_with_figures": 1.051,
+        "x_height": 0.533
+      }
+    },
+    "version": "Version 1.800"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "gelasio",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.693,
+        "overlap_with_reference": 0.709,
+        "px_for_x_height_9": 18.6,
+        "stem": 0.09,
+        "stem_by_x_height": 0.186,
+        "stroke_contrast": 2.25,
+        "weight": 400,
+        "width_by_reference": 0.951,
+        "width_by_reference_with_figures": 0.973,
+        "x_height": 0.485
+      }
+    },
+    "version": "Version 1.008"
+  },
+  {
+    "axes": [],
+    "family": "gentiumplus",
+    "features": [],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.615,
+        "overlap_with_reference": 0.684,
+        "px_for_x_height_9": 19.9,
+        "stem": 0.073,
+        "stem_by_x_height": 0.162,
+        "stroke_contrast": 1.41,
+        "weight": 400,
+        "width_by_reference": 0.881,
+        "width_by_reference_with_figures": 0.883,
+        "x_height": 0.453
+      }
+    },
+    "version": "Version 6.101"
+  },
+  {
+    "axes": [
+      "opsz",
+      "wght",
+      "GRAD"
+    ],
+    "family": "googlesans",
+    "features": [
+      "tnum",
+      "lnum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": 1.0,
+        "greek": 1.0,
+        "latin": 0.997
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.717,
+        "overlap_with_inter_bold": 0.834,
+        "overlap_with_reference": 0.794,
+        "px_for_x_height_9": 17.6,
+        "stem": 0.132,
+        "stem_by_x_height": 0.258,
+        "stroke_contrast": 1.08,
+        "weight": 700,
+        "width_by_reference": 1.077,
+        "width_by_reference_with_figures": 1.05,
+        "x_height": 0.51
+      },
+      "medium": {
+        "cap_height": 0.718,
+        "overlap_with_reference": 0.746,
+        "px_for_x_height_9": 17.6,
+        "stem": 0.107,
+        "stem_by_x_height": 0.209,
+        "stroke_contrast": 1.08,
+        "weight": 500,
+        "width_by_reference": 1.058,
+        "width_by_reference_with_figures": 1.03,
+        "x_height": 0.51
+      }
+    },
+    "version": "Version 14.000;[08f2ac800]"
+  },
+  {
+    "axes": [
+      "opsz",
+      "wdth",
+      "wght",
+      "ROND",
+      "slnt"
+    ],
+    "family": "googlesansflex",
+    "features": [
+      "tnum",
+      "lnum",
+      "zero",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "Ω→←∞∑∆′″",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.013,
+        "latin": 0.929
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.718,
+        "overlap_with_inter_bold": 0.833,
+        "overlap_with_reference": 0.8,
+        "px_for_x_height_9": 17.4,
+        "stem": 0.158,
+        "stem_by_x_height": 0.306,
+        "stroke_contrast": 1.12,
+        "weight": 700,
+        "width_by_reference": 1.081,
+        "width_by_reference_with_figures": 1.037,
+        "x_height": 0.517
+      },
+      "medium": {
+        "cap_height": 0.718,
+        "overlap_with_reference": 0.735,
+        "px_for_x_height_9": 17.5,
+        "stem": 0.107,
+        "stem_by_x_height": 0.207,
+        "stroke_contrast": 1.11,
+        "weight": 500,
+        "width_by_reference": 1.036,
+        "width_by_reference_with_figures": 0.995,
+        "x_height": 0.515
+      }
+    },
+    "version": "Version 5.000;[cedf1e9]"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "hankengrotesk",
+    "features": [
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "′″",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.133,
+        "latin": 1.0
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.697,
+        "overlap_with_inter_bold": 0.84,
+        "overlap_with_reference": 0.798,
+        "px_for_x_height_9": 18.2,
+        "stem": 0.123,
+        "stem_by_x_height": 0.25,
+        "stroke_contrast": 1.14,
+        "weight": 700,
+        "width_by_reference": 1.028,
+        "width_by_reference_with_figures": 1.014,
+        "x_height": 0.493
+      },
+      "medium": {
+        "cap_height": 0.697,
+        "overlap_with_reference": 0.747,
+        "px_for_x_height_9": 18.2,
+        "stem": 0.098,
+        "stem_by_x_height": 0.199,
+        "stroke_contrast": 1.13,
+        "weight": 500,
+        "width_by_reference": 1.031,
+        "width_by_reference_with_figures": 1.02,
+        "x_height": 0.493
+      }
+    },
+    "version": "Version 3.013"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "heptaslab",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 0.994
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.752,
+        "overlap_with_reference": 0.579,
+        "px_for_x_height_9": 16.9,
+        "stem": 0.072,
+        "stem_by_x_height": 0.135,
+        "stroke_contrast": 1.12,
+        "weight": 400,
+        "width_by_reference": 1.176,
+        "width_by_reference_with_figures": 1.152,
+        "x_height": 0.532
+      }
+    },
+    "version": "Version 1.102"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "hostgrotesk",
+    "features": [
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "Ω′″",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.013,
+        "latin": 0.954
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.7,
+        "overlap_with_inter_bold": 0.814,
+        "overlap_with_reference": 0.717,
+        "px_for_x_height_9": 18.1,
+        "stem": 0.13,
+        "stem_by_x_height": 0.262,
+        "stroke_contrast": 1.19,
+        "weight": 700,
+        "width_by_reference": 1.046,
+        "width_by_reference_with_figures": 1.074,
+        "x_height": 0.497
+      },
+      "medium": {
+        "cap_height": 0.7,
+        "overlap_with_reference": 0.682,
+        "px_for_x_height_9": 18.1,
+        "stem": 0.11,
+        "stem_by_x_height": 0.221,
+        "stroke_contrast": 1.19,
+        "weight": 500,
+        "width_by_reference": 1.059,
+        "width_by_reference_with_figures": 1.089,
+        "x_height": 0.497
+      }
+    },
+    "version": "Version 1.003"
+  },
+  {
+    "axes": [
+      "wdth",
+      "wght"
+    ],
+    "family": "hubotsans",
+    "features": [
+      "tnum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "µΩ∆′″",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.027,
+        "latin": 0.981
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.728,
+        "overlap_with_inter_bold": 0.564,
+        "overlap_with_reference": 0.622,
+        "px_for_x_height_9": 16.8,
+        "stem": 0.135,
+        "stem_by_x_height": 0.252,
+        "stroke_contrast": 1.31,
+        "weight": 700,
+        "width_by_reference": 0.812,
+        "width_by_reference_with_figures": 0.799,
+        "x_height": 0.537
+      },
+      "medium": {
+        "cap_height": 0.73,
+        "overlap_with_reference": 0.502,
+        "px_for_x_height_9": 17.0,
+        "stem": 0.093,
+        "stem_by_x_height": 0.177,
+        "stroke_contrast": 1.27,
+        "weight": 500,
+        "width_by_reference": 0.771,
+        "width_by_reference_with_figures": 0.757,
+        "x_height": 0.528
+      }
+    },
+    "version": "Version 2.000"
+  },
+  {
+    "axes": [
+      "wght",
+      "wdth"
+    ],
+    "family": "ibmplexsans",
+    "features": [
+      "lnum",
+      "onum",
+      "zero",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": 1.0,
+        "greek": 0.973,
+        "latin": 1.0
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.698,
+        "overlap_with_inter_bold": 0.844,
+        "overlap_with_reference": 0.841,
+        "px_for_x_height_9": 17.1,
+        "stem": 0.148,
+        "stem_by_x_height": 0.283,
+        "stroke_contrast": 1.31,
+        "weight": 700,
+        "width_by_reference": 1.06,
+        "width_by_reference_with_figures": 1.067,
+        "x_height": 0.525
+      },
+      "medium": {
+        "cap_height": 0.698,
+        "overlap_with_reference": 0.789,
+        "px_for_x_height_9": 17.4,
+        "stem": 0.108,
+        "stem_by_x_height": 0.209,
+        "stroke_contrast": 1.28,
+        "weight": 500,
+        "width_by_reference": 1.046,
+        "width_by_reference_with_figures": 1.06,
+        "x_height": 0.518
+      }
+    },
+    "version": "Version 3.201"
+  },
+  {
+    "axes": [],
+    "family": "ibmplexserif",
+    "features": [
+      "zero",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "Ω",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 0.333,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.698,
+        "overlap_with_reference": 0.752,
+        "px_for_x_height_9": 17.4,
+        "stem": 0.083,
+        "stem_by_x_height": 0.161,
+        "stroke_contrast": 1.93,
+        "weight": 400,
+        "width_by_reference": 1.011,
+        "width_by_reference_with_figures": 1.044,
+        "x_height": 0.517
+      }
+    },
+    "version": "Version 2.6"
+  },
+  {
+    "axes": [
+      "wdth",
+      "wght"
+    ],
+    "family": "instrumentsans",
+    "features": [
+      "tnum",
+      "case"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "±≤≥≈≠µΩ√∞∑∆²³½′″",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.0,
+        "latin": 0.873
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.722,
+        "overlap_with_inter_bold": 0.849,
+        "overlap_with_reference": 0.755,
+        "px_for_x_height_9": 17.6,
+        "stem": 0.148,
+        "stem_by_x_height": 0.291,
+        "stroke_contrast": 1.32,
+        "weight": 700,
+        "width_by_reference": 1.073,
+        "width_by_reference_with_figures": 1.034,
+        "x_height": 0.51
+      },
+      "medium": {
+        "cap_height": 0.722,
+        "overlap_with_reference": 0.673,
+        "px_for_x_height_9": 17.6,
+        "stem": 0.103,
+        "stem_by_x_height": 0.203,
+        "stroke_contrast": 1.25,
+        "weight": 500,
+        "width_by_reference": 1.06,
+        "width_by_reference_with_figures": 1.021,
+        "x_height": 0.51
+      }
+    },
+    "version": "Version 1.000;gftools[0.9.28]"
+  },
+  {
+    "axes": [],
+    "family": "instrumentserif",
+    "features": [
+      "case"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": false
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "±≤≥≈≠µΩ→←√∞∑∆²³½′″",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 0.0,
+        "latin": 0.867
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.72,
+        "overlap_with_reference": 0.366,
+        "px_for_x_height_9": 17.6,
+        "stem": 0.068,
+        "stem_by_x_height": 0.134,
+        "stroke_contrast": 3.0,
+        "weight": 400,
+        "width_by_reference": 0.721,
+        "width_by_reference_with_figures": 0.725,
+        "x_height": 0.51
+      }
+    },
+    "version": "Version 1.000; ttfautohint (v1.8.4.7-5d5b);gftools[0.9.27]"
+  },
+  {
+    "axes": [],
+    "family": "libertinusserif",
+    "features": [],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.647,
+        "overlap_with_reference": 0.699,
+        "px_for_x_height_9": 20.8,
+        "stem": 0.078,
+        "stem_by_x_height": 0.181,
+        "stroke_contrast": 2.43,
+        "weight": 400,
+        "width_by_reference": 0.885,
+        "width_by_reference_with_figures": 0.884,
+        "x_height": 0.432
+      }
+    },
+    "version": "Version 7.051;RELEASE"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "librebaskerville",
+    "features": [
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": false
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "≤≥≈Ω→←√∞∑∆′″",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 0.333,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.77,
+        "overlap_with_reference": 0.697,
+        "px_for_x_height_9": 17.0,
+        "stem": 0.097,
+        "stem_by_x_height": 0.182,
+        "stroke_contrast": 2.34,
+        "weight": 400,
+        "width_by_reference": 1.1,
+        "width_by_reference_with_figures": 1.1,
+        "x_height": 0.53
+      }
+    },
+    "version": "Version 2.005"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "librecaslontext",
+    "features": [
+      "tnum",
+      "onum",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "≤≥≈≠Ω√∞∑∆′″",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 0.333,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.762,
+        "overlap_with_reference": 0.714,
+        "px_for_x_height_9": 17.1,
+        "stem": 0.102,
+        "stem_by_x_height": 0.194,
+        "stroke_contrast": 2.52,
+        "weight": 400,
+        "width_by_reference": 1.022,
+        "width_by_reference_with_figures": 1.027,
+        "x_height": 0.525
+      }
+    },
+    "version": "Version 2.000"
+  },
+  {
+    "axes": [
+      "opsz",
+      "wght"
+    ],
+    "family": "literata",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.702,
+        "overlap_with_reference": 0.755,
+        "px_for_x_height_9": 17.7,
+        "stem": 0.093,
+        "stem_by_x_height": 0.184,
+        "stroke_contrast": 1.79,
+        "weight": 400,
+        "width_by_reference": 1.006,
+        "width_by_reference_with_figures": 1.003,
+        "x_height": 0.508
+      }
+    },
+    "version": "Version 3.103;gftools[0.9.29]"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "lora",
+    "features": [
+      "tnum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "→←",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 0.985
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.702,
+        "overlap_with_reference": 0.687,
+        "px_for_x_height_9": 18.0,
+        "stem": 0.085,
+        "stem_by_x_height": 0.17,
+        "stroke_contrast": 2.65,
+        "weight": 400,
+        "width_by_reference": 1.004,
+        "width_by_reference_with_figures": 0.995,
+        "x_height": 0.5
+      }
+    },
+    "version": "Version 3.008"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "manrope",
+    "features": [
+      "tnum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "∆′″",
+      "of_reference": {
+        "cyrillic": 1.0,
+        "greek": 1.0,
+        "latin": 0.96
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.72,
+        "overlap_with_inter_bold": 0.813,
+        "overlap_with_reference": 0.745,
+        "px_for_x_height_9": 16.7,
+        "stem": 0.122,
+        "stem_by_x_height": 0.225,
+        "stroke_contrast": 1.13,
+        "weight": 700,
+        "width_by_reference": 1.089,
+        "width_by_reference_with_figures": 1.066,
+        "x_height": 0.54
+      },
+      "medium": {
+        "cap_height": 0.72,
+        "overlap_with_reference": 0.659,
+        "px_for_x_height_9": 16.7,
+        "stem": 0.09,
+        "stem_by_x_height": 0.167,
+        "stroke_contrast": 1.12,
+        "weight": 500,
+        "width_by_reference": 1.068,
+        "width_by_reference_with_figures": 1.043,
+        "x_height": 0.54
+      }
+    },
+    "version": "Version 4.505"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "manuale",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.612,
+        "overlap_with_reference": 0.741,
+        "px_for_x_height_9": 18.3,
+        "stem": 0.083,
+        "stem_by_x_height": 0.169,
+        "stroke_contrast": 1.96,
+        "weight": 400,
+        "width_by_reference": 0.935,
+        "width_by_reference_with_figures": 0.925,
+        "x_height": 0.492
+      }
+    },
+    "version": "Version 1.002"
+  },
+  {
+    "axes": [],
+    "family": "martel",
+    "features": [
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": false
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "µ→←′″",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 0.877
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.758,
+        "overlap_with_reference": 0.674,
+        "px_for_x_height_9": 16.5,
+        "stem": 0.088,
+        "stem_by_x_height": 0.162,
+        "stroke_contrast": 1.87,
+        "weight": 400,
+        "width_by_reference": 1.069,
+        "width_by_reference_with_figures": 1.09,
+        "x_height": 0.547
+      }
+    },
+    "version": "Version 1.001; ttfautohint (v1.1) -l 5 -r 5 -G 72 -x 0 -D latn -f none -w gGD -W -c"
+  },
+  {
+    "axes": [
+      "wght",
+      "wdth",
+      "opsz"
+    ],
+    "family": "merriweather",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.743,
+        "overlap_with_reference": 0.738,
+        "px_for_x_height_9": 16.2,
+        "stem": 0.107,
+        "stem_by_x_height": 0.192,
+        "stroke_contrast": 2.06,
+        "weight": 400,
+        "width_by_reference": 1.029,
+        "width_by_reference_with_figures": 1.032,
+        "x_height": 0.555
+      }
+    },
+    "version": "Version 2.100"
+  },
+  {
+    "axes": [
+      "wdth",
+      "wght"
+    ],
+    "family": "monasans",
+    "features": [
+      "tnum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "µΩ∆′″",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.027,
+        "latin": 0.981
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.73,
+        "overlap_with_inter_bold": 0.858,
+        "overlap_with_reference": 0.763,
+        "px_for_x_height_9": 16.8,
+        "stem": 0.148,
+        "stem_by_x_height": 0.276,
+        "stroke_contrast": 1.25,
+        "weight": 700,
+        "width_by_reference": 1.112,
+        "width_by_reference_with_figures": 1.066,
+        "x_height": 0.537
+      },
+      "medium": {
+        "cap_height": 0.73,
+        "overlap_with_reference": 0.665,
+        "px_for_x_height_9": 17.0,
+        "stem": 0.102,
+        "stem_by_x_height": 0.192,
+        "stroke_contrast": 1.24,
+        "weight": 500,
+        "width_by_reference": 1.09,
+        "width_by_reference_with_figures": 1.045,
+        "x_height": 0.528
+      }
+    },
+    "version": "Version 2.000"
+  },
+  {
+    "axes": [
+      "wght",
+      "opsz"
+    ],
+    "family": "newsreader",
+    "features": [
+      "tnum",
+      "case"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "Ω→←√∞∑∆",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 0.0,
+        "latin": 0.994
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.672,
+        "overlap_with_reference": 0.674,
+        "px_for_x_height_9": 21.1,
+        "stem": 0.073,
+        "stem_by_x_height": 0.172,
+        "stroke_contrast": 2.17,
+        "weight": 400,
+        "width_by_reference": 0.87,
+        "width_by_reference_with_figures": 0.91,
+        "x_height": 0.427
+      }
+    },
+    "version": "Version 1.003"
+  },
+  {
+    "axes": [
+      "wght",
+      "wdth"
+    ],
+    "family": "notoserif",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "≤≥≈≠→←√∞∑∆",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.715,
+        "overlap_with_reference": 0.717,
+        "px_for_x_height_9": 16.8,
+        "stem": 0.093,
+        "stem_by_x_height": 0.174,
+        "stroke_contrast": 1.87,
+        "weight": 400,
+        "width_by_reference": 1.025,
+        "width_by_reference_with_figures": 1.029,
+        "x_height": 0.537
+      }
+    },
+    "version": "Version 2.015"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "overpass",
+    "features": [
+      "tnum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": 1.0,
+        "greek": 0.053,
+        "latin": 1.0
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.7,
+        "overlap_with_inter_bold": 0.824,
+        "overlap_with_reference": 0.825,
+        "px_for_x_height_9": 17.6,
+        "stem": 0.125,
+        "stem_by_x_height": 0.244,
+        "stroke_contrast": 1.06,
+        "weight": 700,
+        "width_by_reference": 1.053,
+        "width_by_reference_with_figures": 1.044,
+        "x_height": 0.512
+      },
+      "medium": {
+        "cap_height": 0.7,
+        "overlap_with_reference": 0.789,
+        "px_for_x_height_9": 17.6,
+        "stem": 0.1,
+        "stem_by_x_height": 0.195,
+        "stroke_contrast": 1.07,
+        "weight": 500,
+        "width_by_reference": 1.037,
+        "width_by_reference_with_figures": 1.031,
+        "x_height": 0.512
+      }
+    },
+    "version": "Version 4.000"
+  },
+  {
+    "axes": [
+      "wght",
+      "wdth",
+      "opsz"
+    ],
+    "family": "pathwayextreme",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.053,
+        "latin": 0.935
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.7,
+        "overlap_with_inter_bold": 0.764,
+        "overlap_with_reference": 0.678,
+        "px_for_x_height_9": 16.7,
+        "stem": 0.157,
+        "stem_by_x_height": 0.29,
+        "stroke_contrast": 1.34,
+        "weight": 700,
+        "width_by_reference": 1.245,
+        "width_by_reference_with_figures": 1.182,
+        "x_height": 0.54
+      },
+      "medium": {
+        "cap_height": 0.702,
+        "overlap_with_reference": 0.591,
+        "px_for_x_height_9": 16.7,
+        "stem": 0.097,
+        "stem_by_x_height": 0.179,
+        "stroke_contrast": 1.29,
+        "weight": 500,
+        "width_by_reference": 1.177,
+        "width_by_reference_with_figures": 1.115,
+        "x_height": 0.54
+      }
+    },
+    "version": "Version 1.001;gftools[0.9.26]"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "petrona",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 0.994
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.642,
+        "overlap_with_reference": 0.703,
+        "px_for_x_height_9": 20.3,
+        "stem": 0.082,
+        "stem_by_x_height": 0.184,
+        "stroke_contrast": 2.6,
+        "weight": 400,
+        "width_by_reference": 0.923,
+        "width_by_reference_with_figures": 0.936,
+        "x_height": 0.443
+      }
+    },
+    "version": "Version 2.001; ttfautohint (v1.8.3)"
+  },
+  {
+    "axes": [
+      "wght",
+      "opsz"
+    ],
+    "family": "piazzolla",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": false
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.655,
+        "overlap_with_reference": 0.721,
+        "px_for_x_height_9": 18.5,
+        "stem": 0.078,
+        "stem_by_x_height": 0.161,
+        "stroke_contrast": 1.38,
+        "weight": 400,
+        "width_by_reference": 0.93,
+        "width_by_reference_with_figures": 0.96,
+        "x_height": 0.487
+      }
+    },
+    "version": "Version 2.005"
+  },
+  {
+    "axes": [
+      "opsz",
+      "wdth",
+      "wght"
+    ],
+    "family": "playfair",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 0.994
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.568,
+        "overlap_with_reference": 0.515,
+        "px_for_x_height_9": 21.7,
+        "stem": 0.078,
+        "stem_by_x_height": 0.189,
+        "stroke_contrast": 3.12,
+        "weight": 400,
+        "width_by_reference": 1.041,
+        "width_by_reference_with_figures": 1.017,
+        "x_height": 0.415
+      }
+    },
+    "version": "Version 2.203"
+  },
+  {
+    "axes": [],
+    "family": "ptserif",
+    "features": [
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "→←′″",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 0.898
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.7,
+        "overlap_with_reference": 0.742,
+        "px_for_x_height_9": 18.0,
+        "stem": 0.09,
+        "stem_by_x_height": 0.18,
+        "stroke_contrast": 2.19,
+        "weight": 400,
+        "width_by_reference": 0.96,
+        "width_by_reference_with_figures": 0.971,
+        "x_height": 0.5
+      }
+    },
+    "version": "Version 1.000W OFL"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "publicsans",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "Ω→←′″",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.013,
+        "latin": 0.991
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.723,
+        "overlap_with_inter_bold": 0.866,
+        "overlap_with_reference": 0.804,
+        "px_for_x_height_9": 17.4,
+        "stem": 0.147,
+        "stem_by_x_height": 0.284,
+        "stroke_contrast": 1.32,
+        "weight": 700,
+        "width_by_reference": 1.071,
+        "width_by_reference_with_figures": 1.071,
+        "x_height": 0.517
+      },
+      "medium": {
+        "cap_height": 0.723,
+        "overlap_with_reference": 0.737,
+        "px_for_x_height_9": 17.4,
+        "stem": 0.107,
+        "stem_by_x_height": 0.206,
+        "stroke_contrast": 1.29,
+        "weight": 500,
+        "width_by_reference": 1.065,
+        "width_by_reference_with_figures": 1.056,
+        "x_height": 0.517
+      }
+    },
+    "version": "Version 2.001"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "radiocanadabig",
+    "features": [
+      "tnum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": false
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "→←′″",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.053,
+        "latin": 0.994
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.692,
+        "overlap_with_inter_bold": 0.861,
+        "overlap_with_reference": 0.797,
+        "px_for_x_height_9": 16.9,
+        "stem": 0.148,
+        "stem_by_x_height": 0.279,
+        "stroke_contrast": 1.15,
+        "weight": 700,
+        "width_by_reference": 1.032,
+        "width_by_reference_with_figures": 1.009,
+        "x_height": 0.532
+      },
+      "medium": {
+        "cap_height": 0.69,
+        "overlap_with_reference": 0.766,
+        "px_for_x_height_9": 17.0,
+        "stem": 0.117,
+        "stem_by_x_height": 0.22,
+        "stroke_contrast": 1.16,
+        "weight": 500,
+        "width_by_reference": 1.029,
+        "width_by_reference_with_figures": 1.007,
+        "x_height": 0.53
+      }
+    },
+    "version": "Version 1.001"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "redditsans",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "Ω",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.013,
+        "latin": 0.988
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.72,
+        "overlap_with_inter_bold": 0.822,
+        "overlap_with_reference": 0.8,
+        "px_for_x_height_9": 17.2,
+        "stem": 0.135,
+        "stem_by_x_height": 0.258,
+        "stroke_contrast": 1.11,
+        "weight": 700,
+        "width_by_reference": 1.037,
+        "width_by_reference_with_figures": 1.015,
+        "x_height": 0.523
+      },
+      "medium": {
+        "cap_height": 0.722,
+        "overlap_with_reference": 0.737,
+        "px_for_x_height_9": 17.3,
+        "stem": 0.1,
+        "stem_by_x_height": 0.192,
+        "stroke_contrast": 1.11,
+        "weight": 500,
+        "width_by_reference": 1.024,
+        "width_by_reference_with_figures": 1.0,
+        "x_height": 0.52
+      }
+    },
+    "version": "Version 1.014"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "redhatdisplay",
+    "features": [
+      "tnum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": false
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "≤≥≈Ω→←√∞∑∆",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.0,
+        "latin": 0.985
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.702,
+        "overlap_with_inter_bold": 0.776,
+        "overlap_with_reference": 0.682,
+        "px_for_x_height_9": 17.4,
+        "stem": 0.117,
+        "stem_by_x_height": 0.226,
+        "stroke_contrast": 1.13,
+        "weight": 700,
+        "width_by_reference": 1.044,
+        "width_by_reference_with_figures": 1.024,
+        "x_height": 0.517
+      },
+      "medium": {
+        "cap_height": 0.7,
+        "overlap_with_reference": 0.588,
+        "px_for_x_height_9": 17.8,
+        "stem": 0.085,
+        "stem_by_x_height": 0.168,
+        "stroke_contrast": 1.11,
+        "weight": 500,
+        "width_by_reference": 1.019,
+        "width_by_reference_with_figures": 1.007,
+        "x_height": 0.505
+      }
+    },
+    "version": "Version 1.030"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "rethinksans",
+    "features": [
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "′″",
+      "of_reference": {
+        "cyrillic": 0.02,
+        "greek": 0.053,
+        "latin": 0.954
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.7,
+        "overlap_with_inter_bold": 0.816,
+        "overlap_with_reference": 0.743,
+        "px_for_x_height_9": 18.1,
+        "stem": 0.127,
+        "stem_by_x_height": 0.255,
+        "stroke_contrast": 1.16,
+        "weight": 700,
+        "width_by_reference": 1.015,
+        "width_by_reference_with_figures": 1.012,
+        "x_height": 0.497
+      },
+      "medium": {
+        "cap_height": 0.7,
+        "overlap_with_reference": 0.698,
+        "px_for_x_height_9": 18.1,
+        "stem": 0.107,
+        "stem_by_x_height": 0.215,
+        "stroke_contrast": 1.16,
+        "weight": 500,
+        "width_by_reference": 1.048,
+        "width_by_reference_with_figures": 1.044,
+        "x_height": 0.497
+      }
+    },
+    "version": "Version 1.001"
+  },
+  {
+    "axes": [
+      "opsz",
+      "wght",
+      "GRAD",
+      "wdth",
+      "slnt",
+      "XOPQ",
+      "YOPQ",
+      "XTRA",
+      "YTUC",
+      "YTLC",
+      "YTAS",
+      "YTDE",
+      "YTFI"
+    ],
+    "family": "robotoflex",
+    "features": [],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "√∞∑",
+      "of_reference": {
+        "cyrillic": 0.98,
+        "greek": 1.0,
+        "latin": 0.997
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.712,
+        "overlap_with_inter_bold": 0.816,
+        "overlap_with_reference": 0.812,
+        "px_for_x_height_9": 18.9,
+        "stem": 0.158,
+        "stem_by_x_height": 0.333,
+        "stroke_contrast": 1.41,
+        "weight": 700,
+        "width_by_reference": 1.02,
+        "width_by_reference_with_figures": 1.013,
+        "x_height": 0.475
+      },
+      "medium": {
+        "cap_height": 0.712,
+        "overlap_with_reference": 0.747,
+        "px_for_x_height_9": 19.0,
+        "stem": 0.098,
+        "stem_by_x_height": 0.208,
+        "stroke_contrast": 1.3,
+        "weight": 500,
+        "width_by_reference": 0.931,
+        "width_by_reference_with_figures": 0.932,
+        "x_height": 0.473
+      }
+    },
+    "version": "Version 3.200;gftools[0.9.32]"
+  },
+  {
+    "axes": [
+      "wdth",
+      "opsz",
+      "wght",
+      "GRAD"
+    ],
+    "family": "robotoserif",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "→←∆",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.71,
+        "overlap_with_reference": 0.688,
+        "px_for_x_height_9": 17.4,
+        "stem": 0.088,
+        "stem_by_x_height": 0.17,
+        "stroke_contrast": 1.6,
+        "weight": 400,
+        "width_by_reference": 1.061,
+        "width_by_reference_with_figures": 1.061,
+        "x_height": 0.518
+      }
+    },
+    "version": "Version 1.008"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "rubik",
+    "features": [
+      "tnum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "Ω→←′″",
+      "of_reference": {
+        "cyrillic": 1.0,
+        "greek": 0.0,
+        "latin": 0.994
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.7,
+        "overlap_with_inter_bold": 0.784,
+        "overlap_with_reference": 0.784,
+        "px_for_x_height_9": 17.3,
+        "stem": 0.175,
+        "stem_by_x_height": 0.337,
+        "stroke_contrast": 1.45,
+        "weight": 700,
+        "width_by_reference": 1.122,
+        "width_by_reference_with_figures": 1.117,
+        "x_height": 0.52
+      },
+      "medium": {
+        "cap_height": 0.7,
+        "overlap_with_reference": 0.762,
+        "px_for_x_height_9": 17.3,
+        "stem": 0.135,
+        "stem_by_x_height": 0.26,
+        "stroke_contrast": 1.39,
+        "weight": 500,
+        "width_by_reference": 1.099,
+        "width_by_reference_with_figures": 1.092,
+        "x_height": 0.52
+      }
+    },
+    "version": "Version 2.300;gftools[0.9.30]"
+  },
+  {
+    "axes": [
+      "wght",
+      "wdth"
+    ],
+    "family": "saira",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.053,
+        "latin": 1.0
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.688,
+        "overlap_with_inter_bold": 0.782,
+        "overlap_with_reference": 0.788,
+        "px_for_x_height_9": 17.6,
+        "stem": 0.16,
+        "stem_by_x_height": 0.314,
+        "stroke_contrast": 1.33,
+        "weight": 700,
+        "width_by_reference": 1.064,
+        "width_by_reference_with_figures": 1.067,
+        "x_height": 0.51
+      },
+      "medium": {
+        "cap_height": 0.688,
+        "overlap_with_reference": 0.722,
+        "px_for_x_height_9": 17.6,
+        "stem": 0.107,
+        "stem_by_x_height": 0.209,
+        "stroke_contrast": 1.21,
+        "weight": 500,
+        "width_by_reference": 1.061,
+        "width_by_reference_with_figures": 1.06,
+        "x_height": 0.51
+      }
+    },
+    "version": "Version 1.101"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "schibstedgrotesk",
+    "features": [
+      "tnum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.107,
+        "latin": 0.997
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.703,
+        "overlap_with_inter_bold": 0.845,
+        "overlap_with_reference": 0.75,
+        "px_for_x_height_9": 17.1,
+        "stem": 0.145,
+        "stem_by_x_height": 0.275,
+        "stroke_contrast": 1.42,
+        "weight": 700,
+        "width_by_reference": 1.101,
+        "width_by_reference_with_figures": 1.074,
+        "x_height": 0.527
+      },
+      "medium": {
+        "cap_height": 0.703,
+        "overlap_with_reference": 0.684,
+        "px_for_x_height_9": 17.0,
+        "stem": 0.098,
+        "stem_by_x_height": 0.186,
+        "stroke_contrast": 1.36,
+        "weight": 500,
+        "width_by_reference": 1.075,
+        "width_by_reference_with_figures": 1.048,
+        "x_height": 0.528
+      }
+    },
+    "version": "Version 1.100;gftools[0.9.25]"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "sofiasans",
+    "features": [
+      "tnum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "′″",
+      "of_reference": {
+        "cyrillic": 1.0,
+        "greek": 0.96,
+        "latin": 0.923
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.657,
+        "overlap_with_inter_bold": 0.815,
+        "overlap_with_reference": 0.763,
+        "px_for_x_height_9": 18.2,
+        "stem": 0.118,
+        "stem_by_x_height": 0.24,
+        "stroke_contrast": 1.16,
+        "weight": 700,
+        "width_by_reference": 0.983,
+        "width_by_reference_with_figures": 0.983,
+        "x_height": 0.493
+      },
+      "medium": {
+        "cap_height": 0.657,
+        "overlap_with_reference": 0.725,
+        "px_for_x_height_9": 18.4,
+        "stem": 0.095,
+        "stem_by_x_height": 0.194,
+        "stroke_contrast": 1.14,
+        "weight": 500,
+        "width_by_reference": 0.986,
+        "width_by_reference_with_figures": 0.98,
+        "x_height": 0.49
+      }
+    },
+    "version": "Version 4.101"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "sofiasanssemicondensed",
+    "features": [
+      "tnum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "′″",
+      "of_reference": {
+        "cyrillic": 1.0,
+        "greek": 0.96,
+        "latin": 0.923
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.655,
+        "overlap_with_inter_bold": 0.775,
+        "overlap_with_reference": 0.76,
+        "px_for_x_height_9": 18.3,
+        "stem": 0.113,
+        "stem_by_x_height": 0.231,
+        "stroke_contrast": 1.15,
+        "weight": 700,
+        "width_by_reference": 0.94,
+        "width_by_reference_with_figures": 0.939,
+        "x_height": 0.492
+      },
+      "medium": {
+        "cap_height": 0.655,
+        "overlap_with_reference": 0.72,
+        "px_for_x_height_9": 18.4,
+        "stem": 0.093,
+        "stem_by_x_height": 0.191,
+        "stroke_contrast": 1.12,
+        "weight": 500,
+        "width_by_reference": 0.94,
+        "width_by_reference_with_figures": 0.935,
+        "x_height": 0.488
+      }
+    },
+    "version": "Version 4.101"
+  },
+  {
+    "axes": [
+      "wght",
+      "opsz"
+    ],
+    "family": "sourceserif4",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 0.963
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.67,
+        "overlap_with_reference": 0.739,
+        "px_for_x_height_9": 18.7,
+        "stem": 0.088,
+        "stem_by_x_height": 0.183,
+        "stroke_contrast": 2.0,
+        "weight": 400,
+        "width_by_reference": 0.977,
+        "width_by_reference_with_figures": 0.98,
+        "x_height": 0.482
+      }
+    },
+    "version": "Version 4.004;hotconv 1.0.116;makeotfexe 2.5.65601"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "spacegrotesk",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.04,
+        "latin": 1.0
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.7,
+        "overlap_with_inter_bold": 0.796,
+        "overlap_with_reference": 0.723,
+        "px_for_x_height_9": 18.1,
+        "stem": 0.127,
+        "stem_by_x_height": 0.255,
+        "stroke_contrast": 1.13,
+        "weight": 700,
+        "width_by_reference": 1.094,
+        "width_by_reference_with_figures": 1.077,
+        "x_height": 0.497
+      },
+      "medium": {
+        "cap_height": 0.7,
+        "overlap_with_reference": 0.664,
+        "px_for_x_height_9": 18.2,
+        "stem": 0.103,
+        "stem_by_x_height": 0.209,
+        "stroke_contrast": 1.13,
+        "weight": 500,
+        "width_by_reference": 1.108,
+        "width_by_reference_with_figures": 1.088,
+        "x_height": 0.493
+      }
+    },
+    "version": "Version 2.000"
+  },
+  {
+    "axes": [],
+    "family": "spectral",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "Ω",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 0.667,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.66,
+        "overlap_with_reference": 0.725,
+        "px_for_x_height_9": 20.0,
+        "stem": 0.08,
+        "stem_by_x_height": 0.178,
+        "stroke_contrast": 2.08,
+        "weight": 400,
+        "width_by_reference": 0.954,
+        "width_by_reference_with_figures": 0.953,
+        "x_height": 0.45
+      }
+    },
+    "version": "Version 2.005; ttfautohint (v1.8.4.7-5d5b)"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "stacksansheadline",
+    "features": [
+      "tnum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "µΩ∆′″",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.0,
+        "latin": 0.96
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.702,
+        "overlap_with_inter_bold": 0.853,
+        "overlap_with_reference": 0.767,
+        "px_for_x_height_9": 16.1,
+        "stem": 0.143,
+        "stem_by_x_height": 0.256,
+        "stroke_contrast": 1.14,
+        "weight": 700,
+        "width_by_reference": 1.066,
+        "width_by_reference_with_figures": 1.037,
+        "x_height": 0.56
+      },
+      "medium": {
+        "cap_height": 0.702,
+        "overlap_with_reference": 0.729,
+        "px_for_x_height_9": 16.1,
+        "stem": 0.127,
+        "stem_by_x_height": 0.226,
+        "stroke_contrast": 1.13,
+        "weight": 500,
+        "width_by_reference": 1.07,
+        "width_by_reference_with_figures": 1.043,
+        "x_height": 0.56
+      }
+    },
+    "version": "Version 1.000"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "stixtwotext",
+    "features": [
+      "onum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "≤≥≈≠→←√∞∑∆",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.657,
+        "overlap_with_reference": 0.779,
+        "px_for_x_height_9": 19.0,
+        "stem": 0.083,
+        "stem_by_x_height": 0.176,
+        "stroke_contrast": 2.39,
+        "weight": 400,
+        "width_by_reference": 0.911,
+        "width_by_reference_with_figures": 0.917,
+        "x_height": 0.473
+      }
+    },
+    "version": "Version 2.13 b171"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "suse",
+    "features": [
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "µΩ√∞∑∆′″",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.0,
+        "latin": 0.926
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.7,
+        "overlap_with_inter_bold": 0.821,
+        "overlap_with_reference": 0.782,
+        "px_for_x_height_9": 18.4,
+        "stem": 0.133,
+        "stem_by_x_height": 0.272,
+        "stroke_contrast": 1.14,
+        "weight": 700,
+        "width_by_reference": 1.005,
+        "width_by_reference_with_figures": 1.019,
+        "x_height": 0.49
+      },
+      "medium": {
+        "cap_height": 0.702,
+        "overlap_with_reference": 0.697,
+        "px_for_x_height_9": 18.6,
+        "stem": 0.098,
+        "stem_by_x_height": 0.203,
+        "stroke_contrast": 1.13,
+        "weight": 500,
+        "width_by_reference": 1.0,
+        "width_by_reference_with_figures": 1.017,
+        "x_height": 0.485
+      }
+    },
+    "version": "Version 2.001"
+  },
+  {
+    "axes": [
+      "opsz",
+      "wdth",
+      "wght",
+      "slnt"
+    ],
+    "family": "tiktoksans",
+    "features": [
+      "tnum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "µ√∞∑∆",
+      "of_reference": {
+        "cyrillic": 1.0,
+        "greek": 0.973,
+        "latin": 0.985
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.705,
+        "overlap_with_inter_bold": 0.842,
+        "overlap_with_reference": 0.768,
+        "px_for_x_height_9": 17.3,
+        "stem": 0.148,
+        "stem_by_x_height": 0.284,
+        "stroke_contrast": 1.24,
+        "weight": 700,
+        "width_by_reference": 1.032,
+        "width_by_reference_with_figures": 1.01,
+        "x_height": 0.522
+      },
+      "medium": {
+        "cap_height": 0.705,
+        "overlap_with_reference": 0.7,
+        "px_for_x_height_9": 17.5,
+        "stem": 0.107,
+        "stem_by_x_height": 0.208,
+        "stroke_contrast": 1.2,
+        "weight": 500,
+        "width_by_reference": 0.998,
+        "width_by_reference_with_figures": 0.985,
+        "x_height": 0.513
+      }
+    },
+    "version": "Version 4.000"
+  },
+  {
+    "axes": [],
+    "family": "titilliumweb",
+    "features": [
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": true,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "Ω→←′″",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.013,
+        "latin": 0.975
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.68,
+        "overlap_with_inter_bold": 0.79,
+        "overlap_with_reference": 0.806,
+        "px_for_x_height_9": 18.0,
+        "stem": 0.133,
+        "stem_by_x_height": 0.267,
+        "stroke_contrast": 1.21,
+        "weight": 700,
+        "width_by_reference": 0.978,
+        "width_by_reference_with_figures": 0.984,
+        "x_height": 0.5
+      }
+    },
+    "version": "Version 1.002;PS 57.000;hotconv 1.0.70;makeotf.lib2.5.55311"
+  },
+  {
+    "axes": [
+      "wght"
+    ],
+    "family": "vollkorn",
+    "features": [
+      "tnum",
+      "lnum",
+      "onum",
+      "zero",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "",
+      "of_reference": {
+        "cyrillic": null,
+        "greek": 1.0,
+        "latin": 1.0
+      }
+    },
+    "role": "serif",
+    "styles": {
+      "regular": {
+        "cap_height": 0.677,
+        "overlap_with_reference": 0.654,
+        "px_for_x_height_9": 19.6,
+        "stem": 0.09,
+        "stem_by_x_height": 0.196,
+        "stroke_contrast": 2.07,
+        "weight": 400,
+        "width_by_reference": 0.929,
+        "width_by_reference_with_figures": 0.939,
+        "x_height": 0.458
+      }
+    },
+    "version": "Version 5.001"
+  },
+  {
+    "axes": [
+      "wdth",
+      "wght"
+    ],
+    "family": "zalandosans",
+    "features": [
+      "tnum",
+      "case",
+      "frac"
+    ],
+    "figures": {
+      "tabular_by_default": false,
+      "tabular_with_tnum": true
+    },
+    "glyphs": {
+      "missing_from_main_specimen": "",
+      "missing_technical": "Ω",
+      "of_reference": {
+        "cyrillic": 0.0,
+        "greek": 0.0,
+        "latin": 0.972
+      }
+    },
+    "role": "title",
+    "styles": {
+      "bold": {
+        "cap_height": 0.715,
+        "overlap_with_inter_bold": 0.833,
+        "overlap_with_reference": 0.791,
+        "px_for_x_height_9": 17.5,
+        "stem": 0.165,
+        "stem_by_x_height": 0.32,
+        "stroke_contrast": 1.38,
+        "weight": 700,
+        "width_by_reference": 1.09,
+        "width_by_reference_with_figures": 1.097,
+        "x_height": 0.515
+      },
+      "medium": {
+        "cap_height": 0.713,
+        "overlap_with_reference": 0.727,
+        "px_for_x_height_9": 17.5,
+        "stem": 0.117,
+        "stem_by_x_height": 0.227,
+        "stroke_contrast": 1.3,
+        "weight": 500,
+        "width_by_reference": 1.075,
+        "width_by_reference_with_figures": 1.079,
+        "x_height": 0.513
+      }
+    },
+    "version": "Version 1.800"
+  }
+]

@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>Andrea Zorzi, CV</title>
+<link rel="stylesheet" href="route.css">
+<style>
+@page { size: A4; margin: 0; }
+:root { --t: 16px; --lh: 24px; --field: 264px; --gap: 24px; --measure: 382px; }
+html, body { width: 794px; } body { container-type: normal; }
+.sheet { width: 794px; height: 1122px; padding: 56px 62px 48px; position: relative; overflow: hidden; }
+.unit { grid-template-columns: 264px 382px; column-gap: 24px; }
+.who { display: grid; grid-template-columns: 264px 382px; column-gap: 24px; row-gap: 24px; align-items: end; }
+.who h1 { display: contents; font: inherit; } .who .rise { justify-self: end; grid-column: 1; font: 500 1px/1 "Barlow", sans-serif; font-size: calc((2 * var(--lh) + var(--t) * .7275) / .7); }
+.who p { grid-column: 2; text-box: trim-both cap alphabetic; } .a { grid-row: 1; } .b { grid-row: 2; }
+.secondary { font-weight: 500; }
+h2 { font: 500 24px/24px "Barlow", sans-serif; } .part { margin-top: 56px; }
+.job { display: grid; grid-template-columns: 264px 382px; column-gap: 24px; margin-top: 24px; }
+h3 { justify-self: end; font: 500 24px/24px "Barlow", sans-serif; }
+p { text-wrap: pretty; }
+.results { list-style: none; margin-top: 28px; display: grid; row-gap: 20px; }
+.results .unit { align-items: baseline; } .line { justify-self: end; text-align: right; font: 500 24px/24px "Barlow", sans-serif; }
+.first { display: grid; row-gap: 20px; margin-bottom: 4px; } .first .unit { align-items: end; }
+.part + .results { margin-top: 24px; }
+.claim .node { width: 10px; height: 10px; right: -19px; }
+</style></head>
+<body><main class="sheet">
+<header class="who"><h1 data-one><span class="rise a">Andrea</span> <span class="rise b">Zorzi</span></h1><p class="secondary a" data-secondary>Experience, education and contacts are added by the owner.</p><p class="b">Complex ideas engineered with critical problem solving and precision into complete, verifiable and performant systems.</p></header>
+<section><h2 class="part on-axis">Selected work, from November 2026</h2>
+<div class="job"><h3>monados</h3><p>A NixOS system for one owner, with an encrypted disk and a root that is empty again at each boot. Five benchmarks compare it with the defaults: audio, boot, disks, memory, network.</p></div>
+<ul class="results">
+<li class="first" style="--n:2;--w:2.36" data-one><p class="unit"><span class="claim"><span class="rise fig">7.34&nbsp;s</span><i class="node"></i></span> <span class="proof">with monados, to the disk passphrase on the screen. Median, 3 boots, virtual machine.</span></p><p class="unit"><span class="claim"><span class="rise fig">15&nbsp;s</span></span> <span class="proof">with the NixOS default, to the same point.<br>Median, 3 boots, virtual machine.</span></p></li>
+<li class="unit"><p class="line">273&nbsp;Mbit/s<br>against 119&nbsp;Mbit/s</p><p>Upload to a far server by cable.<br>Median, 3 uploads, simulated line.</p></li>
+<li class="unit"><p class="line">209&nbsp;MiB<br>against 400&nbsp;MiB</p><p>Space of the programs on disk.<br>Median, 3 runs, virtual machine.</p></li>
+</ul>
+<div class="job"><h3>Armorer</h3><p>The design system of Monad. Every colour pair is measured with APCA before it is used; 87 pairs of the page of the colours in use, 0 failing.</p></div>
+<div class="job"><h3>Monad</h3><p>One public repository, under the <span style="white-space:nowrap">AGPL-3.0-or-later</span>. Each change passes the same checks: formats, lints, licences, locked tools and tests.</p></div></section>
+<section><h2 class="part on-axis">Where monados is slower</h2>
+<ul class="results"><li class="unit"><p class="line">83&nbsp;ms<br>against 35&nbsp;ms</p><p>Names looked up after 20&nbsp;s of silence.<br>Median, 5 silences, simulated line.</p></li></ul></section>
+</main></body></html>

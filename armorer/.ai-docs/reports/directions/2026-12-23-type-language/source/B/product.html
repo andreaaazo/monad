@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmarks · Monad</title>
+<link rel="stylesheet" href="../kit/fonts.css">
+<link rel="stylesheet" href="../kit/colour.css">
+<link rel="stylesheet" href="route.css">
+<style>
+.page { padding-block: var(--space-line); }
+.task { margin-top: var(--space-two); }
+.runs { margin-top: var(--space-line); }
+.run { --gutter: 1.75rem; --gap: 0.4375rem; position: relative; margin-inline: calc(-1 * var(--space-half)); padding: var(--space-half); border-radius: 2px; }
+label.run { cursor: pointer; }
+.run .says { padding-inline-start: var(--gutter); }
+.run .ends { text-wrap: pretty; }
+.run .name { display: block; }
+.run .what { font-family: "Barlow"; font-weight: 500; font-size-adjust: 0.532; }
+.run input, .cross { position: absolute; inset-inline-start: 0; top: calc(0.5lh - 7px); }
+.is-hover, label.run:hover { background: var(--color-surface-raised); }
+:is(.is-hover, .run:hover) input { border-color: var(--color-border-control-hover); }
+.is-focus, .run:has(input:focus-visible) { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; }
+.answer { display: block; font-weight: 600; }
+.sample { display: block; }
+.facts { display: flex; flex-wrap: wrap; column-gap: var(--space-line); }
+.date { font-variant-numeric: tabular-nums; }
+.chosen { font-weight: 600; font-family: "Barlow"; font-size-adjust: 0.532; }
+.lost { display: block; color: var(--color-state-error); font-weight: 500; }
+.run .quiet { margin-top: var(--space-quarter); }
+
+input[type="radio"] { appearance: none; font: inherit; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--color-border-control); flex: none; }
+input[type="radio"]:checked { border: 5px solid var(--color-text-primary); }
+input[type="radio"]:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 3px; border-radius: 50%; }
+.run input:focus-visible { outline: none; }
+.option:hover input:not(:disabled) { border-color: var(--color-border-control-hover); }
+.cross { width: 14px; height: 14px; stroke: var(--color-state-error); stroke-width: 2; }
+
+.end { margin-top: var(--space-two); }
+.setting + .setting { margin-top: var(--space-half); }
+.options { display: flex; flex-wrap: wrap; gap: 0 var(--space-line); }
+.option { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 1.75rem; font-size: var(--size-control); line-height: var(--line-text); font-weight: 500; }
+.option:has(:disabled) { color: var(--color-text-secondary); cursor: not-allowed; }
+.option input:disabled { border: 1px dashed var(--color-text-disabled); }
+.why { flex-basis: 100%; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-half); margin-top: var(--space-two); padding: 0; }
+button { min-height: 2.625rem; padding: 0.5625rem 1.125rem; border-radius: 2px; font: 500 var(--size-control)/var(--line-control) "Inter"; cursor: pointer; }
+.main { color: var(--color-text-inverse); background: var(--color-action-primary); border: 1px solid var(--color-action-primary); }
+.main:hover { background: var(--color-action-primary-hover); }
+.quiet { color: var(--color-text-primary); background: var(--color-surface-page); border: 1px solid var(--color-border-control); }
+.quiet:hover { border-color: var(--color-border-control-hover); }
+@container (min-width: 60rem) {
+  .run.row { grid-template-columns: minmax(0, 58.5786cqi) minmax(0, 1fr); }
+  .run .says > .ends { max-width: none; }
+  .run .name { display: inline-block; min-width: 6.5rem; }
+  .date { min-width: 9.5rem; }
+  .setting { display: grid; grid-template-columns: 8.5625rem minmax(0, 1fr); }
+  .actions { margin-top: 0; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>Benchmarks</h1>
+  <form>
+    <h2 class="task claim" id="task" data-one="task">Choose the run to compare</h2>
+    <div class="runs" role="radiogroup" aria-labelledby="task">
+      <label class="run row is-hover">
+        <span class="says"><input type="radio" name="run" id="audio"><span class="ends"><span class="name">Audio</span> <span class="what">Wait for the sound card after a silence</span></span></span>
+        <span class="proves"><span class="facts"><span class="date">14 December 2026</span><code>c1e4c3883542</code></span></span>
+      </label>
+      <label class="run row meets">
+        <span class="says"><input type="radio" name="run" id="boot" checked><span class="ends"><span class="name">Boot</span> <span class="what">Passphrase of the disk on the screen</span></span></span>
+        <span class="proves"><i class="node"></i>
+          <span class="answer"><span class="unit">7.34 s</span> <span class="unit">against 15 s</span></span>
+          <span class="sample">monados, against the NixOS default. Median of 3&nbsp;boots each.</span>
+          <span class="facts"><span class="date">14 December 2026</span><code>dca72a4411ff</code><span class="chosen">Chosen</span></span>
+        </span>
+      </label>
+      <label class="run row is-focus">
+        <span class="says"><input type="radio" name="run" id="disks"><span class="ends"><span class="name">Disks</span> <span class="what">Space, reading and writing, by kind of disk</span></span></span>
+        <span class="proves"><span class="facts"><span class="date">17 December 2026</span><code>9bd173202ea6</code></span></span>
+      </label>
+      <div class="run row">
+        <span class="says"><svg class="cross" viewBox="0 0 14 14" role="img" aria-label="Not loaded"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg><span class="ends"><span class="name">Memory</span> <span class="what">Reads of a program larger than the memory</span></span></span>
+        <span class="proves"><span class="facts"><span class="date">19 December 2026</span></span>
+          <span class="lost">Not loaded: the file of this run was not found.</span>
+          <button type="button" class="quiet" data-ui>Try again</button>
+        </span>
+      </div>
+      <label class="run row">
+        <span class="says"><input type="radio" name="run" id="network"><span class="ends"><span class="name">Network</span> <span class="what">Names, clocks and transfers, by cable and by Wi-Fi</span></span></span>
+        <span class="proves"><span class="facts"><span class="date">23 December 2026</span><code>9ed757370ff2</code></span></span>
+      </label>
+    </div>
+    <div class="end row">
+      <div>
+        <div class="setting" role="radiogroup" aria-labelledby="with"><h2 id="with">Compare with</h2><div class="options"><label class="option" data-ui><input type="radio" name="with" checked><span>NixOS default</span></label><label class="option" data-ui><input type="radio" name="with"><span>Entry before</span></label></div></div>
+        <div class="setting" role="radiogroup" aria-labelledby="show"><h2 id="show">Show</h2><div class="options"><label class="option" data-ui><input type="radio" name="show" checked><span>Every measure</span></label><label class="option" data-ui><input type="radio" name="show"><span>Differences of at least 10%</span></label></div></div>
+        <div class="setting" role="radiogroup" aria-labelledby="unit"><h2 id="unit">Unit of time</h2><div class="options"><label class="option" data-ui><input type="radio" name="unit" checked><span>Seconds</span></label><label class="option" data-ui><input type="radio" name="unit" disabled><span>Milliseconds</span></label><p class="why">Milliseconds are off: Boot has only seconds.</p></div></div>
+      </div>
+      <div class="proves actions"><button type="submit" class="main" data-ui>Compare the run</button><button type="button" class="quiet" data-ui>Copy the result</button></div>
+    </div>
+  </form>
+</main>
+</body>
+</html>
