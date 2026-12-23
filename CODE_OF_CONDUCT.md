@@ -5,9 +5,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <h1 align="center">
-   <img src="https://github.com/andreaaazo/monad/blob/main/assets/logo/lockup-horizontal/png/monad_lockup-h_full-colour_on-paper_4096.png" width="200px">
-   <br>
-   <br>
    Code of Conduct
    <br>
    <h4 align="center">
