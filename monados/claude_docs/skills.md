@@ -110,7 +110,7 @@ subjects collide between kinds of report. The skill names it and never starts it
 | --- | --- | --- | --- | --- |
 | `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify ran in the checkout, where the untracked `armorer/` failed `reuse lint`; it now runs in a clean worktree of the commit |
 | all the skills, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words; docs and reports now hold the budgets of "Limits" of `claude_docs/README.md` |
-| `/revisiona` | 0 | 3 | 0 | 2026-12-22: `device_del` refused by QEMU on Q35, its answer dropped (#175); a line of "Tests" of its checklist, a case to seed |
+| `/revisiona` | 0 | 4 | 0 | 2026-12-23: the room of a replace, counted for one layout (#175); a checklist line, a case |
 | every other skill | 0 | 0 | 0 | none |
 
 ## Open points
@@ -130,7 +130,8 @@ subjects collide between kinds of report. The skill names it and never starts it
   - a fix whose report says no test before the merge can show it, where a stand-in does;
   - a gate of two branches whose tests try a fact in one branch only;
   - a test that drops the answer of the command that makes its fault;
-  - a command that calls a disk set whole while it is read-only.
+  - a command that calls a disk set whole while it is read-only;
+  - a cached write that varies a test's room.
 - On 2026-12-18 a session sent to fix the red CI of #79 named `/sre-indaga` but ended at
   `/implementa`, without `/revisiona` and `/consegna`. A sharper line of "The skills" of
   `CLAUDE.md` was proposed, and the user kept the current one: propose it again only when
