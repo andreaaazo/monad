@@ -25,6 +25,7 @@ SYSTEM = 1536
 DATA = 2500
 SMALL = 512
 REDUCED = 640
+ROOM = 256
 LOG = ("/persist/r2", f"{FAST}/r2")
 LOGS = (*LOG, f"{LARGE}/r2")
 MIRRORED = {0: "in_sync", 1: "in_sync,write_mostly"}
@@ -330,6 +331,12 @@ def singles(machine: QemuMachine) -> bool:
     return status == 0
 
 
+def unallocated(machine: QemuMachine, device: str) -> int:
+    usage = machine.succeed(f"btrfs device usage --raw {FAST}")
+    fields = usage.split(f"{device}, ID:")[1].split()
+    return int(fields[fields.index("Unallocated:") + 1]) // 1048576
+
+
 def degrade(machine: QemuMachine) -> None:
     pull(machine, "b")
     machine.succeed(
@@ -340,9 +347,17 @@ def degrade(machine: QemuMachine) -> None:
     machine.wait_until_fails(f"systemctl is-active --quiet {MAPPED}")
     machine.succeed(
         f"mount -o degraded,subvol=@fast /dev/mapper/fast-0 {FAST}",
-        f"dd if=/dev/urandom of={FAST}/degraded bs=1M count={REDUCED} {QUIET}",
+        f"dd if=/dev/urandom of={FAST}/degraded bs=1M count={REDUCED}"
+        f" oflag=direct {QUIET}",
         "sync",
     )
+    left = unallocated(machine, "/dev/mapper/fast-0")
+    if left < ROOM:
+        message = (
+            f"the writes left fast-0 {left} MiB unallocated,"
+            f" under the {ROOM} kept for btrfs replace"
+        )
+        raise AssertionError(message)
     if not singles(machine):
         message = "a write to the reduced set made no single chunk"
         raise AssertionError(message)
@@ -383,7 +398,8 @@ def changes(
     before = [hashes(machine, leg, size) for leg, size, _ in legs]
     machine.succeed(
         *(
-            f"dd if=/dev/urandom of={path} bs=1M count={size} {QUIET}"
+            f"dd if=/dev/urandom of={path} bs=1M count={size}"
+            f" oflag=direct {QUIET}"
             for path, size in files
         ),
         "sync",

@@ -220,3 +220,6 @@ from one release to the next.
   it gives up and where else it is proved.
 - A test that replaces a step of what it tests (a key, an enrollment, a mount) proves
   nothing of that step: the report names each step it replaces.
+- A test in a virtual machine fixes what the timing of its machine would decide, as the
+  size of the extents a cached write leaves, and checks the room left on a disk it fills:
+  one green run proves neither.
