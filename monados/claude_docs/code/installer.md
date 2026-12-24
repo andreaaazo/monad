@@ -21,7 +21,7 @@ steps (`installer/README.md`). It erases disks: a critical part
 | `hardware.nix` | the drivers and the firmware |
 | `image.nix` | the format of the image |
 | `microsoft-kek.nix` | Microsoft's KEK 2023, from sbctl's source |
-| `network.nix` | the cable, with DHCP, and the firewall |
+| `network.nix` | the cable, with DHCP by networkd, and nftables |
 | `nix.nix` | Nix with flakes and no registry, and Git |
 | `offline.nix` | what a host needs to be built without a network |
 | `program.nix` | the installer, and what it must know, in `/etc/installer.json` |
@@ -39,8 +39,8 @@ steps (`installer/README.md`). It erases disks: a critical part
 - Rejected by the user: an ISO that downloads the system; a second, small one. Rejected
   too: a copy of each host; `image.repart`, which does not build on Ubuntu; `zstd`, too
   large.
-- `task iso:build` reads the flake through
-  `git+file://`, because the ISO holds the whole repo: an untracked file is left out.
+- `task iso:build` reads the flake through `git+file://`: the ISO holds the whole repo, but
+  no untracked file.
 - `xz` with a dictionary of the whole block and the x86 filter, and only some firmware,
   were for a 2 GiB release (ADR 0066); a faster one is not measured.
 - `reference.nix` is a workstation with most of what a host can have: a real one differs
@@ -54,8 +54,8 @@ steps (`installer/README.md`). It erases disks: a critical part
   the cores of its builder: another count, another ISO (the user decided).
 - `substitute = true` with no substituter: without it `nixos-install` builds everything
   again (pinned source, `nixos-install.sh`).
-- No Wi-Fi (the user decided). The cable gets DHCP through networkd, behind nftables;
-  `root` has an empty password, and no service lets anyone in from the network.
+- No Wi-Fi (the user decided). `root` has an empty password, and no service lets the
+  network in.
 - `hardware.enableAllHardware` brings the drivers of every disk and all the firmware,
   which `mkForce false` takes back: the ISO keeps only that of the AMD and Intel graphics
   cards and of the Realtek network cards.
@@ -66,8 +66,8 @@ steps (`installer/README.md`). It erases disks: a critical part
   Perl the perlless profile refuses (pinned source, `iso-image.nix`).
 - Without it a real firmware may not start it. It goes when `makeUsbBootable` works.
 - Workaround (principle 8): `mksquashfs` 4.7.5 fails by chance on files that are the
-  same, 1 ISO in 5 in CI; `squashfs.nix` adds the two fixes of its author (trial).
-- An overlay for the ISO only; `../README.md` says until when.
+  same, 1 ISO in 5 in CI; `squashfs.nix`, for the ISO only, adds its author's two fixes
+  (trial); `../README.md` says until when.
 - Rejected: `-no-duplicates`, larger; `-mem` and `-processors`, only rarer.
 - `services.lvm` stays on: its package holds the rules `cryptsetup` waits for, and
   without them the format of the disks never ends (trial).
@@ -82,17 +82,18 @@ steps (`installer/README.md`). It erases disks: a critical part
 - Its firmware is as shipped, without PK and KEK 2023. It checks, Secure Boot on, the
   keys, their backup, an update and an older version; the repair with it off; the way
   back, after which the firmware refuses monadOS; `installer enroll`, which undoes it.
-- Its steps pause at a prompt with no newline, which the driver never sees, and type
+- Workaround (principle 8): `enosys` refuses `io_uring` to its QEMU, which can sleep past
+  a finished read of any disk but virtio (QEMU #4581). Each start checks it;
+  `../README.md` says until when. Rejected: `uringSupport = false`: it builds QEMU.
+- Its steps pause at a prompt with no newline (`claude_docs/code/tests.md`), and type
   nothing ahead, which sudo-rs and cryptsetup drop (trial).
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
   of `monad.host.recipient`.
-- It needs KVM: CI only.
 
 ## The program
 
 - One program in Go, with no library but the standard one, built in the ISO (the user
-  decided). It builds the system and the script of disko before it formats, then runs
-  `nixos-install --system`.
+  decided).
 - Rejected: `disko-install`, which fills the RAM first; `nixos-anywhere`, which needs a
   second PC; a library of menus; `nixos-install --flake`, which builds after the format;
   Bash; Python (the user decided).
@@ -111,7 +112,7 @@ steps (`installer/README.md`). It erases disks: a critical part
 | `schema.nix` | the questions, derived from the types of `monad.host` |
 | `tests.nix` | the unit tests of `schema.nix` and of the plan |
 
-- `installer install <host>` installs a new host or one already in the repo;
+- `installer install <host>` installs a new host or one in the repo;
   `installer prepare <host>` stops once its two files are written and checked;
   `installer enroll <host>` adds the keys of an installed one to the firmware. A bad
   name exits 64, as wrong arguments; any other failure 1.
@@ -120,7 +121,7 @@ steps (`installer/README.md`). It erases disks: a critical part
 
 What it does, in order (`internal/installation/installation.go`):
 
-1. It copies the repo of the ISO to `/root/monad`, once whole; a second run finds it. `install` then drops its `key.pub`.
+1. It copies the repo of the ISO to `/root/monad`, once whole; a second run finds it. `install` drops the host's `key.pub`, never `owner.pub`.
 2. It runs nixos-facter, filters the report with `redact.nix`, rewrites `facter.json`
    whole, and shows the changes.
 3. It checks `host.nix`, and rewrites it only when something is missing or does not match
@@ -131,16 +132,16 @@ What it does, in order (`internal/installation/installation.go`):
    main disk (`monad.disks.reservedSize`) and every file on the USB stick
    (`nix store verify`).
 6. It loads the layout of the host (`console.keyMap`) with `loadkeys`: a passphrase typed
-   on the US one would be refused at the first boot.
-7. It shows every disk it is about to erase, and goes on only after the word `erase`.
+   on the US one would be refused at first boot.
+7. It shows every disk it will erase, and goes on only after the word `erase`.
 8. It asks for the password twice; only its hash is written, in `passwords/<name>` under
    `/persist`.
 9. It runs the script of disko, which asks for the passphrase of each disk and shows its
    recovery key; checks that `/persist` is mounted, writes the password, the key and the
    boot's keys, runs `nixos-install --system`.
 10. It copies the repo to `monad.nix.repository`, gives it to the person, enrolls the
-    keys of the boot, keeps the log, and prints how to tie the copy to the host's
-    repository, at `monad.revision`.
+    boot's keys, keeps the log, and prints how to tie the copy to the host's
+    repository, at `monad.revision`, then `secrets:check`, since the owner may have no key.
 
 - The machine key (ADR 0028), at `monad.secrets.keyFile`: `age-keygen -pq`, never
   overwriting, then 0o400; `age-keygen -y` into the copy's `hosts/<host>/key.pub`.
@@ -186,7 +187,7 @@ How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052
 How it treats `host.nix`:
 
 - None: it asks everything, the role first, but the keyboards, whose
-  list starts empty (the user decided): the one table (a test). Complete and right: it does not touch it. Something missing: it asks only that, and rewrites the file whole,
+  list starts empty (the user decided): the one table (a test). Complete and right: untouched. Something missing: it asks only that, and rewrites the file whole,
   with its license.
 - Valid but wrong for this machine, which evaluation cannot see: a `/dev/disk/by-id/…`
   missing here, or a disk already chosen, is asked again; a `type` or `battery` that does

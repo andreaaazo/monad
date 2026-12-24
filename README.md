@@ -162,6 +162,33 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >    `journalctl --dmesg --boot --grep=NVRM` names no `gpu_suspend.c`.
 > 6. Delete this note.
 
+> [!IMPORTANT]
+> **Priority: give `io_uring` back to the QEMU of the ISO test of monados, then
+> delete this note.**
+>
+> Since version 10.2 the main loop of QEMU waits with `io_uring`, and can sleep
+> on after a read is done, from any disk that is not virtio: USB, NVMe or SATA.
+> The firmware of the virtual machine then gives up on the USB stick and starts
+> the disk, and the ISO job of the monadOS workflow fails by chance. So
+> `monados/installer/vm-test/machines.nix` starts QEMU through `enosys`, which
+> refuses it `io_uring`, and `steps.py` next to it checks that at each start.
+> The report is
+> [qemu-project/qemu#4581](https://gitlab.com/qemu-project/qemu/-/work_items/4581),
+> and the proposed fix is
+> [this patch](https://lists.nongnu.org/archive/html/qemu-devel/2026-12/msg03171.html).
+> Check them until a release of QEMU has a fix, then:
+>
+> 1. Wait for the lock file maintenance pull request to bring that release to
+>    `monados/flake.lock`, or run `task update -- nixpkgs` in `monados/`.
+> 2. Check that the tag of that release holds the commit that closes the
+>    report. If it is this patch, `aio_poll` in `util/aio-posix.c` calls
+>    `gsource_prepare` before it returns. One green run does not show the fix.
+> 3. In `machines.nix`, leave only the path of QEMU in `emulator`. In
+>    `steps.py`, remove the function `start`, and start each machine with its
+>    own `start`.
+> 4. Check that the ISO job of the monadOS workflow is green.
+> 5. Delete this note.
+
 <h1 align="center">
     Monad
    <br>
