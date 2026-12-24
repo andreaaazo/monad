@@ -1,0 +1,49 @@
+passes | control: no fault | every test passes
+caught | role missing in dark | task generate refuses: generate: error: write the style sheet: on wide: brand, dark: other tokens than the rest: uneven views; TestEveryRoleHasPair; TestGapsAreTheSignedOnes; TestGapsHold; TestGeneratedFilesAreInLine; TestPairsAreTheSignedOnes; TestPairsHold; TestRolesMeanTheSameInBothThemes; TestSeededFaultsAreRefused; TestTokensAreTheSignedOnes
+caught | role missing in light | task generate refuses: generate: error: write the style sheet: on wide: brand, light: other tokens than the rest: uneven views; TestChangelogNamesTheRoles; TestEveryRoleHasPair; TestGapsHold; TestGeneratedFilesAreInLine; TestPairsHold; TestRolesMeanTheSameInBothThemes; TestSeededFaultsAreRefused
+caught | role missing in both | TestBrandWritesEveryRoleButTheOneTheReadmeNames; TestChangelogNamesTheRoles; TestEveryRoleHasPair; TestGapsHold; TestPairsHold; TestSeededFaultsAreRefused; TestSheetHoldsTheRolesAlone
+caught | light on another step | TestBrowserGivesTheSignedColorsInEveryCombination; TestBrowserKeepsTheRulesOfTheReadmeInForcedColors; TestGapsAreTheSignedOnes; TestGapsHold; TestPairsAreTheSignedOnes; TestSeededFaultsAreRefused; TestTokensAreTheSignedOnes
+caught | dark on another step | TestBrowserGivesTheSignedColorsInEveryCombination; TestBrowserKeepsTheRulesOfTheReadmeInForcedColors; TestGapsAreTheSignedOnes; TestPairsAreTheSignedOnes; TestTokensAreTheSignedOnes
+caught | light and dark swapped | TestBrowserGivesTheSignedColorsInEveryCombination; TestBrowserKeepsTheRulesOfTheReadmeInForcedColors; TestGapsAreTheSignedOnes; TestGapsHold; TestPairsAreTheSignedOnes; TestPairsHold; TestSeededFaultsAreRefused; TestTokensAreTheSignedOnes
+caught | a value of its own in Brand | TestBrowserGivesTheSignedColorsInEveryCombination; TestBrowserKeepsTheRulesOfTheReadmeInForcedColors; TestGapsAreTheSignedOnes; TestPairsAreTheSignedOnes; TestTokensAreTheSignedOnes
+caught | alias of the ink of the text | TestTokensAreTheSignedOnes
+caught | alias of the line that marks a change | TestTokensAreTheSignedOnes
+caught | violet | TestBrandColorsServeOnlyTheRolesTheirCardsName; TestBrandWritesEveryRoleButTheOneTheReadmeNames; TestBrowserGivesTheSignedColorsInEveryCombination; TestBrowserKeepsTheRulesOfTheReadmeInForcedColors; TestGapsAreTheSignedOnes; TestGapsHold; TestPairsAreTheSignedOnes; TestSeededFaultsAreRefused; TestTokensAreTheSignedOnes
+caught | no words | TestTokensAreDescribedAndInsideSRGB
+caught | other words in one theme | TestRolesMeanTheSameInBothThemes
+passes | other words in both themes | every test passes
+caught | rule missing | TestEveryRoleHasPair; TestPairsAreTheSignedOnes
+caught | rule for light alone | TestPairsAreTheSignedOnes
+caught | rule without raised | TestPairsAreTheSignedOnes
+passes | rule without raised, and its row | every test passes
+caught | rule with pressed, and no row | TestPairsAreTheSignedOnes
+caught | rule as a text | TestContrastSchemaTakesItsEdges; TestContrastSchemaTakesTheRules; TestEveryRoleHasPair; TestPairsAreTheSignedOnes; TestPairsHold; TestSeededFaultsAreRefused
+caught | rule with an empty reason | TestContrastSchemaTakesItsEdges; TestContrastSchemaTakesTheRules
+passes | rule with a reason that says nothing | every test passes
+caught | rule twice | TestEveryRoleHasPair; TestPairsAreTheSignedOnes; TestPairsHold; TestSeededFaultsAreRefused
+caught | rule and rows missing | TestEveryRoleHasPair
+caught | a signed row off by 0.1 | TestPairsAreTheSignedOnes
+caught | a least of 44 in a signed row | TestPairsAreTheSignedOnes
+caught | no row in the table of the colours | TestBrandWritesEveryRoleButTheOneTheReadmeNames; TestSheetHoldsTheRolesAlone; TestTokensAreTheSignedOnes
+caught | name not in the changelog | TestChangelogNamesTheRoles
+caught | name under Removed | TestChangelogNamesTheRoles
+caught | another name in the changelog | TestChangelogNamesTheRoles
+caught | sheet not generated again | TestBrowserGivesTheSignedColorsInEveryCombination; TestBrowserKeepsTheRulesOfTheReadmeInForcedColors; TestGeneratedFilesAreInLine
+caught | sheet edited by hand | TestBrowserGivesTheSignedColorsInEveryCombination; TestBrowserKeepsTheRulesOfTheReadmeInForcedColors; TestGeneratedFilesAreInLine
+caught | a rule with its reason left out | TestContrastSchemaTakesItsEdges; TestContrastSchemaTakesTheRules
+caught | a rule on no ground | TestContrastSchemaTakesItsEdges; TestContrastSchemaTakesTheRules; TestEveryRoleHasPair; TestPairsAreTheSignedOnes; TestPairsHold; TestSeededFaultsAreRefused
+caught | as weak as a run in light, signed everywhere | TestGapsHold; TestSeededFaultsAreRefused
+caught | as weak as a run in dark, signed everywhere | TestGapsHold; TestSeededFaultsAreRefused
+caught | just stronger than a run in light, signed everywhere | TestGapsHold; TestSeededFaultsAreRefused
+caught | gap: group missing | TestGapsAreTheSignedOnes; TestSeededFaultsAreRefused
+caught | gap: group and row missing | TestSeededFaultsAreRefused
+passes | gap: group, row and seeded fault missing | every test passes
+caught | gap: group turned round | TestGapsAreTheSignedOnes; TestGapsHold; TestSeededFaultsAreRefused
+caught | gap: least of 3 | TestGapsAreTheSignedOnes; TestSeededFaultsAreRefused
+caught | gap: least of 3, and its row | TestSeededFaultsAreRefused
+caught | gap: least of 14.6 | TestGapsAreTheSignedOnes; TestGapsHold; TestSeededFaultsAreRefused
+caught | gap: on the raised surface | TestGapsAreTheSignedOnes
+caught | gap: no reason | TestConstraintsSchemaTakesItsEdges; TestConstraintsSchemaTakesTheConstraints
+passes | gap: a reason that says nothing | every test passes
+caught | gap: signed row off by 0.1 | TestGapsAreTheSignedOnes
+passes | words of the design, true on a page alone | every test passes

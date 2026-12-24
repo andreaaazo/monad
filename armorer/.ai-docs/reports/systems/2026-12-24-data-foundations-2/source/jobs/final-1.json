@@ -1,0 +1,66 @@
+[
+  {
+    "full": true,
+    "name": "trend-1440-light",
+    "page": "out/trend.html",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "full": true,
+    "name": "cases-1440-dark",
+    "page": "out/cases.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "full": true,
+    "name": "readme-dark",
+    "page": "out/readme-dark.html",
+    "s": 2,
+    "w": 288
+  },
+  {
+    "full": true,
+    "name": "specimen-390-light",
+    "page": "out/specimen.html",
+    "theme": "light",
+    "w": 390
+  },
+  {
+    "full": true,
+    "name": "states-phone",
+    "page": "out/states-phone.html",
+    "w": 1720
+  },
+  {
+    "full": true,
+    "name": "edges-least",
+    "page": "out/edges-least.html",
+    "w": 1760
+  },
+  {
+    "full": true,
+    "name": "every-wide",
+    "page": "out/every-wide.html",
+    "w": 3780
+  },
+  {
+    "h": 630,
+    "name": "cover-holds",
+    "page": "canvas/cover-holds.html",
+    "w": 1200
+  },
+  {
+    "h": 1080,
+    "name": "slide-too-little",
+    "page": "canvas/slide-too-little.html",
+    "w": 1920
+  },
+  {
+    "full": true,
+    "name": "every-sheet",
+    "page": "canvas/every-sheet.html",
+    "w": 3430
+  }
+]

@@ -1,0 +1,4 @@
+115 views, 0 faults
+read: out/cases.html 19, out/edges-least.html 2, out/edges-phone.html 2, out/edges-wide.html 2, out/every-full.html 2, out/every-least.html 2, out/every-phone.html 2, out/every-table.html 6, out/every-wide.html 2, out/guides.html 2, out/readme-dark.html 2, out/readme-light.html 2, out/sheet.html 3, out/specimen.html 19, out/states-least.html 2, out/states-phone-dark.html 2, out/states-phone.html 2, out/states-wide-dark.html 2, out/states-wide.html 2, out/table.html 19, out/trend.html 19
+wide values that head their group: {'states-phone-1720': 2, 'edges-least-1760': 4, 'every-phone-3260': 2, 'states-phone-dark-1720': 2, 'edges-wide-1560': 2, 'states-least-1760': 3, 'edges-phone-1720': 2, 'every-least-2700': 3}
+two nodes within 900 px: {}

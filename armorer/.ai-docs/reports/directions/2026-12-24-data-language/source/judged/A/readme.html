@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>Programs, written</title>
+<link rel="stylesheet" href="../kit/type.css"><link rel="stylesheet" href="lines.css">
+<style>
+body { width: 288px; container: none; }
+main { padding: 12px 12px 16px; }
+h1 { font: 600 1.125rem/1.75rem "Inter", sans-serif; }
+.plot { height: 17rem; --between: 1.5rem; margin-top: 1.5rem; }
+.unit-of { display: none; }
+</style>
+<script src="../kit/data.js"></script>
+</head>
+<body><main>
+<h1 id="h"></h1>
+</main>
+<script type="module">
+import { DATA, comparison } from "./lines.js";
+const c = DATA.cases["2"];
+document.getElementById("h").textContent = c.measure;
+document.querySelector("main").insertAdjacentHTML("beforeend", comparison(c, "2", { say: "−34%." }));
+</script>
+</body></html>

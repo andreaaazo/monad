@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>What stands around the edge</title><link rel="stylesheet" href="wide.css"><script src="../kit/data.js"></script></head>
+<body>
+<script type="module">
+import { list, put, sheet, top, wide } from "./wide.js";
+import { bearing, print, sorted } from "./figure.js";
+const zero = (plot, measure) => {
+  list(plot, measure);
+  const line = document.createElement("i");
+  line.className = "edge";
+  plot.append(line);
+};
+const leaders = (plot, measure) => {
+  list(plot, measure);
+  for (const node of [...plot.querySelectorAll(".f")]) {
+    const x = parseFloat(node.style.left);
+    const line = document.createElement("i");
+    line.style.cssText = `left:0;width:${x - 6}px;top:${parseFloat(node.style.top) + 9}px;border-top:1px solid var(--color-border-structure)`;
+    plot.append(line);
+  }
+};
+const middle = (i, n) => (n % 2 && i === (n - 1) / 2 ? "" : "font-weight:400");
+sheet("What stands around the edge", [
+  [18, "The name at the edge, on the first line", "The line starts with the name, as a row of a table.", (p, m) => list(p, m, { name: "edge" })],
+  [19, "The name beside the first figure", "Left where there is room, right where there is none.", (p, m) => list(p, m, { name: "beside" })],
+  [20, "A line at zero", "The margin is drawn.", zero],
+  [21, "A line from zero to each figure", "The length is drawn, not left to be seen.", leaders],
+  [22, "The middle run heavier", "The median is found at once; the runs are no more alike.", (p, m) => list(p, m, { mark: middle })],
+  [23, "Weight 400", "The weight of the text.", (p, m) => list(p, m, { weight: 400 })],
+  [24, "24 on 24", "The size of a heading.", (p, m) => list(p, m, { pitch: 24, size: 24 })],
+  [25, "36 on 36", "As large as a claim on the phone.", (p, m) => list(p, m, { pitch: 36, size: 36, name: "edge" })],
+  [26, "18 on 18, at the kept precision", "391.9 in place of 392.", (p, m) => list(p, m, { decimals: 1 })],
+]);
+</script>
+</body>
+</html>

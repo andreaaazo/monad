@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="dark" data-context="brand">
+<head>
+<meta charset="utf-8"><title>monados reads a large file at three times the speed</title>
+<link rel="stylesheet" href="../kit/type.css"><link rel="stylesheet" href="lines.css">
+<style>
+body { width: 1200px; height: 630px; container: none; font-size: 56px; line-height: 64px; }
+main { position: relative; width: 1200px; height: 630px; padding: 60px 64px; }
+h1 { position: absolute; font: 500 68px/74px "Barlow", sans-serif; color: var(--color-text-display); text-box: trim-start cap alphabetic; }
+.plot { height: 510px; --thick: 18px; --cut: 6px; --between: 80px; --head: 84px; --off: 22px; }
+.value, .label { line-height: 64px; }
+.value:not(.median) { display: none; }
+.value.median { bottom: calc(round(var(--clear) * (100% - var(--head)), 1px) + var(--thick) / 2 + var(--off)); }
+.scale { left: auto; right: 0; line-height: 64px; }
+.scale .rest { display: none; }
+.zero, .step-end { height: 3px; }
+.zero { bottom: -1px; }
+.step { border-width: 0 3px 0 0; }
+.step.up { border-bottom-width: 3px; }
+.between .node { width: 43px; height: 43px; border-width: 6px; left: calc(50% - 29px); bottom: calc(round(var(--v) * (100% - var(--head)), 1px) - 26px); }
+.lane:nth-of-type(2) .unit-of { display: none; }
+</style>
+<script src="../kit/data.js"></script>
+</head>
+<body><main>
+<h1 data-one>monados reads<br>a large file<br>at three times<br>the speed</h1>
+</main>
+<script type="module">
+import { DATA, comparison } from "./lines.js";
+document.querySelector("main").insertAdjacentHTML("beforeend", comparison(DATA.cases["1"], "1", { say: "+227%." }));
+</script>
+</body></html>

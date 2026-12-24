@@ -1,0 +1,28 @@
+cover: Desktop, NVMe, VM image after random writes: the claim '86,776' is 442 px wide
+cover: Laptop, NVMe, VM image after random writes: the claim '86,776' is 442 px wide
+cover: SATA SSD, VM image after random writes: the claim '86,776' is 442 px wide
+cover: CPU without AES, NVMe, VM image after random writes: the claim '86,776' is 442 px wide
+cover: CPU without AES, NVMe, VM image, read after that: the zero, '0', has no place where it covers nothing
+cover: With a swap disk, as with hibernation, RAM of the kernel tables: a result with one run claims nothing
+cover: With a swap disk, as with hibernation, Data that shrinks to a third, 99 reads of 100 under: a result with one run claims nothing
+cover: With a swap disk, as with hibernation, Data that shrinks to a third, written to the disk: a result with one run claims nothing
+cover: With a swap disk, as with hibernation, Data that does not shrink, 99 reads of 100 under: a result with one run claims nothing
+cover: With a swap disk, as with hibernation, Data that does not shrink, written to the disk: a result with one run claims nothing
+cover: Without a swap disk, RAM of the kernel tables: a result with one run claims nothing
+cover: Cable, Clock one hour ahead, right after, median: the zero, '0', has no place where it covers nothing
+cover whole pieces: 71 refused: {'the claim … is … px wide': 4, 'the zero, …, has no place where it covers nothing': 2, 'a result with one run claims nothing': 6} left out: {'nothing': 45, 'median': 20, 'median; 3 run': 6}
+sheet: With a swap disk, as with hibernation, RAM of the kernel tables: a result with one run claims nothing
+sheet: With a swap disk, as with hibernation, Data that shrinks to a third, 99 reads of 100 under: a result with one run claims nothing
+sheet: With a swap disk, as with hibernation, Data that shrinks to a third, written to the disk: a result with one run claims nothing
+sheet: With a swap disk, as with hibernation, Data that does not shrink, 99 reads of 100 under: a result with one run claims nothing
+sheet: With a swap disk, as with hibernation, Data that does not shrink, written to the disk: a result with one run claims nothing
+sheet: Without a swap disk, RAM of the kernel tables: a result with one run claims nothing
+sheet whole pieces: 77 refused: {'a result with one run claims nothing': 6}
+slide: With a swap disk, as with hibernation, RAM of the kernel tables: a result with one run claims nothing
+slide: With a swap disk, as with hibernation, Data that shrinks to a third, 99 reads of 100 under: a result with one run claims nothing
+slide: With a swap disk, as with hibernation, Data that shrinks to a third, written to the disk: a result with one run claims nothing
+slide: With a swap disk, as with hibernation, Data that does not shrink, 99 reads of 100 under: a result with one run claims nothing
+slide: With a swap disk, as with hibernation, Data that does not shrink, written to the disk: a result with one run claims nothing
+slide: Without a swap disk, RAM of the kernel tables: a result with one run claims nothing
+slide: Cable, Clock one hour ahead, right after, median: the zero, '0 s', has no place where it covers nothing
+slide whole pieces: 76 refused: {'a result with one run claims nothing': 6, 'the zero, …, has no place where it covers nothing': 1}

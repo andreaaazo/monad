@@ -1,0 +1,2 @@
+sheet: Cable, Clock one hour ahead, right after, median: the zero, '0 s, less is better', has no place where it covers nothing
+sheet: 76 of 77 results are whole, 76 pieces; refused: {'the zero, …, has no place where it covers nothing': 1}

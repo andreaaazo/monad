@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><title>Wide 6: the row and the trend</title>
+<link rel="stylesheet" href="../kit/type.css"><link rel="stylesheet" href="wide.css">
+<style>
+.head .cells, .four { grid-template-columns: repeat(4, 1fr); }
+.version { padding: 20px 0; }
+.trends { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px 64px; padding-top: 28px; }
+.trends h2 { font: 600 24px/28px "Barlow", sans-serif; }
+.trends p { padding-bottom: 12px; }
+.line { fill: none; stroke: var(--color-data-series-1); stroke-width: 3; }
+.two { fill: var(--color-data-series-3); }
+</style>
+<script src="../kit/data.js"></script>
+</head>
+<body><main>
+<h1>Wide 6: the row of a table, and the trend</h1>
+<div class="head"><p>Runs alone, at the size of use</p><div class="cells"><p>VM image, read after that</p><p>Large file, read</p><p>Large file, written</p><p>Written by reading again</p></div></div>
+<div id="r"></div>
+<div class="trends" id="t"></div>
+</main>
+<script type="module">
+import { el, up } from "./wide.js";
+const T = window.DATA.table, IDS = [8, 10, 9, 6], W = 264, H = 56;
+const svg = (host, w, h, extra = {}) => { const s = el("svg", { width: w, height: h, role: "img", "aria-label": "runs", ...extra }); host.append(s); return s; };
+const m = (s, g, v, at, anchor = "center") => el("rect", { ...at, class: "run", "data-run": v, "data-group": g, "data-anchor": anchor }, s);
+const row = (id, axis) => ({ "data-chart": "row", "data-axis": axis, "data-case": `row${id}` });
+const R = [
+  ["34", "Across: runs in lanes, values up, the rule is 0.", (f, id) => {
+    const r = T[id - 1], s = svg(f, W, H, row(id, "y")), top = Math.max(...r.groups.flatMap((g) => g.runs));
+    el("rect", { x: 0, y: H - .5, width: W, height: 1, class: "zero", "data-zero": "" }, s);
+    r.groups.forEach((g, k) => up(g.runs).forEach((v, i) => m(s, g.name, v, { x: k * 144 + i * 40, y: H - (v / top) * H - 2, width: 38, height: 4 })));
+  }],
+  ["35", "Down: values go right, all rows on the median of the disko default.", (f, id) => {
+    const r = T[id - 1], s = svg(f, W, H, row(id, "x")), base = Number(r.groups[0].median), k0 = (W - 4) / 2.85;
+    el("rect", { x: 0, y: 0, width: 1, height: H, class: "zero", "data-zero": "" }, s);
+    r.groups.forEach((g, k) => up(g.runs).forEach((v, i) => m(s, g.name, v, { x: (v / base) * k0 - 1.5, y: k * 30 + i * 9, width: 4, height: 7.5 })));
+  }],
+  ["36", "Lines from 0, one for each run.", (f, id) => {
+    const r = T[id - 1], s = svg(f, W, H, row(id, "x")), top = Math.max(...r.groups.flatMap((g) => g.runs));
+    el("rect", { x: 0, y: 0, width: 1, height: H, class: "zero", "data-zero": "" }, s);
+    r.groups.forEach((g, k) => up(g.runs).forEach((v, i) => m(s, g.name, v, { x: 0, y: k * 30 + i * 9, width: (v / top) * (W - 2), height: 4 }, "right")));
+  }],
+  ["37", "One line for the range, a mark at the median: the runs are gone.", (f, id) => {
+    const r = T[id - 1], s = svg(f, W, H), top = Math.max(...r.groups.flatMap((g) => g.runs));
+    el("rect", { x: 0, y: 0, width: 1, height: H, class: "zero" }, s);
+    r.groups.forEach((g, k) => { const u = up(g.runs), x = (v) => (v / top) * (W - 6); el("rect", { x: x(u[0]), y: k * 28 + 12, width: Math.max(1, x(u[2]) - x(u[0])), height: 4, class: "run" }, s); el("rect", { x: x(u[1]) - 2, y: k * 28 + 4, width: 4, height: 20, class: "run" }, s); });
+  }],
+];
+for (const [n, name, draw] of R) {
+  const v = document.createElement("section");
+  v.className = "version";
+  v.innerHTML = `<h2>${n}</h2><p>${name}</p><div class="cells four"></div>`;
+  for (const id of IDS) { const f = document.createElement("figure"); v.querySelector(".cells").append(f); draw(f, id); }
+  document.getElementById("r").append(v);
+}
+const D = window.DATA.trend, TW = 860, TH = 190, y = (v) => TH - (v / 300) * TH, S = D.series;
+const grid = (s, w) => [0, 100, 200, 300].forEach((k) => el("rect", { x: 0, y: Math.round(y(k)), width: w, height: 1, class: "zero" }, s));
+const V = [
+  ["38", "Three plots, one scale: a line crosses the page and breaks.", (s) => S.forEach((k, j) => D.results.forEach((r, i) => el("rect", { x: j * 295 + i * 10.4, y: y(r[k]) - 2.5, width: 8.8, height: 5, class: "run" }, s)))],
+  ["39", "The results joined: the line draws moves that nobody measured.", (s) => S.forEach((k, j) => el("path", { class: "line", d: D.results.map((r, i) => `${i ? "L" : "M"}${j * 295 + i * 10.4 + 5} ${y(r[k])}`).join("") }, s))],
+  ["40", "One plot for three series: they cover each other.", (s) => S.forEach((k, j) => D.results.forEach((r, i) => el("rect", { x: i * 33, y: y(r[k]) - 2.5, width: 31, height: 5, class: j < 2 ? "two" : "run" }, s)))],
+  ["41", "Sorted: two lines, but the date is lost, and the date is the question.", (s) => S.forEach((k, j) => up(D.results.map((r) => r[k])).forEach((v, i) => el("rect", { x: j * 295 + i * 10.4, y: y(v) - 2.5, width: 8.8, height: 5, class: "run" }, s)))],
+];
+for (const [n, name, draw] of V) {
+  const f = document.createElement("figure");
+  f.innerHTML = `<h2>${n}</h2><p>${name}</p>`;
+  document.getElementById("t").append(f);
+  const s = svg(f, TW, TH);
+  grid(s, TW);
+  draw(s);
+}
+</script>
+</body></html>

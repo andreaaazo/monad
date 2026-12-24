@@ -1,0 +1,46 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.gates { --d: .625rem; --pitch: .6875rem; border-collapse: separate; border-spacing: 0; }
+.gates tr { border: 0; }
+.gates th, .gates td { vertical-align: middle; padding: 0 1.5rem 0 0; border-bottom: 1px solid var(--color-border-structure); }
+.gates th:last-child, .gates td:last-child { padding-right: 0; }
+.gates td.drawn, .gates th.drawn { width: 33rem; padding: 0 2.5rem 0 0; height: 1px; }
+.gates thead th { vertical-align: bottom; padding-bottom: .4375rem; }
+.gates thead th:not(:first-child, .drawn) { text-align: right; }
+.gates thead .scale { font-weight: 400; }
+.gates .plot { height: 100%; min-height: 5.75rem; display: grid; align-content: center; }
+.gates .group .plot { min-height: 3.5rem; }
+.gates .group .scale { display: none; }
+.gates .group th { font-weight: 600; vertical-align: bottom; padding-bottom: .4375rem; }
+.gates .row + .row.first { margin: 0; }
+.gates .row:nth-child(4) { margin-top: .375rem; }
+.gates td b { font-weight: 600; display: block; }
+.gates td span { display: block; color: var(--color-text-secondary); }
+.gates tbody { font-variant-numeric: tabular-nums; }
+.gates .diff { font-weight: 600; }
+@container page (max-width: 78rem) {
+  .gates, .gates tbody, .gates thead, .gates tr, .gates th, .gates td { display: block; }
+  .gates thead th:not(.drawn) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .gates td.drawn, .gates th.drawn { width: auto; padding: 0; height: auto; border: 0; }
+  .gates th, .gates td { border: 0; padding: 0; text-align: left; }
+  .gates tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid var(--color-border-structure); }
+  .gates .group td:not(.drawn) { display: none; }
+  .gates .group .drawn { grid-column: 1 / -1; }
+  .gates .group .plot, .gates thead { display: none; }
+  .gates .group .scale { display: block; }
+  .gates .group { border: 0; }
+  .gates .group th { padding: 1.75rem 0 .4375rem; grid-column: 1 / -1; }
+  .gates tr:not(.group) > th { grid-column: 1; grid-row: 1; padding: .875rem 1rem .4375rem 0; font-weight: 400; }
+  .gates .diff { grid-column: 2; grid-row: 1; align-self: end; padding-bottom: .4375rem; }
+  .gates .drawn { grid-column: 1 / -1; }
+  .gates td[data-of] { grid-column: 1 / -1; display: grid; grid-template-columns: 7.75rem 4.25rem 1fr; column-gap: .5rem; }
+  .gates td[data-of]::before { content: attr(data-of); }
+  .gates td[data-of] b { text-align: right; }
+  .gates td:last-child, .gates td[data-of="monados"] { padding-bottom: .875rem; }
+  .gates .diff { padding-bottom: .4375rem !important; }
+}
+@container page (max-width: 22rem) {
+  .gates td[data-of] { grid-template-columns: minmax(0, 1fr) auto; }
+  .gates td[data-of] span { grid-column: 1 / -1; text-align: right; }
+  .gates tr:not(.group) > th { padding-right: .5rem; }
+}

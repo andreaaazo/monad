@@ -76,6 +76,11 @@ this:
   names them, and those left unchecked.
 - A kept render has the colours of its source: one pixel of each surface it shows is read
   in the kept file and compared with its token.
+- Every page and image the report keeps goes through the checks of words and of colours,
+  the guidelines, the pairs before and after and the image of a README included; each
+  check prints the files it read, and the report names those it did not.
+- The condition a piece states is read in the doc that says how it was measured, never
+  made from the name of a column.
 - A published interface: the names and meanings of tokens and the interfaces of
   components are what products build against. A rename, a removal or a change of
   meaning is a one-way door, with its deprecation, its migration and its version

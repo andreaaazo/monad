@@ -1,0 +1,15 @@
+found  crit-c-step-half: the step goes from level to level
+found  crit-c-value-text: the value of a level
+found  crit-c-names-swapped: a name starts with its runs
+found  crit-c-claim-number: the claim
+found  c-condition-dropped: the words a result needs
+found  c-order-dropped: the words a result needs
+found  c-direction: which way
+found  c-proof-number: the words a result needs
+found  c-run-off: a run stands at its value
+found  c-node-on-a-tie: one node, on the first that holds
+found  c-node-on-the-second: one node, on the first that holds
+found  c-unclear-at-158: the size of a cover that is not clear
+found  c-cover-names: the words a result needs
+found  c-run-colour: the ink of a run
+14 seeds, 0 missed

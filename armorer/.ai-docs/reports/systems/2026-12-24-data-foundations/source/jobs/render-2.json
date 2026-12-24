@@ -1,0 +1,69 @@
+[
+  {
+    "full": true,
+    "h": 844,
+    "name": "specimen-390-light",
+    "page": "out/specimen.html",
+    "theme": "light",
+    "w": 390
+  },
+  {
+    "forced": true,
+    "h": 1100,
+    "name": "forced-table",
+    "page": "out/table.html",
+    "w": 1440
+  },
+  {
+    "full": true,
+    "h": 844,
+    "name": "specimen-320-light",
+    "page": "out/specimen.html",
+    "theme": "light",
+    "w": 320
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "x-row",
+    "page": "out/x-row.html",
+    "w": 1400
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "specimen-1440-dark",
+    "page": "out/specimen.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "specimen-1440-light",
+    "page": "out/specimen.html",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "h": 630,
+    "name": "c-cover-ten",
+    "page": "out/c-cover-ten.html",
+    "w": 1200
+  },
+  {
+    "full": true,
+    "h": 844,
+    "name": "trend-320-light",
+    "page": "out/trend.html",
+    "theme": "light",
+    "w": 320
+  },
+  {
+    "full": true,
+    "h": 820,
+    "name": "x-weight",
+    "page": "out/x-weight.html",
+    "w": 2110
+  }
+]

@@ -1,0 +1,6 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+body { width: 288px; }
+main { padding: 1rem; }
+h1 { font: 600 1.125rem/1.75rem "Barlow", sans-serif; text-wrap: balance; }
+figure { margin-top: .75rem; }

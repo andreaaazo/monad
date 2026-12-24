@@ -8,8 +8,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Armorer starts with the work in Personal Brand → Main, by the method of ADR 0003.
 "Engagement" says what is signed, with the ADRs and the report of each. Icons are in
-`.ai-docs/topics/icons.md`. Its parts, in `design/`: `type.md`, `motion.md`, `space.md`, and
-`composition.md` for covers, slides, A4 and brand works. New ones follow
+`.ai-docs/topics/icons.md`. Its parts, in `design/`: `type.md`, `motion.md`, `space.md`,
+`data.md` for charts and tables, and `composition.md` for covers, slides, A4 and brand works. New
+ones follow
 `.ai-docs/templates/design.md`.
 
 ## Inputs to the brief
@@ -35,7 +36,7 @@ The scope the owner confirmed on 2026-12-19, for the brief signed the same day:
 
 ## What is supported
 
-From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031), icons, motion, space, composition.
+From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031), icons, motion, space, composition, data.
 
 | What | Values |
 | --- | --- |
@@ -58,12 +59,14 @@ From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031
 | The brief, motion | `/strategia-definisci` | 2026-12-23 | 0055, 0056, 0057 | `.ai-docs/reports/briefs/2026-12-23-motion-language.md` |
 | The brief, space and shape | `/strategia-definisci` | 2026-12-23 | 0080, 0081 | `.ai-docs/reports/briefs/2026-12-23-space-and-shape.md` |
 | The brief, composition | `/strategia-definisci` | 2026-12-23 | 0062 | `.ai-docs/reports/briefs/2026-12-23-composition-of-media.md` |
+| The brief, data | `/strategia-definisci` | 2026-12-23 | 0103 | `.ai-docs/reports/briefs/2026-12-23-data-language.md` |
 | The route, colour | `/direzione-esplora` | 2026-12-20 | 0007 | `.ai-docs/reports/directions/2026-12-20-colour-language.md` |
 | The route, type | `/direzione-esplora` | 2026-12-23 | 0032 | `.ai-docs/reports/directions/2026-12-23-type-language.md` |
 | The route, icons | `/direzione-esplora` | 2026-12-23 | 0045 | `.ai-docs/reports/directions/2026-12-23-icons.md` |
 | The route, motion | `/direzione-esplora` | 2026-12-24 | 0058 | `.ai-docs/reports/directions/2026-12-23-motion-language.md` |
 | The route, space and shape | `/direzione-esplora` | 2026-12-24 | 0082 | `.ai-docs/reports/directions/2026-12-24-space-and-shape.md` |
 | The route, composition | `/direzione-esplora` | 2026-12-23 | 0063 | `.ai-docs/reports/directions/2026-12-23-composition-of-media.md` |
+| The route, data | `/direzione-esplora` | 2026-12-24 | 0104 | `.ai-docs/reports/directions/2026-12-24-data-language.md` |
 | The identity | `/brand-disegna` | not in the brief | | |
 | The name | `/copy-scrive` | not in the brief | | |
 | The foundations of the system | `/sistema-progetta` | 2026-12-20, colour, third round; its fixes 2026-12-21 | 0008, 0009, 0011, 0012, 0013, 0018, 0028 | `.ai-docs/reports/systems/2026-12-21-colour-foundations.md` |
@@ -72,7 +75,9 @@ From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031
 | The foundations of the motion | `/sistema-progetta` | 2026-12-24; crit: ready with fixes, `.ai-docs/reports/crits/2026-12-24-design-systems-motion-foundations.md`; fixes signed on 2026-12-24 | 0059, 0060, 0061 | `.ai-docs/reports/systems/2026-12-24-motion-foundations.md`; the fixes, `.ai-docs/reports/systems/2026-12-24-motion-foundations-2.md` |
 | The foundations of space and shape | `/sistema-progetta` | 2026-12-24, third round, which fixes its second crit | 0083 to 0092 | `.ai-docs/reports/systems/2026-12-24-space-and-shape-foundations-3.md` |
 | The foundations of the composition | `/sistema-progetta` | 2026-12-24, third round, with the fixes of the second crit | 0064 to 0067, 0070, 0072 to 0077 | `.ai-docs/reports/systems/2026-12-24-composition-of-media-3.md` |
+| The foundations of the data | `/sistema-progetta` | 2026-12-24, third round, which fixes its second crit | 0105, 0106, 0109 to 0111, 0113 to 0116 | `.ai-docs/reports/systems/2026-12-24-data-foundations-3.md` |
 | Each component, until it is built | `/sistema-progetta` | 2026-12-24: the result, the decision, the A4 page and the opening, third round; the slide of words, second round; the brand work, first round | 0064, 0066 to 0070, 0073 to 0077 | `.ai-docs/reports/systems/2026-12-24-composition-of-media-3.md` |
+| Each component of the data, until it is built | `/sistema-progetta` | 2026-12-24, third round: the trend by the user; the comparison and the results table by the session the user delegated | 0107, 0108, 0110, 0112, 0116 | `.ai-docs/reports/systems/2026-12-24-data-foundations-3.md` |
 | The structure of each experience, until it is built | `/ux-progetta` | not in the brief | | |
 | The latest release | `/consegna` | not in the brief | | |
 
@@ -103,7 +108,7 @@ or a face; the language varies only by context and appearance; token names say t
 - One set of roles dosed by context over a palette per context.
 - A field with a trace of the hue over neutral grey.
 
-Of the type (ADRs 0030 and 0094) and of space (ADR 0080): their parts. Of the icons
+Of the type (ADRs 0030 and 0094), of space (ADR 0080) and of the data (ADR 0103): their parts. Of the icons
 (ADR 0042): `.ai-docs/topics/icons.md`, "The language".
 
 ## Accessibility target
@@ -172,7 +177,8 @@ Icons: route A, "Stop, danger, notice: you know them from the road" (the user de
 2026-12-23, ADR 0045). Only the error is solid. Its facts are in `.ai-docs/topics/icons.md`.
 Space: route A, "A gap is a line left blank" (the user decided, ADR 0082); it replaces that of the
 type's route: `.ai-docs/topics/design/space.md`. Composition: route B, "The label never comes off"
-(the user decided on 2026-12-23, ADR 0063): `.ai-docs/topics/design/composition.md`.
+(the user decided on 2026-12-23, ADR 0063): `.ai-docs/topics/design/composition.md`. Data: route A,
+runs as level lines, what holds as a step (ADRs 0104, 0106): `.ai-docs/topics/design/data.md`.
 
 The renders of a route that hold the owner's artwork, as covers and stylescapes, stay
 outside the repository, in `~/.local/share/armorer/routes/` (the user decided), in the

@@ -196,6 +196,19 @@ constant, and not verified on a source. Every other fact names its source.
   only key (principle 21); each chart has its data as text or a table too.
 - Every mark on a scale is a measure, or the figure says beside it that it is not; the
   key is true at every point of the drawing.
+- A table that goes on over a second sheet repeats its head there: each printed sheet is
+  read alone.
+- A mark that joins or compares two values measures the two numbers the text names, and
+  no others.
+- A claim over a drawing is true in the unit the drawing shows: where series that start from
+  different levels are compared, a share in per cent stands beside the change in that unit,
+  never in its place.
+- A claim on a series over time is computed from all its values, by a statistic the page
+  names, never from its two ends.
+- A number written on a mark is the value of that mark: a median, a mean or a sum that no
+  mark holds has a mark or a place of its own.
+- A piece that travels alone, as a slide, a cover or an image, names what was measured,
+  what it compares and the condition that makes the result true.
 
 ## Motion
 
