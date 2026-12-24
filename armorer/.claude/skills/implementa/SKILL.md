@@ -75,6 +75,9 @@ Hold yourself to this:
   and items in an order that no sort gives. Its fixtures differ in every field of their
   type, the ones the code must not read included, and stand on both sides of each limit and
   sign it compares.
+- A check whose code changes: run the old and the new on the same faults, with each state
+  its input can hold. What only the old one refuses is refused again, or the doc of its path
+  names it.
 - At the full level, then launch the mutation trial of "Subagents" of
   `.ai-docs/critique.md`, and rerun each survivor.
 - Rewrite the doc of each path, and write the ADR of each decision that passes the bar, by

@@ -219,11 +219,25 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 func TestRolesMeanTheSameInBothThemes(t *testing.T) {
 	t.Parallel()
 
-	light := resolve(t, dtcg.Input{"theme": "light"})
-	for index, dark := range resolve(t, dtcg.Input{"theme": "dark"}) {
-		if light[index].Description != dark.Description {
-			t.Errorf("%s is %q in light, %q in dark",
-				dark.Path, light[index].Description, dark.Description)
+	words := func(theme string) map[string]string {
+		described := make(map[string]string)
+		for _, token := range resolve(t, dtcg.Input{"theme": theme}) {
+			described[token.Path] = token.Description
+		}
+
+		return described
+	}
+
+	light, dark := words("light"), words("dark")
+	for path := range light {
+		if _, known := dark[path]; !known {
+			t.Errorf("%s is in light alone", path)
+		}
+	}
+
+	for path, description := range dark {
+		if got, known := light[path]; !known || got != description {
+			t.Errorf("%s is %q in light, %q in dark", path, got, description)
 		}
 	}
 }
@@ -249,7 +263,7 @@ func TestChangelogNamesTheRoles(t *testing.T) {
 		}
 	}
 
-	stands := changelogNames(t)
+	stands := namesThatStand(changelog(t))
 
 	for _, role := range roles {
 		if !stands[role] {
@@ -264,12 +278,32 @@ func TestChangelogNamesTheRoles(t *testing.T) {
 	}
 }
 
+func TestChangelogSpeaksOfNamesThatStand(t *testing.T) {
+	t.Parallel()
+
+	if lost := namesThatDoNotStand(changelog(t)); len(lost) > 0 {
+		t.Errorf("the changelog speaks of %q, which do not stand", lost)
+	}
+
+	got := namesThatDoNotStand("# Changelog\n\nIt names `color.g`.\n" +
+		"\n## [3]\n\n### Changed\n\n- `color.d`, `color.c`, `color.a`, `color.b`, `color.e`.\n" +
+		"\n### Added\n\n- `color.c`.\n\n### Removed\n\n- `color.e`.\n" +
+		"\n### Fixed\n\n- `color.f`.\n" +
+		"\n## [2]\n\n### Removed\n\n- `color.b`.\n" +
+		"\n## [1]\n\n### Added\n\n- `color.a`, `color.b`.\n")
+	if want := []string{"color.d", "color.b", "color.f", "color.g"}; !slices.Equal(got, want) {
+		t.Errorf("names that do not stand: got %q, want %q", got, want)
+	}
+}
+
 func TestNewestReleaseSaysWhichNamesStand(t *testing.T) {
 	t.Parallel()
 
 	got := namesThatStand("# Changelog\n" +
 		"\n## [2]\n\n### Removed\n\n- `color.a`.\n\n### Added\n\n- `color.b`, for `color.a`.\n" +
 		"\n## [1]\n\n### Added\n\n- `color.a`, `color.c`.\n" +
+		"\n### Changed\n\n- `color.a`, `color.e`.\n" +
+		"\n### Deprecated\n\n- `color.f`.\n" +
 		"\n### Removed\n\n- `color.b`, `color.d`.\n")
 
 	want := map[string]bool{"color.a": false, "color.b": true, "color.c": true, "color.d": false}
@@ -417,7 +451,26 @@ func (shown view) signed() map[string]dtcg.Token {
 	return tokens
 }
 
-func changelogNames(t *testing.T) map[string]bool {
+func namesThatDoNotStand(changelog string) []string {
+	lost := make([]string, 0)
+	older := make(map[string]bool)
+
+	for _, release := range slices.Backward(strings.Split(changelog, "\n## ")) {
+		here := namesInRelease(release)
+
+		for _, name := range changelogName().FindAllStringSubmatch(release, -1) {
+			if _, named := here[name[1]]; !named && !older[name[1]] {
+				lost = append(lost, name[1])
+			}
+		}
+
+		maps.Copy(older, here)
+	}
+
+	return lost
+}
+
+func changelog(t *testing.T) string {
 	t.Helper()
 
 	content, err := os.ReadFile("../CHANGELOG.md")
@@ -425,7 +478,11 @@ func changelogNames(t *testing.T) map[string]bool {
 		t.Fatal(err)
 	}
 
-	return namesThatStand(string(content))
+	return string(content)
+}
+
+func changelogName() *regexp.Regexp {
+	return regexp.MustCompile("`(color\\.[^`]+)`")
 }
 
 func decodeFile(t *testing.T, name string, target any) {
@@ -493,18 +550,22 @@ func namedFiles(t *testing.T) []string {
 }
 
 func namesInRelease(release string) map[string]bool {
-	names := regexp.MustCompile("`(color\\.[^`]+)`")
+	names := changelogName()
 	stands := make(map[string]bool)
-	removing := false
+	kind := ""
 
 	for line := range strings.Lines(release) {
 		if strings.HasPrefix(line, "### ") {
-			removing = strings.TrimSpace(line) == "### Removed"
+			kind = strings.TrimSpace(line)
+		}
+
+		if kind != "### Added" && kind != "### Removed" {
+			continue
 		}
 
 		for _, name := range names.FindAllStringSubmatch(line, -1) {
 			standing, known := stands[name[1]]
-			stands[name[1]] = !removing && (standing || !known)
+			stands[name[1]] = kind != "### Removed" && (standing || !known)
 		}
 	}
 
@@ -636,6 +697,7 @@ func signedRoles() map[string]pins {
 		"color.data.series.3":              {light: "neutral.58", dark: "neutral.76"},
 		"color.data.series.4":              {light: "neutral.66", dark: "neutral.70"},
 		"color.focus.ring":                 {light: "neutral.20", dark: "neutral.95"},
+		"color.mark.change":                {light: "neutral.20", dark: "neutral.95"},
 		"color.mark.node":                  {light: "brand.primary", dark: "brand.primary"},
 		"color.mark.ring":                  {light: "neutral.20", dark: "neutral.19"},
 		"color.state.error":                {light: "chromatic.27.47", dark: "chromatic.27.84"},

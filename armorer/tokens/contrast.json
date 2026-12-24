@@ -212,11 +212,12 @@
     {
       "on": [
         "color.surface.page",
-        "color.surface.raised"
+        "color.surface.raised",
+        "color.surface.pressed"
       ],
       "token": "color.border.structure",
       "use": "nontext",
-      "why": "Rules, grids and axes on the page and on a figure plate."
+      "why": "Rules, grids and axes, and the lines that stay beside an open answer or round a dialog."
     },
     {
       "on": [
@@ -257,6 +258,16 @@
       "token": "color.focus.ring",
       "use": "nontext",
       "why": "The ring against the surface in its gap."
+    },
+    {
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "token": "color.mark.change",
+      "use": "nontext",
+      "why": "The line that marks a change, beside what is new or where something is gone."
     },
     {
       "on": [

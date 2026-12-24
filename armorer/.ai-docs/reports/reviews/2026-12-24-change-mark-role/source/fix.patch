@@ -1,0 +1,73 @@
+--- a/tokens/tokens_test.go
++++ b/tokens/tokens_test.go
+@@ -278,16 +278,20 @@
+ 	}
+ }
+ 
+-func TestChangelogChangesOnlyNamesItAdds(t *testing.T) {
++func TestChangelogSpeaksOfNamesThatStand(t *testing.T) {
+ 	t.Parallel()
+ 
+-	content := changelog(t)
+-	stands := namesThatStand(content)
++	if lost := namesThatDoNotStand(changelog(t)); len(lost) > 0 {
++		t.Errorf("the changelog speaks of %q, which do not stand", lost)
++	}
+ 
+-	for _, name := range changelogName().FindAllStringSubmatch(content, -1) {
+-		if _, known := stands[name[1]]; !known {
+-			t.Errorf("%s is changed in the changelog, and never added", name[1])
+-		}
++	got := namesThatDoNotStand("# Changelog\n" +
++		"\n## [3]\n\n### Changed\n\n- `color.a`, `color.b`, `color.c`, `color.d`.\n" +
++		"\n### Added\n\n- `color.c`.\n" +
++		"\n## [2]\n\n### Removed\n\n- `color.b`.\n" +
++		"\n## [1]\n\n### Added\n\n- `color.a`, `color.b`.\n")
++	if want := []string{"color.b", "color.d"}; !slices.Equal(got, want) {
++		t.Errorf("names that do not stand: got %q, want %q", got, want)
+ 	}
+ }
+ 
+@@ -298,6 +302,7 @@
+ 		"\n## [2]\n\n### Removed\n\n- `color.a`.\n\n### Added\n\n- `color.b`, for `color.a`.\n" +
+ 		"\n## [1]\n\n### Added\n\n- `color.a`, `color.c`.\n" +
+ 		"\n### Changed\n\n- `color.a`, `color.e`.\n" +
++		"\n### Deprecated\n\n- `color.f`.\n" +
+ 		"\n### Removed\n\n- `color.b`, `color.d`.\n")
+ 
+ 	want := map[string]bool{"color.a": false, "color.b": true, "color.c": true, "color.d": false}
+@@ -448,6 +453,25 @@
+ 	return tokens
+ }
+ 
++func namesThatDoNotStand(changelog string) []string {
++	lost := make([]string, 0)
++	older := make(map[string]bool)
++
++	for _, release := range slices.Backward(strings.Split(changelog, "\n## ")) {
++		here := namesInRelease(release)
++
++		for _, name := range changelogName().FindAllStringSubmatch(release, -1) {
++			if _, named := here[name[1]]; !named && !older[name[1]] {
++				lost = append(lost, name[1])
++			}
++		}
++
++		maps.Copy(older, here)
++	}
++
++	return lost
++}
++
+ func changelog(t *testing.T) string {
+ 	t.Helper()
+ 
+@@ -537,7 +561,7 @@
+ 			kind = strings.TrimSpace(line)
+ 		}
+ 
+-		if kind == "### Changed" {
++		if kind != "### Added" && kind != "### Removed" {
+ 			continue
+ 		}
+ 
