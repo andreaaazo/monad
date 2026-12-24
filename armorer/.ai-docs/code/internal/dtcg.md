@@ -34,9 +34,10 @@ how a line is drawn, and the three of a motion.
   always gives a value.
 - A `Token` cannot be compared with `==`: the compiler refuses it, for the bytes it holds, and
   on a list of fonts it would stop the program. Tests use `reflect.DeepEqual`.
-- Nobody switches on the nine types yet. The first who does writes `//sumtype:decl` on
-  `Value`, so the lint names a type left out, and a `nolint` for `exhaustive`, which also asks
-  for pointers that nobody makes (tried in the design).
+- Nobody switches on the nine types yet. The first who does names those it takes and refuses the
+  rest by the token, with a `nolint` for `exhaustive`, which asks for pointers that nobody makes.
+  `//sumtype:decl` on `Value` does not help: outside this package the lint then asks for `number`,
+  the private type of the height of a line, which nobody there can name (tried).
 - `Load(dir, name)` reads everything and refuses every fault of a file. `Resolve(input)`
   merges the sets, then the chosen contexts, in the order of the document, and only then
   follows the aliases: a context that changes a primitive changes each role that names it.

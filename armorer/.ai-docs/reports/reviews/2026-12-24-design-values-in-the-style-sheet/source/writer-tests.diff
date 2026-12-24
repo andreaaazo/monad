@@ -1,0 +1,130 @@
+--- /dev/null
++++ b/internal/css/values_alone_test.go
+@@ -0,0 +1,127 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:goconst,godoclint,maintidx // The literal and the names are the specification.
++package css
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/andreaaazo/monad/armorer/internal/dtcg"
++)
++
++const valuesOfOneContextInOneMedium = `
++  :root {
++    --b-brim: 3px;
++    --b-crest: 5px;
++    --b-depth: 7px;
++    --b-edge: solid;
++    --b-fine: 0.1234567rem;
++  }
++
++  [data-place] {
++    --b-brim: 3px;
++    --b-crest: 5px;
++    --b-depth: 7px;
++  }
++
++  [data-place="cave"] {
++    --b-brim: 4px;
++  }
++
++  @media screen and (width < 75.5rem) {
++    :root {
++      --b-brim: 3px;
++      --b-crest: 5px;
++    }
++
++    [data-place] {
++      --b-brim: 3px;
++      --b-crest: 5px;
++    }
++
++    [data-place="cave"] {
++      --b-crest: 6px;
++    }
++  }
++
++  @media print {
++    :root {
++      --b-brim: 3px;
++      --b-depth: 8px;
++    }
++
++    [data-place] {
++      --b-brim: 3px;
++      --b-depth: 8px;
++    }
++
++    [data-place="cave"] {
++      --b-depth: 7px;
++    }
++
++    [data-place="same"] {
++      --b-depth: 7px;
++    }
++
++    [data-place="snow"] {
++      --b-depth: 7px;
++    }
++  }
++}
++`
++
++func TestWriteGivesAValueThatOneContextChangesInOneMedium(t *testing.T) {
++	t.Parallel()
++
++	permutations := rooms()
++	for index, permutation := range permutations {
++		brim, crest, depth := 3.0, 5.0, 7.0
++
++		switch permutation.Input["place"] + " on " + permutation.Input["surface"] {
++		case "cave on glass":
++			brim = 4
++		case "cave on slit":
++			crest = 6
++		case "home on leaf":
++			depth = 8
++		default:
++		}
++
++		permutations[index].Tokens = slices.Concat(permutation.Tokens[:4], []dtcg.Token{
++			{Path: "b.brim", Value: dtcg.Dimension{Value: brim, Unit: dtcg.Pixel}},
++			{Path: "b.crest", Value: dtcg.Dimension{Value: crest, Unit: dtcg.Pixel}},
++			{Path: "b.depth", Value: dtcg.Dimension{Value: depth, Unit: dtcg.Pixel}},
++			{Path: "b.edge", Value: dtcg.StrokeStyle("solid")},
++			{Path: "b.fine", Value: dtcg.Dimension{Value: 0.1234567, Unit: dtcg.Rem}},
++			{Path: "b.far", Value: dtcg.Dimension{Value: 75.5, Unit: dtcg.Rem}},
++		})
++	}
++
++	checkValues(t, windowed(), permutations, valuesOfOneContextInOneMedium)
++}
++
++func TestWriteRefusesAFaultOfOneContextInOneMedium(t *testing.T) {
++	t.Parallel()
++
++	themed := revalue(13, 4, dtcg.Dimension{Value: 1.76, Unit: dtcg.Rem})(rooms())
++	checkRefusal(t, themed, ErrForm,
++		"on leaf: cave: the mode changes a value with no form in the sheet")
++
++	bare := rooms()
++	for index := 4; index < 6; index++ {
++		bare[index].Tokens = slices.Delete(bare[index].Tokens, 4, 5)
++	}
++
++	checkRefusal(t, bare, ErrViews,
++		"on glass: cave: --b-gap, not in both this view and home on glass: uneven views")
++
++	stretched := rooms()
++	for index := 12; index < 14; index++ {
++		stretched[index].Tokens[8].Value = dtcg.Dimension{Value: 9, Unit: dtcg.Rem}
++	}
++
++	checkRefusal(t, stretched, ErrViews, "not one b.far for slit: uneven views")
++}

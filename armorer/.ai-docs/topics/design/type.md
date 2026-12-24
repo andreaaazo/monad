@@ -145,10 +145,13 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   built (`.ai-docs/code/internal/dtcg.md`). Then the tokens, with the schema of our key in
   `$extensions` and a test that each family is known and no size is 0 or less; the style sheet;
   the check of the pages; the resolved views.
-- **The tokens cannot enter alone:** the style sheet and the resolved views refuse a token that is
-  no colour, so with the first of them `task generate` stops (tried). The design of the second
-  increment chooses: the tokens with their form in both files, or a command that says which groups
-  the files leave out until the later increments, as it does for the measures of a canvas.
+- **The tokens can enter alone:** the second increment names `type.` among what both generated files
+  leave out, and the third takes it out of the style sheet (ADR 0120). The exact lines, `narrow`
+  too: `.ai-docs/code/tokens.md`, "The lines of each work".
+- **The third increment waits for the tokens of the space:** a claim changes in a narrow window,
+  whose width is `window.wide` (tried: without it the style sheet stops). A style is several
+  declarations, and its ink, trim, figures and wrap are in `$extensions`: it brings a form of its
+  own to the writer.
 - **The tokens change as they enter,** by what was decided after they were signed:
   - a claim stands 14 px from its proof, `space.within`, with the node at the end of the
     proof, and not 42 px (ADR 0083);

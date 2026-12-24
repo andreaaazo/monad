@@ -135,35 +135,40 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 			},
 		},
 		{
-			name: "a size among the roles", file: sheetFile, want: css.ErrColor,
+			name: "a weight among the roles", file: sheetFile, want: css.ErrForm,
 			step: "write the style sheet: size.base holds ",
 			change: replace("colors.json", `{"primitive"`,
-				`{"size": {"base": {"$type": "dimension", "$value": {"value": 1, "unit": "rem"}}},
-				"primitive"`),
+				`{"size": {"base": {"$type": "fontWeight", "$value": 400}}, "primitive"`),
 		},
 		{
-			name: "a size on paper alone", file: sheetFile, want: css.ErrColor,
-			step:   "write the style sheet: size.base holds ",
+			name: "a size on paper alone", file: sheetFile, want: css.ErrViews,
+			step:   "write the style sheet: on sheet: calm: --size-base, not in both ",
 			change: sized("sheet.json", "size", "base"),
 		},
 		{
-			name: "a group with almost the name of layout", file: sheetFile, want: css.ErrColor,
-			step:   "write the style sheet: layouts.margin holds ",
+			name: "a group with almost the name of layout", file: sheetFile, want: css.ErrViews,
+			step:   "write the style sheet: on sheet: calm: --layouts-margin, not in both ",
 			change: sized("sheet.json", "layouts", "margin"),
 		},
 		{
-			name: "a group with almost the name of mark", file: sheetFile, want: css.ErrColor,
-			step:   "write the style sheet: marks.node holds ",
+			name: "a group with almost the name of mark", file: sheetFile, want: css.ErrViews,
+			step:   "write the style sheet: on sheet: calm: --marks-node, not in both ",
 			change: sized("sheet.json", "marks", "node"),
 		},
 		{
-			name: "a layout in a window", file: sheetFile, want: css.ErrColor,
-			step:   "write the style sheet: layout.margin holds ",
+			name: "a group with almost the name of the primitives in the sheet", file: sheetFile,
+			want:   css.ErrViews,
+			step:   "write the style sheet: on sheet: calm: --primitives-base, not in both ",
+			change: sized("sheet.json", "primitives", "base"),
+		},
+		{
+			name: "a layout in a window", file: sheetFile, want: css.ErrViews,
+			step:   "write the style sheet: on sheet: calm: --layout-margin, not in both ",
 			change: sized("colors.json", "layout", "margin"),
 		},
 		{
-			name: "a mark in a window of another name", file: sheetFile, want: css.ErrColor,
-			step: "write the style sheet: mark.node holds ",
+			name: "a mark in a window of another name", file: sheetFile, want: css.ErrViews,
+			step: "write the style sheet: on sheet: calm: --mark-node, not in both ",
 			change: func(files folder) {
 				replace("armorer.resolver.json", `"default": "wide",`, `"default": "tall",`)(files)
 				replace("armorer.resolver.json", `"wide": [],`, `"tall": [],`)(files)
@@ -172,7 +177,7 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 		},
 		{
 			name: "a medium with no form", file: sheetFile, want: css.ErrViews,
-			step:   "write the style sheet: medium narrow: neither wide nor sheet: ",
+			step:   "write the style sheet: medium narrow: none of wide, sheet: ",
 			change: replace("armorer.resolver.json", `"wide": [],`, `"wide": [], "narrow": [],`),
 		},
 		{

@@ -1,0 +1,850 @@
+--- a/cmd/generate/main.go
++++ b/cmd/generate/main.go
+@@ -114,7 +114,7 @@
+ }
+ 
+ func deriveSheet(dir string) ([]byte, error) {
+-	document, permutations, err := resolveRoles(dir)
++	document, permutations, err := resolveRoles(dir, sheetName)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -137,7 +137,7 @@
+ }
+ 
+ func deriveViews(dir string) ([]byte, error) {
+-	_, permutations, err := resolveRoles(dir)
++	_, permutations, err := resolveRoles(dir, viewsName)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -156,11 +156,19 @@
+ 	return slices.Contains([]string{coverName, slideName}, permutation.Input[mediumName])
+ }
+ 
+-func isLeftOut(path, medium string) bool {
+-	isMeasure := strings.HasPrefix(path, "layout.") || strings.HasPrefix(path, "mark.")
+-	isCanvas := slices.Contains([]string{coverName, paperName, slideName}, medium)
++func isLeftOut(file, path, medium string) bool {
++	groups := map[string][]string{
++		sheetName: {primitivePrefix},
++		viewsName: {primitivePrefix},
++	}[file]
++
++	if slices.Contains([]string{coverName, paperName, slideName}, medium) {
++		groups = append(groups, "layout.", "mark.")
++	}
+ 
+-	return strings.HasPrefix(path, primitivePrefix) || isMeasure && isCanvas
++	return slices.ContainsFunc(groups, func(group string) bool {
++		return strings.HasPrefix(path, group)
++	})
+ }
+ 
+ func defaultOf(document *dtcg.Document, name string) string {
+@@ -173,7 +181,7 @@
+ 	return ""
+ }
+ 
+-func resolveRoles(dir string) (*dtcg.Document, []dtcg.Permutation, error) {
++func resolveRoles(dir, file string) (*dtcg.Document, []dtcg.Permutation, error) {
+ 	document, err := dtcg.Load(dir, documentName)
+ 	if err != nil {
+ 		return nil, nil, fmt.Errorf("load the tokens: %w", err)
+@@ -188,7 +196,7 @@
+ 		permutations[index].Tokens = slices.DeleteFunc(
+ 			permutation.Tokens,
+ 			func(token dtcg.Token) bool {
+-				return isLeftOut(token.Path, permutation.Input[mediumName])
++				return isLeftOut(file, token.Path, permutation.Input[mediumName])
+ 			},
+ 		)
+ 	}
+--- a/cmd/generate/main_test.go
++++ b/cmd/generate/main_test.go
+@@ -135,35 +135,34 @@
+ 			},
+ 		},
+ 		{
+-			name: "a size among the roles", file: sheetFile, want: css.ErrColor,
++			name: "a weight among the roles", file: sheetFile, want: css.ErrForm,
+ 			step: "write the style sheet: size.base holds ",
+ 			change: replace("colors.json", `{"primitive"`,
+-				`{"size": {"base": {"$type": "dimension", "$value": {"value": 1, "unit": "rem"}}},
+-				"primitive"`),
++				`{"size": {"base": {"$type": "fontWeight", "$value": 400}}, "primitive"`),
+ 		},
+ 		{
+-			name: "a size on paper alone", file: sheetFile, want: css.ErrColor,
+-			step:   "write the style sheet: size.base holds ",
++			name: "a size on paper alone", file: sheetFile, want: css.ErrViews,
++			step:   "write the style sheet: on sheet: calm: --size-base, not in both ",
+ 			change: sized("sheet.json", "size", "base"),
+ 		},
+ 		{
+-			name: "a group with almost the name of layout", file: sheetFile, want: css.ErrColor,
+-			step:   "write the style sheet: layouts.margin holds ",
++			name: "a group with almost the name of layout", file: sheetFile, want: css.ErrViews,
++			step:   "write the style sheet: on sheet: calm: --layouts-margin, not in both ",
+ 			change: sized("sheet.json", "layouts", "margin"),
+ 		},
+ 		{
+-			name: "a group with almost the name of mark", file: sheetFile, want: css.ErrColor,
+-			step:   "write the style sheet: marks.node holds ",
++			name: "a group with almost the name of mark", file: sheetFile, want: css.ErrViews,
++			step:   "write the style sheet: on sheet: calm: --marks-node, not in both ",
+ 			change: sized("sheet.json", "marks", "node"),
+ 		},
+ 		{
+-			name: "a layout in a window", file: sheetFile, want: css.ErrColor,
+-			step:   "write the style sheet: layout.margin holds ",
++			name: "a layout in a window", file: sheetFile, want: css.ErrViews,
++			step:   "write the style sheet: on sheet: calm: --layout-margin, not in both ",
+ 			change: sized("colors.json", "layout", "margin"),
+ 		},
+ 		{
+-			name: "a mark in a window of another name", file: sheetFile, want: css.ErrColor,
+-			step: "write the style sheet: mark.node holds ",
++			name: "a mark in a window of another name", file: sheetFile, want: css.ErrViews,
++			step: "write the style sheet: on sheet: calm: --mark-node, not in both ",
+ 			change: func(files folder) {
+ 				replace("armorer.resolver.json", `"default": "wide",`, `"default": "tall",`)(files)
+ 				replace("armorer.resolver.json", `"wide": [],`, `"tall": [],`)(files)
+@@ -172,7 +171,7 @@
+ 		},
+ 		{
+ 			name: "a medium with no form", file: sheetFile, want: css.ErrViews,
+-			step:   "write the style sheet: medium narrow: neither wide nor sheet: ",
++			step:   "write the style sheet: medium narrow: none of wide, sheet: ",
+ 			change: replace("armorer.resolver.json", `"wide": [],`, `"wide": [], "narrow": [],`),
+ 		},
+ 		{
+--- a/internal/css/css.go
++++ b/internal/css/css.go
+@@ -2,8 +2,9 @@
+ //
+ // SPDX-License-Identifier: AGPL-3.0-or-later
+ 
+-// Package css writes the colors of design tokens as a style sheet. The light and the dark color
+-// of a token meet in one value, and the color scheme of each element chooses between them.
++// Package css writes design tokens as a style sheet. The light and the dark color of a token meet
++// in one value, and the color scheme of each element chooses between them. Every other value is the
++// same in both, and changes with the context and the medium.
+ //
+ //nolint:maintidx,wrapcheck // Checks stay linear; every error here already names its cause.
+ package css
+@@ -14,6 +15,7 @@
+ 	"errors"
+ 	"fmt"
+ 	"maps"
++	"reflect"
+ 	"regexp"
+ 	"slices"
+ 	"strconv"
+@@ -30,10 +32,11 @@
+ )
+ 
+ var (
+-	// ErrColor says that a token holds another type, which has no form in the sheet.
+-	ErrColor = errors.New("a value that is no color")
+ 	// ErrFollows says that a context changes both its colors and what the theme does to them.
+ 	ErrFollows = errors.New("follows the theme with colors of its own")
++	// ErrForm says that a token holds a type the sheet cannot write, or that a value other than a
++	// color follows the theme.
++	ErrForm = errors.New("a value with no form in the sheet")
+ 	// ErrName says that a path or a context has a name the sheet cannot hold.
+ 	ErrName = errors.New("a name of other than a to z, 0 to 9 and dots")
+ 	// ErrPaper says that paper gives a role a color of its own, changes other roles in one view, or
+@@ -52,7 +55,9 @@
+ // Sheet says how the tokens become a style sheet. Layer holds its two layers. Theme and Context
+ // are the modifiers, and give the layers and the attributes their names. Default is the context
+ // that needs no attribute. Medium is the modifier whose default, Screen, is the page as it is seen,
+-// and Paper the page as it prints. Ground and Ink are the paths of the tokens that draw a section.
++// and Paper the page as it prints. Narrow is a window under Width, the path of a length that no
++// property holds; without it, Screen is every window. Ground and Ink are the paths of the tokens
++// that draw a section.
+ type Sheet struct {
+ 	Layer   string
+ 	Theme   string
+@@ -60,6 +65,8 @@
+ 	Default string
+ 	Medium  string
+ 	Screen  string
++	Narrow  string
++	Width   string
+ 	Paper   string
+ 	Ground  string
+ 	Ink     string
+@@ -89,11 +96,14 @@
+ 		return nil, err
+ 	}
+ 
+-	for _, medium := range []string{sheet.Screen, sheet.Paper} {
+-		err = sheet.check(media[medium])
+-		if err != nil {
+-			return nil, fmt.Errorf("on %s: %w", medium, err)
+-		}
++	blocks, err := sheet.blocks(permutations)
++	if err != nil {
++		return nil, err
++	}
++
++	err = sheet.checkMedia(media)
++	if err != nil {
++		return nil, err
+ 	}
+ 
+ 	contexts := media[sheet.Screen]
+@@ -115,10 +125,12 @@
+ 
+ 		Roles, Printed []declaration
+ 		Sections       []section
++		Blocks         []block
+ 	}{
+ 		Layer: sheet.Layer, Theme: sheet.Theme, Context: sheet.Context,
+ 		Ground: property(sheet.Ground), Ink: property(sheet.Ink),
+ 		Roles: contexts[sheet.Default].declarations(), Printed: printed, Sections: sections,
++		Blocks: blocks,
+ 	})
+ 	if err != nil {
+ 		return nil, fmt.Errorf("fill the style sheet: %w", err)
+@@ -153,6 +165,22 @@
+ 	return sheet.checkSchemes(base)
+ }
+ 
++func (sheet *Sheet) checkMedia(media map[string]map[string]themes) error {
++	for _, medium := range []string{sheet.Screen, sheet.Paper} {
++		err := sheet.check(media[medium])
++		if err != nil {
++			return fmt.Errorf("on %s: %w", medium, err)
++		}
++	}
++
++	if sheet.Narrow != "" && !reflect.DeepEqual(media[sheet.Narrow], media[sheet.Screen]) {
++		return fmt.Errorf("on %s: other colors than on %s: %w",
++			sheet.Narrow, sheet.Screen, ErrViews)
++	}
++
++	return nil
++}
++
+ func (sheet *Sheet) checkSchemes(base themes) error {
+ 	for _, theme := range []string{light, dark} {
+ 		if sheet.scheme(base[theme]) != theme {
+@@ -197,16 +225,16 @@
+ 			sheet.Medium, sheet.Screen, ErrViews)
+ 	}
+ 
+-	if medium := input[sheet.Medium]; medium != sheet.Screen && medium != sheet.Paper {
+-		return fmt.Errorf("%s %s: neither %s nor %s: %w",
+-			sheet.Medium, medium, sheet.Screen, sheet.Paper, ErrViews)
++	if medium := input[sheet.Medium]; !slices.Contains(sheet.drawn(), medium) {
++		return fmt.Errorf("%s %s: none of %s: %w",
++			sheet.Medium, medium, strings.Join(sheet.drawn(), ", "), ErrViews)
+ 	}
+ 
+ 	return checkName(input[sheet.Context])
+ }
+ 
+ func (sheet *Sheet) read(permutations []dtcg.Permutation) (map[string]map[string]themes, error) {
+-	media := map[string]map[string]themes{sheet.Screen: {}, sheet.Paper: {}}
++	media := map[string]map[string]themes{sheet.Screen: {}, sheet.Narrow: {}, sheet.Paper: {}}
+ 
+ 	for _, permutation := range permutations {
+ 		err := sheet.place(permutation.Input)
+@@ -221,7 +249,7 @@
+ 			contexts[context] = make(themes)
+ 		}
+ 
+-		contexts[context][theme], err = readView(permutation.Tokens)
++		contexts[context][theme], err = readColors(permutation.Tokens)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -359,10 +387,15 @@
+ 	return "--" + strings.ReplaceAll(strings.TrimSuffix(path, root), ".", "-")
+ }
+ 
+-func readView(tokens []dtcg.Token) (view, error) {
++func readColors(tokens []dtcg.Token) (view, error) {
+ 	shown := make(view)
+ 
+ 	for _, token := range tokens {
++		color, isColor := token.Value.(dtcg.Color)
++		if !isColor {
++			continue
++		}
++
+ 		path := strings.TrimSuffix(token.Path, root)
+ 
+ 		err := checkName(path)
+@@ -370,11 +403,6 @@
+ 			return nil, err
+ 		}
+ 
+-		color, isColor := token.Value.(dtcg.Color)
+-		if !isColor {
+-			return nil, fmt.Errorf("%s holds %w", path, ErrColor)
+-		}
+-
+ 		shown[property(path)] = role{alias: token.Alias, color: color}
+ 	}
+ 
+--- a/internal/css/css_test.go
++++ b/internal/css/css_test.go
+@@ -266,7 +266,7 @@
+ 		},
+ 		{
+ 			name: "a medium misnamed", want: ErrViews,
+-			says:   "surface stone: neither glass nor leaf: uneven views",
++			says:   "surface stone: none of glass, leaf: uneven views",
+ 			change: rename(0, dtcg.Input{"mode": "light", "place": "home", "surface": "stone"}),
+ 		},
+ 		{
+@@ -348,13 +348,13 @@
+ 			change: revalue(8, 0, dtcg.Color{Lightness: 0.09}),
+ 		},
+ 		{
+-			name: "a style among the colors", want: ErrColor,
+-			says:   "a.ink.hover holds a value that is no color",
++			name: "a style among the colors", want: ErrForm,
++			says:   "a.ink.hover holds a value with no form in the sheet",
+ 			change: revalue(4, 2, dtcg.Typography{}),
+ 		},
+ 		{
+-			name: "a token with no value", want: ErrColor,
+-			says:   "a.ink holds a value that is no color",
++			name: "a token with no value", want: ErrForm,
++			says:   "a.ink holds a value with no form in the sheet",
+ 			change: revalue(0, 1, nil),
+ 		},
+ 		{
+--- a/internal/css/sheet.css.tmpl
++++ b/internal/css/sheet.css.tmpl
+@@ -62,4 +62,21 @@
+     background-color: var({{ .Ground }});
+     color: var({{ .Ink }});
+   }
++{{- range .Blocks }}
++{{- $in := "" }}
++{{ with .Query }}{{ $in = "  " }}
++  {{ . }} {
++{{- end }}
++{{- range $index, $rule := .Rules }}{{ if $index }}
++{{ end }}
++  {{ $in }}{{ .Selector }} {
++{{- range .Values }}
++    {{ $in }}{{ .Name }}: {{ .Value }};
++{{- end }}
++  {{ $in }}}
++{{- end }}
++{{- with .Query }}
++  }
++{{- end }}
++{{- end }}
+ }
+--- /dev/null
++++ b/internal/css/values.go
+@@ -0,0 +1,245 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:maintidx,wrapcheck // Checks stay linear; every error here already names its cause.
++package css
++
++import (
++	"fmt"
++	"maps"
++	"slices"
++	"strconv"
++	"strings"
++
++	"github.com/andreaaazo/monad/armorer/internal/dtcg"
++)
++
++type (
++	block struct {
++		Query string
++		Rules []rule
++	}
++	media map[string]map[string]values
++	rule  struct {
++		Selector string
++		Values   []declaration
++	}
++	values map[string]string
++)
++
++func (sheet *Sheet) blocks(permutations []dtcg.Permutation) ([]block, error) {
++	held, err := sheet.hold(permutations)
++	if err != nil {
++		return nil, err
++	}
++
++	width, err := sheet.takeWidth(held)
++	if err != nil {
++		return nil, err
++	}
++
++	blocks := make([]block, 0, len(held))
++
++	for _, medium := range sheet.drawn() {
++		changed := held.changed(medium, sheet.Screen)
++		if len(changed) == 0 {
++			continue
++		}
++
++		query := ""
++
++		switch medium {
++		case sheet.Narrow:
++			query = "@media screen and (width < " + width + ")"
++		case sheet.Paper:
++			query = "@media print"
++		default:
++		}
++
++		blocks = append(blocks, block{Query: query, Rules: sheet.rules(held, medium, changed)})
++	}
++
++	return blocks, nil
++}
++
++func (sheet *Sheet) drawn() []string {
++	if sheet.Narrow == "" {
++		return []string{sheet.Screen, sheet.Paper}
++	}
++
++	return []string{sheet.Screen, sheet.Narrow, sheet.Paper}
++}
++
++func (sheet *Sheet) hold(permutations []dtcg.Permutation) (media, error) {
++	held := make(media)
++
++	for _, permutation := range permutations {
++		shown, err := readValues(permutation.Tokens)
++		if err != nil {
++			return nil, err
++		}
++
++		medium, context := permutation.Input[sheet.Medium], permutation.Input[sheet.Context]
++		if held[medium] == nil {
++			held[medium] = make(map[string]values)
++		}
++
++		other, found := held[medium][context]
++		if found && !maps.Equal(other, shown) {
++			return nil, fmt.Errorf("on %s: %s: the %s changes %w",
++				medium, context, sheet.Theme, ErrForm)
++		}
++
++		held[medium][context] = shown
++	}
++
++	return held, held.compare(sheet.Screen, sheet.Default)
++}
++
++func (sheet *Sheet) rules(held media, medium string, changed []string) []rule {
++	base := held[medium][sheet.Default]
++	rules := []rule{{Selector: ":root", Values: base.declarations(changed)}}
++
++	placed := slices.DeleteFunc(changed, func(name string) bool {
++		return !held.isPlaced(name, sheet.Default)
++	})
++	if len(placed) == 0 {
++		return rules
++	}
++
++	section := "[data-" + sheet.Context
++	rules = append(rules, rule{Selector: section + "]", Values: base.declarations(placed)})
++
++	for _, context := range slices.Sorted(maps.Keys(held[medium])) {
++		own := slices.DeleteFunc(
++			held[medium][context].declarations(placed),
++			func(value declaration) bool { return base[value.Name] == value.Value },
++		)
++		if len(own) > 0 {
++			rules = append(rules, rule{Selector: section + `="` + context + `"]`, Values: own})
++		}
++	}
++
++	return rules
++}
++
++func (sheet *Sheet) takeWidth(held media) (string, error) {
++	if sheet.Narrow == "" {
++		return "", nil
++	}
++
++	name := property(sheet.Width)
++	width := held[sheet.Screen][sheet.Default][name]
++
++	for medium, contexts := range held {
++		for context, shown := range contexts {
++			if shown[name] == "" || shown[name] != width {
++				return "", fmt.Errorf("on %s: %s: not one %s for %s: %w",
++					medium, context, sheet.Width, sheet.Narrow, ErrViews)
++			}
++
++			delete(shown, name)
++		}
++	}
++
++	return width, nil
++}
++
++func (held media) changed(medium, screen string) []string {
++	names := make(map[string]bool)
++
++	for context, shown := range held[medium] {
++		for name, value := range shown {
++			if medium == screen || held[screen][context][name] != value {
++				names[name] = true
++			}
++		}
++	}
++
++	return slices.Sorted(maps.Keys(names))
++}
++
++func (held media) compare(screen, base string) error {
++	for _, medium := range slices.Sorted(maps.Keys(held)) {
++		for _, context := range slices.Sorted(maps.Keys(held[medium])) {
++			name := held[medium][context].differs(held[screen][base])
++			if name != "" {
++				return fmt.Errorf("on %s: %s: %s, not in both this view and %s on %s: %w",
++					medium, context, name, base, screen, ErrViews)
++			}
++		}
++	}
++
++	return nil
++}
++
++func (held media) isPlaced(name, base string) bool {
++	for _, contexts := range held {
++		for _, shown := range contexts {
++			if shown[name] != contexts[base][name] {
++				return true
++			}
++		}
++	}
++
++	return false
++}
++
++func (shown values) declarations(names []string) []declaration {
++	written := make([]declaration, 0, len(names))
++	for _, name := range names {
++		written = append(written, declaration{Name: name, Value: shown[name]})
++	}
++
++	return written
++}
++
++func (shown values) differs(other values) string {
++	both := maps.Clone(shown)
++	maps.Copy(both, other)
++
++	for _, name := range slices.Sorted(maps.Keys(both)) {
++		if shown[name] == "" || other[name] == "" {
++			return name
++		}
++	}
++
++	return ""
++}
++
++func readValues(tokens []dtcg.Token) (values, error) {
++	shown := make(values)
++
++	for _, token := range tokens {
++		if _, isColor := token.Value.(dtcg.Color); isColor {
++			continue
++		}
++
++		path := strings.TrimSuffix(token.Path, root)
++
++		err := checkName(path)
++		if err != nil {
++			return nil, err
++		}
++
++		shown[property(path)] = text(token.Value)
++		if shown[property(path)] == "" {
++			return nil, fmt.Errorf("%s holds %w", path, ErrForm)
++		}
++	}
++
++	return shown, nil
++}
++
++func text(value dtcg.Value) string {
++	//nolint:exhaustive // The rest is refused by name, and nobody makes a pointer to one.
++	switch value := value.(type) {
++	case dtcg.Dimension:
++		return strconv.FormatFloat(value.Value, 'f', -1, 64) + string(value.Unit)
++	case dtcg.StrokeStyle:
++		return string(value)
++	default:
++		return ""
++	}
++}
+--- /dev/null
++++ b/internal/css/values_test.go
+@@ -0,0 +1,254 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:funlen,goconst,godoclint,maintidx // The table of faults is the specification.
++package css
++
++import (
++	"errors"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/andreaaazo/monad/armorer/internal/dtcg"
++)
++
++const (
++	valuesOfEachMedium = `
++  :root {
++    --b-gap: 1.75rem;
++    --b-kept: 2px;
++    --b-line: dashed;
++    --b-room: 33rem;
++  }
++
++  [data-place] {
++    --b-room: 33rem;
++  }
++
++  [data-place="cave"] {
++    --b-room: 20rem;
++  }
++
++  @media screen and (width < 75.5rem) {
++    :root {
++      --b-kept: 1px;
++      --b-room: 18rem;
++    }
++
++    [data-place] {
++      --b-room: 18rem;
++    }
++
++    [data-place="cave"] {
++      --b-room: 16rem;
++    }
++  }
++
++  @media print {
++    :root {
++      --b-gap: 12.5px;
++      --b-room: 290px;
++    }
++
++    [data-place] {
++      --b-room: 290px;
++    }
++  }
++}
++`
++	valuesOfEveryWindow = `
++  :root {
++    --b-gap: 1.75rem;
++    --b-kept: 2px;
++    --b-line: dashed;
++  }
++
++  @media print {
++    :root {
++      --b-gap: 12.5px;
++    }
++  }
++}
++`
++)
++
++func TestWriteGivesTheValuesOfEachMedium(t *testing.T) {
++	t.Parallel()
++
++	reversed := rooms()
++	slices.Reverse(reversed)
++
++	for _, permutations := range [][]dtcg.Permutation{rooms(), reversed} {
++		checkValues(t, windowed(), permutations, valuesOfEachMedium)
++	}
++}
++
++func TestWriteGivesOneValueToEveryContextThatAgrees(t *testing.T) {
++	t.Parallel()
++
++	permutations := rooms()[:16]
++	for index := range permutations {
++		permutations[index].Tokens = permutations[index].Tokens[:7]
++	}
++
++	checkValues(t, sheet(), permutations, valuesOfEveryWindow)
++}
++
++func TestWriteRefusesAValueWithNoForm(t *testing.T) {
++	t.Parallel()
++
++	for _, testCase := range []struct {
++		change edit
++		want   error
++		name   string
++		says   string
++	}{
++		{
++			name: "a value that follows the theme", want: ErrForm,
++			says:   "on glass: home: the mode changes a value with no form in the sheet",
++			change: revalue(1, 4, dtcg.Dimension{Value: 1.76, Unit: dtcg.Rem}),
++		},
++		{
++			name: "a type with no form", want: ErrForm,
++			says:   "b.gap holds a value with no form in the sheet",
++			change: revalue(0, 4, dtcg.FontWeight(400)),
++		},
++		{
++			name: "a value with a name the sheet cannot hold", want: ErrName,
++			says:   "b.gap-small: a name of other than a to z, 0 to 9 and dots",
++			change: repath(4, "b.gap-small"),
++		},
++		{
++			name: "a value on paper alone", want: ErrViews,
++			says: "on leaf: cave: --b-tie, not in both this view and home on glass: uneven views",
++			change: func(permutations []dtcg.Permutation) []dtcg.Permutation {
++				for index := 8; index < 16; index++ {
++					permutations[index].Tokens = append(permutations[index].Tokens, dtcg.Token{
++						Path: "b.tie", Value: dtcg.Dimension{Value: 1, Unit: dtcg.Pixel},
++					})
++				}
++
++				return permutations
++			},
++		},
++		{
++			name: "a value out of a narrow window", want: ErrViews,
++			says: "on slit: cave: --b-gap, not in both this view and home on glass: uneven views",
++			change: func(permutations []dtcg.Permutation) []dtcg.Permutation {
++				for index := 16; index < 24; index++ {
++					permutations[index].Tokens = slices.Delete(permutations[index].Tokens, 4, 5)
++				}
++
++				return permutations
++			},
++		},
++		{
++			name: "a narrow window with a color of its own", want: ErrViews,
++			says:   "on slit: other colors than on glass: uneven views",
++			change: revalue(16, 2, dtcg.Color{Lightness: 0.51, Chroma: 0.1, Hue: 20}),
++		},
++		{
++			name: "no narrow window", want: ErrViews,
++			says: "on slit: other colors than on glass: uneven views",
++			change: func(permutations []dtcg.Permutation) []dtcg.Permutation {
++				return permutations[:16]
++			},
++		},
++		{
++			name: "no width for the narrow window", want: ErrViews,
++			says:   "not one b.far for slit: uneven views",
++			change: repath(8, "b.fat"),
++		},
++		{
++			name: "a width that a medium changes", want: ErrViews,
++			says: "not one b.far for slit: uneven views",
++			change: func(permutations []dtcg.Permutation) []dtcg.Permutation {
++				for index := 8; index < 16; index++ {
++					permutations[index].Tokens[8].Value = dtcg.Dimension{Value: 9, Unit: dtcg.Rem}
++				}
++
++				return permutations
++			},
++		},
++	} {
++		t.Run(testCase.name, func(t *testing.T) {
++			t.Parallel()
++
++			checkRefusal(t, testCase.change(rooms()), testCase.want, testCase.says)
++		})
++	}
++}
++
++func checkRefusal(t *testing.T, permutations []dtcg.Permutation, want error, says string) {
++	t.Helper()
++
++	got, err := windowed().Write(permutations)
++	if !errors.Is(err, want) || !strings.HasSuffix(err.Error(), says) || got != nil {
++		t.Errorf("got %s and %v, want %s", got, err, says)
++	}
++}
++
++func checkValues(t *testing.T, own *Sheet, permutations []dtcg.Permutation, want string) {
++	t.Helper()
++
++	got, err := own.Write(permutations)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	if colors := strings.TrimSuffix(written, "}\n"); string(got) != colors+want {
++		t.Errorf("got %s", got)
++	}
++}
++
++func rooms() []dtcg.Permutation {
++	permutations := choices()
++
++	for _, permutation := range choices()[:8] {
++		permutation.Input["surface"] = "slit"
++		permutations = append(permutations, permutation)
++	}
++
++	gap := map[string]dtcg.Dimension{
++		"glass": {Value: 1.75, Unit: dtcg.Rem}, "leaf": {Value: 12.5, Unit: dtcg.Pixel},
++		"slit": {Value: 1.75, Unit: dtcg.Rem},
++	}
++	kept := map[string]dtcg.Dimension{
++		"glass": {Value: 2, Unit: dtcg.Pixel}, "leaf": {Value: 2, Unit: dtcg.Pixel},
++		"slit": {Value: 1, Unit: dtcg.Pixel},
++	}
++	room := map[string]dtcg.Dimension{
++		"glass": {Value: 33, Unit: dtcg.Rem}, "leaf": {Value: 290, Unit: dtcg.Pixel},
++		"slit":          {Value: 18, Unit: dtcg.Rem},
++		"cave on glass": {Value: 20, Unit: dtcg.Rem}, "cave on slit": {Value: 16, Unit: dtcg.Rem},
++	}
++
++	for index, permutation := range permutations {
++		surface := permutation.Input["surface"]
++
++		own, found := room[permutation.Input["place"]+" on "+surface]
++		if !found {
++			own = room[surface]
++		}
++
++		permutations[index].Tokens = append(
++			permutations[index].Tokens,
++			dtcg.Token{Path: "b.gap", Value: gap[surface]},
++			dtcg.Token{Path: "b.kept", Value: kept[surface]},
++			dtcg.Token{Path: "b.line", Value: dtcg.StrokeStyle("dashed")},
++			dtcg.Token{Path: "b.room.$root", Value: own},
++			dtcg.Token{Path: "b.far", Value: dtcg.Dimension{Value: 75.5, Unit: dtcg.Rem}},
++		)
++	}
++
++	return permutations
++}
++
++func windowed() *Sheet {
++	own := sheet()
++	own.Narrow, own.Width = "slit", "b.far"
++
++	return own
++}

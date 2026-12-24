@@ -86,10 +86,10 @@ resolver document (ADR 0117). Nothing writes how many they are: a test compares 
 ## Open points
 
 - **The file holds colors alone, for now.** `tokens` is made to hold the type and the measures too:
-  each group comes in with its form here and in the schema, and its name then leaves `isLeftOut` of
-  `cmd/generate`. That filter is the one of the style sheet too, which refuses the group until it
-  has its form there: the two forms enter together, or the filter splits. A group with neither
-  stops both files by name.
+  each group comes in with its form here and in the schema, and its name then leaves the list of
+  this file in `isLeftOut` of `cmd/generate`. The style sheet has a list of its own (ADR 0120). A
+  group with neither a form nor a name stops the file by name. The choice `motion` will stay out of
+  `input` with its tokens, until it changes a value of the file (ADR 0120).
 - It does not check that every view holds the same roles: `internal/css` refuses that first,
   since the script derives the style sheet before, and the test of the values sees it.
 - `Write` handles an error of `Canonicalize` that nothing can cause today: its input was just

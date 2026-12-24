@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Package css writes the colors of design tokens as a style sheet. The light and the dark color
-// of a token meet in one value, and the color scheme of each element chooses between them.
+// Package css writes design tokens as a style sheet. The light and the dark color of a token meet
+// in one value, and the color scheme of each element chooses between them. Every other value is the
+// same in both, and changes with the context and the medium.
 //
 //nolint:maintidx,wrapcheck // Checks stay linear; every error here already names its cause.
 package css
@@ -14,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"reflect"
 	"regexp"
 	"slices"
 	"strconv"
@@ -30,10 +32,11 @@ const (
 )
 
 var (
-	// ErrColor says that a token holds another type, which has no form in the sheet.
-	ErrColor = errors.New("a value that is no color")
 	// ErrFollows says that a context changes both its colors and what the theme does to them.
 	ErrFollows = errors.New("follows the theme with colors of its own")
+	// ErrForm says that a token holds a type the sheet cannot write, that a value other than a
+	// color follows the theme, or that Width is no length over zero.
+	ErrForm = errors.New("a value with no form in the sheet")
 	// ErrName says that a path or a context has a name the sheet cannot hold.
 	ErrName = errors.New("a name of other than a to z, 0 to 9 and dots")
 	// ErrPaper says that paper gives a role a color of its own, changes other roles in one view, or
@@ -41,8 +44,8 @@ var (
 	ErrPaper = errors.New("no form for it on paper")
 	// ErrScheme says that a theme is not as light or as dark as its name.
 	ErrScheme = errors.New("ground and ink of the other color scheme")
-	// ErrViews says that the views are not each theme in each context, on screen and on paper, with
-	// the same tokens.
+	// ErrViews says that the views are not each theme in each context, in each medium the sheet
+	// draws, with the same tokens.
 	ErrViews = errors.New("uneven views")
 
 	//go:embed sheet.css.tmpl
@@ -52,7 +55,9 @@ var (
 // Sheet says how the tokens become a style sheet. Layer holds its two layers. Theme and Context
 // are the modifiers, and give the layers and the attributes their names. Default is the context
 // that needs no attribute. Medium is the modifier whose default, Screen, is the page as it is seen,
-// and Paper the page as it prints. Ground and Ink are the paths of the tokens that draw a section.
+// and Paper the page as it prints. Narrow is a window under Width, the path of a length that no
+// property holds; without it, Screen is every window. Ground and Ink are the paths of the tokens
+// that draw a section.
 type Sheet struct {
 	Layer   string
 	Theme   string
@@ -60,6 +65,8 @@ type Sheet struct {
 	Default string
 	Medium  string
 	Screen  string
+	Narrow  string
+	Width   string
 	Paper   string
 	Ground  string
 	Ink     string
@@ -82,18 +89,27 @@ type (
 
 // Write gives the style sheet of every permutation of the three modifiers. A context with colors
 // of its own fixes the color scheme, and holds each color that is not the one of the default
-// context. A role that paper changes names there the role it takes its color from.
+// context. A role that paper changes names there the role it takes its color from. A value that is
+// no color stands on the root, and again on each section when a context changes it.
 func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
 	media, err := sheet.read(permutations)
 	if err != nil {
 		return nil, err
 	}
 
-	for _, medium := range []string{sheet.Screen, sheet.Paper} {
-		err = sheet.check(media[medium])
-		if err != nil {
-			return nil, fmt.Errorf("on %s: %w", medium, err)
-		}
+	held, err := sheet.hold(permutations)
+	if err != nil {
+		return nil, err
+	}
+
+	err = sheet.checkMedia(media)
+	if err != nil {
+		return nil, err
+	}
+
+	blocks, err := sheet.blocks(held)
+	if err != nil {
+		return nil, err
 	}
 
 	contexts := media[sheet.Screen]
@@ -115,10 +131,12 @@ func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
 
 		Roles, Printed []declaration
 		Sections       []section
+		Blocks         []block
 	}{
 		Layer: sheet.Layer, Theme: sheet.Theme, Context: sheet.Context,
 		Ground: property(sheet.Ground), Ink: property(sheet.Ink),
 		Roles: contexts[sheet.Default].declarations(), Printed: printed, Sections: sections,
+		Blocks: blocks,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("fill the style sheet: %w", err)
@@ -151,6 +169,22 @@ func (sheet *Sheet) check(contexts map[string]themes) error {
 	}
 
 	return sheet.checkSchemes(base)
+}
+
+func (sheet *Sheet) checkMedia(media map[string]map[string]themes) error {
+	for _, medium := range sheet.drawn() {
+		err := sheet.check(media[medium])
+		if err != nil {
+			return fmt.Errorf("on %s: %w", medium, err)
+		}
+	}
+
+	if sheet.Narrow != "" && !reflect.DeepEqual(media[sheet.Narrow], media[sheet.Screen]) {
+		return fmt.Errorf("on %s: other contexts or colors than on %s: %w",
+			sheet.Narrow, sheet.Screen, ErrViews)
+	}
+
+	return nil
 }
 
 func (sheet *Sheet) checkSchemes(base themes) error {
@@ -197,16 +231,19 @@ func (sheet *Sheet) place(input dtcg.Input) error {
 			sheet.Medium, sheet.Screen, ErrViews)
 	}
 
-	if medium := input[sheet.Medium]; medium != sheet.Screen && medium != sheet.Paper {
-		return fmt.Errorf("%s %s: neither %s nor %s: %w",
-			sheet.Medium, medium, sheet.Screen, sheet.Paper, ErrViews)
+	if medium := input[sheet.Medium]; !slices.Contains(sheet.drawn(), medium) {
+		return fmt.Errorf("%s %s: none of %s: %w",
+			sheet.Medium, medium, strings.Join(sheet.drawn(), ", "), ErrViews)
 	}
 
 	return checkName(input[sheet.Context])
 }
 
 func (sheet *Sheet) read(permutations []dtcg.Permutation) (map[string]map[string]themes, error) {
-	media := map[string]map[string]themes{sheet.Screen: {}, sheet.Paper: {}}
+	media := make(map[string]map[string]themes)
+	for _, medium := range sheet.drawn() {
+		media[medium] = make(map[string]themes)
+	}
 
 	for _, permutation := range permutations {
 		err := sheet.place(permutation.Input)
@@ -221,7 +258,7 @@ func (sheet *Sheet) read(permutations []dtcg.Permutation) (map[string]map[string
 			contexts[context] = make(themes)
 		}
 
-		contexts[context][theme], err = readView(permutation.Tokens)
+		contexts[context][theme], err = readColors(permutation.Tokens)
 		if err != nil {
 			return nil, err
 		}
@@ -359,20 +396,20 @@ func property(path string) string {
 	return "--" + strings.ReplaceAll(strings.TrimSuffix(path, root), ".", "-")
 }
 
-func readView(tokens []dtcg.Token) (view, error) {
+func readColors(tokens []dtcg.Token) (view, error) {
 	shown := make(view)
 
 	for _, token := range tokens {
+		color, isColor := token.Value.(dtcg.Color)
+		if !isColor {
+			continue
+		}
+
 		path := strings.TrimSuffix(token.Path, root)
 
 		err := checkName(path)
 		if err != nil {
 			return nil, err
-		}
-
-		color, isColor := token.Value.(dtcg.Color)
-		if !isColor {
-			return nil, fmt.Errorf("%s holds %w", path, ErrColor)
 		}
 
 		shown[property(path)] = role{alias: token.Alias, color: color}

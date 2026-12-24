@@ -127,6 +127,16 @@ are in the report's `source/B/`; its foundations correct them:
 - The style sheet leaves out a slide, a cover and the measures of a sheet, by name, and the
   resolved views leave out the measures of all three (`.ai-docs/code/cmd.md`): the increment that
   draws the pieces gives them their form.
+- **What that increment takes over from the space** (decided by the manager session on the user's
+  delegation, ADR 0121), none of it built:
+  - the attribute `data-medium`, for a page that is a slide and for a slide inside a page;
+  - its PDF: a browser prints it, so the rules of paper reach it. In the trial of the space a slide
+    takes the distances of A4 there, 25 px for 56. It is read while it prints, not on a screen;
+  - the colours of the four states in that PDF (ADR 0054), and the advice of `README.md` that goes;
+  - a slide in a chosen dark, which today prints on a light ground: the user chooses;
+  - a token whose list of media leaves the canvas out has no value there (ADR 0088). `initial` does
+    it, with no error: `var()` takes its second value, or the property goes back to its default, a
+    width to `auto` (tried).
 - Code that asks a view for a token it lacks is refused by name from the increment that
   draws the pieces, the first that asks (the user decided).
 

@@ -114,7 +114,7 @@ func deriveNeutrals(dir string) ([]byte, error) {
 }
 
 func deriveSheet(dir string) ([]byte, error) {
-	document, permutations, err := resolveRoles(dir)
+	document, permutations, err := resolveRoles(dir, sheetName)
 	if err != nil {
 		return nil, err
 	}
@@ -137,7 +137,7 @@ func deriveSheet(dir string) ([]byte, error) {
 }
 
 func deriveViews(dir string) ([]byte, error) {
-	_, permutations, err := resolveRoles(dir)
+	_, permutations, err := resolveRoles(dir, viewsName)
 	if err != nil {
 		return nil, err
 	}
@@ -156,11 +156,19 @@ func isUndrawn(permutation dtcg.Permutation) bool {
 	return slices.Contains([]string{coverName, slideName}, permutation.Input[mediumName])
 }
 
-func isLeftOut(path, medium string) bool {
-	isMeasure := strings.HasPrefix(path, "layout.") || strings.HasPrefix(path, "mark.")
-	isCanvas := slices.Contains([]string{coverName, paperName, slideName}, medium)
+func isLeftOut(file, path, medium string) bool {
+	groups := map[string][]string{
+		sheetName: {primitivePrefix},
+		viewsName: {primitivePrefix},
+	}[file]
 
-	return strings.HasPrefix(path, primitivePrefix) || isMeasure && isCanvas
+	if slices.Contains([]string{coverName, paperName, slideName}, medium) {
+		groups = append(groups, "layout.", "mark.")
+	}
+
+	return slices.ContainsFunc(groups, func(group string) bool {
+		return strings.HasPrefix(path, group)
+	})
 }
 
 func defaultOf(document *dtcg.Document, name string) string {
@@ -173,7 +181,7 @@ func defaultOf(document *dtcg.Document, name string) string {
 	return ""
 }
 
-func resolveRoles(dir string) (*dtcg.Document, []dtcg.Permutation, error) {
+func resolveRoles(dir, file string) (*dtcg.Document, []dtcg.Permutation, error) {
 	document, err := dtcg.Load(dir, documentName)
 	if err != nil {
 		return nil, nil, fmt.Errorf("load the tokens: %w", err)
@@ -188,7 +196,7 @@ func resolveRoles(dir string) (*dtcg.Document, []dtcg.Permutation, error) {
 		permutations[index].Tokens = slices.DeleteFunc(
 			permutation.Tokens,
 			func(token dtcg.Token) bool {
-				return isLeftOut(token.Path, permutation.Input[mediumName])
+				return isLeftOut(file, token.Path, permutation.Input[mediumName])
 			},
 		)
 	}

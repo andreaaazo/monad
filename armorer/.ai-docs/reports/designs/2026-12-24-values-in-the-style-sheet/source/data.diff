@@ -1,0 +1,58 @@
+--- a/cmd/generate/main.go
++++ b/cmd/generate/main.go
+@@ -159,11 +159,11 @@
+ func isLeftOut(file, path, medium string) bool {
+ 	groups := map[string][]string{
+ 		sheetName: {primitivePrefix},
+-		viewsName: {primitivePrefix},
++		viewsName: {primitivePrefix, "data.", "mark."},
+ 	}[file]
+ 
+ 	if slices.Contains([]string{coverName, paperName, slideName}, medium) {
+-		groups = append(groups, "layout.", "mark.")
++		groups = append(groups, "layout.", "mark.tie")
+ 	}
+ 
+ 	return slices.ContainsFunc(groups, func(group string) bool {
+--- a/internal/css/css.go
++++ b/internal/css/css.go
+@@ -242,6 +242,11 @@
+ 			return nil, err
+ 		}
+ 
++		err = checkProperties(permutation.Tokens)
++		if err != nil {
++			return nil, err
++		}
++
+ 		theme, context := permutation.Input[sheet.Theme], permutation.Input[sheet.Context]
+ 		contexts := media[permutation.Input[sheet.Medium]]
+ 
+@@ -340,11 +345,26 @@
+ }
+ 
+ func checkName(name string) error {
+-	if !regexp.MustCompile(`^[a-z0-9]+(\.[a-z0-9]+)*$`).MatchString(name) {
++	if !regexp.MustCompile(`^[a-z0-9]+([.-][a-z0-9]+)*$`).MatchString(name) {
+ 		return fmt.Errorf("%s: %w", name, ErrName)
+ 	}
+ 
+ 	return nil
++}
++
++func checkProperties(tokens []dtcg.Token) error {
++	paths := make(map[string]string)
++
++	for _, token := range tokens {
++		name := property(token.Path)
++		if other, isTaken := paths[name]; isTaken {
++			return fmt.Errorf("%s and %s give %s: %w", other, token.Path, name, ErrName)
++		}
++
++		paths[name] = token.Path
++	}
++
++	return nil
+ }
+ 
+ func oklch(color dtcg.Color) string {

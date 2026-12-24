@@ -266,7 +266,7 @@ func TestWriteRefusesWhatTheSheetCannotSay(t *testing.T) {
 		},
 		{
 			name: "a medium misnamed", want: ErrViews,
-			says:   "surface stone: neither glass nor leaf: uneven views",
+			says:   "surface stone: none of glass, leaf: uneven views",
 			change: rename(0, dtcg.Input{"mode": "light", "place": "home", "surface": "stone"}),
 		},
 		{
@@ -348,13 +348,13 @@ func TestWriteRefusesWhatTheSheetCannotSay(t *testing.T) {
 			change: revalue(8, 0, dtcg.Color{Lightness: 0.09}),
 		},
 		{
-			name: "a style among the colors", want: ErrColor,
-			says:   "a.ink.hover holds a value that is no color",
+			name: "a style among the colors", want: ErrForm,
+			says:   "a.ink.hover holds a value with no form in the sheet",
 			change: revalue(4, 2, dtcg.Typography{}),
 		},
 		{
-			name: "a token with no value", want: ErrColor,
-			says:   "a.ink holds a value that is no color",
+			name: "a token with no value", want: ErrForm,
+			says:   "a.ink holds a value with no form in the sheet",
 			change: revalue(0, 1, nil),
 		},
 		{
