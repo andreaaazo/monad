@@ -40,7 +40,7 @@
         }
       },
       "structure": {
-        "$description": "Evidence structure only: section rules, chart grids and axes, the frame of a cover.",
+        "$description": "Structure: section rules, chart grids and axes, the frame of a cover, and the lines that stay beside an open answer or round a dialog.",
         "$value": "{primitive.chromatic.274.72}"
       }
     },
@@ -75,6 +75,10 @@
       }
     },
     "mark": {
+      "change": {
+        "$description": "The line that shows where something has just changed: it passes, and is gone.",
+        "$value": "{primitive.neutral.95}"
+      },
       "node": {
         "$description": "The one node: the result, the selection or the origin; one meaning per view. Drawn with its ring as an edge, so that it keeps a form under forced colours.",
         "$value": "{primitive.brand.primary}"

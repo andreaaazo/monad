@@ -21,7 +21,7 @@ that its `README.md` gives a product to copy. The format is
     `color.text.inverse`, `color.text.disabled`, `color.text.placeholder`;
   - borders: `color.border.structure`, `color.border.control`,
     `color.border.control.hover`, `color.border.control.pressed`;
-  - marks: `color.mark.node`, `color.mark.ring`;
+  - marks: `color.mark.change`, `color.mark.node`, `color.mark.ring`;
   - focus: `color.focus.ring`;
   - actions: `color.action.primary`, `color.action.primary.hover`,
     `color.action.primary.pressed`, `color.action.destructive.pressed`;
@@ -45,3 +45,8 @@ that its `README.md` gives a product to copy. The format is
   steps, and the neutral steps, derived from Void Black and Paper White by a rule. The
   descriptions of the first two say the intent, never a measure; a neutral step is named by
   its place between the two ends.
+
+### Changed
+
+- `color.border.structure` is no longer for Evidence alone: it also draws the lines that stay
+  beside an open answer or round a dialog. Its values are the same.

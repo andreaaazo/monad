@@ -1,0 +1,39 @@
+== the commit 1cc9e61
+CONTROL, no fault: no test fails
+log: a name removed, then changed in a newer release: no test fails
+log: a name changed in an older release than its addition: no test fails
+log: a name removed and changed in one release: no test fails
+log: a wrong name under Changed: TestChangelogChangesOnlyNamesItAdds
+log: structure out of Added, under Changed: TestChangelogChangesOnlyNamesItAdds, TestChangelogNamesTheRoles
+log: structure out of Added, under Fixed: no test fails
+log: structure out of Added, under Deprecated: no test fails
+commit: the new check never refuses, and a wrong name: no test fails
+fix: the check never refuses: not in this version
+fix: older turned round: not in this version
+fix: named dropped: not in this version
+fix: older never filled: not in this version
+fix: newest first: not in this version
+fix: no heading skipped: not in this version
+fix: Changed alone skipped: not in this version
+fix: Added skipped: not in this version
+fix: Removed skipped: not in this version
+
+== with fix.patch
+CONTROL, no fault: no test fails
+log: a name removed, then changed in a newer release: TestChangelogSpeaksOfNamesThatStand
+log: a name changed in an older release than its addition: TestChangelogSpeaksOfNamesThatStand
+log: a name removed and changed in one release: no test fails
+log: a wrong name under Changed: TestChangelogSpeaksOfNamesThatStand
+log: structure out of Added, under Changed: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand
+log: structure out of Added, under Fixed: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand
+log: structure out of Added, under Deprecated: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand
+commit: the new check never refuses, and a wrong name: not in this version
+fix: the check never refuses: TestChangelogSpeaksOfNamesThatStand
+fix: older turned round: TestChangelogSpeaksOfNamesThatStand
+fix: named dropped: TestChangelogSpeaksOfNamesThatStand
+fix: older never filled: TestChangelogSpeaksOfNamesThatStand
+fix: newest first: TestChangelogSpeaksOfNamesThatStand
+fix: no heading skipped: TestChangelogSpeaksOfNamesThatStand, TestNewestReleaseSaysWhichNamesStand
+fix: Changed alone skipped: TestNewestReleaseSaysWhichNamesStand
+fix: Added skipped: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand, TestNewestReleaseSaysWhichNamesStand
+fix: Removed skipped: TestChangelogSpeaksOfNamesThatStand, TestNewestReleaseSaysWhichNamesStand

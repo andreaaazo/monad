@@ -10,10 +10,9 @@ A part of `.ai-docs/topics/design.md`: the language of motion, by its signed bri
 `.ai-docs/reports/briefs/2026-12-23-motion-language.md` (ADRs 0055 to 0057), and its
 route (ADR 0058) and its foundations, `.ai-docs/reports/systems/2026-12-24-motion-foundations.md`
 with its fixes in `2026-12-24-motion-foundations-2.md` beside it (ADRs 0059 to 0061), all signed
-by the user. The tokens are designed and not built: none is in
-`tokens/` yet. The first to come is the colour, by
-`.ai-docs/reports/designs/2026-12-24-change-mark-role.md`: what it and its review call ADR 0047
-is ADR 0061 here.
+by the user. The colours of its lines are in `tokens/`; the motion tokens are designed and not
+built. What the design and the review of those colours call ADR 0047,
+`.ai-docs/reports/designs/2026-12-24-change-mark-role.md`, is ADR 0061 here.
 
 To *move* is any change spread over more than one frame: of place, size, shape, colour or
 opacity. A *cut* is made in one frame, and is no motion.
@@ -104,8 +103,8 @@ context when the reader asks for less motion; *moving* is Product and Brand (ADR
 - Curves, both primitives: `arrive` is `cubic-bezier(.2, .7, .2, 1)`, for all but the
   signature; `gather` is `cubic-bezier(.25, 0, .2, 1)`, for the signature.
 - Colours: `color.mark.change`, ink, for the line that passes; `color.border.structure` for the
-  one that stays (ADR 0061). At least Lc 50.71 on each surface, measured in the report: the
-  rules of `tokens/contrast.json` hold it once the role is there.
+  one that stays (ADR 0061). The rules of `tokens/contrast.json` hold both to Lc 45 on page,
+  raised and pressed; the lowest is 50.71.
 - **One rule for the code:** where the start is the rest, a line that stays fades in where it
   is, and a line that passes is not drawn; anywhere else both travel, at full strength. The
   code asks neither the context nor the setting. The data stop the movement, the rule gives
@@ -172,6 +171,9 @@ The one that is missing was looked for before the routes were drawn, and not fou
   black veil of 5% takes `color.border.structure` on the page from Lc 56.5 to 49.5, and one of
   10% to 42.6, under the 45 it needs. In dark it does not, nor does a veil of the colour of the
   page, as in the trial. So its lines are measured on the ground that the veil gives.
+- For the increment that draws the lines: a line that is seen does not prove that the style sheet
+  has the role. With a missing `--color-mark-change`, `border-left-color` alone falls back to the
+  ink of the text, the same colour in every view. So its test asks who set the value.
 - For who designs the question and the chosen row: with forced colours their plus, minus and
   filled mark vanish, since they are grounds.
 - A dense table may have no space under the seam: then a removal is a cut. To see with the density.
