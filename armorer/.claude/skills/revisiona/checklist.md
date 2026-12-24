@@ -181,6 +181,8 @@ from one release to the next.
   is compared once with the real one, and names what it cannot see.
 - A fixture never gives the value that the fault would give: a test that compares results
   cannot tell them apart, so it asks who set the value, or uses another one.
+- A test that counts its cases compares which they are too: a case that stands twice in the
+  place of another keeps the count.
 - A check that reads the output of another command fails when that command fails: what a
   failed download gives has a SHA-256 too.
 - A check that is moved or removed keeps what it proved before, or the change says what
@@ -214,6 +216,9 @@ from one release to the next.
   system, in the same change.
 - A limit that a design accepts, and that whoever uses the system can meet, is written in
   the doc they read, in the same change.
+- A rule that a doc gives to copy is tried as its reader copies it: after a value of their
+  own, beside the other rules that the doc gives, and on the medium as it comes by default,
+  as a page printed without its grounds.
 - A component is complete: its anatomy, variants, sizes and every state, each rendered in
   each theme and covered by a reference image. Its states are declared once, as data with
   real content, and its renders, its reference images, its tests and the showcase read

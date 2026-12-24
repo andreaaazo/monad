@@ -177,12 +177,13 @@ The one that is missing was looked for before the routes were drawn, and not fou
 - For who designs the question and the chosen row: with forced colours their plus, minus and
   filled mark vanish, since they are grounds.
 - A dense table may have no space under the seam: then a removal is a cut. To see with the density.
-- The writer of the style sheet takes two choices, `theme` and `context`, and colours alone: with
-  `motion` in the resolver document it refuses to write (tried). So the increment of the motion
-  tokens also teaches it to leave them out, or to write them.
+- The writer of the style sheet takes three choices, `theme`, `context` and `medium`, and colours
+  alone: with `motion` in the resolver document it refuses to write (tried). So the increment of
+  the motion tokens also teaches it to leave them out, or to write them.
 - `motion` and `medium` (ADR 0053) are each signed as the last choice of the resolver document. The
   first is for motion and the second for the colours and the type of a sheet, so no token is in
-  both: the second to be built says which one goes last.
+  both. `medium` is built, and stands last: the increment of the motion tokens says which one goes
+  last.
 
 ## How it is checked
 

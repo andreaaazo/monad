@@ -139,7 +139,9 @@ can wrap keeps every word. So on the sample page of Product "Search" stands alon
 On a sheet of A4, printed or as a PDF, and on a web page that is printed, every state has
 the primary ink (the user decided, ADRs 0048 and 0050): in grey a coloured error is not
 lost, but it is lighter than the text around it. The PDF of a slide or a cover keeps the
-colours of its screen (the user decided, ADR 0054).
+colours of its screen (the user decided, ADR 0054). The browser test and the table of the
+signed values hold the first two (`.ai-docs/code/tokens.md`, "The tests"); no code draws a
+slide yet.
 
 ## Accessibility
 
@@ -171,14 +173,14 @@ In `~/.local/share/armorer/references/`, seen on 2026-12-23; the jumps are in th
   the information with the least certainty, 60% at scale 1.
 - At 18 px and scale 1 the strokes fall between pixels (the user decided, ADR 0046). A
   second drawing for that size would mend it, and cost 18 files.
-- No page was printed on paper.
-- The increments of the foundations wait. The first, one ink in print and on a sheet, is
-  designed in `.ai-docs/reports/designs/2026-12-24-one-ink-in-print.md`, and its base, the
-  style sheet, is merged: it brings the choice `medium` (ADR 0053), so a sheet no longer
-  waits for the type. The JSON of the resolved views comes after it, as a list of the twelve
-  views (the user decided, ADR 0053). The rule of print reaches every PDF of the browser, so
-  the increment that brings `slide` and `cover` gives them their colours back there. Then the
-  first sign, which needs Inter and a page with a state, and the first icon of the set, for a
-  page that needs it.
+- No page was printed on paper: the renders are PDFs, of Chromium 159 and Firefox 158.
+- One ink in print and on a sheet is built: the choice `medium` (ADR 0053), and the rule of
+  print of the style sheet (`.ai-docs/code/internal/css.md`). That rule reaches every PDF of the
+  browser, so the increment that brings `slide` and `cover` gives them their colours back there
+  (ADR 0054). The other increments of the foundations wait: the first sign, which needs Inter
+  and a page with a state, then the first icon of the set, for a page that needs it.
 - Safari was not tried, nor forced colours on Windows.
-- `LICENSES/` holds no text of Apache-2.0: it enters with the first icon.
+- `LICENSES/` holds no text of Apache-2.0: it enters with the first icon. Until then a render that
+  draws an icon of the set stays outside the repository: `product.png` and `product-grey.png`,
+  which the crit of one ink in print names, are in
+  `~/.local/share/armorer/crits/2026-12-24-one-ink-in-print/`.

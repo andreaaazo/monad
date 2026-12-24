@@ -26,6 +26,7 @@ import (
 const (
 	dark  = "dark"
 	light = "light"
+	root  = ".$root"
 )
 
 var (
@@ -33,9 +34,13 @@ var (
 	ErrFollows = errors.New("follows the theme with colors of its own")
 	// ErrName says that a path or a context has a name the sheet cannot hold.
 	ErrName = errors.New("a name of other than a to z, 0 to 9 and dots")
+	// ErrPaper says that paper gives a role a color of its own, changes other roles in one view, or
+	// changes none.
+	ErrPaper = errors.New("no form for it on paper")
 	// ErrScheme says that a theme is not as light or as dark as its name.
 	ErrScheme = errors.New("ground and ink of the other color scheme")
-	// ErrViews says that the views are not each theme in each context, with the same tokens.
+	// ErrViews says that the views are not each theme in each context, on screen and on paper, with
+	// the same tokens.
 	ErrViews = errors.New("uneven views")
 
 	//go:embed sheet.css.tmpl
@@ -44,12 +49,16 @@ var (
 
 // Sheet says how the tokens become a style sheet. Layer holds its two layers. Theme and Context
 // are the modifiers, and give the layers and the attributes their names. Default is the context
-// that needs no attribute. Ground and Ink are the paths of the tokens that draw a section.
+// that needs no attribute. Medium is the modifier whose default, Screen, is the page as it is seen,
+// and Paper the page as it prints. Ground and Ink are the paths of the tokens that draw a section.
 type Sheet struct {
 	Layer   string
 	Theme   string
 	Context string
 	Default string
+	Medium  string
+	Screen  string
+	Paper   string
 	Ground  string
 	Ink     string
 }
@@ -62,24 +71,33 @@ type (
 		Roles   []declaration
 	}
 	themes map[string]view
-	view   map[string]dtcg.Color
+	view   map[string]dtcg.Token
 )
 
-// Write gives the style sheet of every permutation of the two modifiers. A context with colors
+// Write gives the style sheet of every permutation of the three modifiers. A context with colors
 // of its own fixes the color scheme, and holds each color that is not the one of the default
-// context.
+// context. A role that paper changes names there the role it takes its color from.
 func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
-	contexts, err := sheet.read(permutations)
+	media, err := sheet.read(permutations)
 	if err != nil {
 		return nil, err
 	}
 
-	err = sheet.check(contexts)
-	if err != nil {
-		return nil, err
+	for _, medium := range []string{sheet.Screen, sheet.Paper} {
+		err = sheet.check(media[medium])
+		if err != nil {
+			return nil, fmt.Errorf("on %s: %w", medium, err)
+		}
 	}
+
+	contexts := media[sheet.Screen]
 
 	sections, err := sheet.sections(contexts)
+	if err != nil {
+		return nil, err
+	}
+
+	printed, err := printedRoles(contexts, media[sheet.Paper])
 	if err != nil {
 		return nil, err
 	}
@@ -89,12 +107,12 @@ func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
 	err = template.Must(template.New("sheet").Parse(source)).Execute(&content, struct {
 		Layer, Theme, Context, Ground, Ink string
 
-		Roles    []declaration
-		Sections []section
+		Roles, Printed []declaration
+		Sections       []section
 	}{
 		Layer: sheet.Layer, Theme: sheet.Theme, Context: sheet.Context,
 		Ground: property(sheet.Ground), Ink: property(sheet.Ink),
-		Roles: contexts[sheet.Default].declarations(), Sections: sections,
+		Roles: contexts[sheet.Default].declarations(), Printed: printed, Sections: sections,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("fill the style sheet: %w", err)
@@ -158,27 +176,40 @@ func (sheet *Sheet) compare(contexts map[string]themes) error {
 	return nil
 }
 
-func (sheet *Sheet) place(input dtcg.Input) (theme, context string, err error) {
-	theme, themed := input[sheet.Theme]
-	context, placed := input[sheet.Context]
-
-	if !themed || !placed || len(input) != 2 {
-		return "", "", fmt.Errorf(
-			"%v: not one %s and one %s: %w", input, sheet.Theme, sheet.Context, ErrViews,
-		)
+func (sheet *Sheet) place(input dtcg.Input) error {
+	for _, name := range []string{sheet.Theme, sheet.Context, sheet.Medium} {
+		if _, given := input[name]; !given || len(input) != 3 {
+			return fmt.Errorf(
+				"%v: not one %s, one %s and one %s: %w",
+				input, sheet.Theme, sheet.Context, sheet.Medium, ErrViews,
+			)
+		}
 	}
 
-	return theme, context, checkName(context)
+	if sheet.Screen == "" || sheet.Screen == sheet.Paper {
+		return fmt.Errorf("%s: its default is %q, not a screen: %w",
+			sheet.Medium, sheet.Screen, ErrViews)
+	}
+
+	if medium := input[sheet.Medium]; medium != sheet.Screen && medium != sheet.Paper {
+		return fmt.Errorf("%s %s: neither %s nor %s: %w",
+			sheet.Medium, medium, sheet.Screen, sheet.Paper, ErrViews)
+	}
+
+	return checkName(input[sheet.Context])
 }
 
-func (sheet *Sheet) read(permutations []dtcg.Permutation) (map[string]themes, error) {
-	contexts := make(map[string]themes)
+func (sheet *Sheet) read(permutations []dtcg.Permutation) (map[string]map[string]themes, error) {
+	media := map[string]map[string]themes{sheet.Screen: {}, sheet.Paper: {}}
 
 	for _, permutation := range permutations {
-		theme, context, err := sheet.place(permutation.Input)
+		err := sheet.place(permutation.Input)
 		if err != nil {
 			return nil, err
 		}
+
+		theme, context := permutation.Input[sheet.Theme], permutation.Input[sheet.Context]
+		contexts := media[permutation.Input[sheet.Medium]]
 
 		if contexts[context] == nil {
 			contexts[context] = make(themes)
@@ -190,11 +221,11 @@ func (sheet *Sheet) read(permutations []dtcg.Permutation) (map[string]themes, er
 		}
 	}
 
-	return contexts, nil
+	return media, nil
 }
 
 func (sheet *Sheet) scheme(shown view) string {
-	if shown[property(sheet.Ground)].Lightness < shown[property(sheet.Ink)].Lightness {
+	if shown[property(sheet.Ground)].Color.Lightness < shown[property(sheet.Ink)].Color.Lightness {
 		return dark
 	}
 
@@ -215,7 +246,7 @@ func (sheet *Sheet) sections(contexts map[string]themes) ([]section, error) {
 			continue
 		}
 
-		if !maps.Equal(shown[light], shown[dark]) {
+		if !maps.EqualFunc(shown[light], shown[dark], sameColor) {
 			return nil, fmt.Errorf("%s %w", context, ErrFollows)
 		}
 
@@ -231,7 +262,7 @@ func (shown themes) declarations() []declaration {
 	roles := make([]declaration, 0, len(shown[light]))
 
 	for _, name := range shown[light].names() {
-		value, other := oklch(shown[light][name]), oklch(shown[dark][name])
+		value, other := oklch(shown[light][name].Color), oklch(shown[dark][name].Color)
 		if value != other {
 			value = "light-dark(" + value + ", " + other + ")"
 		}
@@ -240,6 +271,34 @@ func (shown themes) declarations() []declaration {
 	}
 
 	return roles
+}
+
+func (shown view) changes(screen view) ([]declaration, error) {
+	names := shown.names()
+	if !slices.Equal(names, screen.names()) {
+		return nil, fmt.Errorf("other tokens than on screen: %w", ErrViews)
+	}
+
+	roles := make([]declaration, 0)
+
+	for _, name := range names {
+		if sameColor(shown[name], screen[name]) && shown[name].Alias == screen[name].Alias {
+			continue
+		}
+
+		origin := property(shown[name].Alias)
+		if _, found := shown[origin]; !found {
+			return nil, fmt.Errorf("%s takes its color from no other role: %w", name, ErrPaper)
+		}
+
+		roles = append(roles, declaration{Name: name, Value: "var(" + origin + ")"})
+	}
+
+	if len(roles) == 0 {
+		return nil, fmt.Errorf("no role changes: %w", ErrPaper)
+	}
+
+	return roles, nil
 }
 
 func (shown view) names() []string {
@@ -265,23 +324,52 @@ func oklch(color dtcg.Color) string {
 	return "oklch(" + strings.Join(numbers, " ") + ")"
 }
 
+func printedRoles(screen, paper map[string]themes) ([]declaration, error) {
+	contexts := slices.Sorted(maps.Keys(paper))
+	if !slices.Equal(contexts, slices.Sorted(maps.Keys(screen))) {
+		return nil, fmt.Errorf("other contexts on paper than on screen: %w", ErrViews)
+	}
+
+	printed := make([][]declaration, 0, len(contexts))
+
+	for _, context := range contexts {
+		for _, theme := range []string{light, dark} {
+			roles, err := paper[context][theme].changes(screen[context][theme])
+			if err != nil {
+				return nil, fmt.Errorf("%s, %s on paper: %w", context, theme, err)
+			}
+
+			printed = append(printed, roles)
+			if !slices.Equal(roles, printed[0]) {
+				return nil, fmt.Errorf("%s, %s changes other roles: %w", context, theme, ErrPaper)
+			}
+		}
+	}
+
+	return printed[0], nil
+}
+
 func property(path string) string {
-	return "--" + strings.ReplaceAll(path, ".", "-")
+	return "--" + strings.ReplaceAll(strings.TrimSuffix(path, root), ".", "-")
 }
 
 func readView(tokens []dtcg.Token) (view, error) {
 	shown := make(view)
 
 	for _, token := range tokens {
-		path := strings.TrimSuffix(token.Path, ".$root")
+		path := strings.TrimSuffix(token.Path, root)
 
 		err := checkName(path)
 		if err != nil {
 			return nil, err
 		}
 
-		shown[property(path)] = token.Color
+		shown[property(path)] = token
 	}
 
 	return shown, nil
+}
+
+func sameColor(token, other dtcg.Token) bool {
+	return token.Color == other.Color
 }

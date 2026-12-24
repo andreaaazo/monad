@@ -45,6 +45,17 @@
 {{- end }}
   }
 {{ end }}
+  @media print {
+    :root
+{{- range .Sections }},
+    [data-{{ $.Context }}="{{ .Context }}"]
+{{- end }} {
+{{- range .Printed }}
+      {{ .Name }}: {{ .Value }};
+{{- end }}
+    }
+  }
+
   :root,
   [data-{{ .Theme }}],
   [data-{{ .Context }}] {

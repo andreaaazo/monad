@@ -29,14 +29,14 @@ const (
 
 type (
 	pins struct{ light, dark string }
-	view struct{ theme, context string }
+	view struct{ theme, context, medium string }
 )
 
 func TestTokensAreTheSignedOnes(t *testing.T) {
 	t.Parallel()
 
 	for _, shown := range views() {
-		t.Run(shown.theme+" "+shown.context, func(t *testing.T) {
+		t.Run(shown.theme+" "+shown.context+" "+shown.medium, func(t *testing.T) {
 			t.Parallel()
 
 			got := undescribed(resolve(t, shown.input()))
@@ -103,14 +103,15 @@ func TestModifiersAreTheSignedOnes(t *testing.T) {
 	want := []dtcg.Modifier{
 		{Name: "theme", Default: "light", Contexts: []string{"dark", "light"}},
 		{Name: "context", Default: "evidence", Contexts: []string{"brand", "evidence", "product"}},
+		{Name: "medium", Default: "wide", Contexts: []string{"sheet", "wide"}},
 	}
 	if got := load(t).Modifiers(); !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 
-	chosen := resolve(t, dtcg.Input{"theme": "light", "context": "evidence"})
+	chosen := resolve(t, dtcg.Input{"theme": "light", "context": "evidence", "medium": "wide"})
 	if !slices.Equal(resolve(t, nil), chosen) {
-		t.Error("no input is not light with evidence")
+		t.Error("no input is not light with evidence in a window")
 	}
 }
 
@@ -396,7 +397,8 @@ func TestEachFileHoldsItsOwnKind(t *testing.T) {
 
 	for _, name := range namedFiles(t) {
 		want := "primitive"
-		if strings.HasPrefix(name, "theme/") || strings.HasPrefix(name, "context/") {
+		if strings.HasPrefix(name, "theme/") || strings.HasPrefix(name, "context/") ||
+			strings.HasPrefix(name, "medium/") {
 			want = "color"
 		}
 
@@ -421,7 +423,7 @@ func TestEachFileTypesItsColors(t *testing.T) {
 }
 
 func (shown view) input() dtcg.Input {
-	return dtcg.Input{"theme": shown.theme, "context": shown.context}
+	return dtcg.Input{"theme": shown.theme, "context": shown.context, "medium": shown.medium}
 }
 
 func (shown view) pin(path string, signed pins) string {
@@ -446,6 +448,16 @@ func (shown view) signed() map[string]dtcg.Token {
 	for path, signed := range signedRoles() {
 		alias := shown.pin(path, signed)
 		tokens[path] = dtcg.Token{Path: path, Alias: alias, Color: colors[alias]}
+	}
+
+	if shown.medium == "sheet" {
+		for _, path := range []string{
+			"color.state.error", "color.state.info", "color.state.success", "color.state.warning",
+		} {
+			tokens[path] = dtcg.Token{
+				Path: path, Alias: "color.text.primary", Color: tokens["color.text.primary"].Color,
+			}
+		}
 	}
 
 	return tokens
@@ -744,11 +756,17 @@ func undescribed(tokens []dtcg.Token) map[string]dtcg.Token {
 
 func views() []view {
 	return []view{
-		{theme: "light", context: "evidence"},
-		{theme: "light", context: "product"},
-		{theme: "light", context: "brand"},
-		{theme: "dark", context: "evidence"},
-		{theme: "dark", context: "product"},
-		{theme: "dark", context: "brand"},
+		{theme: "light", context: "evidence", medium: "wide"},
+		{theme: "light", context: "product", medium: "wide"},
+		{theme: "light", context: "brand", medium: "wide"},
+		{theme: "dark", context: "evidence", medium: "wide"},
+		{theme: "dark", context: "product", medium: "wide"},
+		{theme: "dark", context: "brand", medium: "wide"},
+		{theme: "light", context: "evidence", medium: "sheet"},
+		{theme: "light", context: "product", medium: "sheet"},
+		{theme: "light", context: "brand", medium: "sheet"},
+		{theme: "dark", context: "evidence", medium: "sheet"},
+		{theme: "dark", context: "product", medium: "sheet"},
+		{theme: "dark", context: "brand", medium: "sheet"},
 	}
 }
