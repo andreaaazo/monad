@@ -72,7 +72,9 @@ Hold yourself to this:
   into the report. Replace each with a near one too, narrower and wider, and give each check
   one input of the size, place and kind it meets in real use. A check that reads a list
   gets the faulty item first and not only last, two items that differ in one field alone,
-  and items in an order that no sort gives.
+  and items in an order that no sort gives. Its fixtures differ in every field of their
+  type, the ones the code must not read included, and stand on both sides of each limit and
+  sign it compares.
 - At the full level, then launch the mutation trial of "Subagents" of
   `.ai-docs/critique.md`, and rerun each survivor.
 - Rewrite the doc of each path, and write the ADR of each decision that passes the bar, by

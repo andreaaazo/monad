@@ -7,16 +7,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # internal/contrast
 
 Measures the contrast of a text or a shape on its ground, and tells whether each pair of a
-file has the contrast its use needs.
+file has the contrast its use needs, and whether tokens keep the gaps another file asks.
 
 | File | What it gives |
 | --- | --- |
 | `contrast.go` | `Lc(shape, ground)`, the formula: above 0 for dark on light, below 0 for light on dark |
 | `least.go` | the least and the most contrast of a use, by size and weight |
 | `pairs.go` | `ReadPairs(content)`, `Pairs.Measure(input, tokens)` and `Pair.Holds()` |
+| `orders.go` | `ReadConstraints(content)`, `Constraints.Measure(tokens)` and `Gap.Holds()` |
 
 It takes the bytes of `internal/oklch` and the types of `internal/dtcg`, and neither imports
-it. It names no token, theme or context: the file of Armorer is `tokens/contrast.json`.
+it. It names no token, theme or context: the files of Armorer are `tokens/contrast.json` and
+`tokens/constraints.json`.
 
 ## The formula
 
@@ -82,6 +84,27 @@ it. It names no token, theme or context: the file of Armorer is `tokens/contrast
   - a value in `When` that no context has, as a mistyped theme, matches nothing in silence;
   - a size or a weight of 0 on what is no text reads as none.
 
+## The gaps
+
+- Two lists, since they measure two things. `fainter`: on one ground, each token has less
+  contrast than the one before it, by `least` in Lc. `distinct`: any two tokens differ by
+  `least` in OKLCH lightness.
+- **`distinct` says how far, never which way.** Any two are compared, not only neighbours: a
+  third state equal to the first would pass. Two states swapped do pass, so an order that is
+  no order of contrast needs a test of its own (`.ai-docs/code/tokens.md`).
+- **One ground is enough for an order.** While its tokens are all darker than the ground, or
+  all lighter, and none is so near that its contrast is 0, the term of the ground cancels out
+  of the difference: the gap is the same on every such ground. So Brand, on Void Black, has
+  the gaps of dark.
+- `Holds` has a tolerance of 1e-9, because 0.24 − 0.20 is under 0.04 in floating point.
+- `ReadConstraints` refuses a missing or null list, ground, `least` or second token, by its
+  place in the file, as `/fainter/1`: a group has no name of its own.
+- `Measure` takes no input, unlike the pairs: a constraint holds in every view.
+- The same gap given twice is refused, the other way round and with another `least` too: two
+  numbers would say the same thing.
+- A `least` of 1e-9 or under is taken, and the tolerance then lets two equal colors pass. No
+  real constraint is so small.
+
 ## The tests
 
 - **Where the expected values come from:** the ten of the colour cards in Figma, and six
@@ -94,8 +117,8 @@ it. It names no token, theme or context: the file of Armorer is `tokens/contrast
 - Each constant of the formula moved by 0.1% either way fails a test.
 - `least_test.go` holds a second copy of the table, in the shape of the page, with its marks.
   Each value is also asked one pixel below its size, where the row above still counts.
-- The fixtures of `pairs_test.go` use names of their own, as "ink" and "sheet": the names of
-  Armorer are tested in `tokens/` (`.ai-docs/code/tokens.md`).
+- The fixtures of `pairs_test.go` and `orders_test.go` use names of their own, as "ink" and
+  "sheet": the names of Armorer are tested in `tokens/` (`.ai-docs/code/tokens.md`).
 
 ## What no test holds
 
@@ -125,6 +148,5 @@ run in `armorer/`, give one file each, `internal/contrast/contrast.go`:
 
 ## Open points
 
-- Only tests call `ReadPairs` and `Measure`. The orders between roles are the third increment
-  of `.ai-docs/reports/designs/2026-12-23-contrast.md`, and the matrix of the pairs as a file
-  comes with the provenance (ADR 0034).
+- Only tests read the two files. The matrix of the pairs as a file comes with the provenance
+  (ADR 0034).

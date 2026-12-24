@@ -7,8 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # tokens
 
 The decisions of the system, as data, with the tests that hold them: the colours in DTCG
-2025.10 (ADR 0023), the rule that derives the neutrals (ADR 0024), and the pairs of colours
-with the contrast each must have (ADRs 0024 and 0034).
+2025.10 (ADR 0023), the rule that derives the neutrals (ADR 0024), the pairs of colours with
+the contrast each must have (ADRs 0024 and 0034), and the gaps the roles keep between them
+(ADR 0024).
 
 ## The files
 
@@ -20,6 +21,7 @@ with the contrast each must have (ADRs 0024 and 0034).
 | `context/brand.tokens.json` | the two roles that Brand changes, over dark | by hand |
 | `rules/neutral.json`, `rules/neutral.schema.json` | the rule of the neutrals, and its schema | by hand |
 | `contrast.json`, `contrast.schema.json` | which role sits on which ground, for which use, and its schema | by hand |
+| `constraints.json`, `constraints.schema.json` | which roles grow fainter in order, which stay apart, and by how much, and its schema | by hand |
 | `generated/neutral.tokens.json` | the neutral steps that the roles name | by `task generate` |
 | `generated/armorer.css` | the roles as custom properties, for a web page (`.ai-docs/code/internal/css.md`) | by `task generate` |
 | `testdata/browser/` | the page of the browser test, and its script | by hand |
@@ -37,7 +39,9 @@ with the contrast each must have (ADRs 0024 and 0034).
 - Biome formats the files written by hand. It skips `generated/`, whose one owner is the
   command (`.ai-docs/code/cmd.md`), and the official schemas: never format or edit them. Their
   folder has the name of the one of the test suite (`.ai-docs/code/internal/dtcg.md`), so one
-  pattern of the JSON scripts skips both.
+  pattern of the JSON scripts skips both. The pattern starts from the root of the monorepo:
+  given this folder alone, the formatter rewrites the official schemas, and the test of their
+  digests fails.
 
 ## The neutral rule
 
@@ -68,6 +72,18 @@ with the contrast each must have (ADRs 0024 and 0034).
   ground and the core is what shows (the user decided). Any other pair holds in all six views.
 - A path is the one the reader gives, `.$root` included, so a renamed role is refused by name.
 - `why` says what the pair protects. No test reads its words.
+
+## The constraints
+
+- `constraints.json` holds the signed gaps. On the page the four series lose at least Lc 8
+  from one to the next, and primary, secondary and placeholder text at least 10. The primary
+  action at rest, hovered and pressed differs by at least 0.04 of lightness, any two of them.
+- **Each `least` sits at the smallest signed gap or just under it,** so a small change of a
+  colour can break one: the tightest, both in dark, are series 2 to 3, 8.7 for 8, and hover to
+  pressed, 0.04 for 0.04.
+- A gap that fails is a question for the user, never a colour to correct (ADR 0024). A gap the
+  user wants smaller changes in the file, with its `why`.
+- `internal/contrast` measures them (`.ai-docs/code/internal/contrast.md`).
 
 ## The descriptions
 
@@ -106,10 +122,11 @@ with the contrast each must have (ADRs 0024 and 0034).
     holds no colour word (ADRs 0009 and 0013). A new state is added to the list with its role;
   - a chromatic name says the rounded hue and the exact lightness;
   - what a description promises of two tokens: the ring of the node is the page in dark and
-    in Brand, and the ink in light; the four series, and the fill at rest, hovered and
-    pressed, come nearer the page in order; one series is quieter than the ink; the raised
-    surface is lighter than the page; a chromatic step is quieter than Signal Violet, and
-    the structure line has the hue of Flux Blue;
+    in Brand, and the ink in light; the fill at rest, hovered and pressed comes nearer the
+    page in order; one series is quieter than the ink; the raised surface is lighter than the
+    page; a chromatic step is quieter than Signal Violet, and the structure line has the hue
+    of Flux Blue. The order of the four series is in `constraints.json`. The one of the fill
+    stays here: its constraint says how far the states are, and swapped they would pass it;
   - a role that a description names exists, so a rename finds the words that keep the old
     name;
   - a file of a set holds only primitives, one of a theme or a context only roles. The reader
@@ -139,22 +156,24 @@ with the contrast each must have (ADRs 0024 and 0034).
     down the type of a group, so a text passes as a font family. The reader refuses each, and
     says where: a schema that refuses names only the file.
 - `neutral_test.go` derives the neutrals from the files, without the generated one, and
-  compares them with the same table. These compare the lightness. The least steps, in Lc, are
-  the third increment of `.ai-docs/reports/designs/2026-12-23-contrast.md`.
+  compares them with the same table.
 - **`contrast_test.go` holds the 89 signed rows,** each with its use, size, weight, least
   contrast and Lc in light, in dark and in Brand, and compares them whole with the six views:
   522 measures. The Lc are those the user signed; the least ones were worked out apart, from
   ARC's page. A row and its value changed together pass: the review reads them, as for the
   table of the colours.
   - Every role has a pair, as a token or as a ground: a new role fails until it has one.
-  - Three seeded faults change one token in memory, and the test expects exactly the pairs
-    they break: one that breaks nothing shows that the check does not refuse too much.
+  - Eight seeded faults change one token in memory, and the test expects exactly the pairs
+    and the gaps they break: one that breaks nothing shows that the checks do not refuse too
+    much.
   - The choices the schema allows in `when` are those of the resolver document, both ways: a
     new theme or context is added to both.
+- **`constraints_test.go` holds the eight signed gaps,** in light and in dark, in the six
+  views. Brand takes those of dark. A row and its value changed together pass, as above.
 - **`schema_test.go` checks a file of ours against the schema we wrote for it, the same way
-  for the rule of the neutrals and for the pairs:** the file passes, each edge passes, each fault is refused, and
-  the schema describes each member. Every fault changes one member of the real file, and stops
-  the test when it changes nothing.
+  for the rule of the neutrals, the pairs and the constraints:** the file passes, each edge
+  passes, each fault is refused, and the schema describes each member. Every fault changes one
+  member of the real file, and stops the test when it changes nothing.
 - `sheet_test.go` reads the style sheet as text: its properties are the 30 roles and no other,
   the order of its layers, and `light` before `dark`. No browser shows that last one, since a
   browser always has a preference. It holds each `--color-` name in `README.md` to a property

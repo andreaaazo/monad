@@ -103,11 +103,7 @@ func (pair *Pair) Holds() bool {
 // those the resolver gives for the same input. It refuses an input that leaves out a choice a
 // rule names, since the rule could then be skipped in silence.
 func (pairs *Pairs) Measure(input dtcg.Input, tokens []dtcg.Token) ([]Pair, error) {
-	colors := make(map[string]dtcg.Color)
-	for _, token := range tokens {
-		colors[token.Path] = token.Color
-	}
-
+	colors := colorsOf(tokens)
 	measured := make([]Pair, 0)
 
 	for index := range pairs.Rules {
@@ -199,6 +195,15 @@ func (rule *Rule) measure(
 	}
 
 	return measured, nil
+}
+
+func colorsOf(tokens []dtcg.Token) map[string]dtcg.Color {
+	colors := make(map[string]dtcg.Color)
+	for _, token := range tokens {
+		colors[token.Path] = token.Color
+	}
+
+	return colors
 }
 
 func refuse(refusal error, name string) error {
