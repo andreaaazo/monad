@@ -135,8 +135,27 @@ level (the user decided); no form is copied.
   `internal/dtcg` reads a line, `strokeStyle`, beside the lengths and the extensions of a token
   (`.ai-docs/code/internal/dtcg.md`), so the signed files load. The modifier `medium` is built,
   but for `narrow` (ADR 0053). What a new group must bring is in `.ai-docs/code/tokens.md`, "A
-  group or a medium more". The second increment starts from "one ink in print" as built: the
-  trial of the third round no longer compiles on it.
+  group or a medium more". The second is built too: the style sheet takes a length, a line and a
+  narrow window (`.ai-docs/code/internal/css.md`, "A value that is no colour"). The third brings the
+  tokens. The trial of the third round no longer holds where it differs from what is built (ADR
+  0121):
+  - no layer `armorer.medium`: the values stand in `armorer.context`;
+  - a narrow window is `@media screen and (width < 75rem)`: with no `screen` it reaches A4 too;
+  - what a context changes, `page.names`, is written again on each section with a context. In the
+    trial a section of Evidence inside a page of Product keeps the 20 rem of Product, and not 33;
+  - a slide and a cover wait for the increment that draws them (decided by the manager session on
+    the user's delegation). In the trial the PDF of a slide takes the distances of A4, 25 px for 56:
+    it was read on a screen alone. Their values enter the tokens with the third increment.
+- The third increment brings the test of the media lists: the generator does not read them, and a
+  medium spelt wrong passes it (tried). It holds the signed list of each token, and the data adds
+  its four.
+- Its `README.md` tells a product how to set a value of its own: on its context, and inside
+  `@media screen and (width >= 75rem)` when it means the wide window. Tried with 25 rem for
+  `--page-names`: only Product in a wide window changes. Set outside that rule, on
+  `:root, [data-context]`, it also beats the narrow window and paper, since a rule with no layer
+  wins: a phone takes 25 rem for 20 and paper 25 rem for 290 px.
+- It says too that a page never changes the text size of `html`: the distances would follow, and
+  the width of the narrow window would not.
 - There is no third crit: the one of what is built looks at the menu after a scroll, after a
   resize and at 200%, and at what is pressed.
 - The insight of the brief is assumed: nobody was asked whether air pulls a claim from its
@@ -151,9 +170,6 @@ level (the user decided); no form is copied.
 - Motion was drawn on a phone with a margin of 16 px and a dialog 21 px from the window;
   `page.margin` is 18 there, and the dialog stands on it. Its lines shrink to the room they
   find, so the rule holds and its numbers for a phone are measured again.
-- The style sheet writer refuses a choice it does not know: if `motion` enters the resolver
-  document before the second increment of space and shape, that increment leaves it out or
-  writes it. `motion` and `medium` hold no token in common.
 - On the cover of the foundations two results stand 70 px apart, as far as the title over
   them and farther than "Monad" under them, 44, against the 140 of ADR 0081; two proofs
   stand 140 px from line to line where ADR 0085 asks 169.5. The covers signed since are

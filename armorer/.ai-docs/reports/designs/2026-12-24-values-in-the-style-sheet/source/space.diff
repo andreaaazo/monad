@@ -1,0 +1,88 @@
+--- a/cmd/generate/main.go
++++ b/cmd/generate/main.go
+@@ -124,7 +124,7 @@
+ 	sheet := css.Sheet{
+ 		Layer: "armorer", Theme: themeName, Context: contextName, Medium: mediumName,
+ 		Default: defaultOf(document, contextName), Screen: defaultOf(document, mediumName),
+-		Paper:  paperName,
++		Narrow: "narrow", Width: "window.wide", Paper: paperName,
+ 		Ground: "color.surface.page", Ink: "color.text.primary",
+ 	}
+ 
+@@ -158,8 +158,8 @@
+ 
+ func isLeftOut(file, path, medium string) bool {
+ 	groups := map[string][]string{
+-		sheetName: {primitivePrefix},
+-		viewsName: {primitivePrefix},
++		sheetName: {primitivePrefix, "window.seam", "window.stack"},
++		viewsName: {primitivePrefix, "edge.", "page.", "space.", "target.", "window."},
+ 	}[file]
+ 
+ 	if slices.Contains([]string{coverName, paperName, slideName}, medium) {
+--- /dev/null
++++ b/tokens/media_test.go
+@@ -0,0 +1,63 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:godoclint // Test names are the executable specification.
++package tokens
++
++import (
++	"encoding/json/v2"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/andreaaazo/monad/armorer/internal/dtcg"
++)
++
++func TestEveryMeasureOfThePageNamesTheMediaOfThePage(t *testing.T) {
++	t.Parallel()
++
++	document, err := dtcg.Load(".", "armorer.resolver.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	permutations, err := document.Permutations()
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	for _, permutation := range permutations {
++		for _, token := range permutation.Tokens {
++			want := []string(nil)
++			if strings.HasPrefix(token.Path, "page.") {
++				want = []string{"wide", "narrow", "sheet"}
++			}
++
++			if got := mediaOf(t, &token); !slices.Equal(got, want) {
++				t.Errorf("%v: %s lists %q, want %q", permutation.Input, token.Path, got, want)
++			}
++		}
++	}
++}
++
++func mediaOf(t *testing.T, token *dtcg.Token) []string {
++	t.Helper()
++
++	if len(token.Extensions) == 0 {
++		return nil
++	}
++
++	var extensions struct {
++		Own struct {
++			Media []string `json:"media"`
++		} `json:"io.github.andreaaazo.armorer"`
++	}
++
++	err := json.Unmarshal(token.Extensions, &extensions)
++	if err != nil {
++		t.Fatalf("%s: %v", token.Path, err)
++	}
++
++	return extensions.Own.Media
++}

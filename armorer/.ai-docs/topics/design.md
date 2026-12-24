@@ -281,6 +281,11 @@ The file returned no local variables. Its local styles and libraries remain unve
 - Before 1.0.0, what the resolved views make one-way: the yes of the user on `input`, `tokens` and
   the theme of a sheet and of a file, and the choices and types that must enter first (ADR 0117,
   "Consequences").
+- Before 1.0.0, what the JSON of the views leaves out by name enters it with its form, or the user
+  accepts that it comes with a major version, since its schema is closed: the measures and the
+  lines, the styles of the type, the times of the motion, and with them the choice `motion` in
+  `input` (ADRs 0117 and 0120; decided by the manager session on the user's delegation, and the
+  user confirms it before 1.0.0).
 - In dark, native controls stay under the target until the components (ADR 0038): the edge of
   an empty field, a box, a radio button and a track at Lc 36 (34 in light), a disabled button
   at 20. The components also give `.filled` a form in forced colours.

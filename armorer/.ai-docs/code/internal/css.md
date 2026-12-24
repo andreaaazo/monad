@@ -6,15 +6,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # internal/css
 
-The writer of the style sheet: it takes the tokens of every theme and context, on screen and
-on paper, and gives one CSS file (ADR 0038).
+The writer of the style sheet: it takes the tokens of every theme and context, on a screen, in a
+narrow window and on paper, and gives one CSS file (ADR 0038). A *value* here is one that is no
+colour: a length or a line. No token gives it one yet: the space and the data will.
 
 ## How it works
 
-- `(*Sheet).Write(permutations)` gives the bytes; it writes no file. `Sheet` holds the names
-  that are ours: the layer, the three modifiers, the default context, the two media, and the
-  tokens that draw the ground and the ink. The package names no role of Armorer (principle 12):
-  what it knows is CSS, whose two schemes are called `light` and `dark`.
+- `(*Sheet).Write(permutations)` gives the bytes; it writes no file. `Sheet` holds the names that
+  are ours: the layer, the three modifiers, the default context, the media it draws, the token that
+  gives the width of a narrow window, and the tokens that draw the ground and the ink. The package
+  names no role of Armorer (principle 12): what it knows is CSS, whose two schemes are called
+  `light` and `dark`.
 - **`color-scheme` is the only switch.** A role whose colour changes with the theme is one
   `light-dark(…, …)`. `:root` says `only light dark`: the preference of the system, then light,
   as ADR 0025 asks. An attribute leaves one scheme alone. Native controls follow the same
@@ -68,14 +70,44 @@ on paper, and gives one CSS file (ADR 0038).
   is generated (ADR 0024).
 - A number is written in its shortest exact form, never with an exponent.
 
+## A value that is no colour
+
+In `values.go` (ADR 0121).
+
+- It is a custom property with the text of the token, `0.875rem`, `12.5px`, `dashed`, after the
+  colours, in the layer of the context. It takes no layer of its own: no value has the name of a
+  colour, so the order of the rules does that work.
+- **`:root` holds every value, and each section again what some context changes:** the rule of
+  `[data-context]`, then the one of the context that differs. Without the first, a section of
+  Evidence inside a page of Product keeps the value of Product. The price: a product that sets such
+  a value on `:root` alone is not followed inside a section.
+- **A narrow window, then paper,** each with only what changes there from the screen, in some
+  context. The rule of a medium comes after the one of the screen and weighs the same, so it writes
+  again also what a context keeps from the screen.
+- A narrow window is `@media screen and (width < …)`. With no `screen` it reaches A4, whose width
+  is that of the page. The width is written as a number, since `var()` stands only in the value of
+  a property. It is the token named by `Width`, the same in every view, and becomes no property.
+- With no `Narrow` in `Sheet`, the screen is every window. `cmd/generate` gives none until the
+  tokens of the space bring its rule.
+- **The first fault in this order is the one named:** the choices of a view, and the names; a form
+  that is missing, or a value that follows the theme; the contexts, the themes and the colours of
+  each medium; a value that some view lacks; the width; a context that follows the theme with
+  colours of its own; paper. Compared before the contexts, the values hid a default one that was
+  missing.
+- Another type brings a form of its own, unless it is one string for one token: then it is a case
+  of `text`. The styles of the type and the times of the motion are not (ADR 0120).
+
 ## What it refuses
 
-- `ErrColor`: a token that is no color, as a style of text. It has no form here yet, and left
-  out it would be missing from the file with nobody told.
+- `ErrForm`: a token of another type, as a style of text. It has no form here yet, and left out
+  it would be missing from the file with nobody told. And a value that changes with the theme:
+  `light-dark()` takes colours and images only. And a width that is no length over 0: the rule of
+  the narrow window would never apply, in silence. The message names the token, or the property.
 - `ErrViews`: a modifier more, less or of another name; a theme that is not `light` or
   `dark`, or one missing; no default context; a default medium that is missing, or is the paper
-  itself; a medium that is neither the screen nor the paper; a view, a context or a token on one
-  medium only; a view with other tokens than the rest; no ground or no ink.
+  itself; a medium that the sheet does not draw; a view, a context or a token on one medium only; a
+  view with other tokens than the rest; no ground or no ink; a narrow window with a colour of its
+  own; no one width for it.
 - `ErrScheme`: a default theme whose ground and ink are of the other scheme, or as light as
   each other in dark.
 - `ErrFollows`: a context with colours of its own that also change with the theme. It has no
@@ -91,6 +123,16 @@ on paper, and gives one CSS file (ADR 0038).
 - A literal file, with names invented for the test, and one refusal for each rule, with its
   whole message. The literal holds what the browser test cannot see: `light` before `dark`, and
   the digits past the sixth.
+- `values_test.go` does the same for the values: a literal with what a context, a narrow window and
+  paper each change, one with a value that one context changes in one medium alone, one with no
+  narrow window, and the refusals. One length has digits that rounding would lose, and is so small
+  that another format would give it an exponent.
+- **What is true of each view is tried in each view.** A fault in some chosen views left the others
+  free, twice: a check that skipped one passed. So one test plants a fault in each view in turn, and
+  one changes a value in each in turn and reads it back in all, as a page and as a section.
+- **No test here sees** two paths that give one property, as the last would win: a name has no dash,
+  so none can. The work that takes a dash refuses them (`.ai-docs/code/tokens.md`, "The lines of
+  each work").
 - Whoever changes the template writes the literal again too, so it stops no fault made on
   purpose. `tokens/sheet_test.go` closes the form of the real file: `.ai-docs/code/tokens/tests.md`.
 - What the colours do on a page is proved beside the tokens, in a browser:
@@ -122,8 +164,8 @@ on paper, and gives one CSS file (ADR 0038).
   and the lines of a PDF do nothing (tried). The sheet takes no layer of that name without a look
   at those copies.
 - An error of the template cannot happen today: no test sees it.
-- A token that is not a colour is refused until the type has its form. One that changes with
-  the theme will need another than `light-dark()`, which takes colours and images only.
+- A length with no name in the lists of `cmd/generate` is published with no stop, where a type with
+  no form stops: `TestSheetHoldsTheRolesAlone` of `tokens/` alone sees it.
 - Highlights: Chromium 159 paints a bare `::selection` in a light or a dark section with the
   scheme of the page, though `getComputedStyle` gives the one of the section, which CSS
   Pseudo-Elements 4 asks for. `README.md` gives `:root ::selection`, which paints right; no

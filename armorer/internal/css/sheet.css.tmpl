@@ -62,4 +62,21 @@
     background-color: var({{ .Ground }});
     color: var({{ .Ink }});
   }
+{{- range .Blocks }}
+{{- $in := "" }}
+{{ with .Query }}{{ $in = "  " }}
+  {{ . }} {
+{{- end }}
+{{- range $index, $rule := .Rules }}{{ if $index }}
+{{ end }}
+  {{ $in }}{{ .Selector }} {
+{{- range .Values }}
+    {{ $in }}{{ .Name }}: {{ .Value }};
+{{- end }}
+  {{ $in }}}
+{{- end }}
+{{- with .Query }}
+  }
+{{- end }}
+{{- end }}
 }

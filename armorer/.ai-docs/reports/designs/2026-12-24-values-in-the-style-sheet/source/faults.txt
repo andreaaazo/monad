@@ -1,0 +1,81 @@
+Each fault was seeded alone in the code of values.diff, over 084cb67, with
+`go test ./internal/css ./cmd/generate`, on 2026-12-24.
+
+caught: the narrow rule reaches paper (internal/css/values.go)
+    TestWriteGivesTheValuesOfEachMedium
+caught: the narrow rule takes its own width (internal/css/values.go)
+    TestWriteGivesTheValuesOfEachMedium
+caught: the width is not in the rule (internal/css/values.go)
+    TestWriteGivesTheValuesOfEachMedium
+caught: no rule for paper (internal/css/values.go)
+    TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesTheValuesOfEachMedium
+caught: narrow after paper (internal/css/values.go)
+    TestWriteGivesTheValuesOfEachMedium
+caught: narrow not drawn (internal/css/values.go)
+    TestWriteGivesTheValuesOfEachMedium, TestWriteRefusesAValueWithNoForm
+caught: a value may follow the theme (internal/css/values.go)
+    TestWriteRefusesAValueWithNoForm
+caught: no comparison of the views (internal/css/values.go)
+    TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAValueWithNoForm
+caught: a section keeps the value of the page around it (internal/css/values.go)
+    TestWriteGivesTheValuesOfEachMedium
+caught: every name on every section (internal/css/values.go)
+    TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesTheValuesOfEachMedium
+caught: no context has its own value (internal/css/values.go)
+    TestWriteGivesTheValuesOfEachMedium
+caught: a context writes what it shares (internal/css/values.go)
+    TestWriteGivesTheValuesOfEachMedium
+caught: the width may change (internal/css/values.go)
+    TestWriteRefusesAValueWithNoForm
+caught: no width is accepted (internal/css/values.go)
+    TestWriteRefusesAValueWithNoForm
+caught: the width is a property (internal/css/values.go)
+    TestWriteGivesTheValuesOfEachMedium
+caught: every value in every medium (internal/css/values.go)
+    TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesTheValuesOfEachMedium
+caught: only what changes, on screen too (internal/css/values.go)
+    TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesTheValuesOfEachMedium
+caught: contexts compared on the screen alone (internal/css/values.go)
+    TestWriteGivesTheValuesOfEachMedium
+caught: a value missing here passes (internal/css/values.go)
+    TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAValueWithNoForm
+caught: a value missing on the screen passes (internal/css/values.go)
+    TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAValueWithNoForm
+caught: a name is not checked (internal/css/values.go)
+    TestWriteRefusesAValueWithNoForm
+caught: a type with no form passes (internal/css/values.go)
+    TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesAValueWithNoForm, TestWriteRefusesWhatTheSheetCannotSay
+caught: a length without its unit (internal/css/values.go)
+    TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesTheValuesOfEachMedium
+caught: a length rounded (internal/css/values.go)
+    TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesTheValuesOfEachMedium, TestWriteRefusesAValueWithNoForm
+caught: no lines (internal/css/values.go)
+    TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesTheValuesOfEachMedium, TestWriteRefusesAValueWithNoForm
+caught: a color is no color (internal/css/values.go)
+    TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestWriteDoesNotDependOnTheOrderOfTheViews, TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesTheValuesOfEachMedium, TestWriteGivesTheWholeSheet, TestWriteRefusesAValueWithNoForm, TestWriteRefusesWhatTheSheetCannotSay, TestWriteTakesOneColorThatEachThemeNamesByAnotherToken
+caught: a narrow window with its own colors (internal/css/css.go)
+    TestWriteRefusesAValueWithNoForm
+caught: paper is not checked (internal/css/css.go)
+    TestWriteRefusesWhatTheSheetCannotSay
+caught: a medium nobody draws (internal/css/css.go)
+    TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesWhatTheSheetCannotSay
+caught: the names of colors not checked (internal/css/css.go)
+    TestWriteRefusesWhatTheSheetCannotSay
+caught: the rules of a medium outside it (internal/css/sheet.css.tmpl)
+    TestWriteGivesOneValueToEveryContextThatAgrees, TestWriteGivesTheValuesOfEachMedium
+caught: the primitives in the sheet (cmd/generate/main.go)
+    TestGeneratedFilesAreInLine
+caught: the primitives in the views (cmd/generate/main.go)
+    TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing
+caught: the canvas measures on paper (cmd/generate/main.go)
+    TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing
+caught: the layout on paper (cmd/generate/main.go)
+    TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing
+caught: the canvas measures left out of a window (cmd/generate/main.go)
+    TestRunRefusesFaultsAndWritesNothing
+MISSED: the views read the list of the sheet (cmd/generate/main.go)
+    the two lists are equal until the first group enters one file alone
+caught: the theme is compared in dark alone (internal/css/values.go)
+    TestWriteRefusesAValueWithNoForm
+
+37 caught of 38.

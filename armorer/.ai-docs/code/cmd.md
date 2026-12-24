@@ -24,13 +24,15 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
 - It never opens the file it makes, so a broken or missing one is made again, and its output
   is never its own input. The test gives it a file that names one more step: the output stays
   the same.
-- **What the generated files leave out is named here,** in one function for both, so they hold the
-  same roles. The rest goes to `internal/css` and to `internal/views`, which refuse by name what
-  is no colour in a window. A new medium is refused by `internal/css` alone; the views are written
-  with it, and the tests of `tokens/` stop it. A new group of colours is written, and is seen; a
-  group that only a slide or a cover has is dropped unseen from the style sheet, and
-  `TestEachFileHoldsItsOwnKind` of `tokens/` refuses it. Each later work crosses its own word out.
-  Left out are:
+- **What the generated files leave out is named here,** in one list for each file, by the start of
+  the path (ADR 0120). The two are equal today: what a work adds to each is in
+  `.ai-docs/code/tokens.md`, "The lines of each work". The rest goes to `internal/css`, which writes
+  a length and a line and refuses by name any other type, and to `internal/views`, which refuses all
+  that is no colour. No test sees the two lists swapped, until a group enters one file alone. A new
+  medium is refused by `internal/css` alone; the views are written with it, and the tests of
+  `tokens/` stop it. A new group of colours is written, and is seen; a group that only a slide or a
+  cover has is dropped unseen from the style sheet, and `TestEachFileHoldsItsOwnKind` of `tokens/`
+  refuses it. Each later work crosses its own word out. Left out are:
   - the primitives, which no product reads;
   - the measures, `layout.*` and `mark.*`, on a sheet, a slide and a cover: they are of a page
     composed whole, every web page that prints would get them, and the views have no form for them

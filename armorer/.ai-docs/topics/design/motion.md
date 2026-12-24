@@ -181,10 +181,14 @@ The one that is missing was looked for before the routes were drawn, and not fou
 - For who designs the question and the chosen row: with forced colours their plus, minus and
   filled mark vanish, since they are grounds.
 - A dense table may have no space under the seam: then a removal is a cut. To see with the density.
-- The writer of the style sheet takes three choices, `theme`, `context` and `medium`, and colours
-  alone: with `motion` in the resolver document it refuses to write, and
+- The writer of the style sheet takes three choices, `theme`, `context` and `medium`, and no time
+  nor curve: with `motion` in the resolver document it refuses to write, and
   `TestGeneratedFilesAreInLine` of `cmd/generate` fails (tried). So the increment of
-  the motion tokens also teaches it to leave them out, or to write them.
+  the motion tokens leaves out `motion.` and the choice, by name, in both generated files (ADR
+  0120): the lines are in `.ai-docs/code/tokens.md`, "The lines of each work". The one that draws
+  the lines gives the reduced views back to the style sheet, and teaches it a fourth choice, under
+  `prefers-reduced-motion`. To take the word out is not enough: the sheet then moves for everyone,
+  with no error (tried).
 - `motion` and `medium` (ADR 0053) are each signed as the last choice of the resolver document. The
   first is for motion and the second for the colours and the type of a sheet, so no token is in
   both. `medium` is built, and stands last: the increment of the motion tokens says which one goes

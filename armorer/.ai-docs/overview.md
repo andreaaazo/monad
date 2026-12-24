@@ -37,7 +37,7 @@ nothing is published.
 | `cmd/generate/` | prints one generated file: the neutral tokens, the style sheet, or the resolved views | `.ai-docs/code/cmd.md` |
 | `fonts/` | the files of the four open families, with their origins and SHA-256; a test refuses any other font in the whole repository | `.ai-docs/code/fonts.md` |
 | `internal/dtcg/` | reads the tokens, resolves them for one theme, context and medium, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
-| `internal/css/` | writes the style sheet of the roles, for every theme and context, on screen and on paper | `.ai-docs/code/internal/css.md` |
+| `internal/css/` | writes the style sheet: the roles, for every theme and context, and the values that are no colour, on a screen, in a narrow window and on paper | `.ai-docs/code/internal/css.md` |
 | `internal/views/` | writes the roles resolved in JSON, one view for each theme, context and medium, in OKLCH and in HEX | `.ai-docs/code/internal/views.md` |
 | `internal/oklch/` | tells whether sRGB can show a color, and gives its bytes and its HEX | `.ai-docs/code/internal/oklch.md` |
 | `internal/contrast/` | measures the contrast of a color on its ground, from the bytes `oklch` gives, and holds the pairs a file names to what their use needs, and the gaps between tokens to what another file asks | `.ai-docs/code/internal/contrast.md` |
