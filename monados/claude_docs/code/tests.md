@@ -41,7 +41,7 @@ What the unit tests share, the levels and where each runs.
   of `scripts/release/`, builds `installer` and `monad-disks`, with their Go tests,
   `test-seal` and `test-secrets-key`, and runs nix-unit on `lib.tests`.
 - The test of `scripts/secrets/` types into its own terminal, on a small flake with two
-  hosts that are data (ADR 0050).
+  hosts as data (ADR 0050).
 - That of `scripts/release/` gives the pinned `gh` a false GitHub on a Unix socket.
 - Two unit tests read a pinned source, TLP's and sbctl's; never a module (the user decided,
   ADR 0017).
@@ -70,6 +70,7 @@ What the unit tests share, the levels and where each runs.
 - The driver reads the serial console by line: a prompt with no newline shows only when
   another line ends it. Wait, with a timeout, for the line logged before it, for systemd
   `Starting password query on /dev/ttyS0`: input after it is kept.
+- After `mkfs`, `mount` names the type: udev learns it late (util-linux #4527).
 - `test:host` starts the machine of `task run`, types the passphrase, logs in, and checks:
   - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall on, no TCP
     port beyond the loopback;
@@ -81,7 +82,7 @@ What the unit tests share, the levels and where each runs.
     `machine-id`.
 - A role other than workstation fails the steps of person and driver.
 - It types in US layout: QEMU sends key positions.
-- A VM has no Wi-Fi, Bluetooth or real card; QEMU cannot unplug the disks of its Q35.
+- A VM has no Wi-Fi, Bluetooth or real card; QEMU cannot unplug its Q35's disks.
 
 ## Open points
 
