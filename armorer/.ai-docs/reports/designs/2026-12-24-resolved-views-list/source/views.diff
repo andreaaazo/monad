@@ -1,0 +1,995 @@
+--- a/armorer/CHANGELOG.md
++++ b/armorer/CHANGELOG.md
+@@ -44,9 +44,9 @@
+   browser imposes a dark one. On paper a chosen dark takes the values of light, and Brand
+   keeps its ground.
+ - The views of the roles, `tokens/generated/armorer.views.json`, for a program that reads no
+-  CSS: under `views`, by theme, then by context, each role with its `colorSpace`, its
+-  `components` in OKLCH and its `hex` in sRGB. Its schema is
+-  `tokens/armorer.views.schema.json`.
++  CSS: under `views`, a list with one view for each choice of theme, context and medium. A view
++  has the choice in `input` and each role in `tokens`, with its `colorSpace`, its `components` in
++  OKLCH and its `hex`. The shape is in `tokens/armorer.views.schema.json`.
+ - The rules of `README.md` for what the sheet does not draw: a link, the selection, the native
+   controls, the classes `.field`, `.button` and `.filled`; in forced colours, a highlight, a bar
+   and a node; and, on paper, the ground and the states of a part with an ink of its own, in the
+--- a/armorer/cmd/generate/main.go
++++ b/armorer/cmd/generate/main.go
+@@ -132,25 +132,12 @@
+ }
+ 
+ func deriveViews(dir string) ([]byte, error) {
+-	document, permutations, err := resolveRoles(dir)
++	_, permutations, err := resolveRoles(dir)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 
+-	screen := defaultOf(document, mediumName)
+-	permutations = slices.DeleteFunc(permutations, func(permutation dtcg.Permutation) bool {
+-		return permutation.Input[mediumName] != screen
+-	})
+-
+-	for index := range permutations {
+-		delete(permutations[index].Input, mediumName)
+-	}
+-
+-	file := views.File{
+-		Schema:      viewsSchema,
+-		Description: viewsDescription,
+-		Levels:      []string{themeName, contextName},
+-	}
++	file := views.File{Schema: viewsSchema, Description: viewsDescription}
+ 
+ 	content, err := file.Write(permutations)
+ 	if err != nil {
+--- a/armorer/cmd/generate/main_test.go
++++ b/armorer/cmd/generate/main_test.go
+@@ -152,17 +152,16 @@
+ 		},
+ 		{
+ 			name: "a color outside sRGB", file: viewsFile, want: views.ErrGamut,
+-			step:   "write the views: color.surface.page in map[context:calm theme:light]: ",
++			step: "write the views: color.surface.page in " +
++				"map[context:calm medium:sheet theme:light]: ",
+ 			change: replace("colors.json", "0.01, 50]", "0.3, 50]"),
+ 		},
+ 		{
+-			name: "no context for the views", file: viewsFile, want: views.ErrInput,
+-			step: "write the views: map[place:calm theme:dark]: " +
+-				"not one of each of [theme context]: ",
+-			change: func(files folder) {
+-				replace("armorer.resolver.json", `"context"`, `"place"`)(files)
+-				replace("armorer.resolver.json", "modifiers/context", "modifiers/place")(files)
+-			},
++			name: "a size among the views", file: viewsFile, want: views.ErrColor,
++			step: "write the views: size.base in map[context:calm medium:sheet theme:dark] holds ",
++			change: replace("colors.json", `{"primitive"`,
++				`{"size": {"base": {"$type": "dimension", "$value": {"value": 1, "unit": "rem"}}},
++				"primitive"`),
+ 		},
+ 		{
+ 			name: "no default medium", file: sheetFile, want: css.ErrViews,
+--- a/armorer/internal/views/views.go
++++ b/armorer/internal/views/views.go
+@@ -13,6 +13,8 @@
+ 	"encoding/json/v2"
+ 	"errors"
+ 	"fmt"
++	"maps"
++	"slices"
+ 	"strings"
+ 
+ 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
+@@ -24,40 +26,48 @@
+ 	ErrColor = errors.New("a value that is no color")
+ 	// ErrGamut says that sRGB does not hold a color, which then has no HEX.
+ 	ErrGamut = errors.New("color outside sRGB")
+-	// ErrInput says that a permutation does not choose one context for each level.
+-	ErrInput = errors.New("input of other modifiers")
++	// ErrTwice says that two permutations have one input, so a reader would find two views.
++	ErrTwice = errors.New("given twice")
+ )
+ 
+ // File says how the views are written. Schema is the address of their JSON Schema, seen from
+-// the file. Description says what makes the file. Levels are the modifiers, one inside the
+-// other: the first one gives the outermost members their names.
++// the file. Description says what makes the file.
+ type File struct {
+ 	Schema      string
+ 	Description string
+-	Levels      []string
+ }
+ 
+-type color struct {
+-	ColorSpace string    `json:"colorSpace"`
+-	Hex        string    `json:"hex"`
+-	Components []float64 `json:"components"`
+-}
++type (
++	view struct {
++		Input  dtcg.Input       `json:"input"`
++		Tokens map[string]color `json:"tokens"`
++	}
++	color struct {
++		ColorSpace string    `json:"colorSpace"`
++		Hex        string    `json:"hex"`
++		Components []float64 `json:"components"`
++	}
++)
+ 
+-// Write gives the file of every permutation, with each token by its path. The order of the
+-// members, the texts and the numbers are those of RFC 8785.
++// Write gives the file of the permutations, in their order: one view for each, with its input and
++// each token by its path. The order of the members, the texts and the numbers are those of
++// RFC 8785.
+ func (file *File) Write(permutations []dtcg.Permutation) ([]byte, error) {
+-	views := make(map[string]any)
++	views := make([]view, 0, len(permutations))
+ 
+ 	for _, permutation := range permutations {
+-		view, err := file.descend(views, permutation.Input)
+-		if err != nil {
+-			return nil, err
++		if slices.ContainsFunc(views, func(shown view) bool {
++			return maps.Equal(shown.Input, permutation.Input)
++		}) {
++			return nil, fmt.Errorf("%v: %w", permutation.Input, ErrTwice)
+ 		}
+ 
+-		err = fill(view, permutation)
++		tokens, err := resolved(permutation)
+ 		if err != nil {
+ 			return nil, err
+ 		}
++
++		views = append(views, view{Input: permutation.Input, Tokens: tokens})
+ 	}
+ 
+ 	content, err := json.Marshal(map[string]any{
+@@ -77,45 +87,28 @@
+ 	return append(value, '\n'), nil
+ }
+ 
+-func (file *File) descend(node map[string]any, input dtcg.Input) (map[string]any, error) {
+-	for _, level := range file.Levels {
+-		context, chosen := input[level]
+-		if !chosen || len(input) != len(file.Levels) {
+-			return nil, fmt.Errorf("%v: not one of each of %v: %w", input, file.Levels, ErrInput)
+-		}
+-
+-		child, found := node[context].(map[string]any)
+-		if !found {
+-			child = make(map[string]any)
+-			node[context] = child
+-		}
+-
+-		node = child
+-	}
+-
+-	return node, nil
+-}
++func resolved(permutation dtcg.Permutation) (map[string]color, error) {
++	tokens := make(map[string]color, len(permutation.Tokens))
+ 
+-func fill(view map[string]any, permutation dtcg.Permutation) error {
+ 	for _, token := range permutation.Tokens {
+ 		name := strings.TrimSuffix(token.Path, ".$root")
+ 
+ 		exact, isColor := token.Value.(dtcg.Color)
+ 		if !isColor {
+-			return fmt.Errorf("%s in %v holds %w", name, permutation.Input, ErrColor)
++			return nil, fmt.Errorf("%s in %v holds %w", name, permutation.Input, ErrColor)
+ 		}
+ 
+ 		shown, held := oklch.ToRGB(exact)
+ 		if !held {
+-			return fmt.Errorf("%s in %v: %w", name, permutation.Input, ErrGamut)
++			return nil, fmt.Errorf("%s in %v: %w", name, permutation.Input, ErrGamut)
+ 		}
+ 
+-		view[name] = color{
++		tokens[name] = color{
+ 			ColorSpace: "oklch",
+ 			Hex:        shown.Hex(),
+ 			Components: []float64{exact.Lightness, exact.Chroma, exact.Hue},
+ 		}
+ 	}
+ 
+-	return nil
++	return tokens, nil
+ }
+--- a/armorer/internal/views/views_test.go
++++ b/armorer/internal/views/views_test.go
+@@ -6,6 +6,7 @@
+ package views
+ 
+ import (
++	"encoding/json/jsontext"
+ 	"errors"
+ 	"slices"
+ 	"strings"
+@@ -17,9 +18,13 @@
+ const written = `{
+   "$schema": "../x.schema.json",
+   "description": "Made by hand.",
+-  "views": {
+-    "day": {
+-      "cave": {
++  "views": [
++    {
++      "input": {
++        "mode": "night",
++        "place": "cave"
++      },
++      "tokens": {
+         "a.ground": {
+           "colorSpace": "oklch",
+           "components": [
+@@ -49,31 +54,41 @@
+         }
+       }
+     },
+-    "night": {
+-      "cave": {
++    {
++      "input": {
++        "mode": "day",
++        "place": "home"
++      },
++      "tokens": {
+         "a.ground": {
+           "colorSpace": "oklch",
+           "components": [
+-            0,
+-            0,
+-            0
++            0.664587963,
++            0.094639557,
++            58.81
+           ],
+-          "hex": "#000000"
++          "hex": "#BF8557"
+         }
++      }
++    },
++    {
++      "input": {
++        "mode": "day",
++        "place": "cave"
+       },
+-      "home": {
++      "tokens": {
+         "a.ground": {
+           "colorSpace": "oklch",
+           "components": [
+-            0.664587963,
+-            0.094639557,
+-            58.81
++            0,
++            0,
++            0
+           ],
+-          "hex": "#BF8557"
++          "hex": "#000000"
+         }
+       }
+     }
+-  }
++  ]
+ }
+ `
+ 
+@@ -92,12 +107,10 @@
+ 	}
+ }
+ 
+-func TestWriteDoesNotDependOnTheOrderOfTheViews(t *testing.T) {
++func TestWriteDoesNotDependOnTheOrderOfTheTokens(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	reversed := choices()
+-	slices.Reverse(reversed)
+-
+ 	for _, permutation := range reversed {
+ 		slices.Reverse(permutation.Tokens)
+ 	}
+@@ -122,32 +135,29 @@
+ 		says   string
+ 	}{
+ 		{
+-			name: "a modifier more", want: ErrInput,
+-			says: "map[mode:day place:cave tone:one]: not one of each of [mode place]: " +
+-				"input of other modifiers",
+-			change: rename(dtcg.Input{"mode": "day", "place": "cave", "tone": "one"}),
+-		},
+-		{
+-			name: "a modifier missing", want: ErrInput,
+-			says:   "map[mode:day]: not one of each of [mode place]: input of other modifiers",
+-			change: rename(dtcg.Input{"mode": "day"}),
++			name: "an input twice", want: ErrTwice,
++			says: "map[mode:night place:cave]: given twice",
++			change: func(permutations []dtcg.Permutation) {
++				permutations[2].Input = dtcg.Input{"mode": "night", "place": "cave"}
++			},
+ 		},
+ 		{
+-			name: "a modifier misnamed", want: ErrInput,
+-			says: "map[mode:day site:cave]: not one of each of [mode place]: " +
+-				"input of other modifiers",
+-			change: rename(dtcg.Input{"mode": "day", "site": "cave"}),
++			name: "a length", want: ErrColor,
++			says: "a.ground in map[mode:day place:home] holds a value that is no color",
++			change: func(permutations []dtcg.Permutation) {
++				permutations[1].Tokens[0].Value = dtcg.Dimension{Value: 18, Unit: dtcg.Pixel}
++			},
+ 		},
+ 		{
+-			name: "a length", want: ErrColor,
+-			says: "a.ink.hover in map[mode:day place:cave] holds a value that is no color",
++			name: "no value", want: ErrColor,
++			says: "a.ink in map[mode:night place:cave] holds a value that is no color",
+ 			change: func(permutations []dtcg.Permutation) {
+-				permutations[0].Tokens[2].Value = dtcg.Dimension{Unit: "px", Value: 1}
++				permutations[0].Tokens[1].Value = nil
+ 			},
+ 		},
+ 		{
+ 			name: "a color just outside sRGB", want: ErrGamut,
+-			says: "a.ink.hover in map[mode:day place:cave]: color outside sRGB",
++			says: "a.ink.hover in map[mode:night place:cave]: color outside sRGB",
+ 			change: func(permutations []dtcg.Permutation) {
+ 				permutations[0].Tokens[2].Value = dtcg.Color{
+ 					Lightness: 0.709587963, Chroma: 0.1769019977, Hue: 298.81,
+@@ -192,7 +202,7 @@
+ func choices() []dtcg.Permutation {
+ 	return []dtcg.Permutation{
+ 		{
+-			Input: dtcg.Input{"mode": "day", "place": "cave"},
++			Input: dtcg.Input{"place": "cave", "mode": "night"},
+ 			Tokens: []dtcg.Token{
+ 				{
+ 					Path:  "a.ground",
+@@ -203,34 +213,27 @@
+ 					Path:        "a.ink.hover",
+ 					Alias:       "b.violet",
+ 					Description: "Left out.",
++					Extensions:  jsontext.Value(`{"left":"out"}`),
+ 					Value: dtcg.Color{
+-						Lightness: 0.709587963,
+-						Chroma:    0.176901996,
+-						Hue:       298.81,
++						Lightness: 0.709587963, Chroma: 0.176901996, Hue: 298.81,
+ 					},
+ 				},
+ 			},
+ 		},
+ 		{
+-			Input: dtcg.Input{"mode": "night", "place": "home"},
++			Input: dtcg.Input{"mode": "day", "place": "home"},
+ 			Tokens: []dtcg.Token{{
+ 				Path:  "a.ground",
+ 				Value: dtcg.Color{Lightness: 0.664587963, Chroma: 0.094639557, Hue: 58.81},
+ 			}},
+ 		},
+ 		{
+-			Input:  dtcg.Input{"mode": "night", "place": "cave"},
++			Input:  dtcg.Input{"mode": "day", "place": "cave"},
+ 			Tokens: []dtcg.Token{{Path: "a.ground", Value: dtcg.Color{}}},
+ 		},
+ 	}
+ }
+ 
+ func file() *File {
+-	return &File{
+-		Schema: "../x.schema.json", Description: "Made by hand.", Levels: []string{"mode", "place"},
+-	}
+-}
+-
+-func rename(input dtcg.Input) edit {
+-	return func(permutations []dtcg.Permutation) { permutations[0].Input = input }
++	return &File{Schema: "../x.schema.json", Description: "Made by hand."}
+ }
+--- a/armorer/README.md
++++ b/armorer/README.md
+@@ -251,18 +251,31 @@
+ ## Colours outside a web page
+ 
+ [`tokens/generated/armorer.views.json`](tokens/generated/armorer.views.json) gives the same
+-roles to a program that reads no CSS. A view is one theme in one context, and holds every
+-role: the ink of a dark Brand page is `views.dark.brand["color.text.primary"]`.
++roles to a program that reads no CSS. Its `views` are a list. Each view is one choice of theme,
++context and medium, the `input`, and holds every role for it in `tokens`. The error on a dark
++page of a product is `color.state.error` in the view whose `input` is
++`{"context": "product", "medium": "wide", "theme": "dark"}`, `#EABFB9`.
+ 
+-| Member | What it holds |
++Find a view by its whole `input`, never by its place in the list. Two views that are equal today
++may differ tomorrow.
++
++| Choice | What to take |
++| --- | --- |
++| `theme` | Take the choice of the reader, then the preference of the system, then light. On a sheet, always light. |
++| `context` | Take evidence, unless the work is a product or carries the brand. |
++| `medium` | Take wide, unless it is a page that is printed or a page of A4, its PDF too: then take sheet. The PDF of a slide or of a cover is wide. |
++
++| Member of a colour | What it holds |
+ | --- | --- |
+ | `components` | The exact colour, in OKLCH: lightness, chroma, and hue in degrees. |
+ | `hex` | The same colour in sRGB, rounded to 8 bits a channel, for a program that does not take OKLCH, such as one in Qt. |
+ 
+-- Take the theme that the reader chose, then the preference of the system, then light. On
+-  paper, always light.
+-- Take the context `evidence`, unless the work is a product or carries the brand.
+-- Look each colour up in its own view, even where two views are equal today.
++- Where the reader forces the colours of the system, take those, and none of the file.
++- Brand is dark in both themes: there a toolkit draws its own controls in their dark form.
++- What [On paper](#on-paper) says of the sign and the words of a state, and of the ground and
++  the proof of a Brand page, holds here too.
++- Some roles are for one size or weight of text alone: their descriptions say it, in
++  [`tokens/theme/`](tokens/theme/) and [`tokens/context/`](tokens/context/).
+ - The shape of the file is in
+   [`tokens/armorer.views.schema.json`](tokens/armorer.views.schema.json). It may still
+   change, with its line in the [changelog](CHANGELOG.md).
+--- a/armorer/tokens/armorer.views.schema.json
++++ b/armorer/tokens/armorer.views.schema.json
+@@ -47,39 +47,6 @@
+         "hex"
+       ],
+       "type": "object"
+-    },
+-    "roles": {
+-      "additionalProperties": {
+-        "$ref": "#/definitions/color"
+-      },
+-      "description": "Every role of the system, by its name.",
+-      "minProperties": 1,
+-      "propertyNames": {
+-        "description": "The name of a role, which says what the color is for.",
+-        "pattern": "^color(\\.[a-z0-9]+)+$"
+-      },
+-      "type": "object"
+-    },
+-    "theme": {
+-      "additionalProperties": false,
+-      "description": "The three contexts of use.",
+-      "properties": {
+-        "brand": {
+-          "$ref": "#/definitions/roles"
+-        },
+-        "evidence": {
+-          "$ref": "#/definitions/roles"
+-        },
+-        "product": {
+-          "$ref": "#/definitions/roles"
+-        }
+-      },
+-      "required": [
+-        "brand",
+-        "evidence",
+-        "product"
+-      ],
+-      "type": "object"
+     }
+   },
+   "description": "The colors of Armorer, resolved: every role in every view.",
+@@ -93,21 +60,67 @@
+       "type": "string"
+     },
+     "views": {
+-      "additionalProperties": false,
+-      "description": "The colors by theme, then by context. The theme is the choice of the reader, then the preference of the system, then light. The context is evidence unless the work says otherwise.",
+-      "properties": {
+-        "dark": {
+-          "$ref": "#/definitions/theme"
++      "description": "One view for each choice of theme, context and medium. Find a view by its whole input, never by its place in the list.",
++      "items": {
++        "additionalProperties": false,
++        "description": "Every role of the system for one choice.",
++        "properties": {
++          "input": {
++            "additionalProperties": false,
++            "description": "The choice, by the names of the Resolver module of the Design Tokens format 2025.10.",
++            "properties": {
++              "context": {
++                "description": "Take evidence, unless the work is a product or carries the brand.",
++                "enum": [
++                  "brand",
++                  "evidence",
++                  "product"
++                ]
++              },
++              "medium": {
++                "description": "Take wide, unless it is a page that is printed or a page of A4, its PDF too: then take sheet. The PDF of a slide or of a cover is wide.",
++                "enum": [
++                  "sheet",
++                  "wide"
++                ]
++              },
++              "theme": {
++                "description": "Take the choice of the reader, then the preference of the system, then light. On a sheet, always light.",
++                "enum": [
++                  "dark",
++                  "light"
++                ]
++              }
++            },
++            "required": [
++              "context",
++              "medium",
++              "theme"
++            ],
++            "type": "object"
++          },
++          "tokens": {
++            "additionalProperties": {
++              "$ref": "#/definitions/color"
++            },
++            "description": "The color of each role, by its name.",
++            "minProperties": 1,
++            "propertyNames": {
++              "description": "The name of a role, which says what the color is for.",
++              "pattern": "^color(\\.[a-z0-9]+)+$"
++            },
++            "type": "object"
++          }
+         },
+-        "light": {
+-          "$ref": "#/definitions/theme"
+-        }
++        "required": [
++          "input",
++          "tokens"
++        ],
++        "type": "object"
+       },
+-      "required": [
+-        "dark",
+-        "light"
+-      ],
+-      "type": "object"
++      "minItems": 1,
++      "type": "array",
++      "uniqueItems": true
+     }
+   },
+   "required": [
+--- a/armorer/tokens/views_test.go
++++ b/armorer/tokens/views_test.go
+@@ -6,13 +6,16 @@
+ package tokens
+ 
+ import (
++	"encoding/json/v2"
+ 	"maps"
++	"os"
+ 	"path"
+ 	"regexp"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/andreaaazo/monad/armorer/internal/dtcg"
+ 	"github.com/andreaaazo/monad/armorer/internal/oklch"
+ )
+ 
+@@ -24,26 +27,39 @@
+ 		Hex        string     `json:"hex"`
+ 		Components [3]float64 `json:"components"`
+ 	}
+-	resolvedViews map[string]map[string]map[string]resolvedColor
++	resolvedView struct {
++		Input  map[string]string        `json:"input"`
++		Tokens map[string]resolvedColor `json:"tokens"`
++	}
+ )
+ 
++func TestViewsAreEveryChoiceOfTheDocument(t *testing.T) {
++	t.Parallel()
++
++	permutations, err := load(t).Permutations()
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	file := resolvedViews(t)
++	if !slices.EqualFunc(file, permutations, func(got resolvedView, want dtcg.Permutation) bool {
++		return maps.Equal(got.Input, map[string]string(want.Input))
++	}) {
++		t.Errorf("the file has %d views, not the %d choices of the document in their order",
++			len(file), len(permutations))
++	}
++}
++
+ func TestViewsHoldTheSignedColorsOfTheRolesAlone(t *testing.T) {
+ 	t.Parallel()
+ 
+-	file := new(struct {
+-		Views resolvedViews `json:"views"`
+-	})
+-	decodeFile(t, viewsName, file)
++	file := resolvedViews(t)
+ 
+ 	for _, shown := range views() {
+-		if shown.medium != "wide" {
+-			continue
+-		}
+-
+-		t.Run(shown.theme+" "+shown.context, func(t *testing.T) {
++		t.Run(shown.theme+" "+shown.context+" "+shown.medium, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			got, want := file.Views[shown.theme][shown.context], shown.resolved()
++			got, want := tokensOf(t, file, map[string]string(shown.input())), shown.resolved()
+ 
+ 			names := maps.Clone(want)
+ 			maps.Copy(names, got)
+@@ -100,13 +116,13 @@
+ 			color["components"] = []any{0, 0, 0}
+ 		}},
+ 		{name: "the most of each number", edit: func(_, _, color members) {
+-			color["components"] = []any{1, 0.5, 359.9999}
++			color["components"] = []any{1, 5, 359.9999}
+ 		}},
+ 		{name: "each kind of digit", edit: func(_, _, color members) {
+ 			color["hex"] = "#09AF5C"
+ 		}},
+ 		{name: "a new role", edit: func(_, roles, color members) {
+-			roles["color.data.series.10.hover"] = color
++			roles["color.data.series.10.hover.focused"] = color
+ 		}},
+ 		{name: "one role", edit: func(_, roles, color members) {
+ 			clear(roles)
+@@ -125,11 +141,16 @@
+ 	name := func(name string) edit {
+ 		return func(_, roles, color members) { roles[name] = color }
+ 	}
+-	inLight := func(change func(light members)) edit {
++	views := func(change func(list []any) []any) edit {
+ 		return func(file, _, _ members) {
+-			change(memberOf(memberOf(file, "views"), "light"))
++			if list, isList := file["views"].([]any); isList {
++				file["views"] = change(list)
++			}
+ 		}
+ 	}
++	input := func(change func(input members)) edit {
++		return func(file, _, _ members) { change(memberOf(firstOf(file), "input")) }
++	}
+ 
+ 	resolvedFile().refuses(t, []schemaCase{
+ 		{name: "no schema", edit: func(file, _, _ members) { delete(file, "$schema") }},
+@@ -143,28 +164,34 @@
+ 		{name: "no views", edit: func(file, _, _ members) { delete(file, "views") }},
+ 		{name: "views as text", edit: func(file, _, _ members) { file["views"] = "" }},
+ 		{name: "a member more", edit: func(file, _, _ members) { file["version"] = "1" }},
+-		{name: "no light theme", edit: func(file, _, _ members) {
+-			delete(memberOf(file, "views"), "light")
++		{name: "views by their name", edit: func(file, _, _ members) {
++			file["views"] = members{"dark": firstOf(file)}
+ 		}},
+-		{name: "no dark theme", edit: func(file, _, _ members) {
+-			delete(memberOf(file, "views"), "dark")
+-		}},
+-		{name: "a theme more", edit: func(file, _, _ members) {
+-			shown := memberOf(file, "views")
+-			shown["dim"] = shown["dark"]
+-		}},
+-		{name: "a theme as text", edit: func(file, _, _ members) {
+-			memberOf(file, "views")["dark"] = ""
+-		}},
+-		{name: "no brand", edit: inLight(func(light members) { delete(light, "brand") })},
+-		{name: "no evidence", edit: inLight(func(light members) { delete(light, "evidence") })},
+-		{name: "no product", edit: inLight(func(light members) { delete(light, "product") })},
+-		{name: "a context more", edit: inLight(func(light members) {
+-			light["print"] = light["brand"]
++		{name: "no view", edit: views(func(list []any) []any { return list[:0] })},
++		{name: "a view twice", edit: views(func(list []any) []any {
++			return append(list, list[0])
+ 		})},
+-		{name: "a context as text", edit: inLight(func(light members) {
+-			light["product"] = ""
++		{name: "a view as text", edit: views(func(list []any) []any {
++			list[0] = ""
++
++			return list
+ 		})},
++		{name: "a member more of a view", edit: func(file, _, _ members) {
++			firstOf(file)["name"] = "brand"
++		}},
++		{name: "no input", edit: func(file, _, _ members) { delete(firstOf(file), "input") }},
++		{name: "an input as text", edit: func(file, _, _ members) {
++			firstOf(file)["input"] = "dark"
++		}},
++		{name: "no theme", edit: input(func(input members) { delete(input, "theme") })},
++		{name: "no context", edit: input(func(input members) { delete(input, "context") })},
++		{name: "no medium", edit: input(func(input members) { delete(input, "medium") })},
++		{name: "a theme more", edit: input(func(input members) { input["theme"] = "dim" })},
++		{name: "a context more", edit: input(func(input members) { input["context"] = "print" })},
++		{name: "a medium more", edit: input(func(input members) { input["medium"] = "slide" })},
++		{name: "a choice more", edit: input(func(input members) { input["motion"] = "full" })},
++		{name: "no tokens", edit: func(file, _, _ members) { delete(firstOf(file), "tokens") }},
++		{name: "tokens as text", edit: func(file, _, _ members) { firstOf(file)["tokens"] = "" }},
+ 		{name: "no role", edit: func(_, roles, _ members) { clear(roles) }},
+ 		{name: "a primitive", edit: name("primitive.neutral.20")},
+ 		{name: "a role inside a primitive", edit: name("primitive.color.text")},
+@@ -209,8 +236,9 @@
+ 		"", "/$schema", "/definitions/color", "/definitions/color/colorSpace",
+ 		"/definitions/color/components", "/definitions/color/components/0",
+ 		"/definitions/color/components/1", "/definitions/color/components/2",
+-		"/definitions/color/hex", "/definitions/roles", "/definitions/roles/propertyNames",
+-		"/definitions/theme", "/description", "/views",
++		"/definitions/color/hex", "/description", "/views", "/views/*", "/views/*/input",
++		"/views/*/input/context", "/views/*/input/medium", "/views/*/input/theme",
++		"/views/*/tokens", "/views/*/tokens/propertyNames",
+ 	})
+ }
+ 
+@@ -225,88 +253,154 @@
+ 	}
+ }
+ 
+-func TestViewsSchemaSaysWhatEachComponentIs(t *testing.T) {
++func TestViewsSchemaSaysWhatAColorHolds(t *testing.T) {
+ 	t.Parallel()
+ 
+-	color := resolvedFile().readSchema(t).Definitions["color"]
+-	for index, want := range []string{"The lightness", "The chroma", "The hue"} {
+-		if got := color.Properties["components"].ItemsArray[index].Description; !strings.HasPrefix(
+-			got,
+-			want,
+-		) {
++	color := resolvedFile().readSchema(t).Definitions["color"].Properties
++	for index, want := range []string{
++		"The lightness, from black to white.", "The chroma, 0 for a grey.", "The hue, in degrees.",
++	} {
++		if got := color["components"].ItemsArray[index].Description; got != want {
+ 			t.Errorf("component %d is %q, want %q", index, got, want)
+ 		}
+ 	}
++
++	const want = "The same color in sRGB, red, green and blue, each rounded to 8 bits: " +
++		"for a reader that does not take OKLCH."
++
++	if got := color["hex"].Description; got != want {
++		t.Errorf("the HEX is %q, want %q", got, want)
++	}
+ }
+ 
+-func TestReadersOfTheViewsAreToldTheDefaults(t *testing.T) {
++func TestReadersOfTheViewsAreToldEachChoice(t *testing.T) {
+ 	t.Parallel()
+ 
+-	schema, readme := resolvedFile().readSchema(t).Properties["views"].Description, readReadme(t)
++	input := resolvedFile().readSchema(t).Properties["views"].Items.Properties["input"].Properties
++	readme := readmeOfTheViews(t)
+ 
+ 	for _, modifier := range load(t).Modifiers() {
+-		if modifier.Name == "medium" {
+-			continue
++		usual := modifier.Default
++		want := map[string]string{
++			"context: brand evidence product": "Take " + usual +
++				", unless the work is a product or carries the brand.",
++			"medium: sheet wide": "Take " + usual +
++				", unless it is a page that is printed or a page of A4, its PDF too: " +
++				"then take sheet. The PDF of a slide or of a cover is " + usual + ".",
++			"theme: dark light": "Take the choice of the reader, then the preference of the " +
++				"system, then " + usual + ". On a sheet, always light.",
++		}[modifier.Name+": "+strings.Join(modifier.Contexts, " ")]
++
++		if got := input[modifier.Name].Description; want == "" || got != want {
++			t.Errorf("the schema says %q for %s, want %q", got, modifier.Name, want)
+ 		}
+ 
+-		want := map[string][2]string{
+-			"context": {
+-				"The context is " + modifier.Default + " unless",
+-				"Take the context `" + modifier.Default + "`, unless",
+-			},
+-			"theme": {
+-				"then the preference of the system, then " + modifier.Default + ".",
+-				"then the preference of the system, then " + modifier.Default + ".",
+-			},
+-		}[modifier.Name]
++		if row := "| `" + modifier.Name + "` | " + want + " |"; !strings.Contains(readme, row) {
++			t.Errorf("README.md does not say %q", row)
++		}
++	}
++}
++
++func TestViewsSchemaTakesTheChoicesOfTheDocumentAlone(t *testing.T) {
++	t.Parallel()
+ 
+-		if want[0] == "" || !strings.Contains(schema, want[0]) {
+-			t.Errorf("the schema does not say %q for %s", want[0], modifier.Name)
++	input := resolvedFile().readSchema(t).Properties["views"].Items.Properties["input"].Properties
++
++	got, want := make(map[string][]any), make(map[string][]any)
++	for name, choice := range input {
++		got[name] = choice.Enum
++	}
++
++	for _, modifier := range load(t).Modifiers() {
++		for _, context := range modifier.Contexts {
++			want[modifier.Name] = append(want[modifier.Name], context)
+ 		}
++	}
++
++	if !maps.EqualFunc(got, want, slices.Equal[[]any]) {
++		t.Errorf("the schema takes %v, the document gives %v", got, want)
++	}
++}
++
++func TestReadmeTellsAProgramWhatTheFileCannot(t *testing.T) {
++	t.Parallel()
+ 
+-		if want[1] == "" || !strings.Contains(readme, want[1]) {
+-			t.Errorf("README.md does not say %q for %s", want[1], modifier.Name)
++	readme := readmeOfTheViews(t)
++	for _, want := range []string{
++		"Find a view by its whole `input`, never by its place in the list.",
++		"of the system, take those, and none of the file.",
++		"Brand is dark in both themes: there a toolkit draws its own controls in their dark form.",
++		"in OKLCH: lightness, chroma, and hue in degrees. |",
++		"in sRGB, rounded to 8 bits a channel, for a program that does not take OKLCH",
++		"| `components` |", "| `hex` |",
++	} {
++		if !strings.Contains(readme, want) {
++			t.Errorf("README.md does not say %q", want)
+ 		}
+ 	}
+ }
+ 
+-func TestReadmeLooksUpColorsThatTheViewsHold(t *testing.T) {
++func TestReadmeLooksUpAColorThatTheViewsHold(t *testing.T) {
+ 	t.Parallel()
+ 
+-	file := new(struct {
+-		Views resolvedViews `json:"views"`
+-	})
+-	decodeFile(t, viewsName, file)
++	lookup := regexp.MustCompile("`([^`]+)` in the view whose `input` is `([^`]+)`, `(#\\w+)`")
++
++	found := lookup.FindAllStringSubmatch(readmeOfTheViews(t), -1)
++	if len(found) != 1 {
++		t.Fatalf("README.md looks up %d colors, want 1", len(found))
++	}
++
++	input := make(map[string]string)
+ 
+-	lookup := regexp.MustCompile(`views\.(\w+)\.(\w+)\["([^"]+)"\]`)
++	err := json.Unmarshal([]byte(found[0][2]), &input)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	if got := tokensOf(t, resolvedViews(t), input)[found[0][1]].Hex; got != found[0][3] {
++		t.Errorf("README.md gives %s for %s, the views %q", found[0][3], found[0][1], got)
++	}
++}
++
++func TestReadmeOfTheViewsLinksToWhatIsThere(t *testing.T) {
++	t.Parallel()
+ 
+-	found := lookup.FindAllStringSubmatch(readReadme(t), -1)
++	found := regexp.MustCompile(`\]\(([^)#]+)\)`).FindAllStringSubmatch(readmeOfTheViews(t), -1)
+ 	if len(found) == 0 {
+-		t.Fatal("README.md looks up no color")
++		t.Fatal("README.md links to nothing")
+ 	}
+ 
+-	for _, part := range found {
+-		if _, held := file.Views[part[1]][part[2]][part[3]]; !held {
+-			t.Errorf("README.md looks up %s, which the views do not hold", part[0])
++	for _, link := range found {
++		_, err := os.Stat(path.Join("..", link[1]))
++		if err != nil {
++			t.Error(err)
+ 		}
+ 	}
+ }
+ 
+ func (shown view) resolved() map[string]resolvedColor {
+-	signed, hex := signedColors(), signedHex()
+-	colors := make(map[string]resolvedColor)
++	signed, colors, hex := shown.signed(), signedColors(), signedHex()
++	resolved := make(map[string]resolvedColor)
+ 
+-	for role, token := range shown.signed() {
+-		if exact := signed[token.Alias]; isRole(role) {
+-			colors[roleName(role)] = resolvedColor{
+-				ColorSpace: "oklch",
+-				Hex:        hex[token.Alias],
+-				Components: [3]float64{exact.Lightness, exact.Chroma, exact.Hue},
+-			}
++	for role, token := range signed {
++		if !isRole(role) {
++			continue
++		}
++
++		origin := token.Alias
++		if isRole(origin) {
++			origin = signed[origin].Alias
++		}
++
++		exact := colors[origin]
++		resolved[roleName(role)] = resolvedColor{
++			ColorSpace: "oklch",
++			Hex:        hex[origin],
++			Components: [3]float64{exact.Lightness, exact.Chroma, exact.Hue},
+ 		}
+ 	}
+ 
+-	return colors
++	return resolved
+ }
+ 
+ func memberOf(object members, name string) members {
+@@ -323,14 +417,9 @@
+ 		file:   viewsName,
+ 		schema: "armorer.views.schema.json",
+ 		parts: func(file members) (roles, color any) {
+-			shown := memberOf(memberOf(memberOf(file, "views"), "dark"), "product")
+-			names := slices.Sorted(maps.Keys(shown))
+-
+-			if len(names) == 0 {
+-				return nil, nil
+-			}
++			shown := memberOf(firstOf(file), "tokens")
+ 
+-			return shown, shown[names[len(names)/2]]
++			return shown, shown["color.state.error"]
+ 		},
+ 	}
+ }
+@@ -380,3 +469,49 @@
+ 
+ 	return signed
+ }
++
++func readmeOfTheViews(t *testing.T) string {
++	t.Helper()
++
++	found := regexp.MustCompile(`(?s)\n## Colou?rs outside a web page\n(.*?)\n## `).
++		FindStringSubmatch(readReadme(t))
++	if found == nil {
++		t.Fatal("README.md has no section for the views")
++	}
++
++	return strings.Join(strings.Fields(found[1]), " ")
++}
++
++func resolvedViews(t *testing.T) []resolvedView {
++	t.Helper()
++
++	file := new(struct {
++		Views []resolvedView `json:"views"`
++	})
++	decodeFile(t, viewsName, file)
++
++	return file.Views
++}
++
++func tokensOf(t *testing.T, file []resolvedView, input map[string]string) map[string]resolvedColor {
++	t.Helper()
++
++	held := slices.DeleteFunc(slices.Clone(file), func(shown resolvedView) bool {
++		return !maps.Equal(shown.Input, input)
++	})
++	if len(held) != 1 {
++		t.Fatalf("%d views have the input %v, want 1", len(held), input)
++	}
++
++	return held[0].Tokens
++}
++
++func firstOf(file members) members {
++	if list, isList := file["views"].([]any); isList && len(list) > 0 {
++		if shown, isObject := list[0].(members); isObject {
++			return shown
++		}
++	}
++
++	return nil
++}

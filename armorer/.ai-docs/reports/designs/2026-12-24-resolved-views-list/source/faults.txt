@@ -1,0 +1,97 @@
+writer: no refusal of an input twice  |  TestWriteRefusesWhatTheFileCannotSay
+writer: refuses two inputs with one mode  |  TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite, TestWriteDoesNotDependOnTheOrderOfTheTokens, TestWriteGivesTheWholeFile, TestWriteRefusesTextThatIsNotUTF8
+writer: a length is skipped  |  TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesWhatTheFileCannotSay
+writer: a color out of sRGB is skipped  |  TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesWhatTheFileCannotSay
+writer: $root kept  |  TestViewsHoldTheSignedColorsOfTheRolesAlone, TestViewsSchemaTakesItsEdges, TestViewsSchemaTakesTheFile, TestWriteDoesNotDependOnTheOrderOfTheTokens, TestWriteGivesTheWholeFile, TestWriteRefusesWhatTheFileCannotSay
+writer: srgb as space  |  TestViewsHoldTheSignedColorsOfTheRolesAlone, TestViewsSchemaRefusesEachFault, TestViewsSchemaTakesItsEdges, TestViewsSchemaTakesTheFile, TestWriteDoesNotDependOnTheOrderOfTheTokens, TestWriteGivesTheWholeFile
+writer: hue and chroma swapped  |  TestViewsHoldTheSignedColorsOfTheRolesAlone, TestWriteDoesNotDependOnTheOrderOfTheTokens, TestWriteGivesTheWholeFile
+writer: input named choice  |  TestReadmeLooksUpAColorThatTheViewsHold, TestViewsAreEveryChoiceOfTheDocument, TestViewsHoldTheSignedColorsOfTheRolesAlone, TestViewsSchemaRefusesEachFault, TestViewsSchemaTakesItsEdges, TestViewsSchemaTakesTheFile, TestWriteDoesNotDependOnTheOrderOfTheTokens, TestWriteGivesTheWholeFile
+writer: tokens named colors  |  TestReadmeLooksUpAColorThatTheViewsHold, TestViewsHoldTheSignedColorsOfTheRolesAlone, TestViewsSchemaRefusesEachFault, TestViewsSchemaTakesItsEdges, TestViewsSchemaTakesTheFile, TestWriteDoesNotDependOnTheOrderOfTheTokens, TestWriteGivesTheWholeFile
+writer: one tab of indent  |  TestWriteDoesNotDependOnTheOrderOfTheTokens, TestWriteGivesTheWholeFile
+writer: no end of line  |  TestWriteDoesNotDependOnTheOrderOfTheTokens, TestWriteGivesTheWholeFile
+writer: no order  |  TestGeneratedFilesAreInLine, TestWriteDoesNotDependOnTheOrderOfTheTokens, TestWriteGivesTheWholeFile
+writer: last view lost  |  TestViewsAreEveryChoiceOfTheDocument, TestViewsHoldTheSignedColorsOfTheRolesAlone, TestWriteDoesNotDependOnTheOrderOfTheTokens, TestWriteGivesTheWholeFile
+command: medium dropped from the input  |  TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+command: only the screen  |  TestRunRefusesFaultsAndWritesNothing, TestViewsAreEveryChoiceOfTheDocument, TestViewsHoldTheSignedColorsOfTheRolesAlone
+command: views in reverse  |  TestRunRefusesFaultsAndWritesNothing, TestViewsAreEveryChoiceOfTheDocument
+command: the first view twice under another name  |  TestViewsAreEveryChoiceOfTheDocument, TestViewsSchemaTakesItsEdges, TestViewsSchemaTakesTheFile
+command: another schema  |  TestViewsNameTheirSchema, TestViewsSchemaTakesItsEdges, TestViewsSchemaTakesTheFile
+command: another description  |  TestViewsSayThatTheyAreGenerated
+writer: message of a length without its view  |  TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesWhatTheFileCannotSay
+writer: message of the gamut without its view  |  TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesWhatTheFileCannotSay
+writer: message of twice without its view  |  TestWriteRefusesWhatTheFileCannotSay
+writer: a wrong value named gamut  |  TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesWhatTheFileCannotSay
+writer: words of ErrTwice  |  TestWriteRefusesWhatTheFileCannotSay
+writer: words of ErrColor  |  TestWriteRefusesWhatTheFileCannotSay
+schema: file without additionalProperties  |  TestViewsSchemaRefusesEachFault
+schema: file without required  |  TestViewsSchemaRefusesEachFault
+schema: file without type  |  TestViewsSchemaRefusesEachFault
+schema: views without minItems  |  TestViewsSchemaRefusesEachFault
+schema: views without uniqueItems  |  TestViewsSchemaRefusesEachFault
+schema: views without type  |  TestViewsSchemaRefusesEachFault
+schema: view without additionalProperties  |  TestViewsSchemaRefusesEachFault
+schema: view without required  |  TestViewsSchemaRefusesEachFault
+schema: view without type  |  TestViewsSchemaRefusesEachFault
+schema: input without additionalProperties  |  TestViewsSchemaRefusesEachFault
+schema: input without required  |  TestViewsSchemaRefusesEachFault
+schema: input without type  |  TestViewsSchemaRefusesEachFault
+schema: tokens without minProperties  |  TestViewsSchemaRefusesEachFault
+schema: tokens without propertyNames  |  TestViewsSchemaDescribesEveryMember, TestViewsSchemaRefusesEachFault
+schema: tokens without additionalProperties  |  TestViewsSchemaRefusesEachFault
+schema: tokens without type  |  TestViewsSchemaRefusesEachFault
+schema: color without additionalProperties  |  TestViewsSchemaRefusesEachFault
+schema: color without required  |  TestViewsSchemaRefusesEachFault
+schema: color without type  |  TestViewsSchemaRefusesEachFault
+schema: a number of views  |  TestViewsSchemaTakesItsEdges, TestViewsSchemaTakesTheFile
+schema: theme takes any text  |  TestViewsSchemaRefusesEachFault, TestViewsSchemaTakesTheChoicesOfTheDocumentAlone
+schema: theme takes narrow too  |  TestViewsSchemaTakesTheChoicesOfTheDocumentAlone
+schema: theme not required  |  TestViewsSchemaRefusesEachFault
+schema: context takes any text  |  TestViewsSchemaRefusesEachFault, TestViewsSchemaTakesTheChoicesOfTheDocumentAlone
+schema: context takes narrow too  |  TestViewsSchemaTakesTheChoicesOfTheDocumentAlone
+schema: context not required  |  TestViewsSchemaRefusesEachFault
+schema: medium takes any text  |  TestViewsSchemaRefusesEachFault, TestViewsSchemaTakesTheChoicesOfTheDocumentAlone
+schema: medium takes narrow too  |  TestViewsSchemaTakesTheChoicesOfTheDocumentAlone
+schema: medium not required  |  TestViewsSchemaRefusesEachFault
+schema: input not required  |  TestViewsSchemaRefusesEachFault
+schema: tokens not required  |  TestViewsSchemaRefusesEachFault
+schema: a chroma of 0.5 at most  |  TestViewsSchemaTakesItsEdges
+schema: names of four parts  |  TestViewsSchemaTakesItsEdges
+schema: radians  |  TestViewsSchemaSaysWhatAColorHolds
+schema: from white to black  |  TestViewsSchemaSaysWhatAColorHolds
+schema: words of theme: 'always light' to 'always dark'  |  TestReadersOfTheViewsAreToldEachChoice
+schema: words of theme: ' On a sheet, always light.' to ''  |  TestReadersOfTheViewsAreToldEachChoice
+schema: words of theme: 'reader, then the preference of the system' to  |  TestReadersOfTheViewsAreToldEachChoice
+schema: words of theme: 'then light' to 'then dark'  |  TestReadersOfTheViewsAreToldEachChoice
+schema: words of context: 'evidence' to 'product'  |  TestReadersOfTheViewsAreToldEachChoice
+schema: words of context: ' or carries the brand' to ''  |  TestReadersOfTheViewsAreToldEachChoice
+schema: words of context: 'is a product or ' to ''  |  TestReadersOfTheViewsAreToldEachChoice
+schema: words of medium: 'take sheet' to 'take wide'  |  TestReadersOfTheViewsAreToldEachChoice
+schema: words of medium: 'cover is wide' to 'cover is sheet'  |  TestReadersOfTheViewsAreToldEachChoice
+schema: words of medium: ', its PDF too' to ''  |  TestReadersOfTheViewsAreToldEachChoice
+schema: words of medium: 'a page that is printed or ' to ''  |  TestReadersOfTheViewsAreToldEachChoice
+schema: words of medium: ' or of a cover' to ''  |  TestReadersOfTheViewsAreToldEachChoice
+README: 'always light' to 'always dark'  |  TestReadersOfTheViewsAreToldEachChoice
+README: ' On a sheet, always light.' to ''  |  TestReadersOfTheViewsAreToldEachChoice
+README: 'then light' to 'then dark'  |  TestReadersOfTheViewsAreToldEachChoice
+README: 'Take evidence' to 'Take product'  |  TestReadersOfTheViewsAreToldEachChoice
+README: 'take sheet' to 'take wide'  |  TestReadersOfTheViewsAreToldEachChoice
+README: ', its PDF too' to ''  |  TestReadersOfTheViewsAreToldEachChoice
+README: ' or of a cover' to ''  |  TestReadersOfTheViewsAreToldEachChoice
+README: 'a page that is printed or ' to ''  |  TestReadersOfTheViewsAreToldEachChoice
+README: 'cover is wide' to 'cover is sheet'  |  TestReadersOfTheViewsAreToldEachChoice
+README: 'whole `input`, never' to '`input`, or'  |  TestReadmeTellsAProgramWhatTheFileCannot
+README: 'take those, and none of the file' to 'take the file'  |  TestReadmeTellsAProgramWhatTheFileCannot
+README: 'in their dark form' to 'in their light form'  |  TestReadmeTellsAProgramWhatTheFileCannot
+README: '| `components` |' to '| `values` |'  |  TestReadmeTellsAProgramWhatTheFileCannot
+README: '| `hex` |' to '| `HEX` |'  |  TestReadmeTellsAProgramWhatTheFileCannot
+README: 'in OKLCH: lightness, chroma' to 'in OKLCH: chroma, lightness'  |  TestReadmeTellsAProgramWhatTheFileCannot
+README: '"context": "product", "medium": "wide"' to '"context": "produ  |  TestReadmeLooksUpAColorThatTheViewsHold
+README: '`color.state.error` in the view' to '`color.state.errors` in  |  TestReadmeLooksUpAColorThatTheViewsHold
+README: '`#EABFB9`' to '`#EABFB8`'  |  TestReadmeLooksUpAColorThatTheViewsHold
+README: '](tokens/context/)' to '](tokens/contexts/)'  |  TestReadmeOfTheViewsLinksToWhatIsThere
+README: '](tokens/armorer.views.schema.json)' to '](tokens/views.schem  |  TestReadmeOfTheViewsLinksToWhatIsThere
+README: '](CHANGELOG.md)' to '](CHANGES.md)'  |  TestReadmeOfTheViewsLinksToWhatIsThere
+README: '](#on-paper)' to '](#in-print)'  |  SURVIVED
+README: 'may differ tomorrow' to 'are one'  |  SURVIVED
+README: 'It may still\n  change' to 'It will not\n  change'  |  SURVIVED
+96 faults 3 survived

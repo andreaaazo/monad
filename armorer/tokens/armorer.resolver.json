@@ -38,7 +38,7 @@
         "wide": []
       },
       "default": "wide",
-      "description": "What the view is read on: wide, a window; sheet, a page of A4 or a web page that is printed, where every state takes the ink of the text; slide or cover, a canvas of one size, in the colours of a window. Outside Brand, a sheet for paper takes the light theme."
+      "description": "What the view is read on: wide, a window; sheet, a page of A4 or a web page that is printed, where every state takes the ink of the text; slide or cover, a canvas of one size, in the colours of a window. On a sheet, always light: Brand has one look in both themes."
     },
     "theme": {
       "contexts": {
@@ -54,7 +54,7 @@
         ]
       },
       "default": "light",
-      "description": "The appearance: the choice of the reader, then the preference of the system, then light, a technical fallback only."
+      "description": "The appearance: the choice of the reader, then the preference of the system, then light, a technical fallback only. On a sheet, always light."
     }
   },
   "name": "Armorer",

@@ -124,8 +124,9 @@ are in the report's `source/B/`; its foundations correct them:
 - The seven measures shipped first and alone (the user decided). `type.claim.unclear` enters
   with the tokens of the type, and the rest waits for those of the type, the space and the
   data.
-- The style sheet leaves out a slide, a cover and the measures of a sheet, by name
-  (`.ai-docs/code/cmd.md`): the increment that draws the pieces gives them their form.
+- The style sheet leaves out a slide, a cover and the measures of a sheet, by name, and the
+  resolved views leave out the measures of all three (`.ai-docs/code/cmd.md`): the increment that
+  draws the pieces gives them their form.
 - Code that asks a view for a token it lacks is refused by name from the increment that
   draws the pieces, the first that asks (the user decided).
 

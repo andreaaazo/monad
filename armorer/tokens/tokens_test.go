@@ -120,6 +120,32 @@ func TestBrandColorsServeOnlyTheRolesTheirCardsName(t *testing.T) {
 	}
 }
 
+func TestTheViewsOfTheTestsAreEveryChoice(t *testing.T) {
+	t.Parallel()
+
+	permutations, err := load(t).Permutations()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := make(map[view]bool)
+	for _, permutation := range permutations {
+		want[view{
+			theme: permutation.Input["theme"], context: permutation.Input["context"],
+			medium: permutation.Input["medium"],
+		}] = true
+	}
+
+	got := make(map[view]bool)
+	for _, shown := range views() {
+		got[shown] = true
+	}
+
+	if !maps.Equal(got, want) {
+		t.Errorf("the tests read %v, the document gives %v", got, want)
+	}
+}
+
 func TestModifiersAreTheSignedOnes(t *testing.T) {
 	t.Parallel()
 

@@ -12,6 +12,7 @@ import (
 	"os"
 	"reflect"
 	"slices"
+	"strconv"
 	"testing"
 
 	"github.com/google/jsonschema-go/jsonschema"
@@ -171,13 +172,32 @@ func (held decision) validate(t *testing.T, value any) error {
 func membersOf(path string, schema *jsonschema.Schema) map[string]*jsonschema.Schema {
 	inner := make(map[string]*jsonschema.Schema)
 
-	for name, property := range schema.Properties {
-		inner[path+"/"+name] = property
+	maps.Copy(inner, namedUnder(path, schema.Properties))
+	maps.Copy(inner, namedUnder(path+"/definitions", schema.Definitions))
+
+	for index, item := range schema.ItemsArray {
+		inner[path+"/"+strconv.Itoa(index)] = item
 	}
 
 	if schema.Items != nil {
 		inner[path+"/*"] = schema.Items
 	}
 
+	if schema.PropertyNames != nil {
+		inner[path+"/propertyNames"] = schema.PropertyNames
+	}
+
 	return inner
+}
+
+func namedUnder(path string, schemas map[string]*jsonschema.Schema) map[string]*jsonschema.Schema {
+	named := make(map[string]*jsonschema.Schema)
+
+	for name, schema := range schemas {
+		if schema.Ref == "" {
+			named[path+"/"+name] = schema
+		}
+	}
+
+	return named
 }
