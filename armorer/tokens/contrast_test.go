@@ -1,0 +1,464 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:funlen,goconst,godoclint,maintidx // Tables of signed values are the specification.
+package tokens
+
+import (
+	"maps"
+	"math"
+	"slices"
+	"testing"
+
+	"github.com/andreaaazo/monad/armorer/internal/contrast"
+	"github.com/andreaaazo/monad/armorer/internal/dtcg"
+)
+
+const (
+	body       = contrast.Body
+	shape      = contrast.Nontext
+	spot       = contrast.Spot
+	text       = contrast.Text
+	unmeasured = 0
+)
+
+type signedPair struct {
+	token, ground      string
+	use                contrast.Use
+	size, weight       int
+	least              float64
+	light, dark, brand float64
+}
+
+func TestPairsAreTheSignedOnes(t *testing.T) {
+	t.Parallel()
+
+	for _, shown := range views() {
+		t.Run(shown.theme+" "+shown.context, func(t *testing.T) {
+			t.Parallel()
+
+			got := measure(t, shown.input(), resolve(t, shown.input()))
+			want := shown.signedPairs()
+
+			for index := range got {
+				got[index].Lc = math.Round(got[index].Lc*10) / 10
+			}
+
+			added, lost := onlyIn(got, want), onlyIn(want, got)
+			if len(added)+len(lost) > 0 {
+				t.Errorf("measured, not signed: %+v; signed, not measured: %+v", added, lost)
+			}
+		})
+	}
+}
+
+func TestPairsHold(t *testing.T) {
+	t.Parallel()
+
+	for _, shown := range views() {
+		if refused := refusedPairs(t, shown.input(), resolve(t, shown.input())); len(refused) > 0 {
+			t.Errorf("in %+v these do not hold: %+v", shown, refused)
+		}
+	}
+}
+
+func TestEveryRoleHasPair(t *testing.T) {
+	t.Parallel()
+
+	paired := make(map[string]bool)
+
+	for _, shown := range views() {
+		for _, pair := range measure(t, shown.input(), resolve(t, shown.input())) {
+			paired[pair.Token], paired[pair.Ground] = true, true
+		}
+	}
+
+	for _, token := range resolve(t, nil) {
+		if isRole(token) && !paired[token.Path] {
+			t.Errorf("%s has no pair", token.Path)
+		}
+	}
+}
+
+func TestPairsRefuseTheSeededFaults(t *testing.T) {
+	t.Parallel()
+
+	signed := signedColors()
+
+	for _, seed := range []struct {
+		name  string
+		token string
+		want  []string
+		color dtcg.Color
+	}{
+		{
+			name:  "the ring as light as the node",
+			token: "color.mark.ring",
+			color: signed["primitive.brand.primary"],
+			want:  []string{"color.mark.node on color.mark.ring"},
+		},
+		{
+			name:  "the edge of a control one step past its last",
+			token: "color.border.control.$root",
+			color: signed["primitive.neutral.66"],
+			want:  []string{"color.border.control.$root on color.surface.pressed"},
+		},
+		{
+			name:  "the edge of a control at its last step",
+			token: "color.border.control.$root",
+			color: dtcg.Color{Lightness: 0.65, Chroma: 0.0129, Hue: 299.02},
+			want:  nil,
+		},
+	} {
+		t.Run(seed.name, func(t *testing.T) {
+			t.Parallel()
+
+			input := dtcg.Input{"theme": "light", "context": "evidence"}
+			tokens := resolve(t, input)
+
+			at := slices.IndexFunc(tokens, func(token dtcg.Token) bool {
+				return token.Path == seed.token
+			})
+			tokens[at].Color = seed.color
+
+			refused := refusedPairs(t, input, tokens)
+
+			got := make([]string, 0, len(refused))
+			for _, pair := range refused {
+				got = append(got, pair.Token+" on "+pair.Ground)
+			}
+
+			if !slices.Equal(got, seed.want) {
+				t.Errorf("refused %q, want %q", got, seed.want)
+			}
+		})
+	}
+}
+
+func TestContrastSchemaTakesTheRules(t *testing.T) {
+	t.Parallel()
+
+	contrastRules().takesItself(t)
+}
+
+func TestContrastSchemaTakesItsEdges(t *testing.T) {
+	t.Parallel()
+
+	contrastRules().takes(t, []schemaCase{
+		{name: "just above no contrast", edit: func(file, _, _ members) { file["nontext"] = 0.1 }},
+		{name: "a contrast of 100", edit: func(file, _, _ members) { file["nontext"] = 100 }},
+		{name: "the largest and lightest text", edit: func(_, text, _ members) {
+			text["size"], text["weight"] = 200, 100
+		}},
+		{name: "the heaviest text", edit: func(_, text, _ members) { text["weight"] = 900 }},
+		{name: "a spot text", edit: func(_, text, _ members) { text["use"] = "spot" }},
+		{name: "one rule, of the shortest reason", edit: func(file, text, _ members) {
+			file["rules"], text["why"] = []any{text}, "?"
+		}},
+		{name: "one ground", edit: func(_, _, shape members) {
+			shape["on"] = []any{"color.data.series.$root"}
+		}},
+		{name: "every choice in one", edit: func(_, _, shape members) {
+			shape["when"] = []any{members{"context": "product", "theme": "light"}}
+		}},
+	})
+}
+
+func TestContrastSchemaRefusesEachFault(t *testing.T) {
+	t.Parallel()
+
+	set := func(name string, value any) edit {
+		return func(file, _, _ members) { file[name] = value }
+	}
+	setText := func(name string, value any) edit {
+		return func(_, text, _ members) { text[name] = value }
+	}
+	setShape := func(name string, value any) edit {
+		return func(_, _, shape members) { shape[name] = value }
+	}
+	page := "color.surface.page"
+
+	contrastRules().refuses(t, []schemaCase{
+		{name: "another schema", edit: set("$schema", "./other.schema.json")},
+		{name: "unknown member", edit: set("description", "The pairs.")},
+		{name: "nontext as text", edit: set("nontext", "45")},
+		{name: "nontext 0", edit: set("nontext", 0)},
+		{name: "nontext past 100", edit: set("nontext", 100.1)},
+		{name: "rules as members", edit: set("rules", members{})},
+		{name: "no rule in the list", edit: set("rules", make([]any, 0))},
+		{name: "a rule that is a path", edit: set("rules", []any{page})},
+		{name: "a rule written twice", edit: func(file, text, _ members) {
+			file["rules"] = []any{text, maps.Clone(text)}
+		}},
+		{name: "unknown member of a rule", edit: setText("fg", page)},
+		{name: "token is a number", edit: setText("token", 1)},
+		{name: "token in braces", edit: setText("token", "{color.text.primary}")},
+		{name: "token is a primitive", edit: setText("token", "primitive.neutral.20")},
+		{name: "token is every role", edit: setText("token", "color")},
+		{name: "token inside another name", edit: setText("token", "my.color.text.primary")},
+		{name: "token with slashes", edit: setText("token", "color/text/primary")},
+		{name: "token with a capital", edit: setText("token", "color.Text.primary")},
+		{name: "token ends in a dot", edit: setText("token", "color.text.")},
+		{name: "token past its root", edit: setText("token", "color.data.series.$root.1")},
+		{name: "on is a path", edit: setText("on", page)},
+		{name: "on is empty", edit: setText("on", make([]any, 0))},
+		{name: "a ground twice", edit: setText("on", []any{page, page})},
+		{name: "a ground that is a number", edit: setText("on", []any{1})},
+		{name: "a ground in braces", edit: setText("on", []any{"{color.surface.page}"})},
+		{name: "a ground that is a primitive", edit: setText("on", []any{"primitive.brand.void"})},
+		{name: "a ground inside another name", edit: setText("on", []any{"my." + page})},
+		{name: "a ground with slashes", edit: setText("on", []any{"color/surface/page"})},
+		{name: "a ground with a capital", edit: setText("on", []any{"color.Surface.page"})},
+		{name: "a ground past its root", edit: setText("on", []any{page + ".$root.x"})},
+		{name: "unknown use", edit: setText("use", "large")},
+		{name: "size as text", edit: setText("size", "18")},
+		{name: "half a pixel", edit: setText("size", 18.5)},
+		{name: "size of 17", edit: setText("size", 17)},
+		{name: "size of 201", edit: setText("size", 201)},
+		{name: "weight as text", edit: setText("weight", "400")},
+		{name: "weight between two", edit: setText("weight", 450)},
+		{name: "weight of 0", edit: setText("weight", 0)},
+		{name: "weight of 1000", edit: setText("weight", 1000)},
+		{name: "why is a number", edit: setText("why", 1)},
+		{name: "why is empty", edit: setText("why", "")},
+		{name: "size of what is no text", edit: setShape("size", 18)},
+		{name: "weight of what is no text", edit: setShape("weight", 400)},
+		{name: "when is one choice", edit: setShape("when", members{"theme": "dark"})},
+		{name: "when is empty", edit: setShape("when", make([]any, 0))},
+		{name: "a choice twice", edit: setShape("when", []any{
+			members{"theme": "dark"}, members{"theme": "dark"},
+		})},
+		{name: "a choice that is a name", edit: setShape("when", []any{"dark"})},
+		{name: "a choice of nothing", edit: setShape("when", []any{members{}})},
+		{name: "unknown modifier", edit: setShape("when", []any{members{"density": "high"}})},
+		{name: "unknown theme", edit: setShape("when", []any{members{"theme": "brand"}})},
+		{name: "unknown context", edit: setShape("when", []any{members{"context": "dark"}})},
+		{name: "no schema", edit: func(file, _, _ members) { delete(file, "$schema") }},
+		{name: "no nontext", edit: func(file, _, _ members) { delete(file, "nontext") }},
+		{name: "no rules", edit: func(file, _, _ members) { delete(file, "rules") }},
+		{name: "no ground", edit: func(_, text, _ members) { delete(text, "on") }},
+		{name: "no token", edit: func(_, text, _ members) { delete(text, "token") }},
+		{name: "no use", edit: func(_, text, _ members) { delete(text, "use") }},
+		{name: "no use of a shape", edit: func(_, _, shape members) { delete(shape, "use") }},
+		{name: "no why", edit: func(_, text, _ members) { delete(text, "why") }},
+		{name: "no size of a text", edit: func(_, text, _ members) { delete(text, "size") }},
+		{name: "no weight of a text", edit: func(_, text, _ members) { delete(text, "weight") }},
+	})
+}
+
+func TestContrastSchemaDescribesEveryMember(t *testing.T) {
+	t.Parallel()
+
+	contrastRules().describes(t, []string{
+		"", "/$schema", "/nontext", "/rules", "/rules/*", "/rules/*/on", "/rules/*/on/*",
+		"/rules/*/size", "/rules/*/token", "/rules/*/use", "/rules/*/weight", "/rules/*/when",
+		"/rules/*/when/*", "/rules/*/when/*/context", "/rules/*/when/*/theme", "/rules/*/why",
+	})
+}
+
+func TestContrastSchemaNamesTheChoicesOfTheDocument(t *testing.T) {
+	t.Parallel()
+
+	choices := contrastRules().readSchema(t).Properties["rules"].Items.Properties["when"].Items
+
+	got := make(map[string][]any)
+	for name, choice := range choices.Properties {
+		got[name] = choice.Enum
+	}
+
+	want := make(map[string][]any)
+
+	for _, modifier := range load(t).Modifiers() {
+		for _, context := range modifier.Contexts {
+			want[modifier.Name] = append(want[modifier.Name], context)
+		}
+	}
+
+	if !maps.EqualFunc(got, want, slices.Equal) {
+		t.Errorf("the schema names %v, the document %v", got, want)
+	}
+}
+
+func (shown view) signedPairs() []contrast.Pair {
+	pairs := make([]contrast.Pair, 0)
+
+	for _, signed := range signedPairs() {
+		measured := signed.light
+
+		switch {
+		case shown.context == "brand":
+			measured = signed.brand
+		case shown.theme == "dark":
+			measured = signed.dark
+		default:
+		}
+
+		most := math.Inf(1)
+		if signed.size > 36 {
+			most = 90
+		}
+
+		if measured != unmeasured {
+			pairs = append(pairs, contrast.Pair{
+				Token: "color." + signed.token, Ground: "color." + signed.ground, Use: signed.use,
+				Size: signed.size, Weight: signed.weight,
+				Lc: measured, Least: signed.least, Most: most,
+			})
+		}
+	}
+
+	return pairs
+}
+
+func contrastRules() decision {
+	return decision{
+		file:   "contrast.json",
+		schema: "contrast.schema.json",
+		parts: func(file members) (text, shape any) {
+			rules, isList := file["rules"].([]any)
+			if !isList {
+				return nil, nil
+			}
+
+			for _, rule := range rules {
+				inner, isRule := rule.(members)
+
+				switch {
+				case !isRule:
+				case text == nil && inner["use"] == "text":
+					text = rule
+				case shape == nil && inner["when"] != nil:
+					shape = rule
+				default:
+				}
+			}
+
+			return text, shape
+		},
+	}
+}
+
+func measure(t *testing.T, input dtcg.Input, tokens []dtcg.Token) []contrast.Pair {
+	t.Helper()
+
+	rules, err := contrast.ReadPairs(contrastRules().read(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	pairs, err := rules.Measure(input, tokens)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return pairs
+}
+
+func onlyIn(some, others []contrast.Pair) []contrast.Pair {
+	return slices.DeleteFunc(slices.Clone(some), func(pair contrast.Pair) bool {
+		return slices.Contains(others, pair)
+	})
+}
+
+func refusedPairs(t *testing.T, input dtcg.Input, tokens []dtcg.Token) []contrast.Pair {
+	t.Helper()
+
+	return slices.DeleteFunc(measure(t, input, tokens), func(pair contrast.Pair) bool {
+		return pair.Holds()
+	})
+}
+
+func signedPairs() []signedPair {
+	return []signedPair{
+		{"text.primary", "surface.page", body, 18, 400, 75, 96.8, -96, -96.7},
+		{"text.primary", "surface.page", text, 18, 400, 75, 96.8, -96, -96.7},
+		{"text.primary", "surface.raised", text, 18, 400, 75, 102.8, -94.7, -94.7},
+		{"text.primary", "surface.pressed", text, 18, 400, 75, 91, -96.4, -96.4},
+		{"text.primary", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
+		{"text.primary", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
+		{"text.primary", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},
+		{"text.secondary", "surface.page", text, 18, 500, 70, 85.4, -77.9, -78.5},
+		{"text.secondary", "surface.raised", text, 18, 500, 70, 91.4, -76.5, -76.5},
+		{"text.secondary", "surface.pressed", text, 18, 500, 70, 79.6, -78.3, -78.3},
+		{"text.display", "surface.page", text, 40, 500, 43, 85.4, -85.8, -86.5},
+		{"text.disabled", "surface.page", spot, 18, 500, 50, 69.8, -61, -61.7},
+		{"text.disabled", "surface.raised", spot, 18, 500, 50, 75.7, -59.7, -59.7},
+		{"text.disabled", "surface.pressed", spot, 18, 500, 50, 64, -61.4, -61.4},
+		{"text.disabled", "surface.page", shape, 0, 0, 45, 69.8, -61, -61.7},
+		{"text.disabled", "surface.raised", shape, 0, 0, 45, 75.7, -59.7, -59.7},
+		{"text.disabled", "surface.pressed", shape, 0, 0, 45, 64, -61.4, -61.4},
+		{"text.placeholder", "surface.page", spot, 18, 400, 55, 69.8, -61, -61.7},
+		{"text.placeholder", "surface.raised", spot, 18, 400, 55, 75.7, -59.7, -59.7},
+		{"text.inverse", "action.primary.$root", text, 18, 600, 60, -104.7, 95, 95},
+		{"text.inverse", "action.primary.hover", text, 18, 600, 60, -101.1, 85.6, 85.6},
+		{"text.inverse", "action.primary.pressed", text, 18, 600, 60, -95.3, 78.3, 78.3},
+		{"text.inverse", "action.destructive.pressed", text, 18, 600, 60, -92.1, 73.8, 73.8},
+		{"text.inverse", "action.primary.$root", shape, 0, 0, 45, -104.7, 95, 95},
+		{"text.inverse", "action.destructive.pressed", shape, 0, 0, 45, -92.1, 73.8, 73.8},
+		{"text.inverse", "surface.highlight", body, 18, 400, 75, -104.7, 95, 95},
+		{"state.error", "surface.page", text, 18, 600, 60, 76.6, -73.1, -73.8},
+		{"state.error", "surface.raised", text, 18, 600, 60, 82.5, -71.8, -71.8},
+		{"state.error", "surface.pressed", text, 18, 600, 60, 70.8, -73.5, -73.5},
+		{"state.error", "surface.page", shape, 0, 0, 45, 76.6, -73.1, -73.8},
+		{"state.error", "surface.raised", shape, 0, 0, 45, 82.5, -71.8, -71.8},
+		{"state.error", "surface.pressed", shape, 0, 0, 45, 70.8, -73.5, -73.5},
+		{"state.warning", "surface.page", text, 18, 600, 60, 77.9, -74, -74.7},
+		{"state.warning", "surface.raised", text, 18, 600, 60, 83.8, -72.7, -72.7},
+		{"state.warning", "surface.pressed", text, 18, 600, 60, 72, -74.4, -74.4},
+		{"state.warning", "surface.page", shape, 0, 0, 45, 77.9, -74, -74.7},
+		{"state.warning", "surface.raised", shape, 0, 0, 45, 83.8, -72.7, -72.7},
+		{"state.warning", "surface.pressed", shape, 0, 0, 45, 72, -74.4, -74.4},
+		{"state.success", "surface.page", text, 18, 600, 60, 77, -75.4, -76.1},
+		{"state.success", "surface.raised", text, 18, 600, 60, 82.9, -74.1, -74.1},
+		{"state.success", "surface.pressed", text, 18, 600, 60, 71.2, -75.8, -75.8},
+		{"state.success", "surface.page", shape, 0, 0, 45, 77, -75.4, -76.1},
+		{"state.success", "surface.raised", shape, 0, 0, 45, 82.9, -74.1, -74.1},
+		{"state.success", "surface.pressed", shape, 0, 0, 45, 71.2, -75.8, -75.8},
+		{"state.info", "surface.page", text, 18, 600, 60, 96.8, -96, -96.7},
+		{"state.info", "surface.raised", text, 18, 600, 60, 102.8, -94.7, -94.7},
+		{"state.info", "surface.pressed", text, 18, 600, 60, 91, -96.4, -96.4},
+		{"state.info", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
+		{"state.info", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
+		{"state.info", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},
+		{"border.structure", "surface.page", shape, 0, 0, 45, 56.5, -52.3, -53},
+		{"border.structure", "surface.raised", shape, 0, 0, 45, 62.5, -50.9, -50.9},
+		{"border.control.$root", "surface.page", shape, 0, 0, 45, 58.9, -49.1, -49.8},
+		{"border.control.$root", "surface.raised", shape, 0, 0, 45, 64.8, -47.8, -47.8},
+		{"border.control.$root", "surface.pressed", shape, 0, 0, 45, 53.1, -49.5, -49.5},
+		{"border.control.hover", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
+		{"border.control.hover", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
+		{"border.control.hover", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},
+		{"border.control.pressed", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
+		{"border.control.pressed", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
+		{"border.control.pressed", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},
+		{"focus.ring", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
+		{"focus.ring", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
+		{"focus.ring", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},
+		{"mark.node", "mark.ring", shape, 0, 0, 45, -47.9, -48.1, -48.8},
+		{"mark.node", "surface.page", shape, 0, 0, 45, unmeasured, -48.1, -48.8},
+		{"mark.node", "surface.raised", shape, 0, 0, 45, unmeasured, -46.8, -46.8},
+		{"mark.ring", "surface.page", shape, 0, 0, 45, 96.8, unmeasured, unmeasured},
+		{"mark.ring", "surface.raised", shape, 0, 0, 45, 102.8, unmeasured, unmeasured},
+		{"action.primary.$root", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
+		{"action.primary.$root", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
+		{"action.primary.hover", "surface.page", shape, 0, 0, 45, 92.3, -85.8, -86.5},
+		{"action.primary.hover", "surface.raised", shape, 0, 0, 45, 98.2, -84.4, -84.4},
+		{"action.primary.pressed", "surface.page", shape, 0, 0, 45, 85.4, -77.9, -78.5},
+		{"action.primary.pressed", "surface.raised", shape, 0, 0, 45, 91.4, -76.5, -76.5},
+		{"action.destructive.pressed", "surface.page", shape, 0, 0, 45, 81.9, -73.1, -73.8},
+		{"action.destructive.pressed", "surface.raised", shape, 0, 0, 45, 87.8, -71.8, -71.8},
+		{"surface.highlight", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
+		{"surface.highlight", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
+		{"data.series.$root", "surface.page", shape, 0, 0, 45, 82.3, -49.1, -49.8},
+		{"data.series.$root", "surface.raised", shape, 0, 0, 45, 88.3, -47.8, -47.8},
+		{"data.series.1", "surface.page", shape, 0, 0, 45, 82.3, -77.9, -78.5},
+		{"data.series.1", "surface.raised", shape, 0, 0, 45, 88.3, -76.5, -76.5},
+		{"data.series.2", "surface.page", shape, 0, 0, 45, 72.1, -68, -68.7},
+		{"data.series.2", "surface.raised", shape, 0, 0, 45, 78.1, -66.7, -66.7},
+		{"data.series.3", "surface.page", shape, 0, 0, 45, 61.7, -59.3, -60},
+		{"data.series.3", "surface.raised", shape, 0, 0, 45, 67.7, -58, -58},
+		{"data.series.4", "surface.page", shape, 0, 0, 45, 50.2, -49.1, -49.8},
+		{"data.series.4", "surface.raised", shape, 0, 0, 45, 56.1, -47.8, -47.8},
+	}
+}

@@ -232,8 +232,8 @@ folder named as the report.
   fail. `/sistema-progetta` judges it and the owner signs; `/progetta` and `/implementa`
   build it; `/consegna` ships it with its changelog. A need never becomes a local value.
 - The token files are in `tokens/` (`.ai-docs/code/tokens.md`), read and resolved by the Go
-  module (ADR 0023, `.ai-docs/code/internal/dtcg.md`). Not there yet: `contrast.json`, the
-  constraints and the provenance.
+  module (ADR 0023, `.ai-docs/code/internal/dtcg.md`), with the pairs and what each must
+  have, `contrast.json`. Not there yet: the constraints and the provenance.
 
 ## Existing material
 
@@ -296,7 +296,7 @@ unverified.
   whether they take the tabular ones.
 - Full ARC Gold waits for the fonts, qualified by ARC's Font Weight Test, and for the type
   foundations (the user decided on 2026-12-20). Until then text pairs are measured at 18
-  px (ADR 0018), then again at each size and weight those foundations set, by increment 4
-  of the engine, `.ai-docs/reports/designs/2026-12-23-contrast.md`: the formula is written,
-  the pairs are next. Its review, `.ai-docs/reports/reviews/2026-12-23-design-contrast.md`,
-  is "ready with fixes"; findings 5 and 9 name the uses that already fall short.
+  px (ADR 0018), and a test holds each to it (`.ai-docs/code/tokens.md`). Then each is
+  measured again at every size and weight those foundations set, by the same check. Findings
+  5 and 9 of `.ai-docs/reports/reviews/2026-12-23-design-contrast.md` name the uses that
+  already fall short.

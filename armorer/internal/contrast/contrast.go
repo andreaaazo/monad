@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Package contrast measures the lightness contrast (Lc) of a color on its ground. The formula
-// is written from its published document alone, read on 23 December 2026:
+// Package contrast measures the lightness contrast (Lc) of a color on its ground, and gives the
+// pairs that a file names, each with the contrast its use asks. The formula is written from its
+// published document alone, read on 23 December 2026:
 // https://github.com/Myndex/SAPC-APCA/blob/40da6ee29cbe/documentation/APCA-W3-LaTeX.md
 //
 //nolint:maintidx // The formula stays in one place, as its source writes it.
