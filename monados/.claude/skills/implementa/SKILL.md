@@ -102,6 +102,8 @@ Hold yourself to this:
   the fault it guards, tied to what replaces that value.
 - A new test in a virtual machine is tried here once before it is handed over, in pieces
   of under two minutes from saved images: CI is not where its own mistakes are found.
+- What a trial shows of a tool the tests share is searched in every other test that uses
+  it, and written in the doc they share.
 - An increment of a design: in a scratch copy with it in place, revert each earlier
   increment alone; the code has no conflict and the unit tests pass.
 - At the full level, then launch the mutation trial of "Subagents" of

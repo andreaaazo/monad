@@ -82,7 +82,7 @@ steps (`installer/README.md`). It erases disks: a critical part
 - Its firmware is as shipped, without PK and KEK 2023. It checks, Secure Boot on, the
   keys, their backup, an update and an older version; the repair with it off; the way
   back, after which the firmware refuses monadOS; `installer enroll`, which undoes it.
-- Its steps pause at a prompt with no newline, which the driver never sees, and type
+- Its steps pause at a prompt with no newline (`claude_docs/code/tests.md`), and type
   nothing ahead, which sudo-rs and cryptsetup drop (trial).
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
   of `monad.host.recipient`.
