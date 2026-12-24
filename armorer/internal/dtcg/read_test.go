@@ -50,6 +50,7 @@ func TestResolveReadsEachType(t *testing.T) {
 		{name: "least weight", kind: "fontWeight", value: `1`, want: FontWeight(1)},
 		{name: "most weight", kind: "fontWeight", value: `1000`, want: FontWeight(1000)},
 		{name: "part of a weight", kind: "fontWeight", value: `450.5`, want: FontWeight(450.5)},
+		{name: "line", kind: "strokeStyle", value: `"dashed"`, want: Dashed},
 		{name: "style", kind: "typography", value: styleWith(nil), want: wholeStyle()},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
@@ -59,6 +60,21 @@ func TestResolveReadsEachType(t *testing.T) {
 			checkTokens(t, oneFile(content), nil, []Token{{Path: "one", Value: testCase.want}})
 		})
 	}
+}
+
+func TestResolveGivesTheLineThatAnotherNames(t *testing.T) {
+	t.Parallel()
+
+	content := `{"button":` + tokenOf("strokeStyle", `"inset"`) + `,"line":` +
+		tokenOf("strokeStyle", `"dashed"`) + `,"off":` + tokenOf("strokeStyle", `"{line}"`) +
+		`,"table":` + tokenOf("strokeStyle", `"solid"`) + `}`
+
+	checkTokens(t, oneFile(content), nil, []Token{
+		{Path: "button", Value: Inset},
+		{Path: "line", Value: Dashed},
+		{Path: "off", Alias: "line", Value: Dashed},
+		{Path: "table", Value: Solid},
+	})
 }
 
 func TestResolveFillsTheNamedPartsOfAStyle(t *testing.T) {
@@ -112,7 +128,7 @@ func TestLoadRefusesEachValueByItsFault(t *testing.T) {
 	t.Parallel()
 
 	for _, testCase := range slices.Concat(
-		dimensionCases(), familyCases(), weightCases(), styleCases(),
+		dimensionCases(), familyCases(), weightCases(), strokeCases(), styleCases(),
 	) {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
@@ -252,6 +268,17 @@ func TestResolveRefusesAnotherType(t *testing.T) {
 			want: Error{
 				Kind: TypeMismatch, Path: "text.fontFamily", Detail: "text is a typography",
 			},
+		},
+		{
+			name:    "line that names a size",
+			content: `"line":` + tokenOf("strokeStyle", `"{size}"`),
+			want:    Error{Kind: TypeMismatch, Path: "line", Detail: "size is a dimension"},
+		},
+		{
+			name: "size that names a line",
+			content: `"line":` + tokenOf("strokeStyle", `"dashed"`) + `,"one":` +
+				tokenOf("dimension", `"{line}"`),
+			want: Error{Kind: TypeMismatch, Path: "one", Detail: "line is a strokeStyle"},
 		},
 		{
 			name:    "part with no target",
@@ -562,6 +589,66 @@ func weightCases() []refusalCase {
 		{
 			name:    "weight that points into the file",
 			content: oneOf("fontWeight", `{"$ref":"#/two"}`),
+			want:    Error{Kind: Unsupported, Path: "one", Detail: "$ref"},
+		},
+	}
+}
+
+func strokeCases() []refusalCase {
+	return []refusalCase{
+		{
+			name:    "no line, as a style sheet says it",
+			content: oneOf("strokeStyle", `"none"`),
+			want:    Error{Kind: InvalidValue, Path: "one", Detail: "none"},
+		},
+		{
+			name:    "hidden line, as a style sheet says it",
+			content: oneOf("strokeStyle", `"hidden"`),
+			want:    Error{Kind: InvalidValue, Path: "one", Detail: "hidden"},
+		},
+		{
+			name:    "line with no name",
+			content: oneOf("strokeStyle", `""`),
+			want:    Error{Kind: InvalidValue, Path: "one"},
+		},
+		{
+			name:    "line in capitals",
+			content: oneOf("strokeStyle", `"Dashed"`),
+			want:    Error{Kind: InvalidValue, Path: "one", Detail: "Dashed"},
+		},
+		{
+			name:    "line with a space after its name",
+			content: oneOf("strokeStyle", `"dashed "`),
+			want:    Error{Kind: InvalidValue, Path: "one", Detail: "dashed "},
+		},
+		{
+			name:    "line that names a token with one brace",
+			content: oneOf("strokeStyle", `"{two"`),
+			want:    Error{Kind: InvalidValue, Path: "one", Detail: "{two"},
+		},
+		{
+			name:    "line as an object",
+			content: oneOf("strokeStyle", `{"dashArray":[`+sizeValue+`],"lineCap":"butt"}`),
+			want:    Error{Kind: Unsupported, Path: "one", Detail: "strokeStyle as an object"},
+		},
+		{
+			name:    "line as an object with no members",
+			content: oneOf("strokeStyle", `{}`),
+			want:    Error{Kind: Unsupported, Path: "one", Detail: "strokeStyle as an object"},
+		},
+		{
+			name:    "line as a number",
+			content: oneOf("strokeStyle", `1`),
+			want:    Error{Kind: MemberType, Path: "one", Detail: "$value"},
+		},
+		{
+			name:    "line in a list",
+			content: oneOf("strokeStyle", `["dashed"]`),
+			want:    Error{Kind: MemberType, Path: "one", Detail: "$value"},
+		},
+		{
+			name:    "line that points into the file",
+			content: oneOf("strokeStyle", `{"$ref":"#/two"}`),
 			want:    Error{Kind: Unsupported, Path: "one", Detail: "$ref"},
 		},
 	}

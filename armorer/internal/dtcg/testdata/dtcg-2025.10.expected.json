@@ -365,7 +365,7 @@
     "kind": "Cycle"
   },
   "format/negative/references/stroke-dashArray-ref-wrong-type.json": {
-    "feature": "strokeStyle",
+    "feature": "number",
     "kind": "Unsupported"
   },
   "format/negative/shadows/shadow-array-with-non-object.json": {
@@ -397,27 +397,26 @@
     "kind": "Unsupported"
   },
   "format/negative/strokeStyles/strokeStyle-dashArray-non-dimension.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/negative/strokeStyles/strokeStyle-empty-dashArray.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/negative/strokeStyles/strokeStyle-missing-dashArray.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/negative/strokeStyles/strokeStyle-missing-lineCap.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/negative/strokeStyles/strokeStyle-unknown-string.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "InvalidValue"
   },
   "format/negative/strokeStyles/strokeStyle-wrong-lineCap.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/negative/token-name/token-name-curly-brace.json": {
@@ -736,7 +735,7 @@
     "kind": "Unsupported"
   },
   "format/positive/references/strokestyle-dasharray-ref.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/positive/references/typography-property-refs.json": {
@@ -756,48 +755,40 @@
     "kind": "Unsupported"
   },
   "format/positive/strokeStyles/custom-dash-butt-cap.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/positive/strokeStyles/custom-dash-square-cap.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/positive/strokeStyles/custom-dash.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/positive/strokeStyles/dashed.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/strokeStyles/dotted.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/strokeStyles/double.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/strokeStyles/groove.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/strokeStyles/inset.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/strokeStyles/outset.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/strokeStyles/ridge.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/strokeStyles/solid.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/transitions/transition-basic.json": {
     "feature": "transition",
