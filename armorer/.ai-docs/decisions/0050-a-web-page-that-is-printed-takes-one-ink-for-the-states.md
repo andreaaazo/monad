@@ -33,7 +33,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Chosen (the user decided): the generated CSS gives the four `color.state` the value of `color.text.primary` when a page is printed. On a screen nothing changes.
 - Why it wins: drivers 1 and 2. It loses driver 3, accepted, as in ADR 0048.
-- Details: `.ai-docs/topics/icons.md`, "The place of an icon".
+- Details: `.ai-docs/topics/icons.md`, "The place of an icon"; `.ai-docs/code/internal/css.md`.
 
 ## Rejected
 

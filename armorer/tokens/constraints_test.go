@@ -24,7 +24,7 @@ func TestGapsAreTheSignedOnes(t *testing.T) {
 	t.Parallel()
 
 	for _, shown := range views() {
-		t.Run(shown.theme+" "+shown.context, func(t *testing.T) {
+		t.Run(shown.theme+" "+shown.context+" "+shown.medium, func(t *testing.T) {
 			t.Parallel()
 
 			got := gapsOf(t, resolve(t, shown.input()))

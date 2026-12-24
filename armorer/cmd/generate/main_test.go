@@ -126,7 +126,7 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 		},
 		{
 			name: "no ground", file: sheetFile, want: css.ErrViews,
-			step: "write the style sheet: no color.surface.page: ",
+			step: "write the style sheet: on wide: no color.surface.page: ",
 			change: func(files folder) {
 				replace("light.json", `"page"`, `"floor"`)(files)
 				replace("dark.json", `"page"`, `"floor"`)(files)
@@ -134,12 +134,31 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 		},
 		{
 			name: "no default context", file: sheetFile, want: css.ErrViews,
-			step:   `write the style sheet: no context "": `,
+			step:   `write the style sheet: on wide: no context "": `,
 			change: replace("armorer.resolver.json", `"default": "calm",`, ""),
 		},
 		{
+			name: "no default medium", file: sheetFile, want: css.ErrViews,
+			step:   `write the style sheet: medium: its default is "", not a screen: `,
+			change: replace("armorer.resolver.json", `"default": "wide",`, ""),
+		},
+		{
+			name: "a sheet by default", file: sheetFile, want: css.ErrViews,
+			step:   `write the style sheet: medium: its default is "sheet", not a screen: `,
+			change: replace("armorer.resolver.json", `"default": "wide",`, `"default": "sheet",`),
+		},
+		{
+			name: "no medium at all", file: sheetFile, want: css.ErrViews,
+			step: "write the style sheet: map[context:calm size:sheet theme:dark]: " +
+				"not one theme, one context and one medium: ",
+			change: func(files folder) {
+				replace("armorer.resolver.json", `"medium"`, `"size"`)(files)
+				replace("armorer.resolver.json", "modifiers/medium", "modifiers/size")(files)
+			},
+		},
+		{
 			name: "no context at all", file: sheetFile, want: css.ErrViews,
-			step: "write the style sheet: map[place:calm theme:dark]: ",
+			step: "write the style sheet: map[medium:sheet place:calm theme:dark]: ",
 			change: func(files folder) {
 				replace("armorer.resolver.json", `"context"`, `"place"`)(files)
 				replace("armorer.resolver.json", "modifiers/context", "modifiers/place")(files)
@@ -322,7 +341,8 @@ func colors() folder {
 			"resolutionOrder": [
 				{"$ref": "#/sets/all"},
 				{"$ref": "#/modifiers/theme"},
-				{"$ref": "#/modifiers/context"}
+				{"$ref": "#/modifiers/context"},
+				{"$ref": "#/modifiers/medium"}
 			],
 			"sets": {"all": {"sources": [
 				{"$ref": "colors.json"}, {"$ref": "generated/neutral.tokens.json"}
@@ -331,7 +351,10 @@ func colors() folder {
 				"theme": {"contexts": {
 					"light": [{"$ref": "light.json"}], "dark": [{"$ref": "dark.json"}]
 				}},
-				"context": {"default": "calm", "contexts": {"calm": [], "loud": []}}
+				"context": {"default": "calm", "contexts": {"calm": [], "loud": []}},
+				"medium": {"default": "wide", "contexts": {
+					"wide": [], "sheet": [{"$ref": "sheet.json"}]
+				}}
 			}
 		}`,
 		"rules/neutral.json": `{
@@ -344,14 +367,17 @@ func colors() folder {
 			"light": {"$value": {"colorSpace": "oklch", "components": [0.9, 0.01, 50]}}
 		}}`,
 		"light.json": `{"color": {
+			"state": {"error": {"$value": "{primitive.dark}"}},
 			"surface": {"page": {"$value": "{primitive.light}"}},
 			"text": {"primary": {"$value": "{primitive.dark}"}}
 		}}`,
 		"dark.json": `{"color": {
+			"state": {"error": {"$value": "{primitive.dark}"}},
 			"surface": {"page": {"$value": "{primitive.dark}"}},
 			"text": {"primary": {"$value": "{primitive.steps.50}"}}
 		}}`,
-		neutralFile: generated,
+		"sheet.json": `{"color": {"state": {"error": {"$value": "{color.text.primary}"}}}}`,
+		neutralFile:  generated,
 	}
 }
 

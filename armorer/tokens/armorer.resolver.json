@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
-  "description": "The colour tokens of Armorer: the primitives, then the appearance, then the context of the view.",
+  "description": "The colour tokens of Armorer: the primitives, then the appearance, then the context of the view, then the medium.",
   "modifiers": {
     "context": {
       "contexts": {
@@ -17,6 +17,18 @@
       },
       "default": "evidence",
       "description": "The context of the view, by the dials of Visual Alignment: Brand is dark on Void Black in both appearances."
+    },
+    "medium": {
+      "contexts": {
+        "sheet": [
+          {
+            "$ref": "medium/sheet.tokens.json"
+          }
+        ],
+        "wide": []
+      },
+      "default": "wide",
+      "description": "What the view is read on: wide, a window; or sheet, a page of A4 or a web page that is printed, where every state takes the ink of the text. Outside Brand, a sheet for paper takes the light theme."
     },
     "theme": {
       "contexts": {
@@ -45,6 +57,9 @@
     },
     {
       "$ref": "#/modifiers/context"
+    },
+    {
+      "$ref": "#/modifiers/medium"
     }
   ],
   "sets": {

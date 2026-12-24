@@ -33,8 +33,9 @@ default appearance for Product is open.
 ## Foundations
 
 - The colours are data in the Design Tokens format, 2025.10, in [`tokens/`](tokens/):
-  a role such as `color.text.primary` says what a colour is for, in light, in dark and in
-  Brand. Every change to one is in the [changelog](CHANGELOG.md).
+  a role such as `color.text.primary` says what a colour is for, in light, in dark, in Brand
+  and, for the four states, on paper (the choice `medium`). Every change to one is in the
+  [changelog](CHANGELOG.md).
 - Barlow sets titles, Inter text and labels, Literata the passages where a person
   speaks, JetBrains Mono code, commands and identifiers. Their files are in
   [`fonts/`](fonts/), each family with its open licence beside it. Their sizes, weights and
@@ -205,12 +206,46 @@ where an accent of yours may not be seen. Leave it to the browser:
 - A browser leaves out every other ground, unless the reader asks for them, and the light words
   that stood on one print pale. What must stay, as a mark, a bar or highlighted words, takes
   `print-color-adjust: exact`, as `.filled` does.
+- The four states, `--color-state-error`, `--color-state-warning`, `--color-state-success` and
+  `--color-state-info`, print in the ink of the text: in grey a colour would stand out less than
+  the words around it. Their sign and their words say which state it is. A colour alone, as an
+  edge, a dot, a bar or a line, no longer says it: put the sign and the words beside it, and
+  leave a gap between two grounds that touch.
+- That ink is the `--color-text-primary` of `:root`, or of Brand. A state colour that you set
+  yourself prints as you set it. Give a role of yours that changes with the theme its two values
+  with `light-dark()`: one set under `[data-theme="dark"]` alone prints pale.
+- A PDF that a browser makes is a print too, that of a slide included: its states take the ink
+  of the text. To keep their colours there, those of the light theme and of Brand, set them
+  again in the document of the slides alone: after the link, inside `@layer armorer.paper` and
+  `@media print`, on `:root` and `[data-context="brand"]`, with the lines of the four states that
+  hold `light-dark()` in `armorer.css`. Copy them again when the changelog changes one.
 - The margins of a Brand page print in the dark of the browser. When `<html>` itself is Brand,
   `@page { background-color: var(--color-surface-page); }` gives them its ground. Keep the
   margins: without them, the text of the second sheet starts at the edge of the paper. The date
   and the address that a browser prints there are black, and cannot be seen on it.
 - Print a proof of a Brand page before a print run. A large black field does not come out the
   same on every paper.
+
+A part of the page with a ground and an ink of its own sets `color`, `--color-text-primary` and
+its four states: on a ground of the other scheme those of the theme cannot be read. Set the
+states inside `@media screen`, so that they print in the ink of the part, but in the document of
+the slides for every medium, so that its PDF keeps them. After the link, this rule keeps the
+ground of the part on paper, and gives the ink to each state that has no colour of yours there.
+Here `.part` is that part:
+
+```css
+@layer armorer.paper {
+  @media print {
+    .part {
+      print-color-adjust: exact;
+      --color-state-error: var(--color-text-primary);
+      --color-state-info: var(--color-text-primary);
+      --color-state-success: var(--color-text-primary);
+      --color-state-warning: var(--color-text-primary);
+    }
+  }
+}
+```
 
 ## Proposed first trial
 

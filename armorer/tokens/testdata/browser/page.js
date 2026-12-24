@@ -103,6 +103,14 @@ const drawAfter = (text) => {
     theme: "dark",
   }).drawn;
 };
+const lookWith = (text) =>
+  [
+    text,
+    `${asked.get("order")} @layer app { ${text} }`,
+  ].flatMap((written) => {
+    product.textContent = written;
+    return combine(everyContext).map((onSection) => look(none, onSection));
+  });
 const products = {
   none: drawAfter(rule),
   ordered: drawAfter(`${asked.get("order")} @layer app { ${rule} }`),
@@ -169,11 +177,18 @@ paper.addEventListener("change", ({ matches }) => {
   if (matches) {
     const printed = lookEverywhere();
     const dressedOnPaper = dress(asked.getAll("part"), read);
+    const inks =
+      ':root, [data-context="brand"] { --color-state-error: light-dark(rgb(1, 2, 3), rgb(7, 8, 9)); --color-text-primary: rgb(4, 5, 6) }';
+    const inkedOnPaper = lookWith(inks);
+    rules.textContent = `${drawnRules} ${asked.get("kept")}`;
+    const keptOnPaper = lookWith(":root { --color-state-error: rgb(1, 2, 3) }");
     // biome-ignore lint/suspicious/noConsole: the test reads the report there, since no other way out is open while the browser prints
     console.log(
       JSON.stringify({
         dressed,
         dressedOnPaper,
+        inkedOnPaper,
+        keptOnPaper,
         looks,
         prefersDark,
         printed,

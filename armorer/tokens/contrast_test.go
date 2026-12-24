@@ -9,6 +9,7 @@ import (
 	"maps"
 	"math"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/andreaaazo/monad/armorer/internal/contrast"
@@ -35,7 +36,7 @@ func TestPairsAreTheSignedOnes(t *testing.T) {
 	t.Parallel()
 
 	for _, shown := range views() {
-		t.Run(shown.theme+" "+shown.context, func(t *testing.T) {
+		t.Run(shown.theme+" "+shown.context+" "+shown.medium, func(t *testing.T) {
 			t.Parallel()
 
 			got := measure(t, shown.input(), resolve(t, shown.input()))
@@ -203,7 +204,9 @@ func TestContrastSchemaTakesItsEdges(t *testing.T) {
 			shape["on"] = []any{"color.data.series.$root"}
 		}},
 		{name: "every choice in one", edit: func(_, _, shape members) {
-			shape["when"] = []any{members{"context": "product", "theme": "light"}}
+			shape["when"] = []any{members{
+				"context": "product", "medium": "sheet", "theme": "light",
+			}}
 		}},
 	})
 }
@@ -277,6 +280,7 @@ func TestContrastSchemaRefusesEachFault(t *testing.T) {
 		{name: "unknown modifier", edit: setShape("when", []any{members{"density": "high"}})},
 		{name: "unknown theme", edit: setShape("when", []any{members{"theme": "brand"}})},
 		{name: "unknown context", edit: setShape("when", []any{members{"context": "dark"}})},
+		{name: "unknown medium", edit: setShape("when", []any{members{"medium": "slide"}})},
 		{name: "no schema", edit: func(file, _, _ members) { delete(file, "$schema") }},
 		{name: "no nontext", edit: func(file, _, _ members) { delete(file, "nontext") }},
 		{name: "no rules", edit: func(file, _, _ members) { delete(file, "rules") }},
@@ -296,7 +300,8 @@ func TestContrastSchemaDescribesEveryMember(t *testing.T) {
 	contrastRules().describes(t, []string{
 		"", "/$schema", "/nontext", "/rules", "/rules/*", "/rules/*/on", "/rules/*/on/*",
 		"/rules/*/size", "/rules/*/token", "/rules/*/use", "/rules/*/weight", "/rules/*/when",
-		"/rules/*/when/*", "/rules/*/when/*/context", "/rules/*/when/*/theme", "/rules/*/why",
+		"/rules/*/when/*", "/rules/*/when/*/context", "/rules/*/when/*/medium",
+		"/rules/*/when/*/theme", "/rules/*/why",
 	})
 }
 
@@ -327,6 +332,10 @@ func (shown view) signedPairs() []contrast.Pair {
 	pairs := make([]contrast.Pair, 0)
 
 	for _, signed := range signedPairs() {
+		if shown.medium == "sheet" && strings.HasPrefix(signed.token, "state.") {
+			signed.light, signed.dark, signed.brand = inkOn(signed.ground)
+		}
+
 		measured := signed.light
 
 		switch {
@@ -410,6 +419,15 @@ func refusedPairs(t *testing.T, input dtcg.Input, tokens []dtcg.Token) []contras
 	return slices.DeleteFunc(measure(t, input, tokens), func(pair contrast.Pair) bool {
 		return pair.Holds()
 	})
+}
+
+func inkOn(ground string) (light, dark, brand float64) {
+	pairs := signedPairs()
+	ink := pairs[slices.IndexFunc(pairs, func(pair signedPair) bool {
+		return pair.token == "text.primary" && pair.ground == ground
+	})]
+
+	return ink.light, ink.dark, ink.brand
 }
 
 func signedPairs() []signedPair {

@@ -85,6 +85,13 @@
                     "product"
                   ]
                 },
+                "medium": {
+                  "description": "What the view is read on.",
+                  "enum": [
+                    "sheet",
+                    "wide"
+                  ]
+                },
                 "theme": {
                   "description": "The appearance.",
                   "enum": [

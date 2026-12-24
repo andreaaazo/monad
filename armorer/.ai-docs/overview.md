@@ -36,8 +36,8 @@ nothing is published.
 | `tokens/` | the decisions, as data, with their tests: the colour tokens, the neutral rule, the files generated from them, the pairs with the contrast each must have, the gaps the roles keep between them, and the official schemas that hold the tokens | `.ai-docs/code/tokens.md` |
 | `cmd/generate/` | prints one generated file: the neutral tokens, or the style sheet | `.ai-docs/code/cmd.md` |
 | `fonts/` | the files of the four open families, with their origins and SHA-256; a test refuses any other font in the whole repository | `.ai-docs/code/fonts.md` |
-| `internal/dtcg/` | reads the tokens, resolves them for one theme and context, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
-| `internal/css/` | writes the style sheet of the roles, for every theme and context | `.ai-docs/code/internal/css.md` |
+| `internal/dtcg/` | reads the tokens, resolves them for one theme, context and medium, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
+| `internal/css/` | writes the style sheet of the roles, for every theme and context, on screen and on paper | `.ai-docs/code/internal/css.md` |
 | `internal/oklch/` | tells whether sRGB can show a color, and gives its bytes | `.ai-docs/code/internal/oklch.md` |
 | `internal/contrast/` | measures the contrast of a color on its ground, from the bytes `oklch` gives, and holds the pairs a file names to what their use needs, and the gaps between tokens to what another file asks | `.ai-docs/code/internal/contrast.md` |
 | `internal/ramp/` | gives the color of each step of a ramp, by a rule, and a token for each step the others name | `.ai-docs/code/internal/ramp.md` |
