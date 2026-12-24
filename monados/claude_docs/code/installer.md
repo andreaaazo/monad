@@ -21,7 +21,7 @@ steps (`installer/README.md`). It erases disks: a critical part
 | `hardware.nix` | the drivers and the firmware |
 | `image.nix` | the format of the image |
 | `microsoft-kek.nix` | Microsoft's KEK 2023, from sbctl's source |
-| `network.nix` | the cable, with DHCP, and the firewall |
+| `network.nix` | the cable, with DHCP by networkd, and nftables |
 | `nix.nix` | Nix with flakes and no registry, and Git |
 | `offline.nix` | what a host needs to be built without a network |
 | `program.nix` | the installer, and what it must know, in `/etc/installer.json` |
@@ -39,8 +39,8 @@ steps (`installer/README.md`). It erases disks: a critical part
 - Rejected by the user: an ISO that downloads the system; a second, small one. Rejected
   too: a copy of each host; `image.repart`, which does not build on Ubuntu; `zstd`, too
   large.
-- `task iso:build` reads the flake through
-  `git+file://`, because the ISO holds the whole repo: an untracked file is left out.
+- `task iso:build` reads the flake through `git+file://`: the ISO holds the whole repo, but
+  no untracked file.
 - `xz` with a dictionary of the whole block and the x86 filter, and only some firmware,
   were for a 2 GiB release (ADR 0066); a faster one is not measured.
 - `reference.nix` is a workstation with most of what a host can have: a real one differs
@@ -54,8 +54,8 @@ steps (`installer/README.md`). It erases disks: a critical part
   the cores of its builder: another count, another ISO (the user decided).
 - `substitute = true` with no substituter: without it `nixos-install` builds everything
   again (pinned source, `nixos-install.sh`).
-- No Wi-Fi (the user decided). The cable gets DHCP through networkd, behind nftables;
-  `root` has an empty password, and no service lets anyone in from the network.
+- No Wi-Fi (the user decided). `root` has an empty password, and no service lets the
+  network in.
 - `hardware.enableAllHardware` brings the drivers of every disk and all the firmware,
   which `mkForce false` takes back: the ISO keeps only that of the AMD and Intel graphics
   cards and of the Realtek network cards.
@@ -66,8 +66,8 @@ steps (`installer/README.md`). It erases disks: a critical part
   Perl the perlless profile refuses (pinned source, `iso-image.nix`).
 - Without it a real firmware may not start it. It goes when `makeUsbBootable` works.
 - Workaround (principle 8): `mksquashfs` 4.7.5 fails by chance on files that are the
-  same, 1 ISO in 5 in CI; `squashfs.nix` adds the two fixes of its author (trial).
-- An overlay for the ISO only; `../README.md` says until when.
+  same, 1 ISO in 5 in CI; `squashfs.nix`, for the ISO only, adds its author's two fixes
+  (trial); `../README.md` says until when.
 - Rejected: `-no-duplicates`, larger; `-mem` and `-processors`, only rarer.
 - `services.lvm` stays on: its package holds the rules `cryptsetup` waits for, and
   without them the format of the disks never ends (trial).
@@ -82,17 +82,18 @@ steps (`installer/README.md`). It erases disks: a critical part
 - Its firmware is as shipped, without PK and KEK 2023. It checks, Secure Boot on, the
   keys, their backup, an update and an older version; the repair with it off; the way
   back, after which the firmware refuses monadOS; `installer enroll`, which undoes it.
+- Workaround (principle 8): `enosys` refuses `io_uring` to its QEMU, which can sleep past
+  a finished read of any disk but virtio (QEMU #4581). Each start checks it;
+  `../README.md` says until when. Rejected: `uringSupport = false`: it builds QEMU.
 - Its steps pause at a prompt with no newline, which the driver never sees, and type
   nothing ahead, which sudo-rs and cryptsetup drop (trial).
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
   of `monad.host.recipient`.
-- It needs KVM: CI only.
 
 ## The program
 
 - One program in Go, with no library but the standard one, built in the ISO (the user
-  decided). It builds the system and the script of disko before it formats, then runs
-  `nixos-install --system`.
+  decided).
 - Rejected: `disko-install`, which fills the RAM first; `nixos-anywhere`, which needs a
   second PC; a library of menus; `nixos-install --flake`, which builds after the format;
   Bash; Python (the user decided).
