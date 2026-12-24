@@ -112,7 +112,7 @@ steps (`installer/README.md`). It erases disks: a critical part
 | `schema.nix` | the questions, derived from the types of `monad.host` |
 | `tests.nix` | the unit tests of `schema.nix` and of the plan |
 
-- `installer install <host>` installs a new host or one already in the repo;
+- `installer install <host>` installs a new host or one in the repo;
   `installer prepare <host>` stops once its two files are written and checked;
   `installer enroll <host>` adds the keys of an installed one to the firmware. A bad
   name exits 64, as wrong arguments; any other failure 1.
@@ -121,7 +121,7 @@ steps (`installer/README.md`). It erases disks: a critical part
 
 What it does, in order (`internal/installation/installation.go`):
 
-1. It copies the repo of the ISO to `/root/monad`, once whole; a second run finds it. `install` then drops its `key.pub`.
+1. It copies the repo of the ISO to `/root/monad`, once whole; a second run finds it. `install` drops the host's `key.pub`, never `owner.pub`.
 2. It runs nixos-facter, filters the report with `redact.nix`, rewrites `facter.json`
    whole, and shows the changes.
 3. It checks `host.nix`, and rewrites it only when something is missing or does not match
@@ -132,16 +132,16 @@ What it does, in order (`internal/installation/installation.go`):
    main disk (`monad.disks.reservedSize`) and every file on the USB stick
    (`nix store verify`).
 6. It loads the layout of the host (`console.keyMap`) with `loadkeys`: a passphrase typed
-   on the US one would be refused at the first boot.
-7. It shows every disk it is about to erase, and goes on only after the word `erase`.
+   on the US one would be refused at first boot.
+7. It shows every disk it will erase, and goes on only after the word `erase`.
 8. It asks for the password twice; only its hash is written, in `passwords/<name>` under
    `/persist`.
 9. It runs the script of disko, which asks for the passphrase of each disk and shows its
    recovery key; checks that `/persist` is mounted, writes the password, the key and the
    boot's keys, runs `nixos-install --system`.
 10. It copies the repo to `monad.nix.repository`, gives it to the person, enrolls the
-    keys of the boot, keeps the log, and prints how to tie the copy to the host's
-    repository, at `monad.revision`.
+    boot's keys, keeps the log, and prints how to tie the copy to the host's
+    repository, at `monad.revision`, then `secrets:check`, since the owner may have no key.
 
 - The machine key (ADR 0028), at `monad.secrets.keyFile`: `age-keygen -pq`, never
   overwriting, then 0o400; `age-keygen -y` into the copy's `hosts/<host>/key.pub`.
@@ -187,7 +187,7 @@ How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052
 How it treats `host.nix`:
 
 - None: it asks everything, the role first, but the keyboards, whose
-  list starts empty (the user decided): the one table (a test). Complete and right: it does not touch it. Something missing: it asks only that, and rewrites the file whole,
+  list starts empty (the user decided): the one table (a test). Complete and right: untouched. Something missing: it asks only that, and rewrites the file whole,
   with its license.
 - Valid but wrong for this machine, which evaluation cannot see: a `/dev/disk/by-id/…`
   missing here, or a disk already chosen, is asked again; a `type` or `battery` that does
