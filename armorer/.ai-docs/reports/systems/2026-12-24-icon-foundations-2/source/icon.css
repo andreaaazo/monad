@@ -1,0 +1,10 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:root { --icon-gap: 0.4444; }
+.icon { white-space: nowrap; }
+.icon > svg { inline-size: 1em; block-size: 1em; vertical-align: round((1cap - 1em) / 2, 1px); }
+.icon-before { margin-inline-end: calc(var(--icon-gap) * 1em); }
+.icon-after { margin-inline-start: calc(var(--icon-gap) * 1em); }
+.icon-before::after, .icon-after::before { content: "\2060"; }
+.icon-hang { display: inline-block; vertical-align: top; text-align: start; padding-inline-start: calc((1 + var(--icon-gap)) * 1em); }
+.icon-hang > .icon-before:first-child { margin-inline-start: calc((1 + var(--icon-gap)) * -1em); }

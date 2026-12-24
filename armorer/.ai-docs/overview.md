@@ -17,6 +17,7 @@ Armorer is the design system in the Monad monorepo (the user decided on
 | `../assets/` | Not read: its brand book and exports are old; the brand comes only from the Figma file (the user decided on 2026-12-19). |
 | `.ai-docs/topics/design.md` | Scope of the shared system. Product applications come later. |
 | `.ai-docs/topics/colour.md` | Checked transcription of the existing colour specification. |
+| `.ai-docs/topics/icons.md` | The language of the icons, their base and their values. |
 | `.ai-docs/reports/studies/2026-12-19-design-system-references.md` | External precedents and questions to test. |
 
 There is no import from Figma, dependency on monados, runtime, deployment or release. Two

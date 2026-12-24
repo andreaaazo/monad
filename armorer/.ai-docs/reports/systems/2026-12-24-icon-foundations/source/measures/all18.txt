@@ -1,0 +1,20 @@
+153 pairs; over 0.75: 1
+retry/success 0.80 at 20  error/success 0.66 at 16  error/retry 0.63 at 16  error/search 0.58 at 16  error/info 0.58 at 16  download/warning 0.58 at 16  info/success 0.56 at 16  ascending/descending 0.55 at 20  next/previous 0.55 at 20  copy/search 0.53 at 16
+ascending   ink 0.151  from 2.5,1.0 to 13.5,15.0  middle of the ink off by +0.00/16 em, +0.00 px at 18
+checked     ink 0.099  from 2.05,3.05 to 13.95,13.25  middle of the ink off by +0.15/16 em, +0.17 px at 18
+close       ink 0.156  from 2.5,2.5 to 13.5,13.5  middle of the ink off by +0.00/16 em, +0.00 px at 18
+copy        ink 0.336  from 1.0,1.0 to 16.0,16.0  middle of the ink off by +0.50/16 em, +0.56 px at 18
+delete      ink 0.391  from 1.5,0.0 to 14.5,16.0  middle of the ink off by +0.00/16 em, +0.00 px at 18
+descending  ink 0.151  from 2.5,1.0 to 13.5,15.0  middle of the ink off by +0.00/16 em, +0.00 px at 18
+download    ink 0.240  from 1.0,1.0 to 15.0,15.0  middle of the ink off by +0.00/16 em, +0.00 px at 18
+error       ink 0.547  from 1.0,1.0 to 15.0,15.0  middle of the ink off by +0.00/16 em, +0.00 px at 18
+expand      ink 0.099  from 1.5,5.0 to 14.5,12.25  middle of the ink off by +0.62/16 em, +0.70 px at 18
+external    ink 0.288  from 1.0,1.0 to 15.0,15.0  middle of the ink off by +0.00/16 em, +0.00 px at 18
+info        ink 0.276  from 1.0,2.5 to 15.0,13.5  middle of the ink off by +0.00/16 em, +0.00 px at 18
+menu        ink 0.246  from 1.0,2.0 to 15.0,14.0  middle of the ink off by +0.00/16 em, +0.00 px at 18
+next        ink 0.151  from 1.0,2.5 to 15.0,13.5  middle of the ink off by +0.00/16 em, +0.00 px at 18
+previous    ink 0.151  from 1.0,2.5 to 15.0,13.5  middle of the ink off by +0.00/16 em, +0.00 px at 18
+retry       ink 0.260  from 1.0,1.0 to 15.0,15.0  middle of the ink off by +0.00/16 em, +0.00 px at 18
+search      ink 0.220  from 1.0,1.0 to 15.0,15.0  middle of the ink off by +0.00/16 em, +0.00 px at 18
+success     ink 0.279  from 1.0,1.0 to 15.0,15.0  middle of the ink off by +0.00/16 em, +0.00 px at 18
+warning     ink 0.255  from 0.9,1.15 to 15.1,14.5  middle of the ink off by -0.17/16 em, -0.20 px at 18

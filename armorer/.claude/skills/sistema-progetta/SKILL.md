@@ -115,6 +115,10 @@ time, each rendered and looked at.
 
 - Render and verify each supported combination of theme, context and preference, by the
   line on combinations of "What is seen" of `.claude/skills/revisiona/checklist.md`.
+- Try each rule meant for reuse in every place a product can put it, not only in the
+  sample pages: in a line of text and as an item of a flexible row or a grid, in a cell,
+  around a second paragraph and a list, with a first word longer than its column; write
+  where it does not hold.
 - Colour: the ramps in OKLCH, with the steps of `L`, the taper of `C`, the drift of `H`;
   the gamut and the fallback of each token outside sRGB; the neutrals; the roles; each
   theme. The matrix of every foreground and background pair the system allows, in every

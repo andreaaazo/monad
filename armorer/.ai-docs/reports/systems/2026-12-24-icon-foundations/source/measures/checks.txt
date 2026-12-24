@@ -1,0 +1,15 @@
+24 combinations of theme, system, context and medium: 0 icons with an ink that is not their word's, 0 pages with an icon not hidden from assistive technology
+evidence-1440-100: 0 px sideways, 0 controls under 44 px, alone: none
+evidence-1440-200: 0 px sideways, 0 controls under 44 px, alone: none
+evidence-320-100: 0 px sideways, 0 controls under 44 px, alone: none
+evidence-320-200: 0 px sideways, 0 controls under 44 px, alone: none
+evidence-390-100: 0 px sideways, 0 controls under 44 px, alone: none
+evidence-390-200: 0 px sideways, 0 controls under 44 px, alone: none
+product-1440-100: 0 px sideways, 0 controls under 44 px, alone: none
+product-1440-200: 0 px sideways, 0 controls under 44 px, alone: Search 88x88, Close 88x88
+product-320-100: 0 px sideways, 0 controls under 44 px, alone: Search 44x44, Close 44x44
+product-320-200: 0 px sideways, 0 controls under 44 px, alone: Search 88x88, Close 88x88
+product-390-100: 0 px sideways, 0 controls under 44 px, alone: Search 44x44, Close 44x44
+product-390-200: 0 px sideways, 0 controls under 44 px, alone: Search 88x88, Close 88x88
+forced-dark active BUTTON icon rgb(255, 255, 255) word rgb(255, 255, 255); SPAN icon rgb(255, 255, 255) word rgb(255, 255, 255)
+forced-light active BUTTON icon rgb(0, 0, 0) word rgb(0, 0, 0); SPAN icon rgb(0, 0, 0) word rgb(0, 0, 0)

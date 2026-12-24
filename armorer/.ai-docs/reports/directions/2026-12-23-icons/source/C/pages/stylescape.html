@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>Signs that stand on the line, the board</title>
+<link rel="stylesheet" href="../kit/type.css"><link rel="stylesheet" href="../kit/icons.css"><link rel="stylesheet" href="route.css">
+<style>
+html, body { width: 1920px; height: 1080px; } body { container-type: normal; overflow: hidden; }
+.board { position: absolute; inset: 0; display: grid; grid-template-columns: 1296px 624px; }
+.light { padding: 64px 0 0 64px; position: relative; } .dark { padding: 64px 64px 0 56px; position: relative; }
+h1 { font: 500 60px/68px "Barlow", sans-serif; color: var(--color-text-display); }
+.large { position: absolute; left: 0; right: 0; top: 332px; height: 340px; font-size: 224px; }
+.large i { position: absolute; left: 0; right: 0; height: 1px; background: var(--color-border-structure); }
+.large .cap { top: 40px; } .large .base { top: 203px; }
+.large .cell { position: absolute; top: 0; }
+.large .cell > svg { position: absolute; left: 0; top: 10.5px; width: 224px; height: 224px; }
+.large b { position: absolute; font: 500 224px/1 "Inter", sans-serif; font-optical-sizing: none; font-variation-settings: "opsz" 18; top: 40px; left: 0; text-box: trim-both cap alphabetic; color: var(--color-text-display); }
+.large p { position: absolute; top: 243px; left: 24px; width: 208px; font-size: 18px; line-height: 28px; } .large p strong { display: block; font: 500 24px/28px "Barlow", sans-serif; }
+.uses { position: absolute; left: 64px; top: 748px; display: grid; grid-template-columns: 384px 352px 352px; column-gap: 40px; }
+h2 { font: 500 18px/28px "Barlow", sans-serif; color: var(--color-text-secondary); margin-bottom: 12px; padding-top: 12px; border-top: 1px solid var(--color-border-structure); }
+h3 { font: 500 24px/28px "Barlow", sans-serif; } .run + .run { margin-top: 14px; } .note + .note { margin-top: 14px; }
+table { margin-top: -13px; } tr:last-child { border: 0; }
+.dark .four { display: grid; row-gap: 14px; } .dark h2 { margin-top: 44px; } .dark h2:first-child { margin-top: 0; }
+.dark .links { display: grid; row-gap: 14px; justify-items: start; } .dark .pair { display: flex; column-gap: 40px; }
+.say { font: 500 36px/44px "Barlow", sans-serif; color: var(--color-text-display); } .dark .last { position: absolute; left: 56px; right: 64px; bottom: 64px; margin: 0; } .dark .last h2 { margin: 0 0 12px; }
+.dark .row { display: flex; align-items: center; column-gap: 28px; margin-top: 14px; font-weight: 600; } .dark .row .btn { font-weight: 500; }
+</style></head>
+<body><main class="board">
+<section class="light">
+<h1 data-one>What holds stands on the line.<br>What wavers leans on it.<br>What failed stands on its point.</h1>
+<div class="large"><i class="cap"></i><i class="base"></i>
+<div class="cell" style="left:64px"><b>N</b><p style="left:16px;width:160px"><strong>A capital</strong>its line,<br>its height</p></div>
+<div class="cell" style="left:272px">{{mark:success}}<p><strong>Success</strong>the widest foot,<br>12.5 of 16</p></div>
+<div class="cell" style="left:516px">{{mark:information}}<p style="left:38px"><strong>Information</strong>a page that stands,<br>foot 10.5</p></div>
+<div class="cell" style="left:776px">{{mark:warning}}<p style="left:8px"><strong>Warning</strong>the same page,<br>leaning 4.5 in 12</p></div>
+<div class="cell" style="left:1040px">{{mark:error}}<p><strong>Error</strong>the page on its point,<br>0.9 under the line</p></div>
+</div>
+<div class="uses">
+<div><h2>In a list</h2>
+<div class="run"><h3>Disks</h3><p>Space, reading and writing</p>{{state:success:list|Same processor as Boot.}}</div>
+<div class="run"><h3>Memory</h3><p>Reads of a program</p>{{state:error:list|Not loaded: the file was not found.}}</div></div>
+<div><h2>In a note</h2>
+<p class="note">{{state:warning:note|This is one virtual machine. Read it as a comparison between two systems.}}</p>
+<p class="note">{{state:information:note|GRUB is not started: its menu waits for 2&nbsp;s more.}}</p></div>
+<div><h2>In a cell</h2>
+<table><tbody><tr><th scope="row">Formats</th><td>{{state:success:cell|passed}}</td></tr><tr><th scope="row">Licences</th><td>{{state:error:cell|failed}}</td></tr><tr><th scope="row">False clock</th><td>{{state:warning:cell|accepted}}</td></tr></tbody></table></div>
+</div>
+</section>
+<section class="dark" data-theme="dark">
+<h2>A sign is the first word of its sentence</h2>
+<div class="four">
+<p>{{state:error:note|The change cannot enter. Give the file a licence, then run the checks again.}}</p>
+<p>{{state:warning:note|Two tools have a newer release.}}</p>
+<p>{{state:success:note|The result of Boot is copied.}}</p>
+<p>{{state:information:note|A newer run exists, of the same day.}}</p></div>
+<h2>An action opens its label</h2>
+<div class="acts"><button class="btn" type="button">{{icon:copy:row|Copy}}</button><button class="btn" type="button">{{icon:retry:row|Try again}}</button><button class="btn" type="button">{{icon:delete:row|Delete}}</button></div>
+<div class="acts" style="margin-top:8px"><button class="btn" type="button">{{icon:search:header|Search}}</button><button class="btn" type="button">{{icon:close:message|Close}}</button><button class="btn" type="button">{{icon:menu:header|Menu}}</button></div>
+<h2>A direction stands where it leads</h2>
+<div class="links"><a href="#">{{icon:external:link|The script of the benchmark, on GitHub}}</a><a href="#">{{icon:download:link|This page as a PDF, 1 page}}</a></div>
+<div class="row"><span class="pair" style="font-weight:400"><a href="#">{{icon:previous:page|Audio}}</a><a href="#">{{icon:next:page|Disks}}</a></span>{{icon:descending:head|Times}}<button class="btn" type="button">{{icon:open:field|NixOS default}}</button></div>
+<div class="last"><h2>The voice</h2>
+<p class="say">One failed check<br>stops the change.</p></div>
+</section>
+</main></body></html>

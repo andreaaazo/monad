@@ -1,0 +1,13 @@
+Inter           wght 400 opsz 16  cap 0.7275 drawn 0.7275  stem H 0.0923 n 0.0874 em  icon stroke over it: H 1.016 n 1.073
+Inter           wght 400 opsz 18  cap 0.7275 drawn 0.7275  stem H 0.0918 n 0.0869 em  icon stroke over it: H 1.021 n 1.079
+Inter           wght 400 opsz 24  cap 0.7275 drawn 0.7275  stem H 0.0903 n 0.0854 em  icon stroke over it: H 1.038 n 1.097
+Inter           wght 400 opsz 32  cap 0.7275 drawn 0.7275  stem H 0.0879 n 0.0830 em  icon stroke over it: H 1.067 n 1.129
+Inter           wght 500 opsz 16  cap 0.7275 drawn 0.7275  stem H 0.1108 n 0.1069 em  icon stroke over it: H 0.846 n 0.877
+Inter           wght 500 opsz 18  cap 0.7275 drawn 0.7275  stem H 0.1113 n 0.1069 em  icon stroke over it: H 0.842 n 0.877
+Inter           wght 500 opsz 24  cap 0.7275 drawn 0.7275  stem H 0.1099 n 0.1050 em  icon stroke over it: H 0.853 n 0.893
+Inter           wght 500 opsz 32  cap 0.7275 drawn 0.7275  stem H 0.1084 n 0.1030 em  icon stroke over it: H 0.865 n 0.910
+Inter           wght 600 opsz 16  cap 0.7275 drawn 0.7275  stem H 0.1304 n 0.1265 em  icon stroke over it: H 0.719 n 0.741
+Inter           wght 600 opsz 18  cap 0.7275 drawn 0.7275  stem H 0.1304 n 0.1260 em  icon stroke over it: H 0.719 n 0.744
+Inter           wght 600 opsz 24  cap 0.7275 drawn 0.7275  stem H 0.1299 n 0.1250 em  icon stroke over it: H 0.722 n 0.750
+Inter           wght 600 opsz 32  cap 0.7275 drawn 0.7275  stem H 0.1289 n 0.1230 em  icon stroke over it: H 0.727 n 0.762
+JetBrains Mono  wght 400 opsz None  cap 0.7300 drawn 0.7300  stem H 0.0900 n 0.0900 em  icon stroke over it: H 1.042 n 1.042

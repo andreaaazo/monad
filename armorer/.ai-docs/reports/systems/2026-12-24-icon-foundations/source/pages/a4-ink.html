@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light" data-ink="one">
+<head><meta charset="utf-8"><title>Checks of a change, one ink, Monad</title>
+<link rel="stylesheet" href="../src/page.css">
+<style>
+@page { size: A4; margin: 0; }
+:root { --t: 16px; --lh: 25px; }
+html, body { width: 794px; } body { container-type: normal; }
+.sheet { width: 794px; height: 1122px; padding: 56px 62px 48px; position: relative; overflow: hidden; }
+h1 { font: 500 85px/88px "Barlow", sans-serif; color: var(--color-text-display); } h2 { font: 500 21px/24px "Barlow", sans-serif; margin-top: 48px; }
+.sheet p { max-width: 560px; } .sheet p + p { margin-top: 16px; } h1 + p { margin-top: 16px; } h2 + p { margin-top: 16px; }
+table { margin-top: 40px; } th, td { padding: 11px 24px 11px 0; } td, thead th + th { text-align: left; white-space: normal; } tbody th { font: 500 21px/24px "Barlow", sans-serif; white-space: nowrap; }
+.foot { position: absolute; left: 62px; right: 62px; bottom: 48px; font-weight: 500; }
+</style></head>
+<body><main class="sheet">
+<h1 data-one>One file has no licence</h1>
+<p>Checks of a change to Monad, 23 December 2026. Six run on each change, and the long tests before a release.</p>
+<table><thead><tr><th scope="col">Check</th><th scope="col">What it reads</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><th scope="row">Formats</th><td>every file</td><td>{{state:success:cell|Passed}}</td></tr>
+<tr><th scope="row">Lints</th><td>every file</td><td>{{state:success:cell|Passed}}</td></tr>
+<tr><th scope="row">Licences</th><td>every file</td><td>{{state:error:cell|Failed: one file has no licence}}</td></tr>
+<tr><th scope="row">Messages</th><td>every commit</td><td>{{state:success:cell|Passed}}</td></tr>
+<tr><th scope="row">Locks</th><td>every pinned tool</td><td>{{state:warning:cell|Passed: two tools have a newer release}}</td></tr>
+<tr><th scope="row">Unit tests</th><td>every module</td><td>{{state:success:cell|Passed}}</td></tr>
+<tr><th scope="row">Long tests</th><td>the virtual machines</td><td>{{state:info:cell|Not run here: CI runs them before a release}}</td></tr>
+</tbody></table>
+<h2>What to do</h2>
+<p>{{state:error:note|The change cannot enter. Give the file a licence, then run the checks again.}}</p>
+<p>{{state:warning:note|The two tools do not stop the change. Move them in a change of their own.}}</p>
+<p class="foot secondary" data-secondary>A sample: the checks are those of Monad, the results are invented.</p>
+</main></body></html>

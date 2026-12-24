@@ -82,8 +82,8 @@ the values and the roles are the files of `tokens/`, and the 261 pairs measured 
   Focus is a ring of ink with a 2 px gap of the surface, outside a control and inside a
   row.
 - Under forced colours the node is filled with `Highlight` and ringed in `CanvasText`,
-  rules and bars take `CanvasText`, icons `CanvasText`, and disabled text and hints
-  `GrayText`; charts drawn in SVG keep their colours.
+  rules and bars take `CanvasText`, icons the ink of their word (ADR 0046), and disabled
+  text and hints `GrayText`; charts drawn in SVG keep their colours.
 - One node per view, for one meaning: the result, the selection or the origin. In
   dark and Brand the ground itself holds the node, so no ring shows: a meant variant
   (the user decided on 2026-12-20).

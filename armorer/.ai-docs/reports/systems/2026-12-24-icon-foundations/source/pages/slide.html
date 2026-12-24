@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>Checks of a change, slide</title>
+<link rel="stylesheet" href="../src/page.css">
+<style>
+:root { --t: 36px; --lh: 56px; }
+html, body { width: 1920px; height: 1080px; } body { container-type: normal; overflow: hidden; }
+.slide { position: absolute; inset: 0; padding: 88px; }
+h1 { font: 500 120px/126px "Barlow", sans-serif; color: var(--color-text-display); }
+
+table { position: absolute; left: 88px; bottom: 176px; width: 1744px; } th, td { padding: 20px 48px 20px 0; } td { text-align: left; white-space: normal; } tbody th { font: 500 48px/56px "Barlow", sans-serif; width: 420px; }
+.brand { position: absolute; left: 88px; bottom: 72px; font: 600 36px/40px "Barlow", sans-serif; } .foot { position: absolute; right: 88px; bottom: 72px; font-size: 27px; line-height: 40px; }
+</style></head>
+<body><main class="slide">
+<h1 data-one>One failed check<br>stops the change</h1>
+<table><tbody>
+<tr><th scope="row">Formats</th><td>{{state:success:cell|Passed}}</td></tr>
+<tr><th scope="row">Licences</th><td>{{state:error:cell|Failed: one file has no licence}}</td></tr>
+<tr><th scope="row">Locks</th><td>{{state:warning:cell|Passed: two tools have a newer release}}</td></tr>
+<tr><th scope="row">Unit tests</th><td>{{state:success:cell|Passed}}</td></tr>
+<tr><th scope="row">Long tests</th><td>{{state:info:cell|Not run here: CI runs them before a release}}</td></tr>
+</tbody></table>
+<p class="brand">Monad</p><p class="foot">A sample: the results are invented.</p>
+</main></body></html>

@@ -1,0 +1,28 @@
+{"icons":21,"lowestLc":76.6,"offTheLine":0.05,"page":"A/product.html","problems":0,"sizes":["18.0","16.0"],"strokeOverStem":["0.88"],"theme":"as authored","w":320}
+{"icons":9,"lowestLc":96.8,"offTheLine":0.18,"page":"A/a4-ink.html","problems":0,"sizes":["16.0"],"strokeOverStem":["0.88"],"theme":"as authored","w":794}
+{"icons":21,"lowestLc":76.6,"offTheLine":0.05,"page":"A/product.html","problems":0,"sizes":["18.0","16.0"],"strokeOverStem":["0.88"],"theme":"as authored","w":390}
+{"icons":9,"lowestLc":76.6,"offTheLine":0.18,"page":"A/a4.html","problems":0,"sizes":["16.0"],"strokeOverStem":["0.88"],"theme":"as authored","w":794}
+{"icons":11,"lowestLc":74,"offTheLine":0.05,"page":"A/evidence.html","problems":0,"sizes":["18.0"],"strokeOverStem":["0.88","1.08"],"theme":"dark","w":1440}
+{"icons":11,"lowestLc":77,"offTheLine":0.05,"page":"A/evidence.html","problems":0,"sizes":["18.0"],"strokeOverStem":["0.88","1.08"],"theme":"as authored","w":390}
+{"icons":5,"lowestLc":76.6,"offTheLine":0.06,"page":"A/slide.html","problems":0,"sizes":["24.0"],"strokeOverStem":["0.88"],"theme":"as authored","w":1920}
+{"icons":11,"lowestLc":77,"offTheLine":0.05,"page":"A/evidence.html","problems":0,"sizes":["18.0"],"strokeOverStem":["0.88","1.08"],"theme":"as authored","w":1440}
+{"icons":11,"lowestLc":77,"offTheLine":0.05,"page":"A/evidence.html","problems":0,"sizes":["18.0"],"strokeOverStem":["0.88","1.08"],"theme":"as authored","w":320}
+{"icons":20,"lowestLc":73.1,"offTheLine":0.05,"page":"A/product.html","problems":0,"sizes":["18.0","16.0"],"strokeOverStem":["0.88"],"theme":"dark","w":1440}
+{"icons":20,"lowestLc":76.6,"offTheLine":0.05,"page":"A/product.html","problems":0,"sizes":["18.0","16.0"],"strokeOverStem":["0.88"],"theme":"as authored","w":1440}
+left /home/andreaaazo/snap/chromium/common/type-tool-a5UnNm
+left /home/andreaaazo/snap/chromium/common/type-tool-3W7DqF
+left /home/andreaaazo/snap/chromium/common/type-tool-Q3GPIb
+{"h":1080,"height":1080,"jump":4.44,"longestLine":16,"lowestLc":76.6,"page":"A/slide.html","problems":0,"sizes":{"18":1,"24":6,"32":5,"80":2},"texts":14,"theme":"as authored","w":1920}
+{"h":1123,"height":1123,"jump":3,"longestLine":62,"lowestLc":76.6,"page":"A/a4.html","problems":0,"sizes":{"16":21,"24":8,"48":1},"texts":30,"theme":"as authored","w":794}
+{"h":900,"height":1069,"jump":3.26,"longestLine":67,"lowestLc":73.1,"page":"A/product.html","problems":0,"sizes":{"18":43,"24":11,"58.71":1},"texts":55,"theme":"dark","w":1440}
+{"h":844,"height":2334,"jump":1.67,"longestLine":35,"lowestLc":76.6,"page":"A/product.html","problems":0,"sizes":{"18":39,"24":11,"30":1},"texts":51,"theme":"as authored","w":390}
+{"h":844,"height":2496,"jump":7.71,"longestLine":43,"lowestLc":77,"page":"A/evidence.html","problems":3,"sizes":{"18":40,"24":3,"30":2,"138.71":2},"texts":47,"theme":"as authored","w":390}
+  FAIL clipped: 320 px: Measure, medianNixOS defaultmo
+  FAIL clipped: 200% text: Measure, medianNixOS defaultmo
+  FAIL clipped: reader spacing: Measure, medianNixOS defaultmo
+{"h":900,"height":1821,"jump":7.71,"longestLine":60,"lowestLc":74,"page":"A/evidence.html","problems":1,"sizes":{"18":40,"24":3,"30":2,"138.71":2},"texts":47,"theme":"dark","w":1440}
+  FAIL clipped: 320 px: Measure, medianNixOS defaultmo
+{"h":900,"height":1821,"jump":7.71,"longestLine":60,"lowestLc":77,"page":"A/evidence.html","problems":1,"sizes":{"18":40,"24":3,"30":2,"138.71":2},"texts":47,"theme":"as authored","w":1440}
+  FAIL clipped: 320 px: Measure, medianNixOS defaultmo
+{"h":900,"height":1069,"jump":3.26,"longestLine":67,"lowestLc":76.6,"page":"A/product.html","problems":0,"sizes":{"18":43,"24":11,"58.71":1},"texts":55,"theme":"as authored","w":1440}
+left /home/andreaaazo/snap/chromium/common/type-tool-7u0UZ4

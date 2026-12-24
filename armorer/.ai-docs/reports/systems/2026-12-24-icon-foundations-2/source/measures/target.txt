@@ -1,0 +1,125 @@
+The target, on the two pages
+  evidence-1200-dark-100-at-1: 11 icons, 0 faults, alone: none
+  evidence-1200-dark-100-at-2: 11 icons, 0 faults, alone: none
+  evidence-1200-dark-200-at-1: 11 icons, 0 faults, alone: none
+  evidence-1200-dark-200-at-2: 11 icons, 0 faults, alone: none
+  evidence-1200-light-100-at-1: 11 icons, 0 faults, alone: none
+  evidence-1200-light-100-at-2: 11 icons, 0 faults, alone: none
+  evidence-1200-light-200-at-1: 11 icons, 0 faults, alone: none
+  evidence-1200-light-200-at-2: 11 icons, 0 faults, alone: none
+  evidence-1440-dark-100-at-1: 11 icons, 0 faults, alone: none
+  evidence-1440-dark-100-at-2: 11 icons, 0 faults, alone: none
+  evidence-1440-dark-200-at-1: 11 icons, 0 faults, alone: none
+  evidence-1440-dark-200-at-2: 11 icons, 0 faults, alone: none
+  evidence-1440-light-100-at-1: 11 icons, 0 faults, alone: none
+  evidence-1440-light-100-at-2: 11 icons, 0 faults, alone: none
+  evidence-1440-light-200-at-1: 11 icons, 0 faults, alone: none
+  evidence-1440-light-200-at-2: 11 icons, 0 faults, alone: none
+  evidence-320-dark-100-at-1: 11 icons, 0 faults, alone: none
+  evidence-320-dark-100-at-2: 11 icons, 0 faults, alone: none
+  evidence-320-dark-200-at-1: 11 icons, 0 faults, alone: none
+  evidence-320-dark-200-at-2: 11 icons, 0 faults, alone: none
+  evidence-320-light-100-at-1: 11 icons, 0 faults, alone: none
+  evidence-320-light-100-at-2: 11 icons, 0 faults, alone: none
+  evidence-320-light-200-at-1: 11 icons, 0 faults, alone: none
+  evidence-320-light-200-at-2: 11 icons, 0 faults, alone: none
+  evidence-390-dark-100-at-1: 11 icons, 0 faults, alone: none
+  evidence-390-dark-100-at-2: 11 icons, 0 faults, alone: none
+  evidence-390-dark-200-at-1: 11 icons, 0 faults, alone: none
+  evidence-390-dark-200-at-2: 11 icons, 0 faults, alone: none
+  evidence-390-light-100-at-1: 11 icons, 0 faults, alone: none
+  evidence-390-light-100-at-2: 11 icons, 0 faults, alone: none
+  evidence-390-light-200-at-1: 11 icons, 0 faults, alone: none
+  evidence-390-light-200-at-2: 11 icons, 0 faults, alone: none
+  evidence-forced-dark: 11 icons, 0 faults, alone: none
+  evidence-forced-light: 11 icons, 0 faults, alone: none
+  firefox-evidence-1200-dark-100-at-1: 11 icons, 0 faults, alone: none
+  firefox-evidence-1200-light-100-at-1: 11 icons, 0 faults, alone: none
+  firefox-evidence-1440-dark-100-at-1: 11 icons, 0 faults, alone: none
+  firefox-evidence-1440-light-100-at-1: 11 icons, 0 faults, alone: none
+  firefox-evidence-320-dark-100-at-1: 11 icons, 0 faults, alone: none
+  firefox-evidence-320-light-100-at-1: 11 icons, 0 faults, alone: none
+  firefox-evidence-390-dark-100-at-1: 11 icons, 0 faults, alone: none
+  firefox-evidence-390-light-100-at-1: 11 icons, 0 faults, alone: none
+  firefox-product-1200-dark-100-at-1: 20 icons, 0 faults, alone: none
+  firefox-product-1200-light-100-at-1: 20 icons, 0 faults, alone: none
+  firefox-product-1440-dark-100-at-1: 20 icons, 0 faults, alone: none
+  firefox-product-1440-light-100-at-1: 20 icons, 0 faults, alone: none
+  firefox-product-320-dark-100-at-1: 21 icons, 0 faults, alone: Search
+  firefox-product-320-light-100-at-1: 21 icons, 0 faults, alone: Search
+  firefox-product-390-dark-100-at-1: 21 icons, 0 faults, alone: none
+  firefox-product-390-light-100-at-1: 21 icons, 0 faults, alone: none
+  product-1200-dark-100-at-1: 20 icons, 0 faults, alone: none
+  product-1200-dark-100-at-2: 20 icons, 0 faults, alone: none
+  product-1200-dark-200-at-1: 21 icons, 0 faults, alone: none
+  product-1200-dark-200-at-2: 21 icons, 0 faults, alone: none
+  product-1200-light-100-at-1: 20 icons, 0 faults, alone: none
+  product-1200-light-100-at-2: 20 icons, 0 faults, alone: none
+  product-1200-light-200-at-1: 21 icons, 0 faults, alone: none
+  product-1200-light-200-at-2: 21 icons, 0 faults, alone: none
+  product-1440-dark-100-at-1: 20 icons, 0 faults, alone: none
+  product-1440-dark-100-at-2: 20 icons, 0 faults, alone: none
+  product-1440-dark-200-at-1: 20 icons, 0 faults, alone: none
+  product-1440-dark-200-at-2: 20 icons, 0 faults, alone: none
+  product-1440-light-100-at-1: 20 icons, 0 faults, alone: none
+  product-1440-light-100-at-2: 20 icons, 0 faults, alone: none
+  product-1440-light-200-at-1: 20 icons, 0 faults, alone: none
+  product-1440-light-200-at-2: 20 icons, 0 faults, alone: none
+  product-320-dark-100-at-1: 21 icons, 0 faults, alone: Search
+  product-320-dark-100-at-2: 21 icons, 0 faults, alone: Search
+  product-320-dark-200-at-1: 21 icons, 0 faults, alone: none
+  product-320-dark-200-at-2: 21 icons, 0 faults, alone: none
+  product-320-light-100-at-1: 21 icons, 0 faults, alone: Search
+  product-320-light-100-at-2: 21 icons, 0 faults, alone: Search
+  product-320-light-200-at-1: 21 icons, 0 faults, alone: none
+  product-320-light-200-at-2: 21 icons, 0 faults, alone: none
+  product-390-dark-100-at-1: 21 icons, 0 faults, alone: none
+  product-390-dark-100-at-2: 21 icons, 0 faults, alone: none
+  product-390-dark-200-at-1: 21 icons, 0 faults, alone: none
+  product-390-dark-200-at-2: 21 icons, 0 faults, alone: none
+  product-390-light-100-at-1: 21 icons, 0 faults, alone: none
+  product-390-light-100-at-2: 21 icons, 0 faults, alone: none
+  product-390-light-200-at-1: 21 icons, 0 faults, alone: none
+  product-390-light-200-at-2: 21 icons, 0 faults, alone: none
+  product-forced-dark: 20 icons, 0 faults, alone: none
+  product-forced-light: 20 icons, 0 faults, alone: none
+The page of seeded faults
+  Chromium seen   alone, no name: an icon alone with no name
+  Chromium seen   alone, small: a control under 44 px
+  Chromium seen   an ink of its own: an ink of its own
+  Chromium seen   beside a title: beside another face
+  Chromium seen   beside bold: beside a heavier weight
+  Chromium seen   read aloud: read aloud
+  Chromium seen   shrunk in a row: not the size of its word, not at its distance
+  Chromium seen   state, no words: a state with no words
+  Chromium seen   torn from its word: torn from its word
+  Chromium seen   word away for nothing: a word away for nothing
+  Chromium seen   word away with room: a word away with room for it
+  Chromium seen   word of another ink: not the ink of its word
+  Firefox  seen   alone, no name: an icon alone with no name
+  Firefox  seen   alone, small: a control under 44 px
+  Firefox  seen   an ink of its own: an ink of its own
+  Firefox  seen   beside a title: beside another face
+  Firefox  seen   beside bold: beside a heavier weight
+  Firefox  seen   read aloud: read aloud
+  Firefox  seen   shrunk in a row: not the size of its word, not at its distance
+  Firefox  seen   state, no words: a state with no words
+  Firefox  seen   torn from its word: torn from its word
+  Firefox  seen   word away for nothing: a word away for nothing
+  Firefox  seen   word away with room: a word away with room for it
+  Firefox  seen   word of another ink: not the ink of its word
+The tie: widths of 60 to 460 px at which the icon leaves its word
+  ff-tie-joiner: a link after 70 (60 to 356); a link before, in a sentence 37 (60 to 186); a long word 384 (60 to 443); a message 0
+  ff-tie-nothing: a link after 91 (60 to 356); a link before, in a sentence 37 (60 to 186); a long word 384 (60 to 443); a message 0
+  ff-tie-nowrap: a link after 0; a link before, in a sentence 0; a long word 0; a message 0
+  ff-tie-rule: a link after 0; a link before, in a sentence 0; a long word 0; a message 0
+  tie-joiner: a link after 70 (60 to 356); a link before, in a sentence 37 (60 to 186); a long word 384 (60 to 443); a message 0
+  tie-nothing: a link after 91 (60 to 356); a link before, in a sentence 21 (60 to 186); a long word 384 (60 to 443); a message 0
+  tie-nowrap: a link after 91 (60 to 356); a link before, in a sentence 21 (60 to 186); a long word 384 (60 to 443); a message 0
+  tie-rule: a link after 24 (60 to 83); a link before, in a sentence 0; a long word 0; a message 0
+The header of Product, in px of the window, from 240 to 1440
+  text at 100%: with its word 240 to 285, 357 to 1440; with its word, on more lines 240 to 285; word away 286 to 356
+  text at 200%: with its word 240 to 571, 714 to 1440; with its word, on more lines 240 to 571; word away 572 to 713; FAULT away with room 699 to 713
+On paper: the four inks and that of the text
+  on a screen, in colour: 18
+  printed, one ink: 18

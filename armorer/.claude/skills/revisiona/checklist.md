@@ -208,6 +208,8 @@ from one release to the next.
   version (principle 17).
 - A change to a token's name, value or meaning has its line in the changelog of the
   system, in the same change.
+- A limit that a design accepts, and that whoever uses the system can meet, is written in
+  the doc they read, in the same change.
 - A component is complete: its anatomy, variants, sizes and every state, each rendered in
   each theme and covered by a reference image. Its states are declared once, as data with
   real content, and its renders, its reference images, its tests and the showcase read
@@ -228,10 +230,11 @@ requires.
   made where the tests compare them (`.ai-docs/craft.md`, "Renders").
 - Contrast of text and of the parts of controls, per theme and mode, by the method and
   level principle 21 pins, computed and never judged by eye.
-- Render and verify every supported combination of theme, context, platform preferences
-  and explicit user preferences, including automatic mode. Verify that the actual
-  resolved values match the expected design tokens for each combination and that
-  override precedence is respected. Token-level validation alone is insufficient.
+- Render and verify every supported combination of theme, context, medium (a window,
+  paper, the PDF of a slide), platform preferences and explicit user preferences,
+  including automatic mode. Verify that the actual resolved values match the expected
+  design tokens for each combination and that override precedence is respected.
+  Token-level validation alone is insufficient.
 - A change of a theme or of `color-scheme`, or a rule for what the browser draws by itself,
   is rendered on every link and control, at rest, pressed, focused and disabled, in the
   states that can meet, as pressed on a disabled one, and on each ground a role puts under

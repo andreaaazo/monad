@@ -1,0 +1,53 @@
+Chromium, scale 1: worst of four positions, in px of the page
+  a cell                             +0.00  -0.38  +0.00 ok
+  a flexible button                  +0.00  -0.38  +0.00 ok
+  a flexible row, centred            +0.00  -0.38  +0.00 ok
+  a flexible row, on the baseline    +0.00  -0.38  +0.00 ok
+  a flexible row, stretched          +0.00  -0.38  +0.00 ok
+  a grid                             +0.00  -0.38  +0.00 ok
+  a line of text                     +0.00  -0.38  +0.00 ok
+  the first line of a block          +0.00  -0.38  +0.00 ok
+  FAULT by hand, -0.125 em           +0.00  +0.62  -1.00 over 0.5
+  FAULT no box, centred              +1.00  +0.62  +0.00 over 0.5
+  FAULT no box, on the baseline      -2.00  -2.38  -5.00 over 0.5
+  FAULT not rounded                  +0.00  +0.62  -1.00 over 0.5
+Chromium, scale 2: worst of four positions, in px of the page
+  a cell                             +0.00  -0.25  -0.12 ok
+  a flexible button                  +0.00  -0.25  -0.12 ok
+  a flexible row, centred            +0.00  -0.25  -0.12 ok
+  a flexible row, on the baseline    +0.00  -0.25  -0.12 ok
+  a flexible row, stretched          +0.00  -0.25  -0.12 ok
+  a grid                             +0.00  -0.25  -0.12 ok
+  a line of text                     +0.00  -0.25  -0.12 ok
+  the first line of a block          +0.00  -0.25  -0.12 ok
+  FAULT by hand, -0.125 em           +0.00  +0.75  -1.12 over 0.5
+  FAULT no box, centred              +1.00  +0.75  -0.12 over 0.5
+  FAULT no box, on the baseline      -2.00  -2.25  -5.12 over 0.5
+  FAULT not rounded                  +0.00  +0.75  -1.12 over 0.5
+Firefox, scale 1: worst of four positions, in px of the page
+  a cell                             +0.00  -0.38  +0.00 ok
+  a flexible button                  +0.00  -0.38  +0.00 ok
+  a flexible row, centred            +0.00  -0.38  +0.00 ok
+  a flexible row, on the baseline    +0.00  -0.38  +0.00 ok
+  a flexible row, stretched          +0.00  -0.38  +0.00 ok
+  a grid                             +0.00  -0.38  +0.00 ok
+  a line of text                     +0.00  -0.38  +0.00 ok
+  the first line of a block          +0.00  -0.38  +0.00 ok
+  FAULT by hand, -0.125 em           +0.00  +0.62  -1.00 over 0.5
+  FAULT no box, centred              +0.00  +0.62  +0.00 over 0.5
+  FAULT no box, on the baseline      -2.00  -2.38  -5.00 over 0.5
+  FAULT not rounded                  +0.00  +0.62  -1.00 over 0.5
+Firefox, scale 2: worst of four positions, in px of the page
+  a cell                             +0.00  -0.25  -0.11 ok
+  a flexible button                  +0.00  -0.25  -0.11 ok
+  a flexible row, centred            +0.00  -0.25  -0.11 ok
+  a flexible row, on the baseline    +0.00  -0.25  -0.11 ok
+  a flexible row, stretched          +0.00  -0.25  -0.11 ok
+  a grid                             +0.00  -0.25  -0.11 ok
+  a line of text                     +0.00  -0.25  -0.11 ok
+  the first line of a block          +0.00  -0.25  -0.11 ok
+  FAULT by hand, -0.125 em           +0.00  +0.25  -0.61 over 0.5
+  FAULT no box, centred              +0.50  +0.25  -0.61 over 0.5
+  FAULT no box, on the baseline      -2.00  -2.25  -5.11 over 0.5
+  FAULT not rounded                  +0.00  +0.25  -0.61 over 0.5
+0 places over 0.5 px, the seeded faults apart

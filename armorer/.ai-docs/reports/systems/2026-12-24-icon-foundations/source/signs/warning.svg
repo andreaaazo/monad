@@ -1,0 +1,6 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16"><path fill="currentcolor" fill-rule="evenodd" d="M7.339 1.546A.75 .75 0 0 1 8.661 1.546L15.011 13.396A.75 .75 0 0 1 14.35 14.5L1.65 14.5A.75 .75 0 0 1 0.989 13.396zM8 3.488L2.903 13H13.097zM7.25 6.25h1.5v3.25h-1.5zM7.25 10.5h1.5v1.5h-1.5z" clip-rule="evenodd"/></svg>

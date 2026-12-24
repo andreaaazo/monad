@@ -1,0 +1,100 @@
+{
+  "grid": 16,
+  "icons": {
+    "ascending": {
+      "among_numbers": "before",
+      "file": "arrow-up",
+      "place": "after",
+      "source": "atlassian",
+      "task": "direction"
+    },
+    "checked": {
+      "file": "check-mark",
+      "source": "atlassian",
+      "task": "control"
+    },
+    "close": {
+      "alone": true,
+      "file": "cross",
+      "source": "atlassian",
+      "task": "action"
+    },
+    "copy": {
+      "file": "copy",
+      "source": "atlassian",
+      "task": "action"
+    },
+    "delete": {
+      "file": "delete",
+      "source": "atlassian",
+      "task": "action"
+    },
+    "descending": {
+      "among_numbers": "before",
+      "file": "arrow-down",
+      "place": "after",
+      "source": "atlassian",
+      "task": "direction"
+    },
+    "download": {
+      "file": "download",
+      "source": "atlassian",
+      "task": "direction"
+    },
+    "error": {
+      "source": "armorer",
+      "task": "state"
+    },
+    "expand": {
+      "file": "chevron-down",
+      "place": "after",
+      "source": "atlassian",
+      "task": "control"
+    },
+    "external": {
+      "file": "link-external",
+      "place": "after",
+      "source": "atlassian",
+      "task": "direction"
+    },
+    "info": {
+      "source": "armorer",
+      "task": "state"
+    },
+    "menu": {
+      "file": "menu",
+      "source": "atlassian",
+      "task": "action"
+    },
+    "next": {
+      "file": "arrow-right",
+      "place": "after",
+      "source": "atlassian",
+      "task": "direction"
+    },
+    "previous": {
+      "file": "arrow-left",
+      "source": "atlassian",
+      "task": "direction"
+    },
+    "retry": {
+      "file": "retry",
+      "source": "atlassian",
+      "task": "action"
+    },
+    "search": {
+      "alone": true,
+      "file": "search",
+      "source": "atlassian",
+      "task": "action"
+    },
+    "success": {
+      "source": "armorer",
+      "task": "state"
+    },
+    "warning": {
+      "source": "armorer",
+      "task": "state"
+    }
+  }
+}
