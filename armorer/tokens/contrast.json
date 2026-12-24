@@ -402,6 +402,15 @@
       "token": "color.data.series.4",
       "use": "nontext",
       "why": "A series against the page, a figure plate and its gap."
+    },
+    {
+      "on": [
+        "color.surface.page",
+        "color.surface.raised"
+      ],
+      "token": "color.data.step",
+      "use": "nontext",
+      "why": "The step and the line of a level, against the page and a figure plate."
     }
   ]
 }

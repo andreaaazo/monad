@@ -23,6 +23,7 @@
     --color-data-series-2: light-dark(oklch(0.5 0.0166 292.13), oklch(0.81 0.009 306.38));
     --color-data-series-3: light-dark(oklch(0.58 0.0146 295.81), oklch(0.76 0.0102 304.08));
     --color-data-series-4: light-dark(oklch(0.66 0.0126 299.48), oklch(0.7 0.0117 301.32));
+    --color-data-step: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81));
     --color-focus-ring: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81));
     --color-mark-change: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81));
     --color-mark-node: oklch(0.709587963 0.176901996 298.81);
@@ -78,6 +79,7 @@
     --color-data-series-2: oklch(0.81 0.009 306.38);
     --color-data-series-3: oklch(0.76 0.0102 304.08);
     --color-data-series-4: oklch(0.7 0.0117 301.32);
+    --color-data-step: oklch(0.95 0.0055 312.81);
     --color-focus-ring: oklch(0.95 0.0055 312.81);
     --color-mark-change: oklch(0.95 0.0055 312.81);
     --color-mark-ring: oklch(0.1015 0.0087 273.81);

@@ -28,7 +28,7 @@ that its `README.md` gives a product to copy. The format is
   - states: `color.state.error`, `color.state.warning`, `color.state.success`,
     `color.state.info`;
   - data: `color.data.series`, `color.data.series.1`, `color.data.series.2`,
-    `color.data.series.3`, `color.data.series.4`.
+    `color.data.series.3`, `color.data.series.4`, `color.data.step`.
 - The choices: `theme`, light or dark, and `context`, evidence, product or brand. With
   none made, light and evidence. Brand takes the values of dark, with the page and the ring
   of the node on Void Black.

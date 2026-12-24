@@ -723,6 +723,7 @@ func signedRoles() map[string]pins {
 		"color.data.series.2":              {light: "neutral.50", dark: "neutral.81"},
 		"color.data.series.3":              {light: "neutral.58", dark: "neutral.76"},
 		"color.data.series.4":              {light: "neutral.66", dark: "neutral.70"},
+		"color.data.step":                  {light: "neutral.20", dark: "neutral.95"},
 		"color.focus.ring":                 {light: "neutral.20", dark: "neutral.95"},
 		"color.mark.change":                {light: "neutral.20", dark: "neutral.95"},
 		"color.mark.node":                  {light: "brand.primary", dark: "brand.primary"},
