@@ -27,6 +27,14 @@ WRONG = "other words"
 PROMPT = re.compile(rb"passphrase[^\r\n:]*:")
 LIMIT = 120
 VALUE = "the value of the trial"
+COMPARE = """\
+Before the passphrase, compare the end of each key to add with the one that its
+machine prints, in monados/: another one opens the secrets to someone else.
+
+  age=$(nix build --no-link --print-out-paths --inputs-from . nixpkgs#age)
+  sudo "$age/bin/age-keygen" -y /persist/keys/age.txt
+
+"""
 UNPINNED = {
     "version": 2,
     "flakes": [
@@ -566,6 +574,7 @@ class SyncTest(SecretsTest):
         status, said = self.repo.sync(neighbour_copy, passphrase=TYPED)
         self.assertEqual(status, 1, said)
         self.assertIn("left for another: hosts/alpha/one.sops.json", said)
+        self.assertIn("compare", said)
         self.assertEqual(
             recipients(self.two), sorted([neighbour, self.alpha, self.beta])
         )
@@ -577,15 +586,24 @@ class SyncTest(SecretsTest):
 
     def test_the_key_to_add_is_compared_as_the_help_says(self) -> None:
         self.repo.seal("beta/two.sops.json", self.owner, self.alpha)
+        self.repo.seal("beta/unread.sops.json", self.owner, self.gone)
         said = self.repo.sync("--check")[1]
         shown = re.search(r"add host beta, whose key ends in (\w+)", said)
         self.assertIsNotNone(shown, said)
+        self.assertNotIn("compare", said)
         printed = self.on_machine(
             r"^  (age=.*|sudo \"\$age.*)$",
             ("/persist/keys/age.txt", str(self.repo.keys / "beta")),
             ("sudo ", ""),
         )
         self.assertTrue(printed.strip().endswith(shown[1]), printed)
+        usage = run(self.repo.module / "scripts/secrets/sync", "--help")
+        self.assertIn(f"\n\n{COMPARE}Options:", usage)
+        status, said = self.repo.sync(self.copies[0], passphrase=TYPED)
+        self.assertEqual(status, 0, said)
+        asked = said.replace("\r\n", "\n").partition("Enter passphrase")[0]
+        self.assertIn(shown[0], asked)
+        self.assertTrue(asked.endswith(f"\n{COMPARE}"), asked)
 
     def test_nothing_that_git_does_not_track_reaches_the_store(self) -> None:
         draft = self.repo.module / f"draft-{uuid.uuid4().hex}"
@@ -626,6 +644,7 @@ class SyncTest(SecretsTest):
         wiring.write_text(off, encoding="utf-8")
         status, said = self.repo.sync(self.copies[0], passphrase=TYPED)
         self.assertEqual(status, 0, said)
+        self.assertNotIn("compare", said)
         self.assertEqual(recipients(self.one), [self.owner])
         self.assertEqual(recipients(self.two), sorted([self.owner, self.beta]))
 
@@ -688,6 +707,7 @@ class SyncTest(SecretsTest):
             " hosts/beta/two.sops.json: add its key from a machine that does",
             said,
         )
+        self.assertNotIn("compare", said)
 
         for file in files:
             self.on_machine(
