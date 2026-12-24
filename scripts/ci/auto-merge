@@ -59,8 +59,8 @@ Turn on the auto-merge of pull request NUMBER, as a squash, then wait until it
 is merged or closed, at most ${WAIT_SECONDS} seconds. Every ${POLL_SECONDS} seconds it updates
 the branch of the pull request with its base: the rules of main want it up to
 date, and the auto-merge of GitHub does not update it. A pull request still
-open at the end gets a warning in the run, not a failure: "Update branch", or
-the next result, merges it.
+open at the end gets a warning in the run, not a failure: "Update branch"
+merges it, unless its checks fail or it conflicts with main.
 
 It needs GH_TOKEN, with the permission to write contents and pull requests,
 and uses the gh of the machine.
@@ -156,7 +156,7 @@ main() {
   readonly state
 
   if [[ ${state} == OPEN ]]; then
-    printf '::warning::Pull request %s is still open: see why, or wait for the next result\n' "${number}"
+    printf '::warning::Pull request %s is still open: see why, since no later result replaces it\n' "${number}"
   fi
 }
 

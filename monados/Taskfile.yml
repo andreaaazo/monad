@@ -17,23 +17,23 @@ tasks:
     desc: Run every benchmark. Long, so CI runs each one
   bench:audio:
     cmds:
-      - "{{.SCRIPTS}}/bench/audio"
+      - "{{.SCRIPTS}}/bench/audio {{.CLI_ARGS}}"
     desc: Measure the sound and write the result. Long, so CI runs it
   bench:boot:
     cmds:
-      - "{{.SCRIPTS}}/bench/boot"
+      - "{{.SCRIPTS}}/bench/boot {{.CLI_ARGS}}"
     desc: Measure the boot and write the result. Long, so CI runs it
   bench:disks:
     cmds:
-      - "{{.SCRIPTS}}/bench/disks"
+      - "{{.SCRIPTS}}/bench/disks {{.CLI_ARGS}}"
     desc: Measure the disks and write the result. Long, so CI runs it
   bench:memory:
     cmds:
-      - "{{.SCRIPTS}}/bench/memory"
+      - "{{.SCRIPTS}}/bench/memory {{.CLI_ARGS}}"
     desc: Measure the memory and write the result. Long, so CI runs it
   bench:network:
     cmds:
-      - "{{.SCRIPTS}}/bench/network"
+      - "{{.SCRIPTS}}/bench/network {{.CLI_ARGS}}"
     desc: Measure the network and write the result. Long, so CI runs it
   bootstrap:
     cmds:
@@ -86,6 +86,18 @@ tasks:
         vars:
           MODULE: "{{.DISKS}}"
     desc: Check the format of the Go code without changing it
+  history:add:
+    cmds:
+      - "{{.SCRIPTS}}/history/add {{.CLI_ARGS}}"
+    desc: >-
+      Add a run of a benchmark to its history and draw its page, e.g. task
+      history:add -- network RUN PAGE
+  history:check:
+    cmds:
+      - "{{.SCRIPTS}}/history/check {{.CLI_ARGS}}"
+    desc: >-
+      Check that the histories of the benchmarks keep each entry of main, or of
+      another commit with -- --since REF
   iso:build:
     cmds:
       - "{{.SCRIPTS}}/iso/build"
@@ -169,9 +181,10 @@ tasks:
   verify:
     cmds:
       - task: check
+      - task: history:check
       - task: lock:check
       - task: test:unit
-    desc: Run checks, lockfile checks and the unit tests
+    desc: Run checks, history and lockfile checks and the unit tests
 vars:
   DISKS: "{{.TASKFILE_DIR}}/modules/disks/program"
   INSTALLER: "{{.TASKFILE_DIR}}/installer/program"

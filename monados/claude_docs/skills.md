@@ -13,8 +13,8 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
 
 ## The roles
 
-- Each acts as a role of a large engineering company, the best in its field; a new one is
-  named `<job>-<verb>`, as `/sre-indaga`.
+- Each acts as the best in a role of a large engineering company; a new one is named
+  `<job>-<verb>`, as `/sre-indaga`.
 - Claude never starts one: the user does, in a session of its own, from the root of the
   project (ADR 0001).
 
@@ -105,12 +105,13 @@ subjects collide between kinds of report. The skill names it and never starts it
 
 ## Escapes
 
-| Skill | The user | CI | A deployment | The last one, with its date and the bar it changed |
+| Skill | The user | CI | A deployment | The last one: its date, the bar it changed |
 | --- | --- | --- | --- | --- |
-| `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify ran in the checkout, where an untracked folder failed it; it now runs in a clean worktree |
-| all the skills, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words; "Limits" of `claude_docs/README.md` now holds them |
+| `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify failed on an untracked folder; now in a clean worktree |
+| all, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words: "Limits" of `claude_docs/README.md` |
 | `/revisiona` | 0 | 4 | 0 | 2026-12-23: the room of a replace, counted for one layout (#175); a checklist line, a case |
 | `/implementa` | 0 | 5 | 0 | 2026-12-24: the boot test of #161 mounts before udev knows the type; no new line |
+| `/devops-analizza` | 1 | 0 | 0 | 2026-12-24: known data loss skipped; line proposed |
 | every other skill | 0 | 0 | 0 | none |
 
 ## Open points

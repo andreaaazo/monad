@@ -132,6 +132,7 @@ flowchart LR
         monados_test --> monados_test_iso["test:iso"]
         monados_verify["verify"]
         monados_verify --> monados_check["check"]
+        monados_verify --> monados_history_check["history:check"]
         monados_verify --> monados_lock_check["lock:check"]
         monados_verify --> monados_test_unit["test:unit"]
     end
@@ -191,7 +192,7 @@ flowchart TD
     subgraph ci ["CI: every pull request, after a merge"]
         ci_alert["Alert"]
         ci_check["Checks<br/>task check"]
-        ci_commits["Commits<br/>task lint:commits<br/>task lint:title"]
+        ci_commits["Commits<br/>task lint:commits<br/>task lint:title<br/>task history:check"]
         ci_gate["Gate"]
         ci_list["List the slices<br/>task test:slice"]
         ci_lock["Lockfiles<br/>task lock:check"]
@@ -220,7 +221,7 @@ flowchart TD
     main --> labels_label
 
     subgraph monados_benchmarks ["monadOS Benchmarks: started by another workflow"]
-        monados_benchmarks_measure["Measure<br/>task bench:…"]
+        monados_benchmarks_measure["Measure<br/>task bench:…<br/>task history:add"]
         monados_benchmarks_propose["Propose the result"]
     end
     monados_benchmarks_measure --> monados_benchmarks_propose
@@ -316,7 +317,7 @@ but the gates and the alerts needs a row here, or `task check` fails.
 | CI job | Run | Usual fix |
 | --- | --- | --- |
 | Checks, in the CI workflow | `task check` | `task fmt` for formatting, `task docs` for `monados/docs/options.md` or a map, `task generate` in `armorer/` for its generated files, `task annotate` for a license, `git add` for an untracked file |
-| Commits, in the CI workflow | `task lint:commits`, and `PR_TITLE='<title>' task lint:title` | `git commit --amend`, or `git rebase --interactive origin/main` for an older commit, then `git push --force-with-lease`. A title is edited on GitHub |
+| Commits, in the CI workflow | `task lint:commits`, `PR_TITLE='<title>' task lint:title`, and `task history:check` in `monados/` | `git commit --amend`, or `git rebase --interactive origin/main` for an older commit, then `git push --force-with-lease`. A title is edited on GitHub. "Lost, changed or moved": "A Result That Cannot Merge", below |
 | Lockfiles, in the CI workflow | `task lock:check` | `task lock`, then commit the lockfiles |
 | Test, in the CI workflow | `task test:unit` | fix the code, or the test when the behaviour changed on purpose. `chrome-headless-shell` not found: `task bootstrap`; "shared libraries": install the one it names |
 | List the slices, in the CI workflow | `task test:slice -- --list --since origin/main` in `monados/` | the flake does not evaluate: `task check` says where. "at commit": the error above says what `main` lacks |
@@ -330,13 +331,32 @@ but the gates and the alerts needs a row here, or `task check` fails.
 | Benchmark (disks) / Measure, in the monadOS workflow | `task bench:disks` in `monados/` | the message names what `monados/modules/disks/layout.nix` lost |
 | Benchmark (memory) / Measure, in the monadOS workflow | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost, or a process killed beside the program: that run does not belong on that machine. "Does not say so": find the kill in the kernel log. `TimeoutError`: the kernel log above names who killed the shell of the driver |
 | Benchmark (network) / Measure, in the monadOS workflow | `task bench:network` in `monados/` | the message names the setting of `monados/modules/network/` that lost its effect |
-| Benchmark (…) / Propose the result, in the monadOS workflow | its log | only the benchmark page lacks the result; monadOS should stay green (not verified). "Still open": press "Update branch", or wait for the next result |
+| Benchmark (…) / Propose the result, in the monadOS workflow | its log | only the benchmark page lacks the result; monadOS should stay green (not verified). "Still open": press "Update branch"; when it is red or in conflict, "A Result That Cannot Merge", below |
 | Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in CI and monadOS: re-run or fix the red one, then start monadOS Release by hand |
 | Publish the release and move stable, in the monadOS Release workflow | its log | token refused: accept the permission waiting where `monad-release` is installed. Once fixed, start monadOS Release by hand |
 | Take the token of monad-release, in the monadOS Release Token workflow | its log | permission not granted: accept it where `monad-release` is installed, after adding it to the App if none waits. Refused key: renew it in its environment |
 | Compare, in the Settings workflow | `task settings:check`, as the owner | "GitHub did not return": give the App read access to it, never write; if only write shows it, make `--read-only` of `scripts/settings` skip it |
 | Renovate, in the Renovate workflow | its log | token of `monad-deps` refused: its key or its installation changed; renew them. While red, its issue gets a comment at each run |
 | Label the merged pull request, in the Labels workflow | `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit> scripts/ci/label`: it writes the label | follow the message |
+
+### A Result That Cannot Merge
+
+Each result of a benchmark has its own pull request, which no later one replaces. When it
+is red or in conflict, `main` got another entry meanwhile: add its entry after that one.
+
+```bash
+name=network
+branch='benchmarks/network-<commit>'
+git fetch origin main "${branch}"
+git switch --create result origin/main
+cd monados
+git show "origin/${branch}:./benchmarks/results/${name}.jsonl" | tail -n 1 >/tmp/run.json
+git show "origin/${branch}:./docs/benchmarks/${name}.md" >/tmp/page.md
+task history:add -- "${name}" /tmp/run.json /tmp/page.md
+```
+
+Open a pull request with the two files it changed, then close the other and delete its
+branch. When `benchmarks/results/` did not change, the result opens no entry: only close.
 
 If GitGuardian finds a secret, revoke it first: once pushed it is public, and a new
 commit does not hide it.

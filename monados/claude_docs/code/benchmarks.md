@@ -30,8 +30,8 @@ in `claude_docs/topics/release.md`.
   neither `task check` nor `task test`.
 - A measure has a reason: a value of ours changes it, or it is one of the basic measures
   of that hardware (the user decided).
-- A slice has one benchmark at most, named after the slice, so the Wi-Fi is a part of
-  `network` (the user decided).
+- A slice has one benchmark at most, named after it: the Wi-Fi is a part of `network` (the
+  user decided).
 - Each is apart from the others: its NixOS test in `modules/<slice>/benchmark/`, its
   script `scripts/bench/<name>`, its task `bench:<name>`, its page
   `docs/benchmarks/<name>.md`, its history, its job and its pull request
@@ -65,9 +65,8 @@ in `claude_docs/topics/release.md`.
 - A rule of a `measures.py` that needs no machine has its unit tests beside it, in
   `test_measures.py`, with its own line in `test:unit` (principle 4); the test adds
   `benchmarks/` to its path, since `python -I` reads no `PYTHONPATH`.
-- The driver checks the script with ty and Ruff only when it is built, in CI after the
-  merge (pinned source, `driver.nix`): `task check` finds a syntax error or an unknown
-  name, not a method that does not exist.
+- The driver checks the script with ty and Ruff only when it is built, after the merge
+  (pinned source, `driver.nix`): `task check` misses a method that does not exist.
 - The machines take the slices (`nixosModules.slices`), not a host, and the default
   kernel of NixOS, as the hosts today: when a kernel is chosen, the benchmarks must get
   it too.
@@ -83,7 +82,7 @@ in `claude_docs/topics/release.md`.
   runs would share it (pinned source, `test_driver/driver.py`).
 - It copies the history into the folder of the run, where the test adds the new entry and
   writes the page, then installs both back whole; out of a limit it exits 1 and writes
-  nothing.
+  nothing. `--run FILE` leaves the run too, for `history:add`.
 - It gives the commit in `BENCHMARK_COMMIT`, from `git describe`, since through `path:`
   the flake has none. Do not commit the entry of a `-dirty` run: CI writes its own.
 
@@ -103,6 +102,10 @@ in `claude_docs/topics/release.md`.
 - The limits of `lost_effects` in each `measures.py` are another thing: they fail the run.
 - When the settings and the kernel changed together, the entry shows both: the benchmark
   cannot tell which one moved a result.
+- `history:add` adds a run that opens an entry against the last one, and draws the page.
+- `history:check`, in Commits, is red when an entry goes, changes or moves, not when one is
+  put back between two (ADR 0073).
+- Of the eleven lost ones, put back on 2026-12-24, six say "No result moved clearly".
 - The first entry of the disks and of the network was made once from the results of CI
   on `383c6d5`: medians only, no processor, and for the network the Wi-Fi only.
 
@@ -111,11 +114,11 @@ in `claude_docs/topics/release.md`.
 - The five run after every merge, all at once, never by hand, and are part of the green
   that `stable` needs (the user decided): a result depends on the kernel and the packages
   as much as on the slice.
-- Running only the benchmarks of the slices that changed was rejected: it misses what an
-  update of a dependency changes (the user decided).
-- A run proposes its page and history, in a pull request that merges by itself, only
-  when the history got an entry, so a worse result is seen after its merge
-  (`claude_docs/topics/release.md`).
+- Rejected: only those of the slices that changed, which misses an update of a dependency
+  (the user decided).
+- Measure adds its run to the history of the latest `main`, not of the commit it measured.
+  An entry gets a pull request of its own, which merges by itself: a worse result is seen
+  after its merge (`claude_docs/topics/release.md`).
 - So the page on `main` shows the run that added the last entry, which can be weeks old;
   the table of every run is in the summary of its run.
 - When, within four weeks, entries come at almost every run, a branch of data written
@@ -123,8 +126,5 @@ in `claude_docs/topics/release.md`.
 
 ## Open points
 
-- A run can drop an entry that reached `main` after the commit it measured, since its
-  pull request replaces the history whole (inferred from the code); the signal is a pull
-  request of the bot that removes a line.
-- The fix, that the job that proposes appends the new entry to the history of `main` and
-  draws the page again, is a design for `/progetta` (`claude_docs/topics/release.md`).
+- `network` proposed 45 results in 82 runs, three `fixed` ones moving by chance:
+  `/perf-analizza network`.

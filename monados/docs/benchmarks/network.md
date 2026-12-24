@@ -128,11 +128,20 @@ Measured on `AMD EPYC 9V74 80-Core Processor` and not on `Intel(R) Xeon(R) 6975P
 
 ### 2026-12-24, `4c57408eebd8`
 
-Measured on `Intel(R) Xeon(R) 6975P-C` and not on `INTEL(R) XEON(R) PLATINUM 8573C`: the speeds are not compared.
+Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 9V45 96-Core Processor`: the speeds are not compared.
 
 | Measure | Where | Before | After | |
 | --- | --- | --- | --- | --- |
-| Losing the network: Silence while moving to another access point, median | `fast` | 144 ms | 256 ms | worse |
+| Speed: Upload on the lossy line | `saving` | 97 Mbit/s | 61 Mbit/s | worse |
+| Speed: Upload on the lossy line | `fast` | 94 Mbit/s | 62 Mbit/s | worse |
+
+### 2026-12-23, `b6a0c2b51966`
+
+Measured on `AMD EPYC 9V45 96-Core Processor` and not on `INTEL(R) XEON(R) PLATINUM 8573C`: the speeds are not compared.
+
+| Measure | Where | Before | After | |
+| --- | --- | --- | --- | --- |
+| Speed: Upload on the lossy line | `saving` | 75 Mbit/s | 97 Mbit/s | better |
 
 ### 2026-12-23, `e4bcc9b8e7d1`
 
@@ -144,11 +153,17 @@ Measured on `INTEL(R) XEON(R) PLATINUM 8573C` and not on `AMD EPYC 9V45 96-Core 
 
 ### 2026-12-23, `d7e41ac4ac2f`
 
-Measured on `AMD EPYC 9V45 96-Core Processor` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+Measured on `AMD EPYC 9V45 96-Core Processor` and not on `Intel(R) Xeon(R) 6973P-C`: the speeds are not compared.
+
+No result moved clearly.
+
+### 2026-12-23, `ef248d1768d9`
+
+Measured on `Intel(R) Xeon(R) 6973P-C` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
 
 | Measure | Where | Before | After | |
 | --- | --- | --- | --- | --- |
-| Speed: Upload on the lossy line | `fast` | 71 Mbit/s | 93 Mbit/s | better |
+| Losing the network: Silence while moving to another access point, median | `fast` | 142 ms | 248 ms | worse |
 
 ### 2026-12-23, `6a841d768a4b`
 
@@ -160,20 +175,34 @@ Measured on `AMD EPYC 7763 64-Core Processor` and not on `Intel(R) Xeon(R) 6975P
 
 ### 2026-12-23, `449e86fc545a`
 
-Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 9V74 80-Core Processor`: the speeds are not compared.
 
 | Measure | Where | Before | After | |
 | --- | --- | --- | --- | --- |
-| Cable: Upload to a far server, median | monados | 272 Mbit/s | 374 Mbit/s | better |
-| Losing the network: Silence while moving to another access point, median | `fast` | 141 ms | 256 ms | worse |
+| Speed: Upload on the lossy line | `saving` | 94 Mbit/s | 60 Mbit/s | worse |
+| Speed: Upload on the lossy line | `fast` | 91 Mbit/s | 61 Mbit/s | worse |
+
+### 2026-12-23, `127a2a5da568`
+
+Measured on `AMD EPYC 9V74 80-Core Processor` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+| Measure | Where | Before | After | |
+| --- | --- | --- | --- | --- |
+| Speed: Upload on the lossy line | `saving` | 72 Mbit/s | 94 Mbit/s | better |
 
 ### 2026-12-23, `9ed757370ff2`
 
-Measured on `AMD EPYC 7763 64-Core Processor` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
+Measured on `AMD EPYC 7763 64-Core Processor` and not on `INTEL(R) XEON(R) PLATINUM 8573C`: the speeds are not compared.
+
+No result moved clearly.
+
+### 2026-12-23, `c306a345b8cc`
+
+Measured on `INTEL(R) XEON(R) PLATINUM 8573C` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
 
 | Measure | Where | Before | After | |
 | --- | --- | --- | --- | --- |
-| Losing the network: Silence while moving to another access point, median | `fast` | 260 ms | 141 ms | better |
+| Losing the network: Silence while moving to another access point, median | `fast` | 260 ms | 146 ms | better |
 
 ### 2026-12-23, `10edb6528a28`
 
@@ -193,12 +222,18 @@ Measured on `AMD EPYC 7763 64-Core Processor` and not on `INTEL(R) XEON(R) PLATI
 
 ### 2026-12-22, `76efbf521754`
 
-Measured on `INTEL(R) XEON(R) PLATINUM 8573C` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
+Measured on `INTEL(R) XEON(R) PLATINUM 8573C` and not on `AMD EPYC 9V45 96-Core Processor`: the speeds are not compared.
+
+No result moved clearly.
+
+### 2026-12-22, `661aba4e417d`
+
+Measured on `AMD EPYC 9V45 96-Core Processor` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
 
 | Measure | Where | Before | After | |
 | --- | --- | --- | --- | --- |
-| Speed: Upload on the lossy line | `saving` | 58 Mbit/s | 79 Mbit/s | better |
-| Losing the network: Silence while moving to another access point, median | `fast` | 145 ms | 263 ms | worse |
+| Speed: Upload on the lossy line | `saving` | 58 Mbit/s | 86 Mbit/s | better |
+| Speed: Upload on the lossy line | `fast` | 62 Mbit/s | 94 Mbit/s | better |
 
 ### 2026-12-22, `33bae0dc3887`
 
@@ -210,12 +245,21 @@ Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 7763 64-Core Process
 
 ### 2026-12-22, `bafc847c6586`
 
+| Measure | Where | Before | After | |
+| --- | --- | --- | --- | --- |
+| Speed: Wait of a packet during an upload on the slow line, median | NixOS default | 10 ms | 411 ms | worse |
+| Losing the network: Silence while moving to another access point, median | `fast` | 141 ms | 255 ms | worse |
+
+### 2026-12-21, `049947d3d9c8`
+
 Measured on `AMD EPYC 7763 64-Core Processor` and not on `Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz`: the speeds are not compared.
 
 | Measure | Where | Before | After | |
 | --- | --- | --- | --- | --- |
-| Speed: Upload on the lossy line | `saving` | 96 Mbit/s | 74 Mbit/s | worse |
-| Speed: Upload on the lossy line | `fast` | 94 Mbit/s | 71 Mbit/s | worse |
+| Speed: Wait of a packet during an upload on the slow line, median | NixOS default | 406 ms | 10 ms | better |
+| Speed: Upload on the lossy line | `saving` | 96 Mbit/s | 72 Mbit/s | worse |
+| Speed: Upload on the lossy line | `fast` | 94 Mbit/s | 73 Mbit/s | worse |
+| Losing the network: Silence while moving to another access point, median | `fast` | 261 ms | 141 ms | better |
 
 ### 2026-12-21, `7b7a16708b91`
 
@@ -229,11 +273,21 @@ Measured on `Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz` and not on `Intel(R)
 
 ### 2026-12-21, `cdefc54e598b`
 
-Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 9V45 96-Core Processor`: the speeds are not compared.
 
 | Measure | Where | Before | After | |
 | --- | --- | --- | --- | --- |
-| Losing the network: Silence while moving to another access point, median | `fast` | 141 ms | 258 ms | worse |
+| Speed: Upload on the lossy line | `saving` | 91 Mbit/s | 62 Mbit/s | worse |
+| Speed: Upload on the lossy line | `fast` | 96 Mbit/s | 60 Mbit/s | worse |
+
+### 2026-12-21, `8290765fd79a`
+
+Measured on `AMD EPYC 9V45 96-Core Processor` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+| Measure | Where | Before | After | |
+| --- | --- | --- | --- | --- |
+| Cable: Upload to a far server, median | monados | 273 Mbit/s | 383 Mbit/s | better |
+| Speed: Upload on the lossy line | `fast` | 73 Mbit/s | 96 Mbit/s | better |
 
 ### 2026-12-21, `39156dbaf3ab`
 
@@ -267,12 +321,19 @@ Measured on `AMD EPYC 7763 64-Core Processor` and not on `Intel(R) Xeon(R) 6975P
 
 ### 2026-12-19, `a2a46b1ffd4a`
 
-Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 9V45 96-Core Processor`: the speeds are not compared.
+Measured on `Intel(R) Xeon(R) 6975P-C` and not on `INTEL(R) XEON(R) PLATINUM 8573C`: the speeds are not compared.
 
 | Measure | Where | Before | After | |
 | --- | --- | --- | --- | --- |
-| Speed: Upload on the lossy line | `saving` | 93 Mbit/s | 63 Mbit/s | worse |
-| Speed: Upload on the lossy line | `fast` | 87 Mbit/s | 62 Mbit/s | worse |
+| Losing the network: Silence while moving to another access point, median | `fast` | 271 ms | 143 ms | better |
+
+### 2026-12-19, `74344eda6e8a`
+
+Measured on `INTEL(R) XEON(R) PLATINUM 8573C` and not on `AMD EPYC 9V45 96-Core Processor`: the speeds are not compared.
+
+| Measure | Where | Before | After | |
+| --- | --- | --- | --- | --- |
+| Speed: Upload on the lossy line | `saving` | 93 Mbit/s | 69 Mbit/s | worse |
 
 ### 2026-12-19, `6d21e184574d`
 
@@ -310,12 +371,18 @@ Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 9V45 96-Core Process
 
 ### 2026-12-18, `e0fc8a1c2fe2`
 
-Measured on `AMD EPYC 9V45 96-Core Processor` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
+Measured on `AMD EPYC 9V45 96-Core Processor` and not on `AMD EPYC 9V74 80-Core Processor`: the speeds are not compared.
+
+No result moved clearly.
+
+### 2026-12-18, `40dda02e0303`
+
+Measured on `AMD EPYC 9V74 80-Core Processor` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
 
 | Measure | Where | Before | After | |
 | --- | --- | --- | --- | --- |
 | Speed: Upload on the lossy line | `saving` | 64 Mbit/s | 91 Mbit/s | better |
-| Speed: Upload on the lossy line | `fast` | 63 Mbit/s | 85 Mbit/s | better |
+| Speed: Upload on the lossy line | `fast` | 63 Mbit/s | 91 Mbit/s | better |
 
 ### 2026-12-18, `5f34b26d6937`
 

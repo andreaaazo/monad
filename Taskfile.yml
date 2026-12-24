@@ -151,13 +151,14 @@ tasks:
     cmds:
       - task: check
       - task: lint:commits
+      - task: monados:history:check
       - task: lock:check
       - task: test:unit
     desc: >-
-      Run what CI runs on a pull request: checks, commit messages, lockfiles and
-      unit tests, but the title of the pull request: PR_TITLE='<title>' task
-      lint:title, and the tests of the slices it changes: task test:slice in
-      monados
+      Run what CI runs on a pull request: checks, commit messages, histories of
+      the benchmarks, lockfiles and unit tests, but the title of the pull
+      request: PR_TITLE='<title>' task lint:title, and the tests of the slices
+      it changes: task test:slice in monados
 vars:
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"
