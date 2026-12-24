@@ -54,8 +54,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `key.pub`, a file in no such folder or with no `owner.pub`, one key for two, but one
   owner in many hosts, a key listed twice, and what the assertions refuse.
 - `task secrets:check`, in the fast checks, fails unless the plan is empty;
-  `task secrets:sync -- <copy>` runs `sops rotate` on the files of that owner alone, so each
-  gets a new data key. Both show the end of each key to add.
+  `task secrets:sync -- <copy>` runs `sops rotate` on the files of that owner alone, each
+  with a new data key. Both show the end of each key to add; for a host, `secrets:sync`
+  says before the passphrase to compare it with its machine's, as in `--help` (the user
+  decided).
 - sops, which also reads keys from the home and `SOPS_AGE_*`, starts with no variable but
   `SOPS_AGE_KEY`.
 - `task secrets:owner -- <host> <copy> <copy>` makes the key of the owner, proves its
@@ -85,6 +87,4 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   2026-12-21).
 - A pull request that swaps a `key.pub` or an `owner.pub`, in the files too, passes
   `secrets:check`: read each that changes (for `/security-analizza`).
-- `secrets:sync` must say, before the passphrase, to compare each new key, as `--help`
-  does (the user decided, 2026-12-24).
 - Not tried: a real stick.
