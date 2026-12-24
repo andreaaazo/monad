@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Benchmarks, Monad</title>
+<link rel="stylesheet" href="../src/page.css">
+<style>
+.top { align-items: center; } .top .right { display: flex; justify-content: space-between; align-items: center; column-gap: 1.75rem; } .top .tools { display: flex; flex-wrap: wrap; gap: .5rem; } .menu { display: none; }
+.message { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 1.5rem; border: solid var(--color-border-structure); border-width: 1px 0; padding: .4375rem 0; margin-top: .4375rem; }
+.task h1 { font: inherit; } .task { margin-top: 2.625rem; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; column-gap: 4rem; margin-top: 3.5rem; align-items: start; padding-bottom: 2rem; }
+.runs { list-style: none; border-top: 1px solid var(--color-border-structure); }
+.run { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; padding: .6875rem 1rem .6875rem 3rem; border-bottom: 1px solid var(--color-border-structure); }
+.run > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.run h2 { font: 500 1.5rem/1.75rem "Barlow", sans-serif; }
+.run .when { text-align: right; } .run .acts { justify-content: flex-end; margin-top: .4375rem; }
+.run .node, .run .ring { position: absolute; left: 1rem; top: 1rem; }
+.run .ring { width: 1.125rem; height: 1.125rem; border: 1px solid var(--color-border-control); border-radius: 50%; }
+.got { grid-column: 1; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: .75rem; margin-top: .4375rem; align-items: baseline; } .got dt { font: 500 1.5rem/1.75rem "Barlow", sans-serif; text-align: right; }
+.run.on { background: var(--color-surface-raised); }
+.run.focus { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; }
+fieldset { border: 0; margin: 0 0 1.75rem; padding: 0; min-width: 0; } legend { font: 500 1.5rem/1.75rem "Barlow", sans-serif; padding: 0; margin-bottom: .4375rem; }
+.why { padding-left: 2rem; }
+@container page (max-width: 78rem) {
+  .top .right { column-gap: .5rem; } .top nav { display: none; } .menu { display: block; } .short .w { display: none; } .short { padding: 0; }
+  .task { margin-top: 1.25rem; } .task .rise { font-size: 1.875rem; line-height: 2.25rem; text-box: normal; white-space: normal; }
+  .cols { grid-template-columns: minmax(0, 1fr); row-gap: 2.625rem; margin-top: 1.75rem; }
+}
+@container page (max-width: 44rem) { .run { grid-template-columns: minmax(0, 1fr); padding-right: .5rem; } .run .when { text-align: left; } .run .acts { justify-content: flex-start; } }
+@container page (max-width: 14rem) { .run { padding-left: 0; padding-top: 3rem; } .run .node, .run .ring { left: 0; } .got { grid-template-columns: minmax(0, 1fr); } .got dt { text-align: left; } .top { row-gap: .5rem; } }
+</style></head>
+<body><div class="page">
+<header class="top"><a class="name" href="#">Monad</a><div class="right"><nav aria-label="Site"><ul><li><a href="#">Work</a></li><li><a href="#">Notes</a></li><li><a href="#" aria-current="page">Benchmarks</a></li></ul></nav><span class="tools"><button class="btn short" type="button" aria-label="Search">{{icon:search:header|Search}}</button><button class="btn menu" type="button">{{icon:menu:header|Menu}}</button></span></div></header>
+<main>
+<div class="message" role="status">{{state:success:message|The result of Boot is copied.}}<button class="btn short" type="button" aria-label="Close">{{icon:close:message|Close}}</button></div>
+<div class="task" data-one><h1><span class="rise step">Choose the run to compare</span></h1></div>
+<div class="cols">
+<ul class="runs">
+<li class="run"><input type="radio" name="run" aria-label="Audio, 14 December"><i class="ring"></i><div><h2>Audio</h2><p>Wait for the sound card after a silence</p>{{state:warning:list|Another processor than Boot: compare with care.}}</div><div class="when"><p>14 December 2026</p><div class="acts"><button class="btn" type="button">{{icon:copy:row|Copy}}</button></div></div></li>
+<li class="run on"><input type="radio" name="run" checked aria-label="Boot, 14 December"><i class="node"></i><div><h2>Boot</h2><p>Passphrase of the disk on the screen</p><dl class="got"><dt>7.34&nbsp;s</dt><dd>with monados. Median of 3&nbsp;boots.</dd><dt>15&nbsp;s</dt><dd>with the NixOS default. Median of 3&nbsp;boots.</dd></dl></div><div class="when"><p>14 December 2026</p><div class="acts"><button class="btn" type="button">{{icon:copy:row|Copy}}</button></div></div></li>
+<li class="run focus"><input type="radio" name="run" aria-label="Disks, 17 December"><i class="ring"></i><div><h2>Disks</h2><p>Space, reading and writing, by kind of disk</p>{{state:success:list|Same processor as Boot.}}</div><div class="when"><p>17 December 2026</p><div class="acts"><button class="btn" type="button">{{icon:copy:row|Copy}}</button></div></div></li>
+<li class="run"><div><h2>Memory</h2><p>Reads of a program larger than the memory</p>{{state:error:list|Not loaded: the file of this run was not found.}}</div><div class="when"><p>19 December 2026</p><div class="acts"><button class="btn" type="button">{{icon:retry:row|Try again}}</button><button class="btn" type="button">{{icon:delete:row|Delete}}</button></div></div></li>
+<li class="run"><input type="radio" name="run" aria-label="Network, 23 December"><i class="ring"></i><div><h2>Network</h2><p>Names, clocks and transfers, by cable and by Wi-Fi</p>{{state:info:list|A newer run exists, of the same day.}}</div><div class="when"><p>23 December 2026</p><div class="acts"><button class="btn" type="button">{{icon:copy:row|Copy}}</button></div></div></li>
+<li class="run"><div><h2>Network</h2><p>Names, clocks and transfers, by cable and by Wi-Fi</p>{{state:error:list|Not loaded: the file of this run stops half way, after the measures by cable.}}</div><div class="when"><p>13 December 2026</p><div class="acts"><button class="btn" type="button">{{icon:retry:row|Try again}}</button><button class="btn" type="button">{{icon:delete:row|Delete}}</button></div></div></li>
+</ul>
+<form>
+<fieldset><legend id="cw">Compare with</legend><button class="btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cw cv"><span id="cv">{{icon:expand:field|NixOS default}}</span></button></fieldset>
+<fieldset><legend>Show</legend><label class="opt"><span class="box"><input type="checkbox" checked>{{icon:checked:box}}</span>Conditions of the run</label><label class="opt"><span class="box"><input type="checkbox" checked>{{icon:checked:box}}</span>Samples</label><label class="opt"><span class="box"><input type="checkbox">{{icon:checked:box}}</span>Versions</label></fieldset>
+<fieldset><legend>Unit of time</legend><label class="opt"><input type="radio" name="u" checked>Seconds</label><label class="opt off"><input type="radio" name="u" disabled>Milliseconds</label><p class="why">{{state:info:hint|Boot has only seconds.}}</p></fieldset>
+<p class="acts"><button class="btn first" type="button">Compare the run</button></p>
+</form>
+</div></main></div></body></html>

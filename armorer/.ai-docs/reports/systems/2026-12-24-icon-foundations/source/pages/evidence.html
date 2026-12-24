@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>monados asks for the disk passphrase in half the time</title>
+<link rel="stylesheet" href="../src/page.css">
+<style>
+.heading { margin-top: 3.5rem; } .by { margin-top: .5rem; } main > .duo { margin-top: 4.375rem; }
+section { margin-top: 4.375rem; } section h2 { margin-bottom: .5rem; } section p + p { margin-top: 1.125rem; }
+.wide { max-width: 47rem; } .under { margin-top: .875rem; }
+.cmd { display: flex; justify-content: space-between; align-items: center; column-gap: 1rem; border-top: 1px solid var(--color-border-structure); padding: .4375rem 0; } .cmds { margin-top: 1.125rem; border-bottom: 1px solid var(--color-border-structure); }
+.notes { list-style: none; margin-top: 1.125rem; display: grid; row-gap: 1.125rem; }
+.links { list-style: none; display: grid; row-gap: .5rem; justify-items: start; }
+.beside { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 4.375rem; }
+footer { margin-top: 4.375rem; padding: 1.75rem 0; border-top: 1px solid var(--color-border-structure); }
+th.sorted { white-space: nowrap; } th .icon, td .state { justify-content: flex-end; }
+@container page (max-width: 78rem) { .heading { margin-top: 1.75rem; } main > .duo { margin-top: 2.625rem; } section { margin-top: 3.5rem; } }
+@container page (max-width: 40rem) {
+  table, tbody, tr, th[scope="row"], td, caption { display: block; } thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tr { padding: .875rem 0; } th, td { padding: 0; text-align: left; } td::before { content: attr(data-of); display: inline-block; min-width: min(9.5rem, 100%); } td { white-space: normal; }
+  th[scope="row"] { font-weight: 600; } td .state { vertical-align: top; }
+}
+@container page (max-width: 24rem) { .cmd { flex-wrap: wrap; } }
+</style></head>
+<body><div class="page">
+<header class="top"><a class="name" href="#">Monad</a><nav aria-label="Site"><ul><li><a href="#">Work</a></li><li><a href="#">Notes</a></li><li><a href="#">CV</a></li></ul></nav></header>
+<main>
+<div class="heading on-axis"><h1>monados asks for the disk <br>passphrase in half the time</h1><p class="secondary by" data-secondary>Andrea Zorzi, 14 December 2026</p></div>
+<div class="duo" data-fit="4" data-one style="--n:4;--w:2.36">
+<p class="unit"><span class="claim"><span class="rise fig">7.34&nbsp;s</span><i class="node"></i></span> <span class="proof">with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots. The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine.</span></p>
+<p class="unit"><span class="claim"><span class="rise fig">15&nbsp;s</span></span> <span class="proof">with the NixOS default, on the same machine. Median of 3&nbsp;boots. The time goes to the passphrase, not to a usable desktop, and a real machine adds the time of its own firmware to both of the results.</span></p></div>
+<section class="on-axis text"><h2>What this does not say</h2>
+<ul class="notes"><li>{{state:warning:note|This is one virtual machine. Read it as a comparison between two systems, not as the speed of yours.}}</li><li>{{state:info:note|GRUB is not started: its menu waits for 2&nbsp;s more.}}</li></ul></section>
+<section class="on-axis"><div class="wide table"><table><caption>Network by cable, largest difference first</caption><thead><tr><th scope="col">Measure, median</th><th scope="col">NixOS default</th><th scope="col">monados</th><th scope="col" class="sorted" aria-sort="descending">{{icon:descending:head|Times}}</th></tr></thead><tbody>
+<tr><th scope="row">Clock one hour ahead, right after</th><td data-of="NixOS default">0.34&nbsp;s</td><td data-of="monados">5.26&nbsp;s</td><td data-of="Times">15</td></tr>
+<tr><th scope="row">Name looked up after 20&nbsp;s of silence</th><td data-of="NixOS default">35&nbsp;ms</td><td data-of="monados">83&nbsp;ms</td><td data-of="Times">2.4</td></tr>
+<tr><th scope="row">Upload to a far server</th><td data-of="NixOS default">119&nbsp;Mbit/s</td><td data-of="monados">273&nbsp;Mbit/s</td><td data-of="Times">2.3</td></tr>
+<tr><th scope="row">False clock, to be refused</th><td data-of="NixOS default">{{state:warning:cell|accepted}}</td><td data-of="monados">{{state:success:cell|refused}}</td><td data-of="Times"></td></tr></tbody></table>
+<p class="under">Samples: 5 silences, 3 clocks, 3 uploads, 1 false clock.</p></div></section>
+<section class="on-axis text"><h2>Run it again</h2><p>Each benchmark is one command, and its script is public.</p>
+<div class="cmds"><div class="cmd"><code>task bench:boot</code><button class="btn" type="button">{{icon:copy:block|Copy}}</button></div><div class="cmd"><code>task bench:network</code><button class="btn" type="button">{{icon:copy:block|Copy}}</button></div></div>
+<ul class="links" style="margin-top:1.75rem"><li><a href="#">{{icon:external:link|The script of the benchmark, on GitHub}}</a></li><li><a href="#">{{icon:download:link|This page as a PDF, 1 page}}</a></li></ul></section>
+<nav class="beside on-axis wide" aria-label="Benchmarks"><a href="#">{{icon:previous:page|Audio}}</a><a href="#">{{icon:next:page|Disks}}</a></nav>
+</main>
+<footer class="secondary" data-secondary>Monad, AGPL-3.0-or-later</footer>
+</div></body></html>

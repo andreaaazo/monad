@@ -1,0 +1,295 @@
+[
+  {
+    "alone": [
+      "Homepage",
+      ""
+    ],
+    "first": {
+      "alone": 5,
+      "controls": 83,
+      "icon": 34,
+      "words": 49
+    },
+    "name": "github-readme",
+    "page": {
+      "alone": 20,
+      "controls": 257,
+      "icon": 55,
+      "words": 190
+    },
+    "title": "GitHub - systemd/systemd: The systemd System and Service Manager · GitHub",
+    "url": "https://github.com/systemd/systemd"
+  },
+  {
+    "alone": [
+      "Homepage",
+      ""
+    ],
+    "first": {
+      "alone": 7,
+      "controls": 74,
+      "icon": 33,
+      "words": 41
+    },
+    "name": "github-issues",
+    "page": {
+      "alone": 8,
+      "controls": 160,
+      "icon": 37,
+      "words": 123
+    },
+    "title": "Issues · systemd/systemd · GitHub",
+    "url": "https://github.com/systemd/systemd/issues"
+  },
+  {
+    "alone": [],
+    "first": {
+      "alone": 0,
+      "controls": 59,
+      "icon": 13,
+      "words": 45
+    },
+    "name": "nature",
+    "page": {
+      "alone": 0,
+      "controls": 271,
+      "icon": 19,
+      "words": 249
+    },
+    "title": "Array programming with NumPy | Nature",
+    "url": "https://www.nature.com/articles/s41586-020-2649-2"
+  },
+  {
+    "alone": [
+      "Dismiss announcement",
+      "Toggle navigation",
+      "Hide the header and footer",
+      "Toggle dark/light mode"
+    ],
+    "first": {
+      "alone": 4,
+      "controls": 22,
+      "icon": 7,
+      "words": 14
+    },
+    "name": "arxiv",
+    "page": {
+      "alone": 4,
+      "controls": 80,
+      "icon": 8,
+      "words": 71
+    },
+    "title": "Mistral 7B",
+    "url": "https://arxiv.org/html/2310.06825"
+  },
+  {
+    "alone": [
+      "Submit"
+    ],
+    "first": {
+      "alone": 1,
+      "controls": 26,
+      "icon": 7,
+      "words": 19
+    },
+    "name": "owid",
+    "page": {
+      "alone": 15,
+      "controls": 180,
+      "icon": 22,
+      "words": 112
+    },
+    "title": "Life Expectancy | Our World in Data",
+    "url": "https://ourworldindata.org/life-expectancy"
+  },
+  {
+    "alone": [
+      "Switch Site Language",
+      "Toggle theme",
+      "Search posts and pages",
+      "Browse all tags",
+      "globalThis.process??={},globalThis.proce",
+      "",
+      "Discuss on Hacker News (opens in a new t",
+      "Discuss on X (opens in a new tab)",
+      "Share on LinkedIn (opens in a new tab)",
+      "Share on Bluesky (opens in a new tab)",
+      "Share on Mastodon (opens in a new tab)",
+      "Share on Threads (opens in a new tab)",
+      "Copy link"
+    ],
+    "first": {
+      "alone": 13,
+      "controls": 45,
+      "icon": 21,
+      "words": 23
+    },
+    "name": "cloudflare",
+    "page": {
+      "alone": 41,
+      "controls": 166,
+      "icon": 50,
+      "words": 115
+    },
+    "title": "How we built Pingora, the proxy that connects Cloudflare to the Internet | Cloudflare Blog",
+    "url": "https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/"
+  },
+  {
+    "alone": [
+      "Home",
+      "Close menu",
+      "Expand section: Dashboards",
+      "Expand section: Drilldown",
+      "Expand section: AI",
+      "Expand section: Alerts &amp; IRM",
+      "Expand section: Machine learning",
+      "Expand section: Testing and Synthetics",
+      "Expand section: Observability",
+      "Expand section: Connections",
+      "Expand section: Administration",
+      "Undock menu",
+      "New",
+      "Help",
+      "Close alert",
+      "Expand folder Shared with me",
+      "Expand folder My team folders",
+      "Expand folder Starred folders",
+      "Expand folder Assistant Dashboards ✨",
+      "Expand folder banking",
+      "Expand folder Banking Frontend O11y Aler",
+      "Expand folder Business Intelligence",
+      "Expand folder Cloud Yatra",
+      "Expand folder Demo: Alerting",
+      "Expand folder Demo: BigQuery"
+    ],
+    "first": {
+      "alone": 27,
+      "controls": 55,
+      "icon": 41,
+      "words": 14
+    },
+    "name": "grafana",
+    "page": {
+      "alone": 35,
+      "controls": 71,
+      "icon": 49,
+      "words": 22
+    },
+    "title": "Dashboards - Grafana",
+    "url": "https://play.grafana.org/dashboards"
+  },
+  {
+    "alone": [
+      "Open side navigation",
+      "Open help panel",
+      "Close side navigation",
+      "Dismiss message",
+      "Previous page",
+      "Next page",
+      "Preferences",
+      "Sort options",
+      "KLAKHSATJGZXV3 actions",
+      "YGXEFBLGHWAAP7 actions",
+      "GIXUAKIOQQXPD8 actions",
+      "VSKPXBECHFEG10 actions",
+      "PGDCRAQVERTN11 actions",
+      "YBRMUIGTFFLV13 actions",
+      "DZOSOOSVHPLZ23 actions",
+      "JSBJCTIOCZRJ24 actions",
+      "UKNYBDFXFASV25 actions",
+      "EVOLODAKCYXL26 actions",
+      "WTTNZUGJTDBL30 actions",
+      "WPLQGDSNXEHVX6 actions",
+      "NTYCYFROKKWA20 actions",
+      "DPUJGCRVHWBA21 actions"
+    ],
+    "first": {
+      "alone": 32,
+      "controls": 99,
+      "icon": 50,
+      "words": 37
+    },
+    "name": "cloudscape",
+    "page": {
+      "alone": 48,
+      "controls": 131,
+      "icon": 66,
+      "words": 53
+    },
+    "title": "Cloudscape Demos - Table view",
+    "url": "https://cloudscape.design/examples/react/table.html"
+  },
+  {
+    "alone": [
+      "Show search menu"
+    ],
+    "first": {
+      "alone": 1,
+      "controls": 15,
+      "icon": 1,
+      "words": 13
+    },
+    "name": "govuk",
+    "page": {
+      "alone": 1,
+      "controls": 78,
+      "icon": 2,
+      "words": 75
+    },
+    "title": "Register to vote - GOV.UK",
+    "url": "https://www.gov.uk/register-to-vote"
+  },
+  {
+    "alone": [
+      ""
+    ],
+    "first": {
+      "alone": 1,
+      "controls": 51,
+      "icon": 22,
+      "words": 26
+    },
+    "name": "stripe",
+    "page": {
+      "alone": 1,
+      "controls": 109,
+      "icon": 40,
+      "words": 62
+    },
+    "title": "Payments | Stripe Documentation",
+    "url": "https://docs.stripe.com/payments"
+  },
+  {
+    "alone": [
+      "Workspace menu",
+      "Home",
+      "Inbox",
+      "Workbench",
+      "Reviews",
+      "Search",
+      "Home options",
+      "New document",
+      "Remove from favorites",
+      "Project options",
+      "Copy project URL",
+      "Unsubscribe",
+      "Insights",
+      "Details"
+    ],
+    "first": {
+      "alone": 14,
+      "controls": 45,
+      "icon": 28,
+      "words": 16
+    },
+    "name": "linear",
+    "page": {
+      "alone": 15,
+      "controls": 99,
+      "icon": 36,
+      "words": 61
+    },
+    "title": "Linear – Plan, build, and review software",
+    "url": "https://linear.app/homepage"
+  }
+]

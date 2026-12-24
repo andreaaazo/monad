@@ -1,0 +1,8 @@
+dark error #EABFB9 0.841 0.050 27.4 page #121319 -73.1 raised #1E1F26 -71.8
+dark primary #F0EDF1 0.950 0.006 317.8 page #121319 -96.0 raised #1E1F26 -94.7
+dark success #ADD7B5 0.840 0.065 150.5 page #121319 -75.4 raised #1E1F26 -74.1
+dark warning #DCC8A6 0.841 0.051 80.9 page #121319 -74.0 raised #1E1F26 -72.7
+light error #8A423B 0.470 0.100 27.2 page #F3F1F4 76.6 raised #FDFBFE 82.5
+light primary #15161C 0.202 0.012 277.8 page #F3F1F4 96.8 raised #FDFBFE 102.8
+light success #376040 0.449 0.070 149.9 page #F3F1F4 77.0 raised #FDFBFE 82.9
+light warning #67522D 0.451 0.060 80.5 page #F3F1F4 77.9 raised #FDFBFE 83.8

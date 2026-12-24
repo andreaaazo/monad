@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>Stylescape: a sign weighs what it asks</title>
+<link rel="stylesheet" href="../kit/type.css"><link rel="stylesheet" href="../kit/icons.css"><link rel="stylesheet" href="route.css">
+<style>
+html, body { width: 1920px; height: 1080px; } body { container-type: normal; overflow: hidden; display: grid; grid-template-columns: 1272px 648px; }
+.light { padding: 60px 72px 0; position: relative; } .build { position: absolute; left: 960px; width: 240px; top: 126px; } .dark { padding: 72px 56px 0; position: relative; }
+.dark .large { display: flex; justify-content: space-between; margin-bottom: 72px; } .dark .large .i { width: 112px; height: 112px; translate: none; }
+h1 { font: 500 88px/92px "Barlow", sans-serif; color: var(--color-text-display); }
+.four { display: grid; grid-template-columns: repeat(4, 240px); justify-content: space-between; margin-top: 52px; }
+.four figure { position: relative; } .four .i { width: 240px; height: 240px; translate: none; } .four .rule { position: absolute; left: 0; top: 0; width: 240px; height: 240px; overflow: visible; }
+.rule * { fill: none; stroke: var(--color-border-structure); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.four h2 { margin-top: 14px; line-height: 32px; } .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; margin-top: 18px; } .pair p { border-top: 1px solid var(--color-border-structure); padding-top: 8px; font: 500 24px/32px "Barlow", sans-serif; }
+.use { display: grid; grid-template-columns: 536px 536px; justify-content: space-between; margin-top: 40px; }
+.use h3, .dark h3 { font: 500 24px/32px "Barlow", sans-serif; } .use h3 { margin-bottom: 6px; }
+.rows > div { border-top: 1px solid var(--color-border-structure); padding: 8px 0; } .rows p { line-height: 28px; }
+.cells div { display: grid; grid-template-columns: 130px 1fr; border-top: 1px solid var(--color-border-structure); padding: 8px 0; }
+.dark .rows { margin-bottom: 56px; border-bottom: 1px solid var(--color-border-structure); } .dark .acts { margin: 14px 0 56px; } .links { display: grid; row-gap: 8px; margin: 10px 0 0; justify-items: start; } .links p { display: flex; column-gap: 28px; }
+.voice { font: 400 28px/40px "Literata", serif; position: absolute; left: 56px; right: 56px; bottom: 72px; }
+</style></head>
+<body>
+<main class="light">
+<h1 data-one>A sign weighs<br>what it asks of you</h1>
+<p class="build">A box of 16, a shape of 14, a stroke of 1.5, flat ends. One colour: the ink of its word.</p>
+<div class="four">
+<figure>{{mark:error}}<svg class="rule" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h16v16H0z"/></svg><h2>Error</h2><p>Act now.<br>The square, solid: 66% ink</p></figure>
+<figure>{{mark:warning}}<svg class="rule" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h16v16H0zM3 1h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z"/></svg><h2>Warning</h2><p>Take care.<br>Half of it, solid: 38% ink</p></figure>
+<figure>{{mark:information}}<svg class="rule" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h16v16H0z"/></svg><h2>Information</h2><p>Know this.<br>The ring, in line: 27% ink</p></figure>
+<figure>{{mark:success}}<svg class="rule" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h16v16H0zM1 8a7 7 0 1 1 14 0a7 7 0 1 1-14 0M2.5 8a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1-11 0"/></svg><h2>Success</h2><p>Nothing to do.<br>The ring, open: 23% ink</p></figure>
+</div>
+<div class="pair"><p>Solid asks.</p><p>Line tells.</p></div>
+<div class="use">
+<section><h3>In a list and in a note</h3><div class="rows"><div><p>Wait for the sound card after a silence</p>{{state:warning:list|Another processor than Boot: compare with care.}}</div><div><p>Space, reading and writing, by kind of disk</p>{{state:success:list|Same processor as Boot.}}</div><div><p>Reads of a program larger than the memory</p>{{state:error:list|Not loaded: the file of this run was not found.}}</div></div></section>
+<section><h3>In a cell</h3><div class="cells"><div><span>Formats</span>{{state:success:cell|Passed}}</div><div><span>Licences</span>{{state:error:cell|Failed: one file has no licence}}</div><div><span>Locks</span>{{state:warning:cell|Passed: two are old}}</div><div><span>Long tests</span>{{state:information:cell|Not run here}}</div></div></section>
+</div>
+</main>
+<aside class="dark" data-theme="dark">
+<div class="large">{{mark:error}}{{mark:warning}}{{mark:information}}{{mark:success}}</div>
+<div class="rows"><div>{{state:error:note|The change cannot enter. Give the file a licence, then run the checks again.}}</div><div>{{state:warning:note|This is one virtual machine. Read it as a comparison between two systems, not as the speed of yours.}}</div><div>{{state:information:list|A newer run exists, of the same day.}}</div><div>{{state:success:message|The result of Boot is copied.}}</div></div>
+<h3>Before its word: what you can do</h3>
+<div class="acts"><button class="btn" type="button">{{icon:copy:row|Copy}}</button><button class="btn" type="button">{{icon:retry:row|Try again}}</button><button class="btn" type="button">{{icon:delete:row|Delete}}</button><button class="btn" type="button">{{icon:search:header|Search}}</button></div>
+<h3>After it: where it leads</h3>
+<div class="links"><a href="#">{{icon:external:link|The script of the benchmark, on GitHub}}</a><p><a href="#">{{icon:next:page|Disks}}</a>{{icon:descending:head|Times}}{{icon:open:field|NixOS default}}</p></div>
+<p class="voice" data-voice="thesis">The word says what happened.<br>The sign says how much it asks of you.</p>
+</aside>
+</body></html>

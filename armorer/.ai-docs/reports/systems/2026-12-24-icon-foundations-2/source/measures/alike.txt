@@ -1,0 +1,14 @@
+signs: 6 pairs, 0 over 0.75, at 16, 18 and 20 px, drawn by Chromium
+  error/success 0.66 at 16
+  error/info 0.58 at 18
+  success/info 0.56 at 16
+  error/warning 0.45 at 18
+  warning/success 0.28 at 16
+  warning/info 0.21 at 18
+all: 153 pairs, 1 over 0.75, at 16, 18 and 20 px, drawn by Chromium
+  retry/success 0.80 at 20
+  error/success 0.66 at 16
+  error/retry 0.62 at 16
+  error/search 0.58 at 16
+  error/info 0.58 at 18
+  download/warning 0.56 at 16

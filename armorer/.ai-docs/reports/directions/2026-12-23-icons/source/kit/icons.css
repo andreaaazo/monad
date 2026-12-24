@@ -1,0 +1,29 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:root { --i: 1.125rem; --lift: -.03125rem; }
+.i { display: block; flex: none; width: var(--i); height: var(--i); translate: 0 var(--lift, 0); }
+.state, .icon { display: inline-flex; align-items: center; column-gap: .5rem; }
+.state { align-items: flex-start; }
+.state .i { margin-top: calc((var(--lh) - var(--i)) / 2); }
+.state { font-weight: 500; }
+.state[data-kind="error"] { color: var(--color-state-error); }
+.state[data-kind="warning"] { color: var(--color-state-warning); }
+.state[data-kind="success"] { color: var(--color-state-success); }
+.state[data-kind="information"] { color: var(--color-state-info); }
+a .icon .w { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:has(.icon) { text-decoration: none; }
+.btn { font: 500 1.125rem/1.75rem "Inter", sans-serif; border-radius: 2px; padding: .4375rem .875rem; border: 1px solid var(--color-border-control); background: var(--color-surface-raised); color: var(--color-text-primary); position: relative; min-height: 2.75rem; min-width: 2.75rem; }
+.btn.first { background: var(--color-action-primary); border-color: var(--color-action-primary); color: var(--color-text-inverse); }
+.acts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.opt { display: flex; column-gap: .75rem; align-items: center; min-height: 2.25rem; }
+.opt input { appearance: none; margin: 0; width: 1.25rem; height: 1.25rem; border: 1px solid var(--color-border-control); border-radius: 50%; background: var(--color-surface-raised); flex: none; }
+.opt input:checked { border: .375rem solid var(--color-text-primary); }
+.opt input[type="checkbox"], .opt input[type="checkbox"]:checked { border-radius: 2px; border: 1px solid var(--color-border-control); }
+.opt .box { position: relative; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; flex: none; }
+.opt .box input { position: absolute; inset: 0; } .opt .box .i { position: relative; visibility: hidden; width: 1rem; height: 1rem; } .opt .box input:checked + .i { visibility: visible; }
+.opt.off { color: var(--color-text-secondary); font-weight: 500; } .opt.off input { border-style: dashed; background: none; }
+@media (forced-colors: active) { .i { color: CanvasText; } }
+.btn > .icon, .btn > span > .icon { vertical-align: top; }
+.state > .w, .icon > .w { align-self: baseline; }
+.state > .w { text-wrap: pretty; }
+[data-ink="one"] .state[data-kind] { color: var(--color-text-primary); }

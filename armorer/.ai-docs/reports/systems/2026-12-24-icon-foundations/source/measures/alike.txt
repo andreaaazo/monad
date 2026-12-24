@@ -1,0 +1,6 @@
+OK   0 route A, as chosen error/success 0.65 error/info 0.57 success/info 0.55
+OK   1 corners of the set, .75 error/success 0.65 error/info 0.57 success/info 0.55
+OK   2 the check of the set error/success 0.64 error/info 0.57 success/info 0.57
+OK   3 the check, larger error/success 0.65 error/info 0.57 success/info 0.56
+OK   4 cross as long as the check error/success 0.65 error/info 0.58 success/info 0.57
+OK   5 signed error/success 0.66 error/info 0.58 success/info 0.56

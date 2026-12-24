@@ -1,0 +1,12 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@layer armorer.context {
+  @media print {
+    :root, [data-context="brand"] {
+      --color-state-error: var(--color-text-primary);
+      --color-state-warning: var(--color-text-primary);
+      --color-state-success: var(--color-text-primary);
+      --color-state-info: var(--color-text-primary);
+    }
+  }
+}

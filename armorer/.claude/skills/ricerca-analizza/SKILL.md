@@ -41,6 +41,8 @@ builds on. Hold yourself to this:
 - Observation apart from reading: what was seen or said, then what it means, each in its
   own place. An insight cites the sessions that show it, how many did and how many did
   not.
+- What a cited source says against a reading stands beside it; a count, or "none has it",
+  is checked on each option, seen; a threshold of your own is called yours.
 - Limits said: the size of the sample and who is missing from it, the bias of the
   recruiting, of a leading question, of what people say about themselves.
 - An insight is not obvious and changes what the work should do ("they do X because Y,

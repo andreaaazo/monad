@@ -111,6 +111,9 @@ Read it before the first source.
   with the licence of each face; its shape, space and icons; stills of its motion; a
   sample of its voice.
 - The three routes side by side, on the same content and at the same size.
+- Each success criterion of the brief that a render can show, checked on each route before
+  the critic, by the measure it names; what the routes share (its words, its pages) first,
+  since its fault is in all of them.
 - For each route: its idea and chain, what it gives, its risk, and what it would cost to
   build as a system.
 

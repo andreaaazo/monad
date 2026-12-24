@@ -6,12 +6,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Design
 
-Armorer starts with the work in Personal Brand → Main. ADR 0003 covers the
-method. The brief of the colour language was signed on 2026-12-19 (ADR 0005, ADR
-0006), the route on 2026-12-20 (ADR 0007), and the colour foundations the same day,
-revised after two crits (ADR 0018). The brief of the type language was signed on
-2026-12-23 (ADRs 0029 to 0031), its route the same day (ADR 0032); its foundations are
-next. Add signed sections from `.ai-docs/templates/design.md` as the user decides them.
+Armorer starts with the work in Personal Brand → Main, by the method of ADR 0003. Colour
+has its brief (2026-12-19, ADRs 0005, 0006), its route (2026-12-20, ADR 0007) and its
+foundations, revised after two crits (ADR 0018). Type has its brief and its route
+(2026-12-23, ADRs 0029 to 0032); its foundations are next. Icons have all three (ADRs 0041
+to 0052), in `.ai-docs/topics/icons.md`. New sections follow `.ai-docs/templates/design.md`.
 
 ## Inputs to the brief
 
@@ -31,15 +30,13 @@ The scope the owner confirmed on 2026-12-19, for the brief signed the same day:
   "Direction" and wait for the foundations of the type.
 - The owner alone approves the work and set no fixed deadline. Keep external reference
   images and origins in `~/.local/share/armorer/references/` (the user decided).
-- Use desk research only for the current colour strategy (the user decided). Defer
-  interviews and other participant studies unless the owner requests them later. Label
-  assumptions about users separately from observed evidence.
+- Use desk research only (the user decided): participant studies wait until the owner
+  asks. Label assumptions about users separately from observed evidence.
 - The owner deferred product trials and implementation choices.
 
 ## What is supported
 
-From the mandatories of the briefs of the colour language (ADR 0005, ADR 0006) and of
-the type language (ADR 0030, ADR 0031).
+From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031), icons.
 
 | What | Values |
 | --- | --- |
@@ -57,11 +54,14 @@ the type language (ADR 0030, ADR 0031).
 | --- | --- | --- | --- | --- |
 | The brief, colour | `/strategia-definisci` | 2026-12-19 | 0005, 0006 | `.ai-docs/reports/briefs/2026-12-19-colour-language.md` |
 | The brief, type | `/strategia-definisci` | 2026-12-23 | 0029, 0030, 0031 | `.ai-docs/reports/briefs/2026-12-23-type-language.md` |
+| The brief, icons | `/strategia-definisci` | 2026-12-23 | 0042, 0043, 0044 | `.ai-docs/reports/briefs/2026-12-23-icons.md` |
 | The route, colour | `/direzione-esplora` | 2026-12-20 | 0007 | `.ai-docs/reports/directions/2026-12-20-colour-language.md` |
 | The route, type | `/direzione-esplora` | 2026-12-23 | 0032 | `.ai-docs/reports/directions/2026-12-23-type-language.md` |
+| The route, icons | `/direzione-esplora` | 2026-12-23 | 0045 | `.ai-docs/reports/directions/2026-12-23-icons.md` |
 | The identity | `/brand-disegna` | not in the brief | | |
 | The name | `/copy-scrive` | not in the brief | | |
 | The foundations of the system | `/sistema-progetta` | 2026-12-20, colour, third round; its fixes 2026-12-21 | 0008, 0009, 0011, 0012, 0013, 0018, 0028 | `.ai-docs/reports/systems/2026-12-21-colour-foundations.md` |
+| The foundations of the icons | `/sistema-progetta` | 2026-12-24 | 0046 to 0052 | `.ai-docs/reports/systems/2026-12-24-icon-foundations.md`, corrected in `-2.md` |
 | Each component, until it is built | `/sistema-progetta` | not in the brief | | |
 | The structure of each experience, until it is built | `/ux-progetta` | not in the brief | | |
 | The latest release | `/consegna` | not in the brief | | |
@@ -77,6 +77,7 @@ Decoration". Proposition of the colour language: a technical reader finds what
 matters first, and trusts it, because Monad's colour never points anywhere else. Idea:
 hold the field, light the crest. Proposition of the type language: in Monad's work the
 proof is as easy to read as the claim. Idea: nothing sinks, one thing rises (ADR 0030).
+Of the icons: nobody has to guess what a sign means; an icon is a word you already know.
 
 ## Architecture of the brand
 
@@ -105,6 +106,8 @@ Of the type (ADR 0030):
 - Size and space over weight, capitals and boxes.
 - One scale dosed by context over a scale per context.
 
+Of the icons (ADR 0042): `.ai-docs/topics/icons.md`, "The language".
+
 ## Accessibility target
 
 WCAG 3 Editor's Draft of 9 December 2026; contrast by APCA, version 0.1.9 of its base
@@ -123,7 +126,8 @@ times the line spacing; side margins at least the size of the text; start-aligne
 justified; no hyphenation; no capitals for style; normal width; underline for links only;
 letter spacing never tighter than the font's up to 24 px; text to 200%, one column at 320
 px and the reader's own spacing, with nothing lost; what a face or a size says is in the
-markup too. Contrast is APCA alone: WCAG 2.2 only lends some of these numbers.
+markup too. Contrast is APCA alone: WCAG 2.2 only lends some of these numbers. Icons:
+`.ai-docs/topics/icons.md`, "Accessibility" (ADR 0044).
 
 ## Level references
 
@@ -174,9 +178,12 @@ node closes a claim with a measured proof, or marks the choice, never after a na
 numbers wait for the foundations, which also design the phone, where the equal height is
 lost, and a page of prose. Its pages are in the report's `source/C/`.
 
-The covers, stylescapes and other renders of a route that hold the owner's artwork stay
+Icons: route A, "Stop, danger, notice: you know them from the road" (the user decided on
+2026-12-23, ADR 0045). Only the error is solid. Its facts are in `.ai-docs/topics/icons.md`.
+
+The renders of a route that hold the owner's artwork, as covers and stylescapes, stay
 outside the repository, in `~/.local/share/armorer/routes/` (the user decided), in the
-folder named as the report.
+folder named as the report; so do those with icons not yet licensed, a system's in `systems/`.
 
 ## System
 
@@ -242,9 +249,8 @@ its artwork stay out of the repository, which is public (the user decided, ADR 0
 Page IDs below refer to Main. The five cards of Color Specification matched
 `.ai-docs/topics/colour.md` on 2026-12-19; their heading still reads "Resonance Magenta".
 
-The landscape of 2026-12-19 quoted the Expression Dials from an old transcription. In
-the file, read in Visual Alignment `596:3077`, Light–Dark for Product is TBD, not 2, and
-Monochrome–Chromatic for Brand is 3, not 4. The file wins. That frame also says "The
+Expression Dials, in Visual Alignment `596:3077`: Light–Dark for Product is TBD, and
+Monochrome–Chromatic for Brand is 3 (the landscape of 2026-12-19 had them wrong). "The
 colour scale measures the variety of hues": Evidence at 2 asks for few hues, not for grey.
 
 The selected art direction (`707:37`, `707:68`, `707:79`), which the landscape left out:
@@ -253,10 +259,6 @@ and gradients kept to artwork while the logo, text, icons, controls, status indi
 charts stay flat. In the two wallpaper renders of `707:37`, reduced to 512 × 288 on
 2026-12-19, every pixel with C above 0.03 lies at H 296–304, 1.4–2.7% of pixels exceed
 L 0.5, and the brightest reach L 0.70 and C 0.175, close to Signal Violet.
-
-`../assets/` is no longer read (the user decided on 2026-12-19). What the landscape took
-from it holds where the five cards confirm it, as for the uses and refusals; the book
-neutrals and the line "Colour has one job" are not confirmed, and no work rests on them.
 
 | Page | What to read |
 | --- | --- |
@@ -267,14 +269,12 @@ neutrals and the line "Colour has one job" are not confirmed, and no work rests 
 | Typography `516:255` | No source, a template: never open it (the user decided, ADR 0029). |
 | UI Kit `516:499` | Its type specimens are no source either and are not opened (ADR 0029). Color Card `577:1009` documents a specimen. Page metadata showed no product controls. |
 
-The file returned no local variables; its local styles and external libraries are unverified.
+The file returned no local variables. Its local styles and libraries remain unverified.
 
 ## Open points
 
-- Establish how the existing direction transfers from artwork to information
-  and controls. No new mark is requested.
-- Distinguish the people building with Armorer from the people using each
-  product. Establish product-specific requirements when that work begins.
+- Establish how the direction transfers from artwork to information and controls. No new mark is requested.
+- Distinguish who builds with Armorer from who uses each product, when that work begins.
 - The insight of the type brief is assumed: no hiring manager or technical lead was asked
   how they read. Its task test waits for the user, as every study with people.
 - The space research in progress takes its unit from line heights of the rejected type:

@@ -42,7 +42,8 @@ studio will answer for years. Hold yourself to this:
 - An idea, not a style: one line that organizes the form and that a stranger could
   repeat (`.ai-docs/agency.md`, "Insight and idea").
 - Observable success: each criterion names how it will be seen, by a test, a study or a
-  count, and when.
+  count, and when. A limit we set ourselves is tried, before the critic, on one case that
+  must fail and one that must pass; the report names both.
 - Full cover: each term that the idea or a principle defines, and each medium that the
   mandatories name, has the success criterion that would fail it.
 - References that are seen: each level reference is an image you looked at, saved

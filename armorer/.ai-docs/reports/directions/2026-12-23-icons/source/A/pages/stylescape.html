@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><title>Route A, stylescape</title><link rel="stylesheet" href="../kit/type.css"><link rel="stylesheet" href="../kit/icons.css"><link rel="stylesheet" href="route.css"><style>
+:root{--t:22px;--lh:32px;--i:22px;--lift:0}
+html,body{width:1920px;height:1080px}body{container-type:normal;overflow:hidden;display:grid;grid-template-columns:1200px 720px}
+.l{padding:72px 64px 64px 72px;position:relative}.r{padding:72px 64px;background:var(--color-surface-page,#121318);color:var(--color-text-primary);position:relative}
+h1{font:500 84px/92px "Barlow",sans-serif;color:var(--color-text-display)}
+.four{display:grid;grid-template-columns:repeat(4,1fr);column-gap:48px;margin-top:64px}
+.four figure{margin:0}.four .g{position:relative;width:224px;height:224px}.four .g::before{content:"";position:absolute;inset:0;opacity:.35;background:repeating-linear-gradient(to right,var(--color-border-structure) 0 1px,transparent 1px 14px),repeating-linear-gradient(to bottom,var(--color-border-structure) 0 1px,transparent 1px 14px);border:solid var(--color-border-structure);border-width:0 1px 1px 0;background-size:224px 224px}
+.four .i{position:relative;width:224px;height:224px;translate:0 0}.four figcaption{margin-top:16px;font:500 28px/32px "Barlow",sans-serif}.four p{margin-top:4px}
+.low{display:grid;grid-template-columns:1fr 1fr;column-gap:64px;position:absolute;left:72px;right:64px;bottom:64px;border-top:1px solid var(--color-border-structure);padding-top:24px}
+.stack{display:grid;row-gap:10px;justify-items:start}.r .stack{row-gap:18px}
+h2{font:500 28px/32px "Barlow",sans-serif;margin-bottom:16px}
+.acts{gap:12px;margin-top:0}.btn{font-size:22px;line-height:32px}.r section+section{margin-top:48px}.links{display:flex;flex-wrap:wrap;gap:14px 36px}.links a{color:inherit}
+</style></head><body>
+<div class="l"><h1>Stop, danger, notice:<br>you know them from the road</h1>
+<div class="four"><figure><div class="g">{{mark:error}}</div><figcaption>Error</figcaption><p>The stop sign. Only it is solid.</p></figure><figure><div class="g">{{mark:warning}}</div><figcaption>Warning</figcaption><p>The danger sign, in line.</p></figure><figure><div class="g">{{mark:success}}</div><figcaption>Success</figcaption><p>The ring and check of every screen.</p></figure><figure><div class="g">{{mark:information}}</div><figcaption>Information</figcaption><p>The notice board, low and wide.</p></figure></div>
+<div class="low"><div><h2>In a list</h2><div class="stack">{{state:error:list|Not loaded: the file was not found.}}{{state:warning:list|Another processor than Boot.}}{{state:success:list|Same processor as Boot.}}{{state:information:list|A newer run exists, of the same day.}}</div></div>
+<div><h2>In a note</h2>{{state:warning:note|This is one virtual machine. Read it as a comparison between two systems, not as the speed of yours.}}</div></div></div>
+<div class="r" data-theme="dark"><section><h2>In the dark theme</h2><div class="stack">{{state:error:list|Not loaded: the file was not found.}}{{state:warning:list|Another processor than Boot.}}{{state:success:list|Same processor as Boot.}}{{state:information:list|A newer run exists, of the same day.}}</div></section>
+<section><h2>What you can do</h2><div class="acts"><button class="btn">{{icon:copy:row|Copy}}</button><button class="btn">{{icon:retry:row|Try again}}</button><button class="btn">{{icon:delete:row|Delete}}</button><button class="btn">{{icon:open:field|NixOS default}}</button><button class="btn">{{icon:search:header|Search}}</button><button class="btn">{{icon:close:message|Close}}</button></div></section>
+<section><h2>Where it takes you</h2><div class="links"><a href="#">{{icon:previous:page|Audio}}</a><a href="#">{{icon:next:page|Disks}}</a><a href="#">{{icon:external:link|The script, on GitHub}}</a><a href="#">{{icon:download:link|This page as a PDF}}</a></div></section>
+<section><h2>In a table</h2><table><tbody><tr><th scope="row">False clock, to be refused: NixOS default</th><td>{{state:warning:cell|accepted}}</td></tr><tr><th scope="row">The same, monados</th><td>{{state:success:cell|refused}}</td></tr></tbody></table></section></div>
+</body></html>
