@@ -47,6 +47,8 @@ on, as `claude_docs/overview.md` names them, and its pipeline. Hold yourself to 
 - Evidence names its source: the run and its job, the commit, the line of the log, the
   file and line in the pinned source, and how sure it is: verified, reproduced or
   inferred.
+- What a trial reproduced stays inferred for the failing run, unless its own log shows
+  it; a control trial runs the very command that failed.
 - Current, never from memory (principle 15): a command for a system is verified on its
   pinned source before you give it.
 - Define every technical term the first time you use it.
@@ -128,13 +130,17 @@ release and of what rolls it back, at the version the project pins.
   already does it, with its result.
 - Its door, by `.claude/skills/revisiona/checklist.md`.
 - The regression test: its level, what it asserts, and its proof: red on the bad commit
-  and green with the fix, in a scratch copy, when the unit tests run it.
+  and green with the fix, in a scratch copy, when the unit tests run it. A fault of
+  chance gets a test that fails each time without the fix, never as seldom as the fault
+  did.
 - The fix is replayed on the evidence of the failing run, step by step: say whether that
   run would have ended green, or only failed in another way.
 - Argue the fix as "An argued choice" of `claude_docs/README.md` says.
 - A fault that passed a skill, at every severity: that skill and its proposal, by "The
   proposal" of `claude_docs/skills/learning.md`. A fault of CI or of a deployment: once
   the root cause is known, write its row of "Escapes" of `claude_docs/skills.md`.
+  "No skill" shows two dates, that of the commit that added the failing step and that of
+  the first one of the skill, and that no later run of a skill read that step.
 - At the normal and full levels, then launch one `critic` subagent with the draft of the
   postmortem (the evidence, the timeline, the chain of whys, the fix) and the bar, with
   the question whether the cause is the root or a symptom, and judge its findings, both

@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Budget: 1600 words (the user decided, 2026-12-22)
 
-What holds for every skill (ADR 0001); each `SKILL.md` says its role, its steps and its
+What holds for every skill (ADR 0001); each `SKILL.md` says its role, steps and
 subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
 
 ## The roles
@@ -57,7 +57,7 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
 Every reply of a skill ends with one line, `Next step:`, then the skill to start, in the
 worktree of the work, with the path of the report it acts on and the numbers, exact and
 ready to copy, or "none", with its reason in a few words. A path, never a subject alone:
-subjects collide between kinds of report. The skill names it and never starts it (ADR
+subjects collide between kinds of report. The skill names it, never starts it (ADR
 0001). When the run stops on "not ready", the next step is what unblocks it.
 
 | After | Next step |
@@ -81,7 +81,7 @@ subjects collide between kinds of report. The skill names it and never starts it
 - A run asks each of its "To decide", and each of its proposals ("The proposal" of
   `claude_docs/skills/learning.md`), with `AskUserQuestion`, at most four at once, each
   with its recommendation, before it writes its report.
-- The report, or the handover, writes each answer beside its question: in its section "To
+- The report, or the handover, writes each answer beside its question: in its "To
   decide", or, when it has none, beside the finding it settles. Only an unanswered "To
   decide" holds the work back.
 
@@ -111,7 +111,7 @@ subjects collide between kinds of report. The skill names it and never starts it
 | all, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words: "Limits" of `claude_docs/README.md` |
 | `/revisiona` | 0 | 4 | 0 | 2026-12-23: the room of a replace, counted for one layout (#175); a checklist line, a case |
 | `/implementa` | 0 | 5 | 0 | 2026-12-24: the boot test of #161 mounts before udev knows the type; no new line |
-| `/devops-analizza` | 1 | 0 | 0 | 2026-12-24: known data loss skipped; line proposed |
+| `/devops-analizza` | 1 | 0 | 0 | 2026-12-24: known data loss skipped; a line of its Phase 1 |
 | every other skill | 0 | 0 | 0 | none |
 
 ## Open points

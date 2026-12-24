@@ -91,7 +91,7 @@ Each decision, of an ADR or of a report:
 | A decision with real alternatives, which the user took or which is costly to undo | an ADR from `templates/adr.md`, attacked by a critic, and its line in the register; any other choice goes into the doc of its path, with its reason |
 | A decision changed | a new ADR with "Supersedes: NNNN", and the status of the old one; when only a line of it changed, a new ADR whose Context names that line, and which wins on it |
 | A module was added, or removed | its doc from `templates/module.md`, and its line in `claude_docs/overview.md`; or both deleted, and its ADRs "Deprecated" |
-| An open point | the "Open points" of its doc, deleted once resolved |
+| An open point | the "Open points" of its doc, deleted once resolved; one that can lose data goes to the user as a work in the same turn |
 | A skill changed | `claude_docs/skills.md` and the skill, with no ADR while its structure is kept |
 | A skill missed a fault, or its critic caught one | "How a skill changes" of `claude_docs/skills.md` |
 

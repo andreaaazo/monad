@@ -94,7 +94,8 @@ table in phase 2 that no longer exists has moved: find it again with the tree.
 ## Phase 1: inventory
 
 Read everything before you judge anything. Earlier audits live on as their reports, as
-ADRs and as the "Open points" of the topics: start from them. The latest report in
+ADRs and as the "Open points" of the topics and of the docs of `code/` they point to:
+start from them. The latest report in
 `claude_docs/reports/devops/`, of the same focus or of `all`, is the baseline: its levels
 and its metrics are what this audit compares with, and its proposals that no ADR settled
 are still open. A report is a photo of its date: verify each of its facts again before
