@@ -153,8 +153,10 @@ one fix exists, weigh them, choose one, and say why not the others. A finding on
 attack surface that needs a threat model names `/security-analizza`. Before you write the
 report, ask each finding left "To decide", and each proposal of "The proposal" of
 `.ai-docs/skills/learning.md`, with `AskUserQuestion`, as "To decide" of
-`.ai-docs/skills.md` says. Then the verdict, after the answers, by the rule of that
-scale: an answered "To decide" no longer holds the work back, only an unanswered one does.
+`.ai-docs/skills.md` says. Before the verdict, fetch the default branch and read what it
+gained since the work left it: a decision there that ends the work is a blocking finding.
+Then the verdict, after the answers, by the rule of that scale: an answered "To decide" no
+longer holds the work back, only an unanswered one does.
 
 ## Report
 

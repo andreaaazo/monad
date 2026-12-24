@@ -156,7 +156,9 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
 - Weigh the options on the design characteristics, with weights you state once at the
   top of the report. Choose one for each choice.
 - Then argue against it: write the strongest case for the runner-up, and what would
-  prove your choice wrong. Keep the choice only if it holds, and say why.
+  prove your choice wrong. Keep the choice only if it holds, and say why. Each reason that
+  rejects an option is proved, on the best form of that option and never on the first one
+  tried.
 - A choice that replaces a signed or shipped form runs both, the misuses and the
   unsupported cases included, and names each case the old one gets right and the new one
   does not.
@@ -197,8 +199,11 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
   code. Each example a test refuses differs from an accepted one in one part alone. A
   function that reads a file or takes an input is also tried with each member left out, and
   with an empty and a partial input: each is refused by name, or the design says why not.
-- What the design says another work can leave as it is was tried: the signed data of that
-  work laid over the draft, and each test that fails named, with what that work changes.
+- What the design says of another work, what it can leave as it is and what it must do, is
+  tried: the signed data of that work laid over the draft, alone and with the other works,
+  what comes out compared with what that work signed, and each test that fails named, with
+  what that work changes; all of it again after the last change of any draft. What was not
+  tried is marked inferred.
 
 ## Report
 

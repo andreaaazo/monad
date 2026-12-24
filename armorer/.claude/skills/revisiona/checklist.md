@@ -183,6 +183,11 @@ from one release to the next.
   cannot tell them apart, so it asks who set the value, or uses another one.
 - A test that counts its cases compares which they are too: a case that stands twice in the
   place of another keeps the count.
+- A test that compares a text with the data goes both ways, from the data to the text and
+  back, and reads where each name stands: the entry that speaks of it, its heading, as
+  "Removed", and the newest one when there are two.
+- A test that looks an entry up, by its name, its place or a value it holds, says which one
+  is missing: a panic stops the program, and hides the tests that had not ended.
 - A check that reads the output of another command fails when that command fails: what a
   failed download gives has a SHA-256 too.
 - A check that is moved or removed keeps what it proved before, or the change says what
