@@ -79,6 +79,9 @@ jobs:
         if: github.event_name == 'pull_request'
         name: Lint the pull request title and squash commit header
         run: task lint:title
+      - name: Check that the histories of the benchmarks lose no entry
+        run: task history:check -- --since HEAD^
+        working-directory: monados
     timeout-minutes: 15
   gate:
     if: ${{ always() }}

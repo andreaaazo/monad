@@ -47,4 +47,10 @@ No result moved clearly.
 
 ### 2026-12-14, `c1e4c3883542`
 
+| Measure | Where | Before | After | |
+| --- | --- | --- | --- | --- |
+| With a swap disk, as with hibernation: Data that does not shrink, 99 reads of 100 under | monados | 264 µs (+9%) | 232 µs (−5%) | better |
+
+### 2026-12-14, `dca72a4411ff`
+
 The first result kept.

@@ -46,6 +46,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- define "checkout" }}
 {{-   if and (strings.HasPrefix "actions/checkout@" (conv.ToString (index . "uses"))) (eq (coll.Omit "name" "uses" . | data.ToJSON) `{"with":{"persist-credentials":false}}`) }}true{{ end }}
 {{- end }}
+{{- define "held" }}
+{{-   $file := index . 0 }}
+{{-   $name := index . 1 }}
+{{-   $job := index (ds "workflows" $file).jobs $name }}
+{{-   $steps := coll.Slice }}
+{{-   range $job.steps }}
+{{-     $step := coll.Omit "name" "uses" "with" . }}
+{{-     if has . "uses" }}{{ $step = coll.Merge (dict "uses" (regexp.Replace `@.*$` "" (index . "uses"))) $step }}{{ end }}
+{{-     if has . "with" }}{{ $step = coll.Merge (dict "with" (coll.Omit "body" (index . "with"))) $step }}{{ end }}
+{{-     $steps = $steps | coll.Append $step }}
+{{-   end }}
+{{-   $have := coll.Merge (dict "steps" $steps) (coll.Omit "name" "runs-on" "steps" "timeout-minutes" $job) | data.ToJSON }}
+{{-   test.Assert (printf "the job %s of %s is not the one that keeps each entry of the histories of the benchmarks: undo what changed in it, or change it in tools/maps/templates/workflows.tmpl too. Only its name, image, timeout, versions and the body of its pull request are free" $name $file) (eq $have (data.YAML (index . 2) | data.ToJSON)) }}
+{{- end }}
 {{- $monados := ds "workflows" "monados.yml" }}
 {{- $proving := coll.Slice "monados.yml" }}
 {{- range $monados.jobs }}
@@ -184,6 +198,116 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- range $propose.steps }}
 {{-   test.Assert (printf "the step %s of the job propose of monados-benchmarks.yml does not test the entry: make its if needs.measure.outputs.entry == 'true', alone or followed by &&, and add no ||, so that no key is read when nothing is proposed" .name) (and (has . "if") (eq (tmpl.Exec "guarded" (coll.Slice (index . "if") "needs.measure.outputs.entry == 'true'")) "true")) }}
 {{- end }}
+{{- template "held" (coll.Slice "ci.yml" "commits" `
+steps:
+  - uses: actions/checkout
+    with:
+      fetch-depth: 0
+      persist-credentials: false
+  - uses: ./.github/actions/setup
+    with:
+      nix: false
+  - run: task lint:commits
+  - env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_TITLE: ${{ github.event.pull_request.title }}
+    if: github.event_name == 'pull_request'
+    run: task lint:title
+  - run: task history:check -- --since HEAD^
+    working-directory: monados
+`) }}
+{{- template "held" (coll.Slice "monados-benchmarks.yml" "measure" `
+env:
+  BENCHMARK: ${{ inputs.benchmark }}
+outputs:
+  entry: ${{ steps.history.outputs.changed }}
+steps:
+  - uses: actions/checkout
+    with:
+      persist-credentials: false
+  - uses: ./.github/actions/setup
+    with:
+      kvm: true
+      modules: false
+  - run: task "bench:${BENCHMARK}" -- --run "${RUNNER_TEMP}/run.json"
+    working-directory: monados
+  - uses: actions/checkout
+    with:
+      path: latest
+      persist-credentials: false
+      ref: main
+  - run: >-
+      task history:add -- --to ../latest/monados "${BENCHMARK}"
+      "${RUNNER_TEMP}/run.json" "docs/benchmarks/${BENCHMARK}.md"
+    working-directory: monados
+  - id: history
+    run: >-
+      ../scripts/ci/changed "monados/benchmarks/results/${BENCHMARK}.jsonl"
+      >>"${GITHUB_OUTPUT}"
+    working-directory: latest
+  - run: >-
+      cat "latest/monados/docs/benchmarks/${BENCHMARK}.md"
+      >>"${GITHUB_STEP_SUMMARY}"
+  - uses: actions/upload-artifact
+    with:
+      if-no-files-found: error
+      name: ${{ inputs.benchmark }}
+      path: |
+        latest/monados/benchmarks/results/${{ inputs.benchmark }}.jsonl
+        latest/monados/docs/benchmarks/${{ inputs.benchmark }}.md
+      retention-days: 1
+`) }}
+{{- template "held" (coll.Slice "monados-benchmarks.yml" "propose" `
+concurrency:
+  cancel-in-progress: false
+  group: benchmarks-propose
+  queue: max
+continue-on-error: true
+environment:
+  deployment: false
+  name: monad-bench
+if: github.repository == 'andreaaazo/monad'
+needs: measure
+steps:
+  - if: needs.measure.outputs.entry == 'true'
+    uses: actions/checkout
+    with:
+      persist-credentials: false
+      ref: main
+  - if: needs.measure.outputs.entry == 'true'
+    uses: actions/download-artifact
+    with:
+      name: ${{ inputs.benchmark }}
+      path: monados
+  - id: app
+    if: needs.measure.outputs.entry == 'true'
+    uses: actions/create-github-app-token
+    with:
+      client-id: ${{ vars.BENCHMARK_APP_CLIENT_ID }}
+      permission-contents: write
+      permission-pull-requests: write
+      private-key: ${{ secrets.BENCHMARK_APP_PRIVATE_KEY }}
+  - id: proposal
+    if: needs.measure.outputs.entry == 'true'
+    uses: peter-evans/create-pull-request
+    with:
+      add-paths: |
+        monados/benchmarks/results/${{ inputs.benchmark }}.jsonl
+        monados/docs/benchmarks/${{ inputs.benchmark }}.md
+      branch: benchmarks/${{ inputs.benchmark }}-${{ github.sha }}
+      commit-message: "docs(monados): update the ${{ inputs.benchmark }} benchmark"
+      sign-commits: true
+      title: "docs(monados): update the ${{ inputs.benchmark }} benchmark"
+      token: ${{ steps.app.outputs.token }}
+  - env:
+      GH_TOKEN: ${{ steps.app.outputs.token }}
+      PR_NUMBER: ${{ steps.proposal.outputs.pull-request-number }}
+    if: >-
+      ${{ needs.measure.outputs.entry == 'true' &&
+      contains(fromJSON('["created", "updated"]'),
+      steps.proposal.outputs.pull-request-operation) }}
+    run: scripts/ci/auto-merge "${PR_NUMBER}"
+`) }}
 {{- $alert := (ds "workflows" "ci.yml").jobs.alert }}
 {{- test.Assert "the job alert of ci.yml runs at once for two red pushes, and the root scripts/ci/alert could open two issues for one red: give it a concurrency of its own, with the group ${{ github.workflow }}-alert-${{ github.ref }}, one for the workflow and the ref as the title of its issue, cancel-in-progress: false and queue: max" (and (has $alert "concurrency") (test.IsKind "map" $alert.concurrency) (has $alert.concurrency "cancel-in-progress") (eq (conv.ToString (index $alert.concurrency "cancel-in-progress")) "false") (has $alert.concurrency "queue") (eq (conv.ToString $alert.concurrency.queue) "max") (has $alert.concurrency "group") (eq (conv.ToString $alert.concurrency.group) "${{ github.workflow }}-alert-${{ github.ref }}")) }}
 {{- $tasks := 0 }}

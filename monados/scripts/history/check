@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'check: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'check: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+
+readonly PROGRAM_NAME=${0##*/}
+
+since=origin/main
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOT
+Usage: ${PROGRAM_NAME} [-h | --help] [--since REF]
+
+Check that the histories in benchmarks/results/ still hold, unchanged and in
+the same order, each entry that they had where this work left REF. New ones may
+be added.
+
+Options:
+  --since REF  The branch or the commit to compare with [default: origin/main].
+  -h, --help   Show this help and exit.
+
+Exit status is 1 when an entry is gone, and 69 when git cannot compare.
+EOT
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --since)
+        (($# > 1)) || usage_error 'missing value for: --since'
+        since=${2}
+        shift 2
+        ;;
+
+      *)
+        usage_error "unexpected argument: ${1}"
+        ;;
+    esac
+  done
+
+  [[ -n ${since} ]] || usage_error 'empty value for: --since'
+}
+
+main() {
+  parse_arguments "$@"
+  readonly since
+
+  local source_path script_dir module_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  module_dir=$(cd -- "${script_dir}/../.." && pwd -P)
+  readonly script_dir module_dir
+
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
+
+  local commit
+  commit=$("${git_bin}" -C "${module_dir}" rev-parse --verify --quiet --end-of-options "${since}^{commit}") \
+    || die "${EX_UNAVAILABLE}" "no such commit here: ${since}"
+  readonly commit
+
+  local base
+  base=$("${git_bin}" -C "${module_dir}" merge-base "${commit}" HEAD) \
+    || die "${EX_UNAVAILABLE}" "this work and ${since} have no commit in common here"
+  readonly base
+
+  local changes
+  changes=$("${git_bin}" -C "${module_dir}" diff --diff-algorithm=minimal --no-ext-diff \
+    --no-renames --no-textconv --numstat "${base}" -- benchmarks/results/) \
+    || die "${EX_UNAVAILABLE}" "git cannot compare the histories with: ${since}"
+  readonly changes
+
+  local added removed file lost=0
+  while IFS=$'\t' read -r added removed file; do
+    [[ -n ${file} && ${removed} != 0 ]] || continue
+    printf '%s: error: %s lost, changed or moved %s of its entries, and got %s: put them back, and add yours with task history:add\n' \
+      "${PROGRAM_NAME}" "${file}" "${removed}" "${added}" >&2
+    lost=1
+  done <<<"${changes}"
+
+  ((lost == 0)) || exit 1
+}
+
+main "$@"

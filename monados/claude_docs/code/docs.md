@@ -61,8 +61,9 @@ page of each benchmark. Nothing here is written by hand.
   CI opens when the history gets an entry (`claude_docs/code/benchmarks.md`,
   `claude_docs/topics/release.md`).
 - They are the exception to principle 5: a page changes at every run, since its numbers
-  depend on the runner. No task checks that a page is in line with its history; a unit
-  test checks only that every page has its benchmark (`benchmarks/tests.nix`).
+  depend on the runner. No task checks that a page is in line with its history, from which
+  `history:add` draws it; a unit test checks only that every page has its benchmark
+  (`benchmarks/tests.nix`).
 
 ## Open points
 

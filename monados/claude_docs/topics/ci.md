@@ -26,8 +26,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   each merge; monadOS, monadOS Benchmarks, monadOS Release and monadOS Release Token
   (`claude_docs/topics/release.md`); Labels, below; Renovate and Settings, in their parts.
 - Their map is in "How CI Works" of `../CONTRIBUTING.md`, drawn by `../tools/maps/`.
-- CI runs the four tasks of the root `task verify`, one job each: Checks, Commits,
-  Lockfiles and Test. Commits also runs `task lint:title`, which needs the title.
+- CI runs the tasks of the root `task verify` in four jobs: Checks, Commits, Lockfiles and
+  Test. Commits has the whole history, so it also runs `history:check` against the commit
+  before (ADR 0073); and `task lint:title`, which needs the title.
 - A pull request runs CI again when its title or its body is edited (`edited`), so a title
   fixed there is linted again.
 - A new push to a pull request cancels the CI of the one before. On `main` each commit
@@ -166,8 +167,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   which its usage text lists.
 - A job writes or holds a key when it has an environment, a permission `write`, or a
   secret named in the job or in the `env` of its workflow.
-- Each job of monadOS keeps the same rules; ISO and the jobs of the slices are compared
-  whole.
+- Each job of monadOS keeps the same rules; ISO, Measure, Propose, Commits and the jobs of
+  the slices are compared whole.
 - The rule of `modules: false` skips each `alert`, held to the same by its own rule: an
   alert must not fail where the red it reports failed.
 - In the setup, each step that runs `task` and each save of the cache must be guarded by

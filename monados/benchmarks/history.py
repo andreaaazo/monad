@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import argparse
 import datetime as dt
 import json
 import os
@@ -279,11 +280,33 @@ def read(line: str) -> Run:
     return Run(**fields)
 
 
-def record(directory: Path, name: str, page: str, run: Run) -> None:
-    kept = directory / f"{name}.jsonl"
-    entries = [read(line) for line in kept.read_text().splitlines()]
+def add(kept: Path, shown_on: Path, page: str, run: Run) -> None:
+    lines = kept.read_text(encoding="utf-8").splitlines()
+    entries = [read(line) for line in lines]
     if not entries or opens(entries[-1], run):
         entries.append(run)
-        with kept.open("a") as file:
+        with kept.open("a", encoding="utf-8") as file:
             file.write(written(run))
-    (directory / f"{name}.md").write_text(f"{page}\n{history(entries)}")
+    shown_on.write_text(f"{page}\n{history(entries)}", encoding="utf-8")
+
+
+def record(directory: Path, name: str, page: str, run: Run) -> None:
+    (directory / f"{name}.run.json").write_text(written(run), encoding="utf-8")
+    add(directory / f"{name}.jsonl", directory / f"{name}.md", page, run)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    for name in ("kept", "shown_on", "run", "page"):
+        parser.add_argument(name, type=Path)
+    given = parser.parse_args()
+    page = given.page.read_text(encoding="utf-8")
+    tables, found, _ = page.partition(f"\n{INTRODUCTION}")
+    if not found:
+        parser.error(f"no history in the page: {given.page}")
+    run = read(given.run.read_text(encoding="utf-8"))
+    add(given.kept, given.shown_on, tables, run)
+
+
+if __name__ == "__main__":
+    main()

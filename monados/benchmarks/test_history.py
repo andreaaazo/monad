@@ -4,6 +4,7 @@
 
 import os
 import re
+import sys
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -214,3 +215,59 @@ class Recording(unittest.TestCase):
         with mock.patch.dict(os.environ, {"BENCHMARK_COMMIT": "1a57830"}):
             made = Run(versions={}, settings={}, results={})
         self.assertEqual(made.commit, "1a57830")
+
+
+class Adding(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.module = Path(folder.name)
+        self.kept = self.module / "benchmarks/results/wifi.jsonl"
+        self.page = self.module / "docs/benchmarks/wifi.md"
+        self.kept.parent.mkdir(parents=True)
+        self.page.parent.mkdir(parents=True)
+
+    def main_has(self, *seconds: float) -> None:
+        self.kept.write_text(
+            "".join(
+                history.written(run(lost=wait(307, second)))
+                for second in seconds
+            )
+        )
+
+    def add(self, seconds: float) -> list[float]:
+        measured = self.module / "measured"
+        measured.mkdir()
+        (measured / "wifi.jsonl").touch()
+        history.record(
+            measured, "wifi", "# Page\n", run(lost=wait(307, seconds))
+        )
+        arguments = [
+            "history.py",
+            str(self.kept),
+            str(self.page),
+            str(measured / "wifi.run.json"),
+            str(measured / "wifi.md"),
+        ]
+        with mock.patch.object(sys, "argv", arguments):
+            history.main()
+        return [
+            history.read(line).results["Network"]["lost"].samples["fast"][0]
+            for line in self.kept.read_text().splitlines()
+        ]
+
+    def test_a_run_keeps_the_entries_that_came_after_its_commit(self) -> None:
+        self.main_has(67, 37)
+        self.assertEqual(self.add(97), [67, 37, 97])
+        self.assertEqual(self.page.read_text().count("### 2026-12-13"), 3)
+        self.assertTrue(
+            self.page.read_text().startswith("# Page\n\n## History")
+        )
+
+    def test_a_run_like_the_last_entry_of_main_opens_nothing(self) -> None:
+        self.main_has(67, 37)
+        self.assertEqual(self.add(38), [67, 37])
+
+    def test_a_run_like_an_older_entry_opens_one(self) -> None:
+        self.main_has(67, 37)
+        self.assertEqual(self.add(67), [67, 37, 67])

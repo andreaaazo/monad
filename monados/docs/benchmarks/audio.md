@@ -24,4 +24,10 @@ their difference from the default of the same run, shown in brackets.
 
 ### 2026-12-14, `c1e4c3883542`
 
+Measured on `AMD EPYC 9V74 80-Core Processor` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+No result moved clearly.
+
+### 2026-12-14, `dca72a4411ff`
+
 The first result kept.

@@ -1,0 +1,177 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'add: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'add: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_DATAERR=65
+readonly EX_NOINPUT=66
+readonly EX_UNAVAILABLE=69
+readonly EX_SOFTWARE=70
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+
+readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
+
+target_dir=''
+name=''
+run_file=''
+page_file=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOT
+Usage: ${PROGRAM_NAME} [-h | --help] [--to DIRECTORY] NAME RUN PAGE
+
+Add RUN, a run of the benchmark NAME, to its history in benchmarks/results/ when
+it opens an entry against the last one there, and draw docs/benchmarks/NAME.md
+again, with the tables of PAGE, the page of that run. When RUN opens none, only
+the page changes.
+
+RUN is what task bench:NAME leaves with --run, or a line of a history: so the
+entry of a pull request that cannot merge is put after the ones that came
+meanwhile.
+
+Options:
+  --to DIRECTORY  The folder monados to change [default: the one of this script].
+  -h, --help      Show this help and exit.
+
+Exit status is 65 when RUN, PAGE or the history cannot be read as such, and 66
+when one of them does not exist.
+EOT
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  local -a operands=()
+
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --to)
+        (($# > 1)) || usage_error 'missing value for: --to'
+        target_dir=${2}
+        shift 2
+        ;;
+
+      --)
+        shift
+        operands+=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        operands+=("${1}")
+        shift
+        ;;
+    esac
+  done
+
+  ((${#operands[@]} == 3)) \
+    || usage_error "NAME, RUN and PAGE are needed, not ${#operands[@]} arguments"
+
+  name=${operands[0]}
+  run_file=${operands[1]}
+  page_file=${operands[2]}
+
+  [[ ${name} =~ ^[a-z][a-z-]*$ ]] || usage_error "not the name of a benchmark: ${name}"
+}
+
+main() {
+  parse_arguments "$@"
+  readonly name run_file page_file
+
+  local source_path script_dir module_dir
+  source_path=$(dirname -- "${BASH_SOURCE[0]}")
+  script_dir=$(cd -- "${source_path}" && pwd -P)
+  module_dir=$(cd -- "${script_dir}/../.." && pwd -P)
+  readonly script_dir module_dir
+
+  [[ -n ${target_dir} ]] || target_dir=${module_dir}
+  readonly target_dir
+
+  local -r history=${target_dir}/benchmarks/results/${name}.jsonl
+
+  local file
+  for file in "${history}" "${run_file}" "${page_file}"; do
+    [[ -f ${file} && -r ${file} ]] \
+      || die "${EX_NOINPUT}" "readable file not found: ${file}"
+  done
+
+  [[ -f ${module_dir}/flake.lock && -r ${module_dir}/flake.lock ]] \
+    || die "${EX_CONFIG}" "readable lock file not found: ${module_dir}/flake.lock"
+
+  local bootstrap_nix_bin
+  bootstrap_nix_bin=$(type -P nix) \
+    || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH; see https://nixos.org/download'
+  readonly bootstrap_nix_bin
+
+  local python
+  python=$("${bootstrap_nix_bin}" "${NIX_FLAGS[@]}" build --no-link --print-out-paths \
+    --inputs-from "path:${module_dir}" 'nixpkgs#python3^out') \
+    || die "${EX_UNAVAILABLE}" "nix cannot fetch the python pinned by: ${module_dir}/flake.lock"
+  readonly python
+
+  "${python}/bin/python3" -I -B "${module_dir}/benchmarks/history.py" \
+    "${history}" "${target_dir}/docs/benchmarks/${name}.md" "${run_file}" "${page_file}" \
+    || die "${EX_DATAERR}" "the run cannot be added to the history of ${name}: the error above says why"
+}
+
+main "$@"

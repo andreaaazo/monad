@@ -58,6 +58,15 @@ Three speeds, so each new test has its place (the user decided):
 - Benchmark runs the five benchmarks through
   `../.github/workflows/monados-benchmarks.yml`, which measures each and proposes its
   result. Rejected: one matrix for all the long tests, full of conditions.
+- Once it has measured, Measure checks out the latest `main` beside its commit, adds the run
+  to the history there and hands on that file, since `main` can have got an entry during the
+  run (ADR 0073). A fault of these steps holds `stable` back, as one of the measure does.
+- Propose has a branch for each commit, `benchmarks/<name>-<commit>`: on one for each
+  benchmark, the next result would replace one still open. One that cannot merge waits for
+  the owner, by `../CONTRIBUTING.md`, "A Result That Cannot Merge".
+- While it waits, the next run is compared without it, and may open no entry: the first run
+  after it merges opens it.
+- When `main` moves again before Propose, `history:check` turns the pull request red.
 - `monadOS Gate` is green only when all the others are (the user decided): one name says
   that a commit can be published (`claude_docs/topics/ci.md`, "The gates"). It stops no
   merge.
@@ -195,6 +204,9 @@ Three speeds, so each new test has its place (the user decided):
 
 ## Open points
 
+- Not yet seen on GitHub: a Measure that adds to the latest `main`, and its branch.
+- A run started before this change proposes on `benchmarks/<name>`, with no commit: red
+  against the entries put back, it is added by those same steps.
 - Not yet seen on GitHub: the split of VM (slices), and its jobs beside the others of a
   merge, 20 at once, the limit of the Free plan (ADR 0056).
 - `release:publish` with no file ran only against a false GitHub, in its test: the first
