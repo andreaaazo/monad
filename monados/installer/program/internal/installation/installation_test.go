@@ -346,10 +346,6 @@ func TestInstallLeavesThePasswordAndTheRepository(t *testing.T) {
 	if mode := modeOf(t, kept); mode != 0o600 {
 		t.Errorf("the log has mode %v", mode)
 	}
-	told := "The log of this installation is kept at /persist/installer.log."
-	if said := strings.Join(human.said, "\n"); !strings.Contains(said, told) {
-		t.Errorf("%q is not in %q", told, said)
-	}
 
 	copied := paths.Target + "/persist/monad/" + hostNix
 	if read(t, copied) != read(t, filepath.Join(paths.Working, hostNix)) {
@@ -377,9 +373,32 @@ func TestInstallTiesTheCopyToTheRepositoryOfTheHost(t *testing.T) {
 	if !slices.Contains(fake.ran, tied) {
 		t.Errorf("%q is not in %q", tied, fake.ran)
 	}
-	told := "\nOnce the branch stable there has it, nh os switch updates this machine."
-	if said := strings.Join(human.said, "\n"); !strings.HasSuffix(said, told) {
-		t.Errorf("%q is not the end of %q", told, said)
+}
+
+func TestInstallSaysWhatComesNext(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
+	if installErr != nil {
+		t.Fatal(installErr)
+	}
+
+	told := `
+Done. Remove the USB stick and run: reboot
+The log of this installation is kept at /persist/installer.log.
+
+After the first login, tie the repository to the one on GitHub:
+  cd /persist/monad
+  git fetch origin
+  git reset "$(git config get monad.revision)"
+  git branch --set-upstream-to=origin/main
+Then git status shows what the installer wrote, with the public key of the machine in
+key.pub: send it with a pull request, and on its branch, on your PC, in monados/, run
+task secrets:check: when this machine reads a secret, it says what to run next.
+Once the branch stable there has it, nh os switch updates this machine.`
+	if said := human.said[len(human.said)-1]; said != told {
+		t.Errorf("the last message is %q, want %q", said, told)
 	}
 }
 
@@ -403,15 +422,6 @@ func TestInstallWritesTheKeyOfTheMachine(t *testing.T) {
 	if content := read(t, public); content != "age1pq1trial\n" {
 		t.Errorf("key.pub is %q", content)
 	}
-	said := strings.Join(human.said, "\n")
-	for _, told := range []string{
-		"with the public key of the machine in\nkey.pub",
-		"\ntask secrets:sync -- COPY, with a copy of the key of the owner.\n",
-	} {
-		if !strings.Contains(said, told) {
-			t.Errorf("%q is not in %q", told, said)
-		}
-	}
 }
 
 func TestInstallForgetsTheOldKeyBeforeItEvaluates(t *testing.T) {
@@ -426,6 +436,29 @@ func TestInstallForgetsTheOldKeyBeforeItEvaluates(t *testing.T) {
 	_, statErr := os.Stat(filepath.Join(paths.Working, hostKey))
 	if !errors.Is(statErr, fs.ErrNotExist) {
 		t.Errorf("the old key.pub is still there: %v", statErr)
+	}
+}
+
+func TestInstallKeepsTheSecretsAndTheirOwner(t *testing.T) {
+	t.Parallel()
+
+	kept := map[string]string{
+		"monados/hosts/trial/owner.pub":      "age1pq1owner\n",
+		"monados/hosts/trial/wifi.sops.json": "{}\n",
+	}
+	fake, human, paths := trial(t)
+	write(t, filepath.Join(paths.Working+".iso", hostKey), "age1pq1old\n")
+	for name, content := range kept {
+		write(t, filepath.Join(paths.Working+".iso", name), content)
+	}
+	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
+	if installErr != nil {
+		t.Fatal(installErr)
+	}
+	for name, want := range kept {
+		if content := read(t, paths.Target+"/persist/monad/"+name); content != want {
+			t.Errorf("%s is now %q", name, content)
+		}
 	}
 }
 

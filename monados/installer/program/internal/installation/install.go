@@ -41,8 +41,8 @@ After the first login, tie the repository to the one on GitHub:
   git reset "$(git config get %s)"
   git branch --set-upstream-to=origin/main
 Then git status shows what the installer wrote, with the public key of the machine in
-key.pub: send it with a pull request, and on its branch, on the PC of the owner, run
-task secrets:sync -- COPY, with a copy of the key of the owner.
+key.pub: send it with a pull request, and on its branch, on your PC, in monados/, run
+task secrets:check: when this machine reads a secret, it says what to run next.
 Once the branch stable there has it, nh os switch updates this machine.`
 
 const eachDisk = `

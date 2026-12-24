@@ -60,29 +60,31 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `SOPS_AGE_KEY`.
 - `task secrets:owner -- <host> <copy> <copy>` makes the key of the owner, proves its
   passphrase, and never overwrites. It publishes with `mv --no-clobber`: `ln`
-  fails on the FAT of a USB stick (Linux 7.0, `fs/fat/namei_vfat.c`).
+  fails on a USB stick's FAT (Linux 7.0, `fs/fat/namei_vfat.c`).
 - `sync --file-system` of the pinned coreutils, before `owner.pub`, stops on a failed
   write; uutils reports none (trial).
 - It refuses a copy in a worktree or a clone: a `.git` that is a file or holds `HEAD` (Git
   2.56.1, `setup.c`).
-- Both scripts read the flake as `git+file`: `path:` stores what Git does not track.
-- A person copies `owner.pub` into each host of theirs. `secrets:owner` names those it
+- Both scripts read the flake as `git+file`: `path:` stores untracked files.
+- A person copies `owner.pub` into each of their hosts. `secrets:owner` names those it
   leaves: a copy on a lost key passes the check (trial).
 - Its loss: `scripts/secrets/sync --help` has the steps, run by the Python test.
 - A removed host still opens what Git keeps: change the value.
 
 ## Open points
 
-- No `owner.pub` exists: the owner makes it before the first real file.
-- No consumer yet. The first starts its service with `ConditionPathExists=` on
-  the `path` of its value and `After=sops-install-secrets.service`. Its file comes from its
-  host, never from a slice, or every fork is red, nor from a path in `host.nix`, which the
-  installer rewrites (trial).
-- A virtual machine of a host that reads a value gets the key of the test by
-  `--post-format-files` (`core/vm.nix`): with none, `nixos-install` refuses.
+- No `owner.pub` exists: make it before the first real file.
+- No consumer yet. The first says how to make a value, and starts its service with
+  `ConditionPathExists=` on the `path` of its value and
+  `After=sops-install-secrets.service`. Its file comes from its host, never from a slice,
+  or every fork is red, nor from a path in `host.nix`, which the installer rewrites
+  (trial).
+- A VM of a host that reads a value gets the test key by `--post-format-files`
+  (`core/vm.nix`): with none, `nixos-install` refuses.
 - If GitGuardian flags `vm-test/key.txt`, mark it a test credential (the user decided,
   2026-12-21).
 - A pull request that swaps a `key.pub` or an `owner.pub`, in the files too, passes
   `secrets:check`: read each that changes (for `/security-analizza`).
-- No doc says how to make a value: the first consumer does.
-- Not tried: a real USB stick.
+- `secrets:sync` must say, before the passphrase, to compare each new key, as `--help`
+  does (the user decided, 2026-12-24).
+- Not tried: a real stick.
