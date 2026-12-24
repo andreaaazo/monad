@@ -6,34 +6,18 @@
 package tokens
 
 import (
-	"encoding/json/v2"
 	"maps"
-	"os"
-	"reflect"
-	"slices"
 	"strings"
 	"testing"
-
-	"github.com/google/jsonschema-go/jsonschema"
 
 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
 	"github.com/andreaaazo/monad/armorer/internal/ramp"
 )
 
-type (
-	edit    = func(rule, peak, round members)
-	members = map[string]any
-)
-
-type schemaCase struct {
-	edit edit
-	name string
-}
-
 func TestNeutralRuleGivesTheSignedSteps(t *testing.T) {
 	t.Parallel()
 
-	rule, err := ramp.Read(readRule(t))
+	rule, err := ramp.Read(neutralRule().read(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,16 +50,13 @@ func TestNeutralRuleGivesTheSignedSteps(t *testing.T) {
 func TestNeutralSchemaTakesTheRule(t *testing.T) {
 	t.Parallel()
 
-	err := resolveSchema(t).Validate(decodeRule(t))
-	if err != nil {
-		t.Error(err)
-	}
+	neutralRule().takesItself(t)
 }
 
 func TestNeutralSchemaTakesItsEdges(t *testing.T) {
 	t.Parallel()
 
-	for _, testCase := range []schemaCase{
+	neutralRule().takes(t, []schemaCase{
 		{name: "1 decimal", edit: func(_, _, round members) {
 			round["chroma"], round["hue"] = 1, 1
 		}},
@@ -92,16 +73,7 @@ func TestNeutralSchemaTakesItsEdges(t *testing.T) {
 			rule["from"], rule["to"] = "primitive.chromatic.27.42", "primitive.neutral.99"
 			rule["group"] = "primitive.mixed.27"
 		}},
-	} {
-		t.Run(testCase.name, func(t *testing.T) {
-			t.Parallel()
-
-			err := resolveSchema(t).Validate(editRule(t, testCase.edit))
-			if err != nil {
-				t.Error(err)
-			}
-		})
-	}
+	})
 }
 
 func TestNeutralSchemaRefusesEachFault(t *testing.T) {
@@ -117,7 +89,7 @@ func TestNeutralSchemaRefusesEachFault(t *testing.T) {
 		return func(_, _, round members) { round[name] = value }
 	}
 
-	for _, testCase := range []schemaCase{
+	neutralRule().refuses(t, []schemaCase{
 		{name: "another schema", edit: set("$schema", "./other.schema.json")},
 		{name: "unknown member", edit: set("lightness", "linear")},
 		{name: "from is a number", edit: set("from", 1)},
@@ -169,125 +141,24 @@ func TestNeutralSchemaRefusesEachFault(t *testing.T) {
 			delete(round, "chroma")
 		}},
 		{name: "no decimals of hue", edit: func(_, _, round members) { delete(round, "hue") }},
-	} {
-		t.Run(testCase.name, func(t *testing.T) {
-			t.Parallel()
-
-			if resolveSchema(t).Validate(editRule(t, testCase.edit)) == nil {
-				t.Error("the schema takes it")
-			}
-		})
-	}
-
-	if resolveSchema(t).Validate("primitive.brand.void") == nil {
-		t.Error("the schema takes a text for the rule")
-	}
+	})
 }
 
 func TestNeutralSchemaDescribesEveryMember(t *testing.T) {
 	t.Parallel()
 
-	paths := make([]string, 0)
-	pending := map[string]*jsonschema.Schema{"": readSchema(t)}
-
-	for len(pending) > 0 {
-		inner := make(map[string]*jsonschema.Schema)
-
-		for path, member := range pending {
-			if member.Description == "" {
-				t.Errorf("%q has no description", path)
-			}
-
-			paths = append(paths, path)
-
-			for name, property := range member.Properties {
-				inner[path+"/"+name] = property
-			}
-		}
-
-		pending = inner
-	}
-
-	slices.Sort(paths)
-
-	want := []string{
+	neutralRule().describes(t, []string{
 		"", "/$schema", "/from", "/group", "/peak", "/peak/chroma", "/peak/lightness", "/round",
 		"/round/chroma", "/round/hue", "/to",
-	}
-	if !slices.Equal(paths, want) {
-		t.Errorf("the members are %q, want %q", paths, want)
-	}
+	})
 }
 
-func decodeRule(t *testing.T) members {
-	t.Helper()
-
-	rule := make(members)
-
-	err := json.Unmarshal(readRule(t), &rule)
-	if err != nil {
-		t.Fatal(err)
+func neutralRule() decision {
+	return decision{
+		file:   "rules/neutral.json",
+		schema: "rules/neutral.schema.json",
+		parts: func(rule members) (peak, round any) {
+			return rule["peak"], rule["round"]
+		},
 	}
-
-	return rule
-}
-
-func editRule(t *testing.T, change edit) members {
-	t.Helper()
-
-	rule := decodeRule(t)
-	peak, isPeak := rule["peak"].(members)
-	round, isRound := rule["round"].(members)
-
-	if !isPeak || !isRound {
-		t.Fatalf("no peak or no round in %v", rule)
-	}
-
-	change(rule, peak, round)
-
-	if reflect.DeepEqual(rule, decodeRule(t)) {
-		t.Fatal("the edit changes nothing")
-	}
-
-	return rule
-}
-
-func readRule(t *testing.T) []byte {
-	t.Helper()
-
-	content, err := os.ReadFile("rules/neutral.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	return content
-}
-
-func readSchema(t *testing.T) *jsonschema.Schema {
-	t.Helper()
-
-	content, err := os.ReadFile("rules/neutral.schema.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	schema := new(jsonschema.Schema)
-
-	err = json.Unmarshal(content, schema)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	return schema
-}
-
-func resolveSchema(t *testing.T) *jsonschema.Resolved {
-	t.Helper()
-
-	resolved, err := readSchema(t).Resolve(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	return resolved
 }

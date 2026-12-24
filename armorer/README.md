@@ -62,8 +62,7 @@ result.
 1. Confirm the first audience, platform, use case and accessibility criteria.
 2. Compare the examples at their intended sizes. Agree on the type hierarchy,
    spacing, neutral surfaces, interaction states and allowed colour pairs together.
-3. Check the contrast and the state coverage of the colour tokens before generating
-   platform values.
+3. Check the state coverage of the colour tokens before generating platform values.
 4. Build the first control from the approved roles. Test keyboard interaction,
    accessible names and states, then compare the renders with the examples.
 5. Before sharing a library, document who reviews changes, how consumers update

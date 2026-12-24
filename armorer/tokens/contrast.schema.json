@@ -1,0 +1,133 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "The pairs of colors that the roles allow: which token sits on which ground, for what use, and at what size and weight when it is text. The contrast a text needs comes from its use, size and weight, by the level Gold of ARC.",
+  "properties": {
+    "$schema": {
+      "const": "./contrast.schema.json",
+      "description": "This schema, which editors read."
+    },
+    "nontext": {
+      "description": "The least lightness contrast (Lc) of what is no text, against each color beside it.",
+      "exclusiveMinimum": 0,
+      "maximum": 100,
+      "type": "number"
+    },
+    "rules": {
+      "description": "The rules, each for one token and one use.",
+      "items": {
+        "additionalProperties": false,
+        "description": "One token, used in one way, on each of its grounds.",
+        "else": {
+          "required": [
+            "size",
+            "weight"
+          ]
+        },
+        "if": {
+          "properties": {
+            "use": {
+              "const": "nontext"
+            }
+          }
+        },
+        "properties": {
+          "on": {
+            "description": "The grounds the token may sit on.",
+            "items": {
+              "description": "The path of a ground, as the resolver gives it.",
+              "pattern": "^color(\\.[a-z0-9]+)+(\\.\\$root)?$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "size": {
+            "description": "The smallest size of the text, in CSS pixels.",
+            "maximum": 200,
+            "minimum": 18,
+            "type": "integer"
+          },
+          "token": {
+            "description": "The path of the token in front, as the resolver gives it.",
+            "pattern": "^color(\\.[a-z0-9]+)+(\\.\\$root)?$",
+            "type": "string"
+          },
+          "use": {
+            "description": "What the token draws. body: a block of more than two lines. text: any other text that is content. spot: text that is no content, as a placeholder or a disabled label. nontext: an icon, an edge, a fill, a mark or a series.",
+            "enum": [
+              "body",
+              "nontext",
+              "spot",
+              "text"
+            ]
+          },
+          "weight": {
+            "description": "The lightest weight of the text.",
+            "maximum": 900,
+            "minimum": 100,
+            "multipleOf": 100,
+            "type": "integer"
+          },
+          "when": {
+            "description": "The choices the rule is for, when it is not for all of them: it holds where one of them does.",
+            "items": {
+              "additionalProperties": false,
+              "description": "A choice of the resolver document: each member given must be the one chosen.",
+              "minProperties": 1,
+              "properties": {
+                "context": {
+                  "description": "The context of the view.",
+                  "enum": [
+                    "brand",
+                    "evidence",
+                    "product"
+                  ]
+                },
+                "theme": {
+                  "description": "The appearance.",
+                  "enum": [
+                    "dark",
+                    "light"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "why": {
+            "description": "What the pair is for, in a sentence.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "on",
+          "token",
+          "use",
+          "why"
+        ],
+        "then": {
+          "properties": {
+            "size": false,
+            "weight": false
+          }
+        },
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "$schema",
+    "nontext",
+    "rules"
+  ],
+  "type": "object"
+}

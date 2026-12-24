@@ -7,7 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # tokens
 
 The decisions of the system, as data, with the tests that hold them: the colours in DTCG
-2025.10 (ADR 0023), and the rule that derives the neutrals (ADR 0024).
+2025.10 (ADR 0023), the rule that derives the neutrals (ADR 0024), and the pairs of colours
+with the contrast each must have (ADRs 0024 and 0034).
 
 ## The files
 
@@ -18,6 +19,7 @@ The decisions of the system, as data, with the tests that hold them: the colours
 | `theme/light.tokens.json`, `theme/dark.tokens.json` | the roles, each an alias of a primitive | by hand |
 | `context/brand.tokens.json` | the two roles that Brand changes, over dark | by hand |
 | `rules/neutral.json`, `rules/neutral.schema.json` | the rule of the neutrals, and its schema | by hand |
+| `contrast.json`, `contrast.schema.json` | which role sits on which ground, for which use, and its schema | by hand |
 | `generated/neutral.tokens.json` | the neutral steps that the roles name | by `task generate` |
 | `testdata/dtcg-2025.10/` | the two official schemas of DTCG, byte for byte | by the authors of the format (`.ai-docs/sources.md`) |
 
@@ -50,6 +52,20 @@ The decisions of the system, as data, with the tests that hold them: the colours
 - The hue has no setting: it always runs straight, so there is nothing to choose.
 - **A role that names a new step** makes `task generate:check` and the tests fail until
   `task generate` runs. Then the step takes its row in the table of the tests.
+
+## The pairs
+
+- `contrast.json` holds the 37 signed rules: a role, its grounds, its use and, for a text, its
+  smallest size and lightest weight. `internal/contrast` measures them, and says how much
+  contrast each use needs (`.ai-docs/code/internal/contrast.md`).
+- **18 px is the only size for now.** The schema starts there, so the first smaller size must
+  bring its row of the table and its test. The sizes of ADR 0031 come with the foundations of
+  the type.
+- `when` names the inputs a rule is for, by the names of the resolver document. Two rules
+  have it: in light the ink ring is the edge of the node, in dark and in Brand the ring is the
+  ground and the core is what shows (the user decided). Any other pair holds in all six views.
+- A path is the one the reader gives, `.$root` included, so a renamed role is refused by name.
+- `why` says what the pair protects. No test reads its words.
 
 ## The descriptions
 
@@ -119,10 +135,22 @@ The decisions of the system, as data, with the tests that hold them: the colours
     down the type of a group, so a text passes as a font family. The reader refuses each, and
     says where: a schema that refuses names only the file.
 - `neutral_test.go` derives the neutrals from the files, without the generated one, and
-  compares them with the same table. Every fault of the schema changes one member of the real
-  rule, and stops the test when it changes nothing.
-  These compare the lightness. The least steps, in Lc, are constraints of the increment 4 of
-  the engine.
+  compares them with the same table. These compare the lightness. The least steps, in Lc, are
+  the third increment of `.ai-docs/reports/designs/2026-12-23-contrast.md`.
+- **`contrast_test.go` holds the 89 signed rows,** each with its use, size, weight, least
+  contrast and Lc in light, in dark and in Brand, and compares them whole with the six views:
+  522 measures. The Lc are those the user signed; the least ones were worked out apart, from
+  ARC's page. A row and its value changed together pass: the review reads them, as for the
+  table of the colours.
+  - Every role has a pair, as a token or as a ground: a new role fails until it has one.
+  - Three seeded faults change one token in memory, and the test expects exactly the pairs
+    they break: one that breaks nothing shows that the check does not refuse too much.
+  - The choices the schema allows in `when` are those of the resolver document, both ways: a
+    new theme or context is added to both.
+- **`schema_test.go` checks a file of ours against the schema we wrote for it, the same way
+  for the rule of the neutrals and for the pairs:** the file passes, each edge passes, each fault is refused, and
+  the schema describes each member. Every fault changes one member of the real file, and stops
+  the test when it changes nothing.
 - **What no test holds, all of it words,** and a review reads:
   - the meaning of a role changed in both themes: a test only asks the same words in light
     and in dark;
@@ -140,8 +168,6 @@ The decisions of the system, as data, with the tests that hold them: the colours
 
 ## Open points
 
-- No check computes contrast from the tokens yet: the values are those of the signed report,
-  measured there with no failing pair of 261. The check is increment 4 of the engine.
 - No role sets text larger than 36 px on a surface other than the page. `color.text.display`
   is Lc 85.4 on the page in light, and 91.4 on the raised surface, past its Lc 90, so its
   words say "on the page" (the user decided on 2026-12-23). A figure that needs it goes to

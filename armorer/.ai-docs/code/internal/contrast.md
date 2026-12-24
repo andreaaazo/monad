@@ -6,11 +6,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # internal/contrast
 
-Measures the contrast of a text or a shape on its ground: `Lc(shape, ground)`. Lc is
-above 0 for dark on light, below 0 for light on dark. It takes two `RGB` of
-`internal/oklch`, which does not import it.
+Measures the contrast of a text or a shape on its ground, and tells whether each pair of a
+file has the contrast its use needs.
 
-## How it works
+| File | What it gives |
+| --- | --- |
+| `contrast.go` | `Lc(shape, ground)`, the formula: above 0 for dark on light, below 0 for light on dark |
+| `least.go` | the least and the most contrast of a use, by size and weight |
+| `pairs.go` | `ReadPairs(content)`, `Pairs.Measure(input, tokens)` and `Pair.Holds()` |
+
+It takes the bytes of `internal/oklch` and the types of `internal/dtcg`, and neither imports
+it. It names no token, theme or context: the file of Armorer is `tokens/contrast.json`.
+
+## The formula
 
 - The formula is written from one page of mathematics, its published document, and is no
   port of a library (ADR 0034). `.ai-docs/sources.md` pins the document, and says what
@@ -22,9 +30,57 @@ above 0 for dark on light, below 0 for light on dark. It takes two `RGB` of
 - Under a scaled difference of 0.1 the contrast is 0, and just above it is 7.3: the formula
   jumps there. A pair of colors that meets that jump can lose its contrast whole for one
   byte.
-- It only measures. How much contrast a text needs, and which colors sit on which ground,
-  come with the second increment of
-  `.ai-docs/reports/designs/2026-12-23-contrast.md`.
+
+## The contrast a use needs
+
+- **The table is ARC's "Sorted by Font Size",** with the rules of its level Gold (ADR 0006,
+  ADR 0034). `.ai-docs/sources.md` pins the day it was read. It is in Go, not in the data,
+  because it is a standard's and no file of ours chooses it. What is no text is the
+  opposite: 45 is a choice of the user, so it is `nontext` in the file.
+- Only the rows from 18 px are here. A smaller size is refused until it brings its row, its
+  use and its test: ARC gives the 14 and 16 px rows, and ADR 0031 allows them.
+- Between two sizes the row of the smaller one counts: it is the stricter one. ARC also
+  permits a value between the two rows, and says no rule for it.
+- **`body` needs 15 more when its cell is under 75, and never less than 75.** ARC's words
+  give 70 to body text of 18 px at weight 700. Its lowest level already asks 75 of body text,
+  so ours is the larger of the two.
+- **Two rules are Armorer's own, stricter than ARC's:**
+  - a cell with no number is refused for `spot` too. The page has two marks there: one asks
+    for a larger or heavier font, the other, at weight 200 up to 24 px, still allows text
+    that is no content. The copy of the table in the tests keeps both marks;
+  - the most of Lc 90 above 36 px is for `spot` too. ARC writes it for body and fluent text.
+- Text of 48 px at weight 100 needs at least Lc 90 and may have at most 90, by the two rules
+  together: `Holds` refuses any other contrast, so in practice nobody sets text there.
+- **The size a rule gives decides whether the most of Lc 90 applies,** and it is the smallest
+  size of that text. A rule of 18 px says nothing of the same role at 40 px: see "What no
+  test holds".
+
+## The pairs
+
+- A rule says that a token may sit on some grounds, for one use. `When` lists inputs of the
+  resolver document, and the rule is for those that match one of them whole; with none, for
+  every input. So a value that changes one day in a single context is measured with no edit.
+- **What would let a pair pass in silence is refused by name.** `ReadPairs` refuses a missing
+  or null `nontext`, `rules`, `on` or `use`, an unknown use, and a size or a weight on what is
+  no text. The schema of `tokens/` refuses them too, but only its tests run it.
+- **`Measure` refuses an input that leaves out a choice a rule names.** The resolver fills it
+  with its default and `Measure` cannot: with no context, the pairs of a rule for one context
+  would vanish with no error.
+- It checks every entry of `When`, even after one matches, so whether an input is refused
+  never depends on the order of the entries.
+- **The tokens are those the resolver gives for the same input.** `Measure` cannot tell: an
+  unknown theme or context, or dark tokens with a light input, are the fault of the caller.
+  The resolver refuses the first, when it gets the same input. The tokens are an argument
+  because the seeded faults change one in memory.
+- The same pair given twice is refused, by a rule written twice or by a ground named twice.
+  The same token on the same ground for two uses, or at two sizes or weights, is two pairs.
+- A pair keeps its measure whole, and `Holds` compares that: a table that rounds it is for
+  people.
+- **What the code alone lets through,** and the schema or the six views of `tokens/` stop:
+  - a rule that is not for the input is not checked: a wrong path or size in it is refused
+    only for an input it is for;
+  - a value in `When` that no context has, as a mistyped theme, matches nothing in silence;
+  - a size or a weight of 0 on what is no text reads as none.
 
 ## The tests
 
@@ -35,7 +91,11 @@ above 0 for dark on light, below 0 for light on dark. It takes two `RGB` of
 - **A new expected value never comes from this code.** It comes from a second calculation,
   written from the document in another language, and the report of the change holds it. The
   program that gave the signed values is not run again (ADR 0034).
-- Each constant moved by 0.1% either way fails a test.
+- Each constant of the formula moved by 0.1% either way fails a test.
+- `least_test.go` holds a second copy of the table, in the shape of the page, with its marks.
+  Each value is also asked one pixel below its size, where the row above still counts.
+- The fixtures of `pairs_test.go` use names of their own, as "ink" and "sheet": the names of
+  Armorer are tested in `tokens/` (`.ai-docs/code/tokens.md`).
 
 ## What no test holds
 
@@ -43,6 +103,12 @@ above 0 for dark on light, below 0 for light on dark. It takes two `RGB` of
   on all of them. The same at the limit of 0.1: no two greys meet it, the other pairs were
   not tried. `>=` in place of `>` between the two luminances: when they are equal both give
   0.
+- **A text set larger than its rule says.** `color.text.primary` is declared from 18 px and
+  is Lc 96.8 on the page in light: past the most of 90, a title of 40 px in it breaks Gold,
+  and every test passes. Declared at 37 or 40 px it is refused, at 36 it holds. It closes
+  with the foundations of the type, which bring the first real sizes: each is measured at
+  its own.
+- A `why` that says nothing: the review reads it.
 - Six of the thirteen constants moved by 0.01%, one way each: a reader compares them with
   the document.
 
@@ -59,4 +125,6 @@ run in `armorer/`, give one file each, `internal/contrast/contrast.go`:
 
 ## Open points
 
-- Nothing but tests calls `Lc`: the pairs of the tokens come with the second increment.
+- Only tests call `ReadPairs` and `Measure`. The orders between roles are the third increment
+  of `.ai-docs/reports/designs/2026-12-23-contrast.md`, and the matrix of the pairs as a file
+  comes with the provenance (ADR 0034).

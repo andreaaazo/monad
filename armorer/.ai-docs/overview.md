@@ -31,19 +31,20 @@ published.
 
 | Part | What it is | Its doc |
 | --- | --- | --- |
-| `tokens/` | the decisions, as data, with their tests: the colour tokens, the neutral rule, the file generated from it, and the official schemas that hold them | `.ai-docs/code/tokens.md` |
+| `tokens/` | the decisions, as data, with their tests: the colour tokens, the neutral rule, the file generated from it, the pairs with the contrast each must have, and the official schemas that hold the tokens | `.ai-docs/code/tokens.md` |
 | `cmd/generate/` | prints the neutral tokens that the rule derives | `.ai-docs/code/cmd.md` |
 | `fonts/` | refuses every font in the whole repository, by a test, until the open ones enter | `.ai-docs/code/fonts.md` |
 | `internal/dtcg/` | reads the tokens, resolves them for one theme and context, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
 | `internal/oklch/` | tells whether sRGB can show a color, and gives its bytes | `.ai-docs/code/internal/oklch.md` |
-| `internal/contrast/` | measures the contrast of a color on its ground, from the bytes `oklch` gives | `.ai-docs/code/internal/contrast.md` |
+| `internal/contrast/` | measures the contrast of a color on its ground, from the bytes `oklch` gives, and holds the pairs a file names to what their use needs | `.ai-docs/code/internal/contrast.md` |
 | `internal/ramp/` | gives the color of each step of a ramp, by a rule, and a token for each step the others name | `.ai-docs/code/internal/ramp.md` |
 | `Taskfile.yml`, `scripts/`, `mise.toml` | its tasks, their scripts and its pinned Go | `.ai-docs/code/scripts.md` |
 
 - **The layers:** the data lives in `tokens/`, with the tests of its decisions; the
   mechanism lives in `internal/`, and names no token, role or theme of Armorer
-  (principle 12). `ramp` uses `oklch`, and both use the types of `dtcg`, which imports
-  neither. `cmd/generate` wires them, and alone knows the names of the files.
+  (principle 12). `ramp` and `contrast` use `oklch`, and all three use the types of
+  `dtcg`, which imports none. `cmd/generate` wires `ramp` to the files, and alone knows
+  their names; the pairs are read by the tests of `tokens/`.
 - **The root knows it by name** in `../Taskfile.yml`, `../mise.toml`,
   `../.github/renovate.json`, the allowed commands of
   `../.github/workflows/renovate.yml`, and the scopes of

@@ -70,7 +70,9 @@ Hold yourself to this:
 - Then the other way round: change or delete alone each value, condition and message of
   the code written, in a scratch copy, and see a test fail; one that no test holds goes
   into the report. Replace each with a near one too, narrower and wider, and give each check
-  one input of the size, place and kind it meets in real use.
+  one input of the size, place and kind it meets in real use. A check that reads a list
+  gets the faulty item first and not only last, two items that differ in one field alone,
+  and items in an order that no sort gives.
 - At the full level, then launch the mutation trial of "Subagents" of
   `.ai-docs/critique.md`, and rerun each survivor.
 - Rewrite the doc of each path, and write the ADR of each decision that passes the bar, by
