@@ -1,0 +1,32 @@
+CONTROL, no fault: no test fails
+right: a role changed in a release after its addition: no test fails
+right: a role deprecated in a release after its addition: no test fails
+log: a wrong name, the first of two: TestChangelogSpeaksOfNamesThatStand
+log: a wrong name, the last of two: TestChangelogSpeaksOfNamesThatStand
+log: a wrong name one step longer: TestChangelogSpeaksOfNamesThatStand
+log: a wrong name in a later release: TestChangelogSpeaksOfNamesThatStand
+log: a wrong name under Security: TestChangelogSpeaksOfNamesThatStand
+log: a role removed by a later release: TestChangelogNamesTheRoles
+log: Added misspelt: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand
+log: a name removed that no release added: no test fails
+log: a wrong name with no backticks: no test fails
+code: Added one letter shorter: TestChangelogNamesTheRoles, TestChangelogSpeaksOfNamesThatStand, TestNewestReleaseSaysWhichNamesStand
+code: Removed one letter shorter: TestChangelogSpeaksOfNamesThatStand, TestNewestReleaseSaysWhichNamesStand
+code: or for and: no build
+code: the whole match for the name: TestChangelogSpeaksOfNamesThatStand
+code: the first lost name alone: TestChangelogSpeaksOfNamesThatStand
+code: the last lost name alone: TestChangelogSpeaksOfNamesThatStand
+code: the first name of a release alone: TestChangelogSpeaksOfNamesThatStand
+code: the first name of a release left out: TestChangelogSpeaksOfNamesThatStand
+code: the last name of a release left out: TestChangelogSpeaksOfNamesThatStand
+M1: a name removed in its own release does not stand: TestChangelogSpeaksOfNamesThatStand
+M2: Changed and Deprecated alone skipped: TestChangelogSpeaksOfNamesThatStand
+M3: the text before the first release left out: TestChangelogSpeaksOfNamesThatStand
+M5: a primitive in the changelog: no test fails
+M6: a property in the changelog that does not exist: no test fails
+log: structure out of its line, in the words of another: no test fails
+code: a name once added always stands: TestChangelogSpeaksOfNamesThatStand
+code: split at the headings too: TestChangelogSpeaksOfNamesThatStand
+code: never split: TestChangelogSpeaksOfNamesThatStand
+code: one wrong name allowed, and a wrong name: no test fails
+code: the real file not read, and a wrong name: no test fails

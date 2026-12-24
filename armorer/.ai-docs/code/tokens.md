@@ -61,7 +61,7 @@ the contrast each must have (ADRs 0024 and 0034), and the gaps the roles keep be
 
 ## The pairs
 
-- `contrast.json` holds the 37 signed rules: a role, its grounds, its use and, for a text, its
+- `contrast.json` holds the 38 signed rules: a role, its grounds, its use and, for a text, its
   smallest size and lightest weight. `internal/contrast` measures them, and says how much
   contrast each use needs (`.ai-docs/code/internal/contrast.md`).
 - **18 px is the only size for now.** The schema starts there, so the first smaller size must
@@ -95,14 +95,20 @@ the contrast each must have (ADRs 0024 and 0034), and the gaps the roles keep be
 ## The changelog
 
 - `CHANGELOG.md` takes a line for each change to a name, a value or a meaning (ADR 0011). A
-  test holds it to the roles both ways: the newest release that names a role adds or changes
-  it, never removes it, and a name that is no role any more is under "Removed" there.
-- It takes one for each change to a CSS rule that `README.md` gives, too: a product keeps a
-  copy of them, and nothing else tells it. No test holds this: the review does.
+  test holds it to the roles both ways: the newest release that names a role, under "Added" or
+  "Removed", does not remove it, and a name that is no role any more is under "Removed" there.
+- **Only "Added" and "Removed" say whether a name stands.** So a role taken out of "Added" is
+  found even when another heading names it. Anywhere else a name must stand: its release adds
+  it, or it already stood.
+- The tests read each name in backticks that starts with `color.`, in the words of a line too.
+  These pass, and stay for the review: a name removed and changed in one release, one
+  removed that no release added, and a role that is only in the words of another line of "Added".
+- The changelog takes a line for each change to a CSS rule that `README.md` gives, too: a
+  product keeps a copy of them, and nothing else tells it. No test holds this: the review does.
 - **A rename is written as a removal and an addition:** the old name under "Removed", the
   new one under "Added". A name replaced in place in an old line passes the test, and stays
   for the review; so does a changed value or meaning with no line.
-- It names no primitive: no product reads one.
+- It names no primitive: no product reads one. No test holds this: the review does.
 - Keep a Changelog 1.1.0: on 2026-12-23 the site still serves it as the default, and calls
   2.0.0 a preview.
 
@@ -157,9 +163,9 @@ the contrast each must have (ADRs 0024 and 0034), and the gaps the roles keep be
     says where: a schema that refuses names only the file.
 - `neutral_test.go` derives the neutrals from the files, without the generated one, and
   compares them with the same table.
-- **`contrast_test.go` holds the 89 signed rows,** each with its use, size, weight, least
+- **`contrast_test.go` holds the 93 signed rows,** each with its use, size, weight, least
   contrast and Lc in light, in dark and in Brand, and compares them whole with the six views:
-  522 measures. The Lc are those the user signed; the least ones were worked out apart, from
+  546 measures. The Lc are those the user signed; the least ones were worked out apart, from
   ARC's page. A row and its value changed together pass: the review reads them, as for the
   table of the colours.
   - Every role has a pair, as a token or as a ground: a new role fails until it has one.
@@ -174,7 +180,7 @@ the contrast each must have (ADRs 0024 and 0034), and the gaps the roles keep be
   for the rule of the neutrals, the pairs and the constraints:** the file passes, each edge
   passes, each fault is refused, and the schema describes each member. Every fault changes one
   member of the real file, and stops the test when it changes nothing.
-- `sheet_test.go` reads the style sheet as text: its properties are the 30 roles and no other,
+- `sheet_test.go` reads the style sheet as text: its properties are the 31 roles and no other,
   the order of its layers, and `light` before `dark`. No browser shows that last one, since a
   browser always has a preference. It holds each `--color-` name in `README.md` to a property
   of the sheet, and the one that `README.md` says Brand leaves out to the block of Brand, and
@@ -188,7 +194,7 @@ the contrast each must have (ADRs 0024 and 0034), and the gaps the roles keep be
     among them, and 6 beside the line of a product that sets `color-scheme: light dark` on
     `:root`. That line takes `only` away, so the page of a light system turns dark there: it is
     what shows that the browser does impose dark, and that the test is not asking for nothing;
-  - in each one, the 30 roles, the ground and the ink that are drawn, and a native field, dark
+  - in each one, the 31 roles, the ground and the ink that are drawn, and a native field, dark
     where it must be. The field is left out of a theme inside Brand, which is not supported: it
     follows its own section;
   - 117 of them again on paper, read while the browser prints: everything has the values of
