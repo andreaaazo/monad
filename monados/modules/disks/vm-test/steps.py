@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import datetime as dt
 import shutil
 from typing import TYPE_CHECKING
 
@@ -17,6 +18,9 @@ LOST = ("/lost", "/home/lost", "/var/lib/lost")
 TOP = "/run/disk"
 PREVIOUS = f"{TOP}/@previous"
 
+PROMPT = dt.timedelta(minutes=2)
+QUERY = "Starting password query on /dev/ttyS0"
+
 
 def install(
     installer: QemuMachine, machine: QemuMachine, script: str, passphrase: str
@@ -29,7 +33,7 @@ def install(
 
 def start(machine: QemuMachine) -> None:
     machine.start()
-    machine.wait_for_console_text("Please enter passphrase")
+    machine.wait_for_console_text(QUERY, timeout=PROMPT)
     machine.send_console(f"{TYPED}\n")
     machine.wait_for_unit("multi-user.target")
     machine.succeed(

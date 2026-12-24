@@ -85,7 +85,7 @@ steps (`installer/README.md`). It erases disks: a critical part
 - Workaround (principle 8): `enosys` refuses `io_uring` to its QEMU, which can sleep past
   a finished read of any disk but virtio (QEMU #4581). Each start checks it;
   `../README.md` says until when. Rejected: `uringSupport = false`: it builds QEMU.
-- Its steps pause at a prompt with no newline, which the driver never sees, and type
+- Its steps pause at a prompt with no newline (`claude_docs/code/tests.md`), and type
   nothing ahead, which sudo-rs and cryptsetup drop (trial).
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
   of `monad.host.recipient`.
