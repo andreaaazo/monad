@@ -175,6 +175,8 @@ from one release to the next.
 - A test that evaluates a configuration sees only the conditions its fixture meets: it
   runs on each value of the settings that gate what it checks, or names the ones it does
   not see.
+- A test that stands in for a real condition (a print, a setting of the browser, a device)
+  is compared once with the real one, and names what it cannot see.
 - A fixture never gives the value that the fault would give: a test that compares results
   cannot tell them apart, so it asks who set the value, or uses another one.
 - A check that reads the output of another command fails when that command fails: what a
@@ -230,6 +232,12 @@ requires.
   and explicit user preferences, including automatic mode. Verify that the actual
   resolved values match the expected design tokens for each combination and that
   override precedence is respected. Token-level validation alone is insufficient.
+- A change of a theme or of `color-scheme`, or a rule for what the browser draws by itself,
+  is rendered on every link and control, at rest, pressed, focused and disabled, in the
+  states that can meet, as pressed on a disabled one, and on each ground a role puts under
+  them, as highlighted words and a filled button, on the page and in a section of the other
+  theme, on paper without the grounds and with them, under a dark theme the browser
+  imposes, and under forced colours, on the screen and on paper.
 - Focus is visible and never hidden, its order follows the order of reading, and every
   action works from the keyboard.
 - The name, role, value and state of each control reach the accessibility interface of

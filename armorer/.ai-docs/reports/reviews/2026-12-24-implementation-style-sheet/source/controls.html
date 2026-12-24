@@ -1,0 +1,57 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Links and controls, in a page with a section of each kind</title>
+    <link rel="stylesheet" id="sheet" />
+    <style>
+      body { margin: 0; font: 18px/28px system-ui; }
+      section { padding: 12px 24px; }
+      p { margin: 0 0 8px; }
+      label { display: flex; gap: 12px; align-items: center; margin: 0 0 8px; }
+      label > span { width: 110px; flex: none; }
+      input, button, select { font: inherit; }
+      .field { box-sizing: border-box; width: 208px; }
+      progress, input[type="range"] { width: 208px; }
+      .bar { height: 12px; margin: 0 0 8px; background-color: var(--color-data-series); print-color-adjust: exact; }
+      .node { display: inline-block; box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; background-color: var(--color-mark-node); print-color-adjust: exact; }
+    </style>
+    <style id="rules"></style>
+  </head>
+  <body>
+    <template>
+      <section>
+        <p>The run of <a href="#never-seen">12 December</a> was slower, see <a href="">the log</a> <i class="node"></i></p>
+        <div class="bar"></div>
+        <label><span>Empty</span><input class="field" placeholder="Find a run" /></label>
+        <label><span>Filled</span><input class="field" value="boot-2026-12-12" /></label>
+        <label><span>Disabled</span><input class="field" value="boot-2026-12-12" disabled /></label>
+        <label><span>Choice</span><select class="field"><option>Median</option></select></label>
+        <label><span>Disabled</span><select class="field" disabled><option>Median</option></select></label>
+        <label><span>Marks</span><input type="checkbox" checked /><input type="checkbox" /><input type="radio" checked /><input type="radio" /></label>
+        <label><span>Range</span><input type="range" /></label>
+        <label><span>Progress</span><progress value="0.6"></progress></label>
+        <p><button class="button">Compare</button> <button class="button" disabled>Compare</button> <span class="selected">Selected</span></p>
+        <p><input class="button" type="submit" value="Send" /> <input class="button" type="submit" value="Send" disabled /></p>
+      </section>
+    </template>
+    <script>
+      const asked = new URLSearchParams(location.search);
+      document.querySelector("#sheet").href = asked.get("sheet");
+      document.querySelector("#rules").textContent = asked.get("rules");
+      if (asked.has("theme")) document.documentElement.dataset.theme = asked.get("theme");
+      for (const chosen of asked.getAll("section")) {
+        const [name, value] = chosen.split("-");
+        const part = document.querySelector("template").content.cloneNode(true);
+        if (value) part.querySelector("section").dataset[name] = value;
+        document.body.append(part);
+      }
+      getSelection().selectAllChildren(document.querySelectorAll(".selected")[Number(asked.get("selected"))]);
+    </script>
+  </body>
+</html>

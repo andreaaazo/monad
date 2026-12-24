@@ -1,0 +1,48 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>What the browser draws by itself, on the ground of the sheet</title>
+    <link rel="stylesheet" id="sheet" />
+    <style>
+      body { margin: 0; padding: 16px 24px; font: 18px/28px system-ui; }
+      p { margin: 0 0 8px; }
+      label { display: flex; gap: 12px; align-items: center; margin: 0 0 8px; }
+      label > span { width: 130px; flex: none; }
+      input, select, textarea, button { font: inherit; }
+      input:not([type]), input[type="date"], select, textarea { box-sizing: border-box; width: 200px; }
+      textarea { height: 60px; }
+      progress, meter, input[type="range"] { width: 200px; }
+      .scroll { height: 56px; overflow: auto; border: 1px solid var(--color-border-control); padding: 0 8px; margin-bottom: 8px; }
+    </style>
+  </head>
+  <body>
+    <p>The run of <a href="#never-seen-1">12 December</a> was slower, see <a href="">the log</a>.</p>
+    <label><span>Empty</span><input placeholder="Find a run" /></label>
+    <label><span>Filled</span><input value="boot-2026-12-12" /></label>
+    <label><span>Focused</span><input id="focused" value="boot-2026-12-12" /></label>
+    <label><span>Disabled</span><input value="boot-2026-12-12" disabled /></label>
+    <label><span>Choice</span><select><option>Median</option></select></label>
+    <label><span>Date</span><input type="date" /></label>
+    <label><span>Notes</span><textarea placeholder="What changed"></textarea></label>
+    <label><span>Marks</span><input type="checkbox" checked /><input type="checkbox" /><input type="radio" checked /><input type="radio" /></label>
+    <label><span>Range</span><input type="range" /></label>
+    <label><span>Progress</span><progress value="0.6"></progress></label>
+    <label><span>Meter</span><meter value="0.6"></meter></label>
+    <p><button>Compare</button> <button disabled>Compare</button> <mark>marked</mark></p>
+    <p id="selected">Selected words of a line</p>
+    <div class="scroll">One run<br />Two runs<br />Three runs<br />Four runs</div>
+    <script>
+      const asked = new URLSearchParams(location.search);
+      document.querySelector("#sheet").href = asked.get("sheet");
+      for (const name of ["theme", "context"]) if (asked.has(name)) document.documentElement.dataset[name] = asked.get(name);
+      document.querySelector("#focused").focus();
+      getSelection().selectAllChildren(document.querySelector("#selected"));
+    </script>
+  </body>
+</html>

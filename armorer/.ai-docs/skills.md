@@ -159,4 +159,8 @@ crit (ADR 0016).
 ## Open points
 
 - `/revisiona eval` and `/direzione-critica eval` have no case yet:
-  `.ai-docs/evals/README.md` says how to seed one.
+  `.ai-docs/evals/README.md` says how to seed one. The first of `/revisiona` (the user
+  decided on 2026-12-24) comes once the README rules of the style sheet are fixed: it seeds
+  findings 1 to 6 of `.ai-docs/reports/reviews/2026-12-24-style-sheet.md`, and a filled button
+  whose ring of focus has the colour of its fill, since the line of the checklist on every
+  link and control was missed three times.

@@ -10,7 +10,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Armorer is the design system for Monad, in `armorer/`. Its input is the Figma file
   below. Its code is written in Go (the user decided, ADR 0020): today the colour tokens,
-  as data, with their reader, the generator of the neutrals and the check of the contrast.
+  as data, with their reader, the generator of the neutrals, the check of the contrast and
+  the style sheet.
 - The Figma file *Personal Brand → Main* defines the brand: its strategy, the selected
   art direction, the colours and their uses (ADR 0004). Before any work, read it through
   the Figma MCP server: Brand Foundations and Color Specification whole, but for its old
@@ -75,10 +76,10 @@ several commands, in order.
 
 | Name | Command | What it runs |
 | --- | --- | --- |
-| the fast checks | `cmp AGENTS.md CLAUDE.md && git diff --check -- . && task --dir .. check` | instruction parity, whitespace on unstaged tracked changes, and the check CI runs on the whole repository: formats, lints, licences and the generated tokens (36.6 s on 2026-12-21) |
-| the unit tests | `task test:unit` | the Go tests of Armorer, under a second |
+| the fast checks | `cmp AGENTS.md CLAUDE.md && git diff --check -- . && task --dir .. check` | instruction parity, whitespace on unstaged tracked changes, and the check CI runs on the whole repository: formats, lints, licences and the generated files (36.6 s on 2026-12-21) |
+| the unit tests | `task test:unit` | the Go tests of Armorer, one of them in a pinned browser: about a second |
 | the verify | `task --dir .. verify`, then `PR_TITLE='type(scope): subject' task --dir .. lint:title` | what CI runs on a pull request: the fast checks, the commit messages, the locks and the unit tests of the whole repository, then the title |
-| the docs | `task generate` | the neutral tokens of `tokens/generated/`, after a change to their rule or to the steps the roles name; the documents are written by hand |
+| the docs | `task generate` | the files of `tokens/generated/`, the neutral tokens and the style sheet, after a change to a token, to the neutral rule or to what writes them; the documents are written by hand |
 | the long tests | none | no Armorer suite yet |
 | the renders | none | no component renderer yet |
 
@@ -97,12 +98,13 @@ of what is seen made from a render (19).
 | Path | What it is |
 | --- | --- |
 | `README.md`, `CHANGELOG.md` | scope, design characteristics and proposed first trial; every change to the tokens |
-| `tokens/` | the decisions of the system, as data, with their tests: the colour tokens, the neutral rule, what is generated from it, the pairs with their contrast, and the official schemas that hold the tokens |
-| `cmd/generate/` | the command that derives the neutral tokens |
+| `tokens/` | the decisions of the system, as data, with their tests: the colour tokens, the neutral rule, what is generated from them, the pairs with their contrast, and the official schemas that hold the tokens |
+| `cmd/generate/` | the command that derives each generated file |
 | `fonts/` | the four open families, the list of their origins and SHA-256, and the test that refuses any other font in the whole repository |
 | `internal/dtcg/` | the reader of the design tokens, and the official test suite it runs |
+| `internal/css/` | the writer of the style sheet |
 | `internal/oklch/`, `internal/contrast/`, `internal/ramp/` | a color as sRGB shows it, the contrast of two colors and of each pair a file names, and the generator of a ramp from its rule |
-| `go.mod`, `go.sum`, `mise.toml`, `Taskfile.yml`, `scripts/` | the Go module, its pinned Go, its tasks and the script of each |
+| `go.mod`, `go.sum`, `mise.toml`, `Taskfile.yml`, `scripts/` | the Go module, its pinned Go and browser, its tasks and the script of each |
 | `.ai-docs/`, `.claude/` | what Claude knows of the project, and its skills |
 | `.agents/`, `.codex/` | the same skills and critics for Codex: links, no second text |
 

@@ -1,0 +1,55 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Andrea Zorzi
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+a {
+  color: var(--color-text-primary);
+}
+
+:root ::selection {
+  background-color: var(--color-surface-highlight);
+  color: var(--color-text-inverse);
+}
+
+input,
+progress {
+  accent-color: var(--color-action-primary);
+}
+
+.button,
+.field {
+  border: 1px solid var(--color-border-control);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+
+.button:disabled,
+.field:disabled {
+  border-style: dashed;
+  background-color: transparent;
+  color: var(--color-text-disabled);
+}
+
+.field::placeholder {
+  color: var(--color-text-placeholder);
+  opacity: 1;
+}
+
+@media (forced-colors: active) {
+  .button:disabled,
+  .field:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .bar {
+    background-color: CanvasText;
+  }
+
+  .node {
+    border: 2px solid CanvasText;
+    background-color: Highlight;
+  }
+}

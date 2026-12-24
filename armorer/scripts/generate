@@ -34,6 +34,11 @@ readonly EX_SOFTWARE=70
 readonly EX_CANTCREAT=73
 readonly EX_CONFIG=78
 
+readonly -a GENERATED_FILES=(
+  generated/neutral.tokens.json
+  generated/armorer.css
+)
+
 readonly PROGRAM_NAME=${0##*/}
 
 check_only=false
@@ -66,16 +71,16 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] [--check]
 
-Write tokens/generated/neutral.tokens.json, the neutral steps that the roles
-name, from the rule tokens/rules/neutral.json. When they cannot be derived,
-the file stays as it is.
+Write the files of tokens/generated/, each from its sources in tokens/: the
+neutral steps that the roles name, then the style sheet, which reads them.
+When one cannot be derived, that file and the next ones stay as they are.
 
 Options:
-  --check     Change nothing: show how the file would differ.
+  --check     Change nothing: show how the first file out of line would differ.
   -h, --help  Show this help and exit.
 
-Exit status: 0 when the file is written, 65 when it cannot be derived. With
---check: 0 when the file is in line, 1 when it is not.
+Exit status: 0 when every file is written, 65 when one cannot be derived.
+With --check: 0 when every file is in line, 1 when one is not.
 EOF
 }
 
@@ -151,38 +156,39 @@ main() {
     || die "${EX_CANTCREAT}" 'cannot create a temporary directory'
   readonly work_dir
 
-  local -r tokens_file=tokens/generated/neutral.tokens.json
-  local -r derived=${work_dir}/neutral.tokens.json
-
-  cd -- "${module_dir}"
-
-  "${mise_bin}" -C "${module_dir}" exec -- go run ./cmd/generate tokens >"${derived}" \
-    || die "${EX_DATAERR}" "cannot derive: ${module_dir}/${tokens_file}"
-
-  if [[ ${check_only} != true ]]; then
-    install -D -m 0644 -- "${derived}" "${tokens_file}"
-    exit 0
-  fi
-
   local diff_bin
   diff_bin=$(type -P diff) \
     || die "${EX_UNAVAILABLE}" 'diff executable not found in PATH'
   readonly diff_bin
 
-  local diff_status=0
-  "${diff_bin}" -u -N \
-    --label "${tokens_file}" --label "${tokens_file} from its rule" \
-    -- "${tokens_file}" "${derived}" || diff_status=$?
-  readonly diff_status
+  cd -- "${module_dir}"
 
-  if ((diff_status == 1)); then
-    printf '%s: %s is not in line with its rule: run task generate in armorer/\n' \
-      "${PROGRAM_NAME}" "${tokens_file}" >&2
-  fi
+  local file derived diff_status
+  for file in "${GENERATED_FILES[@]}"; do
+    derived=${work_dir}/${file##*/}
 
-  if ((diff_status != 0)); then
-    exit "${diff_status}"
-  fi
+    "${mise_bin}" -C "${module_dir}" exec -- go run ./cmd/generate tokens "${file}" >"${derived}" \
+      || die "${EX_DATAERR}" "cannot derive: ${module_dir}/tokens/${file}"
+
+    if [[ ${check_only} != true ]]; then
+      install -D -m 0644 -- "${derived}" "tokens/${file}"
+      continue
+    fi
+
+    diff_status=0
+    "${diff_bin}" -u -N \
+      --label "tokens/${file}" --label "tokens/${file} from its sources" \
+      -- "tokens/${file}" "${derived}" || diff_status=$?
+
+    if ((diff_status == 1)); then
+      printf '%s: tokens/%s is not in line with its sources: run task generate in armorer/\n' \
+        "${PROGRAM_NAME}" "${file}" >&2
+    fi
+
+    if ((diff_status != 0)); then
+      exit "${diff_status}"
+    fi
+  done
 }
 
 main "$@"

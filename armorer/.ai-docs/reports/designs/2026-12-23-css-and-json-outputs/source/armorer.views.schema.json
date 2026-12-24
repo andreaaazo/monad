@@ -1,0 +1,115 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "color": {
+      "additionalProperties": false,
+      "description": "A color, as the Color module of the Design Tokens format 2025.10 writes it.",
+      "properties": {
+        "colorSpace": {
+          "const": "oklch",
+          "description": "The space of the components."
+        },
+        "components": {
+          "additionalItems": false,
+          "description": "The exact color: lightness, chroma, and hue in degrees.",
+          "items": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMaximum": 360,
+              "minimum": 0,
+              "type": "number"
+            }
+          ],
+          "minItems": 3,
+          "type": "array"
+        },
+        "hex": {
+          "description": "The same color in sRGB, red, green and blue, each rounded to 8 bits: for a reader that does not take OKLCH.",
+          "pattern": "^#[0-9A-F]{6}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "colorSpace",
+        "components",
+        "hex"
+      ],
+      "type": "object"
+    },
+    "roles": {
+      "additionalProperties": {
+        "$ref": "#/definitions/color"
+      },
+      "description": "Every role of the system, by its name.",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^color(\\.[a-z0-9]+)+$"
+      },
+      "type": "object"
+    },
+    "theme": {
+      "additionalProperties": false,
+      "description": "The three contexts of use.",
+      "properties": {
+        "brand": {
+          "$ref": "#/definitions/roles"
+        },
+        "evidence": {
+          "$ref": "#/definitions/roles"
+        },
+        "product": {
+          "$ref": "#/definitions/roles"
+        }
+      },
+      "required": [
+        "brand",
+        "evidence",
+        "product"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "The colors of Armorer, resolved: every role in every view.",
+  "properties": {
+    "$schema": {
+      "const": "../armorer.views.schema.json",
+      "description": "This schema, which editors read."
+    },
+    "description": {
+      "description": "What makes the file.",
+      "type": "string"
+    },
+    "views": {
+      "additionalProperties": false,
+      "description": "The colors by theme, then by context. The theme is the choice of the reader, then the preference of the system, then light. The context is evidence unless the work says otherwise.",
+      "properties": {
+        "dark": {
+          "$ref": "#/definitions/theme"
+        },
+        "light": {
+          "$ref": "#/definitions/theme"
+        }
+      },
+      "required": [
+        "dark",
+        "light"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "$schema",
+    "description",
+    "views"
+  ],
+  "type": "object"
+}

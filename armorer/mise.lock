@@ -10,3 +10,12 @@ specifiers = ["1.27.5"]
 [tools.go."platforms.linux-x64"]
 checksum = "sha256:174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91"
 url = "https://dl.google.com/go/go1.27.5.linux-amd64.tar.gz"
+
+[[tools."http:chrome-headless-shell"]]
+version = "159.0.8154.112"
+backend = "http:chrome-headless-shell"
+specifiers = ["159.0.8154.112"]
+
+[tools."http:chrome-headless-shell"."platforms.linux-x64"]
+checksum = "sha256:698e182d4e1144476a76e1453057a7cd8b4a5532270ff8813942df620b02a802"
+url = "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/linux64/chrome-headless-shell-linux64.zip"

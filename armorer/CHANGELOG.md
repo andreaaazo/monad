@@ -6,7 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Changelog
 
-Every change to a name, a value or a meaning of the tokens of Armorer. The format is
+Every change to a name, a value or a meaning of the tokens of Armorer, and to the CSS rules
+that its `README.md` gives a product to copy. The format is
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). No version is released yet.
 
 ## [Unreleased]
@@ -31,6 +32,15 @@ Every change to a name, a value or a meaning of the tokens of Armorer. The forma
 - The choices: `theme`, light or dark, and `context`, evidence, product or brand. With
   none made, light and evidence. Brand takes the values of dark, with the page and the ring
   of the node on Void Black.
+- The style sheet of the roles, `tokens/generated/armorer.css`: a custom property for each
+  role, the attributes `data-theme` and `data-context`, and the cascade layers
+  `armorer.theme` and `armorer.context`. A page that links it draws its ground and its ink,
+  and native controls follow the theme. The theme, chosen or of the system, holds where the
+  browser imposes a dark one. On paper a chosen dark takes the values of light, and Brand
+  keeps its ground.
+- The rules of `README.md` for what the sheet does not draw: a link, the selection, the native
+  controls, the classes `.field`, `.button` and `.filled`, and, in forced colours, a highlight,
+  a bar and a node.
 - The primitives under the roles, which no product reads: the brand colours, the chromatic
   steps, and the neutral steps, derived from Void Black and Paper White by a rule. The
   descriptions of the first two say the intent, never a measure; a neutral step is named by

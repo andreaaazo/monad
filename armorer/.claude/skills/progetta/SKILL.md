@@ -153,6 +153,9 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
   top of the report. Choose one for each choice.
 - Then argue against it: write the strongest case for the runner-up, and what would
   prove your choice wrong. Keep the choice only if it holds, and say why.
+- A choice that replaces a signed or shipped form runs both, the misuses and the
+  unsupported cases included, and names each case the old one gets right and the new one
+  does not.
 - Write a pre-mortem: it is six months later, and this design stopped a deployment or had
   to be undone. Write the three likeliest reasons, and change the design for each one
   that holds.

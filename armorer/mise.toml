@@ -13,6 +13,12 @@ locked = true
 [tools]
 go = "1.27.5"
 
+[tools."http:chrome-headless-shell"]
+version = "159.0.8154.112"
+url = "https://storage.googleapis.com/chrome-for-testing-public/{{ version }}/linux64/chrome-headless-shell-linux64.zip"
+version_list_url = "https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json"
+version_json_path = ".channels.Stable.version"
+
 [env]
 GOAMD64 = ""
 GOARCH = ""

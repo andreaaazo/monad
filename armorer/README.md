@@ -11,8 +11,8 @@ publications and software through shared decisions about colour, type, layout an
 interaction.
 
 The first reference is the existing identity in *Personal Brand → Main* in Figma.
-The colours of Armorer are design tokens, in [`tokens/`](tokens/). There is no published
-package and no component library yet.
+The colours of Armorer are design tokens, in [`tokens/`](tokens/), with a style sheet
+generated from them. There is no published package and no component library yet.
 
 ## Design characteristics
 
@@ -40,6 +40,178 @@ default appearance for Product is open.
   [`fonts/`](fonts/), each family with its open licence beside it. Their sizes, weights and
   spacing are designed for Armorer.
 
+## Colours in a web page
+
+[`tokens/generated/armorer.css`](tokens/generated/armorer.css) gives each colour role a
+custom property: `color.text.primary` is `--color-text-primary`. A page that links the
+file draws its own ground and ink, light or dark as the system prefers, even where the
+browser imposes a dark theme. Two attributes change that, on `<html>` or on a section:
+
+| Attribute | Values | Use |
+| --- | --- | --- |
+| `data-theme` | `light`, `dark` | The reader chose a theme. It wins over the preference of the system, and over a dark theme that the browser imposes. |
+| `data-context` | `evidence`, `product`, `brand` | The context of use. Without it, evidence. Brand is dark in both themes. |
+
+- Nothing goes inside a Brand section: no theme, and no other context.
+- Choose the theme of a page or of a part with `data-theme`, never with `color-scheme`. In a
+  part the roles would change and the ground would not, so text in a role would disappear;
+  a dark page would not print in light.
+- Set the ground and the ink of a part together, or neither. Under a ground of your own
+  alone, the ink still changes with the theme.
+- Your own rules win over the file, whose rules are in cascade layers. If yours are in
+  layers too, name `armorer` before them, ahead of the link: `@layer armorer, app;`. Only
+  the `color-scheme` of the two attributes stays. A role that you set on `:root` does not
+  reach a Brand section, which has its own, but for `--color-mark-node`, the same everywhere.
+- A variable of your own that reads a role, such as `--card: var(--color-surface-page)`,
+  goes on the element that uses it. Set on `:root` it follows a theme, but a Brand section
+  gets the page of the dark theme, not its own.
+- A property that children inherit, such as `fill` or `accent-color`, goes on the element
+  that uses it too. Set on `:root` it keeps the colour of the page in every section.
+- Do not register with `@property` a role, or a variable that reads one: its colour would
+  be fixed on the page, and a section with another theme would keep it.
+- A script that reads a role may get the text `light-dark(…)`. To get the colour, read the
+  computed `color` of an element that uses it.
+
+### Links and native controls
+
+They follow the theme, in the colours of the browser. In a dark theme a link, a placeholder,
+the edge of a control and the text of a disabled button are too faint, and the blue is no
+colour of Armorer. These rules give them the roles, where `.field` is a text field or a
+`<select>` of yours, `.button` a button, a submit too, and `.filled`, beside `.button`, the one
+of the primary action. A change to these rules is in the [changelog](CHANGELOG.md) too:
+
+```css
+a {
+  color: inherit;
+}
+
+:root ::selection {
+  background-color: var(--color-surface-highlight);
+  color: var(--color-text-inverse);
+}
+
+input,
+progress {
+  accent-color: var(--color-action-primary);
+}
+
+.button,
+.field {
+  border: 1px solid var(--color-border-control);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+
+.button:active {
+  border-color: var(--color-border-control-pressed);
+  background-color: var(--color-surface-pressed);
+}
+
+.filled {
+  background-color: var(--color-action-primary);
+  color: var(--color-text-inverse);
+  print-color-adjust: exact;
+}
+
+.filled:hover {
+  background-color: var(--color-action-primary-hover);
+}
+
+.filled:active {
+  background-color: var(--color-action-primary-pressed);
+}
+
+.filled:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.button:disabled,
+.field:disabled {
+  border: 1px dashed var(--color-border-control);
+  background-color: transparent;
+  color: var(--color-text-disabled);
+  opacity: 1;
+}
+
+.field::placeholder {
+  color: var(--color-text-placeholder);
+  opacity: 1;
+}
+```
+
+- A link takes the colour of the words around it, on a highlight too. Keep its underline:
+  nothing else says that it is one.
+- The ring of focus stays the one of the browser, but on `.filled`: there it has the colour of
+  the fill and cannot be seen, so the rule draws one with a gap. Never take a ring away: it
+  shows a reader who uses the keyboard where they are.
+- Keep `:root` before `::selection`. Alone, `::selection` paints a section with the colours
+  of the page, and in a section of the other theme the selection cannot be seen.
+- A selection cannot be seen over words already in `--color-surface-highlight`, nor on a
+  filled button: they have its two colours.
+- The edge of a native checkbox, radio button or range takes no colour from a rule, and a
+  border or a ground on a progress bar turns it green on grey. Where the edge is too faint,
+  draw your own with `--color-border-control`: a range and a progress bar in both themes, a
+  checkbox and a radio button in a dark one.
+
+### In forced colours
+
+Where the reader forces the colours of the system, the browser takes away every ground of
+yours. After the rules that draw them, give highlighted words the selection of the system, a
+bar its ink, a node its edge, and a disabled control the grey of the system:
+
+```css
+@media screen and (forced-colors: active) {
+  .button:disabled,
+  .field:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .highlight {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .bar {
+    background-color: CanvasText;
+  }
+
+  .node {
+    border: 2px solid CanvasText;
+    background-color: Highlight;
+  }
+}
+```
+
+Keep `screen`. A browser gives your colours back as it prints, and still says that they are
+forced: without it, a bar prints black on the black of Brand.
+
+On paper a checkbox, a radio button, a range and a progress bar keep the ground of the system,
+where an accent of yours may not be seen. Leave it to the browser:
+
+```css
+@media print and (forced-colors: active) {
+  input,
+  progress {
+    accent-color: auto;
+  }
+}
+```
+
+### On paper
+
+- A dark theme prints in the colours of the light one. Brand keeps its ground.
+- A browser leaves out every other ground, unless the reader asks for them, and the light words
+  that stood on one print pale. What must stay, as a mark, a bar or highlighted words, takes
+  `print-color-adjust: exact`, as `.filled` does.
+- The margins of a Brand page print in the dark of the browser. When `<html>` itself is Brand,
+  `@page { background-color: var(--color-surface-page); }` gives them its ground. Keep the
+  margins: without them, the text of the second sheet starts at the edge of the paper. The date
+  and the address that a browser prints there are black, and cannot be seen on it.
+- Print a proof of a Brand page before a print run. A large black field does not come out the
+  same on every paper.
+
 ## Proposed first trial
 
 Use the [monados boot benchmark](../monados/docs/benchmarks/boot.md) for all three
@@ -63,7 +235,7 @@ result.
 1. Confirm the first audience, platform, use case and accessibility criteria.
 2. Compare the examples at their intended sizes. Agree on the type hierarchy,
    spacing, neutral surfaces, interaction states and allowed colour pairs together.
-3. Check the state coverage of the colour tokens before generating platform values.
+3. Check the state coverage of the colour tokens in a test.
 4. Build the first control from the approved roles. Test keyboard interaction,
    accessible names and states, then compare the renders with the examples.
 5. Before sharing a library, document who reviews changes, how consumers update

@@ -1,0 +1,36 @@
+/*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+@import url("proposed-sheet.css");
+
+:root {
+  accent-color: var(--color-action-primary);
+}
+
+a {
+  color: var(--color-text-primary);
+}
+
+::selection {
+  background-color: var(--color-surface-highlight);
+  color: var(--color-text-inverse);
+}
+
+:is(input:not([type]), input[type="date"], select, textarea):enabled {
+  border: 1px solid var(--color-border-control);
+  background-color: var(--color-surface-raised);
+}
+
+::placeholder {
+  color: var(--color-text-placeholder);
+  opacity: 1;
+}
+
+.node,
+.bars i,
+body > button {
+  print-color-adjust: exact;
+}

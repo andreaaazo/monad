@@ -1,0 +1,494 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:goconst,godoclint,maintidx // Test names and literals are the specification.
+package tokens
+
+import (
+	"bytes"
+	"context"
+	"encoding/json/v2"
+	"fmt"
+	"maps"
+	"net/url"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/andreaaazo/monad/armorer/internal/dtcg"
+)
+
+type (
+	choice struct {
+		Context string `json:"context"`
+		Theme   string `json:"theme"`
+	}
+	drawing struct {
+		Ground string `json:"ground"`
+		Ink    string `json:"ink"`
+	}
+	look struct {
+		Colors  map[string]string `json:"colors"`
+		Drawn   drawing           `json:"drawn"`
+		Field   drawing           `json:"field"`
+		Page    choice            `json:"page"`
+		Paper   string            `json:"paper"`
+		Product string            `json:"product"`
+		Section choice            `json:"section"`
+	}
+	dress struct {
+		Parts   map[string]string `json:"parts"`
+		Section choice            `json:"section"`
+	}
+	report struct {
+		Products       map[string]drawing `json:"products"`
+		System         map[string]string  `json:"system"`
+		Dressed        []*dress           `json:"dressed"`
+		DressedOnPaper []*dress           `json:"dressedOnPaper"`
+		Looks          []*look            `json:"looks"`
+		NativeRings    []*dress           `json:"nativeRings"`
+		Printed        []*look            `json:"printed"`
+		Rings          []*dress           `json:"rings"`
+		PrefersDark    bool               `json:"prefersDark"`
+	}
+	system struct {
+		settings string
+		unchosen string
+		freed    string
+	}
+)
+
+func TestBrowserGivesTheSignedColorsInEveryCombination(t *testing.T) {
+	t.Parallel()
+
+	for name, chosen := range map[string]system{
+		"dark": {
+			settings: "preferredColorScheme=0", unchosen: "dark", freed: "dark",
+		},
+		"dark, where the browser imposes dark": {
+			settings: "preferredColorScheme=0,forceDarkModeEnabled=true",
+			unchosen: "dark", freed: "dark",
+		},
+		"light": {
+			settings: "preferredColorScheme=1", unchosen: "light", freed: "light",
+		},
+		"light, where the browser imposes dark": {
+			settings: "preferredColorScheme=1,forceDarkModeEnabled=true",
+			unchosen: "light", freed: "dark",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			seen := browse(t, chosen.settings)
+			if seen.PrefersDark != (chosen.unchosen == "dark") {
+				t.Fatalf("%s does not give a %s system", chosen.settings, name)
+			}
+
+			seen.check(t, chosen)
+		})
+	}
+}
+
+func TestBrowserKeepsTheRulesOfTheReadmeInForcedColors(t *testing.T) {
+	t.Parallel()
+
+	seen := browse(t, "preferredColorScheme=1,inForcedColors=true")
+	if len(seen.Dressed) != 12 {
+		t.Errorf("got %d combinations, want 12", len(seen.Dressed))
+	}
+
+	for _, shown := range seen.Dressed {
+		shown.check(t, "on screen", forcedParts(), seen.System)
+	}
+
+	onPaper := readmeParts()
+	onPaper["input accent-color"] = "auto"
+	onPaper["progress accent-color"] = "auto"
+
+	seen.checkRulesOnPaper(t, onPaper)
+	seen.checkRings(t, "Highlight", func(*dress) map[string]string { return seen.System })
+}
+
+func (shown *dress) check(t *testing.T, medium string, parts, colors map[string]string) {
+	t.Helper()
+
+	for part, want := range parts {
+		if color, isNamed := colors[want]; isNamed {
+			want = color
+		}
+
+		if got := shown.Parts[part]; got != want {
+			t.Errorf(
+				"by README.md %s, section %+v: %s is %q, want %q",
+				medium, shown.Section, part, got, want,
+			)
+		}
+	}
+}
+
+func (shown *look) check(t *testing.T, medium string, want view) {
+	t.Helper()
+
+	place := fmt.Sprintf(
+		"%s, page %+v, section %+v %s", medium, shown.Page, shown.Section, shown.Product,
+	)
+	signed := want.signed()
+
+	for path := range signedRoles() {
+		got, signedColor := shown.Colors[propertyName(path)], computed(signed[path].Color)
+		if got != signedColor {
+			t.Errorf("%s: %s is %s, want %s", place, path, got, signedColor)
+		}
+	}
+
+	if shown.Drawn != want.drawn() {
+		t.Errorf("%s: draws %+v, want %+v", place, shown.Drawn, want.drawn())
+	}
+
+	nestedInBrand := shown.Page.Context == "brand" && shown.Section != (choice{})
+	if !nestedInBrand && shown.hasDarkField(t) != want.isDark() {
+		t.Errorf("%s: a native field is %+v", place, shown.Field)
+	}
+
+	if (shown.Paper == "exact") != (want.context == "brand") {
+		t.Errorf("%s: its grounds on paper are %q", place, shown.Paper)
+	}
+}
+
+func (shown *look) expected(chosen system) view {
+	theme := chosen.unchosen
+	if shown.Product != "" {
+		theme = chosen.freed
+	}
+
+	for _, chosen := range []string{shown.Page.Theme, shown.Section.Theme} {
+		if chosen != "" {
+			theme = chosen
+		}
+	}
+
+	if shown.Page.Context == "brand" || shown.Section.Context == "brand" {
+		return view{theme: theme, context: "brand"}
+	}
+
+	return view{theme: theme, context: "evidence"}
+}
+
+func (shown *look) hasDarkField(t *testing.T) bool {
+	t.Helper()
+
+	return brightness(t, shown.Field.Ground) < brightness(t, shown.Field.Ink)
+}
+
+func (shown *look) onPaper() view {
+	want := shown.expected(system{})
+	want.theme = "light"
+
+	return want
+}
+
+func (seen *report) check(t *testing.T, chosen system) {
+	t.Helper()
+
+	if len(seen.Looks) != 123 || len(seen.Printed) != 117 || len(seen.Dressed) != 12 {
+		t.Errorf(
+			"got %d combinations, %d on paper and %d by README.md, want 123, 117 and 12",
+			len(seen.Looks), len(seen.Printed), len(seen.Dressed),
+		)
+	}
+
+	product := drawing{Ground: "rgb(1, 2, 3)", Ink: "rgb(4, 5, 6)"}
+	want := map[string]drawing{
+		"none": product, "ordered": product,
+		"unordered": view{theme: "dark", context: "brand"}.drawn(),
+	}
+
+	if !maps.Equal(seen.Products, want) {
+		t.Errorf("a rule of a product, by its layer, draws %+v, want %+v", seen.Products, want)
+	}
+
+	for _, shown := range seen.Looks {
+		shown.check(t, "on screen", shown.expected(chosen))
+	}
+
+	for _, shown := range seen.Printed {
+		shown.check(t, "on paper", shown.onPaper())
+	}
+
+	for _, shown := range seen.Dressed {
+		want := (&look{Section: shown.Section}).expected(chosen)
+		shown.check(t, "on screen", readmeParts(), want.colors())
+	}
+
+	seen.checkRulesOnPaper(t, readmeParts())
+	seen.checkRings(t, "--color-focus-ring", func(shown *dress) map[string]string {
+		return (&look{Section: shown.Section}).expected(chosen).colors()
+	})
+}
+
+func (seen *report) checkRings(
+	t *testing.T, ring string, colors func(*dress) map[string]string,
+) {
+	t.Helper()
+
+	if len(seen.Rings) != 12 || len(seen.NativeRings) != 12 {
+		t.Fatalf(
+			"got the rings of focus in %d combinations, and those of the browser in %d, want 12",
+			len(seen.Rings), len(seen.NativeRings),
+		)
+	}
+
+	for index, shown := range seen.Rings {
+		want := seen.NativeRings[index].Parts
+		for _, control := range focusedControls() {
+			if style := want[control+" outline-style"]; style != "auto" {
+				t.Errorf("the ring of the browser on a focused %s is %q", control, style)
+			}
+		}
+
+		want["button.filled outline-color"] = ring
+		want["button.filled outline-offset"] = "2px"
+		want["button.filled outline-style"] = "solid"
+		want["button.filled outline-width"] = "2px"
+
+		shown.check(t, "in focus", want, colors(shown))
+	}
+}
+
+func (seen *report) checkRulesOnPaper(t *testing.T, parts map[string]string) {
+	t.Helper()
+
+	if len(seen.DressedOnPaper) != 12 {
+		t.Errorf("got %d combinations on paper, want 12", len(seen.DressedOnPaper))
+	}
+
+	for _, shown := range seen.DressedOnPaper {
+		want := (&look{Section: shown.Section}).onPaper()
+		shown.check(t, "on paper", parts, want.colors())
+	}
+}
+
+func (shown view) colors() map[string]string {
+	colors := make(map[string]string)
+	for path, token := range shown.signed() {
+		colors[propertyName(path)] = computed(token.Color)
+	}
+
+	return colors
+}
+
+func (shown view) drawn() drawing {
+	signed := shown.signed()
+
+	return drawing{
+		Ground: computed(signed["color.surface.page"].Color),
+		Ink:    computed(signed["color.text.primary"].Color),
+	}
+}
+
+func (shown view) isDark() bool {
+	return shown.theme == "dark" || shown.context == "brand"
+}
+
+func brightness(t *testing.T, color string) int {
+	t.Helper()
+
+	var red, green, blue int
+
+	_, err := fmt.Sscanf(color, "rgb(%d, %d, %d)", &red, &green, &blue)
+	if err != nil {
+		t.Fatalf("a native field is %s, not an rgb color: %v", color, err)
+	}
+
+	return red + green + blue
+}
+
+func browse(t *testing.T, settings string) report {
+	t.Helper()
+
+	const browser = "chrome-headless-shell"
+
+	program, err := exec.LookPath(browser)
+	if err != nil {
+		t.Fatalf("run task bootstrap: %v", err)
+	}
+
+	limited, cancel := context.WithTimeout(t.Context(), time.Minute)
+	defer cancel()
+
+	folder := t.TempDir()
+
+	//nolint:gosec // The program is the pinned browser, and the page is ours.
+	command := exec.CommandContext(
+		limited, program,
+		"--no-sandbox",
+		"--host-resolver-rules=MAP * ~NOTFOUND",
+		"--user-data-dir="+filepath.Join(folder, "profile"),
+		"--blink-settings="+settings,
+		"--enable-logging=stderr",
+		"--print-to-pdf="+filepath.Join(folder, "page.pdf"),
+		pageAddress(t),
+	)
+	command.WaitDelay = time.Second
+	command.Env = append(
+		command.Environ(),
+		"DBUS_SESSION_BUS_ADDRESS=unix:path="+filepath.Join(folder, "bus"),
+		"XDG_RUNTIME_DIR="+folder,
+	)
+
+	var said bytes.Buffer
+
+	command.Stderr = &said
+
+	err = command.Run()
+	if err != nil {
+		t.Fatalf("%s does not print the page within a minute: %v: %s", browser, err, &said)
+	}
+
+	message := regexp.MustCompile(`:CONSOLE:\d+\] "(\{.*\})", source: `).FindSubmatch(said.Bytes())
+	if message == nil {
+		t.Fatalf("%s gives no report while it prints: %s", browser, &said)
+	}
+
+	var seen report
+
+	err = json.Unmarshal(message[1], &seen)
+	if err != nil {
+		t.Fatalf("%s gives no report: %v: %s", browser, err, message[1])
+	}
+
+	return seen
+}
+
+func computed(color dtcg.Color) string {
+	return fmt.Sprintf("oklch(%.6g %.6g %.6g)", color.Lightness, color.Chroma, color.Hue)
+}
+
+func pageAddress(t *testing.T) string {
+	t.Helper()
+
+	path, err := filepath.Abs("testdata/browser/page.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	parts := readmeParts()
+	maps.Copy(parts, forcedParts())
+
+	asked := url.Values{
+		"name":   propertyNames(),
+		"order":  {readmeLayers(t)},
+		"part":   slices.Sorted(maps.Keys(parts)),
+		"ring":   ringParts(),
+		"rules":  {readmeRules(t)},
+		"system": {"CanvasText", "GrayText", "Highlight", "HighlightText"},
+	}
+	address := url.URL{Scheme: "file", Path: path, RawQuery: asked.Encode()}
+
+	return address.String()
+}
+
+func forcedParts() map[string]string {
+	parts := map[string]string{
+		".bar background-color":          "CanvasText",
+		".highlight background-color":    "Highlight",
+		".highlight color":               "HighlightText",
+		".highlight>a color":             "HighlightText",
+		"a.hovered text-decoration-line": "underline",
+		".node background-color":         "Highlight",
+		".node border-color":             "CanvasText",
+		".node border-style":             "solid",
+		".node border-width":             "2px",
+		"a text-decoration-line":         "underline",
+	}
+
+	for _, control := range disabledControls() {
+		parts[control+":disabled border-color"] = "GrayText"
+		parts[control+":disabled color"] = "GrayText"
+	}
+
+	return parts
+}
+
+func readmeParts() map[string]string {
+	parts := map[string]string{
+		".bar background-color":                    "--color-data-series",
+		".filled.hovered:enabled background-color": "--color-action-primary-hover",
+		".filled.hovered:enabled color":            "--color-text-inverse",
+		".filled.pressed:enabled background-color": "--color-action-primary-pressed",
+		".filled.pressed:enabled border-color":     "--color-border-control-pressed",
+		".filled.pressed:enabled color":            "--color-text-inverse",
+		".filled:enabled background-color":         "--color-action-primary",
+		".filled:enabled border-color":             "--color-border-control",
+		".filled:enabled border-style":             "solid",
+		".filled:enabled border-width":             "1px",
+		".filled:enabled color":                    "--color-text-inverse",
+		".filled:enabled print-color-adjust":       "exact",
+		".highlight background-color":              "--color-surface-highlight",
+		".highlight>a color":                       "--color-text-inverse",
+		".node background-color":                   "--color-mark-node",
+		".wrong border-color":                      "rgb(1, 2, 3)",
+		"a color":                                  "--color-text-primary",
+		"a text-decoration-color":                  "--color-text-primary",
+		"a text-decoration-line":                   "underline",
+		"a.hovered color":                          "--color-text-primary",
+		"a.hovered text-decoration-line":           "underline",
+		"a::selection background-color":            "--color-surface-highlight",
+		"a::selection color":                       "--color-text-inverse",
+		"button.pressed background-color":          "--color-surface-pressed",
+		"button.pressed border-color":              "--color-border-control-pressed",
+		"input accent-color":                       "--color-action-primary",
+		"input.field::placeholder color":           "--color-text-placeholder",
+		"input.field::placeholder opacity":         "1",
+		"progress accent-color":                    "--color-action-primary",
+	}
+
+	for _, control := range dressedControls() {
+		parts[control+":enabled background-color"] = "--color-surface-raised"
+		parts[control+":enabled border-color"] = "--color-border-control"
+		parts[control+":enabled border-style"] = "solid"
+		parts[control+":enabled border-width"] = "1px"
+		parts[control+":enabled color"] = "--color-text-primary"
+	}
+
+	for _, control := range disabledControls() {
+		parts[control+":disabled background-color"] = "rgba(0, 0, 0, 0)"
+		parts[control+":disabled border-color"] = "--color-border-control"
+		parts[control+":disabled border-style"] = "dashed"
+		parts[control+":disabled border-width"] = "1px"
+		parts[control+":disabled color"] = "--color-text-disabled"
+		parts[control+":disabled opacity"] = "1"
+	}
+
+	return parts
+}
+
+func disabledControls() []string {
+	return append(dressedControls(), "button.filled", "button.pressed")
+}
+
+func dressedControls() []string {
+	return []string{"button.button", "input.button", "input.field", "select.field"}
+}
+
+func focusedControls() []string {
+	return append(dressedControls(), "a", "button.filled")
+}
+
+func ringParts() []string {
+	controls := focusedControls()
+	parts := make([]string, 0, 4*len(controls))
+
+	for _, control := range controls {
+		for _, property := range []string{"color", "offset", "style", "width"} {
+			parts = append(parts, control+" outline-"+property)
+		}
+	}
+
+	return parts
+}

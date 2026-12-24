@@ -21,17 +21,19 @@ with the contrast each must have (ADRs 0024 and 0034).
 | `rules/neutral.json`, `rules/neutral.schema.json` | the rule of the neutrals, and its schema | by hand |
 | `contrast.json`, `contrast.schema.json` | which role sits on which ground, for which use, and its schema | by hand |
 | `generated/neutral.tokens.json` | the neutral steps that the roles name | by `task generate` |
+| `generated/armorer.css` | the roles as custom properties, for a web page (`.ai-docs/code/internal/css.md`) | by `task generate` |
+| `testdata/browser/` | the page of the browser test, and its script | by hand |
 | `testdata/dtcg-2025.10/` | the two official schemas of DTCG, byte for byte | by the authors of the format (`.ai-docs/sources.md`) |
 
 - The values and the roles are signed: changing one is a change of form, for
   `/sistema-progetta`.
 - Evidence and Product name no file: they take the theme as it is. So their list is empty in
   the document, and Brand brings the dark file itself, whatever the theme.
-- **The generated file is the second source of the set `primitive`,** not a set of its own:
+- **The generated neutrals are the second source of the set `primitive`,** not a set of its own:
   a set of its own would add an entry to the order and change no colour, since a token that
   two files of the sets declare is refused either way.
 - JSON holds no comment: each file written by hand has its licence in a `.license` file
-  beside it, the generated one and the official schemas in `../REUSE.toml`.
+  beside it, the generated ones and the official schemas in `../REUSE.toml`.
 - Biome formats the files written by hand. It skips `generated/`, whose one owner is the
   command (`.ai-docs/code/cmd.md`), and the official schemas: never format or edit them. Their
   folder has the name of the one of the test suite (`.ai-docs/code/internal/dtcg.md`), so one
@@ -79,6 +81,8 @@ with the contrast each must have (ADRs 0024 and 0034).
 - `CHANGELOG.md` takes a line for each change to a name, a value or a meaning (ADR 0011). A
   test holds it to the roles both ways: the newest release that names a role adds or changes
   it, never removes it, and a name that is no role any more is under "Removed" there.
+- It takes one for each change to a CSS rule that `README.md` gives, too: a product keeps a
+  copy of them, and nothing else tells it. No test holds this: the review does.
 - **A rename is written as a removal and an addition:** the old name under "Removed", the
   new one under "Added". A name replaced in place in an old line passes the test, and stays
   for the review; so does a changed value or meaning with no line.
@@ -151,7 +155,72 @@ with the contrast each must have (ADRs 0024 and 0034).
   for the rule of the neutrals and for the pairs:** the file passes, each edge passes, each fault is refused, and
   the schema describes each member. Every fault changes one member of the real file, and stops
   the test when it changes nothing.
+- `sheet_test.go` reads the style sheet as text: its properties are the 30 roles and no other,
+  the order of its layers, and `light` before `dark`. No browser shows that last one, since a
+  browser always has a preference. It holds each `--color-` name in `README.md` to a property
+  of the sheet, and the one that `README.md` says Brand leaves out to the block of Brand, and
+  it closes the list of what the sheet does beside the roles: four plain properties,
+  `!important` on a `color-scheme` with `only` alone, and one `@media`, print. A ground kept
+  for the screen, or a role that a product cannot set, passes in the browser.
+- **`browser_test.go` proves the style sheet in the pinned browser** (ADR 0039,
+  `.ai-docs/code/scripts.md`), against the same table of signed values:
+  - in each preference of the system, and in each again where the browser imposes a dark theme,
+    123 combinations: 12 choices on the page, 105 of a page with a section, a theme inside Brand
+    among them, and 6 beside the line of a product that sets `color-scheme: light dark` on
+    `:root`. That line takes `only` away, so the page of a light system turns dark there: it is
+    what shows that the browser does impose dark, and that the test is not asking for nothing;
+  - in each one, the 30 roles, the ground and the ink that are drawn, and a native field, dark
+    where it must be. The field is left out of a theme inside Brand, which is not supported: it
+    follows its own section;
+  - 117 of them again on paper, read while the browser prints: everything has the values of
+    light, a page with no attribute on a dark system too, but for Brand, which keeps its own;
+    and only Brand prints its ground. The page reads them in a listener of
+    `matchMedia("print")`, and sends the whole report through the console, since the browser
+    prints after any other way out;
+  - a ground and an ink of a product, written before the link, win over the sheet outside a
+    layer, and in a layer that the line of `README.md` names; in a layer that no line names they
+    lose. After the link they would win with no line at all, and prove nothing.
+- **It holds the rules that `README.md` gives a product,** read from the file itself, every
+  block of CSS in its order, and drawn on real controls in the 12 choices of a section, on
+  screen and on paper: each colour is the signed one of its role, a link takes the ink of the
+  words around it, a highlight included, and keeps its underline, hovered too, a filled button
+  has its three fills, its ink and its edge, a disabled control is dashed with no fill, a
+  filled or a pressed one too, and a class of an error of the product wins over `.field`, but
+  not once the field is disabled. The expected parts are a table in the test, so whoever
+  changes a rule of `README.md` changes it too.
+  - Chromium draws a disabled `<select>` at an opacity of 0.7: its words had the right computed
+    colour and were paler on the screen. A render showed it, and the test now reads `opacity`.
+  - No page can press or hover a button: `:active` and `:hover` are read as classes. The states
+    that the DevTools protocol forces, in the renders of the report of the change, gave the same
+    buttons. Chromium matches `:active` on a disabled button too.
+  - The ring of focus of each control is the one that the browser draws with no rule of ours, in
+    each section. A filled button has the ring of `color.focus.ring`, with its gap: the one of
+    the browser has the colour of the fill, and on dark 7 pixels changed, against 308 now.
+  - The rings are read on the screen, where a reader sees them: at the print they are those of
+    paper in every run, and a rule for the screen alone passed. The page waits for the focus,
+    which it did not have yet at 35 starts of 96 under load (2026-12-24): then no control has a
+    ring. A page that never gets it gives no ring, and the test says so.
+  - `:focus` in place of `:focus-visible` passes: it would draw the ring after a click too.
+  - A run in forced colours holds the highlight, the bar, the node and the grey of a disabled
+    control; on paper it wants the roles again, and the accent of the browser: Chromium keeps
+    the track and the box of a native control in the palette of the system there, and an accent
+    of ours was black on black, or white on white in Brand. Chromium drops the forced colours
+    as it prints (`Document::InForcedColorsMode`), yet the media query still says that they are
+    active. So the rule says `screen`: without it a bar of Brand prints black on Void Black.
+- A role that is missing would take the ink of the page, which is the colour of some roles: the
+  page gives each one a red that no role has.
+- It reads computed values, in OKLCH with six digits, as Chromium writes them. What a browser
+  does after that, as it paints, it cannot see: an imposed dark over a chosen dark, a selection,
+  and the sheet of paper itself. The digits past the sixth are held by the literal of
+  `internal/css`.
 - **What no test holds, all of it words,** and a review reads:
+  - of the rules that `README.md` gives a product, the ones that only pixels show: `:root`
+    before `::selection`, the ground of `@page`, and a visited link, whose colour a browser
+    hides from a page. A render of the report of a change draws them. The `opacity` of the
+    placeholder is for other browsers: Chromium has it at 1 already, as it already gives a
+    disabled button the grey of the system in forced colours;
+  - which of two roles of one colour a rule names, as the ink of a disabled control and of a
+    placeholder: the test compares colours;
   - the meaning of a role changed in both themes: a test only asks the same words in light
     and in dark;
   - the words of the two roles of Brand, of the set, of `context` and of the primitives; of

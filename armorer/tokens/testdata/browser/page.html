@@ -1,0 +1,51 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>The style sheet of Armorer in every combination</title>
+    <style id="product"></style>
+    <link rel="stylesheet" href="../../generated/armorer.css" />
+    <style>
+      .bar { background-color: var(--color-data-series); }
+      .highlight {
+        background-color: var(--color-surface-highlight);
+        color: var(--color-text-inverse);
+      }
+      .node { background-color: var(--color-mark-node); }
+    </style>
+    <style id="rules"></style>
+  </head>
+  <body>
+    <section>
+      <input aria-label="A native field" />
+      <span id="swatch"></span>
+      <a href="page.js">A link</a>
+      <a class="hovered pressed" href="page.js">A link, hovered and pressed</a>
+      <span class="highlight">Highlighted words with <a href="page.js">a link</a></span>
+      <progress aria-label="A progress bar"></progress>
+      <input class="field" aria-label="A field" placeholder="A hint" />
+      <input class="field" aria-label="A disabled field" disabled />
+      <input class="field wrong" aria-label="A field with an error" />
+      <select class="field" aria-label="A choice"></select>
+      <select class="field" aria-label="A disabled choice" disabled></select>
+      <button class="button" type="button">A button</button>
+      <button class="button" type="button" disabled>A disabled button</button>
+      <button class="button pressed" type="button">A pressed button</button>
+      <button class="button pressed" type="button" disabled>A disabled button, pressed</button>
+      <button class="button filled" type="button">A filled button</button>
+      <button class="button filled hovered" type="button">A hovered filled button</button>
+      <button class="button filled hovered pressed" type="button">A pressed filled button</button>
+      <button class="button filled hovered pressed" type="button" disabled>A disabled filled button, pressed</button>
+      <input class="button" type="submit" />
+      <input class="button" type="submit" disabled />
+      <div class="bar"></div>
+      <div class="node"></div>
+    </section>
+    <script src="page.js"></script>
+  </body>
+</html>

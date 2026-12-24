@@ -1,0 +1,30 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en" data-context="brand">
+  <head>
+    <meta charset="utf-8" />
+    <title>A Brand page longer than one sheet</title>
+    <link rel="stylesheet" id="sheet" />
+    <style>
+      body { margin: 0; padding: 24px; font: 18px/28px system-ui; }
+      p { margin: 0 0 14px; }
+    </style>
+    <style id="rules"></style>
+  </head>
+  <body>
+    <script>"use strict";
+      const asked = new URLSearchParams(location.search);
+      document.querySelector("#sheet").href = asked.get("sheet");
+      document.querySelector("#rules").textContent = asked.get("rules");
+      for (let run = 1; run < 60; run += 1) {
+        const line = document.createElement("p");
+        line.textContent = `Run ${run}. The median of 21 runs, in seconds, on the same machine.`;
+        document.body.append(line);
+      }
+    </script>
+  </body>
+</html>

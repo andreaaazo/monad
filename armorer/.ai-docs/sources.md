@@ -57,6 +57,21 @@ pins, and only the lines it needs (principle 15; ADR 0001).
   `google/jsonschema-go` at the tag that `go.mod` names.
 - The conversion of OKLCH is the sample code of CSS Color 4, Candidate Recommendation
   Draft of 2026-12-17: `https://www.w3.org/TR/2026/CRD-css-color-4-20261217/`.
+- The browser of the tests is pinned by `mise.toml` and `mise.lock`. Its switches are read in
+  `chromium/src` at the tag of its version: `components/headless/command_handler/headless_command_switches.cc`,
+  and `headless_command.js` beside it for the order of its commands;
+  `headless/lib/headless_content_main_delegate.cc`,
+  `third_party/blink/renderer/core/frame/settings.json5`,
+  `third_party/blink/renderer/core/html/resources/html.css`, its own style of the controls,
+  `third_party/blink/renderer/core/dom/document.cc`, what it drops as it prints,
+  `services/network/public/cpp/network_switches.cc`,
+  `content/public/common/content_switches.cc`. Its versions:
+  `https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json`. The
+  `http` backend of mise: `docs/dev-tools/backends/http.md` of `jdx/mise`, at the version of
+  `../scripts/ci/install-mise`.
+- `light-dark()` is in CSS Color 5, Working Draft of 2026-12-18; `color-scheme` and `only` in
+  CSS Color Adjust 1, of 2025-12-16; the order of important rules in Cascade 5, of 2022-01-13;
+  `::selection` in CSS Pseudo-Elements 4, Working Draft of 2025-06-27.
 - The contrast formula has one source: `documentation/APCA-W3-LaTeX.md` of
   `Myndex/SAPC-APCA` at commit `40da6ee29cbe219a357bc7b55a94aa937b2df8e9`, read as a raw
   file. **Nothing else of that repository or of `apca-w3` is opened,** by Claude or by a

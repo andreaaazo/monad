@@ -1,0 +1,33 @@
+/*
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
+
+@import url("../../../../../tokens/generated/armorer.css");
+
+@layer armorer.theme {
+  [data-theme="light"] {
+    color-scheme: only light !important;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: only dark !important;
+  }
+
+  @media print {
+    [data-theme="dark"] {
+      color-scheme: only light !important;
+    }
+  }
+
+  [data-context="brand"] {
+    color-scheme: only dark !important;
+  }
+}
+
+@layer armorer.context {
+  [data-context="brand"] {
+    print-color-adjust: exact;
+  }
+}
