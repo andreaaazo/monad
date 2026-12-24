@@ -24,7 +24,6 @@
       hibernation = false;
       keyboard = {
         byName = { };
-        detection = false;
         layout = "us";
       };
       repository = "rossi/hosts";

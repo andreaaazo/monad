@@ -67,9 +67,9 @@ in
               portalPackage = null;
               settings = {
                 config.input.kb_layout = keyboard.layout;
-                device = lib.mapAttrsToList (name: kb_layout: { inherit kb_layout name; }) (
-                  lib.optionalAttrs cfg.keyboardDetection cfg.keyboards
-                );
+                device = lib.mapAttrsToList (name: kb_layout: {
+                  inherit kb_layout name;
+                }) cfg.keyboards;
               };
               systemd.enable = false;
             };

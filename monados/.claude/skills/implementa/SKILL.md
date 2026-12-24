@@ -98,6 +98,8 @@ Hold yourself to this:
   what its red looks like.
 - Each line of code the change adds or edits is undone alone in a scratch copy: a test
   fails for each, or the handover names the line.
+- A value taken out of a fixture: each test that uses the fixture is seen to fail again on
+  the fault it guards, tied to what replaces that value.
 - A new test in a virtual machine is tried here once before it is handed over, in pieces
   of under two minutes from saved images: CI is not where its own mistakes are found.
 - An increment of a design: in a scratch copy with it in place, revert each earlier
