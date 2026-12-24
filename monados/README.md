@@ -111,6 +111,14 @@ Fast,Extreme,Minimal,Up-to-date,New,Essential,Indispensable,Private,Protected,Se
 - Back alone after a reboot; a disk taken out reads as noise.
 - The most speed, then the most space, each measured.
 
+###### Server
+
+- Installed from the ISO by its owner; from then on, worked on from another machine.
+- Only its owner gets in, by key; nothing else listens.
+- Back alone after a power cut, from any of its disks.
+- An update that shuts the owner out undoes itself.
+- Nothing it does not use, and a service adds without changing the base.
+
 ###### Audio
 
 - Real-Time Priority: Enable `security.rtkit.enable` to grant maximum processing
