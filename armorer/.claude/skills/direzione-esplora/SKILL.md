@@ -34,6 +34,10 @@ present carry the name of the studio. Hold yourself to this:
   excluding the ground of the others; one extends what exists, one departs from it, one
   reframes the brief.
 - Wide and small first, then the strongest grow (`.ai-docs/agency.md`, "Routes").
+- Each route proves its idea on its smallest piece first: an idea that the smallest piece
+  loses is not grown.
+- Before a route grows, its pieces stand beside pieces of three other brands, with a grey
+  box over every word: a route nobody can pick out goes back to its wide sheet.
 - Specific, never default (principle 20): each route passes the swap test of
   `.ai-docs/crit.md`, and each default it keeps has its reason from the brief.
 - Shippable: no route you would not ship. Each one meets the accessibility target of the

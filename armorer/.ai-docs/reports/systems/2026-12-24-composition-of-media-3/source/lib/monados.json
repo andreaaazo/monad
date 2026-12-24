@@ -1,0 +1,2022 @@
+[
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          15.59,
+          15.04,
+          15.2
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          7.84,
+          7.503,
+          7.279
+        ]
+      }
+    ],
+    "name": "Passphrase asked after, median",
+    "of": "boot",
+    "part": "Boot",
+    "unit": "s"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          399.5,
+          399.5,
+          399.5
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          209.3,
+          209.3,
+          209.3
+        ]
+      }
+    ],
+    "name": "Space of the programs",
+    "of": "disks",
+    "part": "Desktop, NVMe",
+    "unit": "MiB"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          483.5,
+          539.9,
+          563.8
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          358.4,
+          345.9,
+          356.8
+        ]
+      }
+    ],
+    "name": "Programs, written",
+    "of": "disks",
+    "part": "Desktop, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          1208.0,
+          1281.0,
+          1280.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          973.9,
+          1017.0,
+          1038.0
+        ]
+      }
+    ],
+    "name": "Programs, first read",
+    "of": "disks",
+    "part": "Desktop, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          312.6,
+          318.9,
+          336.3
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          334.7,
+          338.3,
+          335.2
+        ]
+      }
+    ],
+    "name": "Game, written",
+    "of": "disks",
+    "part": "Desktop, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          440.3,
+          434.1,
+          442.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          523.4,
+          421.9,
+          538.3
+        ]
+      }
+    ],
+    "name": "Game, first read",
+    "of": "disks",
+    "part": "Desktop, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          6.727,
+          6.758,
+          7.008
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "name": "Written by reading the game again",
+    "of": "disks",
+    "part": "Desktop, NVMe",
+    "unit": "MiB"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          86778,
+          86778,
+          86778
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          2,
+          2,
+          2
+        ]
+      }
+    ],
+    "name": "VM image after random writes",
+    "of": "disks",
+    "part": "Desktop, NVMe",
+    "unit": "fragments"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          550.4,
+          551.6,
+          546.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          1505.0,
+          1558.0,
+          1530.0
+        ]
+      }
+    ],
+    "name": "VM image, read after that",
+    "of": "disks",
+    "part": "Desktop, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          579.5,
+          550.2,
+          608.1
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          334.4,
+          643.6,
+          560.2
+        ]
+      }
+    ],
+    "name": "Large file, written",
+    "of": "disks",
+    "part": "Desktop, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          803.1,
+          838.7,
+          832.5
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          796.3,
+          829.8,
+          846.3
+        ]
+      }
+    ],
+    "name": "Large file, read",
+    "of": "disks",
+    "part": "Desktop, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "less",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          4.23,
+          4.33,
+          4.08
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          8.08,
+          3.62,
+          3.88
+        ]
+      }
+    ],
+    "name": "CPU to write 1 GiB",
+    "of": "disks",
+    "part": "Desktop, NVMe",
+    "unit": "s"
+  },
+  {
+    "better": "less",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          2.6,
+          2.52,
+          2.49
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          2.05,
+          1.99,
+          1.96
+        ]
+      }
+    ],
+    "name": "CPU to read 1 GiB",
+    "of": "disks",
+    "part": "Desktop, NVMe",
+    "unit": "s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          9657.0,
+          11600.0,
+          9964.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          9449.0,
+          10450.0,
+          9529.0
+        ]
+      }
+    ],
+    "name": "4 KiB random reads",
+    "of": "disks",
+    "part": "Desktop, NVMe",
+    "unit": "per second"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          3666.0,
+          3765.0,
+          3668.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          3910.0,
+          3744.0,
+          3736.0
+        ]
+      }
+    ],
+    "name": "4 KiB random writes",
+    "of": "disks",
+    "part": "Desktop, NVMe",
+    "unit": "per second"
+  },
+  {
+    "better": "less",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          67.07,
+          65.28,
+          66.05
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          66.05,
+          64.77,
+          64.26
+        ]
+      }
+    ],
+    "name": "4 KiB read, median wait",
+    "of": "disks",
+    "part": "Desktop, NVMe",
+    "unit": "µs"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          399.5,
+          399.5,
+          399.5
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          209.3,
+          209.3,
+          209.3
+        ]
+      }
+    ],
+    "name": "Space of the programs",
+    "of": "disks",
+    "part": "Laptop, NVMe",
+    "unit": "MiB"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          483.5,
+          539.9,
+          563.8
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          365.3,
+          348.6,
+          349.3
+        ]
+      }
+    ],
+    "name": "Programs, written",
+    "of": "disks",
+    "part": "Laptop, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          1208.0,
+          1281.0,
+          1280.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          994.7,
+          968.3,
+          1009.0
+        ]
+      }
+    ],
+    "name": "Programs, first read",
+    "of": "disks",
+    "part": "Laptop, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          312.6,
+          318.9,
+          336.3
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          326.9,
+          328.5,
+          334.6
+        ]
+      }
+    ],
+    "name": "Game, written",
+    "of": "disks",
+    "part": "Laptop, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          440.3,
+          434.1,
+          442.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          532.3,
+          527.4,
+          527.3
+        ]
+      }
+    ],
+    "name": "Game, first read",
+    "of": "disks",
+    "part": "Laptop, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          6.727,
+          6.758,
+          7.008
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "name": "Written by reading the game again",
+    "of": "disks",
+    "part": "Laptop, NVMe",
+    "unit": "MiB"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          86778,
+          86778,
+          86778
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          2,
+          2,
+          2
+        ]
+      }
+    ],
+    "name": "VM image after random writes",
+    "of": "disks",
+    "part": "Laptop, NVMe",
+    "unit": "fragments"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          550.4,
+          551.6,
+          546.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          1503.0,
+          1537.0,
+          1537.0
+        ]
+      }
+    ],
+    "name": "VM image, read after that",
+    "of": "disks",
+    "part": "Laptop, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          579.5,
+          550.2,
+          608.1
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          429.7,
+          567.0,
+          581.5
+        ]
+      }
+    ],
+    "name": "Large file, written",
+    "of": "disks",
+    "part": "Laptop, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          803.1,
+          838.7,
+          832.5
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          814.6,
+          837.3,
+          849.1
+        ]
+      }
+    ],
+    "name": "Large file, read",
+    "of": "disks",
+    "part": "Laptop, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "less",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          4.23,
+          4.33,
+          4.08
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          4.37,
+          3.39,
+          3.2
+        ]
+      }
+    ],
+    "name": "CPU to write 1 GiB",
+    "of": "disks",
+    "part": "Laptop, NVMe",
+    "unit": "s"
+  },
+  {
+    "better": "less",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          2.6,
+          2.52,
+          2.49
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          2.03,
+          1.98,
+          1.94
+        ]
+      }
+    ],
+    "name": "CPU to read 1 GiB",
+    "of": "disks",
+    "part": "Laptop, NVMe",
+    "unit": "s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          9657.0,
+          11600.0,
+          9964.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          10980.0,
+          9728.0,
+          10330.0
+        ]
+      }
+    ],
+    "name": "4 KiB random reads",
+    "of": "disks",
+    "part": "Laptop, NVMe",
+    "unit": "per second"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          3666.0,
+          3765.0,
+          3668.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          5325.0,
+          5158.0,
+          5212.0
+        ]
+      }
+    ],
+    "name": "4 KiB random writes",
+    "of": "disks",
+    "part": "Laptop, NVMe",
+    "unit": "per second"
+  },
+  {
+    "better": "less",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          67.07,
+          65.28,
+          66.05
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          65.28,
+          64.77,
+          65.28
+        ]
+      }
+    ],
+    "name": "4 KiB read, median wait",
+    "of": "disks",
+    "part": "Laptop, NVMe",
+    "unit": "µs"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          399.5,
+          399.5,
+          399.5
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          209.3,
+          209.3,
+          209.3
+        ]
+      }
+    ],
+    "name": "Space of the programs",
+    "of": "disks",
+    "part": "SATA SSD",
+    "unit": "MiB"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          209.8,
+          204.2,
+          208.6
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          285.6,
+          292.8,
+          290.7
+        ]
+      }
+    ],
+    "name": "Programs, written",
+    "of": "disks",
+    "part": "SATA SSD",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          613.7,
+          611.7,
+          614.4
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          999.3,
+          1010.0,
+          996.8
+        ]
+      }
+    ],
+    "name": "Programs, first read",
+    "of": "disks",
+    "part": "SATA SSD",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          185.2,
+          184.9,
+          182.1
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          178.9,
+          181.0,
+          180.6
+        ]
+      }
+    ],
+    "name": "Game, written",
+    "of": "disks",
+    "part": "SATA SSD",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          327.4,
+          322.1,
+          322.9
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          385.7,
+          398.9,
+          392.8
+        ]
+      }
+    ],
+    "name": "Game, first read",
+    "of": "disks",
+    "part": "SATA SSD",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          6.883,
+          6.82,
+          6.914
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "name": "Written by reading the game again",
+    "of": "disks",
+    "part": "SATA SSD",
+    "unit": "MiB"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          86778,
+          86778,
+          86778
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          2,
+          2,
+          2
+        ]
+      }
+    ],
+    "name": "VM image after random writes",
+    "of": "disks",
+    "part": "SATA SSD",
+    "unit": "fragments"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          323.9,
+          323.9,
+          322.9
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          576.1,
+          577.2,
+          576.6
+        ]
+      }
+    ],
+    "name": "VM image, read after that",
+    "of": "disks",
+    "part": "SATA SSD",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          395.5,
+          400.5,
+          401.6
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          362.2,
+          396.7,
+          398.0
+        ]
+      }
+    ],
+    "name": "Large file, written",
+    "of": "disks",
+    "part": "SATA SSD",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          579.2,
+          580.2,
+          579.8
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          571.7,
+          578.5,
+          579.8
+        ]
+      }
+    ],
+    "name": "Large file, read",
+    "of": "disks",
+    "part": "SATA SSD",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "less",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          3.94,
+          3.5,
+          3.51
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          3.29,
+          2.6,
+          2.64
+        ]
+      }
+    ],
+    "name": "CPU to write 1 GiB",
+    "of": "disks",
+    "part": "SATA SSD",
+    "unit": "s"
+  },
+  {
+    "better": "less",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          2.45,
+          2.5,
+          2.45
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          1.66,
+          1.58,
+          1.61
+        ]
+      }
+    ],
+    "name": "CPU to read 1 GiB",
+    "of": "disks",
+    "part": "SATA SSD",
+    "unit": "s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          6201.0,
+          6242.0,
+          6153.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          6088.0,
+          6065.0,
+          6174.0
+        ]
+      }
+    ],
+    "name": "4 KiB random reads",
+    "of": "disks",
+    "part": "SATA SSD",
+    "unit": "per second"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          2086.0,
+          2211.0,
+          2138.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          2448.0,
+          2481.0,
+          2488.0
+        ]
+      }
+    ],
+    "name": "4 KiB random writes",
+    "of": "disks",
+    "part": "SATA SSD",
+    "unit": "per second"
+  },
+  {
+    "better": "less",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          214.0,
+          212.0,
+          214.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          199.7,
+          197.6,
+          199.7
+        ]
+      }
+    ],
+    "name": "4 KiB read, median wait",
+    "of": "disks",
+    "part": "SATA SSD",
+    "unit": "µs"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          108.6,
+          109.3,
+          103.3
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          106.4,
+          108.4,
+          108.3
+        ]
+      }
+    ],
+    "name": "Game, written",
+    "of": "disks",
+    "part": "HDD as the second disk",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          23.53,
+          23.86,
+          23.9
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          23.65,
+          23.65,
+          23.6
+        ]
+      }
+    ],
+    "name": "Game, first read",
+    "of": "disks",
+    "part": "HDD as the second disk",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          7.391,
+          7.016,
+          7.07
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "name": "Written by reading the game again",
+    "of": "disks",
+    "part": "HDD as the second disk",
+    "unit": "MiB"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          3907,
+          3907,
+          3907
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          2402,
+          2402,
+          2402
+        ]
+      }
+    ],
+    "name": "Game save after random writes",
+    "of": "disks",
+    "part": "HDD as the second disk",
+    "unit": "fragments"
+  },
+  {
+    "better": "more",
+    "contested": false,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          7.946,
+          7.953,
+          7.941
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          14.13,
+          14.16,
+          14.13
+        ]
+      }
+    ],
+    "name": "Game save, read after that",
+    "of": "disks",
+    "part": "HDD as the second disk",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          150.1,
+          145.2,
+          165.3
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          119.8,
+          140.0,
+          124.2
+        ]
+      }
+    ],
+    "name": "Large file, written",
+    "of": "disks",
+    "part": "HDD as the second disk",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          201.8,
+          204.0,
+          204.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          200.0,
+          196.6,
+          199.2
+        ]
+      }
+    ],
+    "name": "Large file, read",
+    "of": "disks",
+    "part": "HDD as the second disk",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "less",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          3.78,
+          3.89,
+          3.6
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          2.92,
+          2.98,
+          2.94
+        ]
+      }
+    ],
+    "name": "CPU to write 1 GiB",
+    "of": "disks",
+    "part": "HDD as the second disk",
+    "unit": "s"
+  },
+  {
+    "better": "less",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          2.54,
+          2.63,
+          2.59
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          1.77,
+          1.97,
+          1.88
+        ]
+      }
+    ],
+    "name": "CPU to read 1 GiB",
+    "of": "disks",
+    "part": "HDD as the second disk",
+    "unit": "s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          107.3,
+          107.3,
+          107.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          94.26,
+          94.05,
+          93.69
+        ]
+      }
+    ],
+    "name": "4 KiB random reads",
+    "of": "disks",
+    "part": "HDD as the second disk",
+    "unit": "per second"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          122.5,
+          122.1,
+          122.3
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          122.1,
+          122.0,
+          122.0
+        ]
+      }
+    ],
+    "name": "4 KiB random writes",
+    "of": "disks",
+    "part": "HDD as the second disk",
+    "unit": "per second"
+  },
+  {
+    "better": "less",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          7897.0,
+          7897.0,
+          7897.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          7897.0,
+          7897.0,
+          7897.0
+        ]
+      }
+    ],
+    "name": "4 KiB read, median wait",
+    "of": "disks",
+    "part": "HDD as the second disk",
+    "unit": "µs"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          399.5,
+          399.5,
+          399.5
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          209.3,
+          209.3,
+          209.3
+        ]
+      }
+    ],
+    "name": "Space of the programs",
+    "of": "disks",
+    "part": "CPU without AES, NVMe",
+    "unit": "MiB"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          324.4,
+          347.7,
+          345.6
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          394.4,
+          506.1,
+          490.3
+        ]
+      }
+    ],
+    "name": "Programs, written",
+    "of": "disks",
+    "part": "CPU without AES, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          382.4,
+          379.5,
+          376.3
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          975.8,
+          1014.0,
+          934.0
+        ]
+      }
+    ],
+    "name": "Programs, first read",
+    "of": "disks",
+    "part": "CPU without AES, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          263.1,
+          284.3,
+          286.5
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          471.6,
+          469.1,
+          477.6
+        ]
+      }
+    ],
+    "name": "Game, written",
+    "of": "disks",
+    "part": "CPU without AES, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          195.5,
+          200.6,
+          201.1
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          467.3,
+          468.6,
+          453.9
+        ]
+      }
+    ],
+    "name": "Game, first read",
+    "of": "disks",
+    "part": "CPU without AES, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          6.945,
+          6.914,
+          6.914
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "name": "Written by reading the game again",
+    "of": "disks",
+    "part": "CPU without AES, NVMe",
+    "unit": "MiB"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          86778,
+          86778,
+          86778
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          2,
+          2,
+          2
+        ]
+      }
+    ],
+    "name": "VM image after random writes",
+    "of": "disks",
+    "part": "CPU without AES, NVMe",
+    "unit": "fragments"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          334.8,
+          332.9,
+          332.4
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          1526.0,
+          1621.0,
+          1662.0
+        ]
+      }
+    ],
+    "name": "VM image, read after that",
+    "of": "disks",
+    "part": "CPU without AES, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          356.0,
+          362.6,
+          363.9
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          435.2,
+          925.9,
+          784.1
+        ]
+      }
+    ],
+    "name": "Large file, written",
+    "of": "disks",
+    "part": "CPU without AES, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          391.9,
+          394.6,
+          395.2
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          1225.0,
+          1364.0,
+          1291.0
+        ]
+      }
+    ],
+    "name": "Large file, read",
+    "of": "disks",
+    "part": "CPU without AES, NVMe",
+    "unit": "MiB/s"
+  },
+  {
+    "better": "less",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          10.36,
+          10.41,
+          10.48
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          7.93,
+          3.78,
+          3.96
+        ]
+      }
+    ],
+    "name": "CPU to write 1 GiB",
+    "of": "disks",
+    "part": "CPU without AES, NVMe",
+    "unit": "s"
+  },
+  {
+    "better": "less",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          9.8,
+          9.82,
+          9.73
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          2.57,
+          2.5,
+          2.53
+        ]
+      }
+    ],
+    "name": "CPU to read 1 GiB",
+    "of": "disks",
+    "part": "CPU without AES, NVMe",
+    "unit": "s"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          11420.0,
+          9562.0,
+          9999.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          9858.0,
+          11320.0,
+          10910.0
+        ]
+      }
+    ],
+    "name": "4 KiB random reads",
+    "of": "disks",
+    "part": "CPU without AES, NVMe",
+    "unit": "per second"
+  },
+  {
+    "better": "more",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          3526.0,
+          3523.0,
+          3481.0
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          3872.0,
+          3858.0,
+          3917.0
+        ]
+      }
+    ],
+    "name": "4 KiB random writes",
+    "of": "disks",
+    "part": "CPU without AES, NVMe",
+    "unit": "per second"
+  },
+  {
+    "better": "less",
+    "contested": true,
+    "groups": [
+      {
+        "name": "disko default",
+        "runs": [
+          105.0,
+          102.9,
+          100.9
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          79.36,
+          80.38,
+          82.43
+        ]
+      }
+    ],
+    "name": "4 KiB read, median wait",
+    "of": "disks",
+    "part": "CPU without AES, NVMe",
+    "unit": "µs"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          33.36,
+          32.75,
+          34.1,
+          32.36,
+          34.25
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          79.89,
+          82.06,
+          79.26,
+          80.34,
+          81.68
+        ]
+      }
+    ],
+    "name": "Name looked up after 20 s of silence, median",
+    "of": "network",
+    "part": "Cable",
+    "unit": "ms"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          31.71,
+          22.54,
+          22.29,
+          22.14,
+          22.39,
+          22.28,
+          22.25,
+          22.38,
+          22.13,
+          22.31
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          32.61,
+          22.81,
+          22.47,
+          22.56,
+          22.45,
+          22.66,
+          22.66,
+          22.54,
+          22.73,
+          22.78
+        ]
+      }
+    ],
+    "name": "Name looked up right after another, median",
+    "of": "network",
+    "part": "Cable",
+    "unit": "ms"
+  },
+  {
+    "better": "less",
+    "contested": false,
+    "groups": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          0.2866,
+          0.284,
+          0.2868
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          5.104,
+          5.116,
+          5.113
+        ]
+      }
+    ],
+    "name": "Clock one hour ahead, right after, median",
+    "of": "network",
+    "part": "Cable",
+    "unit": "s"
+  },
+  {
+    "better": "more",
+    "contested": false,
+    "groups": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          134.4,
+          133.4,
+          125.3
+        ]
+      },
+      {
+        "name": "monados",
+        "runs": [
+          346.3,
+          368.7,
+          372.0
+        ]
+      }
+    ],
+    "name": "Upload to a far server, median",
+    "of": "network",
+    "part": "Cable",
+    "unit": "Mbit/s"
+  }
+]

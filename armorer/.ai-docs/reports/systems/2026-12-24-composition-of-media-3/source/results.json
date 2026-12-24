@@ -1,0 +1,7461 @@
+{
+  "boot / Boot / Passphrase asked after, median": {
+    "better": "less",
+    "condition": {
+      "said": [],
+      "short": []
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "NixOS default"
+        ],
+        "runs": [
+          15.59,
+          15.04,
+          15.2
+        ],
+        "short": "NixOS"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          7.84,
+          7.503,
+          7.279
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [],
+      "sheet": [
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to boot",
+      "digits": 1,
+      "percent": "{word} wait at boot",
+      "unit": "s",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} wait for the passphrase at boot",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / CPU without AES, NVMe / 4 KiB random reads": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "NVMe, CPU without AES."
+      ],
+      "short": [
+        "no AES"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          11420.0,
+          9562.0,
+          9999.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          9858.0,
+          11320.0,
+          10910.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "no AES"
+      ],
+      "sheet": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "a second",
+    "verdict": false,
+    "words": {
+      "difference": "{word} random reads",
+      "digits": 0,
+      "percent": "{word} random reads",
+      "unit": "a second",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} random reads of 4 KiB a second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "disks / CPU without AES, NVMe / 4 KiB random writes": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "NVMe, CPU without AES."
+      ],
+      "short": [
+        "no AES"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          3526.0,
+          3523.0,
+          3481.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          3872.0,
+          3858.0,
+          3917.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "no AES"
+      ],
+      "sheet": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "a second",
+    "verdict": false,
+    "words": {
+      "difference": "{word} random writes",
+      "digits": 0,
+      "percent": "{word} random writes",
+      "unit": "a second",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} random writes of 4 KiB a second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "disks / CPU without AES, NVMe / 4 KiB read, median wait": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "NVMe, CPU without AES."
+      ],
+      "short": [
+        "no AES"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          105.0,
+          102.9,
+          100.9
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          79.36,
+          80.38,
+          82.43
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "no AES"
+      ],
+      "sheet": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "µs",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} for a read",
+      "digits": 0,
+      "percent": "{word} wait for a read",
+      "unit": "µs",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} wait for a read of 4 KiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / CPU without AES, NVMe / CPU to read 1 GiB": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "NVMe, CPU without AES."
+      ],
+      "short": [
+        "no AES"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          9.8,
+          9.82,
+          9.73
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          2.57,
+          2.5,
+          2.53
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "no AES"
+      ],
+      "sheet": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} CPU {unit} for a read",
+      "digits": 1,
+      "percent": "{word} CPU for a read",
+      "unit": "s",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} processor time to read 1 GiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / CPU without AES, NVMe / CPU to write 1 GiB": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "NVMe, CPU without AES."
+      ],
+      "short": [
+        "no AES"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          10.36,
+          10.41,
+          10.48
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          7.93,
+          3.78,
+          3.96
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "no AES"
+      ],
+      "sheet": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} CPU {unit} for a write",
+      "digits": 1,
+      "percent": "{word} CPU for a write",
+      "unit": "s",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} processor time to write 1 GiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / CPU without AES, NVMe / Game, first read": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "NVMe, CPU without AES.",
+        "On a first read."
+      ],
+      "short": [
+        "first read",
+        "no AES"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          195.5,
+          200.6,
+          201.1
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          467.3,
+          468.6,
+          453.9
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "first read",
+        "no AES"
+      ],
+      "sheet": [
+        "NVMe, CPU without AES.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "NVMe, CPU without AES.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} from a game",
+      "digits": 0,
+      "percent": "{word} to read a game",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "On a first read.",
+      "when_short": "first read",
+      "whole": "{word} to read a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / CPU without AES, NVMe / Game, written": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "NVMe, CPU without AES."
+      ],
+      "short": [
+        "no AES"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          263.1,
+          284.3,
+          286.5
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          471.6,
+          469.1,
+          477.6
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "no AES"
+      ],
+      "sheet": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to write a game",
+      "digits": 0,
+      "percent": "{word} to write a game",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / CPU without AES, NVMe / Large file, read": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "NVMe, CPU without AES."
+      ],
+      "short": [
+        "no AES"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          391.9,
+          394.6,
+          395.2
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          1225.0,
+          1364.0,
+          1291.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "no AES"
+      ],
+      "sheet": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to read a file",
+      "digits": 0,
+      "percent": "{word} to read a file",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to read a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / CPU without AES, NVMe / Large file, written": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "NVMe, CPU without AES."
+      ],
+      "short": [
+        "no AES"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          356.0,
+          362.6,
+          363.9
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          435.2,
+          925.9,
+          784.1
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "no AES"
+      ],
+      "sheet": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to write a file",
+      "digits": 0,
+      "percent": "{word} to write a file",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / CPU without AES, NVMe / Programs, first read": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "NVMe, CPU without AES.",
+        "On a first read."
+      ],
+      "short": [
+        "first read",
+        "no AES"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          382.4,
+          379.5,
+          376.3
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          975.8,
+          1014.0,
+          934.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "first read",
+        "no AES"
+      ],
+      "sheet": [
+        "NVMe, CPU without AES.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "NVMe, CPU without AES.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to read apps",
+      "digits": 0,
+      "percent": "{word} to read apps",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "On a first read.",
+      "when_short": "first read",
+      "whole": "{word} to read the programs",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / CPU without AES, NVMe / Programs, written": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "NVMe, CPU without AES."
+      ],
+      "short": [
+        "no AES"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          324.4,
+          347.7,
+          345.6
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          394.4,
+          506.1,
+          490.3
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "no AES"
+      ],
+      "sheet": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to write apps",
+      "digits": 0,
+      "percent": "{word} to write apps",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write the programs",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / CPU without AES, NVMe / Space of the programs": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "NVMe, CPU without AES."
+      ],
+      "short": []
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          399.5,
+          399.5,
+          399.5
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          209.3,
+          209.3,
+          209.3
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [],
+      "sheet": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "NVMe, CPU without AES.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} for apps",
+      "digits": 0,
+      "percent": "{word} space for apps",
+      "unit": "MiB",
+      "verb": "there is",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} space for the programs",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / CPU without AES, NVMe / VM image after random writes": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "NVMe, CPU without AES.",
+        "After random writes."
+      ],
+      "short": [
+        "random writes"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          86778,
+          86778,
+          86778
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          2,
+          2,
+          2
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "random writes"
+      ],
+      "sheet": [
+        "NVMe, CPU without AES.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "NVMe, CPU without AES.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "pieces",
+    "verdict": true,
+    "words": {
+      "difference": "{word} pieces of a VM",
+      "digits": 0,
+      "percent": "{word} pieces of a VM",
+      "unit": "pieces",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": "After random writes.",
+      "when_short": "random writes",
+      "whole": "{word} pieces in the image of a virtual machine",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "disks / CPU without AES, NVMe / VM image, read after that": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "NVMe, CPU without AES.",
+        "After random writes."
+      ],
+      "short": [
+        "random writes",
+        "no AES"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          334.8,
+          332.9,
+          332.4
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          1526.0,
+          1621.0,
+          1662.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "random writes",
+        "no AES"
+      ],
+      "sheet": [
+        "NVMe, CPU without AES.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "NVMe, CPU without AES.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} from a VM",
+      "digits": 0,
+      "percent": "{word} to read a VM",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "After random writes.",
+      "when_short": "random writes",
+      "whole": "{word} to read the image of a virtual machine",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / CPU without AES, NVMe / Written by reading the game again": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "NVMe, CPU without AES.",
+        "On a second read."
+      ],
+      "short": [
+        "game read again"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          6.945,
+          6.914,
+          6.914
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "game read again"
+      ],
+      "sheet": [
+        "NVMe, CPU without AES.",
+        "On a second read.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "NVMe, CPU without AES.",
+        "On a second read.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} written",
+      "digits": 1,
+      "percent": "{word} written",
+      "unit": "MiB",
+      "verb": "there is",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": "On a second read.",
+      "when_short": "game read again",
+      "whole": "{word} written to the disk by reading a game",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / Desktop, NVMe / 4 KiB random reads": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A desktop, on NVMe."
+      ],
+      "short": [
+        "desktop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          9657.0,
+          11600.0,
+          9964.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          9449.0,
+          10450.0,
+          9529.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "desktop"
+      ],
+      "sheet": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "a second",
+    "verdict": false,
+    "words": {
+      "difference": "{word} random reads",
+      "digits": 0,
+      "percent": "{word} random reads",
+      "unit": "a second",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} random reads of 4 KiB a second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "disks / Desktop, NVMe / 4 KiB random writes": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A desktop, on NVMe."
+      ],
+      "short": [
+        "desktop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          3666.0,
+          3765.0,
+          3668.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          3910.0,
+          3744.0,
+          3736.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "desktop"
+      ],
+      "sheet": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "a second",
+    "verdict": false,
+    "words": {
+      "difference": "{word} random writes",
+      "digits": 0,
+      "percent": "{word} random writes",
+      "unit": "a second",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} random writes of 4 KiB a second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "disks / Desktop, NVMe / 4 KiB read, median wait": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A desktop, on NVMe."
+      ],
+      "short": [
+        "desktop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          67.07,
+          65.28,
+          66.05
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          66.05,
+          64.77,
+          64.26
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "desktop"
+      ],
+      "sheet": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "µs",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} for a read",
+      "digits": 0,
+      "percent": "{word} wait for a read",
+      "unit": "µs",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} wait for a read of 4 KiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / Desktop, NVMe / CPU to read 1 GiB": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A desktop, on NVMe."
+      ],
+      "short": [
+        "desktop"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          2.6,
+          2.52,
+          2.49
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          2.05,
+          1.99,
+          1.96
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "desktop"
+      ],
+      "sheet": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} CPU {unit} for a read",
+      "digits": 1,
+      "percent": "{word} CPU for a read",
+      "unit": "s",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} processor time to read 1 GiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / Desktop, NVMe / CPU to write 1 GiB": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A desktop, on NVMe."
+      ],
+      "short": [
+        "desktop"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          4.23,
+          4.33,
+          4.08
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          8.08,
+          3.62,
+          3.88
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "desktop"
+      ],
+      "sheet": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "s",
+    "verdict": false,
+    "words": {
+      "difference": "{word} CPU {unit} for a write",
+      "digits": 1,
+      "percent": "{word} CPU for a write",
+      "unit": "s",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} processor time to write 1 GiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / Desktop, NVMe / Game, first read": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A desktop, on NVMe.",
+        "On a first read."
+      ],
+      "short": [
+        "first read",
+        "desktop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          440.3,
+          434.1,
+          442.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          523.4,
+          421.9,
+          538.3
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "first read",
+        "desktop"
+      ],
+      "sheet": [
+        "A desktop, on NVMe.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A desktop, on NVMe.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} from a game",
+      "digits": 0,
+      "percent": "{word} to read a game",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "On a first read.",
+      "when_short": "first read",
+      "whole": "{word} to read a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / Desktop, NVMe / Game, written": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A desktop, on NVMe."
+      ],
+      "short": [
+        "desktop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          312.6,
+          318.9,
+          336.3
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          334.7,
+          338.3,
+          335.2
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "desktop"
+      ],
+      "sheet": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} to write a game",
+      "digits": 0,
+      "percent": "{word} to write a game",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / Desktop, NVMe / Large file, read": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A desktop, on NVMe."
+      ],
+      "short": [
+        "desktop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          803.1,
+          838.7,
+          832.5
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          796.3,
+          829.8,
+          846.3
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "desktop"
+      ],
+      "sheet": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} to read a file",
+      "digits": 0,
+      "percent": "{word} to read a file",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to read a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / Desktop, NVMe / Large file, written": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A desktop, on NVMe."
+      ],
+      "short": [
+        "desktop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          579.5,
+          550.2,
+          608.1
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          334.4,
+          643.6,
+          560.2
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "desktop"
+      ],
+      "sheet": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} to write a file",
+      "digits": 0,
+      "percent": "{word} to write a file",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / Desktop, NVMe / Programs, first read": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A desktop, on NVMe.",
+        "On a first read."
+      ],
+      "short": [
+        "first read",
+        "desktop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          1208.0,
+          1281.0,
+          1280.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          973.9,
+          1017.0,
+          1038.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "first read",
+        "desktop"
+      ],
+      "sheet": [
+        "A desktop, on NVMe.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A desktop, on NVMe.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to read apps",
+      "digits": 0,
+      "percent": "{word} to read apps",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "On a first read.",
+      "when_short": "first read",
+      "whole": "{word} to read the programs",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / Desktop, NVMe / Programs, written": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A desktop, on NVMe."
+      ],
+      "short": [
+        "desktop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          483.5,
+          539.9,
+          563.8
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          358.4,
+          345.9,
+          356.8
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "desktop"
+      ],
+      "sheet": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to write apps",
+      "digits": 0,
+      "percent": "{word} to write apps",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write the programs",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / Desktop, NVMe / Space of the programs": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A desktop, on NVMe."
+      ],
+      "short": []
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          399.5,
+          399.5,
+          399.5
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          209.3,
+          209.3,
+          209.3
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [],
+      "sheet": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A desktop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} for apps",
+      "digits": 0,
+      "percent": "{word} space for apps",
+      "unit": "MiB",
+      "verb": "there is",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} space for the programs",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / Desktop, NVMe / VM image after random writes": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A desktop, on NVMe.",
+        "After random writes."
+      ],
+      "short": [
+        "random writes"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          86778,
+          86778,
+          86778
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          2,
+          2,
+          2
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "random writes"
+      ],
+      "sheet": [
+        "A desktop, on NVMe.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A desktop, on NVMe.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "pieces",
+    "verdict": true,
+    "words": {
+      "difference": "{word} pieces of a VM",
+      "digits": 0,
+      "percent": "{word} pieces of a VM",
+      "unit": "pieces",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": "After random writes.",
+      "when_short": "random writes",
+      "whole": "{word} pieces in the image of a virtual machine",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "disks / Desktop, NVMe / VM image, read after that": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A desktop, on NVMe.",
+        "After random writes."
+      ],
+      "short": [
+        "random writes",
+        "desktop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          550.4,
+          551.6,
+          546.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          1505.0,
+          1558.0,
+          1530.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "random writes",
+        "desktop"
+      ],
+      "sheet": [
+        "A desktop, on NVMe.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A desktop, on NVMe.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} from a VM",
+      "digits": 0,
+      "percent": "{word} to read a VM",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "After random writes.",
+      "when_short": "random writes",
+      "whole": "{word} to read the image of a virtual machine",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / Desktop, NVMe / Written by reading the game again": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A desktop, on NVMe.",
+        "On a second read."
+      ],
+      "short": [
+        "game read again"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          6.727,
+          6.758,
+          7.008
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "game read again"
+      ],
+      "sheet": [
+        "A desktop, on NVMe.",
+        "On a second read.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A desktop, on NVMe.",
+        "On a second read.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} written",
+      "digits": 1,
+      "percent": "{word} written",
+      "unit": "MiB",
+      "verb": "there is",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": "On a second read.",
+      "when_short": "game read again",
+      "whole": "{word} written to the disk by reading a game",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / HDD as the second disk / 4 KiB random reads": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A second disk, a hard disk."
+      ],
+      "short": [
+        "hard disk"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          107.3,
+          107.3,
+          107.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          94.26,
+          94.05,
+          93.69
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "hard disk"
+      ],
+      "sheet": [
+        "A second disk, a hard disk.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A second disk, a hard disk.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "a second",
+    "verdict": true,
+    "words": {
+      "difference": "{word} random reads",
+      "digits": 0,
+      "percent": "{word} random reads",
+      "unit": "a second",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} random reads of 4 KiB a second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "disks / HDD as the second disk / 4 KiB random writes": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A second disk, a hard disk."
+      ],
+      "short": [
+        "hard disk"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          122.5,
+          122.1,
+          122.3
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          122.1,
+          122.0,
+          122.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "hard disk"
+      ],
+      "sheet": [
+        "A second disk, a hard disk.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A second disk, a hard disk.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "a second",
+    "verdict": false,
+    "words": {
+      "difference": "{word} random writes",
+      "digits": 0,
+      "percent": "{word} random writes",
+      "unit": "a second",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} random writes of 4 KiB a second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "disks / HDD as the second disk / 4 KiB read, median wait": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A second disk, a hard disk."
+      ],
+      "short": [
+        "hard disk"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          7897.0,
+          7897.0,
+          7897.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          7897.0,
+          7897.0,
+          7897.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "hard disk"
+      ],
+      "sheet": [
+        "A second disk, a hard disk.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A second disk, a hard disk.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "µs",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} for a read",
+      "digits": 0,
+      "percent": "{word} wait for a read",
+      "unit": "µs",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} wait for a read of 4 KiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / HDD as the second disk / CPU to read 1 GiB": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A second disk, a hard disk."
+      ],
+      "short": [
+        "hard disk"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          2.54,
+          2.63,
+          2.59
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          1.77,
+          1.97,
+          1.88
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "hard disk"
+      ],
+      "sheet": [
+        "A second disk, a hard disk.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A second disk, a hard disk.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} CPU {unit} for a read",
+      "digits": 1,
+      "percent": "{word} CPU for a read",
+      "unit": "s",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} processor time to read 1 GiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / HDD as the second disk / CPU to write 1 GiB": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A second disk, a hard disk."
+      ],
+      "short": [
+        "hard disk"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          3.78,
+          3.89,
+          3.6
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          2.92,
+          2.98,
+          2.94
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "hard disk"
+      ],
+      "sheet": [
+        "A second disk, a hard disk.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A second disk, a hard disk.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} CPU {unit} for a write",
+      "digits": 1,
+      "percent": "{word} CPU for a write",
+      "unit": "s",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} processor time to write 1 GiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / HDD as the second disk / Game save after random writes": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A second disk, a hard disk.",
+        "After random writes."
+      ],
+      "short": [
+        "random writes"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          3907,
+          3907,
+          3907
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          2402,
+          2402,
+          2402
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "random writes"
+      ],
+      "sheet": [
+        "A second disk, a hard disk.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A second disk, a hard disk.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "pieces",
+    "verdict": true,
+    "words": {
+      "difference": "{word} pieces of a save",
+      "digits": 0,
+      "percent": "{word} pieces of a save",
+      "unit": "pieces",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": "After random writes.",
+      "when_short": "random writes",
+      "whole": "{word} pieces in the save of a game",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "disks / HDD as the second disk / Game save, read after that": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A second disk, a hard disk.",
+        "After random writes."
+      ],
+      "short": [
+        "random writes"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          7.946,
+          7.953,
+          7.941
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          14.13,
+          14.16,
+          14.13
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "random writes"
+      ],
+      "sheet": [
+        "A second disk, a hard disk.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A second disk, a hard disk.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to read a save",
+      "digits": 1,
+      "percent": "{word} to read a save",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "After random writes.",
+      "when_short": "random writes",
+      "whole": "{word} to read the save of a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / HDD as the second disk / Game, first read": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A second disk, a hard disk.",
+        "On a first read."
+      ],
+      "short": [
+        "first read",
+        "hard disk"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          23.53,
+          23.86,
+          23.9
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          23.65,
+          23.65,
+          23.6
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "first read",
+        "hard disk"
+      ],
+      "sheet": [
+        "A second disk, a hard disk.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A second disk, a hard disk.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} from a game",
+      "digits": 0,
+      "percent": "{word} to read a game",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "On a first read.",
+      "when_short": "first read",
+      "whole": "{word} to read a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / HDD as the second disk / Game, written": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A second disk, a hard disk."
+      ],
+      "short": [
+        "hard disk"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          108.6,
+          109.3,
+          103.3
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          106.4,
+          108.4,
+          108.3
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "hard disk"
+      ],
+      "sheet": [
+        "A second disk, a hard disk.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A second disk, a hard disk.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} to write a game",
+      "digits": 0,
+      "percent": "{word} to write a game",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / HDD as the second disk / Large file, read": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A second disk, a hard disk."
+      ],
+      "short": [
+        "hard disk"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          201.8,
+          204.0,
+          204.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          200.0,
+          196.6,
+          199.2
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "hard disk"
+      ],
+      "sheet": [
+        "A second disk, a hard disk.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A second disk, a hard disk.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} to read a file",
+      "digits": 0,
+      "percent": "{word} to read a file",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to read a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / HDD as the second disk / Large file, written": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A second disk, a hard disk."
+      ],
+      "short": [
+        "hard disk"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          150.1,
+          145.2,
+          165.3
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          119.8,
+          140.0,
+          124.2
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "hard disk"
+      ],
+      "sheet": [
+        "A second disk, a hard disk.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A second disk, a hard disk.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to write a file",
+      "digits": 0,
+      "percent": "{word} to write a file",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / HDD as the second disk / Written by reading the game again": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A second disk, a hard disk.",
+        "On a second read."
+      ],
+      "short": [
+        "game read again"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          7.391,
+          7.016,
+          7.07
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "game read again"
+      ],
+      "sheet": [
+        "A second disk, a hard disk.",
+        "On a second read.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A second disk, a hard disk.",
+        "On a second read.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} written",
+      "digits": 1,
+      "percent": "{word} written",
+      "unit": "MiB",
+      "verb": "there is",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": "On a second read.",
+      "when_short": "game read again",
+      "whole": "{word} written to the disk by reading a game",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / Laptop, NVMe / 4 KiB random reads": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A laptop, on NVMe."
+      ],
+      "short": [
+        "laptop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          9657.0,
+          11600.0,
+          9964.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          10980.0,
+          9728.0,
+          10330.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "laptop"
+      ],
+      "sheet": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "a second",
+    "verdict": false,
+    "words": {
+      "difference": "{word} random reads",
+      "digits": 0,
+      "percent": "{word} random reads",
+      "unit": "a second",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} random reads of 4 KiB a second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "disks / Laptop, NVMe / 4 KiB random writes": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A laptop, on NVMe."
+      ],
+      "short": [
+        "laptop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          3666.0,
+          3765.0,
+          3668.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          5325.0,
+          5158.0,
+          5212.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "laptop"
+      ],
+      "sheet": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "a second",
+    "verdict": true,
+    "words": {
+      "difference": "{word} random writes",
+      "digits": 0,
+      "percent": "{word} random writes",
+      "unit": "a second",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} random writes of 4 KiB a second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "disks / Laptop, NVMe / 4 KiB read, median wait": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A laptop, on NVMe."
+      ],
+      "short": [
+        "laptop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          67.07,
+          65.28,
+          66.05
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          65.28,
+          64.77,
+          65.28
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "laptop"
+      ],
+      "sheet": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "µs",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} for a read",
+      "digits": 0,
+      "percent": "{word} wait for a read",
+      "unit": "µs",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} wait for a read of 4 KiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / Laptop, NVMe / CPU to read 1 GiB": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A laptop, on NVMe."
+      ],
+      "short": [
+        "laptop"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          2.6,
+          2.52,
+          2.49
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          2.03,
+          1.98,
+          1.94
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "laptop"
+      ],
+      "sheet": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} CPU {unit} for a read",
+      "digits": 1,
+      "percent": "{word} CPU for a read",
+      "unit": "s",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} processor time to read 1 GiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / Laptop, NVMe / CPU to write 1 GiB": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A laptop, on NVMe."
+      ],
+      "short": [
+        "laptop"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          4.23,
+          4.33,
+          4.08
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          4.37,
+          3.39,
+          3.2
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "laptop"
+      ],
+      "sheet": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "s",
+    "verdict": false,
+    "words": {
+      "difference": "{word} CPU {unit} for a write",
+      "digits": 1,
+      "percent": "{word} CPU for a write",
+      "unit": "s",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} processor time to write 1 GiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / Laptop, NVMe / Game, first read": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A laptop, on NVMe.",
+        "On a first read."
+      ],
+      "short": [
+        "first read",
+        "laptop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          440.3,
+          434.1,
+          442.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          532.3,
+          527.4,
+          527.3
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "first read",
+        "laptop"
+      ],
+      "sheet": [
+        "A laptop, on NVMe.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A laptop, on NVMe.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} from a game",
+      "digits": 0,
+      "percent": "{word} to read a game",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "On a first read.",
+      "when_short": "first read",
+      "whole": "{word} to read a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / Laptop, NVMe / Game, written": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A laptop, on NVMe."
+      ],
+      "short": [
+        "laptop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          312.6,
+          318.9,
+          336.3
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          326.9,
+          328.5,
+          334.6
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "laptop"
+      ],
+      "sheet": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} to write a game",
+      "digits": 0,
+      "percent": "{word} to write a game",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / Laptop, NVMe / Large file, read": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A laptop, on NVMe."
+      ],
+      "short": [
+        "laptop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          803.1,
+          838.7,
+          832.5
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          814.6,
+          837.3,
+          849.1
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "laptop"
+      ],
+      "sheet": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} to read a file",
+      "digits": 0,
+      "percent": "{word} to read a file",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to read a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / Laptop, NVMe / Large file, written": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A laptop, on NVMe."
+      ],
+      "short": [
+        "laptop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          579.5,
+          550.2,
+          608.1
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          429.7,
+          567.0,
+          581.5
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "laptop"
+      ],
+      "sheet": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} to write a file",
+      "digits": 0,
+      "percent": "{word} to write a file",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / Laptop, NVMe / Programs, first read": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A laptop, on NVMe.",
+        "On a first read."
+      ],
+      "short": [
+        "first read",
+        "laptop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          1208.0,
+          1281.0,
+          1280.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          994.7,
+          968.3,
+          1009.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "first read",
+        "laptop"
+      ],
+      "sheet": [
+        "A laptop, on NVMe.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A laptop, on NVMe.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to read apps",
+      "digits": 0,
+      "percent": "{word} to read apps",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "On a first read.",
+      "when_short": "first read",
+      "whole": "{word} to read the programs",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / Laptop, NVMe / Programs, written": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A laptop, on NVMe."
+      ],
+      "short": [
+        "laptop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          483.5,
+          539.9,
+          563.8
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          365.3,
+          348.6,
+          349.3
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "laptop"
+      ],
+      "sheet": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to write apps",
+      "digits": 0,
+      "percent": "{word} to write apps",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write the programs",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / Laptop, NVMe / Space of the programs": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A laptop, on NVMe."
+      ],
+      "short": []
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          399.5,
+          399.5,
+          399.5
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          209.3,
+          209.3,
+          209.3
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [],
+      "sheet": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A laptop, on NVMe.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} for apps",
+      "digits": 0,
+      "percent": "{word} space for apps",
+      "unit": "MiB",
+      "verb": "there is",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} space for the programs",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / Laptop, NVMe / VM image after random writes": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A laptop, on NVMe.",
+        "After random writes."
+      ],
+      "short": [
+        "random writes"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          86778,
+          86778,
+          86778
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          2,
+          2,
+          2
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "random writes"
+      ],
+      "sheet": [
+        "A laptop, on NVMe.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A laptop, on NVMe.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "pieces",
+    "verdict": true,
+    "words": {
+      "difference": "{word} pieces of a VM",
+      "digits": 0,
+      "percent": "{word} pieces of a VM",
+      "unit": "pieces",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": "After random writes.",
+      "when_short": "random writes",
+      "whole": "{word} pieces in the image of a virtual machine",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "disks / Laptop, NVMe / VM image, read after that": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "A laptop, on NVMe.",
+        "After random writes."
+      ],
+      "short": [
+        "random writes",
+        "laptop"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          550.4,
+          551.6,
+          546.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          1503.0,
+          1537.0,
+          1537.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "random writes",
+        "laptop"
+      ],
+      "sheet": [
+        "A laptop, on NVMe.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A laptop, on NVMe.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} from a VM",
+      "digits": 0,
+      "percent": "{word} to read a VM",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "After random writes.",
+      "when_short": "random writes",
+      "whole": "{word} to read the image of a virtual machine",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / Laptop, NVMe / Written by reading the game again": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "A laptop, on NVMe.",
+        "On a second read."
+      ],
+      "short": [
+        "game read again"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          6.727,
+          6.758,
+          7.008
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "game read again"
+      ],
+      "sheet": [
+        "A laptop, on NVMe.",
+        "On a second read.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "A laptop, on NVMe.",
+        "On a second read.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} written",
+      "digits": 1,
+      "percent": "{word} written",
+      "unit": "MiB",
+      "verb": "there is",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": "On a second read.",
+      "when_short": "game read again",
+      "whole": "{word} written to the disk by reading a game",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / SATA SSD / 4 KiB random reads": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "An SSD, on SATA."
+      ],
+      "short": [
+        "SATA"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          6201.0,
+          6242.0,
+          6153.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          6088.0,
+          6065.0,
+          6174.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "SATA"
+      ],
+      "sheet": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "a second",
+    "verdict": false,
+    "words": {
+      "difference": "{word} random reads",
+      "digits": 0,
+      "percent": "{word} random reads",
+      "unit": "a second",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} random reads of 4 KiB a second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "disks / SATA SSD / 4 KiB random writes": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "An SSD, on SATA."
+      ],
+      "short": [
+        "SATA"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          2086.0,
+          2211.0,
+          2138.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          2448.0,
+          2481.0,
+          2488.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "SATA"
+      ],
+      "sheet": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "a second",
+    "verdict": true,
+    "words": {
+      "difference": "{word} random writes",
+      "digits": 0,
+      "percent": "{word} random writes",
+      "unit": "a second",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} random writes of 4 KiB a second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "disks / SATA SSD / 4 KiB read, median wait": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "An SSD, on SATA."
+      ],
+      "short": [
+        "SATA"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          214.0,
+          212.0,
+          214.0
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          199.7,
+          197.6,
+          199.7
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "SATA"
+      ],
+      "sheet": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "µs",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} for a read",
+      "digits": 0,
+      "percent": "{word} wait for a read",
+      "unit": "µs",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} wait for a read of 4 KiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / SATA SSD / CPU to read 1 GiB": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "An SSD, on SATA."
+      ],
+      "short": [
+        "SATA"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          2.45,
+          2.5,
+          2.45
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          1.66,
+          1.58,
+          1.61
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "SATA"
+      ],
+      "sheet": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} CPU {unit} for a read",
+      "digits": 1,
+      "percent": "{word} CPU for a read",
+      "unit": "s",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} processor time to read 1 GiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / SATA SSD / CPU to write 1 GiB": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "An SSD, on SATA."
+      ],
+      "short": [
+        "SATA"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          3.94,
+          3.5,
+          3.51
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          3.29,
+          2.6,
+          2.64
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "SATA"
+      ],
+      "sheet": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} CPU {unit} for a write",
+      "digits": 1,
+      "percent": "{word} CPU for a write",
+      "unit": "s",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} processor time to write 1 GiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / SATA SSD / Game, first read": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "An SSD, on SATA.",
+        "On a first read."
+      ],
+      "short": [
+        "first read",
+        "SATA"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          327.4,
+          322.1,
+          322.9
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          385.7,
+          398.9,
+          392.8
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "first read",
+        "SATA"
+      ],
+      "sheet": [
+        "An SSD, on SATA.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "An SSD, on SATA.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} from a game",
+      "digits": 0,
+      "percent": "{word} to read a game",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "On a first read.",
+      "when_short": "first read",
+      "whole": "{word} to read a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / SATA SSD / Game, written": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "An SSD, on SATA."
+      ],
+      "short": [
+        "SATA"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          185.2,
+          184.9,
+          182.1
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          178.9,
+          181.0,
+          180.6
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "SATA"
+      ],
+      "sheet": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} to write a game",
+      "digits": 0,
+      "percent": "{word} to write a game",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / SATA SSD / Large file, read": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "An SSD, on SATA."
+      ],
+      "short": [
+        "SATA"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          579.2,
+          580.2,
+          579.8
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          571.7,
+          578.5,
+          579.8
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "SATA"
+      ],
+      "sheet": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} to read a file",
+      "digits": 0,
+      "percent": "{word} to read a file",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to read a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / SATA SSD / Large file, written": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "An SSD, on SATA."
+      ],
+      "short": [
+        "SATA"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          395.5,
+          400.5,
+          401.6
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          362.2,
+          396.7,
+          398.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "SATA"
+      ],
+      "sheet": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} to write a file",
+      "digits": 0,
+      "percent": "{word} to write a file",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / SATA SSD / Programs, first read": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "An SSD, on SATA.",
+        "On a first read."
+      ],
+      "short": [
+        "first read",
+        "SATA"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          613.7,
+          611.7,
+          614.4
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          999.3,
+          1010.0,
+          996.8
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "first read",
+        "SATA"
+      ],
+      "sheet": [
+        "An SSD, on SATA.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "An SSD, on SATA.",
+        "On a first read.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to read apps",
+      "digits": 0,
+      "percent": "{word} to read apps",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "On a first read.",
+      "when_short": "first read",
+      "whole": "{word} to read the programs",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / SATA SSD / Programs, written": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "An SSD, on SATA."
+      ],
+      "short": [
+        "SATA"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          209.8,
+          204.2,
+          208.6
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          285.6,
+          292.8,
+          290.7
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "SATA"
+      ],
+      "sheet": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to write apps",
+      "digits": 0,
+      "percent": "{word} to write apps",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write the programs",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / SATA SSD / Space of the programs": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "An SSD, on SATA."
+      ],
+      "short": []
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          399.5,
+          399.5,
+          399.5
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          209.3,
+          209.3,
+          209.3
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [],
+      "sheet": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "An SSD, on SATA.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} for apps",
+      "digits": 0,
+      "percent": "{word} space for apps",
+      "unit": "MiB",
+      "verb": "there is",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} space for the programs",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "disks / SATA SSD / VM image after random writes": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "An SSD, on SATA.",
+        "After random writes."
+      ],
+      "short": [
+        "random writes"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          86778,
+          86778,
+          86778
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          2,
+          2,
+          2
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "random writes"
+      ],
+      "sheet": [
+        "An SSD, on SATA.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "An SSD, on SATA.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "pieces",
+    "verdict": true,
+    "words": {
+      "difference": "{word} pieces of a VM",
+      "digits": 0,
+      "percent": "{word} pieces of a VM",
+      "unit": "pieces",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": "After random writes.",
+      "when_short": "random writes",
+      "whole": "{word} pieces in the image of a virtual machine",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "disks / SATA SSD / VM image, read after that": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "An SSD, on SATA.",
+        "After random writes."
+      ],
+      "short": [
+        "random writes",
+        "SATA"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          323.9,
+          323.9,
+          322.9
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          576.1,
+          577.2,
+          576.6
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "random writes",
+        "SATA"
+      ],
+      "sheet": [
+        "An SSD, on SATA.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "An SSD, on SATA.",
+        "After random writes.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} from a VM",
+      "digits": 0,
+      "percent": "{word} to read a VM",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "After random writes.",
+      "when_short": "random writes",
+      "whole": "{word} to read the image of a virtual machine",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "disks / SATA SSD / Written by reading the game again": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "An SSD, on SATA.",
+        "On a second read."
+      ],
+      "short": [
+        "game read again"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "disko default"
+        ],
+        "runs": [
+          6.883,
+          6.82,
+          6.914
+        ],
+        "short": "disko"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "game read again"
+      ],
+      "sheet": [
+        "An SSD, on SATA.",
+        "On a second read.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "An SSD, on SATA.",
+        "On a second read.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "MiB",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} written",
+      "digits": 1,
+      "percent": "{word} written",
+      "unit": "MiB",
+      "verb": "there is",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": "On a second read.",
+      "when_short": "game read again",
+      "whole": "{word} written to the disk by reading a game",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "dry": {
+    "better": "less",
+    "digits": 1,
+    "each": "pair",
+    "groups": [
+      {
+        "names": [
+          "Timer"
+        ],
+        "runs": [
+          1,
+          6,
+          0,
+          0,
+          1,
+          4,
+          4,
+          8,
+          0,
+          20,
+          0,
+          19
+        ],
+        "short": "timer"
+      },
+      {
+        "names": [
+          "Controller that",
+          "reads the soil"
+        ],
+        "runs": [
+          6,
+          9,
+          7,
+          5,
+          9,
+          11,
+          16,
+          10,
+          10,
+          13,
+          8,
+          11
+        ],
+        "short": "controller"
+      }
+    ],
+    "invented": true,
+    "pairs": {
+      "differences": [
+        5,
+        3,
+        7,
+        5,
+        8,
+        7,
+        12,
+        2,
+        10,
+        -7,
+        8,
+        -8
+      ],
+      "percent": false
+    },
+    "rule": {
+      "interval": [
+        0.8333333333333334,
+        7.416666666666667
+      ],
+      "name": "the 95% interval of the difference leaves out zero"
+    },
+    "says": {
+      "cover": [
+        "mean",
+        "12 pairs",
+        "1 garden",
+        "60"
+      ],
+      "sheet": [
+        "mean",
+        "12",
+        "from the lowest",
+        "One garden, one summer, sandy soil."
+      ],
+      "slide": [
+        "mean",
+        "12 pairs",
+        "from the lowest",
+        "One garden, one summer, sandy soil."
+      ]
+    },
+    "statistic": "mean",
+    "unit": "days",
+    "verdict": true
+  },
+  "network / Cable / Clock one hour ahead, right after, median": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "By cable.",
+        "With a clock one hour ahead."
+      ],
+      "short": [
+        "1 hour ahead"
+      ]
+    },
+    "digits": 1,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "NixOS default"
+        ],
+        "runs": [
+          0.2866,
+          0.284,
+          0.2868
+        ],
+        "short": "NixOS"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          5.104,
+          5.116,
+          5.113
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "1 hour ahead"
+      ],
+      "sheet": [
+        "By cable.",
+        "With a clock one hour ahead.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "By cable.",
+        "With a clock one hour ahead.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to set a clock",
+      "digits": 1,
+      "percent": "{word} time to set a clock",
+      "unit": "s",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": "With a clock one hour ahead.",
+      "when_short": "1 hour ahead",
+      "whole": "{word} time to set the clock right",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "network / Cable / Name looked up after 20 s of silence, median": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "By cable.",
+        "After 20 s idle."
+      ],
+      "short": [
+        "after 20 s idle"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "NixOS default"
+        ],
+        "runs": [
+          33.36,
+          32.75,
+          34.1,
+          32.36,
+          34.25
+        ],
+        "short": "NixOS"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          79.89,
+          82.06,
+          79.26,
+          80.34,
+          81.68
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "after 20 s idle"
+      ],
+      "sheet": [
+        "By cable.",
+        "After 20 s idle.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "By cable.",
+        "After 20 s idle.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "ms",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to find a name",
+      "digits": 0,
+      "percent": "{word} wait for a name",
+      "unit": "ms",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": "After 20 s idle.",
+      "when_short": "after 20 s idle",
+      "whole": "{word} time to find a name",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "network / Cable / Name looked up right after another, median": {
+    "better": "less",
+    "condition": {
+      "said": [
+        "By cable.",
+        "Right after another name."
+      ],
+      "short": [
+        "after another name"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "NixOS default"
+        ],
+        "runs": [
+          31.71,
+          22.54,
+          22.29,
+          22.14,
+          22.39,
+          22.28,
+          22.25,
+          22.38,
+          22.13,
+          22.31
+        ],
+        "short": "NixOS"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          32.61,
+          22.81,
+          22.47,
+          22.56,
+          22.45,
+          22.66,
+          22.66,
+          22.54,
+          22.73,
+          22.78
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "after another name"
+      ],
+      "sheet": [
+        "By cable.",
+        "Right after another name.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "By cable.",
+        "Right after another name.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "ms",
+    "verdict": false,
+    "words": {
+      "difference": "{word} {unit} to find a name",
+      "digits": 0,
+      "percent": "{word} wait for a name",
+      "unit": "ms",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": "Right after another name.",
+      "when_short": "after another name",
+      "whole": "{word} time to find a name",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "network / Cable / Upload to a far server, median": {
+    "better": "more",
+    "condition": {
+      "said": [
+        "By cable.",
+        "To a far server."
+      ],
+      "short": [
+        "far server"
+      ]
+    },
+    "digits": 0,
+    "each": "run",
+    "groups": [
+      {
+        "names": [
+          "NixOS default"
+        ],
+        "runs": [
+          134.4,
+          133.4,
+          125.3
+        ],
+        "short": "NixOS"
+      },
+      {
+        "names": [
+          "monados"
+        ],
+        "runs": [
+          346.3,
+          368.7,
+          372.0
+        ],
+        "short": "monados"
+      }
+    ],
+    "invented": false,
+    "pairs": null,
+    "rule": {
+      "apart": true,
+      "name": "no run mixes, and 10% or more apart",
+      "percent": 10
+    },
+    "says": {
+      "cover": [
+        "far server"
+      ],
+      "sheet": [
+        "By cable.",
+        "To a far server.",
+        "median",
+        "from the lowest"
+      ],
+      "slide": [
+        "By cable.",
+        "To a far server.",
+        "median",
+        "from the lowest"
+      ]
+    },
+    "statistic": "median",
+    "unit": "Mbit/s",
+    "verdict": true,
+    "words": {
+      "difference": "{word} {unit} to upload",
+      "digits": 0,
+      "percent": "{word} to upload",
+      "unit": "Mbit/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "To a far server.",
+      "when_short": "far server",
+      "whole": "{word} to upload a file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "share": {
+    "better": "less",
+    "digits": 1,
+    "each": "bed",
+    "groups": [
+      {
+        "names": [
+          "Timer"
+        ],
+        "runs": [
+          1,
+          6,
+          0,
+          0,
+          1,
+          4,
+          4,
+          8,
+          0,
+          20,
+          0,
+          19
+        ],
+        "short": "timer"
+      },
+      {
+        "names": [
+          "Controller that",
+          "reads the soil"
+        ],
+        "runs": [
+          6,
+          9,
+          7,
+          5,
+          9,
+          11,
+          16,
+          10,
+          10,
+          13,
+          8,
+          11
+        ],
+        "short": "controller"
+      }
+    ],
+    "invented": true,
+    "pairs": null,
+    "rule": {
+      "interval": [
+        0.8333333333333334,
+        7.416666666666667
+      ],
+      "name": "the 95% interval of the difference leaves out zero"
+    },
+    "says": {
+      "slide": [
+        "mean",
+        "of the 12",
+        "from the lowest",
+        "One garden, one summer, sandy soil."
+      ]
+    },
+    "statistic": "mean",
+    "unit": "days",
+    "verdict": true,
+    "whole": 60
+  },
+  "total": {
+    "better": "less",
+    "digits": 0,
+    "each": "sum",
+    "groups": [
+      {
+        "names": [
+          "Timer"
+        ],
+        "runs": [
+          5736
+        ],
+        "short": "timer"
+      },
+      {
+        "names": [
+          "Controller that",
+          "reads the soil"
+        ],
+        "runs": [
+          3644
+        ],
+        "short": "controller"
+      }
+    ],
+    "invented": true,
+    "pairs": null,
+    "rule": {
+      "interval": [
+        -39.63872173563402,
+        -32.59377562597882
+      ],
+      "name": "the 95% interval of the difference leaves out zero"
+    },
+    "says": {
+      "slide": [
+        "sum",
+        "12 beds",
+        "60 days",
+        "One garden, one summer, sandy soil."
+      ]
+    },
+    "statistic": "sum",
+    "unit": "litres",
+    "verdict": true
+  },
+  "trend": {
+    "beds": [
+      [
+        32,
+        32,
+        37.4,
+        36.5,
+        37,
+        36.5,
+        37.2,
+        36.8,
+        37.7,
+        37,
+        35.9,
+        35.3,
+        34.9,
+        35.1,
+        34.8,
+        34.7,
+        34.4,
+        37,
+        37.7,
+        36.8,
+        35.9,
+        35.3,
+        34,
+        36.5,
+        36,
+        35.5,
+        36.2,
+        35.8,
+        35,
+        33.9,
+        33.7,
+        33.6,
+        32.5,
+        31.2,
+        30.7,
+        30.7,
+        28.1,
+        25.3,
+        21.8,
+        23.1,
+        20.5,
+        18,
+        16.1,
+        13.9,
+        14.6,
+        14.9,
+        15.2,
+        15.9,
+        16.8,
+        17,
+        16.7,
+        16.7,
+        17.1,
+        17.2,
+        17.7,
+        17.7,
+        18.5,
+        19.4,
+        20.3,
+        20
+      ],
+      [
+        31.8,
+        31.7,
+        37,
+        35.9,
+        36.8,
+        36.3,
+        36.8,
+        36.3,
+        37.5,
+        36.8,
+        35.4,
+        34.7,
+        34.2,
+        34.2,
+        33.8,
+        33.6,
+        33.2,
+        36.8,
+        37.4,
+        36.5,
+        35.5,
+        34.7,
+        33.2,
+        36.3,
+        35.6,
+        34.9,
+        35.9,
+        35.4,
+        34.4,
+        33.1,
+        32.7,
+        32.5,
+        31.3,
+        29.8,
+        29.2,
+        29.1,
+        26.3,
+        23.3,
+        19.7,
+        20.8,
+        18,
+        15.5,
+        13.5,
+        11.2,
+        12,
+        12.3,
+        12.6,
+        13.2,
+        14.2,
+        14.4,
+        14.1,
+        14,
+        14.5,
+        14.6,
+        15,
+        15,
+        15.9,
+        16.7,
+        17.6,
+        17.4
+      ],
+      [
+        32.2,
+        32.3,
+        37.8,
+        36.7,
+        37.1,
+        36.7,
+        37.5,
+        37.2,
+        37.8,
+        37.1,
+        36.2,
+        35.8,
+        35.7,
+        36,
+        35.8,
+        35.9,
+        35.8,
+        37.1,
+        38,
+        36.9,
+        36.3,
+        35.8,
+        34.7,
+        36.7,
+        36.3,
+        36,
+        36.4,
+        36.2,
+        35.6,
+        34.7,
+        34.6,
+        34.7,
+        33.8,
+        32.7,
+        32.3,
+        32.4,
+        30,
+        27.4,
+        24,
+        25.4,
+        22.9,
+        20.5,
+        18.6,
+        16.5,
+        17.3,
+        17.7,
+        18,
+        18.7,
+        19.8,
+        20,
+        19.8,
+        19.8,
+        20.2,
+        20.4,
+        20.9,
+        21,
+        21.9,
+        22.8,
+        23.7,
+        23.5
+      ],
+      [
+        32,
+        32.1,
+        37.5,
+        36.7,
+        37.1,
+        36.6,
+        37.3,
+        37,
+        37.7,
+        37.1,
+        36.1,
+        35.6,
+        35.3,
+        35.4,
+        35.2,
+        35.2,
+        35,
+        37.1,
+        37.9,
+        36.9,
+        36.1,
+        35.5,
+        34.3,
+        36.6,
+        36.2,
+        35.8,
+        36.3,
+        36,
+        35.3,
+        34.2,
+        34.1,
+        34,
+        33.1,
+        31.8,
+        31.4,
+        31.4,
+        28.9,
+        26.2,
+        22.8,
+        24.2,
+        21.6,
+        19.2,
+        17.3,
+        15.1,
+        15.8,
+        16.1,
+        16.4,
+        17.1,
+        18.1,
+        18.2,
+        18,
+        17.9,
+        18.3,
+        18.5,
+        18.9,
+        18.9,
+        19.8,
+        20.6,
+        21.5,
+        21.3
+      ],
+      [
+        32,
+        32,
+        37.4,
+        36.5,
+        36.9,
+        36.4,
+        37.1,
+        36.7,
+        37.6,
+        36.9,
+        35.8,
+        35.2,
+        34.8,
+        35,
+        34.7,
+        34.7,
+        34.4,
+        36.9,
+        37.7,
+        36.7,
+        35.8,
+        35.2,
+        33.9,
+        36.4,
+        35.9,
+        35.4,
+        36.1,
+        35.7,
+        35,
+        33.8,
+        33.6,
+        33.5,
+        32.5,
+        31.1,
+        30.6,
+        30.6,
+        27.9,
+        25.1,
+        21.6,
+        22.8,
+        20.1,
+        17.6,
+        15.7,
+        13.5,
+        14.2,
+        14.6,
+        14.9,
+        15.6,
+        16.7,
+        16.9,
+        16.6,
+        16.6,
+        17,
+        17.2,
+        17.6,
+        17.7,
+        18.6,
+        19.4,
+        20.4,
+        20.1
+      ],
+      [
+        31.9,
+        31.9,
+        37.3,
+        36.3,
+        36.7,
+        36.3,
+        36.9,
+        36.5,
+        37.5,
+        36.8,
+        35.5,
+        34.9,
+        34.5,
+        34.6,
+        34.3,
+        34.2,
+        34,
+        36.8,
+        37.6,
+        36.5,
+        35.6,
+        34.9,
+        33.5,
+        36.3,
+        35.7,
+        35.1,
+        35.9,
+        35.5,
+        34.7,
+        33.4,
+        33.2,
+        33,
+        32,
+        30.5,
+        30,
+        30,
+        27.2,
+        24.3,
+        20.6,
+        21.7,
+        19,
+        16.4,
+        14.5,
+        12.2,
+        13,
+        13.4,
+        13.8,
+        14.5,
+        15.6,
+        15.8,
+        15.6,
+        15.5,
+        16,
+        16.2,
+        16.7,
+        16.7,
+        17.6,
+        18.5,
+        19.5,
+        19.3
+      ],
+      [
+        31.9,
+        31.8,
+        37.2,
+        36.2,
+        36.8,
+        36.3,
+        36.9,
+        36.5,
+        37.5,
+        36.8,
+        35.5,
+        34.9,
+        34.4,
+        34.5,
+        34.2,
+        34.1,
+        33.8,
+        36.8,
+        37.5,
+        36.6,
+        35.6,
+        34.9,
+        33.4,
+        36.3,
+        35.7,
+        35.1,
+        36,
+        35.5,
+        34.6,
+        33.3,
+        33.1,
+        32.9,
+        31.8,
+        30.3,
+        29.8,
+        29.8,
+        27,
+        24.1,
+        20.4,
+        21.6,
+        18.8,
+        16.3,
+        14.3,
+        12.1,
+        12.9,
+        13.2,
+        13.5,
+        14.3,
+        15.3,
+        15.5,
+        15.2,
+        15.2,
+        15.6,
+        15.8,
+        16.2,
+        16.2,
+        17.1,
+        18,
+        18.9,
+        18.7
+      ],
+      [
+        31.8,
+        31.7,
+        37,
+        35.8,
+        36.7,
+        36.2,
+        36.8,
+        36.2,
+        37.4,
+        36.7,
+        35.3,
+        34.6,
+        34.1,
+        34.1,
+        33.7,
+        33.5,
+        33.2,
+        36.7,
+        37.4,
+        36.5,
+        35.4,
+        34.6,
+        33,
+        36.2,
+        35.5,
+        34.8,
+        35.9,
+        35.3,
+        34.3,
+        33,
+        32.6,
+        32.4,
+        31.2,
+        29.7,
+        29.1,
+        29,
+        26.1,
+        23.1,
+        19.4,
+        20.5,
+        17.7,
+        15.1,
+        13.1,
+        10.9,
+        11.6,
+        12,
+        12.3,
+        13,
+        14,
+        14.2,
+        13.9,
+        13.9,
+        14.3,
+        14.4,
+        14.9,
+        14.9,
+        15.8,
+        16.7,
+        17.6,
+        17.3
+      ],
+      [
+        32.2,
+        32.4,
+        37.8,
+        36.8,
+        37.2,
+        36.7,
+        37.6,
+        37.2,
+        37.8,
+        37.2,
+        36.3,
+        36,
+        35.8,
+        36.2,
+        36.1,
+        36.2,
+        36.1,
+        37.2,
+        38.1,
+        37,
+        36.4,
+        36,
+        34.9,
+        36.7,
+        36.4,
+        36.2,
+        36.5,
+        36.3,
+        35.8,
+        34.9,
+        34.8,
+        34.9,
+        34.1,
+        33,
+        32.7,
+        32.8,
+        30.4,
+        27.8,
+        24.6,
+        26,
+        23.5,
+        21.1,
+        19.3,
+        17.2,
+        18,
+        18.3,
+        18.7,
+        19.4,
+        20.4,
+        20.7,
+        20.4,
+        20.4,
+        20.9,
+        21.1,
+        21.6,
+        21.6,
+        22.5,
+        23.4,
+        24.4,
+        24.1
+      ],
+      [
+        31.4,
+        30.9,
+        35.8,
+        34.2,
+        36.3,
+        35.8,
+        36,
+        35,
+        37.2,
+        36.1,
+        34.2,
+        33,
+        32.1,
+        31.8,
+        31.1,
+        30.6,
+        29.9,
+        35.4,
+        35.7,
+        34.4,
+        33,
+        31.8,
+        29.9,
+        34.7,
+        33.6,
+        32.6,
+        34.2,
+        33.3,
+        31.9,
+        30.1,
+        29.5,
+        29,
+        27.5,
+        25.6,
+        24.8,
+        24.5,
+        21.4,
+        18.1,
+        14.2,
+        15.1,
+        12.2,
+        9.6,
+        7.6,
+        5.3,
+        6,
+        6.3,
+        6.6,
+        7.2,
+        8.2,
+        8.3,
+        8,
+        7.9,
+        8.3,
+        8.4,
+        8.8,
+        8.8,
+        9.6,
+        10.4,
+        11.2,
+        10.9
+      ],
+      [
+        32.1,
+        32.1,
+        37.6,
+        36.7,
+        37.1,
+        36.6,
+        37.4,
+        37.1,
+        37.7,
+        37.1,
+        36.1,
+        35.6,
+        35.3,
+        35.6,
+        35.4,
+        35.4,
+        35.2,
+        37.1,
+        37.9,
+        36.9,
+        36.1,
+        35.6,
+        34.4,
+        36.6,
+        36.2,
+        35.8,
+        36.3,
+        36.1,
+        35.4,
+        34.3,
+        34.2,
+        34.2,
+        33.3,
+        32,
+        31.6,
+        31.6,
+        29.1,
+        26.5,
+        23.1,
+        24.4,
+        21.9,
+        19.5,
+        17.6,
+        15.4,
+        16.1,
+        16.5,
+        16.8,
+        17.5,
+        18.5,
+        18.6,
+        18.4,
+        18.3,
+        18.8,
+        18.9,
+        19.4,
+        19.4,
+        20.3,
+        21.1,
+        22,
+        21.8
+      ],
+      [
+        31.6,
+        31.2,
+        36.3,
+        34.9,
+        36.6,
+        36.1,
+        36.4,
+        35.6,
+        37.4,
+        36.5,
+        34.8,
+        33.8,
+        33.1,
+        33,
+        32.3,
+        32,
+        31.4,
+        36.6,
+        37.1,
+        35.9,
+        34.6,
+        33.6,
+        31.8,
+        36.1,
+        35.1,
+        34.2,
+        35.7,
+        34.9,
+        33.7,
+        32.1,
+        31.6,
+        31.2,
+        29.8,
+        28,
+        27.3,
+        27,
+        24,
+        20.9,
+        17.1,
+        18.1,
+        15.2,
+        12.6,
+        10.6,
+        8.3,
+        9,
+        9.2,
+        9.5,
+        10.1,
+        11,
+        11.1,
+        10.8,
+        10.7,
+        11,
+        11.1,
+        11.5,
+        11.5,
+        12.3,
+        13.1,
+        13.9,
+        13.6
+      ]
+    ],
+    "better": "more",
+    "changes": [
+      -17.1,
+      -19.2,
+      -13.900000000000002,
+      -16.1,
+      -17.1,
+      -17.799999999999997,
+      -18.200000000000003,
+      -19.099999999999998,
+      -13.399999999999999,
+      -23.800000000000004,
+      -15.600000000000001,
+      -21.799999999999997
+    ],
+    "digits": 0,
+    "each": "bed",
+    "ends": 5,
+    "invented": true,
+    "names": [
+      "first 5 days",
+      "last 5 days"
+    ],
+    "pairs": null,
+    "rule": {
+      "interval": [
+        -19.458333333333332,
+        -16.2
+      ],
+      "name": "the 95% interval of the difference leaves out zero"
+    },
+    "says": {
+      "slide": [
+        "mean",
+        "median",
+        "12",
+        "5 days",
+        "timer",
+        "One garden, one summer, sandy soil."
+      ]
+    },
+    "statistic": "median",
+    "unit": "% of water",
+    "verdict": true
+  },
+  "water": {
+    "better": "less",
+    "digits": 0,
+    "each": "pair",
+    "groups": [
+      {
+        "names": [
+          "Timer"
+        ],
+        "runs": [
+          470,
+          476,
+          487,
+          465,
+          486,
+          502,
+          488,
+          487,
+          482,
+          465,
+          471,
+          457
+        ],
+        "short": "timer"
+      },
+      {
+        "names": [
+          "Controller that",
+          "reads the soil"
+        ],
+        "runs": [
+          298,
+          290,
+          289,
+          311,
+          309,
+          332,
+          301,
+          282,
+          270,
+          367,
+          269,
+          326
+        ],
+        "short": "controller"
+      }
+    ],
+    "invented": true,
+    "pairs": {
+      "differences": [
+        -36.59574468085106,
+        -39.075630252100844,
+        -40.6570841889117,
+        -33.11827956989247,
+        -36.41975308641975,
+        -33.864541832669325,
+        -38.31967213114754,
+        -42.09445585215606,
+        -43.983402489626556,
+        -21.0752688172043,
+        -42.88747346072187,
+        -28.665207877461707
+      ],
+      "percent": true
+    },
+    "rule": {
+      "interval": [
+        -39.63872173563402,
+        -32.59377562597882
+      ],
+      "name": "the 95% interval of the difference leaves out zero"
+    },
+    "says": {
+      "cover": [
+        "mean",
+        "12 pairs",
+        "1 garden",
+        "60"
+      ],
+      "sheet": [
+        "mean",
+        "12",
+        "from the lowest",
+        "One garden, one summer, sandy soil."
+      ],
+      "slide": [
+        "mean",
+        "12 pairs",
+        "from the lowest",
+        "One garden, one summer, sandy soil."
+      ]
+    },
+    "statistic": "mean",
+    "unit": "litres",
+    "verdict": true
+  },
+  "weeds": {
+    "better": "less",
+    "digits": 1,
+    "each": "pair",
+    "groups": [
+      {
+        "names": [
+          "Timer"
+        ],
+        "runs": [
+          1.34,
+          1.53,
+          2.57,
+          2.04,
+          2.36,
+          2.39,
+          1.86,
+          2.47,
+          2.77,
+          2.91,
+          2.45,
+          2.14
+        ],
+        "short": "timer"
+      },
+      {
+        "names": [
+          "Controller that",
+          "reads the soil"
+        ],
+        "runs": [
+          1.42,
+          1.67,
+          2.63,
+          1.94,
+          2.32,
+          2.02,
+          1.97,
+          2.17,
+          2.63,
+          2.23,
+          2.53,
+          1.97
+        ],
+        "short": "controller"
+      }
+    ],
+    "invented": true,
+    "pairs": {
+      "differences": [
+        5.970149253731332,
+        9.150326797385613,
+        2.334630350194555,
+        -4.901960784313729,
+        -1.6949152542372898,
+        -15.48117154811716,
+        5.913978494623649,
+        -12.145748987854262,
+        -5.054151624548741,
+        -23.36769759450172,
+        3.265306122448964,
+        -7.943925233644866
+      ],
+      "percent": true
+    },
+    "rule": {
+      "interval": [
+        -9.150314898340177,
+        1.4155500817636848
+      ],
+      "name": "the 95% interval of the difference leaves out zero"
+    },
+    "says": {
+      "cover": [
+        "mean",
+        "12 pairs",
+        "1 garden",
+        "60"
+      ],
+      "sheet": [
+        "mean",
+        "12",
+        "from the lowest",
+        "One garden, one summer, sandy soil."
+      ],
+      "slide": [
+        "mean",
+        "12 pairs",
+        "from the lowest",
+        "One garden, one summer, sandy soil."
+      ]
+    },
+    "statistic": "mean",
+    "unit": "kg",
+    "verdict": false
+  }
+}

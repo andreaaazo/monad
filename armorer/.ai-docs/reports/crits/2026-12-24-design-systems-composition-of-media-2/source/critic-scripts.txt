@@ -1,0 +1,164 @@
+=== words.py
+import json,subprocess,shutil,copy
+orig=open('pieces.json').read()
+def run(label,name,fn):
+    P=json.loads(orig);fn(P[name]);open('pieces.json','w').write(json.dumps(P))
+    b=subprocess.run(['python3','build.py',name],capture_output=True,text=True)
+    f=subprocess.run(['python3','figures.py'],capture_output=True,text=True)
+    c=subprocess.run(['node','check.mjs',name],capture_output=True,text=True)
+    fl=[l for l in f.stdout.splitlines() if l.startswith('FAIL')]
+    cl=[l for l in c.stdout.splitlines() if l.startswith('FAIL')]
+    print(('CAUGHT' if b.returncode or fl or cl else 'MISSED'),label,'|',b.stdout.strip()[:150],fl[:1],cl[:1])
+    open('pieces.json','w').write(orig);subprocess.run(['python3','build.py',name])
+def rep(a,b):
+    def f(p):
+        s=json.dumps(p,ensure_ascii=False);assert a in s,a;n=json.loads(s.replace(a,b));p.clear();p.update(n)
+    return f
+def cause(p): p['text'][0]['lines']=["The controller waits until the soil","is dry, and sandy beds dry in a day."]
+run('the false cause of crit 1, word for word','slide-decision',cause)
+run('mean -> median','slide-dry',rep('mean of its','median of its'))
+run('statistic removed on cover','cover-worse',rep('Mean, [','Of [') )
+run('median->mean real','real-slide-read',rep('median of its','mean of its'))
+run('runs of read "mix"','real-slide-read',rep("No run of one passes the other's.","The runs of one cross the other's."))
+run('coin -> gardener','slide-method',rep('A coin chose','The gardener chose'))
+run('rain or not -> only without rain','slide-long',rep('rain or not.','but not in the rain.'))
+run('limit removed','slide-water',lambda p:p['label'].pop(1))
+run('interval of water on dry','slide-dry',rep('[dry.interval]','[water.interval]'))
+run('wrong percent as claim (dry on water)','slide-water',rep('"claim": "[water.percent]','"claim": "[dry.percent]'))
+run('title wrong','slide-water',lambda p:p.update(title='[dry.percent] [dry.less] water with the timer than with the controller'))
+run('cover: values swapped by "at"','cover-worse',lambda p:p.update(proof=["[dry.less] days too dry, of [garden.days]:","controller [dry.first] , timer [dry.second]"]))
+run('decision reversed: outweigh','slide-decision',rep('The timer stays','The controller stays'))
+run('hot day cause numbers swapped','slide-decision',lambda p:p['text'][0].update(lines=["In the heat a bed [garden.lost] water a day","than a pour gives, and the controller","met it at [garden.eve.timer] of water, not [garden.eve.soil]."]))
+run('percent vs points','slide-share',rep('"claim": "[garden.share.soil]','"claim": "[garden.share.timer]'))
+run('under->over','slide-dry',rep('Too dry: under','Too dry: over'))
+=== data.py
+import json,subprocess,re
+R=open('results.json').read();P=open('pieces.json').read();T=open('shape.py').read()
+def go(label,names):
+    b=subprocess.run(['python3','build.py',*names],capture_output=True,text=True)
+    f=subprocess.run(['python3','figures.py'],capture_output=True,text=True)
+    c=subprocess.run(['node','check.mjs',*names],capture_output=True,text=True)
+    out=[l for x in(f,c) for l in (x.stdout+x.stderr[-200:]).splitlines() if 'FAIL' in l or 'Error' in l]
+    print('CAUGHT' if b.returncode or out else 'MISSED',label,'|',(b.stdout+b.stderr[-300:]).strip()[:400],out[:3])
+def reset(names):
+    open('results.json','w').write(R);open('pieces.json','w').write(P);subprocess.run(['python3','build.py',*names])
+r=json.loads(R);p=json.loads(P)
+r['weeds']['rule']['interval']=[-0.2533,-0.009];r['weeds']['verdict']=True
+p['slide-unclear'].update(claim='[weeds.percent] [weeds.fewer]',proof=["weeds with the controller:","[weeds.second] kg a bed, not [weeds.first]. [weeds.better] in","[weeds.pairs]. [sure]: from","[garden.weeds.interval]."],title='[weeds.percent] [weeds.fewer] weeds')
+open('results.json','w').write(json.dumps(r));open('pieces.json','w').write(json.dumps(p))
+go('weeds: interval end typed by hand, said to hold',['slide-unclear']);subprocess.run(['node','shoot.mjs','slide-unclear@0.5']);reset(['slide-unclear'])
+r=json.loads(R);g=r['water']['groups'][0]['runs'];g[0]-=150;g[1]+=150
+open('results.json','w').write(json.dumps(r));go('two runs of water moved by 150 litres, same mean',['slide-water']);reset(['slide-water'])
+r=json.loads(R);r['water']['better']='more'
+open('results.json','w').write(json.dumps(r));go('water: better=more',['slide-water']);reset(['slide-water'])
+r=json.loads(R);r['read']['groups'][0]['names'],r['read']['groups'][1]['names']=r['read']['groups'][1]['names'],r['read']['groups'][0]['names']
+open('results.json','w').write(json.dumps(r));go('read: names of groups swapped',['real-slide-read']);reset(['real-slide-read'])
+for m,n in (([9,20],['11 June','21 June']),([20,35],['21 June','6 July']),([35,59],['6 July','30 July'])):
+  r=json.loads(R);r['trend']['moments']=m;r['trend']['names']=[[n[0]],[n[1]]];
+  open('results.json','w').write(json.dumps(r));p=json.loads(P);open('pieces.json','w').write(json.dumps(p));go(f'trend between {n}',['slide-trend']);reset(['slide-trend'])
+=== real.py
+# Whole pieces, not drawings only: every result with its two-line cover proof and names
+import sys,json
+sys.argv=['x','~/Dev/monad/monados/benchmarks/results']
+import importlib.util
+src=open('trials/every.py').read().split('count = Counter()')[0].replace('Path(__file__).parent.parent','Path(".").resolve()')
+exec(src)
+from measure import width
+t=medium('cover');room=t['layout.canvas.width']-t['layout.axis']-t['layout.margin']
+from collections import Counter
+c=Counter();names=Counter();bad=[]
+for name,node,groups in results(sys.argv[1]):
+    lv=[median(g) for _,g in groups];h=passes([g for _,g in groups],RULE);pl=digits(lv,True)
+    names[tuple(l for l,_ in groups)]+=1
+    short=['default' if 'default' in l else l for l,_ in groups]
+    row=f"{short[1]} {said(lv[1],pl)}, {short[0]} {said(lv[0],pl)}"
+    w=width(row,t['type.body.size'])
+    c['row2 '+('fits' if w<=room else 'too wide')]+=1
+    if w>room: bad.append((name,row,round(w)))
+    word='more' if lv[1]>lv[0] else 'less'
+    r1=f"{word} {node['unit']}:";
+    print(name,'|',node['unit'],'|',[x for x in short],h,claim(lv,node['unit'],pl,True),row,round(w), [g for _,g in groups][0][:3])
+print(room,c,names);print(*bad,sep='\n')
+=== new.py
+import sys,json,copy,subprocess
+sys.path.insert(0,'.')
+import build,facts
+from statistics import median
+from rule import passes
+def find(part,name,f='disks'):
+    last=json.loads(open(f'~/Dev/monad/monados/benchmarks/results/{f}.jsonl').read().strip().splitlines()[-1])
+    def w(n,path=()):
+        if isinstance(n,dict):
+            if 'samples' in n: yield path,n;return
+            for k,v in n.items(): yield from w(v,(*path,k))
+        elif isinstance(n,list):
+            for v in n: yield from w(v,path)
+            for v in n:
+                pass
+    return last,list(w(last))
+import os
+print(os.listdir('~/Dev/monad/monados/benchmarks/results'))
+def add(key,runs,unit,digits,better,shorts=('default','monados')):
+    rule={'apart':True,'name':'r','percent':10}
+    res={'better':better,'digits':digits,'each':'run','groups':[{'names':[s],'runs':r,'short':s} for s,r in zip(shorts,runs)],'invented':False,'limits':[],'pairs':False,'rule':rule,'statistic':'median','unit':unit,'verdict':passes(runs,rule),'what':key}
+    build.RESULTS[key]=facts.RESULTS[key]=res
+    import shape; shape.RESULTS[key]=res
+    facts.FACTS.update({f'{key}.{k}':v for k,v in facts.two(res).items()}); return res
+def tryp(name,piece):
+    try: open(f'{name}.html','w').write(build.page(piece));print('BUILT',name)
+    except ValueError as e: print('REFUSED',name,e)
+_,S=find('','')
+def runs(part,nm):
+    for path,n in S:
+        if part in json.dumps(path)+json.dumps(n.get('part','')) and n.get('name')==nm: return [v for v in n['samples'].values()],n
+# raw via every.py
+src=open('trials/every.py').read().split('count = Counter()')[0].replace('Path(__file__).parent.parent','Path(".").resolve()');exec(src)
+D={name.strip():(n,[g for _,g in gs]) for name,n,gs in results('~/Dev/monad/monados/benchmarks/results')}
+def g(s):
+    k=[k for k in D if s in k][0];return D[k]
+base=lambda key,claim,proof,label,medium='cover',**k:{'claim':claim,'form':'proof','label':label,'medium':medium,'of':key,'proof':proof,'shape':{'bare':True} if medium=='cover' else {},'theme':'brand' if medium=='cover' else 'light','title':'t','work':'monados',**k}
+n,r=g('Desktop, NVMe / Space of the programs');add('space',r,'MiB',0,'less')
+tryp('n-cover-space',base('space','[space.percent]',['[space.less] MiB for the programs:','monados [space.second], default [space.first]'],[['Median of [space.runs], on NVMe']]))
+n,r=g('Upload to a far');add('up',r,'Mbit/s',0,'more')
+tryp('n-cover-upload',base('up','[up.difference]',['[up.less] Mbit/s to a far server:','monados [up.second], default [up.first]'],[['Median of [up.runs], by cable']]))
+n,r=g('SATA SSD / Large file, read');add('sata',r,'MiB/s',0,'more')
+tryp('n-cover-sata-unclear',base('sata','Not clear',['if [sata.less] MiB/s in a read:','monados [sata.second], default [sata.first]'],[['Median of [sata.runs], on SATA']]))
+tryp('n-slide-sata-unclear',base('sata','Not clear',['if a large file is read at another speed','from an SSD: [sata.second] MiB/s, not [sata.first].','The runs of the two are close.'],[['Each line is a run, each value the','median of its [sata.runs].']],'slide'))
+n,r=g('Desktop, NVMe / CPU to read');add('cpu',r,'s',1,'less')
+tryp('n-cover-cpu',base('cpu','[cpu.percent]',['[cpu.less] CPU, s to read 1 GiB:'.replace('1 GiB','a GiB'),'monados [cpu.second], default [cpu.first]'],[['Median of [cpu.runs], on NVMe']]))
+n,r=g('SATA SSD / Programs, first read');add('prog',r,'MiB/s',0,'more')
+tryp('n-slide-prog',base('prog','[prog.percent] [prog.less]',['to read the programs a first time than','the default: [prog.second] MiB/s, not [prog.first].','No run of one passes the others.'],[['Each line is a run, each value the','median of its [prog.runs].']],'slide'))
+# fix of the name cover
+p=json.load(open('pieces.json'))['real-cover-name']
+for lab in ('Median of [dns.runs], after 20 s idle','[dns.runs] runs, 20 s of silence'):
+    from measure import width
+    t=build.medium('cover');print(lab,width(lab.replace('[dns.runs]','5'),t['type.body.size']))
+print('--- reworded')
+tryp('n-cover-cpu2',base('cpu','[cpu.percent]',['[cpu.less] CPU to read, s a GiB:','monados [cpu.second], default [cpu.first]'],[['Median of [cpu.runs], on NVMe']]))
+n,r=g('HDD as the second disk / 4 KiB random writes');add('hddw',r,'per second',0,'more')
+tryp('n-cover-hdd-unclear',base('hddw','Not clear',['if [hddw.less] writes a second:','monados [hddw.second], default [hddw.first]'],[['Median of [hddw.runs], hard disk']]))
+tryp('n-slide-sata-unclear',base('sata','Not clear',['if a large file is read at another speed','from an SSD: [sata.second] MiB/s, not [sata.first].','They are under 10% apart.'.replace('10%','the least gap')],[['Each line is a run, each value the','median of its [sata.runs].']],'slide'))
+tryp('n-cover-cond',base('dns','[dns.difference]',['[dns.less] ms to find a name:','monados [dns.second], default [dns.first]'],[['[dns.runs] runs, after a silence']]))
+=== mine.mjs
+const q=(s,i=0)=>`document.querySelectorAll(${JSON.stringify(s)})[${i}]`;
+export const faults=[
+["slide-water","names",`const t=[...document.querySelectorAll("svg text")].filter(t=>t.querySelector(".name")&&!t.querySelector(".value")); const g=t[0].textContent; /*swap Timer with Controller*/ const T=[...document.querySelectorAll("svg .name")].find(n=>n.textContent==="Timer"),C=[...document.querySelectorAll("svg .name")].find(n=>n.textContent==="Controller that"),R=[...document.querySelectorAll("svg .name")].find(n=>n.textContent==="reads the soil"); const tx=T.parentElement,cx=C.parentElement,rx=R.parentElement; const a=[tx.getAttribute("x"),tx.getAttribute("y")],b=[cx.getAttribute("x"),cx.getAttribute("y")]; const d=rx.getAttribute("y")-cx.getAttribute("y"); tx.setAttribute("x",b[0]);tx.setAttribute("y",b[1]);cx.setAttribute("x",a[0]);cx.setAttribute("y",a[1]);rx.setAttribute("x",a[0]);rx.setAttribute("y",+a[1]+d)`],
+["slide-water","names",`${q("svg text",2)}.setAttribute("y",800)`],
+["slide-dry","runs",`const r=document.querySelectorAll(".run");const x=r[0].getAttribute("x");r[0].setAttribute("x",r[20].getAttribute("x"));r[20].setAttribute("x",x)`],
+["slide-water","runs",`document.querySelectorAll(".run").forEach(r=>r.setAttribute("x",0))`],
+["slide-water","runs",`document.querySelectorAll(".run").forEach(r=>{r.setAttribute("height",2);r.setAttribute("y",+r.getAttribute("y")+5)})`],
+["slide-water","step",`${q(".step")}.setAttribute("width",2);${q(".step")}.setAttribute("x",+${q(".step")}.getAttribute("x")+3)`],
+["slide-water","step",`${q(".step")}.style.fill="transparent"`],
+["slide-water","node",`${q(".node")}.style.opacity=0`],
+["slide-unclear","verdict",`${q(".tie")}.setAttribute("width",8);${q(".tie")}.setAttribute("x",${q(".tie")}.getAttribute("x")-3)`],
+["slide-water","alt",`${q("svg")}.setAttribute("aria-label","Timer mean 304 litres, controller 478 litres")`],
+["slide-water","alt",`${q("h1")}.setAttribute("aria-label","36% more water with the controller")`],
+["slide-water","claim",`${q(".claim > span")}.textContent="63% less"`],
+["slide-water","names",`${q("svg")}.insertAdjacentHTML("beforeend",'<text x="600" y="500"><tspan class="name">+12% better</tspan></text>')`],
+["slide-trend","values",`const v=[...document.querySelectorAll(".value")].find(v=>v.textContent==="13%").parentElement; v.setAttribute("x",120)`],
+["slide-trend","values",`const v=[...document.querySelectorAll("svg text")].slice(0,4); const y=v.map(t=>t.getAttribute("y"));v[1].setAttribute("x",300)`],
+["slide-share","step",`${q(".levels, .level",1)}.setAttribute("x",700);${q(".level",1)}.setAttribute("width",${q(".level",1)}.getAttribute("width")-700)`],
+["cover-worse","both things",`${q(".proof")}.lastChild.data="controller 5.3, timer 9.6"`],
+["slide-water","contrast",`${q(".proof")}.style.color="#ddd"`],
+["slide-water","source",`${q(".limits")}.style.fontSize="14px"`],
+];

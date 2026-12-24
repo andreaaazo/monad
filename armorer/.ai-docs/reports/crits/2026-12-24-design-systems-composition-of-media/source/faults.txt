@@ -1,0 +1,11 @@
+document.querySelector('[data-measured]').setAttribute('y', 700)
+document.querySelectorAll('.level')[1].setAttribute('y', 700)
+document.querySelector('.tie').remove()
+document.querySelector('.node').style.left='400px'
+document.querySelector('.node').style.bottom='-90px'   (on cover-result)
+document.querySelectorAll('svg text')[1].textContent='900 litres'
+document.querySelector('.claim').style.left='30px'
+document.querySelector('.label').prepend(document.querySelector('.from'))
+document.querySelector('.whose').remove()
+document.querySelector('[data-value]').remove()
+document.querySelectorAll('[data-measured]')[1].remove()   (on sheet-garden; the only one caught)

@@ -1,0 +1,19 @@
+REFUSED cover-28: disks / Desktop, NVMe / VM image after random writes: the claim '86,776' is 433 px, and has 366
+REFUSED sheet-72: disks / SATA SSD / Written by reading the game again + network / Cable / Clock one hour ahead, right after, median: the zero, '0 s', has no place where it covers nothing
+REFUSED cover-13: disks / CPU without AES, NVMe / VM image after random writes: the claim '86,776' is 433 px, and has 366
+REFUSED slide-73: network / Cable / Clock one hour ahead, right after, median: the zero, '0 s', has no place where it covers nothing
+REFUSED cover-73: network / Cable / Clock one hour ahead, right after, median: the zero, '0', has no place where it covers nothing
+REFUSED sheet-73: network / Cable / Clock one hour ahead, right after, median + network / Cable / Name looked up after 20 s of silence, median: the zero, '0 s', has no place where it covers nothing
+REFUSED cover-14: disks / CPU without AES, NVMe / VM image, read after that: the zero, '0', has no place where it covers nothing
+REFUSED cover-70: disks / SATA SSD / VM image after random writes: the claim '86,776' is 433 px, and has 366
+REFUSED cover-55: disks / Laptop, NVMe / VM image after random writes: the claim '86,776' is 433 px, and has 366
+cover built 71
+cover refused 6
+sheet built 75
+sheet refused 2
+slide built 76
+slide refused 1
+78 views, 0 problems; 0 faults put in, 0 missed
+71 views, 0 problems; 0 faults put in, 0 missed
+74 views, 0 problems; 0 faults put in, 0 missed
+75 views, 0 problems; 0 faults put in, 0 missed

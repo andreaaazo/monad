@@ -1,0 +1,430 @@
+{
+  "measures": {
+    "4 KiB random reads": {
+      "difference": "{word} random reads",
+      "digits": 0,
+      "percent": "{word} random reads",
+      "unit": "a second",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} random reads of 4 KiB a second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    },
+    "4 KiB random writes": {
+      "difference": "{word} random writes",
+      "digits": 0,
+      "percent": "{word} random writes",
+      "unit": "a second",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} random writes of 4 KiB a second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    },
+    "4 KiB read, median wait": {
+      "difference": "{word} {unit} for a read",
+      "digits": 0,
+      "percent": "{word} wait for a read",
+      "unit": "µs",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} wait for a read of 4 KiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    },
+    "Clock one hour ahead, right after, median": {
+      "difference": "{word} {unit} to set a clock",
+      "digits": 1,
+      "percent": "{word} time to set a clock",
+      "unit": "s",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": "With a clock one hour ahead.",
+      "when_short": "1 hour ahead",
+      "whole": "{word} time to set the clock right",
+      "words": [
+        "less",
+        "more"
+      ]
+    },
+    "CPU to read 1 GiB": {
+      "difference": "{word} CPU {unit} for a read",
+      "digits": 1,
+      "percent": "{word} CPU for a read",
+      "unit": "s",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} processor time to read 1 GiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    },
+    "CPU to write 1 GiB": {
+      "difference": "{word} CPU {unit} for a write",
+      "digits": 1,
+      "percent": "{word} CPU for a write",
+      "unit": "s",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} processor time to write 1 GiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    },
+    "Game save after random writes": {
+      "difference": "{word} pieces of a save",
+      "digits": 0,
+      "percent": "{word} pieces of a save",
+      "unit": "pieces",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": "After random writes.",
+      "when_short": "random writes",
+      "whole": "{word} pieces in the save of a game",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    },
+    "Game save, read after that": {
+      "difference": "{word} {unit} to read a save",
+      "digits": 1,
+      "percent": "{word} to read a save",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "After random writes.",
+      "when_short": "random writes",
+      "whole": "{word} to read the save of a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "Game, first read": {
+      "difference": "{word} {unit} from a game",
+      "digits": 0,
+      "percent": "{word} to read a game",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "On a first read.",
+      "when_short": "first read",
+      "whole": "{word} to read a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "Game, written": {
+      "difference": "{word} {unit} to write a game",
+      "digits": 0,
+      "percent": "{word} to write a game",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "Large file, read": {
+      "difference": "{word} {unit} to read a file",
+      "digits": 0,
+      "percent": "{word} to read a file",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to read a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "Large file, written": {
+      "difference": "{word} {unit} to write a file",
+      "digits": 0,
+      "percent": "{word} to write a file",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "Name looked up after 20 s of silence, median": {
+      "difference": "{word} {unit} to find a name",
+      "digits": 0,
+      "percent": "{word} wait for a name",
+      "unit": "ms",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": "After 20 s idle.",
+      "when_short": "after 20 s idle",
+      "whole": "{word} time to find a name",
+      "words": [
+        "less",
+        "more"
+      ]
+    },
+    "Name looked up right after another, median": {
+      "difference": "{word} {unit} to find a name",
+      "digits": 0,
+      "percent": "{word} wait for a name",
+      "unit": "ms",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": "Right after another name.",
+      "when_short": "after another name",
+      "whole": "{word} time to find a name",
+      "words": [
+        "less",
+        "more"
+      ]
+    },
+    "Passphrase asked after, median": {
+      "difference": "{word} {unit} to boot",
+      "digits": 1,
+      "percent": "{word} wait at boot",
+      "unit": "s",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} wait for the passphrase at boot",
+      "words": [
+        "less",
+        "more"
+      ]
+    },
+    "Programs, first read": {
+      "difference": "{word} {unit} to read apps",
+      "digits": 0,
+      "percent": "{word} to read apps",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "On a first read.",
+      "when_short": "first read",
+      "whole": "{word} to read the programs",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "Programs, written": {
+      "difference": "{word} {unit} to write apps",
+      "digits": 0,
+      "percent": "{word} to write apps",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} to write the programs",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "Space of the programs": {
+      "difference": "{word} {unit} for apps",
+      "digits": 0,
+      "percent": "{word} space for apps",
+      "unit": "MiB",
+      "verb": "there is",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": null,
+      "when_short": null,
+      "whole": "{word} space for the programs",
+      "words": [
+        "less",
+        "more"
+      ]
+    },
+    "Upload to a far server, median": {
+      "difference": "{word} {unit} to upload",
+      "digits": 0,
+      "percent": "{word} to upload",
+      "unit": "Mbit/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "To a far server.",
+      "when_short": "far server",
+      "whole": "{word} to upload a file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "VM image after random writes": {
+      "difference": "{word} pieces of a VM",
+      "digits": 0,
+      "percent": "{word} pieces of a VM",
+      "unit": "pieces",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": "After random writes.",
+      "when_short": "random writes",
+      "whole": "{word} pieces in the image of a virtual machine",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    },
+    "VM image, read after that": {
+      "difference": "{word} {unit} from a VM",
+      "digits": 0,
+      "percent": "{word} to read a VM",
+      "unit": "MiB/s",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": "After random writes.",
+      "when_short": "random writes",
+      "whole": "{word} to read the image of a virtual machine",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    },
+    "Written by reading the game again": {
+      "difference": "{word} {unit} written",
+      "digits": 1,
+      "percent": "{word} written",
+      "unit": "MiB",
+      "verb": "there is",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": "On a second read.",
+      "when_short": "game read again",
+      "whole": "{word} written to the disk by reading a game",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "parts": {
+    "Boot": {
+      "said": "",
+      "short": ""
+    },
+    "Cable": {
+      "said": "By cable.",
+      "short": "by cable"
+    },
+    "CPU without AES, NVMe": {
+      "said": "NVMe, CPU without AES.",
+      "short": "no AES"
+    },
+    "Desktop, NVMe": {
+      "said": "A desktop, on NVMe.",
+      "short": "desktop"
+    },
+    "HDD as the second disk": {
+      "said": "A second disk, a hard disk.",
+      "short": "hard disk"
+    },
+    "Laptop, NVMe": {
+      "said": "A laptop, on NVMe.",
+      "short": "laptop"
+    },
+    "SATA SSD": {
+      "said": "An SSD, on SATA.",
+      "short": "SATA"
+    }
+  }
+}

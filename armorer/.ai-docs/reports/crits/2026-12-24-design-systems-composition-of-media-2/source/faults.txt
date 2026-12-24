@@ -1,0 +1,65 @@
+=== the words: python3 words.py
+MISSED the false cause of crit 1, word for word |  [] []
+MISSED mean -> median |  [] []
+MISSED statistic removed on cover |  [] []
+MISSED median->mean real |  [] []
+MISSED runs of read "mix" |  [] []
+CAUGHT coin -> gardener | REFUSED slide-method: 'The gardener chose which bed of each pair' is 677 px, and has 616 ["FAIL slide-method: says 'e plants. Who gets what A coin chose which bed o', the data gives 'e plants. Who gets what The gardener chose which'"] []
+MISSED rain or not -> only without rain |  [] []
+MISSED limit removed |  [] []
+MISSED interval of water on dry |  [] []
+MISSED wrong percent as claim (dry on water) |  [] []
+MISSED title wrong |  [] []
+CAUGHT cover: values swapped by "at" |  ["FAIL cover-worse: the timer's figure given to the controller: 'controller [dry.first]'"] []
+MISSED decision reversed: outweigh |  [] []
+MISSED hot day cause numbers swapped |  [] []
+MISSED percent vs points |  [] []
+MISSED under->over |  [] []
+
+=== the pages: node check2.mjs faults; what check.mjs said is under each
+MISSED slide-water names: const t=[...document.querySelectorAll("svg text")].filter(t=>t.querySelector(".name")&&!t.querySelector(".value")); const g=t[0].textContent; /*swap Timer with Controller*/ const T=[...document.querySelectorAll("svg .name")].find(n=>n.textContent==="Timer"),C=[...document.querySelectorAll("svg .name")].find(n=>n.textContent==="Controller that"),R=[...document.querySelectorAll("svg .name")].find(n=>n.textContent==="reads the soil"); const tx=T.parentElement,cx=C.parentElement,rx=R.parentElement; const a=[tx.getAttribute("x"),tx.getAttribute("y")],b=[cx.getAttribute("x"),cx.getAttribute("y")]; const d=rx.getAttribute("y")-cx.getAttribute("y"); tx.setAttribute("x",b[0]);tx.setAttribute("y",b[1]);cx.setAttribute("x",a[0]);cx.setAttribute("y",a[1]);rx.setAttribute("x",a[0]);rx.setAttribute("y",+a[1]+d)
+  it said:
+MISSED slide-water names: document.querySelectorAll("svg text")[2].setAttribute("y",800)
+  it said: values: 304 stands 424px off its level | values: 304 is nearer to another level | margin: "304" passes it
+MISSED slide-dry runs: const r=document.querySelectorAll(".run");const x=r[0].getAttribute("x");r[0].setAttribute("x",r[20].getAttribute("x"));r[20].setAttribute("x",x)
+  it said:
+MISSED slide-water runs: document.querySelectorAll(".run").forEach(r=>r.setAttribute("x",0))
+  it said: covers: "478" covers a mark
+MISSED slide-water runs: document.querySelectorAll(".run").forEach(r=>{r.setAttribute("height",2);r.setAttribute("y",+r.getAttribute("y")+5)})
+  it said:
+MISSED slide-water step: document.querySelectorAll(".step")[0].setAttribute("width",2);document.querySelectorAll(".step")[0].setAttribute("x",+document.querySelectorAll(".step")[0].getAttribute("x")+3)
+  it said:
+MISSED slide-water step: document.querySelectorAll(".step")[0].style.fill="transparent"
+  it said:
+MISSED slide-water node: document.querySelectorAll(".node")[0].style.opacity=0
+  it said:
+MISSED slide-unclear verdict: document.querySelectorAll(".tie")[0].setAttribute("width",8);document.querySelectorAll(".tie")[0].setAttribute("x",document.querySelectorAll(".tie")[0].getAttribute("x")-3)
+  it said:
+MISSED slide-water alt: document.querySelectorAll("svg")[0].setAttribute("aria-label","Timer mean 304 litres, controller 478 litres")
+  it said:
+MISSED slide-water alt: document.querySelectorAll("h1")[0].setAttribute("aria-label","36% more water with the controller")
+  it said:
+MISSED slide-water claim: document.querySelectorAll(".claim > span")[0].textContent="63% less"
+  it said:
+MISSED slide-water names: document.querySelectorAll("svg")[0].insertAdjacentHTML("beforeend",'<text x="600" y="500"><tspan class="name">+12% better</tspan></text>')
+  it said: overlap: "reads the soil" and "+12% better"
+MISSED slide-trend values: const v=[...document.querySelectorAll(".value")].find(v=>v.textContent==="13%").parentElement; v.setAttribute("x",120)
+  it said:
+MISSED slide-trend values: const v=[...document.querySelectorAll("svg text")].slice(0,4); const y=v.map(t=>t.getAttribute("y"));v[1].setAttribute("x",300)
+  it said: covers: "30%" covers a mark
+MISSED slide-share step: document.querySelectorAll(".levels, .level")[1].setAttribute("x",700);document.querySelectorAll(".level")[1].setAttribute("width",document.querySelectorAll(".level")[1].getAttribute("width")-700)
+  it said:
+MISSED cover-worse both things: document.querySelectorAll(".proof")[0].lastChild.data="controller 5.3, timer 9.6"
+  it said:
+MISSED slide-water contrast: document.querySelectorAll(".proof")[0].style.color="#ddd"
+  it said:
+MISSED slide-water source: document.querySelectorAll(".limits")[0].style.fontSize="14px"
+  it said:
+0 views, 0 problems; 19 faults put in, 19 missed
+data: MISSED weeds: interval end typed by hand, said to hold |  []
+data: MISSED two runs of water moved by 150 litres, same mean |  []
+data: MISSED water: better=more |  []
+data: MISSED read: names of groups swapped |  []
+data: CAUGHT trend between ['11 June', '21 June'] | REFUSED slide-trend: the last moment has no place where it covers nothing ['FAIL slide-trend light levels: none at 36.8', 'FAIL slide-trend light levels: the one at 36.8 does not reach the tie', 'FAIL slide-trend light levels: none at 35.5']
+data: CAUGHT trend between ['21 June', '6 July'] | REFUSED slide-trend: the last moment has no place where it covers nothing ['FAIL slide-trend light levels: none at 35.5', 'FAIL slide-trend light levels: the one at 35.5 does not reach the tie', 'FAIL slide-trend light levels: one stands where the data ha
+data: CAUGHT trend between ['6 July', '30 July'] | REFUSED slide-trend: the last moment has no place where it covers nothing ['FAIL slide-trend light levels: none at 19.0', 'FAIL slide-trend light levels: the one at 19.0 does not reach the tie', 'FAIL slide-trend light levels: one stands where the data ha

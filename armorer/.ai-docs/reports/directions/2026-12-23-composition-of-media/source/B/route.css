@@ -1,0 +1,42 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@import url("../kit/fonts.css");
+@import url("../kit/colour.css");
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: var(--w); height: var(--h); }
+body { overflow: hidden; background: var(--color-surface-page); }
+.slide { --w: 1920px; --h: 1080px; --t: 36px; --l: 54px; --m: 108px; --n: 4; --thing: 972px; --dot: 32px; --ring: 3px; }
+.cover { --w: 1200px; --h: 630px; --t: 56px; --l: 70px; --m: 56px; --n: 2; --thing: 304px; --dot: 40px; --ring: 4px; --gap: 71px; }
+.sheet { --w: 794px; --h: 1123px; --t: 16px; --l: 24px; --m: 48px; --n: 3; --thing: 308px; --dot: 14px; --ring: 2px; }
+.brand { --w: 2048px; --h: 1152px; --t: 48px; --l: 72px; --m: 96px; --thing: 1037px; }
+.piece { position: relative; width: var(--w); height: var(--h); padding: var(--m); display: grid; grid-template-columns: var(--thing) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: calc(2 * var(--t)); font: 400 var(--t)/var(--l) "Inter", sans-serif; color: var(--color-text-primary); }
+hgroup { display: contents; }
+.claim { grid-area: 1 / 1; position: relative; white-space: nowrap; color: var(--color-text-display); font: 500 calc(((var(--n) - 1) * var(--l) + .7273 * var(--t)) / .7)/1 "Barlow", sans-serif; text-box: trim-both cap alphabetic; }
+.proof { grid-area: 1 / 2; text-box: trim-both cap alphabetic; }
+.node { position: absolute; left: calc(var(--thing) + var(--t) - var(--dot) / 2); bottom: 0; width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--color-mark-node); border: var(--ring) solid var(--color-mark-ring); }
+.thing { grid-area: 2 / 1; position: relative; }
+.thing svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.solid { fill: var(--color-data-series); }
+.flat { fill: var(--color-data-series-1); }
+.vessel { fill: none; stroke: var(--color-data-series-1); }
+.tie { fill: none; stroke: var(--color-border-structure); }
+.thing text { fill: var(--color-text-primary); font: 400 var(--t)/1 "Inter", sans-serif; }
+.label { grid-area: 2 / 2; display: flex; flex-direction: column; }
+.label > * { text-box: trim-both cap alphabetic; margin-top: var(--gap, calc(1.5 * var(--l))); }
+.whose { margin-top: auto !important; }
+.name { display: block; font: 600 var(--t)/var(--l) "Barlow", sans-serif; }
+.from, .owner { color: var(--color-text-secondary); }
+.owner, .from code, .from span { display: block; }
+code { font-family: "JetBrains Mono", monospace; font-size: 1em; font-variant-ligatures: none; }
+.title { font: 500 calc(1.5 * var(--t))/calc(1.5 * var(--l)) "Barlow", sans-serif; color: var(--color-text-display); text-box: trim-both cap alphabetic; }
+.art { position: absolute; left: 0; top: 0; width: var(--h); height: var(--h); background-repeat: no-repeat; }
+section { text-box: normal !important; }
+section h2 { font: 500 calc(1.5 * var(--t))/calc(1.5 * var(--l)) "Barlow", sans-serif; }
+section p { text-wrap: pretty; }
+section p + p { margin-top: calc(.5 * var(--l)); }
+.sheet .from, .sheet .owner { color: var(--color-text-primary); }
+.two { grid-template-rows: auto 538px auto minmax(0, 1fr); }
+.second.claim { grid-area: 3 / 1; --n: 2; }
+.second.proof { grid-area: 3 / 2; }
+.second.thing { grid-area: 4 / 1; }
+.second.label { grid-area: 4 / 2; }

@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>Watering by the soil, against a timer</title>
+<link rel="stylesheet" href="route.css">
+<style>
+@page { size: A4; margin: 0; }
+html, body { width: 794px; height: 1123px; }
+:root { --t: 16px; --lh: 24px; --hair: 1px; --node: 16px; --n: 4; }
+.title { left: 64px; top: 56px; }
+.claim { left: 64px; top: 130px; }
+.node { left: 503px; top: 200px; }
+.proof { left: 541px; top: 130px; }
+.line { top: 330px; }
+.lab { left: 64px; }
+.key { left: 232px; width: 498px; top: 500px; }
+dl { left: 64px; top: 576px; width: 666px; display: grid; grid-template-columns: 144px 498px; column-gap: 24px; row-gap: 24px; }
+dt { font-weight: 600; }
+dd p + p { margin-top: 12px; }
+.name, .foot { top: 1040px; }
+.name { left: 64px; }
+.foot { left: 232px; white-space: nowrap; }
+</style></head>
+<body><main>
+<h1 class="title">Watering by the soil, against a timer</h1>
+<p class="rise claim" data-part="claim">36% less</p><i class="node"></i>
+<p class="proof" data-part="proof">water than the timer:<br>304 litres a bed, not 478.<br>95% interval: 33 to 40%.<br>12 beds each, 60 days.</p>
+<i class="line"></i>
+<svg class="shape" data-part="shape" role="img" aria-label="Twelve beds with the controller, each from 269 to 367 litres, all under the line of the timer at 478 litres." width="794" height="1123" viewBox="0 0 794 1123"><rect class="bed" x="232.0" y="390.3" width="18.0" height="99.7"/><rect class="mark" x="252.0" y="332.7" width="6.9" height="157.3"/><rect class="bed" x="274.8" y="392.9" width="18.0" height="97.1"/><rect class="mark" x="294.8" y="330.7" width="6.9" height="159.3"/><rect class="bed" x="317.7" y="393.3" width="18.0" height="96.7"/><rect class="mark" x="337.7" y="327.0" width="6.9" height="163.0"/><rect class="bed" x="360.5" y="385.9" width="18.0" height="104.1"/><rect class="mark" x="380.5" y="334.4" width="6.9" height="155.6"/><rect class="bed" x="403.3" y="386.6" width="18.0" height="103.4"/><rect class="mark" x="423.3" y="327.3" width="6.9" height="162.7"/><rect class="bed" x="446.2" y="378.9" width="18.0" height="111.1"/><rect class="mark" x="466.2" y="322.0" width="6.9" height="168.0"/><rect class="bed" x="489.0" y="389.2" width="18.0" height="100.8"/><rect class="mark" x="509.0" y="326.7" width="6.9" height="163.3"/><rect class="bed" x="531.8" y="395.6" width="18.0" height="94.4"/><rect class="mark" x="551.8" y="327.0" width="6.9" height="163.0"/><rect class="bed" x="574.7" y="399.6" width="18.0" height="90.4"/><rect class="mark" x="594.6" y="328.7" width="6.9" height="161.3"/><rect class="bed" x="617.5" y="367.2" width="18.0" height="122.8"/><rect class="mark" x="637.5" y="334.4" width="6.9" height="155.6"/><rect class="bed" x="660.3" y="400.0" width="18.0" height="90.0"/><rect class="mark" x="680.3" y="332.3" width="6.9" height="157.7"/><rect class="bed" x="703.2" y="380.9" width="18.0" height="109.1"/><rect class="mark" x="723.1" y="337.0" width="6.9" height="153.0"/></svg>
+<p class="lab" style="top:302px">Timer: 478 litres</p><p class="lab" style="top:380px">Controller:<br>304 litres</p>
+<p class="key">Each pair of bars is a pair of beds: wide the controller, slim the timer. All 12 pairs used less.</p>
+<dl>
+<dt>Method</dt><dd data-part="method"><p>24 beds of 2 square metres, in 12 pairs of neighbours with the same plants. A coin chose which bed of each pair got the controller.</p>
+<p>The timer gives 8 litres every morning at six. The controller measures the soil at six, and gives 11 litres when it holds under 17% of water. A meter on each bed counted the litres, from 1 June to 30 July 2026, with eight hot days from 7 to 14 July. The interval comes from 10,000 draws of the 12 pairs.</p></dd>
+<dt>Where it is worse</dt><dd><p>The soil was too dry, under 14% of water at the end of the day, on 9.6 days a bed against 5.3 with the timer: 4.3 days more. 95% interval: 0.8 to 7.4.</p></dd>
+<dt>Limits</dt><dd><p>One garden, one summer, sandy soil. It says nothing of other soils, nor of the harvest.</p></dd>
+</dl>
+<p class="name" data-part="name">Monad</p>
+<p class="foot">Andrea Zorzi. <span data-part="sample">Sample: invented data</span>. monad.example/garden</p>
+</main></body></html>

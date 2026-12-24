@@ -1,0 +1,31 @@
+{
+  "type": {
+    "claim": {
+      "$type": "typography",
+      "unclear": {
+        "$description": "\"Not clear\" on a cover, on one row: smaller than a win, its words pass over the axis and end 40 px before the label.",
+        "$extensions": {
+          "io.github.andreaaazo.armorer": {
+            "figures": "proportional",
+            "ink": "color.text.display",
+            "trim": "cap alphabetic",
+            "wordSpacing": 0
+          }
+        },
+        "$value": {
+          "fontFamily": "{primitive.family.barlow}",
+          "fontSize": {
+            "unit": "px",
+            "value": 112
+          },
+          "fontWeight": "{primitive.weight.medium}",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -1.12
+          },
+          "lineHeight": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,229 @@
+{
+  "[dry.difference] [dry.less] days too dry with the controller than with the timer": {
+    "proved": [
+      "controller more dry days"
+    ]
+  },
+  "[dry.difference] [dry.less] days too dry, of [garden.days]: controller [dry.second], timer [dry.first]": {
+    "proved": [
+      "controller more dry days"
+    ]
+  },
+  "[dry.difference] days [dry.less] with too dry soil with the controller than with the timer": {
+    "proved": [
+      "controller more dry days"
+    ]
+  },
+  "[dry.difference] days [dry.less] with too dry soil: [dry.second] a bed, not [dry.first], of [garden.days]. [dry.better] in [dry.pairs].": {
+    "proved": [
+      "controller more dry days"
+    ]
+  },
+  "[dry.difference] days [dry.less] with too dry soil: [dry.second] days a bed with the controller, [dry.first] with the timer, of [garden.days]. [dry.better] in [dry.pairs]. [sure]: [dry.interval] days [dry.less].": {
+    "proved": [
+      "controller more dry days"
+    ]
+  },
+  "[garden.share.soil] of days too dry with the controller, [garden.share.timer] with the timer": {
+    "proved": [
+      "controller more dry days"
+    ]
+  },
+  "[garden.share.soil] of days too dry with the controller, and [garden.share.timer] with the timer: [dry.second] and [dry.first] days of [garden.days]. [dry.better] in [dry.pairs].": {
+    "proved": [
+      "controller more dry days"
+    ]
+  },
+  "[garden.when]. One garden, one summer, sandy soil.": {
+    "person": "one garden, one summer and its soil are of the plan of the study",
+    "proved": []
+  },
+  "[total.difference] litres [total.less] for the beds of the controller: [total.second] in [garden.days] days, not [total.first] for those of the timer. [water.pairs] used [water.less].": {
+    "proved": [
+      "controller less water"
+    ]
+  },
+  "[total.difference] litres [total.less] with the controller than with the timer": {
+    "proved": [
+      "controller less water"
+    ]
+  },
+  "[trend.points] [trend.unit] of soil water [trend.word] by the beds of the timer in a summer": {
+    "proved": [
+      "water fell"
+    ]
+  },
+  "[trend.points] [trend.unit] of soil water [trend.word] by the beds of the timer: from [trend.before] in the first [trend.ends] days to [trend.after] in the last [trend.ends]. [trend.beds] [trend.word] water.": {
+    "proved": [
+      "water fell"
+    ]
+  },
+  "[water.percent] [water.fewer] litres in [garden.days] days: controller [water.second], timer [water.first]": {
+    "proved": [
+      "controller less water"
+    ]
+  },
+  "[water.percent] [water.less] water with the controller than with the timer": {
+    "proved": [
+      "controller less water"
+    ]
+  },
+  "[water.percent] [water.less] water with the controller than with the timer: [water.second] litres a bed, not [water.first], over [garden.days] days. [water.pairs] used [water.less]. [sure]: [water.interval].": {
+    "proved": [
+      "controller less water"
+    ]
+  },
+  "[water.percent] [water.less] water with the controller than with the timer: [water.second] litres a bed, not [water.first]. [water.pairs] used [water.less].": {
+    "proved": [
+      "controller less water"
+    ]
+  },
+  "A garden watered by what its soil measures, not a timer": {
+    "proved": [
+      "controller waters by the soil",
+      "timer waters each day"
+    ]
+  },
+  "Each line is a bed with the controller, from the lowest: [garden.drought] days. The value is the mean of the [garden.each].": {
+    "proved": [
+      "beds"
+    ]
+  },
+  "Each line is a day: the thin ones a bed, the thick one the mean of the [garden.each]. The value is the median of the [trend.ends] days.": {
+    "proved": [
+      "water fell"
+    ]
+  },
+  "Each line is a pair, from the lowest: its controller bed against its timer bed.": {
+    "proved": [
+      "beds"
+    ]
+  },
+  "Each line is the sum of [garden.each] beds. The timer is set to [garden.daily] litres a bed each day, rain or not.": {
+    "proved": [
+      "timer waters each day",
+      "beds"
+    ]
+  },
+  "How far it holds: One garden, one summer, sandy soil. It says nothing of other soils, nor of the harvest.": {
+    "person": "one garden, one summer and its soil are of the plan of the study; what the study does not say is read against its plan",
+    "proved": []
+  },
+  "How far it holds: One garden, one summer, sandy soil. It says nothing of other soils, nor of the harvest. Too dry: under [garden.dry] of water at the end of the day. [sure]: [dry.interval] days [dry.less].": {
+    "person": "one garden, one summer and its soil are of the plan of the study; what the study does not say is read against its plan",
+    "proved": [
+      "dry is under the limit"
+    ]
+  },
+  "How it was measured: [garden.beds] beds in [garden.each] pairs of neighbours with the same plants; each line is a pair, from the lowest: its controller bed against its timer bed. The value is their mean. A coin chose which bed got the controller.": {
+    "person": "the same plants, the neighbours and the size are of the plan of the study; the coin is of the plan of the study",
+    "proved": [
+      "beds"
+    ]
+  },
+  "How it was measured: [garden.beds] beds in [garden.each] pairs of neighbours with the same plants; each line is a pair, from the lowest: its controller bed against its timer bed. The value is their mean. A coin chose which bed got the controller. The timer is set to [garden.daily] litres each morning, the controller to [garden.pour] when the soil holds under [garden.threshold] of water. A meter on each bed counted them, from [garden.when].": {
+    "person": "the same plants, the neighbours and the size are of the plan of the study; the coin is of the plan of the study; the meter is of the plan of the study",
+    "proved": [
+      "beds",
+      "timer waters each day",
+      "controller waters by the soil"
+    ]
+  },
+  "How sure it is: [sure]: [water.interval], from [garden.draws] draws of the [garden.each] pairs.": {
+    "proved": [
+      "beds"
+    ]
+  },
+  "How sure it is: [sure]: from [weeds.interval]. Zero is inside, so they may be the same.": {
+    "proved": [
+      "controller fewer weeds, not clear"
+    ]
+  },
+  "How the garden was measured": {
+    "person": "a title, with nothing to prove",
+    "proved": []
+  },
+  "Mean, [garden.each] pairs, [one] garden": {
+    "person": "one garden, one summer and its soil are of the plan of the study",
+    "proved": [
+      "beds"
+    ]
+  },
+  "Not clear if [weeds.fewer] weeds, [garden.days] days: controller [weeds.second] kg, timer [weeds.first]": {
+    "proved": [
+      "controller fewer weeds, not clear"
+    ]
+  },
+  "Not clear if the controller grows [weeds.fewer] weeds than the timer": {
+    "proved": [
+      "controller fewer weeds, not clear"
+    ]
+  },
+  "Not clear if the controller grows [weeds.fewer] weeds: [weeds.second] kg a bed, not [weeds.first]. [weeds.better] in [weeds.pairs].": {
+    "proved": [
+      "controller fewer weeds, not clear"
+    ]
+  },
+  "Not clear if the controller grows [weeds.fewer] weeds: [weeds.second] kg a bed, not [weeds.first]. [weeds.better] in [weeds.same] of the [garden.each] pairs. [sure]: [weeds.interval].": {
+    "proved": [
+      "controller fewer weeds, not clear"
+    ]
+  },
+  "One garden, one summer, sandy soil.": {
+    "person": "one garden, one summer and its soil are of the plan of the study",
+    "proved": []
+  },
+  "One garden, one summer, sandy soil. It says nothing of the harvest.": {
+    "person": "one garden, one summer and its soil are of the plan of the study; what the study does not say is read against its plan",
+    "proved": []
+  },
+  "The timer stays in sandy soil": {
+    "person": "the decision is of who runs the garden",
+    "proved": []
+  },
+  "The timer stays in sandy soil: [dry.difference] [dry.less] days too dry outweigh [water.percent] [water.less] water.": {
+    "person": "that the days outweigh the water is a judgement of who decides",
+    "proved": [
+      "controller more dry days",
+      "controller less water"
+    ]
+  },
+  "Too dry: under [garden.dry] of water. One garden, one summer, sandy soil.": {
+    "person": "one garden, one summer and its soil are of the plan of the study",
+    "proved": [
+      "dry is under the limit"
+    ]
+  },
+  "Watering by what the soil measures": {
+    "proved": [
+      "controller waters by the soil",
+      "timer waters each day"
+    ]
+  },
+  "What is counted: The litres, and the soil each evening.": {
+    "person": "what is counted is of the plan of the study",
+    "proved": []
+  },
+  "What would change it: Filling the soil before the heat.": {
+    "person": "a proposal: no run has tried it",
+    "proved": []
+  },
+  "Where: [garden.beds] beds of [garden.size], in [garden.each] pairs with the same plants.": {
+    "person": "the same plants, the neighbours and the size are of the plan of the study",
+    "proved": [
+      "beds"
+    ]
+  },
+  "Who gets what: A coin chose which bed of each pair got the controller, and which the timer.": {
+    "person": "the coin is of the plan of the study",
+    "proved": []
+  },
+  "Why: In the heat a bed [garden.lost] water a day than a pour gives: the controller’s met it at [garden.eve.soil] of water, the timer’s at [garden.eve.timer].": {
+    "person": "that the drier start is the cause follows from the two facts, and is no fact of the data",
+    "proved": [
+      "lost more than a pour",
+      "met the heat drier",
+      "heat dries"
+    ]
+  }
+}
