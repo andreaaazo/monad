@@ -177,6 +177,8 @@ from one release to the next.
   not see.
 - A fixture never gives the value that the fault would give: a test that compares results
   cannot tell them apart, so it asks who set the value, or uses another one.
+- A check that reads the output of another command fails when that command fails: what a
+  failed download gives has a SHA-256 too.
 - A check that is moved or removed keeps what it proved before, or the change says what
   it gives up and where else it is proved.
 - A test that trusts a tool as its judge, as a validator whose updates merge by

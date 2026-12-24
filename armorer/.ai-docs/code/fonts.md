@@ -6,20 +6,141 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # fonts
 
-The place of the open fonts (ADR 0033). Today it holds only the test that keeps every font
-out of the repository, which is public: what a push publishes cannot be called back.
+The font files of the four families, byte for byte as their projects published them, and
+the test that refuses every other font it knows (ADR 0028, ADR 0033). The
+repository is public: what a push publishes cannot be called back.
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
-| `fonts/fonts_test.go` | the guard, which refuses any font in the whole repository, and the tests that hold it |
+| `fonts/<family>/` | the 24 fonts and the 4 licence texts, each with its name at the origin: `barlow`, `inter`, `jetbrains-mono`, `literata` |
+| `fonts/fonts.json` | the list: for each family its repository, tag and commit, and the SHA-256 of each file by its path there |
+| `fonts/fonts.schema.json` | the shape of the list, and the only four families it takes |
+| `fonts/fonts_test.go` | the tests of the files, of their licences and of the list, and the *guard*, which refuses any other font in the whole repository |
 
-## How it works
+- Nothing reads the fonts yet but their tests.
+- WOFF2, the form browsers load; TTF for JetBrains Mono, whose tag has no variable WOFF2.
+  Barlow is one file for each weight; the other three are variable, one file for all.
+- The names of JetBrains Mono and of Literata hold brackets and commas. In a shell they are
+  a pattern: quote them. In a page, write the address in quotes, `url("…")`.
+- The place of a file here is made from the list: the name of the family, then the last
+  part of the path at the origin. Two paths that end alike turn the test red.
+
+## The licences
+
+- All four have the SIL Open Font License 1.1, and none reserves its name:
+  `OFL-1.1-no-RFN`. The holder of each is in `../REUSE.toml`, never in the list.
+- Each family keeps the licence file of its project, since the licence asks for its notice
+  with each copy. `precedence = "override"` stops REUSE from taking sentences of those
+  files for holders.
+- `reuse lint` does not see a wrong holder, a path one folder too wide, nor an identifier
+  changed for another that the repository also has. A test does: the first line of the
+  licence text ends with "Authors" and the repository of the list, the sentence of the
+  licence comes right after it, so no reserved name stands between, and the block in
+  `../REUSE.toml` repeats its holder. So a fork given as the origin is red too. A block added
+  after the four, which would win over them, is for the review.
+- Those files keep the space their projects left at the end of a line, which
+  `git diff --cached --check` reports. Changing them would break their SHA-256.
+- Inter, Literata and JetBrains Mono declare a trademark, which is not a reserved name. The
+  files go out as they are; a corrected copy would first need an answer on its name.
+
+## Changing a font
+
+- A new version changes the form: it goes through `/sistema-progetta`, then through the
+  door. No tool proposes one: it would offer Barlow 1.422, whose figures do not line up.
+- Download each file from its address in the list, never from the fonts of a machine, into
+  a new, empty folder; then change the list, the files and the block of `../REUSE.toml`.
+- A red SHA-256 means that the file is not the one of the list: take the file from its
+  origin again. Changing the hash to make the test green hides the fault from every check
+  but the one against the origin.
+
+## The door
+
+What is pushed stays in clones, forks and pull requests. So the last check is joined to
+the push, on a fresh copy of the one commit that goes out, on the machine of the user.
+
+The check against the origin, from the root of the repository, in Bash or zsh. It needs the
+network, `curl` and the pinned `jq`, and only reads. It asks the four projects for the
+commit of each tag, then for each file, and fails unless all 32 lines are `ok`: 4 tags and
+28 files. The number changes with the list.
+
+```bash
+check_origin() (
+  set -o pipefail
+  cd armorer/fonts &&
+    {
+      jq --raw-output '.families[] | "\(.commit) \(.version) \(.repository)"' fonts.json |
+        while read -r commit tag repository; do
+          found=$(git ls-remote "${repository}" "refs/tags/${tag}" "refs/tags/${tag}^{}" |
+            tail --lines=1)
+          [[ ${found} == "${commit}"* ]] &&
+            printf 'ok %s\n' "${repository}" || printf 'WRONG %s\n' "${repository}"
+        done
+      jq --raw-output '.families[]
+        | "\(.repository | sub("github.com"; "raw.githubusercontent.com"))/\(.commit)" as $origin
+        | (.files + .license) | to_entries[]
+        | "\(.value) \($origin)/\(.key | split("/") | map(@uri) | join("/"))"' fonts.json |
+        while read -r digest address; do
+          found=$(curl --fail --silent --show-error "${address}" | sha256sum) &&
+            [[ ${found} == "${digest}"* ]] &&
+            printf 'ok %s\n' "${address}" || printf 'WRONG %s\n' "${address}"
+        done
+    } | awk '{ print } /^ok / { ok++ } END { exit !(ok == 32 && NR == 32) }'
+)
+```
+
+The check of the commit, in the same shell. It runs the unit tests and the check against
+the origin on a copy, which it then deletes:
+
+```bash
+check_commit() (
+  copy=$(mktemp -d) &&
+    trap 'rm -rf -- "${copy}"' EXIT &&
+    git clone --quiet . "${copy}/commit" &&
+    cd "${copy}/commit" &&
+    export MISE_TRUSTED_CONFIG_PATHS=${copy} MISE_STATE_DIR=${copy}/state &&
+    armorer/scripts/test &&
+    check_origin
+)
+```
+
+The push, after the one commit, in the same shell. `/consegna` gives the three blocks to the
+user, as the end of its first block, for a fix of an open pull request too:
+
+```bash
+git fetch --prune origin &&
+  left=$(git status --porcelain --untracked-files=all) &&
+  { [[ -z ${left} ]] ||
+    { printf 'not in the commit:\n%s\n' "${left}" >&2 && false; }; } &&
+  { [[ $(git rev-list --count HEAD --not --remotes=origin) == 1 ]] ||
+    { echo 'not one new commit: squash them first' >&2 && false; }; } &&
+  check_commit &&
+  task verify &&
+  git push --set-upstream origin HEAD
+```
+
+- One commit that GitHub does not have yet, at the first push and at each fix, since a font
+  that a later commit removes stays in the history. `--prune` forgets the branches that
+  GitHub no longer has: without it, a commit of a deleted branch would count as sent.
+- Nothing left out of the commit: without `fonts_test.go`, whose tests would then not run,
+  the fonts would go out with no guard, and CI would not see it.
+- A fresh copy, since the tests read the disk and the push sends the commit. In the working
+  tree the two can differ with no word from Git: when `git status` fails, when a file is
+  marked `assume-unchanged`, or when a rule of the machine hides a font that the commit
+  lacks. mise keeps its trust of the copy inside the copy, and it goes with it.
+- `pipefail` makes a download that failed a fault: nothing has a SHA-256 too.
+- `/revisiona` reads the change before the push, and runs `check_commit`.
+- If a wrong file goes out: delete the branch, take the file out of its commit, never by a
+  later one, and ask GitHub to purge it. This limits the harm and does not undo it.
+
+## The guard
 
 - **It reads the whole repository,** `../monados/` and the root too, as ADR 0028 asks: each
-  file that Git tracks or would add, never one it ignores. Git gives the root, so the guard
-  still reads everything if this folder moves.
+  file that Git tracks or would add, never one it ignores. Git gives the root and the place
+  of this folder, so the guard still reads everything if the folder moves.
+- **Inside the folder of a family only the files of the list may stand,** font or not.
+  `reuse lint` gives the licence of the family to whatever lies there.
 - **A file that Git lists and the disk no longer has** is read from the index, which is what
   Git will commit: the commit would publish it.
 - **It knows a font by its content, never by its name:** `http.DetectContentType` of the
@@ -38,7 +159,7 @@ out of the repository, which is public: what a push publishes cannot be called b
   `git rebase --exec` of a linked worktree: a test that inherits it writes in the index of
   the real repository.
 - **It lives here, not in `../tools/checks/`:** the list of the fonts that may enter, its
-  schema and the only reader of both will stay in one slice (principle 1).
+  schema and the only reader of both stay in one slice (principle 1).
 
 ## The tests
 
@@ -52,25 +173,39 @@ out of the repository, which is public: what a push publishes cannot be called b
   it already, take that commit out too: a later commit that removes it leaves the font in
   the history.
 
-## What it does not see
+## What the guard does not see
 
 - A font inside an archive or a PDF, or cut into pieces.
 - A font as base64 text right after another escape that ends in a letter or a digit, such as
   a written `\t`; with a slash written `\/` in its first sixteen characters; or in another
   encoding, such as hexadecimal.
-- Type 1, Apple's `true`, and Embedded OpenType as text.
+- Type 1, Apple's `true`, a font drawn in SVG, a bitmap font such as PCF, and Embedded
+  OpenType as text.
 - A font staged, with another file in its place on the disk; and one that an earlier commit
-  of the branch holds.
+  of the branch holds. The push above stops both: it takes one commit, and reads a copy of
+  it.
 
 The review of a change looks for them.
 
 ## Open points
 
-- The four families are not here yet. They enter with their list, their licences and the
-  check before the push: increment 2 of finding 6 of
-  `.ai-docs/reports/reviews/2026-12-23-design-open-fonts.md`. Until then the guard allows no
-  font at all.
-- No test holds these, each tried alone on 2026-12-23: the two variables of the closed
-  environment, since with no `HOME` Git already finds no settings of the user, and those of
-  the system need the administrator to change them; the search of the plain bytes, which
-  only saves time; the stop when Git or a read fails; and the message.
+- Barlow is drawn at uneven heights at 12 to 19 px on Windows and macOS, by three reports of
+  its users (issues 65, 68 and 88), not tried here: for the foundations of the type.
+- Barlow Thin and ExtraLight hold the weights 250 and 275 inside, not 100 and 200. A page
+  gives each file its weight by hand; a program that reads it from the file sees another
+  one: for the foundations of the type.
+- The blocks of the door have no test in the repository, and their faults were found by hand.
+  Before the next change of a font they become a script of `scripts/`, with its task and its
+  tests, as a work of its own (the user decided on 2026-12-24).
+- No test holds these, each tried alone on 2026-12-23:
+  - the tag, the commit and the folders of a path in the list: only the check against the
+    origin does;
+  - the line `$schema` of the schema itself, which only editors read, and a licence text of
+    another kind than `.txt`;
+  - one of the two refusals of a missing file, since the other still holds;
+  - the two directives of REUSE in the test, without which `reuse lint` is green but takes its
+    quotes for holders;
+  - in the guard, the two variables of the closed environment, since with no `HOME` Git
+    already finds no settings of the user, and those of the system need the administrator to
+    change them; the search of the plain bytes, which only saves time; the stop when Git or
+    a read fails; and the messages.

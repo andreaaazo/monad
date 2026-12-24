@@ -212,16 +212,14 @@ folder named as the report.
   (`$extends`, a `$ref` value). The CSS orders theme and context as two cascade layers.
   Nesting is supported for a Brand section or a theme section inside a page; nothing
   nests inside a Brand section (ADR 0018); such a section draws its own ink and ground.
-- Fonts: none is in the repository yet, and a test refuses each one
-  (`.ai-docs/code/fonts.md`). Only a family whose licence allows a public
-  repository enters it, the SIL Open Font License 1.1 or an equivalent one, read at its
-  origin; no file of DIN Next W1G or Tiempos ever does. The fonts go alone, in an
-  increment of their own, each with its version and SHA-256, and the hashes and
-  `reuse lint` are checked on the user's machine before the push that publishes them
-  (the user decided, ADR 0028).
-  They are whole families, from the tag of each project: Barlow 1.408, whose figures line
-  up as those of 1.422 do not, Inter 4.1, Literata 3.103 and JetBrains Mono 2.304 (the
-  user decided, ADR 0033).
+- Fonts: whole families, in `fonts/`, from the tag of each project: Barlow 1.408, whose
+  figures line up as those of 1.422 do not, Inter 4.1, Literata 3.103 and JetBrains Mono
+  2.304 (the user decided, ADR 0033). A test refuses every other font in the repository.
+  Only a family whose licence allows a public repository enters it, the SIL Open Font
+  License 1.1 or an equivalent one, read at its origin; no file of DIN Next W1G or Tiempos
+  ever does. A font goes in an increment of its own, and its origin, its SHA-256 and
+  `reuse lint` are checked on the user's machine before the push that publishes it (the
+  user decided, ADR 0028): `.ai-docs/code/fonts.md`, "The door".
 - Version: none released yet, and no consumer: each change has its line in `CHANGELOG.md`,
   under "Unreleased". 0.x until the first persistent consumer: code, or Figma once
   its variables are used in persistent production designs or published libraries. From
@@ -294,9 +292,9 @@ unverified.
 - In the CV and on the page of the product of the signed route, results in Barlow stand in
   pairs, one above the other, with the plain figures: the foundations of the type decide
   whether they take the tabular ones.
-- Full ARC Gold waits for the fonts, qualified by ARC's Font Weight Test, and for the type
-  foundations (the user decided on 2026-12-20). Until then text pairs are measured at 18
-  px (ADR 0018), and a test holds each to it (`.ai-docs/code/tokens.md`). Then each is
-  measured again at every size and weight those foundations set, by the same check. Findings
-  5 and 9 of `.ai-docs/reports/reviews/2026-12-23-design-contrast.md` name the uses that
-  already fall short.
+- Full ARC Gold waits for ARC's Font Weight Test on the fonts, which are in `fonts/`, and
+  for the type foundations (the user decided on 2026-12-20). Until then text pairs are
+  measured at 18 px (ADR 0018), and a test holds each to it (`.ai-docs/code/tokens.md`).
+  Then each is measured again at every size and weight those foundations set, by the same
+  check. Findings 5 and 9 of `.ai-docs/reports/reviews/2026-12-23-design-contrast.md` name
+  the uses that already fall short.

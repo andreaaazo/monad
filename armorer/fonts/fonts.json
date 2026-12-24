@@ -1,0 +1,69 @@
+{
+  "$schema": "./fonts.schema.json",
+  "families": {
+    "barlow": {
+      "commit": "b4726ddf91525818e85e5fce111c285b9273d764",
+      "files": {
+        "fonts/woff2/Barlow-Black.woff2": "a9be7a651c139ec21dcf33176c6b58afeac92c310122b2bcdd533a076592803a",
+        "fonts/woff2/Barlow-BlackItalic.woff2": "98e61134e1a43cf239e2893a6fcb7578ea54a8a127ae7f51b4c7ce2958d7df0b",
+        "fonts/woff2/Barlow-Bold.woff2": "4c34b1c957d21c0e06509eb14076793844250162a50f0c1022da5ed61a3fde0f",
+        "fonts/woff2/Barlow-BoldItalic.woff2": "303ac012d7fab98c6ddf9f96e5944b13e5c02ae6ee031fb742b87eee3a74fe77",
+        "fonts/woff2/Barlow-ExtraBold.woff2": "ced0ea84acb1d408631a54ed5e9adc3aa536124a4a1815c02b2cc109473dcccf",
+        "fonts/woff2/Barlow-ExtraBoldItalic.woff2": "ec4a13104251c58bb7f94218346cb02c5c3ea5da679c55fbc465890c2aa64875",
+        "fonts/woff2/Barlow-ExtraLight.woff2": "eee25a025951e6c942d2434253a70d413ff89134e7ff779808e8934675fde9c8",
+        "fonts/woff2/Barlow-ExtraLightItalic.woff2": "4a665bb91dedf628078e6d55f4bceab9f48124e23fc67a195cce61e8e471d8af",
+        "fonts/woff2/Barlow-Italic.woff2": "8bd3a182a2c98d2b8b6eed90a03d33c692371ce9f35fa6b7510339f518228d49",
+        "fonts/woff2/Barlow-Light.woff2": "d98188593ee1873184080b1cfb39db57324f50e491ceafd654490c050dd8f505",
+        "fonts/woff2/Barlow-LightItalic.woff2": "a55277e9e2a6df43ce293c41f2e8d1d332a60c13f4a7d263f1b53553241839e1",
+        "fonts/woff2/Barlow-Medium.woff2": "bd40dc261535106d6b53677b01323c37cf94e0410b64561d22ebc62c9ef54125",
+        "fonts/woff2/Barlow-MediumItalic.woff2": "db298e4e04a6f60e437f83fa0d295804d0e19a98f0fc2a9049fa470228530386",
+        "fonts/woff2/Barlow-Regular.woff2": "1a9f7be821cc0a9e4245e1324469b156305597ce7f39815f19b97467372d07c4",
+        "fonts/woff2/Barlow-SemiBold.woff2": "c75bcd2c9fe98fc4ee9c7b84375131640360a4a0a7d33c268e6a30bca6a539c0",
+        "fonts/woff2/Barlow-SemiBoldItalic.woff2": "9631e0d6381ac4bcd7517b984fcef4d87137934c0324f9d50c9a08c9d4e251ff",
+        "fonts/woff2/Barlow-Thin.woff2": "e564f9497ca06cba8cd5503e9a490d9ee14e8278d3de91cf8a559560e87af02d",
+        "fonts/woff2/Barlow-ThinItalic.woff2": "3d60dfa7537d4d8890a76d4664e077d270763842a373fe24f74e132b7de39e78"
+      },
+      "license": {
+        "OFL.txt": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f"
+      },
+      "repository": "https://github.com/jpt/barlow",
+      "version": "v1.408"
+    },
+    "inter": {
+      "commit": "e3a3d4c57d5ecc01453a575621882a384c1995a3",
+      "files": {
+        "docs/font-files/InterVariable-Italic.woff2": "e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a",
+        "docs/font-files/InterVariable.woff2": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3"
+      },
+      "license": {
+        "LICENSE.txt": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
+      },
+      "repository": "https://github.com/rsms/inter",
+      "version": "v4.1"
+    },
+    "jetbrains-mono": {
+      "commit": "cd5227bd1f61dff3bbd6c814ceaf7ffd95e947d9",
+      "files": {
+        "fonts/variable/JetBrainsMono-Italic[wght].ttf": "f115aaa12113718c02ce72864fe6823b87241bc23d3e44cf1220155f861063f2",
+        "fonts/variable/JetBrainsMono[wght].ttf": "662a196d58f1183bf2d77428b6d5283fe3f45161ab021bea4036bc98e5cac016"
+      },
+      "license": {
+        "OFL.txt": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad"
+      },
+      "repository": "https://github.com/JetBrains/JetBrainsMono",
+      "version": "v2.304"
+    },
+    "literata": {
+      "commit": "0c2761b727a1b3a7cffd313c37f0f5163dfc7a63",
+      "files": {
+        "fonts/webfonts/Literata-Italic[opsz,wght].woff2": "ddfb5600779fccc34c8fc6ff32a1b60a04355e9ae00a230539d852de7e0eb4ee",
+        "fonts/webfonts/Literata[opsz,wght].woff2": "5e50643479bee69e0204164602f830502b0db42bbc29da83edc9980df17e34df"
+      },
+      "license": {
+        "OFL.txt": "8742963604cd89dc81437811a850018fc03b2bfad686d7422c8235967c87614e"
+      },
+      "repository": "https://github.com/googlefonts/literata",
+      "version": "3.103"
+    }
+  }
+}
