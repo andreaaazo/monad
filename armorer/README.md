@@ -12,8 +12,8 @@ interaction.
 
 The first reference is the existing identity in *Personal Brand → Main* in Figma.
 The colours of Armorer, and the measures of its slides, covers and A4 pages, are design
-tokens, in [`tokens/`](tokens/), with a style sheet of the colours generated from them. There is
-no published package and no component library yet.
+tokens, in [`tokens/`](tokens/), with a style sheet and a JSON file of the colours generated
+from them. There is no published package and no component library yet.
 
 ## Design characteristics
 
@@ -255,6 +255,42 @@ Here `.part` is that part:
   }
 }
 ```
+
+## Colours outside a web page
+
+[`tokens/generated/armorer.views.json`](tokens/generated/armorer.views.json) gives the same
+roles to a program that reads no CSS. Its `views` are a list. Each view is one choice of theme,
+context and medium, the `input`, and holds every role for it in `tokens`. The error on a dark
+page of a product is `color.state.error` in the view whose `input` is
+`{"context": "product", "medium": "wide", "theme": "dark"}`, `#EABFB9`.
+
+Find a view by its whole `input`, never by its place in the list. Two views that are equal today
+may differ tomorrow.
+
+| Choice | What to take |
+| --- | --- |
+| `theme` | Take the choice of the reader, then the preference of the system, then light. On a sheet, always light. For a slide or a cover that a program writes to a file, as a PDF or an image, the choice of who makes it, then light; one shown on a screen has a reader. |
+| `context` | Take evidence, unless the work is a product or carries the brand. |
+| `medium` | Take wide, unless it is a page that is printed or a page of A4, its PDF too: then take sheet. A slide takes slide and a cover takes cover, their PDF too. |
+
+| Member of a colour | What it holds |
+| --- | --- |
+| `components` | The exact colour, in OKLCH: lightness, chroma, and hue in degrees. |
+| `hex` | The same colour in sRGB, rounded to 8 bits a channel, for a program that does not take OKLCH, such as one in Qt. |
+
+- On a screen, where the reader forces the colours of the system, take those, and none of the
+  views: for a slide shown there too. On a sheet, and for a slide or a cover that a program
+  writes to a file, take those of the views.
+- Brand is dark in both themes: there a toolkit draws its own controls in their dark form.
+- What [On paper](#on-paper) says of the sign and the words of a state, and of the ground and
+  the proof of a Brand page, holds here too.
+- What each role is for is in its description, in [`tokens/theme/`](tokens/theme/), and not in
+  the views. Some are for one size or weight of text alone.
+- The file holds the colours alone, today. The rest of what a token can be is in
+  [`tokens/`](tokens/).
+- The shape of the file is in
+  [`tokens/armorer.views.schema.json`](tokens/armorer.views.schema.json). It may still
+  change, with its line in the [changelog](CHANGELOG.md).
 
 ## Proposed first trial
 

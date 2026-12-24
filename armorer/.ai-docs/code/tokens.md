@@ -27,6 +27,7 @@ says how the tests hold them; those of the changelog are here, in "The changelog
 | `constraints.json`, `constraints.schema.json` | which roles grow fainter in order, which stay apart, and by how much, and its schema | by hand |
 | `generated/neutral.tokens.json` | the neutral steps that the roles name | by `task generate` |
 | `generated/armorer.css` | the roles as custom properties, for a web page (`.ai-docs/code/internal/css.md`) | by `task generate` |
+| `generated/armorer.views.json`, `armorer.views.schema.json` | the roles resolved, a list with one view for each choice, and their shape (`.ai-docs/code/internal/views.md`) | by `task generate`; the schema by hand |
 | `testdata/browser/` | the page of the browser test, and its script | by hand |
 | `testdata/dtcg-2025.10/` | the two official schemas of DTCG, byte for byte | by the authors of the format (`.ai-docs/sources.md`) |
 
@@ -45,8 +46,9 @@ says how the tests hold them; those of the changelog are here, in "The changelog
   major version its two names read the file of the new one, and `TestEachMediumIsOneFile`, which
   refuses that today, learns the pair with the rename.
 - Two of the views, a dark sheet in Evidence and in Product, are never printed by a page: on
-  paper a chosen dark takes the light scheme (ADR 0040). They are signed and measured as the rest,
-  for whoever reads the tokens without the style sheet.
+  paper a chosen dark takes the light scheme (ADR 0040), and a program is told the same: on a sheet,
+  always light (ADR 0117). They are signed, measured and written as the rest, since each choice has
+  its view; nobody is to take them.
 - **The generated neutrals are the second source of the set `primitive`,** not a set of its own: a
   set of its own would add an entry to the order and change no colour, since a token that two files
   of the sets declare is refused either way.
@@ -112,7 +114,8 @@ says how the tests hold them; those of the changelog are here, in "The changelog
 - **What follows from them has no token,** since a value that follows from another cannot disagree
   with it: the gutter, the axis, the label, the thick part of the line. A test holds the sums as
   literals; when code computes them, that test reads the code.
-- No product reads them today: the style sheet leaves them out (`.ai-docs/code/cmd.md`).
+- No product reads them today: the style sheet and the resolved views leave them out
+  (`.ai-docs/code/cmd.md`).
 
 ## A group or a medium more
 
@@ -121,8 +124,9 @@ the space and of the data, each laid over this folder.
 
 - **A group:** its rows in the signed table; its names in the grammar and in the names that the
   tests read in the changelog; the files that may hold it, and its type; a line in the changelog;
-  in `cmd/generate`, its form or its name among what the style sheet leaves out. A group that only
-  a slide or a cover has is left out with its view, and nothing asks for that last step.
+  in `cmd/generate`, its form or its name among what the generated files leave out. A group that
+  only a slide or a cover has leaves the style sheet with its view, and the resolved views ask for
+  that last step.
 - **A value that a medium changes** is a whole token there: the description of the other file does
   not come along, and a test asks for one.
 - **A group of two types,** as the edges of the space, lengths and a line:
@@ -131,7 +135,8 @@ the space and of the data, each laid over this folder.
 - **`$extensions`:** `schemas_test.go` puts an unknown flag in every object and wants it refused.
   The format leaves that map open, so the first work that has one teaches the test to skip it.
 - **A medium,** or another choice: the literal of the choices, the list of the views, `when` in
-  `contrast.schema.json`, its name in the changelog, and its place in `cmd/generate`.
+  `contrast.schema.json`, its name in the changelog, its place in `cmd/generate`, and what the
+  resolved views ask (`.ai-docs/code/internal/views.md`, "The schema").
 
 ## The descriptions
 
@@ -163,8 +168,7 @@ the space and of the data, each laid over this folder.
   so does a changed value or meaning with no line.
 - It takes a line for each change to a CSS rule that `README.md` gives, too: a product keeps a copy,
   and nothing else tells it. It names no primitive: no product reads one. A review holds both.
-- Keep a Changelog 1.1.0: on 2026-12-23 the site still serves it as the default, and calls 2.0.0 a
-  preview.
+- Keep a Changelog 1.1.0: on 2026-12-23 still the default of the site, with 2.0.0 a preview.
 
 ## Open points
 

@@ -10,6 +10,7 @@
 package oklch
 
 import (
+	"fmt"
 	"math"
 
 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
@@ -59,6 +60,11 @@ func ToRGB(color dtcg.Color) (RGB, bool) {
 	}
 
 	return shown, true
+}
+
+// Hex gives the color as "#" and two capital digits for each channel.
+func (shown RGB) Hex() string {
+	return fmt.Sprintf("#%02X%02X%02X", shown[0], shown[1], shown[2])
 }
 
 func (rows matrix) times(column vector) vector {
