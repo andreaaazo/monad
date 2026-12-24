@@ -7,7 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # hosts
 
 The data of each machine, one folder `hosts/<name>/` each: its choices in `host.nix`, its
-hardware in `facter.json`, its public key in `key.pub`. No logic and no comments, by principle 12.
+hardware in `facter.json`, its public key in `key.pub`, the secrets of its person: no logic
+(principle 12).
 
 ## What is chosen and what is measured
 
@@ -61,22 +62,22 @@ hardware in `facter.json`, its public key in `key.pub`. No logic and no comments
   `hardware.facter.reportPath`, the parsed report is `config.hardware.facter.report`,
   and NixOS sets `nixpkgs.hostPlatform` from it with `mkDefault`. A host without it does
   not evaluate: the contract reads the file.
-- It is committed, generated, never edited, and rewritten whole at every install: CI and
+- It is committed, never edited, and rewritten whole at every install: CI and
   Renovate evaluate every host from it, and a flake in Git does not see an ignored file.
 - A new report of the same machine can give another system, as one without a graphics
   card leaves its driver out (`claude_docs/code/modules/graphics.md`).
-- Rejected: formatting it with biome, a second owner of a generated file; sops, since
-  Nix reads the file at evaluation, before sops decrypts anything; git-crypt, since CI
-  would need the key.
+- Rejected: formatting it with biome, a second owner; sops, since Nix reads it before
+  sops decrypts; git-crypt, since CI would need the key.
 - A `task facter` that writes it was left to be weighed again with the installer (the
   user decided), which now writes it.
-- Generated, it carries no header: `../REUSE.toml` gives it its license.
+- `../REUSE.toml` licenses it, and the next files.
 
-## key.pub
+## key.pub, owner.pub and the secrets
 
-- Its private half stays in `/persist/keys/age.txt`; `../REUSE.toml` licenses it.
-- `secrets:check` refuses a host without it: commit its files after the install, not
-  after `prepare`.
+- The private half of `key.pub` stays in `/persist/keys/age.txt`. `secrets:check` refuses a
+  host without it: commit its files after the install, not after `prepare`.
+- `owner.pub` owns each `*.sops.json` of the folder (ADR 0071;
+  `claude_docs/code/modules/secrets.md`).
 
 ## vader
 

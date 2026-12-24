@@ -51,17 +51,17 @@ FLAKE_MODULES = """{
           secrets = {
             enable = true;
             values = builtins.mapAttrs (_: file: {
-              file = ../secrets + "/${file}";
+              file = ../hosts + "/${file}";
             }) files;
           };
         };
       })
       {
         alpha = {
-          one = "one.sops.json";
-          two = "two.sops.json";
+          one = "alpha/one.sops.json";
+          two = "beta/two.sops.json";
         };
-        beta.two = "two.sops.json";
+        beta.two = "beta/two.sops.json";
       };
 }
 """
@@ -121,8 +121,9 @@ def in_terminal(
 class Repo:
     def __init__(self, folder: Path) -> None:
         self.module = folder / "monados"
-        self.secrets = self.module / "secrets"
-        self.owner_pub = self.module / "modules/secrets/owner.pub"
+        self.hosts = self.module / "hosts"
+        self.owner_pub = self.hosts / "alpha/owner.pub"
+        self.beta_pub = self.hosts / "beta/owner.pub"
         self.keys = folder.parent / "keys"
         for path in (
             "flake.lock",
@@ -137,19 +138,18 @@ class Repo:
             target.parent.mkdir(parents=True, exist_ok=True)
             copy = shutil.copytree if source.is_dir() else shutil.copy
             copy(source, target)
-        self.owner_pub.unlink(missing_ok=True)
         (self.module / "flake-modules/default.nix").write_text(
             FLAKE_MODULES, encoding="utf-8"
         )
         (self.module / ".sops.yaml").write_text("no configuration\n")
-        self.secrets.mkdir()
         self.keys.mkdir()
         run(pinned("gitMinimal") / "bin/git", "init", "--quiet", folder)
         for host in ("alpha", "beta"):
-            public = self.module / "hosts" / host / "key.pub"
-            public.parent.mkdir(parents=True)
-            public.write_text(f"{self.key(host)}\n")
-            (public.parent / "facter.json").write_text("{}\n")
+            folder = self.hosts / host
+            folder.mkdir(parents=True)
+            (folder / "facter.json").write_text("{}\n")
+            (folder / "host.nix").write_text("{ }\n")
+            (folder / "key.pub").write_text(f"{self.key(host)}\n")
         self.track()
 
     def key(self, name: str) -> str:
@@ -160,7 +160,8 @@ class Repo:
         return run(keygen, "-y", file).strip()
 
     def seal(self, name: str, *recipients: str) -> Path:
-        file = self.secrets / name
+        file = self.hosts / name
+        file.parent.mkdir(exist_ok=True)
         sealed = run(
             pinned("sops") / "bin/sops",
             "--config",
@@ -182,9 +183,13 @@ class Repo:
         git = pinned("gitMinimal") / "bin/git"
         run(git, "-C", self.module, "add", "--all")
 
-    def owner(self, *copies: Path, answers: Iterable[str]) -> tuple[int, str]:
+    def owner(
+        self, *copies: Path, answers: Iterable[str], host: str = "alpha"
+    ) -> tuple[int, str]:
         script = self.module / "scripts/secrets/owner"
-        return in_terminal(script, *copies, answers=answers, cwd=self.module)
+        return in_terminal(
+            script, host, *copies, answers=answers, cwd=self.module
+        )
 
     def sync(
         self, *arguments: str | Path, passphrase: str = "", **environment: str
@@ -256,6 +261,7 @@ class OwnerTest(SecretsTest):
             "--follow-forks",
             *options,
             self.repo.module / "scripts/secrets/owner",
+            "alpha",
             *self.copies,
             answers=(TYPED,) * 3,
         )
@@ -381,6 +387,7 @@ class OwnerTest(SecretsTest):
             with self.subTest(inside=inside):
                 status, said = in_terminal(
                     worktree / "monados/scripts/secrets/owner",
+                    "alpha",
                     self.copies[0],
                     inside,
                     answers=(TYPED,) * 3,
@@ -404,22 +411,92 @@ class OwnerTest(SecretsTest):
                 self.assertFalse(inside.exists())
                 self.assertEqual(self.files_beside(), before)
 
+    def test_a_name_that_is_no_host_asks_and_writes_nothing(self) -> None:
+        before = self.files_beside()
+        for host in ("gamma", "", "../hosts/alpha"):
+            with self.subTest(host=host):
+                status, said = self.repo.owner(
+                    *self.copies, answers=(TYPED,) * 3, host=host
+                )
+                self.assertEqual(status, 64, said)
+                self.assertIn(f"hosts is called: {host}\r\n", said)
+                self.assertNotIn("passphrase:", said)
+                self.assertEqual(self.files_beside(), before)
+
+    def test_one_copy_or_three_ask_and_write_nothing(self) -> None:
+        before = self.files_beside()
+        for copies in (self.copies[:1], (*self.copies, self.work / "3.age")):
+            with self.subTest(copies=len(copies)):
+                status, said = self.repo.owner(*copies, answers=(TYPED,) * 3)
+                self.assertEqual(status, 64, said)
+                found = f"copies are needed, found {len(copies) + 1} arguments"
+                self.assertIn(found, said)
+                self.assertNotIn("passphrase:", said)
+                self.assertEqual(self.files_beside(), before)
+
+    def test_the_owner_of_each_other_host_is_named_and_kept(self) -> None:
+        self.make_owner()
+        broken = self.repo.hosts / "broken/owner.pub"
+        broken.parent.mkdir()
+        broken.symlink_to("../absent/owner.pub")
+        for host, other in (("beta", "alpha"), ("alpha", "beta")):
+            with self.subTest(host=host):
+                (self.repo.hosts / host / "owner.pub").unlink(missing_ok=True)
+                kept_pub = self.repo.hosts / other / "owner.pub"
+                kept = kept_pub.read_bytes()
+                status, said = self.repo.owner(
+                    self.work / f"{host}.age",
+                    self.work / f"{host}-2.age",
+                    answers=(TYPED,) * 3,
+                    host=host,
+                )
+                self.assertEqual(status, 0, said)
+                end = kept.decode().strip()[-12:]
+                self.assertIn(
+                    f"Left as it is, with a key that ends in {end}:\r\n"
+                    f"  {kept_pub}\r\n"
+                    "When that one is yours, keep one key: copy it over the"
+                    " new owner.pub, or, when it is lost, the new one over"
+                    " it.\r\n",
+                    said,
+                )
+                self.assertEqual(said.count("Left as it is"), 1, said)
+                self.assertEqual(kept_pub.read_bytes(), kept)
+
 
 class SyncTest(SecretsTest):
     def setUp(self) -> None:
         super().setUp()
         self.owner = self.make_owner()
+        shutil.copy(self.repo.owner_pub, self.repo.beta_pub)
         self.alpha = self.repo.key("alpha")
         self.beta = self.repo.key("beta")
         self.gone = self.repo.key("gone")
-        self.repo.seal("one.sops.json", self.owner, self.alpha)
-        self.repo.seal("two.sops.json", self.owner, self.alpha, self.beta)
+        self.one = self.repo.seal("alpha/one.sops.json", self.owner, self.alpha)
+        self.two = self.repo.seal(
+            "beta/two.sops.json", self.owner, self.alpha, self.beta
+        )
+
+    def make_neighbour(self) -> tuple[Path, str]:
+        copy = self.work / "neighbour.age"
+        self.repo.beta_pub.unlink()
+        status, said = self.repo.owner(
+            copy,
+            self.work / "neighbour-2.age",
+            answers=(TYPED,) * 3,
+            host="beta",
+        )
+        self.assertEqual(status, 0, said)
+        return copy, self.repo.beta_pub.read_text().strip()
 
     def test_each_file_opens_for_its_readers_alone(self) -> None:
-        one = self.repo.secrets / "one.sops.json"
-        two = self.repo.seal("two.sops.json", self.gone, self.owner, self.alpha)
-        unread = self.repo.seal("unread.sops.json", self.beta, self.owner)
-        exact = one.read_bytes()
+        two = self.repo.seal(
+            "beta/two.sops.json", self.gone, self.owner, self.alpha
+        )
+        unread = self.repo.seal(
+            "beta/old/unread.sops.json", self.beta, self.owner
+        )
+        exact = self.one.read_bytes()
         old = {file: sealed_value(file) for file in (two, unread)}
 
         status, said = self.repo.sync("--check")
@@ -427,8 +504,9 @@ class SyncTest(SecretsTest):
         added = f"add host beta, whose key ends in {self.beta[-12:]}"
         gone = f"remove the key that ends in {self.gone[-12:]}"
         beta = f"remove the key that ends in {self.beta[-12:]}"
-        self.assertIn(f"secrets/two.sops.json: {added}; {gone}\r\n", said)
-        self.assertIn(f"secrets/unread.sops.json: {beta}\r\n", said)
+        owned = "sops.json, of hosts/beta/owner.pub"
+        self.assertIn(f"hosts/beta/two.{owned}: {added}; {gone}\r\n", said)
+        self.assertIn(f"hosts/beta/old/unread.{owned}: {beta}\r\n", said)
         self.assertNotIn("one.sops.json", said)
 
         status, said = self.repo.sync(
@@ -436,7 +514,7 @@ class SyncTest(SecretsTest):
         )
         self.assertEqual(status, 0, said)
         self.assertLess(said.index(added), said.index("Enter passphrase"))
-        self.assertEqual(one.read_bytes(), exact)
+        self.assertEqual(self.one.read_bytes(), exact)
         self.assertEqual(
             recipients(two), sorted([self.owner, self.alpha, self.beta])
         )
@@ -450,8 +528,55 @@ class SyncTest(SecretsTest):
         status, said = self.repo.sync("--check")
         self.assertEqual(status, 0, said)
 
+    def test_each_owner_changes_only_their_files(self) -> None:
+        neighbour_copy, neighbour = self.make_neighbour()
+        self.repo.seal("alpha/one.sops.json", self.owner)
+        self.repo.seal("beta/two.sops.json", neighbour, self.alpha)
+        untouched = self.two.read_bytes()
+        left = "hosts/beta/two.sops.json, of hosts/beta/owner.pub\r\n"
+
+        status, said = self.repo.sync(self.copies[0], passphrase=TYPED)
+        self.assertEqual(status, 1, said)
+        self.assertIn(f"left for another: {left}", said)
+        self.assertEqual(self.two.read_bytes(), untouched)
+        done = sorted([self.owner, self.alpha])
+        self.assertEqual(recipients(self.one), done)
+
+        status, said = self.repo.sync(self.copies[0], passphrase=TYPED)
+        self.assertEqual(status, 65, said)
+        self.assertIn("is the key of no owner.pub named above", said)
+        self.assertEqual(self.two.read_bytes(), untouched)
+
+        untouched = self.one.read_bytes()
+        status, said = self.repo.sync(neighbour_copy, passphrase=TYPED)
+        self.assertEqual(status, 0, said)
+        self.assertEqual(self.one.read_bytes(), untouched)
+        self.assertEqual(
+            recipients(self.two), sorted([neighbour, self.alpha, self.beta])
+        )
+        status, said = self.repo.sync("--check")
+        self.assertEqual(status, 0, said)
+
+    def test_a_file_closed_to_its_owner_holds_no_other_owner(self) -> None:
+        neighbour_copy, neighbour = self.make_neighbour()
+        self.repo.seal("alpha/one.sops.json", self.alpha)
+        self.repo.seal("beta/two.sops.json", neighbour)
+        closed = self.one.read_bytes()
+
+        status, said = self.repo.sync(neighbour_copy, passphrase=TYPED)
+        self.assertEqual(status, 1, said)
+        self.assertIn("left for another: hosts/alpha/one.sops.json", said)
+        self.assertEqual(
+            recipients(self.two), sorted([neighbour, self.alpha, self.beta])
+        )
+
+        status, said = self.repo.sync(self.copies[0], passphrase=TYPED)
+        self.assertEqual(status, 1, said)
+        self.assertIn("does not open hosts/alpha/one.sops.json: add", said)
+        self.assertEqual(self.one.read_bytes(), closed)
+
     def test_the_key_to_add_is_compared_as_the_help_says(self) -> None:
-        self.repo.seal("two.sops.json", self.owner, self.alpha)
+        self.repo.seal("beta/two.sops.json", self.owner, self.alpha)
         said = self.repo.sync("--check")[1]
         shown = re.search(r"add host beta, whose key ends in (\w+)", said)
         self.assertIsNotNone(shown, said)
@@ -467,7 +592,7 @@ class SyncTest(SecretsTest):
         draft.write_text(VALUE)
         ignored = self.repo.module.parent / ".git/info/exclude"
         ignored.write_text(f"{draft.name}\n")
-        self.repo.seal("two.sops.json", self.owner)
+        self.repo.seal("beta/two.sops.json", self.owner)
         status, said = self.repo.sync(self.copies[0], passphrase=TYPED)
         self.assertEqual(status, 0, said)
         for file in (*self.copies, self.repo.owner_pub):
@@ -481,13 +606,31 @@ class SyncTest(SecretsTest):
         self.assertEqual(stored, [])
 
     def test_a_host_without_its_key_fails_the_check(self) -> None:
-        (self.repo.module / "hosts/beta/key.pub").unlink()
+        (self.repo.hosts / "beta/key.pub").unlink()
         status, said = self.repo.sync("--check")
         self.assertEqual(status, 1, said)
         self.assertIn("no key.pub in the folder of beta", said)
 
+    def test_a_file_in_the_folder_of_no_host_fails_the_check(self) -> None:
+        self.repo.seal("../modules/stray.sops.json", self.gone)
+        status, said = self.repo.sync("--check")
+        self.assertEqual(status, 1, said)
+        stray = "modules/stray.sops.json is in the folder of no host"
+        self.assertIn(stray, said)
+
+    def test_a_host_that_turns_its_secrets_off_keeps_its_owner(self) -> None:
+        wiring = self.repo.module / "flake-modules/default.nix"
+        on = wiring.read_text(encoding="utf-8")
+        off = on.replace("enable = true;", 'enable = name != "alpha";')
+        self.assertNotEqual(off, on)
+        wiring.write_text(off, encoding="utf-8")
+        status, said = self.repo.sync(self.copies[0], passphrase=TYPED)
+        self.assertEqual(status, 0, said)
+        self.assertEqual(recipients(self.one), [self.owner])
+        self.assertEqual(recipients(self.two), sorted([self.owner, self.beta]))
+
     def test_a_key_that_is_not_the_owners_changes_nothing(self) -> None:
-        file = self.repo.seal("one.sops.json", self.owner)
+        file = self.repo.seal("alpha/one.sops.json", self.owner)
         before = file.read_bytes()
         other = self.work / "other.age"
         other_pub = self.repo.owner_pub.read_bytes()
@@ -499,7 +642,7 @@ class SyncTest(SecretsTest):
         self.repo.owner_pub.write_bytes(other_pub)
         for copy, passphrase, reason in (
             (self.copies[0], WRONG, "age does not open"),
-            (other, TYPED, "is not the key of owner.pub"),
+            (other, TYPED, "is the key of no owner.pub named above"),
         ):
             with self.subTest(reason=reason):
                 status, said = self.repo.sync(copy, passphrase=passphrase)
@@ -508,7 +651,7 @@ class SyncTest(SecretsTest):
                 self.assertEqual(file.read_bytes(), before)
 
     def test_sops_gets_the_key_of_the_owner_alone(self) -> None:
-        file = self.repo.seal("one.sops.json", self.gone)
+        file = self.repo.seal("alpha/one.sops.json", self.gone)
         text = file.read_text().replace(self.gone, self.owner)
         file.write_text(text)
         stray = self.work / "config/sops/age/keys.txt"
@@ -525,27 +668,33 @@ class SyncTest(SecretsTest):
                     self.copies[0], passphrase=TYPED, **environment
                 )
                 self.assertEqual(status, 70, said)
-                self.assertIn("sops cannot encrypt secrets/one.sops.json", said)
+                self.assertIn("sops cannot encrypt hosts/alpha/one", said)
                 self.assertEqual(file.read_text(), text)
                 self.assertFalse(marker.exists())
 
     def test_a_machine_recovers_the_files_of_a_lost_owner(self) -> None:
-        files = sorted(self.repo.secrets.iterdir())
+        files = (self.one, self.two)
         kept = {file: set(recipients(file)) for file in files}
         lost = self.owner
         for file in (self.repo.owner_pub, *self.copies):
             file.unlink()
         owner = self.make_owner()
+        shutil.copy(self.repo.owner_pub, self.repo.beta_pub)
 
         status, said = self.repo.sync(self.copies[0], passphrase=TYPED)
         self.assertEqual(status, 1, said)
-        self.assertIn("does not open secrets/one.sops.json, secrets/two", said)
+        self.assertIn(
+            f"{self.copies[0]} does not open hosts/alpha/one.sops.json,"
+            " hosts/beta/two.sops.json: add its key from a machine that does",
+            said,
+        )
 
         for file in files:
             self.on_machine(
                 r"^  (sops=.*|sudo env .*)$",
                 ("/persist/keys/age.txt", str(self.repo.keys / "alpha")),
                 ("sudo env", "env"),
+                ("hosts/HOST", f"hosts/{file.parent.name}"),
                 (" FILE", f" {file}"),
             )
             self.assertEqual(set(recipients(file)), kept[file] | {owner})
