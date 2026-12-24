@@ -8,7 +8,7 @@ package dtcg
 import (
 	"errors"
 	"io/fs"
-	"slices"
+	"reflect"
 	"testing"
 	"testing/fstest"
 )
@@ -93,7 +93,7 @@ func checkTokens(t *testing.T, files folder, input Input, want []Token) {
 		t.Fatalf("resolve %v: %v", input, err)
 	}
 
-	if !slices.Equal(got, want) {
+	if !reflect.DeepEqual(got, want) {
 		t.Errorf("for %v got %+v, want %+v", input, got, want)
 	}
 }
@@ -106,6 +106,10 @@ func checkResolveRefusal(t *testing.T, files folder, input Input, want *Error) {
 		t.Fatalf("load the document: %v", err)
 	}
 
-	_, err = document.Resolve(input)
+	tokens, err := document.Resolve(input)
 	checkRefusal(t, err, want)
+
+	if tokens != nil {
+		t.Errorf("got %+v beside the refusal", tokens)
+	}
 }

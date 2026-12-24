@@ -8,6 +8,7 @@ package dtcg
 import (
 	"encoding/json/jsontext"
 	"encoding/json/v2"
+	"reflect"
 	"strings"
 )
 
@@ -19,6 +20,11 @@ func Write(name, description string, tokens []Token) ([]byte, error) {
 	root := map[string]any{memberDescription: description, memberSchema: formatSchema}
 
 	for _, token := range tokens {
+		color, isColor := token.Value.(Color)
+		if !isColor {
+			return nil, lost(name, token.Path)
+		}
+
 		groups := strings.Split(token.Path, ".")
 		descend(root, groups[:1])[memberType] = typeColor
 
@@ -26,7 +32,7 @@ func Write(name, description string, tokens []Token) ([]byte, error) {
 		node[memberDescription] = token.Description
 		node[memberValue] = map[string]any{
 			memberComponents: []float64{
-				token.Color.Lightness, token.Color.Chroma, token.Color.Hue,
+				color.Lightness, color.Chroma, color.Hue,
 			},
 			memberSpace: spaceOKLCH,
 		}
@@ -61,13 +67,8 @@ func checkHolds(name string, content []byte, tokens []Token) error {
 	}
 
 	for _, token := range tokens {
-		if file.tokens[token.Path] != token {
-			return &Error{
-				Kind:   Unsupported,
-				File:   name,
-				Path:   token.Path,
-				Detail: "token not read back as given",
-			}
+		if !reflect.DeepEqual(file.tokens[token.Path].token, token) {
+			return lost(name, token.Path)
 		}
 
 		delete(file.tokens, token.Path)
@@ -88,4 +89,8 @@ func descend(node map[string]any, groups []string) map[string]any {
 	}
 
 	return node
+}
+
+func lost(name, path string) error {
+	return &Error{Kind: Unsupported, File: name, Path: path, Detail: "token not read back as given"}
 }

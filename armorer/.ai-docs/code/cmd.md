@@ -23,7 +23,7 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   the same.
 - **The style sheet takes every token but the primitives,** which no product reads. A new
   group leaves by itself, and is seen; a list of the groups that leave would drop it in
-  silence.
+  silence. A token that is no colour stops it: `internal/css` refuses it by name.
 - It reads the default context and the default medium, the screen, from the document, never
   from a copy here: evidence and product have the same colours today, so a wrong copy would give
   the same file.

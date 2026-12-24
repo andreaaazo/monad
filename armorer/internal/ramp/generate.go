@@ -50,7 +50,7 @@ func Generate(rule *Rule, declared []dtcg.Token) ([]dtcg.Token, error) {
 			Description: fmt.Sprintf(
 				"Step %d of %s, between %s and %s.", step, rule.Group, rule.From, rule.To,
 			),
-			Color: color,
+			Value: color,
 		})
 	}
 
@@ -62,11 +62,16 @@ func findEnd(path string, declared []dtcg.Token) (dtcg.Color, error) {
 		return token.Path != path
 	})
 
-	if len(ends) != 1 || ends[0].Alias != "" {
+	if len(ends) != 1 {
 		return dtcg.Color{}, refuse(ErrEnd, path)
 	}
 
-	return ends[0].Color, nil
+	color, isColor := ends[0].Value.(dtcg.Color)
+	if !isColor {
+		return dtcg.Color{}, refuse(ErrEnd, path)
+	}
+
+	return color, nil
 }
 
 func namedSteps(group string, declared []dtcg.Token) ([]int, error) {

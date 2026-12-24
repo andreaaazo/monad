@@ -133,6 +133,13 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 			},
 		},
 		{
+			name: "a size among the roles", file: sheetFile, want: css.ErrColor,
+			step: "write the style sheet: size.base holds ",
+			change: replace("colors.json", `{"primitive"`,
+				`{"size": {"base": {"$type": "dimension", "$value": {"value": 1, "unit": "rem"}}},
+				"primitive"`),
+		},
+		{
 			name: "no default context", file: sheetFile, want: css.ErrViews,
 			step:   `write the style sheet: on wide: no context "": `,
 			change: replace("armorer.resolver.json", `"default": "calm",`, ""),

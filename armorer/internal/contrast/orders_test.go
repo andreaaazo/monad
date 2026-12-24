@@ -244,8 +244,9 @@ func TestMeasureRefusesEachFaultOfAConstraintByName(t *testing.T) {
 
 	const (
 		outside = `contrast: color outside sRGB: "neon"`
+		styled  = `contrast: path that names no color: "text"`
 		twice   = `contrast: pair measured twice: "coal"`
-		unnamed = `contrast: path that names no token: "cole"`
+		unnamed = `contrast: path that names no color: "cole"`
 	)
 
 	apart := func(tokens ...string) Constraints {
@@ -280,6 +281,18 @@ func TestMeasureRefusesEachFaultOfAConstraintByName(t *testing.T) {
 		{
 			want: ErrPath, name: "ground is none", text: unnamed,
 			constraints: fading("cole", "coal", "ash"),
+		},
+		{
+			want: ErrPath, name: "one apart is a style", text: styled,
+			constraints: apart("text", "ash"),
+		},
+		{
+			want: ErrPath, name: "one that fades is a style", text: styled,
+			constraints: fading("sheet", "text", "ash"),
+		},
+		{
+			want: ErrPath, name: "ground is a style", text: styled,
+			constraints: fading("text", "coal", "ash"),
 		},
 		{
 			want: ErrPath, name: "first constraint", text: unnamed,
@@ -369,12 +382,13 @@ func TestGapHoldsFromItsLeast(t *testing.T) {
 
 func greys() []dtcg.Token {
 	return []dtcg.Token{
-		{Path: "ash", Color: dtcg.Color{Lightness: 0.6}},
-		{Path: "coal", Color: dtcg.Color{Lightness: 0.3}},
-		{Path: "fog", Color: dtcg.Color{Lightness: 0.8004}},
-		{Path: "neon", Color: dtcg.Color{Lightness: 0.7, Chroma: 0.4, Hue: 150}},
-		{Path: "night"},
-		{Path: "plum", Color: dtcg.Color{Lightness: 0.6, Chroma: 0.1, Hue: 300}},
-		{Path: "sheet", Color: dtcg.Color{Lightness: 1}},
+		{Path: "ash", Value: dtcg.Color{Lightness: 0.6}},
+		{Path: "coal", Value: dtcg.Color{Lightness: 0.3}},
+		{Path: "fog", Value: dtcg.Color{Lightness: 0.8004}},
+		{Path: "neon", Value: dtcg.Color{Lightness: 0.7, Chroma: 0.4, Hue: 150}},
+		{Path: "night", Value: dtcg.Color{}},
+		{Path: "plum", Value: dtcg.Color{Lightness: 0.6, Chroma: 0.1, Hue: 300}},
+		{Path: "sheet", Value: dtcg.Color{Lightness: 1}},
+		{Path: "text", Value: dtcg.Typography{}},
 	}
 }

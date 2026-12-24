@@ -2,11 +2,12 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
+//nolint:funlen,goconst,godoclint,maintidx // Tables of fixtures are the specification.
 package dtcg
 
 import (
 	"math"
+	"reflect"
 	"slices"
 	"testing"
 )
@@ -15,8 +16,8 @@ func TestWriteGivesTheWholeFile(t *testing.T) {
 	t.Parallel()
 
 	tokens := []Token{
-		{Path: "a.b.2", Description: "Two.", Color: Color{Lightness: 0.2, Chroma: 1e-7, Hue: 30}},
-		{Path: "a.b.1", Description: "One.", Color: Color{Lightness: 0.1, Chroma: 0.01, Hue: 0}},
+		{Path: "a.b.2", Description: "Two.", Value: Color{Lightness: 0.2, Chroma: 1e-7, Hue: 30}},
+		{Path: "a.b.1", Description: "One.", Value: Color{Lightness: 0.1, Chroma: 0.01, Hue: 0}},
 	}
 	given := slices.Clone(tokens)
 
@@ -25,7 +26,7 @@ func TestWriteGivesTheWholeFile(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if !slices.Equal(tokens, given) {
+	if !reflect.DeepEqual(tokens, given) {
 		t.Errorf("the tokens given are now %+v", tokens)
 	}
 
@@ -70,8 +71,8 @@ func TestWriteTakesTokensOfSeveralGroupsAndOfNone(t *testing.T) {
 	t.Parallel()
 
 	tokens := []Token{
-		{Path: "a", Description: "One.", Color: Color{Lightness: 0.1}},
-		{Path: "b.c", Description: "Two.", Color: Color{Lightness: 0.2}},
+		{Path: "a", Description: "One.", Value: Color{Lightness: 0.1}},
+		{Path: "b.c", Description: "Two.", Value: Color{Lightness: 0.2}},
 	}
 
 	content, err := Write("made.json", "Made.", tokens)
@@ -85,8 +86,8 @@ func TestWriteTakesTokensOfSeveralGroupsAndOfNone(t *testing.T) {
 	}
 
 	for _, token := range tokens {
-		if file.tokens[token.Path] != token {
-			t.Errorf("got %+v, want %+v", file.tokens[token.Path], token)
+		if !reflect.DeepEqual(file.tokens[token.Path].token, token) {
+			t.Errorf("got %+v, want %+v", file.tokens[token.Path].token, token)
 		}
 	}
 }
@@ -103,37 +104,54 @@ func TestWriteRefusesWhatTheFileWouldNotHold(t *testing.T) {
 	}{
 		{
 			name:   "hue of a full turn",
-			tokens: []Token{{Path: "a.b", Color: Color{Hue: 360}}},
+			tokens: []Token{{Path: "a.b", Value: Color{Hue: 360}}},
 			want:   Error{Kind: Range, Path: "a.b", Detail: "hue 360"},
 		},
 		{
 			name:   "hue that is no number",
-			tokens: []Token{{Path: "a.b", Color: Color{Hue: math.NaN()}}},
+			tokens: []Token{{Path: "a.b", Value: Color{Hue: math.NaN()}}},
 			want:   Error{Kind: InvalidValue},
 		},
 		{
 			name:   "token inside a token",
-			tokens: []Token{{Path: "a.b"}, {Path: "a.b.c"}},
+			tokens: []Token{{Path: "a.b", Value: Color{}}, {Path: "a.b.c", Value: Color{}}},
 			want:   Error{Kind: TokenAndGroup, Path: "a.b", Detail: "c"},
 		},
 		{
 			name:   "alias",
-			tokens: []Token{{Path: "a.b", Alias: "a.c"}},
+			tokens: []Token{{Path: "a.b", Alias: "a.c", Value: Color{}}},
+			want:   lost,
+		},
+		{
+			name: "extensions",
+			tokens: []Token{{
+				Path: "a.b", Value: Color{}, Extensions: []byte(`{"org.example":1}`),
+			}},
+			want: lost,
+		},
+		{
+			name:   "value that is no color",
+			tokens: []Token{{Path: "a.b", Value: FontWeight(400)}},
+			want:   lost,
+		},
+		{
+			name:   "no value",
+			tokens: []Token{{Path: "a.b"}},
 			want:   lost,
 		},
 		{
 			name:   "path with two colors",
-			tokens: []Token{{Path: "a.b"}, {Path: "a.b", Color: Color{Hue: 1}}},
+			tokens: []Token{{Path: "a.b", Value: Color{}}, {Path: "a.b", Value: Color{Hue: 1}}},
 			want:   lost,
 		},
 		{
 			name:   "same token twice",
-			tokens: []Token{{Path: "a.b"}, {Path: "a.b"}},
+			tokens: []Token{{Path: "a.b", Value: Color{}}, {Path: "a.b", Value: Color{}}},
 			want:   lost,
 		},
 		{
 			name:   "name of a member, written over",
-			tokens: []Token{{Path: "a.$type"}, {Path: "a.b"}},
+			tokens: []Token{{Path: "a.$type", Value: Color{}}, {Path: "a.b", Value: Color{}}},
 			want: Error{
 				Kind: Unsupported, Path: "a.$type", Detail: "token not read back as given",
 			},

@@ -120,6 +120,24 @@ func TestWriteDoesNotDependOnTheOrderOfTheViews(t *testing.T) {
 	}
 }
 
+func TestWriteTakesOneColorThatEachThemeNamesByAnotherToken(t *testing.T) {
+	t.Parallel()
+
+	permutations := choices()
+	for _, view := range []int{4, 12} {
+		permutations[view].Tokens[2].Alias = "b.pale"
+	}
+
+	got, err := sheet().Write(permutations)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if string(got) != written {
+		t.Errorf("got %s", got)
+	}
+}
+
 func TestWriteRefusesWhatTheSheetCannotSay(t *testing.T) {
 	t.Parallel()
 
@@ -132,22 +150,22 @@ func TestWriteRefusesWhatTheSheetCannotSay(t *testing.T) {
 		{
 			name: "a light theme darker than its ink", want: ErrScheme,
 			says:   "on glass: home, light: ground and ink of the other color scheme",
-			change: recolor(0, 0, 0.09),
+			change: revalue(0, 0, dtcg.Color{Lightness: 0.09}),
 		},
 		{
 			name: "a dark theme lighter than its ink", want: ErrScheme,
 			says:   "on glass: home, dark: ground and ink of the other color scheme",
-			change: recolor(1, 0, 0.81),
+			change: revalue(1, 0, dtcg.Color{Lightness: 0.81}),
 		},
 		{
 			name: "a dark theme as light as its ink", want: ErrScheme,
 			says:   "on glass: home, dark: ground and ink of the other color scheme",
-			change: recolor(1, 0, 0.8),
+			change: revalue(1, 0, dtcg.Color{Lightness: 0.8}),
 		},
 		{
 			name: "a context that follows the theme with colors of its own", want: ErrFollows,
 			says:   "cave follows the theme with colors of its own",
-			change: recolor(4, 2, 0.51),
+			change: revalue(4, 2, dtcg.Color{Lightness: 0.51, Chroma: 0.1, Hue: 20}),
 		},
 		{
 			name: "a token in one view only", want: ErrViews,
@@ -287,19 +305,19 @@ func TestWriteRefusesWhatTheSheetCannotSay(t *testing.T) {
 			name: "a color of its own on paper", want: ErrPaper,
 			says: "home, light on paper: --a-ink-hover takes its color from no other role: " +
 				"no form for it on paper",
-			change: recolor(8, 2, 0.51),
+			change: revalue(8, 2, dtcg.Color{Lightness: 0.51, Chroma: 0.1, Hue: 20}),
 		},
 		{
 			name: "a color of another hue alone on paper", want: ErrPaper,
 			says: "home, light on paper: --a-ink-hover takes its color from no other role: " +
 				"no form for it on paper",
-			change: repaint(8, 2, dtcg.Color{Lightness: 0.5, Chroma: 0.1, Hue: 21}),
+			change: revalue(8, 2, dtcg.Color{Lightness: 0.5, Chroma: 0.1, Hue: 21}),
 		},
 		{
 			name: "a color of another chroma alone on paper", want: ErrPaper,
 			says: "home, light on paper: --a-ink-hover takes its color from no other role: " +
 				"no form for it on paper",
-			change: repaint(8, 2, dtcg.Color{Lightness: 0.5, Chroma: 0.11, Hue: 20}),
+			change: revalue(8, 2, dtcg.Color{Lightness: 0.5, Chroma: 0.11, Hue: 20}),
 		},
 		{
 			name: "a role that paper takes from a token out of the sheet", want: ErrPaper,
@@ -327,7 +345,17 @@ func TestWriteRefusesWhatTheSheetCannotSay(t *testing.T) {
 		{
 			name: "a paper darker than its ink", want: ErrScheme,
 			says:   "on leaf: home, light: ground and ink of the other color scheme",
-			change: recolor(8, 0, 0.09),
+			change: revalue(8, 0, dtcg.Color{Lightness: 0.09}),
+		},
+		{
+			name: "a style among the colors", want: ErrColor,
+			says:   "a.ink.hover holds a value that is no color",
+			change: revalue(4, 2, dtcg.Typography{}),
+		},
+		{
+			name: "a token with no value", want: ErrColor,
+			says:   "a.ink holds a value that is no color",
+			change: revalue(0, 1, nil),
 		},
 		{
 			name: "no ground", want: ErrViews,
@@ -401,22 +429,22 @@ func choices() []dtcg.Permutation {
 }
 
 func choice(mode, place, surface string, colors [3]dtcg.Color) dtcg.Permutation {
-	mark := dtcg.Token{Path: "a.mark", Color: colors[1]}
+	mark := dtcg.Token{Path: "a.mark", Value: colors[1]}
 
 	switch {
 	case surface == "leaf":
 		mark.Alias = "a.ink.$root"
 	case colors[1].Lightness < 0.5:
-		mark.Color = dtcg.Color{Lightness: 0.6, Chroma: 0.1, Hue: 20}
+		mark.Value = dtcg.Color{Lightness: 0.6, Chroma: 0.1, Hue: 20}
 	default:
 	}
 
 	return dtcg.Permutation{
 		Input: dtcg.Input{"mode": mode, "place": place, "surface": surface},
 		Tokens: []dtcg.Token{
-			{Path: "a.ground", Color: colors[0]},
-			{Path: "a.ink.$root", Color: colors[1]},
-			{Path: "a.ink.hover", Color: colors[2]},
+			{Path: "a.ground", Value: colors[0]},
+			{Path: "a.ink.$root", Value: colors[1]},
+			{Path: "a.ink.hover", Value: colors[2]},
 			mark,
 		},
 	}
@@ -438,25 +466,9 @@ func printAsOnScreen(permutations []dtcg.Permutation) []dtcg.Permutation {
 	return permutations
 }
 
-func recolor(view, token int, lightness float64) edit {
-	return func(permutations []dtcg.Permutation) []dtcg.Permutation {
-		permutations[view].Tokens[token].Color.Lightness = lightness
-
-		return permutations
-	}
-}
-
 func rename(view int, input dtcg.Input) edit {
 	return func(permutations []dtcg.Permutation) []dtcg.Permutation {
 		permutations[view].Input = input
-
-		return permutations
-	}
-}
-
-func repaint(view, token int, color dtcg.Color) edit {
-	return func(permutations []dtcg.Permutation) []dtcg.Permutation {
-		permutations[view].Tokens[token].Color = color
 
 		return permutations
 	}
@@ -467,6 +479,14 @@ func repath(token int, path string) edit {
 		for _, permutation := range permutations {
 			permutation.Tokens[token].Path = path
 		}
+
+		return permutations
+	}
+}
+
+func revalue(view, token int, value dtcg.Value) edit {
+	return func(permutations []dtcg.Permutation) []dtcg.Permutation {
+		permutations[view].Tokens[token].Value = value
 
 		return permutations
 	}
