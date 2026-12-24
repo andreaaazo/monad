@@ -1,0 +1,212 @@
+{
+  "cap": true,
+  "css": {
+    "2": [
+      "58.7081px",
+      41.09375
+    ],
+    "3": [
+      "98.7081px",
+      69.09375
+    ],
+    "4": [
+      "138.708px",
+      97.09375
+    ]
+  },
+  "edge": true,
+  "fsa": true,
+  "rcap": true,
+  "rlh": true,
+  "short": true,
+  "sizes": {
+    "2": {
+      "claim": 41.09375,
+      "claimRounded": 41.3,
+      "lines": 41.09375,
+      "px": 58.71
+    },
+    "3": {
+      "claim": 69.09375,
+      "claimRounded": 69.3,
+      "lines": 69.09375,
+      "px": 98.71
+    },
+    "4": {
+      "claim": 97.09375,
+      "claimRounded": 97.3,
+      "lines": 97.09375,
+      "px": 138.71
+    }
+  },
+  "trim": true,
+  "ua": "Chrome/159.0.0.0",
+  "w": {
+    "Barlow T 400 normal": [
+      203.7,
+      288.3,
+      305.8
+    ],
+    "Barlow T 400 tabular-nums": [
+      291.3,
+      291.3,
+      317.7
+    ],
+    "Barlow T 500 normal": [
+      204.7,
+      291,
+      309.4
+    ],
+    "Barlow T 500 tabular-nums": [
+      294,
+      294,
+      320.4
+    ],
+    "Barlow T 600 normal": [
+      205.6,
+      293.8,
+      312.5
+    ],
+    "Barlow T 600 tabular-nums": [
+      296.3,
+      296.3,
+      322.8
+    ],
+    "Barlow T 700 normal": [
+      206.1,
+      297.5,
+      316.3
+    ],
+    "Barlow T 700 tabular-nums": [
+      299,
+      299,
+      325.5
+    ],
+    "Inter T 400 normal": [
+      193.4,
+      309.8,
+      312.8
+    ],
+    "Inter T 400 tabular-nums": [
+      349.1,
+      349.1,
+      376
+    ],
+    "Inter T 500 normal": [
+      198.5,
+      316.2,
+      320.1
+    ],
+    "Inter T 500 tabular-nums": [
+      349.1,
+      349.1,
+      376
+    ],
+    "Inter T 600 normal": [
+      203.4,
+      322.6,
+      327.3
+    ],
+    "Inter T 600 tabular-nums": [
+      349.1,
+      349.1,
+      376
+    ],
+    "Inter T 700 normal": [
+      208.5,
+      329.1,
+      334.7
+    ],
+    "Inter T 700 tabular-nums": [
+      349.1,
+      349.1,
+      376
+    ],
+    "JetBrains T 400 normal": [
+      360,
+      360,
+      420
+    ],
+    "JetBrains T 400 tabular-nums": [
+      360,
+      360,
+      420
+    ],
+    "JetBrains T 500 normal": [
+      360,
+      360,
+      420
+    ],
+    "JetBrains T 500 tabular-nums": [
+      360,
+      360,
+      420
+    ],
+    "JetBrains T 600 normal": [
+      360,
+      360,
+      420
+    ],
+    "JetBrains T 600 tabular-nums": [
+      360,
+      360,
+      420
+    ],
+    "JetBrains T 700 normal": [
+      360,
+      360,
+      420
+    ],
+    "JetBrains T 700 tabular-nums": [
+      360,
+      360,
+      420
+    ],
+    "Literata T 400 normal": [
+      236,
+      310,
+      326.5
+    ],
+    "Literata T 400 tabular-nums": [
+      323.5,
+      323.5,
+      356.3
+    ],
+    "Literata T 500 normal": [
+      241,
+      316,
+      331.8
+    ],
+    "Literata T 500 tabular-nums": [
+      323.5,
+      323.5,
+      355.9
+    ],
+    "Literata T 600 normal": [
+      244.9,
+      320.9,
+      336.2
+    ],
+    "Literata T 600 tabular-nums": [
+      323.4,
+      323.4,
+      355.5
+    ],
+    "Literata T 700 normal": [
+      250.9,
+      327.9,
+      342.7
+    ],
+    "Literata T 700 tabular-nums": [
+      323.4,
+      323.4,
+      354.9
+    ]
+  },
+  "zero": {
+    "Barlow T": "slashed-zero",
+    "Inter T": "slashed-zero",
+    "JetBrains T": "slashed-zero",
+    "Literata T": "slashed-zero"
+  }
+}

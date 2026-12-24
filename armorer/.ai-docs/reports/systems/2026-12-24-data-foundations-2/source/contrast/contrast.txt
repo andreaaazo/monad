@@ -1,0 +1,70 @@
+light evidence | color.surface.page | run | 82.3 | 45 | ok
+light evidence | color.surface.page | step | 96.8 | 45 | ok
+light evidence | color.surface.page | zero and grid | 56.5 | 30 | ok
+light evidence | color.surface.page | node | 45.1 | 45 | ok
+light evidence | color.surface.page | node on its ring | -47.9 | 0 | ok
+light evidence | color.surface.page | names and values | 96.8 | 75 | ok
+light evidence | color.surface.page | run against step | -11.1 | |
+light evidence | color.surface.raised | run | 88.3 | 45 | ok
+light evidence | color.surface.raised | step | 102.8 | 45 | ok
+light evidence | color.surface.raised | zero and grid | 62.5 | 30 | ok
+light evidence | color.surface.raised | node | 51.0 | 45 | ok
+light evidence | color.surface.raised | node on its ring | -47.9 | 0 | ok
+light evidence | color.surface.raised | names and values | 102.8 | 75 | ok
+light evidence | color.surface.raised | run against step | -11.1 | |
+dark evidence | color.surface.page | run | -49.1 | 45 | ok
+dark evidence | color.surface.page | step | -96.0 | 45 | ok
+dark evidence | color.surface.page | zero and grid | -52.3 | 30 | ok
+dark evidence | color.surface.page | node | -48.1 | 45 | ok
+dark evidence | color.surface.page | node on its ring | -48.1 | 0 | ok
+dark evidence | color.surface.page | names and values | -96.0 | 75 | ok
+dark evidence | color.surface.page | run against step | 41.9 | |
+dark evidence | color.surface.raised | run | -47.8 | 45 | ok
+dark evidence | color.surface.raised | step | -94.7 | 45 | ok
+dark evidence | color.surface.raised | zero and grid | -50.9 | 30 | ok
+dark evidence | color.surface.raised | node | -46.8 | 45 | ok
+dark evidence | color.surface.raised | node on its ring | -48.1 | 0 | ok
+dark evidence | color.surface.raised | names and values | -94.7 | 75 | ok
+dark evidence | color.surface.raised | run against step | 41.9 | |
+light product | color.surface.page | run | 82.3 | 45 | ok
+light product | color.surface.page | step | 96.8 | 45 | ok
+light product | color.surface.page | zero and grid | 56.5 | 30 | ok
+light product | color.surface.page | node | 45.1 | 45 | ok
+light product | color.surface.page | node on its ring | -47.9 | 0 | ok
+light product | color.surface.page | names and values | 96.8 | 75 | ok
+light product | color.surface.page | run against step | -11.1 | |
+light product | color.surface.raised | run | 88.3 | 45 | ok
+light product | color.surface.raised | step | 102.8 | 45 | ok
+light product | color.surface.raised | zero and grid | 62.5 | 30 | ok
+light product | color.surface.raised | node | 51.0 | 45 | ok
+light product | color.surface.raised | node on its ring | -47.9 | 0 | ok
+light product | color.surface.raised | names and values | 102.8 | 75 | ok
+light product | color.surface.raised | run against step | -11.1 | |
+dark product | color.surface.page | run | -49.1 | 45 | ok
+dark product | color.surface.page | step | -96.0 | 45 | ok
+dark product | color.surface.page | zero and grid | -52.3 | 30 | ok
+dark product | color.surface.page | node | -48.1 | 45 | ok
+dark product | color.surface.page | node on its ring | -48.1 | 0 | ok
+dark product | color.surface.page | names and values | -96.0 | 75 | ok
+dark product | color.surface.page | run against step | 41.9 | |
+dark product | color.surface.raised | run | -47.8 | 45 | ok
+dark product | color.surface.raised | step | -94.7 | 45 | ok
+dark product | color.surface.raised | zero and grid | -50.9 | 30 | ok
+dark product | color.surface.raised | node | -46.8 | 45 | ok
+dark product | color.surface.raised | node on its ring | -48.1 | 0 | ok
+dark product | color.surface.raised | names and values | -94.7 | 75 | ok
+dark product | color.surface.raised | run against step | 41.9 | |
+light brand | color.surface.page | run | -49.8 | 45 | ok
+light brand | color.surface.page | step | -96.7 | 45 | ok
+light brand | color.surface.page | zero and grid | -53.0 | 30 | ok
+light brand | color.surface.page | node | -48.8 | 45 | ok
+light brand | color.surface.page | node on its ring | -48.8 | 0 | ok
+light brand | color.surface.page | names and values | -96.7 | 75 | ok
+light brand | color.surface.page | run against step | 41.9 | |
+light brand | color.surface.raised | run | -47.8 | 45 | ok
+light brand | color.surface.raised | step | -94.7 | 45 | ok
+light brand | color.surface.raised | zero and grid | -50.9 | 30 | ok
+light brand | color.surface.raised | node | -46.8 | 45 | ok
+light brand | color.surface.raised | node on its ring | -48.8 | 0 | ok
+light brand | color.surface.raised | names and values | -94.7 | 75 | ok
+light brand | color.surface.raised | run against step | 41.9 | |

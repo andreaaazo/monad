@@ -1,0 +1,39 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+main { padding: 2rem 0 1rem; }
+h1 { margin-bottom: 1rem; text-wrap: balance; }
+.how { margin-top: 1.25rem; }
+.unit { --n: 3; }
+main > figure { display: grid; grid-template-columns: repeat(3, 23.25rem); padding-left: 12.25rem; margin-top: 1.75rem; }
+.line { --figure: 1.125rem; --track: 0em; --day: .4375rem; position: relative; display: block; width: auto; padding-right: 1.5rem; font-variant-numeric: tabular-nums; }
+.line thead, .line tbody, .line tr { display: block; border: 0; }
+.line th, .line td { display: block; padding: 0; text-align: left; font-weight: 400; }
+.line .nought, .line .run { width: max-content; }
+.line td { --tail: calc(var(--digits) * (.6455em + var(--track)) + var(--points) * .2686em - var(--first)); font-size: var(--figure); line-height: var(--figure); }
+.line .series { font-weight: 600; line-height: 1.75rem; width: max-content; --tail: calc(var(--digits) * .6455em - var(--first)); margin-left: calc(var(--share) * (100% - var(--tail))); }
+.line td:not(.date) { border-left: 1px solid var(--color-border-structure); }
+.line tr[data-fresh] td { padding-top: var(--day); }
+.line .nought { padding-left: .375rem; }
+.line .nought { line-height: 1.5rem; }
+.line tr[data-fresh] .date { top: var(--day); }
+.line tr { position: relative; }
+.line .date { position: absolute; left: -12.25rem; color: var(--color-text-secondary); line-height: var(--figure); white-space: nowrap; }
+.line td.date, .line thead .date, .line + .line .date, .line tr:not([data-fresh]) .date { width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+@container page (max-width: 78rem) {
+  main { padding: 1.75rem 0 3rem; }
+  .unit { --n: 2; --w: 4; }
+  main > figure { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: .75rem; padding: 0; }
+  .line { --day: 2.25rem; padding-right: 0; }
+  .line thead { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .line .series { margin-left: 0; width: auto; display: flex; white-space: normal; align-items: end; min-height: 3rem; line-height: 1.5rem; }
+  h1 { margin-bottom: 1.25rem; }
+  .how { margin-top: 1.25rem; }
+  .line .date, .line tr[data-fresh] .date { left: .375rem; top: .75rem; line-height: 1.5rem; }
+}
+@container page (max-width: 14rem) {
+  main > figure { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
+  .line { --day: 3.5rem; }
+  .line .date, .line tr[data-fresh] .date { top: 0; line-height: 1.75rem; width: 100%; white-space: normal; }
+  .line .series { min-height: 0; }
+  .line + .line tr[data-fresh] .date { width: 100%; height: auto; clip-path: none; }
+}

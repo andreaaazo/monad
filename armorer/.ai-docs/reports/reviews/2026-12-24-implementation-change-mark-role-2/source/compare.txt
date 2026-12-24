@@ -1,0 +1,47 @@
+33821 changelogs, each with the name a role and not: 67642
+refused by d33ba74: 33821
+refused by 1cc9e61: 33832
+refused by now: 54894
+refused by the doc: 54894
+
+refused by d33ba74, not by 1cc9e61: 360
+  Changed over Removed; no role
+  Changed over no heading+Removed; no role
+  Changed over Added+Removed; no role
+
+refused by d33ba74, not by now: 0
+
+refused by d33ba74, not by the doc: 0
+
+refused by 1cc9e61, not by d33ba74: 371
+  Changed; a role
+  nothing over Changed; a role
+  Changed over nothing; a role
+
+refused by 1cc9e61, not by now: 0
+
+refused by 1cc9e61, not by the doc: 0
+
+refused by now, not by d33ba74: 21073
+  no heading; a role
+  Changed; a role
+  Deprecated; a role
+
+refused by now, not by 1cc9e61: 21062
+  no heading; a role
+  Deprecated; a role
+  Fixed; a role
+
+refused by now, not by the doc: 0
+
+refused by the doc, not by d33ba74: 21073
+  no heading; a role
+  Changed; a role
+  Deprecated; a role
+
+refused by the doc, not by 1cc9e61: 21062
+  no heading; a role
+  Deprecated; a role
+  Fixed; a role
+
+refused by the doc, not by now: 0

@@ -1,0 +1,47 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+table { margin-top: 3.5rem; table-layout: fixed; }
+b { font-weight: 600; }
+.who { display: none; }
+.c-unit { width: 10.25rem; }
+.c-median { width: 4.5rem; }
+.c-range { width: 9.75rem; }
+.c-drawn { width: 16.5rem; }
+.c-verdict { width: 8.25rem; }
+thead th, thead th + th { vertical-align: bottom; text-align: left; padding: 0 0 .5rem; }
+thead th:last-child { text-align: right; }
+tbody th, tbody td { padding: 2.375rem 0 .625rem; vertical-align: bottom; }
+tbody .unit-head { vertical-align: top; }
+tbody .range { text-align: left; padding-left: 1rem; color: var(--color-text-secondary); }
+tbody .drawn, thead .drawn { padding-left: .75rem; }
+tbody .drawn { padding-top: 0; padding-bottom: 0; }
+.plot.row { --head: 0rem; --thick: 4px; --between: 1.5rem; height: 3.5rem; }
+.plot.row .zero { bottom: -1px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
+@container page (max-width: 78rem) {
+  table, tbody { display: block; }
+  table { margin-top: 1.25rem; }
+  colgroup { display: none; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+  .who { display: inline; }
+  tbody tr { display: flex; flex-wrap: wrap; border-bottom: 0; padding-top: 1.75rem; }
+  tbody tr::before { content: ""; flex: 0 0 100%; order: 2; }
+  tbody th, tbody td { padding: 0; }
+  tbody .unit-head { flex: 0 0 100%; padding: 1.25rem 0 .75rem; }
+  tbody .measure { font-weight: 600; padding-right: 1rem; }
+  tbody .verdict { order: 1; margin-left: auto; }
+  tbody .median, tbody .range { flex: 0 0 calc(50% - .875rem); text-align: left; padding: 0; min-width: 0; }
+  tbody .median { order: 3; font-weight: 600; padding-top: .5rem; }
+  tbody .median .who { display: block; font-weight: 400; }
+  tbody .range { order: 4; white-space: normal; }
+  tbody .median:nth-last-child(4), tbody .range:nth-last-child(3) { margin-left: 1.75rem; }
+  tbody .drawn { order: 5; flex: 0 0 100%; padding: 1rem 0 0; }
+  .plot.row { --between: 1.75rem; --thick: 5px; height: 4rem; }
+  .plot.row .zero { bottom: 0; }
+}
+@container page (max-width: 12rem) {
+  tbody .median, tbody .range { flex: 0 0 100%; }
+  tbody .median:nth-last-child(5) { order: 3; }
+  tbody .range:nth-last-child(4) { order: 3; }
+  tbody .median:nth-last-child(4), tbody .range:nth-last-child(3) { margin-left: 0; order: 4; }
+}

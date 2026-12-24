@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><title>The six cases, runs alone</title>
+<link rel="stylesheet" href="../kit/type.css"><link rel="stylesheet" href="lines.css">
+<style>
+main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 72px 72px; padding: 56px 64px; }
+h2 { font: 600 18px/28px "Inter", sans-serif; }
+.plot { height: 260px; margin-top: 12px; --between: 28px; }
+.value, .label, .step, .step-end { visibility: hidden; }
+</style>
+<script src="../kit/data.js"></script>
+</head>
+<body><main id="m"></main>
+<script type="module">
+import { DATA, comparison, many } from "./lines.js";
+document.getElementById("m").innerHTML = ["1", "2", "3", "4", "5", "6"].map((id) => `<div><h2>${id}</h2>${DATA.cases[id].groups.length > 1 ? comparison(DATA.cases[id], id, { values: false, names: false, scale: false, dot: false }) : many(DATA.cases[id], id, { scale: false })}</div>`).join("");
+</script>
+</body></html>

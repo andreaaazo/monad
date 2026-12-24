@@ -1,0 +1,62 @@
+[
+  {
+    "h": 1900,
+    "name": "enlarged",
+    "page": "trials/enlarged.html",
+    "w": 2952
+  },
+  {
+    "h": 940,
+    "name": "tables",
+    "page": "trials/tables.html",
+    "w": 1704
+  },
+  {
+    "h": 1560,
+    "name": "tables-wide",
+    "page": "trials/tables-wide.html",
+    "w": 1488
+  },
+  {
+    "h": 940,
+    "name": "commands",
+    "page": "trials/commands.html",
+    "w": 852
+  },
+  {
+    "h": 1780,
+    "name": "small",
+    "page": "trials/small.html",
+    "w": 1488
+  },
+  {
+    "h": 1960,
+    "name": "before-after",
+    "page": "trials/before-after.html",
+    "w": 1488
+  },
+  {
+    "h": 940,
+    "name": "claim-phone",
+    "page": "trials/claim-phone.html",
+    "w": 1704
+  },
+  {
+    "h": 1600,
+    "name": "phone",
+    "page": "trials/phone.html",
+    "w": 2118
+  },
+  {
+    "h": 1590,
+    "name": "layouts",
+    "page": "trials/layouts.html",
+    "w": 4416
+  },
+  {
+    "h": 320,
+    "name": "weight",
+    "page": "trials/weight.html",
+    "w": 1440
+  }
+]

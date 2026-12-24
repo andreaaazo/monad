@@ -190,10 +190,10 @@ The review of a change looks for them.
 ## Open points
 
 - Barlow is drawn at uneven heights at 12 to 19 px on Windows and macOS, by three reports of
-  its users (issues 65, 68 and 88), not tried here: for the foundations of the type.
+  its users (issues 65, 68 and 88), not tried here. No role of the type draws it under 21 px.
 - Barlow Thin and ExtraLight hold the weights 250 and 275 inside, not 100 and 200. A page
   gives each file its weight by hand; a program that reads it from the file sees another
-  one: for the foundations of the type.
+  one. No role of the type uses them: Barlow is 500 only (`.ai-docs/topics/design/type.md`).
 - The blocks of the door have no test in the repository, and their faults were found by hand.
   Before the next change of a font they become a script of `scripts/`, with its task and its
   tests, as a work of its own (the user decided on 2026-12-24).

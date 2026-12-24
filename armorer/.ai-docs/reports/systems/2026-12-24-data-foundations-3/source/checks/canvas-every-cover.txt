@@ -1,0 +1,16 @@
+cover: Desktop, NVMe, Written by reading the game again: 'monados 0.00, disko 6.76' is 623 px wide, of 614
+cover: Desktop, NVMe, VM image after random writes: the claim '86,776' is 433 px wide, of 366
+cover: Desktop, NVMe, VM image, read after that: 'monados 1,530, disko 550' is 638 px wide, of 614
+cover: Laptop, NVMe, Written by reading the game again: 'monados 0.00, disko 6.76' is 623 px wide, of 614
+cover: Laptop, NVMe, VM image after random writes: the claim '86,776' is 433 px wide, of 366
+cover: Laptop, NVMe, VM image, read after that: 'monados 1,537, disko 550' is 627 px wide, of 614
+cover: SATA SSD, Written by reading the game again: 'monados 0.00, disko 6.88' is 628 px wide, of 614
+cover: SATA SSD, VM image after random writes: the claim '86,776' is 433 px wide, of 366
+cover: HDD as the second disk, Written by reading the game again: 'monados 0.00, disko 7.07' is 614 px wide, of 614
+cover: HDD as the second disk, Game save after random writes: 'monados 2,402, disko 3,907' is 691 px wide, of 614
+cover: HDD as the second disk, Game save, read after that: 'faster to read a save, MiB/s:' is 669 px wide, of 614
+cover: CPU without AES, NVMe, Written by reading the game again: 'monados 0.00, disko 6.91' is 616 px wide, of 614
+cover: CPU without AES, NVMe, VM image after random writes: the claim '86,776' is 433 px wide, of 366
+cover: CPU without AES, NVMe, VM image, read after that: 'monados 1,621, disko 333' is 624 px wide, of 614
+cover: Cable, Clock one hour ahead, right after, median: 'if more time to set a clock, s:' is 689 px wide, of 614
+cover: 62 of 77 results are whole, 62 pieces; refused: {'… is … px wide, of …': 11, 'the claim … is … px wide, of …': 4}

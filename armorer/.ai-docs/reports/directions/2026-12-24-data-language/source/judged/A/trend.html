@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The silence of fast falls in two</title>
+<link rel="stylesheet" href="../kit/type.css"><link rel="stylesheet" href="lines.css">
+<style>
+main { min-height: calc(100vh - 5.25rem); padding: 3.25rem 0 3.5rem; display: flex; flex-direction: column; }
+h1 { font: 500 1.5rem/2.25rem "Barlow", sans-serif; padding-bottom: 1.25rem; text-wrap: balance; }
+.unit { --n: 3; --w: 4.4; }
+.three { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); margin-top: 4.5rem; }
+figure { display: flex; flex-direction: column; min-width: 0; }
+.trend { flex: 1; min-height: 20rem; --head: 0rem; --thick: .3125rem; }
+figure + figure .tick { visibility: hidden; }
+.when { display: flex; justify-content: space-between; padding: .5rem 0 0; }
+figure:not(:last-child) :is(.grid-line, .zero) { right: calc(var(--gap) * -1); }
+@container page (max-width: 78rem) {
+  main { padding: 2rem 0 3rem; display: block; }
+  .unit { --n: 2; --tail: 0rem; --w: 4.4; }
+  .three { grid-template-columns: minmax(0, 1fr); row-gap: 3.25rem; margin-top: 3.75rem; }
+  .trend { flex: none; height: 18rem; min-height: 0; }
+  .trend .label { top: auto; bottom: calc(100% + var(--off)); }
+  .trend .tick { left: auto; right: 0; }
+  figure + figure .tick { visibility: visible; }
+  figure:not(:last-child) :is(.grid-line, .zero) { right: 0; }
+}
+@container page (max-width: 21rem) { .year { display: none; } }
+</style>
+<script src="../kit/data.js"></script>
+</head>
+<body>
+<div class="page">
+<header class="top"><p class="name">Monad</p><nav aria-label="Site"><ul><li><a href="#work">Work</a></li><li><a href="#notes">Notes</a></li><li><a href="#cv">CV</a></li></ul></nav></header>
+<main>
+<h1 class="on-axis text">The silence of <code>fast</code> falls in two, and the date does not say which</h1>
+<div class="unit"><p class="claim" data-one><span class="rise">13 of 26</span></p><p class="proof">results of <code>fast</code> are 146 ms or less. The other 13 are 222 or more, like all of the NixOS default and <code>saving</code>. Each mark is the median of 3 moves, whose runs were not kept.</p></div>
+<div class="three" id="t"></div>
+</main>
+</div>
+<script type="module">
+import { DATA, trend } from "./lines.js";
+const TOP = 300, day = (d) => new Date(`${d}T00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+const r = DATA.trend.results;
+document.getElementById("t").innerHTML = DATA.trend.series.map((s, i, a) => `<figure>${trend(s, TOP, [0, 100, 200, 300])}<div class="when"><span>${day(r[0].date)}<span class="year"> ${r[0].date.slice(0, 4)}</span></span><span>${day(r.at(-1).date)}</span></div></figure>`).join("");
+</script>
+</body></html>

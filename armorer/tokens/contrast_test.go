@@ -9,6 +9,7 @@ import (
 	"maps"
 	"math"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/andreaaazo/monad/armorer/internal/contrast"
@@ -35,7 +36,7 @@ func TestPairsAreTheSignedOnes(t *testing.T) {
 	t.Parallel()
 
 	for _, shown := range views() {
-		t.Run(shown.theme+" "+shown.context, func(t *testing.T) {
+		t.Run(shown.theme+" "+shown.context+" "+shown.medium, func(t *testing.T) {
 			t.Parallel()
 
 			got := measure(t, shown.input(), resolve(t, shown.input()))
@@ -75,58 +76,101 @@ func TestEveryRoleHasPair(t *testing.T) {
 	}
 
 	for _, token := range resolve(t, nil) {
-		if isRole(token) && !paired[token.Path] {
+		if isRole(token.Path) && !paired[token.Path] {
 			t.Errorf("%s has no pair", token.Path)
 		}
 	}
 }
 
-func TestPairsRefuseTheSeededFaults(t *testing.T) {
+func TestSeededFaultsAreRefused(t *testing.T) {
 	t.Parallel()
 
 	signed := signedColors()
 
 	for _, seed := range []struct {
 		name  string
-		token string
+		theme string
+		role  string
 		want  []string
 		color dtcg.Color
 	}{
 		{
 			name:  "the ring as light as the node",
-			token: "color.mark.ring",
+			theme: "light",
+			role:  "color.mark.ring",
 			color: signed["primitive.brand.primary"],
 			want:  []string{"color.mark.node on color.mark.ring"},
 		},
 		{
 			name:  "the edge of a control one step past its last",
-			token: "color.border.control.$root",
+			theme: "light",
+			role:  "color.border.control.$root",
 			color: signed["primitive.neutral.66"],
 			want:  []string{"color.border.control.$root on color.surface.pressed"},
 		},
 		{
 			name:  "the edge of a control at its last step",
-			token: "color.border.control.$root",
+			theme: "light",
+			role:  "color.border.control.$root",
 			color: dtcg.Color{Lightness: 0.65, Chroma: 0.0129, Hue: 299.02},
 			want:  nil,
+		},
+		{
+			name:  "the first series as the faintest",
+			theme: "dark",
+			role:  "color.data.series.1",
+			color: dtcg.Color{Lightness: 0.69, Chroma: 0.0119, Hue: 300.86},
+			want:  []string{"color.data.series.1 to color.data.series.2"},
+		},
+		{
+			name:  "the third series as strong as the second",
+			theme: "light",
+			role:  "color.data.series.3",
+			color: signed["primitive.neutral.50"],
+			want:  []string{"color.data.series.2 to color.data.series.3"},
+		},
+		{
+			name:  "the fourth series as strong as the third",
+			theme: "light",
+			role:  "color.data.series.4",
+			color: signed["primitive.neutral.58"],
+			want:  []string{"color.data.series.3 to color.data.series.4"},
+		},
+		{
+			name:  "a hint as strong as secondary text",
+			theme: "dark",
+			role:  "color.text.placeholder",
+			color: signed["primitive.neutral.86"],
+			want:  []string{"color.text.secondary to color.text.placeholder"},
+		},
+		{
+			name:  "a pressed fill equal to the one at rest",
+			theme: "light",
+			role:  "color.action.primary.pressed",
+			color: signed["primitive.neutral.20"],
+			want:  []string{"color.action.primary.$root to color.action.primary.pressed"},
 		},
 	} {
 		t.Run(seed.name, func(t *testing.T) {
 			t.Parallel()
 
-			input := dtcg.Input{"theme": "light", "context": "evidence"}
+			input := dtcg.Input{"theme": seed.theme, "context": "evidence"}
 			tokens := resolve(t, input)
 
 			at := slices.IndexFunc(tokens, func(token dtcg.Token) bool {
-				return token.Path == seed.token
+				return token.Path == seed.role
 			})
-			tokens[at].Color = seed.color
+			tokens[at].Value = seed.color
 
-			refused := refusedPairs(t, input, tokens)
+			pairs, gaps := refusedPairs(t, input, tokens), refusedGaps(t, tokens)
+			got := make([]string, 0, len(pairs)+len(gaps))
 
-			got := make([]string, 0, len(refused))
-			for _, pair := range refused {
+			for _, pair := range pairs {
 				got = append(got, pair.Token+" on "+pair.Ground)
+			}
+
+			for _, gap := range gaps {
+				got = append(got, gap.From+" to "+gap.To)
 			}
 
 			if !slices.Equal(got, seed.want) {
@@ -160,7 +204,9 @@ func TestContrastSchemaTakesItsEdges(t *testing.T) {
 			shape["on"] = []any{"color.data.series.$root"}
 		}},
 		{name: "every choice in one", edit: func(_, _, shape members) {
-			shape["when"] = []any{members{"context": "product", "theme": "light"}}
+			shape["when"] = []any{members{
+				"context": "product", "medium": "sheet", "theme": "light",
+			}}
 		}},
 	})
 }
@@ -234,6 +280,7 @@ func TestContrastSchemaRefusesEachFault(t *testing.T) {
 		{name: "unknown modifier", edit: setShape("when", []any{members{"density": "high"}})},
 		{name: "unknown theme", edit: setShape("when", []any{members{"theme": "brand"}})},
 		{name: "unknown context", edit: setShape("when", []any{members{"context": "dark"}})},
+		{name: "unknown medium", edit: setShape("when", []any{members{"medium": "slide"}})},
 		{name: "no schema", edit: func(file, _, _ members) { delete(file, "$schema") }},
 		{name: "no nontext", edit: func(file, _, _ members) { delete(file, "nontext") }},
 		{name: "no rules", edit: func(file, _, _ members) { delete(file, "rules") }},
@@ -253,7 +300,8 @@ func TestContrastSchemaDescribesEveryMember(t *testing.T) {
 	contrastRules().describes(t, []string{
 		"", "/$schema", "/nontext", "/rules", "/rules/*", "/rules/*/on", "/rules/*/on/*",
 		"/rules/*/size", "/rules/*/token", "/rules/*/use", "/rules/*/weight", "/rules/*/when",
-		"/rules/*/when/*", "/rules/*/when/*/context", "/rules/*/when/*/theme", "/rules/*/why",
+		"/rules/*/when/*", "/rules/*/when/*/context", "/rules/*/when/*/medium",
+		"/rules/*/when/*/theme", "/rules/*/why",
 	})
 }
 
@@ -284,6 +332,10 @@ func (shown view) signedPairs() []contrast.Pair {
 	pairs := make([]contrast.Pair, 0)
 
 	for _, signed := range signedPairs() {
+		if shown.medium == "sheet" && strings.HasPrefix(signed.token, "state.") {
+			signed.light, signed.dark, signed.brand = inkOn(signed.ground)
+		}
+
 		measured := signed.light
 
 		switch {
@@ -369,6 +421,15 @@ func refusedPairs(t *testing.T, input dtcg.Input, tokens []dtcg.Token) []contras
 	})
 }
 
+func inkOn(ground string) (light, dark, brand float64) {
+	pairs := signedPairs()
+	ink := pairs[slices.IndexFunc(pairs, func(pair signedPair) bool {
+		return pair.token == "text.primary" && pair.ground == ground
+	})]
+
+	return ink.light, ink.dark, ink.brand
+}
+
 func signedPairs() []signedPair {
 	return []signedPair{
 		{"text.primary", "surface.page", body, 18, 400, 75, 96.8, -96, -96.7},
@@ -423,6 +484,7 @@ func signedPairs() []signedPair {
 		{"state.info", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},
 		{"border.structure", "surface.page", shape, 0, 0, 45, 56.5, -52.3, -53},
 		{"border.structure", "surface.raised", shape, 0, 0, 45, 62.5, -50.9, -50.9},
+		{"border.structure", "surface.pressed", shape, 0, 0, 45, 50.7, -52.7, -52.7},
 		{"border.control.$root", "surface.page", shape, 0, 0, 45, 58.9, -49.1, -49.8},
 		{"border.control.$root", "surface.raised", shape, 0, 0, 45, 64.8, -47.8, -47.8},
 		{"border.control.$root", "surface.pressed", shape, 0, 0, 45, 53.1, -49.5, -49.5},
@@ -435,6 +497,9 @@ func signedPairs() []signedPair {
 		{"focus.ring", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
 		{"focus.ring", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
 		{"focus.ring", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},
+		{"mark.change", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
+		{"mark.change", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
+		{"mark.change", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},
 		{"mark.node", "mark.ring", shape, 0, 0, 45, -47.9, -48.1, -48.8},
 		{"mark.node", "surface.page", shape, 0, 0, 45, unmeasured, -48.1, -48.8},
 		{"mark.node", "surface.raised", shape, 0, 0, 45, unmeasured, -46.8, -46.8},

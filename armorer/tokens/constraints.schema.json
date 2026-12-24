@@ -1,0 +1,103 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "The gaps that the roles keep between them: which ones grow fainter in order, and which ones stay apart. A color that breaks a gap is refused, never corrected.",
+  "properties": {
+    "$schema": {
+      "const": "./constraints.schema.json",
+      "description": "This schema, which editors read."
+    },
+    "distinct": {
+      "description": "The groups of tokens that stay apart, whatever their order.",
+      "items": {
+        "additionalProperties": false,
+        "description": "Tokens of which any two are apart.",
+        "properties": {
+          "least": {
+            "description": "The least difference in OKLCH lightness between any two of the tokens.",
+            "exclusiveMinimum": 0,
+            "maximum": 1,
+            "type": "number"
+          },
+          "tokens": {
+            "description": "The tokens, two or more.",
+            "items": {
+              "description": "The path of a token, as the resolver gives it.",
+              "pattern": "^color(\\.[a-z0-9]+)+(\\.\\$root)?$",
+              "type": "string"
+            },
+            "minItems": 2,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "why": {
+            "description": "What the distance is for, in a sentence.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "least",
+          "tokens",
+          "why"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "fainter": {
+      "description": "The groups of tokens that grow fainter, one after the other.",
+      "items": {
+        "additionalProperties": false,
+        "description": "Tokens of which each has less contrast than the one before it.",
+        "properties": {
+          "least": {
+            "description": "The least lightness contrast (Lc) lost from each token to the next.",
+            "exclusiveMinimum": 0,
+            "maximum": 100,
+            "type": "number"
+          },
+          "on": {
+            "description": "The path of the ground that all of them are measured on, as the resolver gives it.",
+            "pattern": "^color(\\.[a-z0-9]+)+(\\.\\$root)?$",
+            "type": "string"
+          },
+          "tokens": {
+            "description": "The tokens, two or more, from the strongest to the faintest.",
+            "items": {
+              "description": "The path of a token, as the resolver gives it.",
+              "pattern": "^color(\\.[a-z0-9]+)+(\\.\\$root)?$",
+              "type": "string"
+            },
+            "minItems": 2,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "why": {
+            "description": "What the order is for, in a sentence.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "least",
+          "on",
+          "tokens",
+          "why"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "$schema",
+    "distinct",
+    "fainter"
+  ],
+  "type": "object"
+}

@@ -1,0 +1,83 @@
+found  crit-median-text-1440-light: the value of a run
+found  crit-claim-sign-1440-light: the claim
+found  crit-row-median-1440-light: the value of a row
+found  crit-grid-label-1440-light: a line stands at its number, lines are evenly apart
+found  title-says-the-other-way-1440-light: the title says what the data says
+found  how-many-runs-1440-light: the words of the foot
+found  asked-number-1440-light: how much was asked
+found  zero-of-pairs-dropped-1720-light: the words of a line
+found  trend-claim-1440-light: the claim
+found  trend-rule-1440-light: the words of the foot
+found  row-unit-1024-light: the unit beside a measure
+found  run-missing-1440-light: every run is drawn, every value, or their range
+found  step-half-1440-light: the step goes from level to level, the node stands at the level it names, the step arrives at the second level
+found  node-large-1440-light: the node stands at the level it names, the size of the node
+found  asked-off-1440-light: the step goes from level to level, the cap stands at what was asked
+found  trend-run-off-1440-light: a run stands at its value
+found  trend-node-on-a-year-1440-light: the node covers no value, the node ends the step
+found  text-small-1440-light: text size
+found  word-broken-1440-light: a word stays whole
+found  range-hidden-390-light: every value, or their range
+found  second-gap-claim-proof-1440-light: the proof beside its claim
+found  second-run-on-rule-1440-light: a run stands off the rule of its row
+found  second-unit-heard-1440-light: the name of a drawing
+found  trend-foot-says-it-holds-1440-light: the words of the foot
+found  trend-foot-beside-1440-light: the foot stands under its drawing
+found  table-answers-counted-1440-light: the sentence of the proof
+found  miss-rounded-to-the-rule-1720-light: the verdict of a thing
+found  ax-value-of-a-run-unheard: a reader hears each thing and each value
+found  crit-names-swapped-1440-light: the name of a thing
+found  crit-proof-number-1440-light: the sentence of the proof
+found  crit-row-range-1440-light: the range of a row
+found  crit-date-label-1440-light: the date on the axis
+found  condition-dropped-1440-light: the sentence of the proof
+found  order-dropped-1440-light: the words of the foot
+found  near-miss-rounded-1720-light: the verdict of a thing
+found  closer-needed-1720-light: the words of a line
+found  trend-title-1440-light: the title says what the data says
+found  row-verdict-1440-light: the difference of a row
+found  a-value-between-things-1440-light: the verdict of a thing
+found  runs-touch-1440-light: runs can be counted
+found  step-on-a-tie-1440-light: a step where a difference holds
+found  step-colour-1440-light: the ink of the step
+found  name-under-the-other-1440-light: a name starts with its runs, a name is nearest to its own runs
+found  trend-step-half-1440-light: the step goes from level to level, the step arrives at the second level, the node stands at the level it names
+found  row-step-dropped-1440-light: the step goes from level to level
+found  phone-overflow-390-light: a table needs no scroll, words inside their drawing, inside the page, no sideways scroll
+found  names-on-runs-1440-light: words apart, words off the runs
+found  second-step-over-values-1440-light: the step passes under the values
+found  second-gap-sections-1440-light: the space between two parts
+found  second-readme-number-332-light: the title says what the data says
+found  second-condition-heard-1440-light: the name of a drawing
+found  trend-loss-without-its-unit-1440-light: the head of a series
+found  table-step-from-what-1440-light: the words over a table
+found  readme-statistic-dropped-332-light: the words of the foot
+found  guide-holds-undefined-1240-light: the sentence of the proof
+found  crit-claim-number-1440-light: the claim
+found  crit-better-flipped-1440-light: the words of the foot
+found  crit-count-claim-1440-light: the claim
+found  crit-run-colour-1440-light: the ink of a run
+found  one-run-of-a-mean-1440-light: the sentence of the proof
+found  reason-swapped-1440-light: the sentence of the proof
+found  all-equal-number-1720-light: the range of a thing
+found  missing-says-why-1720-light: how many
+found  trend-head-1440-light: the head of a series
+found  row-names-1440-light: the name over the runs
+found  run-two-px-off-1440-light: a run stands at its value
+found  run-thin-1440-light: the weight of a run
+found  node-on-a-loss-dropped-1440-light: one node, on the first that holds
+found  zero-off-1440-light: a run stands at its value, a value stands over its own line, the step goes from level to level, the step leaves from the first level, the node stands at the level it names, the step arrives at the second level, the cap stands at what was asked
+found  value-off-its-line-1440-light: a value stands over its own line
+found  trend-step-early-1440-light: the step stands in the gap
+found  row-run-off-1440-light: a run stands at its value
+found  claim-too-tall-1440-light: the claim is no taller than its proof
+found  range-secondary-1440-light: the secondary ink is for a label
+found  second-name-lost-1720-light: the ink of a word
+found  second-title-after-1440-light: the title, then what it says
+found  second-source-1440-light: the source of a trend
+found  ax-second-table-unheard: a reader hears each drawing by its name
+found  trend-others-dropped-1440-light: the sentence of the proof, the claim is no taller than its proof
+found  table-verdict-of-three-1440-light: the sentence of the proof
+found  level-rounded-to-a-run-1720-light: the value of a level
+found  last-line-of-one-word-320-light: no last line of one word
+82 seeds, 0 missed

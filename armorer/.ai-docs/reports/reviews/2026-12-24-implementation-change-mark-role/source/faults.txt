@@ -1,0 +1,32 @@
+CONTROL, no fault: no test fails
+changelog: a wrong name under Changed: TestChangelogChangesOnlyNamesItAdds
+changelog: a wrong name, the first of two: TestChangelogChangesOnlyNamesItAdds
+changelog: a wrong name, the last of two: TestChangelogChangesOnlyNamesItAdds
+changelog: a wrong name one letter longer: TestChangelogChangesOnlyNamesItAdds
+changelog: the new role under Changed alone: TestChangelogChangesOnlyNamesItAdds, TestChangelogNamesTheRoles
+changelog: structure taken out of Added: TestChangelogChangesOnlyNamesItAdds, TestChangelogNamesTheRoles
+changelog: a name changed, then removed, which is right: no test fails
+test: the names under Changed are read as the others: TestNewestReleaseSaysWhichNamesStand
+test: the same, with a wrong name: TestChangelogNamesTheRoles, TestNewestReleaseSaysWhichNamesStand
+test: Changed misspelled: TestNewestReleaseSaysWhichNamesStand
+test: any heading in C is Changed: no test fails
+test: every heading but Added is Changed: TestNewestReleaseSaysWhichNamesStand
+test: the first Changed ends the release: TestNewestReleaseSaysWhichNamesStand
+test: a release starts as Changed: no test fails
+test: Removed misspelled: TestNewestReleaseSaysWhichNamesStand
+test: Removed turned round: TestChangelogNamesTheRoles, TestNewestReleaseSaysWhichNamesStand
+test: a heading not trimmed: TestNewestReleaseSaysWhichNamesStand
+test: the headings not read: TestNewestReleaseSaysWhichNamesStand
+test: the new one turned round: TestChangelogChangesOnlyNamesItAdds
+test: a name is a mark alone: TestChangelogNamesTheRoles, TestNewestReleaseSaysWhichNamesStand
+test: a name is any word in code: TestChangelogNamesTheRoles
+test: the words of light compared with themselves: no test fails
+words: the first role missing in light: task generate refuses; TestChangelogNamesTheRoles, TestEveryRoleHasPair, TestGeneratedFilesAreInLine, TestPairsAreTheSignedOnes, TestPairsHold, TestPairsRefuseTheSeededFaults, TestRolesMeanTheSameInBothThemes, TestTokensAreTheSignedOnes
+words: the first role missing in dark: task generate refuses; TestEveryRoleHasPair, TestGeneratedFilesAreInLine, TestPairsAreTheSignedOnes, TestPairsHold, TestRolesMeanTheSameInBothThemes, TestTokensAreTheSignedOnes
+words: the role and the node swapped in dark: TestRolesMeanTheSameInBothThemes
+rule: the role without page: TestPairsAreTheSignedOnes
+rule: the role without raised: TestPairsAreTheSignedOnes
+rule: structure for dark alone: TestPairsAreTheSignedOnes
+rule: structure with an empty reason: TestContrastSchemaTakesItsEdges, TestContrastSchemaTakesTheRules
+value: Flux Blue at L 0.67, signed in every table: TestPairsHold, TestPairsRefuseTheSeededFaults
+value: the same, with pressed in no rule and no row: no test fails

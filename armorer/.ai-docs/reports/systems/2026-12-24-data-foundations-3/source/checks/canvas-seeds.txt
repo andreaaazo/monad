@@ -1,0 +1,31 @@
+found  crit-c-step-half: the step goes from level to level
+found  crit-c-claim-number: the sentence of a canvas
+found  c-direction: the sentence of a canvas
+found  c-node-on-a-tie: one node, on the first that holds, one node on a piece
+found  c-cover-names: the sentence of a canvas
+found  second-wrong-reason: the sentence of a canvas
+found  second-cover-measure: the sentence of a canvas
+found  second-value-elsewhere: a value stands over its own runs
+found  third-word-on-a-word: words apart from words
+found  third-every-cover: the sentence of a canvas
+found  crit-c-value-text: the value of a level, the words at the zero
+found  c-condition-dropped: the label of a canvas
+found  c-proof-number: the sentence of a canvas
+found  c-node-on-the-second: one node, on the first that holds, one node on a piece
+found  c-run-colour: the ink of a run
+found  second-condition-denied: the label of a canvas
+found  second-cover-order: the words at the zero
+found  third-values-side-by-side: two values never stand side by side between two lines
+found  third-last-word: no last line of one word
+found  third-every-sheet: the label of a canvas
+found  crit-c-names-swapped: a name stands over its own runs
+found  c-order-dropped: the label of a canvas
+found  c-run-off: a run stands at its value
+found  c-unclear-at-158: the size of a cover that is not clear, words apart from words
+found  second-medians-swapped: the sentence of a canvas
+found  second-winner: the sentence of a canvas
+found  second-of-three: the label of a canvas
+found  third-heard: a reader hears each run and each median
+found  third-every-one: the sentence of a canvas
+found  third-heads: the label of a canvas
+30 seeds, 0 missed

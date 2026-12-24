@@ -106,7 +106,7 @@ are in the report's `source/B/`; its foundations correct them:
   50), `layout.thing` (1064, 366, 296), `mark.node` (24, 36, 12), `mark.ring` (3, 4, 2)
   and `mark.tie` (2, 3, 1).
 - They exist in the contexts slide, cover and sheet of `medium` and in no other, but for
-  `mark.node` and `mark.ring`: the data language, not shipped yet, gives them a value in a
+  `mark.node` and `mark.ring`: the data language, not built yet, gives them a value in a
   window too. Each medium is one file of tokens (the user decided, ADR 0078).
 - A medium renamed after 1.0.0 keeps both names for one major version, over the same file:
   the format marks a token `$deprecated`, never a choice (the user decided, ADR 0078).
@@ -146,17 +146,11 @@ compared" (the user decided on 2026-12-23).
 - No critic has read the third round of the composition: the crit of what is built does.
   222 of 231 whole pages of the real results are built. The clock one hour ahead has no
   piece on any medium, and goes to a table.
-- The type foundations take 0.1 em from the space between the words of a claim. The user
-  decided to give it back: the value changes in their tokens.
 - The slide of words, met alone with its words covered, does not say Monad: the first real
   deck shows how many a deck has. A critic with an empty context found the four pieces
   with data among those of other brands; no opening was tried so by anyone but its author.
 - The owner prints the A4 page: whether its tinted ground leaves a white border at the
   edge of the paper was never seen.
-- The data foundations have taken the contract of a shape, and a form for pairs. Still
-  asked of them: the statistic and the condition as members of the data, since their
-  component gives only the median and a study may compare means; and the rule by which a
-  trend holds.
 - The routes and the pieces of the composition show invented work, a controller that
   waters a garden (the user decided). It is marked "Sample: invented data" and is never
   published as work.

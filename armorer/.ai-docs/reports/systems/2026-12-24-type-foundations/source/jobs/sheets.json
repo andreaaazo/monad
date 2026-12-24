@@ -1,0 +1,90 @@
+[
+  {
+    "eval": "sheets/places.js",
+    "full": true,
+    "h": 900,
+    "name": "slides",
+    "page": "sheets/slides.html",
+    "w": 3400
+  },
+  {
+    "eval": "sheets/places.js",
+    "full": true,
+    "h": 900,
+    "name": "covers",
+    "page": "sheets/covers.html",
+    "w": 3400
+  },
+  {
+    "eval": "sheets/places.js",
+    "full": true,
+    "h": 900,
+    "name": "product",
+    "page": "sheets/product.html",
+    "w": 3400
+  },
+  {
+    "eval": "sheets/places.js",
+    "full": true,
+    "h": 900,
+    "name": "specimen-canvas",
+    "page": "sheets/specimen-canvas.html",
+    "w": 3400
+  },
+  {
+    "eval": "sheets/places.js",
+    "full": true,
+    "h": 900,
+    "name": "specimen",
+    "page": "sheets/specimen.html",
+    "w": 3400
+  },
+  {
+    "eval": "sheets/places.js",
+    "full": true,
+    "h": 900,
+    "name": "phone",
+    "page": "sheets/phone.html",
+    "w": 3400
+  },
+  {
+    "eval": "sheets/places.js",
+    "full": true,
+    "h": 900,
+    "name": "phone-2x",
+    "page": "sheets/phone-2x.html",
+    "w": 3400
+  },
+  {
+    "eval": "sheets/places.js",
+    "full": true,
+    "h": 900,
+    "name": "text-2x",
+    "page": "sheets/text-2x.html",
+    "w": 3400
+  },
+  {
+    "eval": "sheets/places.js",
+    "full": true,
+    "h": 900,
+    "name": "before-after",
+    "page": "sheets/before-after.html",
+    "w": 3400
+  },
+  {
+    "eval": "sheets/places.js",
+    "full": true,
+    "h": 900,
+    "name": "before-after-phone",
+    "page": "sheets/before-after-phone.html",
+    "w": 3400
+  },
+  {
+    "eval": "sheets/places.js",
+    "full": true,
+    "h": 900,
+    "name": "enlarged",
+    "page": "sheets/enlarged.html",
+    "w": 3400
+  }
+]

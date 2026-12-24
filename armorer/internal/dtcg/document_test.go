@@ -8,6 +8,7 @@ package dtcg
 import (
 	"errors"
 	"io/fs"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -86,8 +87,8 @@ func TestLoadIgnoresDefinitions(t *testing.T) {
 		t.Fatalf("resolve the tokens: %v", err)
 	}
 
-	want := []Token{{Path: "base", Color: Color{Lightness: 0.5}}}
-	if !slices.Equal(tokens, want) {
+	want := []Token{{Path: "base", Value: Color{Lightness: 0.5}}}
+	if !reflect.DeepEqual(tokens, want) {
 		t.Errorf("got %+v, want %+v", tokens, want)
 	}
 }
@@ -131,10 +132,10 @@ func TestLoadReadsFilesFromTheFolderOfTheDocument(t *testing.T) {
 	}
 
 	want := []Token{
-		{Path: "base", Color: Color{Lightness: 0.75}},
-		{Path: "deep", Color: Color{Lightness: 0.25}},
+		{Path: "base", Value: Color{Lightness: 0.75}},
+		{Path: "deep", Value: Color{Lightness: 0.25}},
 	}
-	if !slices.Equal(tokens, want) {
+	if !reflect.DeepEqual(tokens, want) {
 		t.Errorf("got %+v, want %+v", tokens, want)
 	}
 

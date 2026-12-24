@@ -11,8 +11,8 @@ A part of `.ai-docs/topics/design.md`: the language of space and shape, by its s
 (ADR 0082) and its foundations, third round, which makes the fixes of the second crit:
 `.ai-docs/reports/systems/2026-12-24-space-and-shape-foundations-3.md` (ADRs 0083 to 0092),
 all signed by the user. The tokens are designed and not built: none is in `tokens/` yet.
-They start from the foundations of the type, signed in a work of their own and not merged
-yet (the user decided).
+They start from the foundations of the type, `.ai-docs/topics/design/type.md` (the user
+decided).
 
 ## The language
 
@@ -131,11 +131,10 @@ level (the user decided); no form is copied.
 
 ## Open points
 
-- **To build,** one increment at a time, after the reader of the type (the user decided the
-  order): first the reader of a line, since `internal/dtcg` does not read `strokeStyle`,
-  designed in `.ai-docs/reports/designs/2026-12-24-stroke-style-reader.md`. The modifier
-  `medium` comes with "one ink in print" (ADR 0053), the lengths and the extensions of a
-  token with the reader of the type. The second increment starts from "one ink in print" as
+- **To build,** one increment at a time (the user decided the order). The first is built:
+  `internal/dtcg` reads a line, `strokeStyle`, beside the lengths and the extensions of a token
+  (`.ai-docs/code/internal/dtcg.md`), so the signed files load. The modifier `medium` is built,
+  with `wide` and `sheet` (ADR 0053). The second increment starts from "one ink in print" as
   built: the trial of the third round no longer compiles on it.
 - There is no third crit: the one of what is built looks at the menu after a scroll, after a
   resize and at 200%, and at what is pressed.
@@ -158,7 +157,5 @@ level (the user decided); no form is copied.
   them and farther than "Monad" under them, 44, against the 140 of ADR 0081; two proofs
   stand 140 px from line to line where ADR 0085 asks 169.5. The covers signed since are
   those of `.ai-docs/topics/design/composition.md`.
-- The type foundations take from those of space the 14 px between a claim and its proof,
-  where their crit asks 42, and on A4 a heading on the line of 25 px, not 24.
 - Nobody has tried yet a screen reader under a menu or a dialog, a printed page, a second
   browser, a touch screen, or a real theme of forced colours.

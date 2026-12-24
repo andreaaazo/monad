@@ -1,0 +1,11 @@
+cover-holds: 1 pieces, 2 values, 2 at the run of their median
+sheet-two: 1 pieces, 4 values, 3 at the run of their median
+slide-too-little: 1 pieces, 2 values, 1 at the run of their median
+every-cover: 62 pieces, 124 values, 124 at the run of their median
+every-slide: 76 pieces, 152 values, 128 at the run of their median
+cover-unclear: 1 pieces, 2 values, 2 at the run of their median
+slide-holds: 1 pieces, 2 values, 2 at the run of their median
+slide-unclear: 1 pieces, 2 values, 1 at the run of their median
+every-sheet: 76 pieces, 304 values, 244 at the run of their median
+9 views, 0 faults
+read: canvas/cover-holds.html 1, canvas/cover-unclear.html 1, canvas/every-cover.html 1, canvas/every-sheet.html 1, canvas/every-slide.html 1, canvas/sheet-two.html 1, canvas/slide-holds.html 1, canvas/slide-too-little.html 1, canvas/slide-unclear.html 1

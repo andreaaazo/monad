@@ -1,0 +1,139 @@
+--- src/figure.mjs
++++ src/figure.mjs
+@@ -410,6 +410,7 @@
+       `${r.measure}: too many runs for a ${medium}, each would be a dot`,
+     );
+   let why;
++  for (calm of [true, false])
+   for (const [head, reach] of [
+     [
+       0,
+@@ -440,6 +441,7 @@
+     }
+   throw why;
+ };
++let calm = true;
+ const shaped = (
+   r,
+   { medium, width, height, runs, small, line, text, names = true },
+@@ -554,8 +556,9 @@
+       centre =
+         g.start + ((g.s.length / 2) * (g.end - g.start)) / g.s.length - w / 2,
+       away = half + lift + CAP * text;
++    const bar = g.bars[middle(g.s.length)];
+     return keep(
+-      first(
++      first(calm ? steps(Math.floor(reach / 2) + 1).flatMap((j) => [bar.right - w, g.start, bar.left].map((x) => () => put(words, x, g.level - away - 2 * j, " s-value"))) :
+         steps(Math.floor(reach / 2) + 1).flatMap((j) =>
+           steps(Math.ceil(width / 4)).flatMap((i) =>
+             [
+@@ -685,6 +688,7 @@
+     high,
+     label: `${r.measure}, ${b.name} less ${a.name}, ${r.unit}`,
+     low,
++    marks: `<span class="z" style="position:absolute;left:0;bottom:calc(100% - 1lh - var(--height) + var(--zero) * var(--height) + 2px)">0 ms, no difference</span>`,
+     print: (x) =>
+       Math.abs(x) < 0.5 * 10 ** -(r.digits ?? 0)
+         ? "0"
+--- src/canvas.mjs
++++ src/canvas.mjs
+@@ -146,15 +146,16 @@
+   r: D.mixed,
+ };
+ const TEN = {
+-  claim: "0%",
++  claim: "Not clear",
+   label: [
+     [
++      "to look a name up,",
+       "10 runs each",
+     ],
+   ],
+   proof: [
+-    "between the waits:",
+-    "22 ms in both",
++    "monados 22 ms,",
++    "NixOS default 22",
+   ],
+   r: D.ten,
+ };
+@@ -180,13 +181,13 @@
+         claim: "×3.3",
+         label: [
+           [
+-            "3 runs each,",
+-            "no AES, simulated",
++            "to read a large file,",
++            "3 runs each, no AES",
+           ],
+         ],
+         proof: [
+-          "to read a large file:",
+-          "1291 MiB/s, not 395",
++          "monados 1291 MiB/s,",
++          "disko default 395",
+         ],
+       },
+       "cover",
+@@ -268,6 +269,7 @@
+       L.margin,
+       511,
+       L,
++      { mark: false },
+     ) +
+     one(DOWN, "sheet", 611, L.h - L.margin, L, {
+       mark: false,
+@@ -288,7 +290,7 @@
+     measure: "Silence while moving to another access point",
+     pair: "<code>fast</code> less the NixOS default",
+     unit: "ms",
+-    zero: "0 ms: <code>fast</code> waits as long as the NixOS default. Each line is a pair, <code>fast</code> less the default in one test",
++    zero: "<code>fast</code> less the NixOS default, ms. Each line is one test, less is better",
+   };
+ const diff = P.groups[0].runs.map((x, i) => P.groups[1].runs[i] - x);
+ console.log(
+--- src/data.css
++++ src/data.css
+@@ -202,31 +202,31 @@
+   .all-0 .d-value:not(.mid) { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+   .all-0 .d-ends { display: block; }
+   .all-0 .d-ends + .d-size { display: none; }
+-  .small-0 { --thick: var(--data-run-small-thickness); --cut: var(--data-run-small-gap); }
++  .small-0 { --cut: var(--data-run-small-gap); --thick: min(var(--data-run-small-thickness), max(2px, round(((100cqi - var(--rest, 2.75rem)) / var(--total, var(--n)) - var(--cut)) / 1.3, 1px))); }
+ }
+ @container plot (max-width: 21.9rem) {
+   .all-1 .d-value:not(.mid) { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+   .all-1 .d-ends { display: block; }
+   .all-1 .d-ends + .d-size { display: none; }
+-  .small-1 { --thick: var(--data-run-small-thickness); --cut: var(--data-run-small-gap); }
++  .small-1 { --cut: var(--data-run-small-gap); --thick: min(var(--data-run-small-thickness), max(2px, round(((100cqi - var(--rest, 2.75rem)) / var(--total, var(--n)) - var(--cut)) / 1.3, 1px))); }
+ }
+ @container plot (max-width: 29.9rem) {
+   .all-2 .d-value:not(.mid) { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+   .all-2 .d-ends { display: block; }
+   .all-2 .d-ends + .d-size { display: none; }
+-  .small-2 { --thick: var(--data-run-small-thickness); --cut: var(--data-run-small-gap); }
++  .small-2 { --cut: var(--data-run-small-gap); --thick: min(var(--data-run-small-thickness), max(2px, round(((100cqi - var(--rest, 2.75rem)) / var(--total, var(--n)) - var(--cut)) / 1.3, 1px))); }
+ }
+ @container plot (max-width: 43.9rem) {
+   .all-3 .d-value:not(.mid) { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+   .all-3 .d-ends { display: block; }
+   .all-3 .d-ends + .d-size { display: none; }
+-  .small-3 { --thick: var(--data-run-small-thickness); --cut: var(--data-run-small-gap); }
++  .small-3 { --cut: var(--data-run-small-gap); --thick: min(var(--data-run-small-thickness), max(2px, round(((100cqi - var(--rest, 2.75rem)) / var(--total, var(--n)) - var(--cut)) / 1.3, 1px))); }
+ }
+ @container plot (max-width: 65.9rem) {
+   .all-4 .d-value:not(.mid) { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+   .all-4 .d-ends { display: block; }
+   .all-4 .d-ends + .d-size { display: none; }
+-  .small-4 { --thick: var(--data-run-small-thickness); --cut: var(--data-run-small-gap); }
++  .small-4 { --cut: var(--data-run-small-gap); --thick: min(var(--data-run-small-thickness), max(2px, round(((100cqi - var(--rest, 2.75rem)) / var(--total, var(--n)) - var(--cut)) / 1.3, 1px))); }
+ }
+ .d-table {
+   font: var(--data);
+@@ -380,3 +380,5 @@
+ @media (forced-colors: active) {
+   .d-run::before { outline-color: Canvas; }
+ }
++
++.plot { --rest: calc(var(--gaps) * var(--data-group-gap)); }

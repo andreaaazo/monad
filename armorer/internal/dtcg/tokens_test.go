@@ -37,7 +37,7 @@ func TestLoadNamesTokenFaultsInOrder(t *testing.T) {
 	t.Parallel()
 
 	const (
-		unsupported = `"a":{"$type":"dimension","$value":1}`
+		unsupported = `"a":{"$type":"duration","$value":1}`
 		structure   = `"b":{"$type":"color","$value":"blue"}`
 		outOfRange  = `"0":{"$type":"color","$value":{"colorSpace":"oklch","components":[2,0,0]}}`
 	)
@@ -52,7 +52,7 @@ func TestLoadNamesTokenFaultsInOrder(t *testing.T) {
 	checkRefusal(
 		t,
 		err,
-		&Error{Kind: Unsupported, File: "base.json", Path: "a", Detail: "dimension"},
+		&Error{Kind: Unsupported, File: "base.json", Path: "a", Detail: "duration"},
 	)
 }
 
@@ -79,14 +79,14 @@ func TestLoadReadsTokens(t *testing.T) {
 	}`
 
 	want := []Token{
-		{Path: "reds.$root"},
+		{Path: "reds.$root", Value: Color{}},
 		{
 			Path:        "reds.deep.one",
 			Description: `The "first"`,
-			Color:       Color{Lightness: 1, Chroma: 0.3225, Hue: 359.99},
+			Value:       Color{Lightness: 1, Chroma: 0.3225, Hue: 359.99},
 		},
-		{Path: "role", Alias: "reds.$root"},
-		{Path: "rôle", Alias: "role"},
+		{Path: "role", Alias: "reds.$root", Value: Color{}},
+		{Path: "rôle", Alias: "role", Value: Color{}},
 	}
 
 	checkTokens(t, oneFile(content), nil, want)
@@ -256,9 +256,24 @@ func memberCases() []refusalCase {
 			want:    Error{Kind: Unsupported, Path: "red", Detail: "$deprecated"},
 		},
 		{
-			name:    "extensions of a token",
-			content: memberWith(`"$extensions":{"com.example":null}`),
-			want:    Error{Kind: Unsupported, Path: "red", Detail: "$extensions"},
+			name:    "extensions of a group",
+			content: `{"reds":{"$extensions":{"com.example":null}}}`,
+			want:    Error{Kind: Unsupported, Path: "reds", Detail: "$extensions"},
+		},
+		{
+			name:    "extensions of a file",
+			content: `{"$extensions":{"com.example":null}}`,
+			want:    Error{Kind: Unsupported, Detail: "$extensions"},
+		},
+		{
+			name:    "extensions as a list",
+			content: memberWith(`"$extensions":["com.example"]`),
+			want:    Error{Kind: MemberType, Path: "red", Detail: "$extensions"},
+		},
+		{
+			name:    "extensions with a name twice",
+			content: memberWith(`"$extensions":{"com.example":{"one":1,"one":2}}`),
+			want:    Error{Kind: Syntax},
 		},
 		{
 			name:    "group that extends another",
@@ -272,8 +287,8 @@ func memberCases() []refusalCase {
 		},
 		{
 			name:    "type of a group outside the subset",
-			content: `{"sizes":{"$type":"dimension"}}`,
-			want:    Error{Kind: Unsupported, Path: "sizes", Detail: "dimension"},
+			content: `{"times":{"$type":"duration"}}`,
+			want:    Error{Kind: Unsupported, Path: "times", Detail: "duration"},
 		},
 	}
 }

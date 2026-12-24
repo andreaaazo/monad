@@ -1,0 +1,8 @@
+1 views, 0 faults
+read: out/places.html 1
+wide values that head their group: {}
+two nodes within 900 px: {}
+found  x-places-collapse: a drawing keeps its least width, words inside their drawing, a table fits its box
+found  x-places-fold: a table fits its box
+found  x-places-foot: the foot of a trend stays under it
+3 seeds, 0 missed

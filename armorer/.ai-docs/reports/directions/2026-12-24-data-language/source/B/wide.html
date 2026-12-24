@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><title>Wide sheet: the line to pass</title><link rel="stylesheet" href="../kit/type.css"><script src="../kit/data.js"></script>
+<style>body{width:1920px;padding:40px 56px 56px}h1{margin-bottom:28px}.sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:36px 48px}.cell p{font-size:18px;line-height:24px;height:48px}.cell b{font-weight:600}svg{display:block;overflow:visible}svg text{font:500 14px/1 Inter;fill:var(--color-text-secondary)}</style></head>
+<body><h1>What a run must pass: sixteen forms, on cases 1, 3, 4 and 2</h1><div class="sheet"></div>
+<script>
+const V=[["ink","One line only, on the side of the claim"],["two","Two lines, 10% each side; every run solid"],["fill","A run fills when it passes a line"],["group","Open is the default, solid is monados"],["band","A lighter band, no lines"],["hatch","A hatched band between the lines"],["gauge","A gauge of 10% held to the middle run"],["posts","Two posts above and below, no line"],["ticks","Runs are strokes, two lines"],["tri","Runs point to where they passed"],["stem","A stem from the line to each run that passed"],["stairs","The line steps out to the last run of the default"],["onerow","One row for a group, runs side by side"],["lit","The middle run that holds is the node"],["thick","The lines weigh more than the runs"],["words","The lines carry the words"]];
+const S='var(--color-data-series)',G='var(--color-border-structure)',P='var(--color-surface-page)',R='var(--color-surface-raised)',I='var(--color-text-primary)';
+const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[(s.length-1)/2]};
+const W=400,pit=13;
+const draw=(k,c)=>{const [a,b]=c.groups.map(g=>g.runs),m=med(a),max=Math.max(...a,...b,m*1.1)*1.04,x=v=>v/max*W,lo=x(m*.9),hi=x(m*1.1),H=k==='onerow'?44:6*pit+10;let o='';
+const line=(X,y1,y2,s,w)=>`<line x1="${X}" x2="${X}" y1="${y1}" y2="${y2}" stroke="${s}" stroke-width="${w}"/>`;
+if(k==='band')o+=`<rect x="${lo}" width="${hi-lo}" y="0" height="${H}" fill="${R}"/>`;
+if(k==='hatch'){for(let y=-20;y<H;y+=6)o+=`<path d="M${lo} ${Math.max(0,y+hi-lo)}L${hi} ${Math.max(0,y)}" stroke="${G}"/>`;}
+o+=line(0,0,H,G,1);
+const win=med(b)>m;
+if(k==='ink')o+=line(win?hi:lo,0,H,I,2);
+else if(k==='posts')for(const X of[lo,hi])o+=line(X,-8,2,I,2)+line(X,H-2,H+8,I,2);
+else if(k==='gauge')o+=`<path d="M${lo} ${H/2-4}v8M${lo} ${H/2}H${hi}M${hi} ${H/2-4}v8" stroke="${I}" stroke-width="2" fill="none"/>`;
+else if(k==='stairs'){const l=Math.min(lo,x(Math.min(...a))),h=Math.max(hi,x(Math.max(...a)));o+=line(l,0,H,I,2)+line(h,0,H,I,2)}
+else if(k==='thick')o+=line(lo,0,H,I,5)+line(hi,0,H,I,5);
+else if(k!=='band'&&k!=='hatch')o+=line(lo,0,H,I,2)+line(hi,0,H,I,2);
+if(k==='words')o+=`<text x="${lo-4}" y="-4" text-anchor="end">less</text><text x="${hi+4}" y="-4">more</text>`;
+const holds=c.holds;let y=8;
+c.groups.forEach((g,i)=>{g.runs.forEach((r,j)=>{let X=x(r),Y=k==='onerow'?10+i*24:y,pass=X<lo||X>hi,mid=r===med(g.runs)&&i===1&&holds&&(k==='lit'||k==='words');
+ if(k==='onerow')Y+=j*.0;
+ if(mid)o+=`<circle cx="${X}" cy="${Y}" r="6" fill="var(--color-mark-node)" stroke="${I}" stroke-width="2"/>`;
+ else if(k==='ticks')o+=line(X,Y-5,Y+5,S,3);
+ else if(k==='tri'&&pass&&i)o+=X<lo?`<path d="M${X} ${Y}l9 -5v10z" fill="${S}"/>`:`<path d="M${X} ${Y}l-9 -5v10z" fill="${S}"/>`;
+ else{const open=(['fill','lit','words','stem','stairs','posts','gauge','tri'].includes(k)&&(!pass||!i))||(k==='group'&&!i);if(k==='stem'&&pass&&i)o+=`<line x1="${X<lo?lo:hi}" x2="${X}" y1="${Y}" y2="${Y}" stroke="${S}" stroke-width="2"/>`;o+=open?`<circle cx="${X}" cy="${Y}" r="4" fill="${P}" stroke="${S}" stroke-width="2"/>`:`<circle cx="${X}" cy="${Y}" r="5" fill="${S}"/>`}
+ y+=pit});y+=6});
+return `<svg width="${W}" height="${H+14}" style="margin-top:14px">${o}</svg>`};
+document.querySelector('.sheet').innerHTML=V.map(([k,t],i)=>`<div class="cell"><p><b>${i+1}</b> ${t}</p>${[1,3,4,2].map(n=>draw(k,DATA.cases[n])).join('')}</div>`).join('');
+</script></body></html>

@@ -6,15 +6,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # internal/css
 
-The writer of the style sheet: it takes the tokens of every theme and context, and gives one
-CSS file (ADR 0038).
+The writer of the style sheet: it takes the tokens of every theme and context, on screen and
+on paper, and gives one CSS file (ADR 0038).
 
 ## How it works
 
 - `(*Sheet).Write(permutations)` gives the bytes; it writes no file. `Sheet` holds the names
-  that are ours: the layer, the two modifiers, the default context, and the tokens that draw
-  the ground and the ink. The package names no role of Armorer (principle 12): what it knows is
-  CSS, whose two schemes are called `light` and `dark`.
+  that are ours: the layer, the three modifiers, the default context, the two media, and the
+  tokens that draw the ground and the ink. The package names no role of Armorer (principle 12):
+  what it knows is CSS, whose two schemes are called `light` and `dark`.
 - **`color-scheme` is the only switch.** A role whose colour changes with the theme is one
   `light-dark(…, …)`. `:root` says `only light dark`: the preference of the system, then light,
   as ADR 0025 asks. An attribute leaves one scheme alone. Native controls follow the same
@@ -32,9 +32,26 @@ CSS file (ADR 0038).
 - **On paper a chosen dark takes the light scheme** (ADR 0040): a browser prints with no
   grounds, so light ink would stand on white. A page with no attribute needs no rule: the
   browser prints it in light by itself.
+- **What paper changes is computed** (ADRs 0050 and 0053): each view on paper is compared with
+  the same one on screen, and a role whose alias or colour differs is written under
+  `@media print`, as `var()` of the role it names. The alias counts too: `color.state.info` has
+  the ink of the text on screen already, so by colour alone its line would be missing, and an
+  ink of a product would reach three states of four.
+  - `var()`, not the colour: a product that changes the ink on `:root` changes the states with
+    it.
+  - The rule stands on `:root` and on each context with colours of its own, after them, in their
+    layer. On `:root` alone, before them or in the layer of the theme, Brand prints its own
+    colours. On every section, a state colour that a product sets on `:root` would be lost
+    inside one.
+  - It is not `!important`: a state colour of a product prints as it set it.
+  - The rule reaches every PDF that a browser makes, since it makes each by printing. The PDF of
+    a slide keeps its colours (ADR 0054): the increment that brings `slide` changes this rule.
+    Until then `README.md` tells a product how to keep them. That increment takes the advice
+    away, and tells the products in the changelog to drop their copy, which would win over it. It
+    also meets the theme: a slide in a chosen dark prints on a light ground, not as its screen.
 - **A context prints its ground,** by `print-color-adjust: exact`, which its children inherit.
   It is not `!important`: a product may still save the ink.
-- **A context writes each colour that is not the one of the default context:** 29 for Brand,
+- **A context writes each colour that is not the one of the default context:** 30 for Brand,
   though 2 would do on a page. With 2, a light section inside Brand, which is not supported,
   has dark ink on Void Black.
 - **`only`, on every scheme,** stops a browser that imposes a dark theme (CSS Color Adjust 1,
@@ -52,13 +69,19 @@ CSS file (ADR 0038).
 
 ## What it refuses
 
+- `ErrColor`: a token that is no color, as a style of text. It has no form here yet, and left
+  out it would be missing from the file with nobody told.
 - `ErrViews`: a modifier more, less or of another name; a theme that is not `light` or
-  `dark`, or one missing; no default context; a view with other tokens than the rest; no
-  ground or no ink.
+  `dark`, or one missing; no default context; a default medium that is missing, or is the paper
+  itself; a medium that is neither the screen nor the paper; a view, a context or a token on one
+  medium only; a view with other tokens than the rest; no ground or no ink.
 - `ErrScheme`: a default theme whose ground and ink are of the other scheme, or as light as
   each other in dark.
 - `ErrFollows`: a context with colours of its own that also change with the theme. It has no
   form here: it is designed with the first context that needs it.
+- `ErrPaper`: on paper, a colour of its own or one of what is no role; other roles in one view
+  than in the rest; nothing that changes. Nobody has designed these forms: the first change
+  that needs one designs it.
 - `ErrName`: a path or a context with anything but small letters, digits and dots. With a
   dash, two paths could give one property.
 
@@ -80,9 +103,26 @@ CSS file (ADR 0038).
 - A variable of a product set on `:root` from a role takes the value `:root` has: the schemes
   are in it, the colours of a context are not. In a Brand section `color.surface.page` and
   `color.mark.ring` then give the dark page (tried). `README.md` says where to set it.
+- An ink that a product sets on a part of the page, and not on `:root`, is not followed by the
+  states. On a screen, and in a PDF that keeps their colours, a ground of the other scheme then
+  hides them, as dark green on navy: `README.md` asks the part to set its four states too, for
+  the screen alone on a page, or they would print in colour, against ADR 0050, and for every
+  medium on a slide, whose PDF keeps them (ADR 0054). On paper it gives a rule that hands them the
+  ink of the part and keeps its ground, without which a light ink prints pale on white; the
+  browser test draws it.
+- A role that a part sets reaches what stands inside it: a section with a theme or a context, but
+  for Brand, a `.button` and a `.field` draw their own ground under the ink of the part, white on
+  near white (tried), on a screen and on paper. No rule of `README.md` says so.
+- **The layer `armorer.paper` is of the rules that `README.md` gives to copy, not of the sheet:**
+  a colour of the product, in its own layer or in none, wins over them. A layer of the sheet
+  would do the same, but a rule of a product in `armorer.context`, written before the link, turns
+  the two layers of the sheet round, and a page that is all Brand loses its black (tried). Both
+  rules go after the link: with the first of them before it, `armorer.paper` is the weakest layer,
+  and the lines of a PDF do nothing (tried). The sheet takes no layer of that name without a look
+  at those copies.
 - An error of the template cannot happen today: no test sees it.
-- A token that is not a colour and changes with the theme has no form: `light-dark()` takes
-  colours and images only.
+- A token that is not a colour is refused until the type has its form. One that changes with
+  the theme will need another than `light-dark()`, which takes colours and images only.
 - Highlights: Chromium 159 paints a bare `::selection` in a light or a dark section with the
   scheme of the page, though `getComputedStyle` gives the one of the section, which CSS
   Pseudo-Elements 4 asks for. `README.md` gives `:root ::selection`, which paints right; no

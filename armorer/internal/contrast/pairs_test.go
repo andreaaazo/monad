@@ -195,8 +195,8 @@ func TestMeasureJudgesTheContrastUnrounded(t *testing.T) {
 	}}
 
 	got, err := pairs.Measure(nil, []dtcg.Token{
-		{Path: "coal", Color: dtcg.Color{Lightness: 0.163757947}},
-		{Path: "stone", Color: dtcg.Color{Lightness: 0.656656445}},
+		{Path: "coal", Value: dtcg.Color{Lightness: 0.163757947}},
+		{Path: "stone", Value: dtcg.Color{Lightness: 0.656656445}},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -280,22 +280,32 @@ func TestMeasureRefusesEachFaultByName(t *testing.T) {
 	}{
 		{
 			want: ErrPath, name: "token that is none",
-			text:  `contrast: path that names no token: "inc"`,
+			text:  `contrast: path that names no color: "inc"`,
 			rules: []Rule{{Token: "inc", On: []string{"sheet"}, Use: Nontext}},
 		},
 		{
 			want: ErrPath, name: "ground that is none",
-			text:  `contrast: path that names no token: "shet"`,
+			text:  `contrast: path that names no color: "shet"`,
 			rules: []Rule{{Token: "ink", On: []string{"sheet", "shet"}, Use: Nontext}},
 		},
 		{
 			want: ErrPath, name: "ground that is none before one that is",
-			text:  `contrast: path that names no token: "shet"`,
+			text:  `contrast: path that names no color: "shet"`,
 			rules: []Rule{{Token: "ink", On: []string{"shet", "sheet"}, Use: Nontext}},
 		},
 		{
+			want: ErrPath, name: "token that is a style",
+			text:  `contrast: path that names no color: "text"`,
+			rules: []Rule{{Token: "text", On: []string{"sheet"}, Use: Nontext}},
+		},
+		{
+			want: ErrPath, name: "ground that is a style",
+			text:  `contrast: path that names no color: "text"`,
+			rules: []Rule{{Token: "ink", On: []string{"text"}, Use: Nontext}},
+		},
+		{
 			want: ErrPath, name: "no token",
-			text:  `contrast: path that names no token: ""`,
+			text:  `contrast: path that names no color: ""`,
 			rules: []Rule{{On: []string{"sheet"}, Use: Nontext}},
 		},
 		{
@@ -357,10 +367,11 @@ func TestPairHoldsFromItsLeastToItsMost(t *testing.T) {
 
 func someTokens() []dtcg.Token {
 	return []dtcg.Token{
-		{Path: "ink"},
-		{Path: "neon", Color: dtcg.Color{Lightness: 0.7, Chroma: 0.4, Hue: 150}},
-		{Path: "night"},
-		{Path: "sheet", Color: dtcg.Color{Lightness: 1}},
+		{Path: "ink", Value: dtcg.Color{}},
+		{Path: "neon", Value: dtcg.Color{Lightness: 0.7, Chroma: 0.4, Hue: 150}},
+		{Path: "night", Value: dtcg.Color{}},
+		{Path: "sheet", Value: dtcg.Color{Lightness: 1}},
+		{Path: "text", Value: dtcg.Typography{}},
 	}
 }
 

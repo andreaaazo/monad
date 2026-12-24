@@ -1,0 +1,62 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@font-face {
+  font-family: "Barlow";
+  font-weight: 400;
+  src: url("../fonts/Barlow-Regular.woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 500;
+  src: url("../fonts/Barlow-Medium.woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 600;
+  src: url("../fonts/Barlow-SemiBold.woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  src: url("../fonts/InterVariable.woff2");
+}
+@font-face {
+  font-family: "Literata";
+  font-weight: 200 900;
+  src: url("../fonts/Literata.woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 100 800;
+  src: url("../fonts/JetBrainsMono.ttf");
+}
+@font-face {
+  font-family: "Barlow fallback";
+  font-weight: 400;
+  size-adjust: 101%;
+  src: local("Arial"), local("Liberation Sans");
+}
+@font-face {
+  font-family: "Inter fallback";
+  font-weight: 100 599;
+  size-adjust: 107%;
+  src: local("Arial"), local("Liberation Sans");
+}
+@font-face {
+  font-family: "Inter fallback";
+  font-weight: 600 900;
+  size-adjust: 102%;
+  src: local("Arial Bold"), local("Liberation Sans Bold");
+}
+@font-face {
+  font-family: "Literata fallback";
+  font-weight: 400;
+  size-adjust: 116%;
+  src: local("Times New Roman"), local("Liberation Serif");
+}
+@font-face {
+  font-family: "JetBrains Mono fallback";
+  font-weight: 400;
+  size-adjust: 100%;
+  src: local("Courier New"), local("Liberation Mono");
+}

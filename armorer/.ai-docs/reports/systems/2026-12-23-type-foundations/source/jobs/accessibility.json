@@ -1,0 +1,44 @@
+[
+  {
+    "ax": true,
+    "name": "contributing-1440",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "ax": true,
+    "name": "contributing-390",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "ax": true,
+    "name": "contributing-320",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "ax": true,
+    "name": "network-1440",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "ax": true,
+    "name": "network-390",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "ax": true,
+    "name": "network-320",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 320
+  }
+]

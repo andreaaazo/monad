@@ -8,6 +8,7 @@ package dtcg
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"testing"
 )
@@ -28,7 +29,7 @@ func TestResolveMergesGroupsOfTwoFiles(t *testing.T) {
 	checkTokens(t, files, nil, []Token{
 		grayToken("grays.one", 0.1),
 		grayToken("grays.two", 0.2),
-		{Path: "role", Alias: "grays.two", Color: Color{Lightness: 0.2}},
+		{Path: "role", Alias: "grays.two", Value: Color{Lightness: 0.2}},
 	})
 }
 
@@ -66,12 +67,12 @@ func TestResolveReplacesWholeTokenInContext(t *testing.T) {
 	)
 
 	checkTokens(t, files, Input{"theme": "light"}, []Token{
-		{Path: "red", Description: "Of the base", Color: Color{Lightness: 0.2}},
-		{Path: "role", Alias: "red", Color: Color{Lightness: 0.2}},
+		{Path: "red", Description: "Of the base", Value: Color{Lightness: 0.2}},
+		{Path: "role", Alias: "red", Value: Color{Lightness: 0.2}},
 	})
 	checkTokens(t, files, Input{"theme": "dark"}, []Token{
 		grayToken("red", 0.8),
-		{Path: "role", Description: "Of the dark", Color: Color{Lightness: 0.7}},
+		{Path: "role", Description: "Of the dark", Value: Color{Lightness: 0.7}},
 	})
 }
 
@@ -85,8 +86,8 @@ func TestResolveFollowsAliasesAfterTheMerge(t *testing.T) {
 
 	checkTokens(t, files, Input{"theme": "dark"}, []Token{
 		grayToken("a", 0.8),
-		{Path: "r", Alias: "a", Color: Color{Lightness: 0.8}},
-		{Path: "z", Alias: "r", Color: Color{Lightness: 0.8}},
+		{Path: "r", Alias: "a", Value: Color{Lightness: 0.8}},
+		{Path: "z", Alias: "r", Value: Color{Lightness: 0.8}},
 	})
 }
 
@@ -196,6 +197,11 @@ func TestResolveRefusesCycle(t *testing.T) {
 	checkResolveRefusal(t, files, nil, &Error{
 		Kind: Cycle, File: "first.json", Path: "a", Detail: "a -> b -> a",
 	})
+
+	files = twoFiles(`{"a":`+alias("b")+`}`, `{"b":`+alias("c")+`,"c":`+alias("b")+`}`)
+	checkResolveRefusal(t, files, nil, &Error{
+		Kind: Cycle, File: "second.json", Path: "b", Detail: "b -> c -> b",
+	})
 }
 
 func TestChooseSharesNothingBetweenTwoInputs(t *testing.T) {
@@ -295,7 +301,7 @@ func TestResolveGivesTheSameTokensTwice(t *testing.T) {
 			t.Fatalf("resolve %s: %v", theme, resolveErr)
 		}
 
-		lightnesses = append(lightnesses, tokens[0].Color.Lightness)
+		lightnesses = append(lightnesses, lightnessOf(t, tokens[0].Value))
 		tokens[0] = Token{}
 	}
 
@@ -351,7 +357,7 @@ func TestLoadFollowsLinkInsideTheFolder(t *testing.T) {
 		t.Fatalf("resolve the tokens: %v", err)
 	}
 
-	if want := []Token{grayToken("red", 0.4)}; !slices.Equal(tokens, want) {
+	if want := []Token{grayToken("red", 0.4)}; !reflect.DeepEqual(tokens, want) {
 		t.Errorf("got %+v, want %+v", tokens, want)
 	}
 }
@@ -402,7 +408,18 @@ func described(description, lightness string) string {
 }
 
 func grayToken(path string, lightness float64) Token {
-	return Token{Path: path, Color: Color{Lightness: lightness}}
+	return Token{Path: path, Value: Color{Lightness: lightness}}
+}
+
+func lightnessOf(t *testing.T, value Value) float64 {
+	t.Helper()
+
+	color, isColor := value.(Color)
+	if !isColor {
+		t.Fatalf("got %+v, want a color", value)
+	}
+
+	return color.Lightness
 }
 
 func twoFiles(first, second string) folder {

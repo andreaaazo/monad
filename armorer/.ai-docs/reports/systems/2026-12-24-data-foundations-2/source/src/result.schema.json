@@ -1,0 +1,501 @@
+{
+  "$defs": {
+    "answers": {
+      "additionalProperties": false,
+      "description": "A yes or a no for each thing. It is a row of the results table, never a drawing.",
+      "properties": {
+        "better": {
+          "$ref": "#/$defs/better"
+        },
+        "conditions": {
+          "$ref": "#/$defs/conditions"
+        },
+        "kind": {
+          "const": "answers"
+        },
+        "measure": {
+          "$ref": "#/$defs/measure"
+        },
+        "things": {
+          "items": {
+            "$ref": "#/$defs/thing"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "measure",
+        "conditions",
+        "things"
+      ],
+      "type": "object"
+    },
+    "better": {
+      "description": "Which way is better. Left out where neither is, and then nothing is called better or worse.",
+      "enum": [
+        "less",
+        "more"
+      ]
+    },
+    "conditions": {
+      "description": "What must be true for the result to be true. Empty only when nothing limits it.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "long": {
+            "description": "As it ends a sentence.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "short": {
+            "description": "As it stands on a cover.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "long",
+          "short"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "digits": {
+      "description": "The decimals of the values. Left out, they are computed.",
+      "maximum": 4,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "each": {
+      "description": "What one mark is, in the singular: a run, a result, a packet, a year.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "measure": {
+      "description": "What was measured, as a label.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "outcomes": {
+      "additionalProperties": false,
+      "description": "One thing whose runs fall in two groups. The cut is computed: the widest empty stretch, which must be wider than each group.",
+      "properties": {
+        "better": {
+          "$ref": "#/$defs/better"
+        },
+        "conditions": {
+          "$ref": "#/$defs/conditions"
+        },
+        "digits": {
+          "$ref": "#/$defs/digits"
+        },
+        "each": {
+          "$ref": "#/$defs/each"
+        },
+        "kind": {
+          "const": "outcomes"
+        },
+        "measure": {
+          "$ref": "#/$defs/measure"
+        },
+        "phrase": {
+          "$ref": "#/$defs/phrase"
+        },
+        "thing": {
+          "$ref": "#/$defs/thing"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "unit": {
+          "$ref": "#/$defs/unit"
+        }
+      },
+      "required": [
+        "kind",
+        "measure",
+        "unit",
+        "each",
+        "conditions",
+        "thing"
+      ],
+      "type": "object"
+    },
+    "pairs": {
+      "additionalProperties": false,
+      "description": "Two things measured together, again and again: each pair is its difference, the second less the first.",
+      "properties": {
+        "better": {
+          "$ref": "#/$defs/better"
+        },
+        "conditions": {
+          "$ref": "#/$defs/conditions"
+        },
+        "digits": {
+          "$ref": "#/$defs/digits"
+        },
+        "each": {
+          "$ref": "#/$defs/each"
+        },
+        "kind": {
+          "const": "pairs"
+        },
+        "measure": {
+          "$ref": "#/$defs/measure"
+        },
+        "phrase": {
+          "$ref": "#/$defs/phrase"
+        },
+        "statistic": {
+          "$ref": "#/$defs/statistic"
+        },
+        "things": {
+          "items": {
+            "$ref": "#/$defs/thing"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "unit": {
+          "$ref": "#/$defs/unit"
+        }
+      },
+      "required": [
+        "kind",
+        "measure",
+        "unit",
+        "each",
+        "statistic",
+        "conditions",
+        "things"
+      ],
+      "type": "object"
+    },
+    "phrase": {
+      "description": "What was measured, as it follows the claim in a sentence. No figure and no word of comparison.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "rule": {
+      "additionalProperties": false,
+      "description": "When a difference holds, by the study.",
+      "properties": {
+        "apart": {
+          "description": "No value of one passes a value of the other.",
+          "type": "boolean"
+        },
+        "least": {
+          "description": "The least difference, in the unit.",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "percent": {
+          "description": "The least difference, in parts of a hundred of the first level.",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "apart"
+      ],
+      "type": "object"
+    },
+    "statistic": {
+      "description": "What the study compares: a level stands on it, and the claim is computed from it.",
+      "enum": [
+        "median",
+        "mean"
+      ]
+    },
+    "thing": {
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "type": "boolean"
+        },
+        "code": {
+          "description": "The name is a value one types.",
+          "type": "boolean"
+        },
+        "missing": {
+          "description": "Why there is no result, in its place.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "description": "As it stands at its line.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "runs": {
+          "description": "In the order they were measured.",
+          "items": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "said": {
+          "description": "As a sentence says it, with its article.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "things": {
+      "additionalProperties": false,
+      "description": "One to three things measured in the same way. The first is what the others are compared with.",
+      "properties": {
+        "better": {
+          "$ref": "#/$defs/better"
+        },
+        "conditions": {
+          "$ref": "#/$defs/conditions"
+        },
+        "digits": {
+          "$ref": "#/$defs/digits"
+        },
+        "each": {
+          "$ref": "#/$defs/each"
+        },
+        "kind": {
+          "const": "things"
+        },
+        "measure": {
+          "$ref": "#/$defs/measure"
+        },
+        "phrase": {
+          "$ref": "#/$defs/phrase"
+        },
+        "rule": {
+          "$ref": "#/$defs/rule"
+        },
+        "statistic": {
+          "$ref": "#/$defs/statistic"
+        },
+        "things": {
+          "items": {
+            "$ref": "#/$defs/thing"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "type": "array"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "unit": {
+          "$ref": "#/$defs/unit"
+        }
+      },
+      "required": [
+        "kind",
+        "measure",
+        "unit",
+        "each",
+        "statistic",
+        "conditions",
+        "rule",
+        "things"
+      ],
+      "type": "object"
+    },
+    "title": {
+      "additionalProperties": false,
+      "description": "The title of the result. [more|less] is chosen by the data; the unclear one is used when the difference does not hold.",
+      "properties": {
+        "holds": {
+          "pattern": "\\[[^|\\]]+\\|[^|\\]]+\\]",
+          "type": "string"
+        },
+        "unclear": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "trend": {
+      "additionalProperties": false,
+      "description": "Values in the order of time or of load, a series for each thing, on one scale from zero.",
+      "properties": {
+        "better": {
+          "$ref": "#/$defs/better"
+        },
+        "claims": {
+          "additionalProperties": false,
+          "description": "What the page claims. Only the series named here are drawn, the first with the node.",
+          "properties": {
+            "ends": {
+              "description": "How many values at each end the statistic takes.",
+              "minimum": 3,
+              "type": "integer"
+            },
+            "most": {
+              "description": "The first series is said to change most: refused when another changes more.",
+              "type": "boolean"
+            },
+            "series": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 3,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "ends",
+            "series"
+          ],
+          "type": "object"
+        },
+        "conditions": {
+          "$ref": "#/$defs/conditions"
+        },
+        "digits": {
+          "$ref": "#/$defs/digits"
+        },
+        "each": {
+          "$ref": "#/$defs/each"
+        },
+        "kind": {
+          "const": "trend"
+        },
+        "marks": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "full": {
+                "description": "The place of the value, in full.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "mark": {
+                "description": "What stands under it, when it has room.",
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "full"
+            ],
+            "type": "object"
+          },
+          "minItems": 2,
+          "type": "array"
+        },
+        "measure": {
+          "$ref": "#/$defs/measure"
+        },
+        "phrase": {
+          "$ref": "#/$defs/phrase"
+        },
+        "rule": {
+          "$ref": "#/$defs/rule"
+        },
+        "series": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "boolean"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "runs": {
+                "items": {
+                  "minimum": 0,
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "name",
+              "runs"
+            ],
+            "type": "object"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "type": "array"
+        },
+        "statistic": {
+          "$ref": "#/$defs/statistic"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "unit": {
+          "$ref": "#/$defs/unit"
+        }
+      },
+      "required": [
+        "kind",
+        "measure",
+        "unit",
+        "each",
+        "conditions",
+        "marks",
+        "series"
+      ],
+      "type": "object"
+    },
+    "unit": {
+      "description": "The unit of every value. A share is %, and its differences are said in points.",
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "What a comparison, a trend, a row of the results table and a canvas are given. Everything they say is computed from it.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/things"
+    },
+    {
+      "$ref": "#/$defs/outcomes"
+    },
+    {
+      "$ref": "#/$defs/pairs"
+    },
+    {
+      "$ref": "#/$defs/trend"
+    },
+    {
+      "$ref": "#/$defs/answers"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "enum": [
+        "things",
+        "outcomes",
+        "pairs",
+        "trend",
+        "answers"
+      ]
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "A result",
+  "type": "object"
+}

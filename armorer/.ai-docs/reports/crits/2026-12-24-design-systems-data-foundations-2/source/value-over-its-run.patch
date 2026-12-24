@@ -1,0 +1,23 @@
+diff -ruN --suppress-blank-empty a/canvas/shape.py b/canvas/shape.py
+--- a/canvas/shape.py
++++ b/canvas/shape.py
+@@ -267,6 +267,7 @@
+         groups, starts, wides, levels, strict=True
+     ):
+         inside, end = (start, start + wide), start + wide
++        wide_group = wide
+         value = [("value", said(one, result["digits"]))]
+         names = [[("name", name)] for name in group["names"]]
+         y = shape.y(one)
+@@ -276,7 +277,11 @@
+         over = shape.clear(start, wide, y)
+         whole = (0, slot.thing)
+         near = [*shape.around(start, end, wide, y)]
++        n = len(group["runs"])
++        own = round(start + (n // 2) * (wide_group + size[1]) / n) if n % 2 else start
+         places = [
++            ("start", own, "over", y),
++            ("start", own, "under", y),
+             ("start", start, "over", y),
+             ("end", end, "under", y),
+             ("start", start, "over", over),

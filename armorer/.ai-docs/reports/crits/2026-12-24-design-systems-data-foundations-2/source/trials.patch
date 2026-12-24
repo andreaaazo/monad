@@ -1,0 +1,75 @@
+diff -ruN --suppress-blank-empty a/canvas/named.py b/canvas/named.py
+--- a/canvas/named.py
++++ b/canvas/named.py
+@@ -0,0 +1,26 @@
++import sys; sys.path.insert(0,'.')
++import pieces as P
++from collections import Counter
++S={'4 KiB random reads':'small reads','4 KiB random writes':'small writes','4 KiB read, median wait':'wait of a read','CPU to read 1 GiB':'CPU to read 1 GiB','CPU to write 1 GiB':'CPU to write 1 GiB','Clock one hour ahead, right after, median':'clock set right','Game save after random writes':'pieces of a save','Game save, read after that':'game save, read','Game, first read':'game, read','Game, written':'game, written','Large file, read':'large file, read','Large file, written':'large file, written','Name looked up after 20 s of silence, median':'name, after silence','Name looked up right after another, median':'name, asked again','Passphrase asked after, median':'passphrase asked','Programs, first read':'programs, read','Programs, written':'programs, written','Space of the programs':'space of programs','Upload to a far server, median':'upload, far away','VM image after random writes':'pieces of an image','VM image, read after that':'VM image, read','Written by reading the game again':'writes by a read'}
++cells=[];why=Counter();spared=Counter();one={}
++for d in P.GIVEN['every']:
++    if d['why']=='one run': continue
++    short=S[d['measure']]; d['needs'].append({'must':True,'say':d['measure'],'or':short,'what':'the measure'})
++    lim=', '.join(c['short'] for c in d['conditions'])
++    unclear=d['why']!='holds'; pct='%' in d['claim']
++    names=(["{b} {to}, {a1} {from}"],["{b} {to},","{a1} {from}"])
++    if unclear: starts=[[f"{short},"]]; unit='{unit}, '
++    elif pct: starts=[[f"{{word}}: {short},"],["{word}:",f"{short},"]]; unit='{unit}, '
++    else: starts=[[f"{{unit}} {{word}}: {short},"],["{unit} {word}:",f"{short},"]]; unit=''
++    tries=[(s+n,[f"{u}{lim}{m}"]) for m in (", {statistic} of {n} runs",", {statistic} of {n}","") for s in starts for n in names for u in ((unit,) if unit else ('',))]
++    keep=P.filled
++    P.filled=lambda t,dd,_k=keep: _k(t.replace(short,'\x00'),dd).replace('\x00',short)
++    try:
++        body=P.first_that_fits(d,tries); P.checked(d,body,'cover'); cells.append(body); spared['; '.join(P.lacking(d,body,'all')) or 'nothing']+=1
++        one[(d['part'],d['measure'])]=body
++    except ValueError as f: why[str(f)[:60]]+=1
++    finally: P.filled=keep
++print(len(cells),dict(why),dict(spared))
++for n,k in (('named-holds',('Desktop, NVMe','Programs, written')),('named-unclear',('Desktop, NVMe','Large file, written')),('named-unit',('Desktop, NVMe','VM image, read after that')),('named-aes',('CPU without AES, NVMe','Large file, read'))):
++    if k in one: open(n+'.html','w').write(P.page(n,'cover',one[k],'brand'))
++    else: print('no',k)
+diff -ruN --suppress-blank-empty a/canvas/shape.py b/canvas/shape.py
+--- a/canvas/shape.py
++++ b/canvas/shape.py
+@@ -236,7 +236,7 @@
+ def unit(result, spec):
+     """The words of the zero; "short" leaves which way is better to the label, which must say it."""
+     if spec.get("bare"):
+-        return "0"
++        return "0, lowest first"
+     gap = "" if result["unit"].startswith("%") else " "
+     better = "" if spec.get("short") else f", {result['better']} is better"
+     return f"0{gap}{result['unit']}{better}"
+diff -ruN --suppress-blank-empty a/src/figure.mjs b/src/figure.mjs
+--- a/src/figure.mjs
++++ b/src/figure.mjs
+@@ -700,7 +700,7 @@
+         `one mark a ${r.each}, ${r.marks[0].full} to ${r.marks.at(-1).full}`,
+       ]),
+       r.claims
+-        ? `The step goes from the ${r.statistic} of the first ${r.claims.ends} ${r.each}s to that of the last ${r.claims.ends}. It holds: no ${r.each} of one passes a ${r.each} of the other`
++        ? `The step goes from the ${r.statistic} of the first ${r.claims.ends} ${r.each}s to that of the last ${r.claims.ends}. ${verdict(d, r)}`
+         : "",
+       missing.length ? `No value for ${missing.join(", ")}` : "",
+     ]
+@@ -708,6 +708,20 @@
+       .join(". ");
+   return `<div class="d-trend${d.verdicts.some((v) => v.why === "holds") ? " d-held" : ""}" style="--n:${n};--gutter:${gutter}rem">${shown.map(track).join("")}</div><p class="d-note">${foot}.</p>`;
+ };
++const verdict = (d, r) => {
++  const by = (why) => d.verdicts.filter((v) => v.why === why).map((v) => v.name),
++    all = (l) => l.length === d.verdicts.length,
++    parts = [
++      [by("holds"), "holds", `no ${r.each} of one end passes a ${r.each} of the other`],
++      [by("mixed"), "does not hold", `the ${r.each}s of one end mix with those of the other`],
++      [by("too little"), "does not hold", "it is less than the rule asks"],
++    ].filter(([l]) => l.length);
++  return parts
++    .map(([l, say, why]) => `${all(l) ? (l.length > 1 ? "Neither" : "It") : l.join(" and ")} ${say}: ${why}`)
++    .join(". ")
++    .replace("Neither holds", "Both hold")
++    .replace("Neither does not hold", "Neither holds");
++};
+ export const changes = (r) => {
+   const d = R.read(r);
+   return r.series.map((s) => {

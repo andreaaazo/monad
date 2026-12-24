@@ -29,14 +29,14 @@ const (
 
 type (
 	pins struct{ light, dark string }
-	view struct{ theme, context string }
+	view struct{ theme, context, medium string }
 )
 
 func TestTokensAreTheSignedOnes(t *testing.T) {
 	t.Parallel()
 
 	for _, shown := range views() {
-		t.Run(shown.theme+" "+shown.context, func(t *testing.T) {
+		t.Run(shown.theme+" "+shown.context+" "+shown.medium, func(t *testing.T) {
 			t.Parallel()
 
 			got := undescribed(resolve(t, shown.input()))
@@ -46,7 +46,7 @@ func TestTokensAreTheSignedOnes(t *testing.T) {
 			maps.Copy(paths, want)
 
 			for path := range paths {
-				if got[path] != want[path] {
+				if !reflect.DeepEqual(got[path], want[path]) {
 					t.Errorf("%s: got %+v, want %+v", path, got[path], want[path])
 				}
 			}
@@ -59,7 +59,7 @@ func TestTokensAreDescribedAndInsideSRGB(t *testing.T) {
 
 	for _, shown := range views() {
 		for _, token := range resolve(t, shown.input()) {
-			if token.Description == "" || !oklch.InSRGB(token.Color) {
+			if token.Description == "" || !oklch.InSRGB(colorOf(t, token.Value)) {
 				t.Errorf("%+v in %+v has no description, or is outside sRGB", token, shown)
 			}
 		}
@@ -76,7 +76,8 @@ func TestBrandColorsServeOnlyTheRolesTheirCardsName(t *testing.T) {
 
 		for _, token := range tokens {
 			if strings.HasPrefix(token.Path, "primitive.brand.") {
-				got[token.Path] = append(got[token.Path], rolesIn(tokens, token.Color)...)
+				named := rolesIn(tokens, colorOf(t, token.Value))
+				got[token.Path] = append(got[token.Path], named...)
 			}
 		}
 	}
@@ -103,14 +104,15 @@ func TestModifiersAreTheSignedOnes(t *testing.T) {
 	want := []dtcg.Modifier{
 		{Name: "theme", Default: "light", Contexts: []string{"dark", "light"}},
 		{Name: "context", Default: "evidence", Contexts: []string{"brand", "evidence", "product"}},
+		{Name: "medium", Default: "wide", Contexts: []string{"sheet", "wide"}},
 	}
 	if got := load(t).Modifiers(); !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 
-	chosen := resolve(t, dtcg.Input{"theme": "light", "context": "evidence"})
-	if !slices.Equal(resolve(t, nil), chosen) {
-		t.Error("no input is not light with evidence")
+	chosen := resolve(t, dtcg.Input{"theme": "light", "context": "evidence", "medium": "wide"})
+	if !reflect.DeepEqual(resolve(t, nil), chosen) {
+		t.Error("no input is not light with evidence in a window")
 	}
 }
 
@@ -166,8 +168,8 @@ func TestChromaticNamesSayHueAndLightness(t *testing.T) {
 
 	for _, token := range resolve(t, nil) {
 		if strings.HasPrefix(token.Path, "primitive.chromatic.") &&
-			!isChromaticName(token.Path, token.Color) {
-			t.Errorf("%s holds %+v", token.Path, token.Color)
+			!isChromaticName(token.Path, colorOf(t, token.Value)) {
+			t.Errorf("%s holds %+v", token.Path, token.Value)
 		}
 	}
 
@@ -191,7 +193,7 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 	t.Parallel()
 
 	for _, token := range resolve(t, nil) {
-		if isRole(token) && !isRoleName(roleName(token)) {
+		if isRole(token.Path) && !isRoleName(roleName(token.Path)) {
 			t.Errorf("%s is outside the grammar", token.Path)
 		}
 	}
@@ -219,11 +221,25 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 func TestRolesMeanTheSameInBothThemes(t *testing.T) {
 	t.Parallel()
 
-	light := resolve(t, dtcg.Input{"theme": "light"})
-	for index, dark := range resolve(t, dtcg.Input{"theme": "dark"}) {
-		if light[index].Description != dark.Description {
-			t.Errorf("%s is %q in light, %q in dark",
-				dark.Path, light[index].Description, dark.Description)
+	words := func(theme string) map[string]string {
+		described := make(map[string]string)
+		for _, token := range resolve(t, dtcg.Input{"theme": theme}) {
+			described[token.Path] = token.Description
+		}
+
+		return described
+	}
+
+	light, dark := words("light"), words("dark")
+	for path := range light {
+		if _, known := dark[path]; !known {
+			t.Errorf("%s is in light alone", path)
+		}
+	}
+
+	for path, description := range dark {
+		if got, known := light[path]; !known || got != description {
+			t.Errorf("%s is %q in light, %q in dark", path, got, description)
 		}
 	}
 }
@@ -244,12 +260,12 @@ func TestChangelogNamesTheRoles(t *testing.T) {
 	roles := make([]string, 0)
 
 	for _, token := range resolve(t, nil) {
-		if isRole(token) {
-			roles = append(roles, roleName(token))
+		if isRole(token.Path) {
+			roles = append(roles, roleName(token.Path))
 		}
 	}
 
-	stands := changelogNames(t)
+	stands := namesThatStand(changelog(t))
 
 	for _, role := range roles {
 		if !stands[role] {
@@ -264,12 +280,32 @@ func TestChangelogNamesTheRoles(t *testing.T) {
 	}
 }
 
+func TestChangelogSpeaksOfNamesThatStand(t *testing.T) {
+	t.Parallel()
+
+	if lost := namesThatDoNotStand(changelog(t)); len(lost) > 0 {
+		t.Errorf("the changelog speaks of %q, which do not stand", lost)
+	}
+
+	got := namesThatDoNotStand("# Changelog\n\nIt names `color.g`.\n" +
+		"\n## [3]\n\n### Changed\n\n- `color.d`, `color.c`, `color.a`, `color.b`, `color.e`.\n" +
+		"\n### Added\n\n- `color.c`.\n\n### Removed\n\n- `color.e`.\n" +
+		"\n### Fixed\n\n- `color.f`.\n" +
+		"\n## [2]\n\n### Removed\n\n- `color.b`.\n" +
+		"\n## [1]\n\n### Added\n\n- `color.a`, `color.b`.\n")
+	if want := []string{"color.d", "color.b", "color.f", "color.g"}; !slices.Equal(got, want) {
+		t.Errorf("names that do not stand: got %q, want %q", got, want)
+	}
+}
+
 func TestNewestReleaseSaysWhichNamesStand(t *testing.T) {
 	t.Parallel()
 
 	got := namesThatStand("# Changelog\n" +
 		"\n## [2]\n\n### Removed\n\n- `color.a`.\n\n### Added\n\n- `color.b`, for `color.a`.\n" +
 		"\n## [1]\n\n### Added\n\n- `color.a`, `color.c`.\n" +
+		"\n### Changed\n\n- `color.a`, `color.e`.\n" +
+		"\n### Deprecated\n\n- `color.f`.\n" +
 		"\n### Removed\n\n- `color.b`, `color.d`.\n")
 
 	want := map[string]bool{"color.a": false, "color.b": true, "color.c": true, "color.d": false}
@@ -288,8 +324,9 @@ func TestRingIsTheGroundOnDarkAndInkOnPaper(t *testing.T) {
 		}
 
 		tokens := undescribed(resolve(t, shown.input()))
-		if ring := tokens["color.mark.ring"]; ring.Color != tokens[same].Color {
-			t.Errorf("the ring in %+v is %+v, not %s", shown, ring.Color, same)
+		ring := colorOf(t, tokens["color.mark.ring"].Value)
+		if ring != colorOf(t, tokens[same].Value) {
+			t.Errorf("the ring in %+v is %+v, not %s", shown, ring, same)
 		}
 	}
 }
@@ -299,17 +336,14 @@ func TestRolesKeepTheOrderTheirDescriptionsSay(t *testing.T) {
 
 	for _, shown := range views() {
 		tokens := undescribed(resolve(t, shown.input()))
-		page := tokens["color.surface.page"].Color.Lightness
+		page := colorOf(t, tokens["color.surface.page"].Value).Lightness
 		fromPage := func(role string) float64 {
-			return math.Abs(tokens["color."+role].Color.Lightness - page)
+			return math.Abs(colorOf(t, tokens["color."+role].Value).Lightness - page)
 		}
 
 		for _, pair := range [][2]string{
 			{"action.primary.$root", "action.primary.hover"},
 			{"action.primary.hover", "action.primary.pressed"},
-			{"data.series.1", "data.series.2"},
-			{"data.series.2", "data.series.3"},
-			{"data.series.3", "data.series.4"},
 			{"text.primary", "data.series.$root"},
 		} {
 			if fromPage(pair[0]) <= fromPage(pair[1]) {
@@ -317,7 +351,7 @@ func TestRolesKeepTheOrderTheirDescriptionsSay(t *testing.T) {
 			}
 		}
 
-		if tokens["color.surface.raised"].Color.Lightness <= page {
+		if colorOf(t, tokens["color.surface.raised"].Value).Lightness <= page {
 			t.Errorf("the raised surface in %+v is not lighter than the page", shown)
 		}
 	}
@@ -327,15 +361,17 @@ func TestChromaticStepsKeepToTheBrand(t *testing.T) {
 	t.Parallel()
 
 	tokens := undescribed(resolve(t, nil))
+	violet := colorOf(t, tokens["primitive.brand.primary"].Value)
+
 	for path, token := range tokens {
 		if strings.HasPrefix(path, "primitive.chromatic.") &&
-			token.Color.Chroma >= tokens["primitive.brand.primary"].Color.Chroma {
+			colorOf(t, token.Value).Chroma >= violet.Chroma {
 			t.Errorf("%s is not quieter than Signal Violet", path)
 		}
 	}
 
-	line := tokens["primitive.chromatic.274.72"].Color.Hue
-	if flux := tokens["primitive.brand.secondary"].Color.Hue; line != flux {
+	line := colorOf(t, tokens["primitive.chromatic.274.72"].Value).Hue
+	if flux := colorOf(t, tokens["primitive.brand.secondary"].Value).Hue; line != flux {
 		t.Errorf("the structure line has hue %v, Flux Blue %v", line, flux)
 	}
 }
@@ -351,7 +387,7 @@ func TestDescriptionsNameRolesThatExist(t *testing.T) {
 		for _, token := range tokens {
 			for _, name := range names.FindAllString(token.Description, -1) {
 				if !slices.ContainsFunc(tokens, func(other dtcg.Token) bool {
-					return roleName(other) == name
+					return roleName(other.Path) == name
 				}) {
 					t.Errorf("%s names %s, which is no role", token.Path, name)
 				}
@@ -365,7 +401,8 @@ func TestEachFileHoldsItsOwnKind(t *testing.T) {
 
 	for _, name := range namedFiles(t) {
 		want := "primitive"
-		if strings.HasPrefix(name, "theme/") || strings.HasPrefix(name, "context/") {
+		if strings.HasPrefix(name, "theme/") || strings.HasPrefix(name, "context/") ||
+			strings.HasPrefix(name, "medium/") {
 			want = "color"
 		}
 
@@ -390,7 +427,7 @@ func TestEachFileTypesItsColors(t *testing.T) {
 }
 
 func (shown view) input() dtcg.Input {
-	return dtcg.Input{"theme": shown.theme, "context": shown.context}
+	return dtcg.Input{"theme": shown.theme, "context": shown.context, "medium": shown.medium}
 }
 
 func (shown view) pin(path string, signed pins) string {
@@ -409,18 +446,47 @@ func (shown view) signed() map[string]dtcg.Token {
 	tokens := make(map[string]dtcg.Token)
 
 	for path, color := range colors {
-		tokens[path] = dtcg.Token{Path: path, Color: color}
+		tokens[path] = dtcg.Token{Path: path, Value: color}
 	}
 
 	for path, signed := range signedRoles() {
 		alias := shown.pin(path, signed)
-		tokens[path] = dtcg.Token{Path: path, Alias: alias, Color: colors[alias]}
+		tokens[path] = dtcg.Token{Path: path, Alias: alias, Value: colors[alias]}
+	}
+
+	if shown.medium == "sheet" {
+		for _, path := range []string{
+			"color.state.error", "color.state.info", "color.state.success", "color.state.warning",
+		} {
+			tokens[path] = dtcg.Token{
+				Path: path, Alias: "color.text.primary", Value: tokens["color.text.primary"].Value,
+			}
+		}
 	}
 
 	return tokens
 }
 
-func changelogNames(t *testing.T) map[string]bool {
+func namesThatDoNotStand(changelog string) []string {
+	lost := make([]string, 0)
+	older := make(map[string]bool)
+
+	for _, release := range slices.Backward(strings.Split(changelog, "\n## ")) {
+		here := namesInRelease(release)
+
+		for _, name := range changelogName().FindAllStringSubmatch(release, -1) {
+			if _, named := here[name[1]]; !named && !older[name[1]] {
+				lost = append(lost, name[1])
+			}
+		}
+
+		maps.Copy(older, here)
+	}
+
+	return lost
+}
+
+func changelog(t *testing.T) string {
 	t.Helper()
 
 	content, err := os.ReadFile("../CHANGELOG.md")
@@ -428,7 +494,11 @@ func changelogNames(t *testing.T) map[string]bool {
 		t.Fatal(err)
 	}
 
-	return namesThatStand(string(content))
+	return string(content)
+}
+
+func changelogName() *regexp.Regexp {
+	return regexp.MustCompile("`(color\\.[^`]+)`")
 }
 
 func decodeFile(t *testing.T, name string, target any) {
@@ -445,6 +515,17 @@ func decodeFile(t *testing.T, name string, target any) {
 	}
 }
 
+func colorOf(t *testing.T, value dtcg.Value) dtcg.Color {
+	t.Helper()
+
+	color, isColor := value.(dtcg.Color)
+	if !isColor {
+		t.Fatalf("got %+v, want a color", value)
+	}
+
+	return color
+}
+
 func isChromaticName(name string, color dtcg.Color) bool {
 	hundredths := math.Round(color.Lightness * 100)
 
@@ -453,8 +534,8 @@ func isChromaticName(name string, color dtcg.Color) bool {
 	return name == path && color.Lightness == hundredths/100
 }
 
-func isRole(token dtcg.Token) bool {
-	return !strings.HasPrefix(token.Path, "primitive.")
+func isRole(path string) bool {
+	return !strings.HasPrefix(path, "primitive.")
 }
 
 func isRoleName(name string) bool {
@@ -496,18 +577,22 @@ func namedFiles(t *testing.T) []string {
 }
 
 func namesInRelease(release string) map[string]bool {
-	names := regexp.MustCompile("`(color\\.[^`]+)`")
+	names := changelogName()
 	stands := make(map[string]bool)
-	removing := false
+	kind := ""
 
 	for line := range strings.Lines(release) {
 		if strings.HasPrefix(line, "### ") {
-			removing = strings.TrimSpace(line) == "### Removed"
+			kind = strings.TrimSpace(line)
+		}
+
+		if kind != "### Added" && kind != "### Removed" {
+			continue
 		}
 
 		for _, name := range names.FindAllStringSubmatch(line, -1) {
 			standing, known := stands[name[1]]
-			stands[name[1]] = !removing && (standing || !known)
+			stands[name[1]] = kind != "### Removed" && (standing || !known)
 		}
 	}
 
@@ -567,15 +652,15 @@ func resolve(t *testing.T, input dtcg.Input) []dtcg.Token {
 	return tokens
 }
 
-func roleName(token dtcg.Token) string {
-	return strings.TrimSuffix(token.Path, ".$root")
+func roleName(path string) string {
+	return strings.TrimSuffix(path, ".$root")
 }
 
 func rolesIn(tokens []dtcg.Token, color dtcg.Color) []string {
 	paths := make([]string, 0)
 
 	for _, token := range tokens {
-		if isRole(token) && token.Color == color {
+		if isRole(token.Path) && token.Value == color {
 			paths = append(paths, token.Path)
 		}
 	}
@@ -639,6 +724,7 @@ func signedRoles() map[string]pins {
 		"color.data.series.3":              {light: "neutral.58", dark: "neutral.76"},
 		"color.data.series.4":              {light: "neutral.66", dark: "neutral.70"},
 		"color.focus.ring":                 {light: "neutral.20", dark: "neutral.95"},
+		"color.mark.change":                {light: "neutral.20", dark: "neutral.95"},
 		"color.mark.node":                  {light: "brand.primary", dark: "brand.primary"},
 		"color.mark.ring":                  {light: "neutral.20", dark: "neutral.19"},
 		"color.state.error":                {light: "chromatic.27.47", dark: "chromatic.27.84"},
@@ -685,11 +771,17 @@ func undescribed(tokens []dtcg.Token) map[string]dtcg.Token {
 
 func views() []view {
 	return []view{
-		{theme: "light", context: "evidence"},
-		{theme: "light", context: "product"},
-		{theme: "light", context: "brand"},
-		{theme: "dark", context: "evidence"},
-		{theme: "dark", context: "product"},
-		{theme: "dark", context: "brand"},
+		{theme: "light", context: "evidence", medium: "wide"},
+		{theme: "light", context: "product", medium: "wide"},
+		{theme: "light", context: "brand", medium: "wide"},
+		{theme: "dark", context: "evidence", medium: "wide"},
+		{theme: "dark", context: "product", medium: "wide"},
+		{theme: "dark", context: "brand", medium: "wide"},
+		{theme: "light", context: "evidence", medium: "sheet"},
+		{theme: "light", context: "product", medium: "sheet"},
+		{theme: "light", context: "brand", medium: "sheet"},
+		{theme: "dark", context: "evidence", medium: "sheet"},
+		{theme: "dark", context: "product", medium: "sheet"},
+		{theme: "dark", context: "brand", medium: "sheet"},
 	}
 }

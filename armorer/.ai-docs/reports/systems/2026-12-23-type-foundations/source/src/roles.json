@@ -1,0 +1,380 @@
+{
+  "media": {
+    "cover": {
+      "body": [
+        56,
+        70,
+        0
+      ],
+      "claim-2": [
+        158,
+        158,
+        -0.01
+      ],
+      "claim-3": [
+        158,
+        158,
+        -0.01
+      ],
+      "claim-4": [
+        158,
+        158,
+        -0.01
+      ],
+      "code": [
+        56,
+        70,
+        0
+      ],
+      "data": [
+        56,
+        70,
+        0
+      ],
+      "heading": [
+        56,
+        64,
+        0
+      ],
+      "label": [
+        56,
+        70,
+        0
+      ],
+      "name": [
+        92,
+        100,
+        0
+      ],
+      "proof": [
+        56,
+        70,
+        0
+      ],
+      "strong": [
+        56,
+        70,
+        0
+      ],
+      "title": [
+        92,
+        100,
+        0
+      ],
+      "unit": "px",
+      "voice": [
+        56,
+        70,
+        0
+      ]
+    },
+    "narrow": {
+      "claim-3": [
+        58,
+        58,
+        -0.01
+      ],
+      "claim-4": [
+        58,
+        58,
+        -0.01
+      ],
+      "contexts": {
+        "brand": {
+          "title": [
+            30,
+            36,
+            0
+          ]
+        },
+        "product": {
+          "title": [
+            30,
+            36,
+            0
+          ]
+        }
+      },
+      "name": [
+        48,
+        52,
+        -0.01
+      ],
+      "unit": "rem"
+    },
+    "sheet": {
+      "body": [
+        16,
+        25,
+        0
+      ],
+      "claim-2": [
+        52,
+        52,
+        -0.01
+      ],
+      "claim-3": [
+        52,
+        52,
+        -0.01
+      ],
+      "claim-4": [
+        52,
+        52,
+        -0.01
+      ],
+      "code": [
+        16,
+        25,
+        0
+      ],
+      "data": [
+        16,
+        25,
+        0
+      ],
+      "heading": [
+        21,
+        24,
+        0
+      ],
+      "label": [
+        16,
+        25,
+        0
+      ],
+      "name": [
+        85,
+        88,
+        -0.02
+      ],
+      "proof": [
+        16,
+        25,
+        0
+      ],
+      "strong": [
+        16,
+        25,
+        0
+      ],
+      "title": [
+        27,
+        32,
+        0
+      ],
+      "unit": "px",
+      "voice": [
+        21,
+        32,
+        0
+      ]
+    },
+    "slide": {
+      "body": [
+        36,
+        56,
+        0
+      ],
+      "claim-2": [
+        117,
+        117,
+        -0.01
+      ],
+      "claim-3": [
+        197,
+        197,
+        -0.02
+      ],
+      "claim-4": [
+        277,
+        277,
+        -0.02
+      ],
+      "code": [
+        36,
+        56,
+        0
+      ],
+      "data": [
+        36,
+        56,
+        0
+      ],
+      "heading": [
+        48,
+        56,
+        0
+      ],
+      "label": [
+        36,
+        56,
+        0
+      ],
+      "name": [
+        276,
+        280,
+        -0.02
+      ],
+      "proof": [
+        36,
+        56,
+        0
+      ],
+      "strong": [
+        36,
+        56,
+        0
+      ],
+      "title": [
+        60,
+        72,
+        0
+      ],
+      "unit": "px",
+      "voice": [
+        48,
+        72,
+        0
+      ]
+    },
+    "window": {
+      "body": [
+        18,
+        28,
+        0
+      ],
+      "claim-2": [
+        58,
+        58,
+        -0.01
+      ],
+      "claim-3": [
+        98,
+        98,
+        -0.02
+      ],
+      "claim-4": [
+        138,
+        138,
+        -0.02
+      ],
+      "code": [
+        18,
+        28,
+        0
+      ],
+      "contexts": {
+        "brand": {
+          "title": [
+            58,
+            64,
+            -0.01
+          ]
+        },
+        "product": {
+          "title": [
+            58,
+            64,
+            -0.01
+          ]
+        }
+      },
+      "data": [
+        18,
+        28,
+        0
+      ],
+      "heading": [
+        24,
+        28,
+        0
+      ],
+      "label": [
+        18,
+        28,
+        0
+      ],
+      "name": [
+        138,
+        140,
+        -0.02
+      ],
+      "proof": [
+        18,
+        28,
+        0
+      ],
+      "strong": [
+        18,
+        28,
+        0
+      ],
+      "title": [
+        30,
+        36,
+        0
+      ],
+      "unit": "rem",
+      "voice": [
+        24,
+        36,
+        0
+      ]
+    }
+  },
+  "roles": {
+    "body": {
+      "family": "Inter",
+      "weight": 400
+    },
+    "claim-2": {
+      "family": "Barlow",
+      "weight": 500
+    },
+    "claim-3": {
+      "family": "Barlow",
+      "weight": 500
+    },
+    "claim-4": {
+      "family": "Barlow",
+      "weight": 500
+    },
+    "code": {
+      "family": "JetBrains Mono",
+      "weight": 400
+    },
+    "data": {
+      "family": "Inter",
+      "weight": 400
+    },
+    "heading": {
+      "family": "Barlow",
+      "weight": 500
+    },
+    "label": {
+      "family": "Inter",
+      "weight": 500
+    },
+    "name": {
+      "family": "Barlow",
+      "weight": 500
+    },
+    "proof": {
+      "family": "Inter",
+      "weight": 400
+    },
+    "strong": {
+      "family": "Inter",
+      "weight": 600
+    },
+    "title": {
+      "family": "Barlow",
+      "weight": 500
+    },
+    "voice": {
+      "family": "Literata",
+      "weight": 400
+    }
+  }
+}

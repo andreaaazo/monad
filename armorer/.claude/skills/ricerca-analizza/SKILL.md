@@ -41,6 +41,8 @@ builds on. Hold yourself to this:
 - Observation apart from reading: what was seen or said, then what it means, each in its
   own place. An insight cites the sessions that show it, how many did and how many did
   not.
+- The title of a finding and each line of the Summary say only what was observed, with its
+  count; what it means comes after "Reading".
 - What a cited source says against a reading stands beside it; a count, or "none has it",
   is checked on each option, seen; a threshold of your own is called yours.
 - Limits said: the size of the sample and who is missing from it, the bias of the
@@ -54,6 +56,10 @@ builds on. Hold yourself to this:
   finding comes from that table.
 - An absolute word (none, every, only, nobody) names the set it was counted on, and that
   set is searched again, in each mode and variant the source ships, before the critique.
+- Every "none", "no", "all" and "never" of the draft is tested against each row of the
+  evidence before the critic reads it; the row that breaks it is named.
+- A study enters the evidence with its sample, its task and its result, and with what in
+  it speaks against the finding.
 - Seen, not described (principle 19): an evaluation judges renders and the steps a
   person takes, each finding at its render and place.
 - Define every term of the craft the first time you use it.
@@ -70,6 +76,7 @@ When two rules conflict, the first wins:
 
 Never propose or ask again for an option that an ADR rejected, unless its context
 changed; then say what changed.
+Each To decide names the ADR or the doc that leaves it open; with none, it is not asked.
 
 ## Sources
 

@@ -37,7 +37,7 @@ Constraints of the user: the four faces, the minimum sizes, and the owner's artw
 
 - Chosen: C (the user decided on 2026-12-23).
 - Why it wins: its rule is one line that anyone can check by eye, it raises one thing the most on a page that proves, and it ties every large size to a proof. First in the ranking of the lead, who explored it, and of the visual critic. It loses to B on recognition with the name covered; accepted.
-- Details: `.ai-docs/topics/design.md`, "Direction".
+- Details: `.ai-docs/topics/design/type.md`, "The route".
 
 ## Rejected
 

@@ -1,0 +1,220 @@
+TAP version 13
+# Subtest: exactly 10% holds, whatever its digits
+ok 1 - exactly 10% holds, whatever its digits
+  ---
+  duration_ms: 43.423822
+  type: 'test'
+  ...
+# Subtest: an even number of runs has its median between two of them
+ok 2 - an even number of runs has its median between two of them
+  ---
+  duration_ms: 0.232498
+  type: 'test'
+  ...
+# Subtest: under 100% a difference is said in percent, from there in its unit
+ok 3 - under 100% a difference is said in percent, from there in its unit
+  ---
+  duration_ms: 0.231527
+  type: 'test'
+  ...
+# Subtest: a difference short of the rule never reads as the rule
+ok 4 - a difference short of the rule never reads as the rule
+  ---
+  duration_ms: 0.121069
+  type: 'test'
+  ...
+# Subtest: the mean and a rule with no apart are honoured
+ok 5 - the mean and a rule with no apart are honoured
+  ---
+  duration_ms: 0.662621
+  type: 'test'
+  ...
+# Subtest: each thing is judged against the first, and the claim takes the one that holds
+ok 6 - each thing is judged against the first, and the claim takes the one that holds
+  ---
+  duration_ms: 1.537392
+  type: 'test'
+  ...
+# Subtest: what cannot be drawn is refused by name
+ok 7 - what cannot be drawn is refused by name
+  ---
+  duration_ms: 0.466
+  type: 'test'
+  ...
+# Subtest: a title takes its word from the data
+ok 8 - a title takes its word from the data
+  ---
+  duration_ms: 0.403952
+  type: 'test'
+  ...
+# Subtest: a word of comparison typed by hand is refused
+ok 9 - a word of comparison typed by hand is refused
+  ---
+  duration_ms: 0.391268
+  type: 'test'
+  ...
+# Subtest: the judge agrees with the rule of the study on its own data
+ok 10 - the judge agrees with the rule of the study on its own data
+  ---
+  duration_ms: 0.27549
+  type: 'test'
+  ...
+# Subtest: a level that no run holds is written with the digits it needs
+ok 11 - a level that no run holds is written with the digits it needs
+  ---
+  duration_ms: 0.620331
+  type: 'test'
+  ...
+# Subtest: a level is never printed under its own lowest run
+ok 12 - a level is never printed under its own lowest run
+  ---
+  duration_ms: 0.216258
+  type: 'test'
+  ...
+# Subtest: a difference that holds is never written as none
+ok 13 - a difference that holds is never written as none
+  ---
+  duration_ms: 0.2493
+  type: 'test'
+  ...
+# Subtest: a miss is written in the unit of its rule, and under it
+ok 14 - a miss is written in the unit of its rule, and under it
+  ---
+  duration_ms: 0.47183
+  type: 'test'
+  ...
+# Subtest: a rule that asks nothing is refused
+ok 15 - a rule that asks nothing is refused
+  ---
+  duration_ms: 0.093096
+  type: 'test'
+  ...
+# Subtest: a share is said in points
+ok 16 - a share is said in points
+  ---
+  duration_ms: 0.107403
+  type: 'test'
+  ...
+# Subtest: a thing that is missing says why, and claims nothing
+ok 17 - a thing that is missing says why, and claims nothing
+  ---
+  duration_ms: 1.701361
+  type: 'test'
+  ...
+# Subtest: one thing alone is said, and compared with nothing
+ok 18 - one thing alone is said, and compared with nothing
+  ---
+  duration_ms: 0.13252
+  type: 'test'
+  ...
+# Subtest: two short names must differ
+ok 19 - two short names must differ
+  ---
+  duration_ms: 0.107302
+  type: 'test'
+  ...
+# Subtest: each thing counted has its own plural
+ok 20 - each thing counted has its own plural
+  ---
+  duration_ms: 0.460649
+  type: 'test'
+  ...
+# Subtest: no word of the data opens the markup
+ok 21 - no word of the data opens the markup
+  ---
+  duration_ms: 1.413989
+  type: 'test'
+  ...
+# Subtest: the foot of a trend says what each series is found to do
+ok 22 - the foot of a trend says what each series is found to do
+  ---
+  duration_ms: 1.193202
+  type: 'test'
+  ...
+# Subtest: the node of a trend stands on the first that holds
+ok 23 - the node of a trend stands on the first that holds
+  ---
+  duration_ms: 1.371008
+  type: 'test'
+  ...
+# Subtest: a trend that claims needs a rule and a statistic
+ok 24 - a trend that claims needs a rule and a statistic
+  ---
+  duration_ms: 0.14255
+  type: 'test'
+  ...
+# Subtest: a trend that is said to change most is refused when it does not
+ok 25 - a trend that is said to change most is refused when it does not
+  ---
+  duration_ms: 0.189658
+  type: 'test'
+  ...
+# Subtest: the difference in a table is that of the numbers beside it
+ok 26 - the difference in a table is that of the numbers beside it
+  ---
+  duration_ms: 0.468765
+  type: 'test'
+  ...
+# Subtest: a canvas takes its words from the reading, and no others
+ok 27 - a canvas takes its words from the reading, and no others
+  ---
+  duration_ms: 5.665804
+  type: 'test'
+  ...
+# Subtest: a cover names the measure, or is refused
+ok 28 - a cover names the measure, or is refused
+  ---
+  duration_ms: 0.584534
+  type: 'test'
+  ...
+# Subtest: an image without its statistic is refused
+ok 29 - an image without its statistic is refused
+  ---
+  duration_ms: 1.111328
+  type: 'test'
+  ...
+# Subtest: a count over a table says that a yes or a no is not in it
+ok 30 - a count over a table says that a yes or a no is not in it
+  ---
+  duration_ms: 2.387086
+  type: 'test'
+  ...
+# Subtest: each medium has the measures of a run
+ok 31 - each medium has the measures of a run
+  ---
+  duration_ms: 3.227091
+  type: 'test'
+  ...
+# Subtest: a slide and a cover are refused the measures of a page
+ok 32 - a slide and a cover are refused the measures of a page
+  ---
+  duration_ms: 1.470776
+  type: 'test'
+  ...
+# Subtest: a medium spelt wrong is refused by name
+ok 33 - a medium spelt wrong is refused by name
+  ---
+  duration_ms: 0.241486
+  type: 'test'
+  ...
+# Subtest: a value of a medium that forgets its list is refused
+ok 34 - a value of a medium that forgets its list is refused
+  ---
+  duration_ms: 0.245734
+  type: 'test'
+  ...
+# Subtest: the sheet has the node of the composition
+ok 35 - the sheet has the node of the composition
+  ---
+  duration_ms: 0.260161
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 193.383808
