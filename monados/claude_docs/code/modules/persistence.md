@@ -83,6 +83,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
+- `README.md` wants the journal in memory only ("Volatile Logs"), and no slice sets it:
+  `/var/log` is kept on the disk, on the workstation too. A work of its own.
 - With `/etc` read-only, `systemd-tmpfiles` logs at every boot that it cannot create
   `/etc/credstore` and `/etc/credstore.encrypted` (trial; the unit does not fail).
 - A directory removed from the list keeps its data on `@home`, out of sight: nothing
