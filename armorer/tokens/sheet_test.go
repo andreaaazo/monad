@@ -12,8 +12,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/andreaaazo/monad/armorer/internal/dtcg"
 )
 
 const property = `--color-[a-z0-9-]+`
@@ -159,7 +157,7 @@ func TestSheetOrdersItsLayersAndPrefersLight(t *testing.T) {
 }
 
 func propertyName(path string) string {
-	return "--" + strings.ReplaceAll(roleName(dtcg.Token{Path: path}), ".", "-")
+	return "--" + strings.ReplaceAll(roleName(path), ".", "-")
 }
 
 func propertyNames() []string {

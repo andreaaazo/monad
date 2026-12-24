@@ -10,7 +10,6 @@ import (
 	"math"
 	"slices"
 	"strconv"
-	"strings"
 )
 
 const (
@@ -24,25 +23,7 @@ const (
 	spaceOKLCH       = "oklch"
 )
 
-func (reader *tokenReader) readAlias(path string, value jsontext.Value) string {
-	text, _ := readString(value)
-	inner, opened := strings.CutPrefix(text, "{")
-	target, closed := strings.CutSuffix(inner, "}")
-
-	if !opened || !closed || target == "" || strings.ContainsAny(target, "{}") {
-		reader.faults.add(InvalidAlias, path, text)
-	}
-
-	return target
-}
-
 func (reader *tokenReader) readColor(path string, value jsontext.Value) Color {
-	if isReference(value) {
-		reader.faults.add(Unsupported, path, memberReference)
-
-		return Color{}
-	}
-
 	members := make(map[string]jsontext.Value)
 
 	fault := decode(value, &members)
@@ -159,39 +140,9 @@ func (reader *tokenReader) readSpace(path string, members map[string]jsontext.Va
 	}
 }
 
-func (reader *tokenReader) readToken(node tokenNode) Token {
-	value := node.members[memberValue]
-	token := Token{Path: node.path}
-	token.Description, _ = readString(node.members[memberDescription])
-
-	switch {
-	case value.Kind() == jsontext.KindString:
-		token.Alias = reader.readAlias(node.path, value)
-	case value.Kind() == jsontext.KindBeginObject:
-		token.Color = reader.readColor(node.path, value)
-	case value != nil:
-		reader.faults.add(MemberType, node.path, memberValue)
-	default:
-	}
-
-	return token
-}
-
 func colorSpaces() []string {
 	return []string{
 		"a98-rgb", "display-p3", "hsl", "hwb", "lab", "lch", "oklab", spaceOKLCH, "prophoto-rgb",
 		"rec2020", "srgb", "srgb-linear", "xyz-d50", "xyz-d65",
 	}
-}
-
-func isReference(value jsontext.Value) bool {
-	if value.Kind() != jsontext.KindBeginObject {
-		return false
-	}
-
-	members := make(map[string]jsontext.Value)
-	fault := decode(value, &members)
-	_, found := members[memberReference]
-
-	return fault == nil && found
 }

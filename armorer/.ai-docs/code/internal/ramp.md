@@ -41,8 +41,8 @@ that calls it in `.ai-docs/code/cmd.md`.
 - `At`: a step not between the two ends (`ErrStep`); a color sRGB cannot show (`ErrGamut`),
   never brought back inside (`.ai-docs/topics/design.md`, "Gamut").
 - `Generate`, beside those of `New` and `At`:
-  - an end that is not one token with a color of its own (`ErrEnd`). An alias has no color
-    before it resolves, so its ramp would be wrong in silence; an end that a theme declares
+  - an end that is not one token with a color of its own (`ErrEnd`). An alias has no value
+    before it resolves, and a token of another type has no color; an end that a theme declares
     again would have two colors;
   - a step whose name is not a plain integer, as `033`, `mid` or `33.hover` (`ErrName`):
     the name is the lightness;

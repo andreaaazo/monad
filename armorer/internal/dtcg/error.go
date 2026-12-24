@@ -32,6 +32,7 @@ const (
 	Schema            Kind = "Schema"
 	Syntax            Kind = "Syntax"
 	TokenAndGroup     Kind = "TokenAndGroup"
+	TypeMismatch      Kind = "TypeMismatch"
 	UnknownContext    Kind = "UnknownContext"
 	UnknownInput      Kind = "UnknownInput"
 	UnknownMember     Kind = "UnknownMember"
@@ -39,9 +40,10 @@ const (
 	Version           Kind = "Version"
 )
 
-// Error is every refusal of this package. Path is the path of a token in a token file, the
-// name of a modifier for an input, and a JSON pointer in the resolver document. Detail is
-// what breaks the rule: for Unsupported, the name of the feature.
+// Error is every refusal of this package. Path is the path of a token in a token file, with the
+// part of its value when it has parts, the name of a modifier for an input, and a JSON pointer
+// in the resolver document. Detail is what breaks the rule: for Unsupported, the name of the
+// feature.
 type Error struct {
 	Err    error
 	Kind   Kind

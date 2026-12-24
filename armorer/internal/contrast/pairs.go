@@ -23,7 +23,7 @@ var (
 	ErrGround   = errors.New("contrast: rule without a ground")
 	ErrInput    = errors.New("contrast: input without a choice that a rule names")
 	ErrNontext  = errors.New("contrast: no least contrast above 0 for what is no text")
-	ErrPath     = errors.New("contrast: path that names no token")
+	ErrPath     = errors.New("contrast: path that names no color")
 	ErrRepeated = errors.New("contrast: pair measured twice")
 	ErrRules    = errors.New("contrast: no rule")
 	ErrSized    = errors.New("contrast: size or weight of what is no text")
@@ -200,7 +200,9 @@ func (rule *Rule) measure(
 func colorsOf(tokens []dtcg.Token) map[string]dtcg.Color {
 	colors := make(map[string]dtcg.Color)
 	for _, token := range tokens {
-		colors[token.Path] = token.Color
+		if color, isColor := token.Value.(dtcg.Color); isColor {
+			colors[token.Path] = color
+		}
 	}
 
 	return colors

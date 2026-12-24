@@ -69,6 +69,8 @@ on paper, and gives one CSS file (ADR 0038).
 
 ## What it refuses
 
+- `ErrColor`: a token that is no color, as a style of text. It has no form here yet, and left
+  out it would be missing from the file with nobody told.
 - `ErrViews`: a modifier more, less or of another name; a theme that is not `light` or
   `dark`, or one missing; no default context; a default medium that is missing, or is the paper
   itself; a medium that is neither the screen nor the paper; a view, a context or a token on one
@@ -119,8 +121,8 @@ on paper, and gives one CSS file (ADR 0038).
   and the lines of a PDF do nothing (tried). The sheet takes no layer of that name without a look
   at those copies.
 - An error of the template cannot happen today: no test sees it.
-- A token that is not a colour and changes with the theme has no form: `light-dark()` takes
-  colours and images only.
+- A token that is not a colour is refused until the type has its form. One that changes with
+  the theme will need another than `light-dark()`, which takes colours and images only.
 - Highlights: Chromium 159 paints a bare `::selection` in a light or a dark section with the
   scheme of the page, though `getComputedStyle` gives the one of the section, which CSS
   Pseudo-Elements 4 asks for. `README.md` gives `:root ::selection`, which paints right; no

@@ -10,17 +10,11 @@
 package dtcg
 
 import (
+	"encoding/json/jsontext"
 	"io/fs"
 	"os"
 	"slices"
 )
-
-// Color is a color in OKLCH.
-type Color struct {
-	Lightness float64
-	Chroma    float64
-	Hue       float64
-}
 
 // Document is a resolver document with the token files it names.
 type Document struct {
@@ -40,11 +34,14 @@ type Modifier struct {
 }
 
 // Token is a resolved token. Alias is the path its value names, empty for a value of its own.
+// Extensions is its own member $extensions as the file writes it, never that of the token it
+// names, and nil when it has none.
 type Token struct {
+	Value       Value
 	Path        string
 	Description string
 	Alias       string
-	Color       Color
+	Extensions  jsontext.Value
 }
 
 type modifier struct {
@@ -55,8 +52,8 @@ type modifier struct {
 
 // Declared returns the tokens of each file that the resolver document name names, all inside
 // dir, as the file writes them, by the name of the file and then by path: a path that two files
-// declare comes twice, and an alias has no color. It never opens the file except, which the
-// document must name too.
+// declare comes twice, and a token that names another, whole or in a part, has no value. It
+// never opens the file except, which the document must name too.
 func Declared(dir, name, except string) ([]Token, error) {
 	var tokens []Token
 
@@ -122,11 +119,9 @@ func (document *Document) Resolve(input Input) ([]Token, error) {
 	tokens := make([]Token, 0, len(merged))
 
 	for _, path := range sortedKeys(merged) {
-		token := merged[path].token
-
-		token.Color, err = follow(merged, path)
-		if err != nil {
-			return nil, err
+		token, refusal := resolve(merged, path)
+		if refusal != nil {
+			return nil, refusal
 		}
 
 		tokens = append(tokens, token)

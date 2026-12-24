@@ -76,7 +76,7 @@ func TestEveryRoleHasPair(t *testing.T) {
 	}
 
 	for _, token := range resolve(t, nil) {
-		if isRole(token) && !paired[token.Path] {
+		if isRole(token.Path) && !paired[token.Path] {
 			t.Errorf("%s has no pair", token.Path)
 		}
 	}
@@ -160,7 +160,7 @@ func TestSeededFaultsAreRefused(t *testing.T) {
 			at := slices.IndexFunc(tokens, func(token dtcg.Token) bool {
 				return token.Path == seed.role
 			})
-			tokens[at].Color = seed.color
+			tokens[at].Value = seed.color
 
 			pairs, gaps := refusedPairs(t, input, tokens), refusedGaps(t, tokens)
 			got := make([]string, 0, len(pairs)+len(gaps))

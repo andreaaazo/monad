@@ -149,7 +149,12 @@ func declaredIn(files fs.FS, name, except string) ([]Token, error) {
 		}
 
 		for _, path := range sortedKeys(file.tokens) {
-			tokens = append(tokens, file.tokens[path])
+			declared := file.tokens[path]
+			if len(declared.aliases) > 0 {
+				declared.token.Value = nil
+			}
+
+			tokens = append(tokens, declared.token)
 		}
 	}
 

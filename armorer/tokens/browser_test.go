@@ -168,7 +168,7 @@ func (shown *look) checkRoles(t *testing.T, medium string, want view) {
 	signed := want.signed()
 
 	for path := range signedRoles() {
-		got, signedColor := shown.Colors[propertyName(path)], computed(signed[path].Color)
+		got, signedColor := shown.Colors[propertyName(path)], computed(signed[path].Value)
 		if got != signedColor {
 			t.Errorf("%s: %s is %s, want %s", shown.place(medium), path, got, signedColor)
 		}
@@ -364,7 +364,7 @@ func checkEachWay(t *testing.T, looks []*look) {
 func (shown view) colors() map[string]string {
 	colors := make(map[string]string)
 	for path, token := range shown.signed() {
-		colors[propertyName(path)] = computed(token.Color)
+		colors[propertyName(path)] = computed(token.Value)
 	}
 
 	return colors
@@ -374,8 +374,8 @@ func (shown view) drawn() drawing {
 	signed := shown.signed()
 
 	return drawing{
-		Ground: computed(signed["color.surface.page"].Color),
-		Ink:    computed(signed["color.text.primary"].Color),
+		Ground: computed(signed["color.surface.page"].Value),
+		Ink:    computed(signed["color.text.primary"].Value),
 	}
 }
 
@@ -453,7 +453,12 @@ func browse(t *testing.T, settings string) report {
 	return seen
 }
 
-func computed(color dtcg.Color) string {
+func computed(value dtcg.Value) string {
+	color, isColor := value.(dtcg.Color)
+	if !isColor {
+		return fmt.Sprintf("%+v, which is no color", value)
+	}
+
 	return fmt.Sprintf("oklch(%.6g %.6g %.6g)", color.Lightness, color.Chroma, color.Hue)
 }
 
