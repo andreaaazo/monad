@@ -98,10 +98,7 @@ let
           type = "nvme";
         };
       };
-      keyboard = {
-        detection = true;
-        layout = "ch";
-      };
+      keyboard.layout = "ch";
       user = "vader";
     };
     stateVersion = "27.05";

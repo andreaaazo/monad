@@ -59,8 +59,8 @@ What a machine is for, exactly one per host: each file of `roles/` adds a varian
   formats; changing it later does not change the disk. The description of the workstation
   says which ones (every setting but `audio`, `bluetooth`, `desktop`, `git`, `keyboard`,
   `repository`, `user` and `wifi`), and they stay in `host.nix` with every other choice.
-- `keyboard.detection` says whether the machine gives each keyboard its own layout, by its
-  list `keyboard.byName`: every workstation states both (the user decided).
+- `keyboard.byName` alone gives a keyboard its own layout, and every workstation states it,
+  even empty (the user decided, ADR 0070).
 - `repository` is here and not in the contract: its type is the one of the Nix slice, which
   no server turns on yet.
 - `keyboard` is a group, as `disks` (the user decided).
@@ -81,7 +81,5 @@ What a machine is for, exactly one per host: each file of `roles/` adds a varian
 
 ## Open points
 
-- `keyboard.detection` repeats what the list says, empty or not: to remove (the user
-  decided, 2026-12-24).
 - The server role has no layout, so no server host can exist yet. It stays empty until
   boot, network and users are adapted to the server (ADR 0039).

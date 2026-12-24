@@ -34,7 +34,6 @@
       hibernation = true;
       keyboard = {
         byName = { };
-        detection = true;
         layout = "us";
       };
       repository = "andreaaazo/monad";

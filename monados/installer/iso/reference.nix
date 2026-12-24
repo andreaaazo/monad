@@ -31,7 +31,6 @@
       hibernation = true;
       keyboard = {
         byName = { };
-        detection = true;
         layout = "us";
       };
       repository = "reference/monad";

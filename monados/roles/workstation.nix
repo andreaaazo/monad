@@ -49,9 +49,6 @@ in
                   byName = lib.mkOption {
                     inherit (options.monad.home.keyboards) type description;
                   };
-                  detection = lib.mkOption {
-                    inherit (options.monad.home.keyboardDetection) type description;
-                  };
                   layout = lib.mkOption {
                     inherit (options.monad.keyboard.layout) type description;
                   };
@@ -97,7 +94,6 @@ in
       home = {
         enable = true;
         git = { inherit (cfg.git) author email; };
-        keyboardDetection = cfg.keyboard.detection;
         keyboards = cfg.keyboard.byName;
       };
       keyboard = {

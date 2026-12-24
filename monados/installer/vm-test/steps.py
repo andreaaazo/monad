@@ -42,7 +42,6 @@ ANSWERS = (
     (rf"{ROLE}\.git\.author", "Alice Rossi"),
     (rf"{ROLE}\.git\.email", "alice@example.org"),
     (rf"{ROLE}\.hibernation", "y"),
-    (rf"{ROLE}\.keyboard\.detection", "y"),
     (rf"{ROLE}\.keyboard\.layout", "zz\nch"),
     (rf"{ROLE}\.repository", "rossi/hosts"),
     (rf"{ROLE}\.user", PERSON),

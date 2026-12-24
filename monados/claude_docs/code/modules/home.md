@@ -27,8 +27,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - How the programs of the person are set is in `modules/home/`; who they are, their
   keyboards included, is in the host (the user decided, ADR 0069); the other slices are the
-  machine. The workstation turns on `enable`, and passes `git`, `keyboard.detection` and
-  `keyboard.byName`. `keyboards` has no empty value, so a host without its list fails.
+  machine. The workstation turns on `enable`, and passes `git` and `keyboard.byName`.
+  `keyboards` has no empty value, so a host without its list fails.
 - Each topic is one more file, a NixOS module that sets
   `home-manager.users.${users.name}`. It reads the options `monad.*`, and of NixOS only
   the value it needs, never `osConfig`, which opens every option of the system.
@@ -56,15 +56,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   touched; a reboot removes it, unless it is in a persisted directory.
 - `home.enableNixpkgsReleaseCheck` keeps its default: its warning fails the fast checks
   while home-manager and nixpkgs are of two releases.
-- `desktop.nix` gives Hyprland the layout of the machine and, with `keyboardDetection`,
-  each listed keyboard its own whenever it connects (ADR 0063). Hyprland is the package of
-  the desktop slice, and starts its systemd target itself (`Compositor.cpp` of 0.57.2).
+- `desktop.nix` gives Hyprland the layout of the machine and, to each listed keyboard, its
+  own whenever it connects (ADRs 0063 and 0070). Hyprland is the package of the desktop
+  slice, and starts its systemd target itself (`Compositor.cpp` of 0.57.2).
 - It loads the example configuration of Hyprland first, or no key would exit, until the
   step of the keys.
 - `home.checks` stops the build on a layout XKB lacks, for which Hyprland would use `us`
   (`IKeyboard.cpp`), and on what `Hyprland --verify-config` refuses (trial).
-- An assertion refuses a name Hyprland never gives. Both check the list also where it is
-  not used.
+- An assertion refuses a name Hyprland never gives.
 - Everything declared here is public, in the repo and in the store: never a secret.
 
 ## Where a program goes
@@ -131,11 +130,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - The three tests of the line see only their fixtures: the home alone, and two hosts
-  with opposite audio, battery, Bluetooth, bulk disk, hibernation, `keyboardDetection` and
-  Wi-Fi.
+  with opposite audio, battery, Bluetooth, bulk disk, hibernation, list of keyboards (empty
+  or not) and Wi-Fi.
 - Not seen: a home set by another slice only for a keyboard layout, a kind of main disk,
   what a disk holds, a piece of hardware, or two choices those hosts do not combine.
 - Nor one set by the server role, empty today: its first slice adds a server to those
   hosts.
-- No host lists a keyboard yet: until then `keyboardDetection` changes nothing.
+- No host lists a keyboard yet: every one has the layout of the machine.
 - Not tested: real hardware, and a reboot into an older version from the menu of GRUB.

@@ -26,12 +26,7 @@ let
   homeOf =
     settings:
     (machine {
-      host = workstation {
-        keyboard = {
-          detection = true;
-          layout = "ch";
-        };
-      };
+      host = workstation { keyboard.layout = "ch"; };
       inherit settings;
     }).config.home-manager.users.alice;
 
@@ -39,12 +34,11 @@ let
     settings: (homeOf settings).xdg.configFile."hypr/hyprland.lua".text;
 
   hyprlandSettingsWith =
-    detection:
+    byName:
     (machine {
       host = workstation {
         keyboard = {
-          inherit detection;
-          byName."keychron-k3-keyboard" = "de";
+          inherit byName;
           layout = "ch";
         };
       };
@@ -162,7 +156,6 @@ let
                       author = "Alice Rossi";
                       email = "alice@example.org";
                     };
-                    keyboardDetection = true;
                     keyboards = { };
                   };
                 }
@@ -208,7 +201,7 @@ let
       type = "hdd";
     };
     hibernation = true;
-    keyboard.detection = true;
+    keyboard.byName."keychron-k3-keyboard" = "de";
     wifi = "fast";
   };
 
@@ -307,12 +300,13 @@ in
     '';
   };
 
-  testRecognizesTheKeyboardsWhereTheHostSaysSo = {
-    expr = lib.genAttrs [ "on" "off" ] (
-      choice: hyprlandSettingsWith (choice == "on")
-    );
+  testGivesALayoutOnlyToTheKeyboardsThatTheHostLists = {
+    expr = lib.mapAttrs (_: hyprlandSettingsWith) {
+      full."keychron-k3-keyboard" = "de";
+      empty = { };
+    };
     expected = {
-      on = {
+      full = {
         config.input.kb_layout = "ch";
         device = [
           {
@@ -321,17 +315,12 @@ in
           }
         ];
       };
-      off = {
+      empty = {
         config.input.kb_layout = "ch";
         device = [ ];
       };
     };
   };
-
-  testAsksTheHostWhetherToRecognizeTheKeyboards = needs [
-    "keyboard"
-    "detection"
-  ];
 
   testAsksTheHostForItsKeyboards = needs [
     "keyboard"
@@ -394,6 +383,13 @@ in
   testChecksTheSettingsOfHyprlandInTheBuild = {
     expr = map (check: check.name) (homeOf { }).home.checks;
     expected = [ "hyprland-settings" ];
+  };
+
+  testChecksEachLayoutOfTheHostInTheBuild = {
+    expr =
+      map (check: lib.hasInfix "for layout in ch de; do" check.buildCommand)
+        (homeOf { monad.home.keyboards.keychron-k3-keyboard = "de"; }).home.checks;
+    expected = [ true ];
   };
 
   testSetsNoHyprlandWithoutTheDesktop = {
