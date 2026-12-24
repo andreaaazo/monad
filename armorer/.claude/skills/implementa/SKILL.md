@@ -78,6 +78,9 @@ Hold yourself to this:
 - A check whose code changes: run the old and the new on the same faults, with each state
   its input can hold. What only the old one refuses is refused again, or the doc of its path
   names it.
+- The same for each sentence that tells a reader what to do, in `README.md` or in a schema:
+  change it alone and see a test fail, or name it among what no test holds in the doc of its
+  path. A rule written in two places is whole in both.
 - At the full level, then launch the mutation trial of "Subagents" of
   `.ai-docs/critique.md`, and rerun each survivor.
 - Rewrite the doc of each path, and write the ADR of each decision that passes the bar, by

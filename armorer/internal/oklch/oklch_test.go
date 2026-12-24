@@ -108,7 +108,7 @@ func TestInSRGBAtTheEdgeOfTheGamut(t *testing.T) {
 	}
 }
 
-func TestToRGBGivesTheBytesOfTheSignedColors(t *testing.T) {
+func TestToRGBRoundsEachChannelOnce(t *testing.T) {
 	t.Parallel()
 
 	for want, color := range map[RGB]dtcg.Color{
@@ -118,6 +118,8 @@ func TestToRGBGivesTheBytesOfTheSignedColors(t *testing.T) {
 		{0x03, 0x03, 0x06}: {Lightness: 0.1015, Chroma: 0.0087, Hue: 273.81},
 		{0xFE, 0xFC, 0xFF}: {Lightness: 0.9934, Chroma: 0.00448, Hue: 314.81},
 		{0xB2, 0xB0, 0xB6}: {Lightness: 0.76, Chroma: 0.0102, Hue: 304.08},
+		{0x14, 0x14, 0x14}: {Lightness: 0.189},
+		{0x16, 0x16, 0x16}: {Lightness: 0.198},
 	} {
 		if got, inside := ToRGB(color); got != want || !inside {
 			t.Errorf("%+v is %v, %v; want %v", color, got, inside, want)
@@ -135,6 +137,18 @@ func TestToRGBNeverClips(t *testing.T) {
 	} {
 		if got, inside := ToRGB(color); inside || got != (RGB{}) {
 			t.Errorf("%s gives %v, %v", name, got, inside)
+		}
+	}
+}
+
+func TestHexWritesTwoCapitalDigitsForEachChannel(t *testing.T) {
+	t.Parallel()
+
+	for want, color := range map[string]RGB{
+		"#000000": {}, "#030306": {3, 3, 6}, "#B184FF": {177, 132, 255}, "#FFFFFF": {255, 255, 255},
+	} {
+		if got := color.Hex(); got != want {
+			t.Errorf("%v is %s, want %s", color, got, want)
 		}
 	}
 }

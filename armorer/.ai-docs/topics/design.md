@@ -192,9 +192,8 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   October 2025, for the token files, authored and generated. They hold OKLCH and no `hex` (the
   user decided, ADR 0008, superseded by ADR 0024 on the source).
 - Outputs: two (the user decided, ADR 0038): the CSS of the roles, whose theme `color-scheme`
-  chooses (`.ai-docs/code/internal/css.md`), and the JSON of the views, next: 24 since a slide
-  and a cover are choices of `medium`, so it is designed again (ADR 0053), and says whether it
-  holds them and their measures.
+  chooses (`.ai-docs/code/internal/css.md`), and the JSON of the views, a list of every
+  choice, each with its `input` (`.ai-docs/code/internal/views.md`; ADRs 0053 and 0117).
 - Engine (the user decided, ADR 0024): decisions are authored by hand in DTCG (the five anchors,
   the chromatic steps, the role pins per theme, context and medium, the resolver document, the
   contrast rules, the constraints), with the neutral rule's parameters in a file of their own; what a
@@ -279,8 +278,9 @@ The file returned no local variables. Its local styles and libraries remain unve
 - Establish how the direction transfers from artwork to information and controls. No new mark is requested.
 - Distinguish who builds with Armorer from who uses each product, when that work begins.
 - Choose how the generated Figma Variables reach the file, and what catches drift (ADR 0008).
-- Left of the outputs: the JSON, pull request 2 of their design, with finding 8 of its review
-  (`.ai-docs/reports/designs/2026-12-23-css-and-json-outputs.md`).
+- Before 1.0.0, what the resolved views make one-way: the yes of the user on `input`, `tokens` and
+  the theme of a sheet and of a file, and the choices and types that must enter first (ADR 0117,
+  "Consequences").
 - In dark, native controls stay under the target until the components (ADR 0038): the edge of
   an empty field, a box, a radio button and a track at Lc 36 (34 in light), a disabled button
   at 20. The components also give `.filled` a form in forced colours.

@@ -1,0 +1,118 @@
+diff --git a/armorer/README.md b/armorer/README.md
+index 7de0aba..8f41b56 100644
+--- a/armorer/README.md
++++ b/armorer/README.md
+@@ -270,12 +270,15 @@ may differ tomorrow.
+ | `components` | The exact colour, in OKLCH: lightness, chroma, and hue in degrees. |
+ | `hex` | The same colour in sRGB, rounded to 8 bits a channel, for a program that does not take OKLCH, such as one in Qt. |
+ 
+-- Where the reader forces the colours of the system, take those, and none of the file.
++- On a screen, where the reader forces the colours of the system, take those, and none of the
++  file. On a sheet, take those of the file.
+ - Brand is dark in both themes: there a toolkit draws its own controls in their dark form.
+ - What [On paper](#on-paper) says of the sign and the words of a state, and of the ground and
+   the proof of a Brand page, holds here too.
+ - Some roles are for one size or weight of text alone: their descriptions say it, in
+   [`tokens/theme/`](tokens/theme/) and [`tokens/context/`](tokens/context/).
++- The file holds the colours alone, today. The rest of what a token can be is in
++  [`tokens/`](tokens/).
+ - The shape of the file is in
+   [`tokens/armorer.views.schema.json`](tokens/armorer.views.schema.json). It may still
+   change, with its line in the [changelog](CHANGELOG.md).
+diff --git a/armorer/tokens/armorer.resolver.json b/armorer/tokens/armorer.resolver.json
+index bd4dade..915c145 100644
+--- a/armorer/tokens/armorer.resolver.json
++++ b/armorer/tokens/armorer.resolver.json
+@@ -28,7 +28,7 @@
+         "wide": []
+       },
+       "default": "wide",
+-      "description": "What the view is read on: wide, a window; or sheet, a page of A4 or a web page that is printed, where every state takes the ink of the text. Outside Brand, a sheet for paper takes the light theme."
++      "description": "What the view is read on: wide, a window; or sheet, a page of A4 or a web page that is printed, where every state takes the ink of the text. On a sheet, always light: Brand has one look in both themes."
+     },
+     "theme": {
+       "contexts": {
+diff --git a/armorer/tokens/armorer.views.schema.json b/armorer/tokens/armorer.views.schema.json
+index fef0ceb..9836d0b 100644
+--- a/armorer/tokens/armorer.views.schema.json
++++ b/armorer/tokens/armorer.views.schema.json
+@@ -103,7 +103,7 @@
+             "additionalProperties": {
+               "$ref": "#/definitions/color"
+             },
+-            "description": "The color of each role, by its name.",
++            "description": "The color of each role, by its name. Today the colors alone: a token of another type is not in the file.",
+             "minProperties": 1,
+             "propertyNames": {
+               "description": "The name of a role, which says what the color is for.",
+diff --git a/armorer/tokens/views_test.go b/armorer/tokens/views_test.go
+index f574853..ac24b6c 100644
+--- a/armorer/tokens/views_test.go
++++ b/armorer/tokens/views_test.go
+@@ -273,6 +273,48 @@ func TestViewsSchemaSaysWhatAColorHolds(t *testing.T) {
+ 	}
+ }
+ 
++func TestViewsSchemaSaysHowAViewIsFound(t *testing.T) {
++	t.Parallel()
++
++	schema := resolvedFile().readSchema(t)
++	views := schema.Properties["views"]
++
++	got := map[string]string{
++		"views":      views.Description,
++		"a view":     views.Items.Description,
++		"tokens":     views.Items.Properties["tokens"].Description,
++		"components": schema.Definitions["color"].Properties["components"].Description,
++	}
++	want := map[string]string{
++		"views": "One view for each choice of theme, context and medium. " +
++			"Find a view by its whole input, never by its place in the list.",
++		"a view": "Every role of the system for one choice.",
++		"tokens": "The color of each role, by its name. " +
++			"Today the colors alone: a token of another type is not in the file.",
++		"components": "The exact color.",
++	}
++
++	if !maps.Equal(got, want) {
++		t.Errorf("the schema says %q, want %q", got, want)
++	}
++}
++
++func TestReadersOfTheTokensAreToldTheThemeOfASheet(t *testing.T) {
++	t.Parallel()
++
++	file := new(struct {
++		Modifiers map[string]struct {
++			Description string `json:"description"`
++		} `json:"modifiers"`
++	})
++	decodeFile(t, "armorer.resolver.json", file)
++
++	const want = " On a sheet, always light: Brand has one look in both themes."
++	if got := file.Modifiers["medium"].Description; !strings.HasSuffix(got, want) {
++		t.Errorf("the document says %q of a medium, not %q", got, want)
++	}
++}
++
+ func TestReadersOfTheViewsAreToldEachChoice(t *testing.T) {
+ 	t.Parallel()
+ 
+@@ -328,7 +370,16 @@ func TestReadmeTellsAProgramWhatTheFileCannot(t *testing.T) {
+ 	readme := readmeOfTheViews(t)
+ 	for _, want := range []string{
+ 		"Find a view by its whole `input`, never by its place in the list.",
+-		"of the system, take those, and none of the file.",
++		"- On a screen, where the reader forces the",
++		"of the system, take those, and none of the file. On a sheet, take those of the file.",
++		"- What [On paper](#on-paper) says of the sign and the words of a state, and of the " +
++			"ground and the proof of a Brand page, holds here too.",
++		"- Some roles are for one size or weight of text alone: their descriptions say it, in",
++		"Two views that are equal today may differ tomorrow.",
++		"Each view is one choice of theme, context and medium, the `input`, and holds every " +
++			"role for it in `tokens`.",
++		"alone, today. The rest of what a token can be is in [`tokens/`](tokens/).",
++		"It may still change, with its line in the [changelog](CHANGELOG.md).",
+ 		"Brand is dark in both themes: there a toolkit draws its own controls in their dark form.",
+ 		"in OKLCH: lightness, chroma, and hue in degrees. |",
+ 		"in sRGB, rounded to 8 bits a channel, for a program that does not take OKLCH",

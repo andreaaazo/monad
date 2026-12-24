@@ -1,0 +1,265 @@
+diff --git a/armorer/.ai-docs/code/internal/views.md b/armorer/.ai-docs/code/internal/views.md
+index 41dd73cb..25264792 100644
+--- a/armorer/.ai-docs/code/internal/views.md
++++ b/armorer/.ai-docs/code/internal/views.md
+@@ -59,8 +59,9 @@ resolver document (ADR 0117). Nothing writes how many they are: a test compares
+     validator: a test failed each time (2026-12-24).
+   - What a reader is told is held too, word for word: which view to take, for each modifier, in the
+     schema and in `README.md`, tied to the values of that modifier in the document; how a view is
+-    found; each component; and what `README.md` alone says, as forced colors and paper. The color
+-    that it looks up is in the file, and `$schema` leads to the schema.
++    found; each component; and what `README.md` alone says, as forced colors, in whole paragraphs:
++    held in two pieces, the words between them were free. So are the sentences of "On paper" that
++    it sends to. The color that it looks up is in the file, and `$schema` leads to the schema.
+ 
+ ## The schema
+ 
+diff --git a/armorer/.ai-docs/code/tokens/tests.md b/armorer/.ai-docs/code/tokens/tests.md
+index 9f9e35a1..18527206 100644
+--- a/armorer/.ai-docs/code/tokens/tests.md
++++ b/armorer/.ai-docs/code/tokens/tests.md
+@@ -192,14 +192,12 @@ to a review. A *view* is one choice of theme, context and medium: there are 24.
+   - the name of the resolver document, and the sentences of the changelog around the names, as the
+     one that says the style sheet has no measure yet;
+   - the words of the two roles of Brand, of the four of a sheet, of the set, of `context`, of
+-    `medium` but its end, the colours of a canvas and the theme of a sheet, and of the
+-    primitives; of `theme`, a test asks only that light comes last;
+-  - what `README.md` says of paper beside what the tests read: that a colour alone, as an edge or a
+-    dot, no longer says which state it is; that a PDF is a print; that a state colour of a product
+-    prints as it was set, and wants `light-dark()`, both true in the browser test; what a part sets,
+-    its `color`, its ink and its four states, and for which medium; that the lines of a PDF go in
+-    the document of the slides alone, and are copied again when one changes. And what `CHANGELOG.md`
+-    says of `medium`;
++    `medium` before what it says of a slide, and of the primitives;
++  - what `README.md` says of paper beside what the tests read: that a PDF is a print; that a state
++    colour of a product prints as it was set, and wants `light-dark()`, both true in the browser
++    test; what a part sets, its `color`, its ink and its four states, and for which medium; that the
++    lines of a PDF go in the document of the slides alone, and are copied again when one changes.
++    And what `CHANGELOG.md` says of `medium`;
+   - the presence of a description on a group and on the document itself;
+   - a measure written in words, as "half the chroma": a test refuses only digits and `%`;
+   - a colour word missing from the list of the test of the names.
+diff --git a/armorer/CHANGELOG.md b/armorer/CHANGELOG.md
+index 5765e1f5..7e55cd60 100644
+--- a/armorer/CHANGELOG.md
++++ b/armorer/CHANGELOG.md
+@@ -39,7 +39,7 @@ released yet.
+   the colours of a window. The style sheet has no attribute for this choice: as a page prints or
+   is saved as a PDF, a slide too, it takes the sheet by itself.
+ - The measures of a canvas, in pixels, with one value on a slide, one on a cover and one on a
+-  sheet, and none in a window. The style sheet does not hold them yet:
++  sheet, and none in a window. The style sheet and the views do not hold them yet:
+   - the canvas: `layout.canvas.width`, `layout.canvas.height`, `layout.margin`, `layout.thing`;
+   - what is drawn on it: `mark.node`, `mark.ring`, `mark.tie`.
+ - The style sheet of the roles, `tokens/generated/armorer.css`: a custom property for each
+diff --git a/armorer/README.md b/armorer/README.md
+index 7ecf47e4..a59cf713 100644
+--- a/armorer/README.md
++++ b/armorer/README.md
+@@ -269,7 +269,7 @@ may differ tomorrow.
+ 
+ | Choice | What to take |
+ | --- | --- |
+-| `theme` | Take the choice of the reader, then the preference of the system, then light. On a sheet, always light. |
++| `theme` | Take the choice of the reader, then the preference of the system, then light. On a sheet, always light. For a slide or a cover that a program writes to a file, as a PDF or an image, the choice of who makes it, then light; one shown on a screen has a reader. |
+ | `context` | Take evidence, unless the work is a product or carries the brand. |
+ | `medium` | Take wide, unless it is a page that is printed or a page of A4, its PDF too: then take sheet. A slide takes slide and a cover takes cover, their PDF too. |
+ 
+@@ -279,12 +279,13 @@ may differ tomorrow.
+ | `hex` | The same colour in sRGB, rounded to 8 bits a channel, for a program that does not take OKLCH, such as one in Qt. |
+ 
+ - On a screen, where the reader forces the colours of the system, take those, and none of the
+-  file. On a sheet, take those of the file.
++  views: for a slide shown there too. On a sheet, and for a slide or a cover that a program
++  writes to a file, take those of the views.
+ - Brand is dark in both themes: there a toolkit draws its own controls in their dark form.
+ - What [On paper](#on-paper) says of the sign and the words of a state, and of the ground and
+   the proof of a Brand page, holds here too.
+-- Some roles are for one size or weight of text alone: their descriptions say it, in
+-  [`tokens/theme/`](tokens/theme/) and [`tokens/context/`](tokens/context/).
++- What each role is for is in its description, in [`tokens/theme/`](tokens/theme/), and not in
++  this file. Some are for one size or weight of text alone.
+ - The file holds the colours alone, today. The rest of what a token can be is in
+   [`tokens/`](tokens/).
+ - The shape of the file is in
+diff --git a/armorer/tokens/armorer.resolver.json b/armorer/tokens/armorer.resolver.json
+index 54aa231b..20f92bc4 100644
+--- a/armorer/tokens/armorer.resolver.json
++++ b/armorer/tokens/armorer.resolver.json
+@@ -54,7 +54,7 @@
+         ]
+       },
+       "default": "light",
+-      "description": "The appearance: the choice of the reader, then the preference of the system, then light, a technical fallback only."
++      "description": "The appearance: the choice of the reader, then the preference of the system, then light, a technical fallback only. On a sheet, always light."
+     }
+   },
+   "name": "Armorer",
+diff --git a/armorer/tokens/armorer.views.schema.json b/armorer/tokens/armorer.views.schema.json
+index 626c212a..bc30d90b 100644
+--- a/armorer/tokens/armorer.views.schema.json
++++ b/armorer/tokens/armorer.views.schema.json
+@@ -87,7 +87,7 @@
+                 ]
+               },
+               "theme": {
+-                "description": "Take the choice of the reader, then the preference of the system, then light. On a sheet, always light.",
++                "description": "Take the choice of the reader, then the preference of the system, then light. On a sheet, always light. For a slide or a cover that a program writes to a file, as a PDF or an image, the choice of who makes it, then light; one shown on a screen has a reader.",
+                 "enum": [
+                   "dark",
+                   "light"
+diff --git a/armorer/tokens/views_test.go b/armorer/tokens/views_test.go
+index b764b722..a36b119a 100644
+--- a/armorer/tokens/views_test.go
++++ b/armorer/tokens/views_test.go
+@@ -42,11 +42,14 @@ func TestViewsAreEveryChoiceOfTheDocument(t *testing.T) {
+ 	}
+ 
+ 	file := resolvedViews(t)
+-	if !slices.EqualFunc(file, permutations, func(got resolvedView, want dtcg.Permutation) bool {
+-		return maps.Equal(got.Input, map[string]string(want.Input))
+-	}) {
+-		t.Errorf("the file has %d views, not the %d choices of the document in their order",
+-			len(file), len(permutations))
++	if len(file) != len(permutations) {
++		t.Fatalf("the file has %d views, the document %d choices", len(file), len(permutations))
++	}
++
++	for index, want := range permutations {
++		if got := file[index].Input; !maps.Equal(got, want.Input) {
++			t.Errorf("view %d is %v, want %v", index, got, want.Input)
++		}
+ 	}
+ }
+ 
+@@ -313,9 +316,16 @@ func TestReadersOfTheTokensAreToldTheThemeOfASheet(t *testing.T) {
+ 	})
+ 	decodeFile(t, "armorer.resolver.json", file)
+ 
+-	const want = " of a window. On a sheet, always light: Brand has one look in both themes."
+-	if got := file.Modifiers["medium"].Description; !strings.HasSuffix(got, want) {
+-		t.Errorf("the document says %q of a medium, not %q", got, want)
++	for name, want := range map[string]string{
++		"medium": "; slide or cover, a canvas of one size, in the colors of a window. " +
++			"On a sheet, always light: Brand has one look in both themes.",
++		"theme": ": the choice of the reader, then the preference of the system, then light, " +
++			"a technical fallback only. On a sheet, always light.",
++	} {
++		got := inOneSpelling(file.Modifiers[name].Description)
++		if !strings.HasSuffix(got, want) {
++			t.Errorf("the document says %q of %s, not %q", got, name, want)
++		}
+ 	}
+ }
+ 
+@@ -334,7 +344,9 @@ func TestReadersOfTheViewsAreToldEachChoice(t *testing.T) {
+ 				", unless it is a page that is printed or a page of A4, its PDF too: " +
+ 				"then take sheet. A slide takes slide and a cover takes cover, their PDF too.",
+ 			"theme: dark light": "Take the choice of the reader, then the preference of the " +
+-				"system, then " + usual + ". On a sheet, always light.",
++				"system, then " + usual + ". On a sheet, always light. For a slide or a " +
++				"cover that a program writes to a file, as a PDF or an image, the choice of who " +
++				"makes it, then " + usual + "; one shown on a screen has a reader.",
+ 		}[modifier.Name+": "+strings.Join(modifier.Contexts, " ")]
+ 
+ 		if got := input[modifier.Name].Description; want == "" || got != want {
+@@ -373,24 +385,30 @@ func TestReadmeTellsAProgramWhatTheFileCannot(t *testing.T) {
+ 
+ 	readme := readmeOfTheViews(t)
+ 	for _, want := range []string{
+-		"Find a view by its whole `input`, never by its place in the list.",
+-		"- On a screen, where the reader forces the",
+-		"of the system, take those, and none of the file. On a sheet, take those of the file.",
+-		"- What [On paper](#on-paper) says of the sign and the words of a state, and of the " +
+-			"ground and the proof of a Brand page, holds here too.",
+-		"- Some roles are for one size or weight of text alone: their descriptions say it, in " +
+-			"[`tokens/theme/`](tokens/theme/) and [`tokens/context/`](tokens/context/).",
+-		"The error on a dark page of a product is `color.state.error` in the view whose `input` " +
+-			"is `{\"context\": \"product\", \"medium\": \"wide\", \"theme\": \"dark\"}`, `#",
+-		"Two views that are equal today may differ tomorrow.",
+-		"Each view is one choice of theme, context and medium, the `input`, and holds every " +
+-			"role for it in `tokens`.",
+-		"alone, today. The rest of what a token can be is in [`tokens/`](tokens/).",
+-		"It may still change, with its line in the [changelog](CHANGELOG.md).",
+-		"Brand is dark in both themes: there a toolkit draws its own controls in their dark form.",
+-		"in OKLCH: lightness, chroma, and hue in degrees. |",
+-		"in sRGB, rounded to 8 bits a channel, for a program that does not take OKLCH",
+-		"| `components` | The exact ", "| `hex` | The same ",
++		"gives the same roles to a program that reads no CSS. Its `views` are a list. Each view " +
++			"is one choice of theme, context and medium, the `input`, and holds every role for " +
++			"it in `tokens`. The error on a dark page of a product is `color.state.error` in " +
++			"the view whose `input` is " +
++			"`{\"context\": \"product\", \"medium\": \"wide\", \"theme\": \"dark\"}`, `#",
++		"`. Find a view by its whole `input`, never by its place in the list. Two views that " +
++			"are equal today may differ tomorrow. | Choice | What to take |",
++		"| `components` | The exact color, in OKLCH: lightness, chroma, and hue in degrees. | " +
++			"| `hex` | The same color in sRGB, rounded to 8 bits a channel, for a program that " +
++			"does not take OKLCH, such as one in Qt. | " +
++			"- On a screen, where the reader forces the colors of the system, take those, and " +
++			"none of the views: for a slide shown there too. On a sheet, and for a slide or a " +
++			"cover that a program writes to a file, take those of the views. " +
++			"- Brand is dark in both themes: there a toolkit draws its own controls in their " +
++			"dark form. " +
++			"- What [On paper](#on-paper) says of the sign and the words of a state, and of the " +
++			"ground and the proof of a Brand page, holds here too. " +
++			"- What each role is for is in its description, in [`tokens/theme/`](tokens/theme/), " +
++			"and not in this file. Some are for one size or weight of text alone. " +
++			"- The file holds the colors alone, today. The rest of what a token can be is in " +
++			"[`tokens/`](tokens/). " +
++			"- The shape of the file is in " +
++			"[`tokens/armorer.views.schema.json`](tokens/armorer.views.schema.json). It may " +
++			"still change, with its line in the [changelog](CHANGELOG.md).",
+ 	} {
+ 		if !strings.Contains(readme, want) {
+ 			t.Errorf("README.md does not say %q", want)
+@@ -398,6 +416,22 @@ func TestReadmeTellsAProgramWhatTheFileCannot(t *testing.T) {
+ 	}
+ }
+ 
++func TestReadmeOfPaperSaysWhatTheViewsSendTo(t *testing.T) {
++	t.Parallel()
++
++	paper := readmeSection(t, "### On paper")
++	for _, want := range []string{
++		"Brand keeps its ground.",
++		" Their sign and their words say which state it is. A color alone, as an edge, a dot, a " +
++			"bar or a line, no longer says it: put the sign and the words beside it, ",
++		"- Print a proof of a Brand page before a print run. ",
++	} {
++		if !strings.Contains(paper, want) {
++			t.Errorf("README.md does not say %q of paper", want)
++		}
++	}
++}
++
+ func TestReadmeLooksUpAColorThatTheViewsHold(t *testing.T) {
+ 	t.Parallel()
+ 
+@@ -531,13 +565,22 @@ func signedHex() map[string]string {
+ func readmeOfTheViews(t *testing.T) string {
+ 	t.Helper()
+ 
+-	found := regexp.MustCompile(`(?s)\n## Colou?rs outside a web page\n(.*?)\n## `).
+-		FindStringSubmatch(readReadme(t))
+-	if found == nil {
+-		t.Fatal("README.md has no section for the views")
++	return readmeSection(t, "## Colors outside a web page")
++}
++
++func readmeSection(t *testing.T, heading string) string {
++	t.Helper()
++
++	_, section, isThere := strings.Cut(inOneSpelling(readReadme(t)), "\n"+heading+"\n")
++	if !isThere {
++		t.Fatalf("README.md has no %q", heading)
+ 	}
+ 
+-	return strings.Join(strings.Fields(found[1]), " ")
++	return strings.Join(strings.Fields(strings.SplitN(section, "\n#", 2)[0]), " ")
++}
++
++func inOneSpelling(text string) string {
++	return regexp.MustCompile(`([Cc]olo)u?r`).ReplaceAllString(text, "${1}r")
+ }
+ 
+ func resolvedViews(t *testing.T) []resolvedView {

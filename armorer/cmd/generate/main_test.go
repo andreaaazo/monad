@@ -19,6 +19,7 @@ import (
 	"github.com/andreaaazo/monad/armorer/internal/css"
 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
 	"github.com/andreaaazo/monad/armorer/internal/ramp"
+	"github.com/andreaaazo/monad/armorer/internal/views"
 )
 
 const generated = `{
@@ -48,6 +49,7 @@ const (
 	asCommand   = "ARMORER_GENERATE_AS_COMMAND"
 	neutralFile = "generated/neutral.tokens.json"
 	sheetFile   = "generated/armorer.css"
+	viewsFile   = "generated/armorer.views.json"
 )
 
 var errFull = errors.New("no space")
@@ -179,6 +181,48 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 			change: replace("armorer.resolver.json", `"default": "calm",`, ""),
 		},
 		{
+			name: "no document for the views", file: viewsFile, want: fs.ErrNotExist,
+			step: "load the tokens: ", change: without("armorer.resolver.json"),
+		},
+		{
+			name: "a color outside sRGB", file: viewsFile, want: views.ErrGamut,
+			step: "write the views: color.surface.page in " +
+				"map[context:calm medium:sheet theme:light]: ",
+			change: replace("colors.json", "0.01, 50]", "0.3, 50]"),
+		},
+		{
+			name: "a size among the views", file: viewsFile, want: views.ErrColor,
+			step: "write the views: size.base in map[context:calm medium:sheet theme:dark] holds ",
+			change: replace("colors.json", `{"primitive"`,
+				`{"size": {"base": {"$type": "dimension", "$value": {"value": 1, "unit": "rem"}}},
+				"primitive"`),
+		},
+		{
+			name: "a mark in a window among the views", file: viewsFile, want: views.ErrColor,
+			step:   "write the views: mark.node in map[context:calm medium:wide theme:dark] holds ",
+			change: sized("colors.json", "mark", "node"),
+		},
+		{
+			name: "a size on a slide alone", file: viewsFile, want: views.ErrColor,
+			step: "write the views: size.base in map[context:calm medium:slide theme:dark] holds ",
+			change: func(files folder) {
+				replace(
+					"armorer.resolver.json", `"wide": [],`,
+					`"wide": [], "slide": [{"$ref": "slide.json"}],`,
+				)(files)
+
+				files["slide.json"] = files["sheet.json"]
+				sized("slide.json", "size", "base")(files)
+			},
+		},
+		{
+			name: "a group with almost the name of the primitives", file: viewsFile,
+			want: views.ErrColor,
+			step: "write the views: primitives.base in " +
+				"map[context:calm medium:sheet theme:dark] holds ",
+			change: sized("colors.json", "primitives", "base"),
+		},
+		{
 			name: "no default medium", file: sheetFile, want: css.ErrViews,
 			step:   `write the style sheet: medium: its default is "", not a screen: `,
 			change: replace("armorer.resolver.json", `"default": "wide",`, ""),
@@ -247,6 +291,10 @@ func TestRunNamesTheFaultOfToken(t *testing.T) {
 			step:   "resolve the tokens: map[context:calm medium:sheet theme:dark]: ",
 			change: replace("dark.json", "{primitive.steps.50}", "{primitive.steps.70}"),
 		},
+		{
+			file: viewsFile, want: dtcg.MissingTarget, step: "resolve the tokens: ",
+			change: replace("dark.json", "{primitive.steps.50}", "{primitive.steps.70}"),
+		},
 	} {
 		t.Run(testCase.file, func(t *testing.T) {
 			t.Parallel()
@@ -269,7 +317,7 @@ func TestRunTakesOneFolderAndOneFileItMakes(t *testing.T) {
 	t.Parallel()
 
 	const usage = "usage: generate DIRECTORY FILE, the folder of the tokens and " +
-		"generated/neutral.tokens.json or generated/armorer.css"
+		"generated/neutral.tokens.json, generated/armorer.css or generated/armorer.views.json"
 
 	dir := write(t, colors())
 	for _, arguments := range [][]string{
@@ -285,7 +333,7 @@ func TestRunTakesOneFolderAndOneFileItMakes(t *testing.T) {
 func TestRunReportsOutputItCannotWrite(t *testing.T) {
 	t.Parallel()
 
-	for _, name := range []string{neutralFile, sheetFile} {
+	for _, name := range []string{neutralFile, sheetFile, viewsFile} {
 		err := run([]string{write(t, colors()), name}, fullOutput{})
 		if !errors.Is(err, errFull) || err.Error() != "write "+name+": no space" {
 			t.Errorf("got %v, want the file %s and %v", err, name, errFull)
@@ -328,7 +376,7 @@ func TestMainFailsWhenRunFails(t *testing.T) {
 func TestGeneratedFilesAreInLine(t *testing.T) {
 	t.Parallel()
 
-	for _, name := range []string{neutralFile, sheetFile} {
+	for _, name := range []string{neutralFile, sheetFile, viewsFile} {
 		output := new(bytes.Buffer)
 
 		err := run([]string{"../../tokens", name}, output)
@@ -357,9 +405,13 @@ func TestScriptWritesEveryGeneratedFileInOrder(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	list := "GENERATED_FILES=(\n  " + neutralFile + "\n  " + sheetFile + "\n)\n"
+	files := strings.Join([]string{neutralFile, sheetFile, viewsFile}, "\n  ")
+	list := "GENERATED_FILES=(\n  " + files + "\n)\n"
 	if strings.Count(string(script), list) != 1 {
-		t.Errorf("the script does not derive the neutral tokens, then the sheet: want %s", list)
+		t.Errorf(
+			"the script does not derive the neutral tokens first, then what reads them: want %s",
+			list,
+		)
 	}
 
 	held, err := fs.Glob(module, "tokens/generated/*")
@@ -367,7 +419,8 @@ func TestScriptWritesEveryGeneratedFileInOrder(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if want := []string{"tokens/" + sheetFile, "tokens/" + neutralFile}; !slices.Equal(held, want) {
+	want := []string{"tokens/" + sheetFile, "tokens/" + viewsFile, "tokens/" + neutralFile}
+	if !slices.Equal(held, want) {
 		t.Errorf("got the files %q, want %q", held, want)
 	}
 }

@@ -1,0 +1,134 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "color": {
+      "additionalProperties": false,
+      "description": "A color, as the Color module of the Design Tokens format 2025.10 writes it.",
+      "properties": {
+        "colorSpace": {
+          "const": "oklch",
+          "description": "The space of the components."
+        },
+        "components": {
+          "additionalItems": false,
+          "description": "The exact color.",
+          "items": [
+            {
+              "description": "The lightness, from black to white.",
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "description": "The chroma, 0 for a grey.",
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "description": "The hue, in degrees.",
+              "exclusiveMaximum": 360,
+              "minimum": 0,
+              "type": "number"
+            }
+          ],
+          "minItems": 3,
+          "type": "array"
+        },
+        "hex": {
+          "description": "The same color in sRGB, red, green and blue, each rounded to 8 bits: for a reader that does not take OKLCH.",
+          "pattern": "^#[0-9A-F]{6}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "colorSpace",
+        "components",
+        "hex"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "The colors of Armorer, resolved: every role in every view.",
+  "properties": {
+    "$schema": {
+      "const": "../armorer.views.schema.json",
+      "description": "This schema, which editors read."
+    },
+    "description": {
+      "description": "What makes the file.",
+      "type": "string"
+    },
+    "views": {
+      "description": "One view for each choice of theme, context and medium. Find a view by its whole input, never by its place in the list.",
+      "items": {
+        "additionalProperties": false,
+        "description": "Every role of the system for one choice.",
+        "properties": {
+          "input": {
+            "additionalProperties": false,
+            "description": "The choice, by the names of the Resolver module of the Design Tokens format 2025.10.",
+            "properties": {
+              "context": {
+                "description": "Take evidence, unless the work is a product or carries the brand.",
+                "enum": [
+                  "brand",
+                  "evidence",
+                  "product"
+                ]
+              },
+              "medium": {
+                "description": "Take wide, unless it is a page that is printed or a page of A4, its PDF too: then take sheet. A slide takes slide and a cover takes cover, their PDF too.",
+                "enum": [
+                  "cover",
+                  "sheet",
+                  "slide",
+                  "wide"
+                ]
+              },
+              "theme": {
+                "description": "Take the choice of the reader, then the preference of the system, then light. On a sheet, always light. For a slide or a cover that a program writes to a file, as a PDF or an image, the choice of who makes it, then light; one shown on a screen has a reader.",
+                "enum": [
+                  "dark",
+                  "light"
+                ]
+              }
+            },
+            "required": [
+              "context",
+              "medium",
+              "theme"
+            ],
+            "type": "object"
+          },
+          "tokens": {
+            "additionalProperties": {
+              "$ref": "#/definitions/color"
+            },
+            "description": "The color of each role, by its name. Today the colors alone: a token of another type is not in the file.",
+            "minProperties": 1,
+            "propertyNames": {
+              "description": "The name of a role, which says what the color is for.",
+              "pattern": "^color(\\.[a-z0-9]+)+$"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "input",
+          "tokens"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "$schema",
+    "description",
+    "views"
+  ],
+  "type": "object"
+}

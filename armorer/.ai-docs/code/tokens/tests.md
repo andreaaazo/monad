@@ -192,15 +192,14 @@ to a review. A *view* is one choice of theme, context and medium: there are 24.
   - what the words of a measure say, as those of the node and of the ring swapped on every canvas;
   - what `README.md` says of the measures: where the node and the line stand, and the two sums;
   - the name of the resolver document, and the sentences of the changelog around the names, as the
-    one that says the style sheet has no measure yet;
-  - the words of the two roles of Brand, of the four of a sheet, of the set, of `context`, of
-    `medium` and of the primitives; of `theme`, a test asks only that light comes last;
-  - what `README.md` says of paper beside what the tests read: that a colour alone, as an edge or a
-    dot, no longer says which state it is; that a PDF is a print; that a state colour of a product
-    prints as it was set, and wants `light-dark()`, both true in the browser test; what a part sets,
-    its `color`, its ink and its four states, and for which medium; that the lines of a PDF go in
-    the document of the slides alone, and are copied again when one changes. And what `CHANGELOG.md`
-    says of `medium`;
+    one that says the style sheet and the views have no measure yet;
+  - the words of the two roles of Brand, of the four of a sheet, of the set, of `context` and of
+    the primitives;
+  - what `README.md` says of paper beside what the tests read: that a PDF is a print; that a state
+    colour of a product prints as it was set, and wants `light-dark()`, both true in the browser
+    test; what a part sets, its `color`, its ink and its four states, and for which medium; that the
+    lines of a PDF go in the document of the slides alone, and are copied again when one changes.
+    And what `CHANGELOG.md` says of `medium`;
   - the presence of a description on a group and on the document itself;
   - a measure written in words, as "half the chroma": a test refuses only digits and `%`;
   - a colour word missing from the list of the test of the names.

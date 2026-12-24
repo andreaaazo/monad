@@ -6,9 +6,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Changelog
 
-Every change to a name, a value or a meaning of the tokens of Armorer, and to the CSS rules
-that its `README.md` gives a product to copy. The format is
-[Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). No version is released yet.
+Every change to a name, a value or a meaning of the tokens of Armorer, to the shape of the
+files that a product reads, and to the CSS rules that its `README.md` gives a product to copy.
+The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). No version is
+released yet.
 
 ## [Unreleased]
 
@@ -38,7 +39,7 @@ that its `README.md` gives a product to copy. The format is
   the colours of a window. The style sheet has no attribute for this choice: as a page prints or
   is saved as a PDF, a slide too, it takes the sheet by itself.
 - The measures of a canvas, in pixels, with one value on a slide, one on a cover and one on a
-  sheet, and none in a window. The style sheet does not hold them yet:
+  sheet, and none in a window. The style sheet and the views do not hold them yet:
   - the canvas: `layout.canvas.width`, `layout.canvas.height`, `layout.margin`, `layout.thing`;
   - what is drawn on it: `mark.node`, `mark.ring`, `mark.tie`.
 - The style sheet of the roles, `tokens/generated/armorer.css`: a custom property for each
@@ -47,6 +48,10 @@ that its `README.md` gives a product to copy. The format is
   and native controls follow the theme. The theme, chosen or of the system, holds where the
   browser imposes a dark one. On paper a chosen dark takes the values of light, and Brand
   keeps its ground.
+- The views of the roles, `tokens/generated/armorer.views.json`, for a program that reads no
+  CSS: under `views`, a list with one view for each choice of theme, context and medium. A view
+  has the choice in `input` and each colour role in `tokens`, with its `colorSpace`, its
+  `components` in OKLCH and its `hex`. The shape is in `tokens/armorer.views.schema.json`.
 - The rules of `README.md` for what the sheet does not draw: a link, the selection, the native
   controls, the classes `.field`, `.button` and `.filled`; in forced colours, a highlight, a bar
   and a node; and, on paper, the ground and the states of a part with an ink of its own, in the
