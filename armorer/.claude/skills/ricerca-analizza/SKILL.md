@@ -41,6 +41,8 @@ builds on. Hold yourself to this:
 - Observation apart from reading: what was seen or said, then what it means, each in its
   own place. An insight cites the sessions that show it, how many did and how many did
   not.
+- The title of a finding and each line of the Summary say only what was observed, with its
+  count; what it means comes after "Reading".
 - What a cited source says against a reading stands beside it; a count, or "none has it",
   is checked on each option, seen; a threshold of your own is called yours.
 - Limits said: the size of the sample and who is missing from it, the bias of the
@@ -70,6 +72,7 @@ When two rules conflict, the first wins:
 
 Never propose or ask again for an option that an ADR rejected, unless its context
 changed; then say what changed.
+Each To decide names the ADR or the doc that leaves it open; with none, it is not asked.
 
 ## Sources
 

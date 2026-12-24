@@ -1,0 +1,26 @@
+[
+  {
+    "eval": "trials/lines.js",
+    "h": 900,
+    "name": "lines-1440",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "trials/lines.js",
+    "h": 900,
+    "name": "lines-390",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "trials/lines.js",
+    "h": 900,
+    "name": "lines-320",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 320
+  }
+]

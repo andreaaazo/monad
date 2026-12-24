@@ -1,0 +1,534 @@
+[
+  {
+    "cell": [
+      "network.md",
+      "Wait of a packet during an upload on the slow line, median",
+      "`saving`"
+    ],
+    "conditions": [
+      "The line has 20 Mbit/s, 10 ms of delay and a router that queues 1000 packets",
+      "network.md",
+      "the slow one has 20 Mbit/s, 10 ms of delay and a router that queues 1000 packets"
+    ],
+    "date": "2026-12-23",
+    "limits": [
+      "the wait is that of the kernel and of iwd: the speed and the range of a real card are not measured",
+      "network.md",
+      "the waits are those of the kernel and of iwd, the speed and the range of a real card are not measured"
+    ],
+    "method": "task bench:network",
+    "page": "network",
+    "sample": [
+      "Median of 40 packets",
+      "network.md",
+      "40 during an upload"
+    ],
+    "value": "38 ms",
+    "what": "for a packet to cross while an upload fills the slow line, with monados in saving"
+  },
+  {
+    "cell": [
+      "network.md",
+      "Wait of a packet during an upload on the slow line, median",
+      "NixOS default"
+    ],
+    "conditions": [
+      "The line has 20 Mbit/s, 10 ms of delay and a router that queues 1000 packets",
+      "network.md",
+      "the slow one has 20 Mbit/s, 10 ms of delay and a router that queues 1000 packets"
+    ],
+    "date": "2026-12-23",
+    "limits": [
+      "the wait is that of the kernel and of iwd: the speed and the range of a real card are not measured",
+      "network.md",
+      "the waits are those of the kernel and of iwd, the speed and the range of a real card are not measured"
+    ],
+    "method": "task bench:network",
+    "page": "network",
+    "sample": [
+      "Median of 40 packets",
+      "network.md",
+      "40 during an upload"
+    ],
+    "value": "405 ms",
+    "what": "for a packet on the same line, with the NixOS default"
+  },
+  {
+    "cell": [
+      "network.md",
+      "Upload to a far server, median",
+      "monados"
+    ],
+    "conditions": [
+      "behind a line with 500 Mbit/s and 100 ms",
+      "network.md",
+      "the far server is behind one with 500 Mbit/s and 100 ms"
+    ],
+    "date": "2026-12-23",
+    "limits": [
+      "a machine of the same test answers as the Internet",
+      "network.md",
+      "a machine of the same test answers as the Internet"
+    ],
+    "method": "task bench:network",
+    "page": "network",
+    "sample": [
+      "Median of 3 uploads",
+      "network.md",
+      "3 uploads"
+    ],
+    "value": "388 Mbit/s",
+    "what": "for an upload to a far server by cable, with monados"
+  },
+  {
+    "cell": [
+      "network.md",
+      "Upload to a far server, median",
+      "NixOS default"
+    ],
+    "conditions": [
+      "behind a line with 500 Mbit/s and 100 ms",
+      "network.md",
+      "the far server is behind one with 500 Mbit/s and 100 ms"
+    ],
+    "date": "2026-12-23",
+    "limits": [
+      "a machine of the same test answers as the Internet",
+      "network.md",
+      "a machine of the same test answers as the Internet"
+    ],
+    "method": "task bench:network",
+    "page": "network",
+    "sample": [
+      "Median of 3 uploads",
+      "network.md",
+      "3 uploads"
+    ],
+    "value": "123 Mbit/s",
+    "what": "for the same upload with the NixOS default"
+  },
+  {
+    "cell": [
+      "boot.md",
+      "Passphrase asked after, median",
+      "monados"
+    ],
+    "conditions": [
+      "The machine is virtual, with UEFI",
+      "boot.md",
+      "A virtual machine with UEFI"
+    ],
+    "date": "14 December 2026",
+    "limits": [
+      "GRUB is not started: its menu waits for 2 s more",
+      "boot.md",
+      "GRUB is not started: its menu waits for the 2 seconds"
+    ],
+    "method": "task bench:boot",
+    "page": "boot",
+    "sample": [
+      "Median of 3 boots",
+      "boot.md",
+      "3 boots"
+    ],
+    "value": "7.34 s",
+    "what": "with monados, from the power on to the passphrase of the disk on the screen"
+  },
+  {
+    "cell": [
+      "boot.md",
+      "Passphrase asked after, median",
+      "NixOS default"
+    ],
+    "conditions": [
+      "The machine is virtual, with UEFI",
+      "boot.md",
+      "A virtual machine with UEFI"
+    ],
+    "date": "14 December 2026",
+    "limits": [
+      "GRUB is not started: its menu waits for 2 s more",
+      "boot.md",
+      "GRUB is not started: its menu waits for the 2 seconds"
+    ],
+    "method": "task bench:boot",
+    "page": "boot",
+    "sample": [
+      "Median of 3 boots",
+      "boot.md",
+      "3 boots"
+    ],
+    "value": "15 s",
+    "what": "with the NixOS default, on the same machine"
+  },
+  {
+    "cell": [
+      "network-ae983a5.md",
+      "Name looked up after 20 s of silence, median",
+      "monados"
+    ],
+    "conditions": [
+      "on a line with 20 ms of delay",
+      "network-ae983a5.md",
+      "cross a line with 20 ms of delay"
+    ],
+    "date": "23 December 2026",
+    "limits": [
+      "in virtual machines without the Internet",
+      "network-ae983a5.md",
+      "in virtual machines without the Internet"
+    ],
+    "method": "task bench:network",
+    "page": "boot",
+    "sample": [
+      "Median of 5 silences",
+      "network-ae983a5.md",
+      "5 silences"
+    ],
+    "value": "83 ms",
+    "what": "with monados, to look up the first name after 20 s of silence, by cable"
+  },
+  {
+    "cell": [
+      "network-ae983a5.md",
+      "Name looked up after 20 s of silence, median",
+      "NixOS default"
+    ],
+    "conditions": [
+      "on the same line with 20 ms of delay",
+      "network-ae983a5.md",
+      "cross a line with 20 ms of delay"
+    ],
+    "date": "23 December 2026",
+    "limits": [
+      "in virtual machines without the Internet",
+      "network-ae983a5.md",
+      "in virtual machines without the Internet"
+    ],
+    "method": "task bench:network",
+    "page": "boot",
+    "sample": [
+      "Median of 5 silences",
+      "network-ae983a5.md",
+      "5 silences"
+    ],
+    "value": "35 ms",
+    "what": "with the NixOS default, for the same name"
+  },
+  {
+    "cell": [
+      "network.md",
+      "Name looked up after 20 s of silence, median",
+      "monados"
+    ],
+    "conditions": [
+      "on a line with 20 ms of delay",
+      "network.md",
+      "cross a line with 20 ms of delay"
+    ],
+    "date": "23 December 2026",
+    "limits": [
+      "a machine of the same test answers as the Internet",
+      "network.md",
+      "a machine of the same test answers as the Internet"
+    ],
+    "method": "task bench:network",
+    "page": "short",
+    "sample": [
+      "Median of 5 silences",
+      "network.md",
+      "5 silences"
+    ],
+    "value": "74 ms",
+    "what": "with monados, to look up a name by cable"
+  },
+  {
+    "cell": [
+      "network.md",
+      "Name looked up after 20 s of silence, median",
+      "NixOS default"
+    ],
+    "conditions": [
+      "on a line with 20 ms of delay",
+      "network.md",
+      "cross a line with 20 ms of delay"
+    ],
+    "date": "23 December 2026",
+    "limits": [
+      "a machine of the same test answers as the Internet",
+      "network.md",
+      "a machine of the same test answers as the Internet"
+    ],
+    "method": "task bench:network",
+    "page": "short",
+    "sample": [
+      "Median of 5 silences",
+      "network.md",
+      "5 silences"
+    ],
+    "value": "31 ms",
+    "what": "with the NixOS default, for the same name"
+  },
+  {
+    "cell": [
+      "boot.md",
+      "Passphrase asked after, median",
+      "monados"
+    ],
+    "conditions": [
+      "in a virtual machine with UEFI",
+      "boot.md",
+      "A virtual machine with UEFI"
+    ],
+    "date": "14 December 2026",
+    "limits": [
+      "GRUB is not started: its menu waits for 2 s more",
+      "boot.md",
+      "GRUB is not started: its menu waits for the 2 seconds"
+    ],
+    "method": "task bench:boot",
+    "page": "slide",
+    "sample": [
+      "Median of 3 boots",
+      "boot.md",
+      "3 boots"
+    ],
+    "value": "7.34 s",
+    "what": "with monados, from the power on to the passphrase of the disk on the screen"
+  },
+  {
+    "cell": [
+      "boot.md",
+      "Passphrase asked after, median",
+      "NixOS default"
+    ],
+    "conditions": [
+      "in a virtual machine with UEFI",
+      "boot.md",
+      "A virtual machine with UEFI"
+    ],
+    "date": "14 December 2026",
+    "limits": [
+      "GRUB is not started: its menu waits for 2 s more",
+      "boot.md",
+      "GRUB is not started: its menu waits for the 2 seconds"
+    ],
+    "method": "task bench:boot",
+    "page": "slide",
+    "sample": [
+      "Median of 3 boots",
+      "boot.md",
+      "3 boots"
+    ],
+    "value": "15 s",
+    "what": "with the NixOS default, on the same machine"
+  },
+  {
+    "cell": [
+      "network.md",
+      "Upload to a far server, median",
+      "monados"
+    ],
+    "conditions": [
+      "behind a line with 500 Mbit/s and 100 ms",
+      "network.md",
+      "the far server is behind one with 500 Mbit/s and 100 ms"
+    ],
+    "date": "23 December 2026",
+    "limits": [
+      "a machine of the same test answers as the Internet",
+      "network.md",
+      "a machine of the same test answers as the Internet"
+    ],
+    "method": "task bench:network",
+    "page": "slide-network",
+    "sample": [
+      "Median of 3 uploads",
+      "network.md",
+      "3 uploads"
+    ],
+    "value": "388 Mbit/s",
+    "what": "with monados"
+  },
+  {
+    "cell": [
+      "network.md",
+      "Upload to a far server, median",
+      "NixOS default"
+    ],
+    "conditions": [
+      "behind a line with 500 Mbit/s and 100 ms",
+      "network.md",
+      "the far server is behind one with 500 Mbit/s and 100 ms"
+    ],
+    "date": "23 December 2026",
+    "limits": [
+      "a machine of the same test answers as the Internet",
+      "network.md",
+      "a machine of the same test answers as the Internet"
+    ],
+    "method": "task bench:network",
+    "page": "slide-network",
+    "sample": [
+      "Median of 3 uploads",
+      "network.md",
+      "3 uploads"
+    ],
+    "value": "123 Mbit/s",
+    "what": "with the NixOS default"
+  },
+  {
+    "cell": [
+      "network.md",
+      "Name looked up after 20 s of silence, median",
+      "monados"
+    ],
+    "conditions": [
+      "on a line with 20 ms of delay",
+      "network.md",
+      "cross a line with 20 ms of delay"
+    ],
+    "date": "23 December 2026",
+    "limits": [
+      "Read it as a comparison between two systems on one machine",
+      "route.md",
+      "Read it as a comparison between two systems on one machine"
+    ],
+    "method": "task bench:network",
+    "page": "slide-limits",
+    "sample": [
+      "Median of 5 silences",
+      "network.md",
+      "5 silences"
+    ],
+    "value": "74 ms",
+    "what": "with monados, to look up a name by cable after 20 s of silence"
+  },
+  {
+    "cell": [
+      "network.md",
+      "Name looked up after 20 s of silence, median",
+      "NixOS default"
+    ],
+    "conditions": [
+      "on the same line with 20 ms of delay",
+      "network.md",
+      "cross a line with 20 ms of delay"
+    ],
+    "date": "23 December 2026",
+    "limits": [
+      "Read it as a comparison between two systems on one machine",
+      "route.md",
+      "Read it as a comparison between two systems on one machine"
+    ],
+    "method": "task bench:network",
+    "page": "slide-limits",
+    "sample": [
+      "Median of 5 silences",
+      "network.md",
+      "5 silences"
+    ],
+    "value": "31 ms",
+    "what": "with the NixOS default, for the same name"
+  },
+  {
+    "cell": [
+      "boot.md",
+      "Passphrase asked after, median",
+      "monados"
+    ],
+    "conditions": [
+      "virtual machine",
+      "boot.md",
+      "A virtual machine with UEFI"
+    ],
+    "date": "14 December 2026",
+    "limits": [
+      "GRUB is not started: its menu waits for 2 s more",
+      "boot.md",
+      "GRUB is not started: its menu waits for the 2 seconds"
+    ],
+    "method": "task bench:boot",
+    "page": "cv",
+    "sample": [
+      "Median, 3 boots",
+      "boot.md",
+      "3 boots"
+    ],
+    "value": "7.34 s",
+    "what": "with monados, to the disk passphrase on the screen"
+  },
+  {
+    "cell": [
+      "boot.md",
+      "Passphrase asked after, median",
+      "NixOS default"
+    ],
+    "conditions": [
+      "virtual machine",
+      "boot.md",
+      "A virtual machine with UEFI"
+    ],
+    "date": "14 December 2026",
+    "limits": [
+      "GRUB is not started: its menu waits for 2 s more",
+      "boot.md",
+      "GRUB is not started: its menu waits for the 2 seconds"
+    ],
+    "method": "task bench:boot",
+    "page": "cv",
+    "sample": [
+      "Median, 3 boots",
+      "boot.md",
+      "3 boots"
+    ],
+    "value": "15 s",
+    "what": "with the NixOS default, to the same point"
+  },
+  {
+    "cell": [
+      "boot.md",
+      "Passphrase asked after, median",
+      "monados"
+    ],
+    "conditions": [
+      "in a virtual machine",
+      "boot.md",
+      "A virtual machine with UEFI"
+    ],
+    "date": null,
+    "limits": null,
+    "method": null,
+    "page": "cover",
+    "sample": [
+      "median of 3 boots",
+      "boot.md",
+      "3 boots"
+    ],
+    "value": "7.34 s",
+    "what": "with monados"
+  },
+  {
+    "cell": [
+      "boot.md",
+      "Passphrase asked after, median",
+      "NixOS default"
+    ],
+    "conditions": [
+      "in a virtual machine",
+      "boot.md",
+      "A virtual machine with UEFI"
+    ],
+    "date": null,
+    "limits": null,
+    "method": null,
+    "page": "cover",
+    "sample": [
+      "median of 3 boots",
+      "boot.md",
+      "3 boots"
+    ],
+    "value": "15 s",
+    "what": "with the NixOS default"
+  }
+]

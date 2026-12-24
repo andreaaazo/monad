@@ -7,9 +7,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Design
 
 Armorer starts with the work in Personal Brand → Main, by the method of ADR 0003.
-"Engagement" says what is signed, with the ADRs and the report of each; the foundations
-of the type are next. Icons are in `.ai-docs/topics/icons.md`. Its parts, in `design/`: `motion.md`,
-`space.md`, and `composition.md` for covers, slides, A4 and brand works. New ones follow `.ai-docs/templates/design.md`.
+"Engagement" says what is signed, with the ADRs and the report of each. Icons are in
+`.ai-docs/topics/icons.md`. Its parts, in `design/`: `type.md`, `motion.md`, `space.md`, and
+`composition.md` for covers, slides, A4 and brand works. New ones follow
+`.ai-docs/templates/design.md`.
 
 ## Inputs to the brief
 
@@ -24,9 +25,8 @@ The scope the owner confirmed on 2026-12-19, for the brief signed the same day:
   (the user decided). The benchmark in `README.md` is also a possible later application.
 - Retain the Monad mark, Controlled Performance, the five original colours in
   `.ai-docs/topics/colour.md`, and four families, all under an open licence: Barlow,
-  Inter, Literata and JetBrains Mono (the user decided, ADRs 0028 and 0029). Their roles
-  are in "Principles of the product"; scale, weights and spacing are proposed in
-  "Direction" and wait for the foundations of the type.
+  Inter, Literata and JetBrains Mono (the user decided, ADRs 0028 and 0029). Their roles,
+  sizes and weights are in `.ai-docs/topics/design/type.md`.
 - The owner alone approves the work and set no fixed deadline. Keep external reference
   images and origins in `~/.local/share/armorer/references/` (the user decided).
 - Use desk research only (the user decided): no interview or other study with people
@@ -53,6 +53,7 @@ From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031
 | --- | --- | --- | --- | --- |
 | The brief, colour | `/strategia-definisci` | 2026-12-19 | 0005, 0006 | `.ai-docs/reports/briefs/2026-12-19-colour-language.md` |
 | The brief, type | `/strategia-definisci` | 2026-12-23 | 0029, 0030, 0031, 0079 | `.ai-docs/reports/briefs/2026-12-23-type-language.md` |
+| The brief, type foundations | `/strategia-definisci` | 2026-12-23 | 0094, 0095 | `.ai-docs/reports/briefs/2026-12-23-type-foundations.md` |
 | The brief, icons | `/strategia-definisci` | 2026-12-23 | 0042, 0043, 0044 | `.ai-docs/reports/briefs/2026-12-23-icons.md` |
 | The brief, motion | `/strategia-definisci` | 2026-12-23 | 0055, 0056, 0057 | `.ai-docs/reports/briefs/2026-12-23-motion-language.md` |
 | The brief, space and shape | `/strategia-definisci` | 2026-12-23 | 0080, 0081 | `.ai-docs/reports/briefs/2026-12-23-space-and-shape.md` |
@@ -66,6 +67,7 @@ From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031
 | The identity | `/brand-disegna` | not in the brief | | |
 | The name | `/copy-scrive` | not in the brief | | |
 | The foundations of the system | `/sistema-progetta` | 2026-12-20, colour, third round; its fixes 2026-12-21 | 0008, 0009, 0011, 0012, 0013, 0018, 0028 | `.ai-docs/reports/systems/2026-12-21-colour-foundations.md` |
+| The foundations of the type | `/sistema-progetta` | 2026-12-23; crit: ready with fixes, `.ai-docs/reports/crits/2026-12-24-design-systems-type-foundations.md`; fixes signed on 2026-12-24 | 0093, 0096 to 0102 | `.ai-docs/reports/systems/2026-12-23-type-foundations.md`; the fixes, `.ai-docs/reports/systems/2026-12-24-type-foundations.md` |
 | The foundations of the icons | `/sistema-progetta` | 2026-12-24 | 0046 to 0052 | `.ai-docs/reports/systems/2026-12-24-icon-foundations.md`, corrected in `-2.md` |
 | The foundations of the motion | `/sistema-progetta` | 2026-12-24; crit: ready with fixes, `.ai-docs/reports/crits/2026-12-24-design-systems-motion-foundations.md`; fixes signed on 2026-12-24 | 0059, 0060, 0061 | `.ai-docs/reports/systems/2026-12-24-motion-foundations.md`; the fixes, `.ai-docs/reports/systems/2026-12-24-motion-foundations-2.md` |
 | The foundations of space and shape | `/sistema-progetta` | 2026-12-24, third round, which fixes its second crit | 0083 to 0092 | `.ai-docs/reports/systems/2026-12-24-space-and-shape-foundations-3.md` |
@@ -101,18 +103,8 @@ or a face; the language varies only by context and appearance; token names say t
 - One set of roles dosed by context over a palette per context.
 - A field with a trace of the hue over neutral grey.
 
-Of the type (ADR 0030):
-
-- The proof at reading size over a page that looks clean.
-- One thing rises over a level for everything: in a view (a window, an A4 page, a slide, a
-  cover) at most one element takes the largest size; a result with its comparison is one.
-- The face says who speaks over the face sets a mood: Barlow names; Inter explains, and
-  holds measured values; Literata carries a quote, a thesis, an opening or a judgement
-  (the user decided); JetBrains Mono carries code, commands and identifiers.
-- Size and space over weight, capitals and boxes.
-- One scale dosed by context over a scale per context.
-
-Of the icons (ADR 0042): `.ai-docs/topics/icons.md`, "The language"; of space (ADR 0080): its part.
+Of the type (ADRs 0030 and 0094) and of space (ADR 0080): their parts. Of the icons
+(ADR 0042): `.ai-docs/topics/icons.md`, "The language".
 
 ## Accessibility target
 
@@ -126,12 +118,13 @@ Text (the user decided, ADR 0031), at the size at which a person meets it: 18 px
 read; 16 px at weight 500 or more for the short text of controls in Product; 12 pt in a page of
 A4; 12 px for secondary text that proves nothing. Under 14 px it takes the contrast of ARC's 14 px
 row, with no reduction. Lines of at most 80 characters, 45 to 75 the aim; line height 1.5 or more
-from three lines on; side margins at least the size of the text; start-aligned, never justified;
-no hyphenation; no capitals for style; normal width; underline for links only; letter spacing
-never tighter than the font's up to 24 px; text to 200%, one column at 320 px and the reader's own
-spacing, with nothing lost; what a face or a size says is in the markup too. Contrast is APCA
-alone: WCAG 2.2 only lends some of these numbers. Paragraphs, groups, targets:
-`.ai-docs/topics/design/space.md`. Icons: `.ai-docs/topics/icons.md` (ADR 0044).
+from three lines on, but for titles and labels while no letters touch (ADR 0095); side margins at
+least the size of the text; start-aligned, never justified; no hyphenation; no capitals for style;
+normal width; underline for links only; letter spacing never tighter than the font's up to 24 px;
+text to 200%, one column at 320 px and the reader's own spacing, with nothing lost; what a face or
+a size says is in the markup too. Contrast is APCA alone: WCAG 2.2 only lends some of these
+numbers. Paragraphs, groups, targets: `.ai-docs/topics/design/space.md`. Icons:
+`.ai-docs/topics/icons.md` (ADR 0044).
 
 ## Level references
 
@@ -172,15 +165,8 @@ pressed; covers sit on Void Black. Palette, pairs and pages: the report's `sourc
 5 of the brief reads "defined", not "used": no role is defined for one context only, and one may
 be missing with its element (the user decided on 2026-12-20).
 
-Type: route C, "No claim is bigger than its proof" (the user decided on 2026-12-23, ADR
-0032). A claim is as tall as the lines that prove it, stands beside them on one axis, and
-shares their first and last line; two systems compared are two claims of one height. Its
-size is ((n − 1) × line + cap height of the text) / cap height of Barlow, for n = 2, 3 or
-4 lines: 59, 99 and 139 px in Barlow 500 over text of 18 on 28. Names and tasks take a
-fixed step. Unit, sample, conditions and limits are the lines of the claim. The violet
-node closes a claim with a measured proof, or marks the choice, never after a name. These
-numbers wait for the foundations, which also design the phone, where the equal height is
-lost, and a page of prose. Its pages are in the report's `source/C/`.
+Type: route C, "No claim is bigger than its proof" (the user decided on 2026-12-23, ADR 0032):
+`.ai-docs/topics/design/type.md`.
 
 Icons: route A, "Stop, danger, notice: you know them from the road" (the user decided on
 2026-12-23, ADR 0045). Only the error is solid. Its facts are in `.ai-docs/topics/icons.md`.
@@ -236,7 +222,8 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   used in persistent production designs or published libraries. From 1.0.0 a rename, a removal or
   a change of meaning is a major version, through an alias marked `$deprecated` for one major
   version. The sync to Figma keeps each variable's identity across updates and renames (the user
-  decided, ADR 0011, ADR 0012).
+  decided, ADR 0011, ADR 0012). A changed value of a type token is then a minor version, a
+  changed colour a patch (the user decided, ADR 0099).
 - Contribution: a need names its view, the missing role and why the existing roles fail.
   `/sistema-progetta` judges it and the owner signs; `/progetta` and `/implementa` build it;
   `/consegna` ships it with its changelog. A need never becomes a local value.
@@ -279,22 +266,15 @@ The file returned no local variables. Its local styles and libraries remain unve
 
 - Establish how the direction transfers from artwork to information and controls. No new mark is requested.
 - Distinguish who builds with Armorer from who uses each product, when that work begins.
-- The insight of the type brief is assumed: no hiring manager or technical lead was asked
-  how they read. Its task test waits for the user, as every study with people.
 - Choose how the generated Figma Variables reach the file, and what catches drift (ADR 0008).
 - Left of the outputs: the JSON, pull request 2 of their design, with finding 8 of its review
   (`.ai-docs/reports/designs/2026-12-23-css-and-json-outputs.md`).
 - In dark, native controls stay under the target until the components (ADR 0038): the edge of
   an empty field, a box, a radio button and a track at Lc 36 (34 in light), a disabled button
   at 20. The components also give `.filled` a form in forced colours.
-- The signed renders of the direction use Barlow 1.422. With 1.408 a title is 1.7% longer
-  and "7.34 s" 3.9%: at 390 px the large result misses its room by 0.2 px and falls from
-  139 to 99 px. The foundations of the type decide on it, with the narrow view (ADR 0032).
-- In the CV and on the page of the product of the signed route, results in Barlow stand in pairs,
-  one above the other, with the plain figures: the foundations of the type decide whether they
-  take the tabular ones.
-- Full ARC Gold waits for ARC's Font Weight Test on the fonts, which are in `fonts/`, and for the
-  type foundations (the user decided on 2026-12-20). Until then text pairs are measured at 18 px
-  (ADR 0018), and a test holds each to it (`.ai-docs/code/tokens.md`). Then each is measured again
-  at every size and weight those foundations set, by the same check. Findings 5 and 9 of
+- Full ARC Gold waits for the tokens of the type (the user decided on 2026-12-20). Its Font Weight
+  Test asks no offset, and each role was measured at its size and weight in the report: 11 rows of
+  273 miss (`.ai-docs/topics/design/type.md`, "The roles"). In the code text pairs are measured at
+  18 px (ADR 0018), and a test holds each to it (`.ai-docs/code/tokens.md`), until those tokens
+  bring their sizes to the same check. Findings 5 and 9 of
   `.ai-docs/reports/reviews/2026-12-23-design-contrast.md` name the uses that already fall short.

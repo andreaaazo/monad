@@ -1,0 +1,889 @@
+{
+  "Barlow 400": {
+    "asc": 1.0,
+    "cap": 0.7,
+    "defw": [
+      0.35,
+      0.565
+    ],
+    "desc": -0.2,
+    "feats": [
+      "frac",
+      "numr",
+      "ordn",
+      "pnum",
+      "sups",
+      "tnum"
+    ],
+    "fig0": [
+      -0.01,
+      0.709
+    ],
+    "fig1": 0.7,
+    "fig7": 0.7,
+    "gap": 0.0,
+    "lcavg": 0.4868,
+    "period": 0.278,
+    "periodtn": 0.278,
+    "pnum": true,
+    "sb1": [
+      0.082,
+      0.154
+    ],
+    "space": 0.2,
+    "tnum_maps": 10,
+    "tnumw": [
+      0.527,
+      0.527
+    ],
+    "x": 0.506
+  },
+  "Barlow 500": {
+    "asc": 1.0,
+    "cap": 0.7,
+    "defw": [
+      0.352,
+      0.57
+    ],
+    "desc": -0.2,
+    "feats": [
+      "frac",
+      "numr",
+      "ordn",
+      "pnum",
+      "sups",
+      "tnum"
+    ],
+    "fig0": [
+      -0.01,
+      0.709
+    ],
+    "fig1": 0.7,
+    "fig7": 0.7,
+    "gap": 0.0,
+    "lcavg": 0.4943,
+    "period": 0.275,
+    "periodtn": 0.275,
+    "pnum": true,
+    "sb1": [
+      0.08,
+      0.143
+    ],
+    "space": 0.2,
+    "tnum_maps": 10,
+    "tnumw": [
+      0.533,
+      0.533
+    ],
+    "x": 0.509
+  },
+  "Barlow 600": {
+    "asc": 1.0,
+    "cap": 0.7,
+    "defw": [
+      0.353,
+      0.585
+    ],
+    "desc": -0.2,
+    "feats": [
+      "frac",
+      "numr",
+      "ordn",
+      "pnum",
+      "sups",
+      "tnum"
+    ],
+    "fig0": [
+      -0.011,
+      0.708
+    ],
+    "fig1": 0.7,
+    "fig7": 0.7,
+    "gap": 0.0,
+    "lcavg": 0.5005,
+    "period": 0.273,
+    "periodtn": 0.273,
+    "pnum": true,
+    "sb1": [
+      0.078,
+      0.135
+    ],
+    "space": 0.2,
+    "tnum_maps": 10,
+    "tnumw": [
+      0.538,
+      0.538
+    ],
+    "x": 0.511
+  },
+  "Barlow 700": {
+    "asc": 1.0,
+    "cap": 0.7,
+    "defw": [
+      0.354,
+      0.605
+    ],
+    "desc": -0.2,
+    "feats": [
+      "frac",
+      "numr",
+      "ordn",
+      "pnum",
+      "sups",
+      "tnum"
+    ],
+    "fig0": [
+      -0.011,
+      0.708
+    ],
+    "fig1": 0.7,
+    "fig7": 0.7,
+    "gap": 0.0,
+    "lcavg": 0.508,
+    "period": 0.27,
+    "periodtn": 0.27,
+    "pnum": true,
+    "sb1": [
+      0.076,
+      0.125
+    ],
+    "space": 0.2,
+    "tnum_maps": 10,
+    "tnumw": [
+      0.544,
+      0.544
+    ],
+    "x": 0.514
+  },
+  "barlow": "Version 1.408",
+  "Inter 400 opsz14": {
+    "asc": 0.96875,
+    "cap": 0.7275,
+    "defw": [
+      0.4067,
+      0.646
+    ],
+    "desc": -0.2412109375,
+    "feats": [
+      "calt",
+      "case",
+      "cv05",
+      "cv08",
+      "frac",
+      "numr",
+      "ordn",
+      "pnum",
+      "salt",
+      "ss01",
+      "ss02",
+      "subs",
+      "sups",
+      "tnum",
+      "zero"
+    ],
+    "fig0": [
+      -0.0098,
+      0.7373
+    ],
+    "fig1": 0.7275,
+    "fig7": 0.7275,
+    "gap": 0.0,
+    "lcavg": 0.5363,
+    "period": 0.2881,
+    "periodtn": 0.2686,
+    "pnum": true,
+    "sb1": [
+      0.1099,
+      0.0889
+    ],
+    "space": 0.2812,
+    "tnum_maps": 61,
+    "tnumw": [
+      0.6484,
+      0.6484
+    ],
+    "x": 0.5459
+  },
+  "Inter 400 opsz18": {
+    "asc": 0.96875,
+    "cap": 0.7275,
+    "defw": [
+      0.397,
+      0.6396
+    ],
+    "desc": -0.2412109375,
+    "feats": [
+      "calt",
+      "case",
+      "cv05",
+      "cv08",
+      "frac",
+      "numr",
+      "ordn",
+      "pnum",
+      "salt",
+      "ss01",
+      "ss02",
+      "subs",
+      "sups",
+      "tnum",
+      "zero"
+    ],
+    "fig0": [
+      -0.0102,
+      0.7377
+    ],
+    "fig1": 0.7275,
+    "fig7": 0.7275,
+    "gap": 0.0,
+    "lcavg": 0.526,
+    "period": 0.2729,
+    "periodtn": 0.2686,
+    "pnum": true,
+    "sb1": [
+      0.1093,
+      0.0884
+    ],
+    "space": 0.2744,
+    "tnum_maps": 61,
+    "tnumw": [
+      0.6475,
+      0.6475
+    ],
+    "x": 0.5392
+  },
+  "Inter 400 opsz32": {
+    "asc": 0.96875,
+    "cap": 0.7275,
+    "defw": [
+      0.3623,
+      0.6177
+    ],
+    "desc": -0.2412109375,
+    "feats": [
+      "calt",
+      "case",
+      "cv05",
+      "cv08",
+      "frac",
+      "numr",
+      "ordn",
+      "pnum",
+      "salt",
+      "ss01",
+      "ss02",
+      "subs",
+      "sups",
+      "tnum",
+      "zero"
+    ],
+    "fig0": [
+      -0.0117,
+      0.7393
+    ],
+    "fig1": 0.7275,
+    "fig7": 0.7275,
+    "gap": 0.0,
+    "lcavg": 0.4897,
+    "period": 0.2197,
+    "periodtn": 0.2686,
+    "pnum": true,
+    "sb1": [
+      0.1074,
+      0.0874
+    ],
+    "space": 0.25,
+    "tnum_maps": 61,
+    "tnumw": [
+      0.6445,
+      0.6445
+    ],
+    "x": 0.5156
+  },
+  "Inter 500 opsz14": {
+    "asc": 0.96875,
+    "cap": 0.7275,
+    "defw": [
+      0.415,
+      0.6562
+    ],
+    "desc": -0.2412109375,
+    "feats": [
+      "calt",
+      "case",
+      "cv05",
+      "cv08",
+      "frac",
+      "numr",
+      "ordn",
+      "pnum",
+      "salt",
+      "ss01",
+      "ss02",
+      "subs",
+      "sups",
+      "tnum",
+      "zero"
+    ],
+    "fig0": [
+      -0.0098,
+      0.7373
+    ],
+    "fig1": 0.7275,
+    "fig7": 0.7275,
+    "gap": 0.0,
+    "lcavg": 0.5453,
+    "period": 0.3032,
+    "periodtn": 0.2686,
+    "pnum": true,
+    "sb1": [
+      0.1021,
+      0.0822
+    ],
+    "space": 0.2666,
+    "tnum_maps": 61,
+    "tnumw": [
+      0.6479,
+      0.6479
+    ],
+    "x": 0.5459
+  },
+  "Inter 500 opsz18": {
+    "asc": 0.96875,
+    "cap": 0.7275,
+    "defw": [
+      0.4053,
+      0.6504
+    ],
+    "desc": -0.2412109375,
+    "feats": [
+      "calt",
+      "case",
+      "cv05",
+      "cv08",
+      "frac",
+      "numr",
+      "ordn",
+      "pnum",
+      "salt",
+      "ss01",
+      "ss02",
+      "subs",
+      "sups",
+      "tnum",
+      "zero"
+    ],
+    "fig0": [
+      -0.0102,
+      0.7377
+    ],
+    "fig1": 0.7275,
+    "fig7": 0.7275,
+    "gap": 0.0,
+    "lcavg": 0.5359,
+    "period": 0.2866,
+    "periodtn": 0.2686,
+    "pnum": true,
+    "sb1": [
+      0.1023,
+      0.082
+    ],
+    "space": 0.2603,
+    "tnum_maps": 61,
+    "tnumw": [
+      0.647,
+      0.647
+    ],
+    "x": 0.5392
+  },
+  "Inter 500 opsz32": {
+    "asc": 0.96875,
+    "cap": 0.7275,
+    "defw": [
+      0.3716,
+      0.6309
+    ],
+    "desc": -0.2412109375,
+    "feats": [
+      "calt",
+      "case",
+      "cv05",
+      "cv08",
+      "frac",
+      "numr",
+      "ordn",
+      "pnum",
+      "salt",
+      "ss01",
+      "ss02",
+      "subs",
+      "sups",
+      "tnum",
+      "zero"
+    ],
+    "fig0": [
+      -0.0117,
+      0.7393
+    ],
+    "fig1": 0.7275,
+    "fig7": 0.7275,
+    "gap": 0.0,
+    "lcavg": 0.5032,
+    "period": 0.228,
+    "periodtn": 0.2686,
+    "pnum": true,
+    "sb1": [
+      0.1029,
+      0.0822
+    ],
+    "space": 0.2383,
+    "tnum_maps": 61,
+    "tnumw": [
+      0.6445,
+      0.6445
+    ],
+    "x": 0.5156
+  },
+  "Inter 600 opsz14": {
+    "asc": 0.96875,
+    "cap": 0.7275,
+    "defw": [
+      0.4229,
+      0.666
+    ],
+    "desc": -0.2412109375,
+    "feats": [
+      "calt",
+      "case",
+      "cv05",
+      "cv08",
+      "frac",
+      "numr",
+      "ordn",
+      "pnum",
+      "salt",
+      "ss01",
+      "ss02",
+      "subs",
+      "sups",
+      "tnum",
+      "zero"
+    ],
+    "fig0": [
+      -0.0098,
+      0.7373
+    ],
+    "fig1": 0.7275,
+    "fig7": 0.7275,
+    "gap": 0.0,
+    "lcavg": 0.5541,
+    "period": 0.3188,
+    "periodtn": 0.2686,
+    "pnum": true,
+    "sb1": [
+      0.0944,
+      0.0751
+    ],
+    "space": 0.252,
+    "tnum_maps": 61,
+    "tnumw": [
+      0.647,
+      0.647
+    ],
+    "x": 0.5459
+  },
+  "Inter 600 opsz18": {
+    "asc": 0.96875,
+    "cap": 0.7275,
+    "defw": [
+      0.4136,
+      0.6611
+    ],
+    "desc": -0.2412109375,
+    "feats": [
+      "calt",
+      "case",
+      "cv05",
+      "cv08",
+      "frac",
+      "numr",
+      "ordn",
+      "pnum",
+      "salt",
+      "ss01",
+      "ss02",
+      "subs",
+      "sups",
+      "tnum",
+      "zero"
+    ],
+    "fig0": [
+      -0.0102,
+      0.7377
+    ],
+    "fig1": 0.7275,
+    "fig7": 0.7275,
+    "gap": 0.0,
+    "lcavg": 0.5458,
+    "period": 0.3003,
+    "periodtn": 0.2686,
+    "pnum": true,
+    "sb1": [
+      0.0953,
+      0.0756
+    ],
+    "space": 0.2461,
+    "tnum_maps": 61,
+    "tnumw": [
+      0.6465,
+      0.6465
+    ],
+    "x": 0.5392
+  },
+  "Inter 600 opsz32": {
+    "asc": 0.96875,
+    "cap": 0.7275,
+    "defw": [
+      0.3804,
+      0.644
+    ],
+    "desc": -0.2412109375,
+    "feats": [
+      "calt",
+      "case",
+      "cv05",
+      "cv08",
+      "frac",
+      "numr",
+      "ordn",
+      "pnum",
+      "salt",
+      "ss01",
+      "ss02",
+      "subs",
+      "sups",
+      "tnum",
+      "zero"
+    ],
+    "fig0": [
+      -0.0117,
+      0.7393
+    ],
+    "fig1": 0.7275,
+    "fig7": 0.7275,
+    "gap": 0.0,
+    "lcavg": 0.5167,
+    "period": 0.2363,
+    "periodtn": 0.2686,
+    "pnum": true,
+    "sb1": [
+      0.0985,
+      0.077
+    ],
+    "space": 0.2261,
+    "tnum_maps": 61,
+    "tnumw": [
+      0.6445,
+      0.6445
+    ],
+    "x": 0.5156
+  },
+  "inter-Inter-var.ttf": {
+    "opsz": [
+      14.0,
+      14.0,
+      32.0
+    ],
+    "version": "Version 4.001;git-66647c0bb",
+    "wght": [
+      100.0,
+      400.0,
+      900.0
+    ]
+  },
+  "JetBrains Mono 400": {
+    "asc": 1.02,
+    "cap": 0.73,
+    "defw": [
+      0.6,
+      0.6
+    ],
+    "desc": -0.3,
+    "feats": [
+      "calt",
+      "case",
+      "frac",
+      "ordn",
+      "subs",
+      "sups",
+      "zero"
+    ],
+    "fig0": [
+      -0.01,
+      0.74
+    ],
+    "fig1": 0.73,
+    "fig7": 0.73,
+    "gap": 0.0,
+    "lcavg": 0.6,
+    "period": 0.6,
+    "periodtn": 0.6,
+    "pnum": false,
+    "sb1": [
+      0.09,
+      0.06
+    ],
+    "space": 0.6,
+    "tnum_maps": 0,
+    "tnumw": [
+      0.6,
+      0.6
+    ],
+    "x": 0.55
+  },
+  "JetBrains Mono 600": {
+    "asc": 1.02,
+    "cap": 0.73,
+    "defw": [
+      0.6,
+      0.6
+    ],
+    "desc": -0.3,
+    "feats": [
+      "calt",
+      "case",
+      "frac",
+      "ordn",
+      "subs",
+      "sups",
+      "zero"
+    ],
+    "fig0": [
+      -0.01,
+      0.74
+    ],
+    "fig1": 0.73,
+    "fig7": 0.73,
+    "gap": 0.0,
+    "lcavg": 0.6,
+    "period": 0.6,
+    "periodtn": 0.6,
+    "pnum": false,
+    "sb1": [
+      0.0847,
+      0.0511
+    ],
+    "space": 0.6,
+    "tnum_maps": 0,
+    "tnumw": [
+      0.6,
+      0.6
+    ],
+    "x": 0.55
+  },
+  "jetbrainsmono-JetBrainsMono-var.ttf": {
+    "version": "Version 2.211",
+    "wght": [
+      100.0,
+      400.0,
+      800.0
+    ]
+  },
+  "Literata 400 opsz12": {
+    "asc": 1.177,
+    "cap": 0.7,
+    "defw": [
+      0.407,
+      0.578
+    ],
+    "desc": -0.308,
+    "feats": [
+      "case",
+      "frac",
+      "lnum",
+      "numr",
+      "onum",
+      "ordn",
+      "pnum",
+      "ss01",
+      "ss02",
+      "subs",
+      "sups",
+      "tnum",
+      "zero"
+    ],
+    "fig0": [
+      -0.013,
+      0.714
+    ],
+    "fig1": 0.712,
+    "fig7": 0.7,
+    "gap": 0.0,
+    "lcavg": 0.5557,
+    "period": 0.333,
+    "periodtn": 0.333,
+    "pnum": true,
+    "sb1": [
+      0.127,
+      0.108
+    ],
+    "space": 0.2,
+    "tnum_maps": 10,
+    "tnumw": [
+      0.582,
+      0.582
+    ],
+    "x": 0.507
+  },
+  "Literata 400 opsz18": {
+    "asc": 1.177,
+    "cap": 0.7025,
+    "defw": [
+      0.407,
+      0.58
+    ],
+    "desc": -0.308,
+    "feats": [
+      "case",
+      "frac",
+      "lnum",
+      "numr",
+      "onum",
+      "ordn",
+      "pnum",
+      "ss01",
+      "ss02",
+      "subs",
+      "sups",
+      "tnum",
+      "zero"
+    ],
+    "fig0": [
+      -0.013,
+      0.7165
+    ],
+    "fig1": 0.7145,
+    "fig7": 0.7025,
+    "gap": 0.0,
+    "lcavg": 0.5544,
+    "period": 0.332,
+    "periodtn": 0.332,
+    "pnum": true,
+    "sb1": [
+      0.1268,
+      0.1082
+    ],
+    "space": 0.2,
+    "tnum_maps": 10,
+    "tnumw": [
+      0.582,
+      0.582
+    ],
+    "x": 0.5075
+  },
+  "Literata 400 opsz24": {
+    "asc": 1.177,
+    "cap": 0.705,
+    "defw": [
+      0.407,
+      0.582
+    ],
+    "desc": -0.308,
+    "feats": [
+      "case",
+      "frac",
+      "lnum",
+      "numr",
+      "onum",
+      "ordn",
+      "pnum",
+      "ss01",
+      "ss02",
+      "subs",
+      "sups",
+      "tnum",
+      "zero"
+    ],
+    "fig0": [
+      -0.013,
+      0.719
+    ],
+    "fig1": 0.717,
+    "fig7": 0.705,
+    "gap": 0.0,
+    "lcavg": 0.5528,
+    "period": 0.332,
+    "periodtn": 0.332,
+    "pnum": true,
+    "sb1": [
+      0.1267,
+      0.1083
+    ],
+    "space": 0.2,
+    "tnum_maps": 10,
+    "tnumw": [
+      0.582,
+      0.582
+    ],
+    "x": 0.508
+  },
+  "Literata 600 opsz18": {
+    "asc": 1.177,
+    "cap": 0.7025,
+    "defw": [
+      0.412,
+      0.602
+    ],
+    "desc": -0.308,
+    "feats": [
+      "case",
+      "frac",
+      "lnum",
+      "numr",
+      "onum",
+      "ordn",
+      "pnum",
+      "ss01",
+      "ss02",
+      "subs",
+      "sups",
+      "tnum",
+      "zero"
+    ],
+    "fig0": [
+      -0.0132,
+      0.7165
+    ],
+    "fig1": 0.7143,
+    "fig7": 0.7025,
+    "gap": 0.0,
+    "lcavg": 0.5786,
+    "period": 0.33,
+    "periodtn": 0.33,
+    "pnum": true,
+    "sb1": [
+      0.1136,
+      0.0968
+    ],
+    "space": 0.201,
+    "tnum_maps": 10,
+    "tnumw": [
+      0.582,
+      0.582
+    ],
+    "x": 0.5105
+  },
+  "literata-Literata-var.ttf": {
+    "opsz": [
+      7.0,
+      12.0,
+      72.0
+    ],
+    "version": "Version 3.103;gftools[0.9.29]",
+    "wght": [
+      200.0,
+      400.0,
+      900.0
+    ]
+  }
+}

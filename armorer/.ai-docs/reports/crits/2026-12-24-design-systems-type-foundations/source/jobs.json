@@ -1,0 +1,194 @@
+[
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "gen-1440-100",
+    "page": "out/gen.html",
+    "w": 1440,
+    "zoomtext": 100
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "gen-1440-200",
+    "page": "out/gen.html",
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "gen-1200-100",
+    "page": "out/gen.html",
+    "w": 1200,
+    "zoomtext": 100
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "gen-1199-100",
+    "page": "out/gen.html",
+    "w": 1199,
+    "zoomtext": 100
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "gen-1024-100",
+    "page": "out/gen.html",
+    "w": 1024,
+    "zoomtext": 100
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "gen-320-200",
+    "page": "out/gen.html",
+    "w": 320,
+    "zoomtext": 200
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "network-1440-100",
+    "page": "out/network.html",
+    "w": 1440,
+    "zoomtext": 100
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "network-1440-200",
+    "page": "out/network.html",
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "network-1200-100",
+    "page": "out/network.html",
+    "w": 1200,
+    "zoomtext": 100
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "network-1199-100",
+    "page": "out/network.html",
+    "w": 1199,
+    "zoomtext": 100
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "network-1024-100",
+    "page": "out/network.html",
+    "w": 1024,
+    "zoomtext": 100
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "network-320-200",
+    "page": "out/network.html",
+    "w": 320,
+    "zoomtext": 200
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "boot-1440-100",
+    "page": "out/boot.html",
+    "w": 1440,
+    "zoomtext": 100
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "boot-1440-200",
+    "page": "out/boot.html",
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "boot-1200-100",
+    "page": "out/boot.html",
+    "w": 1200,
+    "zoomtext": 100
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "boot-1199-100",
+    "page": "out/boot.html",
+    "w": 1199,
+    "zoomtext": 100
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "boot-1024-100",
+    "page": "out/boot.html",
+    "w": 1024,
+    "zoomtext": 100
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "boot-320-200",
+    "page": "out/boot.html",
+    "w": 320,
+    "zoomtext": 200
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "gen-320-100-spacing",
+    "page": "out/gen.html",
+    "spacing": true,
+    "w": 320,
+    "zoomtext": 100
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "network-320-100-spacing",
+    "page": "out/network.html",
+    "spacing": true,
+    "w": 320,
+    "zoomtext": 100
+  },
+  {
+    "eval": "src/audit.js",
+    "full": 1600,
+    "h": 900,
+    "name": "boot-320-100-spacing",
+    "page": "out/boot.html",
+    "spacing": true,
+    "w": 320,
+    "zoomtext": 100
+  }
+]

@@ -42,8 +42,8 @@ constant, and not verified on a source. Every other fact names its source.
   report keeps its renders in a folder beside it, by "Reports" of `.ai-docs/README.md`.
 - Compare side by side, on the same content and at the same size: a choice is made
   looking at the comparison, never at one image remembered against another.
-- Render the worst case too: the longest text, the longest language, the most data, the
-  smallest window, the largest text, each theme and density.
+- Render the worst case too: the longest text and the shortest, the longest language, the
+  most data, the smallest window, the largest text, each theme and density.
 
 ## Colour
 

@@ -1,0 +1,178 @@
+[
+  {
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "network-1440",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 844,
+    "name": "network-390",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 640,
+    "name": "network-320",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "contributing-1440",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 844,
+    "name": "contributing-390",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 640,
+    "name": "contributing-320",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "boot-1440",
+    "page": "out/boot.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 844,
+    "name": "boot-390",
+    "page": "out/boot.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 640,
+    "name": "boot-320",
+    "page": "out/boot.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "product-1440",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 844,
+    "name": "product-390",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 640,
+    "name": "product-320",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "brand-1440",
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 844,
+    "name": "brand-390",
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 640,
+    "name": "brand-320",
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 1123,
+    "name": "cv",
+    "page": "out/cv.html",
+    "shot": false,
+    "w": 794
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 1080,
+    "name": "slide",
+    "page": "out/slide.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 630,
+    "name": "cover",
+    "page": "out/cover.html",
+    "shot": false,
+    "w": 1200
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 630,
+    "name": "cover-claim",
+    "page": "out/cover-claim.html",
+    "shot": false,
+    "w": 1200
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 1080,
+    "name": "slide-network",
+    "page": "out/slide-network.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 1080,
+    "name": "slide-limits",
+    "page": "out/slide-limits.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 1080,
+    "name": "slide-open",
+    "page": "out/slide-open.html",
+    "shot": false,
+    "w": 1920
+  }
+]

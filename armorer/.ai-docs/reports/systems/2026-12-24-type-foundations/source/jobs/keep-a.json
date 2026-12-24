@@ -1,0 +1,154 @@
+[
+  {
+    "eval": "trials/surfaces.js",
+    "full": true,
+    "h": 900,
+    "name": "network-light",
+    "page": "out/network.html",
+    "w": 1440
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1500,
+    "name": "network-dark",
+    "page": "out/network.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "full": 4200,
+    "h": 900,
+    "name": "contributing",
+    "page": "out/contributing.html",
+    "w": 1440
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "full": true,
+    "h": 900,
+    "name": "boot",
+    "page": "out/boot.html",
+    "w": 1440
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1123,
+    "name": "cv",
+    "page": "out/cv.html",
+    "w": 794
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1080,
+    "name": "k-slide",
+    "page": "out/slide.html",
+    "w": 1920
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1080,
+    "name": "k-slide-network",
+    "page": "out/slide-network.html",
+    "w": 1920
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1080,
+    "name": "k-slide-limits",
+    "page": "out/slide-limits.html",
+    "w": 1920
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1080,
+    "name": "k-slide-open",
+    "page": "out/slide-open.html",
+    "w": 1920
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 630,
+    "name": "k-cover",
+    "page": "out/cover.html",
+    "w": 1200
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 630,
+    "name": "k-cover-quiet",
+    "page": "out/cover-quiet.html",
+    "w": 1200
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "full": true,
+    "h": 900,
+    "name": "sp-window",
+    "page": "out/specimen-window.html",
+    "w": 1440
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "full": true,
+    "h": 900,
+    "name": "sp-narrow",
+    "page": "out/specimen-narrow.html",
+    "w": 390
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "full": true,
+    "h": 900,
+    "name": "sp-sheet",
+    "page": "out/specimen-sheet.html",
+    "w": 794
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "full": true,
+    "h": 900,
+    "name": "sp-slide",
+    "page": "out/specimen-slide.html",
+    "w": 1920
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "full": true,
+    "h": 900,
+    "name": "sp-cover",
+    "page": "out/specimen-cover.html",
+    "w": 1200
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "full": true,
+    "h": 900,
+    "name": "product-light",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "full": true,
+    "h": 900,
+    "name": "product-dark",
+    "page": "out/product.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1100,
+    "name": "brand",
+    "page": "out/brand.html",
+    "w": 1440
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1400,
+    "name": "ph-net",
+    "page": "out/network.html",
+    "w": 390
+  }
+]

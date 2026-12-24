@@ -1,0 +1,155 @@
+[
+  {
+    "css": ".text p{font-size:17px}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-size",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text p{line-height:24px}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-line",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text p{font-weight:500}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-weight",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text p{letter-spacing:-.02em}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-tracking",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text p{font-family:Barlow}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-face",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".title{color:var(--color-text-primary)}",
+    "eval": "src/audit.js",
+    "h": 1080,
+    "name": "seed-ink",
+    "page": "out/slide.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "css": "p{--role:initial}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-no-role",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".claim-4{font-size:170px!important}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-claim",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".proof{max-width:none}",
+    "eval": "src/audit.js",
+    "h": 768,
+    "name": "seed-claim-narrow",
+    "page": "out/short.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "css": ".proof{white-space:nowrap}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-one-line",
+    "page": "out/short.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".claim{white-space:normal;width:3em}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-rows",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".unit:last-child .claim{font-size:98px}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-pair",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".page{--gap:1.75rem}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-node",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".figures{width:1500px}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-overflow",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text{max-width:60rem;width:60rem}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-long",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".figures td{font-variant-numeric:proportional-nums}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-digits",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".job{margin-top:26pt}",
+    "eval": "src/audit.js",
+    "h": 1123,
+    "name": "seed-sheet",
+    "page": "out/cv.html",
+    "shot": false,
+    "w": 794
+  }
+]

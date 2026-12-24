@@ -55,8 +55,8 @@ studio will answer for years. Hold yourself to this:
   level reference is the work of others: the owner's own work is the matter, never the
   level.
 - One contract: the idea, each principle and each success criterion are checked against
-  the accessibility target and the mandatories before the critic; a form the target
-  forbids is not asked.
+  each other, the decisions in force, the answers of the user, the accessibility target
+  and the mandatories before the critic; a form the target forbids is not asked.
 - Criteria tried: before the critic, run each success criterion that can already run, with
   the tool it names, on a case that should pass and on one that should fail; the brief
   names both cases.
@@ -67,6 +67,8 @@ studio will answer for years. Hold yourself to this:
   already signed before the critic, and the brief says what fails there.
 - The answer whole: each answer of the user keeps its conditions in every part that uses
   it, and no principle or criterion narrows what it left free.
+- Tried on its material: each success criterion is read against the real text, page or
+  product it names before the critic, so that none asks what that material cannot give.
 - Define every term of the craft the first time you use it.
 
 ## Precedence
