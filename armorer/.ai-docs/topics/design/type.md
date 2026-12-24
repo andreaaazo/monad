@@ -117,8 +117,9 @@ Signed, in `source/tokens/` of `.ai-docs/reports/systems/2026-12-24-type-foundat
 - Names: `type.<role>`, and `type.claim.2`, `.3`, `.4` (the user decided, ADR 0097). Families
   and weights are primitives; no primitive holds a size, or it would be used with no role.
 - The modifier `medium`, after `context`: `wide`, the default, from 75 rem, `narrow`, `sheet`,
-  `slide` and `cover`. The colours bring it first, with `wide` and `sheet` (ADR 0053), and
-  each medium is one file (ADR 0078): the names, the order and the paths are the same here.
+  `slide` and `cover`. All but `narrow` are built (ADR 0053), and each medium is one file
+  (ADR 0078): the names, the order and the paths are the same here, and these tokens go into the
+  files that exist, beside the measures of a canvas.
 - What the format lacks (ink, figures, trim, ligatures, balance) stands in `$extensions`, under
   `io.github.andreaaazo.armorer`. The last token replaces the whole one before, so each value
   for a medium holds the whole token.
@@ -154,7 +155,8 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   - a proof keeps its lines whole: it loses its `trim` (ADR 0090);
   - the space between the words of a claim is its natural width: `wordSpacing` goes from −0.1
     em to none (the user decided on 2026-12-24);
-  - a cover has one role more, `type.claim.unclear` (ADR 0076);
+  - a cover has one role more, `type.claim.unclear` (ADR 0076), in `medium/cover.tokens.json`. Its
+    signed file names no `$schema`, which a test asks of each file;
   - on A4 a heading stands on the line of 25 px, not 24, as the space asks.
 - The insight of the brief of the language is assumed: no hiring manager or technical lead was
   asked how they read. Its task test waits for the user, as every study with people.

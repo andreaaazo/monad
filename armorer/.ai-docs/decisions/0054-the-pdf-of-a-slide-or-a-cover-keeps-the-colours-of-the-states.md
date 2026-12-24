@@ -34,7 +34,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Chosen (the user decided): in the PDF of a slide or a cover the four states keep the colours of the screen. A web page that is printed, and a sheet, keep one ink.
 - Why it wins: on driver 1. A slide is seen on a screen, in its PDF too. It loses drivers 2 and 3, accepted.
-- Details: `.ai-docs/topics/icons.md`, "The place of an icon".
+- Details: `.ai-docs/topics/icons.md`, "The place of an icon"; what the generator does with a slide today, `.ai-docs/code/cmd.md`.
 
 ## Rejected
 

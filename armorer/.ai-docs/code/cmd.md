@@ -21,9 +21,18 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
 - It never opens the file it makes, so a broken or missing one is made again, and its output
   is never its own input. The test gives it a file that names one more step: the output stays
   the same.
-- **The style sheet takes every token but the primitives,** which no product reads. A new
-  group leaves by itself, and is seen; a list of the groups that leave would drop it in
-  silence. A token that is no colour stops it: `internal/css` refuses it by name.
+- **What the style sheet leaves out is named here,** and the rest goes to `internal/css`, which
+  refuses by name what has no form: a new medium, and what is no colour in a window or on a sheet.
+  A new group of colours is written, and is seen; a group that only a slide or a cover has is
+  dropped unseen, and `TestEachFileHoldsItsOwnKind` of `tokens/` refuses it. Each later work
+  crosses its own word out. Left out are:
+  - the primitives, which no product reads;
+  - the views of a slide and of a cover, since the sheet does not draw them yet. A colour that only
+    they change would go unseen, so a test of `tokens/` refuses it;
+  - on paper the measures, `layout.*` and `mark.*`: they are of a page composed whole, and every
+    web page that prints would get them. On paper alone: the data will give `mark.node` a value in
+    a window (ADR 0078), and that day it must stop the generator, not vanish.
+- Dropping all that is no colour was shorter, and refused: a new kind of token would vanish.
 - It reads the default context and the default medium, the screen, from the document, never
   from a copy here: evidence and product have the same colours today, so a wrong copy would give
   the same file.

@@ -33,7 +33,7 @@ nothing is published.
 
 | Part | What it is | Its doc |
 | --- | --- | --- |
-| `tokens/` | the decisions, as data, with their tests: the colour tokens, the neutral rule, the files generated from them, the pairs with the contrast each must have, the gaps the roles keep between them, and the official schemas that hold the tokens | `.ai-docs/code/tokens.md` |
+| `tokens/` | the decisions, as data, with their tests: the colour tokens, the measures of a canvas, the neutral rule, the files generated from them, the pairs with the contrast each must have, the gaps the roles keep between them, and the official schemas that hold the tokens | `.ai-docs/code/tokens.md` |
 | `cmd/generate/` | prints one generated file: the neutral tokens, or the style sheet | `.ai-docs/code/cmd.md` |
 | `fonts/` | the files of the four open families, with their origins and SHA-256; a test refuses any other font in the whole repository | `.ai-docs/code/fonts.md` |
 | `internal/dtcg/` | reads the tokens, resolves them for one theme, context and medium, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |

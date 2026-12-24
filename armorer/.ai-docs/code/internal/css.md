@@ -45,7 +45,8 @@ on paper, and gives one CSS file (ADR 0038).
     inside one.
   - It is not `!important`: a state colour of a product prints as it set it.
   - The rule reaches every PDF that a browser makes, since it makes each by printing. The PDF of
-    a slide keeps its colours (ADR 0054): the increment that brings `slide` changes this rule.
+    a slide keeps its colours (ADR 0054). `slide` and `cover` are choices of the tokens, and
+    `cmd/generate` leaves them out; the increment that gives them a style sheet changes this rule.
     Until then `README.md` tells a product how to keep them. That increment takes the advice
     away, and tells the products in the changelog to drop their copy, which would win over it. It
     also meets the theme: a slide in a chosen dark prints on a light ground, not as its screen.

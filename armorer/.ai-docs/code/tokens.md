@@ -8,9 +8,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 The decisions of the system, as data, with the tests that hold them: the colours in DTCG
 2025.10 (ADR 0023), the rule that derives the neutrals (ADR 0024), the pairs of colours with
-the contrast each must have (ADRs 0024 and 0034), and the gaps the roles keep between them
-(ADR 0024). Its part, `.ai-docs/code/tokens/tests.md`, says how the tests hold them; those of
-the changelog are here, in "The changelog".
+the contrast each must have (ADRs 0024 and 0034), the gaps the roles keep between them
+(ADR 0024), and the measures of a canvas (ADR 0065). Its part, `.ai-docs/code/tokens/tests.md`,
+says how the tests hold them; those of the changelog are here, in "The changelog".
 
 ## The files
 
@@ -20,7 +20,8 @@ the changelog are here, in "The changelog".
 | `primitive.tokens.json` | the brand colours and the chromatic steps | by hand |
 | `theme/light.tokens.json`, `theme/dark.tokens.json` | the roles, each an alias of a primitive | by hand |
 | `context/brand.tokens.json` | the two roles that Brand changes, over dark | by hand |
-| `medium/sheet.tokens.json` | the four states on a sheet, each an alias of the ink of the text | by hand |
+| `medium/slide.tokens.json`, `medium/cover.tokens.json` | the seven measures of that canvas | by hand |
+| `medium/sheet.tokens.json` | the seven measures of a page of A4, and the four states on a sheet, each an alias of the ink of the text | by hand |
 | `rules/neutral.json`, `rules/neutral.schema.json` | the rule of the neutrals, and its schema | by hand |
 | `contrast.json`, `contrast.schema.json` | which role sits on which ground, for which use, and its schema | by hand |
 | `constraints.json`, `constraints.schema.json` | which roles grow fainter in order, which stay apart, and by how much, and its schema | by hand |
@@ -33,11 +34,17 @@ the changelog are here, in "The changelog".
   `/sistema-progetta`.
 - Evidence and Product name no file: they take the theme as it is. So their list is empty in
   the document, and Brand brings the dark file itself, whatever the theme.
-- **`medium` is what the view is read on** (ADR 0053): `wide`, a window, which names no file, or
-  `sheet`, a page of A4 or a web page that is printed. It comes last in the order: before `context`,
-  Brand would bring its own states back over it, and the generator refuses that. `narrow`, `slide`
-  and `cover` come with the foundations of the type; the generator refuses each until then.
-- Two of the twelve views, a dark sheet in Evidence and in Product, are never printed by a page: on
+- **`medium` is what the view is read on** (ADR 0053): `wide`, a window, which names no file;
+  `sheet`, a page of A4 or a web page that is printed; `slide` and `cover`, a canvas each, in the
+  colours of a window. It comes last in the order: before `context`, Brand would bring its own
+  states back over it, and the generator refuses that. `narrow` comes with the foundations of the
+  type; the generator refuses it until then.
+- **A medium is one file at most, `medium/<medium>.tokens.json`** (ADR 0078), with the groups of
+  every work in it. A name written twice in one file is refused; of two files of one medium the
+  format takes the last, and says nothing. From 1.0.0 a renamed medium is the exception: for one
+  major version its two names read the file of the new one, and `TestEachMediumIsOneFile`, which
+  refuses that today, learns the pair with the rename.
+- Two of the views, a dark sheet in Evidence and in Product, are never printed by a page: on
   paper a chosen dark takes the light scheme (ADR 0040). They are signed and measured as the rest,
   for whoever reads the tokens without the style sheet.
 - **The generated neutrals are the second source of the set `primitive`,** not a set of its own: a
@@ -74,7 +81,7 @@ the changelog are here, in "The changelog".
   its row of the table and its test. The sizes of ADR 0031 come with the foundations of the type.
 - `when` names the inputs a rule is for, by the names of the resolver document. Two rules have it:
   in light the ink ring is the edge of the node, in dark and in Brand the ring is the ground and the
-  core is what shows (the user decided). Any other pair holds in all twelve views.
+  core is what shows (the user decided). Any other pair holds in every view.
 - A path is the one the reader gives, `.$root` included, so a renamed role is refused by name.
 - `why` says what the pair protects. No test reads its words.
 
@@ -91,6 +98,41 @@ the changelog are here, in "The changelog".
   wants smaller changes in the file, with its `why`.
 - `why` says what the gap protects, in one sentence. No test reads its words.
 
+## The measures
+
+- A *canvas* is a slide, a cover or a composed page of A4. Each has seven signed lengths in px
+  (ADR 0065): `.ai-docs/topics/design/composition.md`, "Canvases", says what they are for.
+- **They exist on the three canvases alone,** and nothing says so but the files that hold them: a
+  window has none. A list of media beside each token, as the space has, is for a value that some
+  media must not take; here there is no value to hide.
+- A token that points to one its view lacks is refused, with its name and the view
+  (`.ai-docs/code/internal/dtcg.md`). Whoever looks for a path in a view that lacks it finds
+  nothing, with no error: no code does yet, and the first that does brings the refusal, the
+  increment that draws the pieces (the user decided, ADR 0076).
+- **What follows from them has no token,** since a value that follows from another cannot disagree
+  with it: the gutter, the axis, the label, the thick part of the line. A test holds the sums as
+  literals; when code computes them, that test reads the code.
+- No product reads them today: the style sheet leaves them out (`.ai-docs/code/cmd.md`).
+
+## A group or a medium more
+
+What asks for each step is a test, or the generator. Tried with the signed tokens of the type, of
+the space and of the data, each laid over this folder.
+
+- **A group:** its rows in the signed table; its names in the grammar and in the names that the
+  tests read in the changelog; the files that may hold it, and its type; a line in the changelog;
+  in `cmd/generate`, its form or its name among what the style sheet leaves out. A group that only
+  a slide or a cover has is left out with its view, and nothing asks for that last step.
+- **A value that a medium changes** is a whole token there: the description of the other file does
+  not come along, and a test asks for one.
+- **A group of two types,** as the edges of the space, lengths and a line:
+  `TestEachFileTypesItsGroups` wants one type on the group, so it learns to read those on its
+  tokens.
+- **`$extensions`:** `schemas_test.go` puts an unknown flag in every object and wants it refused.
+  The format leaves that map open, so the first work that has one teaches the test to skip it.
+- **A medium,** or another choice: the literal of the choices, the list of the views, `when` in
+  `contrast.schema.json`, its name in the changelog, and its place in `cmd/generate`.
+
 ## The descriptions
 
 - A primitive says its intent, never a measure nor its origin: both go to the generated provenance,
@@ -106,10 +148,16 @@ the changelog are here, in "The changelog".
 - **Only "Added" and "Removed" say whether a name stands.** So a role taken out of "Added" is found
   even when another heading names it. Anywhere else a name must stand: its release adds it, or it
   already stood.
-- The tests read each name in backticks that starts with `color.`, in the words of a line too. These
-  pass, and stay for the review: a name removed and changed in one release, one removed that no
-  release added, and a role that is only in the words of another line of "Added", or in the list of
-  another category.
+- The tests read each name in backticks that starts with `color.`, `layout.` or `mark.`, in the
+  words of a line too. These pass, and stay for the review: a name removed and changed in one
+  release, one removed that no release added, and a role that is only in the words of another line
+  of "Added", or in the list of another category.
+- **Each choice has an entry of its own,** which starts with "The choice" and its name, and holds
+  each of its values in backticks. The tests read them as they read the names, both ways and by
+  release: a value under the wrong choice selects nothing. The entry goes on to the next item or
+  heading, and there all that is in backticks with no dot is a value. A review holds the rest: an
+  entry that starts with other words, as "The new choice", and one with no value, as a whole choice
+  under "Removed". When a choice does go, a test asks for each of its values there.
 - **A rename is written as a removal and an addition:** the old name under "Removed", the new one
   under "Added". A name replaced in place in an old line passes the test, and stays for the review;
   so does a changed value or meaning with no line.
@@ -124,3 +172,6 @@ the changelog are here, in "The changelog".
   is Lc 85.4 on the page in light, and 91.4 on the raised surface, past its Lc 90, so its
   words say "on the page" (the user decided on 2026-12-23). A figure that needs it goes to
   `/sistema-progetta`.
+- Two edits of the files pass every test (tried on 2026-12-24). A theme that names the file of
+  another before its own: a role missing from its own takes the value of the other. And a role of
+  colour written again in a slide or a cover, with the same colour and other words.

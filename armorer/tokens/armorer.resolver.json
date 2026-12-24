@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
-  "description": "The colour tokens of Armorer: the primitives, then the appearance, then the context of the view, then the medium.",
+  "description": "The tokens of Armorer: the primitives, then the appearance, then the context of the view, then the medium.",
   "modifiers": {
     "context": {
       "contexts": {
@@ -20,15 +20,25 @@
     },
     "medium": {
       "contexts": {
+        "cover": [
+          {
+            "$ref": "medium/cover.tokens.json"
+          }
+        ],
         "sheet": [
           {
             "$ref": "medium/sheet.tokens.json"
           }
         ],
+        "slide": [
+          {
+            "$ref": "medium/slide.tokens.json"
+          }
+        ],
         "wide": []
       },
       "default": "wide",
-      "description": "What the view is read on: wide, a window; or sheet, a page of A4 or a web page that is printed, where every state takes the ink of the text. Outside Brand, a sheet for paper takes the light theme."
+      "description": "What the view is read on: wide, a window; sheet, a page of A4 or a web page that is printed, where every state takes the ink of the text; slide or cover, a canvas of one size, in the colours of a window. Outside Brand, a sheet for paper takes the light theme."
     },
     "theme": {
       "contexts": {
@@ -47,7 +57,7 @@
       "description": "The appearance: the choice of the reader, then the preference of the system, then light, a technical fallback only."
     }
   },
-  "name": "Armorer colour",
+  "name": "Armorer",
   "resolutionOrder": [
     {
       "$ref": "#/sets/primitive"

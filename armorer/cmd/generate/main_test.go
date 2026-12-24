@@ -140,6 +140,40 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 				"primitive"`),
 		},
 		{
+			name: "a size on paper alone", file: sheetFile, want: css.ErrColor,
+			step:   "write the style sheet: size.base holds ",
+			change: sized("sheet.json", "size", "base"),
+		},
+		{
+			name: "a group with almost the name of layout", file: sheetFile, want: css.ErrColor,
+			step:   "write the style sheet: layouts.margin holds ",
+			change: sized("sheet.json", "layouts", "margin"),
+		},
+		{
+			name: "a group with almost the name of mark", file: sheetFile, want: css.ErrColor,
+			step:   "write the style sheet: marks.node holds ",
+			change: sized("sheet.json", "marks", "node"),
+		},
+		{
+			name: "a layout in a window", file: sheetFile, want: css.ErrColor,
+			step:   "write the style sheet: layout.margin holds ",
+			change: sized("colors.json", "layout", "margin"),
+		},
+		{
+			name: "a mark in a window of another name", file: sheetFile, want: css.ErrColor,
+			step: "write the style sheet: mark.node holds ",
+			change: func(files folder) {
+				replace("armorer.resolver.json", `"default": "wide",`, `"default": "tall",`)(files)
+				replace("armorer.resolver.json", `"wide": [],`, `"tall": [],`)(files)
+				sized("colors.json", "mark", "node")(files)
+			},
+		},
+		{
+			name: "a medium with no form", file: sheetFile, want: css.ErrViews,
+			step:   "write the style sheet: medium narrow: neither wide nor sheet: ",
+			change: replace("armorer.resolver.json", `"wide": [],`, `"wide": [], "narrow": [],`),
+		},
+		{
 			name: "no default context", file: sheetFile, want: css.ErrViews,
 			step:   `write the style sheet: on wide: no context "": `,
 			change: replace("armorer.resolver.json", `"default": "calm",`, ""),
@@ -209,7 +243,8 @@ func TestRunNamesTheFaultOfToken(t *testing.T) {
 			},
 		},
 		{
-			file: sheetFile, want: dtcg.MissingTarget, step: "resolve the tokens: ",
+			file: sheetFile, want: dtcg.MissingTarget,
+			step:   "resolve the tokens: map[context:calm medium:sheet theme:dark]: ",
 			change: replace("dark.json", "{primitive.steps.50}", "{primitive.steps.70}"),
 		},
 	} {
@@ -390,6 +425,11 @@ func colors() folder {
 
 func replace(name, old, with string) edit {
 	return func(files folder) { files[name] = strings.Replace(files[name], old, with, 1) }
+}
+
+func sized(file, group, name string) edit {
+	return replace(file, "{", `{"`+group+`": {"`+name+
+		`": {"$type": "dimension", "$value": {"value": 1, "unit": "px"}}}, `)
 }
 
 func without(name string) edit {

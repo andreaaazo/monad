@@ -140,8 +140,8 @@ On a sheet of A4, printed or as a PDF, and on a web page that is printed, every 
 the primary ink (the user decided, ADRs 0048 and 0050): in grey a coloured error is not
 lost, but it is lighter than the text around it. The PDF of a slide or a cover keeps the
 colours of its screen (the user decided, ADR 0054). The browser test and the table of the
-signed values hold the first two (`.ai-docs/code/tokens/tests.md`); no code draws a
-slide yet.
+signed values hold the first two (`.ai-docs/code/tokens/tests.md`). The tokens of a slide and of
+a cover have the colours of a window; no code draws either yet.
 
 ## Accessibility
 
@@ -176,9 +176,10 @@ In `~/.local/share/armorer/references/`, seen on 2026-12-23; the jumps are in th
 - No page was printed on paper: the renders are PDFs, of Chromium 159 and Firefox 158.
 - One ink in print and on a sheet is built: the choice `medium` (ADR 0053), and the rule of
   print of the style sheet (`.ai-docs/code/internal/css.md`). That rule reaches every PDF of the
-  browser, so the increment that brings `slide` and `cover` gives them their colours back there
-  (ADR 0054). The other increments of the foundations wait: the first sign, which needs Inter
-  and a page with a state, then the first icon of the set, for a page that needs it.
+  browser, so the increment that gives a slide and a cover their style sheet gives them their
+  colours back there (ADR 0054). The other increments of the foundations wait: the first sign,
+  which needs Inter and a page with a state, then the first icon of the set, for a page that needs
+  it.
 - Safari was not tried, nor forced colours on Windows.
 - `LICENSES/` holds no text of Apache-2.0: it enters with the first icon. Until then a render that
   draws an icon of the set stays outside the repository: `product.png` and `product-grey.png`,

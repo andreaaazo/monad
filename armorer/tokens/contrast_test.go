@@ -75,9 +75,12 @@ func TestEveryRoleHasPair(t *testing.T) {
 		}
 	}
 
-	for _, token := range resolve(t, nil) {
-		if isRole(token.Path) && !paired[token.Path] {
-			t.Errorf("%s has no pair", token.Path)
+	for _, shown := range views() {
+		for _, token := range resolve(t, shown.input()) {
+			_, isColor := token.Value.(dtcg.Color)
+			if isColor && isRole(token.Path) && !paired[token.Path] {
+				t.Errorf("%s in %+v has no pair", token.Path, shown)
+			}
 		}
 	}
 }
@@ -284,7 +287,7 @@ func TestContrastSchemaRefusesEachFault(t *testing.T) {
 		{name: "unknown modifier", edit: setShape("when", []any{members{"density": "high"}})},
 		{name: "unknown theme", edit: setShape("when", []any{members{"theme": "brand"}})},
 		{name: "unknown context", edit: setShape("when", []any{members{"context": "dark"}})},
-		{name: "unknown medium", edit: setShape("when", []any{members{"medium": "slide"}})},
+		{name: "unknown medium", edit: setShape("when", []any{members{"medium": "print"}})},
 		{name: "no schema", edit: func(file, _, _ members) { delete(file, "$schema") }},
 		{name: "no nontext", edit: func(file, _, _ members) { delete(file, "nontext") }},
 		{name: "no rules", edit: func(file, _, _ members) { delete(file, "rules") }},

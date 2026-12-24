@@ -16,8 +16,8 @@ composed, by the signed brief, `.ai-docs/reports/briefs/2026-12-23-composition-o
   three things more (ADRs 0073 to 0075).
 - The third round makes those fixes (ADRs 0076 and 0077):
   `.ai-docs/reports/systems/2026-12-24-composition-of-media-3.md`.
-- No piece is built. The first increment is the seven measures of a canvas, designed in
-  `.ai-docs/reports/designs/2026-12-24-canvas-tokens.md`; its review says "ready with fixes".
+- No piece is built. The seven measures of a canvas are, as tokens: `.ai-docs/code/tokens.md`,
+  "The measures".
 
 A *piece* is one cover, slide, A4 page or brand work. A *brand work* is artwork with no result to
 prove, such as a wallpaper or a cover without a result. A *canvas* is a cover, a slide or an A4
@@ -83,7 +83,8 @@ are in the report's `source/B/`; its foundations correct them:
 - A result in pairs is one line for each difference, over a zero that means "no
   difference", and the thick part starts at that zero (the user decided, ADR 0074).
 - A piece says the condition its result holds under, on a cover before the statistic (the
-  user decided, ADR 0075).
+  user decided, ADR 0075). A cover with measures of the disks says "VM" (decided on 2026-12-24
+  by the session the user delegated).
 - A trend joins the median of its first days and that of its last, by the data language.
 - The words of a real result are written from its data and one phrase for each measure.
   Each sentence is read by a person once, and a changed word is refused until it is read
@@ -120,9 +121,11 @@ are in the report's `source/B/`; its foundations correct them:
   user decided, ADR 0076).
 - The title of an A4 page and its findings stand four lines apart.
 - The runs are the tokens of the data (ADR 0072).
-- The seven measures ship first and alone, after the reader of the type;
-  `type.claim.unclear` enters with the tokens of the type, and the rest waits for those of
-  the type, the space and the data (the user decided).
+- The seven measures shipped first and alone (the user decided). `type.claim.unclear` enters
+  with the tokens of the type, and the rest waits for those of the type, the space and the
+  data.
+- The style sheet leaves out a slide, a cover and the measures of a sheet, by name
+  (`.ai-docs/code/cmd.md`): the increment that draws the pieces gives them their form.
 - Code that asks a view for a token it lacks is refused by name from the increment that
   draws the pieces, the first that asks (the user decided).
 
@@ -138,6 +141,8 @@ compared" (the user decided on 2026-12-23).
 
 ## Open points
 
+- "86,776", a real claim of the disks, does not fit on a cover: it is 442 px wide, and the column
+  of the claim 366. Its four covers are refused; the result has its slide.
 - The insight of the composition brief is assumed: that people decide on the piece in
   front of them, and do not go back for the proof. Its test, five seconds with one piece,
   waits for the user.

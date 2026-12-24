@@ -74,3 +74,60 @@ func TestPermutationsRefuseChoiceThatDoesNotResolve(t *testing.T) {
 		t.Errorf("got %+v beside the refusal", got)
 	}
 }
+
+func TestPermutationsNameTheChoiceThatLacksToken(t *testing.T) {
+	t.Parallel()
+
+	files := themed(`{"role":`+alias("only")+`}`, `{"only":`+gray("0.8")+`}`)
+
+	document, err := loadFrom(files.open(), documentName)
+	if err != nil {
+		t.Fatalf("load the document: %v", err)
+	}
+
+	checkTokens(t, files, Input{"theme": "dark"}, []Token{
+		grayToken("only", 0.8),
+		{Path: "role", Alias: "only", Value: Color{Lightness: 0.8}},
+	})
+
+	_, err = document.Permutations()
+
+	want := "map[theme:light]: dtcg: MissingTarget in base.json at role: only"
+	if err == nil || err.Error() != want {
+		t.Errorf("got %v, want %s", err, want)
+	}
+}
+
+func TestPermutationsNameEveryChoiceOfTheRefusal(t *testing.T) {
+	t.Parallel()
+
+	files := folder{
+		documentName: `{
+			"version": "2025.10",
+			"sets": {"base": {"sources": [{"$ref": "base.json"}]}},
+			"modifiers": {
+				"medium": {"contexts": {"cover": [{"$ref": "cover.json"}], "slide": []}},
+				"theme": {"contexts": {"light": [], "night": []}}
+			},
+			"resolutionOrder": [
+				{"$ref": "#/sets/base"},
+				{"$ref": "#/modifiers/theme"},
+				{"$ref": "#/modifiers/medium"}
+			]
+		}`,
+		"base.json":  `{"role":` + alias("only") + `}`,
+		"cover.json": `{"only":` + gray("0.8") + `}`,
+	}
+
+	document, err := loadFrom(files.open(), documentName)
+	if err != nil {
+		t.Fatalf("load the document: %v", err)
+	}
+
+	_, err = document.Permutations()
+
+	want := "map[medium:slide theme:light]: dtcg: MissingTarget in base.json at role: only"
+	if err == nil || err.Error() != want {
+		t.Errorf("got %v, want %s", err, want)
+	}
+}

@@ -76,8 +76,10 @@ user decided on 2026-12-24, ADR 0104).
   `color.data.step`, `color.border.structure` and the node; on the page the step stays at
   least Lc 14 stronger than its runs. The colours are in `tokens/`. The files of the measures
   are in `source/src/tokens/` of the report, one for each medium (ADR 0078), until the style sheet
-  takes a token that is no colour, which it refuses today, and `medium` gets a narrow window,
-  a slide and a cover beside `wide` and `sheet` (ADR 0053).
+  takes a token that is no colour, which it refuses today, and `medium` gets a narrow window
+  (ADR 0053). Laid over the tokens as built, they agree: a sheet keeps one node, of 12 px, and
+  each canvas its own. A value that a medium changes needs its description there again: what else
+  they must bring is in `.ai-docs/code/tokens.md`, "A group or a medium more".
 - The words of `color.data.step` keep two marks to a web page: the short step, which a canvas
   does not draw (ADR 0106), and the line of a level, which a canvas draws in structure. Where
   ADR 0105 says less, the words of the token are the ones to follow.
@@ -197,7 +199,8 @@ it carries the citation in its foot; some trials of the reports do not.
 - On a slide 32 of 152 values, and on a sheet 88 of 304, stand beside the run they name and
   not over it, for want of room; on a cover none.
 - The composition of the canvases has no answer yet for a claim as wide as "86,776" on a
-  cover, and its own covers of the disks do not say "VM".
+  cover, and the signed drawings of its covers of the disks do not say "VM", as decided after
+  them (`.ai-docs/topics/design/composition.md`).
 - A condition nobody wrote, or one that is false, is seen by no check: a person reads the
   doc of the study.
 - A mark of 2 px has the target of any mark: the project has no rule by thickness.

@@ -44,6 +44,9 @@ and how a line is drawn.
   is the word of the DTCG Resolver. The first modifier changes slowest, and the contexts come
   sorted, so the order is that of the document, never of a map. It is the one list of the
   views: a new context reaches each output by itself.
+- **A refusal of `Permutations` names the view first,** `map[medium:slide theme:light]: dtcg: …`:
+  a token may be missing in one view alone, and be in the files of another. `Resolve` does not:
+  who calls it chose the view.
 - `Load` opens the folder with `os.Root`, so a link that leaves it is refused by the
   system, on a real folder in a test. `loadFrom` takes any `fs.FS`, for the fixtures in
   memory; it is not `load`, a name the lint refuses beside `Load`.
@@ -71,7 +74,8 @@ and how a line is drawn.
 - Each token file is valid alone: a type comes from a group of the same file, never of
   another. So a file can be read and checked by itself.
 - It names no token, role or theme of Armorer: it is mechanism only (principle 12).
-- Every refusal is an `*Error` with one `Kind`, the file, the place and the detail.
+- Every refusal is an `*Error` with one `Kind`, the file, the place and the detail; that of
+  `Permutations` holds it inside, for `errors.AsType`.
 
 ## The subset
 

@@ -29,6 +29,7 @@ const (
 
 type (
 	pins struct{ light, dark string }
+	sums struct{ axis, core, label, step float64 }
 	view struct{ theme, context, medium string }
 )
 
@@ -54,12 +55,33 @@ func TestTokensAreTheSignedOnes(t *testing.T) {
 	}
 }
 
+func TestEveryViewOfTheDocumentIsRead(t *testing.T) {
+	t.Parallel()
+
+	permutations, err := load(t).Permutations()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	read := make(map[string]bool)
+	for _, shown := range views() {
+		read[fmt.Sprint(shown.input())] = true
+	}
+
+	for _, permutation := range permutations {
+		if !read[fmt.Sprint(permutation.Input)] {
+			t.Errorf("%v is read by no test", permutation.Input)
+		}
+	}
+}
+
 func TestTokensAreDescribedAndInsideSRGB(t *testing.T) {
 	t.Parallel()
 
 	for _, shown := range views() {
 		for _, token := range resolve(t, shown.input()) {
-			if token.Description == "" || !oklch.InSRGB(colorOf(t, token.Value)) {
+			color, isColor := token.Value.(dtcg.Color)
+			if token.Description == "" || isColor && !oklch.InSRGB(color) {
 				t.Errorf("%+v in %+v has no description, or is outside sRGB", token, shown)
 			}
 		}
@@ -104,7 +126,7 @@ func TestModifiersAreTheSignedOnes(t *testing.T) {
 	want := []dtcg.Modifier{
 		{Name: "theme", Default: "light", Contexts: []string{"dark", "light"}},
 		{Name: "context", Default: "evidence", Contexts: []string{"brand", "evidence", "product"}},
-		{Name: "medium", Default: "wide", Contexts: []string{"sheet", "wide"}},
+		{Name: "medium", Default: "wide", Contexts: []string{"cover", "sheet", "slide", "wide"}},
 	}
 	if got := load(t).Modifiers(); !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
@@ -189,17 +211,102 @@ func TestChromaticNamesSayHueAndLightness(t *testing.T) {
 	}
 }
 
+func TestCanvasesKeepTheColorsOfTheScreen(t *testing.T) {
+	t.Parallel()
+
+	for _, shown := range views() {
+		if shown.medium != "cover" && shown.medium != "slide" {
+			continue
+		}
+
+		window := view{theme: shown.theme, context: shown.context, medium: "wide"}
+		screen := undescribed(resolve(t, window.input()))
+
+		for _, token := range resolve(t, shown.input()) {
+			if _, isColor := token.Value.(dtcg.Color); isColor &&
+				token.Value != screen[token.Path].Value {
+				t.Errorf("%s in %+v is not the color of the screen", token.Path, shown)
+			}
+		}
+	}
+}
+
+func TestMeasuresOfEachCanvasAddUp(t *testing.T) {
+	t.Parallel()
+
+	for medium, want := range map[string]sums{
+		"cover": {axis: 530, core: 28, label: 614, step: 12},
+		"sheet": {axis: 382, core: 8, label: 362, step: 4},
+		"slide": {axis: 1220, core: 18, label: 616, step: 8},
+	} {
+		measures := make(map[string]float64)
+
+		for _, token := range resolve(t, dtcg.Input{"medium": medium}) {
+			if measure, isMeasure := token.Value.(dtcg.Dimension); isMeasure {
+				measures[token.Path] = measure.Value
+			}
+		}
+
+		axis := measures["layout.margin"] + measures["layout.thing"] + 3*measures["mark.node"]
+		got := sums{
+			axis:  axis,
+			core:  measures["mark.node"] - 2*measures["mark.ring"],
+			label: measures["layout.canvas.width"] - axis - measures["layout.margin"],
+			step:  4 * measures["mark.tie"],
+		}
+
+		if got != want {
+			t.Errorf("a %s has %+v, want %+v", medium, got, want)
+		}
+	}
+}
+
+func TestMeasuresMeanTheSameOnEachCanvas(t *testing.T) {
+	t.Parallel()
+
+	sheet := make(map[string]string)
+	for _, token := range resolve(t, dtcg.Input{"medium": "sheet"}) {
+		sheet[token.Path] = token.Description
+	}
+
+	for _, medium := range []string{"cover", "slide"} {
+		for _, token := range resolve(t, dtcg.Input{"medium": medium}) {
+			if _, isMeasure := signedMeasures()[medium][token.Path]; isMeasure &&
+				token.Description != sheet[token.Path] {
+				t.Errorf("%s is %q on a %s, %q on a sheet",
+					token.Path, token.Description, medium, sheet[token.Path])
+			}
+		}
+	}
+}
+
+func TestCanvasesKeepTheirShape(t *testing.T) {
+	t.Parallel()
+
+	slide, sheet := signedMeasures()["slide"], signedMeasures()["sheet"]
+	if want := slide["layout.canvas.width"] * 9 / 16; slide["layout.canvas.height"] != want {
+		t.Errorf("a slide is %v high, want 16 by 9", slide["layout.canvas.height"])
+	}
+
+	for side, length := range map[string]float64{"width": 210, "height": 297} {
+		if want := math.Round(length * 96 / 25.4); sheet["layout.canvas."+side] != want {
+			t.Errorf("the %s of A4 is %v", side, sheet["layout.canvas."+side])
+		}
+	}
+}
+
 func TestRoleNamesFollowTheGrammar(t *testing.T) {
 	t.Parallel()
 
-	for _, token := range resolve(t, nil) {
-		if isRole(token.Path) && !isRoleName(roleName(token.Path)) {
-			t.Errorf("%s is outside the grammar", token.Path)
+	for _, name := range allRoleNames(t) {
+		if !isRoleName(name) {
+			t.Errorf("%s is outside the grammar", name)
 		}
 	}
 
 	for _, name := range []string{
 		"color.border.control", "color.border.control.hover", "color.data.series.4",
+		"layout.canvas.width", "layout.margin", "mark.node",
 	} {
 		if !isRoleName(name) {
 			t.Errorf("%s is refused", name)
@@ -211,6 +318,10 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 		"color.data.series.0", "color.data.series.10", "color.data.series.one",
 		"color.hue.control", "color.border", "color.text.violet", "color.border.control2",
 		"color.surface.raised.selected", "color.state.error.pressed.hover", "colors.border.control",
+		"layout", "layout.canvas.width.least", "layout.margin.84", "layout.slide", "mark.node2",
+		"layout.brand", "layout.canvas.depth", "layout.dark", "mark.node.width",
+		"color.surface.dark", "color.action.brand",
+		"mark.sheet", "mark.violet", "marks.node",
 	} {
 		if isRoleName(name) {
 			t.Errorf("%s is taken", name)
@@ -257,14 +368,7 @@ func TestPrimitivesWrittenByHandCarryNoMeasure(t *testing.T) {
 func TestChangelogNamesTheRoles(t *testing.T) {
 	t.Parallel()
 
-	roles := make([]string, 0)
-
-	for _, token := range resolve(t, nil) {
-		if isRole(token.Path) {
-			roles = append(roles, roleName(token.Path))
-		}
-	}
-
+	roles := allRoleNames(t)
 	stands := namesThatStand(changelog(t))
 
 	for _, role := range roles {
@@ -290,11 +394,45 @@ func TestChangelogSpeaksOfNamesThatStand(t *testing.T) {
 	got := namesThatDoNotStand("# Changelog\n\nIt names `color.g`.\n" +
 		"\n## [3]\n\n### Changed\n\n- `color.d`, `color.c`, `color.a`, `color.b`, `color.e`.\n" +
 		"\n### Added\n\n- `color.c`.\n\n### Removed\n\n- `color.e`.\n" +
-		"\n### Fixed\n\n- `color.f`.\n" +
+		"\n### Fixed\n\n- `color.f`.\n- The choice `h`: `i`, `j`.\n" +
 		"\n## [2]\n\n### Removed\n\n- `color.b`.\n" +
-		"\n## [1]\n\n### Added\n\n- `color.a`, `color.b`.\n")
-	if want := []string{"color.d", "color.b", "color.f", "color.g"}; !slices.Equal(got, want) {
+		"\n## [1]\n\n### Added\n\n- `color.a`, `color.b`.\n- The choice `h`: `j`.\n")
+	want := []string{"color.d", "color.b", "color.f", "choice.h.i", "color.g"}
+
+	if !slices.Equal(got, want) {
 		t.Errorf("names that do not stand: got %q, want %q", got, want)
+	}
+}
+
+func TestChangelogNamesTheChoices(t *testing.T) {
+	t.Parallel()
+
+	want := make([]string, 0)
+
+	for _, modifier := range load(t).Modifiers() {
+		for _, name := range modifier.Contexts {
+			want = append(want, "choice."+modifier.Name+"."+name)
+		}
+	}
+
+	slices.Sort(want)
+
+	if got := choicesThatStand(changelog(t)); !slices.Equal(got, want) {
+		t.Errorf("the changelog gives the choices %q, want %q", got, want)
+	}
+}
+
+func TestNewestReleaseSaysWhichChoicesStand(t *testing.T) {
+	t.Parallel()
+
+	got := choicesThatStand("# Changelog\n" +
+		"\n## [2]\n\n### Removed\n\n- The choice `a`: `b`.\n" +
+		"\n### Added\n\n- The choice `d-1`: `G`, as `color.e`,\n`f`;\n\n  or `h 2`.\n- Not `i`.\n" +
+		"\n## [1]\n\n### Added\n\n- The choice `a`: `b`, `c`.\n#### Not `j`\n")
+	want := []string{"choice.a.c", "choice.d-1.G", "choice.d-1.f", "choice.d-1.h 2"}
+
+	if !slices.Equal(got, want) {
+		t.Errorf("choices that stand: got %q, want %q", got, want)
 	}
 }
 
@@ -379,7 +517,7 @@ func TestChromaticStepsKeepToTheBrand(t *testing.T) {
 func TestDescriptionsNameRolesThatExist(t *testing.T) {
 	t.Parallel()
 
-	names := regexp.MustCompile(`color(\.[a-z0-9]+)+`)
+	names := regexp.MustCompile(`(color|layout|mark)(\.[a-z0-9]+)+`)
 
 	for _, shown := range views() {
 		tokens := resolve(t, shown.input())
@@ -400,27 +538,74 @@ func TestEachFileHoldsItsOwnKind(t *testing.T) {
 	t.Parallel()
 
 	for _, name := range namedFiles(t) {
-		want := "primitive"
-		if strings.HasPrefix(name, "theme/") || strings.HasPrefix(name, "context/") ||
-			strings.HasPrefix(name, "medium/") {
-			want = "color"
+		want := []string{"primitive"}
+
+		switch {
+		case strings.HasPrefix(name, "theme/"), strings.HasPrefix(name, "context/"):
+			want = []string{"color"}
+		case strings.HasPrefix(name, "medium/"):
+			want = []string{"color", "layout", "mark"}
+		default:
 		}
 
 		for member := range readFile(t, name) {
-			if !strings.HasPrefix(member, "$") && member != want {
-				t.Errorf("%s holds %s, not only %s", name, member, want)
+			if !strings.HasPrefix(member, "$") && !slices.Contains(want, member) {
+				t.Errorf("%s holds %s, not only %q", name, member, want)
 			}
 		}
 	}
 }
 
-func TestEachFileTypesItsColors(t *testing.T) {
+func TestEachFileTypesItsGroups(t *testing.T) {
 	t.Parallel()
+
+	types := map[string]string{
+		"color": "color", "layout": "dimension", "mark": "dimension", "primitive": "color",
+	}
 
 	for _, name := range namedFiles(t) {
 		for member, value := range readFile(t, name) {
-			if group, isGroup := value.(members); isGroup && group["$type"] != "color" {
-				t.Errorf("%s does not type %s as a color", name, member)
+			if group, isGroup := value.(members); isGroup && group["$type"] != types[member] {
+				t.Errorf("%s does not type %s as a %s", name, member, types[member])
+			}
+		}
+	}
+}
+
+func TestEachMediumIsOneFile(t *testing.T) {
+	t.Parallel()
+
+	document := new(struct {
+		Modifiers map[string]struct {
+			Contexts map[string][]struct {
+				Ref string `json:"$ref"`
+			} `json:"contexts"`
+		} `json:"modifiers"`
+	})
+	decodeFile(t, documentName, document)
+
+	for medium, files := range document.Modifiers["medium"].Contexts {
+		if len(files) > 1 {
+			t.Errorf("%s names %v: the last file would hide a token of the others", medium, files)
+		}
+
+		for _, file := range files {
+			if want := "medium/" + medium + ".tokens.json"; file.Ref != want {
+				t.Errorf("%s is in %s, want %s", medium, file.Ref, want)
+			}
+		}
+	}
+}
+
+func TestEachCanvasWritesItsOwnMeasures(t *testing.T) {
+	t.Parallel()
+
+	for medium, measures := range signedMeasures() {
+		written := readFile(t, "medium/"+medium+".tokens.json")
+
+		for path := range measures {
+			if !holds(written, strings.Split(path, ".")) {
+				t.Errorf("%s is not in the file of the %s", path, medium)
 			}
 		}
 	}
@@ -464,14 +649,37 @@ func (shown view) signed() map[string]dtcg.Token {
 		}
 	}
 
+	for path, pixels := range signedMeasures()[shown.medium] {
+		tokens[path] = dtcg.Token{Path: path, Value: dtcg.Dimension{Value: pixels, Unit: "px"}}
+	}
+
 	return tokens
+}
+
+func allRoleNames(t *testing.T) []string {
+	t.Helper()
+
+	names := make([]string, 0)
+
+	for _, shown := range views() {
+		for _, token := range resolve(t, shown.input()) {
+			if isRole(token.Path) {
+				names = append(names, roleName(token.Path))
+			}
+		}
+	}
+
+	slices.Sort(names)
+
+	return slices.Compact(names)
 }
 
 func namesThatDoNotStand(changelog string) []string {
 	lost := make([]string, 0)
 	older := make(map[string]bool)
 
-	for _, release := range slices.Backward(strings.Split(changelog, "\n## ")) {
+	releases := strings.Split(choicesByName(changelog), "\n## ")
+	for _, release := range slices.Backward(releases) {
 		here := namesInRelease(release)
 
 		for _, name := range changelogName().FindAllStringSubmatch(release, -1) {
@@ -498,7 +706,7 @@ func changelog(t *testing.T) string {
 }
 
 func changelogName() *regexp.Regexp {
-	return regexp.MustCompile("`(color\\.[^`]+)`")
+	return regexp.MustCompile("`((?:choice|color|layout|mark)\\.[^`]+)`")
 }
 
 func decodeFile(t *testing.T, name string, target any) {
@@ -515,6 +723,48 @@ func decodeFile(t *testing.T, name string, target any) {
 	}
 }
 
+func choicesByName(changelog string) string {
+	entry := regexp.MustCompile("^- The choice `([^`]+)`")
+	word := regexp.MustCompile("`([^`.]+)`")
+	lines := make([]string, 0)
+	choice := ""
+
+	for line := range strings.Lines(changelog) {
+		head := entry.FindStringSubmatch(line)
+
+		switch {
+		case head != nil:
+			choice = head[1]
+			line = strings.TrimPrefix(line, head[0])
+		case strings.ContainsAny(line[:1], "-#"):
+			choice = ""
+		default:
+		}
+
+		if choice != "" {
+			line = word.ReplaceAllString(line, "`choice."+choice+".$1`")
+		}
+
+		lines = append(lines, line)
+	}
+
+	return strings.Join(lines, "")
+}
+
+func choicesThatStand(changelog string) []string {
+	choices := make([]string, 0)
+
+	for name, standing := range namesThatStand(choicesByName(changelog)) {
+		if standing && strings.HasPrefix(name, "choice.") {
+			choices = append(choices, name)
+		}
+	}
+
+	slices.Sort(choices)
+
+	return choices
+}
+
 func colorOf(t *testing.T, value dtcg.Value) dtcg.Color {
 	t.Helper()
 
@@ -524,6 +774,16 @@ func colorOf(t *testing.T, value dtcg.Value) dtcg.Color {
 	}
 
 	return color
+}
+
+func holds(group members, path []string) bool {
+	if len(path) == 0 {
+		return true
+	}
+
+	inner, isGroup := group[path[0]].(members)
+
+	return isGroup && holds(inner, path[1:])
 }
 
 func isChromaticName(name string, color dtcg.Color) bool {
@@ -546,10 +806,13 @@ func isRoleName(name string) bool {
 	}
 
 	return regexp.MustCompile(
-		`^color\.(action|border|data|focus|mark|state|surface|text)`+
-			`\.[a-z]+(\.[1-9])?(\.(hover|pressed))?$`,
+		`^(color\.(action|border|data|focus|mark|state|surface|text)`+
+			`\.[a-z]+(\.[1-9])?(\.(hover|pressed))?|`+
+			`layout\.[a-z]+(\.(height|width))?|mark\.[a-z]+)$`,
 	).MatchString(name) && !slices.ContainsFunc(strings.Split(name, "."), func(part string) bool {
-		return slices.Contains(hues, part)
+		return slices.Contains(hues, part) || slices.ContainsFunc(views(), func(shown view) bool {
+			return slices.Contains([]string{shown.theme, shown.context, shown.medium}, part)
+		})
 	})
 }
 
@@ -708,6 +971,26 @@ func signedColors() map[string]dtcg.Color {
 	}
 }
 
+func signedMeasures() map[string]map[string]float64 {
+	return map[string]map[string]float64{
+		"cover": {
+			"layout.canvas.height": 630, "layout.canvas.width": 1200,
+			"layout.margin": 56, "layout.thing": 366,
+			"mark.node": 36, "mark.ring": 4, "mark.tie": 3,
+		},
+		"sheet": {
+			"layout.canvas.height": 1123, "layout.canvas.width": 794,
+			"layout.margin": 50, "layout.thing": 296,
+			"mark.node": 12, "mark.ring": 2, "mark.tie": 1,
+		},
+		"slide": {
+			"layout.canvas.height": 1080, "layout.canvas.width": 1920,
+			"layout.margin": 84, "layout.thing": 1064,
+			"mark.node": 24, "mark.ring": 3, "mark.tie": 2,
+		},
+	}
+}
+
 func signedRoles() map[string]pins {
 	return map[string]pins{
 		"color.action.destructive.pressed": {light: "chromatic.27.42", dark: "chromatic.27.84"},
@@ -771,18 +1054,15 @@ func undescribed(tokens []dtcg.Token) map[string]dtcg.Token {
 }
 
 func views() []view {
-	return []view{
-		{theme: "light", context: "evidence", medium: "wide"},
-		{theme: "light", context: "product", medium: "wide"},
-		{theme: "light", context: "brand", medium: "wide"},
-		{theme: "dark", context: "evidence", medium: "wide"},
-		{theme: "dark", context: "product", medium: "wide"},
-		{theme: "dark", context: "brand", medium: "wide"},
-		{theme: "light", context: "evidence", medium: "sheet"},
-		{theme: "light", context: "product", medium: "sheet"},
-		{theme: "light", context: "brand", medium: "sheet"},
-		{theme: "dark", context: "evidence", medium: "sheet"},
-		{theme: "dark", context: "product", medium: "sheet"},
-		{theme: "dark", context: "brand", medium: "sheet"},
+	shown := make([]view, 0, 24)
+
+	for _, medium := range []string{"wide", "sheet", "slide", "cover"} {
+		for _, theme := range []string{"light", "dark"} {
+			for _, context := range []string{"evidence", "product", "brand"} {
+				shown = append(shown, view{theme: theme, context: context, medium: medium})
+			}
+		}
 	}
+
+	return shown
 }

@@ -2,10 +2,13 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // Loops stay linear; every error here is already an *Error.
+//nolint:maintidx // Loops stay linear.
 package dtcg
 
-import "maps"
+import (
+	"fmt"
+	"maps"
+)
 
 // Permutation is the tokens of one choice of contexts, one for each modifier.
 type Permutation struct {
@@ -14,7 +17,7 @@ type Permutation struct {
 }
 
 // Permutations resolves every choice of contexts. The first modifier changes slowest, and the
-// contexts of each come sorted.
+// contexts of each come sorted. A refusal names the choice, then the *Error inside it.
 func (document *Document) Permutations() ([]Permutation, error) {
 	inputs := document.inputs()
 	permutations := make([]Permutation, 0, len(inputs))
@@ -22,7 +25,7 @@ func (document *Document) Permutations() ([]Permutation, error) {
 	for _, input := range inputs {
 		tokens, err := document.Resolve(input)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("%v: %w", input, err)
 		}
 
 		permutations = append(permutations, Permutation{Input: input, Tokens: tokens})

@@ -88,7 +88,9 @@
                 "medium": {
                   "description": "What the view is read on.",
                   "enum": [
+                    "cover",
                     "sheet",
+                    "slide",
                     "wide"
                   ]
                 },

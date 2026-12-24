@@ -183,7 +183,7 @@ The one that is missing was looked for before the routes were drawn, and not fou
 - `motion` and `medium` (ADR 0053) are each signed as the last choice of the resolver document. The
   first is for motion and the second for the colours and the type of a sheet, so no token is in
   both. `medium` is built, and stands last: the increment of the motion tokens says which one goes
-  last.
+  last. With a choice more the views of the tokens double, and a test asks for each of them.
 
 ## How it is checked
 
