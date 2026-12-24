@@ -1,0 +1,111 @@
+[
+  {
+    "h": 900,
+    "name": "evidence-1440-light",
+    "page": "out/network.html",
+    "w": 1440
+  },
+  {
+    "h": 900,
+    "name": "evidence-1440-dark",
+    "page": "out/network.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "h": 900,
+    "name": "evidence-1024",
+    "page": "out/network.html",
+    "w": 1024
+  },
+  {
+    "h": 900,
+    "name": "evidence-768",
+    "page": "out/network.html",
+    "w": 768
+  },
+  {
+    "h": 900,
+    "name": "evidence-390",
+    "page": "out/network.html",
+    "w": 390
+  },
+  {
+    "h": 1080,
+    "name": "evidence-1920",
+    "page": "out/network.html",
+    "w": 1920
+  },
+  {
+    "h": 900,
+    "name": "evidence-320-200",
+    "page": "out/network.html",
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "h": 900,
+    "name": "product-light",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "h": 900,
+    "name": "product-dark",
+    "page": "out/product.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "h": 1100,
+    "name": "menu-light",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "h": 1100,
+    "name": "menu-dark",
+    "page": "out/product.html",
+    "still": true,
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "forced": true,
+    "h": 1100,
+    "name": "menu-forced",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "h": 900,
+    "name": "dialog-light",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "h": 900,
+    "name": "dialog-dark",
+    "page": "out/product.html",
+    "still": true,
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "forced": true,
+    "h": 900,
+    "name": "dialog-forced",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  }
+]

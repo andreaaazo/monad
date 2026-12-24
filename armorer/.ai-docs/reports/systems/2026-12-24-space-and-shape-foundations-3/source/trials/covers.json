@@ -1,0 +1,128 @@
+[
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-320",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-390",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-896",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 896
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-1024",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-1280",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1280
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-1440",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-1920",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "dialog-320",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "dialog-390",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "dialog-896",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 896
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "dialog-1024",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "dialog-1280",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1280
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "dialog-1440",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "dialog-1920",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1920
+  }
+]

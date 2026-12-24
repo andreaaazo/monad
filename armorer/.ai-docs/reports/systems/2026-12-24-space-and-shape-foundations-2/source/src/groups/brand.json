@@ -1,0 +1,39 @@
+[
+  {
+    "holds": [
+      "Monad",
+      "Work",
+      "Notes",
+      "CV"
+    ],
+    "name": "site"
+  },
+  "Controlled Performance",
+  "Complex ideas",
+  {
+    "holds": [
+      {
+        "holds": [
+          "monados",
+          "A NixOS system"
+        ],
+        "name": "monados"
+      },
+      {
+        "holds": [
+          "Armorer",
+          "The design system"
+        ],
+        "name": "Armorer"
+      },
+      {
+        "holds": [
+          "Boot benchmark",
+          "Disk passphrase"
+        ],
+        "name": "Boot benchmark"
+      }
+    ],
+    "name": "works"
+  }
+]

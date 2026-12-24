@@ -1,0 +1,292 @@
+[
+  {
+    "act": "globalThis.READ={\"the first button\": \"#first\"}",
+    "css": ".btn.first{outline:none !important}",
+    "eval": "src/form.js",
+    "expect": [
+      "one form"
+    ],
+    "h": 1500,
+    "name": "no-line-light-first-rest",
+    "of": "no-line-light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"the first button\": \"#first\"}",
+    "css": ".btn.first{outline:none !important}",
+    "eval": "src/form.js",
+    "expect": [
+      "one form"
+    ],
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#first"
+      }
+    ],
+    "name": "no-line-light-first-hover",
+    "of": "no-line-light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"the first button\": \"#first\"}",
+    "css": ".btn.first{outline:none !important}",
+    "eval": "src/form.js",
+    "expect": [
+      "one form"
+    ],
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#first"
+      }
+    ],
+    "name": "no-line-light-first-pressed",
+    "of": "no-line-light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a button\": \"#btn\"}",
+    "css": ".btn:enabled:active{border:var(--edge-active) solid var(--color-border-control-hover) !important}",
+    "eval": "src/form.js",
+    "expect": [
+      "hover and pressed have one form"
+    ],
+    "h": 1500,
+    "name": "one-line-light-btn-rest",
+    "of": "one-line-light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a button\": \"#btn\"}",
+    "css": ".btn:enabled:active{border:var(--edge-active) solid var(--color-border-control-hover) !important}",
+    "eval": "src/form.js",
+    "expect": [
+      "hover and pressed have one form"
+    ],
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#btn"
+      }
+    ],
+    "name": "one-line-light-btn-hover",
+    "of": "one-line-light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a button\": \"#btn\"}",
+    "css": ".btn:enabled:active{border:var(--edge-active) solid var(--color-border-control-hover) !important}",
+    "eval": "src/form.js",
+    "expect": [
+      "hover and pressed have one form"
+    ],
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#btn"
+      }
+    ],
+    "name": "one-line-light-btn-pressed",
+    "of": "one-line-light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an entry of the menu\": \"#item\"}",
+    "css": ".item:active{border-inline-start:var(--edge-active) solid var(--color-border-control-hover) !important}",
+    "eval": "src/form.js",
+    "expect": [
+      "hover and pressed have one form"
+    ],
+    "forced": true,
+    "h": 1500,
+    "name": "one-bar-forced-item-rest",
+    "of": "one-bar-forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an entry of the menu\": \"#item\"}",
+    "css": ".item:active{border-inline-start:var(--edge-active) solid var(--color-border-control-hover) !important}",
+    "eval": "src/form.js",
+    "expect": [
+      "hover and pressed have one form"
+    ],
+    "forced": true,
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#item"
+      }
+    ],
+    "name": "one-bar-forced-item-hover",
+    "of": "one-bar-forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an entry of the menu\": \"#item\"}",
+    "css": ".item:active{border-inline-start:var(--edge-active) solid var(--color-border-control-hover) !important}",
+    "eval": "src/form.js",
+    "expect": [
+      "hover and pressed have one form"
+    ],
+    "forced": true,
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#item"
+      }
+    ],
+    "name": "one-bar-forced-item-pressed",
+    "of": "one-bar-forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a button\": \"#btn\"}",
+    "css": ".btn:enabled:hover{border-width:4px !important;padding-inline:20px !important}",
+    "eval": "src/form.js",
+    "expect": [
+      "differ in size"
+    ],
+    "h": 1500,
+    "name": "grows-light-btn-rest",
+    "of": "grows-light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a button\": \"#btn\"}",
+    "css": ".btn:enabled:hover{border-width:4px !important;padding-inline:20px !important}",
+    "eval": "src/form.js",
+    "expect": [
+      "differ in size"
+    ],
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#btn"
+      }
+    ],
+    "name": "grows-light-btn-hover",
+    "of": "grows-light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a button\": \"#btn\"}",
+    "css": ".btn:enabled:hover{border-width:4px !important;padding-inline:20px !important}",
+    "eval": "src/form.js",
+    "expect": [
+      "differ in size"
+    ],
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#btn"
+      }
+    ],
+    "name": "grows-light-btn-pressed",
+    "of": "grows-light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an option\": \"#ring .ring\"}",
+    "css": "html body .opt:active > .ring:enabled:not(:checked){border:var(--edge-active) solid var(--color-border-control-hover) !important}",
+    "eval": "src/form.js",
+    "expect": [
+      "hover and pressed have one form"
+    ],
+    "h": 1500,
+    "name": "one-ring-light-ring-rest",
+    "of": "one-ring-light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an option\": \"#ring .ring\"}",
+    "css": "html body .opt:active > .ring:enabled:not(:checked){border:var(--edge-active) solid var(--color-border-control-hover) !important}",
+    "eval": "src/form.js",
+    "expect": [
+      "hover and pressed have one form"
+    ],
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#ring"
+      }
+    ],
+    "name": "one-ring-light-ring-hover",
+    "of": "one-ring-light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an option\": \"#ring .ring\"}",
+    "css": "html body .opt:active > .ring:enabled:not(:checked){border:var(--edge-active) solid var(--color-border-control-hover) !important}",
+    "eval": "src/form.js",
+    "expect": [
+      "hover and pressed have one form"
+    ],
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#ring"
+      }
+    ],
+    "name": "one-ring-light-ring-pressed",
+    "of": "one-ring-light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "theme": "light",
+    "w": 1440
+  }
+]

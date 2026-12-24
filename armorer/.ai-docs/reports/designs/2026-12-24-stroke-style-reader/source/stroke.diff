@@ -1,0 +1,233 @@
+diff --git a/armorer/internal/dtcg/read.go b/armorer/internal/dtcg/read.go
+index 6eaec01..3e50565 100644
+--- a/armorer/internal/dtcg/read.go
++++ b/armorer/internal/dtcg/read.go
+@@ -180,0 +181,18 @@ func (reader *tokenReader) readNumber(spot place, value jsontext.Value) float64
++func (reader *tokenReader) readStrokeStyle(path string, value jsontext.Value) StrokeStyle {
++	text, isText := readString(value)
++
++	switch {
++	case isReference(value):
++		reader.faults.add(Unsupported, path, memberReference)
++	case value.Kind() == jsontext.KindBeginObject:
++		reader.faults.add(Unsupported, path, typeStrokeStyle+" as an object")
++	case !isText:
++		reader.faults.add(MemberType, path, memberValue)
++	case !slices.Contains(strokeStyles(), StrokeStyle(text)):
++		reader.faults.add(InvalidValue, path, text)
++	default:
++	}
++
++	return StrokeStyle(text)
++}
++
+@@ -189,0 +208,2 @@ func (reader *tokenReader) readToken(node tokenNode) declaredToken {
++	text, _ := readString(value)
++	_, isAlias := cutBraces(text)
+@@ -192,0 +213,2 @@ func (reader *tokenReader) readToken(node tokenNode) declaredToken {
++	case node.kind == typeStrokeStyle && !isAlias:
++		declared.token.Value = reader.readStrokeStyle(node.path, value)
+@@ -302,0 +325,4 @@ func setPart(style *Typography, member string, value Value) bool {
++func strokeStyles() []StrokeStyle {
++	return []StrokeStyle{Solid, Dashed, Dotted, Double, Groove, Ridge, Outset, Inset}
++}
++
+diff --git a/armorer/internal/dtcg/read_test.go b/armorer/internal/dtcg/read_test.go
+index e21a277..7c8507d 100644
+--- a/armorer/internal/dtcg/read_test.go
++++ b/armorer/internal/dtcg/read_test.go
+@@ -51,0 +52 @@ func TestResolveReadsEachType(t *testing.T) {
++		{name: "line", kind: "strokeStyle", value: `"dashed"`, want: Dashed},
+@@ -62,0 +64,12 @@ func TestResolveReadsEachType(t *testing.T) {
++func TestResolveGivesTheLineThatAnotherNames(t *testing.T) {
++	t.Parallel()
++
++	content := `{"line":` + tokenOf("strokeStyle", `"dashed"`) + `,"off":` +
++		tokenOf("strokeStyle", `"{line}"`) + `}`
++
++	checkTokens(t, oneFile(content), nil, []Token{
++		{Path: "line", Value: Dashed},
++		{Path: "off", Alias: "line", Value: Dashed},
++	})
++}
++
+@@ -110 +123 @@ func TestLoadRefusesEachValueByItsFault(t *testing.T) {
+-		dimensionCases(), familyCases(), weightCases(), styleCases(),
++		dimensionCases(), familyCases(), weightCases(), strokeCases(), styleCases(),
+@@ -197,0 +211,11 @@ func TestResolveRefusesAnotherType(t *testing.T) {
++		{
++			name:    "line that names a size",
++			content: `"line":` + tokenOf("strokeStyle", `"{size}"`),
++			want:    Error{Kind: TypeMismatch, Path: "line", Detail: "size is a dimension"},
++		},
++		{
++			name: "size that names a line",
++			content: `"line":` + tokenOf("strokeStyle", `"dashed"`) + `,"one":` +
++				tokenOf("dimension", `"{line}"`),
++			want: Error{Kind: TypeMismatch, Path: "one", Detail: "line is a strokeStyle"},
++		},
+@@ -442,0 +467,40 @@ func familyCases() []refusalCase {
++func strokeCases() []refusalCase {
++	return []refusalCase{
++		{
++			name:    "no line, as a style sheet says it",
++			content: oneOf("strokeStyle", `"none"`),
++			want:    Error{Kind: InvalidValue, Path: "one", Detail: "none"},
++		},
++		{
++			name:    "hidden line, as a style sheet says it",
++			content: oneOf("strokeStyle", `"hidden"`),
++			want:    Error{Kind: InvalidValue, Path: "one", Detail: "hidden"},
++		},
++		{
++			name:    "line with no name",
++			content: oneOf("strokeStyle", `""`),
++			want:    Error{Kind: InvalidValue, Path: "one"},
++		},
++		{
++			name:    "line in capitals",
++			content: oneOf("strokeStyle", `"Dashed"`),
++			want:    Error{Kind: InvalidValue, Path: "one", Detail: "Dashed"},
++		},
++		{
++			name:    "line as an object",
++			content: oneOf("strokeStyle", `{"dashArray":[`+sizeValue+`],"lineCap":"butt"}`),
++			want:    Error{Kind: Unsupported, Path: "one", Detail: "strokeStyle as an object"},
++		},
++		{
++			name:    "line in a list",
++			content: oneOf("strokeStyle", `["dashed"]`),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "$value"},
++		},
++		{
++			name:    "line that points into the file",
++			content: oneOf("strokeStyle", `{"$ref":"#/two"}`),
++			want:    Error{Kind: Unsupported, Path: "one", Detail: "$ref"},
++		},
++	}
++}
++
+diff --git a/armorer/internal/dtcg/testdata/dtcg-2025.10.expected.json b/armorer/internal/dtcg/testdata/dtcg-2025.10.expected.json
+index 00f250f..6c95f8a 100644
+--- a/armorer/internal/dtcg/testdata/dtcg-2025.10.expected.json
++++ b/armorer/internal/dtcg/testdata/dtcg-2025.10.expected.json
+@@ -368 +368 @@
+-    "feature": "strokeStyle",
++    "feature": "number",
+@@ -400 +400 @@
+-    "feature": "strokeStyle",
++    "feature": "strokeStyle as an object",
+@@ -404 +404 @@
+-    "feature": "strokeStyle",
++    "feature": "strokeStyle as an object",
+@@ -408 +408 @@
+-    "feature": "strokeStyle",
++    "feature": "strokeStyle as an object",
+@@ -412 +412 @@
+-    "feature": "strokeStyle",
++    "feature": "strokeStyle as an object",
+@@ -416,2 +416 @@
+-    "feature": "strokeStyle",
+-    "kind": "Unsupported"
++    "kind": "InvalidValue"
+@@ -420 +419 @@
+-    "feature": "strokeStyle",
++    "feature": "strokeStyle as an object",
+@@ -739 +738 @@
+-    "feature": "strokeStyle",
++    "feature": "strokeStyle as an object",
+@@ -759 +758 @@
+-    "feature": "strokeStyle",
++    "feature": "strokeStyle as an object",
+@@ -763 +762 @@
+-    "feature": "strokeStyle",
++    "feature": "strokeStyle as an object",
+@@ -767 +766 @@
+-    "feature": "strokeStyle",
++    "feature": "strokeStyle as an object",
+@@ -771,2 +770 @@
+-    "feature": "strokeStyle",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -775,2 +773 @@
+-    "feature": "strokeStyle",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -779,2 +776 @@
+-    "feature": "strokeStyle",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -783,2 +779 @@
+-    "feature": "strokeStyle",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -787,2 +782 @@
+-    "feature": "strokeStyle",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -791,2 +785 @@
+-    "feature": "strokeStyle",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -795,2 +788 @@
+-    "feature": "strokeStyle",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -799,2 +791 @@
+-    "feature": "strokeStyle",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+diff --git a/armorer/internal/dtcg/tokens.go b/armorer/internal/dtcg/tokens.go
+index 598e7dc..e9c3a76 100644
+--- a/armorer/internal/dtcg/tokens.go
++++ b/armorer/internal/dtcg/tokens.go
+@@ -27,6 +27,7 @@ const (
+-	typeColor      = "color"
+-	typeDimension  = "dimension"
+-	typeFontFamily = "fontFamily"
+-	typeFontWeight = "fontWeight"
+-	typeNumber     = "number"
+-	typeTypography = "typography"
++	typeColor       = "color"
++	typeDimension   = "dimension"
++	typeFontFamily  = "fontFamily"
++	typeFontWeight  = "fontWeight"
++	typeNumber      = "number"
++	typeStrokeStyle = "strokeStyle"
++	typeTypography  = "typography"
+@@ -259 +260,3 @@ func readTypes() []string {
+-	return []string{typeColor, typeDimension, typeFontFamily, typeFontWeight, typeTypography}
++	return []string{
++		typeColor, typeDimension, typeFontFamily, typeFontWeight, typeStrokeStyle, typeTypography,
++	}
+@@ -275 +278 @@ func tokenTypes() []string {
+-		typeFontWeight, "gradient", typeNumber, "shadow", "strokeStyle", "transition",
++		typeFontWeight, "gradient", typeNumber, "shadow", typeStrokeStyle, "transition",
+diff --git a/armorer/internal/dtcg/value.go b/armorer/internal/dtcg/value.go
+index 2f280d2..305012c 100644
+--- a/armorer/internal/dtcg/value.go
++++ b/armorer/internal/dtcg/value.go
+@@ -16,2 +16,14 @@ const (
+-// Value is the value of a token: a Color, a Dimension, a FontFamily, a FontWeight or a
+-// Typography, never another. A token with no value known has none.
++// The styles of a line.
++const (
++	Solid  StrokeStyle = "solid"
++	Dashed StrokeStyle = "dashed"
++	Dotted StrokeStyle = "dotted"
++	Double StrokeStyle = "double"
++	Groove StrokeStyle = "groove"
++	Ridge  StrokeStyle = "ridge"
++	Outset StrokeStyle = "outset"
++	Inset  StrokeStyle = "inset"
++)
++
++// Value is the value of a token: a Color, a Dimension, a FontFamily, a FontWeight, a
++// StrokeStyle or a Typography, never another. A token with no value known has none.
+@@ -39,0 +52,3 @@ type (
++	// StrokeStyle is how a line is drawn, by one of the names of the format.
++	StrokeStyle string
++
+@@ -60,0 +76,2 @@ func (FontWeight) kind() string { return typeFontWeight }
++func (StrokeStyle) kind() string { return typeStrokeStyle }
++

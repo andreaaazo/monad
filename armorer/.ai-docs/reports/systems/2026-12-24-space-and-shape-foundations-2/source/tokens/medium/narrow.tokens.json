@@ -1,0 +1,54 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "page": {
+    "$type": "dimension",
+    "margin": {
+      "$description": "The least distance from the text to the edge of the window or of the sheet.",
+      "$extensions": {
+        "io.github.andreaaazo.armorer": {
+          "media": [
+            "wide",
+            "narrow",
+            "sheet"
+          ]
+        }
+      },
+      "$value": {
+        "unit": "rem",
+        "value": 1.125
+      }
+    },
+    "measure": {
+      "$description": "The longest line of what is read, which starts on the seam. A title, a table, a figure and a block of code may pass it, up to the margin. A dialog holds one between its edges.",
+      "$extensions": {
+        "io.github.andreaaazo.armorer": {
+          "media": [
+            "wide",
+            "narrow",
+            "sheet"
+          ]
+        }
+      },
+      "$value": {
+        "unit": "rem",
+        "value": 36
+      }
+    },
+    "names": {
+      "$description": "The column of names and claims, which end on the seam.",
+      "$extensions": {
+        "io.github.andreaaazo.armorer": {
+          "media": [
+            "wide",
+            "narrow",
+            "sheet"
+          ]
+        }
+      },
+      "$value": {
+        "unit": "rem",
+        "value": 20
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+[
+  {
+    "eval": "cvm.js",
+    "h": 1123,
+    "name": "cv",
+    "page": "out/cv.html",
+    "w": 794
+  },
+  {
+    "css": ".sheet .part>.duo,.sheet .part>.job:nth-of-type(3),.sheet .part>.job:nth-of-type(4){margin-top:12.5px !important}.sheet .part>.job:nth-of-type(5){margin-top:50px !important}.sheet .part>.job:nth-of-type(6){margin-top:50px !important}",
+    "eval": "cvm.js",
+    "h": 1123,
+    "name": "cvfix",
+    "page": "out/cv.html",
+    "w": 794
+  },
+  {
+    "eval": "btn.js",
+    "forced": true,
+    "h": 1100,
+    "name": "fclosed",
+    "page": "out/product.html",
+    "still": true
+  },
+  {
+    "act": "document.querySelector('[data-opens=dialog]').click()",
+    "eval": "btn.js",
+    "forced": true,
+    "h": 1100,
+    "name": "fopen",
+    "page": "out/product.html",
+    "still": true
+  },
+  {
+    "act": "document.querySelector('[data-opens=dialog]').click()",
+    "eval": "btn.js",
+    "h": 900,
+    "name": "lopen",
+    "page": "out/product.html",
+    "still": true
+  },
+  {
+    "act": "document.querySelector('[data-opens=menu]').scrollIntoView({block:'end'});document.querySelector('[data-opens=menu]').click()",
+    "eval": "btn.js",
+    "h": 900,
+    "name": "mopen",
+    "page": "out/product.html",
+    "still": true
+  },
+  {
+    "act": "document.querySelector('[data-opens=menu]').scrollIntoView({block:'end'});document.querySelector('[data-opens=menu]').click()",
+    "eval": "btn.js",
+    "h": 844,
+    "name": "mopen390",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  },
+  {
+    "eval": "run.js",
+    "h": 900,
+    "name": "rows",
+    "page": "out/product.html"
+  },
+  {
+    "eval": "run.js",
+    "h": 900,
+    "name": "evtop",
+    "page": "out/network.html"
+  }
+]

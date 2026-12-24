@@ -1,0 +1,167 @@
+[
+  {
+    "holds": [
+      "Monad",
+      "Work",
+      "Notes",
+      "CV"
+    ],
+    "name": "site"
+  },
+  {
+    "holds": [
+      "Space",
+      "A distance is counted"
+    ],
+    "name": "opening"
+  },
+  {
+    "holds": [
+      "Within",
+      {
+        "holds": [
+          "space.within",
+          "Half a line",
+          "An error keeps"
+        ],
+        "name": "words of within"
+      },
+      {
+        "holds": [
+          "As decided",
+          {
+            "holds": [
+              "Commit",
+              "field Commit"
+            ],
+            "name": "Commit"
+          },
+          {
+            "holds": [
+              "Name",
+              "field Name"
+            ],
+            "name": "Name"
+          }
+        ],
+        "name": "case of within"
+      }
+    ],
+    "name": "Within"
+  },
+  {
+    "holds": [
+      "Next",
+      "space.next",
+      "One line parts",
+      {
+        "holds": [
+          "As decided",
+          {
+            "holds": [
+              "7.34 s",
+              "with monados"
+            ],
+            "name": "7.34 s"
+          },
+          {
+            "holds": [
+              "15 s",
+              "with the NixOS default"
+            ],
+            "name": "15 s"
+          }
+        ],
+        "name": "case of next"
+      }
+    ],
+    "name": "Next"
+  },
+  {
+    "holds": [
+      "Group",
+      "space.group",
+      "Two lines part"
+    ],
+    "name": "Group"
+  },
+  {
+    "holds": [
+      "Part",
+      "space.part",
+      "Four lines part",
+      "Under a title the group decides"
+    ],
+    "name": "Part"
+  },
+  {
+    "holds": [
+      "Page",
+      "A page has",
+      "A slide and a cover have"
+    ],
+    "name": "Page"
+  },
+  {
+    "holds": [
+      "Target",
+      "What answers a click",
+      {
+        "holds": [
+          "As decided",
+          "The median",
+          "Every sample"
+        ],
+        "name": "case of target"
+      }
+    ],
+    "name": "Target"
+  },
+  {
+    "holds": [
+      "Edges",
+      "An edge says",
+      {
+        "holds": [
+          {
+            "holds": [
+              "At rest",
+              "1 px"
+            ],
+            "name": "At rest"
+          },
+          {
+            "holds": [
+              "Acts now",
+              "2 px"
+            ],
+            "name": "Acts now"
+          },
+          {
+            "holds": [
+              "Is pressed",
+              "2 px, twice"
+            ],
+            "name": "Is pressed"
+          },
+          {
+            "holds": [
+              "Has the focus",
+              "2 px, 2 px away"
+            ],
+            "name": "Has the focus"
+          },
+          {
+            "holds": [
+              "Does not answer",
+              "1 px, dashed"
+            ],
+            "name": "Does not answer"
+          }
+        ],
+        "name": "case of edges"
+      }
+    ],
+    "name": "Edges"
+  }
+]

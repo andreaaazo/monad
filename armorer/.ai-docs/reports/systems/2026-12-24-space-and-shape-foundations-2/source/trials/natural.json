@@ -1,0 +1,578 @@
+[
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-320",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-390",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-768",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 768
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-896",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 896
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-1024",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-1199",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1199
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-1200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1200
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-1280",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1280
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-1440",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-1920",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-320",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-390",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-768",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 768
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-896",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 896
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-1024",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-1199",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1199
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-1200",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1200
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-1280",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1280
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-1440",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-1920",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-320",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-390",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-768",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 768
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-896",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 896
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-1024",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-1199",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1199
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-1200",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1200
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-1280",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1280
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-1440",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-1920",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "settings-320",
+    "page": "out/settings.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "settings-390",
+    "page": "out/settings.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "settings-768",
+    "page": "out/settings.html",
+    "shot": false,
+    "w": 768
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "settings-896",
+    "page": "out/settings.html",
+    "shot": false,
+    "w": 896
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "settings-1024",
+    "page": "out/settings.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "settings-1199",
+    "page": "out/settings.html",
+    "shot": false,
+    "w": 1199
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "settings-1200",
+    "page": "out/settings.html",
+    "shot": false,
+    "w": 1200
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "settings-1280",
+    "page": "out/settings.html",
+    "shot": false,
+    "w": 1280
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "settings-1440",
+    "page": "out/settings.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "settings-1920",
+    "page": "out/settings.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "voice-320",
+    "page": "out/voice.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "voice-390",
+    "page": "out/voice.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "voice-768",
+    "page": "out/voice.html",
+    "shot": false,
+    "w": 768
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "voice-896",
+    "page": "out/voice.html",
+    "shot": false,
+    "w": 896
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "voice-1024",
+    "page": "out/voice.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "voice-1199",
+    "page": "out/voice.html",
+    "shot": false,
+    "w": 1199
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "voice-1200",
+    "page": "out/voice.html",
+    "shot": false,
+    "w": 1200
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "voice-1280",
+    "page": "out/voice.html",
+    "shot": false,
+    "w": 1280
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "voice-1440",
+    "page": "out/voice.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "voice-1920",
+    "page": "out/voice.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-320",
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-390",
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-768",
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 768
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-896",
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 896
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-1024",
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-1199",
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 1199
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-1200",
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 1200
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-1280",
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 1280
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-1440",
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-1920",
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 1123,
+    "name": "cv",
+    "page": "out/cv.html",
+    "shot": false,
+    "w": 794
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 1080,
+    "name": "slide",
+    "page": "out/slide.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 1080,
+    "name": "slide-network",
+    "page": "out/slide-network.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "css": ".claim{word-spacing:0}",
+    "eval": "src/measure.js",
+    "h": 630,
+    "name": "cover",
+    "page": "out/cover-claim.html",
+    "shot": false,
+    "w": 1200
+  }
+]

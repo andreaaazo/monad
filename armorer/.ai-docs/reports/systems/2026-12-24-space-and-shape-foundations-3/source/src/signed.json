@@ -1,0 +1,49 @@
+{
+  "base": {
+    "edge.active": "2px",
+    "edge.gap": "2px",
+    "edge.off": "dashed",
+    "edge.rest": "1px",
+    "page.margin": "3.5rem",
+    "page.measure": "32rem",
+    "page.names": "33rem",
+    "page.widest": "90rem",
+    "space.group": "3.5rem",
+    "space.next": "1.75rem",
+    "space.part": "7rem",
+    "space.within": "0.875rem",
+    "target.least": "2.75rem",
+    "window.seam": "56rem",
+    "window.stack": "23rem",
+    "window.wide": "75rem"
+  },
+  "cover": {
+    "space.group": "140px",
+    "space.next": "70px",
+    "space.part": "280px",
+    "space.within": "35px"
+  },
+  "narrow": {
+    "page.margin": "1.125rem",
+    "page.measure": "36rem",
+    "page.names": "20rem"
+  },
+  "product": {
+    "page.names": "20rem"
+  },
+  "sheet": {
+    "page.margin": "48px",
+    "page.measure": "395px",
+    "page.names": "290px",
+    "space.group": "50px",
+    "space.next": "25px",
+    "space.part": "100px",
+    "space.within": "12.5px"
+  },
+  "slide": {
+    "space.group": "112px",
+    "space.next": "56px",
+    "space.part": "224px",
+    "space.within": "28px"
+  }
+}

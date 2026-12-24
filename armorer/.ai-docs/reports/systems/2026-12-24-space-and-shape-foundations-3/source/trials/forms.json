@@ -1,0 +1,884 @@
+[
+  {
+    "act": "globalThis.READ={\"a button\": \"#btn\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "name": "light-btn-rest",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a button\": \"#btn\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#btn"
+      }
+    ],
+    "name": "light-btn-hover",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a button\": \"#btn\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#btn"
+      }
+    ],
+    "name": "light-btn-pressed",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"the first button\": \"#first\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "name": "light-first-rest",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"the first button\": \"#first\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#first"
+      }
+    ],
+    "name": "light-first-hover",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"the first button\": \"#first\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#first"
+      }
+    ],
+    "name": "light-first-pressed",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an entry of the menu\": \"#item\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "name": "light-item-rest",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an entry of the menu\": \"#item\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#item"
+      }
+    ],
+    "name": "light-item-hover",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an entry of the menu\": \"#item\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#item"
+      }
+    ],
+    "name": "light-item-pressed",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an option\": \"#ring .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "name": "light-ring-rest",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an option\": \"#ring .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#ring"
+      }
+    ],
+    "name": "light-ring-hover",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an option\": \"#ring .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#ring"
+      }
+    ],
+    "name": "light-ring-pressed",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a tick\": \"#tick .tick\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "name": "light-tick-rest",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a tick\": \"#tick .tick\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#tick"
+      }
+    ],
+    "name": "light-tick-hover",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a tick\": \"#tick .tick\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#tick"
+      }
+    ],
+    "name": "light-tick-pressed",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a row of the list\": \"#row .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "name": "light-row-rest",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a row of the list\": \"#row .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#row"
+      }
+    ],
+    "name": "light-row-hover",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a row of the list\": \"#row .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#row"
+      }
+    ],
+    "name": "light-row-pressed",
+    "of": "light",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a button\": \"#btn\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "name": "dark-btn-rest",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a button\": \"#btn\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#btn"
+      }
+    ],
+    "name": "dark-btn-hover",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a button\": \"#btn\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#btn"
+      }
+    ],
+    "name": "dark-btn-pressed",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"the first button\": \"#first\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "name": "dark-first-rest",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"the first button\": \"#first\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#first"
+      }
+    ],
+    "name": "dark-first-hover",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"the first button\": \"#first\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#first"
+      }
+    ],
+    "name": "dark-first-pressed",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an entry of the menu\": \"#item\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "name": "dark-item-rest",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an entry of the menu\": \"#item\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#item"
+      }
+    ],
+    "name": "dark-item-hover",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an entry of the menu\": \"#item\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#item"
+      }
+    ],
+    "name": "dark-item-pressed",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an option\": \"#ring .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "name": "dark-ring-rest",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an option\": \"#ring .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#ring"
+      }
+    ],
+    "name": "dark-ring-hover",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an option\": \"#ring .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#ring"
+      }
+    ],
+    "name": "dark-ring-pressed",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a tick\": \"#tick .tick\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "name": "dark-tick-rest",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a tick\": \"#tick .tick\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#tick"
+      }
+    ],
+    "name": "dark-tick-hover",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a tick\": \"#tick .tick\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#tick"
+      }
+    ],
+    "name": "dark-tick-pressed",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a row of the list\": \"#row .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "name": "dark-row-rest",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a row of the list\": \"#row .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#row"
+      }
+    ],
+    "name": "dark-row-hover",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a row of the list\": \"#row .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#row"
+      }
+    ],
+    "name": "dark-row-pressed",
+    "of": "dark",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a button\": \"#btn\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "name": "forced-btn-rest",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a button\": \"#btn\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#btn"
+      }
+    ],
+    "name": "forced-btn-hover",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a button\": \"#btn\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#btn"
+      }
+    ],
+    "name": "forced-btn-pressed",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"the first button\": \"#first\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "name": "forced-first-rest",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"the first button\": \"#first\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#first"
+      }
+    ],
+    "name": "forced-first-hover",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"the first button\": \"#first\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#first"
+      }
+    ],
+    "name": "forced-first-pressed",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an entry of the menu\": \"#item\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "name": "forced-item-rest",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an entry of the menu\": \"#item\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#item"
+      }
+    ],
+    "name": "forced-item-hover",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an entry of the menu\": \"#item\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#item"
+      }
+    ],
+    "name": "forced-item-pressed",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an option\": \"#ring .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "name": "forced-ring-rest",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an option\": \"#ring .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#ring"
+      }
+    ],
+    "name": "forced-ring-hover",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"an option\": \"#ring .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#ring"
+      }
+    ],
+    "name": "forced-ring-pressed",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a tick\": \"#tick .tick\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "name": "forced-tick-rest",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a tick\": \"#tick .tick\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#tick"
+      }
+    ],
+    "name": "forced-tick-hover",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a tick\": \"#tick .tick\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#tick"
+      }
+    ],
+    "name": "forced-tick-pressed",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a row of the list\": \"#row .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "name": "forced-row-rest",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "rest",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a row of the list\": \"#row .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "keys": [
+      {
+        "hover": "#row"
+      }
+    ],
+    "name": "forced-row-hover",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "hover",
+    "w": 1440
+  },
+  {
+    "act": "globalThis.READ={\"a row of the list\": \"#row .ring\"}",
+    "css": "",
+    "eval": "src/form.js",
+    "forced": true,
+    "h": 1500,
+    "keys": [
+      {
+        "press": "#row"
+      }
+    ],
+    "name": "forced-row-pressed",
+    "of": "forced",
+    "page": "out/parts.html",
+    "shot": false,
+    "state": "pressed",
+    "w": 1440
+  }
+]

@@ -47,6 +47,14 @@ this:
 - Each check it reports has been seen to fail: run on a copy with the very fault it guards
   against seeded in, its expected values written apart from the code that makes the
   output; the report names the fault.
+- A check it writes takes its cases from a list written before the drawing, never from
+  marks the drawing puts on itself; each allowance and each exempt value is named in the
+  report with its reason.
+- A check that never failed proves nothing: each claim the report draws from a check has a
+  fault planted against that very claim, seen to be caught; a state no check reaches is
+  named, never counted as passed.
+- The question of a sign-off names each cost the report writes of what is signed, and each
+  thing that disappears from a screen, with its render.
 - A published interface: the names and meanings of tokens and the interfaces of
   components are what products build against. A rename, a removal or a change of
   meaning is a one-way door, with its deprecation, its migration and its version

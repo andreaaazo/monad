@@ -1,0 +1,62 @@
+[
+  {
+    "act": "document.querySelector('[data-opens=menu]').scrollIntoView({block:'end'});document.querySelector('[data-opens=menu]').focus();document.querySelector('[data-opens=menu]').click()",
+    "h": 900,
+    "keys": [
+      {
+        "key": "Tab",
+        "m": 8,
+        "vk": 9
+      },
+      {
+        "key": "Tab",
+        "m": 8,
+        "vk": 9
+      },
+      {
+        "key": "Tab",
+        "m": 8,
+        "vk": 9
+      }
+    ],
+    "name": "tab",
+    "page": "out/product.html",
+    "still": true
+  },
+  {
+    "act": "document.querySelectorAll('[name=u]')[1].disabled=false;document.querySelectorAll('[name=u]')[1].checked=true;document.querySelector('[data-opens=menu]').scrollIntoView({block:'end'});document.querySelector('[data-opens=menu]').click();const r=document.querySelector('[name=u]').getBoundingClientRect();window.__r=[r.left,r.top]",
+    "h": 900,
+    "keys": [
+      {
+        "x": 1000,
+        "y": 630
+      }
+    ],
+    "name": "click",
+    "page": "out/product.html",
+    "still": true
+  },
+  {
+    "act": "document.querySelector('[data-opens=menu]').focus();document.querySelector('[data-opens=menu]').click()",
+    "h": 900,
+    "keys": [
+      {
+        "key": "Tab",
+        "vk": 9
+      },
+      {
+        "key": "Tab",
+        "m": 8,
+        "vk": 9
+      },
+      {
+        "key": "Tab",
+        "m": 8,
+        "vk": 9
+      }
+    ],
+    "name": "tabfwd",
+    "page": "out/product.html",
+    "still": true
+  }
+]

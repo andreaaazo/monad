@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light" data-set="8 16 96">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Benchmarks, Monad</title>
+<link rel="stylesheet" href="b.css">
+<style>
+main { padding: 5.5rem 0 var(--near); }
+.tool { display: grid; grid-template-columns: minmax(0, 1fr) 30.5rem; column-gap: var(--far); align-items: start; }
+.pick .rise { --n: 2; font-size: min(calc((var(--lh) + var(--t) * .7275) / .7), calc((100cqi - 2 * var(--near)) / 6.5)); text-box: trim-both cap alphabetic; }
+#more { anchor-name: --more; }
+#menu { position-anchor: --more; inset: auto anchor(right) calc(anchor(top) + var(--near)) auto; margin: 0; width: 27.75rem; }
+#open { anchor-name: --open; }
+.dialog { position-anchor: --open; inset: auto var(--near) calc(anchor(top) + 2 * var(--near)) calc(anchor(left) + 1.75rem + var(--near)); position-try-fallbacks: --in-view; }
+@position-try --in-view { inset: auto var(--near) var(--near) var(--near); }
+@container page (max-width: 40rem) { #menu { inset: auto var(--near) calc(anchor(top) + var(--near)) auto; width: max-content; } #open { scroll-margin-top: 30rem; } }
+.cut > :not(.ring, .node, .state), .cut .state span { visibility: hidden; }
+@container page (min-width: 78.1rem) { .top { grid-template-columns: minmax(0, 1fr) 30.5rem; column-gap: var(--far); } }
+@container page (max-width: 78rem) { .tool { grid-template-columns: minmax(0, 1fr); row-gap: var(--far); } }
+</style></head>
+<body><div class="page">
+<header class="top"><a class="name" href="#">Monad</a><nav aria-label="Site"><ul><li><a href="#">Work</a></li><li><a href="#">Notes</a></li><li><a href="#" aria-current="page">Benchmarks</a></li></ul></nav></header>
+<main><div class="tool">
+<section class="pick far">
+<h1 class="rise" data-one data-group="title">Choose the run <br>to compare</h1>
+<div class="near" data-group="the runs">
+<ul class="runs">
+<li class="run hover" data-shape-why="it shows where a press lands" data-group="Audio"><input type="radio" name="run" aria-label="Audio"><i class="ring" data-box></i><h2>Audio</h2><div class="what">Wait for the sound card after a silence</div><div class="when">14 December 2026 <code>c1e4c3883542</code></div></li>
+<li class="run on" data-group="Boot"><input type="radio" name="run" checked aria-label="Boot"><i class="node"></i><h2>Boot</h2><div class="what">Passphrase of the disk on the screen</div><div class="when">14 December 2026 <code>dca72a4411ff</code></div><dl class="got"><div><dt>7.34&nbsp;s</dt><dd>with monados. Median of 3&nbsp;boots.</dd></div><div><dt>15&nbsp;s</dt><dd>with the NixOS default. Median of 3&nbsp;boots.</dd></div></dl></li>
+<li class="run focus" data-group="Disks"><input type="radio" name="run" aria-label="Disks"><i class="ring" data-box></i><h2>Disks</h2><div class="what">Space, reading and writing, by kind of disk</div><div class="when">17 December 2026 <code>9bd173202ea6</code></div></li>
+<li class="run" data-group="Memory"><h2>Memory</h2><div class="what">Reads of a program larger than the memory</div><div class="when">19 December 2026</div><div class="state"><svg data-mark width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6.7 2h6.6L18 6.7v6.6L13.3 18H6.7L2 13.3V6.7z"/><path d="M10 5.8v5.2M10 13.2v1.6"/></svg><span>Not loaded: the file of this run was not found.</span></div><button class="btn" type="button" data-ui>Try again</button></li>
+<li class="run" data-group="Network"><input type="radio" name="run" aria-label="Network"><i class="ring" data-box></i><h2>Network</h2><div class="what">Names, clocks and transfers, by cable and by Wi-Fi</div><div class="when">23 December 2026 <code>9ed757370ff2</code></div></li>
+</ul>
+<button class="btn" type="button" id="open" data-opens="dialog" data-ui>Add a run</button></div>
+</section>
+<form class="far">
+<fieldset data-group="Compare with"><legend>Compare with</legend><div class="opts"><label class="opt"><input type="radio" name="w" checked>NixOS default</label><label class="opt"><input type="radio" name="w">Entry before</label></div></fieldset>
+<fieldset data-group="Show"><legend>Show</legend><div class="opts"><label class="opt"><input type="radio" name="s" checked>Every measure</label><label class="opt"><input type="radio" name="s">Differences of at least 10%</label></div></fieldset>
+<fieldset data-group="Unit of time"><legend>Unit of time</legend><div class="opts"><label class="opt"><input type="radio" name="u" checked>Seconds</label><label class="opt off"><input type="radio" name="u" disabled>Milliseconds</label></div><p class="why">Boot has only seconds.</p></fieldset>
+<p class="acts" data-group="actions"><button class="btn first" type="button" data-ui>Compare the run</button><button class="btn" type="button" data-ui>Copy the result</button><button class="btn" id="more" type="button" data-opens="menu" popovertarget="menu" aria-haspopup="menu" data-ui>More</button></p>
+</form>
+</div></main></div>
+<div class="menu moat" id="menu" popover data-cover="menu" role="menu" aria-label="More"><button type="button" role="menuitem">Copy the commit</button><button class="hover" type="button" role="menuitem">Copy the command</button><button class="focus" type="button" role="menuitem">Open the entry of 14 December 2026</button><button type="button" role="menuitem">Read the script of the benchmark</button></div>
+<dialog class="dialog moat" data-cover="dialog" aria-labelledby="add"><form method="dialog"><h2 id="add">Add a run</h2>
+<div class="field" data-group="Commit"><label for="commit">Commit</label><input class="code" id="commit" value="dca72a4411f" aria-invalid="true" aria-describedby="wrong"><p class="state" id="wrong"><svg data-mark width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6.7 2h6.6L18 6.7v6.6L13.3 18H6.7L2 13.3V6.7z"/><path d="M10 5.8v5.2M10 13.2v1.6"/></svg><span>No run has this commit. A commit here has 12&nbsp;characters.</span></p></div>
+<div class="field" data-group="Name"><label for="name">Name</label><input id="name" value="Boot, second entry"></div>
+<p class="acts"><button class="btn first" type="submit" data-ui>Add the run</button><button class="btn" type="submit" data-ui>Cancel</button></p></form></dialog>
+<script type="module">
+const dialog = document.querySelector("dialog");
+const rows = document.querySelectorAll(".run");
+const cover = () => {
+  const box = dialog.getBoundingClientRect(), near = Number.parseFloat(getComputedStyle(dialog).outlineWidth);
+  const top = box.top - near, bottom = box.bottom + near;
+  for (const row of rows) {
+    const r = row.getBoundingClientRect(), pad = Number.parseFloat(getComputedStyle(row).paddingTop);
+    const first = r.top + pad, last = r.bottom - pad;
+    row.classList.toggle("cut", dialog.open && last > top && first < bottom && (first < top || last > bottom));
+  }
+};
+document.querySelector("#open").addEventListener("click", () => dialog.showModal());
+dialog.addEventListener("toggle", cover);
+addEventListener("resize", cover);
+addEventListener("scroll", cover, { passive: true });
+</script>
+</body></html>

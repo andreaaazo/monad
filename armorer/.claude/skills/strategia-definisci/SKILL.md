@@ -57,6 +57,10 @@ studio will answer for years. Hold yourself to this:
 - Shown, not claimed: beside each clause of the insight stands the sentence of its study
   that says it, or "assumed"; the chosen idea stands in the table of alternatives, scored
   on the same columns.
+- Tried on the signed work: each rule and number the brief sets is applied to the pages
+  already signed before the critic, and the brief says what fails there.
+- The answer whole: each answer of the user keeps its conditions in every part that uses
+  it, and no principle or criterion narrows what it left free.
 - Define every term of the craft the first time you use it.
 
 ## Precedence

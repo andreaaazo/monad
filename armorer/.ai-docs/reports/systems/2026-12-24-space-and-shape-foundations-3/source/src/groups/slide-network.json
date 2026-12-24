@@ -1,0 +1,24 @@
+[
+  "Uploads to a far server",
+  {
+    "holds": [
+      {
+        "holds": [
+          "388 Mbit/s",
+          "with monados"
+        ],
+        "name": "388 Mbit/s"
+      },
+      {
+        "holds": [
+          "123 Mbit/s",
+          "with the NixOS default"
+        ],
+        "name": "123 Mbit/s"
+      }
+    ],
+    "name": "results"
+  },
+  "Monad",
+  "task bench:network"
+]

@@ -1,0 +1,41 @@
+[
+  {
+    "css": ".opening{max-width:none !important}",
+    "eval": "btn.js",
+    "h": 900,
+    "name": "prodfix",
+    "page": "out/product.html"
+  },
+  {
+    "act": "document.querySelectorAll('.run.on .got').forEach(e=>e.innerHTML=e.innerHTML.replace('. ','.<br>'))",
+    "css": ".opening{max-width:none !important}.run.on .head{font:500 59px/1 Barlow !important;text-box:trim-both cap alphabetic;margin-top:28px !important;align-self:last baseline}.run.on .got{text-box:trim-both cap alphabetic;margin-top:28px !important;align-self:last baseline}",
+    "h": 900,
+    "name": "claimfix",
+    "page": "out/product.html"
+  },
+  {
+    "css": ".unit{align-items:start !important}",
+    "h": 900,
+    "name": "alignfix",
+    "page": "out/network.html",
+    "w": 1024
+  },
+  {
+    "act": "document.querySelector('[data-opens=dialog]').click()",
+    "css": "[data-cover=dialog]{top:299px !important;bottom:auto !important;margin-top:0 !important}",
+    "h": 900,
+    "name": "dlgfix",
+    "page": "out/product.html",
+    "still": true
+  },
+  {
+    "act": "document.querySelector('[data-opens=dialog]').click()",
+    "css": "@media (forced-colors:active){html:has(:modal) main .btn{color:GrayText !important;border-color:GrayText !important}}",
+    "eval": "btn.js",
+    "forced": true,
+    "h": 1100,
+    "name": "forcedfix",
+    "page": "out/product.html",
+    "still": true
+  }
+]

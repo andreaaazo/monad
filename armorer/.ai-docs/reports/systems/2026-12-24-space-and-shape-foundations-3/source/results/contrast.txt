@@ -1,0 +1,73 @@
+ok   light text-primary           on surface-page       96.8  least 75: what is read
+ok   light text-primary           on surface-raised    102.8  least 75: a row under the pointer, a field, a button
+ok   light text-primary           on surface-pressed    91.0  least 70: the words of a button that is pressed
+ok   light text-secondary         on surface-page       85.4  least 70: what only helps, as the words that stand for a diagram
+ok   light text-secondary         on surface-page       85.4  least 60: the source at the foot of a slide
+ok   light text-display           on surface-page       85.4  least 38: a claim, or a title larger than 36 px
+ok   light text-display           on surface-raised     91.4  least 38: the same, in a row
+ok   light text-disabled          on surface-page       69.8  least 55: behind a dialog, or a control that does not answer: no content now
+ok   light state-error            on surface-page       76.6  least 70: a message
+ok   light state-error            on surface-raised     82.5  least 70: a message in a row under the pointer
+ok   light text-inverse           on action-primary   -104.7  least 70: the first button
+ok   light text-inverse           on action-primary-hover  -101.1  least 70: the first button under the pointer
+ok   light text-inverse           on action-primary-pressed   -95.3  least 70: the first button pressed
+ok   light state-error            on surface-page       76.6  least 45: the edge of a field in error
+ok   light state-error            on surface-raised     82.5  least 45: the same edge, on its inside
+ok   light border-control         on surface-page       58.9  least 45: an edge at rest, and of what covers
+ok   light border-control         on surface-raised     64.8  least 45: the same edge, on its inside
+ok   light border-control-hover   on surface-page       96.8  least 45: an edge that is active
+ok   light border-control-hover   on surface-raised    102.8  least 45: the same edge, on its inside
+ok   light border-control-hover   on surface-pressed    91.0  least 45: the double edge of what is pressed
+ok   light text-inverse           on action-primary-hover  -101.1  least 45: the line inside the first button under the pointer
+ok   light text-inverse           on action-primary-pressed   -95.3  least 45: the two lines inside the first button pressed
+ok   light focus-ring             on surface-page       96.8  least 45: the ring of the focus
+ok   light focus-ring             on surface-raised    102.8  least 45: the same ring, inside a raised row
+ok   dark  text-primary           on surface-page      -96.0  least 75: what is read
+ok   dark  text-primary           on surface-raised    -94.7  least 75: a row under the pointer, a field, a button
+ok   dark  text-primary           on surface-pressed   -96.4  least 70: the words of a button that is pressed
+ok   dark  text-secondary         on surface-page      -77.9  least 70: what only helps, as the words that stand for a diagram
+ok   dark  text-secondary         on surface-page      -77.9  least 60: the source at the foot of a slide
+ok   dark  text-display           on surface-page      -85.8  least 38: a claim, or a title larger than 36 px
+ok   dark  text-display           on surface-raised    -84.4  least 38: the same, in a row
+ok   dark  text-disabled          on surface-page      -61.0  least 55: behind a dialog, or a control that does not answer: no content now
+ok   dark  state-error            on surface-page      -73.1  least 70: a message
+ok   dark  state-error            on surface-raised    -71.8  least 70: a message in a row under the pointer
+ok   dark  text-inverse           on action-primary     95.0  least 70: the first button
+ok   dark  text-inverse           on action-primary-hover    85.6  least 70: the first button under the pointer
+ok   dark  text-inverse           on action-primary-pressed    78.3  least 70: the first button pressed
+ok   dark  state-error            on surface-page      -73.1  least 45: the edge of a field in error
+ok   dark  state-error            on surface-raised    -71.8  least 45: the same edge, on its inside
+ok   dark  border-control         on surface-page      -49.1  least 45: an edge at rest, and of what covers
+ok   dark  border-control         on surface-raised    -47.8  least 45: the same edge, on its inside
+ok   dark  border-control-hover   on surface-page      -96.0  least 45: an edge that is active
+ok   dark  border-control-hover   on surface-raised    -94.7  least 45: the same edge, on its inside
+ok   dark  border-control-hover   on surface-pressed   -96.4  least 45: the double edge of what is pressed
+ok   dark  text-inverse           on action-primary-hover    85.6  least 45: the line inside the first button under the pointer
+ok   dark  text-inverse           on action-primary-pressed    78.3  least 45: the two lines inside the first button pressed
+ok   dark  focus-ring             on surface-page      -96.0  least 45: the ring of the focus
+ok   dark  focus-ring             on surface-raised    -94.7  least 45: the same ring, inside a raised row
+ok   brand text-primary           on surface-page      -96.7  least 75: what is read
+ok   brand text-primary           on surface-raised    -94.7  least 75: a row under the pointer, a field, a button
+ok   brand text-primary           on surface-pressed   -96.4  least 70: the words of a button that is pressed
+ok   brand text-secondary         on surface-page      -78.5  least 70: what only helps, as the words that stand for a diagram
+ok   brand text-secondary         on surface-page      -78.5  least 60: the source at the foot of a slide
+ok   brand text-display           on surface-page      -86.5  least 38: a claim, or a title larger than 36 px
+ok   brand text-display           on surface-raised    -84.4  least 38: the same, in a row
+ok   brand text-disabled          on surface-page      -61.7  least 55: behind a dialog, or a control that does not answer: no content now
+ok   brand state-error            on surface-page      -73.8  least 70: a message
+ok   brand state-error            on surface-raised    -71.8  least 70: a message in a row under the pointer
+ok   brand text-inverse           on action-primary     95.0  least 70: the first button
+ok   brand text-inverse           on action-primary-hover    85.6  least 70: the first button under the pointer
+ok   brand text-inverse           on action-primary-pressed    78.3  least 70: the first button pressed
+ok   brand state-error            on surface-page      -73.8  least 45: the edge of a field in error
+ok   brand state-error            on surface-raised    -71.8  least 45: the same edge, on its inside
+ok   brand border-control         on surface-page      -49.8  least 45: an edge at rest, and of what covers
+ok   brand border-control         on surface-raised    -47.8  least 45: the same edge, on its inside
+ok   brand border-control-hover   on surface-page      -96.7  least 45: an edge that is active
+ok   brand border-control-hover   on surface-raised    -94.7  least 45: the same edge, on its inside
+ok   brand border-control-hover   on surface-pressed   -96.4  least 45: the double edge of what is pressed
+ok   brand text-inverse           on action-primary-hover    85.6  least 45: the line inside the first button under the pointer
+ok   brand text-inverse           on action-primary-pressed    78.3  least 45: the two lines inside the first button pressed
+ok   brand focus-ring             on surface-page      -96.7  least 45: the ring of the focus
+ok   brand focus-ring             on surface-raised    -94.7  least 45: the same ring, inside a raised row
+0 failed of 72

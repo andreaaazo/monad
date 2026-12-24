@@ -1,0 +1,28 @@
+#B5B3B9 (0.770 0.009 301.3) on #121319 (0.188 0.012 277.7): Lc -61.0; A: 18 Inter 500, 18 Inter 400, 24 Barlow 500
+#696772 (0.519 0.017 294.1) on #F3F1F4 (0.961 0.004 314.8): Lc 69.8; A: 18 Inter 500, 18 Inter 400, 24 Barlow 500
+#EABFB9 (0.841 0.050 27.399999999999977) on #1E1F26 (0.241 0.013 278.9): Lc -71.8; A: 18 Inter 500; B: 18 Inter 500; C: 18 Inter 500
+#EABFB9 (0.841 0.050 27.399999999999977) on #121319 (0.188 0.012 277.7): Lc -73.1; A: 18 Inter 500; B: 18 Inter 500; C: 18 Inter 500
+#D2D0D5 (0.861 0.007 304.2) on #1E1F26 (0.241 0.013 278.9): Lc -76.5; A: 16 Inter 500
+#8A423B (0.470 0.100 27.19999999999999) on #F3F1F4 (0.961 0.004 314.8): Lc 76.6; A: 18 Inter 500; B: 18 Inter 500; C: 18 Inter 500
+#D2D0D5 (0.861 0.007 304.2) on #121319 (0.188 0.012 277.7): Lc -77.9; A: 16 Inter 500, 18 Inter 400, 18 Inter 500; B: 16 Inter 500, 18 Inter 400, 18 Inter 500; C: 18 Inter 400, 18 Inter 500
+#D2D0D5 (0.861 0.007 304.2) on #0C0D12 (0.160 0.011 276.2): Lc -78.3; A: 16 Inter 500
+#121319 (0.188 0.012 277.7) on #D2D0D5 (0.861 0.007 304.2): Lc 78.3; A: 18 Inter 500; B: 18 Inter 500; C: 18 Inter 500
+#D2D0D5 (0.861 0.007 304.2) on #030306 (0.100 0.012 284.1): Lc -78.5; A: 18 Inter 400; B: 18 Inter 400; C: 18 Inter 400
+#41414C (0.380 0.019 285.5) on #E9E7EB (0.931 0.006 308.4): Lc 79.6; A: 16 Inter 500
+#8A423B (0.470 0.100 27.19999999999999) on #FDFBFE (0.990 0.004 314.8): Lc 82.5; A: 18 Inter 500; B: 18 Inter 500; C: 18 Inter 500
+#41414C (0.380 0.019 285.5) on #F3F1F4 (0.961 0.004 314.8): Lc 85.4; A: 16 Inter 500, 18 Inter 400, 18 Inter 500, 50.9 Barlow 500, 58.7 Barlow 500, 138.7 Barlow 500, 268.8 Barlow 500; B: 16 Inter 500, 18 Inter 400, 18 Inter 500, 50.9 Barlow 500, 58.7 Barlow 500, 138.7 Barlow 500, 268.8 Barlow 500; C: 16 Inter 500, 18 Inter 400, 18 Inter 500, 50.9 Barlow 500, 58.7 Barlow 500, 98.7 Barlow 500, 138.7 Barlow 500, 268.8 Barlow 500
+#121319 (0.188 0.012 277.7) on #DFDDE1 (0.900 0.006 308.4): Lc 85.6; A: 18 Inter 500; B: 18 Inter 500; C: 18 Inter 500
+#DFDDE1 (0.900 0.006 308.4) on #121319 (0.188 0.012 277.7): Lc -85.8; A: 58.7 Barlow 500, 138.7 Barlow 500; B: 58.7 Barlow 500, 138.7 Barlow 500; C: 58.7 Barlow 500, 98.7 Barlow 500, 138.7 Barlow 500
+#DFDDE1 (0.900 0.006 308.4) on #030306 (0.100 0.012 284.1): Lc -86.5; A: 56 Barlow 500, 58.7 Barlow 500, 138.7 Barlow 500, 149.6 Barlow 500; B: 56 Barlow 500, 58.7 Barlow 500, 138.7 Barlow 500, 149.6 Barlow 500; C: 56 Barlow 500, 56 Inter 400, 58.7 Barlow 500, 138.7 Barlow 500, 149.6 Barlow 500
+#15161C (0.202 0.012 277.8) on #E9E7EB (0.931 0.006 308.4): Lc 91.0; A: 18 JetBrains Mono 400, 18 Inter 500, 24 Barlow 500; B: 18 JetBrains Mono 400, 18 Inter 500, 24 Barlow 500; C: 18 Inter 500
+#41414C (0.380 0.019 285.5) on #FDFBFE (0.990 0.004 314.8): Lc 91.4; A: 16 Inter 500
+#F0EDF1 (0.950 0.006 317.8) on #1E1F26 (0.241 0.013 278.9): Lc -94.7; A: 18 Inter 400, 18 Inter 500, 18 JetBrains Mono 400, 24 Barlow 500; B: 18 Inter 500, 24 Barlow 500; C: 18 Inter 500, 24 Barlow 500
+#121319 (0.188 0.012 277.7) on #F0EDF1 (0.950 0.006 317.8): Lc 95.0; A: 18 Inter 500, 18 Inter 400; B: 18 Inter 500, 18 Inter 400; C: 18 Inter 500, 18 Inter 400
+#FDFBFE (0.990 0.004 314.8) on #41414C (0.380 0.019 285.5): Lc -95.3; A: 18 Inter 500; B: 18 Inter 500; C: 18 Inter 500
+#F0EDF1 (0.950 0.006 317.8) on #121319 (0.188 0.012 277.7): Lc -96.0; A: 18 Inter 600, 18 Inter 400, 18 Barlow 600, 18 Inter 500, 24 Literata 400, 24 Barlow 500, 30 Barlow 500; B: 18 Inter 600, 18 Inter 400, 18 Barlow 600, 18 Inter 500, 24 Literata 400, 24 Barlow 500, 30 Barlow 500; C: 18 Inter 600, 18 Inter 400, 18 Barlow 600, 18 Inter 500, 18 Inter 700, 24 Literata 400, 24 Barlow 500, 30 Barlow 500
+#F0EDF1 (0.950 0.006 317.8) on #0C0D12 (0.160 0.011 276.2): Lc -96.4; A: 18 JetBrains Mono 400, 18 Inter 500, 24 Barlow 500; B: 18 JetBrains Mono 400, 18 Inter 500, 24 Barlow 500; C: 18 Inter 500
+#F0EDF1 (0.950 0.006 317.8) on #030306 (0.100 0.012 284.1): Lc -96.7; A: 18 Barlow 600, 18 Inter 400, 56 Inter 400; B: 18 Barlow 600, 18 Inter 400, 56 Inter 400; C: 18 Barlow 600, 18 Inter 400
+#15161C (0.202 0.012 277.8) on #F3F1F4 (0.961 0.004 314.8): Lc 96.8; A: 16 Inter 400, 18 Inter 600, 18 Inter 400, 18 Barlow 600, 18 Inter 500, 24 Literata 400, 24 Barlow 500, 27 Inter 400, 30 Barlow 500, 36 Inter 400, 36 Barlow 600, 45 Barlow 500; B: 16 Inter 400, 18 Inter 600, 18 Inter 400, 18 Barlow 600, 18 Inter 500, 24 Literata 400, 24 Barlow 500, 30 Barlow 500, 36 Barlow 600, 36 Inter 400, 45 Barlow 500; C: 16 Inter 400, 18 Inter 600, 18 Inter 400, 18 Barlow 600, 18 Inter 500, 18 Inter 700, 24 Literata 400, 24 Barlow 500, 27 Inter 400, 30 Barlow 500, 36 Inter 400, 36 Barlow 600, 45 Barlow 500
+#FDFBFE (0.990 0.004 314.8) on #2C2D36 (0.300 0.016 280.4): Lc -101.1; A: 18 Inter 500; B: 18 Inter 500; C: 18 Inter 500
+#15161C (0.202 0.012 277.8) on #FDFBFE (0.990 0.004 314.8): Lc 102.8; A: 18 Inter 400, 18 Inter 500, 18 JetBrains Mono 400, 24 Barlow 500; B: 18 Inter 500, 24 Barlow 500; C: 18 Inter 500, 24 Barlow 500
+#FDFBFE (0.990 0.004 314.8) on #15161C (0.202 0.012 277.8): Lc -104.7; A: 18 Inter 500, 18 Inter 400; B: 18 Inter 500, 18 Inter 400; C: 18 Inter 500, 18 Inter 400

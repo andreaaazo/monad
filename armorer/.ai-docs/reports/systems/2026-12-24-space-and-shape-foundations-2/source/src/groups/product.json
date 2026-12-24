@@ -1,0 +1,150 @@
+[
+  {
+    "holds": [
+      "Monad",
+      "Work",
+      "Notes",
+      "CV"
+    ],
+    "name": "site"
+  },
+  "Choose the run to compare",
+  {
+    "holds": [
+      {
+        "holds": [
+          "Audio",
+          "Wait for the sound card"
+        ],
+        "name": "Audio"
+      },
+      {
+        "holds": [
+          "Boot",
+          "Passphrase of the disk",
+          {
+            "holds": [
+              "7.34 s",
+              "with monados"
+            ],
+            "name": "7.34 s"
+          },
+          {
+            "holds": [
+              "15 s",
+              "with the NixOS default"
+            ],
+            "name": "15 s"
+          }
+        ],
+        "name": "Boot"
+      },
+      {
+        "holds": [
+          "Disks",
+          "Space, reading and writing"
+        ],
+        "name": "Disks"
+      },
+      {
+        "holds": [
+          "Memory",
+          "Reads of a program",
+          {
+            "holds": [
+              "Not loaded",
+              "Try again"
+            ],
+            "name": "not loaded"
+          }
+        ],
+        "name": "Memory"
+      },
+      {
+        "holds": [
+          "Network",
+          "Names, clocks and transfers"
+        ],
+        "name": "Network"
+      },
+      "Add a run"
+    ],
+    "name": "runs"
+  },
+  {
+    "holds": [
+      "Compare with",
+      "NixOS default",
+      "Entry before"
+    ],
+    "name": "Compare with"
+  },
+  {
+    "holds": [
+      "Show",
+      "Every measure",
+      "Differences of at least 10%"
+    ],
+    "name": "Show"
+  },
+  {
+    "holds": [
+      "Unit of time",
+      "Seconds",
+      {
+        "holds": [
+          "Milliseconds",
+          "Boot has only seconds"
+        ],
+        "name": "Milliseconds"
+      }
+    ],
+    "name": "Unit of time"
+  },
+  {
+    "holds": [
+      "Compare the run",
+      "More"
+    ],
+    "name": "actions"
+  },
+  {
+    "holds": [
+      "Copy the result",
+      "Copy the command",
+      "Open the entry of 14 December 2026",
+      "Read the script of the benchmark"
+    ],
+    "layer": "menu",
+    "name": "menu"
+  },
+  {
+    "holds": [
+      "Add a run",
+      {
+        "holds": [
+          "Commit",
+          "field Commit",
+          "No run has this commit"
+        ],
+        "name": "Commit"
+      },
+      {
+        "holds": [
+          "Name",
+          "field Name"
+        ],
+        "name": "Name"
+      },
+      {
+        "holds": [
+          "Add the run",
+          "Cancel"
+        ],
+        "name": "dialog actions"
+      }
+    ],
+    "layer": "dialog",
+    "name": "dialog"
+  }
+]

@@ -1,0 +1,181 @@
+{
+  "controls": [
+    {
+      "at": ".sample",
+      "why": "the page of the distances draws the four edges of a control side by side, with no control in them"
+    }
+  ],
+  "gaps": [],
+  "lines": [
+    {
+      "at": "tr, thead",
+      "why": "the line between two rows of a table"
+    },
+    {
+      "at": ".runs, .run",
+      "why": "the line between two rows of a list"
+    }
+  ],
+  "moved": [
+    {
+      "at": ".run > input",
+      "why": "an input with no drawing, as large as its row: the whole row answers"
+    },
+    {
+      "at": ".slide .duo, .slide .foot, .mark",
+      "why": "a canvas is placed by its composition, which is another work"
+    }
+  ],
+  "names": [
+    {
+      "at": ".pair-of > .claim",
+      "why": "the case of the results stands in half a column, where a claim is over its proof as on a phone"
+    }
+  ],
+  "overflow": [
+    {
+      "at": ".top nav, .top ul, .top li, .menu, .menu li",
+      "why": "the area of a link is 44 px and its word is narrower: what passes is not drawn"
+    },
+    {
+      "at": ".text:has(> pre)",
+      "why": "a block of code may pass the measure, up to the margin of the page"
+    },
+    {
+      "at": ".in",
+      "why": "a field scrolls its own value"
+    },
+    {
+      "at": ".figures-box, .figures-box *",
+      "why": "with the spacing of the reader a table of numbers may not fit, and scrolls inside itself"
+    }
+  ],
+  "pictures": [
+    {
+      "at": ".ruler, .case:has(.mini, .s-group, .s-part)",
+      "why": "the page of the distances draws a distance as a band, a page a quarter of its size, and gaps of two and four lines inside a case, as large as those around it: they are pictures of a page"
+    }
+  ],
+  "values": [
+    {
+      "at": "*",
+      "value": "0",
+      "why": "no distance"
+    },
+    {
+      "at": "*",
+      "value": "within",
+      "why": "token"
+    },
+    {
+      "at": "*",
+      "value": "next",
+      "why": "token"
+    },
+    {
+      "at": "*",
+      "value": "group",
+      "why": "token"
+    },
+    {
+      "at": "*",
+      "value": "part",
+      "why": "token"
+    },
+    {
+      "at": ".opening > nav",
+      "value": "group - within",
+      "why": "two lines from the text above: the row already leaves half a line"
+    },
+    {
+      "at": ".page, .sheet, .figures-box, [data-cover]",
+      "value": "margin",
+      "why": "token"
+    },
+    {
+      "at": ".btn, .in, .sample, [data-cover='dialog']",
+      "value": "within - rest",
+      "why": "an edge takes its room from the distance, so that the text does not move"
+    },
+    {
+      "at": ".btn, .in, .sample, [data-cover='dialog']",
+      "value": "within - active",
+      "why": "the same, for an edge that is active"
+    },
+    {
+      "at": "[data-cover='dialog']",
+      "value": "next - active",
+      "why": "the same, for the edge of a dialog"
+    },
+    {
+      "at": ".item",
+      "value": "within - 2 * active",
+      "why": "the same, for the edge of a menu and the bar of its entry"
+    },
+    {
+      "at": ".item",
+      "value": "(target - lh) / 2",
+      "why": "what is left of the target around one line"
+    },
+    {
+      "at": ".opening, .work, .list > .btn, .side > *, .sheet .part > h2",
+      "value": "names + within",
+      "why": "the text starts on the seam"
+    },
+    {
+      "at": ".opts",
+      "value": "-within",
+      "why": "takes back the half line that an option keeps for its target, at the two ends of a group"
+    },
+    {
+      "at": ".words tr > :first-child",
+      "value": "within - next",
+      "why": "the seam is half a line where the columns of a table are one line apart"
+    },
+    {
+      "at": ".why",
+      "value": "em + within",
+      "why": "under the words of its choice, after the ring"
+    },
+    {
+      "at": ".run > .ring",
+      "value": "(lh - em) / 2",
+      "why": "a ring of one em stands in the middle of its line"
+    },
+    {
+      "at": ".unit > .claim",
+      "value": "(lineOf - capOf) / 2",
+      "why": "the top of a figure stands on the top of the capitals beside it"
+    },
+    {
+      "at": ".error",
+      "value": "(1 + icon) * em",
+      "why": "the text hangs after its icon, by icon.gap of the icon foundations"
+    },
+    {
+      "at": ".line",
+      "value": "ch * 2",
+      "why": "a command that wraps goes on two characters in"
+    },
+    {
+      "at": ".tick",
+      "value": "0",
+      "why": "no distance"
+    },
+    {
+      "at": ".page",
+      "value": "auto",
+      "why": "a window wider than the page leaves the rest at its two sides"
+    },
+    {
+      "at": ".slide, .cover, .slide h1, .foot",
+      "value": "any",
+      "why": "a canvas is placed by its composition, which is another work"
+    },
+    {
+      "at": ".runs",
+      "value": "any",
+      "why": "the list leans on the seam: the space at its left is what is empty"
+    }
+  ]
+}

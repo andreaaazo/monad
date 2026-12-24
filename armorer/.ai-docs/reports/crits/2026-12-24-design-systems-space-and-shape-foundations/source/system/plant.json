@@ -1,0 +1,93 @@
+[
+  {
+    "act": "(()=>{for(const h of [...document.querySelectorAll('.run.on .head')]){const g=h.nextElementSibling;const d=document.createElement('div');d.style.display='contents';d.dataset.group='result '+h.textContent;h.before(d);d.append(h,g)}})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "P-results-1440",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "(()=>{for(const h of [...document.querySelectorAll('.run.on .head')]){const g=h.nextElementSibling;const d=document.createElement('div');d.style.display='contents';d.dataset.group='result '+h.textContent;h.before(d);d.append(h,g)}})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "P-results-390",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "css": ".proof{position:relative;top:9px;left:23px}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "F1-inset",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelectorAll(\".duo .unit\").forEach(u=>u.removeAttribute(\"data-group\"))",
+    "css": ".duo{row-gap:14px}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "F2-ungrouped",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".duo{row-gap:24px !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "F3-ratio",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": "*:focus-visible,.focus{outline:0 !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "F4-focus",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ":root{--color-border-control:#efeef0;--color-text-primary:#d8d6da !important}body{color:#e0dfe2}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "F5-dark-inks",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text p + p{margin-top:14px !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "F6-list-tight",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".btn{border-color:transparent !important}.runs,.run{border-color:transparent !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "F7-ground-only",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".duo{transform:none}.duo::before{content:\"\";display:block;height:21px}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "F8-svgscale",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  }
+]

@@ -1,0 +1,122 @@
+[
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").scrollIntoView({block:\"center\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "menu-1440-200",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").scrollIntoView({block:\"center\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "menu-1440-sp",
+    "page": "out/product.html",
+    "spacing": true,
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "dialog-1440-200",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "dialog-1440-sp",
+    "page": "out/product.html",
+    "spacing": true,
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").scrollIntoView({block:\"center\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "menu-390-200",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").scrollIntoView({block:\"center\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "menu-390-sp",
+    "page": "out/product.html",
+    "spacing": true,
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "dialog-390-200",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "dialog-390-sp",
+    "page": "out/product.html",
+    "spacing": true,
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").scrollIntoView({block:\"center\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "menu-320-200",
+    "page": "out/product.html",
+    "still": true,
+    "w": 320,
+    "zoomtext": 200
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").scrollIntoView({block:\"center\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "menu-320-sp",
+    "page": "out/product.html",
+    "spacing": true,
+    "still": true,
+    "w": 320
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "dialog-320-200",
+    "page": "out/product.html",
+    "still": true,
+    "w": 320,
+    "zoomtext": 200
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "dialog-320-sp",
+    "page": "out/product.html",
+    "spacing": true,
+    "still": true,
+    "w": 320
+  }
+]

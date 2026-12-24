@@ -1,0 +1,65 @@
+[
+  {
+    "full": 1400,
+    "h": 900,
+    "name": "parts-2x",
+    "page": "out/parts.html",
+    "s": 2,
+    "w": 1440
+  },
+  {
+    "full": 1400,
+    "h": 900,
+    "name": "parts",
+    "page": "out/parts.html",
+    "w": 1440
+  },
+  {
+    "full": 1400,
+    "h": 900,
+    "name": "parts-dark",
+    "page": "out/parts.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "h": 900,
+    "name": "product",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "h": 900,
+    "name": "product-dark",
+    "page": "out/product.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "h": 900,
+    "name": "network",
+    "page": "out/network.html",
+    "w": 1440
+  },
+  {
+    "h": 900,
+    "name": "network-dark",
+    "page": "out/network.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "full": 1500,
+    "h": 900,
+    "name": "settings",
+    "page": "out/settings.html",
+    "w": 1440
+  },
+  {
+    "full": 2400,
+    "h": 844,
+    "name": "product-390",
+    "page": "out/product.html",
+    "w": 390
+  }
+]

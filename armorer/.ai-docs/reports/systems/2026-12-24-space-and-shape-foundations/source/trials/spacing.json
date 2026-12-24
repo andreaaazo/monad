@@ -1,0 +1,83 @@
+[
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-390-spacing",
+    "page": "out/network.html",
+    "shot": false,
+    "spacing": true,
+    "w": 390
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-1440-spacing",
+    "page": "out/network.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1440
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-390-spacing",
+    "page": "out/contributing.html",
+    "shot": false,
+    "spacing": true,
+    "w": 390
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-1440-spacing",
+    "page": "out/contributing.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1440
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-390-spacing",
+    "page": "out/product.html",
+    "shot": false,
+    "spacing": true,
+    "w": 390
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-1440-spacing",
+    "page": "out/product.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1440
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-390-spacing",
+    "page": "out/brand.html",
+    "shot": false,
+    "spacing": true,
+    "w": 390
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-1440-spacing",
+    "page": "out/brand.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1440
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "parts-1440-spacing",
+    "page": "out/parts.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1440
+  }
+]

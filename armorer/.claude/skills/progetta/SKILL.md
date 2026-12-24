@@ -189,9 +189,10 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
   checks and the unit tests of "Commands" of `CLAUDE.md`) and what only in CI. For each
   value and condition the design writes, name the test that fails when it is changed or
   deleted. Try it in a scratch copy; one that no test holds is said in the report. Each
-  example a test refuses differs from an accepted one in one part alone. A function that
-  reads a file or takes an input is also tried with each member left out, and with an
-  empty and a partial input: each is refused by name, or the design says why not.
+  goal is broken too, in the code that keeps it, even where the change does not touch that
+  code. Each example a test refuses differs from an accepted one in one part alone. A
+  function that reads a file or takes an input is also tried with each member left out, and
+  with an empty and a partial input: each is refused by name, or the design says why not.
 
 ## Report
 

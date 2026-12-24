@@ -1,0 +1,30 @@
+[
+  {
+    "h": 1123,
+    "name": "print-net",
+    "page": "out/network.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "h": 1123,
+    "name": "print-cv",
+    "page": "out/cv.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "h": 1123,
+    "name": "print-con",
+    "page": "out/contributing.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "h": 1123,
+    "name": "print-voice",
+    "page": "out/voice.html",
+    "pdf": true,
+    "w": 794
+  }
+]
