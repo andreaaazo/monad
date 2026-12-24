@@ -1,0 +1,42 @@
+green control -> no test
+red   changelog: a value with a digit -> TestChangelogNamesTheChoices
+red   changelog: a value with a capital -> TestChangelogNamesTheChoices
+red   changelog: a value of two words -> TestChangelogNamesTheChoices
+red   changelog: a choice with a hyphen -> TestChangelogNamesTheChoices
+red   changelog: the extra value first -> TestChangelogNamesTheChoices
+red   changelog: the extra value on a later line -> TestChangelogNamesTheChoices
+red   changelog: a value that is none, under Deprecated -> TestChangelogSpeaksOfNamesThatStand
+red   changelog: a value of another choice, under Fixed -> TestChangelogSpeaksOfNamesThatStand
+green changelog: right: a value that stands, under Fixed -> no test
+green changelog: right: a value added again -> no test
+red   changelog: a value removed in a newer release -> TestChangelogNamesTheChoices
+red   changelog: an extra value on a line with no indent -> TestChangelogNamesTheChoices
+green changelog: passes: a whole choice under Removed -> no test
+green changelog: passes: an entry that starts otherwise -> no test
+red   changelog: a value in the entry of no choice -> TestChangelogNamesTheChoices
+red   helper: every line keeps the choice -> TestChangelogNamesTheChoices, TestNewestReleaseSaysWhichChoicesStand
+red   helper: the entry anywhere in the line -> TestChangelogNamesTheChoices, TestNewestReleaseSaysWhichChoicesStand
+red   helper: a line with no indent ends the entry -> TestNewestReleaseSaysWhichChoicesStand
+red   helper: an empty line ends the entry -> TestNewestReleaseSaysWhichChoicesStand
+red   helper: a heading does not end the entry -> TestNewestReleaseSaysWhichChoicesStand
+red   helper: an item does not end the entry -> TestChangelogNamesTheChoices, TestNewestReleaseSaysWhichChoicesStand
+red   helper: the choices read under Added alone -> TestChangelogSpeaksOfNamesThatStand
+red   helper: small letters alone for a choice -> TestNewestReleaseSaysWhichChoicesStand
+red   helper: small letters alone for a value -> TestNewestReleaseSaysWhichChoicesStand
+red   helper: letters and digits for a value -> TestNewestReleaseSaysWhichChoicesStand
+red   helper: a token is a value too -> TestChangelogNamesTheChoices, TestNewestReleaseSaysWhichChoicesStand
+red   helper: a value without its choice -> TestChangelogNamesTheChoices, TestChangelogSpeaksOfNamesThatStand, TestNewestReleaseSaysWhichChoicesStand
+red   helper: the head stays in the line -> TestChangelogNamesTheChoices, TestNewestReleaseSaysWhichChoicesStand
+red   helper: what is removed stands -> TestNewestReleaseSaysWhichChoicesStand
+red   helper: the tokens stand as choices -> TestChangelogNamesTheChoices, TestNewestReleaseSaysWhichChoicesStand
+red   helper: no order -> TestChangelogNamesTheChoices
+red   helper: the choices out of the names -> TestChangelogNamesTheChoices, TestChangelogSpeaksOfNamesThatStand, TestNewestReleaseSaysWhichChoicesStand
+red   grammar: no height -> TestRoleNamesFollowTheGrammar
+red   grammar: no width -> TestRoleNamesFollowTheGrammar
+red   grammar: any side -> TestRoleNamesFollowTheGrammar
+red   grammar: a theme in a name -> TestRoleNamesFollowTheGrammar
+red   grammar: a context in a name -> TestRoleNamesFollowTheGrammar
+red   grammar: a medium in a name -> TestRoleNamesFollowTheGrammar
+red   grammar: a theme in the name of a colour -> TestRoleNamesFollowTheGrammar
+red   grammar: a side for a mark -> TestRoleNamesFollowTheGrammar
+red   grammar: a layout with no part -> TestRoleNamesFollowTheGrammar

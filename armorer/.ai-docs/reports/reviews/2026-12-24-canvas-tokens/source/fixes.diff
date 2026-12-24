@@ -1,0 +1,222 @@
+diff --git a/armorer/.ai-docs/code/cmd.md b/armorer/.ai-docs/code/cmd.md
+index eef0761..f96f3a7 100644
+--- a/armorer/.ai-docs/code/cmd.md
++++ b/armorer/.ai-docs/code/cmd.md
+@@ -22,8 +22,10 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
+   is never its own input. The test gives it a file that names one more step: the output stays
+   the same.
+ - **What the style sheet leaves out is named here,** and the rest goes to `internal/css`, which
+-  refuses by name what has no form: a new medium, a new group, a measure in a window. Each later
+-  work crosses its own word out. Left out are:
++  refuses by name what has no form: a new medium, and what is no colour in a window or on a sheet.
++  A new group of colours is written, and is seen; a group that only a slide or a cover has is
++  dropped unseen, and `TestEachFileHoldsItsOwnKind` of `tokens/` refuses it. Each later work
++  crosses its own word out. Left out are:
+   - the primitives, which no product reads;
+   - the views of a slide and of a cover, since the sheet does not draw them yet. A colour that only
+     they change would go unseen, so a test of `tokens/` refuses it;
+diff --git a/armorer/.ai-docs/code/tokens/tests.md b/armorer/.ai-docs/code/tokens/tests.md
+index 4b1f7a6..a785ac0 100644
+--- a/armorer/.ai-docs/code/tokens/tests.md
++++ b/armorer/.ai-docs/code/tokens/tests.md
+@@ -23,7 +23,9 @@ to a review. A *view* is one choice of theme, context and medium: there are 24.
+   - a brand colour serves only the roles its card names. The test compares colours, not aliases, so
+     a role that reaches the violet through another role is found too;
+   - a name follows the grammar, with its categories, variants and states as closed lists, and holds
+-    no colour word (ADRs 0009 and 0013). A new state is added to the list with its role;
++    no colour word (ADRs 0009 and 0013). A new state is added to the list with its role. No name
++    holds a theme, a context or a medium. The parts of a measure are open, as the roles are, and
++    its sides are a closed list;
+   - a chromatic name says the rounded hue and the exact lightness;
+   - what a description promises of two tokens: the ring of the node is the page in dark and in
+     Brand, and the ink in light; the fill at rest, hovered and pressed comes nearer the page in
+@@ -186,6 +188,7 @@ to a review. A *view* is one choice of theme, context and medium: there are 24.
+   - the meaning of a role changed in both themes: a test only asks the same words in light and in
+     dark;
+   - what the words of a measure say, as those of the node and of the ring swapped on every canvas;
++  - what `README.md` says of the measures: where the node and the line stand, and the two sums;
+   - the name of the resolver document, and the sentences of the changelog around the names, as the
+     one that says the style sheet has no measure yet;
+   - the words of the two roles of Brand, of the four of a sheet, of the set, of `context`, of
+diff --git a/armorer/.ai-docs/code/tokens.md b/armorer/.ai-docs/code/tokens.md
+index 61f7e1f..0555a04 100644
+--- a/armorer/.ai-docs/code/tokens.md
++++ b/armorer/.ai-docs/code/tokens.md
+@@ -41,7 +41,9 @@ says what each test holds.
+   type; the generator refuses it until then.
+ - **A medium is one file at most, `medium/<medium>.tokens.json`** (ADR 0078), with the groups of
+   every work in it. A name written twice in one file is refused; of two files of one medium the
+-  format takes the last, and says nothing.
++  format takes the last, and says nothing. From 1.0.0 a renamed medium is the exception: for one
++  major version its two names read the file of the new one, and `TestEachMediumIsOneFile`, which
++  refuses that today, learns the pair with the rename.
+ - Two of the views, a dark sheet in Evidence and in Product, are never printed by a page: on
+   paper a chosen dark takes the light scheme (ADR 0040). They are signed and measured as the rest,
+   for whoever reads the tokens without the style sheet.
+@@ -118,11 +120,15 @@ the space and of the data, each laid over this folder.
+ 
+ - **A group:** its rows in the signed table; its names in the grammar and in the names that the
+   tests read in the changelog; the files that may hold it, and its type; a line in the changelog;
+-  in `cmd/generate`, its form or its name among what the style sheet leaves out.
++  in `cmd/generate`, its form or its name among what the style sheet leaves out. A group that only
++  a slide or a cover has is left out with its view, and nothing asks for that last step.
+ - **A value that a medium changes** is a whole token there: the description of the other file does
+   not come along, and a test asks for one.
+-- **`$extensions`:** `schemas_test.go` puts an unknown flag in every object and wants it refused. The
+-  format leaves that map open, so the first work that has one teaches the test to skip it.
++- **A group of two types,** as the edges of the space, lengths and a line:
++  `TestEachFileTypesItsGroups` wants one type on the group, so it learns to read those on its
++  tokens.
++- **`$extensions`:** `schemas_test.go` puts an unknown flag in every object and wants it refused.
++  The format leaves that map open, so the first work that has one teaches the test to skip it.
+ - **A medium,** or another choice: the literal of the choices, the list of the views, `when` in
+   `contrast.schema.json`, its name in the changelog, and its place in `cmd/generate`.
+ 
+@@ -143,11 +149,11 @@ the space and of the data, each laid over this folder.
+   already stood.
+ - The tests read each name in backticks that starts with `color.`, `layout.` or `mark.`, in the
+   words of a line too. These pass, and stay for the review: a name removed and changed in one
+-  release, one removed that no release added, and a role that is only in the words of another line of
+-  "Added".
++  release, one removed that no release added, and a role that is only in the words of another line
++  of "Added".
+ - **Each choice has an entry of its own,** which starts with "The choice" and its name, and holds
+-  each of its values in backticks: a test reads it so, since a value under the wrong choice selects
+-  nothing.
++  each of its values in backticks. A test reads them as it reads the names, both ways and by
++  release: a value under the wrong choice selects nothing.
+ - **A rename is written as a removal and an addition:** the old name under "Removed", the new one
+   under "Added". A name replaced in place in an old line passes the test, and stays for the review;
+   so does a changed value or meaning with no line.
+diff --git a/armorer/README.md b/armorer/README.md
+index de31d24..b052b97 100644
+--- a/armorer/README.md
++++ b/armorer/README.md
+@@ -37,12 +37,13 @@ default appearance for Product is open.
+   a role such as `color.text.primary` says what a colour is for, in light, in dark, in Brand
+   and, for the four states, on paper (the choice `medium`). Every change to one is in the
+   [changelog](CHANGELOG.md).
+-- The measures of a canvas are data there too, in pixels, for a slide of 1920 × 1080, a cover of
+-  1200 × 630 and a page of A4 (the choices `slide`, `cover` and `sheet` of `medium`). `layout.*`
+-  gives its size, its margin and the column of the claim; `mark.*` the violet node, its ring and
+-  the line from the claim to the levels it names. Compute the rest: beside the column stand three
+-  nodes of empty space, and between the two levels the line is four times as wide. A window has
+-  no measures, and the style sheet does not hold them yet. A web page whose text flows does not
++- The measures of a canvas are data there too, in pixels, for a slide, a cover and a page of A4
++  (the choices `slide`, `cover` and `sheet` of `medium`). `layout.*` gives its size, its margin
++  and the column of the claim; `mark.*` the violet node with its ring, the ring alone, and the
++  line from the claim to the levels it names. Compute the rest: the proof starts three nodes after
++  the column of the claim; the node, and the line down from it, stand in the middle of that
++  space; and between the two levels the line is four times as wide. A window has no measures, and
++  the style sheet does not hold them yet. A web page whose text flows does not
+   take `layout.margin` when it prints: it is the margin of a page composed whole.
+ - Barlow sets titles, Inter text and labels, Literata the passages where a person
+   speaks, JetBrains Mono code, commands and identifiers. Their files are in
+diff --git a/armorer/tokens/tokens_test.go b/armorer/tokens/tokens_test.go
+index f18da7b..637a63a 100644
+--- a/armorer/tokens/tokens_test.go
++++ b/armorer/tokens/tokens_test.go
+@@ -319,6 +319,7 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
+ 		"color.hue.control", "color.border", "color.text.violet", "color.border.control2",
+ 		"color.surface.raised.selected", "color.state.error.pressed.hover", "colors.border.control",
+ 		"layout", "layout.canvas.width.least", "layout.margin.84", "layout.slide", "mark.node2",
++		"layout.brand", "layout.canvas.depth", "layout.dark", "mark.node.width",
+ 		"mark.sheet", "mark.violet", "marks.node",
+ 	} {
+ 		if isRoleName(name) {
+@@ -403,18 +404,29 @@ func TestChangelogSpeaksOfNamesThatStand(t *testing.T) {
+ func TestChangelogNamesTheChoices(t *testing.T) {
+ 	t.Parallel()
+ 
+-	entries := strings.Split(changelog(t), "\n- ")
++	want := make(map[string]bool)
+ 
+ 	for _, modifier := range load(t).Modifiers() {
+ 		for _, name := range modifier.Contexts {
+-			if !slices.ContainsFunc(entries, func(entry string) bool {
+-				return strings.HasPrefix(entry, "The choice `"+modifier.Name+"`") &&
+-					strings.Contains(entry, "`"+name+"`")
+-			}) {
+-				t.Errorf("no entry on the choice %s names %s", modifier.Name, name)
+-			}
++			want["choice."+modifier.Name+"."+name] = true
+ 		}
+ 	}
++
++	stands := namesThatStand(choicesByName(changelog(t)))
++	maps.DeleteFunc(stands, func(name string, standing bool) bool {
++		return !standing || !strings.HasPrefix(name, "choice.")
++	})
++
++	if !maps.Equal(stands, want) {
++		t.Errorf("the changelog gives the choices %v, want %v", stands, want)
++	}
++
++	got := choicesByName("- The choice `a`: `b`,\n  `c`, as `color.d`.\n- Not `e`.\n\n`f`\n")
++	named := "- The choice `a`: `choice.a.b`,\n  `choice.a.c`, as `color.d`.\n- Not `e`.\n\n`f`\n"
++
++	if got != named {
++		t.Errorf("the choices by name: got %q, want %q", got, named)
++	}
+ }
+ 
+ func TestNewestReleaseSaysWhichNamesStand(t *testing.T) {
+@@ -686,7 +698,7 @@ func changelog(t *testing.T) string {
+ }
+ 
+ func changelogName() *regexp.Regexp {
+-	return regexp.MustCompile("`((?:color|layout|mark)\\.[^`]+)`")
++	return regexp.MustCompile("`((?:choice|color|layout|mark)\\.[^`]+)`")
+ }
+ 
+ func decodeFile(t *testing.T, name string, target any) {
+@@ -703,6 +715,35 @@ func decodeFile(t *testing.T, name string, target any) {
+ 	}
+ }
+ 
++func choicesByName(changelog string) string {
++	entry := regexp.MustCompile("^- The choice `([a-z]+)`")
++	word := regexp.MustCompile("`([a-z]+)`")
++	lines := make([]string, 0)
++	choice := ""
++
++	for line := range strings.Lines(changelog) {
++		head := entry.FindStringSubmatch(line)
++
++		switch {
++		case head != nil:
++			choice = head[1]
++			lines = append(lines, head[0])
++			line = strings.TrimPrefix(line, head[0])
++		case !strings.HasPrefix(line, "  "):
++			choice = ""
++		default:
++		}
++
++		if choice != "" {
++			line = word.ReplaceAllString(line, "`choice."+choice+".$1`")
++		}
++
++		lines = append(lines, line)
++	}
++
++	return strings.Join(lines, "")
++}
++
+ func colorOf(t *testing.T, value dtcg.Value) dtcg.Color {
+ 	t.Helper()
+ 
+@@ -745,10 +786,11 @@ func isRoleName(name string) bool {
+ 
+ 	return regexp.MustCompile(
+ 		`^(color\.(action|border|data|focus|mark|state|surface|text)`+
+-			`\.[a-z]+(\.[1-9])?(\.(hover|pressed))?|(layout|mark)(\.[a-z]+){1,2})$`,
++			`\.[a-z]+(\.[1-9])?(\.(hover|pressed))?|`+
++			`layout\.[a-z]+(\.(height|width))?|mark\.[a-z]+)$`,
+ 	).MatchString(name) && !slices.ContainsFunc(strings.Split(name, "."), func(part string) bool {
+ 		return slices.Contains(hues, part) || slices.ContainsFunc(views(), func(shown view) bool {
+-			return shown.medium == part
++			return slices.Contains([]string{shown.theme, shown.context, shown.medium}, part)
+ 		})
+ 	})
+ }

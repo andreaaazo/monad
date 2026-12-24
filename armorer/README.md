@@ -11,8 +11,9 @@ publications and software through shared decisions about colour, type, layout an
 interaction.
 
 The first reference is the existing identity in *Personal Brand → Main* in Figma.
-The colours of Armorer are design tokens, in [`tokens/`](tokens/), with a style sheet
-generated from them. There is no published package and no component library yet.
+The colours of Armorer, and the measures of its slides, covers and A4 pages, are design
+tokens, in [`tokens/`](tokens/), with a style sheet of the colours generated from them. There is
+no published package and no component library yet.
 
 ## Design characteristics
 
@@ -36,6 +37,14 @@ default appearance for Product is open.
   a role such as `color.text.primary` says what a colour is for, in light, in dark, in Brand
   and, for the four states, on paper (the choice `medium`). Every change to one is in the
   [changelog](CHANGELOG.md).
+- The measures of a canvas are data there too, in pixels, for a slide, a cover and a page of A4
+  (the choices `slide`, `cover` and `sheet` of `medium`). `layout.*` gives its size, its margin
+  and the column of the claim; `mark.*` the violet node with its ring, the ring alone, and the
+  line from the claim to the levels it names. Compute the rest: the proof starts three nodes after
+  the column of the claim; the node, and the line down from it, stand in the middle of that
+  space; and between the two levels the line is four times as wide. A window has no measures, and
+  the style sheet does not hold them yet. A web page whose text flows does not
+  take `layout.margin` when it prints: it is the margin of a page composed whole.
 - Barlow sets titles, Inter text and labels, Literata the passages where a person
   speaks, JetBrains Mono code, commands and identifiers. Their files are in
   [`fonts/`](fonts/), each family with its open licence beside it. Their sizes, weights and

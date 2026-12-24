@@ -1,0 +1,257 @@
+caught value slide layout.canvas.width +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value slide layout.canvas.height +1 -> TestTokensAreTheSignedOnes
+caught value slide layout.margin +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value slide layout.thing +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value slide mark.node +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value slide mark.ring +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value slide mark.tie +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value cover layout.canvas.width +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value cover layout.canvas.height +1 -> TestTokensAreTheSignedOnes
+caught value cover layout.margin +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value cover layout.thing +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value cover mark.node +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value cover mark.ring +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value cover mark.tie +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value sheet layout.canvas.width +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value sheet layout.canvas.height +1 -> TestTokensAreTheSignedOnes
+caught value sheet layout.margin +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value sheet layout.thing +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value sheet mark.node +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value sheet mark.ring +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value sheet mark.tie +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught cover forgets mark.ring -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught node of the slide and its row both 36 -> TestMeasuresOfEachCanvasAddUp
+caught margin of the sheet and its row both 60 -> TestMeasuresOfEachCanvasAddUp
+caught tie of the cover and its row both 4 -> TestMeasuresOfEachCanvasAddUp
+caught height of the slide and its row both 1200 -> TestCanvasesKeepTheirShape
+caught ring of the slide and its row both 13 -> TestMeasuresOfEachCanvasAddUp
+caught unit rem -> TestTokensAreTheSignedOnes
+caught unit left out -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheChoices and 24 more
+caught value left out -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheChoices and 24 more
+caught value empty -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheChoices and 24 more
+caught type left out -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheChoices and 24 more
+caught type is color -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheChoices and 24 more
+caught description left out -> TestMeasuresMeanTheSameOnEachCanvas, TestTokensAreDescribedAndInsideSRGB
+caught description of the cover drifts -> TestMeasuresMeanTheSameOnEachCanvas
+caught empty file -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresOfEachCanvasAddUp, TestOfficialSchemasTakeAnUnknownFlagOnlyBesideAReference and 2 more
+caught file of no bytes -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheChoices and 28 more
+caught file gone -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheChoices and 29 more
+caught file not named by the document -> TestDocumentNamesEveryTokenFile, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught cover takes the file of the slide -> TestDocumentNamesEveryTokenFile, TestEachMediumIsOneFile, TestMeasuresOfEachCanvasAddUp and 1 more
+caught the measures in every window -> TestEachMediumIsOneFile, TestGeneratedFilesAreInLine, TestTokensAreTheSignedOnes
+caught no slide -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheRoles and 16 more
+caught a medium of another name -> TestChangelogNamesTheChoices, TestContrastSchemaNamesTheChoicesOfTheDocument, TestEveryViewOfTheDocumentIsRead and 2 more
+caught a second file of the sheet with the same node -> TestEachMediumIsOneFile
+caught a colour in the file of the slide -> TestCanvasesKeepTheColorsOfTheScreen, TestPairsAreTheSignedOnes, TestTokensAreTheSignedOnes
+caught an eighth measure -> TestChangelogNamesTheRoles, TestTokensAreTheSignedOnes
+caught changelog without mark.tie -> TestChangelogNamesTheRoles
+caught changelog with a name that is none -> TestChangelogNamesTheRoles
+caught schema of the pairs without cover -> TestContrastSchemaNamesTheChoicesOfTheDocument
+caught generator keeps cover and slide -> TestGeneratedFilesAreInLine
+caught generator keeps the measures -> TestGeneratedFilesAreInLine
+caught refusal without the view -> TestPermutationsNameEveryChoiceOfTheRefusal, TestPermutationsNameTheChoiceThatLacksToken, TestRunNamesTheFaultOfToken
+caught the height left out of a cover -> TestEachCanvasWritesItsOwnMeasures, TestTokensAreTheSignedOnes
+caught generator keeps mark -> TestGeneratedFilesAreInLine
+caught css takes a token with no colour, generator keeps the measures -> TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesWhatTheSheetCannotSay
+caught css takes a token with no colour -> TestRunRefusesFaultsAndWritesNothing, TestWriteRefusesWhatTheSheetCannotSay
+caught description of the sheet empty -> TestMeasuresMeanTheSameOnEachCanvas, TestTokensAreDescribedAndInsideSRGB
+caught the slide paints the states, its row too -> TestCanvasesKeepTheColorsOfTheScreen, TestPairsAreTheSignedOnes
+caught G cover drawn -> TestGeneratedFilesAreInLine
+caught G slide drawn -> TestGeneratedFilesAreInLine
+caught G sheet undrawn -> TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+caught G wide undrawn -> TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+caught G narrow undrawn -> TestRunRefusesFaultsAndWritesNothing
+caught G no layout -> TestGeneratedFilesAreInLine
+caught G layouts -> TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing
+caught G marks -> TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing
+caught G primitive kept -> TestGeneratedFilesAreInLine
+caught G measures dropped everywhere -> TestRunRefusesFaultsAndWritesNothing
+caught G measures dropped but on paper -> TestGeneratedFilesAreInLine
+caught G paper alone drops all -> TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+caught G paper is wide -> TestGeneratedFilesAreInLine, TestRunRefusesFaultsAndWritesNothing, TestRunReportsOutputItCannotWrite
+caught G any group left out on paper -> TestRunRefusesFaultsAndWritesNothing
+caught G a size left out too -> TestRunRefusesFaultsAndWritesNothing
+caught P no cause -> TestPermutationsRefuseChoiceThatDoesNotResolve, TestRunNamesTheFaultOfToken
+caught P cause first -> TestPermutationsNameEveryChoiceOfTheRefusal, TestPermutationsNameTheChoiceThatLacksToken, TestRunNamesTheFaultOfToken
+caught P no space -> TestPermutationsNameEveryChoiceOfTheRefusal, TestPermutationsNameTheChoiceThatLacksToken, TestRunNamesTheFaultOfToken
+caught P tokens beside the refusal -> TestPermutationsRefuseChoiceThatDoesNotResolve
+caught C no slide -> TestContrastSchemaNamesTheChoicesOfTheDocument
+caught C narrow -> TestContrastSchemaNamesTheChoicesOfTheDocument
+caught R cover empty -> TestDocumentNamesEveryTokenFile, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught R sheet empty -> TestDocumentNamesEveryTokenFile, TestGeneratedFilesAreInLine, TestMeasuresMeanTheSameOnEachCanvas and 3 more
+caught R slide and cover swapped -> TestEachMediumIsOneFile, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught R default slide -> TestGeneratedFilesAreInLine, TestModifiersAreTheSignedOnes
+caught R medium with no description -> TestSetsAndModifiersAreDescribed
+caught R a file twice for a cover -> TestEachMediumIsOneFile
+caught R the slide before the cover -> TestEachMediumIsOneFile
+caught R the file of a slide has another name -> TestEachCanvasWritesItsOwnMeasures, TestEachMediumIsOneFile
+caught D slide layout.canvas.width -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide layout.canvas.width +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide layout.canvas.width comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D slide layout.canvas.width drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D slide layout.canvas.width is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide layout.canvas.height -1 -> TestTokensAreTheSignedOnes
+caught D slide layout.canvas.height +0.5 -> TestTokensAreTheSignedOnes
+caught D slide layout.canvas.height comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D slide layout.canvas.height drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D slide layout.canvas.height is gone -> TestEachCanvasWritesItsOwnMeasures, TestTokensAreTheSignedOnes
+caught D slide layout.margin -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide layout.margin +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide layout.margin comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D slide layout.margin drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D slide layout.margin is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide layout.thing -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide layout.thing +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide layout.thing comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D slide layout.thing drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D slide layout.thing is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide mark.node -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide mark.node +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide mark.node comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D slide mark.node drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D slide mark.node is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide mark.ring -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide mark.ring +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide mark.ring comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D slide mark.ring drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D slide mark.ring is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide mark.tie -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide mark.tie +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D slide mark.tie comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D slide mark.tie drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D slide mark.tie is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover layout.canvas.width -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover layout.canvas.width +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover layout.canvas.width comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D cover layout.canvas.width drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D cover layout.canvas.width is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover layout.canvas.height -1 -> TestTokensAreTheSignedOnes
+caught D cover layout.canvas.height +0.5 -> TestTokensAreTheSignedOnes
+caught D cover layout.canvas.height comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D cover layout.canvas.height drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D cover layout.canvas.height is gone -> TestEachCanvasWritesItsOwnMeasures, TestTokensAreTheSignedOnes
+caught D cover layout.margin -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover layout.margin +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover layout.margin comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D cover layout.margin drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D cover layout.margin is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover layout.thing -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover layout.thing +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover layout.thing comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D cover layout.thing drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D cover layout.thing is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover mark.node -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover mark.node +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover mark.node comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D cover mark.node drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D cover mark.node is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover mark.ring -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover mark.ring +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover mark.ring comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D cover mark.ring drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D cover mark.ring is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover mark.tie -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover mark.tie +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D cover mark.tie comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D cover mark.tie drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D cover mark.tie is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D sheet layout.canvas.width -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D sheet layout.canvas.width +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D sheet layout.canvas.width comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D sheet layout.canvas.width drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D sheet layout.canvas.width is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresMeanTheSameOnEachCanvas, TestMeasuresOfEachCanvasAddUp and 1 more
+caught D sheet layout.canvas.height -1 -> TestTokensAreTheSignedOnes
+caught D sheet layout.canvas.height +0.5 -> TestTokensAreTheSignedOnes
+caught D sheet layout.canvas.height comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D sheet layout.canvas.height drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D sheet layout.canvas.height is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresMeanTheSameOnEachCanvas, TestTokensAreTheSignedOnes
+caught D sheet layout.margin -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D sheet layout.margin +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D sheet layout.margin comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D sheet layout.margin drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D sheet layout.margin is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresMeanTheSameOnEachCanvas, TestMeasuresOfEachCanvasAddUp and 1 more
+caught D sheet layout.thing -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D sheet layout.thing +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D sheet layout.thing comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D sheet layout.thing drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D sheet layout.thing is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresMeanTheSameOnEachCanvas, TestMeasuresOfEachCanvasAddUp and 1 more
+caught D sheet mark.node -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D sheet mark.node +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D sheet mark.node comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D sheet mark.node drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D sheet mark.node is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresMeanTheSameOnEachCanvas, TestMeasuresOfEachCanvasAddUp and 1 more
+caught D sheet mark.ring -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D sheet mark.ring +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D sheet mark.ring comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D sheet mark.ring drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D sheet mark.ring is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresMeanTheSameOnEachCanvas, TestMeasuresOfEachCanvasAddUp and 1 more
+caught D sheet mark.tie -1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D sheet mark.tie +0.5 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught D sheet mark.tie comes from a file of every medium -> TestEachCanvasWritesItsOwnMeasures, TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine and 1 more
+caught D sheet mark.tie drifts in words -> TestMeasuresMeanTheSameOnEachCanvas
+caught D sheet mark.tie is gone -> TestEachCanvasWritesItsOwnMeasures, TestMeasuresMeanTheSameOnEachCanvas, TestMeasuresOfEachCanvasAddUp and 1 more
+caught D the cover paints a state -> TestCanvasesKeepTheColorsOfTheScreen, TestPairsAreTheSignedOnes, TestTokensAreTheSignedOnes
+caught D a new colour role on the slide alone -> TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheRoles, TestEveryRoleHasPair and 1 more
+caught D a word names a measure that is none -> TestDescriptionsNameRolesThatExist
+caught D a word names a mark that is none -> TestDescriptionsNameRolesThatExist
+caught D a group typed token by token -> TestEachFileTypesItsGroups
+caught D no $schema -> TestOfficialSchemasTakeAnUnknownFlagOnlyBesideAReference, TestOfficialSchemasTakeEachFile
+caught D a primitive in the file of a slide -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestEachFileHoldsItsOwnKind and 1 more
+caught D a measure in a theme -> TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine, TestTokensAreTheSignedOnes
+caught H theme not named -> TestChangelogNamesTheChoices
+caught H light not named -> TestChangelogNamesTheChoices
+caught H dark not named -> TestChangelogNamesTheChoices
+caught H context not named -> TestChangelogNamesTheChoices
+caught H evidence not named -> TestChangelogNamesTheChoices
+caught H product not named -> TestChangelogNamesTheChoices
+caught H brand not named -> TestChangelogNamesTheChoices
+caught H medium not named -> TestChangelogNamesTheChoices
+caught H wide not named -> TestChangelogNamesTheChoices
+caught H sheet not named -> TestChangelogNamesTheChoices
+caught H slide not named -> TestChangelogNamesTheChoices
+caught H cover not named -> TestChangelogNamesTheChoices
+caught H layout.canvas.width not named -> TestChangelogNamesTheRoles
+caught H layout.canvas.width removed too -> TestChangelogNamesTheRoles
+caught H layout.canvas.height not named -> TestChangelogNamesTheRoles
+caught H layout.canvas.height removed too -> TestChangelogNamesTheRoles
+caught H layout.margin not named -> TestChangelogNamesTheRoles
+caught H layout.margin removed too -> TestChangelogNamesTheRoles
+caught H layout.thing not named -> TestChangelogNamesTheRoles
+caught H layout.thing removed too -> TestChangelogNamesTheRoles
+caught H mark.node not named -> TestChangelogNamesTheRoles
+caught H mark.node removed too -> TestChangelogNamesTheRoles
+caught H mark.ring not named -> TestChangelogNamesTheRoles
+caught H mark.ring removed too -> TestChangelogNamesTheRoles
+caught H mark.tie not named -> TestChangelogNamesTheRoles
+caught H mark.tie removed too -> TestChangelogNamesTheRoles
+caught H speaks of a measure that never stood -> TestChangelogSpeaksOfNamesThatStand
+caught T no cover among the views -> TestEveryViewOfTheDocumentIsRead
+caught T no brand among the views -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestEveryViewOfTheDocumentIsRead
+caught D the width of A4 and its row 795 -> TestCanvasesKeepTheirShape, TestMeasuresOfEachCanvasAddUp
+caught D the height of A4 and its row 1122 -> TestCanvasesKeepTheirShape
+MISSED D the height of a cover and its row 631 -> nothing
+caught G M1 layout left out of a window -> TestRunRefusesFaultsAndWritesNothing
+caught G M2 layout without its dot -> TestRunRefusesFaultsAndWritesNothing
+caught G M2 mark without its dot -> TestRunRefusesFaultsAndWritesNothing
+MISSED M3 the changelog forgets that the sheet has no measure -> nothing
+caught M4 the values of two choices swapped -> TestChangelogNamesTheChoices
+MISSED M5 the old name of the document -> nothing
+caught G M6 paper is all that is not wide -> TestRunRefusesFaultsAndWritesNothing
+MISSED control: nothing changes -> nothing
+caught N a measure named after a medium, its row and its line too -> TestMeasuresMeanTheSameOnEachCanvas, TestMeasuresOfEachCanvasAddUp, TestRoleNamesFollowTheGrammar
+caught O no type in tokens/primitive.tokens.json -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheChoices and 24 more
+caught O no type in tokens/theme/light.tokens.json -> TestEachFileTypesItsGroups
+caught O no type in tokens/theme/dark.tokens.json -> TestEachFileTypesItsGroups
+caught O no type in tokens/context/brand.tokens.json -> TestEachFileTypesItsGroups
+caught O no type in tokens/medium/sheet.tokens.json -> TestEachFileTypesItsGroups
+caught O a role in the primitives -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestChangelogNamesTheRoles, TestEachFileHoldsItsOwnKind and 3 more
+caught O a primitive in Brand -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestEachFileHoldsItsOwnKind, TestTokensAreTheSignedOnes
+caught O a role of a hue -> TestChangelogNamesTheRoles, TestEveryRoleHasPair, TestGeneratedFilesAreInLine and 2 more
+caught O no words -> TestRolesMeanTheSameInBothThemes, TestTokensAreDescribedAndInsideSRGB
+caught O outside sRGB -> TestChromaticStepsKeepToTheBrand, TestEveryRoleHasPair, TestGeneratedFilesAreInLine and 5 more
+caught O a word names a role that is none -> TestDescriptionsNameRolesThatExist
+caught O a role with no line -> TestChangelogNamesTheRoles
+caught O a line with no role -> TestChangelogNamesTheRoles
+caught O a role with no pair -> TestEveryRoleHasPair, TestPairsAreTheSignedOnes
+caught O a medium misnamed in the schema -> TestContrastSchemaNamesTheChoicesOfTheDocument
+256 faults, 4 missed

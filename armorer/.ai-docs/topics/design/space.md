@@ -134,8 +134,9 @@ level (the user decided); no form is copied.
 - **To build,** one increment at a time (the user decided the order). The first is built:
   `internal/dtcg` reads a line, `strokeStyle`, beside the lengths and the extensions of a token
   (`.ai-docs/code/internal/dtcg.md`), so the signed files load. The modifier `medium` is built,
-  with `wide` and `sheet` (ADR 0053). The second increment starts from "one ink in print" as
-  built: the trial of the third round no longer compiles on it.
+  but for `narrow` (ADR 0053). What a new group must bring is in `.ai-docs/code/tokens.md`, "A
+  group or a medium more". The second increment starts from "one ink in print" as built: the
+  trial of the third round no longer compiles on it.
 - There is no third crit: the one of what is built looks at the menu after a scroll, after a
   resize and at 200%, and at what is pressed.
 - The insight of the brief is assumed: nobody was asked whether air pulls a claim from its

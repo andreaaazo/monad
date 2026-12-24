@@ -41,7 +41,7 @@ From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031
 | What | Values |
 | --- | --- |
 | Platforms the project ships to, each at its pinned version | web pages and software interfaces in a browser, checked in the browser that `mise.toml` pins; PDF in A4, on screen and printed; slides of 1920 × 1080; covers of 1200 × 630 (the user decided on the media). Only pages and interfaces in a browser move, at 60 Hz or more; reduced motion follows the setting of the system. GitHub sets a README in its own faces: there only the order and the images carry the language |
-| Themes and modes | contexts Brand, Evidence, Product; Brand dark; Evidence and Product in light and dark: the reader's explicit choice, remembered, then the preference of the system, which no browser changes (ADR 0037), then light, a technical fallback only (the user decided, ADR 0025); Evidence designed light first; Product's first appearance to be tested; no high-contrast mode (the user decided). In the tokens: the modifier `theme`, light or dark, and the modifier `context`, evidence, product or brand, evidence by default (ADR 0025), of the DTCG Resolver, and the modifier `medium`, wide or sheet, wide by default (ADR 0053); another, `motion`, full or reduced, is designed and not built (ADR 0060); Brand is dark on Void Black in both themes (ADR 0010); the platform's forced colours are honoured, and a Brand or theme section may sit inside a page (ADR 0018); on paper a chosen dark prints in light and Brand keeps its black (the user decided, ADR 0040), and the four states take the ink of the text (the user decided, ADRs 0048 and 0050) |
+| Themes and modes | contexts Brand, Evidence, Product; Brand dark; Evidence and Product in light and dark: the reader's explicit choice, remembered, then the preference of the system, which no browser changes (ADR 0037), then light, a technical fallback only (the user decided, ADR 0025); Evidence designed light first; Product's first appearance to be tested; no high-contrast mode (the user decided). In the tokens: the modifier `theme`, light or dark, and the modifier `context`, evidence, product or brand, evidence by default (ADR 0025), of the DTCG Resolver, and the modifier `medium`, wide, sheet, slide or cover, wide by default (ADR 0053); another, `motion`, full or reduced, is designed and not built (ADR 0060); Brand is dark on Void Black in both themes (ADR 0010); the platform's forced colours are honoured, and a Brand or theme section may sit inside a page (ADR 0018); on paper a chosen dark prints in light and Brand keeps its black (the user decided, ADR 0040), and the four states take the ink of the text (the user decided, ADRs 0048 and 0050) |
 | Densities | one; a second when a product asks for it with a real case (the user decided) |
 | Scale factors | 1 and 2 |
 | Window classes | 320 px, the floor; 390, a phone; 1440, a computer. A page changes form at widths in rem, `window.*` (ADRs 0083, 0087) |
@@ -192,8 +192,9 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   October 2025, for the token files, authored and generated. They hold OKLCH and no `hex` (the
   user decided, ADR 0008, superseded by ADR 0024 on the source).
 - Outputs: two (the user decided, ADR 0038): the CSS of the roles, whose theme `color-scheme`
-  chooses (`.ai-docs/code/internal/css.md`), and the JSON of the views, next: twelve since
-  `medium`, so it is designed again (ADR 0053).
+  chooses (`.ai-docs/code/internal/css.md`), and the JSON of the views, next: 24 since a slide
+  and a cover are choices of `medium`, so it is designed again (ADR 0053), and says whether it
+  holds them and their measures.
 - Engine (the user decided, ADR 0024): decisions are authored by hand in DTCG (the five anchors,
   the chromatic steps, the role pins per theme, context and medium, the resolver document, the
   contrast rules, the constraints), with the neutral rule's parameters in a file of their own; what a
@@ -210,6 +211,8 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   rest value of a role with states sits in `$root`. Primitives are `primitive.brand.<Figma
   label>`, `primitive.neutral.<L × 100>` and `primitive.chromatic.<H rounded>.<L × 100>`. A name
   never holds a hue word, a size in pixels or a product (the user decided, ADR 0009, ADR 0013).
+  The measures of a canvas are `layout.<part>`, with a side when it has two, and `mark.<part>`
+  (the user decided, ADR 0065); their names hold no medium.
 - The source: the DTCG decisions, `contrast.json` and the constraints, each with its schema where
   it is ours, and the neutral rule's file, by hand; the neutral primitives, the CSS, the resolved
   views, the matrix of pairs and the provenance are generated from them, read by a resolver that
@@ -236,8 +239,9 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   `/sistema-progetta` judges it and the owner signs; `/progetta` and `/implementa` build it;
   `/consegna` ships it with its changelog. A need never becomes a local value.
 - The token files are in `tokens/` (`.ai-docs/code/tokens.md`), read and resolved by the Go module
-  (ADR 0023, `.ai-docs/code/internal/dtcg.md`), with the pairs and what each must have,
-  `contrast.json`, and the gaps between roles, `constraints.json`. Not there yet: the provenance.
+  (ADR 0023, `.ai-docs/code/internal/dtcg.md`): the colours and the measures of a canvas, with the
+  pairs and what each must have, `contrast.json`, and the gaps between roles, `constraints.json`.
+  Not there yet: the provenance.
 
 ## Existing material
 

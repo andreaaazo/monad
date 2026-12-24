@@ -81,7 +81,7 @@ it. It names no token, theme or context: the files of Armorer are `tokens/contra
   The same token on the same ground for two uses, or at two sizes or weights, is two pairs.
 - A pair keeps its measure whole, and `Holds` compares that: a table that rounds it is for
   people.
-- **What the code alone lets through,** and the schema or the twelve views of `tokens/` stop:
+- **What the code alone lets through,** and the schema or the views of `tokens/` stop:
   - a rule that is not for the input is not checked: a wrong path or size in it is refused
     only for an input it is for;
   - a value in `When` that no context has, as a mistyped theme, matches nothing in silence;

@@ -29,13 +29,18 @@ that its `README.md` gives a product to copy. The format is
     `color.state.info`;
   - data: `color.data.series`, `color.data.series.1`, `color.data.series.2`,
     `color.data.series.3`, `color.data.series.4`, `color.data.step`.
-- The choices: `theme`, light or dark, and `context`, evidence, product or brand. With
-  none made, light and evidence. Brand takes the values of dark, with the page and the ring
-  of the node on Void Black.
-- The choice `medium`: wide, a window, or sheet, a page of A4 or a web page that is printed.
-  With none made, wide. On a sheet the four states take the ink of the text,
-  `color.text.primary`. The style sheet makes this choice by itself as a page prints or is saved
-  as a PDF, a slide too: it has no attribute.
+- The choice `theme`: `light` or `dark`. With none made, light.
+- The choice `context`: `evidence`, `product` or `brand`. With none made, evidence. Brand takes
+  the values of dark, with the page and the ring of the node on Void Black.
+- The choice `medium`: `wide`, a window; `sheet`, a page of A4 or a web page that is printed;
+  `slide`, a canvas of 1920 by 1080 pixels; `cover`, one of 1200 by 630. With none made, wide. On
+  a sheet the four states take the ink of the text, `color.text.primary`; a slide and a cover have
+  the colours of a window. The style sheet has no attribute for this choice: as a page prints or
+  is saved as a PDF, a slide too, it takes the sheet by itself.
+- The measures of a canvas, in pixels, with one value on a slide, one on a cover and one on a
+  sheet, and none in a window. The style sheet does not hold them yet:
+  - the canvas: `layout.canvas.width`, `layout.canvas.height`, `layout.margin`, `layout.thing`;
+  - what is drawn on it: `mark.node`, `mark.ring`, `mark.tie`.
 - The style sheet of the roles, `tokens/generated/armorer.css`: a custom property for each
   role, the attributes `data-theme` and `data-context`, and the cascade layers
   `armorer.theme` and `armorer.context`. A page that links it draws its ground and its ink,

@@ -1,0 +1,27 @@
+## On fe93b72e
+green control -> no test
+green a value more -> no test
+green a value of another choice -> no test
+green a choice under Removed -> no test
+green a later line that removes a value -> no test
+green a choice that is none -> no test
+red   a value less -> TestChangelogNamesTheChoices
+red   the values of two choices swapped -> TestChangelogNamesTheChoices
+red   the grammar refuses mark.node.width -> TestRoleNamesFollowTheGrammar
+red   the grammar refuses mark.node.hover -> TestRoleNamesFollowTheGrammar
+red   the grammar refuses layout.brand -> TestRoleNamesFollowTheGrammar
+red   the grammar refuses layout.canvas.depth -> TestRoleNamesFollowTheGrammar
+
+## With fixes.diff
+green control -> no test
+red   a value more -> TestChangelogNamesTheChoices
+red   a value of another choice -> TestChangelogNamesTheChoices
+red   a choice under Removed -> TestChangelogNamesTheChoices
+red   a later line that removes a value -> TestChangelogNamesTheChoices
+red   a choice that is none -> TestChangelogNamesTheChoices
+red   a value less -> TestChangelogNamesTheChoices
+red   the values of two choices swapped -> TestChangelogNamesTheChoices
+green the grammar refuses mark.node.width -> no test
+green the grammar refuses mark.node.hover -> no test
+green the grammar refuses layout.brand -> no test
+green the grammar refuses layout.canvas.depth -> no test

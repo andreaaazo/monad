@@ -37,7 +37,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Chosen: seven tokens (the user decided): `layout.canvas.width`, `layout.canvas.height`, `layout.margin`, `layout.thing`, `mark.node`, `mark.ring` and `mark.tie`, in the contexts slide, cover and sheet of `medium`, and in no other.
 - What follows is computed and never written: the gutter is three nodes, the axis is margin, thing and gutter, the thick part is four ties, and a gap is blank lines, by the space language.
 - Why it wins: on drivers 1 to 3; a value that follows from another cannot disagree with it. The margins are not on the scale of blank lines; accepted, since nothing stands on the other side of an edge.
-- Details: `.ai-docs/topics/design/composition.md`, "Canvases".
+- Details: `.ai-docs/topics/design/composition.md`, "Canvases"; as built, `.ai-docs/code/tokens.md`, "The measures".
 
 ## Rejected
 

@@ -37,7 +37,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `mark.node` and `mark.ring` keep one name. On a slide, a cover and a sheet their values are those of ADR 0065; the data language adds the one of a window. `layout.*` and `mark.tie` exist on canvases alone.
 - A measure says its media by the files that hold it. The list `media` in `$extensions`, of the space and of the data, is for a value that a base has and some media must not take.
 - Why it wins: on drivers 1 and 2. It costs conflicts of text when two works add to one file; accepted, since those are seen.
-- Details: `.ai-docs/topics/design/composition.md`, "Canvases".
+- Details: `.ai-docs/topics/design/composition.md`, "Canvases"; as built, `.ai-docs/code/tokens.md`, "The measures".
 
 ## Rejected
 

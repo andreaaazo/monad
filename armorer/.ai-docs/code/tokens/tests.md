@@ -7,15 +7,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The tests of tokens
 
 A part of `.ai-docs/code/tokens.md`: how the decisions of `tokens/` are held, and what is left
-to a review. A *view* is one choice of theme, context and medium: there are twelve.
+to a review. A *view* is one choice of theme, context and medium: there are 24.
 
 ## The tests
 
 - `tokens_test.go` holds the one table of the signed values, as literals: each primitive with its
   colour, each role with its primitive in light and in dark, and what Brand changes. It is compared
-  whole with the twelve views; on a sheet the four states take the ink of the text (ADR 0048). The
-  table is signed too: whoever edits a value and its row together changes the form, and no test can
-  tell.
+  whole with every view; on a sheet the four states take the ink of the text (ADR 0048), and each
+  canvas has its seven measures, which no window has. The table is signed too: whoever edits a value
+  and its row together changes the form, and no test can tell.
 - **Two witnesses for the neutrals:** the check of the generated file holds the steps, and the table
   holds the ends too. The steps are rounded, so a last digit of Paper White can change with no step
   moving.
@@ -23,7 +23,9 @@ to a review. A *view* is one choice of theme, context and medium: there are twel
   - a brand colour serves only the roles its card names. The test compares colours, not aliases, so
     a role that reaches the violet through another role is found too;
   - a name follows the grammar, with its categories, variants and states as closed lists, and holds
-    no colour word (ADRs 0009 and 0013). A new state is added to the list with its role;
+    no colour word (ADRs 0009 and 0013). A new state is added to the list with its role. No name
+    holds a theme, a context or a medium. The parts of a measure are open, as the roles are, and
+    its sides are a closed list;
   - a chromatic name says the rounded hue and the exact lightness;
   - what a description promises of two tokens: the ring of the node is the page in dark and in
     Brand, and the ink in light; the fill at rest, hovered and pressed comes nearer the page in
@@ -31,13 +33,29 @@ to a review. A *view* is one choice of theme, context and medium: there are twel
     chromatic step is quieter than Signal Violet, and the structure line has the hue of Flux Blue.
     The order of the four series is in `constraints.json`. The one of the fill stays here: its
     constraint says how far the states are, and swapped they would pass it;
-  - a role that a description names exists, so a rename finds the words that keep the old name;
-  - a file of a set holds only primitives, one of a theme or a context only roles. The reader does
+  - a role or a measure that a description names exists, so a rename finds the words that keep the
+    old name;
+  - a file of a set holds only primitives, one of a theme or a context only colour roles, one of a
+    medium the measures too. The reader does
     not refuse a role beside the primitives that every theme covers: it would never be seen, and a
     tool that reads that file alone would show it;
-  - each file types its own colors. An alias with no type takes the one of its target, so the reader
+  - each file types its own groups. An alias with no type takes the one of its target, so the reader
     and the schemas let the type go, and a tool that reads that file alone would not know that its
     roles are colors.
+- **The list of the views is written by hand, and a test compares it with the document:** a view
+  that the document has and the list has not is refused. Made from the document, the list would lose
+  a medium with it, and every test would stay green.
+- **The measures** have tests that the table cannot stand for:
+  - the sums of each canvas are literals: the axis, the label, the core that the ring leaves to the
+    node, the thick part of the line. They catch a measure changed together with its row. So do the
+    shape of a slide, 16 by 9, and of A4 at 96 px to the inch. **The height of a cover follows from
+    nothing:** changed with its row, it passes, and a review reads it;
+  - the file of each canvas holds the seven itself: once a window has a node, a canvas that forgot
+    its own would take that one, and where the values are equal nothing else would tell;
+  - a medium names one file at most, by its own name;
+  - a measure has the same words on each canvas;
+  - a slide and a cover have the colours of a window (ADR 0054): the generator leaves both out
+    whole, so a colour that only they change would be dropped unseen.
 - The defaults are a literal (ADR 0025). `evidence` is held by that literal alone: it resolves as
   `product` does today.
 - Every `.tokens.json` in the folder is a source that the document names, and the other way round.
@@ -60,7 +78,7 @@ to a review. A *view* is one choice of theme, context and medium: there are twel
 - `neutral_test.go` derives the neutrals from the files, without the generated one, and compares
   them with the same table.
 - **`contrast_test.go` holds the 95 signed rows,** each with its use, size, weight, least contrast
-  and Lc in light, in dark and in Brand, and compares them whole with the twelve views: 1116
+  and Lc in light, in dark and in Brand, and compares them whole with every view: 2232
   measures, 93 in each, since two rows are of light alone and two of dark and Brand. On a sheet a
   state has the Lc of the ink of the text on the same ground, and a ground with no row of that ink
   is said by its name. The Lc are those the user signed; the least ones were worked out apart, from
@@ -70,15 +88,16 @@ to a review. A *view* is one choice of theme, context and medium: there are twel
   - No pair is measured on white paper, where all but Brand stands once a browser leaves the grounds
     out. Tried by hand: there a state has Lc 104.8, and the ink of a filled button or of highlighted
     words 0, so both keep their ground (`README.md`, "On paper").
-  - Every role has a pair, as a token or as a ground: a new role fails until it has one.
+  - Every colour role of every view has a pair, as a token or as a ground: a new role fails until
+    it has one.
   - Nine seeded faults change one token in memory, and the test expects exactly the pairs and the
     gaps they break: one that breaks nothing shows that the checks do not refuse too much. A fault
     on a token that is missing says its name and fails alone: a panic there stops the program, and
     hides the tests that had not ended, other ones at each run (tried).
   - The choices the schema allows in `when` are those of the resolver document, both ways: a new
     theme, context or medium is added to both.
-- **`constraints_test.go` holds the nine signed gaps** in the twelve views. Brand takes those of
-  dark, and a sheet those of a window, since no state is in a gap. A row and its value changed
+- **`constraints_test.go` holds the nine signed gaps** in every view. Brand takes those of dark,
+  and each other medium those of a window, since no state is in a gap. A row and its value changed
   together pass here too.
 - **`schema_test.go` checks a file of ours against the schema we wrote for it, the same way for the
   rule of the neutrals, the pairs and the constraints:** the file passes, each edge passes, each
@@ -170,6 +189,10 @@ to a review. A *view* is one choice of theme, context and medium: there are twel
     placeholder: the test compares colours;
   - the meaning of a role changed in both themes: a test only asks the same words in light and in
     dark;
+  - what the words of a measure say, as those of the node and of the ring swapped on every canvas;
+  - what `README.md` says of the measures: where the node and the line stand, and the two sums;
+  - the name of the resolver document, and the sentences of the changelog around the names, as the
+    one that says the style sheet has no measure yet;
   - the words of the two roles of Brand, of the four of a sheet, of the set, of `context`, of
     `medium` and of the primitives; of `theme`, a test asks only that light comes last;
   - what `README.md` says of paper beside what the tests read: that a colour alone, as an edge or a

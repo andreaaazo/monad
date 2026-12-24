@@ -20,5 +20,62 @@
         "$value": "{color.text.primary}"
       }
     }
+  },
+  "layout": {
+    "$type": "dimension",
+    "canvas": {
+      "height": {
+        "$description": "The height of the canvas.",
+        "$value": {
+          "unit": "px",
+          "value": 1123
+        }
+      },
+      "width": {
+        "$description": "The width of the canvas.",
+        "$value": {
+          "unit": "px",
+          "value": 794
+        }
+      }
+    },
+    "margin": {
+      "$description": "The distance of everything from the edge of the canvas, artwork left out.",
+      "$value": {
+        "unit": "px",
+        "value": 50
+      }
+    },
+    "thing": {
+      "$description": "The width of the column of the thing: the claim and the shape under it.",
+      "$value": {
+        "unit": "px",
+        "value": 296
+      }
+    }
+  },
+  "mark": {
+    "$type": "dimension",
+    "node": {
+      "$description": "The node that closes a claim that holds, its ring included.",
+      "$value": {
+        "unit": "px",
+        "value": 12
+      }
+    },
+    "ring": {
+      "$description": "The width of the ring around the node.",
+      "$value": {
+        "unit": "px",
+        "value": 2
+      }
+    },
+    "tie": {
+      "$description": "The hairline from the claim to the two levels its number names; four times as wide between them.",
+      "$value": {
+        "unit": "px",
+        "value": 1
+      }
+    }
   }
 }
