@@ -1,0 +1,48 @@
+[
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "forced": true,
+    "h": 1100,
+    "name": "menu-forced",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "forced": true,
+    "h": 900,
+    "name": "dialog-forced",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "forced": true,
+    "h": 900,
+    "name": "dialog-forced-dark",
+    "page": "out/product.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "forced": true,
+    "h": 1580,
+    "name": "parts-forced",
+    "page": "out/parts.html",
+    "w": 1440
+  },
+  {
+    "h": 1123,
+    "name": "evidence-print",
+    "page": "out/network.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "h": 1080,
+    "name": "slide-print",
+    "page": "out/slide.html",
+    "pdf": true,
+    "w": 1920
+  }
+]

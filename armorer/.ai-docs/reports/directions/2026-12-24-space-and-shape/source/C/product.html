@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light" data-set="8 18 40 89 200">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Benchmarks, Monad</title>
+<link rel="stylesheet" href="route.css">
+<link rel="stylesheet" href="tool.css"></head>
+<body><div class="page" style="--b: 57rem">
+<header class="top"><a class="name" href="#">Monad</a><nav aria-label="Site"><ul><li><a href="#">Work</a></li><li><a href="#">Notes</a></li><li><a href="#" aria-current="page">Benchmarks</a></li></ul></nav></header>
+<main class="task-page">
+<div class="task"><h1>Choose the run to compare</h1><button class="btn" type="button" data-opens="dialog">Add a run</button></div>
+<div data-group="list" class="runs" role="radiogroup" aria-label="Runs">
+<div class="run hover" data-group="Audio"><label data-control><input type="radio" name="run" aria-label="Audio"></label><i class="ring" data-box></i><div><div class="head"><h2>Audio</h2> <p class="when">14 December 2026 <code>c1e4c3883542</code></p></div><p>Wait for the sound card after a silence</p></div></div>
+<div class="run on" data-group="Boot"><label data-control><input type="radio" name="run" checked aria-label="Boot"></label><i class="node"></i><div><div class="head"><h2>Boot</h2> <p class="when">14 December 2026 <code>dca72a4411ff</code></p></div><p>Passphrase of the disk on the screen</p>
+<div class="got" data-one><div class="pair" data-group="7.34 s"><span class="rise fig">7.34&nbsp;s</span><p class="proof">with monados.<br>Median of 3&nbsp;boots.</p></div><div class="pair" data-group="15 s"><span class="rise fig">15&nbsp;s</span><p class="proof">with the NixOS default.<br>Median of 3&nbsp;boots.</p></div></div></div></div>
+<div class="run focus" data-group="Disks"><label data-control><input type="radio" name="run" aria-label="Disks"></label><i class="ring" data-box></i><div><div class="head"><h2>Disks</h2> <p class="when">17 December 2026 <code>9bd173202ea6</code></p></div><p>Space, reading and writing, by kind of disk</p></div></div>
+<div class="run" data-group="Memory"><span></span><div><div class="head"><h2>Memory</h2> <p class="when">19 December 2026</p></div><p>Reads of a program larger than the memory</p><div class="state"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6.7 2h6.6L18 6.7v6.6L13.3 18H6.7L2 13.3V6.7z"/><path d="M10 5.8v5.2M10 13.2v1.6"/></svg><span>Not loaded: the file of this run was not found.</span></div><button class="btn again" type="button">Try again</button></div></div>
+<div class="run" data-group="Network"><label data-control><input type="radio" name="run" aria-label="Network"></label><i class="ring" data-box></i><div><div class="head"><h2>Network</h2> <p class="when">23 December 2026 <code>9ed757370ff2</code></p></div><p>Names, clocks and transfers, by cable and by Wi-Fi</p></div></div>
+</div>
+<form>
+<fieldset data-group="against"><legend>Compare with</legend><div class="opts"><label class="opt"><input type="radio" name="w" checked>NixOS default</label><label class="opt"><input type="radio" name="w">Entry before</label></div></fieldset>
+<fieldset data-group="show"><legend>Show</legend><div class="opts"><label class="opt"><input type="radio" name="s" checked>Every measure</label><label class="opt"><input type="radio" name="s">Differences of at least 10%</label></div></fieldset>
+<fieldset data-group="unit"><legend>Unit of time</legend><div class="opts"><label class="opt"><input type="radio" name="u" checked>Seconds</label><label class="opt off"><input type="radio" name="u" disabled>Milliseconds</label></div><p class="why">Boot has only seconds.</p></fieldset>
+<p class="acts" data-group="actions"><button class="btn first" type="button">Compare the run</button><button class="btn" type="button">Copy the result</button><button class="btn" type="button" data-opens="menu" popovertarget="menu">More</button></p>
+</form></main></div>
+<div class="over menu" id="menu" popover data-cover="menu" role="menu" aria-label="More"><div class="edge"><button role="menuitem" class="focus" autofocus>Copy the commit</button><button role="menuitem" class="hover">Copy the command</button><button role="menuitem">Open the entry of 14 December 2026</button><button role="menuitem">Read the script of the benchmark</button></div></div>
+<dialog class="over dialog" data-cover="dialog" aria-labelledby="add"><form class="edge" method="dialog"><h2 id="add">Add a run</h2>
+<div class="field" data-group="commit"><label for="commit">Commit</label><code><input id="commit" class="bad" value="dca72a4411f" aria-invalid="true" aria-describedby="wrong"></code><div class="state" id="wrong"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6.7 2h6.6L18 6.7v6.6L13.3 18H6.7L2 13.3V6.7z"/><path d="M10 5.8v5.2M10 13.2v1.6"/></svg><span>No run has this commit. A commit here has 12 characters.</span></div></div>
+<div class="field" data-group="name"><label for="name">Name</label><input id="name" value="Boot, second entry"></div>
+<p class="acts" data-group="answer"><button class="btn first">Add the run</button><button class="btn">Cancel</button></p></form></dialog>
+</body></html>

@@ -1,0 +1,29 @@
+[
+  {
+    "css": ".duo .unit:last-child{position:relative;top:-3px}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "F9-nudge",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text > p + p{position:relative;top:-9px}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "F10-moved-para",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".cols{margin-left:40px}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "F11-unseamed",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  }
+]

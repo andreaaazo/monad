@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light" data-set="8 16 96">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>monados asks for the disk passphrase in half the time</title>
+<link rel="stylesheet" href="b.css">
+<style>
+main { padding-top: 5.5rem; }
+.board { max-width: calc(var(--lines) + var(--near) + var(--claim)); }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--near); }
+.go { margin: -.5rem 0; } .go a { display: flex; align-items: center; min-height: 2.75rem; }
+caption { font: 500 1.5rem/1.75rem "Barlow", sans-serif; text-align: left; padding-bottom: .5rem; }
+.foot { margin-top: calc(var(--far) - var(--near) - 1px); padding-bottom: var(--near); }
+@container page (max-width: 40rem) {
+  table, tbody, tr, th[scope="row"], td, caption { display: block; } thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody tr { padding: .5rem 0; } th, td { padding: 0; } td { text-align: left; white-space: normal; } td::before { content: attr(data-of); display: inline-block; min-width: min(9.5rem, 100%); }
+  th[scope="row"] { font-weight: 600; }
+}
+</style></head>
+<body><div class="page">
+<header class="top"><a class="name" href="#">Monad</a><nav aria-label="Site"><ul><li><a href="#">Work</a></li><li><a href="#">Notes</a></li><li><a href="#">CV</a></li></ul></nav></header>
+<main class="far">
+<div class="part" data-fit="4" data-one style="--n:4">
+<div class="text" data-group="title"><h1>monados asks for the disk <br>passphrase in half the time</h1><p class="secondary" data-secondary>Andrea Zorzi, 14 December 2026</p></div>
+<p class="pair" data-group="7.34 s"><span class="claim"><span class="rise fig">7.34&nbsp;s</span><i class="node"></i></span> <span class="proof">with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots. The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine.</span></p>
+<p class="pair" data-group="15 s"><span class="claim"><span class="rise fig">15&nbsp;s</span></span> <span class="proof">with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu waits for 2&nbsp;s more. This is not the time to a usable desktop, and a real machine adds the time of its own firmware.</span></p>
+<p class="opening text" data-voice="opening" data-group="opening">An encrypted computer starts twice: once for the machine, and once for the person who types the passphrase. We measured the wait before the second one.</p>
+<section class="text" data-group="what was measured"><h2>What was measured</h2><p>The time goes from the power on to the passphrase of the disk on the screen. The first disk image to start, the initrd, holds no driver for the graphics card, and therefore cannot use the card.</p></section>
+<section class="text" data-group="what this does not say"><h2>What this does not say</h2><p class="opening" data-voice="judgement">Read it as a comparison between two systems on one machine, not as the speed of yours.</p></section>
+</div>
+<section class="part" data-group="part: slower" data-fit="2" data-one style="--n:2" data-why="the part holds groups that stand far apart, so far cannot say where it begins">
+<div class="text" data-group="where monados is slower"><h2>Where monados is slower</h2><p>A default is rarely wrong everywhere. By cable, the first name after a silence takes longer, and so does a clock that is one hour wrong. In exchange a false clock on the network is refused, and an upload to a far server is faster.</p></div>
+<p class="pair" data-group="83 ms"><span class="claim"><span class="rise fig">83&nbsp;ms</span></span> <span class="proof">with monados, to look up the first name after 20&nbsp;s of silence, by cable. Median of 5&nbsp;silences.</span></p>
+<p class="pair" data-group="35 ms"><span class="claim"><span class="rise fig">35&nbsp;ms</span></span> <span class="proof">with the NixOS default, to look up the same name after the same silence. Median of 5&nbsp;silences.</span></p>
+<div class="near board" data-group="network by cable"><table data-why="the cells of a row stand farther apart than the rows"><caption>Network by cable</caption><thead><tr><th scope="col">Measure</th><th scope="col">NixOS default</th><th scope="col">monados</th></tr></thead><tbody>
+<tr><th scope="row">Name looked up after 20&nbsp;s of silence, median</th><td data-of="NixOS default">35&nbsp;ms</td><td data-of="monados">83&nbsp;ms</td></tr>
+<tr><th scope="row">Name looked up right after another, median</th><td data-of="NixOS default">22&nbsp;ms</td><td data-of="monados">23&nbsp;ms</td></tr>
+<tr><th scope="row">Clock one hour ahead, right after, median</th><td data-of="NixOS default">0.34&nbsp;s</td><td data-of="monados">5.26&nbsp;s</td></tr>
+<tr><th scope="row">False clock on the network refused</th><td data-of="NixOS default">no</td><td data-of="monados">yes</td></tr>
+<tr><th scope="row">Upload to a far server, median</th><td data-of="NixOS default">119&nbsp;Mbit/s</td><td data-of="monados">273&nbsp;Mbit/s</td></tr></tbody></table>
+<p>Samples: 5 silences, 10 names in a row, 3 clocks, 3 uploads, 1 false clock.</p></div>
+</section>
+<section class="part" data-group="part: again" data-why="the part holds groups that stand far apart, so far cannot say where it begins">
+<div class="text" data-group="run it again"><h2>Run it again</h2><p>The benchmark is one command, and its script is public. The result is kept in the entry of 14 December 2026, commit <code>dca72a4411ff</code>.</p></div>
+<div class="near" data-group="the command"><p><code>task bench:boot</code></p>
+<dl><dt>Linux</dt><dd><code>6.18.68</code></dd><dt>NixOS</dt><dd><code>27.05.20261215.0e38b80</code></dd><dt>Plymouth</dt><dd><code>26.134.222</code></dd></dl>
+<p class="go"><a href="#">Read the script of the benchmark</a></p></div>
+</section>
+</main>
+<footer class="foot secondary" data-secondary data-why="it closes the last part, which holds groups that stand far apart">Monad, AGPL-3.0-or-later</footer>
+</div><script type="module" src="near.js"></script></body></html>

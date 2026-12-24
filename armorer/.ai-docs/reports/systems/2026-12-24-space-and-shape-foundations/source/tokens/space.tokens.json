@@ -1,0 +1,109 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "edge": {
+    "$description": "The edge of what is pressed, typed in or covers, and the line between rows. Its colour is a role of the colours.",
+    "active": {
+      "$description": "What acts now: hovered, pressed, focused, in error, or over the page.",
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": 2
+      }
+    },
+    "gap": {
+      "$description": "The ground left between an edge and the ring of the focus.",
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": 2
+      }
+    },
+    "off": {
+      "$description": "What does not answer: disabled, or behind an open dialog.",
+      "$type": "strokeStyle",
+      "$value": "dashed"
+    },
+    "rest": {
+      "$description": "A control or a row at rest.",
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": 1
+      }
+    }
+  },
+  "page": {
+    "$description": "Where the text stands in a window or on a printed page. A slide and a cover place their parts by their composition.",
+    "$type": "dimension",
+    "margin": {
+      "$description": "The least distance from the text to the edge of the window.",
+      "$value": {
+        "unit": "rem",
+        "value": 3.5
+      }
+    },
+    "measure": {
+      "$description": "The longest line of what is read, which starts on the seam. A table, a figure and a block of code may pass it, up to the margin.",
+      "$value": {
+        "unit": "rem",
+        "value": 32
+      }
+    },
+    "names": {
+      "$description": "The column of names and claims, which end on the seam. The seam stands where this column, the gap, the measure and the two margins fit.",
+      "$value": {
+        "unit": "rem",
+        "value": 33
+      }
+    },
+    "widest": {
+      "$description": "The widest the page grows, its margins included. A wider window leaves the rest at its two sides.",
+      "$value": {
+        "unit": "rem",
+        "value": 90
+      }
+    }
+  },
+  "space": {
+    "$description": "A distance between two things, in blank lines of the text of the medium. Never the height of a thing.",
+    "$type": "dimension",
+    "group": {
+      "$description": "Two lines: another group. Results and the table that follows, two groups of choices, a heading inside a part.",
+      "$value": {
+        "unit": "rem",
+        "value": 3.5
+      }
+    },
+    "next": {
+      "$description": "One line: the next of the same kind. Two paragraphs, two results compared, two choices, two fields, two columns of figures, the text and the edge of a dialog.",
+      "$value": {
+        "unit": "rem",
+        "value": 1.75
+      }
+    },
+    "part": {
+      "$description": "Four lines: another part of the page, with a heading of its own.",
+      "$value": {
+        "unit": "rem",
+        "value": 7
+      }
+    },
+    "within": {
+      "$description": "Half a line: the parts of one thing. A claim and its proof, a label and its field, a mark and its word, an edge and the text it holds, the two sides of the seam.",
+      "$value": {
+        "unit": "rem",
+        "value": 0.875
+      }
+    }
+  },
+  "target": {
+    "$type": "dimension",
+    "least": {
+      "$description": "The least height and width of what answers a click or a touch, drawn or not. A link in a sentence is exempt.",
+      "$value": {
+        "unit": "rem",
+        "value": 2.75
+      }
+    }
+  }
+}

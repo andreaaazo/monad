@@ -1,0 +1,124 @@
+[
+  {
+    "holds": [
+      "Monad",
+      "Work",
+      "Notes",
+      "CV"
+    ],
+    "name": "site"
+  },
+  {
+    "holds": [
+      "Contributing",
+      "From a fresh clone to a merged"
+    ],
+    "name": "opening"
+  },
+  {
+    "holds": [
+      "Setup",
+      "Making a Change",
+      "Names",
+      "Commands",
+      "CI",
+      "When a Check Fails",
+      "Where Things Go"
+    ],
+    "name": "page menu"
+  },
+  {
+    "holds": [
+      "Setup",
+      "You need Linux on x86_64, Git, mise and",
+      "command git clone git@github.com:andreaaazo/mona",
+      "If task is not found, activate mise in y",
+      "GitHub refuses unsigned commits. To sign",
+      "command git config --global gpg.format ssh",
+      "Then add that key to GitHub as a Signing"
+    ],
+    "name": "Setup"
+  },
+  {
+    "holds": [
+      "Making a Change",
+      {
+        "holds": [
+          "Branch off main:",
+          "command git switch main && git pull"
+        ],
+        "name": "Branch off main:"
+      },
+      "Commit as you go: task fmt formats the r",
+      "Run task verify, push, and open a pull r",
+      {
+        "holds": [
+          "If main moved, rebase:",
+          "command git fetch origin && git rebase origin/ma"
+        ],
+        "name": "If main moved, rebase:"
+      },
+      "A pull request merges when Gate and GitG"
+    ],
+    "name": "Making a Change"
+  },
+  {
+    "holds": [
+      "Names",
+      "Commits and pull request titles follow C",
+      "table Part",
+      "command feat(monados): add the network slice val",
+      "The squash commit takes the title, or th"
+    ],
+    "name": "Names"
+  },
+  {
+    "holds": [
+      "How the Commands Fit Together",
+      "task lists the commands of the folder yo",
+      "A diagram stands here",
+      "A command of the root also runs the one"
+    ],
+    "name": "How the Commands Fit Together"
+  },
+  {
+    "holds": [
+      "How CI Works",
+      "A change reaches the machines through th",
+      "CI: every pull request, about 4 minutes,",
+      "monadOS: after a merge, about 45 minutes",
+      "monadOS Release: a few minutes, no test.",
+      "GitHub refuses any push to stable but th",
+      "When monadOS is red, main goes on, but t",
+      "monadOS Release Token only takes the tok",
+      "Labels gives each merged pull request th",
+      "When a gate is red on main or on the pul",
+      "Settings compares the settings on GitHub",
+      "A benchmark with a new entry in its hist",
+      "A diagram stands here",
+      "Times are those of Zurich. Both maps are",
+      "On a machine, nh os switch --ask install"
+    ],
+    "name": "How CI Works"
+  },
+  {
+    "holds": [
+      "When a Check Fails",
+      "A job fails where its task fails: run th",
+      "table CI job",
+      "If GitGuardian finds a secret, revoke it"
+    ],
+    "name": "When a Check Fails"
+  },
+  {
+    "holds": [
+      "Where Things Go",
+      "table Path",
+      "Versions are pinned, and Renovate update",
+      "Licenses: every file has an SPDX header.",
+      "Vulnerabilities never go in an issue: se",
+      "Everyone who takes part follows the CODE"
+    ],
+    "name": "Where Things Go"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "full": true,
+    "h": 900,
+    "name": "dist",
+    "page": "out/distances.html",
+    "w": 1440
+  },
+  {
+    "full": true,
+    "h": 844,
+    "name": "dist390",
+    "page": "out/distances.html",
+    "w": 390
+  },
+  {
+    "h": 1123,
+    "name": "print-net",
+    "page": "out/network.html",
+    "pdf": true,
+    "w": 794
+  }
+]

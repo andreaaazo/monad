@@ -1,0 +1,62 @@
+[
+  {
+    "act": "window.told=[];const m=document.querySelector('#menu');const say=(a)=>told.push([a,Math.round(m.scrollTop),Math.round(scrollY),Math.round(m.getBoundingClientRect().top),Math.round(m.getBoundingClientRect().bottom)]);m.addEventListener('scroll',()=>say('inner'));addEventListener('scroll',()=>say('page'),{capture:false});m.addEventListener('toggle',()=>say('toggle'));addEventListener('keydown',()=>setTimeout(()=>say('key'),0));",
+    "eval": "trials/state.js",
+    "h": 844,
+    "name": "w390",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "key": "End"
+      }
+    ],
+    "zoomtext": 200
+  },
+  {
+    "act": "window.told=[];const m=document.querySelector('#menu');const say=(a)=>told.push([a,Math.round(m.scrollTop),Math.round(scrollY),Math.round(m.getBoundingClientRect().top),Math.round(m.getBoundingClientRect().bottom)]);m.addEventListener('scroll',()=>say('inner'));addEventListener('scroll',()=>say('page'),{capture:false});m.addEventListener('toggle',()=>say('toggle'));addEventListener('keydown',()=>setTimeout(()=>say('key'),0));",
+    "eval": "trials/state.js",
+    "h": 844,
+    "name": "w390w",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "hover": {
+          "x": 380,
+          "y": 10
+        }
+      },
+      {
+        "key": "End"
+      }
+    ],
+    "zoomtext": 200
+  },
+  {
+    "act": "window.told=[];const m=document.querySelector('#menu');const say=(a)=>told.push([a,Math.round(m.scrollTop),Math.round(scrollY),Math.round(m.getBoundingClientRect().top),Math.round(m.getBoundingClientRect().bottom)]);m.addEventListener('scroll',()=>say('inner'));addEventListener('scroll',()=>say('page'),{capture:false});m.addEventListener('toggle',()=>say('toggle'));addEventListener('keydown',()=>setTimeout(()=>say('key'),0));",
+    "eval": "trials/state.js",
+    "h": 568,
+    "name": "w320",
+    "page": "out/product.html",
+    "still": true,
+    "w": 320,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "key": "End"
+      }
+    ],
+    "zoomtext": 200
+  }
+]

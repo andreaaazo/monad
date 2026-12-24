@@ -1,0 +1,34 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "space": {
+    "$type": "dimension",
+    "group": {
+      "$description": "Two lines: another group. Results and the table that follows, two groups of choices, a heading inside a part. Also two paragraphs in Literata, whose letters ask more.",
+      "$value": {
+        "unit": "px",
+        "value": 112
+      }
+    },
+    "next": {
+      "$description": "One line: the next of the same kind. Two paragraphs or two items of a list in Inter, two results compared, two choices, two fields, two columns of figures, the text and the edge of a dialog.",
+      "$value": {
+        "unit": "px",
+        "value": 56
+      }
+    },
+    "part": {
+      "$description": "Four lines: another part of the page, with a heading of its own. Also a title over paragraphs in Literata, which stand two lines apart.",
+      "$value": {
+        "unit": "px",
+        "value": 224
+      }
+    },
+    "within": {
+      "$description": "Half a line: the parts of one thing. A claim and its proof, a label and its field, a ring and its words, an edge and the text it holds, the two sides of the seam. An icon keeps its own gap from its word.",
+      "$value": {
+        "unit": "px",
+        "value": 28
+      }
+    }
+  }
+}

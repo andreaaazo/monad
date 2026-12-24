@@ -1,0 +1,261 @@
+== wide
+ok   brand-1024: 5 groups
+ok   brand-1199: 5 groups
+ok   brand-1200: 5 groups
+ok   brand-1280: 5 groups
+ok   brand-1440: 5 groups
+ok   brand-1920: 5 groups
+ok   brand-320: 5 groups
+ok   brand-390: 5 groups
+ok   brand-768: 5 groups
+ok   brand-896: 5 groups
+ok   contributing-1024: 12 groups
+ok   contributing-1199: 12 groups
+ok   contributing-1200: 12 groups
+ok   contributing-1280: 12 groups
+ok   contributing-1440: 12 groups
+ok   contributing-1920: 12 groups
+ok   contributing-320: 12 groups
+ok   contributing-390: 12 groups
+ok   contributing-768: 12 groups
+ok   contributing-896: 12 groups
+FAIL cover: 3 groups
+       group results: 70 inside, 70 to Disk passphrase on the s
+       apart: 140 of 169.5: with monados, median o / with the NixOS default
+ok   cv: 10 groups
+ok   network-1024: 15 groups
+ok   network-1199: 15 groups
+ok   network-1200: 15 groups
+ok   network-1280: 15 groups
+ok   network-1440: 15 groups
+ok   network-1920: 15 groups
+ok   network-320: 15 groups
+ok   network-390: 15 groups
+ok   network-768: 15 groups
+ok   network-896: 15 groups
+ok   product-1024: 20 groups
+ok   product-1199: 20 groups
+ok   product-1200: 20 groups
+ok   product-1280: 20 groups
+ok   product-1440: 20 groups
+ok   product-1920: 20 groups
+ok   product-320: 20 groups
+ok   product-390: 20 groups
+ok   product-768: 20 groups
+ok   product-896: 20 groups
+ok   settings-1024: 13 groups
+ok   settings-1199: 13 groups
+ok   settings-1200: 13 groups
+ok   settings-1280: 13 groups
+ok   settings-1440: 13 groups
+ok   settings-1920: 13 groups
+ok   settings-320: 13 groups
+ok   settings-390: 13 groups
+ok   settings-768: 13 groups
+ok   settings-896: 13 groups
+ok   slide-network: 3 groups
+ok   slide: 3 groups
+ok   voice-1024: 3 groups
+ok   voice-1199: 3 groups
+ok   voice-1200: 3 groups
+ok   voice-1280: 3 groups
+ok   voice-1440: 3 groups
+ok   voice-1920: 3 groups
+ok   voice-320: 3 groups
+ok   voice-390: 3 groups
+ok   voice-768: 3 groups
+ok   voice-896: 3 groups
+1 failed of 64
+== covers
+ok   dialog-1024: 15 groups
+ok   dialog-1280: 15 groups
+ok   dialog-1440: 15 groups
+ok   dialog-1920: 15 groups
+ok   dialog-320: 15 groups
+ok   dialog-390: 15 groups
+ok   dialog-896: 15 groups
+ok   menu-1024: 18 groups
+ok   menu-1280: 15 groups
+ok   menu-1440: 18 groups
+ok   menu-1920: 18 groups
+ok   menu-320: 18 groups
+ok   menu-390: 18 groups
+ok   menu-896: 18 groups
+0 failed of 14
+== distances
+ok   distances-1024: 24 groups
+ok   distances-1199: 24 groups
+ok   distances-1200: 24 groups
+ok   distances-1280: 24 groups
+ok   distances-1440: 24 groups
+ok   distances-1920: 24 groups
+ok   distances-320: 24 groups
+ok   distances-390: 24 groups
+ok   distances-768: 24 groups
+ok   distances-896: 24 groups
+FAIL seed-cases: 24 groups
+       group Within: 56 inside, 56 to Not this
+       group Next: 56 inside, 56 to Not this
+       group Target: 56 inside, 56 to Not this
+       targets: "The median" 365 by 28
+       targets: "Every sample" 365 by 28
+       unlisted: Not this
+       unlisted: Commit
+       unlisted: field Commit
+       unlisted: Name
+       unlisted: field Name
+       unlisted: A name is as near to the field of anothe
+       unlisted: 7.34 s
+       unlisted: with monados. Median of 3 boots.
+       unlisted: 15 s
+       unlisted: with the NixOS default. Median of 3 boot
+       unlisted: The words of the first figure stand as n
+       unlisted: Compare with
+       unlisted: NixOS default
+       unlisted: Entry before
+       unlisted: Show
+       unlisted: Every measure
+       unlisted: Differences of at least 10%
+       unlisted: The heading is as far from the choice ab
+       unlisted: The median
+       unlisted: Every sample
+       unlisted: 28 px of height: a thumb takes the wrong
+       gap 182: with the NixOS def / Two lines part a g
+       gap 210: field Name / One line parts a t
+1 failed of 11
+== text200
+ok   brand-1024: 5 groups
+ok   brand-1440: 5 groups
+ok   brand-320: 5 groups
+ok   brand-390: 5 groups
+ok   contributing-1024: 12 groups
+ok   contributing-1440: 12 groups
+ok   contributing-320: 12 groups
+ok   contributing-390: 12 groups
+ok   dialog-1024: 14 groups
+ok   dialog-1440: 14 groups
+ok   dialog-320: 14 groups
+ok   dialog-390: 14 groups
+ok   menu-1024: 18 groups
+ok   menu-1440: 18 groups
+ok   menu-320: 15 groups
+ok   menu-390: 15 groups
+ok   network-1024: 15 groups
+ok   network-1440: 15 groups
+ok   network-320: 15 groups
+ok   network-390: 15 groups
+ok   product-1024: 20 groups
+ok   product-1440: 20 groups
+ok   product-320: 20 groups
+ok   product-390: 20 groups
+ok   settings-1024: 13 groups
+ok   settings-1440: 13 groups
+ok   settings-320: 13 groups
+ok   settings-390: 13 groups
+ok   voice-1024: 3 groups
+ok   voice-1440: 3 groups
+ok   voice-320: 3 groups
+ok   voice-390: 3 groups
+0 failed of 32
+== spacing
+ok   brand-1024: 5 groups
+ok   brand-1440: 5 groups
+ok   brand-320: 5 groups
+ok   brand-390: 5 groups
+ok   contributing-1024: 12 groups
+ok   contributing-1440: 12 groups
+ok   contributing-320: 12 groups
+ok   contributing-390: 12 groups
+ok   dialog-1024: 15 groups
+ok   dialog-1440: 15 groups
+ok   dialog-320: 14 groups
+ok   dialog-390: 15 groups
+ok   menu-1024: 18 groups
+ok   menu-1440: 18 groups
+ok   menu-320: 18 groups
+ok   menu-390: 18 groups
+ok   network-1024: 15 groups
+ok   network-1440: 15 groups
+ok   network-320: 15 groups
+ok   network-390: 15 groups
+ok   product-1024: 20 groups
+ok   product-1440: 20 groups
+ok   product-320: 20 groups
+ok   product-390: 20 groups
+ok   settings-1024: 13 groups
+ok   settings-1440: 13 groups
+ok   settings-320: 13 groups
+ok   settings-390: 13 groups
+ok   voice-1024: 3 groups
+ok   voice-1440: 3 groups
+ok   voice-320: 3 groups
+ok   voice-390: 3 groups
+0 failed of 32
+== natural
+ok   brand-1024: 5 groups
+ok   brand-1199: 5 groups
+ok   brand-1200: 5 groups
+ok   brand-1280: 5 groups
+ok   brand-1440: 5 groups
+ok   brand-1920: 5 groups
+ok   brand-320: 5 groups
+ok   brand-390: 5 groups
+ok   brand-768: 5 groups
+ok   brand-896: 5 groups
+ok   contributing-1024: 12 groups
+ok   contributing-1199: 12 groups
+ok   contributing-1200: 12 groups
+ok   contributing-1280: 12 groups
+ok   contributing-1440: 12 groups
+ok   contributing-1920: 12 groups
+ok   contributing-320: 12 groups
+ok   contributing-390: 12 groups
+ok   contributing-768: 12 groups
+ok   contributing-896: 12 groups
+FAIL cover: 3 groups
+       group results: 70 inside, 70 to Disk passphrase on the s
+       apart: 140 of 169.5: with monados, median o / with the NixOS default
+ok   cv: 10 groups
+ok   network-1024: 15 groups
+ok   network-1199: 15 groups
+ok   network-1200: 15 groups
+ok   network-1280: 15 groups
+ok   network-1440: 15 groups
+ok   network-1920: 15 groups
+ok   network-320: 15 groups
+ok   network-390: 15 groups
+ok   network-768: 15 groups
+ok   network-896: 15 groups
+ok   product-1024: 20 groups
+ok   product-1199: 20 groups
+ok   product-1200: 20 groups
+ok   product-1280: 20 groups
+ok   product-1440: 20 groups
+ok   product-1920: 20 groups
+ok   product-320: 20 groups
+ok   product-390: 20 groups
+ok   product-768: 20 groups
+ok   product-896: 20 groups
+ok   settings-1024: 13 groups
+ok   settings-1199: 13 groups
+ok   settings-1200: 13 groups
+ok   settings-1280: 13 groups
+ok   settings-1440: 13 groups
+ok   settings-1920: 13 groups
+ok   settings-320: 13 groups
+ok   settings-390: 13 groups
+ok   settings-768: 13 groups
+ok   settings-896: 13 groups
+ok   slide-network: 3 groups
+ok   slide: 3 groups
+ok   voice-1024: 3 groups
+ok   voice-1199: 3 groups
+ok   voice-1200: 3 groups
+ok   voice-1280: 3 groups
+ok   voice-1440: 3 groups
+ok   voice-1920: 3 groups
+ok   voice-320: 3 groups
+ok   voice-390: 3 groups
+ok   voice-768: 3 groups
+ok   voice-896: 3 groups
+1 failed of 64

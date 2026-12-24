@@ -1,0 +1,555 @@
+[
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-open-1440x900-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "keys": [
+      {
+        "key": "End"
+      }
+    ],
+    "name": "menu-end-1440x900-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-open-1440x900-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "keys": [
+      {
+        "key": "End"
+      }
+    ],
+    "name": "menu-end-1440x900-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "menu-open-390x844-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "keys": [
+      {
+        "key": "End"
+      }
+    ],
+    "name": "menu-end-390x844-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "menu-open-390x844-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "keys": [
+      {
+        "key": "End"
+      }
+    ],
+    "name": "menu-end-390x844-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 568,
+    "name": "menu-open-320x568-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 320,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 568,
+    "keys": [
+      {
+        "key": "End"
+      }
+    ],
+    "name": "menu-end-320x568-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 320,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 390,
+    "name": "menu-open-844x390-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 844
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 390,
+    "keys": [
+      {
+        "key": "End"
+      }
+    ],
+    "name": "menu-end-844x390-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 844
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 390,
+    "name": "menu-open-844x390-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 844,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 390,
+    "keys": [
+      {
+        "key": "End"
+      }
+    ],
+    "name": "menu-end-844x390-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 844,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);scrollBy(0,-60);await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-up-1440x900-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);scrollBy(0,60);await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-down-1440x900-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);scrollBy(0,-60);await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "menu-up-390x844-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);scrollBy(0,60);await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "menu-down-390x844-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);scrollBy(0,-60);await rest(500)})()",
+    "away": true,
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "menu-up-390x844-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);scrollBy(0,40);await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "menu-down-390x844-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);scrollBy(0,-60);await rest(500)})()",
+    "away": true,
+    "eval": "src/measure.js",
+    "h": 568,
+    "name": "menu-up-320x568-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 320,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);scrollBy(0,40);await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 568,
+    "name": "menu-down-320x568-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 320,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);scrollBy(0,-171);await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-up-far-1440x900-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);scrollBy(0,-200);await rest(500)})()",
+    "away": true,
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "menu-up-far-390x844-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-resize-1440x900-100-to-1440x560",
+    "page": "out/product.html",
+    "resize": {
+      "h": 560,
+      "w": 1440
+    },
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-resize-1440x900-100-to-1000x900",
+    "page": "out/product.html",
+    "resize": {
+      "h": 900,
+      "w": 1000
+    },
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "menu-resize-390x844-100-to-390x560",
+    "page": "out/product.html",
+    "resize": {
+      "h": 560,
+      "w": 390
+    },
+    "shot": false,
+    "w": 390
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "menu-resize-390x844-100-to-844x390",
+    "page": "out/product.html",
+    "resize": {
+      "h": 390,
+      "w": 844
+    },
+    "shot": false,
+    "w": 390
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "menu-resize-390x844-200-to-390x600",
+    "page": "out/product.html",
+    "resize": {
+      "h": 600,
+      "w": 390
+    },
+    "shot": false,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});await new Promise((r)=>setTimeout(r,100));document.querySelector('[data-opens=dialog]').click();await new Promise((r)=>setTimeout(r,400))})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "dialog-open-1440x900-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});await new Promise((r)=>setTimeout(r,100));document.querySelector('[data-opens=dialog]').click();await new Promise((r)=>setTimeout(r,400))})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "keys": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ],
+    "name": "dialog-keys-1440x900-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});await new Promise((r)=>setTimeout(r,100));document.querySelector('[data-opens=dialog]').click();await new Promise((r)=>setTimeout(r,400))})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "dialog-open-1440x900-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});await new Promise((r)=>setTimeout(r,100));document.querySelector('[data-opens=dialog]').click();await new Promise((r)=>setTimeout(r,400))})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "keys": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ],
+    "name": "dialog-keys-1440x900-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});await new Promise((r)=>setTimeout(r,100));document.querySelector('[data-opens=dialog]').click();await new Promise((r)=>setTimeout(r,400))})()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "dialog-open-390x844-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});await new Promise((r)=>setTimeout(r,100));document.querySelector('[data-opens=dialog]').click();await new Promise((r)=>setTimeout(r,400))})()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "keys": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ],
+    "name": "dialog-keys-390x844-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});await new Promise((r)=>setTimeout(r,100));document.querySelector('[data-opens=dialog]').click();await new Promise((r)=>setTimeout(r,400))})()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "dialog-open-390x844-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});await new Promise((r)=>setTimeout(r,100));document.querySelector('[data-opens=dialog]').click();await new Promise((r)=>setTimeout(r,400))})()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "keys": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ],
+    "name": "dialog-keys-390x844-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});await new Promise((r)=>setTimeout(r,100));document.querySelector('[data-opens=dialog]').click();await new Promise((r)=>setTimeout(r,400))})()",
+    "eval": "src/measure.js",
+    "h": 568,
+    "name": "dialog-open-320x568-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 320,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});await new Promise((r)=>setTimeout(r,100));document.querySelector('[data-opens=dialog]').click();await new Promise((r)=>setTimeout(r,400))})()",
+    "eval": "src/measure.js",
+    "h": 568,
+    "keys": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ],
+    "name": "dialog-keys-320x568-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 320,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});await new Promise((r)=>setTimeout(r,100));document.querySelector('[data-opens=dialog]').click();await new Promise((r)=>setTimeout(r,400))})()",
+    "eval": "src/measure.js",
+    "h": 390,
+    "name": "dialog-open-844x390-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 844,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});await new Promise((r)=>setTimeout(r,100));document.querySelector('[data-opens=dialog]').click();await new Promise((r)=>setTimeout(r,400))})()",
+    "eval": "src/measure.js",
+    "h": 390,
+    "keys": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ],
+    "name": "dialog-keys-844x390-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 844,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});await new Promise((r)=>setTimeout(r,100));document.querySelector('[data-opens=dialog]').click();await new Promise((r)=>setTimeout(r,400))})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "dialog-resize-1440x900-to-1440x480",
+    "page": "out/product.html",
+    "resize": {
+      "h": 480,
+      "w": 1440
+    },
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});await new Promise((r)=>setTimeout(r,100));document.querySelector('[data-opens=dialog]').click();await new Promise((r)=>setTimeout(r,400))})()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "dialog-resize-390x844-to-390x480",
+    "page": "out/product.html",
+    "resize": {
+      "h": 480,
+      "w": 390
+    },
+    "shot": false,
+    "w": 390
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});await new Promise((r)=>setTimeout(r,100));document.querySelector('[data-opens=dialog]').click();await new Promise((r)=>setTimeout(r,400))})()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "dialog-resize-1440x900-to-800x900",
+    "page": "out/product.html",
+    "resize": {
+      "h": 900,
+      "w": 800
+    },
+    "shot": false,
+    "w": 1440
+  }
+]

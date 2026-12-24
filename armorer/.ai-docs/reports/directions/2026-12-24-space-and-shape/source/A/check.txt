@@ -1,0 +1,137 @@
+A/evidence.html 1440x900: 0 problems; lowest Lc 85.4; sizes {"18":43,"24":7,"30":2,"138.71":2,"58.71":2}
+  lines of alignment, page: 602(9r) 616(17l); most in one view: 2
+  vertical gaps: 14×3 28×4 56×6 112×4
+  groups: title 14|56; the wait 28|56; 7.34 s 14|28; 15 s 14|28; opening 0|56; what was measured 14|56; what this does not say 14|56; where monados is slower 56|112; slower, why 14|56; the silence 28|56; 83 ms 14|28; 35 ms 14|28; table 0|56; run it again 28|112
+  not in a group: Monad | Work | Notes | CV | Monad, AGPL-3.0-or-later
+A/evidence.html 1440x900 dark: 0 problems; lowest Lc 77.9; sizes {"18":43,"24":7,"30":2,"138.71":2,"58.71":2}
+  lines of alignment, page: 602(9r) 616(17l); most in one view: 2
+  vertical gaps: 14×3 28×4 56×6 112×4
+  groups: title 14|56; the wait 28|56; 7.34 s 14|28; 15 s 14|28; opening 0|56; what was measured 14|56; what this does not say 14|56; where monados is slower 56|112; slower, why 14|56; the silence 28|56; 83 ms 14|28; 35 ms 14|28; table 0|56; run it again 28|112
+  not in a group: Monad | Work | Notes | CV | Monad, AGPL-3.0-or-later
+A/evidence.html 390x844: 0 problems; lowest Lc 85.4; sizes {"18":40,"24":7,"30":2,"138.71":2,"58.71":2}
+  lines of alignment, page: 14(28l); most in one view: 1
+  vertical gaps: 14×11 28×4 56×8 112×3
+  groups: title 14|56; the wait 28|56; 7.34 s 14|28; 15 s 14|28; opening 0|56; what was measured 14|56; what this does not say 14|56; where monados is slower 56|112; slower, why 14|56; the silence 28|56; 83 ms 14|28; 35 ms 14|28; table 0|56; run it again 28|112
+  not in a group: Monad | Work | Notes | CV | Monad, AGPL-3.0-or-later
+A/brand.html 1440x900: 1 problems; lowest Lc 78.5; sizes {"18":11,"138.71":2,"58.71":3}
+  lines of alignment, page: 836(6r) 850(6l); most in one view: 2
+  vertical gaps: 28×1 56×3 112×1 893.5×1
+  groups: opening 28|56; Controlled 14|28; Performance 14|28; monados 14|56; Armorer 14|56; Boot benchmark 14|56
+  not in a group: Monad | Work | Notes | CV | Monad, AGPL-3.0-or-later
+  FAIL gap out of the set [14 28 56 112]: 893.5×1
+A/brand.html 390x844: 1 problems; lowest Lc 78.5; sizes {"18":11,"30":3,"58.71":2}
+  lines of alignment, page: 14(12l); most in one view: 1
+  vertical gaps: 14×5 28×1 56×4 112×1 488×1
+  groups: opening 28|56; Controlled 14|28; Performance 14|28; monados 14|56; Armorer 14|56; Boot benchmark 14|56
+  not in a group: Monad | Work | Notes | CV | Monad, AGPL-3.0-or-later
+  FAIL gap out of the set [14 28 56 112]: 488×1
+A/product.html 1440x900: 1 problems; lowest Lc 76.6; sizes {"18":33,"24":10,"58.71":1}
+  lines of alignment, page: 312(5l) 434(9r) 448(10l) 948(11l) 982(7l) 1132(2l); most in one view: 6
+  vertical gaps: 11.5×1 13.5×3 14×2 14.5×1 28×8 29×4 56×2 56.5×2
+  groups: task 0|28; runs 0|106.5; Audio 14|183; Boot 53.5|150; 7.34 s 14|28; 15 s 14|28; Disks 14|145.5; Memory 14|128; Network 14|106.5; Compare with 28|56; Show 28|56.5; Unit of time 28|56.5; actions 0|line
+  not in a group: Monad | Work | Notes | Benchmarks
+  FAIL gap out of the set [14 28 56 112]: 11.5×1
+A/product.html 1440x900 dark: 1 problems; lowest Lc 73.1; sizes {"18":33,"24":10,"58.71":1}
+  lines of alignment, page: 312(5l) 434(9r) 448(10l) 948(11l) 982(7l) 1132(2l); most in one view: 6
+  vertical gaps: 11.5×1 13.5×3 14×2 14.5×1 28×8 29×4 56×2 56.5×2
+  groups: task 0|28; runs 0|106.5; Audio 14|183; Boot 53.5|150; 7.34 s 14|28; 15 s 14|28; Disks 14|145.5; Memory 14|128; Network 14|106.5; Compare with 28|56; Show 28|56.5; Unit of time 28|56.5; actions 0|line
+  not in a group: Monad | Work | Notes | Benchmarks
+  FAIL gap out of the set [14 28 56 112]: 11.5×1
+A/product.html 390x844: 1 problems; lowest Lc 76.6; sizes {"18":33,"24":10,"30":1}
+  lines of alignment, page: 14(13l) 28(6l) 48(7l) 62(16l) 198(2l); most in one view: 4
+  vertical gaps: 13.5×3 14×2 14.5×1 28×9 29×4 43×1 56×1 56.5×2 71×1
+  groups: task 0|28; runs 0|line; Audio 0|line; Boot 28|line; 7.34 s 0|28; 15 s 0|28; Disks 0|line; Memory 14|line; Network 0|line; Compare with 28|56.5; Show 28|56.5; Unit of time 28|56.5; actions 0|line
+  not in a group: Monad | Work | Notes | Benchmarks
+  FAIL gap out of the set [14 28 56 112]: 43×1, 71×1
+A/product.html 1440x900  menu: 1 problems; lowest Lc 76.6; sizes {"18":34,"24":9,"58.71":1}
+  lines of alignment, page: 312(5l) 434(9r) 448(10l) 948(8l) 982(4l) 1132(2l); most in one view: 6
+  vertical gaps: 11.5×1 13.5×2 14×2 28×7 29×4 56×1 56.5×1 71×1
+  groups: task 0|28; runs 0|150; Audio 14|183; Boot 53.5|150; 7.34 s 14|28; 15 s 14|28; Disks 14|line; Memory 14|201.5; Network 14|line; Compare with 28|56; Show 28|56.5; Unit of time 0|line; actions 0|line
+  not in a group: Copy the commit | Copy the command | Open the entry of 14 December 2026 | Read the script of the benchmark | Monad | Work | Notes | Benchmarks
+  FAIL gap out of the set [14 28 56 112]: 11.5×1, 71×1
+A/product.html 1440x900  dialog: 14 problems; lowest Lc 69.8; sizes {"18":20,"24":4,"58.71":1}
+  lines of alignment, page: 382(1l) 448(1l) 948(11l) 982(7l) 1132(2l); most in one view: 5
+  vertical gaps: 13.5×3 14×4 14.5×1 28×9 56×2 56.5×2
+  groups: task 0|28; runs 0|line; Audio 0|line; Boot 0|line; 7.34 s 0|line; 15 s 0|line; Disks 0|line; Memory 0|line; Network 0|line; Compare with 28|56; Show 28|56.5; Unit of time 28|56.5; actions 0|line; add a run 28|line; Commit 14|28; Name 0|28; dialog actions 0|line
+  not in a group: Monad | Work | Notes | Benchmarks
+  FAIL contrast: "Work" 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "Notes" 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "Benchmarks" 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "NixOS default" 18px Inter 500 Lc 69.8 needs 18.5px
+  FAIL contrast: "Entry before" 18px Inter 500 Lc 69.8 needs 18.5px
+  FAIL contrast: "Every measure" 18px Inter 500 Lc 69.8 needs 18.5px
+  FAIL contrast: "Differences of at least 10%" 18px Inter 500 Lc 69.8 needs 18.5px
+  FAIL contrast: "Seconds" 18px Inter 500 Lc 69.8 needs 18.5px
+  FAIL contrast: "Milliseconds" 18px Inter 500 Lc 69.8 needs 18.5px
+  FAIL contrast: "Boot has only seconds." 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "Compare the run" 18px Inter 500 Lc 69.8 needs 18.5px
+  FAIL contrast: "Copy the result" 18px Inter 500 Lc 69.8 needs 18.5px
+  FAIL contrast: "More" 18px Inter 500 Lc 69.8 needs 18.5px
+  FAIL contrast: "Add a run" 18px Inter 500 Lc 69.8 needs 18.5px
+A/product.html 390x844  menu: 1 problems; lowest Lc 76.6; sizes {"18":34,"24":9,"30":1}
+  lines of alignment, page: 14(10l) 28(6l) 48(4l) 62(16l) 198(2l); most in one view: 4
+  vertical gaps: 13.5×2 14×2 28×8 29×4 43×1 56.5×1 71×1 280.5×1
+  groups: task 0|28; runs 0|line; Audio 0|line; Boot 28|line; 7.34 s 0|28; 15 s 0|28; Disks 0|line; Memory 14|line; Network 0|line; Compare with 28|56.5; Show 28|56.5; Unit of time 0|line; actions 0|line
+  not in a group: Copy the commit | Copy the command | Open the entry of 14 December 2026 | Read the script of the benchmark | Monad | Work | Notes | Benchmarks
+  FAIL gap out of the set [14 28 56 112]: 43×1, 71×1, 280.5×1
+A/product.html 390x844  dialog: 25 problems; lowest Lc 69.8; sizes {"18":31,"24":8,"30":1}
+  lines of alignment, page: 14(4l) 28(6l) 62(16l) 198(2l); most in one view: 3
+  vertical gaps: 14×5 28×9 29×4 43×1 659×1
+  groups: task 0|28; runs 0|line; Audio 0|line; Boot 28|line; 7.34 s 0|28; 15 s 0|28; Disks 0|line; Memory 14|line; Network 0|line; Compare with 0|line; Show 0|line; Unit of time 0|line; actions 0|line; add a run 28|line; Commit 14|28; Name 0|28; dialog actions 0|line
+  not in a group: Monad | Work | Notes | Benchmarks
+  FAIL contrast: "Work" 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "Notes" 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "Benchmarks" 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "Wait for the sound card after a silence" 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "14 December 2026" 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "c1e4c3883542" 18px JetBrains Mono 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "Passphrase of the disk on the screen" 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "dca72a4411ff" 18px JetBrains Mono 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "with monados. Median of 3 boots." 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "with the NixOS default. Median of 3 boots." 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "Space, reading and writing, by kind of disk" 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "17 December 2026" 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "9bd173202ea6" 18px JetBrains Mono 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "Reads of a program larger than the memory" 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "19 December 2026" 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "Not loaded: the file of this run was not found." 18px Inter 500 Lc 69.8 needs 18.5px
+  FAIL contrast: "Try again" 18px Inter 500 Lc 69.8 needs 18.5px
+  FAIL contrast: "Names, clocks and transfers, by cable and by Wi-Fi" 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "23 December 2026" 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "9ed757370ff2" 18px JetBrains Mono 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "Compare the run" 18px Inter 500 Lc 69.8 needs 18.5px
+  FAIL contrast: "Copy the result" 18px Inter 500 Lc 69.8 needs 18.5px
+  FAIL contrast: "More" 18px Inter 500 Lc 69.8 needs 18.5px
+  FAIL contrast: "Add a run" 18px Inter 500 Lc 69.8 needs 18.5px
+  FAIL gap out of the set [14 28 56 112]: 43×1, 659×1
+A/cv.html 794x1123: 0 problems; lowest Lc 85.4; sizes {"16":16,"24":11,"50.91":3}
+  lines of alignment, page: 338(9r) 350(12l); most in one view: 2
+  vertical gaps: 12×1 24×6 48×4
+  groups: who 12|48; monados 24|48; monados, what 12|24; 7.34 s 12|24; 15 s 12|24; 273 Mbit/s 12|24; 209 MiB 12|24; slower 12|24; Armorer 12|48; Monad 12|48
+  not in a group: Experience, education and contacts
+A/slide.html 1920x1080: 0 problems; lowest Lc 85.4; sizes {"18":2,"24":3,"30":2,"179.24":2}
+  lines of alignment, page: 1125(3r) 1152(4l); most in one view: 2
+  vertical gaps: 54×1 108×2
+  groups: title 0|108; the wait 54|108; 7.34 s 27|54; 15 s 27|54; foot 0|27
+  not in a group: Monad
+A/cover.html 1200x630: 0 problems; lowest Lc 86.5; sizes {"18.2":4,"48.63":1}
+  lines of alignment, page: 95(1l) 470(2l); most in one view: 2
+  vertical gaps: 64×1
+  groups: title 0|64; 7.34 s 32|64
+  not in a group: none
+A/parts.html 1440x900: 3 problems; lowest Lc 69.8; sizes {"16":18,"18":77,"24":26,"30":2}
+  lines of alignment, page: 574(25r) 588(41l) 622(3l) 701(2l) 717(2l) 735(2l) 772(1l) 786(2l) 813(2l) 845(4l) 916(6l) 950(2l) 974(2l) 985(4l) 1060(5l) 1103(2l) 1183(2l); most in one view: 11
+  vertical gaps: 11.5×1 14×29 28×5 29×5 55.5×1 56×13 56.5×1 57×3 71×1 112×1 236×1 538×1
+  groups:
+  not in a group: Compare the run | Compare the run | Compare the run | Compare the run | Copy | Copy | Copy | Copy | Compare the run | input | input | input | svg | input | input | input | input | input | input | input | input | input | svg | Try again | Copy the commit | Copy the command | Open the entry of 14 December 2026 | Read the script of the benchmark | Compare the run | Copy the result | input | svg | input | Add the run | Cancel | MeasureNixOS defaultmonados Clock  | Half a line ties, one says next,tw | First action | rest | hover | pressed | focus | Second action | rest | hover | pressed | focus | disabled, both | Field | Name | rest | Name | focus | Commit | No run has this commit. A commit h | error | Name | disabled | One of many | off | on | focus | disabled | Any of many | off | on | focus | disabled | Row of a list | Network | Names, clocks and transfers, by ca | rest | Audio | Wait for the sound card after a si | hover | Boot | Passphrase of the disk on the scre | chosen | Disks | Space, reading and writing, by kin | focus | Memory | Reads of a program larger than the | Not loaded: the file of this run w | not loaded | Menu: what it touches goes blank,  | Names, clocks and transfers, by ca | Reads of a program larger than the | Dialog: the page under it is out o | Choose the run to compare | Passphrase of the disk on the scre | Add a run | Commit | No run has this commit. A commit h | Name | Table | Code, highlight | task bench:boot | In exchange a false clock on the n | The set of distances, at 1:1 | Half a line | 14 px | the same thing | What was measured | The time goes from the power on to | One line | 28 px | the next one | with monados. Median of 3 boots. | with the NixOS default. Median of  | Two lines | 56 px | another thing | use the card. | What this does not say | Four lines | 112 px | another subject | not as the speed of yours. | Where monados is slower
+  FAIL contrast: "Compare the run" 18px Inter 500 Lc 69.8 needs 18.5px
+  FAIL contrast: "Passphrase of the disk on the screen" 18px Inter 400 Lc 69.8 needs 19.75px
+  FAIL contrast: "Copy the result" 18px Inter 500 Lc 69.8 needs 18.5px
+A/parts.html 1440x900 dark: 3 problems; lowest Lc 61; sizes {"16":18,"18":77,"24":26,"30":2}
+  lines of alignment, page: 574(25r) 588(41l) 622(3l) 701(2l) 717(2l) 735(2l) 772(1l) 786(2l) 813(2l) 845(4l) 916(6l) 950(2l) 974(2l) 985(4l) 1060(5l) 1103(2l) 1183(2l); most in one view: 11
+  vertical gaps: 11.5×1 14×29 28×5 29×5 55.5×1 56×13 56.5×1 57×3 71×1 112×1 236×1 538×1
+  groups:
+  not in a group: Compare the run | Compare the run | Compare the run | Compare the run | Copy | Copy | Copy | Copy | Compare the run | input | input | input | svg | input | input | input | input | input | input | input | input | input | svg | Try again | Copy the commit | Copy the command | Open the entry of 14 December 2026 | Read the script of the benchmark | Compare the run | Copy the result | input | svg | input | Add the run | Cancel | MeasureNixOS defaultmonados Clock  | Half a line ties, one says next,tw | First action | rest | hover | pressed | focus | Second action | rest | hover | pressed | focus | disabled, both | Field | Name | rest | Name | focus | Commit | No run has this commit. A commit h | error | Name | disabled | One of many | off | on | focus | disabled | Any of many | off | on | focus | disabled | Row of a list | Network | Names, clocks and transfers, by ca | rest | Audio | Wait for the sound card after a si | hover | Boot | Passphrase of the disk on the scre | chosen | Disks | Space, reading and writing, by kin | focus | Memory | Reads of a program larger than the | Not loaded: the file of this run w | not loaded | Menu: what it touches goes blank,  | Names, clocks and transfers, by ca | Reads of a program larger than the | Dialog: the page under it is out o | Choose the run to compare | Passphrase of the disk on the scre | Add a run | Commit | No run has this commit. A commit h | Name | Table | Code, highlight | task bench:boot | In exchange a false clock on the n | The set of distances, at 1:1 | Half a line | 14 px | the same thing | What was measured | The time goes from the power on to | One line | 28 px | the next one | with monados. Median of 3 boots. | with the NixOS default. Median of  | Two lines | 56 px | another thing | use the card. | What this does not say | Four lines | 112 px | another subject | not as the speed of yours. | Where monados is slower
+  FAIL contrast: "Compare the run" 18px Inter 500 Lc -61.0 needs 21px
+  FAIL contrast: "Passphrase of the disk on the screen" 18px Inter 400 Lc -61.0 needs 24px
+  FAIL contrast: "Copy the result" 18px Inter 500 Lc -61.0 needs 21px

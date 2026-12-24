@@ -1,0 +1,23 @@
+[
+  "Disk passphrase",
+  {
+    "holds": [
+      {
+        "holds": [
+          "7.34 s",
+          "with monados"
+        ],
+        "name": "7.34 s"
+      },
+      {
+        "holds": [
+          "15 s",
+          "with the NixOS default"
+        ],
+        "name": "15 s"
+      }
+    ],
+    "name": "results"
+  },
+  "Monad"
+]

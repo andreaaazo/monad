@@ -1,0 +1,89 @@
+[
+  {
+    "h": 900,
+    "name": "network",
+    "page": "out/network.html",
+    "w": 1440
+  },
+  {
+    "h": 900,
+    "name": "network-1024",
+    "page": "out/network.html",
+    "w": 1024
+  },
+  {
+    "h": 900,
+    "name": "product",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "h": 900,
+    "name": "menu",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector('[data-opens=menu]').scrollIntoView({block:'end'});document.querySelector(\"[data-opens=menu]\").click()",
+    "h": 844,
+    "name": "menu-390",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "h": 900,
+    "name": "dialog",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "h": 844,
+    "name": "dialog-390",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "h": 844,
+    "name": "dialog-390-200",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "full": 1800,
+    "h": 900,
+    "name": "contributing",
+    "page": "out/contributing.html",
+    "w": 1440
+  },
+  {
+    "h": 900,
+    "name": "brand",
+    "page": "out/brand.html",
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "forced": true,
+    "h": 1100,
+    "name": "dialog-forced",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "h": 1123,
+    "name": "cv",
+    "page": "out/cv.html",
+    "w": 794
+  }
+]

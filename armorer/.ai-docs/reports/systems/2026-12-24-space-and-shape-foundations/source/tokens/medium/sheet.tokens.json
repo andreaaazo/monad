@@ -1,0 +1,58 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "page": {
+    "$type": "dimension",
+    "margin": {
+      "$description": "The least distance from the text to the edge of the window.",
+      "$value": {
+        "unit": "px",
+        "value": 48
+      }
+    },
+    "measure": {
+      "$description": "The longest line of what is read, which starts on the seam. A table, a figure and a block of code may pass it, up to the margin.",
+      "$value": {
+        "unit": "px",
+        "value": 395
+      }
+    },
+    "names": {
+      "$description": "The column of names and claims, which end on the seam. The seam stands where this column, the gap, the measure and the two margins fit.",
+      "$value": {
+        "unit": "px",
+        "value": 290
+      }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "group": {
+      "$description": "Two lines: another group. Results and the table that follows, two groups of choices, a heading inside a part.",
+      "$value": {
+        "unit": "px",
+        "value": 50
+      }
+    },
+    "next": {
+      "$description": "One line: the next of the same kind. Two paragraphs, two results compared, two choices, two fields, two columns of figures, the text and the edge of a dialog.",
+      "$value": {
+        "unit": "px",
+        "value": 25
+      }
+    },
+    "part": {
+      "$description": "Four lines: another part of the page, with a heading of its own.",
+      "$value": {
+        "unit": "px",
+        "value": 100
+      }
+    },
+    "within": {
+      "$description": "Half a line: the parts of one thing. A claim and its proof, a label and its field, a mark and its word, an edge and the text it holds, the two sides of the seam.",
+      "$value": {
+        "unit": "px",
+        "value": 12.5
+      }
+    }
+  }
+}

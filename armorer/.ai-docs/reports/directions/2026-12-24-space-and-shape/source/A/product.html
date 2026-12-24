@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light" data-set="14 28 56 112">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Benchmarks, Monad</title>
+<link rel="stylesheet" href="route.css">
+<style>
+:root { --left: 23.625rem; }
+main { padding-bottom: var(--line); }
+h1 { margin-top: calc(var(--air) * -1); font: inherit; }
+.cols { display: grid; grid-template-columns: 37.125rem max-content; column-gap: var(--two); margin: var(--two) 0 0 15.125rem; align-items: start; }
+.runs { border-top: var(--edge) solid var(--color-border-control); }
+.run { position: relative; display: grid; grid-template-columns: 1.25rem minmax(0, 1fr) 27.125rem; column-gap: var(--half); padding: var(--half) calc(var(--half) - .25rem) var(--half) var(--half); border-bottom: var(--edge) solid var(--color-border-control); }
+.run > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.run .mark { grid-column: 1; grid-row: 1; align-self: start; justify-self: center; display: block; margin-top: .25rem; } .run .node { display: block; margin: 1px; }
+.lines { grid-column: 3; }
+.when code { margin-left: calc(var(--half) - .3rem); }
+.got { grid-column: 1 / -1; margin-top: var(--line); display: grid; grid-template-columns: subgrid; }
+.got .head { grid-column: 1 / 3; } .got p:not(.head) { grid-column: 3; }
+.run.hover, .run:hover { background: var(--color-surface-pressed); }
+.run.on { background: var(--color-surface-raised); }
+.run.focus, .run:has(> input:focus-visible) { outline: 2px solid var(--color-focus-ring); outline-offset: -4px; }
+.lost { grid-column: 2 / 4; grid-row: 2; display: grid; grid-template-columns: subgrid; } .lost svg { justify-self: end; }
+.run .btn { grid-column: 3; grid-row: 3; justify-self: start; margin-top: var(--half); }
+html:has(:modal) .run:is(.hover, .on, .focus) { background: none; outline: 0; }
+.side { display: grid; row-gap: var(--two); }
+.settings { display: grid; row-gap: var(--two); }
+fieldset { display: grid; row-gap: var(--line); } legend { float: left; margin-bottom: calc(var(--half) * -1); }
+.off { color: var(--color-text-secondary); cursor: default; } .why { margin: calc(var(--half) * -1) 0 0 calc(1.25rem + var(--half)); }
+.task .rise { white-space: normal; }
+.acts.two { display: grid; grid-template: auto auto / max-content max-content; grid-auto-flow: column; }
+.more { anchor-name: --more; } .acts.two { anchor-name: --acts; }
+[data-cover="menu"] { position: fixed; position-anchor: --more; inset: auto; bottom: calc(anchor(--more top) + var(--half)); left: anchor(--acts left); position-try-fallbacks: --down; }
+@position-try --down { bottom: auto; top: calc(anchor(--more bottom) + var(--half)); }
+@container page (max-width: 85rem) {
+  .cols { grid-template-columns: minmax(0, 37.125rem); row-gap: var(--two); }
+  .side { margin-left: calc(var(--left) + var(--half) - 15.125rem); }
+}
+@container page (max-width: 76rem) {
+  h1 { margin-top: 0; }
+  .task .rise { font-size: 1.875rem; line-height: 2.25rem; text-box: normal; white-space: normal; }
+  .cols { grid-template-columns: minmax(0, 1fr); margin: var(--line) 0 0; }
+  .run { grid-template-columns: 1.25rem minmax(0, 1fr); padding: var(--half); }
+  .run .head.said, .run h2, .lines { grid-column: 2; }
+  .got { grid-template-columns: minmax(0, 1fr); grid-column: 2; } .run .got :is(.head, p) { grid-column: 1; }
+  .lines { grid-row: 2; } .when code { margin-left: 0; }
+  .lost { grid-column: 1 / -1; grid-row: 3; } .run .btn { grid-column: 2; grid-row: 4; }
+  .side { margin-left: 0; }
+}
+@container page (max-width: 22rem) { .acts.two { grid-template: none / minmax(0, 1fr); grid-auto-flow: row; } }
+</style></head>
+<body><div class="page">
+<header class="top hang"><a class="name said" href="#">Monad</a><nav aria-label="Site"><ul><li><a href="#">Work</a></li><li><a href="#">Notes</a></li><li><a href="#" aria-current="page">Benchmarks</a></li></ul></nav></header>
+<main>
+<h1 class="after task" data-one data-group="task" style="--n:2"><span class="rise">Choose the run to compare</span></h1>
+<div class="cols">
+<ul class="runs" data-whole data-group="runs" data-why="A row is one thing to press: the line says where the next one starts">
+<li data-whole class="run hover" data-group="Audio" data-shape-why="The pointer is on this row"><input type="radio" name="run" aria-label="Audio"><i class="ring mark" data-box></i><h2 class="said">Audio</h2><p class="lines">Wait for the sound card after a silence<br><span class="when">14 December 2026 <code>c1e4c3883542</code></span></p></li>
+<li data-whole class="run on" data-group="Boot" data-shape-why="This row is the current choice"><input type="radio" name="run" checked aria-label="Boot"><span class="mark" data-box><i class="node"></i></span><h2 class="said">Boot</h2><p class="lines">Passphrase of the disk on the screen<br><span class="when">14 December 2026 <code>dca72a4411ff</code></span></p>
+<div class="got" data-group="7.34 s"><p class="head said fig">7.34&nbsp;s</p><p>with monados. Median of 3&nbsp;boots.</p></div><div class="got" data-group="15 s"><p class="head said fig">15&nbsp;s</p><p>with the NixOS default. Median of 3&nbsp;boots.</p></div></li>
+<li data-whole class="run focus" data-group="Disks"><input type="radio" name="run" aria-label="Disks"><i class="ring mark" data-box></i><h2 class="said">Disks</h2><p class="lines">Space, reading and writing, by kind of disk<br><span class="when">17 December 2026 <code>9bd173202ea6</code></span></p></li>
+<li data-whole class="run lone" data-group="Memory"><i class="ring mark none" data-box></i><h2 class="said">Memory</h2><p class="lines">Reads of a program larger than the memory<br><span class="when">19 December 2026</span></p><p class="error lost"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6.7 2h6.6L18 6.7v6.6L13.3 18H6.7L2 13.3V6.7z"/><path d="M10 5.8v5.2M10 13.2v1.6"/></svg><span>Not loaded: the file of this run was not found.</span></p><button class="btn" type="button">Try again</button></li>
+<li data-whole class="run" data-group="Network"><input type="radio" name="run" aria-label="Network"><i class="ring mark" data-box></i><h2 class="said">Network</h2><p class="lines">Names, clocks and transfers, by cable and by Wi-Fi<br><span class="when">23 December 2026 <code>9ed757370ff2</code></span></p></li>
+</ul>
+<div class="side"><form class="settings" data-whole>
+<fieldset data-whole data-group="Compare with"><legend>Compare with</legend><label class="opt"><input class="ring" type="radio" name="w" checked>NixOS default</label><label class="opt"><input class="ring" type="radio" name="w">Entry before</label></fieldset>
+<fieldset data-whole data-group="Show"><legend>Show</legend><label class="opt"><input class="ring" type="radio" name="s" checked>Every measure</label><label class="opt"><input class="ring" type="radio" name="s">Differences of at least 10%</label></fieldset>
+<fieldset data-whole data-group="Unit of time"><legend>Unit of time</legend><label class="opt"><input class="ring" type="radio" name="u" checked>Seconds</label><label class="opt off"><input class="ring" type="radio" name="u" disabled>Milliseconds</label><p class="why">Boot has only seconds.</p></fieldset>
+</form>
+<p class="acts two" data-group="actions"><button data-whole class="btn first" type="button">Compare the run</button><button data-whole class="btn" type="button">Copy the result</button><button data-whole class="btn more" type="button" data-opens="menu" popovertarget="menu" aria-haspopup="menu">More</button><button data-whole class="btn" type="button" data-opens="dialog" onclick="add.showModal()">Add a run</button></p></div></div>
+</main></div>
+<div popover id="menu" data-cover="menu" role="menu" aria-label="More"><button class="item hover" role="menuitem" type="button"><span>Copy the commit</span></button><button class="item focus" role="menuitem" type="button"><span>Copy the command</span></button><button class="item" role="menuitem" type="button"><span>Open the entry of 14 December 2026</span></button><button class="item" role="menuitem" type="button"><span>Read the script of the benchmark</span></button></div>
+<dialog id="add" data-cover="dialog" aria-labelledby="add-title"><form method="dialog" class="next" data-group="add a run"><h2 id="add-title">Add a run</h2>
+<div class="field" data-group="Commit"><label for="commit">Commit</label><input class="in code" id="commit" value="dca72a4411f" aria-invalid="true" aria-describedby="commit-error" autocomplete="off" spellcheck="false"><p class="error" id="commit-error"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6.7 2h6.6L18 6.7v6.6L13.3 18H6.7L2 13.3V6.7z"/><path d="M10 5.8v5.2M10 13.2v1.6"/></svg><span>No run has this commit. A commit here has 12&nbsp;characters.</span></p></div>
+<div class="field" data-group="Name"><label for="name">Name</label><input class="in" id="name" value="Boot, second entry" autocomplete="off"></div>
+<p class="acts" data-group="dialog actions"><button class="btn first" type="submit">Add the run</button><button class="btn" type="submit" formnovalidate>Cancel</button></p></form></dialog>
+<script type="module" src="covers.js"></script></body></html>

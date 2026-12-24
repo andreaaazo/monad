@@ -1,0 +1,22 @@
+[
+  {
+    "act": "document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});document.querySelector('[data-opens=dialog]').click()",
+    "eval": "trials/grey.js",
+    "forced": true,
+    "h": 900,
+    "name": "grey-390",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector('[data-opens=dialog]').scrollIntoView({block:'center'});document.querySelector('[data-opens=dialog]').click()",
+    "eval": "trials/grey.js",
+    "forced": true,
+    "h": 900,
+    "name": "grey-1440",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  }
+]

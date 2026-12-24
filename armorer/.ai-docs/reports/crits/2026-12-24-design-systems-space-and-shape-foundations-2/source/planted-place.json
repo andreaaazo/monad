@@ -1,0 +1,22 @@
+[
+  {
+    "act": "document.querySelector('[data-opens=menu]').click()",
+    "css": ".leads{opacity:0 !important}",
+    "eval": "trials/place.js",
+    "h": 900,
+    "name": "vac",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "css": ".leads{opacity:0 !important}",
+    "eval": "trials/scroll.js",
+    "h": 900,
+    "name": "planted",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  }
+]

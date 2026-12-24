@@ -1,0 +1,62 @@
+caught distance: gap 20: Written by task be / By cable, a machin
+caught near: group results: 28 inside, 28 to Written by task bench:ne
+caught target: targets: "Try again" 107 by 36
+caught overlap: targets: "Setup" over "When a Check Fails"
+caught round: round: button.btn "Try again"
+caught shadow: shadows: button.btn "Try again"
+caught edge: declared: button.btn "Try again" edge 3
+caught seam: the names end at [584, 564]
+caught wide: wider than the window by 60
+caught cut: overflow: span.claim.claim-4 "38 ms" 326 in 200
+caught levels: levels: 4
+caught inset: moved: span.proof "for a packet to cross "
+caught ungrouped: group 38 ms: 14 inside, 14 to for a packet on the same
+caught ratio: group 38 ms: 14 inside, 24 to for a packet on the same
+caught inks: inks: div.page "MonadWorkNotesCVChoose" color rgb(224, 223, 226)
+caught paragraphs: apart: 42 of 54.5: If task is not found,  / GitHub refuses unsigne
+caught no-edge: bare: button.btn "Try again"
+caught spacer: gap 105: for a packet to cr / Network benchmark
+caught nudge: moved: div.unit "405 ms for a packet on"
+caught moved: moved: p "GitHub refuses unsigne"
+caught off-seam: declared: div.cols "AudioWait for the soun" marginLeft 40
+caught items: apart: 42 of 54.5: Commit as you go: task / Run task verify, push,
+caught results: group 7.34 s: 14 inside, 6 to Passphrase of the disk o
+caught frame: frames: div.unit "38 ms for a packet to "
+caught line: rules: div.unit "38 ms for a packet to "
+caught half-blank: cut: Unit of time
+caught bar: the bar starts 14 from the margin
+caught unlisted: unlisted: One more thing
+caught touching: gap 0: Audio / Wait for the sound
+caught wrong-step-paragraphs: steps: 56 where space.next gives 28: text If task is not fou / text GitHub refuses uns
+caught wrong-step-items: steps: 56 where space.next gives 28: command command git switch / item Commit as you go:
+caught overlapping-text: over: Commits and pull reque / table Part
+caught clipped-text: lost: You need Linux on x86_64,
+caught line-height: faults: a line of 20 at 18: You need Linux on x86_64,
+caught long-lines: long: 674.5 of 512: You need Linux on x86_64,
+caught small-text: faults: Inter 400 at 11: You need Linux on x86_64,
+caught faint-ink: pale: border-control on surface-page, 400 at 18: You need Linux on x86_64,
+caught visual-order: backwards: 405 ms is seen before 38 ms
+caught dialog-out: covered: the dialog leaves the window: 1100,235,1640,689
+caught menu-out: covered: the menu leaves the window: 958,800,1300,980
+caught menu-over-first: covered: what stays is blank: actions
+caught cover-over-text: covered: the dialog stands on Audio
+caught text-at-edge: margins: Choose the run to compar: 0 from the edge of the window
+caught mute-row: missing: Wait for the sound card
+caught target-by-minwidth: targets: "NixOS default" 426 by 28
+caught off-edge-active: answers: answers and looks off: Try again
+caught live-looks-off: answers: does not answer and looks live: Milliseconds
+caught menu-on-text: covered: the menu stands on Unit of time
+caught first-blank: covered: what stays is blank: actions
+caught focus-lost: covered: the focus is out of sight: Read the script of the benchmark
+caught row-left: covered: the row of the menu is out of the window
+caught invisible-first: missing: Compare the run
+caught wrong-step-sheet: steps: 150 where space.group gives 50: text The design system  / text One public reposit
+caught cover-figures: faults: a line of 158 at 56: 7.34 s
+caught bold: faults: Inter 700 at 18: You need Linux on x86_64,
+caught reverse-row: backwards: Notes is seen before Work
+caught two-first: steps: 14 where space.next gives 28: field field Name / label Boots of each run
+caught under-heading: steps: 14 where space.next gives 28: heading Machine / label Name
+caught seed-cases: targets: "The median" 365 by 28
+caught left-of-sheet: over the margin of the sheet by 159
+caught thick-edge: declared: button.btn "Try again" edge 6
+61 caught of 61

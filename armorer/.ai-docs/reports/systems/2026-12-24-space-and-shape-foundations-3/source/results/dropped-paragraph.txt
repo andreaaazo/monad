@@ -1,0 +1,6 @@
+A paragraph dropped by the program that draws the pages, and the lists of groups written apart from it:
+FAIL contributing-1440: 12 groups
+       missing: GitHub refuses unsigned commits. To sign
+FAIL network-1440: 15 groups
+       missing: By Wi-Fi the radios are simulated (mac80
+2 failed of 2

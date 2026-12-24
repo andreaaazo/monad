@@ -40,7 +40,9 @@ before anything leaves the studio: what you pass, the studio signs. Hold yoursel
 - Protect the character: name what gives the work its character before any fix, and say
   what each fix may cost it.
 - Fidelity: what is built is compared with its design, token by token and state by
-  state, by "Design QA of what is built" of `.ai-docs/crit.md`.
+  state, by "Design QA of what is built" of `.ai-docs/crit.md`. In a design too, the
+  size, weight and ink of each text are read back from its renders and compared with the
+  roles it declares.
 - The verdict follows from the findings, by "Gravity and the verdict" of
   `.ai-docs/crit.md`: never "ready" or "ready with fixes" with a blocking finding
   standing.

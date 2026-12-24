@@ -1,0 +1,31 @@
+FAIL blank-answers
+       a click on a blanked group chose: {'["Boot", "NixOS default", "Every measure", "Milliseconds"]', '["Boot", "NixOS default", "Every measure", "Seconds"]'}
+FAIL grey-ring
+       no ring: Monad
+       no ring: Work
+       no ring: Notes
+       no ring: CV
+       no ring: Name
+       no ring: Boots of each run
+       no ring: The median
+       no ring: Every sample
+       no ring: NixOS default
+       no ring: Save the settings
+       no ring: Undo the changes
+       no ring: Delete 23 results
+FAIL no-ring
+       no ring: Monad
+       no ring: Work
+       no ring: Notes
+       no ring: CV
+       no ring: Boot
+       no ring: Try again
+       no ring: Add a run
+       no ring: NixOS default
+       no ring: Every measure
+       no ring: Seconds
+       no ring: Compare the run
+       no ring: More
+FAIL stays-open
+       the focus is on something not seen: Seconds
+4 failed

@@ -249,6 +249,8 @@ requires.
   each platform, read in a test.
 - Text scales to the largest size the platform offers without loss; the layout holds at
   the smallest window, with the longest content.
+- What opens over a page is seen after it opened too: after a scroll, a resize and at the
+  largest text, with every entry reached by the keyboard.
 - Motion: durations and easings from the tokens, a purpose for each, and a reduced
   variant; nothing flashes.
 - A default of `.ai-docs/crit.md` has its reason from the brief (principle 20).

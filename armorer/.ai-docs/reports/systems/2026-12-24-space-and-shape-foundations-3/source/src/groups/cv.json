@@ -1,0 +1,74 @@
+[
+  {
+    "holds": [
+      "Andrea Zorzi",
+      "Complex ideas"
+    ],
+    "name": "who"
+  },
+  {
+    "holds": [
+      "Selected work",
+      {
+        "by": "next",
+        "holds": [
+          "monados",
+          "A NixOS system",
+          {
+            "holds": [
+              "7.34 s",
+              "with monados"
+            ],
+            "name": "7.34 s"
+          },
+          {
+            "holds": [
+              "15 s",
+              "with the NixOS default"
+            ],
+            "name": "15 s"
+          },
+          {
+            "holds": [
+              "388 Mbit/s",
+              "Upload to a far server"
+            ],
+            "name": "388 Mbit/s"
+          },
+          {
+            "holds": [
+              "209 MiB",
+              "Space of the programs"
+            ],
+            "name": "209 MiB"
+          },
+          {
+            "holds": [
+              "74 ms",
+              "Slower"
+            ],
+            "name": "74 ms"
+          }
+        ],
+        "name": "monados"
+      },
+      {
+        "by": "group",
+        "holds": [
+          "Armorer",
+          "The design system"
+        ],
+        "name": "Armorer"
+      },
+      {
+        "by": "group",
+        "holds": [
+          "Monad",
+          "One public repository"
+        ],
+        "name": "Monad"
+      }
+    ],
+    "name": "work"
+  }
+]

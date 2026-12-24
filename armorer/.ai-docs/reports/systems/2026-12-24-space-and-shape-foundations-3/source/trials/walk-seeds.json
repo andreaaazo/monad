@@ -1,0 +1,173 @@
+[
+  {
+    "act": "addEventListener(\"focusin\",e=>e.stopImmediatePropagation(),true)",
+    "expect": "the focus is on something not seen",
+    "h": 900,
+    "name": "stays-open",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "key": "Shift+Tab"
+      },
+      {
+        "key": "Shift+Tab"
+      },
+      {
+        "key": "Shift+Tab"
+      },
+      {
+        "key": "Shift+Tab"
+      },
+      {
+        "key": "Shift+Tab"
+      }
+    ]
+  },
+  {
+    "act": "const u=document.querySelectorAll(\"[name=u]\");u[1].disabled=false;u[1].checked=true",
+    "css": "[data-blank]{pointer-events:auto}",
+    "expect": "a click on a blanked group chose",
+    "h": 900,
+    "name": "blank-answers",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "click": {
+          "x": 1370,
+          "y": 654
+        }
+      }
+    ]
+  },
+  {
+    "css": ":focus-visible{outline:0 !important}.run:has(> input:focus-visible){outline:0}",
+    "expect": "no ring",
+    "h": 900,
+    "name": "no-ring",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440,
+    "walk": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ]
+  },
+  {
+    "css": ":focus-visible{outline-color:#817f88 !important}",
+    "expect": "no ring",
+    "h": 900,
+    "name": "grey-ring",
+    "page": "out/settings.html",
+    "shot": false,
+    "w": 1440,
+    "walk": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ]
+  },
+  {
+    "act": "HTMLElement.prototype.focus=(f=>function(){f.call(this,{preventScroll:true})})(HTMLElement.prototype.focus)",
+    "expect": "the focus is out of sight",
+    "h": 568,
+    "name": "scroll-lost",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 320,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "End"
+      }
+    ],
+    "zoomtext": 200
+  }
+]

@@ -1,0 +1,212 @@
+[
+  {
+    "h": 1400,
+    "name": "s-light-was",
+    "page": "out/parts.html",
+    "series": [
+      {
+        "clip": "#first",
+        "name": "light/was-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "light/was-hover",
+        "steps": [
+          {
+            "hover": "#first"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "light/was-pressed",
+        "steps": [
+          {
+            "press": "#first"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "light/was-end",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "css": "/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */\n/* SPDX-License-Identifier: AGPL-3.0-or-later */\nbody:has([data-cover=\"menu\"]:popover-open) [data-opens=\"menu\"]:enabled {\n  padding: 0 calc(var(--space-within) - var(--edge-active));\n  border: var(--edge-active) solid var(--color-border-control-hover);\n}\n.btn.first:enabled:is(:hover, :active) {\n  outline: var(--edge-active) solid var(--color-text-inverse);\n  outline-offset: calc(-1 * (var(--edge-active) + var(--edge-gap)));\n}\n@media (forced-colors: active) {\n  html:has(:modal) body :is(.top, main) :is(h1, h2, h3, p, a, .title):not(#x) {\n    color: GrayText;\n  }\n  .item {\n    border-color: Canvas;\n  }\n  .btn.first:enabled:is(:hover, :active) {\n    outline-color: HighlightText;\n  }\n}\n",
+    "h": 1400,
+    "name": "s-light-fix",
+    "page": "out/parts.html",
+    "series": [
+      {
+        "clip": "#first",
+        "name": "light/fix-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "light/fix-hover",
+        "steps": [
+          {
+            "hover": "#first"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "light/fix-pressed",
+        "steps": [
+          {
+            "press": "#first"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "light/fix-end",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "h": 1400,
+    "name": "s-dark-was",
+    "page": "out/parts.html",
+    "series": [
+      {
+        "clip": "#first",
+        "name": "dark/was-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "dark/was-hover",
+        "steps": [
+          {
+            "hover": "#first"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "dark/was-pressed",
+        "steps": [
+          {
+            "press": "#first"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "dark/was-end",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "css": "/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */\n/* SPDX-License-Identifier: AGPL-3.0-or-later */\nbody:has([data-cover=\"menu\"]:popover-open) [data-opens=\"menu\"]:enabled {\n  padding: 0 calc(var(--space-within) - var(--edge-active));\n  border: var(--edge-active) solid var(--color-border-control-hover);\n}\n.btn.first:enabled:is(:hover, :active) {\n  outline: var(--edge-active) solid var(--color-text-inverse);\n  outline-offset: calc(-1 * (var(--edge-active) + var(--edge-gap)));\n}\n@media (forced-colors: active) {\n  html:has(:modal) body :is(.top, main) :is(h1, h2, h3, p, a, .title):not(#x) {\n    color: GrayText;\n  }\n  .item {\n    border-color: Canvas;\n  }\n  .btn.first:enabled:is(:hover, :active) {\n    outline-color: HighlightText;\n  }\n}\n",
+    "h": 1400,
+    "name": "s-dark-fix",
+    "page": "out/parts.html",
+    "series": [
+      {
+        "clip": "#first",
+        "name": "dark/fix-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "dark/fix-hover",
+        "steps": [
+          {
+            "hover": "#first"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "dark/fix-pressed",
+        "steps": [
+          {
+            "press": "#first"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "dark/fix-end",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 1440
+  }
+]

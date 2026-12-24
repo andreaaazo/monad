@@ -1,0 +1,46 @@
+ok   light text-primary           on surface-page       96.8  least 75: what is read, 18 px at 400
+ok   light text-primary           on surface-raised    102.8  least 75: a row that is pressed, 18 px at 400
+ok   light text-display           on surface-page       85.4  least 38: a claim of 58 px at 500
+ok   light text-disabled          on surface-page       69.8  least 55: behind a dialog, no content now, 18 px at 400
+ok   light state-error            on surface-page       76.6  least 70: a message, 18 px at 500
+ok   light state-error            on surface-page       76.6  least 45: the edge of a field in error
+ok   light state-error            on surface-raised     82.5  least 45: the same edge, on its inside
+ok   light border-control         on surface-page       58.9  least 45: an edge at rest, and of what covers
+ok   light border-control         on surface-raised     64.8  least 45: the same edge, on its inside
+ok   light border-control-hover   on surface-page       96.8  least 45: an edge that is active
+ok   light border-control-hover   on surface-raised    102.8  least 45: the same edge, on its inside
+ok   light border-control-pressed on surface-pressed    91.0  least 45: an edge that is pressed, on its inside
+ok   light focus-ring             on surface-page       96.8  least 45: the ring of the focus
+ok   light focus-ring             on surface-raised    102.8  least 45: the same ring, inside a raised row
+ok   light text-inverse           on action-primary   -104.7  least 70: the first button, 18 px at 500
+ok   dark  text-primary           on surface-page      -96.0  least 75: what is read, 18 px at 400
+ok   dark  text-primary           on surface-raised    -94.7  least 75: a row that is pressed, 18 px at 400
+ok   dark  text-display           on surface-page      -85.8  least 38: a claim of 58 px at 500
+ok   dark  text-disabled          on surface-page      -61.0  least 55: behind a dialog, no content now, 18 px at 400
+ok   dark  state-error            on surface-page      -73.1  least 70: a message, 18 px at 500
+ok   dark  state-error            on surface-page      -73.1  least 45: the edge of a field in error
+ok   dark  state-error            on surface-raised    -71.8  least 45: the same edge, on its inside
+ok   dark  border-control         on surface-page      -49.1  least 45: an edge at rest, and of what covers
+ok   dark  border-control         on surface-raised    -47.8  least 45: the same edge, on its inside
+ok   dark  border-control-hover   on surface-page      -96.0  least 45: an edge that is active
+ok   dark  border-control-hover   on surface-raised    -94.7  least 45: the same edge, on its inside
+ok   dark  border-control-pressed on surface-pressed   -96.4  least 45: an edge that is pressed, on its inside
+ok   dark  focus-ring             on surface-page      -96.0  least 45: the ring of the focus
+ok   dark  focus-ring             on surface-raised    -94.7  least 45: the same ring, inside a raised row
+ok   dark  text-inverse           on action-primary     95.0  least 70: the first button, 18 px at 500
+ok   brand text-primary           on surface-page      -96.7  least 75: what is read, 18 px at 400
+ok   brand text-primary           on surface-raised    -94.7  least 75: a row that is pressed, 18 px at 400
+ok   brand text-display           on surface-page      -86.5  least 38: a claim of 58 px at 500
+ok   brand text-disabled          on surface-page      -61.7  least 55: behind a dialog, no content now, 18 px at 400
+ok   brand state-error            on surface-page      -73.8  least 70: a message, 18 px at 500
+ok   brand state-error            on surface-page      -73.8  least 45: the edge of a field in error
+ok   brand state-error            on surface-raised    -71.8  least 45: the same edge, on its inside
+ok   brand border-control         on surface-page      -49.8  least 45: an edge at rest, and of what covers
+ok   brand border-control         on surface-raised    -47.8  least 45: the same edge, on its inside
+ok   brand border-control-hover   on surface-page      -96.7  least 45: an edge that is active
+ok   brand border-control-hover   on surface-raised    -94.7  least 45: the same edge, on its inside
+ok   brand border-control-pressed on surface-pressed   -96.4  least 45: an edge that is pressed, on its inside
+ok   brand focus-ring             on surface-page      -96.7  least 45: the ring of the focus
+ok   brand focus-ring             on surface-raised    -94.7  least 45: the same ring, inside a raised row
+ok   brand text-inverse           on action-primary     95.0  least 70: the first button, 18 px at 500
+0 failed of 45

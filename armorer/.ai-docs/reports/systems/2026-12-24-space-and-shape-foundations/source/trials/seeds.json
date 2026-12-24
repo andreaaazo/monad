@@ -1,0 +1,101 @@
+[
+  {
+    "css": "p + p{margin-top:20px !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "seed-distance",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".part{margin-top:28px !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "seed-near",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".btn{min-height:36px !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "seed-target",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".menu{row-gap:0 !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "seed-overlap",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".btn{border-radius:4px !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "seed-round",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".btn{box-shadow:0 1px 2px #000}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "seed-shadow",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".btn{border-width:3px !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "seed-edge",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".part > h2{transform:translateX(-20px)}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "seed-seam",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".page{min-width:1500px}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "seed-wide",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".claim{width:200px}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "seed-cut",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelectorAll(\".unit\").forEach(u=>{const d=document.createElement(\"div\");d.dataset.group=\"x\";const e=document.createElement(\"div\");e.dataset.group=\"y\";d.append(e);u.before(d);e.append(u)})",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "seed-levels",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  }
+]

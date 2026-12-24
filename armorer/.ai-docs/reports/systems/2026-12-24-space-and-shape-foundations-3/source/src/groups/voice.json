@@ -1,0 +1,27 @@
+[
+  {
+    "holds": [
+      "Monad",
+      "Work",
+      "Notes",
+      "CV"
+    ],
+    "name": "site"
+  },
+  "Armorer",
+  {
+    "holds": [
+      "Armorer is the design system",
+      "The direction in Main"
+    ],
+    "name": "voice"
+  },
+  {
+    "holds": [
+      "What comes next",
+      "Confirm the first audience",
+      "Compare the examples"
+    ],
+    "name": "What comes next"
+  }
+]

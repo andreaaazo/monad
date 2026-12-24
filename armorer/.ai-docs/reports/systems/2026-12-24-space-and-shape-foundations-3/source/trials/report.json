@@ -1,0 +1,159 @@
+[
+  {
+    "h": 900,
+    "name": "product",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "h": 900,
+    "name": "menu",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "h": 900,
+    "name": "menu-dark",
+    "page": "out/product.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "forced": true,
+    "h": 900,
+    "name": "menu-forced",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "act": "(async()=>{document.querySelector('.leads').scrollIntoView({block:'center'});document.querySelector(\"[data-opens=menu]\").click();await new Promise(r=>setTimeout(r,250));scrollBy(0,-60);await new Promise(r=>setTimeout(r,700))})()",
+    "h": 900,
+    "name": "menu-scrolled",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "h": 900,
+    "name": "dialog",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "h": 900,
+    "name": "dialog-dark",
+    "page": "out/product.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "forced": true,
+    "h": 900,
+    "name": "dialog-forced",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "h": 844,
+    "name": "dialog-390",
+    "page": "out/product.html",
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "h": 844,
+    "name": "dialog-200",
+    "page": "out/product.html",
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "h": 844,
+    "keys": [
+      {
+        "key": "End"
+      }
+    ],
+    "name": "menu-200-390",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "act": "(async()=>{const tick=()=>requestAnimationFrame(tick);tick();const rest=(t)=>new Promise((r)=>setTimeout(r,t));document.querySelector('.leads').scrollIntoView({block:'center'});await rest(100);document.querySelector('[data-opens=menu]').click();await rest(300);;await rest(500)})()",
+    "h": 568,
+    "keys": [
+      {
+        "key": "End"
+      }
+    ],
+    "name": "menu-200-320",
+    "page": "out/product.html",
+    "still": true,
+    "w": 320,
+    "zoomtext": 200
+  },
+  {
+    "full": 6000,
+    "h": 900,
+    "name": "distances",
+    "page": "out/distances.html",
+    "w": 1440
+  },
+  {
+    "full": 9000,
+    "h": 844,
+    "name": "distances-390",
+    "page": "out/distances.html",
+    "w": 390
+  },
+  {
+    "full": 3000,
+    "h": 844,
+    "name": "settings-390",
+    "page": "out/settings.html",
+    "w": 390
+  },
+  {
+    "h": 1123,
+    "name": "cv",
+    "page": "out/cv.html",
+    "w": 794
+  },
+  {
+    "h": 630,
+    "name": "cover",
+    "page": "out/cover-claim.html",
+    "w": 1200
+  },
+  {
+    "h": 1123,
+    "name": "print-net",
+    "page": "out/network.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "h": 1123,
+    "name": "print-con",
+    "page": "out/contributing.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "h": 1123,
+    "name": "print-cv",
+    "page": "out/cv.html",
+    "pdf": true,
+    "w": 794
+  }
+]

@@ -1,0 +1,182 @@
+[
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"center\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": "body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 844,
+    "name": "p-390-start-center",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"end\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": "body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 844,
+    "name": "p-390-start-end",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"start\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": "body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 844,
+    "name": "p-390-start-start",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"center\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": ".leads{width:max-content;margin-inline:auto}body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 844,
+    "name": "p-390-middle-center",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"end\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": ".leads{width:max-content;margin-inline:auto}body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 844,
+    "name": "p-390-middle-end",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"start\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": ".leads{width:max-content;margin-inline:auto}body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 844,
+    "name": "p-390-middle-start",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"center\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": ".leads{width:max-content;margin-left:auto}body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 844,
+    "name": "p-390-end-center",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"end\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": ".leads{width:max-content;margin-left:auto}body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 844,
+    "name": "p-390-end-end",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"start\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": ".leads{width:max-content;margin-left:auto}body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 844,
+    "name": "p-390-end-start",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"center\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": "body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 900,
+    "name": "p-1440-start-center",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"end\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": "body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 900,
+    "name": "p-1440-start-end",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"start\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": "body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 900,
+    "name": "p-1440-start-start",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"center\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": ".leads{width:max-content;margin-inline:auto}body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 900,
+    "name": "p-1440-middle-center",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"end\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": ".leads{width:max-content;margin-inline:auto}body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 900,
+    "name": "p-1440-middle-end",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"start\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": ".leads{width:max-content;margin-inline:auto}body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 900,
+    "name": "p-1440-middle-start",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"center\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": ".leads{width:max-content;margin-left:auto}body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 900,
+    "name": "p-1440-end-center",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"end\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": ".leads{width:max-content;margin-left:auto}body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 900,
+    "name": "p-1440-end-end",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\".leads\").scrollIntoView({block:\"start\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "css": ".leads{width:max-content;margin-left:auto}body{padding-bottom:700px}",
+    "eval": "trials/place.js",
+    "h": 900,
+    "name": "p-1440-end-start",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  }
+]

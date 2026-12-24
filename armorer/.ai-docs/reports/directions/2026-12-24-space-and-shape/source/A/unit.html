@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>What the line adds to a step of 4 px</title>
+<link rel="stylesheet" href="route.css">
+<style>
+body { padding: 56px; }
+.two { display: grid; grid-template-columns: 650px 650px; column-gap: 28px; margin-top: 28px; }
+.two h2.t { margin-bottom: 28px; }
+.piece { zoom: .75; width: 860px; } .piece h2 { font: 500 30px/36px "Barlow", sans-serif; }
+.piece .r { margin-left: calc(334px + var(--g)); width: 512px; }
+.piece .c { display: grid; grid-template-columns: 334px 512px; column-gap: var(--g); align-items: start; }
+.b { position: relative; background: var(--color-surface-pressed); } .b span { position: absolute; right: 100%; margin-right: 14px; top: 50%; transform: translateY(-50%); font: 500 21.4px/28px "Inter", sans-serif; }
+.rows { margin-top: 112px; display: grid; row-gap: 28px; }
+</style></head>
+<body><main>
+<h1 class="after">What the line adds to a step of 4 px</h1>
+<div class="two"><section><h2 class="t">On the line: 14, 28, 56, 112</h2><div class="piece " style="--g:14px">
+<div class="r"><h2>monados asks for the disk<br>passphrase in half the time</h2><div style="height:14px"></div><p class="secondary">Andrea Zorzi, 14 December 2026</p><div style="height:56px"></div></div>
+<div class="c"><span class="rise fig said" style="--n:4">7.34&nbsp;s</span><p>with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots. The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real <span style="white-space:nowrap">machine. <i class="node"></i></span></p></div><div class="r"><div style="height:28px"></div></div>
+<div class="c"><span class="rise fig said" style="--n:4">15&nbsp;s</span><p>with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu waits for 2&nbsp;s more. This is not the time to a usable desktop, and a real machine adds the time of its own firmware.</p></div><div class="r"><div style="height:56px"></div></div>
+<div class="c"><h3 class="said">What was measured</h3><p>The time goes from the power on to the passphrase of the disk on the screen.</p></div></div></section><section><h2 class="t">On a step of 4: 4, 8, 12, 16, 24, 32, 48</h2><div class="piece " style="--g:16px">
+<div class="r"><h2>monados asks for the disk<br>passphrase in half the time</h2><div style="height:16px"></div><p class="secondary">Andrea Zorzi, 14 December 2026</p><div style="height:48px"></div></div>
+<div class="c"><span class="rise fig said" style="--n:4">7.34&nbsp;s</span><p>with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots. The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real <span style="white-space:nowrap">machine. <i class="node"></i></span></p></div><div class="r"><div style="height:32px"></div></div>
+<div class="c"><span class="rise fig said" style="--n:4">15&nbsp;s</span><p>with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu waits for 2&nbsp;s more. This is not the time to a usable desktop, and a real machine adds the time of its own firmware.</p></div><div class="r"><div style="height:48px"></div></div>
+<div class="c"><h3 class="said">What was measured</h3><p>The time goes from the power on to the passphrase of the disk on the screen.</p></div></div></section></div>
+<div class="two" style="margin-top:112px"><section><h2 class="t">The same, its blanks marked</h2><div class="piece marked" style="--g:14px">
+<div class="r"><h2>monados asks for the disk<br>passphrase in half the time</h2><div class="b" style="height:14px"><span>14</span></div><p class="secondary">Andrea Zorzi, 14 December 2026</p><div class="b" style="height:56px"><span>56</span></div></div>
+<div class="c"><span class="rise fig said" style="--n:4">7.34&nbsp;s</span><p>with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots. The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real <span style="white-space:nowrap">machine. <i class="node"></i></span></p></div><div class="r"><div class="b" style="height:28px"><span>28</span></div></div>
+<div class="c"><span class="rise fig said" style="--n:4">15&nbsp;s</span><p>with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu waits for 2&nbsp;s more. This is not the time to a usable desktop, and a real machine adds the time of its own firmware.</p></div><div class="r"><div class="b" style="height:56px"><span>56</span></div></div>
+<div class="c"><h3 class="said">What was measured</h3><p>The time goes from the power on to the passphrase of the disk on the screen.</p></div></div></section><section><h2 class="t">The same, its blanks marked</h2><div class="piece marked" style="--g:16px">
+<div class="r"><h2>monados asks for the disk<br>passphrase in half the time</h2><div class="b" style="height:16px"><span>16</span></div><p class="secondary">Andrea Zorzi, 14 December 2026</p><div class="b" style="height:48px"><span>48</span></div></div>
+<div class="c"><span class="rise fig said" style="--n:4">7.34&nbsp;s</span><p>with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots. The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real <span style="white-space:nowrap">machine. <i class="node"></i></span></p></div><div class="r"><div class="b" style="height:32px"><span>32</span></div></div>
+<div class="c"><span class="rise fig said" style="--n:4">15&nbsp;s</span><p>with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu waits for 2&nbsp;s more. This is not the time to a usable desktop, and a real machine adds the time of its own firmware.</p></div><div class="r"><div class="b" style="height:48px"><span>48</span></div></div>
+<div class="c"><h3 class="said">What was measured</h3><p>The time goes from the power on to the passphrase of the disk on the screen.</p></div></div></section></div>
+<div class="rows"><section class="hang"><h2 class="said">Seen side by side</h2><p class="text">Almost nothing. At the size of use 14 looks like 16, and 28 like 32: both versions tie each claim to its lines.</p></section><section class="hang"><h2 class="said">The choice</h2><p class="text">Four distances, each with one meaning, against seven with none. On the step of 4 px, 16 inside and 24 outside is allowed, and it breaks “twice around a group”; on the line every step up is twice, so the rule cannot be broken by one step.</p></section><section class="hang"><h2 class="said">The other media</h2><p class="text">The line is 24 on A4, 54 on a slide, 64 on a cover, and the four words stay the same. A step of 4 px needs a table for each.</p></section><section class="hang"><h2 class="said">The claim</h2><p class="text">A claim is 2, 3 or 4 lines tall and the blank after it is one: with its next claim it makes whole lines, and the text on its right never leaves its step. It is seen only with a ruler.</p></section><section class="hang"><h2 class="said">What it costs</h2><p class="text">Nothing stands between 28 and 56, and a target of 44 px is no whole line: a button takes its 44 from its letters and half a line on each side, 41, and 3 px more.</p></section></div>
+</main></body></html>

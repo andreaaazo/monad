@@ -1,0 +1,216 @@
+[
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "h": 900,
+    "name": "tries/dlg-now",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "h": 900,
+    "name": "tries/res-now",
+    "page": "out/network.html",
+    "w": 1440
+  },
+  {
+    "h": 1123,
+    "name": "tries/cv-now",
+    "page": "out/cv.html",
+    "w": 794
+  },
+  {
+    "h": 900,
+    "name": "tries/bar-ev-now",
+    "page": "out/network.html",
+    "w": 1440
+  },
+  {
+    "css": "@container page (width >= 56rem){.page > .top{display:flex !important;grid-template-columns:none !important;justify-content:flex-start !important;margin-left:calc((100cqi - min(100cqi,90rem))/2) !important;width:auto !important}.page > .top > *{margin:0 !important;grid-column:auto !important;text-align:left !important;justify-self:start !important}}",
+    "h": 900,
+    "name": "tries/bar-ev-one",
+    "page": "out/network.html",
+    "w": 1440
+  },
+  {
+    "h": 900,
+    "name": "tries/bar-pr-now",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "css": "@container page (width >= 56rem){.page > .top{display:flex !important;grid-template-columns:none !important;justify-content:flex-start !important;margin-left:calc((100cqi - min(100cqi,90rem))/2) !important;width:auto !important}.page > .top > *{margin:0 !important;grid-column:auto !important;text-align:left !important;justify-self:start !important}}",
+    "h": 900,
+    "name": "tries/bar-pr-one",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "h": 900,
+    "name": "tries/run-now",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "css": ".run .got + .head,.run .got + .head + p.got{margin-top:var(--space-next) !important}",
+    "h": 900,
+    "name": "tries/run-line",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "act": "for(const p of document.querySelectorAll(\"p,span,div\")){if(p.children.length===0&&p.textContent.includes(\"audio, boot, disks, memory, network\")){p.textContent=p.textContent.replace(\": audio, boot, disks, memory, network\",\"\")}}",
+    "css": ".sheet .job:has(h3){margin-top:var(--space-group) !important}.sheet h2+.job:has(h3){margin-top:var(--space-next) !important}",
+    "h": 1123,
+    "name": "tries/cv-cut",
+    "page": "out/cv.html",
+    "w": 794
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "css": "[data-cover=dialog]{top:299px !important;bottom:auto !important;margin-top:0 !important}",
+    "h": 900,
+    "name": "tries/dlg-place-light",
+    "page": "out/product.html",
+    "still": true,
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "css": "/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */\n/* SPDX-License-Identifier: AGPL-3.0-or-later */\n[data-blank] {\n  pointer-events: none;\n}\n[data-cover=\"dialog\"] form,\n[data-cover=\"dialog\"] .field,\n.fields,\n.field {\n  grid-template-columns: minmax(0, 1fr);\n}\n[data-cover=\"dialog\"] :is(form, .field, .in, .fields) {\n  min-width: 0;\n  max-width: 100%;\n}\n.text li + li {\n  margin-top: var(--space-next);\n}\n.error {\n  column-gap: var(--space-within);\n}\n.run:not(.on):hover .ring:not(:checked) {\n  border: var(--edge-active) solid var(--color-border-control-hover);\n}\n.item:hover,\n.item.hover {\n  box-shadow: none;\n  border-inline-start: var(--edge-active) solid var(--color-border-control-hover);\n  padding-inline-start: calc(var(--space-within) - var(--edge-active));\n}\n@container page (width >= 56rem) {\n  .duo {\n    row-gap: calc(var(--space-next) + 1lh - 0.7275em);\n  }\n  .run .got + .head,\n  .run .got + .head + p.got {\n    margin-top: var(--space-next);\n  }\n  .page > .top {\n    display: flex;\n    justify-content: flex-start;\n    gap: var(--space-within);\n  }\n  .page > .top > * {\n    margin: 0;\n  }\n}\n@container page (56rem <= width < 75rem) {\n  .unit {\n    align-items: start;\n  }\n}\n@media (forced-colors: active) {\n  .btn.first:enabled:not(:hover, :active, .hover, .pressed) {\n    forced-color-adjust: none;\n    background: CanvasText;\n    border-color: CanvasText;\n    color: Canvas;\n  }\n  html:has(:modal) :is(.top, main) .btn:enabled {\n    forced-color-adjust: none;\n    background: Canvas;\n    border: var(--edge-rest) dashed GrayText;\n    padding: 0 var(--space-within);\n    color: GrayText;\n  }\n}\n@media (width < 25rem) {\n  [data-cover=\"dialog\"] {\n    padding: calc(var(--space-within) - var(--edge-active));\n  }\n  .error {\n    display: block;\n    overflow-wrap: break-word;\n  }\n  .error svg {\n    display: inline-block;\n    vertical-align: -0.125em;\n    margin: 0 var(--space-within) 0 0;\n  }\n}\n.side,\n.cols,\n.runs,\n.run,\n.settings,\n.opts,\n.lost {\n  min-width: 0;\n  max-width: 100%;\n}\n@container page (width >= 56rem){.opening + .duo{margin-top:var(--space-part) !important}}",
+    "h": 900,
+    "name": "g/ev-fix",
+    "page": "out/network.html",
+    "w": 1440
+  },
+  {
+    "h": 1100,
+    "name": "g/pr-1100",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "h": 1100,
+    "name": "g/menu-1100",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "forced": true,
+    "h": 1100,
+    "name": "g/fc-now",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "css": "/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */\n/* SPDX-License-Identifier: AGPL-3.0-or-later */\n[data-blank] {\n  pointer-events: none;\n}\n[data-cover=\"dialog\"] form,\n[data-cover=\"dialog\"] .field,\n.fields,\n.field {\n  grid-template-columns: minmax(0, 1fr);\n}\n[data-cover=\"dialog\"] :is(form, .field, .in, .fields) {\n  min-width: 0;\n  max-width: 100%;\n}\n.text li + li {\n  margin-top: var(--space-next);\n}\n.error {\n  column-gap: var(--space-within);\n}\n.run:not(.on):hover .ring:not(:checked) {\n  border: var(--edge-active) solid var(--color-border-control-hover);\n}\n.item:hover,\n.item.hover {\n  box-shadow: none;\n  border-inline-start: var(--edge-active) solid var(--color-border-control-hover);\n  padding-inline-start: calc(var(--space-within) - var(--edge-active));\n}\n@container page (width >= 56rem) {\n  .duo {\n    row-gap: calc(var(--space-next) + 1lh - 0.7275em);\n  }\n  .run .got + .head,\n  .run .got + .head + p.got {\n    margin-top: var(--space-next);\n  }\n  .page > .top {\n    display: flex;\n    justify-content: flex-start;\n    gap: var(--space-within);\n  }\n  .page > .top > * {\n    margin: 0;\n  }\n}\n@container page (56rem <= width < 75rem) {\n  .unit {\n    align-items: start;\n  }\n}\n@media (forced-colors: active) {\n  .btn.first:enabled:not(:hover, :active, .hover, .pressed) {\n    forced-color-adjust: none;\n    background: CanvasText;\n    border-color: CanvasText;\n    color: Canvas;\n  }\n  html:has(:modal) :is(.top, main) .btn:enabled {\n    forced-color-adjust: none;\n    background: Canvas;\n    border: var(--edge-rest) dashed GrayText;\n    padding: 0 var(--space-within);\n    color: GrayText;\n  }\n}\n@media (width < 25rem) {\n  [data-cover=\"dialog\"] {\n    padding: calc(var(--space-within) - var(--edge-active));\n  }\n  .error {\n    display: block;\n    overflow-wrap: break-word;\n  }\n  .error svg {\n    display: inline-block;\n    vertical-align: -0.125em;\n    margin: 0 var(--space-within) 0 0;\n  }\n}\n.side,\n.cols,\n.runs,\n.run,\n.settings,\n.opts,\n.lost {\n  min-width: 0;\n  max-width: 100%;\n}\n@container page (width >= 56rem){.opening + .duo{margin-top:var(--space-part) !important}}",
+    "forced": true,
+    "h": 1100,
+    "name": "g/fc-fix",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "h": 900,
+    "name": "g/n1024",
+    "page": "out/network.html",
+    "w": 1024
+  },
+  {
+    "css": "@container page (56rem <= width < 75rem){.unit{align-items:start !important}}",
+    "h": 900,
+    "name": "g/n1024-fix",
+    "page": "out/network.html",
+    "w": 1024
+  },
+  {
+    "h": 5000,
+    "name": "g/li-now",
+    "page": "out/contributing.html",
+    "w": 390
+  },
+  {
+    "css": "/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */\n/* SPDX-License-Identifier: AGPL-3.0-or-later */\n[data-blank] {\n  pointer-events: none;\n}\n[data-cover=\"dialog\"] form,\n[data-cover=\"dialog\"] .field,\n.fields,\n.field {\n  grid-template-columns: minmax(0, 1fr);\n}\n[data-cover=\"dialog\"] :is(form, .field, .in, .fields) {\n  min-width: 0;\n  max-width: 100%;\n}\n.text li + li {\n  margin-top: var(--space-next);\n}\n.error {\n  column-gap: var(--space-within);\n}\n.run:not(.on):hover .ring:not(:checked) {\n  border: var(--edge-active) solid var(--color-border-control-hover);\n}\n.item:hover,\n.item.hover {\n  box-shadow: none;\n  border-inline-start: var(--edge-active) solid var(--color-border-control-hover);\n  padding-inline-start: calc(var(--space-within) - var(--edge-active));\n}\n@container page (width >= 56rem) {\n  .duo {\n    row-gap: calc(var(--space-next) + 1lh - 0.7275em);\n  }\n  .run .got + .head,\n  .run .got + .head + p.got {\n    margin-top: var(--space-next);\n  }\n  .page > .top {\n    display: flex;\n    justify-content: flex-start;\n    gap: var(--space-within);\n  }\n  .page > .top > * {\n    margin: 0;\n  }\n}\n@container page (56rem <= width < 75rem) {\n  .unit {\n    align-items: start;\n  }\n}\n@media (forced-colors: active) {\n  .btn.first:enabled:not(:hover, :active, .hover, .pressed) {\n    forced-color-adjust: none;\n    background: CanvasText;\n    border-color: CanvasText;\n    color: Canvas;\n  }\n  html:has(:modal) :is(.top, main) .btn:enabled {\n    forced-color-adjust: none;\n    background: Canvas;\n    border: var(--edge-rest) dashed GrayText;\n    padding: 0 var(--space-within);\n    color: GrayText;\n  }\n}\n@media (width < 25rem) {\n  [data-cover=\"dialog\"] {\n    padding: calc(var(--space-within) - var(--edge-active));\n  }\n  .error {\n    display: block;\n    overflow-wrap: break-word;\n  }\n  .error svg {\n    display: inline-block;\n    vertical-align: -0.125em;\n    margin: 0 var(--space-within) 0 0;\n  }\n}\n.side,\n.cols,\n.runs,\n.run,\n.settings,\n.opts,\n.lost {\n  min-width: 0;\n  max-width: 100%;\n}\n@container page (width >= 56rem){.opening + .duo{margin-top:var(--space-part) !important}}",
+    "h": 5000,
+    "name": "g/li-fix",
+    "page": "out/contributing.html",
+    "w": 390
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "css": "/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */\n/* SPDX-License-Identifier: AGPL-3.0-or-later */\n[data-blank] {\n  pointer-events: none;\n}\n[data-cover=\"dialog\"] form,\n[data-cover=\"dialog\"] .field,\n.fields,\n.field {\n  grid-template-columns: minmax(0, 1fr);\n}\n[data-cover=\"dialog\"] :is(form, .field, .in, .fields) {\n  min-width: 0;\n  max-width: 100%;\n}\n.text li + li {\n  margin-top: var(--space-next);\n}\n.error {\n  column-gap: var(--space-within);\n}\n.run:not(.on):hover .ring:not(:checked) {\n  border: var(--edge-active) solid var(--color-border-control-hover);\n}\n.item:hover,\n.item.hover {\n  box-shadow: none;\n  border-inline-start: var(--edge-active) solid var(--color-border-control-hover);\n  padding-inline-start: calc(var(--space-within) - var(--edge-active));\n}\n@container page (width >= 56rem) {\n  .duo {\n    row-gap: calc(var(--space-next) + 1lh - 0.7275em);\n  }\n  .run .got + .head,\n  .run .got + .head + p.got {\n    margin-top: var(--space-next);\n  }\n  .page > .top {\n    display: flex;\n    justify-content: flex-start;\n    gap: var(--space-within);\n  }\n  .page > .top > * {\n    margin: 0;\n  }\n}\n@container page (56rem <= width < 75rem) {\n  .unit {\n    align-items: start;\n  }\n}\n@media (forced-colors: active) {\n  .btn.first:enabled:not(:hover, :active, .hover, .pressed) {\n    forced-color-adjust: none;\n    background: CanvasText;\n    border-color: CanvasText;\n    color: Canvas;\n  }\n  html:has(:modal) :is(.top, main) .btn:enabled {\n    forced-color-adjust: none;\n    background: Canvas;\n    border: var(--edge-rest) dashed GrayText;\n    padding: 0 var(--space-within);\n    color: GrayText;\n  }\n}\n@media (width < 25rem) {\n  [data-cover=\"dialog\"] {\n    padding: calc(var(--space-within) - var(--edge-active));\n  }\n  .error {\n    display: block;\n    overflow-wrap: break-word;\n  }\n  .error svg {\n    display: inline-block;\n    vertical-align: -0.125em;\n    margin: 0 var(--space-within) 0 0;\n  }\n}\n.side,\n.cols,\n.runs,\n.run,\n.settings,\n.opts,\n.lost {\n  min-width: 0;\n  max-width: 100%;\n}\n",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "fd/dialog-390-200",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "css": "/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */\n/* SPDX-License-Identifier: AGPL-3.0-or-later */\n[data-blank] {\n  pointer-events: none;\n}\n[data-cover=\"dialog\"] form,\n[data-cover=\"dialog\"] .field,\n.fields,\n.field {\n  grid-template-columns: minmax(0, 1fr);\n}\n[data-cover=\"dialog\"] :is(form, .field, .in, .fields) {\n  min-width: 0;\n  max-width: 100%;\n}\n.text li + li {\n  margin-top: var(--space-next);\n}\n.error {\n  column-gap: var(--space-within);\n}\n.run:not(.on):hover .ring:not(:checked) {\n  border: var(--edge-active) solid var(--color-border-control-hover);\n}\n.item:hover,\n.item.hover {\n  box-shadow: none;\n  border-inline-start: var(--edge-active) solid var(--color-border-control-hover);\n  padding-inline-start: calc(var(--space-within) - var(--edge-active));\n}\n@container page (width >= 56rem) {\n  .duo {\n    row-gap: calc(var(--space-next) + 1lh - 0.7275em);\n  }\n  .run .got + .head,\n  .run .got + .head + p.got {\n    margin-top: var(--space-next);\n  }\n  .page > .top {\n    display: flex;\n    justify-content: flex-start;\n    gap: var(--space-within);\n  }\n  .page > .top > * {\n    margin: 0;\n  }\n}\n@container page (56rem <= width < 75rem) {\n  .unit {\n    align-items: start;\n  }\n}\n@media (forced-colors: active) {\n  .btn.first:enabled:not(:hover, :active, .hover, .pressed) {\n    forced-color-adjust: none;\n    background: CanvasText;\n    border-color: CanvasText;\n    color: Canvas;\n  }\n  html:has(:modal) :is(.top, main) .btn:enabled {\n    forced-color-adjust: none;\n    background: Canvas;\n    border: var(--edge-rest) dashed GrayText;\n    padding: 0 var(--space-within);\n    color: GrayText;\n  }\n}\n@media (width < 25rem) {\n  [data-cover=\"dialog\"] {\n    padding: calc(var(--space-within) - var(--edge-active));\n  }\n  .error {\n    display: block;\n    overflow-wrap: break-word;\n  }\n  .error svg {\n    display: inline-block;\n    vertical-align: -0.125em;\n    margin: 0 var(--space-within) 0 0;\n  }\n}\n.side,\n.cols,\n.runs,\n.run,\n.settings,\n.opts,\n.lost {\n  min-width: 0;\n  max-width: 100%;\n}\n",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "fd/dialog-320-200",
+    "page": "out/product.html",
+    "still": true,
+    "w": 320,
+    "zoomtext": 200
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "now/dialog-390-200",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "now/dialog-320-200",
+    "page": "out/product.html",
+    "still": true,
+    "w": 320,
+    "zoomtext": 200
+  },
+  {
+    "forced": true,
+    "h": 1100,
+    "name": "now/fc-rest",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "css": "/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */\n/* SPDX-License-Identifier: AGPL-3.0-or-later */\n[data-blank] {\n  pointer-events: none;\n}\n[data-cover=\"dialog\"] form,\n[data-cover=\"dialog\"] .field,\n.fields,\n.field {\n  grid-template-columns: minmax(0, 1fr);\n}\n[data-cover=\"dialog\"] :is(form, .field, .in, .fields) {\n  min-width: 0;\n  max-width: 100%;\n}\n.text li + li {\n  margin-top: var(--space-next);\n}\n.error {\n  column-gap: var(--space-within);\n}\n.run:not(.on):hover .ring:not(:checked) {\n  border: var(--edge-active) solid var(--color-border-control-hover);\n}\n.item:hover,\n.item.hover {\n  box-shadow: none;\n  border-inline-start: var(--edge-active) solid var(--color-border-control-hover);\n  padding-inline-start: calc(var(--space-within) - var(--edge-active));\n}\n@container page (width >= 56rem) {\n  .duo {\n    row-gap: calc(var(--space-next) + 1lh - 0.7275em);\n  }\n  .run .got + .head,\n  .run .got + .head + p.got {\n    margin-top: var(--space-next);\n  }\n  .page > .top {\n    display: flex;\n    justify-content: flex-start;\n    gap: var(--space-within);\n  }\n  .page > .top > * {\n    margin: 0;\n  }\n}\n@container page (56rem <= width < 75rem) {\n  .unit {\n    align-items: start;\n  }\n}\n@media (forced-colors: active) {\n  .btn.first:enabled:not(:hover, :active, .hover, .pressed) {\n    forced-color-adjust: none;\n    background: CanvasText;\n    border-color: CanvasText;\n    color: Canvas;\n  }\n  html:has(:modal) :is(.top, main) .btn:enabled {\n    forced-color-adjust: none;\n    background: Canvas;\n    border: var(--edge-rest) dashed GrayText;\n    padding: 0 var(--space-within);\n    color: GrayText;\n  }\n}\n@media (width < 25rem) {\n  [data-cover=\"dialog\"] {\n    padding: calc(var(--space-within) - var(--edge-active));\n  }\n  .error {\n    display: block;\n    overflow-wrap: break-word;\n  }\n  .error svg {\n    display: inline-block;\n    vertical-align: -0.125em;\n    margin: 0 var(--space-within) 0 0;\n  }\n}\n.side,\n.cols,\n.runs,\n.run,\n.settings,\n.opts,\n.lost {\n  min-width: 0;\n  max-width: 100%;\n}\n",
+    "forced": true,
+    "h": 1100,
+    "name": "fd/fc-rest",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "eval": "src/measure.js",
+    "full": true,
+    "h": 900,
+    "name": "now/settings-1440",
+    "page": "out/settings.html",
+    "w": 1440
+  },
+  {
+    "eval": "src/measure.js",
+    "full": true,
+    "h": 900,
+    "name": "now/settings-390",
+    "page": "out/settings.html",
+    "w": 390
+  }
+]

@@ -1,0 +1,15 @@
+[
+  {
+    "act": "document.querySelector('[data-opens=menu]').focus();document.querySelector('[data-opens=menu]').click()",
+    "h": 900,
+    "keys": [
+      {
+        "key": "ArrowDown",
+        "vk": 40
+      }
+    ],
+    "name": "arrow",
+    "page": "out/product.html",
+    "still": true
+  }
+]

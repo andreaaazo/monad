@@ -1,0 +1,101 @@
+[
+  {
+    "css": ".case.not{display:none}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "distances-320",
+    "page": "out/distances.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "css": ".case.not{display:none}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "distances-390",
+    "page": "out/distances.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "css": ".case.not{display:none}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "distances-768",
+    "page": "out/distances.html",
+    "shot": false,
+    "w": 768
+  },
+  {
+    "css": ".case.not{display:none}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "distances-896",
+    "page": "out/distances.html",
+    "shot": false,
+    "w": 896
+  },
+  {
+    "css": ".case.not{display:none}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "distances-1024",
+    "page": "out/distances.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "css": ".case.not{display:none}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "distances-1199",
+    "page": "out/distances.html",
+    "shot": false,
+    "w": 1199
+  },
+  {
+    "css": ".case.not{display:none}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "distances-1200",
+    "page": "out/distances.html",
+    "shot": false,
+    "w": 1200
+  },
+  {
+    "css": ".case.not{display:none}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "distances-1280",
+    "page": "out/distances.html",
+    "shot": false,
+    "w": 1280
+  },
+  {
+    "css": ".case.not{display:none}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "distances-1440",
+    "page": "out/distances.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".case.not{display:none}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "distances-1920",
+    "page": "out/distances.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "css": "",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "seed-cases",
+    "page": "out/distances.html",
+    "shot": false,
+    "w": 1440
+  }
+]

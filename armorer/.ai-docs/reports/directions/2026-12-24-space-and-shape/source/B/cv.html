@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light" data-set="12 72">
+<head><meta charset="utf-8"><title>Andrea Zorzi, CV</title>
+<link rel="stylesheet" href="b.css">
+<style>
+@page { size: A4; margin: 0; }
+:root { --t: 16px; --lh: 24px; --near: 12px; --far: 72px; }
+html, body { width: 794px; } body { container-type: normal; }
+.sheet { width: 794px; height: 1122px; padding: 48px 48px 0; overflow: hidden; align-content: start; }
+.two { display: grid; grid-template-columns: 292px 334px; column-gap: var(--far); align-items: start; }
+.two > * > :first-child, .two > :is(p, h2) { text-box: trim-start cap alphabetic; }
+h1 { --n: 2; } h2, h3, .both { font: 500 24px/24px "Barlow", sans-serif; }
+.secondary { font-weight: 500; }
+.by { margin-top: var(--near); }
+.head { border-top: 1px solid var(--color-border-structure); margin-top: calc(-1px - var(--near)); padding-top: var(--near); }
+.near { justify-items: stretch; }
+.pair { grid-template-columns: 352px max-content; column-gap: var(--near); border-top: 1px solid var(--color-border-control); padding-top: var(--near); --n: 2; }
+.last { border-bottom: 1px solid var(--color-border-control); margin-bottom: calc(-1px - var(--near)); padding-bottom: var(--near); }
+.claim { column-gap: 4px; } .node { width: 10px; height: 10px; }
+.both { display: block; text-box: trim-both cap alphabetic; }
+</style></head>
+<body><main class="sheet far">
+<header class="two"><div data-group="name"><h1 class="rise" data-one>Andrea Zorzi</h1><p class="secondary by" data-secondary>Experience, education and contacts are added by the owner.</p></div><p data-group="statement">Complex ideas engineered with critical problem solving and precision into complete, verifiable and performant systems.</p></header>
+<section class="near"><div class="two head" data-why="the part holds groups that stand far apart, so far cannot say where it begins"><h2>Selected work, <br>from November 2026</h2><div data-group="monados"><h3>monados</h3><p>A NixOS system for one owner, with an encrypted disk and a root that is empty again at each boot. Five benchmarks compare it with the defaults: audio, boot, disks, memory, network.</p></div></div>
+<div class="pair" data-group="7.34 s" data-why="the page has no room for four fars: a line stands for each"><span class="claim"><span class="rise fig">7.34&nbsp;s</span><i class="node"></i></span> <span class="proof">with monados, to the disk passphrase on the screen. Median, 3 boots, virtual machine.</span></div>
+<div class="pair" data-group="15 s" data-why="the page has no room for four fars: a line stands for each"><span class="claim"><span class="rise fig">15&nbsp;s</span></span> <span class="proof">with the NixOS default, to the same point.<br>Median, 3 boots, virtual machine.</span></div>
+<div class="pair" data-group="273 Mbit/s" data-why="the page has no room for four fars: a line stands for each"><p class="claim both">273&nbsp;Mbit/s<br>against 119&nbsp;Mbit/s</p><p class="proof">Upload to a far server by cable.<br>Median, 3 uploads, simulated line.</p></div>
+<div class="pair last" data-group="209 MiB" data-why="the page has no room for four fars: a line stands for each"><p class="claim both">209&nbsp;MiB<br>against 400&nbsp;MiB</p><p class="proof">Space of the programs on disk.<br>Median, 3 runs, virtual machine.</p></div></section>
+<div class="two"><section data-group="Armorer"><h3>Armorer</h3><p>The design system of Monad. Every colour pair is measured with APCA before it is used; 87 pairs of the page of the colours in use, 0 failing.</p></section>
+<section data-group="Monad"><h3>Monad</h3><p>One public repository, under the <span style="white-space:nowrap">AGPL-3.0-or-later</span>. Each change passes the same checks: formats, lints, licences, locked tools and tests.</p></section></div>
+<section class="near" data-group="where monados is slower"><h2 class="head" data-why="the part holds groups that stand far apart, so far cannot say where it begins">Where monados is slower</h2><div class="pair last" data-group="83 ms" data-why="the row is one of the results above"><p class="claim both">83&nbsp;ms<br>against 35&nbsp;ms</p><p class="proof">Names looked up after 20&nbsp;s of silence.<br>Median, 5 silences, simulated line.</p></div></section>
+</main></body></html>

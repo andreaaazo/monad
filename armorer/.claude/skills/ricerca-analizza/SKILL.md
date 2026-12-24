@@ -52,6 +52,8 @@ builds on. Hold yourself to this:
 - In a landscape, Evidence holds a table of source by criterion: each cell is a quote or
   a number with its place, or "not found" after a search of every page read. A count in a
   finding comes from that table.
+- An absolute word (none, every, only, nobody) names the set it was counted on, and that
+  set is searched again, in each mode and variant the source ships, before the critique.
 - Seen, not described (principle 19): an evaluation judges renders and the steps a
   person takes, each finding at its render and place.
 - Define every term of the craft the first time you use it.
@@ -142,9 +144,10 @@ order:
 3. **Method**: what was done, with whom, and its limits.
 4. **Evidence**: the sessions, the renders or the products, each with its origin.
 5. **Findings**: for a plan, the guide; otherwise each observation, pattern or finding
-   with its evidence and its count. In a landscape, each finding is two lines,
-   `Observed:` with its evidence and `Read:` with what it means; and the criterion a
-   runner-up loses on is checked on the winner too, its result written beside it.
+   with its evidence and its count. In a landscape or an evaluation, each finding is two
+   lines, `Observed:` with its evidence and its count, and `Read:` with what it means for
+   the work. In a landscape, the criterion a runner-up loses on is checked on the winner
+   too, its result written beside it.
 6. **Insights**, for a synthesis: each with its evidence and how sure it is.
 7. **Opportunities**: each from an insight or a finding.
 8. **Open questions**: what this research could not answer, and the study that would.

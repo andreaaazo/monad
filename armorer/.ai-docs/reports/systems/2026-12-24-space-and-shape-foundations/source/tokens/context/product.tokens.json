@@ -1,0 +1,13 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "page": {
+    "$type": "dimension",
+    "names": {
+      "$description": "The column of names and claims, which end on the seam. The seam stands where this column, the gap, the measure and the two margins fit.",
+      "$value": {
+        "unit": "rem",
+        "value": 20
+      }
+    }
+  }
+}
