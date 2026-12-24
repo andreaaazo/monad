@@ -21,7 +21,7 @@ of the flake, and hold no logic.
 | `benchmarks.nix` | `packages.<system>.benchmark-<name>`, one for each benchmark of a slice |
 | `vm-tests.nix` | `packages.<system>.test-slice` and `test-host` |
 | `lib.nix` | the option `flake.lib`: flake-parts merges no output it does not declare |
-| `secrets.nix` | `lib.secrets.plan`, who enters and leaves each secret |
+| `secrets.nix` | `lib.secrets.plan`, who owns, enters and leaves each secret |
 | `tests.nix` | `lib.tests`, `test-seal`, `test-secrets-key`, `monad-disks`, the unit tests |
 
 ## One list of modules
@@ -44,7 +44,7 @@ of the flake, and hold no logic.
 - `hosts.nix` finds the hosts by folder: every directory of `hosts/` is one, so a new host
   is one folder and no line here. It is a discovery by folder, and its point (principle
   6); the other is `secrets.nix`, every `*.sops.json` of monados, so a file no host reads
-  is checked too.
+  is checked too, and those of each host's folder, beside its `owner.pub`.
 - `mkHost` builds each from `nixosModules.default` and two data modules. The first is
   the value of `hosts/<name>/host.nix` as `monad.host`, with `_file` set to that path,
   so an error points at the host file. The second, with `_file = hosts.nix`, sets
