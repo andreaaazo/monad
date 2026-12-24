@@ -230,3 +230,6 @@ from one release to the next.
 - A test in a virtual machine fixes what the timing of its machine would decide, as the
   size of the extents a cached write leaves, and checks the room left on a disk it fills:
   one green run proves neither.
+- A unit test fixes what the scheduler would decide: goroutines that wake at one instant of
+  a fake clock run in no order, so the one that changes what the program reads waits for it
+  first, as with `synctest.Wait`; one green run does not show it.

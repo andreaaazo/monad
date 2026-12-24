@@ -110,30 +110,30 @@ subjects collide between kinds of report. The skill names it and never starts it
 | `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify ran in the checkout, where an untracked folder failed it; it now runs in a clean worktree |
 | all the skills, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words; "Limits" of `claude_docs/README.md` now holds them |
 | `/revisiona` | 0 | 4 | 0 | 2026-12-23: the room of a replace, counted for one layout (#175); a checklist line, a case |
-| `/implementa` | 0 | 1 | 0 | 2026-12-23: the ISO lacked what makes a file of the home (#209); a checklist line, a case |
+| `/implementa` | 0 | 2 | 0 | 2026-12-24: a unit test raced its fake kernel (#233); a checklist line, a case |
 | every other skill | 0 | 0 | 0 | none |
 
 ## Open points
 
 - `/revisiona eval` has no case yet: `claude_docs/evals/README.md` says how to seed one.
-  Its cases, by the user's yes (2026-12-19 to 2026-12-23), seed:
+  Its cases, by the user's yes (2026-12-19 to 2026-12-24), seed:
   - a mark "(the user decided)" the user never gave;
-  - a check that compares a part of what it guards, as the labels alone of
-    `.github/release.yml`;
+  - a check that compares part of what it guards, as the labels of `.github/release.yml`;
   - a new field of every host with no rule for later VM fixtures;
   - a revision that drops a check of the one before;
   - a README line the change makes false;
-  - a step that reads udev's database, run where it is missing, as in the chroot of
-    `nixos-install`, and tested only where it is;
+  - a step that reads udev's database, missing in the chroot of `nixos-install`, tested
+    only where it is;
   - `os.Mkdir` of a folder an earlier step fills, tested through a stand-in that writes
     nothing;
-  - a fix whose report says no test before the merge can show it, where a stand-in does;
+  - a fix whose report says no test before the merge shows it, where a stand-in does;
   - a gate of two branches whose tests try a fact in one only;
   - a test that drops the answer of the command that makes its fault;
-  - a command that calls a disk set whole while it is read-only;
+  - a command that calls a read-only disk set whole;
   - a cached write that varies a test's room;
-  - a join cut before its `--grow`, where an older spare takes the slot;
+  - a join cut before `--grow`, where an older spare takes the slot;
   - a design whose question waives an ADR without naming it;
-  - a file of the home made by a program the ISO lacks.
+  - a file of the home made by a program the ISO lacks;
+  - a fake kernel that writes its files at the instant the program reads them.
 - The session of #79 (2026-12-18) skipped `/revisiona` and `/consegna`; the user refused a
   sharper line of `CLAUDE.md`: propose it on recurrence.

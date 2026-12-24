@@ -280,8 +280,10 @@ func TestJoinSaysWhenTheDiskStaysASpare(t *testing.T) {
 			"monad-disks: the new disk is not a copy yet: /dev/md_fast\n",
 			append(slices.Clone(added), growFast),
 		)
-		if code, text, _ := attempt(t, &trial{late: 20 * time.Second}); code != 0 {
-			t.Errorf("run() = %d, %q, want it to wait for the place", code, text)
+		begun := time.Now()
+		code, text, _ := attempt(t, &trial{late: 20 * time.Second})
+		if took := time.Since(begun); code != 0 || took < 20*time.Second {
+			t.Errorf("run() = %d, %q after %v, want it to wait for the place", code, text, took)
 		}
 	})
 	joins(t, &trial{effects: map[string]map[string]string{markFast: {fast + "raid_disks": ""}}}, 70,
@@ -409,6 +411,25 @@ func TestClaimWantsAFreeDisk(t *testing.T) {
 	}
 }
 
+func TestTheFakeKernelChangesOnlyBetweenReads(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
+		root := t.TempDir()
+		for range 20 {
+			becomes(t, root, map[string]string{"state": "spare"}, 0)
+			becomes(t, root, map[string]string{"state": "in_sync"}, time.Second)
+			for _, want := range []string{"spare\n", "in_sync\n"} {
+				time.Sleep(time.Second)
+				state, readErr := fs.ReadFile(os.DirFS(root), "state")
+				if readErr != nil || string(state) != want {
+					t.Fatalf("the state is %q, %v, want %q", state, readErr, want)
+				}
+			}
+		}
+	})
+}
+
 func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 	t.Helper()
 
@@ -452,8 +473,11 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 func becomes(t *testing.T, root string, files map[string]string, late time.Duration) {
 	t.Helper()
 
-	if late > 0 {
-		time.AfterFunc(late, func() { becomes(t, root, files, 0) })
+	if late > 0 && len(files) > 0 {
+		time.AfterFunc(late, func() {
+			synctest.Wait()
+			becomes(t, root, files, 0)
+		})
 
 		return
 	}

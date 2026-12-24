@@ -168,8 +168,10 @@ func TestReplaceSaysWhatMdDoesNotCopy(t *testing.T) {
 				system + "sync_action": "idle", system + "degraded": "0",
 			}
 			want := "monad-disks: the new disk is not a copy yet: /dev/md_system\n"
-			if code, text, _ := attempt(t, alone); code != 70 || text != want {
-				t.Errorf("run() = %d, %q, want 70, %q", code, text, want)
+			begun := time.Now()
+			code, text, _ := attempt(t, alone)
+			if took := time.Since(begun); code != 70 || text != want || took > time.Minute {
+				t.Errorf("run() = %d, %q after %v, want 70, %q in a minute", code, text, took, want)
 			}
 		}
 	})
