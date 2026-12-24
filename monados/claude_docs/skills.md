@@ -110,7 +110,7 @@ subjects collide between kinds of report. The skill names it and never starts it
 | `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify ran in the checkout, where an untracked folder failed it; it now runs in a clean worktree |
 | all the skills, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words; "Limits" of `claude_docs/README.md` now holds them |
 | `/revisiona` | 0 | 4 | 0 | 2026-12-23: the room of a replace, counted for one layout (#175); a checklist line, a case |
-| `/implementa` | 0 | 4 | 0 | 2026-12-24: QEMU can lose the stick that #200 starts; no new line |
+| `/implementa` | 0 | 5 | 0 | 2026-12-24: the boot test of #161 mounts before udev knows the type; no new line |
 | every other skill | 0 | 0 | 0 | none |
 
 ## Open points

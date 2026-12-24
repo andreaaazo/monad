@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `splash.nix` | Plymouth |
 | `tests.nix` | nix-unit: the assertions and what GRUB needs |
 | `seal-test.nix` | every cut of the seal, and `entry` |
-| `vm-test/` | `test:slice`: cuts of an update, Secure Boot on and off |
+| `vm-test/` | `test:slice`: cuts of an update |
 
 ## How it works
 
@@ -92,7 +92,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   serial, an older version through the submenu (`next_entry`), and with it on, a stale
   entry. It reads the version and its source in `/proc/cmdline`, checks the menu's
   `insmod` against `image-modules.nix` (`vbe` aside), and fails on GRUB's errors,
-  which the serial console shows only until `gfxterm` (`install-grub.pl:359`).
+  which the serial console shows only until `gfxterm` (`install-grub.pl:359`). The ESP's
+  `mkfs` and `mount` run with udev held: untyped, always red (trial).
 
 ## Benchmark
 
@@ -121,5 +122,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `grub-reboot` with Secure Boot on: GRUB refuses the unsigned `grubenv` until the next
   rebuild signs it (inferred; a non-goal of the spec). After a signed `next_entry` GRUB
   rewrites it, and the default starts next (trial).
-- The VM test cuts between steps after `sync`, never within a write.
+- The VM test never cuts within a write.
 - Not tested: real hardware, a firmware that tries no next entry, NVIDIA, a real Windows.
