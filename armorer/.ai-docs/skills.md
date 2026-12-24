@@ -145,6 +145,9 @@ crit (ADR 0016).
   proposes the line that would have caught it, in its bar or in `CLAUDE.md` and
   `AGENTS.md` (for `/revisiona` and `/direzione-critica`, with a case of `.ai-docs/evals/`
   when one can be seeded), and the user chooses: `.ai-docs/skills/learning.md`.
+- Reports of 2026-12-24 call eight lines of the skills waiting for the yes of the user. They
+  are in since that day, in the words of `.ai-docs/reports/reviews/2026-12-24-skill-lines.md`
+  (the session `manager-sessioni-claude` decided, delegated by the user).
 - When the bar of `/revisiona` changes, name `/revisiona eval` to the user; when the bar
   of the crit changes, `/direzione-critica eval`.
 
@@ -164,3 +167,6 @@ crit (ADR 0016).
   findings 1 to 6 of `.ai-docs/reports/reviews/2026-12-24-style-sheet.md`, and a filled button
   whose ring of focus has the colour of its fill, since the line of the checklist on every
   link and control was missed three times.
+- Two lines of the checklist have no case either: on a text compared with the data, and on an
+  entry looked up. The faults to seed are in `source/faults.py` of the reviews of 2026-12-24
+  `canvas-tokens` and `implementation-data-step-role`.

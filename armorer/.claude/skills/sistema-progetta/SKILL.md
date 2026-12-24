@@ -79,8 +79,10 @@ this:
 - Every page and image the report keeps goes through the checks of words and of colours,
   the guidelines, the pairs before and after and the image of a README included; each
   check prints the files it read, and the report names those it did not.
-- The condition a piece states is read in the doc that says how it was measured, never
-  made from the name of a column.
+- The condition a piece states, and the limit that judges its result, are read in the doc
+  that says how it was measured, never made from the name of a column. A limit judges only
+  what that doc judges with it: one that says whether a result moved between two dates never
+  says which of two systems wins.
 - A published interface: the names and meanings of tokens and the interfaces of
   components are what products build against. A rename, a removal or a change of
   meaning is a one-way door, with its deprecation, its migration and its version
