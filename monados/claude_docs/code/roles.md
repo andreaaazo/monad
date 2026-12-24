@@ -31,9 +31,8 @@ What a machine is for, exactly one per host: each file of `roles/` adds a varian
   role with no settings is chosen as `role.server = { };`.
 - No setting of the workstation has a default (the user decided): every one is stated,
   even when it is `null`, `false` or `[ ]`.
-- Only the workstation turns `monad.disks` on. The server has no disks and no layout yet,
-  so a server host does not evaluate ("The ‘fileSystems’ option does not specify your
-  root file system", evaluated on 2026-12-18).
+- Only the workstation turns `monad.disks` on, so a server host does not evaluate. With its
+  slices on it stops on the Wi-Fi mode, then on GRUB, which wants `/boot` (trial).
 
 ## A role passes its settings to the slices
 
@@ -81,5 +80,6 @@ What a machine is for, exactly one per host: each file of `roles/` adds a varian
 
 ## Open points
 
-- The server role has no layout, so no server host can exist yet. It stays empty until
-  boot, network and users are adapted to the server (ADR 0039).
+- No server host can exist yet: its role stays empty until boot, network and users are
+  adapted to it (ADR 0039). Once it holds a list of disks, the ISO stops evaluating:
+  `installer/program/schema.nix` knows no list of groups (trial).
