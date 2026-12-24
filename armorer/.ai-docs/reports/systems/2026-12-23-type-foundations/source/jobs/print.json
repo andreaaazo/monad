@@ -1,0 +1,37 @@
+[
+  {
+    "h": 1123,
+    "name": "boot",
+    "page": "out/boot.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "h": 1123,
+    "name": "network",
+    "page": "out/network.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "h": 1123,
+    "name": "contributing",
+    "page": "out/contributing.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "h": 1123,
+    "name": "cv",
+    "page": "out/cv.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "h": 1080,
+    "name": "slide",
+    "page": "out/slide.html",
+    "pdf": true,
+    "w": 1920
+  }
+]

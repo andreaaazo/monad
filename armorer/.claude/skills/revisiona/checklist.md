@@ -170,6 +170,8 @@ from one release to the next.
 - A test that only CI runs, among the long tests, is named as such, with its job.
 - A refusal or a check of a value is tested with a value just past its edge, not only
   with one far from it.
+- A function that returns a list, a map or bytes it keeps returns a copy: a test changes
+  what it got, then asks again.
 - An assertion compares with the value its spec or decision states, written as a
   literal, never with the constant or the expression the code under test reads.
 - A test that evaluates a configuration sees only the conditions its fixture meets: it

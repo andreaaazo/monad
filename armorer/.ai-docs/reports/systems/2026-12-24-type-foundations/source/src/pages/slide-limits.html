@@ -1,0 +1,8 @@
+{"title": "Limits, slide", "attributes": "data-theme=\"light\"", "medium": "slide"}
+<h1 class="title">Where monados is slower</h1>
+<p class="voice quote">Read it as a comparison between two systems on one machine, not as the speed of yours.</p>
+<div class="duo">
+<p class="unit"><span class="lead"><span class="claim claim-3">74 ms</span></span> <span class="proof">with monados, to look up a name by cable after 20&nbsp;s of silence, on a line with 20&nbsp;ms of delay. Median of 5&nbsp;silences.</span></p>
+<p class="unit"><span class="lead"><span class="claim claim-3">31 ms</span></span> <span class="proof">with the NixOS default, for the same name on the same line with 20&nbsp;ms of delay. Median of 5&nbsp;silences.</span></p>
+</div>
+<p class="heading mark">Monad</p><p class="foot label secondary"><code>task bench:network</code>, 23 December 2026</p>

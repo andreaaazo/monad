@@ -1,0 +1,187 @@
+{
+  "boot": [
+    {
+      "text": "7.34 s with monados, from the power on to the passphrase of the disk on the screen.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "15 s with the NixOS default, on the same machine.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "In both, GRUB is not started: its menu waits for 2 s more.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "The first disk image to start, the initrd, holds no driver for the graphics card, and therefore cannot use the card.",
+      "why": "the sentence of the route, with the reason of boot.md written out"
+    },
+    {
+      "text": "83 ms with monados, to look up the first name after 20 s of silence, by cable on a line with 20 ms of delay.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "Median of 5 silences.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "35 ms with the NixOS default, for the same name on the same line with 20 ms of delay.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "Measured on 23 December 2026 with task bench:network, in virtual machines without the Internet.",
+      "why": "finding 3 of the crit: the date and the method of the measures by cable"
+    },
+    {
+      "text": "The benchmark is one command, and its script is public.",
+      "why": "what the route lists, as a sentence"
+    },
+    {
+      "text": "The result is kept in the entry of 14 December 2026, commit dca72a4411ff.",
+      "why": "what the route lists, as a sentence"
+    }
+  ],
+  "contributing": [],
+  "cover": [
+    {
+      "text": "7.34 s with monados, median of 3 boots",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "Both in a virtual machine",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    }
+  ],
+  "cv": [
+    {
+      "text": "7.34 s with monados, to the disk passphrase on the screen.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "Median, 3 boots, virtual machine.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "15 s with the NixOS default, to the same point.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "14 December 2026, task bench:boot.",
+      "why": "finding 16: the date and the method of the measure"
+    },
+    {
+      "text": "Upload to a far server by cable, 23 December.",
+      "why": "finding 16: the date of the measure"
+    },
+    {
+      "text": "Space of the programs on disk, 17 December.",
+      "why": "finding 16: the date of the measure"
+    },
+    {
+      "text": "Name lookups after 20 s of silence, 23 December.",
+      "why": "finding 16: the date of the measure"
+    }
+  ],
+  "network": [
+    {
+      "text": "38 ms for a packet to cross while an upload fills the slow line, with monados in `saving`. Median of 40 packets. The line has 20 Mbit/s, 10 ms of delay and a router that queues 1000 packets; the radio is simulated. 405 ms for a packet on the same line, with the NixOS default. Median of 40 packets. In both, the wait is that of the kernel and of iwd: the speed and the range of a real card are not measured.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "388 Mbit/s for an upload to a far server by cable, with monados. Median of 3 uploads. The server is behind a line with 500 Mbit/s and 100 ms. 123 Mbit/s for the same upload with the NixOS default. Median of 3 uploads. In both, a machine of the same test answers as the Internet.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    }
+  ],
+  "short": [
+    {
+      "text": "Name lookup by cable",
+      "why": "the title of the trial page of short proofs"
+    },
+    {
+      "text": "Andrea Zorzi, 23 December 2026",
+      "why": "the byline of the trial page"
+    },
+    {
+      "text": "74 ms with monados, to look up a name by cable.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "Median of 5 silences.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "31 ms with the NixOS default, for the same name.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "A name looked up after 20 s of silence, on a line with 20 ms of delay.",
+      "why": "the conditions of the trial page"
+    }
+  ],
+  "slide": [
+    {
+      "text": "7.34 s with monados, from the power on to the passphrase of the disk on the screen.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "Median of 3 boots, in a virtual machine with UEFI.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "15 s with the NixOS default, on the same machine.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "In both, GRUB is not started: its menu waits for 2 s more.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    }
+  ],
+  "slide-limits": [
+    {
+      "text": "74 ms with monados, to look up a name by cable after 20 s of silence, on a line with 20 ms of delay.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "Median of 5 silences.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "31 ms with the NixOS default, for the same name on the same line with 20 ms of delay.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "task bench:network, 23 December 2026",
+      "why": "finding 3: the method and the date"
+    }
+  ],
+  "slide-network": [
+    {
+      "text": "Uploads to a far server by cable",
+      "why": "the title of the slide, from the row of network.md"
+    },
+    {
+      "text": "388 Mbit/s with monados.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "Median of 3 uploads.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "The server is behind a line with 500 Mbit/s and 100 ms.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "123 Mbit/s with the NixOS default.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "In both, a machine of the same test answers as the Internet.",
+      "why": "the proof of a claim; its facts are held to their source in claims.json"
+    },
+    {
+      "text": "task bench:network, 23 December 2026",
+      "why": "finding 3: the method and the date"
+    }
+  ]
+}

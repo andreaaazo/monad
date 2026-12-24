@@ -1,0 +1,1879 @@
+--- a/armorer/internal/contrast/pairs.go
++++ b/armorer/internal/contrast/pairs.go
+@@ -26 +26 @@
+-	ErrPath     = errors.New("contrast: path that names no token")
++	ErrPath     = errors.New("contrast: path that names no color")
+@@ -108 +108,3 @@
+-		colors[token.Path] = token.Color
++		if color, isColor := token.Value.(dtcg.Color); isColor {
++			colors[token.Path] = color
++		}
+--- a/armorer/internal/contrast/pairs_test.go
++++ b/armorer/internal/contrast/pairs_test.go
+@@ -198,2 +198,2 @@
+-		{Path: "coal", Color: dtcg.Color{Lightness: 0.163757947}},
+-		{Path: "stone", Color: dtcg.Color{Lightness: 0.656656445}},
++		{Path: "coal", Value: dtcg.Color{Lightness: 0.163757947}},
++		{Path: "stone", Value: dtcg.Color{Lightness: 0.656656445}},
+@@ -283 +283 @@
+-			text:  `contrast: path that names no token: "inc"`,
++			text:  `contrast: path that names no color: "inc"`,
+@@ -288 +288 @@
+-			text:  `contrast: path that names no token: "shet"`,
++			text:  `contrast: path that names no color: "shet"`,
+@@ -293 +293 @@
+-			text:  `contrast: path that names no token: "shet"`,
++			text:  `contrast: path that names no color: "shet"`,
+@@ -296,0 +297,10 @@
++			want: ErrPath, name: "token that is a style",
++			text:  `contrast: path that names no color: "text"`,
++			rules: []Rule{{Token: "text", On: []string{"sheet"}, Use: Nontext}},
++		},
++		{
++			want: ErrPath, name: "ground that is a style",
++			text:  `contrast: path that names no color: "text"`,
++			rules: []Rule{{Token: "ink", On: []string{"text"}, Use: Nontext}},
++		},
++		{
+@@ -298 +308 @@
+-			text:  `contrast: path that names no token: ""`,
++			text:  `contrast: path that names no color: ""`,
+@@ -360,4 +370,5 @@
+-		{Path: "ink"},
+-		{Path: "neon", Color: dtcg.Color{Lightness: 0.7, Chroma: 0.4, Hue: 150}},
+-		{Path: "night"},
+-		{Path: "sheet", Color: dtcg.Color{Lightness: 1}},
++		{Path: "ink", Value: dtcg.Color{}},
++		{Path: "neon", Value: dtcg.Color{Lightness: 0.7, Chroma: 0.4, Hue: 150}},
++		{Path: "night", Value: dtcg.Color{}},
++		{Path: "sheet", Value: dtcg.Color{Lightness: 1}},
++		{Path: "text", Value: dtcg.Typography{}},
+--- a/armorer/internal/dtcg/color.go
++++ b/armorer/internal/dtcg/color.go
+@@ -13 +12,0 @@
+-	"strings"
+@@ -27,12 +25,0 @@
+-func (reader *tokenReader) readAlias(path string, value jsontext.Value) string {
+-	text, _ := readString(value)
+-	inner, opened := strings.CutPrefix(text, "{")
+-	target, closed := strings.CutSuffix(inner, "}")
+-
+-	if !opened || !closed || target == "" || strings.ContainsAny(target, "{}") {
+-		reader.faults.add(InvalidAlias, path, text)
+-	}
+-
+-	return target
+-}
+-
+@@ -40,6 +26,0 @@
+-	if isReference(value) {
+-		reader.faults.add(Unsupported, path, memberReference)
+-
+-		return Color{}
+-	}
+-
+@@ -162,18 +142,0 @@
+-func (reader *tokenReader) readToken(node tokenNode) Token {
+-	value := node.members[memberValue]
+-	token := Token{Path: node.path}
+-	token.Description, _ = readString(node.members[memberDescription])
+-
+-	switch {
+-	case value.Kind() == jsontext.KindString:
+-		token.Alias = reader.readAlias(node.path, value)
+-	case value.Kind() == jsontext.KindBeginObject:
+-		token.Color = reader.readColor(node.path, value)
+-	case value != nil:
+-		reader.faults.add(MemberType, node.path, memberValue)
+-	default:
+-	}
+-
+-	return token
+-}
+-
+@@ -185,12 +147,0 @@
+-}
+-
+-func isReference(value jsontext.Value) bool {
+-	if value.Kind() != jsontext.KindBeginObject {
+-		return false
+-	}
+-
+-	members := make(map[string]jsontext.Value)
+-	fault := decode(value, &members)
+-	_, found := members[memberReference]
+-
+-	return fault == nil && found
+--- a/armorer/internal/dtcg/declared_test.go
++++ b/armorer/internal/dtcg/declared_test.go
+@@ -10 +10 @@
+-	"slices"
++	"reflect"
+@@ -25 +25 @@
+-		{Path: "r.a", Description: "Own.", Color: Color{Lightness: 0.1}},
++		{Path: "r.a", Description: "Own.", Value: Color{Lightness: 0.1}},
+@@ -30 +30 @@
+-	if !slices.Equal(got, want) {
++	if !reflect.DeepEqual(got, want) {
+--- a/armorer/internal/dtcg/document_test.go
++++ b/armorer/internal/dtcg/document_test.go
+@@ -10,0 +11 @@
++	"reflect"
+@@ -89,2 +90,2 @@
+-	want := []Token{{Path: "base", Color: Color{Lightness: 0.5}}}
+-	if !slices.Equal(tokens, want) {
++	want := []Token{{Path: "base", Value: Color{Lightness: 0.5}}}
++	if !reflect.DeepEqual(tokens, want) {
+@@ -134,2 +135,2 @@
+-		{Path: "base", Color: Color{Lightness: 0.75}},
+-		{Path: "deep", Color: Color{Lightness: 0.25}},
++		{Path: "base", Value: Color{Lightness: 0.75}},
++		{Path: "deep", Value: Color{Lightness: 0.25}},
+@@ -137 +138 @@
+-	if !slices.Equal(tokens, want) {
++	if !reflect.DeepEqual(tokens, want) {
+--- a/armorer/internal/dtcg/dtcg.go
++++ b/armorer/internal/dtcg/dtcg.go
+@@ -12,0 +13 @@
++	"encoding/json/jsontext"
+@@ -18,7 +18,0 @@
+-// Color is a color in OKLCH.
+-type Color struct {
+-	Lightness float64
+-	Chroma    float64
+-	Hue       float64
+-}
+-
+@@ -42,0 +37 @@
++// Extensions is its member $extensions as the file writes it, nil when it has none.
+@@ -43,0 +39 @@
++	Value       Value
+@@ -47 +43 @@
+-	Color       Color
++	Extensions  jsontext.Value
+@@ -58,2 +54,2 @@
+-// declare comes twice, and an alias has no color. It never opens the file except, which the
+-// document must name too.
++// declare comes twice, and a token that names another, whole or in a part, has no value. It
++// never opens the file except, which the document must name too.
+@@ -125,5 +121,3 @@
+-		token := merged[path].token
+-
+-		token.Color, err = follow(merged, path)
+-		if err != nil {
+-			return nil, err
++		token, refusal := resolve(merged, path)
++		if refusal != nil {
++			return nil, refusal
+--- a/armorer/internal/dtcg/error.go
++++ b/armorer/internal/dtcg/error.go
+@@ -34,0 +35 @@
++	TypeMismatch      Kind = "TypeMismatch"
+@@ -42,3 +43,4 @@
+-// Error is every refusal of this package. Path is the path of a token in a token file, the
+-// name of a modifier for an input, and a JSON pointer in the resolver document. Detail is
+-// what breaks the rule: for Unsupported, the name of the feature.
++// Error is every refusal of this package. Path is the path of a token in a token file, with the
++// part of its value when it has parts, the name of a modifier for an input, and a JSON pointer
++// in the resolver document. Detail is what breaks the rule: for Unsupported, the name of the
++// feature.
+--- a/armorer/internal/dtcg/fixture_test.go
++++ b/armorer/internal/dtcg/fixture_test.go
+@@ -11 +11 @@
+-	"slices"
++	"reflect"
+@@ -96 +96 @@
+-	if !slices.Equal(got, want) {
++	if !reflect.DeepEqual(got, want) {
+--- a/armorer/internal/dtcg/open.go
++++ b/armorer/internal/dtcg/open.go
+@@ -152 +152,6 @@
+-			tokens = append(tokens, file.tokens[path])
++			declared := file.tokens[path]
++			if len(declared.aliases) > 0 {
++				declared.token.Value = nil
++			}
++
++			tokens = append(tokens, declared.token)
+--- a/armorer/internal/dtcg/read.go
++++ b/armorer/internal/dtcg/read.go
+@@ -0,0 +1,329 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:maintidx // Checks stay linear, one rule after the other.
++package dtcg
++
++import (
++	"encoding/json/jsontext"
++	"slices"
++	"strconv"
++	"strings"
++)
++
++const (
++	maximumWeight = 1000
++
++	memberFontSize      = "fontSize"
++	memberLetterSpacing = "letterSpacing"
++	memberLineHeight    = "lineHeight"
++	memberNumber        = "value"
++	memberUnit          = "unit"
++)
++
++type (
++	place struct{ owner, member string }
++
++	reading struct {
++		value Value
++		alias string
++	}
++)
++
++func (spot place) path() string {
++	if spot.member == memberValue {
++		return spot.owner
++	}
++
++	return joinPath(spot.owner, spot.member)
++}
++
++func (reader *tokenReader) readAlias(spot place, kind, text string) string {
++	target, isAlias := cutBraces(text)
++
++	switch {
++	case isAlias:
++		return target
++	case kind == typeFontFamily,
++		kind == typeFontWeight && slices.Contains(weightWords(), text):
++		reader.faults.add(Unsupported, spot.path(), kind+" as a text")
++	case kind == typeFontWeight:
++		reader.faults.add(InvalidValue, spot.path(), text)
++	default:
++		reader.faults.add(InvalidAlias, spot.path(), text)
++	}
++
++	return ""
++}
++
++func (reader *tokenReader) readDimension(path string, value jsontext.Value) Dimension {
++	members := reader.readMembers(path, value, memberNumber, memberUnit)
++	dimension := Dimension{}
++
++	if number, found := members[memberNumber]; found {
++		dimension.Value = reader.readNumber(place{owner: path, member: memberNumber}, number)
++	}
++
++	unit, found := members[memberUnit]
++	spot := place{owner: path, member: memberUnit}
++	text, isText := readString(unit)
++
++	switch {
++	case !found:
++	case isReference(unit):
++		reader.faults.add(Unsupported, spot.path(), memberReference)
++	case !isText:
++		reader.faults.add(MemberType, spot.owner, spot.member)
++	case !slices.Contains([]Unit{Pixel, Rem}, Unit(text)):
++		reader.faults.add(InvalidValue, spot.path(), text)
++	default:
++		dimension.Unit = Unit(text)
++	}
++
++	return dimension
++}
++
++func (reader *tokenReader) readFontFamily(spot place, value jsontext.Value) FontFamily {
++	names := make([]jsontext.Value, 0)
++
++	fault := decode(value, &names)
++	if fault != nil {
++		reader.faults.add(fault.Kind, spot.owner, spot.member)
++
++		return nil
++	}
++
++	if len(names) == 0 {
++		reader.faults.add(InvalidValue, spot.path(), "0 names")
++	}
++
++	family := make(FontFamily, 0, len(names))
++
++	for _, name := range names {
++		text, isText := readString(name)
++		_, isAlias := cutBraces(text)
++
++		switch {
++		case isReference(name):
++			reader.faults.add(Unsupported, spot.path(), memberReference)
++		case !isText:
++			reader.faults.add(MemberType, spot.owner, spot.member)
++		case isAlias:
++			reader.faults.add(InvalidValue, spot.path(), text)
++		default:
++			family = append(family, text)
++		}
++	}
++
++	return family
++}
++
++func (reader *tokenReader) readFontWeight(spot place, value jsontext.Value) FontWeight {
++	weight := reader.readNumber(spot, value)
++	if weight < 1 || weight > maximumWeight {
++		reader.faults.add(Range, spot.path(), string(value))
++	}
++
++	return FontWeight(weight)
++}
++
++func (reader *tokenReader) readMembers(
++	path string,
++	value jsontext.Value,
++	names ...string,
++) map[string]jsontext.Value {
++	members := make(map[string]jsontext.Value)
++
++	fault := decode(value, &members)
++	if fault != nil {
++		reader.faults.add(fault.Kind, path, fault.Detail)
++
++		return nil
++	}
++
++	for _, name := range sortedKeys(members) {
++		if !slices.Contains(names, name) {
++			reader.faults.add(UnknownMember, path, name)
++		}
++	}
++
++	for _, name := range names {
++		if _, found := members[name]; !found {
++			reader.faults.add(MissingMember, path, name)
++		}
++	}
++
++	return members
++}
++
++func (reader *tokenReader) readNumber(spot place, value jsontext.Value) float64 {
++	switch {
++	case isReference(value):
++		reader.faults.add(Unsupported, spot.path(), memberReference)
++
++		return 0
++	case value.Kind() != jsontext.KindNumber:
++		reader.faults.add(MemberType, spot.owner, spot.member)
++
++		return 0
++	default:
++	}
++
++	number, err := strconv.ParseFloat(string(value), floatBits)
++	if err != nil {
++		reader.faults.add(Range, spot.path(), string(value))
++	}
++
++	return number
++}
++
++func (reader *tokenReader) readToken(node tokenNode) declaredToken {
++	declared := declaredToken{
++		file:  reader.faults.file,
++		kind:  node.kind,
++		token: Token{Path: node.path, Extensions: node.members[memberExtensions]},
++	}
++	declared.token.Description, _ = readString(node.members[memberDescription])
++
++	value, found := node.members[memberValue]
++
++	switch {
++	case !found:
++	case node.kind == typeTypography && value.Kind() == jsontext.KindBeginObject:
++		declared.token.Value, declared.aliases = reader.readTypography(node.path, value)
++	default:
++		read := reader.readValue(place{owner: node.path, member: memberValue}, node.kind, value)
++		declared.token.Value, declared.token.Alias = read.value, read.alias
++	}
++
++	return declared
++}
++
++func (reader *tokenReader) readTypography(
++	path string,
++	value jsontext.Value,
++) (style Typography, aliases map[string]string) {
++	aliases = make(map[string]string)
++
++	if isReference(value) {
++		reader.faults.add(Unsupported, path, memberReference)
++
++		return style, aliases
++	}
++
++	members := reader.readMembers(path, value, sortedKeys(typographyKinds())...)
++
++	for _, name := range sortedKeys(typographyKinds()) {
++		spot := place{owner: path, member: name}
++
++		member, found := members[name]
++		if !found {
++			continue
++		}
++
++		if name == memberLineHeight && member.Kind() != jsontext.KindString {
++			style.LineHeight = reader.readNumber(spot, member)
++
++			continue
++		}
++
++		read := reader.readValue(spot, typographyKinds()[name], member)
++		if read.alias != "" {
++			aliases[name] = read.alias
++		}
++
++		setPart(&style, name, read.value)
++	}
++
++	return style, aliases
++}
++
++func (reader *tokenReader) readValue(spot place, kind string, value jsontext.Value) reading {
++	text, isText := readString(value)
++
++	switch {
++	case isText:
++		return reading{alias: reader.readAlias(spot, kind, text)}
++	case isReference(value):
++		reader.faults.add(Unsupported, spot.path(), memberReference)
++	case value.Kind() != valueKinds()[kind]:
++		reader.faults.add(MemberType, spot.owner, spot.member)
++	case kind == typeColor:
++		return reading{value: reader.readColor(spot.path(), value)}
++	case kind == typeDimension:
++		return reading{value: reader.readDimension(spot.path(), value)}
++	case kind == typeFontFamily:
++		return reading{value: reader.readFontFamily(spot, value)}
++	case kind == typeFontWeight:
++		return reading{value: reader.readFontWeight(spot, value)}
++	default:
++	}
++
++	return reading{}
++}
++
++func cutBraces(text string) (target string, isAlias bool) {
++	inner, opened := strings.CutPrefix(text, "{")
++	target, closed := strings.CutSuffix(inner, "}")
++
++	return target, opened && closed && target != "" && !strings.ContainsAny(target, "{}")
++}
++
++func isReference(value jsontext.Value) bool {
++	if value.Kind() != jsontext.KindBeginObject {
++		return false
++	}
++
++	members := make(map[string]jsontext.Value)
++	fault := decode(value, &members)
++	_, found := members[memberReference]
++
++	return fault == nil && found
++}
++
++func setPart(style *Typography, member string, value Value) bool {
++	taken := false
++
++	switch member {
++	case typeFontFamily:
++		style.FontFamily, taken = value.(FontFamily)
++	case memberFontSize:
++		style.FontSize, taken = value.(Dimension)
++	case typeFontWeight:
++		style.FontWeight, taken = value.(FontWeight)
++	case memberLetterSpacing:
++		style.LetterSpacing, taken = value.(Dimension)
++	default:
++	}
++
++	return taken
++}
++
++func typographyKinds() map[string]string {
++	return map[string]string{
++		typeFontFamily:      typeFontFamily,
++		memberFontSize:      typeDimension,
++		typeFontWeight:      typeFontWeight,
++		memberLetterSpacing: typeDimension,
++		memberLineHeight:    typeNumber,
++	}
++}
++
++func valueKinds() map[string]jsontext.Kind {
++	return map[string]jsontext.Kind{
++		typeColor:      jsontext.KindBeginObject,
++		typeDimension:  jsontext.KindBeginObject,
++		typeFontFamily: jsontext.KindBeginArray,
++		typeFontWeight: jsontext.KindNumber,
++		typeTypography: jsontext.KindBeginObject,
++	}
++}
++
++func weightWords() []string {
++	return []string{
++		"thin", "hairline", "extra-light", "ultra-light", "light", "normal", "regular", "book",
++		"medium", "semi-bold", "demi-bold", "bold", "extra-bold", "ultra-bold", "black", "heavy",
++		"extra-black", "ultra-black",
++	}
++}
+--- a/armorer/internal/dtcg/read_test.go
++++ b/armorer/internal/dtcg/read_test.go
+@@ -0,0 +1,614 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:funlen,goconst,godoclint,maintidx // Tables of fixtures are the specification.
++package dtcg
++
++import (
++	"maps"
++	"reflect"
++	"slices"
++	"strings"
++	"testing"
++)
++
++const (
++	familyValue = `["Inter","sans-serif"]`
++	weightValue = `400`
++	sizeValue   = `{"value":1.125,"unit":"rem"}`
++	spaceValue  = `{"value":-0.5,"unit":"px"}`
++	lineValue   = `1.5`
++)
++
++func TestResolveReadsEachType(t *testing.T) {
++	t.Parallel()
++
++	for _, testCase := range []struct {
++		want  Value
++		name  string
++		kind  string
++		value string
++	}{
++		{
++			name: "size", kind: "dimension", value: sizeValue,
++			want: Dimension{Value: 1.125, Unit: Rem},
++		},
++		{
++			name: "negative size", kind: "dimension", value: spaceValue,
++			want: Dimension{Value: -0.5, Unit: Pixel},
++		},
++		{
++			name: "fonts", kind: "fontFamily", value: familyValue,
++			want: FontFamily{"Inter", "sans-serif"},
++		},
++		{
++			name: "fonts with one brace", kind: "fontFamily", value: `["{Inter","Inter}"]`,
++			want: FontFamily{"{Inter", "Inter}"},
++		},
++		{name: "one font", kind: "fontFamily", value: `["Inter"]`, want: FontFamily{"Inter"}},
++		{name: "least weight", kind: "fontWeight", value: `1`, want: FontWeight(1)},
++		{name: "most weight", kind: "fontWeight", value: `1000`, want: FontWeight(1000)},
++		{name: "style", kind: "typography", value: styleWith(nil), want: wholeStyle()},
++	} {
++		t.Run(testCase.name, func(t *testing.T) {
++			t.Parallel()
++
++			content := `{"one":` + tokenOf(testCase.kind, testCase.value) + `}`
++			checkTokens(t, oneFile(content), nil, []Token{{Path: "one", Value: testCase.want}})
++		})
++	}
++}
++
++func TestResolveFillsTheNamedPartsOfAStyle(t *testing.T) {
++	t.Parallel()
++
++	content := `{` + partTokens() + `,"text":` + tokenOf("typography", styleWith(map[string]string{
++		"fontFamily":    `"{family.first}"`,
++		"fontSize":      `"{size}"`,
++		"fontWeight":    `"{weight}"`,
++		"letterSpacing": `"{space}"`,
++	})) + `,"title":` + tokenOf("typography", `"{text}"`) + `}`
++
++	checkTokens(t, oneFile(content), nil, []Token{
++		{Path: "family.first", Alias: "family.own", Value: FontFamily{"Inter", "sans-serif"}},
++		{Path: "family.own", Value: FontFamily{"Inter", "sans-serif"}},
++		{Path: "size", Value: Dimension{Value: 1.125, Unit: Rem}},
++		{Path: "space", Value: Dimension{Value: -0.5, Unit: Pixel}},
++		{Path: "text", Value: wholeStyle()},
++		{Path: "title", Alias: "text", Value: wholeStyle()},
++		{Path: "weight", Value: FontWeight(400)},
++	})
++}
++
++func TestResolveFillsThePartsAfterTheMerge(t *testing.T) {
++	t.Parallel()
++
++	style := tokenOf("typography", styleWith(map[string]string{"fontWeight": `"{weight}"`}))
++	files := themed(
++		`{"text":`+style+`,"weight":`+tokenOf("fontWeight", "400")+`}`,
++		`{"weight":`+tokenOf("fontWeight", "600")+`}`,
++	)
++
++	bold := wholeStyle()
++	bold.FontWeight = 600
++
++	checkTokens(t, files, Input{"theme": "light"}, []Token{
++		{Path: "text", Value: wholeStyle()},
++		{Path: "weight", Value: FontWeight(400)},
++	})
++	checkTokens(t, files, Input{"theme": "dark"}, []Token{
++		{Path: "text", Value: bold},
++		{Path: "weight", Value: FontWeight(600)},
++	})
++}
++
++func TestLoadRefusesEachValueByItsFault(t *testing.T) {
++	t.Parallel()
++
++	for _, testCase := range slices.Concat(
++		dimensionCases(), familyCases(), weightCases(), styleCases(),
++	) {
++		t.Run(testCase.name, func(t *testing.T) {
++			t.Parallel()
++
++			_, err := loadFrom(oneFile(testCase.content).open(), documentName)
++
++			want := testCase.want
++			want.File = "base.json"
++			checkRefusal(t, err, &want)
++		})
++	}
++}
++
++func TestLoadNamesEachWeightWordOfTheFormat(t *testing.T) {
++	t.Parallel()
++
++	for word := range strings.FieldsSeq(`thin hairline extra-light ultra-light light normal
++		regular book medium semi-bold demi-bold bold extra-bold ultra-bold black heavy
++		extra-black ultra-black`) {
++		_, err := loadFrom(oneFile(oneOf("fontWeight", `"`+word+`"`)).open(), documentName)
++		checkRefusal(t, err, &Error{
++			Kind: Unsupported, File: "base.json", Path: "one", Detail: "fontWeight as a text",
++		})
++	}
++}
++
++func TestResolveGivesValuesOfItsOwn(t *testing.T) {
++	t.Parallel()
++
++	const extensions = `{ "b": 1.0, "a": 2 }`
++
++	files := oneFile(`{"family":` + tokenOf("fontFamily", familyValue) + `,"red":` +
++		extended(oklch(`0.2,0,0`), extensions) + `,"text":` +
++		tokenOf("typography", styleWith(nil)) + `}`)
++
++	document, err := loadFrom(files.open(), documentName)
++	if err != nil {
++		t.Fatalf("load the document: %v", err)
++	}
++
++	for range 2 {
++		tokens, resolveErr := document.Resolve(nil)
++		if resolveErr != nil {
++			t.Fatalf("resolve the tokens: %v", resolveErr)
++		}
++
++		want := []Token{
++			{Path: "family", Value: FontFamily{"Inter", "sans-serif"}},
++			{Path: "red", Extensions: []byte(extensions), Value: Color{Lightness: 0.2}},
++			{Path: "text", Value: wholeStyle()},
++		}
++		if !reflect.DeepEqual(tokens, want) {
++			t.Fatalf("got %+v, want %+v", tokens, want)
++		}
++
++		changeLists(t, tokens)
++	}
++}
++
++func TestResolveRefusesAnotherType(t *testing.T) {
++	t.Parallel()
++
++	for _, testCase := range []struct {
++		name    string
++		content string
++		want    Error
++	}{
++		{
++			name:    "color that names a size",
++			content: `"red":` + tokenOf("color", `"{size}"`),
++			want:    Error{Kind: TypeMismatch, Path: "red", Detail: "size is a dimension"},
++		},
++		{
++			name:    "color that names a size through a token with no type",
++			content: `"one":{"$value":"{size}"},"red":` + tokenOf("color", `"{one}"`),
++			want:    Error{Kind: TypeMismatch, Path: "red", Detail: "one is a dimension"},
++		},
++		{
++			name:    "second name of a chain",
++			content: `"a":{"$value":"{red}"},"red":` + tokenOf("color", `"{size}"`),
++			want:    Error{Kind: TypeMismatch, Path: "red", Detail: "size is a dimension"},
++		},
++		{
++			name:    "type of the group",
++			content: `"reds":{"$type":"color","one":{"$value":"{size}"}}`,
++			want:    Error{Kind: TypeMismatch, Path: "reds.one", Detail: "size is a dimension"},
++		},
++		{
++			name:    "family that is a weight",
++			content: styleNaming("fontFamily", "weight"),
++			want: Error{
++				Kind: TypeMismatch, Path: "text.fontFamily", Detail: "weight is a fontWeight",
++			},
++		},
++		{
++			name:    "size that is a weight",
++			content: styleNaming("fontSize", "weight"),
++			want: Error{
++				Kind: TypeMismatch, Path: "text.fontSize", Detail: "weight is a fontWeight",
++			},
++		},
++		{
++			name:    "weight that is a size",
++			content: styleNaming("fontWeight", "size"),
++			want: Error{
++				Kind: TypeMismatch, Path: "text.fontWeight", Detail: "size is a dimension",
++			},
++		},
++		{
++			name:    "spacing that is a family",
++			content: styleNaming("letterSpacing", "family.own"),
++			want: Error{
++				Kind: TypeMismatch, Path: "text.letterSpacing",
++				Detail: "family.own is a fontFamily",
++			},
++		},
++		{
++			name:    "line height that is a size",
++			content: styleNaming("lineHeight", "size"),
++			want: Error{
++				Kind: TypeMismatch, Path: "text.lineHeight", Detail: "size is a dimension",
++			},
++		},
++		{
++			name:    "part that names a style",
++			content: styleNaming("fontSize", "text"),
++			want: Error{
++				Kind: TypeMismatch, Path: "text.fontSize", Detail: "text is a typography",
++			},
++		},
++		{
++			name:    "part with no target",
++			content: styleNaming("fontSize", "absent"),
++			want:    Error{Kind: MissingTarget, Path: "text.fontSize", Detail: "absent"},
++		},
++		{
++			name: "part that goes round",
++			content: styleNaming("fontSize", "a") + `,"a":` + tokenOf("dimension", `"{b}"`) +
++				`,"b":` + tokenOf("dimension", `"{a}"`),
++			want: Error{Kind: Cycle, Path: "a", Detail: "a -> b -> a"},
++		},
++	} {
++		t.Run(testCase.name, func(t *testing.T) {
++			t.Parallel()
++
++			testCase.want.File = "base.json"
++
++			files := oneFile(`{` + partTokens() + `,` + testCase.content + `}`)
++			checkResolveRefusal(t, files, nil, &testCase.want)
++		})
++	}
++}
++
++func TestResolveKeepsTheExtensionsOfEachToken(t *testing.T) {
++	t.Parallel()
++
++	const extensions = `{"org.example": {"z": 1.50, "a": [null, "\u00e9", 9007199254740993]}}`
++
++	files := themed(
++		`{"red":`+extended(oklch(`0.2,0,0`), extensions)+`,"role":`+alias("red")+`,"rule":`+
++			extended(`"{red}"`, `{}`)+`}`,
++		`{"red":`+gray("0.8")+`}`,
++	)
++
++	checkTokens(t, files, Input{"theme": "light"}, []Token{
++		{Path: "red", Extensions: []byte(extensions), Value: Color{Lightness: 0.2}},
++		{Path: "role", Alias: "red", Value: Color{Lightness: 0.2}},
++		{Path: "rule", Alias: "red", Extensions: []byte(`{}`), Value: Color{Lightness: 0.2}},
++	})
++	checkTokens(t, files, Input{"theme": "dark"}, []Token{
++		grayToken("red", 0.8),
++		{Path: "role", Alias: "red", Value: Color{Lightness: 0.8}},
++		{Path: "rule", Alias: "red", Extensions: []byte(`{}`), Value: Color{Lightness: 0.8}},
++	})
++}
++
++func TestDeclaredGivesNoValueToAStyleThatNamesATokenInAPart(t *testing.T) {
++	t.Parallel()
++
++	files := themed(
++		`{"whole":`+tokenOf("typography", styleWith(nil))+`,"text":`+
++			tokenOf("typography", styleWith(map[string]string{"fontWeight": `"{absent}"`}))+`}`,
++		`{}`,
++	)
++
++	got, err := Declared(writeFolder(t, files), documentName, "dark.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	want := []Token{{Path: "text"}, {Path: "whole", Value: wholeStyle()}}
++	if !reflect.DeepEqual(got, want) {
++		t.Errorf("got %+v, want %+v", got, want)
++	}
++}
++
++func changeLists(t *testing.T, tokens []Token) {
++	t.Helper()
++
++	for index := range tokens {
++		clear(tokens[index].Extensions)
++
++		if family, isFamily := tokens[index].Value.(FontFamily); isFamily {
++			clear(family)
++		}
++
++		if style, isStyle := tokens[index].Value.(Typography); isStyle {
++			clear(style.FontFamily)
++		}
++	}
++}
++
++func dimensionCases() []refusalCase {
++	return []refusalCase{
++		{
++			name:    "size as a number",
++			content: oneOf("dimension", `1`),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "$value"},
++		},
++		{
++			name:    "size as a text",
++			content: oneOf("dimension", `"1px"`),
++			want:    Error{Kind: InvalidAlias, Path: "one", Detail: "1px"},
++		},
++		{
++			name:    "size as a word of a weight",
++			content: oneOf("dimension", `"bold"`),
++			want:    Error{Kind: InvalidAlias, Path: "one", Detail: "bold"},
++		},
++		{
++			name:    "size with no members",
++			content: oneOf("dimension", `{}`),
++			want:    Error{Kind: MissingMember, Path: "one", Detail: "value"},
++		},
++		{
++			name:    "size with no unit",
++			content: oneOf("dimension", `{"value":0}`),
++			want:    Error{Kind: MissingMember, Path: "one", Detail: "unit"},
++		},
++		{
++			name:    "size with one more member",
++			content: oneOf("dimension", `{"value":1,"unit":"px","base":16}`),
++			want:    Error{Kind: UnknownMember, Path: "one", Detail: "base"},
++		},
++		{
++			name:    "value of a size as null",
++			content: oneOf("dimension", `{"value":null,"unit":"px"}`),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "value"},
++		},
++		{
++			name:    "value of a size as a text",
++			content: oneOf("dimension", `{"value":"1","unit":"px"}`),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "value"},
++		},
++		{
++			name:    "value of a size no float holds",
++			content: oneOf("dimension", `{"value":1e999,"unit":"px"}`),
++			want:    Error{Kind: Range, Path: "one.value", Detail: "1e999"},
++		},
++		{
++			name:    "value of a size that points into the file",
++			content: oneOf("dimension", `{"value":{"$ref":"#/two"},"unit":"px"}`),
++			want:    Error{Kind: Unsupported, Path: "one.value", Detail: "$ref"},
++		},
++		{
++			name:    "unit as a number",
++			content: oneOf("dimension", `{"value":1,"unit":1}`),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "unit"},
++		},
++		{
++			name:    "unit in capitals",
++			content: oneOf("dimension", `{"value":1,"unit":"PX"}`),
++			want:    Error{Kind: InvalidValue, Path: "one.unit", Detail: "PX"},
++		},
++		{
++			name:    "unit that points into the file",
++			content: oneOf("dimension", `{"value":1,"unit":{"$ref":"#/two"}}`),
++			want:    Error{Kind: Unsupported, Path: "one.unit", Detail: "$ref"},
++		},
++		{
++			name:    "size that points into the file",
++			content: oneOf("dimension", `{"$ref":"#/two"}`),
++			want:    Error{Kind: Unsupported, Path: "one", Detail: "$ref"},
++		},
++	}
++}
++
++func familyCases() []refusalCase {
++	return []refusalCase{
++		{
++			name:    "font as a text",
++			content: oneOf("fontFamily", `"Inter"`),
++			want:    Error{Kind: Unsupported, Path: "one", Detail: "fontFamily as a text"},
++		},
++		{
++			name:    "name of a token with no braces",
++			content: oneOf("fontFamily", `"two.three"`),
++			want:    Error{Kind: Unsupported, Path: "one", Detail: "fontFamily as a text"},
++		},
++		{
++			name:    "font as a number",
++			content: oneOf("fontFamily", `1`),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "$value"},
++		},
++		{
++			name:    "no fonts",
++			content: oneOf("fontFamily", `[]`),
++			want:    Error{Kind: InvalidValue, Path: "one", Detail: "0 names"},
++		},
++		{
++			name:    "font in a list as null",
++			content: oneOf("fontFamily", `["Inter",null]`),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "$value"},
++		},
++		{
++			name:    "font in a list as a number",
++			content: oneOf("fontFamily", `["Inter",1]`),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "$value"},
++		},
++		{
++			name:    "font in a list that names a token",
++			content: oneOf("fontFamily", `["{two}"]`),
++			want:    Error{Kind: InvalidValue, Path: "one", Detail: "{two}"},
++		},
++		{
++			name:    "font in a list that points into the file",
++			content: oneOf("fontFamily", `[{"$ref":"#/two"}]`),
++			want:    Error{Kind: Unsupported, Path: "one", Detail: "$ref"},
++		},
++	}
++}
++
++func weightCases() []refusalCase {
++	return []refusalCase{
++		{
++			name:    "weight under 1",
++			content: oneOf("fontWeight", `0.999`),
++			want:    Error{Kind: Range, Path: "one", Detail: "0.999"},
++		},
++		{
++			name:    "weight over 1000",
++			content: oneOf("fontWeight", `1000.001`),
++			want:    Error{Kind: Range, Path: "one", Detail: "1000.001"},
++		},
++		{
++			name:    "weight as a text",
++			content: oneOf("fontWeight", `"bold"`),
++			want:    Error{Kind: Unsupported, Path: "one", Detail: "fontWeight as a text"},
++		},
++		{
++			name:    "weight as another word",
++			content: oneOf("fontWeight", `"Bold"`),
++			want:    Error{Kind: InvalidValue, Path: "one", Detail: "Bold"},
++		},
++		{
++			name:    "weight as a list",
++			content: oneOf("fontWeight", `[400]`),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "$value"},
++		},
++		{
++			name:    "weight that points into the file",
++			content: oneOf("fontWeight", `{"$ref":"#/two"}`),
++			want:    Error{Kind: Unsupported, Path: "one", Detail: "$ref"},
++		},
++	}
++}
++
++func styleCases() []refusalCase {
++	styleOf := func(member, value string) string {
++		return oneOf("typography", styleWith(map[string]string{member: value}))
++	}
++	missing := make([]refusalCase, 0, len(typographyKinds()))
++
++	for _, member := range sortedKeys(typographyKinds()) {
++		missing = append(missing, refusalCase{
++			name:    "style with no " + member,
++			content: styleOf(member, ""),
++			want:    Error{Kind: MissingMember, Path: "one", Detail: member},
++		})
++	}
++
++	return append(missing, []refusalCase{
++		{
++			name:    "style as a list",
++			content: oneOf("typography", `[]`),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "$value"},
++		},
++		{
++			name:    "style as a text",
++			content: oneOf("typography", `"two"`),
++			want:    Error{Kind: InvalidAlias, Path: "one", Detail: "two"},
++		},
++		{
++			name:    "style that points into the file",
++			content: oneOf("typography", `{"$ref":"#/two"}`),
++			want:    Error{Kind: Unsupported, Path: "one", Detail: "$ref"},
++		},
++		{
++			name:    "style with one more member",
++			content: styleOf("fontStyle", `"italic"`),
++			want:    Error{Kind: UnknownMember, Path: "one", Detail: "fontStyle"},
++		},
++		{
++			name:    "part as null",
++			content: styleOf("fontSize", `null`),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "fontSize"},
++		},
++		{
++			name:    "family of a style as a number",
++			content: styleOf("fontFamily", `1`),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "fontFamily"},
++		},
++		{
++			name:    "size of a style as a number",
++			content: styleOf("fontSize", `16`),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "fontSize"},
++		},
++		{
++			name:    "size of a style with no unit",
++			content: styleOf("fontSize", `{"value":16}`),
++			want:    Error{Kind: MissingMember, Path: "one.fontSize", Detail: "unit"},
++		},
++		{
++			name:    "spacing of a style as a text",
++			content: styleOf("letterSpacing", `"0.1em"`),
++			want:    Error{Kind: InvalidAlias, Path: "one.letterSpacing", Detail: "0.1em"},
++		},
++		{
++			name:    "weight of a style over 1000",
++			content: styleOf("fontWeight", `1001`),
++			want:    Error{Kind: Range, Path: "one.fontWeight", Detail: "1001"},
++		},
++		{
++			name:    "line height as a size",
++			content: styleOf("lineHeight", sizeValue),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "lineHeight"},
++		},
++		{
++			name:    "line height as a text",
++			content: styleOf("lineHeight", `"1.5"`),
++			want:    Error{Kind: InvalidAlias, Path: "one.lineHeight", Detail: "1.5"},
++		},
++		{
++			name:    "line height that points into the file",
++			content: styleOf("lineHeight", `{"$ref":"#/two"}`),
++			want:    Error{Kind: Unsupported, Path: "one.lineHeight", Detail: "$ref"},
++		},
++	}...)
++}
++
++func extended(value, extensions string) string {
++	return `{"$type":"color","$extensions":` + extensions + `,"$value":` + value + `}`
++}
++
++func oneOf(kind, value string) string {
++	return `{"one":` + tokenOf(kind, value) + `}`
++}
++
++func partTokens() string {
++	return `"family":{"$type":"fontFamily","first":{"$value":"{family.own}"},"own":{"$value":` +
++		familyValue + `}},"size":` + tokenOf("dimension", sizeValue) + `,"space":` +
++		tokenOf("dimension", spaceValue) + `,"weight":` + tokenOf("fontWeight", weightValue)
++}
++
++func styleNaming(member, target string) string {
++	return `"text":` + tokenOf(
++		"typography", styleWith(map[string]string{member: `"{` + target + `}"`}),
++	)
++}
++
++func styleWith(changed map[string]string) string {
++	members := map[string]string{
++		"fontFamily":    familyValue,
++		"fontSize":      sizeValue,
++		"fontWeight":    weightValue,
++		"letterSpacing": spaceValue,
++		"lineHeight":    lineValue,
++	}
++	maps.Copy(members, changed)
++
++	written := make([]string, 0, len(members))
++
++	for _, name := range sortedKeys(members) {
++		if members[name] != "" {
++			written = append(written, `"`+name+`":`+members[name])
++		}
++	}
++
++	return `{` + strings.Join(written, `,`) + `}`
++}
++
++func tokenOf(kind, value string) string {
++	return `{"$type":"` + kind + `","$value":` + value + `}`
++}
++
++func wholeStyle() Typography {
++	return Typography{
++		FontFamily:    FontFamily{"Inter", "sans-serif"},
++		FontSize:      Dimension{Value: 1.125, Unit: Rem},
++		FontWeight:    400,
++		LetterSpacing: Dimension{Value: -0.5, Unit: Pixel},
++		LineHeight:    1.5,
++	}
++}
+--- a/armorer/internal/dtcg/resolve.go
++++ b/armorer/internal/dtcg/resolve.go
+@@ -5 +5 @@
+-//nolint:maintidx // Checks stay linear, one rule after the other.
++//nolint:maintidx,wrapcheck // Checks stay linear; every error here is already an *Error.
+@@ -8,0 +9 @@
++	"maps"
+@@ -13,3 +14,7 @@
+-type mergedToken struct {
+-	file  string
+-	token Token
++type link struct{ file, kind, path, target string }
++
++func (named link) mismatch(value Value) error {
++	return &Error{
++		Kind: TypeMismatch, File: named.file, Path: named.path,
++		Detail: named.target + " is a " + value.kind(),
++	}
+@@ -18,2 +23,12 @@
+-func follow(merged map[string]mergedToken, start string) (Color, error) {
+-	chain := []string{start}
++func fill(merged map[string]declaredToken, named *declaredToken) error {
++	style, isStyle := named.token.Value.(Typography)
++	if !isStyle {
++		return nil
++	}
++
++	for _, member := range sortedKeys(named.aliases) {
++		start := link{
++			file:   named.file,
++			path:   joinPath(named.token.Path, member),
++			target: named.aliases[member],
++		}
+@@ -21,4 +36,4 @@
+-	for {
+-		path := chain[len(chain)-1]
+-		current := merged[path]
+-		target := current.token.Alias
++		part, err := follow(merged, start)
++		if err != nil {
++			return err
++		}
+@@ -26,2 +41,2 @@
+-		if target == "" {
+-			return current.token.Color, nil
++		if !setPart(&style, member, part.token.Value) {
++			return start.mismatch(part.token.Value)
+@@ -28,0 +44,10 @@
++	}
++
++	named.token.Value = style
++
++	return nil
++}
++
++func follow(merged map[string]declaredToken, start link) (declaredToken, error) {
++	chain := []string{start.path}
++	current := start
+@@ -30 +55,2 @@
+-		next, found := merged[target]
++	for {
++		next, found := merged[current.target]
+@@ -32,2 +58,2 @@
+-			return Color{}, &Error{
+-				Kind: MissingTarget, File: current.file, Path: path, Detail: target,
++			return declaredToken{}, &Error{
++				Kind: MissingTarget, File: current.file, Path: current.path, Detail: current.target,
+@@ -37,2 +63,2 @@
+-		first := slices.Index(chain, target)
+-		chain = append(chain, target)
++		first := slices.Index(chain, current.target)
++		chain = append(chain, current.target)
+@@ -40,3 +66,4 @@
+-		if first >= 0 {
+-			return Color{}, &Error{
+-				Kind: Cycle, File: next.file, Path: target,
++		switch {
++		case first >= 0:
++			return declaredToken{}, &Error{
++				Kind: Cycle, File: next.file, Path: current.target,
+@@ -44,0 +72,6 @@
++		case next.token.Alias != "":
++			current = link{file: next.file, path: current.target, target: next.token.Alias}
++		case start.kind != "" && start.kind != next.token.Value.kind():
++			return declaredToken{}, start.mismatch(next.token.Value)
++		default:
++			return next, nil
+@@ -49,2 +82,27 @@
+-func merge(files []*tokenFile) (map[string]mergedToken, error) {
+-	merged := make(map[string]mergedToken)
++func resolve(merged map[string]declaredToken, path string) (Token, error) {
++	token := merged[path].token
++	named := merged[path]
++
++	if token.Alias != "" {
++		end, err := follow(merged, link{
++			file: named.file, kind: named.kind, path: path, target: token.Alias,
++		})
++		if err != nil {
++			return Token{}, err
++		}
++
++		named = end
++	}
++
++	err := fill(merged, &named)
++	if err != nil {
++		return Token{}, err
++	}
++
++	token.Value = named.token.Value
++
++	return token.clone(), nil
++}
++
++func merge(files []*tokenFile) (map[string]declaredToken, error) {
++	merged := make(map[string]declaredToken)
+@@ -54,3 +112 @@
+-		for path, token := range file.tokens {
+-			merged[path] = mergedToken{file: file.name, token: token}
+-		}
++		maps.Copy(merged, file.tokens)
+--- a/armorer/internal/dtcg/resolve_test.go
++++ b/armorer/internal/dtcg/resolve_test.go
+@@ -10,0 +11 @@
++	"reflect"
+@@ -31 +32 @@
+-		{Path: "role", Alias: "grays.two", Color: Color{Lightness: 0.2}},
++		{Path: "role", Alias: "grays.two", Value: Color{Lightness: 0.2}},
+@@ -69,2 +70,2 @@
+-		{Path: "red", Description: "Of the base", Color: Color{Lightness: 0.2}},
+-		{Path: "role", Alias: "red", Color: Color{Lightness: 0.2}},
++		{Path: "red", Description: "Of the base", Value: Color{Lightness: 0.2}},
++		{Path: "role", Alias: "red", Value: Color{Lightness: 0.2}},
+@@ -74 +75 @@
+-		{Path: "role", Description: "Of the dark", Color: Color{Lightness: 0.7}},
++		{Path: "role", Description: "Of the dark", Value: Color{Lightness: 0.7}},
+@@ -88,2 +89,2 @@
+-		{Path: "r", Alias: "a", Color: Color{Lightness: 0.8}},
+-		{Path: "z", Alias: "r", Color: Color{Lightness: 0.8}},
++		{Path: "r", Alias: "a", Value: Color{Lightness: 0.8}},
++		{Path: "z", Alias: "r", Value: Color{Lightness: 0.8}},
+@@ -298 +299 @@
+-		lightnesses = append(lightnesses, tokens[0].Color.Lightness)
++		lightnesses = append(lightnesses, lightnessOf(t, tokens[0].Value))
+@@ -354 +355 @@
+-	if want := []Token{grayToken("red", 0.4)}; !slices.Equal(tokens, want) {
++	if want := []Token{grayToken("red", 0.4)}; !reflect.DeepEqual(tokens, want) {
+@@ -405 +406,12 @@
+-	return Token{Path: path, Color: Color{Lightness: lightness}}
++	return Token{Path: path, Value: Color{Lightness: lightness}}
++}
++
++func lightnessOf(t *testing.T, value Value) float64 {
++	t.Helper()
++
++	color, isColor := value.(Color)
++	if !isColor {
++		t.Fatalf("got %+v, want a color", value)
++	}
++
++	return color.Lightness
+--- a/armorer/internal/dtcg/testdata/dtcg-2025.10.expected.json
++++ b/armorer/internal/dtcg/testdata/dtcg-2025.10.expected.json
+@@ -116,2 +116 @@
+-    "feature": "dimension",
+-    "kind": "Unsupported"
++    "kind": "MissingMember"
+@@ -120,2 +119 @@
+-    "feature": "dimension",
+-    "kind": "Unsupported"
++    "kind": "MissingMember"
+@@ -124,2 +122 @@
+-    "feature": "dimension",
+-    "kind": "Unsupported"
++    "kind": "MemberType"
+@@ -128,2 +125 @@
+-    "feature": "dimension",
+-    "kind": "Unsupported"
++    "kind": "InvalidValue"
+@@ -144,2 +140 @@
+-    "feature": "fontFamily",
+-    "kind": "Unsupported"
++    "kind": "MemberType"
+@@ -148,2 +143 @@
+-    "feature": "fontFamily",
+-    "kind": "Unsupported"
++    "kind": "MemberType"
+@@ -152,2 +146 @@
+-    "feature": "fontWeight",
+-    "kind": "Unsupported"
++    "kind": "Range"
+@@ -156,2 +149 @@
+-    "feature": "fontWeight",
+-    "kind": "Unsupported"
++    "kind": "Range"
+@@ -160,2 +152 @@
+-    "feature": "fontWeight",
+-    "kind": "Unsupported"
++    "kind": "InvalidValue"
+@@ -164,2 +155 @@
+-    "feature": "fontWeight",
+-    "kind": "Unsupported"
++    "kind": "InvalidValue"
+@@ -234,2 +224 @@
+-    "feature": "dimension",
+-    "kind": "Unsupported"
++    "kind": "Cycle"
+@@ -254 +243 @@
+-    "feature": "dimension",
++    "feature": "shadow",
+@@ -262,2 +251 @@
+-    "feature": "dimension",
+-    "kind": "Unsupported"
++    "kind": "MemberType"
+@@ -371,2 +359 @@
+-    "feature": "dimension",
+-    "kind": "Unsupported"
++    "kind": "TypeMismatch"
+@@ -458,2 +445 @@
+-    "feature": "typography",
+-    "kind": "Unsupported"
++    "kind": "MemberType"
+@@ -462,2 +448 @@
+-    "feature": "typography",
+-    "kind": "Unsupported"
++    "kind": "MemberType"
+@@ -466,2 +451 @@
+-    "feature": "typography",
+-    "kind": "Unsupported"
++    "kind": "MissingMember"
+@@ -470,2 +454 @@
+-    "feature": "typography",
+-    "kind": "Unsupported"
++    "kind": "MissingMember"
+@@ -474,2 +457 @@
+-    "feature": "typography",
+-    "kind": "Unsupported"
++    "kind": "MissingMember"
+@@ -478,2 +460 @@
+-    "feature": "typography",
+-    "kind": "Unsupported"
++    "kind": "MissingMember"
+@@ -482,2 +463 @@
+-    "feature": "typography",
+-    "kind": "Unsupported"
++    "kind": "MissingMember"
+@@ -573,2 +553 @@
+-    "feature": "dimension",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -577,2 +556 @@
+-    "feature": "dimension",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -581,2 +559 @@
+-    "feature": "dimension",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -585,2 +562 @@
+-    "feature": "dimension",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -589,2 +565 @@
+-    "feature": "dimension",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -609,2 +584 @@
+-    "feature": "fontFamily",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -613,2 +587 @@
+-    "feature": "fontFamily",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -617 +590 @@
+-    "feature": "fontFamily",
++    "feature": "fontFamily as a text",
+@@ -621,2 +594 @@
+-    "feature": "fontWeight",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -625 +597 @@
+-    "feature": "fontWeight",
++    "feature": "fontWeight as a text",
+@@ -629 +601 @@
+-    "feature": "fontWeight",
++    "feature": "fontWeight as a text",
+@@ -633 +605 @@
+-    "feature": "fontWeight",
++    "feature": "fontWeight as a text",
+@@ -637,2 +609 @@
+-    "feature": "fontWeight",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -641 +612 @@
+-    "feature": "fontWeight",
++    "feature": "fontWeight as a text",
+@@ -645 +616 @@
+-    "feature": "fontWeight",
++    "feature": "fontWeight as a text",
+@@ -649 +620 @@
+-    "feature": "fontWeight",
++    "feature": "fontWeight as a text",
+@@ -704 +675 @@
+-    "feature": "$extensions",
++    "feature": "srgb",
+@@ -736 +707 @@
+-    "feature": "dimension",
++    "feature": "shadow",
+@@ -840 +811 @@
+-    "feature": "typography",
++    "feature": "fontFamily as a text",
+@@ -844 +815 @@
+-    "feature": "typography",
++    "feature": "fontFamily as a text",
+@@ -848 +819 @@
+-    "feature": "typography",
++    "feature": "fontFamily as a text",
+@@ -852 +823 @@
+-    "feature": "typography",
++    "feature": "fontFamily as a text",
+--- a/armorer/internal/dtcg/tokens.go
++++ b/armorer/internal/dtcg/tokens.go
+@@ -26 +26,7 @@
+-	typeColor    = "color"
++
++	typeColor      = "color"
++	typeDimension  = "dimension"
++	typeFontFamily = "fontFamily"
++	typeFontWeight = "fontWeight"
++	typeNumber     = "number"
++	typeTypography = "typography"
+@@ -28,0 +35,7 @@
++type declaredToken struct {
++	aliases map[string]string
++	file    string
++	kind    string
++	token   Token
++}
++
+@@ -30 +43 @@
+-	tokens map[string]Token
++	tokens map[string]declaredToken
+@@ -62 +75 @@
+-	file := &tokenFile{name: name, tokens: make(map[string]Token)}
++	file := &tokenFile{name: name, tokens: make(map[string]declaredToken)}
+@@ -71 +84 @@
+-		if node.kind == typeColor || node.isAlias() {
++		if slices.Contains(readTypes(), node.kind) || node.isAlias() {
+@@ -131,0 +145,4 @@
++
++		if node.has(memberExtensions) && !node.isToken() {
++			reader.faults.add(Unsupported, node.path, memberExtensions)
++		}
+@@ -204 +221 @@
+-		case valid && declared != typeColor:
++		case valid && !slices.Contains(readTypes(), declared):
+@@ -240,0 +258,4 @@
++func readTypes() []string {
++	return []string{typeColor, typeDimension, typeFontFamily, typeFontWeight, typeTypography}
++}
++
+@@ -253,2 +274,3 @@
+-		"border", typeColor, "cubicBezier", "dimension", "duration", "fontFamily", "fontWeight",
+-		"gradient", "number", "shadow", "strokeStyle", "transition", "typography",
++		"border", typeColor, "cubicBezier", typeDimension, "duration", typeFontFamily,
++		typeFontWeight, "gradient", typeNumber, "shadow", "strokeStyle", "transition",
++		typeTypography,
+@@ -259 +281 @@
+-	return []string{memberDeprecated, memberExtends, memberExtensions, memberReference}
++	return []string{memberDeprecated, memberExtends, memberReference}
+--- a/armorer/internal/dtcg/tokens_test.go
++++ b/armorer/internal/dtcg/tokens_test.go
+@@ -40 +40 @@
+-		unsupported = `"a":{"$type":"dimension","$value":1}`
++		unsupported = `"a":{"$type":"duration","$value":1}`
+@@ -55 +55 @@
+-		&Error{Kind: Unsupported, File: "base.json", Path: "a", Detail: "dimension"},
++		&Error{Kind: Unsupported, File: "base.json", Path: "a", Detail: "duration"},
+@@ -82 +82 @@
+-		{Path: "reds.$root"},
++		{Path: "reds.$root", Value: Color{}},
+@@ -86 +86 @@
+-			Color:       Color{Lightness: 1, Chroma: 0.3225, Hue: 359.99},
++			Value:       Color{Lightness: 1, Chroma: 0.3225, Hue: 359.99},
+@@ -88,2 +88,2 @@
+-		{Path: "role", Alias: "reds.$root"},
+-		{Path: "rôle", Alias: "role"},
++		{Path: "role", Alias: "reds.$root", Value: Color{}},
++		{Path: "rôle", Alias: "role", Value: Color{}},
+@@ -259,3 +259,18 @@
+-			name:    "extensions of a token",
+-			content: memberWith(`"$extensions":{"com.example":null}`),
+-			want:    Error{Kind: Unsupported, Path: "red", Detail: "$extensions"},
++			name:    "extensions of a group",
++			content: `{"reds":{"$extensions":{"com.example":null}}}`,
++			want:    Error{Kind: Unsupported, Path: "reds", Detail: "$extensions"},
++		},
++		{
++			name:    "extensions of a file",
++			content: `{"$extensions":{"com.example":null}}`,
++			want:    Error{Kind: Unsupported, Detail: "$extensions"},
++		},
++		{
++			name:    "extensions as a list",
++			content: memberWith(`"$extensions":["com.example"]`),
++			want:    Error{Kind: MemberType, Path: "red", Detail: "$extensions"},
++		},
++		{
++			name:    "extensions with a name twice",
++			content: memberWith(`"$extensions":{"com.example":{"one":1,"one":2}}`),
++			want:    Error{Kind: Syntax},
+@@ -275,2 +290,2 @@
+-			content: `{"sizes":{"$type":"dimension"}}`,
+-			want:    Error{Kind: Unsupported, Path: "sizes", Detail: "dimension"},
++			content: `{"times":{"$type":"duration"}}`,
++			want:    Error{Kind: Unsupported, Path: "times", Detail: "duration"},
+--- a/armorer/internal/dtcg/value.go
++++ b/armorer/internal/dtcg/value.go
+@@ -0,0 +1,77 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:maintidx // Checks stay linear, one rule after the other.
++package dtcg
++
++import "slices"
++
++// The units of a dimension.
++const (
++	Pixel Unit = "px"
++	Rem   Unit = "rem"
++)
++
++// Value is the value of a token: a Color, a Dimension, a FontFamily, a FontWeight or a
++// Typography, never another. A token with no value known has none.
++type Value interface{ kind() string }
++
++type (
++	// Color is a color in OKLCH.
++	Color struct {
++		Lightness float64
++		Chroma    float64
++		Hue       float64
++	}
++
++	// Dimension is a length.
++	Dimension struct {
++		Unit  Unit
++		Value float64
++	}
++
++	// FontFamily is the names of fonts, the preferred one first.
++	FontFamily []string
++
++	// FontWeight is a weight from 1 to 1000, as OpenType counts it.
++	FontWeight float64
++
++	// Typography is a style of text. LineHeight counts in font sizes.
++	Typography struct {
++		FontFamily    FontFamily
++		FontSize      Dimension
++		LetterSpacing Dimension
++		FontWeight    FontWeight
++		LineHeight    float64
++	}
++
++	// Unit is the unit of a dimension.
++	Unit string
++)
++
++func (Color) kind() string { return typeColor }
++
++func (Dimension) kind() string { return typeDimension }
++
++func (FontFamily) kind() string { return typeFontFamily }
++
++func (FontWeight) kind() string { return typeFontWeight }
++
++func (Typography) kind() string { return typeTypography }
++
++func (token *Token) clone() Token {
++	copied := *token
++	copied.Extensions = slices.Clone(token.Extensions)
++
++	if family, isFamily := token.Value.(FontFamily); isFamily {
++		copied.Value = slices.Clone(family)
++	}
++
++	if style, isStyle := token.Value.(Typography); isStyle {
++		style.FontFamily = slices.Clone(style.FontFamily)
++		copied.Value = style
++	}
++
++	return copied
++}
+--- a/armorer/internal/dtcg/write.go
++++ b/armorer/internal/dtcg/write.go
+@@ -10,0 +11 @@
++	"reflect"
+@@ -21,0 +23,5 @@
++		color, isColor := token.Value.(Color)
++		if !isColor {
++			return nil, lost(name, token.Path)
++		}
++
+@@ -29 +35 @@
+-				token.Color.Lightness, token.Color.Chroma, token.Color.Hue,
++				color.Lightness, color.Chroma, color.Hue,
+@@ -64,7 +70,2 @@
+-		if file.tokens[token.Path] != token {
+-			return &Error{
+-				Kind:   Unsupported,
+-				File:   name,
+-				Path:   token.Path,
+-				Detail: "token not read back as given",
+-			}
++		if !reflect.DeepEqual(file.tokens[token.Path].token, token) {
++			return lost(name, token.Path)
+@@ -90,0 +92,4 @@
++}
++
++func lost(name, path string) error {
++	return &Error{Kind: Unsupported, File: name, Path: path, Detail: "token not read back as given"}
+--- a/armorer/internal/dtcg/write_test.go
++++ b/armorer/internal/dtcg/write_test.go
+@@ -5 +5 @@
+-//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
++//nolint:funlen,goconst,godoclint,maintidx // Tables of fixtures are the specification.
+@@ -9,0 +10 @@
++	"reflect"
+@@ -18,2 +19,2 @@
+-		{Path: "a.b.2", Description: "Two.", Color: Color{Lightness: 0.2, Chroma: 1e-7, Hue: 30}},
+-		{Path: "a.b.1", Description: "One.", Color: Color{Lightness: 0.1, Chroma: 0.01, Hue: 0}},
++		{Path: "a.b.2", Description: "Two.", Value: Color{Lightness: 0.2, Chroma: 1e-7, Hue: 30}},
++		{Path: "a.b.1", Description: "One.", Value: Color{Lightness: 0.1, Chroma: 0.01, Hue: 0}},
+@@ -28 +29 @@
+-	if !slices.Equal(tokens, given) {
++	if !reflect.DeepEqual(tokens, given) {
+@@ -73,2 +74,2 @@
+-		{Path: "a", Description: "One.", Color: Color{Lightness: 0.1}},
+-		{Path: "b.c", Description: "Two.", Color: Color{Lightness: 0.2}},
++		{Path: "a", Description: "One.", Value: Color{Lightness: 0.1}},
++		{Path: "b.c", Description: "Two.", Value: Color{Lightness: 0.2}},
+@@ -88,2 +89,2 @@
+-		if file.tokens[token.Path] != token {
+-			t.Errorf("got %+v, want %+v", file.tokens[token.Path], token)
++		if !reflect.DeepEqual(file.tokens[token.Path].token, token) {
++			t.Errorf("got %+v, want %+v", file.tokens[token.Path].token, token)
+@@ -106 +107 @@
+-			tokens: []Token{{Path: "a.b", Color: Color{Hue: 360}}},
++			tokens: []Token{{Path: "a.b", Value: Color{Hue: 360}}},
+@@ -111 +112 @@
+-			tokens: []Token{{Path: "a.b", Color: Color{Hue: math.NaN()}}},
++			tokens: []Token{{Path: "a.b", Value: Color{Hue: math.NaN()}}},
+@@ -116 +117 @@
+-			tokens: []Token{{Path: "a.b"}, {Path: "a.b.c"}},
++			tokens: []Token{{Path: "a.b", Value: Color{}}, {Path: "a.b.c", Value: Color{}}},
+@@ -121 +122,18 @@
+-			tokens: []Token{{Path: "a.b", Alias: "a.c"}},
++			tokens: []Token{{Path: "a.b", Alias: "a.c", Value: Color{}}},
++			want:   lost,
++		},
++		{
++			name: "extensions",
++			tokens: []Token{{
++				Path: "a.b", Value: Color{}, Extensions: []byte(`{"org.example":1}`),
++			}},
++			want: lost,
++		},
++		{
++			name:   "value that is no color",
++			tokens: []Token{{Path: "a.b", Value: FontWeight(400)}},
++			want:   lost,
++		},
++		{
++			name:   "no value",
++			tokens: []Token{{Path: "a.b"}},
+@@ -126 +144 @@
+-			tokens: []Token{{Path: "a.b"}, {Path: "a.b", Color: Color{Hue: 1}}},
++			tokens: []Token{{Path: "a.b", Value: Color{}}, {Path: "a.b", Value: Color{Hue: 1}}},
+@@ -131 +149 @@
+-			tokens: []Token{{Path: "a.b"}, {Path: "a.b"}},
++			tokens: []Token{{Path: "a.b", Value: Color{}}, {Path: "a.b", Value: Color{}}},
+@@ -136 +154 @@
+-			tokens: []Token{{Path: "a.$type"}, {Path: "a.b"}},
++			tokens: []Token{{Path: "a.$type", Value: Color{}}, {Path: "a.b", Value: Color{}}},
+--- a/armorer/internal/ramp/generate.go
++++ b/armorer/internal/ramp/generate.go
+@@ -53 +53 @@
+-			Color: color,
++			Value: color,
+@@ -65 +65 @@
+-	if len(ends) != 1 || ends[0].Alias != "" {
++	if len(ends) != 1 {
+@@ -69 +69,6 @@
+-	return ends[0].Color, nil
++	color, isColor := ends[0].Value.(dtcg.Color)
++	if !isColor {
++		return dtcg.Color{}, refuse(ErrEnd, path)
++	}
++
++	return color, nil
+--- a/armorer/internal/ramp/generate_test.go
++++ b/armorer/internal/ramp/generate_test.go
+@@ -8,0 +9 @@
++	"reflect"
+@@ -25 +26 @@
+-			Color:       dtcg.Color{Lightness: 0.33, Chroma: 0.027, Hue: 31.5},
++			Value:       dtcg.Color{Lightness: 0.33, Chroma: 0.027, Hue: 31.5},
+@@ -30 +31 @@
+-			Color:       dtcg.Color{Lightness: 0.71, Chroma: 0.03, Hue: 50.5},
++			Value:       dtcg.Color{Lightness: 0.71, Chroma: 0.03, Hue: 50.5},
+@@ -33 +34 @@
+-	if !slices.Equal(got, want) {
++	if !reflect.DeepEqual(got, want) {
+@@ -42 +43 @@
+-	tokens[0].Color.Lightness = 0.05
++	tokens[0].Value = dtcg.Color{Lightness: 0.05, Chroma: 0.01, Hue: 20}
+@@ -59,0 +61,3 @@
++	weighed := declared("a.steps.33")
++	weighed[0] = dtcg.Token{Path: "a.dark", Value: dtcg.FontWeight(400)}
++
+@@ -69,0 +74 @@
++		{name: "end is a weight", tokens: weighed, want: ErrEnd},
+@@ -95,2 +100,2 @@
+-		{Path: "a.dark", Color: dark()},
+-		{Path: "a.light", Color: light()},
++		{Path: "a.dark", Value: dark()},
++		{Path: "a.light", Value: light()},
+--- a/armorer/tokens/contrast_test.go
++++ b/armorer/tokens/contrast_test.go
+@@ -78 +78 @@
+-		if isRole(token) && !paired[token.Path] {
++		if isRole(&token) && !paired[token.Path] {
+@@ -123 +123 @@
+-			tokens[at].Color = seed.color
++			tokens[at].Value = seed.color
+--- a/armorer/tokens/neutral_test.go
++++ b/armorer/tokens/neutral_test.go
+@@ -37 +37 @@
+-		got[step.Path] = step.Color
++		got[step.Path] = colorOf(t, step.Value)
+--- a/armorer/tokens/tokens_test.go
++++ b/armorer/tokens/tokens_test.go
+@@ -49 +49 @@
+-				if got[path] != want[path] {
++				if !reflect.DeepEqual(got[path], want[path]) {
+@@ -62 +62 @@
+-			if token.Description == "" || !oklch.InSRGB(token.Color) {
++			if token.Description == "" || !oklch.InSRGB(colorOf(t, token.Value)) {
+@@ -79 +79,4 @@
+-				got[token.Path] = append(got[token.Path], rolesIn(tokens, token.Color)...)
++				got[token.Path] = append(
++					got[token.Path],
++					rolesIn(tokens, colorOf(t, token.Value))...,
++				)
+@@ -112 +115 @@
+-	if !slices.Equal(resolve(t, nil), chosen) {
++	if !reflect.DeepEqual(resolve(t, nil), chosen) {
+@@ -169,2 +172,2 @@
+-			!isChromaticName(token.Path, token.Color) {
+-			t.Errorf("%s holds %+v", token.Path, token.Color)
++			!isChromaticName(token.Path, colorOf(t, token.Value)) {
++			t.Errorf("%s holds %+v", token.Path, token.Value)
+@@ -194 +197 @@
+-		if isRole(token) && !isRoleName(roleName(token)) {
++		if isRole(&token) && !isRoleName(roleName(&token)) {
+@@ -247,2 +250,2 @@
+-		if isRole(token) {
+-			roles = append(roles, roleName(token))
++		if isRole(&token) {
++			roles = append(roles, roleName(&token))
+@@ -291,2 +294,2 @@
+-		if ring := tokens["color.mark.ring"]; ring.Color != tokens[same].Color {
+-			t.Errorf("the ring in %+v is %+v, not %s", shown, ring.Color, same)
++		if ring := tokens["color.mark.ring"]; ring.Value != tokens[same].Value {
++			t.Errorf("the ring in %+v is %+v, not %s", shown, ring.Value, same)
+@@ -302 +305 @@
+-		page := tokens["color.surface.page"].Color.Lightness
++		page := colorOf(t, tokens["color.surface.page"].Value).Lightness
+@@ -304 +307 @@
+-			return math.Abs(tokens["color."+role].Color.Lightness - page)
++			return math.Abs(colorOf(t, tokens["color."+role].Value).Lightness - page)
+@@ -320 +323 @@
+-		if tokens["color.surface.raised"].Color.Lightness <= page {
++		if colorOf(t, tokens["color.surface.raised"].Value).Lightness <= page {
+@@ -332 +335,7 @@
+-			token.Color.Chroma >= tokens["primitive.brand.primary"].Color.Chroma {
++			colorOf(
++				t,
++				token.Value,
++			).Chroma >= colorOf(
++				t,
++				tokens["primitive.brand.primary"].Value,
++			).Chroma {
+@@ -337,2 +346,2 @@
+-	line := tokens["primitive.chromatic.274.72"].Color.Hue
+-	if flux := tokens["primitive.brand.secondary"].Color.Hue; line != flux {
++	line := colorOf(t, tokens["primitive.chromatic.274.72"].Value).Hue
++	if flux := colorOf(t, tokens["primitive.brand.secondary"].Value).Hue; line != flux {
+@@ -354 +363 @@
+-					return roleName(other) == name
++					return roleName(&other) == name
+@@ -412 +421 @@
+-		tokens[path] = dtcg.Token{Path: path, Color: color}
++		tokens[path] = dtcg.Token{Path: path, Value: color}
+@@ -417 +426 @@
+-		tokens[path] = dtcg.Token{Path: path, Alias: alias, Color: colors[alias]}
++		tokens[path] = dtcg.Token{Path: path, Alias: alias, Value: colors[alias]}
+@@ -447,0 +457,11 @@
++func colorOf(t *testing.T, value dtcg.Value) dtcg.Color {
++	t.Helper()
++
++	color, isColor := value.(dtcg.Color)
++	if !isColor {
++		t.Fatalf("got %+v, want a color", value)
++	}
++
++	return color
++}
++
+@@ -456 +476 @@
+-func isRole(token dtcg.Token) bool {
++func isRole(token *dtcg.Token) bool {
+@@ -570 +590 @@
+-func roleName(token dtcg.Token) string {
++func roleName(token *dtcg.Token) string {
+@@ -578 +598 @@
+-		if isRole(token) && token.Color == color {
++		if isRole(&token) && token.Value == color {

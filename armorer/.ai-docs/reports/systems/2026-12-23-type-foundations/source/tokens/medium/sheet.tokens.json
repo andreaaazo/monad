@@ -1,0 +1,203 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "type": {
+    "$type": "typography",
+    "body": {
+      "$value": {
+        "fontFamily": "{primitive.family.inter}",
+        "fontSize": {
+          "unit": "px",
+          "value": 16
+        },
+        "fontWeight": "{primitive.weight.regular}",
+        "letterSpacing": {
+          "unit": "px",
+          "value": 0
+        },
+        "lineHeight": 1.5625
+      }
+    },
+    "claim": {
+      "2": {
+        "$value": {
+          "fontFamily": "{primitive.family.barlow}",
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": "{primitive.weight.medium}",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1
+        }
+      },
+      "3": {
+        "$value": {
+          "fontFamily": "{primitive.family.barlow}",
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": "{primitive.weight.medium}",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1
+        }
+      },
+      "4": {
+        "$value": {
+          "fontFamily": "{primitive.family.barlow}",
+          "fontSize": {
+            "unit": "px",
+            "value": 52
+          },
+          "fontWeight": "{primitive.weight.medium}",
+          "letterSpacing": {
+            "unit": "px",
+            "value": -0.52
+          },
+          "lineHeight": 1
+        }
+      }
+    },
+    "code": {
+      "$value": {
+        "fontFamily": "{primitive.family.jetbrains-mono}",
+        "fontSize": {
+          "unit": "px",
+          "value": 16
+        },
+        "fontWeight": "{primitive.weight.regular}",
+        "letterSpacing": {
+          "unit": "px",
+          "value": 0
+        },
+        "lineHeight": 1.5625
+      }
+    },
+    "data": {
+      "$value": {
+        "fontFamily": "{primitive.family.inter}",
+        "fontSize": {
+          "unit": "px",
+          "value": 16
+        },
+        "fontWeight": "{primitive.weight.regular}",
+        "letterSpacing": {
+          "unit": "px",
+          "value": 0
+        },
+        "lineHeight": 1.5625
+      }
+    },
+    "heading": {
+      "$value": {
+        "fontFamily": "{primitive.family.barlow}",
+        "fontSize": {
+          "unit": "px",
+          "value": 21
+        },
+        "fontWeight": "{primitive.weight.medium}",
+        "letterSpacing": {
+          "unit": "px",
+          "value": 0
+        },
+        "lineHeight": 1.1429
+      }
+    },
+    "label": {
+      "$value": {
+        "fontFamily": "{primitive.family.inter}",
+        "fontSize": {
+          "unit": "px",
+          "value": 16
+        },
+        "fontWeight": "{primitive.weight.medium}",
+        "letterSpacing": {
+          "unit": "px",
+          "value": 0
+        },
+        "lineHeight": 1.5625
+      }
+    },
+    "name": {
+      "$value": {
+        "fontFamily": "{primitive.family.barlow}",
+        "fontSize": {
+          "unit": "px",
+          "value": 85
+        },
+        "fontWeight": "{primitive.weight.medium}",
+        "letterSpacing": {
+          "unit": "px",
+          "value": -1.7
+        },
+        "lineHeight": 1.0353
+      }
+    },
+    "proof": {
+      "$value": {
+        "fontFamily": "{primitive.family.inter}",
+        "fontSize": {
+          "unit": "px",
+          "value": 16
+        },
+        "fontWeight": "{primitive.weight.regular}",
+        "letterSpacing": {
+          "unit": "px",
+          "value": 0
+        },
+        "lineHeight": 1.5625
+      }
+    },
+    "strong": {
+      "$value": {
+        "fontFamily": "{primitive.family.inter}",
+        "fontSize": {
+          "unit": "px",
+          "value": 16
+        },
+        "fontWeight": "{primitive.weight.semibold}",
+        "letterSpacing": {
+          "unit": "px",
+          "value": 0
+        },
+        "lineHeight": 1.5625
+      }
+    },
+    "title": {
+      "$value": {
+        "fontFamily": "{primitive.family.barlow}",
+        "fontSize": {
+          "unit": "px",
+          "value": 27
+        },
+        "fontWeight": "{primitive.weight.medium}",
+        "letterSpacing": {
+          "unit": "px",
+          "value": 0
+        },
+        "lineHeight": 1.1852
+      }
+    },
+    "voice": {
+      "$value": {
+        "fontFamily": "{primitive.family.literata}",
+        "fontSize": {
+          "unit": "px",
+          "value": 21
+        },
+        "fontWeight": "{primitive.weight.regular}",
+        "letterSpacing": {
+          "unit": "px",
+          "value": 0
+        },
+        "lineHeight": 1.5238
+      }
+    }
+  }
+}

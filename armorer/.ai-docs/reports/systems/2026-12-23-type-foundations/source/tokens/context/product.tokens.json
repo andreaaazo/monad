@@ -1,0 +1,21 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "type": {
+    "$type": "typography",
+    "title": {
+      "$value": {
+        "fontFamily": "{primitive.family.barlow}",
+        "fontSize": {
+          "unit": "rem",
+          "value": 3.625
+        },
+        "fontWeight": "{primitive.weight.medium}",
+        "letterSpacing": {
+          "unit": "rem",
+          "value": -0.03625
+        },
+        "lineHeight": 1.1034
+      }
+    }
+  }
+}

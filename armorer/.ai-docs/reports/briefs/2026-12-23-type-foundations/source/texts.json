@@ -1,0 +1,262 @@
+{
+  "commands": 15,
+  "commands wider than the column at 18 px": {
+    "computer": 5,
+    "floor": 14,
+    "phone": 11
+  },
+  "files": {
+    ".github/PULL_REQUEST_TEMPLATE.md": {
+      "list": 13,
+      "prose": 27
+    },
+    "armorer/README.md": {
+      "list": 109,
+      "prose": 280,
+      "table": 71
+    },
+    "CODE_OF_CONDUCT.md": {
+      "list": 148,
+      "prose": 168
+    },
+    "CONTRIBUTING.md": {
+      "code": 95,
+      "diagram": 437,
+      "list": 122,
+      "prose": 795,
+      "table": 782
+    },
+    "monados/docs/benchmarks/audio.md": {
+      "prose": 141,
+      "table": 55
+    },
+    "monados/docs/benchmarks/boot.md": {
+      "prose": 125,
+      "table": 12
+    },
+    "monados/docs/benchmarks/disks.md": {
+      "list": 44,
+      "prose": 213,
+      "table": 848
+    },
+    "monados/docs/benchmarks/memory.md": {
+      "list": 24,
+      "prose": 139,
+      "table": 106
+    },
+    "monados/docs/benchmarks/network.md": {
+      "list": 134,
+      "prose": 738,
+      "table": 878
+    },
+    "monados/README.md": {
+      "code": 1,
+      "list": 648,
+      "prose": 421
+    },
+    "README.md": {
+      "code": 1,
+      "list": 236,
+      "prose": 1554
+    },
+    "SECURITY.md": {
+      "list": 36,
+      "prose": 105
+    }
+  },
+  "headings": 115,
+  "headings over one line at 24 px": {
+    "computer": 0,
+    "floor": 4,
+    "phone": 2
+  },
+  "paragraphs": 204,
+  "paragraphs of two to four lines at 18 px": {
+    "computer": 95,
+    "floor": 79,
+    "phone": 95
+  },
+  "sections": {
+    "in benchmarks": 56,
+    "in benchmarks, with a value and its unit": 47,
+    "outside": 64,
+    "outside, with a value and its unit": 0,
+    "outside, with another quantity": [
+      "11.3kg",
+      "20 minutes",
+      "20kg",
+      "4 minutes",
+      "45 minutes",
+      "5 minutes",
+      "7 days",
+      "92 characters"
+    ]
+  },
+  "tables by columns": {
+    "in the history": {
+      "5": 26
+    },
+    "in the text of today": {
+      "2": 1,
+      "3": 7,
+      "4": 4,
+      "5": 5
+    }
+  },
+  "tables of five columns at 18 px": {
+    "every cell as narrow as its longest word": [
+      371,
+      371,
+      371,
+      371,
+      371,
+      373,
+      373,
+      373,
+      373,
+      373,
+      382,
+      382,
+      382,
+      382,
+      382,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      384,
+      387,
+      400,
+      404,
+      478,
+      491,
+      491,
+      491,
+      491
+    ],
+    "every cell on one line": [
+      622,
+      622,
+      623,
+      623,
+      624,
+      624,
+      625,
+      625,
+      625,
+      739,
+      770,
+      791,
+      809,
+      810,
+      813,
+      817,
+      841,
+      938,
+      938,
+      939,
+      940,
+      942,
+      942,
+      943,
+      943,
+      944,
+      944,
+      975,
+      975,
+      979,
+      979
+    ]
+  },
+  "tables of today of the trial texts at 18 px": [
+    {
+      "columns": [
+        "Part",
+        "Rule"
+      ],
+      "every cell as narrow as its longest word": 223,
+      "every cell on one line": 1083,
+      "file": "CONTRIBUTING.md"
+    },
+    {
+      "columns": [
+        "CI job",
+        "Run",
+        "Usual fix"
+      ],
+      "every cell as narrow as its longest word": 833,
+      "every cell on one line": 3905,
+      "file": "CONTRIBUTING.md"
+    },
+    {
+      "columns": [
+        "Path",
+        "What it is",
+        "Before you change it"
+      ],
+      "every cell as narrow as its longest word": 539,
+      "every cell on one line": 1859,
+      "file": "CONTRIBUTING.md"
+    },
+    {
+      "columns": [
+        "Measure",
+        "NixOS default",
+        "monados"
+      ],
+      "every cell as narrow as its longest word": 256,
+      "every cell on one line": 631,
+      "file": "monados/docs/benchmarks/network.md"
+    },
+    {
+      "columns": [
+        "Measure",
+        "NixOS default",
+        "saving",
+        "fast"
+      ],
+      "every cell as narrow as its longest word": 331,
+      "every cell on one line": 831,
+      "file": "monados/docs/benchmarks/network.md"
+    },
+    {
+      "columns": [
+        "Measure",
+        "NixOS default",
+        "saving",
+        "fast"
+      ],
+      "every cell as narrow as its longest word": 290,
+      "every cell on one line": 761,
+      "file": "monados/docs/benchmarks/network.md"
+    },
+    {
+      "columns": [
+        "Measure",
+        "NixOS default",
+        "saving",
+        "fast"
+      ],
+      "every cell as narrow as its longest word": 292,
+      "every cell on one line": 703,
+      "file": "monados/docs/benchmarks/network.md"
+    }
+  ],
+  "values with a unit in the tables, without the history": {
+    "monados/docs/benchmarks/audio.md": 3,
+    "monados/docs/benchmarks/boot.md": 2,
+    "monados/docs/benchmarks/disks.md": 175,
+    "monados/docs/benchmarks/memory.md": 8,
+    "monados/docs/benchmarks/network.md": 33
+  },
+  "words": {
+    "code": 97,
+    "diagram": 437,
+    "list": 1514,
+    "prose": 4706,
+    "table": 2752
+  }
+}

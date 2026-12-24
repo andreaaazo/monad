@@ -69,6 +69,13 @@ this:
   named, never counted as passed.
 - The question of a sign-off names each cost the report writes of what is signed, and each
   thing that disappears from a screen, with its render.
+- A check proves a criterion only once a seeded fault made it fail: one fault for each
+  way the criterion can break (a thing added, changed or removed), named in the report
+  with what the check said.
+- A goal is met only on the renders, states and sizes where it was checked: the report
+  names them, and those left unchecked.
+- A kept render has the colours of its source: one pixel of each surface it shows is read
+  in the kept file and compared with its token.
 - A published interface: the names and meanings of tokens and the interfaces of
   components are what products build against. A rename, a removal or a change of
   meaning is a one-way door, with its deprecation, its migration and its version

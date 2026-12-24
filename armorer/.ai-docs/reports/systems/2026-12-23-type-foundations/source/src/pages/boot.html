@@ -1,0 +1,26 @@
+{"title": "monados asks for the disk passphrase in half the time", "attributes": "data-theme=\"light\""}
+<div class="opening"><h1 class="title">monados asks for the disk passphrase in half the time</h1><p class="label secondary">Andrea Zorzi, 14 December 2026</p></div>
+<div class="duo">
+<p class="unit"><span class="lead"><span class="claim claim-4">7.34 s</span><i class="node"></i></span> <span class="proof">with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots. The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine.</span></p>
+<p class="unit"><span class="lead"><span class="claim claim-4">15 s</span></span> <span class="proof">with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu waits for 2&nbsp;s more. This is not the time to a usable desktop, and a real machine adds the time of its own firmware.</span></p>
+</div>
+<div class="part"><p class="voice text">An encrypted computer starts twice: once for the machine, and once for the person who types the passphrase. We measured the wait before the second one.</p></div>
+<section class="part"><h2 class="heading">What was measured</h2><div class="text body"><p>The time goes from the power on to the passphrase of the disk on the screen. The first disk image to start, the initrd, holds no driver for the graphics card, and therefore cannot use the card.</p></div></section>
+<section class="part"><h2 class="heading">What this does not say</h2><p class="voice text">Read it as a comparison between two systems on one machine, not as the speed of yours.</p></section>
+<section class="part"><h2 class="heading">Where monados is slower</h2><div class="text body"><p>A default is rarely wrong everywhere. By cable, the first name after a silence takes longer, and so does a clock that is one hour wrong. In exchange a false clock on the network is refused, and an upload to a far server is faster.</p></div>
+<div class="duo">
+<p class="unit"><span class="lead"><span class="claim claim-2">83 ms</span></span> <span class="proof">with monados, to look up the first name after 20&nbsp;s of silence, by cable. Median of 5&nbsp;silences.</span></p>
+<p class="unit"><span class="lead"><span class="claim claim-2">35 ms</span></span> <span class="proof">with the NixOS default, to look up the same name after the same silence. Median of 5&nbsp;silences.</span></p>
+</div>
+<!--TABLE
+| Network by cable | NixOS default | monados |
+| --- | --- | --- |
+| Name looked up after 20 s of silence, median | 35 ms | 83 ms |
+| Name looked up right after another, median | 22 ms | 23 ms |
+| Clock one hour ahead, right after, median | 0.34 s | 5.26 s |
+| False clock on the network refused | no | yes |
+| Upload to a far server, median | 119 Mbit/s | 273 Mbit/s |
+TABLE-->
+<div class="text body"><p>Samples: 5 silences, 10 names in a row, 3 clocks, 3 uploads, 1 false clock.</p></div></section>
+<section class="part"><h2 class="heading">Run it again</h2><div class="text body"><p>The benchmark is one command, and its script is public. The result is kept in the entry of 14 December 2026, commit <code>dca72a4411ff</code>.</p><pre class="code"><span class="line">task bench:boot</span></pre><p>Versions: Linux <code>6.18.68</code>, NixOS <code>27.05.20261215.0e38b80</code>, Plymouth <code>26.134.222</code>.</p><p><a href="#">Read the script of the benchmark</a></p></div></section>
+<footer class="part"><p class="label secondary text">Monad, AGPL-3.0-or-later</p></footer>

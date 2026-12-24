@@ -44,7 +44,7 @@ Constraints of the user: Evidence wins between contexts; Literata for passages o
   - size and space over weight, capitals and boxes;
   - one scale dosed by context over a scale per context.
 - Why it wins: it alone organizes size, space and contrast, and it reads the artwork as it is made, the initials being the lines of the field, changed where they pass. It loses on the swap test of the line alone, and on longer pages; the user chose it knowing the first.
-- Details: `.ai-docs/topics/design.md`, "Principles of the product".
+- Details: `.ai-docs/topics/design/type.md`, "Principles".
 
 ## Rejected
 

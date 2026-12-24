@@ -11,8 +11,8 @@ A part of `.ai-docs/topics/design.md`: the language of space and shape, by its s
 (ADR 0082) and its foundations, third round, which makes the fixes of the second crit:
 `.ai-docs/reports/systems/2026-12-24-space-and-shape-foundations-3.md` (ADRs 0083 to 0092),
 all signed by the user. The tokens are designed and not built: none is in `tokens/` yet.
-They start from the foundations of the type, signed in a work of their own and not merged
-yet (the user decided).
+They start from the foundations of the type, `.ai-docs/topics/design/type.md` (the user
+decided).
 
 ## The language
 
@@ -158,7 +158,5 @@ level (the user decided); no form is copied.
   them and farther than "Monad" under them, 44, against the 140 of ADR 0081; two proofs
   stand 140 px from line to line where ADR 0085 asks 169.5. The covers signed since are
   those of `.ai-docs/topics/design/composition.md`.
-- The type foundations take from those of space the 14 px between a claim and its proof,
-  where their crit asks 42, and on A4 a heading on the line of 25 px, not 24.
 - Nobody has tried yet a screen reader under a menu or a dialog, a printed page, a second
   browser, a touch screen, or a real theme of forced colours.
