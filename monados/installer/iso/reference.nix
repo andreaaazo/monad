@@ -24,11 +24,17 @@
           type = "nvme";
         };
       };
+      git = {
+        author = "Reference";
+        email = "reference@example.org";
+      };
       hibernation = true;
       keyboard = {
+        byName = { };
         detection = true;
         layout = "us";
       };
+      repository = "reference/monad";
       user = "reference";
       wifi = "fast";
     };

@@ -16,7 +16,8 @@ this page holds its ISO, and its own steps in its notes.
 
 1. Build the ISO, on a PC with Linux on x86_64 and [Nix](https://nixos.org/download). It
    takes long, and leaves the ISO in `result/iso/`. For a release, put its tag in place of
-   `stable`:
+   `stable`; for a host already in a fork, the `owner/name` of the fork in place of
+   `andreaaazo/monad`:
 
    ```bash
    nix --extra-experimental-features 'nix-command flakes' build \
@@ -38,6 +39,10 @@ this page holds its ISO, and its own steps in its notes.
    none, it says so before it erases a disk, and asks whether to leave Secure Boot off.
 5. Restart, and run `sudo sbctl status`: it says whether Secure Boot is on. If it is not,
    turn it on in the settings of the firmware.
+
+The machines of a fork update from its branch `stable`, which it may lack and which nothing
+there moves. Turn on its workflows once, in its tab "Actions"; then, when CI and monadOS are
+green on the last commit of its `main`, run `git push origin main:stable`.
 
 ## A Machine with Secure Boot On Does Not Start
 

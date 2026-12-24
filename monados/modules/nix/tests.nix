@@ -7,6 +7,7 @@
   lib,
   machine,
   withoutThePerson,
+  workstation,
   ...
 }:
 {
@@ -41,6 +42,30 @@
     };
   };
 
+  testNamesTheRepositoryThatTheHostGetsWrong = {
+    expr = evaluate { host = workstation { repository = "monad"; }; };
+    expectedError.msg = "monad.host.role.workstation.repository' is not of type";
+  };
+
+  testTakesOnlyAnOwnerAndAName = {
+    expr = lib.filter (machine { }).options.monad.nix.origin.type.check [
+      ""
+      "/monad"
+      "Alice-1/mon_ad-2"
+      "al_ice/monad"
+      "alice/"
+      "alice/monad"
+      "alice/monad.git"
+      "alice/monad/main"
+      "alice/monad?dir=monados"
+      "https://github.com/alice/monad"
+    ];
+    expected = [
+      "Alice-1/mon_ad-2"
+      "alice/monad"
+    ];
+  };
+
   testLeavesTheRepositoryToRootWithoutThePerson = {
     expr =
       let
@@ -58,7 +83,7 @@
       mayUseNix = [ "@wheel" ];
       repository = { };
       system = "derivation";
-      updatesFrom = "github:andreaaazo/monad/stable?dir=monados";
+      updatesFrom = "github:rossi/hosts/stable?dir=monados";
     };
   };
 }

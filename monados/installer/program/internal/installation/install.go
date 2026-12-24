@@ -43,7 +43,7 @@ After the first login, tie the repository to the one on GitHub:
 Then git status shows what the installer wrote, with the public key of the machine in
 key.pub: send it with a pull request, and on its branch, on the PC of the owner, run
 task secrets:sync -- COPY, with a copy of the key of the owner.
-From the first release that has it, nh os switch updates this machine.`
+Once the branch stable there has it, nh os switch updates this machine.`
 
 const eachDisk = `
 Each disk now asks twice for the passphrase that will open it.
@@ -196,7 +196,7 @@ func (todo *job) copyRepository(ctx context.Context) error {
 
 	for _, arguments := range [][]string{
 		{"init", "--quiet", "--initial-branch=main"},
-		{"remote", "add", "origin", todo.image.Origin},
+		{"remote", "add", "origin", todo.plan.Origin},
 		{"config", "set", revisionSetting, todo.image.Revision},
 	} {
 		gitErr := todo.programs.Run(ctx, "git", append([]string{"-C", target}, arguments...)...)

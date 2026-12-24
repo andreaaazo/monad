@@ -8,7 +8,6 @@
     ./extras.nix
     ./fonts.nix
     ./git.nix
-    ./keyboards.nix
     ./options.nix
     ./person.nix
     ./shell.nix

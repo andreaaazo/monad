@@ -27,11 +27,17 @@
           type = "nvme";
         };
       };
+      git = {
+        author = "Andrea Zorzi";
+        email = "107885651+andreaaazo@users.noreply.github.com";
+      };
       hibernation = true;
       keyboard = {
+        byName = { };
         detection = true;
         layout = "us";
       };
+      repository = "andreaaazo/monad";
       user = "vader";
       wifi = "fast";
     };

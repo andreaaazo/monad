@@ -14,11 +14,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema |
 | `desktop.nix` | Hyprland, its layouts, and the check of both |
-| `keyboards.nix` | the keyboards of the person, each with its layout |
 | `person.nix` | home-manager for the person of the machine, and its state |
 | `extras.nix` | what home-manager adds to every home, turned off |
 | `fonts.nix` | the one font of the person |
-| `git.nix` | Git, with the name and the email of the commits |
+| `git.nix` | Git, and who signs the commits |
 | `shell.nix` | bash, which gives the programs the variables set here |
 | `terminal.nix` | kitty |
 | `tests.nix` | the unit tests: what each topic sets, and that no other slice sets a home |
@@ -26,10 +25,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## How it works
 
-- Everything that belongs to the person is in `modules/home/` (the user decided); the
-  other slices are the machine. The workstation turns on `enable`, and states
-  `keyboardDetection` as its `keyboard.detection`; `keyboards` is set here, one list for
-  all (the user decided).
+- How the programs of the person are set is in `modules/home/`; who they are, their
+  keyboards included, is in the host (the user decided, ADR 0069); the other slices are the
+  machine. The workstation turns on `enable`, and passes `git`, `keyboard.detection` and
+  `keyboard.byName`. `keyboards` has no empty value, so a host without its list fails.
 - Each topic is one more file, a NixOS module that sets
   `home-manager.users.${users.name}`. It reads the options `monad.*`, and of NixOS only
   the value it needs, never `osConfig`, which opens every option of the system.
@@ -47,7 +46,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   and hides the DejaVu Sans of fontconfig (ADR 0064), together: kitty needs one (trial).
 - Git is here and not in the Nix slice (the user decided): a machine rebuilds without it.
 - `sudo` finds Git through the `PATH` of the person.
-- The email is the one of GitHub that hides the real one.
 - `programs.bash.enable`: home-manager passes `home.sessionVariables` only through the
   files of a shell it manages (trial).
 - `.local/state/home-manager` is kept through `monad.persistence.users`: it says which
@@ -65,8 +63,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   step of the keys.
 - `home.checks` stops the build on a layout XKB lacks, for which Hyprland would use `us`
   (`IKeyboard.cpp`), and on what `Hyprland --verify-config` refuses (trial).
-- An assertion refuses a name Hyprland never gives. Both check the whole list on every
-  machine, also where it is not used.
+- An assertion refuses a name Hyprland never gives. Both check the list also where it is
+  not used.
 - Everything declared here is public, in the repo and in the store: never a secret.
 
 ## Where a program goes
@@ -139,5 +137,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   what a disk holds, a piece of hardware, or two choices those hosts do not combine.
 - Nor one set by the server role, empty today: its first slice adds a server to those
   hosts.
-- The list of keyboards is empty: until its first, `keyboardDetection` changes nothing.
+- No host lists a keyboard yet: until then `keyboardDetection` changes nothing.
 - Not tested: real hardware, and a reboot into an older version from the menu of GRUB.

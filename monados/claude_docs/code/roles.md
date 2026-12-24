@@ -49,18 +49,20 @@ What a machine is for, exactly one per host: each file of `roles/` adds a varian
   type of a disk in the role.
 - The workstation turns on audio, bluetooth, boot, desktop, disks, firmware, graphics,
   home, keyboard, memory, network, nix, persistence, power, secrets and users, passes
-  `battery` to the disks, the graphics and the power, and the `recipient` of the host to
-  the secrets. Which slices use the options of
+  `battery` to the disks, the graphics and the power, `git` and the keyboards to the home,
+  `repository` to Nix, and the `recipient` of the host to the secrets. Which slices use the options of
   others is in `claude_docs/code/modules.md`.
 - A group in the role is of options, not a submodule: a missing disk then fails
   with its full path, "The option `monad.host.role.workstation.disks.main' was accessed
   but has no value defined" (a test checks the same for `battery`).
 - A setting that shapes the disks, as `hibernation` or `holds`, is read when disko
   formats; changing it later does not change the disk. The description of the workstation
-  says which ones (every setting but `audio`, `bluetooth`, `desktop`, `keyboard`,
-  `user` and `wifi`), and they stay in `host.nix` with every other choice.
-- `keyboard.detection` says whether the machine gives each keyboard its own layout, by the
-  list of the home: every workstation states it (the user decided).
+  says which ones (every setting but `audio`, `bluetooth`, `desktop`, `git`, `keyboard`,
+  `repository`, `user` and `wifi`), and they stay in `host.nix` with every other choice.
+- `keyboard.detection` says whether the machine gives each keyboard its own layout, by its
+  list `keyboard.byName`: every workstation states both (the user decided).
+- `repository` is here and not in the contract: its type is the one of the Nix slice, which
+  no server turns on yet.
 - `keyboard` is a group, as `disks` (the user decided).
 
 ## fast or saving
@@ -79,5 +81,7 @@ What a machine is for, exactly one per host: each file of `roles/` adds a varian
 
 ## Open points
 
+- `keyboard.detection` repeats what the list says, empty or not: to remove (the user
+  decided, 2026-12-24).
 - The server role has no layout, so no server host can exist yet. It stays empty until
   boot, network and users are adapted to the server (ADR 0039).

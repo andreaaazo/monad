@@ -764,6 +764,54 @@ true
 
 
 
+## monad\.home\.git\.author
+
+
+
+Name of the person in their commits\.
+
+
+
+*Type:*
+string matching the pattern \[^\[:cntrl:]\[:space:]\<>]+( \[^\[:cntrl:]\[:space:]\<>]+)\*
+
+
+
+*Example:*
+
+```nix
+"Alice Rossi"
+```
+
+*Declared by:*
+ - [modules/home/options\.nix](../modules/home/options.nix)
+
+
+
+## monad\.home\.git\.email
+
+
+
+Email of the person in their commits\. It is public, in this repository and in each commit: GitHub gives one that hides the real one, ` <id>+<user>@users.noreply.github.com `\.
+
+
+
+*Type:*
+string matching the pattern \[^\[:cntrl:]\[:space:]\<>@]+@\[^\[:cntrl:]\[:space:]\<>@]+
+
+
+
+*Example:*
+
+```nix
+"1234567+alice@users.noreply.github.com"
+```
+
+*Declared by:*
+ - [modules/home/options\.nix](../modules/home/options.nix)
+
+
+
 ## monad\.home\.keyboardDetection
 
 
@@ -790,14 +838,6 @@ Layout printed on each keyboard of the person, by the name the desktop gives it,
 
 *Type:*
 attribute set of string matching the pattern \[a-z]{2,}
-
-
-
-*Default:*
-
-```nix
-{ }
-```
 
 
 
@@ -918,7 +958,7 @@ submodule
 
 
 
-Workstation\. Every setting but ` audio `, ` bluetooth `, ` desktop `, ` keyboard `, ` user ` and ` wifi ` shapes the disks at install: changing one later needs a reinstall\.
+Workstation\. Every setting but ` audio `, ` bluetooth `, ` desktop `, ` git `, ` keyboard `, ` repository `, ` user ` and ` wifi ` shapes the disks at install: changing one later needs a reinstall\.
 
 
 
@@ -1148,6 +1188,38 @@ one of “nvme”, “ssd”, “hdd”
 
 
 
+## monad\.host\.role\.workstation\.git\.author
+
+
+
+Name of the person in their commits\.
+
+
+
+*Type:*
+string matching the pattern \[^\[:cntrl:]\[:space:]\<>]+( \[^\[:cntrl:]\[:space:]\<>]+)\*
+
+*Declared by:*
+ - [roles/workstation\.nix](../roles/workstation.nix)
+
+
+
+## monad\.host\.role\.workstation\.git\.email
+
+
+
+Email of the person in their commits\. It is public, in this repository and in each commit: GitHub gives one that hides the real one, ` <id>+<user>@users.noreply.github.com `\.
+
+
+
+*Type:*
+string matching the pattern \[^\[:cntrl:]\[:space:]\<>@]+@\[^\[:cntrl:]\[:space:]\<>@]+
+
+*Declared by:*
+ - [roles/workstation\.nix](../roles/workstation.nix)
+
+
+
 ## monad\.host\.role\.workstation\.hibernation
 
 
@@ -1158,6 +1230,22 @@ Whether to add a swap file twice as large as the RAM, to hibernate to\. The syst
 
 *Type:*
 boolean
+
+*Declared by:*
+ - [roles/workstation\.nix](../roles/workstation.nix)
+
+
+
+## monad\.host\.role\.workstation\.keyboard\.byName
+
+
+
+Layout printed on each keyboard of the person, by the name the desktop gives it, which ` hyprctl devices ` lists while it is connected\. Used on the machines with ` monad.home.keyboardDetection `\. A keyboard not listed has the layout of the machine\. One that connects in two ways, as by cable and by Bluetooth, can have two names: list both\. Of two with the same name, the one connected second is listed with ` -1 ` at the end, and has the layout of the machine unless that name is listed too\. Before the desktop, every keyboard has the layout of the machine\.
+
+
+
+*Type:*
+attribute set of string matching the pattern \[a-z]{2,}
 
 *Declared by:*
  - [roles/workstation\.nix](../roles/workstation.nix)
@@ -1190,6 +1278,22 @@ Layout printed on the keyboard of the machine, as named by XKB: ` us `, or ` ch 
 
 *Type:*
 string matching the pattern \[a-z]{2,}
+
+*Declared by:*
+ - [roles/workstation\.nix](../roles/workstation.nix)
+
+
+
+## monad\.host\.role\.workstation\.repository
+
+
+
+Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties the copy on the machine to it\.
+
+
+
+*Type:*
+string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
 
 *Declared by:*
  - [roles/workstation\.nix](../roles/workstation.nix)
@@ -1429,6 +1533,30 @@ false
 
 ```nix
 true
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
+## monad\.nix\.origin
+
+
+
+Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties the copy on the machine to it\.
+
+
+
+*Type:*
+string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
+
+
+
+*Example:*
+
+```nix
+"alice/monad"
 ```
 
 *Declared by:*

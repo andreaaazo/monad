@@ -14,25 +14,24 @@ hardware in `facter.json`, its public key in `key.pub`. No logic and no comments
 | Kind | Examples | Decided by | Lives in |
 | --- | --- | --- | --- |
 | facts of the hardware | the CPU has AES, the RAM, the drivers, the disks present | the machine | `facter.json` |
-| every choice | the role and its settings (for a workstation: the disks, their type and what each holds, hibernation, battery), `stateVersion`, `timeZone` | the user, or the installer for them | `host.nix` |
+| every choice | the role and its settings (for a workstation: the disks, hibernation, battery, who the person is, their keyboards, the repository), `stateVersion`, `timeZone` | the user, or the installer for them | `host.nix` |
 
 - One file of choices per host, and no `install.json` (the user decided): a second file
-  would split the choices. How many disks to install on cannot be derived from the
-  hardware, so it is a choice, and the layout follows.
-- A setting read only at install, as `hibernation`, stays there too: the description of
-  the role warns instead.
+  would split the choices. How many disks to install on is a choice too: the hardware
+  does not say it.
+- A setting read only at install, as `hibernation`, stays there too: its role warns.
 - The type of a disk and the battery are facts, but the pinned nixos-facter does not
   report them: it drops the SMBIOS battery table (pinned source, `smbios.go`) and has no
   rotational field (not verified).
-- So they are settings of the role, which the installer reads from `/sys` and `lsblk`
+- So they are settings of the role: the installer reads them from `/sys` and `lsblk`
   (`claude_docs/code/installer.md`).
 
 ## host.nix
 
 - It is plain data: the value of `monad.host`, not a NixOS module (the user decided), so
-  a host sets only the fields of the contract and chooses only through its role; as a
-  module it could set any NixOS option.
-- A file of data named `default.nix` was rejected: everywhere else that name is code.
+  a host sets only the fields of the contract; as a module it could set any NixOS option.
+- The data of the person are here, not in the modules: others fork the one repo and add
+  their folder (the user decided, ADR 0069).
 - `name` and `facter` are not in it: they follow from the folder
   (`claude_docs/code/flake-modules.md`).
 - A program never patches its text (principle 12): the installer rewrites it whole from
@@ -41,8 +40,7 @@ hardware in `facter.json`, its public key in `key.pub`. No logic and no comments
   it, a reinstall does not change its look. `tests/host.nix` and `hosts/vader/host.nix`
   are complete examples.
 - One host is one machine at a time. Reinstalling reuses its folder: the installer keeps
-  `host.nix`, completes it when something is missing or does not match the machine,
-  rewrites `facter.json`, and makes a new `key.pub`.
+  `host.nix`, completes it, rewrites `facter.json`, and makes a new `key.pub`.
 
 ## facter.json
 
@@ -86,7 +84,7 @@ hardware in `facter.json`, its public key in `key.pub`. No logic and no comments
   `monad.host` namespace is evaluated before the real one exists.
 - Its `host.nix` holds fictitious data: a main disk `nvme-vader-main` and a bulk disk
   `ata-vader-bulk` under `/dev/disk/by-id/`, which match no real disk, hibernation, no
-  battery, the user `vader`.
+  battery, the user `vader`; the author, the email and the repository are the owner's.
 - Its `key.pub` is a key thrown away.
 - Its `facter.json` is a real report (format `version` 1) of a throwaway QEMU VM with a
   `qemu64` CPU with AES, 16 GiB of RAM and no disk, so it holds only virtual hardware,

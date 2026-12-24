@@ -17,7 +17,7 @@ in
       options.role = lib.mkOption {
         type = lib.types.attrTag {
           workstation = lib.mkOption {
-            description = "Workstation. Every setting but `audio`, `bluetooth`, `desktop`, `keyboard`, `user` and `wifi` shapes the disks at install: changing one later needs a reinstall.";
+            description = "Workstation. Every setting but `audio`, `bluetooth`, `desktop`, `git`, `keyboard`, `repository`, `user` and `wifi` shapes the disks at install: changing one later needs a reinstall.";
             type = lib.types.submodule {
               options = {
                 audio = lib.mkOption { inherit (options.monad.audio.mode) type description; };
@@ -37,13 +37,27 @@ in
                 desktop = lib.mkOption {
                   inherit (options.monad.desktop.compositor) type description;
                 };
+                git = {
+                  author = lib.mkOption {
+                    inherit (options.monad.home.git.author) type description;
+                  };
+                  email = lib.mkOption {
+                    inherit (options.monad.home.git.email) type description;
+                  };
+                };
                 keyboard = {
+                  byName = lib.mkOption {
+                    inherit (options.monad.home.keyboards) type description;
+                  };
                   detection = lib.mkOption {
                     inherit (options.monad.home.keyboardDetection) type description;
                   };
                   layout = lib.mkOption {
                     inherit (options.monad.keyboard.layout) type description;
                   };
+                };
+                repository = lib.mkOption {
+                  inherit (options.monad.nix.origin) type description;
                 };
                 user = lib.mkOption { inherit (options.monad.users.name) type description; };
                 wifi = lib.mkOption { inherit (options.monad.network.wifi) type description; };
@@ -82,7 +96,9 @@ in
       };
       home = {
         enable = true;
+        git = { inherit (cfg.git) author email; };
         keyboardDetection = cfg.keyboard.detection;
+        keyboards = cfg.keyboard.byName;
       };
       keyboard = {
         enable = true;
@@ -93,7 +109,10 @@ in
         enable = true;
         inherit (cfg) wifi;
       };
-      nix.enable = true;
+      nix = {
+        enable = true;
+        origin = cfg.repository;
+      };
       persistence.enable = true;
       power = {
         enable = true;

@@ -44,11 +44,46 @@ let
       host = workstation {
         keyboard = {
           inherit detection;
+          byName."keychron-k3-keyboard" = "de";
           layout = "ch";
         };
       };
-      settings.monad.home.keyboards = lib.mkForce { "keychron-k3-keyboard" = "de"; };
     }).config.home-manager.users.alice.wayland.windowManager.hyprland.settings;
+
+  refusesInGit = setting: value: {
+    expr = evaluate { host = workstation { git.${setting} = value; }; };
+    expectedError.msg = "monad.host.role.workstation.git.${setting}' is not of type";
+  };
+
+  takes =
+    setting: values:
+    lib.filter (machine { }).options.monad.home.git.${setting}.type.check values;
+
+  accepts = setting: values: {
+    expr = takes setting values;
+    expected = values;
+  };
+
+  refuses = setting: values: {
+    expr = takes setting values;
+    expected = [ ];
+  };
+
+  needs = path: {
+    expr = evaluate {
+      host = lib.updateManyAttrsByPath [
+        {
+          path = [
+            "role"
+            "workstation"
+            (lib.head path)
+          ];
+          update = group: removeAttrs group [ (lib.last path) ];
+        }
+      ] example;
+    };
+    expectedError.msg = "monad.host.role.workstation.${lib.concatStringsSep "." path}' was accessed but has no value defined";
+  };
 
   refusesTheName = name: {
     expr = evaluate { settings.monad.home.keyboards.${name} = "ch"; };
@@ -123,7 +158,12 @@ let
                   _module.freeformType = lazyAttrsOf (nullOr anything);
                   monad.home = {
                     inherit enable;
+                    git = {
+                      author = "Alice Rossi";
+                      email = "alice@example.org";
+                    };
                     keyboardDetection = true;
+                    keyboards = { };
                   };
                 }
               ];
@@ -288,16 +328,68 @@ in
     };
   };
 
-  testAsksTheHostWhetherToRecognizeTheKeyboards = {
-    expr = evaluate {
-      host = example // {
-        role.workstation = example.role.workstation // {
-          keyboard = removeAttrs example.role.workstation.keyboard [ "detection" ];
-        };
-      };
-    };
-    expectedError.msg = "monad.host.role.workstation.keyboard.detection' was accessed but has no value defined";
+  testAsksTheHostWhetherToRecognizeTheKeyboards = needs [
+    "keyboard"
+    "detection"
+  ];
+
+  testAsksTheHostForItsKeyboards = needs [
+    "keyboard"
+    "byName"
+  ];
+
+  testAsksTheHostForTheAuthorOfTheCommits = needs [
+    "git"
+    "author"
+  ];
+
+  testAsksTheHostForTheEmailOfTheCommits = needs [
+    "git"
+    "email"
+  ];
+
+  testSignsTheCommitsAsTheHostSays = {
+    expr = (homeOf { }).xdg.configFile."git/config".text;
+    expected = ''
+      [user]
+      ''\temail = "alice@example.org"
+      ''\tname = "Alice Rossi"
+    '';
   };
+
+  testTakesANameInAnyLanguage = accepts "author" [
+    "Alice"
+    "Zoë Łącka 王"
+  ];
+
+  testRefusesAnAuthorThatCannotBe = refuses "author" [
+    ""
+    " "
+    "Alice "
+    "Alice  Rossi"
+    "Alice\nRossi"
+    "Alice <alice@example.org>"
+    (builtins.fromJSON ''"Alice\u001b[D"'')
+  ];
+
+  testTakesTheEmailThatHidesTheRealOne = accepts "email" [
+    "1234567+alice@users.noreply.github.com"
+  ];
+
+  testRefusesAnEmailThatCannotBe = refuses "email" [
+    ""
+    "alice"
+    "alice@"
+    "@example.org"
+    "alice@example@org"
+    "alice @example.org"
+    "<alice@example.org>"
+    (builtins.fromJSON ''"alice@example.org\u001b[D"'')
+  ];
+
+  testNamesTheAuthorThatTheHostGetsWrong = refusesInGit "author" "";
+
+  testNamesTheEmailThatTheHostGetsWrong = refusesInGit "email" "alice";
 
   testChecksTheSettingsOfHyprlandInTheBuild = {
     expr = map (check: check.name) (homeOf { }).home.checks;
@@ -317,8 +409,10 @@ in
   };
 
   testRefusesAKeyboardLayoutThatCannotBeAName = {
-    expr = hyprlandSettings { monad.home.keyboards.keychron-k3 = "ch-de"; };
-    expectedError.msg = "monad.home.keyboards.keychron-k3' is not of type";
+    expr = evaluate {
+      host = workstation { keyboard.byName.keychron-k3 = "ch-de"; };
+    };
+    expectedError.msg = "monad.host.role.workstation.keyboard.byName.keychron-k3' is not of type";
   };
 
   testRefusesAKeyboardWithACapitalLetter = refusesTheName "keychron-K3";

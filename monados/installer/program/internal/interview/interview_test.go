@@ -140,6 +140,20 @@ func TestCompleteAsksNothingOfAHostThatIsRight(t *testing.T) {
 	}
 }
 
+func TestCompleteKeepsTheKeyboardsOfAHost(t *testing.T) {
+	t.Parallel()
+
+	current, want := answers(), answers()
+	for _, listed := range []map[string]any{current, want} {
+		workstation(t, listed)["keyboards"] = map[string]any{"device": "de", "keychron": "ch"}
+	}
+
+	complete, askErr := interviewer(t, &person{}).Complete(t.Context(), host(), current)
+	if askErr != nil || !reflect.DeepEqual(complete, want) {
+		t.Fatalf("Complete() = %v, %v, want %v", complete, askErr, want)
+	}
+}
+
 func TestCompleteAsksOnlyWhatIsMissing(t *testing.T) {
 	t.Parallel()
 
@@ -245,6 +259,7 @@ func answers() map[string]any {
 				"main": map[string]any{"device": mainLink, "holds": make([]any, 0), "type": "nvme"},
 			},
 			"hibernation": true,
+			"keyboards":   make(map[string]any),
 		}},
 		"stateVersion": "27.05",
 		"timeZone":     "Europe/Zurich",
@@ -280,6 +295,7 @@ func host() *schema.Field {
 					"main": disks(false),
 				}},
 				"hibernation": {Kind: schema.Switch},
+				"keyboards":   {Kind: "table"},
 			}},
 		}},
 		"stateVersion": {Kind: schema.Text},

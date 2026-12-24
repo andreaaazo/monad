@@ -45,6 +45,7 @@ type plan struct {
 	Log         string   `json:"log"`
 	MainDisk    string   `json:"mainDisk"`
 	Name        string   `json:"name"`
+	Origin      string   `json:"origin"`
 	Password    string   `json:"password"`
 	Persistence string   `json:"persistence"`
 	Repository  string   `json:"repository"`

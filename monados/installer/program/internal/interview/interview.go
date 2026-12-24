@@ -111,6 +111,8 @@ func (interview *Interview) ask(ctx context.Context, asked *question) (any, erro
 		return interview.some(ctx, asked)
 	case schema.Switch:
 		return interview.person.Confirm(ctx, asked.String())
+	case schema.Table:
+		return make(map[string]any), nil
 	case schema.Text:
 		return interview.text(ctx, asked)
 	case schema.Variant:
