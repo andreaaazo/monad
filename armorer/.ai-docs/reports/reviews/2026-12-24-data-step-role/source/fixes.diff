@@ -1,0 +1,54 @@
+diff --git a/armorer/tokens/constraints.json b/armorer/tokens/constraints.json
+index df6d3691..a7c95c8c 100644
+--- a/armorer/tokens/constraints.json
++++ b/armorer/tokens/constraints.json
+@@ -33 +33 @@
+-      "why": "The step is the result. In light it was seen apart from its runs at 14.5, and melting into them at 0; nobody has looked in between."
++      "why": "The step is seen apart from the runs it joins, and never melts into them."
+diff --git a/armorer/tokens/contrast_test.go b/armorer/tokens/contrast_test.go
+index 43f88574..65b738ca 100644
+--- a/armorer/tokens/contrast_test.go
++++ b/armorer/tokens/contrast_test.go
+@@ -43 +43 @@ func TestPairsAreTheSignedOnes(t *testing.T) {
+-			want := shown.signedPairs()
++			want := shown.signedPairs(t)
+@@ -335 +335,3 @@ func TestContrastSchemaNamesTheChoicesOfTheDocument(t *testing.T) {
+-func (shown view) signedPairs() []contrast.Pair {
++func (shown view) signedPairs(t *testing.T) []contrast.Pair {
++	t.Helper()
++
+@@ -340 +342 @@ func (shown view) signedPairs() []contrast.Pair {
+-			signed.light, signed.dark, signed.brand = inkOn(signed.ground)
++			signed.light, signed.dark, signed.brand = inkOn(t, signed.ground)
+@@ -439 +441,3 @@ func recolor(t *testing.T, tokens []dtcg.Token, role string, color dtcg.Color) {
+-func inkOn(ground string) (light, dark, brand float64) {
++func inkOn(t *testing.T, ground string) (light, dark, brand float64) {
++	t.Helper()
++
+@@ -441 +445,2 @@ func inkOn(ground string) (light, dark, brand float64) {
+-	ink := pairs[slices.IndexFunc(pairs, func(pair signedPair) bool {
++
++	place := slices.IndexFunc(pairs, func(pair signedPair) bool {
+@@ -443 +448,4 @@ func inkOn(ground string) (light, dark, brand float64) {
+-	})]
++	})
++	if place < 0 {
++		t.Fatalf("no row of text.primary on %s", ground)
++	}
+@@ -445 +453 @@ func inkOn(ground string) (light, dark, brand float64) {
+-	return ink.light, ink.dark, ink.brand
++	return pairs[place].light, pairs[place].dark, pairs[place].brand
+diff --git a/armorer/tokens/theme/dark.tokens.json b/armorer/tokens/theme/dark.tokens.json
+index adacdef4..2ec94d1f 100644
+--- a/armorer/tokens/theme/dark.tokens.json
++++ b/armorer/tokens/theme/dark.tokens.json
+@@ -71 +71 @@
+-        "$description": "The step from one level to another where the difference holds, the short one that stops at what the rule asks, and, on a web page, the line of a level that no run holds. A level is the median or the mean of the runs it stands for.",
++        "$description": "The step from one level to another where the difference holds, and, on a web page, the short one that stops at what the rule asks and the line of a level that no run holds. A level is the median or the mean of the runs it stands for.",
+diff --git a/armorer/tokens/theme/light.tokens.json b/armorer/tokens/theme/light.tokens.json
+index 3dd5f09d..2ffaa3f4 100644
+--- a/armorer/tokens/theme/light.tokens.json
++++ b/armorer/tokens/theme/light.tokens.json
+@@ -71 +71 @@
+-        "$description": "The step from one level to another where the difference holds, the short one that stops at what the rule asks, and, on a web page, the line of a level that no run holds. A level is the median or the mean of the runs it stands for.",
++        "$description": "The step from one level to another where the difference holds, and, on a web page, the short one that stops at what the rule asks and the line of a level that no run holds. A level is the median or the mean of the runs it stands for.",

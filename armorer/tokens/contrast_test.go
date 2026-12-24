@@ -40,7 +40,7 @@ func TestPairsAreTheSignedOnes(t *testing.T) {
 			t.Parallel()
 
 			got := measure(t, shown.input(), resolve(t, shown.input()))
-			want := shown.signedPairs()
+			want := shown.signedPairs(t)
 
 			for index := range got {
 				got[index].Lc = math.Round(got[index].Lc*10) / 10
@@ -137,6 +137,13 @@ func TestSeededFaultsAreRefused(t *testing.T) {
 			want:  []string{"color.data.series.3 to color.data.series.4"},
 		},
 		{
+			name:  "the step nearer to its runs",
+			theme: "light",
+			role:  "color.data.step",
+			color: dtcg.Color{Lightness: 0.22, Chroma: 0.0128, Hue: 279.26},
+			want:  []string{"color.data.step to color.data.series.$root"},
+		},
+		{
 			name:  "a hint as strong as secondary text",
 			theme: "dark",
 			role:  "color.text.placeholder",
@@ -157,10 +164,7 @@ func TestSeededFaultsAreRefused(t *testing.T) {
 			input := dtcg.Input{"theme": seed.theme, "context": "evidence"}
 			tokens := resolve(t, input)
 
-			at := slices.IndexFunc(tokens, func(token dtcg.Token) bool {
-				return token.Path == seed.role
-			})
-			tokens[at].Value = seed.color
+			recolor(t, tokens, seed.role, seed.color)
 
 			pairs, gaps := refusedPairs(t, input, tokens), refusedGaps(t, tokens)
 			got := make([]string, 0, len(pairs)+len(gaps))
@@ -328,12 +332,14 @@ func TestContrastSchemaNamesTheChoicesOfTheDocument(t *testing.T) {
 	}
 }
 
-func (shown view) signedPairs() []contrast.Pair {
+func (shown view) signedPairs(t *testing.T) []contrast.Pair {
+	t.Helper()
+
 	pairs := make([]contrast.Pair, 0)
 
 	for _, signed := range signedPairs() {
 		if shown.medium == "sheet" && strings.HasPrefix(signed.token, "state.") {
-			signed.light, signed.dark, signed.brand = inkOn(signed.ground)
+			signed.light, signed.dark, signed.brand = inkOn(t, signed.ground)
 		}
 
 		measured := signed.light
@@ -421,13 +427,30 @@ func refusedPairs(t *testing.T, input dtcg.Input, tokens []dtcg.Token) []contras
 	})
 }
 
-func inkOn(ground string) (light, dark, brand float64) {
-	pairs := signedPairs()
-	ink := pairs[slices.IndexFunc(pairs, func(pair signedPair) bool {
-		return pair.token == "text.primary" && pair.ground == ground
-	})]
+func recolor(t *testing.T, tokens []dtcg.Token, role string, color dtcg.Color) {
+	t.Helper()
 
-	return ink.light, ink.dark, ink.brand
+	place := slices.IndexFunc(tokens, func(token dtcg.Token) bool { return token.Path == role })
+	if place < 0 {
+		t.Fatalf("%s is no token", role)
+	}
+
+	tokens[place].Value = color
+}
+
+func inkOn(t *testing.T, ground string) (light, dark, brand float64) {
+	t.Helper()
+
+	pairs := signedPairs()
+
+	place := slices.IndexFunc(pairs, func(pair signedPair) bool {
+		return pair.token == "text.primary" && pair.ground == ground
+	})
+	if place < 0 {
+		t.Fatalf("no row of text.primary on %s", ground)
+	}
+
+	return pairs[place].light, pairs[place].dark, pairs[place].brand
 }
 
 func signedPairs() []signedPair {
@@ -525,5 +548,7 @@ func signedPairs() []signedPair {
 		{"data.series.3", "surface.raised", shape, 0, 0, 45, 67.7, -58, -58},
 		{"data.series.4", "surface.page", shape, 0, 0, 45, 50.2, -49.1, -49.8},
 		{"data.series.4", "surface.raised", shape, 0, 0, 45, 56.1, -47.8, -47.8},
+		{"data.step", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
+		{"data.step", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
 	}
 }

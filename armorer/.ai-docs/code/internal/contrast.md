@@ -26,7 +26,7 @@ it. It names no token, theme or context: the files of Armorer are `tokens/contra
   port of a library (ADR 0034). `.ai-docs/sources.md` pins the document, and says what
   nobody opens.
 - **Bytes go in, not the exact channels.** The measures the user signed were taken from the
-  bytes a screen shows: without the rounding, 210 of the 273 signed values change at one
+  bytes a screen shows: without the rounding, 215 of the 279 signed values change at one
   decimal. The document allows both.
 - **The result is not rounded:** 44.991 is under a limit of 45, and would pass as 45.0.
 - Under a scaled difference of 0.1 the contrast is 0, and just above it is 7.3: the formula
@@ -94,7 +94,7 @@ it. It names no token, theme or context: the files of Armorer are `tokens/contra
   `least` in OKLCH lightness.
 - **`distinct` says how far, never which way.** Any two are compared, not only neighbours: a
   third state equal to the first would pass. Two states swapped do pass, so an order that is
-  no order of contrast needs a test of its own (`.ai-docs/code/tokens.md`).
+  no order of contrast needs a test of its own (`.ai-docs/code/tokens/tests.md`).
 - **One ground is enough for an order.** While its tokens are all darker than the ground, or
   all lighter, and none is so near that its contrast is 0, the term of the ground cancels out
   of the difference: the gap is the same on every such ground. So Brand, on Void Black, has
@@ -121,7 +121,7 @@ it. It names no token, theme or context: the files of Armorer are `tokens/contra
 - `least_test.go` holds a second copy of the table, in the shape of the page, with its marks.
   Each value is also asked one pixel below its size, where the row above still counts.
 - The fixtures of `pairs_test.go` and `orders_test.go` use names of their own, as "ink" and
-  "sheet": the names of Armorer are tested in `tokens/` (`.ai-docs/code/tokens.md`).
+  "sheet": the names of Armorer are tested in `tokens/` (`.ai-docs/code/tokens/tests.md`).
 
 ## What no test holds
 

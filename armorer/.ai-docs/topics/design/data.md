@@ -12,7 +12,8 @@ the user signed on 2026-12-23 (ADR 0103),
 and the six real cases every crit is judged on, from the route the user chose on
 2026-12-24 (ADR 0104), and from the foundations, signed the same day in their third round
 (ADRs 0105 to 0116), `.ai-docs/reports/systems/2026-12-24-data-foundations-3.md`, which
-answers the 23 findings of their second and last crit. Nothing of it is built yet.
+answers the 23 findings of their second and last crit. Of it only the colour of the step is
+built: the role is in `tokens/`.
 
 ## Idea
 
@@ -50,7 +51,8 @@ user decided on 2026-12-24, ADR 0104).
   difference.
 - "Why not?": where the runs stand apart by less than the rule asks, a short step goes as
   far as the rule asks and ends in a cap with "needs 10%", with no node (the user decided,
-  ADR 0106); the real miss stands under the name.
+  ADR 0106); the real miss stands under the name. On a canvas it is not drawn: the sentence
+  says the miss (the same ADR).
 - Up to five runs every value is written where it has room; otherwise the level on its line
   and the range under the name; runs all alike, "all 400".
 - One run and two outcomes have no large text: a title, their sentence and the drawing. On
@@ -72,10 +74,13 @@ user decided on 2026-12-24, ADR 0104).
   with `mark.ring`. Those of a page list their media, `wide`, `narrow` and `sheet`, and are
   an error on a slide or a cover (ADR 0113). The colours are `color.data.series.$root`,
   `color.data.step`, `color.border.structure` and the node; on the page the step stays at
-  least Lc 14 stronger than its runs. The files are in
-  `source/src/tokens/` of the report, one for each medium (ADR 0078), until the style sheet
+  least Lc 14 stronger than its runs. The colours are in `tokens/`. The files of the measures
+  are in `source/src/tokens/` of the report, one for each medium (ADR 0078), until the style sheet
   takes a token that is no colour, which it refuses today, and `medium` gets a narrow window,
   a slide and a cover beside `wide` and `sheet` (ADR 0053).
+- The words of `color.data.step` keep two marks to a web page: the short step, which a canvas
+  does not draw (ADR 0106), and the line of a level, which a canvas draws in structure. Where
+  ADR 0105 says less, the words of the token are the ones to follow.
 - Contrast: 60 pairs, none under its target. The node on the light page is at Lc 45.1
   against 45, and its ring carries it. No secondary ink on a drawing: its words are at 400.
 
@@ -199,6 +204,14 @@ it carries the citation in its foot; some trials of the reports do not.
 - With a style sheet older than the colour of the step, a page draws no step, and a canvas,
   which fills it, draws it black: right on a light ground, lost on a dark one. The increments
   of the comparison and of the canvases ask who set the colour, never only which one it is.
+- Under forced colours a step drawn as a border takes the ink of the system. A canvas fills
+  it, and the browser leaves a `fill` as it is: in a chosen dark or in Brand, on a light
+  palette, the step is near white on white (computed in the pinned browser, 2026-12-24). As a
+  ground it is lost too. The increment of the canvases gives it an ink of the system, or says
+  that a canvas is only ever an image.
+- On a run the step has only Lc 12.4 in light. It is accepted because weight, place and
+  direction tell the two apart, and no doc that a product reads says so: the increment of the
+  comparison writes it, with the first rule that draws the step.
 - No screen reader and no paper was tried, only the PDF; no trend that leaves zero was
   drawn.
 - The insight is assumed for technical readers: its studies asked the public. Its test

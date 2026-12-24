@@ -66,6 +66,10 @@
           "$description": "The fourth series, the faintest; past four, small multiples, or one series against the rest. Each series has its direct label, its marker and a gap of the page from its neighbours.",
           "$value": "{primitive.neutral.66}"
         }
+      },
+      "step": {
+        "$description": "The step from one level to another where the difference holds, and, on a web page, the short one that stops at what the rule asks and the line of a level that no run holds. A level is the median or the mean of the runs it stands for.",
+        "$value": "{primitive.neutral.20}"
       }
     },
     "focus": {

@@ -272,6 +272,7 @@ func signedGaps() []signedGap {
 		{"data.series.1", "data.series.2", page, 8, 10.2, 9.8},
 		{"data.series.2", "data.series.3", page, 8, 10.4, 8.7},
 		{"data.series.3", "data.series.4", page, 8, 11.5, 10.2},
+		{"data.step", "data.series.$root", page, 14, 14.5, 46.9},
 		{"text.primary", "text.secondary", page, 10, 11.4, 18.2},
 		{"text.secondary", "text.placeholder", page, 10, 15.6, 16.8},
 	}

@@ -24,6 +24,15 @@
       "why": "The first series is the subject of the figure, and each next one is quieter."
     },
     {
+      "least": 14,
+      "on": "color.surface.page",
+      "tokens": [
+        "color.data.step",
+        "color.data.series.$root"
+      ],
+      "why": "The step is seen apart from its runs, and never melts into them."
+    },
+    {
       "least": 10,
       "on": "color.surface.page",
       "tokens": [

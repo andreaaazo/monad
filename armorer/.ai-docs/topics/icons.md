@@ -140,7 +140,7 @@ On a sheet of A4, printed or as a PDF, and on a web page that is printed, every 
 the primary ink (the user decided, ADRs 0048 and 0050): in grey a coloured error is not
 lost, but it is lighter than the text around it. The PDF of a slide or a cover keeps the
 colours of its screen (the user decided, ADR 0054). The browser test and the table of the
-signed values hold the first two (`.ai-docs/code/tokens.md`, "The tests"); no code draws a
+signed values hold the first two (`.ai-docs/code/tokens/tests.md`); no code draws a
 slide yet.
 
 ## Accessibility

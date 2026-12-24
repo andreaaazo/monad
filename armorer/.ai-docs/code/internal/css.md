@@ -51,7 +51,7 @@ on paper, and gives one CSS file (ADR 0038).
     also meets the theme: a slide in a chosen dark prints on a light ground, not as its screen.
 - **A context prints its ground,** by `print-color-adjust: exact`, which its children inherit.
   It is not `!important`: a product may still save the ink.
-- **A context writes each colour that is not the one of the default context:** 30 for Brand,
+- **A context writes each colour that is not the one of the default context:** 31 for Brand,
   though 2 would do on a page. With 2, a light section inside Brand, which is not supported,
   has dark ink on Void Black.
 - **`only`, on every scheme,** stops a browser that imposes a dark theme (CSS Color Adjust 1,
@@ -91,9 +91,9 @@ on paper, and gives one CSS file (ADR 0038).
   whole message. The literal holds what the browser test cannot see: `light` before `dark`, and
   the digits past the sixth.
 - Whoever changes the template writes the literal again too, so it stops no fault made on
-  purpose. `tokens/sheet_test.go` closes the form of the real file: `.ai-docs/code/tokens.md`.
+  purpose. `tokens/sheet_test.go` closes the form of the real file: `.ai-docs/code/tokens/tests.md`.
 - What the colours do on a page is proved beside the tokens, in a browser:
-  `.ai-docs/code/tokens.md`.
+  `.ai-docs/code/tokens/tests.md`.
 
 ## Open points
 

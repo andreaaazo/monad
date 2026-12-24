@@ -1,0 +1,29 @@
+passes | control: no fault | every test passes
+caught | gap: least of 13.9 | TestGapsAreTheSignedOnes; TestSeededFaultsAreRefused
+caught | gap: least of 14.4 | TestGapsAreTheSignedOnes
+caught | gap: least of 14.5, as it is rounded | TestGapsAreTheSignedOnes; TestGapsHold; TestSeededFaultsAreRefused
+caught | gap: least of 13.9, and its row | TestSeededFaultsAreRefused
+passes | gap: least of 14.4, and its row | every test passes
+caught | gap: from the first of four series | TestGapsAreTheSignedOnes; TestSeededFaultsAreRefused
+caught | gap: from the ink of the text | TestGapsAreTheSignedOnes; TestSeededFaultsAreRefused
+caught | gap: a third token, the faintest series | TestGapsAreTheSignedOnes; TestGapsHold; TestSeededFaultsAreRefused
+caught | gap: first of the list | TestGapsAreTheSignedOnes
+caught | gap: last of the list | TestGapsAreTheSignedOnes
+caught | gap: written twice | TestConstraintsSchemaTakesItsEdges; TestConstraintsSchemaTakesTheConstraints; TestGapsAreTheSignedOnes; TestGapsHold; TestSeededFaultsAreRefused
+caught | gap: a signed row for another view | TestGapsAreTheSignedOnes
+caught | the runs nearer to the step, 0.38 in light | TestBrowserGivesTheSignedColorsInEveryCombination; TestBrowserKeepsTheRulesOfTheReadmeInForcedColors; TestGapsAreTheSignedOnes; TestGapsHold; TestPairsAreTheSignedOnes; TestSeededFaultsAreRefused; TestTokensAreTheSignedOnes
+caught | seeded fault: the signed colour | TestSeededFaultsAreRefused
+caught | seeded fault: in dark | TestSeededFaultsAreRefused
+caught | seeded fault: another role | TestSeededFaultsAreRefused
+caught | seeded fault: a role that is none | TestSeededFaultsAreRefused
+caught | seeded fault: a role that is none, with no guard | TestSeededFaultsAreRefused
+caught | role missing in both, with no guard | TestBrandWritesEveryRoleButTheOneTheReadmeNames; TestChangelogNamesTheRoles; TestEveryRoleHasPair; TestGapsHold; TestPairsAreTheSignedOnes; TestPairsHold; TestSeededFaultsAreRefused; TestSheetHoldsTheRolesAlone
+passes | guard: one place short | every test passes
+caught | rule: raised written twice | TestContrastSchemaTakesItsEdges; TestContrastSchemaTakesTheRules; TestEveryRoleHasPair; TestPairsAreTheSignedOnes; TestPairsHold; TestSeededFaultsAreRefused
+caught | rule: on the ground of a pressed row, in place of raised | TestPairsAreTheSignedOnes
+passes | words: on a page, where a page of A4 draws it in structure | every test passes
+caught | words: on a page, in dark alone | TestRolesMeanTheSameInBothThemes
+caught | a value of its own on a sheet | TestPaperInksTheRolesTheReadmeNames; TestTokensAreTheSignedOnes
+caught | changelog: named under Changed alone | TestChangelogNamesTheRoles; TestChangelogSpeaksOfNamesThatStand
+caught | changelog: under Added and under Removed | TestChangelogNamesTheRoles
+passes | changelog: under the choices, and not with the roles | every test passes
