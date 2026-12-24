@@ -1,0 +1,10 @@
+ok   brand-1440-spacing: lines 2 in a view, 3 on the page
+ok   brand-390-spacing: lines 1 in a view, 1 on the page
+ok   contributing-1440-spacing: lines 3 in a view, 4 on the page
+ok   contributing-390-spacing: lines 2 in a view, 2 on the page
+ok   network-1440-spacing: lines 2 in a view, 2 on the page
+ok   network-390-spacing: lines 1 in a view, 1 on the page
+ok   parts-1440-spacing: lines 8 in a view, 8 on the page
+ok   product-1440-spacing: lines 7 in a view, 7 on the page
+ok   product-390-spacing: lines 4 in a view, 5 on the page
+0 failed

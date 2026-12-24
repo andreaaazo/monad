@@ -1,0 +1,108 @@
+[
+  {
+    "holds": [
+      "Monad",
+      "Work",
+      "Notes",
+      "CV"
+    ],
+    "name": "site"
+  },
+  "Network benchmark",
+  {
+    "holds": [
+      {
+        "holds": [
+          "38 ms",
+          "for a packet to cross while an upload fi"
+        ],
+        "name": "38 ms"
+      },
+      {
+        "holds": [
+          "405 ms",
+          "for a packet on the same line, with the"
+        ],
+        "name": "405 ms"
+      }
+    ],
+    "name": "results"
+  },
+  {
+    "holds": [
+      "Written by task bench:network, in virtua",
+      "By cable, a machine of the same test ans",
+      "By Wi-Fi the radios are simulated (mac80"
+    ],
+    "name": "how it is measured"
+  },
+  {
+    "holds": [
+      "Cable",
+      {
+        "holds": [
+          {
+            "holds": [
+              "388 Mbit/s",
+              "for an upload to a far server by cable,"
+            ],
+            "name": "388 Mbit/s"
+          },
+          {
+            "holds": [
+              "123 Mbit/s",
+              "for the same upload with the NixOS defau"
+            ],
+            "name": "123 Mbit/s"
+          }
+        ],
+        "name": "results"
+      },
+      "table Measure"
+    ],
+    "name": "Cable"
+  },
+  {
+    "holds": [
+      "Wi-Fi",
+      {
+        "holds": [
+          "Speed",
+          "table Measure"
+        ],
+        "name": "Speed"
+      },
+      {
+        "holds": [
+          "Losing the network",
+          "table Measure"
+        ],
+        "name": "Losing the network"
+      },
+      {
+        "holds": [
+          "Privacy",
+          "table Measure",
+          "Samples by cable: 5 silences, 10 names i"
+        ],
+        "name": "Privacy"
+      }
+    ],
+    "name": "Wi-Fi"
+  },
+  {
+    "holds": [
+      "History",
+      "An entry is added when a setting or the",
+      {
+        "holds": [
+          "2026-12-23, d7e41ac4ac2f",
+          "Measured on AMD EPYC 9V45 96-Core Proces",
+          "table Measure"
+        ],
+        "name": "2026-12-23, d7e41ac4ac2f"
+      }
+    ],
+    "name": "History"
+  }
+]

@@ -1,0 +1,6 @@
+The round before this one, by the same check:
+grey-1440 {"grey":"rgb(96, 0, 0)","texts":17,"other":[["Choose the run to compare","rgb(0, 0, 0)"]]}
+grey-390 {"grey":"rgb(96, 0, 0)","texts":7,"other":[]}
+This round:
+grey-1440 {"grey":"rgb(96, 0, 0)","texts":22,"other":[]}
+grey-390 {"grey":"rgb(96, 0, 0)","texts":30,"other":[]}

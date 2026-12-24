@@ -1,0 +1,18 @@
+[
+  {
+    "eval": "src/measure.js",
+    "full": true,
+    "h": 900,
+    "name": "settings-1440",
+    "page": "out/settings.html",
+    "w": 1440
+  },
+  {
+    "eval": "src/measure.js",
+    "full": true,
+    "h": 900,
+    "name": "settings-390",
+    "page": "out/settings.html",
+    "w": 390
+  }
+]

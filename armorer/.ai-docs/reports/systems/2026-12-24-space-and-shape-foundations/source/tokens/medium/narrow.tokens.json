@@ -1,0 +1,27 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "page": {
+    "$type": "dimension",
+    "margin": {
+      "$description": "The least distance from the text to the edge of the window.",
+      "$value": {
+        "unit": "rem",
+        "value": 1.125
+      }
+    },
+    "measure": {
+      "$description": "The longest line of what is read, which starts on the seam. A table, a figure and a block of code may pass it, up to the margin.",
+      "$value": {
+        "unit": "rem",
+        "value": 36
+      }
+    },
+    "names": {
+      "$description": "The column of names and claims, which end on the seam. The seam stands where this column, the gap, the measure and the two margins fit.",
+      "$value": {
+        "unit": "rem",
+        "value": 20
+      }
+    }
+  }
+}

@@ -1,0 +1,721 @@
+[
+  {
+    "h": 900,
+    "name": "menu-back",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "key": "Shift+Tab"
+      },
+      {
+        "key": "Shift+Tab"
+      },
+      {
+        "key": "Shift+Tab"
+      },
+      {
+        "key": "Shift+Tab"
+      },
+      {
+        "key": "Shift+Tab"
+      }
+    ]
+  },
+  {
+    "h": 900,
+    "name": "menu-on",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ]
+  },
+  {
+    "h": 900,
+    "name": "menu-arrows",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowUp"
+      },
+      {
+        "key": "End"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "Escape"
+      }
+    ]
+  },
+  {
+    "act": "const u=document.querySelectorAll(\"[name=u]\");u[1].disabled=false;u[1].checked=true",
+    "h": 900,
+    "name": "menu-blank",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "click": {
+          "x": 1370,
+          "y": 654
+        }
+      }
+    ]
+  },
+  {
+    "h": 900,
+    "name": "dialog",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440,
+    "walk": [
+      {
+        "click": "[data-opens=dialog]"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Escape"
+      }
+    ]
+  },
+  {
+    "h": 900,
+    "name": "product",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440,
+    "walk": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ]
+  },
+  {
+    "h": 900,
+    "name": "settings",
+    "page": "out/settings.html",
+    "shot": false,
+    "w": 1440,
+    "walk": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ]
+  },
+  {
+    "h": 900,
+    "name": "contributing",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440,
+    "walk": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ]
+  },
+  {
+    "h": 844,
+    "name": "menu-back-390",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "key": "Shift+Tab"
+      },
+      {
+        "key": "Shift+Tab"
+      },
+      {
+        "key": "Shift+Tab"
+      },
+      {
+        "key": "Shift+Tab"
+      },
+      {
+        "key": "Shift+Tab"
+      }
+    ]
+  },
+  {
+    "h": 844,
+    "name": "menu-on-390",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ]
+  },
+  {
+    "h": 844,
+    "name": "dialog-390",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390,
+    "walk": [
+      {
+        "click": "[data-opens=dialog]"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Escape"
+      }
+    ]
+  },
+  {
+    "h": 844,
+    "name": "product-390",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390,
+    "walk": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ]
+  },
+  {
+    "h": 844,
+    "name": "big-menu-390x844-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "End"
+      },
+      {
+        "key": "ArrowUp"
+      },
+      {
+        "key": "Home"
+      }
+    ],
+    "zoomtext": 200
+  },
+  {
+    "h": 844,
+    "name": "big-dialog-390x844-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390,
+    "walk": [
+      {
+        "click": "[data-opens=dialog]"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ],
+    "zoomtext": 200
+  },
+  {
+    "h": 568,
+    "name": "big-menu-320x568-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 320,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "End"
+      },
+      {
+        "key": "ArrowUp"
+      },
+      {
+        "key": "Home"
+      }
+    ],
+    "zoomtext": 200
+  },
+  {
+    "h": 568,
+    "name": "big-dialog-320x568-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 320,
+    "walk": [
+      {
+        "click": "[data-opens=dialog]"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ],
+    "zoomtext": 200
+  },
+  {
+    "h": 390,
+    "name": "big-menu-844x390-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 844,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "End"
+      },
+      {
+        "key": "ArrowUp"
+      },
+      {
+        "key": "Home"
+      }
+    ],
+    "zoomtext": 200
+  },
+  {
+    "h": 390,
+    "name": "big-dialog-844x390-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 844,
+    "walk": [
+      {
+        "click": "[data-opens=dialog]"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ],
+    "zoomtext": 200
+  },
+  {
+    "h": 900,
+    "name": "big-menu-1440x900-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "End"
+      },
+      {
+        "key": "ArrowUp"
+      },
+      {
+        "key": "Home"
+      }
+    ],
+    "zoomtext": 200
+  },
+  {
+    "h": 900,
+    "name": "big-dialog-1440x900-200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440,
+    "walk": [
+      {
+        "click": "[data-opens=dialog]"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ],
+    "zoomtext": 200
+  },
+  {
+    "h": 844,
+    "name": "big-menu-390x844-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "End"
+      },
+      {
+        "key": "ArrowUp"
+      },
+      {
+        "key": "Home"
+      }
+    ],
+    "zoomtext": 100
+  },
+  {
+    "h": 844,
+    "name": "big-dialog-390x844-100",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390,
+    "walk": [
+      {
+        "click": "[data-opens=dialog]"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      }
+    ],
+    "zoomtext": 100
+  }
+]

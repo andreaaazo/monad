@@ -1,0 +1,82 @@
+[
+  {
+    "holds": [
+      "Monad",
+      "Work",
+      "Notes",
+      "CV"
+    ],
+    "name": "site"
+  },
+  {
+    "holds": [
+      "Settings of the benchmarks",
+      "They hold for every run"
+    ],
+    "name": "opening"
+  },
+  {
+    "holds": [
+      "Machine",
+      {
+        "holds": [
+          "Name",
+          "field Name"
+        ],
+        "name": "Name"
+      },
+      {
+        "holds": [
+          "Boots of each run",
+          "field Boots of each run"
+        ],
+        "name": "Boots"
+      }
+    ],
+    "name": "Machine"
+  },
+  {
+    "holds": [
+      "What is kept",
+      "The median",
+      "Every sample"
+    ],
+    "name": "What is kept"
+  },
+  {
+    "holds": [
+      "Compare with",
+      "NixOS default",
+      {
+        "holds": [
+          "Entry before",
+          "The first run has none"
+        ],
+        "name": "Entry before"
+      }
+    ],
+    "name": "Compare with"
+  },
+  {
+    "holds": [
+      "Save the settings",
+      "Undo the changes"
+    ],
+    "name": "actions"
+  },
+  {
+    "by": "next",
+    "holds": [
+      "Saved on 24 December 2026"
+    ],
+    "name": "what was done"
+  },
+  {
+    "holds": [
+      "Delete the results",
+      "The 23 results",
+      "Delete 23 results"
+    ],
+    "name": "Delete the results"
+  }
+]

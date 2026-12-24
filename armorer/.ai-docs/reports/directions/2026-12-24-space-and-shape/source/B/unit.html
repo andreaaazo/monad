@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light" data-set="16 96">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>The unit of the route, against a step of 4 px</title>
+<link rel="stylesheet" href="b.css">
+<style>
+main { padding: 5.5rem 0 var(--near); }
+.piece { display: grid; row-gap: var(--far); } .piece > * { max-width: calc(var(--lines) + var(--near) + var(--claim)); }
+.t { display: block; font: 500 1.875rem/2.25rem "Barlow", sans-serif; } .h { display: block; font: 500 1.5rem/1.75rem "Barlow", sans-serif; }
+.piece > .text { max-width: var(--lines); }
+.t, .piece > .opening, .h { text-box: trim-start cap alphabetic; }
+.step { row-gap: 48px; } .step .pair { column-gap: 24px; } .step .secondary { margin-top: 8px; } .step .h { margin-bottom: 8px; } .step .r3 { margin-top: -16px; }
+.eye { display: flex; margin-top: 1rem; } .eye i { width: 6rem; height: 2.75rem; background: var(--color-data-series-1); }
+.eyes { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--far); }
+</style></head>
+<body><div class="page"><header class="top"><a class="name" href="#">Monad</a></header><main class="far">
+<h1>Near 16, far 96</h1>
+<div class="piece " style="--n:4"><div><b class="t">monados asks for the disk<br>passphrase in half the time</b><p class="secondary" data-secondary>Andrea Zorzi, 14 December 2026</p></div>
+<p class="pair"><span class="claim"><span class="rise fig">7.34&nbsp;s</span><i class="node"></i></span> <span class="proof">with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots. The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine.</span></p><p class="pair"><span class="claim"><span class="rise fig">15&nbsp;s</span></span> <span class="proof">with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu waits for 2&nbsp;s more. This is not the time to a usable desktop, and a real machine adds the time of its own firmware.</span></p>
+<p class="opening text" data-voice="opening">An encrypted computer starts twice: once for the machine, and once for the person who types the passphrase. We measured the wait before the second one.</p>
+<div class="r3 text"><b class="h">What was measured</b><p>The time goes from the power on to the passphrase of the disk on the screen. The first disk image to start, the initrd, holds no driver for the graphics card, and therefore cannot use the card.</p></div>
+<div class="r3 text"><b class="h">What this does not say</b><p class="opening" data-voice="judgement">Read it as a comparison between two systems on one machine, not as the speed of yours.</p></div></div>
+<h1>A step of 4 px: 8, 24, 32 and 48</h1>
+<div class="piece step" style="--n:4"><div><b class="t">monados asks for the disk<br>passphrase in half the time</b><p class="secondary" data-secondary>Andrea Zorzi, 14 December 2026</p></div>
+<p class="pair"><span class="claim"><span class="rise fig">7.34&nbsp;s</span><i class="node"></i></span> <span class="proof">with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots. The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine.</span></p><p class="pair"><span class="claim"><span class="rise fig">15&nbsp;s</span></span> <span class="proof">with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu waits for 2&nbsp;s more. This is not the time to a usable desktop, and a real machine adds the time of its own firmware.</span></p>
+<p class="opening text" data-voice="opening">An encrypted computer starts twice: once for the machine, and once for the person who types the passphrase. We measured the wait before the second one.</p>
+<div class="r3 text"><b class="h">What was measured</b><p>The time goes from the power on to the passphrase of the disk on the screen. The first disk image to start, the initrd, holds no driver for the graphics card, and therefore cannot use the card.</p></div>
+<div class="r3 text"><b class="h">What this does not say</b><p class="opening" data-voice="judgement">Read it as a comparison between two systems on one machine, not as the speed of yours.</p></div></div>
+<div class="eyes"><section><h2>Which gap is the wider one?</h2><p>16 and 96 px.</p><div class="eye"><i></i><i style="margin-left:16px"></i><i style="margin-left:96px"></i></div></section><section><h2>And here?</h2><p>24 and 32 px.</p><div class="eye"><i></i><i style="margin-left:24px"></i><i style="margin-left:32px"></i></div></section></div>
+<section class="text"><h2>What the unit adds</h2><p>As a unit, nothing: 16 and 96 stand on the step of 4 px. What the route adds is what it leaves out. With 24, 32 and 48 on the same page the eye must measure; with 16 and 96 it does not.</p></section>
+</main></div></body></html>

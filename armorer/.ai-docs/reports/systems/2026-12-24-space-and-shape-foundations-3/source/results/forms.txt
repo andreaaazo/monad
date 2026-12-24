@@ -1,0 +1,10 @@
+0 failed, 18 controls in 3 states
+FAIL grows-light a button: rest and hover differ in size, 170.375 by 44 and 190.375 by 44
+FAIL grows-light a button: rest and pressed differ in size, 170.375 by 44 and 190.375 by 44
+FAIL no-line-light the first button: hover and pressed have one form, 2px solid, 2px solid, 2px solid, 2px solid, none
+FAIL one-bar-forced an entry of the menu: hover and pressed have one form, none, 2px solid, none, 2px solid, none
+FAIL one-line-light a button: rest and pressed differ in size, 170.375 by 44 and 162.375 by 44
+FAIL one-line-light a button: hover and pressed have one form, 2px solid, 2px solid, 2px solid, 2px solid, none
+FAIL one-line-light a button: hover and pressed differ in size, 170.375 by 44 and 162.375 by 44
+FAIL one-ring-light an option: hover and pressed have one form, 2px solid, 2px solid, 2px solid, 2px solid, none
+5 caught of 5

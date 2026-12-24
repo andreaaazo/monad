@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light" data-set="15 35 77 172 386">
+<head><meta charset="utf-8"><title>Boot benchmark, slide</title>
+<link rel="stylesheet" href="route.css">
+<style>
+:root { --t: 36px; --lh: 54px; --d1: 15px; --d2: 35px; --d3: 77px; --d4: 172px; }
+html, body { width: 1920px; height: 1080px; } body { container-type: normal; overflow: hidden; }
+.slide { position: absolute; inset: 0; padding: 77px 88px; }
+h1 { font: 500 45px/54px "Barlow", sans-serif; text-box: trim-both cap alphabetic; }
+
+.duo { margin-top: var(--d4); display: grid; row-gap: var(--d3); }
+.duo .pair { display: flex; align-items: flex-end; column-gap: var(--d1); } .duo .proof { width: 660px; }
+.proof .node { width: 22px; height: 22px; border-width: 3px; margin: 0 0 0 15px; vertical-align: -1px; }
+.end { margin-top: var(--d4); display: grid; grid-template-columns: 626.7px auto; align-items: last baseline; }
+.foot { font-size: 27px; line-height: 40px; } .foot code { font-size: 27px; }
+.brand { font: 600 36px/40px "Barlow", sans-serif; }
+</style></head>
+<body><main class="slide">
+<h1>The disk passphrase is on the screen in half the time</h1>
+<div class="duo" data-fit="4" data-one data-group="result" style="--n:4;--w:2.36">
+<div class="pair" data-group="7.34 s"><span class="claim"><span class="rise fig">7.34&nbsp;s</span></span><p class="proof">with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots, in a virtual machine with&nbsp;UEFI.<i class="node"></i></p></div>
+<div class="pair" data-group="15 s"><span class="claim"><span class="rise fig">15&nbsp;s</span></span><p class="proof">with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu waits for 2&nbsp;s&nbsp;more.</p></div></div>
+<div class="end"><p class="brand">Monad</p><p class="foot"><code>task bench:boot</code><br>14 December 2026</p></div>
+</main><script type="module" src="unit.js"></script></body></html>

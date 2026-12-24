@@ -1,0 +1,316 @@
+{
+  "own": {
+    "from": "evidence.html, product.html and route.css of the signed type route",
+    "name": "Route C, as drawn",
+    "space": [
+      2,
+      4,
+      7,
+      8,
+      11,
+      12,
+      13,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      28,
+      32,
+      40,
+      42,
+      48,
+      56,
+      64,
+      70,
+      84,
+      112
+    ]
+  },
+  "read": "2026-12-23",
+  "systems": [
+    {
+      "from": "@carbon/layout 11.65.0",
+      "name": "Carbon",
+      "space": [
+        2,
+        4,
+        8,
+        12,
+        16,
+        24,
+        32,
+        40,
+        48,
+        64,
+        80,
+        96,
+        160
+      ]
+    },
+    {
+      "from": "@fluentui/tokens 1.0.0-alpha.25",
+      "name": "Fluent 2",
+      "space": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        16,
+        20,
+        24,
+        32
+      ]
+    },
+    {
+      "from": "@atlaskit/tokens 20.17.0",
+      "name": "Atlassian",
+      "space": [
+        2,
+        4,
+        6,
+        8,
+        12,
+        16,
+        20,
+        24,
+        32,
+        40,
+        48,
+        64,
+        80
+      ]
+    },
+    {
+      "from": "@primer/primitives 11.10.1",
+      "name": "Primer",
+      "space": [
+        2,
+        4,
+        6,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128
+      ]
+    },
+    {
+      "from": "@cloudscape-design/design-tokens 3.0.121",
+      "name": "Cloudscape",
+      "space": [
+        2,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        32,
+        40
+      ]
+    },
+    {
+      "from": "govuk-frontend 6.6.0",
+      "name": "GOV.UK",
+      "space": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        40,
+        50,
+        60
+      ]
+    },
+    {
+      "from": "@radix-ui/themes 3.3.0",
+      "name": "Radix Themes",
+      "space": [
+        4,
+        8,
+        12,
+        16,
+        24,
+        32,
+        40,
+        48,
+        64
+      ]
+    },
+    {
+      "from": "antd 6.7.4",
+      "name": "Ant Design",
+      "space": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        32,
+        48
+      ]
+    },
+    {
+      "from": "@uswds/uswds 3.14.0",
+      "name": "USWDS",
+      "space": [
+        1,
+        2,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        32,
+        40,
+        48,
+        56,
+        64,
+        72,
+        80,
+        120
+      ]
+    },
+    {
+      "from": "@adobe/spectrum-tokens 15.9.1",
+      "name": "Spectrum",
+      "space": [
+        1,
+        2,
+        4,
+        6,
+        8,
+        12,
+        16,
+        20,
+        24,
+        32,
+        40,
+        48,
+        64,
+        80,
+        96
+      ]
+    },
+    {
+      "from": "@elastic/eui-theme-borealis 8.5.0",
+      "name": "Elastic UI",
+      "space": [
+        2,
+        4,
+        8,
+        12,
+        16,
+        24,
+        32,
+        40,
+        48,
+        64
+      ]
+    },
+    {
+      "from": "@salt-ds/theme 1.50.0",
+      "name": "Salt, medium",
+      "space": [
+        2,
+        4,
+        6,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60,
+        64,
+        68,
+        72,
+        76
+      ]
+    },
+    {
+      "from": "@guardian/source 14.0.0",
+      "name": "Source",
+      "space": [
+        2,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        32,
+        36,
+        40,
+        48,
+        56,
+        64,
+        72,
+        96
+      ]
+    },
+    {
+      "from": "@shopify/polaris-tokens 9.4.2",
+      "name": "Polaris",
+      "space": [
+        1,
+        2,
+        4,
+        6,
+        8,
+        12,
+        16,
+        20,
+        24,
+        32,
+        40,
+        48,
+        64,
+        80,
+        96,
+        112,
+        128
+      ]
+    },
+    {
+      "from": "@porsche-design-system/components-js 4.12.0",
+      "name": "Porsche, static",
+      "space": [
+        1,
+        4,
+        8,
+        16,
+        32,
+        48,
+        80
+      ]
+    }
+  ],
+  "unit": "px at 100%, 16 px root"
+}

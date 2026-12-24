@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Armorer starts with the work in Personal Brand → Main, by the method of ADR 0003.
 "Engagement" says what is signed, with the ADRs and the report of each; the foundations
 of the type are next. Icons are in `.ai-docs/topics/icons.md`. Its parts, in `design/`: `motion.md`,
-and `composition.md` for covers, slides, A4 and brand works. New ones follow `.ai-docs/templates/design.md`.
+`space.md`, and `composition.md` for covers, slides, A4 and brand works. New ones follow `.ai-docs/templates/design.md`.
 
 ## Inputs to the brief
 
@@ -35,15 +35,15 @@ The scope the owner confirmed on 2026-12-19, for the brief signed the same day:
 
 ## What is supported
 
-From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031), icons, motion, composition.
+From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031), icons, motion, space, composition.
 
 | What | Values |
 | --- | --- |
 | Platforms the project ships to, each at its pinned version | web pages and software interfaces in a browser, checked in the browser that `mise.toml` pins; PDF in A4, on screen and printed; slides of 1920 × 1080; covers of 1200 × 630 (the user decided on the media). Only pages and interfaces in a browser move, at 60 Hz or more; reduced motion follows the setting of the system. GitHub sets a README in its own faces: there only the order and the images carry the language |
 | Themes and modes | contexts Brand, Evidence, Product; Brand dark; Evidence and Product in light and dark: the reader's explicit choice, remembered, then the preference of the system, which no browser changes (ADR 0037), then light, a technical fallback only (the user decided, ADR 0025); Evidence designed light first; Product's first appearance to be tested; no high-contrast mode (the user decided). In the tokens: the modifier `theme`, light or dark, and the modifier `context`, evidence, product or brand, evidence by default (ADR 0025), of the DTCG Resolver; another, `motion`, full or reduced, is designed and not built (ADR 0060); Brand is dark on Void Black in both themes (ADR 0010); the platform's forced colours are honoured, and a Brand or theme section may sit inside a page (ADR 0018); on paper a chosen dark prints in light and Brand keeps its black (the user decided, ADR 0040) |
-| Densities | one |
+| Densities | one; a second when a product asks for it with a real case (the user decided) |
 | Scale factors | 1 and 2 |
-| Window classes | 320 px, the floor; 390, a phone; 1440, a computer |
+| Window classes | 320 px, the floor; 390, a phone; 1440, a computer. A page changes form at widths in rem, `window.*` (ADRs 0083, 0087) |
 | Locales, and the longest among them | English |
 | Gamut | sRGB; Display P3 later (the user decided); a token outside sRGB is refused, never clipped (`.ai-docs/reports/systems/2026-12-21-colour-engine.md`, Choice F) |
 
@@ -52,20 +52,23 @@ From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031
 | Gate | Asked by | Signed on | ADR | Report |
 | --- | --- | --- | --- | --- |
 | The brief, colour | `/strategia-definisci` | 2026-12-19 | 0005, 0006 | `.ai-docs/reports/briefs/2026-12-19-colour-language.md` |
-| The brief, type | `/strategia-definisci` | 2026-12-23 | 0029, 0030, 0031 | `.ai-docs/reports/briefs/2026-12-23-type-language.md` |
+| The brief, type | `/strategia-definisci` | 2026-12-23 | 0029, 0030, 0031, 0079 | `.ai-docs/reports/briefs/2026-12-23-type-language.md` |
 | The brief, icons | `/strategia-definisci` | 2026-12-23 | 0042, 0043, 0044 | `.ai-docs/reports/briefs/2026-12-23-icons.md` |
 | The brief, motion | `/strategia-definisci` | 2026-12-23 | 0055, 0056, 0057 | `.ai-docs/reports/briefs/2026-12-23-motion-language.md` |
+| The brief, space and shape | `/strategia-definisci` | 2026-12-23 | 0080, 0081 | `.ai-docs/reports/briefs/2026-12-23-space-and-shape.md` |
 | The brief, composition | `/strategia-definisci` | 2026-12-23 | 0062 | `.ai-docs/reports/briefs/2026-12-23-composition-of-media.md` |
 | The route, colour | `/direzione-esplora` | 2026-12-20 | 0007 | `.ai-docs/reports/directions/2026-12-20-colour-language.md` |
 | The route, type | `/direzione-esplora` | 2026-12-23 | 0032 | `.ai-docs/reports/directions/2026-12-23-type-language.md` |
 | The route, icons | `/direzione-esplora` | 2026-12-23 | 0045 | `.ai-docs/reports/directions/2026-12-23-icons.md` |
 | The route, motion | `/direzione-esplora` | 2026-12-24 | 0058 | `.ai-docs/reports/directions/2026-12-23-motion-language.md` |
+| The route, space and shape | `/direzione-esplora` | 2026-12-24 | 0082 | `.ai-docs/reports/directions/2026-12-24-space-and-shape.md` |
 | The route, composition | `/direzione-esplora` | 2026-12-23 | 0063 | `.ai-docs/reports/directions/2026-12-23-composition-of-media.md` |
 | The identity | `/brand-disegna` | not in the brief | | |
 | The name | `/copy-scrive` | not in the brief | | |
 | The foundations of the system | `/sistema-progetta` | 2026-12-20, colour, third round; its fixes 2026-12-21 | 0008, 0009, 0011, 0012, 0013, 0018, 0028 | `.ai-docs/reports/systems/2026-12-21-colour-foundations.md` |
 | The foundations of the icons | `/sistema-progetta` | 2026-12-24 | 0046 to 0052 | `.ai-docs/reports/systems/2026-12-24-icon-foundations.md`, corrected in `-2.md` |
 | The foundations of the motion | `/sistema-progetta` | 2026-12-24; crit: ready with fixes, `.ai-docs/reports/crits/2026-12-24-design-systems-motion-foundations.md`; fixes signed on 2026-12-24 | 0059, 0060, 0061 | `.ai-docs/reports/systems/2026-12-24-motion-foundations.md`; the fixes, `.ai-docs/reports/systems/2026-12-24-motion-foundations-2.md` |
+| The foundations of space and shape | `/sistema-progetta` | 2026-12-24, third round, which fixes its second crit | 0083 to 0092 | `.ai-docs/reports/systems/2026-12-24-space-and-shape-foundations-3.md` |
 | The foundations of the composition | `/sistema-progetta` | 2026-12-24, third round, with the fixes of the second crit | 0064 to 0067, 0070, 0072 to 0077 | `.ai-docs/reports/systems/2026-12-24-composition-of-media-3.md` |
 | Each component, until it is built | `/sistema-progetta` | 2026-12-24: the result, the decision, the A4 page and the opening, third round; the slide of words, second round; the brand work, first round | 0064, 0066 to 0070, 0073 to 0077 | `.ai-docs/reports/systems/2026-12-24-composition-of-media-3.md` |
 | The structure of each experience, until it is built | `/ux-progetta` | not in the brief | | |
@@ -85,11 +88,10 @@ the icons: nobody has to guess what a sign means; an icon is a word you already 
 
 ## Architecture of the brand
 
-One brand over all: Monad. Products and modules share the whole colour language, the
-four families and one scale of type; they vary their content and name, never a hue or a
-face; the language varies only by context and appearance; token names say the role (ADR
-0005, ADR 0030). When two contexts want different things from one role of type, Evidence
-wins (the user decided).
+One brand over all: Monad. Products and modules share the whole colour language, the four
+families, one scale of type and one set of spaces; they vary their content and name, never a hue
+or a face; the language varies only by context and appearance; token names say the role (ADRs
+0005, 0030). Where contexts differ on a role of type or a space, Evidence wins (ADR 0080).
 
 ## Principles of the product
 
@@ -110,7 +112,7 @@ Of the type (ADR 0030):
 - Size and space over weight, capitals and boxes.
 - One scale dosed by context over a scale per context.
 
-Of the icons (ADR 0042): `.ai-docs/topics/icons.md`, "The language".
+Of the icons (ADR 0042): `.ai-docs/topics/icons.md`, "The language"; of space (ADR 0080): its part.
 
 ## Accessibility target
 
@@ -124,12 +126,12 @@ Text (the user decided, ADR 0031), at the size at which a person meets it: 18 px
 read; 16 px at weight 500 or more for the short text of controls in Product; 12 pt in a page of
 A4; 12 px for secondary text that proves nothing. Under 14 px it takes the contrast of ARC's 14 px
 row, with no reduction. Lines of at most 80 characters, 45 to 75 the aim; line height 1.5 or more
-from three lines on; paragraphs apart by at least 1.5 times the line spacing; side margins at
-least the size of the text; start-aligned, never justified; no hyphenation; no capitals for style;
-normal width; underline for links only; letter spacing never tighter than the font's up to 24 px;
-text to 200%, one column at 320 px and the reader's own spacing, with nothing lost; what a face or
-a size says is in the markup too. Contrast is APCA alone: WCAG 2.2 only lends some of these
-numbers. Icons: `.ai-docs/topics/icons.md`, "Accessibility" (ADR 0044).
+from three lines on; side margins at least the size of the text; start-aligned, never justified;
+no hyphenation; no capitals for style; normal width; underline for links only; letter spacing
+never tighter than the font's up to 24 px; text to 200%, one column at 320 px and the reader's own
+spacing, with nothing lost; what a face or a size says is in the markup too. Contrast is APCA
+alone: WCAG 2.2 only lends some of these numbers. Paragraphs, groups, targets:
+`.ai-docs/topics/design/space.md`. Icons: `.ai-docs/topics/icons.md` (ADR 0044).
 
 ## Level references
 
@@ -182,8 +184,9 @@ lost, and a page of prose. Its pages are in the report's `source/C/`.
 
 Icons: route A, "Stop, danger, notice: you know them from the road" (the user decided on
 2026-12-23, ADR 0045). Only the error is solid. Its facts are in `.ai-docs/topics/icons.md`.
-Composition: route B, "The label never comes off" (the user decided on 2026-12-23, ADR 0063):
-`.ai-docs/topics/design/composition.md`.
+Space: route A, "A gap is a line left blank" (the user decided, ADR 0082); it replaces that of the
+type's route: `.ai-docs/topics/design/space.md`. Composition: route B, "The label never comes off"
+(the user decided on 2026-12-23, ADR 0063): `.ai-docs/topics/design/composition.md`.
 
 The renders of a route that hold the owner's artwork, as covers and stylescapes, stay
 outside the repository, in `~/.local/share/armorer/routes/` (the user decided), in the
@@ -278,8 +281,6 @@ The file returned no local variables. Its local styles and libraries remain unve
 - Distinguish who builds with Armorer from who uses each product, when that work begins.
 - The insight of the type brief is assumed: no hiring manager or technical lead was asked
   how they read. Its task test waits for the user, as every study with people.
-- The space research in progress takes its unit from line heights of the rejected type:
-  it waits for the foundations of the type, whose route counts in lines of 28 px.
 - Choose how the generated Figma Variables reach the file, and what catches drift (ADR 0008).
 - Left of the outputs: the JSON, pull request 2 of their design, with finding 8 of its review
   (`.ai-docs/reports/designs/2026-12-23-css-and-json-outputs.md`).
@@ -289,12 +290,11 @@ The file returned no local variables. Its local styles and libraries remain unve
 - The signed renders of the direction use Barlow 1.422. With 1.408 a title is 1.7% longer
   and "7.34 s" 3.9%: at 390 px the large result misses its room by 0.2 px and falls from
   139 to 99 px. The foundations of the type decide on it, with the narrow view (ADR 0032).
-- In the CV and on the page of the product of the signed route, results in Barlow stand in
-  pairs, one above the other, with the plain figures: the foundations of the type decide
-  whether they take the tabular ones.
-- Full ARC Gold waits for ARC's Font Weight Test on the fonts, which are in `fonts/`, and
-  for the type foundations (the user decided on 2026-12-20). Until then text pairs are
-  measured at 18 px (ADR 0018), and a test holds each to it (`.ai-docs/code/tokens.md`).
-  Then each is measured again at every size and weight those foundations set, by the same
-  check. Findings 5 and 9 of `.ai-docs/reports/reviews/2026-12-23-design-contrast.md` name
-  the uses that already fall short.
+- In the CV and on the page of the product of the signed route, results in Barlow stand in pairs,
+  one above the other, with the plain figures: the foundations of the type decide whether they
+  take the tabular ones.
+- Full ARC Gold waits for ARC's Font Weight Test on the fonts, which are in `fonts/`, and for the
+  type foundations (the user decided on 2026-12-20). Until then text pairs are measured at 18 px
+  (ADR 0018), and a test holds each to it (`.ai-docs/code/tokens.md`). Then each is measured again
+  at every size and weight those foundations set, by the same check. Findings 5 and 9 of
+  `.ai-docs/reports/reviews/2026-12-23-design-contrast.md` name the uses that already fall short.

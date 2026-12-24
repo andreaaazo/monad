@@ -1,0 +1,110 @@
+[
+  {
+    "eval": "trials/facts.js",
+    "h": 900,
+    "name": "network-1440",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "trials/facts.js",
+    "h": 844,
+    "name": "network-390",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "trials/facts.js",
+    "h": 900,
+    "name": "product-1440",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "trials/facts.js",
+    "h": 844,
+    "name": "product-390",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "trials/facts.js",
+    "h": 900,
+    "name": "contributing-1440",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "trials/facts.js",
+    "h": 844,
+    "name": "contributing-390",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "trials/facts.js",
+    "h": 900,
+    "name": "menu-1440",
+    "page": "out/product.html",
+    "shot": false,
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "trials/facts.js",
+    "h": 768,
+    "name": "menu-1024",
+    "page": "out/product.html",
+    "shot": false,
+    "still": true,
+    "w": 1024
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "trials/facts.js",
+    "h": 844,
+    "name": "menu-390",
+    "page": "out/product.html",
+    "shot": false,
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "eval": "trials/facts.js",
+    "h": 900,
+    "name": "dialog-1440",
+    "page": "out/product.html",
+    "shot": false,
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "eval": "trials/facts.js",
+    "h": 768,
+    "name": "dialog-1024",
+    "page": "out/product.html",
+    "shot": false,
+    "still": true,
+    "w": 1024
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "eval": "trials/facts.js",
+    "h": 844,
+    "name": "dialog-390",
+    "page": "out/product.html",
+    "shot": false,
+    "still": true,
+    "w": 390
+  }
+]

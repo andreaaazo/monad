@@ -1,0 +1,298 @@
+[
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-320",
+    "page": "out/product.html",
+    "shot": false,
+    "spacing": true,
+    "w": 320
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-390",
+    "page": "out/product.html",
+    "shot": false,
+    "spacing": true,
+    "w": 390
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-1024",
+    "page": "out/product.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1024
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-1440",
+    "page": "out/product.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1440
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-320",
+    "page": "out/network.html",
+    "shot": false,
+    "spacing": true,
+    "w": 320
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-390",
+    "page": "out/network.html",
+    "shot": false,
+    "spacing": true,
+    "w": 390
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-1024",
+    "page": "out/network.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1024
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-1440",
+    "page": "out/network.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1440
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-320",
+    "page": "out/contributing.html",
+    "shot": false,
+    "spacing": true,
+    "w": 320
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-390",
+    "page": "out/contributing.html",
+    "shot": false,
+    "spacing": true,
+    "w": 390
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-1024",
+    "page": "out/contributing.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1024
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-1440",
+    "page": "out/contributing.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1440
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "settings-320",
+    "page": "out/settings.html",
+    "shot": false,
+    "spacing": true,
+    "w": 320
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "settings-390",
+    "page": "out/settings.html",
+    "shot": false,
+    "spacing": true,
+    "w": 390
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "settings-1024",
+    "page": "out/settings.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1024
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "settings-1440",
+    "page": "out/settings.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1440
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "voice-320",
+    "page": "out/voice.html",
+    "shot": false,
+    "spacing": true,
+    "w": 320
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "voice-390",
+    "page": "out/voice.html",
+    "shot": false,
+    "spacing": true,
+    "w": 390
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "voice-1024",
+    "page": "out/voice.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1024
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "voice-1440",
+    "page": "out/voice.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1440
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-320",
+    "page": "out/brand.html",
+    "shot": false,
+    "spacing": true,
+    "w": 320
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-390",
+    "page": "out/brand.html",
+    "shot": false,
+    "spacing": true,
+    "w": 390
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-1024",
+    "page": "out/brand.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1024
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-1440",
+    "page": "out/brand.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-320",
+    "page": "out/product.html",
+    "shot": false,
+    "spacing": true,
+    "w": 320
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-390",
+    "page": "out/product.html",
+    "shot": false,
+    "spacing": true,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-1024",
+    "page": "out/product.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1024
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-1440",
+    "page": "out/product.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "dialog-320",
+    "page": "out/product.html",
+    "shot": false,
+    "spacing": true,
+    "w": 320
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "dialog-390",
+    "page": "out/product.html",
+    "shot": false,
+    "spacing": true,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "dialog-1024",
+    "page": "out/product.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1024
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "dialog-1440",
+    "page": "out/product.html",
+    "shot": false,
+    "spacing": true,
+    "w": 1440
+  }
+]

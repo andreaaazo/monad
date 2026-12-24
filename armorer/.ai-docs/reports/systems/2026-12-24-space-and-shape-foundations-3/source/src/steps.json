@@ -1,0 +1,431 @@
+{
+  "kinds": [
+    {
+      "at": ".top *",
+      "kind": "site"
+    },
+    {
+      "at": "table, table *",
+      "kind": "table"
+    },
+    {
+      "at": "pre",
+      "kind": "command"
+    },
+    {
+      "at": ".btn",
+      "kind": "button"
+    },
+    {
+      "at": ".item",
+      "kind": "entry"
+    },
+    {
+      "at": ".in",
+      "kind": "field"
+    },
+    {
+      "at": ".ring, .tick, .opt, .opt *",
+      "kind": "choice"
+    },
+    {
+      "at": ".error, .error *",
+      "kind": "error"
+    },
+    {
+      "at": ".sample",
+      "kind": "sample"
+    },
+    {
+      "at": ".edge-case > :last-child",
+      "kind": "caption"
+    },
+    {
+      "at": ".claim, .run > .head",
+      "kind": "claim"
+    },
+    {
+      "at": ".proof, .run > .got",
+      "kind": "proof"
+    },
+    {
+      "at": ".title",
+      "kind": "title"
+    },
+    {
+      "at": ".name",
+      "kind": "name"
+    },
+    {
+      "at": ".sub",
+      "kind": "sub"
+    },
+    {
+      "at": ".heading, legend",
+      "kind": "heading"
+    },
+    {
+      "at": ".why",
+      "kind": "why"
+    },
+    {
+      "at": ".label, label",
+      "kind": "label"
+    },
+    {
+      "at": ".text li, .text li *, .flow li, .flow li *",
+      "kind": "item"
+    },
+    {
+      "at": ".voice, .voice *",
+      "kind": "voice"
+    },
+    {
+      "at": "*",
+      "kind": "text"
+    }
+  ],
+  "steps": [
+    {
+      "above": [
+        "edge"
+      ],
+      "below": [
+        "button"
+      ],
+      "level": "any",
+      "step": "next",
+      "why": "the list, then the button that adds to it"
+    },
+    {
+      "above": [
+        "entry"
+      ],
+      "below": [
+        "entry"
+      ],
+      "level": "any",
+      "step": "none",
+      "why": "two rows of a menu touch: each is a target as high as a thumb, and holds the space over and under its words"
+    },
+    {
+      "above": [
+        "site"
+      ],
+      "below": [
+        "site"
+      ],
+      "level": "any",
+      "step": "next",
+      "why": "the links of the site, on two lines"
+    },
+    {
+      "above": [
+        "site"
+      ],
+      "below": [
+        "*"
+      ],
+      "level": "any",
+      "step": "group",
+      "why": "the bar of the site and the page"
+    },
+    {
+      "above": [
+        "title"
+      ],
+      "below": [
+        "edge"
+      ],
+      "level": "any",
+      "step": "group",
+      "why": "a title over what it names"
+    },
+    {
+      "above": [
+        "*"
+      ],
+      "below": [
+        "edge"
+      ],
+      "level": "any",
+      "step": "within",
+      "why": "an edge and the text it holds"
+    },
+    {
+      "above": [
+        "edge"
+      ],
+      "below": [
+        "*"
+      ],
+      "level": "any",
+      "step": "within",
+      "why": "an edge and the text it holds"
+    },
+    {
+      "above": [
+        "title"
+      ],
+      "below": [
+        "proof",
+        "claim",
+        "choice",
+        "heading",
+        "sub",
+        "label",
+        "title"
+      ],
+      "level": "any",
+      "step": "group",
+      "why": "a title over the groups it names, which stand a line apart"
+    },
+    {
+      "above": [
+        "title"
+      ],
+      "below": [
+        "voice"
+      ],
+      "level": "any",
+      "step": "part",
+      "why": "a title over paragraphs in Literata, which stand two lines apart"
+    },
+    {
+      "above": [
+        "title"
+      ],
+      "below": [
+        "text"
+      ],
+      "level": "any",
+      "step": "within",
+      "why": "a title and the line that explains it"
+    },
+    {
+      "above": [
+        "name"
+      ],
+      "below": [
+        "text"
+      ],
+      "level": "any",
+      "step": "group",
+      "why": "a name in the letters of a claim, and the text beside or under it"
+    },
+    {
+      "above": [
+        "*"
+      ],
+      "below": [
+        "*"
+      ],
+      "level": "page",
+      "step": "part",
+      "why": "another part of the page, with a heading of its own"
+    },
+    {
+      "above": [
+        "label"
+      ],
+      "below": [
+        "field",
+        "choice",
+        "label"
+      ],
+      "level": "any",
+      "step": "within",
+      "why": "a name and what it names"
+    },
+    {
+      "above": [
+        "field"
+      ],
+      "below": [
+        "error"
+      ],
+      "level": "any",
+      "step": "within",
+      "why": "a field and what is wrong in it"
+    },
+    {
+      "above": [
+        "choice"
+      ],
+      "below": [
+        "why"
+      ],
+      "level": "any",
+      "step": "within",
+      "why": "a choice and the reason it does not answer"
+    },
+    {
+      "above": [
+        "sample"
+      ],
+      "below": [
+        "caption"
+      ],
+      "level": "any",
+      "step": "within",
+      "why": "an edge and the words that name it"
+    },
+    {
+      "above": [
+        "error"
+      ],
+      "below": [
+        "button"
+      ],
+      "level": "any",
+      "step": "within",
+      "why": "a message and what to do about it"
+    },
+    {
+      "above": [
+        "button"
+      ],
+      "below": [
+        "button"
+      ],
+      "level": "any",
+      "step": "within",
+      "why": "two actions of one group, stacked"
+    },
+    {
+      "above": [
+        "heading",
+        "sub"
+      ],
+      "below": [
+        "label",
+        "sub",
+        "heading",
+        "button"
+      ],
+      "level": "any",
+      "step": "next",
+      "why": "a heading over a group that has a name of its own"
+    },
+    {
+      "above": [
+        "heading",
+        "sub",
+        "claim"
+      ],
+      "below": [
+        "text",
+        "proof",
+        "table",
+        "command",
+        "item",
+        "voice",
+        "why",
+        "choice"
+      ],
+      "level": "any",
+      "step": "within",
+      "why": "a heading and what it names"
+    },
+    {
+      "above": [
+        "item",
+        "text"
+      ],
+      "below": [
+        "command"
+      ],
+      "level": "item",
+      "step": "within",
+      "why": "an item and the command it holds"
+    },
+    {
+      "above": [
+        "text",
+        "voice"
+      ],
+      "below": [
+        "sub",
+        "title",
+        "heading"
+      ],
+      "level": "any",
+      "step": "group",
+      "why": "a heading inside a part"
+    },
+    {
+      "above": [
+        "text"
+      ],
+      "below": [
+        "label",
+        "sample"
+      ],
+      "level": "cases",
+      "step": "group",
+      "why": "the text of a part, then the cases that show it"
+    },
+    {
+      "above": [
+        "voice"
+      ],
+      "below": [
+        "voice"
+      ],
+      "level": "any",
+      "step": "group",
+      "why": "two paragraphs in Literata"
+    },
+    {
+      "above": [
+        "table",
+        "proof"
+      ],
+      "below": [
+        "text",
+        "command",
+        "sub",
+        "table",
+        "heading",
+        "label",
+        "item"
+      ],
+      "level": "any",
+      "step": "group",
+      "why": "a table or two results, and what follows"
+    },
+    {
+      "above": [
+        "text",
+        "item",
+        "proof",
+        "field",
+        "choice",
+        "button",
+        "command",
+        "label",
+        "why",
+        "error",
+        "caption"
+      ],
+      "below": [
+        "text",
+        "item",
+        "proof",
+        "field",
+        "choice",
+        "button",
+        "command",
+        "label",
+        "claim",
+        "table",
+        "error",
+        "sample",
+        "why"
+      ],
+      "level": "any",
+      "step": "next",
+      "why": "the next of the same kind, or what one introduces"
+    }
+  ]
+}

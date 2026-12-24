@@ -1,0 +1,102 @@
+[
+  {
+    "h": 900,
+    "name": "g14",
+    "page": "out/network.html",
+    "w": 1440
+  },
+  {
+    "css": "@container page (width >= 56rem){:is(.top,.part,.unit){column-gap:1.75rem !important;grid-template-columns:calc(33.875rem - 1.75rem) var(--text) !important}}",
+    "h": 900,
+    "name": "g28",
+    "page": "out/network.html",
+    "w": 1440
+  },
+  {
+    "css": "@container page (width >= 56rem){:is(.top,.part,.unit){column-gap:2.625rem !important;grid-template-columns:calc(33.875rem - 2.625rem) var(--text) !important}}.proof .node{display:none}.duo[data-group] .unit:first-child .claim::after{content:'';position:absolute;left:calc(100% + 12px);bottom:0;width:18px;height:18px;border-radius:50%;border:2px solid #15161c;background:#b184ff}.claim{position:relative;overflow:visible !important}",
+    "h": 900,
+    "name": "g42",
+    "page": "out/network.html",
+    "w": 1440
+  },
+  {
+    "h": 420,
+    "name": "r14",
+    "page": "out/network.html",
+    "pick": "#cable .data",
+    "w": 1440
+  },
+  {
+    "css": ".data :is(th,td){padding-top:7px !important;padding-bottom:7px !important}.data thead th{padding-top:0 !important}",
+    "h": 420,
+    "name": "r7",
+    "page": "out/network.html",
+    "pick": "#cable .data",
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "h": 1100,
+    "name": "c-page",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "css": "[data-cover]{background:var(--color-surface-raised) !important}.item.hover{background:var(--color-surface-pressed) !important}",
+    "h": 1100,
+    "name": "c-raised",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "css": "[data-blank]{opacity:1 !important}",
+    "h": 1100,
+    "name": "c-noblank",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "h": 900,
+    "name": "u-line",
+    "page": "out/network.html",
+    "w": 1440
+  },
+  {
+    "css": "html,.page{--space-within:16px !important;--space-next:32px !important;--space-group:64px !important;--space-part:128px !important}",
+    "h": 900,
+    "name": "u-step",
+    "page": "out/network.html",
+    "w": 1440
+  },
+  {
+    "h": 1080,
+    "name": "s-line",
+    "page": "out/slide.html",
+    "w": 1920
+  },
+  {
+    "css": ".slide{--space-within:16px !important;--space-next:32px !important;--space-group:64px !important;--space-part:128px !important}",
+    "h": 1080,
+    "name": "s-step",
+    "page": "out/slide.html",
+    "w": 1920
+  },
+  {
+    "h": 1080,
+    "name": "w1920",
+    "page": "out/network.html",
+    "w": 1920
+  },
+  {
+    "css": ".page{margin-inline:0 !important}",
+    "h": 1080,
+    "name": "w1920left",
+    "page": "out/network.html",
+    "w": 1920
+  }
+]

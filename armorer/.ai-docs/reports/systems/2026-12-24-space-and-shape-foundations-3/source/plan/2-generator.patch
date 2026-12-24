@@ -1,0 +1,592 @@
+diff --git a/armorer/cmd/generate/main.go b/armorer/cmd/generate/main.go
+index bf87e1c..2c1e18b 100644
+--- a/armorer/cmd/generate/main.go
++++ b/armorer/cmd/generate/main.go
+@@ -127 +127,5 @@ func deriveSheet(dir string) ([]byte, error) {
+-		Paper:  "sheet",
++		Paper: "sheet",
++		Media: []css.Medium{
++			{Name: "narrow", Under: "window.wide"}, {Name: "slide"}, {Name: "cover"},
++		},
++		Widths: "window.",
+diff --git a/armorer/internal/css/css.go b/armorer/internal/css/css.go
+index 20c8e4e..fdfc9a8 100644
+--- a/armorer/internal/css/css.go
++++ b/armorer/internal/css/css.go
+@@ -53 +53,2 @@ var (
+-// and Paper the page as it prints. Ground and Ink are the paths of the tokens that draw a section.
++// and Paper the page as it prints. Media are its other choices, which change lengths alone, and
++// Widths starts the paths of the widths, which no property holds. Ground and Ink are the paths of the tokens that draw a section.
+@@ -61,0 +63,2 @@ type Sheet struct {
++	Media   []Medium
++	Widths  string
+@@ -81 +84,16 @@ func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
+-	media, err := sheet.read(permutations)
++	colors, lengths, err := sheet.split(permutations)
++	if err != nil {
++		return nil, err
++	}
++
++	colors, err = sheet.sameOnEveryScreen(colors)
++	if err != nil {
++		return nil, err
++	}
++
++	media, err := sheet.read(colors)
++	if err != nil {
++		return nil, err
++	}
++
++	places, err := sheet.places(permutations, lengths)
+@@ -108 +126 @@ func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
+-		Layer, Theme, Context, Ground, Ink string
++		Layer, Theme, Context, Medium, Ground, Ink string
+@@ -111,0 +130 @@ func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
++		Places         []place
+@@ -113 +132 @@ func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
+-		Layer: sheet.Layer, Theme: sheet.Theme, Context: sheet.Context,
++		Layer: sheet.Layer, Theme: sheet.Theme, Context: sheet.Context, Medium: sheet.Medium,
+@@ -115,0 +135 @@ func (sheet *Sheet) Write(permutations []dtcg.Permutation) ([]byte, error) {
++		Places: places,
+@@ -189,3 +209,3 @@ func (sheet *Sheet) place(input dtcg.Input) error {
+-	if medium := input[sheet.Medium]; medium != sheet.Screen && medium != sheet.Paper {
+-		return fmt.Errorf("%s %s: neither %s nor %s: %w",
+-			sheet.Medium, medium, sheet.Screen, sheet.Paper, ErrViews)
++	if medium := input[sheet.Medium]; !slices.Contains(sheet.media(), medium) {
++		return fmt.Errorf("%s %s: none of %s: %w",
++			sheet.Medium, medium, strings.Join(sheet.media(), ", "), ErrViews)
+@@ -201,5 +220,0 @@ func (sheet *Sheet) read(permutations []dtcg.Permutation) (map[string]map[string
+-		err := sheet.place(permutation.Input)
+-		if err != nil {
+-			return nil, err
+-		}
+-
+@@ -212,0 +228,2 @@ func (sheet *Sheet) read(permutations []dtcg.Permutation) (map[string]map[string
++		var err error
++
+diff --git a/armorer/internal/css/css_test.go b/armorer/internal/css/css_test.go
+index 678a89a..4807082 100644
+--- a/armorer/internal/css/css_test.go
++++ b/armorer/internal/css/css_test.go
+@@ -251 +251 @@ func TestWriteRefusesWhatTheSheetCannotSay(t *testing.T) {
+-			says:   "surface stone: neither glass nor leaf: uneven views",
++			says:   "surface stone: none of glass, leaf: uneven views",
+diff --git a/armorer/internal/css/lengths.go b/armorer/internal/css/lengths.go
+new file mode 100644
+index 0000000..2dadc30
+--- /dev/null
++++ b/armorer/internal/css/lengths.go
+@@ -0,0 +1,302 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:maintidx // Checks stay linear; every error here already names its cause.
++package css
++
++import (
++	"encoding/json"
++	"errors"
++	"fmt"
++	"maps"
++	"slices"
++	"strconv"
++	"strings"
++
++	"github.com/andreaaazo/monad/armorer/internal/dtcg"
++)
++
++const (
++	extension = "io.github.andreaaazo.armorer"
++	nothing   = "initial"
++)
++
++// ErrLength says that a length or a line follows what it may not, or names a medium nobody has.
++var ErrLength = errors.New("no form for a length")
++
++// Medium is a choice of the medium beside the screen. Under is the path of the width under which
++// a window is that medium; without it, an attribute says it, or the paper of the sheet.
++type Medium struct {
++	Name  string
++	Under string
++}
++
++type (
++	place struct {
++		Rule      string
++		Selectors []string
++		Lengths   []declaration
++	}
++	measures map[string]string
++	key      struct{ theme, context, medium string }
++)
++
++func (sheet *Sheet) media() []string {
++	names := []string{sheet.Screen, sheet.Paper}
++	for _, medium := range sheet.Media {
++		names = append(names, medium.Name)
++	}
++
++	return names
++}
++
++func (sheet *Sheet) split(all []dtcg.Permutation) ([]dtcg.Permutation, map[key]measures, error) {
++	colors := make([]dtcg.Permutation, 0, len(all))
++	lengths := make(map[key]measures)
++
++	for _, permutation := range all {
++		err := sheet.place(permutation.Input)
++		if err != nil {
++			return nil, nil, err
++		}
++
++		at := key{
++			theme:   permutation.Input[sheet.Theme],
++			context: permutation.Input[sheet.Context],
++			medium:  permutation.Input[sheet.Medium],
++		}
++		lengths[at] = make(measures)
++		kept := dtcg.Permutation{Input: permutation.Input}
++
++		for _, token := range permutation.Tokens {
++			if _, isColor := token.Value.(dtcg.Color); isColor {
++				kept.Tokens = append(kept.Tokens, token)
++
++				continue
++			}
++
++			value, held, err := sheet.measure(&token, at.medium)
++			if err != nil {
++				return nil, nil, fmt.Errorf("%s: %w", token.Path, err)
++			}
++
++			if held {
++				lengths[at][property(token.Path)] = value
++			}
++		}
++
++		colors = append(colors, kept)
++	}
++
++	return colors, lengths, nil
++}
++
++func (sheet *Sheet) measure(token *dtcg.Token, medium string) (string, bool, error) {
++	err := checkName(strings.TrimSuffix(token.Path, root))
++	if err != nil {
++		return "", false, err
++	}
++
++	held, err := sheet.heldIn(token)
++	if err != nil {
++		return "", false, err
++	}
++
++	value := nothing
++
++	if len(held) == 0 || slices.Contains(held, medium) {
++		value, err = text(token.Value)
++	}
++
++	return value, !strings.HasPrefix(token.Path, sheet.Widths), err
++}
++
++func (sheet *Sheet) heldIn(token *dtcg.Token) ([]string, error) {
++	if len(token.Extensions) == 0 {
++		return nil, nil
++	}
++
++	own := make(map[string]struct {
++		Media []string `json:"media"`
++	})
++
++	err := json.Unmarshal(token.Extensions, &own)
++	if err != nil {
++		return nil, fmt.Errorf("read the extensions: %w", err)
++	}
++
++	for _, name := range own[extension].Media {
++		if !slices.Contains(sheet.media(), name) {
++			return nil, fmt.Errorf("medium %s: %w", name, ErrLength)
++		}
++	}
++
++	return own[extension].Media, nil
++}
++
++func (sheet *Sheet) sameOnEveryScreen(colors []dtcg.Permutation) ([]dtcg.Permutation, error) {
++	screen := make(map[key][]dtcg.Token)
++
++	for _, view := range colors {
++		if view.Input[sheet.Medium] == sheet.Screen {
++			screen[key{theme: view.Input[sheet.Theme], context: view.Input[sheet.Context]}] = view.Tokens
++		}
++	}
++
++	kept := make([]dtcg.Permutation, 0, len(colors))
++
++	for _, view := range colors {
++		if medium := view.Input[sheet.Medium]; medium == sheet.Screen || medium == sheet.Paper {
++			kept = append(kept, view)
++
++			continue
++		}
++
++		at := key{theme: view.Input[sheet.Theme], context: view.Input[sheet.Context]}
++		if !slices.EqualFunc(view.Tokens, screen[at], func(token, other dtcg.Token) bool {
++			return token.Path == other.Path && token.Alias == other.Alias && sameColor(token, other)
++		}) {
++			return nil, fmt.Errorf("%s has colors of its own: %w", view.Input[sheet.Medium], ErrViews)
++		}
++	}
++
++	return kept, nil
++}
++
++func (sheet *Sheet) places(all []dtcg.Permutation, lengths map[key]measures) ([]place, error) {
++	base := lengths[key{theme: light, context: sheet.Default, medium: sheet.Screen}]
++	if len(base) == 0 {
++		return nil, nil
++	}
++
++	for at, held := range lengths {
++		if !maps.Equal(held, lengths[key{theme: light, context: at.context, medium: at.medium}]) {
++			return nil, fmt.Errorf("%s in %s follows the theme: %w", at.medium, at.context, ErrLength)
++		}
++	}
++
++	for _, medium := range sheet.media() {
++		if _, given := lengths[key{light, sheet.Default, medium}]; !given {
++			return nil, fmt.Errorf("no %s: %w", medium, ErrViews)
++		}
++	}
++
++	places := []place{{Selectors: []string{":root"}, Lengths: base.sorted()}}
++	contexts := make(map[string]bool)
++
++	for at := range lengths {
++		contexts[at.context] = true
++	}
++
++	for _, context := range slices.Sorted(maps.Keys(contexts)) {
++		changed := lengths[key{light, context, sheet.Screen}].beside(base)
++		if len(changed) > 0 {
++			places = append(places, place{
++				Selectors: []string{`[data-` + sheet.Context + `="` + context + `"]`},
++				Lengths:   changed,
++			})
++		}
++	}
++
++	for _, medium := range append(sheet.Media, Medium{Name: sheet.Paper}) {
++		one, err := sheet.placeOf(medium, all, lengths, slices.Sorted(maps.Keys(contexts)))
++		if err != nil {
++			return nil, err
++		}
++
++		places = append(places, one)
++	}
++
++	return places, nil
++}
++
++func (sheet *Sheet) placeOf(
++	medium Medium,
++	all []dtcg.Permutation,
++	lengths map[key]measures,
++	contexts []string,
++) (place, error) {
++	changed := make(measures)
++
++	for _, context := range contexts {
++		here := lengths[key{light, context, medium.Name}]
++
++		for name, value := range lengths[key{light, context, sheet.Screen}] {
++			if here[name] != value {
++				changed[name] = here[name]
++			}
++		}
++	}
++
++	for _, context := range contexts {
++		here := lengths[key{light, context, medium.Name}]
++
++		for name, value := range changed {
++			if here[name] != value {
++				return place{}, fmt.Errorf("%s in %s on %s: %w", name, context, medium.Name, ErrLength)
++			}
++		}
++	}
++
++	section := "[data-" + sheet.Context + "]"
++	mark := `[data-` + sheet.Medium + `="` + medium.Name + `"]`
++
++	switch {
++	case medium.Name == sheet.Paper:
++		return place{
++			Rule: "@media print", Selectors: []string{":root", section}, Lengths: changed.sorted(),
++		}, nil
++	case medium.Under != "":
++		width, err := widthOf(all, medium.Under)
++
++		return place{
++			Rule:      "@media (width < " + width + ")",
++			Selectors: []string{":root", section}, Lengths: changed.sorted(),
++		}, err
++	default:
++		return place{Selectors: []string{mark, mark + " " + section}, Lengths: changed.sorted()}, nil
++	}
++}
++
++func (held measures) beside(base measures) []declaration {
++	changed := make(measures)
++
++	for name, value := range held {
++		if base[name] != value {
++			changed[name] = value
++		}
++	}
++
++	return changed.sorted()
++}
++
++func (held measures) sorted() []declaration {
++	lengths := make([]declaration, 0, len(held))
++	for _, name := range slices.Sorted(maps.Keys(held)) {
++		lengths = append(lengths, declaration{Name: name, Value: held[name]})
++	}
++
++	return lengths
++}
++
++func text(value dtcg.Value) (string, error) {
++	switch value := value.(type) {
++	case dtcg.Dimension:
++		return strconv.FormatFloat(value.Value, 'f', -1, 64) + string(value.Unit), nil
++	case dtcg.StrokeStyle:
++		return string(value), nil
++	default:
++		return "", fmt.Errorf("%T: %w", value, ErrLength)
++	}
++}
++
++func widthOf(all []dtcg.Permutation, path string) (string, error) {
++	for _, token := range all[0].Tokens {
++		if token.Path == path {
++			return text(token.Value)
++		}
++	}
++
++	return "", fmt.Errorf("no %s: %w", path, ErrLength)
++}
+diff --git a/armorer/internal/css/lengths_test.go b/armorer/internal/css/lengths_test.go
+new file mode 100644
+index 0000000..839bbd6
+--- /dev/null
++++ b/armorer/internal/css/lengths_test.go
+@@ -0,0 +1,172 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:godoclint,maintidx // The table of faults is the specification.
++package css
++
++import (
++	"errors"
++	"strings"
++	"testing"
++
++	"github.com/andreaaazo/monad/armorer/internal/dtcg"
++)
++
++const measured = `
++@layer x.surface {
++  :root {
++    --edge-off: dashed;
++    --room-far: 7rem;
++    --room-near: 0.875rem;
++  }
++
++  [data-place="cave"] {
++    --room-far: 3rem;
++  }
++
++  @media (width < 75rem) {
++    :root,
++    [data-place] {
++      --room-far: 1rem;
++    }
++  }
++
++  [data-surface="wall"],
++  [data-surface="wall"] [data-place] {
++    --room-far: initial;
++    --room-near: 28px;
++  }
++
++  @media print {
++    :root,
++    [data-place] {
++      --room-far: 100px;
++      --room-near: 12.5px;
++    }
++  }
++}
++`
++
++func TestWriteGivesTheLengthsOfEachMedium(t *testing.T) {
++	t.Parallel()
++
++	got, err := measuredSheet().Write(rooms())
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	colors, _ := strings.CutPrefix(written, strings.SplitAfter(written, "x.place;")[0])
++	if !strings.HasSuffix(string(got), "x.place, x.surface;"+colors+measured) {
++		t.Errorf("got %s", got)
++	}
++}
++
++func TestWriteRefusesALengthWithNoForm(t *testing.T) {
++	t.Parallel()
++
++	for _, testCase := range []struct {
++		change edit
++		want   error
++		name   string
++		says   string
++	}{
++		{
++			name: "a length that follows the theme", want: ErrLength,
++			says:   "glass in home follows the theme: no form for a length",
++			change: resize(1, 5, dtcg.Dimension{Value: 2, Unit: dtcg.Rem}),
++		},
++		{
++			name: "a medium that nobody has", want: ErrLength,
++			says: "room.far: medium wal: no form for a length",
++			change: func(all []dtcg.Permutation) []dtcg.Permutation {
++				all[0].Tokens[5].Extensions = []byte(`{"io.github.andreaaazo.armorer":{"media":["wal"]}}`)
++
++				return all
++			},
++		},
++		{
++			name: "a value that is no length", want: ErrLength,
++			says:   "room.far: dtcg.FontWeight: no form for a length",
++			change: resize(0, 5, dtcg.FontWeight(400)),
++		},
++		{
++			name: "a medium with colors of its own", want: ErrViews,
++			says: "wall has colors of its own: uneven views", change: recolor(24, 0, 0.7),
++		},
++		{
++			name: "a medium left out", want: ErrViews, says: "no wall: uneven views",
++			change: func(all []dtcg.Permutation) []dtcg.Permutation { return all[:24] },
++		},
++		{
++			name: "no width for a window", want: ErrLength,
++			says: "no pane.wide: no form for a length", change: repath(7, "pane.other"),
++		},
++	} {
++		t.Run(testCase.name, func(t *testing.T) {
++			t.Parallel()
++
++			got, err := measuredSheet().Write(testCase.change(rooms()))
++			if !errors.Is(err, testCase.want) || err.Error() != testCase.says || got != nil {
++				t.Errorf("got %s and %v, want %s", got, err, testCase.says)
++			}
++		})
++	}
++}
++
++func measuredSheet() *Sheet {
++	own := sheet()
++	own.Media = []Medium{{Name: "slim", Under: "pane.wide"}, {Name: "wall"}}
++	own.Widths = "pane."
++
++	return own
++}
++
++func resize(view, token int, value dtcg.Value) edit {
++	return func(all []dtcg.Permutation) []dtcg.Permutation {
++		all[view].Tokens[token].Value = value
++
++		return all
++	}
++}
++
++func rooms() []dtcg.Permutation {
++	all := choices()
++
++	for _, surface := range []string{"slim", "wall"} {
++		for _, view := range choices()[:8] {
++			view.Input["surface"] = surface
++			all = append(all, view)
++		}
++	}
++
++	far := map[string]dtcg.Dimension{
++		"glass": {Value: 7, Unit: dtcg.Rem}, "leaf": {Value: 100, Unit: dtcg.Pixel},
++		"slim": {Value: 1, Unit: dtcg.Rem}, "wall": {Value: 7, Unit: dtcg.Rem},
++	}
++	near := map[string]dtcg.Dimension{
++		"glass": {Value: 0.875, Unit: dtcg.Rem}, "leaf": {Value: 12.5, Unit: dtcg.Pixel},
++		"slim": {Value: 0.875, Unit: dtcg.Rem}, "wall": {Value: 28, Unit: dtcg.Pixel},
++	}
++
++	for index := range all {
++		surface := all[index].Input["surface"]
++		away := far[surface]
++
++		if surface == "glass" && all[index].Input["place"] == "cave" {
++			away.Value = 3
++		}
++
++		all[index].Tokens = append(all[index].Tokens,
++			dtcg.Token{Path: "edge.off", Value: dtcg.StrokeStyle("dashed")},
++			dtcg.Token{
++				Path: "room.far", Value: away,
++				Extensions: []byte(`{"io.github.andreaaazo.armorer":{"media":["glass","slim","leaf"]}}`),
++			},
++			dtcg.Token{Path: "room.near", Value: near[surface]},
++			dtcg.Token{Path: "pane.wide", Value: dtcg.Dimension{Value: 75, Unit: dtcg.Rem}},
++		)
++	}
++
++	return all
++}
+diff --git a/armorer/internal/css/sheet.css.tmpl b/armorer/internal/css/sheet.css.tmpl
+index 278bd25..0e50851 100644
+--- a/armorer/internal/css/sheet.css.tmpl
++++ b/armorer/internal/css/sheet.css.tmpl
+@@ -8 +8,2 @@
+-@layer {{ .Layer }}.{{ .Theme }}, {{ .Layer }}.{{ .Context }};
++@layer {{ .Layer }}.{{ .Theme }}, {{ .Layer }}.{{ .Context }}
++{{- if .Places }}, {{ .Layer }}.{{ .Medium }}{{ end }};
+@@ -65,0 +67,24 @@
++{{- if .Places }}
++
++@layer {{ .Layer }}.{{ .Medium }} {
++{{- range $index, $place := .Places }}
++{{- if $index }}
++{{ end }}
++{{- $in := "" }}
++{{- with $place.Rule }}
++{{- $in = "  " }}
++  {{ . }} {
++{{- end }}
++{{- range $at, $selector := $place.Selectors }}{{ if $at }},{{ end }}
++  {{ $in }}{{ $selector }}
++{{- end }} {
++{{- range $place.Lengths }}
++    {{ $in }}{{ .Name }}: {{ .Value }};
++{{- end }}
++  {{ $in }}}
++{{- if $place.Rule }}
++  }
++{{- end }}
++{{- end }}
++}
++{{- end }}

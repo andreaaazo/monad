@@ -1,0 +1,861 @@
+diff --git a/armorer/CHANGELOG.md b/armorer/CHANGELOG.md
+index 2ced39a..e4e9cb4 100644
+--- a/armorer/CHANGELOG.md
++++ b/armorer/CHANGELOG.md
+@@ -37,0 +38,6 @@ that its `README.md` gives a product to copy. The format is
++- The lengths and the lines, with the choices narrow, slide and cover of `medium`:
++  - distances: `space.within`, `space.next`, `space.group`, `space.part`;
++  - the page: `page.margin`, `page.measure`, `page.names`, `page.widest`;
++  - edges: `edge.rest`, `edge.active`, `edge.gap`, `edge.off`;
++  - the target: `target.least`;
++  - the widths of a window: `window.stack`, `window.seam`, `window.wide`.
+diff --git a/armorer/tokens/armorer.resolver.json b/armorer/tokens/armorer.resolver.json
+index 7ed47fa..12b9be3 100644
+--- a/armorer/tokens/armorer.resolver.json
++++ b/armorer/tokens/armorer.resolver.json
+@@ -16 +16,5 @@
+-        "product": []
++        "product": [
++          {
++            "$ref": "context/product.tokens.json"
++          }
++        ]
+@@ -22,0 +27,10 @@
++        "cover": [
++          {
++            "$ref": "medium/cover.tokens.json"
++          }
++        ],
++        "narrow": [
++          {
++            "$ref": "medium/narrow.tokens.json"
++          }
++        ],
+@@ -27,0 +42,5 @@
++        "slide": [
++          {
++            "$ref": "medium/slide.tokens.json"
++          }
++        ],
+@@ -54,0 +74,3 @@
++    {
++      "$ref": "#/sets/space"
++    },
+@@ -75,0 +98,8 @@
++    },
++    "space": {
++      "description": "The distances, the page, the edges, the target and the widths of a window.",
++      "sources": [
++        {
++          "$ref": "space.tokens.json"
++        }
++      ]
+diff --git a/armorer/tokens/context/product.tokens.json b/armorer/tokens/context/product.tokens.json
+new file mode 100644
+index 0000000..758003c
+--- /dev/null
++++ b/armorer/tokens/context/product.tokens.json
+@@ -0,0 +1,22 @@
++{
++  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
++  "page": {
++    "$type": "dimension",
++    "names": {
++      "$description": "The column of names and claims, which end on the seam.",
++      "$extensions": {
++        "io.github.andreaaazo.armorer": {
++          "media": [
++            "wide",
++            "narrow",
++            "sheet"
++          ]
++        }
++      },
++      "$value": {
++        "unit": "rem",
++        "value": 20
++      }
++    }
++  }
++}
+diff --git a/armorer/tokens/context/product.tokens.json.license b/armorer/tokens/context/product.tokens.json.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/tokens/context/product.tokens.json.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/tokens/contrast.schema.json b/armorer/tokens/contrast.schema.json
+index 4bb488b..409c120 100644
+--- a/armorer/tokens/contrast.schema.json
++++ b/armorer/tokens/contrast.schema.json
+@@ -90,0 +91,2 @@
++                    "cover",
++                    "narrow",
+@@ -91,0 +94 @@
++                    "slide",
+diff --git a/armorer/tokens/contrast_test.go b/armorer/tokens/contrast_test.go
+index c793751..1b06644 100644
+--- a/armorer/tokens/contrast_test.go
++++ b/armorer/tokens/contrast_test.go
+@@ -79 +79 @@ func TestEveryRoleHasPair(t *testing.T) {
+-		if isRole(&token) && !paired[token.Path] {
++		if isColor(&token) && isRole(&token) && !paired[token.Path] {
+@@ -238 +238 @@ func TestContrastSchemaRefusesEachFault(t *testing.T) {
+-		{name: "unknown medium", edit: setShape("when", []any{members{"medium": "slide"}})},
++		{name: "unknown medium", edit: setShape("when", []any{members{"medium": "wall"}})},
+diff --git a/armorer/tokens/generated/armorer.css b/armorer/tokens/generated/armorer.css
+index 0d29289..d06d537 100644
+--- a/armorer/tokens/generated/armorer.css
++++ b/armorer/tokens/generated/armorer.css
+@@ -8 +8 @@
+-@layer armorer.theme, armorer.context;
++@layer armorer.theme, armorer.context, armorer.medium;
+@@ -114,0 +115,68 @@
++
++@layer armorer.medium {
++  :root {
++    --edge-active: 2px;
++    --edge-gap: 2px;
++    --edge-off: dashed;
++    --edge-rest: 1px;
++    --page-margin: 3.5rem;
++    --page-measure: 32rem;
++    --page-names: 33rem;
++    --page-widest: 90rem;
++    --space-group: 3.5rem;
++    --space-next: 1.75rem;
++    --space-part: 7rem;
++    --space-within: 0.875rem;
++    --target-least: 2.75rem;
++  }
++
++  [data-context="product"] {
++    --page-names: 20rem;
++  }
++
++  @media (width < 75rem) {
++    :root,
++    [data-context] {
++      --page-margin: 1.125rem;
++      --page-measure: 36rem;
++      --page-names: 20rem;
++    }
++  }
++
++  [data-medium="slide"],
++  [data-medium="slide"] [data-context] {
++    --page-margin: initial;
++    --page-measure: initial;
++    --page-names: initial;
++    --page-widest: initial;
++    --space-group: 112px;
++    --space-next: 56px;
++    --space-part: 224px;
++    --space-within: 28px;
++  }
++
++  [data-medium="cover"],
++  [data-medium="cover"] [data-context] {
++    --page-margin: initial;
++    --page-measure: initial;
++    --page-names: initial;
++    --page-widest: initial;
++    --space-group: 140px;
++    --space-next: 70px;
++    --space-part: 280px;
++    --space-within: 35px;
++  }
++
++  @media print {
++    :root,
++    [data-context] {
++      --page-margin: 48px;
++      --page-measure: 395px;
++      --page-names: 290px;
++      --space-group: 50px;
++      --space-next: 25px;
++      --space-part: 100px;
++      --space-within: 12.5px;
++    }
++  }
++}
+diff --git a/armorer/tokens/medium/cover.tokens.json b/armorer/tokens/medium/cover.tokens.json
+new file mode 100644
+index 0000000..0f83155
+--- /dev/null
++++ b/armorer/tokens/medium/cover.tokens.json
+@@ -0,0 +1,34 @@
++{
++  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
++  "space": {
++    "$type": "dimension",
++    "group": {
++      "$description": "Two lines: another group. Results and the table that follows, two groups of choices, a heading inside a part. Also two paragraphs in Literata, whose letters ask more.",
++      "$value": {
++        "unit": "px",
++        "value": 140
++      }
++    },
++    "next": {
++      "$description": "One line: the next of the same kind. On a cover it parts texts of one line; two texts of more lines ask two lines, as the letters are large for their line.",
++      "$value": {
++        "unit": "px",
++        "value": 70
++      }
++    },
++    "part": {
++      "$description": "Four lines: another part of the page, with a heading of its own. Also a title over paragraphs in Literata, which stand two lines apart.",
++      "$value": {
++        "unit": "px",
++        "value": 280
++      }
++    },
++    "within": {
++      "$description": "Half a line: the parts of one thing. A claim and its proof, a label and its field, a ring and its words, an edge and the text it holds, the two sides of the seam. An icon keeps its own gap from its word.",
++      "$value": {
++        "unit": "px",
++        "value": 35
++      }
++    }
++  }
++}
+diff --git a/armorer/tokens/medium/cover.tokens.json.license b/armorer/tokens/medium/cover.tokens.json.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/tokens/medium/cover.tokens.json.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/tokens/medium/narrow.tokens.json b/armorer/tokens/medium/narrow.tokens.json
+new file mode 100644
+index 0000000..1c0eb14
+--- /dev/null
++++ b/armorer/tokens/medium/narrow.tokens.json
+@@ -0,0 +1,54 @@
++{
++  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
++  "page": {
++    "$type": "dimension",
++    "margin": {
++      "$description": "The least distance from the text to the edge of the window or of the sheet.",
++      "$extensions": {
++        "io.github.andreaaazo.armorer": {
++          "media": [
++            "wide",
++            "narrow",
++            "sheet"
++          ]
++        }
++      },
++      "$value": {
++        "unit": "rem",
++        "value": 1.125
++      }
++    },
++    "measure": {
++      "$description": "The longest line of what is read, which starts on the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
++      "$extensions": {
++        "io.github.andreaaazo.armorer": {
++          "media": [
++            "wide",
++            "narrow",
++            "sheet"
++          ]
++        }
++      },
++      "$value": {
++        "unit": "rem",
++        "value": 36
++      }
++    },
++    "names": {
++      "$description": "The column of names and claims, which end on the seam.",
++      "$extensions": {
++        "io.github.andreaaazo.armorer": {
++          "media": [
++            "wide",
++            "narrow",
++            "sheet"
++          ]
++        }
++      },
++      "$value": {
++        "unit": "rem",
++        "value": 20
++      }
++    }
++  }
++}
+diff --git a/armorer/tokens/medium/narrow.tokens.json.license b/armorer/tokens/medium/narrow.tokens.json.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/tokens/medium/narrow.tokens.json.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/tokens/medium/sheet.tokens.json b/armorer/tokens/medium/sheet.tokens.json
+index 4373bdc..34ad5f8 100644
+--- a/armorer/tokens/medium/sheet.tokens.json
++++ b/armorer/tokens/medium/sheet.tokens.json
+@@ -22,0 +23,82 @@
++  },
++  "page": {
++    "$type": "dimension",
++    "margin": {
++      "$description": "The least distance from the text to the edge of the window or of the sheet.",
++      "$extensions": {
++        "io.github.andreaaazo.armorer": {
++          "media": [
++            "wide",
++            "narrow",
++            "sheet"
++          ]
++        }
++      },
++      "$value": {
++        "unit": "px",
++        "value": 48
++      }
++    },
++    "measure": {
++      "$description": "The longest line of what is read, which starts on the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
++      "$extensions": {
++        "io.github.andreaaazo.armorer": {
++          "media": [
++            "wide",
++            "narrow",
++            "sheet"
++          ]
++        }
++      },
++      "$value": {
++        "unit": "px",
++        "value": 395
++      }
++    },
++    "names": {
++      "$description": "The column of names and claims, which end on the seam.",
++      "$extensions": {
++        "io.github.andreaaazo.armorer": {
++          "media": [
++            "wide",
++            "narrow",
++            "sheet"
++          ]
++        }
++      },
++      "$value": {
++        "unit": "px",
++        "value": 290
++      }
++    }
++  },
++  "space": {
++    "$type": "dimension",
++    "group": {
++      "$description": "Two lines: another group. Results and the table that follows, two groups of choices, a heading inside a part. Also two paragraphs in Literata, whose letters ask more.",
++      "$value": {
++        "unit": "px",
++        "value": 50
++      }
++    },
++    "next": {
++      "$description": "One line: the next of the same kind. Two paragraphs or two items of a list in Inter, two results compared, two choices, two fields, two columns of figures, the text and the edge of a dialog.",
++      "$value": {
++        "unit": "px",
++        "value": 25
++      }
++    },
++    "part": {
++      "$description": "Four lines: another part of the page, with a heading of its own. Also a title over paragraphs in Literata, which stand two lines apart.",
++      "$value": {
++        "unit": "px",
++        "value": 100
++      }
++    },
++    "within": {
++      "$description": "Half a line: the parts of one thing. A claim and its proof, a label and its field, a ring and its words, an edge and the text it holds, the two sides of the seam. An icon keeps its own gap from its word.",
++      "$value": {
++        "unit": "px",
++        "value": 12.5
++      }
++    }
+diff --git a/armorer/tokens/medium/slide.tokens.json b/armorer/tokens/medium/slide.tokens.json
+new file mode 100644
+index 0000000..6e8b4f9
+--- /dev/null
++++ b/armorer/tokens/medium/slide.tokens.json
+@@ -0,0 +1,34 @@
++{
++  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
++  "space": {
++    "$type": "dimension",
++    "group": {
++      "$description": "Two lines: another group. Results and the table that follows, two groups of choices, a heading inside a part. Also two paragraphs in Literata, whose letters ask more.",
++      "$value": {
++        "unit": "px",
++        "value": 112
++      }
++    },
++    "next": {
++      "$description": "One line: the next of the same kind. Two paragraphs or two items of a list in Inter, two results compared, two choices, two fields, two columns of figures, the text and the edge of a dialog.",
++      "$value": {
++        "unit": "px",
++        "value": 56
++      }
++    },
++    "part": {
++      "$description": "Four lines: another part of the page, with a heading of its own. Also a title over paragraphs in Literata, which stand two lines apart.",
++      "$value": {
++        "unit": "px",
++        "value": 224
++      }
++    },
++    "within": {
++      "$description": "Half a line: the parts of one thing. A claim and its proof, a label and its field, a ring and its words, an edge and the text it holds, the two sides of the seam. An icon keeps its own gap from its word.",
++      "$value": {
++        "unit": "px",
++        "value": 28
++      }
++    }
++  }
++}
+diff --git a/armorer/tokens/medium/slide.tokens.json.license b/armorer/tokens/medium/slide.tokens.json.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/tokens/medium/slide.tokens.json.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/tokens/sheet_test.go b/armorer/tokens/sheet_test.go
+index 8a01f68..302ccbf 100644
+--- a/armorer/tokens/sheet_test.go
++++ b/armorer/tokens/sheet_test.go
+@@ -44 +44 @@ func TestSheetSetsNothingElse(t *testing.T) {
+-		`(?m)^ *(@media.*) \{`:    "@media print",
++		`(?m)^ *(@media.*) \{`:    "@media (width < 75rem), @media print",
+@@ -73 +73,11 @@ func TestSheetHoldsTheRolesAlone(t *testing.T) {
+-	if want := propertyNames(); !slices.Equal(slices.Compact(got), want) {
++	want := propertyNames()
++
++	for path := range signedLengths()["base"] {
++		if !strings.HasPrefix(path, "window.") {
++			want = append(want, propertyName(path))
++		}
++	}
++
++	slices.Sort(want)
++
++	if !slices.Equal(slices.Compact(got), want) {
+@@ -122 +132 @@ func TestSheetOrdersItsLayersAndPrefersLight(t *testing.T) {
+-		"\n@layer armorer.theme, armorer.context;\n",
++		"\n@layer armorer.theme, armorer.context, armorer.medium;\n",
+diff --git a/armorer/tokens/space.tokens.json b/armorer/tokens/space.tokens.json
+new file mode 100644
+index 0000000..0743ce5
+--- /dev/null
++++ b/armorer/tokens/space.tokens.json
+@@ -0,0 +1,170 @@
++{
++  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
++  "edge": {
++    "$description": "The edge of what is pressed, typed in or covers, and the line between rows. Its colour is a role of the colours.",
++    "active": {
++      "$description": "What acts now: hovered, focused, in error, or over the page. What is pressed draws it twice, with edge.gap between the two lines.",
++      "$type": "dimension",
++      "$value": {
++        "unit": "px",
++        "value": 2
++      }
++    },
++    "gap": {
++      "$description": "The ground left between two lines: the two of what is pressed, or an edge and the ring of the focus.",
++      "$type": "dimension",
++      "$value": {
++        "unit": "px",
++        "value": 2
++      }
++    },
++    "off": {
++      "$description": "What does not answer: disabled, or behind an open dialog.",
++      "$type": "strokeStyle",
++      "$value": "dashed"
++    },
++    "rest": {
++      "$description": "A control or a row at rest.",
++      "$type": "dimension",
++      "$value": {
++        "unit": "px",
++        "value": 1
++      }
++    }
++  },
++  "page": {
++    "$description": "Where the text stands in a window or on a printed page. A slide and a cover have none: their composition places their parts.",
++    "$type": "dimension",
++    "margin": {
++      "$description": "The least distance from the text to the edge of the window or of the sheet.",
++      "$extensions": {
++        "io.github.andreaaazo.armorer": {
++          "media": [
++            "wide",
++            "narrow",
++            "sheet"
++          ]
++        }
++      },
++      "$value": {
++        "unit": "rem",
++        "value": 3.5
++      }
++    },
++    "measure": {
++      "$description": "The longest line of what is read, which starts on the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
++      "$extensions": {
++        "io.github.andreaaazo.armorer": {
++          "media": [
++            "wide",
++            "narrow",
++            "sheet"
++          ]
++        }
++      },
++      "$value": {
++        "unit": "rem",
++        "value": 32
++      }
++    },
++    "names": {
++      "$description": "The column of names and claims, which end on the seam.",
++      "$extensions": {
++        "io.github.andreaaazo.armorer": {
++          "media": [
++            "wide",
++            "narrow",
++            "sheet"
++          ]
++        }
++      },
++      "$value": {
++        "unit": "rem",
++        "value": 33
++      }
++    },
++    "widest": {
++      "$description": "The widest the page grows, its margins included. A wider window leaves the rest at its two sides.",
++      "$extensions": {
++        "io.github.andreaaazo.armorer": {
++          "media": [
++            "wide",
++            "narrow",
++            "sheet"
++          ]
++        }
++      },
++      "$value": {
++        "unit": "rem",
++        "value": 90
++      }
++    }
++  },
++  "space": {
++    "$description": "A distance between two things, in blank lines of the text of the medium. It runs from the line of one text to the line of the next, or to an edge, and is never the height of a thing.",
++    "$type": "dimension",
++    "group": {
++      "$description": "Two lines: another group. Results and the table that follows, two groups of choices, a heading inside a part. Also two paragraphs in Literata, whose letters ask more.",
++      "$value": {
++        "unit": "rem",
++        "value": 3.5
++      }
++    },
++    "next": {
++      "$description": "One line: the next of the same kind. Two paragraphs or two items of a list in Inter, two results compared, two choices, two fields, two columns of figures, the text and the edge of a dialog.",
++      "$value": {
++        "unit": "rem",
++        "value": 1.75
++      }
++    },
++    "part": {
++      "$description": "Four lines: another part of the page, with a heading of its own. Also a title over paragraphs in Literata, which stand two lines apart.",
++      "$value": {
++        "unit": "rem",
++        "value": 7
++      }
++    },
++    "within": {
++      "$description": "Half a line: the parts of one thing. A claim and its proof, a label and its field, a ring and its words, an edge and the text it holds, the two sides of the seam. An icon keeps its own gap from its word.",
++      "$value": {
++        "unit": "rem",
++        "value": 0.875
++      }
++    }
++  },
++  "target": {
++    "$type": "dimension",
++    "least": {
++      "$description": "The least height and width of what answers a click or a touch, drawn or not. A link in a sentence is exempt.",
++      "$value": {
++        "unit": "rem",
++        "value": 2.75
++      }
++    }
++  },
++  "window": {
++    "$description": "The widths at which a page in a window changes its form. They count the text size of the reader: at 200% a window is half as wide.",
++    "$type": "dimension",
++    "seam": {
++      "$description": "From this width names and claims stand beside their text and end on the seam. Under it there is one column, and a table folds.",
++      "$value": {
++        "unit": "rem",
++        "value": 56
++      }
++    },
++    "stack": {
++      "$description": "Under this width a value stands over the next one and not beside it, and a dialog keeps half a line inside its edge.",
++      "$value": {
++        "unit": "rem",
++        "value": 23
++      }
++    },
++    "wide": {
++      "$description": "From this width the window is the medium wide: the widest margins, and a claim of three or four lines at its full size. Under it, the medium narrow.",
++      "$value": {
++        "unit": "rem",
++        "value": 75
++      }
++    }
++  }
++}
+diff --git a/armorer/tokens/space.tokens.json.license b/armorer/tokens/space.tokens.json.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/tokens/space.tokens.json.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/tokens/space_test.go b/armorer/tokens/space_test.go
+new file mode 100644
+index 0000000..0012c23
+--- /dev/null
++++ b/armorer/tokens/space_test.go
+@@ -0,0 +1,121 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:godoclint,maintidx // Test names are the executable specification.
++package tokens
++
++import (
++	"encoding/json"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/andreaaazo/monad/armorer/internal/dtcg"
++)
++
++func TestPageHoldsOnlyWhereATextIsRead(t *testing.T) {
++	t.Parallel()
++
++	for _, shown := range views() {
++		for _, token := range resolve(t, shown.input()) {
++			if isColor(&token) {
++				continue
++			}
++
++			got := mediaOf(t, &token)
++			want := []string(nil)
++
++			if strings.HasPrefix(token.Path, "page.") {
++				want = []string{"wide", "narrow", "sheet"}
++			}
++
++			if !slices.Equal(got, want) {
++				t.Errorf("%s in %+v holds in %q, want %q", token.Path, shown, got, want)
++			}
++		}
++	}
++}
++
++func (shown view) signedLengths() map[string]dtcg.Token {
++	tokens := make(map[string]dtcg.Token)
++
++	for _, part := range []string{"base", shown.context, shown.medium} {
++		for path, value := range signedLengths()[part] {
++			tokens[path] = dtcg.Token{Path: path, Value: value}
++		}
++	}
++
++	return tokens
++}
++
++func mediaOf(t *testing.T, token *dtcg.Token) []string {
++	t.Helper()
++
++	if len(token.Extensions) == 0 {
++		return nil
++	}
++
++	own := make(map[string]struct {
++		Media []string `json:"media"`
++	})
++
++	err := json.Unmarshal(token.Extensions, &own)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	return own["io.github.andreaaazo.armorer"].Media
++}
++
++func signedLengths() map[string]map[string]dtcg.Value {
++	return map[string]map[string]dtcg.Value{
++		"base": {
++			"edge.active":  dtcg.Dimension{Value: 2, Unit: dtcg.Pixel},
++			"edge.gap":     dtcg.Dimension{Value: 2, Unit: dtcg.Pixel},
++			"edge.off":     dtcg.StrokeStyle("dashed"),
++			"edge.rest":    dtcg.Dimension{Value: 1, Unit: dtcg.Pixel},
++			"page.margin":  dtcg.Dimension{Value: 3.5, Unit: dtcg.Rem},
++			"page.measure": dtcg.Dimension{Value: 32, Unit: dtcg.Rem},
++			"page.names":   dtcg.Dimension{Value: 33, Unit: dtcg.Rem},
++			"page.widest":  dtcg.Dimension{Value: 90, Unit: dtcg.Rem},
++			"space.group":  dtcg.Dimension{Value: 3.5, Unit: dtcg.Rem},
++			"space.next":   dtcg.Dimension{Value: 1.75, Unit: dtcg.Rem},
++			"space.part":   dtcg.Dimension{Value: 7, Unit: dtcg.Rem},
++			"space.within": dtcg.Dimension{Value: 0.875, Unit: dtcg.Rem},
++			"target.least": dtcg.Dimension{Value: 2.75, Unit: dtcg.Rem},
++			"window.seam":  dtcg.Dimension{Value: 56, Unit: dtcg.Rem},
++			"window.stack": dtcg.Dimension{Value: 23, Unit: dtcg.Rem},
++			"window.wide":  dtcg.Dimension{Value: 75, Unit: dtcg.Rem},
++		},
++		"product": {
++			"page.names": dtcg.Dimension{Value: 20, Unit: dtcg.Rem},
++		},
++		"narrow": {
++			"page.margin":  dtcg.Dimension{Value: 1.125, Unit: dtcg.Rem},
++			"page.measure": dtcg.Dimension{Value: 36, Unit: dtcg.Rem},
++			"page.names":   dtcg.Dimension{Value: 20, Unit: dtcg.Rem},
++		},
++		"sheet": {
++			"page.margin":  dtcg.Dimension{Value: 48, Unit: dtcg.Pixel},
++			"page.measure": dtcg.Dimension{Value: 395, Unit: dtcg.Pixel},
++			"page.names":   dtcg.Dimension{Value: 290, Unit: dtcg.Pixel},
++			"space.group":  dtcg.Dimension{Value: 50, Unit: dtcg.Pixel},
++			"space.next":   dtcg.Dimension{Value: 25, Unit: dtcg.Pixel},
++			"space.part":   dtcg.Dimension{Value: 100, Unit: dtcg.Pixel},
++			"space.within": dtcg.Dimension{Value: 12.5, Unit: dtcg.Pixel},
++		},
++		"slide": {
++			"space.group":  dtcg.Dimension{Value: 112, Unit: dtcg.Pixel},
++			"space.next":   dtcg.Dimension{Value: 56, Unit: dtcg.Pixel},
++			"space.part":   dtcg.Dimension{Value: 224, Unit: dtcg.Pixel},
++			"space.within": dtcg.Dimension{Value: 28, Unit: dtcg.Pixel},
++		},
++		"cover": {
++			"space.group":  dtcg.Dimension{Value: 140, Unit: dtcg.Pixel},
++			"space.next":   dtcg.Dimension{Value: 70, Unit: dtcg.Pixel},
++			"space.part":   dtcg.Dimension{Value: 280, Unit: dtcg.Pixel},
++			"space.within": dtcg.Dimension{Value: 35, Unit: dtcg.Pixel},
++		},
++	}
++}
+diff --git a/armorer/tokens/tokens_test.go b/armorer/tokens/tokens_test.go
+index 3943eb6..df8d4f4 100644
+--- a/armorer/tokens/tokens_test.go
++++ b/armorer/tokens/tokens_test.go
+@@ -62 +62 @@ func TestTokensAreDescribedAndInsideSRGB(t *testing.T) {
+-			if token.Description == "" || !oklch.InSRGB(colorOf(t, token.Value)) {
++			if token.Description == "" || isColor(&token) && !oklch.InSRGB(colorOf(t, token.Value)) {
+@@ -109 +109 @@ func TestModifiersAreTheSignedOnes(t *testing.T) {
+-		{Name: "medium", Default: "wide", Contexts: []string{"sheet", "wide"}},
++		{Name: "medium", Default: "wide", Contexts: []string{"cover", "narrow", "sheet", "slide", "wide"}},
+@@ -198 +198 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
+-		if isRole(&token) && !isRoleName(roleName(&token)) {
++		if isColor(&token) && isRole(&token) && !isRoleName(roleName(&token)) {
+@@ -377,4 +377,10 @@ func TestEachFileHoldsItsOwnKind(t *testing.T) {
+-		want := "primitive"
+-		if strings.HasPrefix(name, "theme/") || strings.HasPrefix(name, "context/") ||
+-			strings.HasPrefix(name, "medium/") {
+-			want = "color"
++		want := []string{"primitive"}
++
++		switch folder, _, _ := strings.Cut(name, "/"); folder {
++		case "theme":
++			want = []string{"color"}
++		case "context", "medium":
++			want = []string{"color", "page", "space"}
++		case "space.tokens.json":
++			want = []string{"edge", "page", "space", "target", "window"}
++		default:
+@@ -384 +390 @@ func TestEachFileHoldsItsOwnKind(t *testing.T) {
+-			if !strings.HasPrefix(member, "$") && member != want {
++			if !strings.HasPrefix(member, "$") && !slices.Contains(want, member) {
+@@ -391 +397 @@ func TestEachFileHoldsItsOwnKind(t *testing.T) {
+-func TestEachFileTypesItsColors(t *testing.T) {
++func TestEachFileTypesItsGroups(t *testing.T) {
+@@ -396,2 +402,7 @@ func TestEachFileTypesItsColors(t *testing.T) {
+-			if group, isGroup := value.(members); isGroup && group["$type"] != "color" {
+-				t.Errorf("%s does not type %s as a color", name, member)
++			want := "dimension"
++			if member == "color" || member == "primitive" {
++				want = "color"
++			}
++
++			if group, isGroup := value.(members); isGroup && group["$type"] != want && member != "edge" {
++				t.Errorf("%s does not type %s as a %s", name, member, want)
+@@ -430,0 +442,2 @@ func (shown view) signed() map[string]dtcg.Token {
++	maps.Copy(tokens, shown.signedLengths())
++
+@@ -491,0 +505,6 @@ func isRole(token *dtcg.Token) bool {
++func isColor(token *dtcg.Token) bool {
++	_, isColor := token.Value.(dtcg.Color)
++
++	return isColor
++}
++
+@@ -531 +550 @@ func namesInRelease(release string) map[string]bool {
+-	names := regexp.MustCompile("`(color\\.[^`]+)`")
++	names := regexp.MustCompile("`((?:color|edge|page|space|target|window)\\.[^`]+)`")
+@@ -572 +591,6 @@ func objectsOf(root members) []members {
+-			pending = slices.AppendSeq(pending, maps.Values(value))
++
++			for name, child := range value {
++				if name != "$extensions" {
++					pending = append(pending, child)
++				}
++			}
+@@ -711 +735 @@ func undescribed(tokens []dtcg.Token) map[string]dtcg.Token {
+-		token.Description = ""
++		token.Description, token.Extensions = "", nil
+@@ -725,0 +750,6 @@ func views() []view {
++		{theme: "light", context: "evidence", medium: "narrow"},
++		{theme: "light", context: "product", medium: "narrow"},
++		{theme: "light", context: "brand", medium: "narrow"},
++		{theme: "dark", context: "evidence", medium: "narrow"},
++		{theme: "dark", context: "product", medium: "narrow"},
++		{theme: "dark", context: "brand", medium: "narrow"},
+@@ -731,0 +762,12 @@ func views() []view {
++		{theme: "light", context: "evidence", medium: "slide"},
++		{theme: "light", context: "product", medium: "slide"},
++		{theme: "light", context: "brand", medium: "slide"},
++		{theme: "dark", context: "evidence", medium: "slide"},
++		{theme: "dark", context: "product", medium: "slide"},
++		{theme: "dark", context: "brand", medium: "slide"},
++		{theme: "light", context: "evidence", medium: "cover"},
++		{theme: "light", context: "product", medium: "cover"},
++		{theme: "light", context: "brand", medium: "cover"},
++		{theme: "dark", context: "evidence", medium: "cover"},
++		{theme: "dark", context: "product", medium: "cover"},
++		{theme: "dark", context: "brand", medium: "cover"},

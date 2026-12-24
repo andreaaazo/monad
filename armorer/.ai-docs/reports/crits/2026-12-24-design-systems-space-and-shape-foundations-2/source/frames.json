@@ -1,0 +1,74 @@
+[
+  {
+    "act": "window.fr=0;window.sc=0;addEventListener('scroll',()=>{sc=fr;});(function f(){fr++;requestAnimationFrame(f)})();(async()=>{document.querySelector('.leads').scrollIntoView({block:'center'});document.querySelector(\"[data-opens=menu]\").click();await new Promise(r=>setTimeout(r,250));scrollBy(0,-171);await new Promise(r=>setTimeout(r,700))})()",
+    "eval": "trials/frames.js",
+    "h": 900,
+    "name": "r0",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "window.fr=0;window.sc=0;addEventListener('scroll',()=>{sc=fr;});(function f(){fr++;requestAnimationFrame(f)})();(async()=>{document.querySelector('.leads').scrollIntoView({block:'center'});document.querySelector(\"[data-opens=menu]\").click();await new Promise(r=>setTimeout(r,250));scrollBy(0,-171);await new Promise(r=>setTimeout(r,700))})()",
+    "eval": "trials/frames.js",
+    "h": 900,
+    "name": "r1",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "window.fr=0;window.sc=0;addEventListener('scroll',()=>{sc=fr;});(function f(){fr++;requestAnimationFrame(f)})();(async()=>{document.querySelector('.leads').scrollIntoView({block:'center'});document.querySelector(\"[data-opens=menu]\").click();await new Promise(r=>setTimeout(r,250));scrollBy(0,-171);await new Promise(r=>setTimeout(r,700))})()",
+    "eval": "trials/frames.js",
+    "h": 900,
+    "name": "r2",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "window.fr=0;window.sc=0;addEventListener('scroll',()=>{sc=fr;});(function f(){fr++;requestAnimationFrame(f)})();(async()=>{document.querySelector('.leads').scrollIntoView({block:'center'});document.querySelector(\"[data-opens=menu]\").click();await new Promise(r=>setTimeout(r,250));scrollBy(0,-171);await new Promise(r=>setTimeout(r,700))})()",
+    "eval": "trials/frames.js",
+    "h": 900,
+    "name": "r3",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "window.fr=0;window.sc=0;addEventListener('scroll',()=>{sc=fr;});(function f(){fr++;requestAnimationFrame(f)})();(async()=>{document.querySelector('.leads').scrollIntoView({block:'center'});document.querySelector(\"[data-opens=menu]\").click();await new Promise(r=>setTimeout(r,250));scrollBy(0,-171);await new Promise(r=>setTimeout(r,700))})()",
+    "eval": "trials/frames.js",
+    "h": 900,
+    "name": "r4",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "window.fr=0;window.sc=0;addEventListener('scroll',()=>{sc=fr;});(function f(){fr++;requestAnimationFrame(f)})();(async()=>{document.querySelector('.leads').scrollIntoView({block:'center'});document.querySelector(\"[data-opens=menu]\").click();await new Promise(r=>setTimeout(r,250));scrollBy(0,-171);await new Promise(r=>setTimeout(r,700))})()",
+    "eval": "trials/frames.js",
+    "h": 900,
+    "name": "r5",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "window.fr=0;window.sc=0;addEventListener('scroll',()=>{sc=fr;});(function f(){fr++;requestAnimationFrame(f)})();(async()=>{document.querySelector('.leads').scrollIntoView({block:'center'});document.querySelector(\"[data-opens=menu]\").click();await new Promise(r=>setTimeout(r,250));scrollBy(0,-171);await new Promise(r=>setTimeout(r,700))})()",
+    "eval": "trials/frames.js",
+    "h": 900,
+    "name": "r6",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "window.fr=0;window.sc=0;addEventListener('scroll',()=>{sc=fr;});(function f(){fr++;requestAnimationFrame(f)})();(async()=>{document.querySelector('.leads').scrollIntoView({block:'center'});document.querySelector(\"[data-opens=menu]\").click();await new Promise(r=>setTimeout(r,250));scrollBy(0,-171);await new Promise(r=>setTimeout(r,700))})()",
+    "eval": "trials/frames.js",
+    "h": 900,
+    "name": "r7",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "act": "(async()=>{document.querySelector('.leads').scrollIntoView({block:'center'});document.querySelector(\"[data-opens=menu]\").click();await new Promise(r=>setTimeout(r,250));scrollBy(0,0);await new Promise(r=>setTimeout(r,700))})()",
+    "eval": "trials/scroll.js",
+    "h": 900,
+    "name": "w1440-0",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "(async()=>{document.querySelector('.leads').scrollIntoView({block:'center'});document.querySelector(\"[data-opens=menu]\").click();await new Promise(r=>setTimeout(r,250));scrollBy(0,-60);await new Promise(r=>setTimeout(r,700))})()",
+    "eval": "trials/scroll.js",
+    "h": 900,
+    "name": "w1440-up60",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "(async()=>{document.querySelector('.leads').scrollIntoView({block:'center'});document.querySelector(\"[data-opens=menu]\").click();await new Promise(r=>setTimeout(r,250));scrollBy(0,-171);await new Promise(r=>setTimeout(r,700))})()",
+    "eval": "trials/scroll.js",
+    "h": 900,
+    "name": "w1440-up171",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "(async()=>{document.querySelector('.leads').scrollIntoView({block:'start'});document.querySelector(\"[data-opens=menu]\").click();await new Promise(r=>setTimeout(r,250));scrollBy(0,-900);await new Promise(r=>setTimeout(r,700))})()",
+    "eval": "trials/scroll.js",
+    "h": 900,
+    "name": "w1440-top",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "(async()=>{document.querySelector('.leads').scrollIntoView({block:'center'});document.querySelector(\"[data-opens=menu]\").click();await new Promise(r=>setTimeout(r,250));scrollBy(0,-200);await new Promise(r=>setTimeout(r,700))})()",
+    "eval": "trials/scroll.js",
+    "h": 844,
+    "name": "p390-up200",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "(async()=>{document.querySelector('.leads').scrollIntoView({block:'center'});document.querySelector(\"[data-opens=menu]\").click();await new Promise(r=>setTimeout(r,250));scrollBy(0,-300);await new Promise(r=>setTimeout(r,700))})()",
+    "eval": "trials/scroll.js",
+    "h": 844,
+    "name": "p390-up300",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  }
+]

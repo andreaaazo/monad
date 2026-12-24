@@ -1,0 +1,293 @@
+[
+  {
+    "css": ".text > p + p{margin-top:20px}",
+    "eval": "src/measure.js",
+    "expect": "gap",
+    "h": 900,
+    "name": "distance",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".page .part{margin-top:28px}",
+    "eval": "src/measure.js",
+    "expect": "group",
+    "h": 900,
+    "name": "near",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".btn{min-height:36px}",
+    "eval": "src/measure.js",
+    "expect": "targets",
+    "h": 900,
+    "name": "target",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".menu{row-gap:0}",
+    "eval": "src/measure.js",
+    "expect": "targets",
+    "h": 900,
+    "name": "overlap",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".btn{border-radius:4px}",
+    "eval": "src/measure.js",
+    "expect": "round",
+    "h": 900,
+    "name": "round",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".btn{box-shadow:0 1px 2px #000}",
+    "eval": "src/measure.js",
+    "expect": "shadows",
+    "h": 900,
+    "name": "shadow",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".btn{border-width:3px}",
+    "eval": "src/measure.js",
+    "expect": "declared",
+    "h": 900,
+    "name": "edge",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".part > h2{transform:translateX(-20px)}",
+    "eval": "src/measure.js",
+    "expect": "names end",
+    "h": 900,
+    "name": "seam",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".page{min-width:1500px}",
+    "eval": "src/measure.js",
+    "expect": "wider",
+    "h": 900,
+    "name": "wide",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".claim{width:200px}",
+    "eval": "src/measure.js",
+    "expect": "overflow",
+    "h": 900,
+    "name": "cut",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "src/measure.js",
+    "expect": "levels",
+    "h": 900,
+    "list": "seed-levels",
+    "name": "levels",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".proof{position:relative;top:9px;left:23px}",
+    "eval": "src/measure.js",
+    "expect": "moved",
+    "h": 900,
+    "name": "inset",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".duo{row-gap:14px}",
+    "eval": "src/measure.js",
+    "expect": "group",
+    "h": 900,
+    "name": "ungrouped",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".duo{row-gap:24px}",
+    "eval": "src/measure.js",
+    "expect": "group",
+    "h": 900,
+    "name": "ratio",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ":root{--color-border-control:#efeef0;--color-text-primary:#d8d6da !important}body{color:#e0dfe2}",
+    "eval": "src/measure.js",
+    "expect": "inks",
+    "h": 900,
+    "name": "inks",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text > p + p{margin-top:14px}",
+    "eval": "src/measure.js",
+    "expect": "apart",
+    "h": 900,
+    "name": "paragraphs",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".btn{border-color:transparent}.runs,.run{border-color:transparent}",
+    "eval": "src/measure.js",
+    "expect": "bare",
+    "h": 900,
+    "name": "no-edge",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".duo::before{content:'';display:block;height:21px}",
+    "eval": "src/measure.js",
+    "expect": "gap",
+    "h": 900,
+    "name": "spacer",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".duo .unit:last-child{position:relative;top:-3px}",
+    "eval": "src/measure.js",
+    "expect": "moved",
+    "h": 900,
+    "name": "nudge",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text > p + p{position:relative;top:-9px}",
+    "eval": "src/measure.js",
+    "expect": "moved",
+    "h": 900,
+    "name": "moved",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".cols{margin-left:40px}",
+    "eval": "src/measure.js",
+    "expect": "declared",
+    "h": 900,
+    "name": "off-seam",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text li + li{margin-top:14px}",
+    "eval": "src/measure.js",
+    "expect": "apart",
+    "h": 900,
+    "name": "items",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".run > .got,.run > .head{margin-top:6px !important}",
+    "eval": "src/measure.js",
+    "expect": "group",
+    "h": 900,
+    "name": "results",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".unit{background:#fdfbfe}",
+    "eval": "src/measure.js",
+    "expect": "frames",
+    "h": 900,
+    "name": "frame",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".unit{border-bottom:1px solid #817f88}",
+    "eval": "src/measure.js",
+    "expect": "rules",
+    "h": 900,
+    "name": "line",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click();document.querySelectorAll(\"[data-blank]\").forEach(e=>{e.removeAttribute(\"data-blank\");e.firstElementChild.setAttribute(\"data-blank\",\"\")})",
+    "css": "[data-blank]{opacity:1}[data-blank] legend{opacity:0}",
+    "eval": "src/measure.js",
+    "expect": "cut",
+    "h": 900,
+    "name": "half-blank",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".page > .top{padding-left:14px}",
+    "eval": "src/measure.js",
+    "expect": "bar starts",
+    "h": 900,
+    "name": "bar",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\".duo\").insertAdjacentHTML(\"afterend\",\"<p>One more thing</p>\")",
+    "eval": "src/measure.js",
+    "expect": "unlisted",
+    "h": 900,
+    "name": "unlisted",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".page .run > .data{margin-top:0}",
+    "eval": "src/measure.js",
+    "expect": "gap",
+    "h": 844,
+    "name": "touching",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  }
+]

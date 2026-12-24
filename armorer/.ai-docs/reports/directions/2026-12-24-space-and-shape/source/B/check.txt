@@ -1,0 +1,90 @@
+B/evidence.html 1440x900: 0 problems; lowest Lc 85.4; sizes {"18":42,"24":7,"30":2,"138.71":2,"58.71":2}
+  lines of alignment, page: 96(24l) 191(3l) 655(4l); most in one view: 2
+  vertical gaps: 15.5×2 16×2 96×12 96.5×1
+  groups: title 0|96; 7.34 s 31.5|96; 15 s 17|96; opening 0|96; what was measured 0|96; what this does not say 0|96; part: slower 96|line; where monados is slower 0|96; 83 ms 29|96; 35 ms 22|96; network by cable 16|96; part: again 96|line; run it again 0|96; the command 16|96
+  not in a group: Monad | Work | Notes | CV | Monad, AGPL-3.0-or-later
+B/evidence.html 1440x900 dark: 0 problems; lowest Lc 77.9; sizes {"18":42,"24":7,"30":2,"138.71":2,"58.71":2}
+  lines of alignment, page: 96(24l) 191(3l) 655(4l); most in one view: 2
+  vertical gaps: 15.5×2 16×2 96×12 96.5×1
+  groups: title 0|96; 7.34 s 31.5|96; 15 s 17|96; opening 0|96; what was measured 0|96; what this does not say 0|96; part: slower 96|line; where monados is slower 0|96; 83 ms 29|96; 35 ms 22|96; network by cable 16|96; part: again 96|line; run it again 0|96; the command 16|96
+  not in a group: Monad | Work | Notes | CV | Monad, AGPL-3.0-or-later
+B/evidence.html 390x844: 0 problems; lowest Lc 85.4; sizes {"18":42,"24":7,"30":2,"138.71":2,"58.71":2}
+  lines of alignment, page: 16(28l) 111(3l); most in one view: 2
+  vertical gaps: 15.5×2 16×6 96×12 96.5×2
+  groups: title 0|96; 7.34 s 16|96; 15 s 16|96; opening 0|96; what was measured 0|96; what this does not say 0|96; part: slower 96|line; where monados is slower 0|96; 83 ms 16|96; 35 ms 16|96; network by cable 16|96; part: again 96|line; run it again 0|96; the command 16|96
+  not in a group: Monad | Work | Notes | CV | Monad, AGPL-3.0-or-later
+B/brand.html 1440x900: 1 problems; lowest Lc 78.5; sizes {"18":10,"138.71":2,"58.71":3}
+  lines of alignment, page: 96(7l) 436(2l) 661(3l); most in one view: 2
+  vertical gaps: 96×5 96.5×1 752×1
+  groups: Controlled 16.5|96; Performance 35.5|96; monados 16.5|96; Armorer 24|96; Boot benchmark 32|96
+  not in a group: Monad | Work | Notes | CV | Monad, AGPL-3.0-or-later
+  FAIL gap out of the set [16 96]: 752×1
+B/brand.html 390x844: 1 problems; lowest Lc 78.5; sizes {"18":10,"58.71":5}
+  lines of alignment, page: 16(12l); most in one view: 1
+  vertical gaps: 16×5 96×5 96.5×1 496×1
+  groups: Controlled 16|96; Performance 16|96; monados 16|96; Armorer 16|96; Boot benchmark 16|96
+  not in a group: Monad | Work | Notes | CV | Monad, AGPL-3.0-or-later
+  FAIL gap out of the set [16 96]: 496×1
+B/product.html 1440x900: 0 problems; lowest Lc 76.6; sizes {"18":33,"24":10,"58.71":2}
+  lines of alignment, page: 96(6l) 124(14l) 230(5l) 856(10l) 884(7l) 1060(1l) 1251(1l); most in one view: 7
+  vertical gaps: 8×1 15.5×3 16×8 96×3 96.5×3
+  groups: title 0|96; the runs 16|96; Audio 0|16; Boot 0|16; Disks 0|16; Memory 0|16; Network 0|71; Compare with 16|96.5; Show 16|96.5; Unit of time 16|96.5; actions 0|line
+  not in a group: Monad | Work | Notes | Benchmarks
+B/product.html 1440x900 dark: 0 problems; lowest Lc 73.1; sizes {"18":33,"24":10,"58.71":2}
+  lines of alignment, page: 96(6l) 124(14l) 230(5l) 856(10l) 884(7l) 1060(1l) 1251(1l); most in one view: 7
+  vertical gaps: 8×1 15.5×3 16×8 96×3 96.5×3
+  groups: title 0|96; the runs 16|96; Audio 0|16; Boot 0|16; Disks 0|16; Memory 0|16; Network 0|71; Compare with 16|96.5; Show 16|96.5; Unit of time 16|96.5; actions 0|line
+  not in a group: Monad | Work | Notes | Benchmarks
+B/product.html 390x844: 0 problems; lowest Lc 76.6; sizes {"18":33,"24":10,"55.08":2}
+  lines of alignment, page: 16(17l) 44(26l) 207(1l); most in one view: 3
+  vertical gaps: 8×1 15.5×3 16×9 96×4 96.5×2
+  groups: title 0|96; the runs 16|96; Audio 0|16; Boot 0|16; Disks 0|16; Memory 0|16; Network 0|96; Compare with 16|96.5; Show 16|96.5; Unit of time 16|96.5; actions 0|line
+  not in a group: Monad | Work | Notes | Benchmarks
+B/product.html 1440x900  menu: 0 problems; lowest Lc 76.6; sizes {"18":37,"24":10,"58.71":2}
+  lines of alignment, page: 96(6l) 124(14l) 230(5l) 856(10l) 884(7l) 1060(1l) 1251(1l); most in one view: 7
+  vertical gaps: 8×1 15.5×3 16×8 96×3 96.5×3
+  groups: title 0|96; the runs 16|96; Audio 0|16; Boot 0|16; Disks 0|16; Memory 0|16; Network 0|71; Compare with 16|96.5; Show 16|96.5; Unit of time 16|96.5; actions 0|line
+  not in a group: Copy the commit | Copy the command | Open the entry of 14 December 2026 | Read the script of the benchmark | Monad | Work | Notes | Benchmarks
+B/product.html 1440x900  dialog: 0 problems; lowest Lc 76.6; sizes {"18":38,"24":11,"58.71":2}
+  lines of alignment, page: 96(6l) 124(14l) 230(5l) 856(10l) 884(7l) 1060(1l) 1251(1l); most in one view: 7
+  vertical gaps: 8×4 15.5×3 16×12 96×3 96.5×3
+  groups: title 0|96; the runs 16|96; Audio 0|16; Boot 0|16; Disks 0|16; Memory 0|16; Network 0|71; Compare with 16|96.5; Show 16|96.5; Unit of time 16|96.5; actions 0|line; Commit 0|16; Name 0|16
+  not in a group: Add the run | Cancel | Monad | Work | Notes | Benchmarks | Add a run
+B/product.html 390x844  menu: 0 problems; lowest Lc 76.6; sizes {"18":37,"24":10,"55.08":2}
+  lines of alignment, page: 16(17l) 44(26l) 207(1l); most in one view: 3
+  vertical gaps: 8×1 15.5×3 16×9 96×4 96.5×2
+  groups: title 0|96; the runs 16|96; Audio 0|16; Boot 0|16; Disks 0|16; Memory 0|16; Network 0|96; Compare with 16|96.5; Show 16|96.5; Unit of time 16|96.5; actions 0|line
+  not in a group: Copy the commit | Copy the command | Open the entry of 14 December 2026 | Read the script of the benchmark | Monad | Work | Notes | Benchmarks
+B/product.html 390x844  dialog: 2 problems; lowest Lc 76.6; sizes {"18":35,"24":10,"55.08":2}
+  lines of alignment, page: 16(17l) 44(23l) 207(1l); most in one view: 3
+  vertical gaps: 8×4 15.5×3 16×11 96×4 96.5×2
+  groups: title 0|96; the runs 16|96; Audio 0|16; Boot 0|16; Disks 0|line; Memory 0|96; Network 0|96; Compare with 16|96.5; Show 16|96.5; Unit of time 16|96.5; actions 0|line; Commit 0|16; Name 0|16
+  not in a group: Add the run | Cancel | Monad | Work | Notes | Benchmarks | Add a run
+  FAIL 200% text: group: "the runs" 672 inside, 192 to "Choose the run to compare": 0.29
+  FAIL reader spacing: group: "the runs" 302 inside, 96 to "Choose the run to compare": 0.32
+B/cv.html 794x1123: 1 problems; lowest Lc 85.4; sizes {"16":16,"24":12,"50.91":3}
+  lines of alignment, page: 48(11l) 412(10l); most in one view: 2
+  vertical gaps: 12×1 25×4 30×1 72×4 84×1
+  groups: name 12|85; statement 0|85; monados 0|147.5; 7.34 s 29|line; 15 s 53.5|line; 273 Mbit/s 109.5|line; 209 MiB 124.5|line; Armorer 0|84.5; Monad 0|84.5; where monados is slower 0|line; 83 ms 76|line
+  not in a group: Selected work, from November 2026
+  FAIL gap out of the set [12 72]: 25×4, 30×1, 84×1
+B/slide.html 1920x1080: 0 problems; lowest Lc 85.4; sizes {"24":5,"30":1,"179.24":2}
+  lines of alignment, page: 96(2l) 232(1l) 490(2l) 588(1l) 1162(2l); most in one view: 5
+  vertical gaps: 192×2
+  groups: title 0|192; 7.34 s 50.5|192; 15 s 70.5|192
+  not in a group: none
+B/cover.html 1200x630: 0 problems; lowest Lc 86.5; sizes {"18.2":4,"48.63":1}
+  lines of alignment, page: 52(2l) 533(1l); most in one view: 2
+  vertical gaps: 312×1
+  groups: title 0|312; 7.34 s 52|312
+  not in a group: none
+B/parts.html 1440x900: 0 problems; lowest Lc 76.6; sizes {"16":29,"18":80,"24":19,"30":1}
+  lines of alignment, page: 96(14l) 512(21l) 540(3l) 624(8l) 629(4l) 640(3l) 653(2l) 657(2l) 668(14l) 673(2l) 746(4l) 774(7l) 793(2l) 834(2l) 863(4l) 891(2l) 934(2l) 976(6l) 980(4l) 995(2l) 1008(2l) 1074(2l) 1156(2l); most in one view: 20
+  vertical gaps: 8×23 15.5×6 16×11 48×3 96×9 104.5×1 112.5×1 282×1
+  groups:
+  not in a group: Add the run | Add the run | Add the run | Add the run | Add the run | Try again | Try again | Try again | Try again | Try again | input | input | input | input | input | input | input | input | input | input | input | input | input | input | i | i | i | Try again | Copy the commit | Copy the command | Open the entry of 14 December 2026 | Read the script of the benchmark | input | input | Add the run | Cancel | Network by cableMeasureNixOS defau | Monad | Near or far, and nothing between | A button is round | It is pressed as one thing, from a | Rest | Hover | Pressed | Focus | Disabled | Rest | Hover | Pressed | Focus | Disabled | Off | Seconds | Hover | Seconds | On | Seconds | Focus | Seconds | Disabled | Seconds | A box is square | It holds something: words, a mark, | Rest | Name | Focus | Name | Error | Commit | No run has this commit. A commit h | Disabled | Name | Off | Seconds | Hover | Seconds | On | Seconds | Focus | Seconds | Disabled | Seconds | A run is one thing | No gap inside, near to the next. A | Rest | Network | Names, clocks and transfers, by ca | 23 December 20269ed757370ff2 | Hover | Audio | Wait for the sound card after a si | 14 December 2026c1e4c3883542 | Chosen | Boot | Passphrase of the disk on the scre | 14 December 2026dca72a4411ff | 7.34 swith monados. Median of 3 bo | 15 swith the NixOS default. Median | Focus | Disks | Space, reading and writing, by kin | 17 December 20269bd173202ea6 | Not loaded | Memory | Reads of a program larger than the | 19 December 2026 | Not loaded: the file of this run w | What covers brings its near | A box with an edge of 2 px, and ar | Add a run | Commit | No run has this commit. A commit h | Name | A line stands for a far | Drawn only where distance would sa | The benchmark is one command, task | Three answers | One thing, near, far: nothing stan | One thing: no gap, or 8 px | A heading and its text, a name and | Near, 16 px | It goes with this. A claim and its | Far, 96 px | It does not. Two claims, two setti | A line, in the place of far | It says the same where far has no
+B/parts.html 1440x900 dark: 0 problems; lowest Lc 71.8; sizes {"16":29,"18":80,"24":19,"30":1}
+  lines of alignment, page: 96(14l) 512(21l) 540(3l) 624(8l) 629(4l) 640(3l) 653(2l) 657(2l) 668(14l) 673(2l) 746(4l) 774(7l) 793(2l) 834(2l) 863(4l) 891(2l) 934(2l) 976(6l) 980(4l) 995(2l) 1008(2l) 1074(2l) 1156(2l); most in one view: 20
+  vertical gaps: 8×23 15.5×6 16×11 48×3 96×9 104.5×1 112.5×1 282×1
+  groups:
+  not in a group: Add the run | Add the run | Add the run | Add the run | Add the run | Try again | Try again | Try again | Try again | Try again | input | input | input | input | input | input | input | input | input | input | input | input | input | input | i | i | i | Try again | Copy the commit | Copy the command | Open the entry of 14 December 2026 | Read the script of the benchmark | input | input | Add the run | Cancel | Network by cableMeasureNixOS defau | Monad | Near or far, and nothing between | A button is round | It is pressed as one thing, from a | Rest | Hover | Pressed | Focus | Disabled | Rest | Hover | Pressed | Focus | Disabled | Off | Seconds | Hover | Seconds | On | Seconds | Focus | Seconds | Disabled | Seconds | A box is square | It holds something: words, a mark, | Rest | Name | Focus | Name | Error | Commit | No run has this commit. A commit h | Disabled | Name | Off | Seconds | Hover | Seconds | On | Seconds | Focus | Seconds | Disabled | Seconds | A run is one thing | No gap inside, near to the next. A | Rest | Network | Names, clocks and transfers, by ca | 23 December 20269ed757370ff2 | Hover | Audio | Wait for the sound card after a si | 14 December 2026c1e4c3883542 | Chosen | Boot | Passphrase of the disk on the scre | 14 December 2026dca72a4411ff | 7.34 swith monados. Median of 3 bo | 15 swith the NixOS default. Median | Focus | Disks | Space, reading and writing, by kin | 17 December 20269bd173202ea6 | Not loaded | Memory | Reads of a program larger than the | 19 December 2026 | Not loaded: the file of this run w | What covers brings its near | A box with an edge of 2 px, and ar | Add a run | Commit | No run has this commit. A commit h | Name | A line stands for a far | Drawn only where distance would sa | The benchmark is one command, task | Three answers | One thing, near, far: nothing stan | One thing: no gap, or 8 px | A heading and its text, a name and | Near, 16 px | It goes with this. A claim and its | Far, 96 px | It does not. Two claims, two setti | A line, in the place of far | It says the same where far has no

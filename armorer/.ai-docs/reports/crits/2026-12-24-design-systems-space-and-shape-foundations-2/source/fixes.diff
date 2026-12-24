@@ -1,0 +1,141 @@
+--- a/src/covers.js
++++ b/src/covers.js
+@@ -11,6 +11,3 @@
+-const reach = {
+-  dialog: new Set(
+-    things.filter((thing) => !thing.parentElement.closest("[data-whole]")),
+-  ),
+-  menu: new Set(things.filter((thing) => !thing.querySelector("[data-whole]"))),
+-};
++const reach = new Set(
++  things.filter((thing) => !thing.querySelector("[data-whole]")),
++);
+@@ -40 +36,0 @@
+-    kind: cover.dataset.cover,
+@@ -44,2 +40,2 @@
+-      ({ box, distance, kind }) =>
+-        reach[kind].has(thing) &&
++      ({ box, distance }) =>
++        reach.has(thing) &&
+@@ -63 +59,6 @@
+-  if (newState === "open") menu.querySelector("[role='menuitem']").focus();
++  if (newState !== "open") return;
++  menu.querySelector("[role='menuitem']").focus();
++  if (menu.scrollHeight > menu.clientHeight)
++    opener.parentElement.scrollIntoView({
++      block: "end",
++    });
+@@ -81,5 +82,9 @@
+-addEventListener("resize", () => {
+-  leave();
+-  requestAnimationFrame(() => requestAnimationFrame(leave));
+-});
+-addEventListener("scroll", leave, {
++let waiting = 0;
++const settle = () => {
++  cancelAnimationFrame(waiting);
++  waiting = requestAnimationFrame(() => {
++    waiting = requestAnimationFrame(leave);
++  });
++};
++addEventListener("resize", settle);
++addEventListener("scroll", settle, {
+--- a/src/page.css
++++ b/src/page.css
+@@ -739,0 +740 @@
++  max-width: none;
+@@ -770,7 +771 @@
+-    width: min(
+-      var(--page-measure) +
+-      2 *
+-      var(--edge),
+-      var(--right) +
+-      var(--edge)
+-    );
++    width: min(var(--page-measure) + var(--edge), var(--right));
+@@ -803,0 +799,2 @@
++}
++.run:first-child {
+@@ -1002 +999,2 @@
+-  position-try-fallbacks: --over, --end, --over-end, --edge, --over-edge;
++  position-try-order: most-height;
++  position-try-fallbacks: --over, --edge, --over-edge;
+@@ -1004,0 +1003 @@
++  bottom: var(--space-within);
+@@ -1005,0 +1005,4 @@
++  align-self: start;
++  max-height: stretch;
++  overflow-y: auto;
++  overscroll-behavior: contain;
+@@ -1008 +1011 @@
+-  top: auto;
++  top: var(--space-within);
+@@ -1010,10 +1013 @@
+-}
+-@position-try --end {
+-  left: auto;
+-  right: anchor(right);
+-}
+-@position-try --over-end {
+-  top: auto;
+-  bottom: calc(anchor(top) + var(--space-within));
+-  left: auto;
+-  right: anchor(right);
++  align-self: end;
+@@ -1026 +1020 @@
+-  top: auto;
++  top: var(--space-within);
+@@ -1029,0 +1024 @@
++  align-self: end;
+@@ -1119 +1114 @@
+-.s-within .field > .ruler {
++.case.not .field > .ruler {
+@@ -1121,0 +1117,4 @@
++.spec > .field > :is(.ruler, .in) {
++  width: calc(100% - var(--space-next) - var(--space-within));
++  margin-right: 0;
++}
+@@ -1347 +1346 @@
+-.sheet :is(.unit, .who) {
++.sheet .unit {
+@@ -1349,0 +1349,3 @@
++.sheet .who {
++  align-items: first baseline;
++}
+@@ -1468 +1470 @@
+-  .figures-box,
++  .part > .text:last-child,
+@@ -1479,0 +1482,22 @@
++  }
++}
++
++@media screen {
++  body:has([data-cover="menu"]:popover-open) [data-opens="menu"]:enabled {
++    padding: 0 calc(var(--space-within) - var(--edge-active));
++    border: var(--edge-active) solid var(--color-border-control-hover);
++  }
++  .btn.first:enabled:is(:hover, :active) {
++    outline: var(--edge-active) solid var(--color-text-inverse);
++    outline-offset: calc(-1 * (var(--edge-active) + var(--edge-gap)));
++  }
++}
++@media (forced-colors: active) {
++  html:has(:modal) body :is(.top, main) :is(h1, h2, h3, p, a, .title):not(#x) {
++    color: GrayText;
++  }
++  .item {
++    border-color: Canvas;
++  }
++  .btn.first:enabled:is(:hover, :active) {
++    outline-color: HighlightText;
+--- a/src/pages/distances.html
++++ b/src/pages/distances.html
+@@ -3,4 +3,4 @@
+-<section class="part"><h2 class="heading">Within</h2><div class="flow"><p>Half a line parts the pieces of one thing: 14&nbsp;px in a window, 12.5 on a sheet, 28 on a slide, 35 on a cover.</p><p>An error keeps this distance from its field too.</p></div><div class="cases"><div class="case"><p class="label">As decided</p><div class="spec s-next"><div class="field"><label for="a1">Commit</label><i class="ruler" aria-hidden="true" data-px="14"></i><input class="in code" id="a1" value="dca72a4411ff"></div><div class="field"><label for="a2">Name</label><i class="ruler" aria-hidden="true" data-px="14"></i><input class="in" id="a2" value="Boot, second entry"></div></div></div><div class="case not"><p class="label">Not this</p><div class="spec s-within"><div class="field"><label for="b1">Commit</label><i class="ruler" aria-hidden="true" data-px="28"></i><input class="in code" id="b1" value="dca72a4411ff"></div><div class="field"><label for="b2">Name</label><i class="ruler" aria-hidden="true" data-px="28"></i><input class="in" id="b2" value="Boot, second entry"></div></div><p class="said">A name is as near to the field of another as to its own.</p></div></div></section>
+-<section class="part"><h2 class="heading">Next</h2><div class="flow"><p>One line parts a thing from the next of its kind: two results, two choices, two paragraphs in Inter. It is 28&nbsp;px in a window, 25 on a sheet, 56 on a slide, 70 on a cover.</p></div><div class="cases"><div class="case"><p class="label">As decided</p><div class="spec s-next"><div class="pair-of"><span class="claim claim-2">7.34 s</span><span class="proof">with monados. Median of 3 boots.</span></div><i class="ruler" aria-hidden="true" data-px="28"></i><div class="pair-of"><span class="claim claim-2">15 s</span><span class="proof">with the NixOS default. Median of 3 boots.</span></div></div></div><div class="case not"><p class="label">Not this</p><div class="spec s-within"><div class="pair-of"><span class="claim claim-2">7.34 s</span><span class="proof">with monados. Median of 3 boots.</span></div><i class="ruler" aria-hidden="true" data-px="14"></i><div class="pair-of"><span class="claim claim-2">15 s</span><span class="proof">with the NixOS default. Median of 3 boots.</span></div></div><p class="said">The words of the first figure stand as near to the second.</p></div></div></section>
+-<section class="part"><h2 class="heading">Group</h2><div class="flow"><p>Two lines part a group from another, and two paragraphs in Literata: 56&nbsp;px in a window, 50 on a sheet, 112 on a slide, 140 on a cover.</p></div><div class="cases"><div class="case"><p class="label">As decided</p><div class="spec s-group"><fieldset class="opts" style="margin-top:0"><legend class="heading">Compare with</legend><label class="opt"><input class="ring" type="radio" name="g1" checked>NixOS default</label><label class="opt"><input class="ring" type="radio" name="g1">Entry before</label></fieldset><i class="ruler" aria-hidden="true" data-px="56"></i><fieldset class="opts" style="margin-top:0"><legend class="heading">Show</legend><label class="opt"><input class="ring" type="radio" name="g2" checked>Every measure</label><label class="opt"><input class="ring" type="radio" name="g2">Differences of at least 10%</label></fieldset></div></div><div class="case not"><p class="label">Not this</p><div class="spec s-next"><fieldset class="opts" style="margin-top:0"><legend class="heading">Compare with</legend><label class="opt"><input class="ring" type="radio" name="g3" checked>NixOS default</label><label class="opt"><input class="ring" type="radio" name="g3">Entry before</label></fieldset><i class="ruler" aria-hidden="true" data-px="28"></i><fieldset class="opts" style="margin-top:0"><legend class="heading">Show</legend><label class="opt"><input class="ring" type="radio" name="g4" checked>Every measure</label><label class="opt"><input class="ring" type="radio" name="g4">Differences of at least 10%</label></fieldset></div><p class="said">The heading is as far from the choice above as two choices are.</p></div></div></section>
+-<section class="part"><h2 class="heading">Part</h2><div class="flow"><p>Four lines part a piece of the page that has a heading of its own: 112&nbsp;px in a window, 100 on a sheet, 224 on a slide, 280 on a cover.</p></div><div class="cases"><div class="case"><p class="label">As decided</p><div class="spec s-part"><p>The keys stay only on the machine that made them.</p><i class="ruler" aria-hidden="true" data-px="112"></i><div class="pair-of"><p class="heading">History</p><p>An entry is added when a setting changes.</p></div></div></div><div class="case not"><p class="label">Not this</p><div class="spec s-group"><p>The keys stay only on the machine that made them.</p><i class="ruler" aria-hidden="true" data-px="56"></i><div class="pair-of"><p class="heading">History of the runs</p><p>An entry is added when a setting changes.</p></div></div><p class="said">It reads as one more group of the part above.</p></div></div></section>
++<section class="part"><h2 class="heading">Within</h2><div class="flow"><p><code>space.within</code></p><p>Half a line parts the pieces of one thing: 14&nbsp;px in a window, 12.5 on a sheet, 28 on a slide, 35 on a cover.</p><p>An error keeps this distance from its field too.</p></div><div class="cases"><div class="case"><p class="label">As decided</p><div class="spec s-next"><div class="field"><label for="a1">Commit</label><i class="ruler" aria-hidden="true" data-px="14"></i><input class="in code" id="a1" value="dca72a4411ff"></div><div class="field"><label for="a2">Name</label><i class="ruler" aria-hidden="true" data-px="14"></i><input class="in" id="a2" value="Boot, second entry"></div></div></div><div class="case not"><p class="label">Not this</p><div class="spec s-next"><div class="field"><label for="b1">Commit</label><i class="ruler" aria-hidden="true" data-px="28"></i><input class="in code" id="b1" value="dca72a4411ff"></div><div class="field"><label for="b2">Name</label><i class="ruler" aria-hidden="true" data-px="28"></i><input class="in" id="b2" value="Boot, second entry"></div></div><p class="said">A name is as near to the field of another as to its own.</p></div></div></section>
++<section class="part"><h2 class="heading">Next</h2><div class="flow"><p><code>space.next</code></p><p>One line parts a thing from the next of its kind: two results, two choices, two paragraphs in Inter. It is 28&nbsp;px in a window, 25 on a sheet, 56 on a slide, 70 on a cover.</p></div><div class="cases"><div class="case"><p class="label">As decided</p><div class="spec s-next"><div class="pair-of"><span class="claim claim-2">7.34 s</span><span class="proof">with monados. Median of 3 boots.</span></div><i class="ruler" aria-hidden="true" data-px="28"></i><div class="pair-of"><span class="claim claim-2">15 s</span><span class="proof">with the NixOS default. Median of 3 boots.</span></div></div></div><div class="case not"><p class="label">Not this</p><div class="spec s-within"><div class="pair-of"><span class="claim claim-2">7.34 s</span><span class="proof">with monados. Median of 3 boots.</span></div><i class="ruler" aria-hidden="true" data-px="14"></i><div class="pair-of"><span class="claim claim-2">15 s</span><span class="proof">with the NixOS default. Median of 3 boots.</span></div></div><p class="said">The words of the first figure stand as near to the second.</p></div></div></section>
++<section class="part"><h2 class="heading">Group</h2><div class="flow"><p><code>space.group</code></p><p>Two lines part a group from another, and two paragraphs in Literata: 56&nbsp;px in a window, 50 on a sheet, 112 on a slide, 140 on a cover.</p></div><div class="cases"><div class="case"><p class="label">As decided</p><div class="spec s-group"><fieldset class="opts" style="margin-top:0"><legend class="heading">Compare with</legend><label class="opt"><input class="ring" type="radio" name="g1" checked>NixOS default</label><label class="opt"><input class="ring" type="radio" name="g1">Entry before</label></fieldset><i class="ruler" aria-hidden="true" data-px="56"></i><fieldset class="opts" style="margin-top:0"><legend class="heading">Show</legend><label class="opt"><input class="ring" type="radio" name="g2" checked>Every measure</label><label class="opt"><input class="ring" type="radio" name="g2">Differences of at least 10%</label></fieldset></div></div><div class="case not"><p class="label">Not this</p><div class="spec s-next"><fieldset class="opts" style="margin-top:0"><legend class="heading">Compare with</legend><label class="opt"><input class="ring" type="radio" name="g3" checked>NixOS default</label><label class="opt"><input class="ring" type="radio" name="g3">Entry before</label></fieldset><i class="ruler" aria-hidden="true" data-px="28"></i><fieldset class="opts" style="margin-top:0"><legend class="heading">Show</legend><label class="opt"><input class="ring" type="radio" name="g4" checked>Every measure</label><label class="opt"><input class="ring" type="radio" name="g4">Differences of at least 10%</label></fieldset></div><p class="said">The heading is as far from the choice above as two choices are.</p></div></div></section>
++<section class="part"><h2 class="heading">Part</h2><div class="flow"><p><code>space.part</code></p><p>Four lines part a piece of the page that has a heading of its own: 112&nbsp;px in a window, 100 on a sheet, 224 on a slide, 280 on a cover.</p></div><div class="cases"><div class="case"><p class="label">As decided</p><div class="spec s-part"><p>The keys stay only on the machine that made them.</p><i class="ruler" aria-hidden="true" data-px="112"></i><div class="pair-of"><p class="heading">History</p><p>An entry is added when a setting changes.</p></div></div></div><div class="case not"><p class="label">Not this</p><div class="spec s-group"><p>The keys stay only on the machine that made them.</p><i class="ruler" aria-hidden="true" data-px="56"></i><div class="pair-of"><p class="heading">History of the runs</p><p>An entry is added when a setting changes.</p></div></div><p class="said">It reads as one more group of the part above.</p></div></div></section>

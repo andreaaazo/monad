@@ -1,0 +1,47 @@
+FAIL seed-cut: lines 3 in a view, 3 on the page
+       cut: SPAN.claim claim-4 326 in 200
+       cut: SPAN.claim claim-4 407 in 200
+       cut: SPAN.claim claim-3 417 in 200
+       cut: SPAN.claim claim-3 400 in 200
+FAIL seed-distance: lines 2 in a view, 2 on the page
+       declared: P. marginTop 20
+FAIL seed-edge: lines 7 in a view, 7 on the page
+       declared: edge btn 3,3,3,3
+       declared: edge btn first 3,3,3,3
+       declared: edge btn more 3,3,3,3
+FAIL seed-levels: lines 2 in a view, 2 on the page
+       levels: 4
+FAIL seed-near: lines 2 in a view, 2 on the page
+       group results: 28 inside, 28 to Written by task bench:network, in
+       group cable: 56 inside, 31.5 to By Wi-Fi the radios are simulated
+       group history: 56 inside, 31 to Samples by cable: 5 silences, 10 n
+FAIL seed-overlap: lines 3 in a view, 4 on the page
+       targets: "Setup" overlaps "When a Check Fails"
+       targets: "Making a Change" overlaps "When a Check Fails"
+       targets: "Making a Change" overlaps "Where Things Go"
+       targets: "Names" overlaps "Where Things Go"
+       targets: "Commands" overlaps "Where Things Go"
+FAIL seed-round: lines 7 in a view, 7 on the page
+       round: BUTTON.btn
+       round: BUTTON.btn first
+       round: BUTTON.btn
+       round: BUTTON.btn more
+       round: BUTTON.btn
+FAIL seed-seam: lines 3 in a view, 3 on the page
+       2 ends of the names
+FAIL seed-shadow: lines 7 in a view, 7 on the page
+       declared: shadow btn
+       declared: shadow btn first
+       declared: shadow btn more
+       shadows: BUTTON.btn
+       shadows: BUTTON.btn first
+       shadows: BUTTON.btn more
+FAIL seed-target: lines 7 in a view, 7 on the page
+       targets: "Try again" 107×36 under 44
+       targets: "Compare the run" 170×36 under 44
+       targets: "Copy the result" 157×36 under 44
+       targets: "More" 72×36 under 44
+       targets: "Add a run" 110×36 under 44
+FAIL seed-wide: lines 2 in a view, 2 on the page
+       wider than the window by 60
+11 failed

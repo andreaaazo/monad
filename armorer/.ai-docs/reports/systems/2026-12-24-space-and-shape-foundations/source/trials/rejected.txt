@@ -1,0 +1,28 @@
+ok   c-noblank: lines 7 in a view, 7 on the page
+ok   c-raised: lines 6 in a view, 6 on the page
+ok   g14: lines 2 in a view, 2 on the page
+FAIL g28: lines 2 in a view, 2 on the page
+       group 38 ms: 28 inside, 28 to for a packet on the same line, wit
+       group 405 ms: 28 inside, 28 to for a packet to cross while an upl
+       group 388 Mbit/s: 28 inside, 28 to for the same upload with the NixOS
+       group 123 Mbit/s: 28 inside, 28 to for an upload to a far server by c
+FAIL g42: lines 2 in a view, 2 on the page
+       group 38 ms: 42 inside, 28 to for a packet on the same line, wit
+       group 405 ms: 42 inside, 28 to for a packet to cross while an upl
+       group 388 Mbit/s: 42 inside, 28 to for the same upload with the NixOS
+       group 123 Mbit/s: 42 inside, 28 to for an upload to a far server by c
+       declared: HEADER.top columnGap 42
+       declared: DIV.unit columnGap 42
+       declared: DIV.part columnGap 42
+       declared: SECTION.part columnGap 42
+       cut: SPAN.claim claim-4 360 in 326
+FAIL r7: lines 2 in a view, 2 on the page
+       declared: TH.label paddingBottom 7
+       declared: TH. paddingTop 7
+       declared: TH. paddingBottom 7
+       declared: TD. paddingTop 7
+       declared: TD. paddingBottom 7
+ok   s-step: lines 3 in a view, 3 on the page
+ok   u-step: lines 2 in a view, 2 on the page
+ok   w1920left: lines 2 in a view, 2 on the page
+3 failed

@@ -1,0 +1,196 @@
+[
+  {
+    "ground": "surface-page",
+    "ink": "text-primary",
+    "least": 75,
+    "size": 18,
+    "text": true,
+    "use": "what is read",
+    "weight": 400
+  },
+  {
+    "ground": "surface-raised",
+    "ink": "text-primary",
+    "least": 75,
+    "size": 18,
+    "text": true,
+    "use": "a row under the pointer, a field, a button",
+    "weight": 400
+  },
+  {
+    "ground": "surface-pressed",
+    "ink": "text-primary",
+    "least": 70,
+    "size": 18,
+    "text": true,
+    "use": "the words of a button that is pressed",
+    "weight": 500
+  },
+  {
+    "ground": "surface-page",
+    "ink": "text-secondary",
+    "least": 70,
+    "size": 18,
+    "text": true,
+    "use": "what only helps, as the words that stand for a diagram",
+    "weight": 500
+  },
+  {
+    "ground": "surface-page",
+    "ink": "text-secondary",
+    "least": 60,
+    "size": 36,
+    "text": true,
+    "use": "the source at the foot of a slide",
+    "weight": 400
+  },
+  {
+    "ground": "surface-page",
+    "ink": "text-display",
+    "least": 38,
+    "size": 40,
+    "text": true,
+    "use": "a claim, or a title larger than 36 px",
+    "weight": 500
+  },
+  {
+    "ground": "surface-raised",
+    "ink": "text-display",
+    "least": 38,
+    "size": 40,
+    "text": true,
+    "use": "the same, in a row",
+    "weight": 500
+  },
+  {
+    "ground": "surface-page",
+    "ink": "text-disabled",
+    "least": 55,
+    "size": 18,
+    "text": true,
+    "use": "behind a dialog, or a control that does not answer: no content now",
+    "weight": 400
+  },
+  {
+    "ground": "surface-page",
+    "ink": "state-error",
+    "least": 70,
+    "size": 18,
+    "text": true,
+    "use": "a message",
+    "weight": 500
+  },
+  {
+    "ground": "surface-raised",
+    "ink": "state-error",
+    "least": 70,
+    "size": 18,
+    "text": true,
+    "use": "a message in a row under the pointer",
+    "weight": 500
+  },
+  {
+    "ground": "action-primary",
+    "ink": "text-inverse",
+    "least": 70,
+    "size": 18,
+    "text": true,
+    "use": "the first button",
+    "weight": 500
+  },
+  {
+    "ground": "action-primary-hover",
+    "ink": "text-inverse",
+    "least": 70,
+    "size": 18,
+    "text": true,
+    "use": "the first button under the pointer",
+    "weight": 500
+  },
+  {
+    "ground": "action-primary-pressed",
+    "ink": "text-inverse",
+    "least": 70,
+    "size": 18,
+    "text": true,
+    "use": "the first button pressed",
+    "weight": 500
+  },
+  {
+    "ground": "surface-page",
+    "ink": "state-error",
+    "least": 45,
+    "text": false,
+    "use": "the edge of a field in error"
+  },
+  {
+    "ground": "surface-raised",
+    "ink": "state-error",
+    "least": 45,
+    "text": false,
+    "use": "the same edge, on its inside"
+  },
+  {
+    "ground": "surface-page",
+    "ink": "border-control",
+    "least": 45,
+    "text": false,
+    "use": "an edge at rest, and of what covers"
+  },
+  {
+    "ground": "surface-raised",
+    "ink": "border-control",
+    "least": 45,
+    "text": false,
+    "use": "the same edge, on its inside"
+  },
+  {
+    "ground": "surface-page",
+    "ink": "border-control-hover",
+    "least": 45,
+    "text": false,
+    "use": "an edge that is active"
+  },
+  {
+    "ground": "surface-raised",
+    "ink": "border-control-hover",
+    "least": 45,
+    "text": false,
+    "use": "the same edge, on its inside"
+  },
+  {
+    "ground": "surface-pressed",
+    "ink": "border-control-hover",
+    "least": 45,
+    "text": false,
+    "use": "the double edge of what is pressed"
+  },
+  {
+    "ground": "action-primary-hover",
+    "ink": "text-inverse",
+    "least": 45,
+    "text": false,
+    "use": "the line inside the first button under the pointer"
+  },
+  {
+    "ground": "action-primary-pressed",
+    "ink": "text-inverse",
+    "least": 45,
+    "text": false,
+    "use": "the two lines inside the first button pressed"
+  },
+  {
+    "ground": "surface-page",
+    "ink": "focus-ring",
+    "least": 45,
+    "text": false,
+    "use": "the ring of the focus"
+  },
+  {
+    "ground": "surface-raised",
+    "ink": "focus-ring",
+    "least": 45,
+    "text": false,
+    "use": "the same ring, inside a raised row"
+  }
+]

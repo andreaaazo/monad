@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light" data-set="14 28 56 112">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>The parts, on the line</title>
+<link rel="stylesheet" href="route.css">
+<style>
+main { display: grid; row-gap: var(--two); padding: var(--two) 0; }
+.states { display: flex; flex-wrap: wrap; gap: var(--line) var(--two); align-items: end; }
+.state { display: grid; row-gap: var(--half); justify-items: start; align-content: start; }
+.state > .in { width: 17rem; } .state > small { font: 500 1rem/1.5rem "Inter", sans-serif; color: var(--color-text-secondary); }
+.states.tight { column-gap: 1.75rem; }
+.states.wide { align-items: start; }
+.demo[data-cover] { position: relative; inset: auto; display: block; margin: 0; } .demo[data-cover="dialog"] { margin-left: calc(var(--line) * -1); }
+.runs { width: 37.125rem; margin-left: 23.875rem; border-top: var(--edge) solid var(--color-border-control); }
+.run { position: relative; display: grid; grid-template-columns: 1.25rem minmax(0, 1fr) 27.125rem; column-gap: var(--half); padding: var(--half) calc(var(--half) - .25rem) var(--half) var(--half); border-bottom: var(--edge) solid var(--color-border-control); }
+.run .mark { grid-column: 1; grid-row: 1; margin-top: .25rem; } .run .node { display: block; margin: 1px; } .run .lines { grid-column: 3; } .when code { margin-left: calc(var(--half) - .3rem); }
+.run.hover { background: var(--color-surface-pressed); } .run.on { background: var(--color-surface-raised); } .run.focus { outline: 2px solid var(--color-focus-ring); outline-offset: -4px; }
+.lost { grid-column: 2 / 4; grid-row: 2; display: grid; grid-template-columns: subgrid; } .lost svg { justify-self: end; }
+.run .btn { grid-column: 3; grid-row: 3; justify-self: start; margin-top: var(--half); }
+.what { position: absolute; left: calc(100% + var(--line)); top: var(--half); font: 500 1rem/1.75rem "Inter", sans-serif; color: var(--color-text-secondary); white-space: nowrap; }
+.data { width: 41rem; } .data table { width: 100%; }
+.sets { display: grid; row-gap: var(--two); margin-top: var(--two); } .sets .said .head { margin-bottom: 0; }
+.b { background: var(--color-surface-pressed); border-block: var(--edge) solid var(--color-border-control); }
+</style></head>
+<body><div class="page"><main>
+<h1 class="after">Half a line ties, one says next,<br>two another thing, four another subject</h1>
+<section class="hang"><h2 class="said">First action</h2><div class="states tight">
+<div class="state"><button class="btn first">Compare the run</button><small data-ui>rest</small></div>
+<div class="state"><button class="btn first hover">Compare the run</button><small data-ui>hover</small></div>
+<div class="state"><button class="btn first pressed">Compare the run</button><small data-ui>pressed</small></div>
+<div class="state"><button class="btn first focus">Compare the run</button><small data-ui>focus</small></div>
+</div></section>
+<section class="hang"><h2 class="said">Second action</h2><div class="states">
+<div class="state"><button class="btn">Copy</button><small data-ui>rest</small></div>
+<div class="state"><button class="btn hover">Copy</button><small data-ui>hover</small></div>
+<div class="state"><button class="btn pressed">Copy</button><small data-ui>pressed</small></div>
+<div class="state"><button class="btn focus">Copy</button><small data-ui>focus</small></div>
+<div class="state"><button class="btn" disabled>Compare the run</button><small data-ui>disabled, both</small></div>
+</div></section>
+<section class="hang"><h2 class="said">Field</h2><div class="states wide">
+<div class="state field"><label for="a">Name</label><input class="in" id="a" value="Boot, second entry"><small data-ui>rest</small></div>
+<div class="state field"><label for="b">Name</label><input class="in focus" id="b" value="Boot, second entry"><small data-ui>focus</small></div>
+<div class="state field" style="width:17rem"><label for="c">Commit</label><input class="in code" id="c" value="dca72a4411f" aria-invalid="true"><p class="error"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6.7 2h6.6L18 6.7v6.6L13.3 18H6.7L2 13.3V6.7z"/><path d="M10 5.8v5.2M10 13.2v1.6"/></svg><span>No run has this commit. A commit here has 12&nbsp;characters.</span></p><small data-ui>error</small></div>
+<div class="state field"><label for="d">Name</label><input class="in" id="d" value="Boot, second entry" disabled><small data-ui>disabled</small></div>
+</div></section>
+<section class="hang"><h2 class="said">One of many</h2><div class="states">
+<label class="opt"><input class="ring" type="radio" name="r1">off</label><label class="opt"><input class="ring" type="radio" name="r2" checked>on</label><label class="opt"><input class="ring focus" type="radio" name="r3">focus</label><label class="opt secondary"><input class="ring" type="radio" name="r4" disabled>disabled</label></div></section>
+<section class="hang"><h2 class="said">Any of many</h2><div class="states">
+<label class="opt"><input class="tick" type="checkbox">off</label><label class="opt"><input class="tick" type="checkbox" checked>on</label><label class="opt"><input class="tick focus" type="checkbox">focus</label><label class="opt secondary"><input class="tick" type="checkbox" disabled>disabled</label></div></section>
+<section class="tie"><h2 class="after">Row of a list</h2><ul class="runs" data-why="A row is one thing to press: the line says where the next one starts">
+<li class="run"><i class="ring mark"></i><h3 class="said">Network</h3><p class="lines">Names, clocks and transfers, by cable and by Wi-Fi<br><span class="when">23 December 2026 <code>9ed757370ff2</code></span></p><span class="what" data-ui>rest</span></li>
+<li class="run hover" data-shape-why="The pointer is on this row"><i class="ring mark"></i><h3 class="said">Audio</h3><p class="lines">Wait for the sound card after a silence<br><span class="when">14 December 2026 <code>c1e4c3883542</code></span></p><span class="what" data-ui>hover</span></li>
+<li class="run on" data-shape-why="This row is the current choice"><span class="mark"><i class="node"></i></span><h3 class="said">Boot</h3><p class="lines">Passphrase of the disk on the screen<br><span class="when">14 December 2026 <code>dca72a4411ff</code></span></p><span class="what" data-ui>chosen</span></li>
+<li class="run focus"><i class="ring mark"></i><h3 class="said">Disks</h3><p class="lines">Space, reading and writing, by kind of disk<br><span class="when">17 December 2026 <code>9bd173202ea6</code></span></p><span class="what" data-ui>focus</span></li>
+<li class="run lone"><i class="ring mark none"></i><h3 class="said">Memory</h3><p class="lines">Reads of a program larger than the memory<br><span class="when">19 December 2026</span></p><p class="error lost"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6.7 2h6.6L18 6.7v6.6L13.3 18H6.7L2 13.3V6.7z"/><path d="M10 5.8v5.2M10 13.2v1.6"/></svg><span>Not loaded: the file of this run was not found.</span></p><button class="btn" type="button">Try again</button><span class="what" data-ui>not loaded</span></li></ul></section>
+<section class="tie"><h2 class="after">Menu: what it touches goes blank, whole</h2><div class="after next"><p>Names, clocks and transfers, by cable and by Wi-Fi</p><div class="demo" data-cover="menu"><button class="item hover" type="button"><span>Copy the commit</span></button><button class="item focus" type="button"><span>Copy the command</span></button><button class="item" type="button"><span>Open the entry of 14 December 2026</span></button><button class="item" type="button"><span>Read the script of the benchmark</span></button></div><p>Reads of a program larger than the memory</p></div></section>
+<section class="tie"><h2 class="after">Dialog: the page under it is out of reach</h2><div class="after next"><div class="far tie"><p class="head">Choose the run to compare</p><p>Passphrase of the disk on the screen</p><p class="acts"><button class="btn first" type="button">Compare the run</button><button class="btn" type="button">Copy the result</button></p></div><div class="demo" data-cover="dialog"><form class="next" onsubmit="return false"><h3>Add a run</h3>
+<div class="field"><label for="e">Commit</label><input class="in code" id="e" value="dca72a4411f" aria-invalid="true"><p class="error"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6.7 2h6.6L18 6.7v6.6L13.3 18H6.7L2 13.3V6.7z"/><path d="M10 5.8v5.2M10 13.2v1.6"/></svg><span>No run has this commit. A commit here has 12&nbsp;characters.</span></p></div>
+<div class="field"><label for="f">Name</label><input class="in" id="f" value="Boot, second entry"></div>
+<p class="acts"><button class="btn first" type="button">Add the run</button><button class="btn" type="button">Cancel</button></p></form></div></div></section>
+<section class="hang"><h2 class="said" style="margin-top:17.7px">Table</h2><div class="data" data-why="The cells of a row stand farther apart than the rows: a line says which cells go together"><table><thead><tr><th scope="col">Measure</th><th scope="col">NixOS default</th><th scope="col">monados</th></tr></thead><tbody>
+<tr><th scope="row">Clock one hour ahead, right after, median</th><td>0.34&nbsp;s</td><td>5.26&nbsp;s</td></tr><tr><th scope="row">Upload to a far server, median</th><td>119&nbsp;Mbit/s</td><td>273&nbsp;Mbit/s</td></tr></tbody></table></div></section>
+<section class="hang"><h2 class="said">Code, highlight</h2><div class="tie"><p><code>task bench:boot</code></p><p class="text">In exchange <mark>a false clock on the network is refused</mark>, and an upload to a far server is faster.</p></div></section>
+<section class="sets"><h2 class="after">The set of distances, at 1:1</h2>
+<div class="hang"><div class="said"><p class="head">Half a line</p><p>14 px</p><p>the same thing</p></div><div class="text"><p class="head">What was measured</p><div class="b" style="height:14px"></div><p>The time goes from the power on to the passphrase of the disk on the screen.</p></div></div>
+<div class="hang"><div class="said"><p class="head">One line</p><p>28 px</p><p>the next one</p></div><div class="text"><p>with monados. Median of 3&nbsp;boots.</p><div class="b" style="height:28px"></div><p>with the NixOS default. Median of 3&nbsp;boots.</p></div></div>
+<div class="hang"><div class="said"><p class="head">Two lines</p><p>56 px</p><p>another thing</p></div><div class="text"><p>use the card.</p><div class="b" style="height:56px"></div><p class="head">What this does not say</p></div></div>
+<div class="hang"><div class="said"><p class="head">Four lines</p><p>112 px</p><p>another subject</p></div><div class="text"><p class="opening" data-voice="judgement">not as the speed of yours.</p><div class="b" style="height:112px"></div><p class="head">Where monados is slower</p></div></div>
+</section>
+</main></div></body></html>

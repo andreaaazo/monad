@@ -1,0 +1,10 @@
+[
+  {
+    "eval": "trials/resize.js",
+    "h": 1500,
+    "name": "resize",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1920
+  }
+]
