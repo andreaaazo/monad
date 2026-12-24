@@ -1,0 +1,11 @@
+[
+  {
+    "act": "document.querySelectorAll(\".duo\").forEach(d=>d.dataset.group=\"results\")",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "cv-duo",
+    "page": "out/cv.html",
+    "shot": false,
+    "w": 794
+  }
+]

@@ -1,0 +1,20 @@
+FAIL
+FAIL	github.com/andreaaazo/monad/armorer/fonts
+FAIL	github.com/andreaaazo/monad/armorer/tokens
+--- FAIL: TestChangelogNamesTheRoles
+--- FAIL: TestContrastSchemaNamesTheChoicesOfTheDocument
+--- FAIL: TestEachFamilyHasItsLicense
+--- FAIL: TestEachFileHoldsItsOwnKind
+--- FAIL: TestEachFileTypesItsColors
+--- FAIL: TestEveryRoleHasPair
+--- FAIL: TestModifiersAreTheSignedOnes
+--- FAIL: TestOfficialSchemasTakeAnUnknownFlagOnlyBesideAReference
+--- FAIL: TestRoleNamesFollowTheGrammar
+--- FAIL: TestTheRepositoryHoldsNoOtherFont
+--- FAIL: TestTokensAreDescribedAndInsideSRGB
+--- FAIL: TestTokensAreTheSignedOnes
+ok  	github.com/andreaaazo/monad/armorer/cmd/generate
+ok  	github.com/andreaaazo/monad/armorer/internal/contrast	cached
+ok  	github.com/andreaaazo/monad/armorer/internal/dtcg
+ok  	github.com/andreaaazo/monad/armorer/internal/oklch	cached
+ok  	github.com/andreaaazo/monad/armorer/internal/ramp	cached

@@ -1,0 +1,177 @@
+[
+  {
+    "above": 300,
+    "act": "document.querySelector(\"[data-opens=menu]\").scrollIntoView({block:\"center\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "h": 844,
+    "name": "menu-390",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "h": 844,
+    "name": "dialog-390",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "h": 844,
+    "name": "dialog-390-dark",
+    "page": "out/product.html",
+    "still": true,
+    "theme": "dark",
+    "w": 390
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "parts-light",
+    "page": "out/parts.html",
+    "w": 1440
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "parts-dark",
+    "page": "out/parts.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "forced": true,
+    "full": true,
+    "h": 900,
+    "name": "parts-forced",
+    "page": "out/parts.html",
+    "w": 1440
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "parts-2x",
+    "page": "out/parts.html",
+    "s": 2,
+    "w": 1440
+  },
+  {
+    "full": 2600,
+    "h": 900,
+    "name": "prose-1440",
+    "page": "out/contributing.html",
+    "w": 1440
+  },
+  {
+    "full": 2600,
+    "h": 900,
+    "name": "prose-390",
+    "page": "out/contributing.html",
+    "w": 390
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "brand-1440",
+    "page": "out/brand.html",
+    "w": 1440
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "brand-390",
+    "page": "out/brand.html",
+    "w": 390
+  },
+  {
+    "h": 1123,
+    "name": "cv",
+    "page": "out/cv.html",
+    "w": 794
+  },
+  {
+    "h": 1123,
+    "name": "cv-print",
+    "page": "out/cv.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "h": 1123,
+    "name": "evidence-print",
+    "page": "out/network.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "h": 1080,
+    "name": "slide",
+    "page": "out/slide.html",
+    "w": 1920
+  },
+  {
+    "h": 1080,
+    "name": "slide-dark",
+    "page": "out/slide.html",
+    "theme": "dark",
+    "w": 1920
+  },
+  {
+    "h": 1080,
+    "name": "slide-network",
+    "page": "out/slide-network.html",
+    "w": 1920
+  },
+  {
+    "h": 630,
+    "name": "cover",
+    "page": "out/cover-claim.html",
+    "w": 1200
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "ax": true,
+    "h": 900,
+    "name": "menu-ax",
+    "page": "out/product.html",
+    "shot": false,
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.getElementById(\"add\").showModal()",
+    "ax": true,
+    "h": 900,
+    "name": "dialog-ax",
+    "page": "out/product.html",
+    "shot": false,
+    "still": true,
+    "w": 1440
+  },
+  {
+    "ax": true,
+    "h": 900,
+    "name": "page-ax",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "h": 1100,
+    "name": "noscript",
+    "page": "out/product-noscript.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "above": 300,
+    "act": "document.querySelector(\"[data-opens=menu]\").scrollIntoView({block:\"center\"});document.querySelector(\"[data-opens=menu]\").click()",
+    "h": 640,
+    "name": "menu-320",
+    "page": "out/product.html",
+    "still": true,
+    "w": 320
+  }
+]

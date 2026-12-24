@@ -1,0 +1,42 @@
+[
+  {
+    "eval": "trials/blank.js",
+    "h": 844,
+    "name": "b390",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "trials/blank.js",
+    "h": 640,
+    "name": "b320",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "eval": "trials/blank.js",
+    "h": 768,
+    "name": "b1024",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "eval": "trials/blank.js",
+    "h": 900,
+    "name": "b1440",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "trials/blank.js",
+    "h": 1080,
+    "name": "b1920",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1920
+  }
+]

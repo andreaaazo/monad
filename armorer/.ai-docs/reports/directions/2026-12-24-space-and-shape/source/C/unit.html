@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>The set of the route against a step of 4</title>
+<link rel="stylesheet" href="route.css">
+<style>
+main { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5.5625rem; padding: 2.5rem 0; }
+.col > p:first-child { margin-bottom: 2.5rem; }
+.four { --d1: .5rem; --d2: 1rem; --d3: 2rem; --d4: 4rem; }
+.pair { display: grid; row-gap: var(--d1); --n: 3; } .pair + .pair { margin-top: var(--d3); } .pair .rise { justify-self: start; }
+.q { margin-top: var(--d2); } .s { margin-top: var(--d4); } .t { margin-top: var(--d2); } .u { margin-top: var(--d3); }
+.o { display: grid; } .o label { display: flex; column-gap: var(--d1); align-items: center; min-height: calc(1.75rem + var(--d2)); }
+.o input { margin: 0; width: 1.25rem; height: 1.25rem; accent-color: var(--color-text-primary); }
+</style></head>
+<body><div class="page"><main>
+<div class="col"><p><strong>8, 18, 40, 89</strong></p><div class="pair" data-group="7.34 s r"><span class="rise fig">7.34&nbsp;s</span><p>with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots.</p></div>
+<div class="pair" data-group="15 s r"><span class="rise fig">15&nbsp;s</span><p>with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu waits for 2&nbsp;s&nbsp;more.</p></div>
+<section class="s"><h2>What was measured</h2><p class="t">The time goes from the power on to the passphrase of the disk on the screen. The first disk image to start, the initrd, holds no driver for the graphics card, and therefore cannot use the card.</p><p class="opening u">Read it as a comparison between two systems on one machine, not as the speed of yours.</p></section>
+<section class="s"><h2>Show</h2><div class="o"><label><input type="radio" name="r" checked>Every measure</label><label><input type="radio" name="r">Differences of at least 10%</label></div></section></div>
+<div class="col four"><p><strong>8, 16, 32, 64</strong>, a step of 4</p><div class="pair" data-group="7.34 s f"><span class="rise fig">7.34&nbsp;s</span><p>with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots.</p></div>
+<div class="pair" data-group="15 s f"><span class="rise fig">15&nbsp;s</span><p>with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu waits for 2&nbsp;s&nbsp;more.</p></div>
+<section class="s"><h2>What was measured</h2><p class="t">The time goes from the power on to the passphrase of the disk on the screen. The first disk image to start, the initrd, holds no driver for the graphics card, and therefore cannot use the card.</p><p class="opening u">Read it as a comparison between two systems on one machine, not as the speed of yours.</p></section>
+<section class="s"><h2>Show</h2><div class="o"><label><input type="radio" name="f" checked>Every measure</label><label><input type="radio" name="f">Differences of at least 10%</label></div></section></div>
+</main></div></body></html>

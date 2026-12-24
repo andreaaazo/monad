@@ -1,0 +1,1593 @@
+[
+  {
+    "h": 1400,
+    "name": "s-light",
+    "page": "out/parts.html",
+    "series": [
+      {
+        "clip": "#btn",
+        "name": "light/btn-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "light/btn-hover",
+        "steps": [
+          {
+            "hover": "#btn"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "light/btn-pressed",
+        "steps": [
+          {
+            "press": "#btn"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "light/btn-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "light/first-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "light/first-hover",
+        "steps": [
+          {
+            "hover": "#first"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "light/first-pressed",
+        "steps": [
+          {
+            "press": "#first"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "light/first-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#field",
+        "name": "light/field-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#field",
+        "name": "light/field-hover",
+        "steps": [
+          {
+            "hover": "#field-in"
+          }
+        ]
+      },
+      {
+        "clip": "#field",
+        "name": "light/field-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#ring",
+        "name": "light/ring-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#ring",
+        "name": "light/ring-hover",
+        "steps": [
+          {
+            "hover": "#ring"
+          }
+        ]
+      },
+      {
+        "clip": "#ring",
+        "name": "light/ring-pressed",
+        "steps": [
+          {
+            "press": "#ring"
+          }
+        ]
+      },
+      {
+        "clip": "#ring",
+        "name": "light/ring-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#tick",
+        "name": "light/tick-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#tick",
+        "name": "light/tick-hover",
+        "steps": [
+          {
+            "hover": "#tick"
+          }
+        ]
+      },
+      {
+        "clip": "#tick",
+        "name": "light/tick-pressed",
+        "steps": [
+          {
+            "press": "#tick"
+          }
+        ]
+      },
+      {
+        "clip": "#tick",
+        "name": "light/tick-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#item",
+        "name": "light/item-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#item",
+        "name": "light/item-hover",
+        "steps": [
+          {
+            "hover": "#item"
+          }
+        ]
+      },
+      {
+        "clip": "#item",
+        "name": "light/item-pressed",
+        "steps": [
+          {
+            "press": "#item"
+          }
+        ]
+      },
+      {
+        "clip": "#item",
+        "name": "light/item-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#row",
+        "name": "light/row-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#row",
+        "name": "light/row-hover",
+        "steps": [
+          {
+            "hover": "#row"
+          }
+        ]
+      },
+      {
+        "clip": "#row",
+        "name": "light/row-pressed",
+        "steps": [
+          {
+            "press": "#row"
+          }
+        ]
+      },
+      {
+        "clip": "#row",
+        "name": "light/row-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#btn-off",
+        "name": "light/btn-off",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#first-off",
+        "name": "light/first-off",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#field-error",
+        "name": "light/field-error",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#field-off",
+        "name": "light/field-off",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#ring-on",
+        "name": "light/ring-on",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#ring-off",
+        "name": "light/ring-off",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#tick-on",
+        "name": "light/tick-on",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#tick-off",
+        "name": "light/tick-off",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#row-on",
+        "name": "light/row-on",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelectorAll('.top a').forEach(a=>a.tabIndex=-1)",
+    "h": 1400,
+    "name": "f-light",
+    "page": "out/parts.html",
+    "series": [
+      {
+        "clip": "#btn",
+        "name": "light/btn-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "light/first-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#field",
+        "name": "light/field-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "light/field-error-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#ring",
+        "name": "light/ring-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "light/ring-on-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#tick",
+        "name": "light/tick-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "light/tick-on-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "light/m1-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#item",
+        "name": "light/item-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "light/m3-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "light/m4-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#row-on",
+        "name": "light/row-on-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "h": 1400,
+    "name": "s-dark",
+    "page": "out/parts.html",
+    "series": [
+      {
+        "clip": "#btn",
+        "name": "dark/btn-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "dark/btn-hover",
+        "steps": [
+          {
+            "hover": "#btn"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "dark/btn-pressed",
+        "steps": [
+          {
+            "press": "#btn"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "dark/btn-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "dark/first-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "dark/first-hover",
+        "steps": [
+          {
+            "hover": "#first"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "dark/first-pressed",
+        "steps": [
+          {
+            "press": "#first"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "dark/first-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#field",
+        "name": "dark/field-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#field",
+        "name": "dark/field-hover",
+        "steps": [
+          {
+            "hover": "#field-in"
+          }
+        ]
+      },
+      {
+        "clip": "#field",
+        "name": "dark/field-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#ring",
+        "name": "dark/ring-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#ring",
+        "name": "dark/ring-hover",
+        "steps": [
+          {
+            "hover": "#ring"
+          }
+        ]
+      },
+      {
+        "clip": "#ring",
+        "name": "dark/ring-pressed",
+        "steps": [
+          {
+            "press": "#ring"
+          }
+        ]
+      },
+      {
+        "clip": "#ring",
+        "name": "dark/ring-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#tick",
+        "name": "dark/tick-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#tick",
+        "name": "dark/tick-hover",
+        "steps": [
+          {
+            "hover": "#tick"
+          }
+        ]
+      },
+      {
+        "clip": "#tick",
+        "name": "dark/tick-pressed",
+        "steps": [
+          {
+            "press": "#tick"
+          }
+        ]
+      },
+      {
+        "clip": "#tick",
+        "name": "dark/tick-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#item",
+        "name": "dark/item-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#item",
+        "name": "dark/item-hover",
+        "steps": [
+          {
+            "hover": "#item"
+          }
+        ]
+      },
+      {
+        "clip": "#item",
+        "name": "dark/item-pressed",
+        "steps": [
+          {
+            "press": "#item"
+          }
+        ]
+      },
+      {
+        "clip": "#item",
+        "name": "dark/item-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#row",
+        "name": "dark/row-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#row",
+        "name": "dark/row-hover",
+        "steps": [
+          {
+            "hover": "#row"
+          }
+        ]
+      },
+      {
+        "clip": "#row",
+        "name": "dark/row-pressed",
+        "steps": [
+          {
+            "press": "#row"
+          }
+        ]
+      },
+      {
+        "clip": "#row",
+        "name": "dark/row-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#btn-off",
+        "name": "dark/btn-off",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#first-off",
+        "name": "dark/first-off",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#field-error",
+        "name": "dark/field-error",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#field-off",
+        "name": "dark/field-off",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#ring-on",
+        "name": "dark/ring-on",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#ring-off",
+        "name": "dark/ring-off",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#tick-on",
+        "name": "dark/tick-on",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#tick-off",
+        "name": "dark/tick-off",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#row-on",
+        "name": "dark/row-on",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "act": "document.querySelectorAll('.top a').forEach(a=>a.tabIndex=-1)",
+    "h": 1400,
+    "name": "f-dark",
+    "page": "out/parts.html",
+    "series": [
+      {
+        "clip": "#btn",
+        "name": "dark/btn-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "dark/first-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#field",
+        "name": "dark/field-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "dark/field-error-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#ring",
+        "name": "dark/ring-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "dark/ring-on-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#tick",
+        "name": "dark/tick-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "dark/tick-on-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "dark/m1-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#item",
+        "name": "dark/item-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "dark/m3-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "dark/m4-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#row-on",
+        "name": "dark/row-on-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "forced": true,
+    "h": 1400,
+    "name": "s-forced",
+    "page": "out/parts.html",
+    "series": [
+      {
+        "clip": "#btn",
+        "name": "forced/btn-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "forced/btn-hover",
+        "steps": [
+          {
+            "hover": "#btn"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "forced/btn-pressed",
+        "steps": [
+          {
+            "press": "#btn"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "forced/btn-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "forced/first-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "forced/first-hover",
+        "steps": [
+          {
+            "hover": "#first"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "forced/first-pressed",
+        "steps": [
+          {
+            "press": "#first"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "forced/first-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#field",
+        "name": "forced/field-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#field",
+        "name": "forced/field-hover",
+        "steps": [
+          {
+            "hover": "#field-in"
+          }
+        ]
+      },
+      {
+        "clip": "#field",
+        "name": "forced/field-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#ring",
+        "name": "forced/ring-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#ring",
+        "name": "forced/ring-hover",
+        "steps": [
+          {
+            "hover": "#ring"
+          }
+        ]
+      },
+      {
+        "clip": "#ring",
+        "name": "forced/ring-pressed",
+        "steps": [
+          {
+            "press": "#ring"
+          }
+        ]
+      },
+      {
+        "clip": "#ring",
+        "name": "forced/ring-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#tick",
+        "name": "forced/tick-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#tick",
+        "name": "forced/tick-hover",
+        "steps": [
+          {
+            "hover": "#tick"
+          }
+        ]
+      },
+      {
+        "clip": "#tick",
+        "name": "forced/tick-pressed",
+        "steps": [
+          {
+            "press": "#tick"
+          }
+        ]
+      },
+      {
+        "clip": "#tick",
+        "name": "forced/tick-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#item",
+        "name": "forced/item-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#item",
+        "name": "forced/item-hover",
+        "steps": [
+          {
+            "hover": "#item"
+          }
+        ]
+      },
+      {
+        "clip": "#item",
+        "name": "forced/item-pressed",
+        "steps": [
+          {
+            "press": "#item"
+          }
+        ]
+      },
+      {
+        "clip": "#item",
+        "name": "forced/item-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#row",
+        "name": "forced/row-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#row",
+        "name": "forced/row-hover",
+        "steps": [
+          {
+            "hover": "#row"
+          }
+        ]
+      },
+      {
+        "clip": "#row",
+        "name": "forced/row-pressed",
+        "steps": [
+          {
+            "press": "#row"
+          }
+        ]
+      },
+      {
+        "clip": "#row",
+        "name": "forced/row-leave",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#btn-off",
+        "name": "forced/btn-off",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#first-off",
+        "name": "forced/first-off",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#field-error",
+        "name": "forced/field-error",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#field-off",
+        "name": "forced/field-off",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#ring-on",
+        "name": "forced/ring-on",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#ring-off",
+        "name": "forced/ring-off",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#tick-on",
+        "name": "forced/tick-on",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#tick-off",
+        "name": "forced/tick-off",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#row-on",
+        "name": "forced/row-on",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelectorAll('.top a').forEach(a=>a.tabIndex=-1)",
+    "forced": true,
+    "h": 1400,
+    "name": "f-forced",
+    "page": "out/parts.html",
+    "series": [
+      {
+        "clip": "#btn",
+        "name": "forced/btn-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#first",
+        "name": "forced/first-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#field",
+        "name": "forced/field-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "forced/field-error-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#ring",
+        "name": "forced/ring-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "forced/ring-on-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#tick",
+        "name": "forced/tick-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "forced/tick-on-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "forced/m1-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#item",
+        "name": "forced/item-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "forced/m3-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#btn",
+        "name": "forced/m4-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#row-on",
+        "name": "forced/row-on-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "w": 1440
+  }
+]

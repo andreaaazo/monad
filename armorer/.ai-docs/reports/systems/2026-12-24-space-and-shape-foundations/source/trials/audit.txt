@@ -1,0 +1,35 @@
+ok   brand-1024: lines 3 in a view, 3 on the page
+ok   brand-1440: lines 3 in a view, 3 on the page
+ok   brand-1920: lines 3 in a view, 3 on the page
+ok   brand-320: lines 1 in a view, 1 on the page
+ok   brand-390: lines 1 in a view, 1 on the page
+ok   brand-768: lines 1 in a view, 1 on the page
+ok   contributing-1024: lines 4 in a view, 4 on the page
+ok   contributing-1440: lines 3 in a view, 4 on the page
+ok   contributing-1920: lines 3 in a view, 4 on the page
+ok   contributing-320: lines 2 in a view, 2 on the page
+ok   contributing-390: lines 2 in a view, 2 on the page
+ok   contributing-768: lines 2 in a view, 2 on the page
+FAIL cover: lines 3 in a view, 3 on the page
+       group results: 70 inside, 70 to Disk passphrase on the screen afte
+ok   cv: lines 2 in a view, 2 on the page
+ok   network-1024: lines 2 in a view, 2 on the page
+ok   network-1440: lines 2 in a view, 2 on the page
+ok   network-1920: lines 2 in a view, 2 on the page
+ok   network-320: lines 1 in a view, 1 on the page
+ok   network-390: lines 1 in a view, 1 on the page
+ok   network-768: lines 1 in a view, 1 on the page
+ok   parts-1440: lines 8 in a view, 8 on the page
+ok   product-1024: lines 5 in a view, 7 on the page
+ok   product-1440: lines 7 in a view, 7 on the page
+ok   product-1920: lines 7 in a view, 7 on the page
+ok   product-320: lines 4 in a view, 5 on the page
+ok   product-390: lines 4 in a view, 6 on the page
+ok   product-768: lines 6 in a view, 7 on the page
+ok   product-dialog-1440: lines 7 in a view, 7 on the page
+ok   product-dialog-390: lines 4 in a view, 6 on the page
+ok   product-menu-1440: lines 6 in a view, 6 on the page
+ok   product-menu-390: lines 4 in a view, 5 on the page
+ok   slide-network: lines 3 in a view, 3 on the page
+ok   slide: lines 3 in a view, 3 on the page
+1 failed

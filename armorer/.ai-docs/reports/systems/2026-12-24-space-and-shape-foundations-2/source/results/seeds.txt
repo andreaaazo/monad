@@ -1,0 +1,30 @@
+caught distance: gap 20: Written by task be / By cable, a machin
+caught near: group results: 28 inside, 28 to Written by task bench:ne
+caught target: targets: "Try again" 107 by 36
+caught overlap: targets: "Setup" over "When a Check Fails"
+caught round: round: button.btn "Try again"
+caught shadow: shadows: button.btn "Try again"
+caught edge: declared: button.btn "Try again" edge 3
+caught seam: the names end at [584, 564]
+caught wide: wider than the window by 60
+caught cut: overflow: span.claim.claim-4 "38 ms" 326 in 200
+caught levels: levels: 4
+caught inset: moved: span.proof "for a packet to cross "
+caught ungrouped: group 38 ms: 14 inside, 14 to for a packet on the same
+caught ratio: group 38 ms: 14 inside, 24 to for a packet on the same
+caught inks: inks: div.page "MonadWorkNotesCVChoose" color rgb(224, 223, 226)
+caught paragraphs: apart: 42 of 54.5: If task is not found,  / GitHub refuses unsigne
+caught no-edge: bare: button.btn "Try again"
+caught spacer: gap 105: for a packet to cr / Network benchmark
+caught nudge: moved: div.unit "405 ms for a packet on"
+caught moved: moved: p "GitHub refuses unsigne"
+caught off-seam: declared: div.cols "AudioWait for the soun" marginLeft 40
+caught items: apart: 42 of 54.5: Commit as you go: task / Run task verify, push,
+caught results: group 7.34 s: 14 inside, 6 to Passphrase of the disk o
+caught frame: frames: div.unit "38 ms for a packet to "
+caught line: rules: div.unit "38 ms for a packet to "
+caught half-blank: cut: Unit of time
+caught bar: the bar starts 14 from the margin
+caught unlisted: unlisted: One more thing
+caught touching: gap 0: Audio / Wait for the sound
+29 caught of 29

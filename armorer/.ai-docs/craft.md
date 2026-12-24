@@ -159,6 +159,8 @@ constant, and not verified on a source. Every other fact names its source.
   between them [E].
 - Elevation is shown by the surface and its border first, by shadow only where the theme
   allows it; in a dark theme a higher surface is lighter.
+- What covers leaves no figure or word cut into another meaning: it covers a thing whole,
+  or the page under it recedes.
 
 ## Icons
 

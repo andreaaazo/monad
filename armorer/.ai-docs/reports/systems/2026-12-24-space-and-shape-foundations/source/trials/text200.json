@@ -1,0 +1,211 @@
+[
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-390-text200",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-1440-text200",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-390-text200",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-1440-text200",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-390-text200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-1440-text200",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-390-text200",
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "brand-1440-text200",
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "parts-1440-text200",
+    "page": "out/parts.html",
+    "shot": false,
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-895-edge",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 895
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-896-edge",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 896
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-1199-edge",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1199
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-1200-edge",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1200
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "network-2560-edge",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 2560
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-895-edge",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 895
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-896-edge",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 896
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-1199-edge",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1199
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-1200-edge",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1200
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-2560-edge",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 2560
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-895-edge",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 895
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-896-edge",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 896
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-1199-edge",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1199
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-1200-edge",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1200
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "product-2560-edge",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 2560
+  },
+  {
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "contributing-1024",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1024
+  }
+]

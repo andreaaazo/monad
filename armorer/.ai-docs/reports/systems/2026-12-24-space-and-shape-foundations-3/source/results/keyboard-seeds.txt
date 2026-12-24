@@ -1,0 +1,6 @@
+caught blank-answers: ['a click on a blanked group chose: {\'["Boot", "NixOS default", "Every measure", "Milliseconds"]\', \'["Boot", "NixOS default", "Every measure", "Seconds"]\'}']
+caught grey-ring: ['no ring: Monad']
+caught no-ring: ['no ring: Monad']
+caught scroll-lost: ['the focus is out of sight: Copy the command']
+caught stays-open: ['the focus is on something not seen: Seconds']
+5 caught of 5

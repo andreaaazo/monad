@@ -1,0 +1,36 @@
+== default branch 0179696, with one ink in print and the reader of the type, internal/css adapted
+ok  	github.com/andreaaazo/monad/armorer/cmd/generate
+ok  	github.com/andreaaazo/monad/armorer/fonts
+ok  	github.com/andreaaazo/monad/armorer/internal/contrast
+ok  	github.com/andreaaazo/monad/armorer/internal/css
+ok  	github.com/andreaaazo/monad/armorer/internal/dtcg
+ok  	github.com/andreaaazo/monad/armorer/internal/oklch
+ok  	github.com/andreaaazo/monad/armorer/internal/ramp
+ok  	github.com/andreaaazo/monad/armorer/tokens
+== increment 1, the reader
+ok  	github.com/andreaaazo/monad/armorer/cmd/generate
+ok  	github.com/andreaaazo/monad/armorer/fonts
+ok  	github.com/andreaaazo/monad/armorer/internal/contrast
+ok  	github.com/andreaaazo/monad/armorer/internal/css
+ok  	github.com/andreaaazo/monad/armorer/internal/dtcg
+ok  	github.com/andreaaazo/monad/armorer/internal/oklch
+ok  	github.com/andreaaazo/monad/armorer/internal/ramp
+ok  	github.com/andreaaazo/monad/armorer/tokens
+== increment 2, the generator
+ok  	github.com/andreaaazo/monad/armorer/cmd/generate
+ok  	github.com/andreaaazo/monad/armorer/fonts
+ok  	github.com/andreaaazo/monad/armorer/internal/contrast
+ok  	github.com/andreaaazo/monad/armorer/internal/css
+ok  	github.com/andreaaazo/monad/armorer/internal/dtcg
+ok  	github.com/andreaaazo/monad/armorer/internal/oklch
+ok  	github.com/andreaaazo/monad/armorer/internal/ramp
+ok  	github.com/andreaaazo/monad/armorer/tokens
+== increment 3, the tokens
+ok  	github.com/andreaaazo/monad/armorer/cmd/generate
+ok  	github.com/andreaaazo/monad/armorer/fonts
+ok  	github.com/andreaaazo/monad/armorer/internal/contrast
+ok  	github.com/andreaaazo/monad/armorer/internal/css
+ok  	github.com/andreaaazo/monad/armorer/internal/dtcg
+ok  	github.com/andreaaazo/monad/armorer/internal/oklch
+ok  	github.com/andreaaazo/monad/armorer/internal/ramp
+ok  	github.com/andreaaazo/monad/armorer/tokens

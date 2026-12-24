@@ -1,0 +1,109 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "description": "The tokens of Armorer: the primitives and the space, then the appearance, then the context of the view, then the medium.",
+  "modifiers": {
+    "context": {
+      "contexts": {
+        "brand": [
+          {
+            "$ref": "theme/dark.tokens.json"
+          },
+          {
+            "$ref": "context/brand.tokens.json"
+          }
+        ],
+        "evidence": [],
+        "product": [
+          {
+            "$ref": "context/product.tokens.json"
+          }
+        ]
+      },
+      "default": "evidence",
+      "description": "The context of the view, by the dials of Visual Alignment: Brand is dark on Void Black in both appearances."
+    },
+    "medium": {
+      "contexts": {
+        "cover": [
+          {
+            "$ref": "medium/cover.tokens.json"
+          }
+        ],
+        "narrow": [
+          {
+            "$ref": "medium/narrow.tokens.json"
+          }
+        ],
+        "sheet": [
+          {
+            "$ref": "medium/sheet.tokens.json"
+          }
+        ],
+        "slide": [
+          {
+            "$ref": "medium/slide.tokens.json"
+          }
+        ],
+        "wide": []
+      },
+      "default": "wide",
+      "description": "What the work is met on: a window of at least 75rem, a narrower one, a sheet of A4, a slide of 1920 by 1080 or a cover of 1200 by 630."
+    },
+    "theme": {
+      "contexts": {
+        "dark": [
+          {
+            "$ref": "theme/dark.tokens.json"
+          }
+        ],
+        "light": [
+          {
+            "$ref": "theme/light.tokens.json"
+          }
+        ]
+      },
+      "default": "light",
+      "description": "The appearance: the choice of the reader, then the preference of the system, then light, a technical fallback only."
+    }
+  },
+  "name": "Armorer",
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/primitive"
+    },
+    {
+      "$ref": "#/sets/space"
+    },
+    {
+      "$ref": "#/modifiers/theme"
+    },
+    {
+      "$ref": "#/modifiers/context"
+    },
+    {
+      "$ref": "#/modifiers/medium"
+    }
+  ],
+  "sets": {
+    "primitive": {
+      "description": "The brand colours, the neutral ramp and the chromatic steps.",
+      "sources": [
+        {
+          "$ref": "primitive.tokens.json"
+        },
+        {
+          "$ref": "generated/neutral.tokens.json"
+        }
+      ]
+    },
+    "space": {
+      "description": "Distances, the place of the text, edges and targets.",
+      "sources": [
+        {
+          "$ref": "space.tokens.json"
+        }
+      ]
+    }
+  },
+  "version": "2025.10"
+}

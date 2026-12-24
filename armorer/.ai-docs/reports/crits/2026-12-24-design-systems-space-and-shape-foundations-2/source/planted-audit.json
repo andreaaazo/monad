@@ -1,0 +1,159 @@
+[
+  {
+    "css": ".text > p + p{margin-top:var(--space-group)}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "wrong-step-paragraphs",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text li + li{margin-top:var(--space-group)}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "wrong-step-items",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text > p{height:28px}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "overlapping-text",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text > p{max-height:28px;overflow:hidden}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "clipped-text",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text > p{line-height:20px}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "line-height",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".part > *{max-width:none !important}.part{grid-template-columns:var(--page-names) var(--right) !important}.page{--text:var(--right) !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "long-lines",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text > p{font-size:11px}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "small-text",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text > p{color:var(--color-border-control)}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "faint-ink",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".duo > .unit:first-child{order:2}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "visual-order",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector('[data-opens=dialog]').click()",
+    "css": "[data-cover=dialog]{left:1100px !important;position-try-fallbacks:none !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "dialog-out",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector('[data-opens=menu]').click()",
+    "css": "[data-cover=menu]{top:800px !important;position-try-fallbacks:none !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-out",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector('[data-opens=menu]').click()",
+    "css": "[data-cover=menu]{top:anchor(top) !important;position-try-fallbacks:none !important}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "menu-over-first",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector('[data-opens=dialog]').click();setTimeout(()=>document.querySelectorAll('[data-blank]').forEach(e=>e.removeAttribute('data-blank')),120)",
+    "css": "[data-blank]{opacity:1}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "cover-over-text",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".cols,.opening{margin-inline:-18px}",
+    "eval": "src/measure.js",
+    "h": 844,
+    "name": "text-at-edge",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "css": ".run > .data{visibility:hidden}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "mute-row",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".opt{padding-block:0}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "target-by-minwidth",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".btn{border-style:dashed}",
+    "eval": "src/measure.js",
+    "h": 900,
+    "name": "off-edge-active",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  }
+]

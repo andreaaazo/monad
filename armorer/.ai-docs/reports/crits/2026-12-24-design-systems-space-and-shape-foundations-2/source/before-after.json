@@ -1,0 +1,91 @@
+[
+  {
+    "act": "(async()=>{document.querySelector('.leads').scrollIntoView({block:'center'});document.querySelector(\"[data-opens=menu]\").click();await new Promise(r=>setTimeout(r,250));scrollBy(0,-60);await new Promise(r=>setTimeout(r,700))})()",
+    "h": 900,
+    "name": "up60",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "h": 844,
+    "name": "end390",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "key": "End"
+      }
+    ],
+    "zoomtext": 200
+  },
+  {
+    "h": 568,
+    "name": "end320",
+    "page": "out/product.html",
+    "still": true,
+    "w": 320,
+    "walk": [
+      {
+        "click": "[data-opens=menu]"
+      },
+      {
+        "key": "End"
+      }
+    ],
+    "zoomtext": 200
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").scrollIntoView({block:'end'});document.querySelector(\"[data-opens=dialog]\").click()",
+    "h": 844,
+    "name": "dlg390",
+    "page": "out/product.html",
+    "still": true,
+    "w": 390
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "h": 900,
+    "name": "dlg1440",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=dialog]\").click()",
+    "forced": true,
+    "h": 900,
+    "name": "dlgF",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "forced": true,
+    "h": 900,
+    "name": "menuF",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "act": "document.querySelector(\"[data-opens=menu]\").click()",
+    "h": 900,
+    "name": "menu",
+    "page": "out/product.html",
+    "still": true,
+    "w": 1440
+  },
+  {
+    "h": 1123,
+    "name": "cv",
+    "page": "out/cv.html",
+    "still": true,
+    "w": 794
+  }
+]

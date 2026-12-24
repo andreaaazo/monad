@@ -1,0 +1,85 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "page": {
+    "$type": "dimension",
+    "margin": {
+      "$description": "The least distance from the text to the edge of the window or of the sheet.",
+      "$extensions": {
+        "io.github.andreaaazo.armorer": {
+          "media": [
+            "wide",
+            "narrow",
+            "sheet"
+          ]
+        }
+      },
+      "$value": {
+        "unit": "px",
+        "value": 48
+      }
+    },
+    "measure": {
+      "$description": "The longest line of what is read, which starts on the seam. A title, a table, a figure and a block of code may pass it, up to the margin.",
+      "$extensions": {
+        "io.github.andreaaazo.armorer": {
+          "media": [
+            "wide",
+            "narrow",
+            "sheet"
+          ]
+        }
+      },
+      "$value": {
+        "unit": "px",
+        "value": 395
+      }
+    },
+    "names": {
+      "$description": "The column of names and claims, which end on the seam.",
+      "$extensions": {
+        "io.github.andreaaazo.armorer": {
+          "media": [
+            "wide",
+            "narrow",
+            "sheet"
+          ]
+        }
+      },
+      "$value": {
+        "unit": "px",
+        "value": 290
+      }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "group": {
+      "$description": "Two lines: another group. Results and the table that follows, two groups of choices, a heading inside a part. Also two paragraphs in Literata, whose letters ask more.",
+      "$value": {
+        "unit": "px",
+        "value": 50
+      }
+    },
+    "next": {
+      "$description": "One line: the next of the same kind. Two paragraphs or two items of a list in Inter, two results compared, two choices, two fields, two columns of figures, the text and the edge of a dialog.",
+      "$value": {
+        "unit": "px",
+        "value": 25
+      }
+    },
+    "part": {
+      "$description": "Four lines: another part of the page, with a heading of its own. Also a title over paragraphs in Literata, which stand two lines apart.",
+      "$value": {
+        "unit": "px",
+        "value": 100
+      }
+    },
+    "within": {
+      "$description": "Half a line: the parts of one thing. A claim and its proof, a label and its field, a ring and its words, an edge and the text it holds, the two sides of the seam. An icon keeps its own gap from its word.",
+      "$value": {
+        "unit": "px",
+        "value": 12.5
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+ok: 16 tokens, 5 media, 2 contexts
+planted faults caught, each by its claim: 20 of 20
+left to the composition: cover, body, 99.4 px asked
+left to the composition: cover, proof, 99.4 px asked

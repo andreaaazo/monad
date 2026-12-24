@@ -1,0 +1,16 @@
+[
+  {
+    "act": "(() => {\n  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);\n  const bars = [];\n  while (walk.nextNode()) {\n    const node = walk.currentNode;\n    if (!node.data.trim() || !node.parentElement.checkVisibility({ opacityProperty: true })) continue;\n    const range = document.createRange();\n    range.selectNodeContents(node);\n    const size = Number.parseFloat(getComputedStyle(node.parentElement).fontSize);\n    for (const r of range.getClientRects()) {\n      if (r.width < 2) continue;\n      const mid = r.top + r.height / 2;\n      bars.push([r.left + scrollX, mid - size * 0.36 + scrollY, r.width, size * 0.72]);\n    }\n  }\n  const style = document.createElement(\"style\");\n  style.textContent = \"body *:not(.bar) { color: transparent !important; text-decoration: none !important; caret-color: transparent !important; } .node { background: #8a8a8a !important; border-color: #8a8a8a !important; } .bar { position: absolute; background: #8a8a8a; }\";\n  document.head.append(style);\n  for (const [x, y, w, h] of bars) {\n    const bar = document.createElement(\"div\");\n    bar.className = \"bar\";\n    bar.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;\n    document.body.append(bar);\n  }\n})()\n",
+    "h": 900,
+    "name": "bars-evidence",
+    "page": "out/network.html",
+    "w": 1440
+  },
+  {
+    "act": "(() => {\n  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);\n  const bars = [];\n  while (walk.nextNode()) {\n    const node = walk.currentNode;\n    if (!node.data.trim() || !node.parentElement.checkVisibility({ opacityProperty: true })) continue;\n    const range = document.createRange();\n    range.selectNodeContents(node);\n    const size = Number.parseFloat(getComputedStyle(node.parentElement).fontSize);\n    for (const r of range.getClientRects()) {\n      if (r.width < 2) continue;\n      const mid = r.top + r.height / 2;\n      bars.push([r.left + scrollX, mid - size * 0.36 + scrollY, r.width, size * 0.72]);\n    }\n  }\n  const style = document.createElement(\"style\");\n  style.textContent = \"body *:not(.bar) { color: transparent !important; text-decoration: none !important; caret-color: transparent !important; } .node { background: #8a8a8a !important; border-color: #8a8a8a !important; } .bar { position: absolute; background: #8a8a8a; }\";\n  document.head.append(style);\n  for (const [x, y, w, h] of bars) {\n    const bar = document.createElement(\"div\");\n    bar.className = \"bar\";\n    bar.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;\n    document.body.append(bar);\n  }\n})()\n",
+    "h": 900,
+    "name": "bars-product",
+    "page": "out/product.html",
+    "w": 1440
+  }
+]

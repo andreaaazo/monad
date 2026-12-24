@@ -1,0 +1,455 @@
+{
+  "media": {
+    "cover": {
+      "body": [
+        56,
+        70,
+        0,
+        "primary"
+      ],
+      "claim-2": [
+        158,
+        158,
+        -0.01,
+        "display"
+      ],
+      "claim-3": [
+        158,
+        158,
+        -0.01,
+        "display"
+      ],
+      "claim-4": [
+        158,
+        158,
+        -0.01,
+        "display"
+      ],
+      "code": [
+        56,
+        70,
+        0,
+        "primary"
+      ],
+      "data": [
+        56,
+        70,
+        0,
+        "primary"
+      ],
+      "drawn": 1200,
+      "heading": [
+        56,
+        64,
+        0,
+        "primary"
+      ],
+      "label": [
+        56,
+        70,
+        0,
+        "primary"
+      ],
+      "name": [
+        92,
+        100,
+        0,
+        "primary"
+      ],
+      "proof": [
+        56,
+        70,
+        0,
+        "primary"
+      ],
+      "seen": 390,
+      "strong": [
+        56,
+        70,
+        0,
+        "primary"
+      ],
+      "title": [
+        92,
+        100,
+        0,
+        "primary"
+      ],
+      "unit": "px",
+      "voice": [
+        56,
+        70,
+        0,
+        "primary"
+      ]
+    },
+    "narrow": {
+      "claim-3": [
+        58,
+        58,
+        -0.01,
+        "display"
+      ],
+      "claim-4": [
+        58,
+        58,
+        -0.01,
+        "display"
+      ],
+      "contexts": {
+        "brand": {
+          "title": [
+            30,
+            36,
+            0,
+            "primary"
+          ]
+        },
+        "product": {
+          "title": [
+            30,
+            36,
+            0,
+            "primary"
+          ]
+        }
+      },
+      "name": [
+        48,
+        52,
+        -0.01,
+        "display"
+      ],
+      "unit": "rem"
+    },
+    "sheet": {
+      "body": [
+        16,
+        25,
+        0,
+        "primary"
+      ],
+      "claim-2": [
+        52,
+        52,
+        -0.01,
+        "display"
+      ],
+      "claim-3": [
+        52,
+        52,
+        -0.01,
+        "display"
+      ],
+      "claim-4": [
+        52,
+        52,
+        -0.01,
+        "display"
+      ],
+      "code": [
+        16,
+        25,
+        0,
+        "primary"
+      ],
+      "data": [
+        16,
+        25,
+        0,
+        "primary"
+      ],
+      "heading": [
+        21,
+        24,
+        0,
+        "primary"
+      ],
+      "label": [
+        16,
+        25,
+        0,
+        "primary"
+      ],
+      "name": [
+        85,
+        88,
+        -0.02,
+        "display"
+      ],
+      "proof": [
+        16,
+        25,
+        0,
+        "primary"
+      ],
+      "strong": [
+        16,
+        25,
+        0,
+        "primary"
+      ],
+      "title": [
+        27,
+        32,
+        0,
+        "primary"
+      ],
+      "unit": "px",
+      "voice": [
+        21,
+        32,
+        0,
+        "primary"
+      ]
+    },
+    "slide": {
+      "body": [
+        36,
+        56,
+        0,
+        "primary"
+      ],
+      "claim-2": [
+        117,
+        117,
+        -0.01,
+        "display"
+      ],
+      "claim-3": [
+        197,
+        197,
+        -0.02,
+        "display"
+      ],
+      "claim-4": [
+        277,
+        277,
+        -0.02,
+        "display"
+      ],
+      "code": [
+        36,
+        56,
+        0,
+        "primary"
+      ],
+      "data": [
+        36,
+        56,
+        0,
+        "primary"
+      ],
+      "drawn": 1920,
+      "heading": [
+        48,
+        56,
+        0,
+        "primary"
+      ],
+      "label": [
+        36,
+        56,
+        0,
+        "primary"
+      ],
+      "name": [
+        276,
+        280,
+        -0.02,
+        "display"
+      ],
+      "proof": [
+        36,
+        56,
+        0,
+        "primary"
+      ],
+      "seen": 1280,
+      "strong": [
+        36,
+        56,
+        0,
+        "primary"
+      ],
+      "title": [
+        60,
+        72,
+        0,
+        "display"
+      ],
+      "unit": "px",
+      "voice": [
+        48,
+        72,
+        0,
+        "primary"
+      ]
+    },
+    "window": {
+      "body": [
+        18,
+        28,
+        0,
+        "primary"
+      ],
+      "claim-2": [
+        58,
+        58,
+        -0.01,
+        "display"
+      ],
+      "claim-3": [
+        98,
+        98,
+        -0.02,
+        "display"
+      ],
+      "claim-4": [
+        138,
+        138,
+        -0.02,
+        "display"
+      ],
+      "code": [
+        18,
+        28,
+        0,
+        "primary"
+      ],
+      "contexts": {
+        "brand": {
+          "title": [
+            58,
+            64,
+            -0.01,
+            "display"
+          ]
+        },
+        "product": {
+          "title": [
+            58,
+            64,
+            -0.01,
+            "display"
+          ]
+        }
+      },
+      "data": [
+        18,
+        28,
+        0,
+        "primary"
+      ],
+      "heading": [
+        24,
+        28,
+        0,
+        "primary"
+      ],
+      "label": [
+        18,
+        28,
+        0,
+        "primary"
+      ],
+      "name": [
+        138,
+        140,
+        -0.02,
+        "display"
+      ],
+      "proof": [
+        18,
+        28,
+        0,
+        "primary"
+      ],
+      "strong": [
+        18,
+        28,
+        0,
+        "primary"
+      ],
+      "title": [
+        30,
+        36,
+        0,
+        "primary"
+      ],
+      "unit": "rem",
+      "voice": [
+        24,
+        36,
+        0,
+        "primary"
+      ]
+    }
+  },
+  "roles": {
+    "body": {
+      "family": "Inter",
+      "weight": 400
+    },
+    "claim-2": {
+      "family": "Barlow",
+      "weight": 500
+    },
+    "claim-3": {
+      "family": "Barlow",
+      "weight": 500
+    },
+    "claim-4": {
+      "family": "Barlow",
+      "weight": 500
+    },
+    "code": {
+      "family": "JetBrains Mono",
+      "weight": 400
+    },
+    "data": {
+      "family": "Inter",
+      "weight": 400
+    },
+    "heading": {
+      "family": "Barlow",
+      "weight": 500
+    },
+    "label": {
+      "family": "Inter",
+      "inks": [
+        "secondary",
+        "inverse",
+        "error",
+        "warning",
+        "success"
+      ],
+      "weight": 500
+    },
+    "name": {
+      "family": "Barlow",
+      "weight": 500
+    },
+    "proof": {
+      "family": "Inter",
+      "weight": 400
+    },
+    "strong": {
+      "family": "Inter",
+      "inks": [
+        "error",
+        "warning",
+        "success"
+      ],
+      "weight": 600
+    },
+    "title": {
+      "family": "Barlow",
+      "weight": 500
+    },
+    "voice": {
+      "family": "Literata",
+      "weight": 400
+    }
+  }
+}

@@ -1,0 +1,26 @@
+ok   brand-1440-text200: lines 1 in a view, 1 on the page
+ok   brand-390-text200: lines 1 in a view, 1 on the page
+ok   contributing-1024: lines 4 in a view, 4 on the page
+ok   contributing-1199-edge: lines 4 in a view, 4 on the page
+ok   contributing-1200-edge: lines 3 in a view, 4 on the page
+ok   contributing-1440-text200: lines 2 in a view, 2 on the page
+ok   contributing-2560-edge: lines 3 in a view, 4 on the page
+ok   contributing-390-text200: lines 2 in a view, 2 on the page
+ok   contributing-895-edge: lines 2 in a view, 2 on the page
+ok   contributing-896-edge: lines 3 in a view, 4 on the page
+ok   network-1199-edge: lines 2 in a view, 2 on the page
+ok   network-1200-edge: lines 2 in a view, 2 on the page
+ok   network-1440-text200: lines 1 in a view, 1 on the page
+ok   network-2560-edge: lines 2 in a view, 2 on the page
+ok   network-390-text200: lines 1 in a view, 1 on the page
+ok   network-895-edge: lines 1 in a view, 1 on the page
+ok   network-896-edge: lines 2 in a view, 2 on the page
+ok   parts-1440-text200: lines 4 in a view, 5 on the page
+ok   product-1199-edge: lines 5 in a view, 7 on the page
+ok   product-1200-edge: lines 4 in a view, 6 on the page
+ok   product-1440-text200: lines 5 in a view, 7 on the page
+ok   product-2560-edge: lines 7 in a view, 7 on the page
+ok   product-390-text200: lines 2 in a view, 4 on the page
+ok   product-895-edge: lines 6 in a view, 7 on the page
+ok   product-896-edge: lines 4 in a view, 6 on the page
+0 failed

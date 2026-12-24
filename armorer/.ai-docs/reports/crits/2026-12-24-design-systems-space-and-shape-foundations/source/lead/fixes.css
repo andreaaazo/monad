@@ -1,0 +1,92 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+[data-blank] {
+  pointer-events: none;
+}
+[data-cover="dialog"] form,
+[data-cover="dialog"] .field,
+.fields,
+.field {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-cover="dialog"] :is(form, .field, .in, .fields) {
+  min-width: 0;
+  max-width: 100%;
+}
+.text li + li {
+  margin-top: var(--space-next);
+}
+.error {
+  column-gap: var(--space-within);
+}
+.run:not(.on):hover .ring:not(:checked) {
+  border: var(--edge-active) solid var(--color-border-control-hover);
+}
+.item:hover,
+.item.hover {
+  box-shadow: none;
+  border-inline-start: var(--edge-active) solid
+    var(--color-border-control-hover);
+  padding-inline-start: calc(var(--space-within) - var(--edge-active));
+}
+@container page (width >= 56rem) {
+  .duo {
+    row-gap: calc(var(--space-next) + 1lh - 0.7275em);
+  }
+  .run .got + .head,
+  .run .got + .head + p.got {
+    margin-top: var(--space-next);
+  }
+  .page > .top {
+    display: flex;
+    justify-content: flex-start;
+    gap: var(--space-within);
+  }
+  .page > .top > * {
+    margin: 0;
+  }
+}
+@container page (56rem <= width < 75rem) {
+  .unit {
+    align-items: start;
+  }
+}
+@media (forced-colors: active) {
+  .btn.first:enabled:not(:hover, :active, .hover, .pressed) {
+    forced-color-adjust: none;
+    background: CanvasText;
+    border-color: CanvasText;
+    color: Canvas;
+  }
+  html:has(:modal) :is(.top, main) .btn:enabled {
+    forced-color-adjust: none;
+    background: Canvas;
+    border: var(--edge-rest) dashed GrayText;
+    padding: 0 var(--space-within);
+    color: GrayText;
+  }
+}
+@media (width < 25rem) {
+  [data-cover="dialog"] {
+    padding: calc(var(--space-within) - var(--edge-active));
+  }
+  .error {
+    display: block;
+    overflow-wrap: break-word;
+  }
+  .error svg {
+    display: inline-block;
+    vertical-align: -0.125em;
+    margin: 0 var(--space-within) 0 0;
+  }
+}
+.side,
+.cols,
+.runs,
+.run,
+.settings,
+.opts,
+.lost {
+  min-width: 0;
+  max-width: 100%;
+}

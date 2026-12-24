@@ -1,0 +1,50 @@
+[
+  {
+    "eval": "mine/res.js",
+    "h": 1400,
+    "name": "r-390",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "mine/res.js",
+    "h": 1400,
+    "name": "r-768",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 768
+  },
+  {
+    "eval": "mine/res.js",
+    "h": 1400,
+    "name": "r-896",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 896
+  },
+  {
+    "eval": "mine/res.js",
+    "h": 1400,
+    "name": "r-1024",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "eval": "mine/res.js",
+    "h": 1400,
+    "name": "r-1440",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "mine/res.js",
+    "h": 1400,
+    "name": "r-1920",
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1920
+  }
+]
