@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Armorer is the design system for Monad, in `armorer/`. Its input is the Figma file
   below. Its code is written in Go (the user decided, ADR 0020): today the colour tokens,
   as data, with their reader, the generator of the neutrals, the check of the contrast and
-  the style sheet.
+  of the order of the roles, and the style sheet.
 - The Figma file *Personal Brand → Main* defines the brand: its strategy, the selected
   art direction, the colours and their uses (ADR 0004). Before any work, read it through
   the Figma MCP server: Brand Foundations and Color Specification whole, but for its old
@@ -98,12 +98,12 @@ of what is seen made from a render (19).
 | Path | What it is |
 | --- | --- |
 | `README.md`, `CHANGELOG.md` | scope, design characteristics and proposed first trial; every change to the tokens |
-| `tokens/` | the decisions of the system, as data, with their tests: the colour tokens, the neutral rule, what is generated from them, the pairs with their contrast, and the official schemas that hold the tokens |
+| `tokens/` | the decisions of the system, as data, with their tests: the colour tokens, the neutral rule, what is generated from them, the pairs with their contrast, the gaps between roles, and the official schemas that hold the tokens |
 | `cmd/generate/` | the command that derives each generated file |
 | `fonts/` | the four open families, the list of their origins and SHA-256, and the test that refuses any other font in the whole repository |
 | `internal/dtcg/` | the reader of the design tokens, and the official test suite it runs |
 | `internal/css/` | the writer of the style sheet |
-| `internal/oklch/`, `internal/contrast/`, `internal/ramp/` | a color as sRGB shows it, the contrast of two colors and of each pair a file names, and the generator of a ramp from its rule |
+| `internal/oklch/`, `internal/contrast/`, `internal/ramp/` | a color as sRGB shows it, the contrast of two colors, of each pair and each gap a file names, and the generator of a ramp from its rule |
 | `go.mod`, `go.sum`, `mise.toml`, `Taskfile.yml`, `scripts/` | the Go module, its pinned Go and browser, its tasks and the script of each |
 | `.ai-docs/`, `.claude/` | what Claude knows of the project, and its skills |
 | `.agents/`, `.codex/` | the same skills and critics for Codex: links, no second text |

@@ -81,52 +81,95 @@ func TestEveryRoleHasPair(t *testing.T) {
 	}
 }
 
-func TestPairsRefuseTheSeededFaults(t *testing.T) {
+func TestSeededFaultsAreRefused(t *testing.T) {
 	t.Parallel()
 
 	signed := signedColors()
 
 	for _, seed := range []struct {
 		name  string
-		token string
+		theme string
+		role  string
 		want  []string
 		color dtcg.Color
 	}{
 		{
 			name:  "the ring as light as the node",
-			token: "color.mark.ring",
+			theme: "light",
+			role:  "color.mark.ring",
 			color: signed["primitive.brand.primary"],
 			want:  []string{"color.mark.node on color.mark.ring"},
 		},
 		{
 			name:  "the edge of a control one step past its last",
-			token: "color.border.control.$root",
+			theme: "light",
+			role:  "color.border.control.$root",
 			color: signed["primitive.neutral.66"],
 			want:  []string{"color.border.control.$root on color.surface.pressed"},
 		},
 		{
 			name:  "the edge of a control at its last step",
-			token: "color.border.control.$root",
+			theme: "light",
+			role:  "color.border.control.$root",
 			color: dtcg.Color{Lightness: 0.65, Chroma: 0.0129, Hue: 299.02},
 			want:  nil,
+		},
+		{
+			name:  "the first series as the faintest",
+			theme: "dark",
+			role:  "color.data.series.1",
+			color: dtcg.Color{Lightness: 0.69, Chroma: 0.0119, Hue: 300.86},
+			want:  []string{"color.data.series.1 to color.data.series.2"},
+		},
+		{
+			name:  "the third series as strong as the second",
+			theme: "light",
+			role:  "color.data.series.3",
+			color: signed["primitive.neutral.50"],
+			want:  []string{"color.data.series.2 to color.data.series.3"},
+		},
+		{
+			name:  "the fourth series as strong as the third",
+			theme: "light",
+			role:  "color.data.series.4",
+			color: signed["primitive.neutral.58"],
+			want:  []string{"color.data.series.3 to color.data.series.4"},
+		},
+		{
+			name:  "a hint as strong as secondary text",
+			theme: "dark",
+			role:  "color.text.placeholder",
+			color: signed["primitive.neutral.86"],
+			want:  []string{"color.text.secondary to color.text.placeholder"},
+		},
+		{
+			name:  "a pressed fill equal to the one at rest",
+			theme: "light",
+			role:  "color.action.primary.pressed",
+			color: signed["primitive.neutral.20"],
+			want:  []string{"color.action.primary.$root to color.action.primary.pressed"},
 		},
 	} {
 		t.Run(seed.name, func(t *testing.T) {
 			t.Parallel()
 
-			input := dtcg.Input{"theme": "light", "context": "evidence"}
+			input := dtcg.Input{"theme": seed.theme, "context": "evidence"}
 			tokens := resolve(t, input)
 
 			at := slices.IndexFunc(tokens, func(token dtcg.Token) bool {
-				return token.Path == seed.token
+				return token.Path == seed.role
 			})
 			tokens[at].Color = seed.color
 
-			refused := refusedPairs(t, input, tokens)
+			pairs, gaps := refusedPairs(t, input, tokens), refusedGaps(t, tokens)
+			got := make([]string, 0, len(pairs)+len(gaps))
 
-			got := make([]string, 0, len(refused))
-			for _, pair := range refused {
+			for _, pair := range pairs {
 				got = append(got, pair.Token+" on "+pair.Ground)
+			}
+
+			for _, gap := range gaps {
+				got = append(got, gap.From+" to "+gap.To)
 			}
 
 			if !slices.Equal(got, seed.want) {

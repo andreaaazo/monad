@@ -1,0 +1,37 @@
+{
+  "$schema": "./constraints.schema.json",
+  "distinct": [
+    {
+      "least": 0.04,
+      "tokens": [
+        "color.action.primary.$root",
+        "color.action.primary.hover",
+        "color.action.primary.pressed"
+      ],
+      "why": "The fill shows whether it is at rest, hovered or pressed."
+    }
+  ],
+  "fainter": [
+    {
+      "least": 8,
+      "on": "color.surface.page",
+      "tokens": [
+        "color.data.series.1",
+        "color.data.series.2",
+        "color.data.series.3",
+        "color.data.series.4"
+      ],
+      "why": "The first series is the subject of the figure, and each next one is quieter."
+    },
+    {
+      "least": 10,
+      "on": "color.surface.page",
+      "tokens": [
+        "color.text.primary",
+        "color.text.secondary",
+        "color.text.placeholder"
+      ],
+      "why": "What matters is read first, and a hint is never taken for a value."
+    }
+  ]
+}

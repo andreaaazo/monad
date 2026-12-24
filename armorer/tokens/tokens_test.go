@@ -307,9 +307,6 @@ func TestRolesKeepTheOrderTheirDescriptionsSay(t *testing.T) {
 		for _, pair := range [][2]string{
 			{"action.primary.$root", "action.primary.hover"},
 			{"action.primary.hover", "action.primary.pressed"},
-			{"data.series.1", "data.series.2"},
-			{"data.series.2", "data.series.3"},
-			{"data.series.3", "data.series.4"},
 			{"text.primary", "data.series.$root"},
 		} {
 			if fromPage(pair[0]) <= fromPage(pair[1]) {

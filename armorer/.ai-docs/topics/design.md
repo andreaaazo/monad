@@ -242,7 +242,7 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   `/consegna` ships it with its changelog. A need never becomes a local value.
 - The token files are in `tokens/` (`.ai-docs/code/tokens.md`), read and resolved by the Go module
   (ADR 0023, `.ai-docs/code/internal/dtcg.md`), with the pairs and what each must have,
-  `contrast.json`. Not there yet: the constraints and the provenance.
+  `contrast.json`, and the gaps between roles, `constraints.json`. Not there yet: the provenance.
 
 ## Existing material
 
