@@ -19,8 +19,8 @@ in
       enable = true;
       package = pkgs.gitMinimal;
       settings.user = {
-        name = "Andrea Zorzi";
-        email = "107885651+andreaaazo@users.noreply.github.com";
+        name = cfg.git.author;
+        inherit (cfg.git) email;
       };
     };
   };

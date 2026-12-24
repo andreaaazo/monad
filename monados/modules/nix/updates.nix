@@ -2,8 +2,12 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ config, lib, ... }: {
-  config = lib.mkIf config.monad.nix.enable {
-    programs.nh.flake = "github:andreaaazo/monad/stable?dir=monados";
+{ config, lib, ... }:
+let
+  cfg = config.monad.nix;
+in
+{
+  config = lib.mkIf cfg.enable {
+    programs.nh.flake = "github:${cfg.origin}/stable?dir=monados";
   };
 }

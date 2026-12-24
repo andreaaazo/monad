@@ -17,6 +17,7 @@ in
   log = "${config.monad.persistence.root}/installer.log";
   mainDisk = config.monad.disks.main.device;
   name = config.monad.users.name;
+  origin = "https://github.com/${config.monad.nix.origin}.git";
   password = person.hashedPasswordFile;
   persistence = config.monad.persistence.root;
   repository = config.monad.nix.repository;

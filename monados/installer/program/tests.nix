@@ -12,7 +12,19 @@ let
 
   host = (asked options.monad.host.type).fields;
 
-  inherit (host.role.fields.workstation.fields) disks hibernation;
+  inherit (host.role.fields.workstation.fields)
+    disks
+    git
+    hibernation
+    repository
+    ;
+
+  tables =
+    path: field:
+    lib.optional (field.kind == "table") (lib.concatStringsSep "." path)
+    ++ lib.concatLists (
+      lib.mapAttrsToList (name: tables (path ++ [ name ])) (field.fields or { })
+    );
 in
 {
   testAsksOnlyWhatAHostFileMaySay = {
@@ -22,6 +34,32 @@ in
       "stateVersion"
       "timeZone"
     ];
+  };
+
+  testAsksWhoWritesTheCommitsAndWhereTheHostsAre = {
+    expr = lib.mapAttrs (_: field: removeAttrs field [ "description" ]) {
+      inherit (git.fields) author email;
+      inherit repository;
+    };
+    expected = {
+      author = {
+        kind = "text";
+        pattern = "[^[:cntrl:][:space:]<>]+( [^[:cntrl:][:space:]<>]+)*";
+      };
+      email = {
+        kind = "text";
+        pattern = "[^[:cntrl:][:space:]<>@]+@[^[:cntrl:][:space:]<>@]+";
+      };
+      repository = {
+        kind = "text";
+        pattern = "[A-Za-z0-9-]+/[A-Za-z0-9_-]+";
+      };
+    };
+  };
+
+  testLeavesOnlyTheKeyboardsUnasked = {
+    expr = tables [ ] (asked options.monad.host.type);
+    expected = [ "role.workstation.keyboard.byName" ];
   };
 
   testLetsThePersonLeaveOutTheSecondDisk = {
@@ -53,8 +91,15 @@ in
   };
 
   testExplainsEverySetting = {
-    expr = hibernation.description == options.monad.disks.hibernation.description;
-    expected = true;
+    expr = lib.mapAttrs (_: field: field.description) {
+      inherit (git.fields) author email;
+      inherit hibernation repository;
+    };
+    expected = lib.mapAttrs (_: option: option.description) {
+      inherit (options.monad.disks) hibernation;
+      inherit (options.monad.home.git) author email;
+      repository = options.monad.nix.origin;
+    };
   };
 
   testRefusesATypeItCannotAskFor = {
@@ -63,6 +108,11 @@ in
       type = "ThrownError";
       msg = "The installer does not know how to ask for";
     };
+  };
+
+  testTiesTheCopyToTheRepositoryOfTheHost = {
+    expr = (plan config).origin;
+    expected = "https://github.com/rossi/hosts.git";
   };
 
   testPutsTheLogAtTheRootOfThePersistence = {

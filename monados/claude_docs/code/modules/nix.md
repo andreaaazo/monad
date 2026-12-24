@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | What it holds |
 | --- | --- |
-| `options.nix` | the schema: the switch, and the read-only place of the repo |
+| `options.nix` | the schema: the switch, the repo on GitHub, and the read-only place of its copy |
 | `cleanup.nix` | what is deleted, when, and what stays; the assertion that GRUB is the boot loader |
 | `flakes.nix` | the flake commands, nh, who may use Nix, and no channels |
 | `repository.nix` | the owner of the repo, while the users slice is on |
@@ -58,8 +58,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   because disko creates the subvolume as `root`, whose it stays without the users slice:
   the cleanup and the updates do not read it. The installer gives the files inside to the
   person (`claude_docs/code/installer.md`).
-- `programs.nh.flake` is the branch `stable` on GitHub, and not that folder (the user
-  decided). The other version must be named: `nh os test /persist/monad/monados` tries
+- `programs.nh.flake` is the branch `stable` of `monad.nix.origin`, which each host states
+  (ADR 0069), and not that folder (the user decided). Its type refuses a dot: a pasted
+  `alice/monad.git` fails here, not at the first update. The other version must be named: `nh os test /persist/monad/monados` tries
   it until the next reboot.
 - How `stable` moves is in `claude_docs/topics/release.md`. A new machine is in it from
   the first release that has its two files; until then `nh os switch` fails, and changes

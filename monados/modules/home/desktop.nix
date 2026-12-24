@@ -32,7 +32,7 @@ in
         ]
         ++ map (name: {
           assertion = builtins.match "[^A-Z ,\n]+" name != null;
-          message = "monad.home.keyboards: Hyprland never gives a keyboard the name \"${name}\": it has no capital letter, and a hyphen for each space and comma. Copy the name that hyprctl devices lists.";
+          message = "monad.home.keyboards, the list of the host: Hyprland never gives a keyboard the name \"${name}\": it has no capital letter, and a hyphen for each space and comma. Copy the name that hyprctl devices lists.";
         }) (lib.attrNames cfg.keyboards);
 
         home-manager.users.${users.name} =
@@ -45,7 +45,7 @@ in
               (pkgs.runCommandLocal "hyprland-settings" { } ''
                 for layout in ${lib.escapeShellArgs (lib.unique layouts)}; do
                   if ! ${lib.getExe pkgs.libxkbcommon} compile-keymap --test --layout "$layout"; then
-                    echo "XKB has no layout $layout: correct monad.home.keyboards or monad.keyboard.layout." >&2
+                    echo "XKB has no layout $layout: correct it in the host, which sets monad.home.keyboards and monad.keyboard.layout." >&2
                     exit 1
                   fi
                 done

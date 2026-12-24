@@ -23,6 +23,10 @@ in
       };
       home = {
         enable = true;
+        git = {
+          author = "Alice Rossi";
+          email = "alice@example.org";
+        };
         keyboardDetection = true;
         keyboards.qemu-qemu-usb-keyboard = "ch";
       };

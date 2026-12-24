@@ -45,7 +45,6 @@ in
         timeZone = "${pkgs.tzdata}/share/zoneinfo";
       };
       nixpkgs = toString pkgs.path;
-      origin = "https://github.com/andreaaazo/monad.git";
       release = lib.trivial.release;
       schema = schema reference.options.monad.host.type;
     };

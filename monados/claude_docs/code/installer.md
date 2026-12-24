@@ -109,22 +109,20 @@ steps (`installer/README.md`). It erases disks: a critical part
 | `internal/terminal/` | how it talks to the person |
 | `default.nix` | the package, built with `CGO_ENABLED=0`; its build runs the Go tests |
 | `schema.nix` | the questions, derived from the types of `monad.host` |
-| `tests.nix` | the unit tests of `schema.nix`, and of where the plan puts the log and the key |
+| `tests.nix` | the unit tests of `schema.nix` and of the plan |
 
 - `installer install <host>` installs a new host or one already in the repo;
   `installer prepare <host>` stops once its two files are written and checked;
   `installer enroll <host>` adds the keys of an installed one to the firmware. A bad
-  name exits 64, as wrong arguments do; any other failure exits 1.
-- The questions come from the schema: a new option needs no change, an unknown type fails
-  the evaluation of the ISO. `folders` of `program.nix` goes by the last name of a
-  setting (a test).
+  name exits 64, as wrong arguments; any other failure 1.
+- The questions come from the schema: a new option needs no change; an unknown type fails
+  the evaluation of the ISO. `folders` of `program.nix` goes by the last name (a test).
 
 What it does, in order (`internal/installation/installation.go`):
 
-1. It copies the repo of the ISO to `/root/monad`, renamed once whole; a second run finds
-   it there. `install` then drops its `key.pub`.
+1. It copies the repo of the ISO to `/root/monad`, once whole; a second run finds it. `install` then drops its `key.pub`.
 2. It runs nixos-facter, filters the report with `redact.nix`, rewrites `facter.json`
-   whole, and shows what changed.
+   whole, and shows the changes.
 3. It checks `host.nix`, and rewrites it only when something is missing or does not match
    this machine.
 4. It evaluates the host, before it touches a disk. `prepare` stops here: no key,
@@ -141,8 +139,8 @@ What it does, in order (`internal/installation/installation.go`):
    recovery key; checks that `/persist` is mounted, writes the password, the key and the
    boot's keys, runs `nixos-install --system`.
 10. It copies the repo to `monad.nix.repository`, gives it to the person, enrolls the
-    keys of the boot, keeps the log, and prints how to tie the copy to GitHub, at
-    `monad.revision`.
+    keys of the boot, keeps the log, and prints how to tie the copy to the host's
+    repository, at `monad.revision`.
 
 - The machine key (ADR 0028), at `monad.secrets.keyFile`: `age-keygen -pq`, never
   overwriting, then 0o400; `age-keygen -y` into the copy's `hosts/<host>/key.pub`.
@@ -187,8 +185,8 @@ How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052
 
 How it treats `host.nix`:
 
-- None: it asks everything, the role first. Complete and right: it
-  does not touch it. Something missing: it asks only that, and rewrites the file whole,
+- None: it asks everything, the role first, but the keyboards, whose
+  list starts empty (the user decided): the one table (a test). Complete and right: it does not touch it. Something missing: it asks only that, and rewrites the file whole,
   with its license.
 - Valid but wrong for this machine, which evaluation cannot see: a `/dev/disk/by-id/…`
   missing here, or a disk already chosen, is asked again; a `type` or `battery` that does
@@ -214,15 +212,15 @@ write the hash of the password, the key and the boot's keys by hand, `keys/` at 
 - The ISO lacks the tools of a file inside a derivation, as a user unit, or made from
   another one: `task test:iso` sees it.
 - The refusals of the room on the disk and of a damaged USB stick have unit tests only.
-- Not tested: a real machine or USB stick. For a black screen: "Options", "No modesetting".
+- Not tested: a real machine or stick. For a black screen: "Options", "No modesetting".
 - Two machines stop at the build, before the erase, and need a network and a build by
   hand: a guest of VirtualBox, and the laptop nixpkgs lists for its camera
   (`8086:9A19:17AA:508B`).
 - Privacy: a disk with none of those links has only names with its serial, which `host.nix`
   would publish: the list marks it; what to write is not decided.
-- Drop the `mkForce` of `services.getty.helpLine`: it overrides nothing.
-- A failure after "install the system", but for the enrollment, does not say that the
-  system is installed: a person may erase the disks again.
+- The `mkForce` of `services.getty.helpLine` overrides nothing.
+- A failure after "install the system", but for the enrollment, does not say that it is
+  installed: a person may erase the disks again.
 - The `//nolint:gosec` of `keepLog`, there for G703, hides G306 too (trial);
   `TestInstallLeavesThePasswordAndTheRepository` holds the mode of the log instead.
 - No test holds "keep the log" before "say what comes next" (the user decided).

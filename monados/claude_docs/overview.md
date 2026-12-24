@@ -53,8 +53,8 @@ its facts.
 - A release is an immutable GitHub release, with no file, of a commit tested by monadOS,
   tagged by the app `monad-release`, which then moves the branch `stable` to that commit
   (`scripts/release/publish`). A person builds the ISO from `stable`
-  (`installer/README.md`). A machine updates with `nh os switch` from
-  `github:andreaaazo/monad/stable?dir=monados` (`modules/nix/updates.nix`). It rolls back
+  (`installer/README.md`). A machine updates with `nh os switch` from the branch `stable`
+  of the repository its host names (`modules/nix/updates.nix`). It rolls back
   by booting one of the last three versions that the menu of GRUB keeps
   (`modules/boot/loader.nix`, `modules/nix/cleanup.nix`). Details:
   `claude_docs/topics/release.md`, `claude_docs/code/modules/nix.md`.

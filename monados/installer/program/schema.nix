@@ -55,6 +55,8 @@ let
         inherit (type.functor.payload) values;
         kind = "choice";
       }
+    else if type.name == "attrsOf" then
+      { kind = "table"; }
     else if type.name == "bool" then
       { kind = "switch"; }
     else if type.name == "str" || lib.hasPrefix "strMatching" type.name then

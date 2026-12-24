@@ -20,6 +20,7 @@ const (
 	Group   Kind = "group"
 	List    Kind = "list"
 	Switch  Kind = "switch"
+	Table   Kind = "table"
 	Text    Kind = "text"
 	Variant Kind = "variant"
 )

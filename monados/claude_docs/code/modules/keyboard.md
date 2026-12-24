@@ -36,8 +36,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   6.18). A Bluetooth keyboard is not up at the passphrase, since its pairing is on the
   encrypted disk.
 - In the desktop of a host with `keyboard.detection`, each keyboard has its own, by name,
-  from `monad.home.keyboards` (ADR 0063, `claude_docs/code/modules/home.md`); this one is
-  for those not listed.
+  from the list of the host (ADRs 0063 and 0069, `claude_docs/code/modules/home.md`); this
+  one is for those not listed.
 - A passphrase of letters but `y` and `z`, digits, space, `.`, `,` and `%` is typed on the
   same keys in `us` and `ch` (compared with `ckbcomp`).
 - Verified in a VM with UEFI: a passphrase with y, z, `-`, `?` and `ö` typed in Plymouth
@@ -50,7 +50,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Option | Why not |
 | --- | --- |
 | A closed list of layouts | it needs a table of ours from each name to the one of the console; `console.useXkbConfig` does it for any layout (the user decided) |
-| The name of the keyboard in the host | the keyboards are of the person, not of the machine (the user decided), and the name is not read before the desktop |
 
 ## Open points
 

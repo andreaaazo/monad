@@ -363,6 +363,26 @@ func TestInstallLeavesThePasswordAndTheRepository(t *testing.T) {
 	}
 }
 
+func TestInstallTiesTheCopyToTheRepositoryOfTheHost(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
+	if installErr != nil {
+		t.Fatal(installErr)
+	}
+
+	tied := "git -C " + paths.Target +
+		"/persist/monad remote add origin https://github.com/alice/monad.git"
+	if !slices.Contains(fake.ran, tied) {
+		t.Errorf("%q is not in %q", tied, fake.ran)
+	}
+	told := "\nOnce the branch stable there has it, nh os switch updates this machine."
+	if said := strings.Join(human.said, "\n"); !strings.HasSuffix(said, told) {
+		t.Errorf("%q is not the end of %q", told, said)
+	}
+}
+
 func TestInstallWritesTheKeyOfTheMachine(t *testing.T) {
 	t.Parallel()
 
@@ -639,7 +659,6 @@ func installer(fake *programs, human *person, paths Paths) *Installation {
 		},
 		KeyMap:       "layout of the stick",
 		MicrosoftKEK: paths.Working + ".der",
-		Origin:       "https://example.org/monad.git",
 		Release:      "27.05",
 		Repository:   paths.Working + ".iso",
 		Revision:     "1234",
@@ -706,6 +725,7 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		Log:         "/persist/installer.log",
 		MainDisk:    "/dev/disk/by-id/nvme-eui.1",
 		Name:        "alice",
+		Origin:      "https://github.com/alice/monad.git",
 		Password:    "/persist/passwords/alice",
 		Persistence: "/persist",
 		Repository:  "/persist/monad",

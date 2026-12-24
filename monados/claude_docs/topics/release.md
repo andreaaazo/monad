@@ -186,9 +186,10 @@ Three speeds, so each new test has its place (the user decided):
 
 ## How a machine gets a release
 
-- A machine updates when its user runs `nh os switch`, from
-  `github:andreaaazo/monad/stable?dir=monados` (`claude_docs/code/modules/nix.md`), so a
-  merge reaches it within about a week.
+- A machine updates when its user runs `nh os switch`, from `stable` of the repository its
+  host names (`claude_docs/code/modules/nix.md`), so a merge reaches it within about a week.
+- In a fork no workflow moves `stable`: its owner pushes `main` there once CI and monadOS
+  are green (`installer/README.md`); GitHub starts them only once turned on.
 - It rolls back by booting one of the last three versions that the menu of GRUB keeps
   (`claude_docs/code/modules/boot.md`).
 
