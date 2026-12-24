@@ -144,9 +144,10 @@ order:
 3. **Method**: what was done, with whom, and its limits.
 4. **Evidence**: the sessions, the renders or the products, each with its origin.
 5. **Findings**: for a plan, the guide; otherwise each observation, pattern or finding
-   with its evidence and its count. In a landscape or an evaluation each finding
-   has two parts, `Seen:` with its evidence and its count, then `Read:` with what it means
-   for the work.
+   with its evidence and its count. In a landscape or an evaluation, each finding is two
+   lines, `Observed:` with its evidence and its count, and `Read:` with what it means for
+   the work. In a landscape, the criterion a runner-up loses on is checked on the winner
+   too, its result written beside it.
 6. **Insights**, for a synthesis: each with its evidence and how sure it is.
 7. **Opportunities**: each from an insight or a finding.
 8. **Open questions**: what this research could not answer, and the study that would.

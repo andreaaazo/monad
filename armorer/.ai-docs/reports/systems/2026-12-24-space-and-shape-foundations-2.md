@@ -23,13 +23,13 @@ Each finding, its answer, and how it is seen. In the pairs of images the first r
 | Finding | Answer | Seen |
 | --- | --- | --- |
 | 1. Focus and clicks reach blanked controls | a blanked group takes no pointer and no focus, and the menu closes when the focus leaves it | 12 walks with real keys and clicks, 0 failed (`results/keyboard.txt`) |
-| 2. Two pages miss ADR 0064 | two results in Product are 28 px apart with 14 inside; on the CV two projects are `space.group` apart | both groups are on the lists, "ok"; `product.png`, `cv.png`, `bars-cv.png` |
+| 2. Two pages miss ADR 0081 | two results in Product are 28 px apart with 14 inside; on the CV two projects are `space.group` apart | both groups are on the lists, "ok"; `product.png`, `cv.png`, `bars-cv.png` |
 | 3. At 200% the dialog cuts its words | columns that shrink, half a line inside the edge on a narrow window, the mark of an error in line with its text | `dialog-text-200.png`; 32 views at 200% and 32 with the reader's spacing, menu and dialog included, 0 failed |
 | 4. "One line" is two distances | no text that is read is trimmed any more: 56 px from the top of the last line of a text to the top of the first of the next, for paragraphs, items and proofs | the check "apart"; `evidence.png`, `list-items.png` |
 | 5. The audit confirms less than it says | the groups come from lists written before the drawing; the allowance of 2.25 px is gone; every field recorded is judged | 29 planted faults of 29 caught, those of the crit included |
 | 6. The dialog erases the page | it opens at the top of the list it replaces, on the seam; the title and the settings stay | `dialog.png` |
 | 7. The menu wipes out the first action | its button stands in the row of the first action, and the menu opens under that row or over it | 18 placements, the action in sight in all; `menu.png`, `menu-places.png`, `phone.png` |
-| 8. The top bar moves between pages | at the margin of every page (ADR 0069) | `evidence.png`, `product.png` |
+| 8. The top bar moves between pages | at the margin of every page (ADR 0086) | `evidence.png`, `product.png` |
 | 9. Hover is a ground alone | the ring takes 2 px under the pointer, an entry of a menu takes a 2 px bar at its start, the chosen row is read from its input | real pointer and keys: `states-light.png`, `states-dark.png`, `states-forced.png` |
 | 10. In forced colours the buttons behind a dialog look live | they take the grey of the system, and nothing moves | `dialog-forced.png` |
 | 11. In forced colours the first button equals an ordinary one hovered | at rest it is filled with the text colour of the system | `states-forced.png` |
@@ -67,13 +67,13 @@ Terms, as in the first round: a *line* is the line height of the text read in a 
 
 A distance runs from the line of one text to the line of the next. The first round trimmed proofs to their letters and left paragraphs whole, so one token gave 41, 42 and 56 px.
 
-| Option | One token, one gap | ADR 0062 on every text (ADR 0068) | Length of the network page at 1440 |
+| Option | One token, one gap | ADR 0079 on every text (ADR 0085) | Length of the network page at 1440 |
 | --- | --- | --- | --- |
 | Proofs trimmed, the first round | no | no: 41 where 54.5 are asked | 3944 px |
 | Proofs trimmed, `space.part` under the title, the fix the crit tried | yes | yes | 71 px more, by the crit |
 | **No text that is read trimmed** (chosen) | yes | yes | 3998 px |
 
-Claims, and names beside a text, are still trimmed, since they are set against it by their letters. With whole proofs, two results stand 28 px apart, so `space.group` over them is twice their gap and the title stays at 56 px. **This corrects a consequence of ADR 0068**, which said that the title needs `space.part`. The results start at the same height as before, y 207; the first text after them moves from 541 to 571 px. The strongest case for the runner-up: a wider gap under the title marks the opening more. It would win if the title had to stand apart from its results, where here it names them.
+Claims, and names beside a text, are still trimmed, since they are set against it by their letters. With whole proofs, two results stand 28 px apart, so `space.group` over them is twice their gap and the title stays at 56 px. **This corrects a consequence of ADR 0085**, which said that the title needs `space.part`. The results start at the same height as before, y 207; the first text after them moves from 541 to 571 px. The strongest case for the runner-up: a wider gap under the title marks the opening more. It would win if the title had to stand apart from its results, where here it names them.
 
 ### The four distances
 
@@ -227,10 +227,10 @@ A year later the products copy around this part. Why:
 | The distances are ½, 1, 2 and 4 lines; the seam fits; `page.*` names its media; each token is described | unit, Go | CI and local | the scale, the widths, the media. Tried in Python: 12 planted faults of 12 caught |
 | The files pass the official schemas | unit, Go | CI and local | the format |
 | Contrast of each pair | unit, Go | CI and local | the edges |
-| Groups, texts of more than one line, declared values, targets, edges, inks, overflow | browser | CI | ADRs 0062, 0064, 0068 |
-| Keys, clicks and focus with a cover open | browser | CI | ADR 0067 |
+| Groups, texts of more than one line, declared values, targets, edges, inks, overflow | browser | CI | ADRs 0079, 0081, 0085 |
+| Keys, clicks and focus with a cover open | browser | CI | ADR 0084 |
 | The menu stays in the window and leaves the first action | browser | CI | the place of covers |
-| The bar stands at one x on every page | browser | CI | ADR 0069 |
+| The bar stands at one x on every page | browser | CI | ADR 0086 |
 | The CV on one sheet, the headings of tables | browser, print | CI | paper |
 
 ### What the audit found
@@ -318,7 +318,7 @@ What other work must take from here:
 
 ## Sources
 
-- The crit and the first round, by the paths above; the signed brief and the route; ADRs 0031 and 0062 to 0069.
+- The crit and the first round, by the paths above; the signed brief and the route; ADRs 0031 and 0079 to 0086.
 - The type foundations on `worktree-type-foundations-landscape` at `8640ecf`; the icons at `fb370e1`; `worktree-level-references` at `90e3d7d`; the default branch at `a2e3e0d`.
 - The Design Tokens modules 2025.10, by the official schemas stored on the default branch.
 - The reference `form-antd-spacing`, seen again on 2026-12-24; its image stays outside the repo, in the folder that `.ai-docs/topics/design.md` names.

@@ -44,6 +44,20 @@ this:
   and scale factor (principles 19 and 21).
 - Each check it ran is reported whole: every failure its output records is named in the
   report and in the reply, those of a rejected option included.
+- The runner-up the user is shown is drawn at its best layout, with every part the chosen
+  one has: a part it cannot hold is shown failing, never left out.
+- Each sentence of a sample is checked on its data, a cause and a comparison as much as a
+  figure, and the report says how.
+- A form for data is tried on every real result the project keeps, in whole pieces with
+  every word on them, before its sign-off: those it cannot hold are counted and named, and
+  the rest are looked at on one sheet.
+- Words made from data are tried at the edges of the data: one, none, the opposite
+  direction, and two values that round alike.
+- A piece cut short for a small format keeps every condition its result holds under; it is
+  read alone beside the other results of the same source, and refused when one of them
+  makes it false.
+- The faults seeded in a check of words include sentences made false with every figure
+  right; what no check can read is named, and read by a person before the sign-off.
 - Each check it reports has been seen to fail: run on a copy with the very fault it guards
   against seeded in, its expected values written apart from the code that makes the
   output; the report names the fault.
@@ -107,7 +121,11 @@ the first source.
   `.claude/skills/revisiona/checklist.md`, whole.
 - The signed brief, the chosen route and `.ai-docs/topics/design.md`; stop and name
   `/direzione-esplora` when no route is chosen and the scope is a foundation.
+- Each condition that the brief sets on this step and that does not hold yet: name it, and
+  ask the user before Phase 3.
 - The ADRs in force of the area `design` and of each path of the system.
+- The decisions of the area `design` in the other worktrees of the project
+  (`git worktree list`), read again before the sign-offs.
 - What exists: the token files, the generator, the components and the docs of their paths
   in `.ai-docs/code/`; the earlier reports of `.ai-docs/reports/systems/`, each a
   photo of its date.
@@ -208,6 +226,9 @@ time, each rendered and looked at.
   in a test. What only a person can check is written for the user.
 - Cut the plan into increments, each a pull request that is green and reverted alone, in
   the order they ship, so that `/progetta` takes one at a time.
+- What the plan says the code lacks, takes or refuses is tried in a scratch copy of the
+  default branch of today, with the data of the design in it; what was not tried is marked
+  inferred. Each test the plan names has a fault that makes it fail.
 
 ## Report
 

@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 A part of `../2026-12-24-design-systems-space-and-shape-foundations-2.md`, which holds the verdicts. Word for word, but for the headings, set lower to nest here. The paths under `crit3/` were scratch; what is needed to run them again is in `source/`.
 
-The decisions of this work had the numbers 0033 to 0046 when this was written. They shipped as 0062 to 0075, in the same order.
+The decisions of this work had the numbers 0033 to 0046 when this was written. They shipped as 0079 to 0092, in the same order.
 
 ## Brief A
 

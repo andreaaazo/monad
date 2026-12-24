@@ -122,6 +122,9 @@ Read everything before you design anything:
   `.ai-docs/decisions/README.md` and the status of each.
 - The existing part closest to this one, with its doc in `.ai-docs/code/`, and the doc
   of every path the change touches.
+- Each word the design makes true (a name added, a choice now accepted, a refusal taken
+  away) is searched in the docs and the ADRs of the base it builds on: each line it makes
+  false is in the plan.
 - The earlier designs of the same subject in `.ai-docs/reports/designs/`. A report is
   a photo of its date: verify each of its facts again before you use it.
 - The design review the arguments name by path, or else the latest of the same subject,
@@ -193,6 +196,8 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
   code. Each example a test refuses differs from an accepted one in one part alone. A
   function that reads a file or takes an input is also tried with each member left out, and
   with an empty and a partial input: each is refused by name, or the design says why not.
+- What the design says another work can leave as it is was tried: the signed data of that
+  work laid over the draft, and each test that fails named, with what that work changes.
 
 ## Report
 

@@ -1,0 +1,13 @@
+cover: disks results / Desktop, NVMe / VM image after random writes : the claim '86,776' is 442 px wide
+cover: disks results / Desktop, NVMe / Large file, written : monados 560 has no place where it covers nothing
+cover: disks results / Desktop, NVMe / CPU to write 1 GiB : monados 3.9 has no place where it covers nothing
+cover: disks results / Desktop, NVMe / 4 KiB random reads : the zero, '0', has no place where it covers nothing
+cover: disks results / Laptop, NVMe / VM image after random writes : the claim '86,776' is 442 px wide
+cover: disks results / Laptop, NVMe / Large file, written : monados 567 has no place where it covers nothing
+cover: disks results / Laptop, NVMe / CPU to write 1 GiB : monados 3.4 has no place where it covers nothing
+cover: disks results / SATA SSD / VM image after random writes : the claim '86,776' is 442 px wide
+cover: disks results / CPU without AES, NVMe / VM image after random writes : the claim '86,776' is 442 px wide
+cover: disks results / CPU without AES, NVMe / VM image, read after that : the zero, '0', has no place where it covers nothing
+sheet: network results / Cable / Clock one hour ahead, right after, median : the zero, '0 s', has no place where it covers nothing
+slide: network results / Cable / Clock one hour ahead, right after, median : the zero, '0 s', has no place where it covers nothing
+{'holds': 50, 'cover drawn': 67, 'sheet drawn': 76, 'slide drawn': 76, 'not clear': 27, 'cover refused': 10, 'sheet with a short zero': 4, 'sheet refused': 1, 'slide refused': 1}

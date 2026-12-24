@@ -1,0 +1,99 @@
+--- a/pieces.json
++++ b/pieces.json
+@@ -64,2 +64,2 @@
+-      "less water than a timer:",
+-      "304 litres a bed, not 478"
++      "less water, litres a bed:",
++      "controller 304, timer 478"
+@@ -82 +82 @@
+-        "24 beds, one garden"
++        "24 beds, 60 days, 1 plot"
+@@ -91,2 +91,2 @@
+-      "more dry days in 60:",
+-      "9.6 a bed, not 5.3"
++      "more days too dry, of 60:",
++      "controller 9.6, timer 5.3"
+--- a/shape.py
++++ b/shape.py
+@@ -119,2 +119,2 @@
+-def beside(group, x, wide, slot, scale):
+-    """The words of a group: under its lowest run, or over its highest when zero leaves no room."""
++def beside(group, other, x, wide, slot, scale):
++    """The value on its level, or under it when the other line is just over it; the name at the first run."""
+@@ -122,2 +122,2 @@
+-    size = max(width(line, slot.text) for line in group.names)
+-    if size > wide:
++    *names, value = group.names
++    if max(width(line, slot.text) for line in group.names) > wide:
+@@ -125,14 +125,4 @@
+-    pitch = wide / len(group.runs)
+-    runs = sorted(group.runs)
+-    over = runs[: max(1, min(len(runs), int(size / pitch + 1)))]
+-    under = slot.height - round(min(over) * scale) + slot.run / 2 + lift
+-    if under + tall(group.names, slot.text) + lift < slot.height:
+-        top = under
+-    else:
+-        top = (
+-            slot.height
+-            - round(max(over) * scale)
+-            - slot.run / 2
+-            - lift
+-            - tall(group.names, slot.text)
+-        )
++    cap = CAP * slot.text
++    level = slot.height - round(group.level * scale)
++    close = other is not None and 0 < level - (slot.height - round(other * scale)) < cap + 2 * lift
++    top = level + lift if close else level - lift - cap
+@@ -140,4 +130,7 @@
+-        raise ValueError(
+-            f"{group.names} is {top:.0f}px under the claim, and needs {slot.group:.0f}"
+-        )
+-    return words(group.names, x, top, slot.text)
++        raise ValueError(f"{value} is {top:.0f}px under the claim, and needs {slot.group:.0f}")
++    if not names:
++        return words((value,), x, top, slot.text)
++    under = slot.height - round(min(group.runs) * scale) + slot.run / 2 + lift
++    if under + tall(names, slot.text) + lift < slot.height:
++        return words((value,), x, top, slot.text) + words(names, x, under, slot.text)
++    return words((*names, value), x, level - lift - tall(group.names, slot.text), slot.text)
+@@ -154,0 +148,2 @@
++    room = slot.height - slot.group - (2 * LIFT + CAP) * slot.text
++    scale = min(scale, room / max(first.level, second.level))
+@@ -156,9 +151,4 @@
+-    body += tie(
+-        slot, scale, (first.level, second.level), (0, wide + apart), holds
+-    )
+-    body += draw_runs(first, 0, wide, slot, scale) + draw_runs(
+-        second, wide + apart, wide, slot, scale
+-    )
+-    body += beside(first, 0, wide, slot, scale) + beside(
+-        second, wide + apart, wide, slot, scale
+-    )
++    body += tie(slot, scale, (first.level, second.level), (0, wide + apart), holds)
++    body += draw_runs(first, 0, wide, slot, scale) + draw_runs(second, wide + apart, wide, slot, scale)
++    body += beside(first, None, 0, wide, slot, scale)
++    body += beside(second, first.level, wide + apart, wide, slot, scale)
+@@ -166,7 +156 @@
+-        body += words(
+-            (zero,),
+-            slot.thing,
+-            slot.height - (LIFT + CAP) * slot.text,
+-            slot.text,
+-            "end",
+-        )
++        body += words((zero,), slot.thing, slot.height - (LIFT + CAP) * slot.text, slot.text, "end")
+@@ -245,7 +229,2 @@
+-    dry = ("Too dry", f"{nearest(part, 1)} days")
+-    body += words(
+-        dry,
+-        0,
+-        slot.height - round(max(runs) * scale) - lift - tall(dry, slot.text),
+-        slot.text,
+-    )
++    dry = f"{nearest(part, 1)} days, too dry"
++    body += words((dry,), 0, slot.height - round(part * scale) - lift - CAP * slot.text, slot.text)
+--- a/system.css
++++ b/system.css
+@@ -24 +24 @@
+-.claim { grid-area: 1 / 1; position: relative; white-space: nowrap; color: var(--color-text-display); font: 500 var(--claim-size)/1 "Barlow", sans-serif; letter-spacing: var(--claim-tracking); word-spacing: -.1em; text-box: trim-both cap alphabetic; }
++.claim { grid-area: 1 / 1; position: relative; white-space: nowrap; color: var(--color-text-display); font: 500 var(--claim-size)/1 "Barlow", sans-serif; letter-spacing: var(--claim-tracking); word-spacing: 0; text-box: trim-both cap alphabetic; }

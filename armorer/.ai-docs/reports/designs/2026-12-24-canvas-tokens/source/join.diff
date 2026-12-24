@@ -1,0 +1,215 @@
+--- a/armorer/internal/css/css.go
++++ b/armorer/internal/css/css.go
+@@ -30,6 +30,8 @@
+ )
+
+ var (
++	// ErrColor says that a token holds no color.
++	ErrColor = errors.New("no color")
+ 	// ErrFollows says that a context changes both its colors and what the theme does to them.
+ 	ErrFollows = errors.New("follows the theme with colors of its own")
+ 	// ErrName says that a path or a context has a name the sheet cannot hold.
+@@ -65,13 +67,17 @@
+
+ type (
+ 	declaration struct{ Name, Value string }
+-	section     struct {
++	role        struct {
++		Alias string
++		Color dtcg.Color
++	}
++	section struct {
+ 		Context string
+ 		Scheme  string
+ 		Roles   []declaration
+ 	}
+ 	themes map[string]view
+-	view   map[string]dtcg.Token
++	view   map[string]role
+ )
+
+ // Write gives the style sheet of every permutation of the three modifiers. A context with colors
+@@ -239,8 +245,8 @@
+ 	for _, context := range slices.Sorted(maps.Keys(contexts)) {
+ 		shown := contexts[context]
+
+-		changed := slices.DeleteFunc(shown.declarations(), func(role declaration) bool {
+-			return slices.Contains(base, role)
++		changed := slices.DeleteFunc(shown.declarations(), func(shade declaration) bool {
++			return slices.Contains(base, shade)
+ 		})
+ 		if len(changed) == 0 {
+ 			continue
+@@ -364,12 +370,17 @@
+ 			return nil, err
+ 		}
+
+-		shown[property(path)] = token
++		color, isColor := token.Value.(dtcg.Color)
++		if !isColor {
++			return nil, fmt.Errorf("%s holds a %T: %w", token.Path, token.Value, ErrColor)
++		}
++
++		shown[property(path)] = role{Alias: token.Alias, Color: color}
+ 	}
+
+ 	return shown, nil
+ }
+
+-func sameColor(token, other dtcg.Token) bool {
++func sameColor(token, other role) bool {
+ 	return token.Color == other.Color
+ }
+--- a/armorer/internal/css/css_test.go
++++ b/armorer/internal/css/css_test.go
+@@ -247,6 +247,15 @@
+ 			change: rename(4, dtcg.Input{"mode": "light", "place": `ca"ve`, "surface": "glass"}),
+ 		},
+ 		{
++			name: "a token with no color", want: ErrColor,
++			says: "a.mark holds a dtcg.Dimension: no color",
++			change: func(permutations []dtcg.Permutation) []dtcg.Permutation {
++				permutations[0].Tokens[3].Value = dtcg.Dimension{Value: 24, Unit: dtcg.Pixel}
++
++				return permutations
++			},
++		},
++		{
+ 			name: "a medium misnamed", want: ErrViews,
+ 			says:   "surface stone: neither glass nor leaf: uneven views",
+ 			change: rename(0, dtcg.Input{"mode": "light", "place": "home", "surface": "stone"}),
+@@ -401,22 +410,22 @@
+ }
+
+ func choice(mode, place, surface string, colors [3]dtcg.Color) dtcg.Permutation {
+-	mark := dtcg.Token{Path: "a.mark", Color: colors[1]}
++	mark := dtcg.Token{Path: "a.mark", Value: colors[1]}
+
+ 	switch {
+ 	case surface == "leaf":
+ 		mark.Alias = "a.ink.$root"
+ 	case colors[1].Lightness < 0.5:
+-		mark.Color = dtcg.Color{Lightness: 0.6, Chroma: 0.1, Hue: 20}
++		mark.Value = dtcg.Color{Lightness: 0.6, Chroma: 0.1, Hue: 20}
+ 	default:
+ 	}
+
+ 	return dtcg.Permutation{
+ 		Input: dtcg.Input{"mode": mode, "place": place, "surface": surface},
+ 		Tokens: []dtcg.Token{
+-			{Path: "a.ground", Color: colors[0]},
+-			{Path: "a.ink.$root", Color: colors[1]},
+-			{Path: "a.ink.hover", Color: colors[2]},
++			{Path: "a.ground", Value: colors[0]},
++			{Path: "a.ink.$root", Value: colors[1]},
++			{Path: "a.ink.hover", Value: colors[2]},
+ 			mark,
+ 		},
+ 	}
+@@ -440,7 +449,7 @@
+
+ func recolor(view, token int, lightness float64) edit {
+ 	return func(permutations []dtcg.Permutation) []dtcg.Permutation {
+-		permutations[view].Tokens[token].Color.Lightness = lightness
++		permutations[view].Tokens[token].Value = dtcg.Color{Lightness: lightness}
+
+ 		return permutations
+ 	}
+@@ -456,7 +465,7 @@
+
+ func repaint(view, token int, color dtcg.Color) edit {
+ 	return func(permutations []dtcg.Permutation) []dtcg.Permutation {
+-		permutations[view].Tokens[token].Color = color
++		permutations[view].Tokens[token].Value = color
+
+ 		return permutations
+ 	}
+--- a/armorer/tokens/browser_test.go
++++ b/armorer/tokens/browser_test.go
+@@ -166,7 +166,7 @@
+ 	signed := want.signed()
+
+ 	for path := range signedRoles() {
+-		got, signedColor := shown.Colors[propertyName(path)], computed(signed[path].Color)
++		got, signedColor := shown.Colors[propertyName(path)], computed(signed[path].Value)
+ 		if got != signedColor {
+ 			t.Errorf("%s: %s is %s, want %s", shown.place(medium), path, got, signedColor)
+ 		}
+@@ -317,7 +317,7 @@
+ func (shown view) colors() map[string]string {
+ 	colors := make(map[string]string)
+ 	for path, token := range shown.signed() {
+-		colors[propertyName(path)] = computed(token.Color)
++		colors[propertyName(path)] = computed(token.Value)
+ 	}
+
+ 	return colors
+@@ -327,8 +327,8 @@
+ 	signed := shown.signed()
+
+ 	return drawing{
+-		Ground: computed(signed["color.surface.page"].Color),
+-		Ink:    computed(signed["color.text.primary"].Color),
++		Ground: computed(signed["color.surface.page"].Value),
++		Ink:    computed(signed["color.text.primary"].Value),
+ 	}
+ }
+
+@@ -406,7 +406,12 @@
+ 	return seen
+ }
+
+-func computed(color dtcg.Color) string {
++func computed(value dtcg.Value) string {
++	color, isColor := value.(dtcg.Color)
++	if !isColor {
++		return "no color"
++	}
++
+ 	return fmt.Sprintf("oklch(%.6g %.6g %.6g)", color.Lightness, color.Chroma, color.Hue)
+ }
+
+--- a/armorer/tokens/sheet_test.go
++++ b/armorer/tokens/sheet_test.go
+@@ -134,7 +134,7 @@
+ }
+
+ func propertyName(path string) string {
+-	return "--" + strings.ReplaceAll(roleName(dtcg.Token{Path: path}), ".", "-")
++	return "--" + strings.ReplaceAll(roleName(&dtcg.Token{Path: path}), ".", "-")
+ }
+
+ func propertyNames() []string {
+--- a/armorer/tokens/tokens_test.go
++++ b/armorer/tokens/tokens_test.go
+@@ -433,7 +433,7 @@
+ 			"color.state.error", "color.state.info", "color.state.success", "color.state.warning",
+ 		} {
+ 			tokens[path] = dtcg.Token{
+-				Path: path, Alias: "color.text.primary", Color: tokens["color.text.primary"].Color,
++				Path: path, Alias: "color.text.primary", Value: tokens["color.text.primary"].Value,
+ 			}
+ 		}
+ 	}
+@@ -452,10 +452,6 @@
+ 	return namesThatStand(string(content))
+ }
+
+-func decodeFile(t *testing.T, name string, target any) {
+-	t.Helper()
+-
+-	content, err := fs.ReadFile(os.DirFS("."), name)
+ func colorOf(t *testing.T, value dtcg.Value) dtcg.Color {
+ 	t.Helper()
+
+@@ -467,6 +463,10 @@
+ 	return color
+ }
+
++func decodeFile(t *testing.T, name string, target any) {
++	t.Helper()
++
++	content, err := fs.ReadFile(os.DirFS("."), name)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}

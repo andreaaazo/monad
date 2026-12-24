@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Verdict
 
-- **Revise.** Four blocking findings stand, all on the accessibility target: a focus nobody sees, groups under the value of ADR 0064, a dialog cut at 200%, texts nearer than ADR 0062 asks.
+- **Revise.** Four blocking findings stand, all on the accessibility target: a focus nobody sees, groups under the value of ADR 0081, a dialog cut at 200%, texts nearer than ADR 0079 asks.
 - The four distances, the half line between a claim and its proof, and the seam hold. What fails is their use on the pages, and an audit that said "ok" because the drawing told it what to look at.
 - Level: full, a one-way door, the published names of the tokens. First crit of the work.
 
@@ -73,7 +73,7 @@ Who found each: L the lead, A and B the critics, with the number of their reply.
    - Cost to the character: none.
    - Seen: the same keys and the same click, as a browser test.
    - Who: A1, B6.
-2. **Two signed pages miss the value of ADR 0064, and the audit says "ok".** Composition. `product-results.png` and `cv.png`, left.
+2. **Two signed pages miss the value of ADR 0081, and the audit says "ok".** Composition. `product-results.png` and `cv.png`, left.
    - Evidence: in Product a result is 14 px from its proof and 20 from the other result, 17 at 896 and 1024 px, where twice is 28 (`source/system/res.json`). On the CV every gap from "monados" to "Monad" is 25 px, so nothing says that four results belong to monados. Neither group was on the list the audit reads. A critic with an empty context marked Armorer and Monad as siblings of the results.
    - Fix: `space.next` between two results in Product; on the CV `space.group` between projects, the results of one being entries of one level. Tried: Product gives 30 px against 14. On the CV monados reads as one block, and the page is one line too long even with one line of its text cut.
    - Cost: a row of Product 14 px taller; two lines of words fewer on the CV. The fix of A4, half a line between the results, is not taken: it puts 12.5 px around a pair with 12.5 inside.
@@ -85,9 +85,9 @@ Who found each: L the lead, A and B the critics, with the number of their reply.
    - Cost: the message loses its hanging mark on a narrow window.
    - Seen: menu and dialog in the lists at 200% and with the reader's spacing, at 320, 390 and 1440 px.
    - Who: B2.
-4. **"One line" is two distances, and texts stand nearer than ADR 0062 asks.** Concept. `evidence.png` and `list-items.png`, left.
+4. **"One line" is two distances, and texts stand nearer than ADR 0079 asks.** Concept. `evidence.png` and `list-items.png`, left.
    - Evidence: from the last line of a text to the first of the next there are 56 px between two paragraphs, 41 between two results, 42 between two items of a list of up to seven lines; the value asks 54.5. The boxes of the proofs are trimmed to their letters and those of the paragraphs are not, so one token gives two gaps.
-   - Asked: does the value of ADR 0062 hold for items and proofs too? Answer: **yes, for every text of more than one line** (ADR 0068).
+   - Asked: does the value of ADR 0079 hold for items and proofs too? Answer: **yes, for every text of more than one line** (ADR 0085).
    - Fix: a distance runs between the lines of two texts, and a trimmed box gives back its trim; `space.next` between items of more than one line. Tried: 56 px everywhere. Then the title over two results is too near, 56 px with 43 inside: with `space.part` under it the groups hold at five widths. This follows from the answer, and the question did not say it.
    - Cost: in Evidence the results start 56 px lower, and the first text after them 71. The pair is easier to part, and the block holds.
    - Seen: a check of the gap between texts, which does not exist today; no pair under its value at 390 and 1440 px.
@@ -95,7 +95,7 @@ Who found each: L the lead, A and B the critics, with the number of their reply.
 
 ### Important
 
-5. **The audit confirms less than the report and ADR 0066 say.** Execution. `source/src/judge.py` and `measure.js` of the design.
+5. **The audit confirms less than the report and ADR 0083 say.** Execution. `source/src/judge.py` and `measure.js` of the design.
    - Evidence: it judges the groups the drawing marks on itself; its 2.25 px, said to be for boxes that share a baseline, apply to every group and count twice, so 23.5 px pass around 14; it records stray gaps, frames and lines with no reason, and never judges them; it skips the slide, the cover and the dialog in the check of declared values. Of ten faults planted by B, five pass: results 14 px apart with no mark, no focus ring, inks outside the tokens, paragraphs 14 px apart, paragraphs moved by position.
    - Fix: the list of groups of each page, written as data before the drawing; the allowance only on shared baselines; every recorded field judged or explained; the check of finding 4.
    - Cost: none.
@@ -114,7 +114,7 @@ Who found each: L the lead, A and B the critics, with the number of their reply.
    - Seen: the menu open at 1440 and 390 px, with the action in sight.
    - Who: A6.
 8. **The top bar moves 208 px between two pages of one site.** Composition. `top-bar.png`, left: "Work" at x 598 in Evidence, 390 in Product.
-   - Asked, since the sign-off did not say it: where does the bar stand? Answer: **one place on every page, the margin** (ADR 0069).
+   - Asked, since the sign-off did not say it: where does the bar stand? Answer: **one place on every page, the margin** (ADR 0086).
    - Fix: tried, right.
    - Cost: in Evidence the first line leaves the seam; title, figures and texts stay on it.
    - Seen: the links at one x on every page, by a check.
@@ -167,7 +167,7 @@ Who found each: L the lead, A and B the critics, with the number of their reply.
     - Cost: none.
     - Seen: that page judged "ok".
     - Who: B10.
-18. **For Literata the description of `space.next` is wrong.** Execution. It says "two paragraphs"; one line is 28 px, and Literata asks 38.8 (ADR 0062). No render shows that face, and the report does not say it.
+18. **For Literata the description of `space.next` is wrong.** Execution. It says "two paragraphs"; one line is 28 px, and Literata asks 38.8 (ADR 0079). No render shows that face, and the report does not say it.
     - Fix: the description names the faces one line serves, and what parts two paragraphs of Literata.
     - Cost: none.
     - Seen: a page with two of them, in the check of finding 4.
@@ -177,7 +177,7 @@ Who found each: L the lead, A and B the critics, with the number of their reply.
     - Cost: none.
     - Seen: that page beside `form-antd-spacing`.
     - Who: L.
-20. **The second increment of the plan cannot be green as written.** Execution. With the token files in the default branch, two tests that accept only colours fail, and ADR 0067 changes a description in the two theme files; the plan names neither.
+20. **The second increment of the plan cannot be green as written.** Execution. With the token files in the default branch, two tests that accept only colours fail, and ADR 0084 changes a description in the two theme files; the plan names neither.
     - Fix: the plan names `tokens/tokens_test.go`, the public type of the reader and the two theme files, or says that the type ships them first.
     - Cost: none.
     - Seen: `go test ./tokens/` on a trial of the two increments.
@@ -195,14 +195,14 @@ Who found each: L the lead, A and B the critics, with the number of their reply.
 
 | Question | Recommended | Answer of the user, 2026-12-24 |
 | --- | --- | --- |
-| The value between paragraphs, for items and proofs too? | every text of more than one line | that (ADR 0068) |
-| Where does the top bar stand? | one place, the margin | that (ADR 0069) |
+| The value between paragraphs, for items and proofs too? | every text of more than one line | that (ADR 0085) |
+| Where does the top bar stand? | one place, the margin | that (ADR 0086) |
 | A line in "Role and bar" of `/sistema-progetta`: "A check it writes takes its cases from a list written before the drawing, never from marks the drawing puts on itself; each allowance and each exempt value is named in the report with its reason." It would have caught findings 2, 5 and 12 | add it | added |
 | A second line there: "The question of a sign-off names each cost the report writes of what is signed, and each thing that disappears from a screen, with its render." It would have caught findings 6, 7 and 8 | add it | added |
 
 ### Kept, by the user's decision
 
-- A ground of its own would tell a dialog from its page sooner, and a role of its own for "out of reach" would keep "disabled" apart: behind a dialog "Milliseconds", truly disabled, looks as "Entry before" does. The user chose the ground of the page and the wider meaning (ADR 0067).
+- A ground of its own would tell a dialog from its page sooner, and a role of its own for "out of reach" would keep "disabled" apart: behind a dialog "Milliseconds", truly disabled, looks as "Entry before" does. The user chose the ground of the page and the wider meaning (ADR 0084).
 - The cover whose title is too near its results was named at the sign-off and left to its composition.
 
 ## Character
@@ -245,7 +245,7 @@ In the same file, "Reply A" and "Reply B".
 | A14 | Accepted, finding 9 | read in `page.css`; Lc 0.0 by `internal/contrast` | `held:` `.ai-docs/topics/design.md`, "Accessibility target", "never a ground or a shadow alone" |
 | B1 | Accepted, finding 2 | rerun: 14 inside and 20 between; marked, the pair of the CV fails | `bar:` a list written before the drawing, asked and added |
 | B2 | Accepted, finding 3, with another fix | rerun and seen; its fix alone still cuts the message | `held:` `.claude/skills/revisiona/checklist.md`, "Text scales to the largest size" |
-| B3 | To decide, finding 4 | rerun: 14 px between items of up to 7 lines | `work:` the reach of ADR 0062, now decided |
+| B3 | To decide, finding 4 | rerun: 14 px between items of up to 7 lines | `work:` the reach of ADR 0079, now decided |
 | B4 | Accepted, finding 5 | read in `judge.py`; its two lists rerun, five of ten pass | `bar:` the allowances named, asked and added |
 | B5 | Accepted, finding 12 | as A13 | `bar:` the same |
 | B6 | Accepted, finding 1 | rerun at three widths | `held:` as A1 |
@@ -262,7 +262,7 @@ A10 went back to A once, with the words of the signed type. A withdrew it, and a
 
 ## Sources
 
-- Read whole on 2026-12-24, in this worktree at `73101e1`: the design with its renders and `source/`; its brief and its route; ADRs 0062 to 0067; `.ai-docs/crit.md`, `craft.md`, `critique.md`, `skills/learning.md`; the checklist of `/revisiona`.
+- Read whole on 2026-12-24, in this worktree at `73101e1`: the design with its renders and `source/`; its brief and its route; ADRs 0079 to 0084; `.ai-docs/crit.md`, `craft.md`, `critique.md`, `skills/learning.md`; the checklist of `/revisiona`.
 - The type foundations and their crit, on the branch `worktree-type-foundations-landscape`, not merged.
 - `origin/main` at `9813993`, for the tests of the tokens; they are the same at `3d1dd03`, its head at the end of this run.
 - Level references, in the folder outside the repository that `.ai-docs/topics/design.md` names.

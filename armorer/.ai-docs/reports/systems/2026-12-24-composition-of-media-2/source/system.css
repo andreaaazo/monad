@@ -1,0 +1,60 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The step of the data foundations, not yet in the tokens of the default branch. */
+:root { --color-data-step: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81)); }
+[data-context="brand"] { --color-data-step: oklch(0.95 0.0055 312.81); }
+@font-face { font-family: "Barlow"; font-weight: 500; src: url("fonts/Barlow-Medium.woff2"); }
+@font-face { font-family: "Inter"; font-weight: 100 900; src: url("fonts/InterVariable.woff2"); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: var(--layout-canvas-width); height: var(--layout-canvas-height); }
+body { overflow: hidden; background: var(--color-surface-page); }
+.piece {
+  position: relative;
+  width: var(--layout-canvas-width);
+  height: var(--layout-canvas-height);
+  padding: var(--layout-margin);
+  display: grid;
+  grid-template-columns: var(--layout-thing) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: var(--layout-gutter);
+  font: 400 var(--type-body-size)/var(--type-body-line) "Inter", sans-serif;
+  color: var(--color-text-primary);
+}
+.finding { display: grid; grid-column: 1 / -1; grid-template: auto minmax(0, 1fr) / subgrid; }
+hgroup { display: contents; }
+.claim { grid-area: 1 / 1; position: relative; white-space: nowrap; color: var(--color-text-display); font: 500 var(--claim-size)/1 "Barlow", sans-serif; letter-spacing: var(--claim-tracking); text-box: trim-both cap alphabetic; }
+.claim > span { margin-left: calc(-1 * var(--claim-bearing)); anchor-name: --said; }
+.proof { grid-area: 1 / 2; align-self: start; text-box: trim-both cap alphabetic; }
+.claim > span:has(br) { display: block; }
+.node { position: absolute; left: calc(var(--layout-thing) + var(--layout-gutter) / 2 - var(--mark-node) / 2); bottom: 0; width: var(--mark-node); height: var(--mark-node); border-radius: 50%; background: var(--color-mark-node); border: var(--mark-ring) solid var(--color-mark-ring); }
+.lead { position: absolute; left: calc(anchor(--said right) + var(--mark-node) / 2); right: calc(-1 * var(--layout-gutter) / 2); bottom: round(down, (var(--mark-node) - var(--mark-tie)) / 2, 1px); height: var(--mark-tie); background: var(--color-border-structure); }
+.shape { grid-area: 2 / 1; position: relative; }
+.shape svg { position: absolute; left: 0; bottom: 0; overflow: visible; }
+.run { fill: var(--color-data-series); }
+.mean { fill: var(--color-data-series-1); }
+.step { fill: var(--color-data-step); }
+.bed { fill: var(--color-data-series-3); }
+.tie, .level { fill: var(--color-border-structure); }
+.shape text { fill: var(--color-text-primary); font: 400 var(--type-data-size)/1 "Inter", sans-serif; font-variant-numeric: tabular-nums; white-space: pre; }
+.shape .value { font-weight: 600; }
+.label { grid-area: 2 / 2; margin-top: calc(-1 * var(--claim-more, 0px)); display: flex; flex-direction: column; }
+.label > * { text-box: trim-both cap alphabetic; margin-top: var(--gap-seen); }
+.label > .whose { margin-top: auto; }
+.heading { display: block; font: 500 var(--type-heading-size)/var(--type-heading-line) "Barlow", sans-serif; }
+.from, .owner { color: var(--color-text-secondary); }
+.owner { display: block; }
+.title { grid-area: 1 / 1; font: 500 var(--type-title-size)/var(--type-title-line) "Barlow", sans-serif; color: var(--color-text-display); text-box: trim-both cap alphabetic; }
+.cover .title { color: var(--color-text-primary); }
+.statement { grid-area: 1 / 2; }
+.beside { grid-area: 1 / 2 / 3 / 3; }
+.beside > :first-child { margin-top: 0; }
+.label section { text-box: normal; }
+.label section > .heading { text-box: trim-start cap alphabetic; }
+.label section > p { text-box: trim-end cap alphabetic; text-wrap: pretty; }
+.sheet .piece { grid-template-rows: auto; align-content: start; }
+.sheet .title { grid-area: auto / 1 / auto / -1; color: var(--color-text-primary); margin-bottom: var(--space-part); }
+.sheet .finding + .finding { margin-top: var(--space-part); }
+.sheet .from, .sheet .owner { color: var(--color-text-primary); }
+.work { position: absolute; left: 0; top: 0; }
+.work + * { position: relative; }
+.work + .heading { text-box: trim-both cap alphabetic; }

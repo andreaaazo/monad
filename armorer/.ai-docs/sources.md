@@ -26,6 +26,8 @@ pins, and only the lines it needs (principle 15; ADR 0001).
 - No `WebFetch`, which returns a summary of a page, not the page; and no subagent that reads
   the web for you. `WebSearch` finds where a source lives, and never stands for it.
 - Every claim names its source: path and line, version, tag or commit, and date.
+- A quote is one run of words, found in its source by a search: words left out are marked,
+  and two passages are two quotes.
 
 ## The tools
 

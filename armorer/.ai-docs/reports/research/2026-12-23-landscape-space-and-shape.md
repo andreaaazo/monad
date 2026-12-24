@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **The category counts space on 4 px, and it has considered the line.** 14 of the 15 default scales drawn are built mostly on multiples of 4, and none of the 15 is counted in lines. Cloudscape weighs a grid of baselines and gives its reason to leave it. 28 is a multiple of 4: the line and the 4 px step can live together, so the brief has to say what the line adds.
 - **The unit is a second choice, hidden in the first.** Five of the 15 publish `rem`, which grows with the reader's text; nine publish `px`, which does not; one publishes both.
 - **Shape is where a default is easiest to catch.** 16 of 18 systems round their corners, by size or by role. A surface told apart by a shadow or a fill alone vanishes in forced colours; one with a border or a transparent edge stays.
-- **Two numbers were signed on the way (ADR 0062):** targets of 44 px at least, and the space between paragraphs measured as W3C does. The type route misses both in places.
+- **Two numbers were signed on the way (ADR 0079):** targets of 44 px at least, and the space between paragraphs measured as W3C does. The type route misses both in places.
 
 ## Questions
 
@@ -134,10 +134,10 @@ In the 19 pages counted, half the gaps or more fall on whole lines in 3, and on 
    - Read: "one line" can be the name of a space, and each medium resolves it to its number. In `rem` that number grows when the reader enlarges the text; in `px` the text grows and its spaces do not. ADR 0031 asks for text to 200% with nothing lost, so the brief has to say which of the two it wants.
 5. **The space between paragraphs was signed in words that three readings fit.**
    - Seen: ADR 0031 says "paragraphs apart by at least 1.5 times the line spacing". For 18 on 28: from top to top, 14 px of gap are enough; by W3C's explanation of WCAG 2.2, 1.4.8, 250% of the font's single line from top to top, Inter needs 26.5 px; as empty space, 42. Route C sets 18. On the 17 live pages with a gap, it runs from 0.54 to 1 line.
-   - Read: the user chose W3C's reading (ADR 0062). It depends on the family: one whole line is enough for Inter at 18 on 28, but Literata, whose single line is taller, asks 38.8 px. The brief has to say how a page of prose in Literata parts its paragraphs.
+   - Read: the user chose W3C's reading (ADR 0079). It depends on the family: one whole line is enough for Inter at 18 on 28, but Literata, whose single line is taller, asks 38.8 px. The brief has to say how a page of prose in Literata parts its paragraphs.
 6. **Density is three things.**
    - Seen: an amount of information (Main's dials, "Density refers to the amount of information"; Material's "information density"); a mode that takes space out and leaves the text alone (Cloudscape, Material, Carbon); a scale for everything, text included (Radix, Salt, Ant). Cloudscape's compact mode takes a row from 39 to 31 px and shows 18 rows for 12. Three systems limit theirs: Cloudscape keeps it off help, alerts and errors; Material never applies it by default under a target of 48; Salt says its high density fails WCAG 2.2 AA.
-   - Read: ADR 0031 fixes text at 18 and 16 px, which closes the third kind. The first and the second are open, and the 44 px of ADR 0062 put a floor under the second.
+   - Read: ADR 0031 fixes text at 18 and 16 px, which closes the third kind. The first and the second are open, and the 44 px of ADR 0079 put a floor under the second.
 7. **A row is about two lines.**
    - Seen: eight systems run from 1.55 to 2.67 lines; route C is at 1.96. In pixels it is 55, against 31 to 48 in the systems with text at 14.
    - Read: our rows are in the norm by proportion. What makes them tall is the text size the user chose, so a tighter table has to come from fewer lines in a row, not from less space.
@@ -158,7 +158,7 @@ In the 19 pages counted, half the gaps or more fall on whole lines in 3, and on 
     - Read: if Armorer takes two rules, one between things and one inside them, the names can say which is which.
 13. **A target has a size in three sources, and it was missing in ours.**
     - Seen: WCAG 2.2 has 24 (AA) and 44 (AAA), the WCAG 3 draft of 9 December has none; Apple 44 as default and 28 as minimum on a phone; Material 48. In route C the buttons are 44 px high: a line of 28, two paddings of 7, two borders. The choices of its filters are 36, the links of its menu 21.
-    - Read: the user chose 44 (ADR 0062). It is no multiple of 28 nor of its quarters, so a list of choices cannot sit on the line by itself: 44 breaks the rhythm, 56 keeps it and costs space. The brief has to give both numbers to the routes.
+    - Read: the user chose 44 (ADR 0079). It is no multiple of 28 nor of its quarters, so a list of choices cannot sit on the line by itself: 44 breaks the rhythm, 56 keeps it and costs space. The brief has to give both numbers to the routes.
 
 ### The landscape compared
 
@@ -190,8 +190,8 @@ In the 19 pages counted, half the gaps or more fall on whole lines in 3, and on 
 
 | Question | Recommendation | Answer of the user, 2026-12-23 |
 | --- | --- | --- |
-| How is "paragraphs apart by at least 1.5 times the line spacing" (ADR 0031) measured: as W3C explains it (about 25 to 26 px for 18 on 28), from top to top (14), or as empty space (42)? | W3C's explanation: it is the reading of who wrote the rule | W3C's explanation. ADR 0062. The numbers shown were Inter's: Literata's, 38.8 px, was computed after the answer |
-| What is the smallest target: 44 px, 24 px, or left to the brief? | 44 px for controls, links in a sentence exempt | 44 px. ADR 0062. That the filters and the menu of route C are under it was measured after the answer |
+| How is "paragraphs apart by at least 1.5 times the line spacing" (ADR 0031) measured: as W3C explains it (about 25 to 26 px for 18 on 28), from top to top (14), or as empty space (42)? | W3C's explanation: it is the reading of who wrote the rule | W3C's explanation. ADR 0079. The numbers shown were Inter's: Literata's, 38.8 px, was computed after the answer |
+| What is the smallest target: 44 px, 24 px, or left to the brief? | 44 px for controls, links in a sentence exempt | 44 px. ADR 0079. That the filters and the menu of route C are under it was measured after the answer |
 | Is the shape drawn in the type route (corners of 2, no box, hairlines under rows, the line at 632) fixed, open, or fixed but for the corners? | open: ADR 0032 signs the rule of the text only, and the 2 px has no written reason | open; in `.ai-docs/topics/design.md`, "Direction" |
 | Two lines for `.claude/skills/ricerca-analizza/SKILL.md`. In "Role and bar": "An absolute word (none, every, only, nobody) names the set it was counted on, and that set is searched again, in each mode and variant the source ships, before the critique." It would have caught findings 1, 2, 10 and 12. In "Report", item 5: "In a landscape or an evaluation each finding has two parts, `Seen:` with its evidence and its count, then `Read:` with what it means for the work." It would have caught findings 9 and 15 | add both | add both; written in this run, and followed in this report |
 
@@ -203,7 +203,7 @@ Whether shadow enters the language was in the plan of these questions and was le
 - Critic: `.claude/agents/critic.md`.
 - Count: 18 findings, one of them split: 18 accepted, 1 rejected, 0 to decide; 1 withdrawn after the rebuttal. Cost: 189,008 tokens, 4 minutes.
 - The brief, the reply and the rebuttal, word for word: `.ai-docs/reports/research/2026-12-23-landscape-space-and-shape/critique.md`.
-- After the critique, and not seen by the critic: the Seen and Read form, the paragraph gap by family, the targets of route C, the radius of buttons, ADR 0062.
+- After the critique, and not seen by the critic: the Seen and Read form, the paragraph gap by family, the targets of route C, the radius of buttons, ADR 0079.
 
 ### Verdicts
 
@@ -214,7 +214,7 @@ Whether shadow enters the language was in the plan of these questions and was le
 | 3a | Accepted, important: every capture is reported, Carbon's tile and Material included | `measures.json`, `edges`, now with the outline | `work:` |
 | 3b | Rejected: the tile keeps its edge in forced colours | its capture shows an outline on four sides; `_tile.scss:49` in `@carbon/styles`, `outline: 2px solid transparent` | |
 | 4 | Accepted: dialog and tile captured again in the theme g100, the two wrong images removed; Geist and Radix were seen in light on `form-geist-materials` and `form-live-radix-playground` | `measures.json`, `carbon-g100`: `rgb(38, 38, 38)` on `rgb(22, 22, 22)` | `held:` `.ai-docs/principles.md`, principle 19 |
-| 5 | Accepted: the three readings are given and the user chose | "To decide"; ADR 0062 | `held:` `.claude/skills/ricerca-analizza/SKILL.md`, "Observation apart from reading" |
+| 5 | Accepted: the three readings are given and the user chose | "To decide"; ADR 0079 | `held:` `.claude/skills/ricerca-analizza/SKILL.md`, "Observation apart from reading" |
 | 6 | Accepted: both guides are quoted in finding 1 | the pages of Fluent, "Baseline grid", and of Cloudscape, "Laying content" | `work:` |
 | 7 | Accepted: finding 8 gives both pages | `C-product-light.png` of the type route: content at 64 and 1016 | `work:` |
 | 8 | Accepted: finding 2 says that the halves are a choice | 28 = 7 × 4 | `work:` |

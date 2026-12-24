@@ -1,0 +1,158 @@
+{
+  "beds": [
+    {
+      "pair": 1,
+      "soil": {
+        "dryDays": 6,
+        "litres": 298
+      },
+      "timer": {
+        "dryDays": 1,
+        "litres": 470
+      }
+    },
+    {
+      "pair": 2,
+      "soil": {
+        "dryDays": 9,
+        "litres": 290
+      },
+      "timer": {
+        "dryDays": 6,
+        "litres": 476
+      }
+    },
+    {
+      "pair": 3,
+      "soil": {
+        "dryDays": 7,
+        "litres": 289
+      },
+      "timer": {
+        "dryDays": 0,
+        "litres": 487
+      }
+    },
+    {
+      "pair": 4,
+      "soil": {
+        "dryDays": 5,
+        "litres": 311
+      },
+      "timer": {
+        "dryDays": 0,
+        "litres": 465
+      }
+    },
+    {
+      "pair": 5,
+      "soil": {
+        "dryDays": 9,
+        "litres": 309
+      },
+      "timer": {
+        "dryDays": 1,
+        "litres": 486
+      }
+    },
+    {
+      "pair": 6,
+      "soil": {
+        "dryDays": 11,
+        "litres": 332
+      },
+      "timer": {
+        "dryDays": 4,
+        "litres": 502
+      }
+    },
+    {
+      "pair": 7,
+      "soil": {
+        "dryDays": 16,
+        "litres": 301
+      },
+      "timer": {
+        "dryDays": 4,
+        "litres": 488
+      }
+    },
+    {
+      "pair": 8,
+      "soil": {
+        "dryDays": 10,
+        "litres": 282
+      },
+      "timer": {
+        "dryDays": 8,
+        "litres": 487
+      }
+    },
+    {
+      "pair": 9,
+      "soil": {
+        "dryDays": 10,
+        "litres": 270
+      },
+      "timer": {
+        "dryDays": 0,
+        "litres": 482
+      }
+    },
+    {
+      "pair": 10,
+      "soil": {
+        "dryDays": 13,
+        "litres": 367
+      },
+      "timer": {
+        "dryDays": 20,
+        "litres": 465
+      }
+    },
+    {
+      "pair": 11,
+      "soil": {
+        "dryDays": 8,
+        "litres": 269
+      },
+      "timer": {
+        "dryDays": 0,
+        "litres": 471
+      }
+    },
+    {
+      "pair": 12,
+      "soil": {
+        "dryDays": 11,
+        "litres": 326
+      },
+      "timer": {
+        "dryDays": 19,
+        "litres": 457
+      }
+    }
+  ],
+  "days": 60,
+  "dry": {
+    "difference": 4.333333333333334,
+    "interval": [
+      0.75,
+      7.416666666666666
+    ],
+    "soil": 9.583333333333334,
+    "timer": 5.25,
+    "worse": 10
+  },
+  "invented": true,
+  "water": {
+    "interval": [
+      0.326939996480732,
+      0.3970460469157254
+    ],
+    "less": 12,
+    "saved": 0.36471408647140857,
+    "soil": 303.6666666666667,
+    "timer": 478
+  }
+}

@@ -10,7 +10,7 @@ The brief and the reply of the critic, word for word. The verdicts are in
 `.ai-docs/reports/designs/2026-12-24-stroke-style-reader.md`. The draft and the scratch
 repositories it names were of this run and are not kept.
 
-The decisions of this work had the numbers 0033 to 0046 when this was written. They shipped as 0062 to 0075, in the same order.
+The decisions of this work had the numbers 0033 to 0046 when this was written. They shipped as 0079 to 0092, in the same order.
 
 ## Brief
 

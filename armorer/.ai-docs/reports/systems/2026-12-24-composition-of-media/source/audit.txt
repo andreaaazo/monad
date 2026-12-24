@@ -1,0 +1,42 @@
+{"h":630,"height":630,"jump":2.85,"longestLine":25,"lowestLc":78.5,"page":"cover-result.html","problems":0,"sizes":{"51.35":1,"18.2":9},"texts":10,"theme":"as authored","w":1200}
+{"h":630,"height":630,"jump":2.85,"longestLine":21,"lowestLc":78.5,"page":"cover-worse.html","problems":0,"sizes":{"51.35":1,"18.2":9},"texts":10,"theme":"as authored","w":1200}
+{"h":630,"height":630,"jump":1.66,"longestLine":13,"lowestLc":86.5,"page":"cover-open.html","problems":1,"sizes":{"29.9":4,"18.2":1},"texts":5,"theme":"as authored","w":1200}
+  FAIL line height: 1.09 in 4 lines "A gardenwatered bywhat its soilmeasures"
+{"h":1080,"height":1080,"jump":10.26,"longestLine":37,"lowestLc":85.4,"page":"slide-water.html","problems":1,"sizes":{"24":15,"32":1,"184.68":1},"texts":17,"theme":"light","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1080,"height":1080,"jump":10.26,"longestLine":37,"lowestLc":77.9,"page":"slide-water.html","problems":1,"sizes":{"24":15,"32":1,"184.68":1},"texts":17,"theme":"dark","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1080,"height":1080,"jump":10.26,"longestLine":40,"lowestLc":85.4,"page":"slide-dry.html","problems":1,"sizes":{"24":15,"32":1,"184.68":1},"texts":17,"theme":"light","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1080,"height":1080,"jump":10.26,"longestLine":40,"lowestLc":77.9,"page":"slide-dry.html","problems":1,"sizes":{"24":15,"32":1,"184.68":1},"texts":17,"theme":"dark","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1080,"height":1080,"jump":7.3,"longestLine":40,"lowestLc":85.4,"page":"slide-trend.html","problems":1,"sizes":{"24":14,"32":1,"131.34":1},"texts":16,"theme":"light","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1080,"height":1080,"jump":7.3,"longestLine":40,"lowestLc":77.9,"page":"slide-trend.html","problems":1,"sizes":{"24":14,"32":1,"131.34":1},"texts":16,"theme":"dark","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1080,"height":1080,"jump":7.3,"longestLine":39,"lowestLc":85.4,"page":"slide-share.html","problems":1,"sizes":{"24":12,"32":1,"131.34":1},"texts":14,"theme":"light","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1080,"height":1080,"jump":7.3,"longestLine":39,"lowestLc":77.9,"page":"slide-share.html","problems":1,"sizes":{"24":12,"32":1,"131.34":1},"texts":14,"theme":"dark","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1080,"height":1080,"jump":10.26,"longestLine":36,"lowestLc":85.4,"page":"slide-unclear.html","problems":1,"sizes":{"24":14,"32":1,"184.68":1},"texts":16,"theme":"light","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1080,"height":1080,"jump":10.26,"longestLine":36,"lowestLc":77.9,"page":"slide-unclear.html","problems":1,"sizes":{"24":14,"32":1,"184.68":1},"texts":16,"theme":"dark","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1080,"height":1080,"jump":7.3,"longestLine":41,"lowestLc":85.4,"page":"slide-long.html","problems":1,"sizes":{"24":16,"32":1,"131.34":1},"texts":18,"theme":"light","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1080,"height":1080,"jump":7.3,"longestLine":41,"lowestLc":77.9,"page":"slide-long.html","problems":1,"sizes":{"24":16,"32":1,"131.34":1},"texts":18,"theme":"dark","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1080,"height":1080,"jump":2.22,"longestLine":40,"lowestLc":85.4,"page":"slide-method.html","problems":1,"sizes":{"24":7,"32":4,"40":1},"texts":12,"theme":"light","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1080,"height":1080,"jump":2.22,"longestLine":40,"lowestLc":77.9,"page":"slide-method.html","problems":1,"sizes":{"24":7,"32":4,"40":1},"texts":12,"theme":"dark","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1080,"height":1080,"jump":2.22,"longestLine":38,"lowestLc":85.4,"page":"slide-decision.html","problems":1,"sizes":{"24":5,"32":3,"40":2},"texts":10,"theme":"light","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1080,"height":1080,"jump":2.22,"longestLine":38,"lowestLc":77.9,"page":"slide-decision.html","problems":1,"sizes":{"24":5,"32":3,"40":2},"texts":10,"theme":"dark","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1080,"height":1080,"jump":2.22,"longestLine":23,"lowestLc":78.5,"page":"slide-open.html","problems":1,"sizes":{"24":1,"32":1,"40":3},"texts":5,"theme":"as authored","w":1920}
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1123,"height":1123,"jump":3.25,"longestLine":50,"lowestLc":85.4,"page":"sheet-garden.html","problems":2,"sizes":{"16":20,"21":4,"52":2},"texts":26,"theme":"as authored","w":794}
+  FAIL one rises: "36% less" and "4.3 days" at 52px in one view
+  FAIL paragraph gap: 1.00 "Andrea Zorzi"
+{"h":1152,"height":1152,"jump":1.87,"longestLine":0,"lowestLc":96.7,"page":"brand-wide.html","problems":0,"sizes":{"33.6":1},"texts":1,"theme":"as authored","w":2048}

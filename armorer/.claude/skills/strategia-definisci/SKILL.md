@@ -33,8 +33,9 @@ studio will answer for years. Hold yourself to this:
   serves and what changes if it succeeds; a request that names a solution is traced to
   its problem before the solution is kept.
 - Evidence before opinion. An insight cites its research report, or is marked assumed,
-  with the study of `/ricerca-analizza` that would test it. A competitor, a reference or a
-  number cites where it was seen.
+  with the study of `/ricerca-analizza` that would test it. A source about other people, or
+  another medium, is an analogy: it leaves the insight assumed. A competitor, a reference
+  or a number cites where it was seen.
 - One proposition: what the work must make people think, feel or do, in one sentence. A
   brief that asks for everything asks for nothing.
 - Principles that decide. A principle of the product is a trade-off, "this over that",
@@ -46,8 +47,13 @@ studio will answer for years. Hold yourself to this:
   must fail and one that must pass; the report names both.
 - Full cover: each term that the idea or a principle defines, and each medium that the
   mandatories name, has the success criterion that would fail it.
+- Tried criteria: before the critic, each success criterion is tried on a real case that
+  must pass it, such as the owner's work or a trial at the signed sizes, and on one that
+  must fail it; the brief names both.
 - References that are seen: each level reference is an image you looked at, saved
-  outside the working tree and named in the report by its origin, never a name alone.
+  outside the working tree and named in the report by its origin, never a name alone. A
+  level reference is the work of others: the owner's own work is the matter, never the
+  level.
 - One contract: the idea, each principle and each success criterion are checked against
   the accessibility target and the mandatories before the critic; a form the target
   forbids is not asked.

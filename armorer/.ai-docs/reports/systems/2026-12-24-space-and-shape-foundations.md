@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Skill: /sistema-progetta
 - Commit: `0339668ccd673375c5737e36e4b1d9a6e2c5d41c`, in the worktree `.claude/worktrees/space-and-shape`.
-- Answers: `.ai-docs/reports/directions/2026-12-24-space-and-shape.md`, route A, "A gap is a line left blank" (ADR 0065). It starts from the type foundations signed on `worktree-type-foundations-landscape` at `e0cf796`, not merged yet.
+- Answers: `.ai-docs/reports/directions/2026-12-24-space-and-shape.md`, route A, "A gap is a line left blank" (ADR 0082). It starts from the type foundations signed on `worktree-type-foundations-landscape` at `e0cf796`, not merged yet.
 
 ## Summary
 
@@ -64,7 +64,7 @@ The drivers, in order: one rule in every medium; the reader's text size is follo
 | `space.group` | 2 | 56 | 50 | 112 | 140 | another group: the results, then the table |
 | `space.part` | 4 | 112 | 100 | 224 | 280 | another part of the page, with its own heading |
 
-Values in px; in a window the tokens are in rem. Each step is twice the one before, so a group built with one step and parted by the next meets ADR 0064 by construction. A distance is never the height of a thing.
+Values in px; in a window the tokens are in rem. Each step is twice the one before, so a group built with one step and parted by the next meets ADR 0081 by construction. A distance is never the height of a thing.
 
 ### Claim and proof: 14 px
 
@@ -141,7 +141,7 @@ Shape, each with its reason:
 | 2 px edge | hovered, pressed, focused, in error, over the page | what acts now |
 | dashed edge | disabled, or behind a dialog | it stays in forced colours, where a grey does not |
 | ring of 2 px after a gap of 2 px | the focus | it is told from a hovered edge |
-| no shadow | everywhere outside the artwork | ADR 0063 |
+| no shadow | everywhere outside the artwork | ADR 0080 |
 
 `edges.png` shows every state in light and dark, `edges-forced.png` in forced colours: there the hovered or pressed first button takes the highlight of the system, since its ground is lost. Hover and pressed look the same there.
 
@@ -209,7 +209,7 @@ A year later the products copy around this part. Why:
 | Each distance is ½, 1, 2 or 4 lines of its medium; the seam fits its thresholds; the margin is at least the text; every token is described | unit, Go | CI and local | the scale and the seam. Tried here in Python: 5 media, 2 contexts, 6 planted faults of 6 caught |
 | The files pass the official schemas | unit, Go | CI and local | the format |
 | The CSS is rewritten byte for byte | unit, Go | CI and local | the generation |
-| Groups, set, targets, shadows, corners, cuts, width, seam | browser | CI | ADR 0064, 0062 and this report. Tried here: 33 renders, and 11 planted faults of 11 caught |
+| Groups, set, targets, shadows, corners, cuts, width, seam | browser | CI | ADR 0081, 0079 and this report. Tried here: 33 renders, and 11 planted faults of 11 caught |
 | The menu stays in the window and blanks the right groups, resized too | browser | CI | what covers |
 | Contrast of each pair | unit, Go | CI and local | the edges |
 | **Print**: the CV on one page, the site on A4 | browser | CI | none exists yet: a rule of print broke the CV here, and only looking at it showed it |
@@ -249,7 +249,7 @@ After the sign-off, three faults were found and fixed with no value changed: the
 
 ## Sources
 
-- The signed brief, `.ai-docs/reports/briefs/2026-12-23-space-and-shape.md`, and the route; ADRs 0031 and 0062 to 0065.
+- The signed brief, `.ai-docs/reports/briefs/2026-12-23-space-and-shape.md`, and the route; ADRs 0031 and 0079 to 0082.
 - The type foundations and their crit, on `worktree-type-foundations-landscape` at `e0cf796`; `worktree-level-references` at `690c824`; the need of a disabled text, from `worktree-contrast-pairs` at `1c5208c`.
 - Figma, Main: the reading of 2026-12-23, as the brief and the route report it.
 - The Design Tokens modules 2025.10, by the official schemas stored on the default branch at `9813993`.

@@ -75,7 +75,7 @@ Who found each: L the lead, A and B the critics, with the number of their reply.
 ### Blocking, with the fix the user chose: they count as important
 
 1. **With the menu open, a scroll erases the first action.** Execution. `menu-scrolled.png`, left; finding 7 of the first crit.
-   - Evidence: at 1440 × 900, 60 px of scroll blank "Compare the run" and "More" for good, and the menu lies over "Unit of time", whose heading is left cut above it. At 390 px and 300 px of scroll two groups the menu does not touch go blank. The blanks are counted before the browser has moved the menu. ADR 0072 says "never blanks that action".
+   - Evidence: at 1440 × 900, 60 px of scroll blank "Compare the run" and "More" for good, and the menu lies over "Unit of time", whose heading is left cut above it. At 390 px and 300 px of scroll two groups the menu does not touch go blank. The blanks are counted before the browser has moved the menu. ADR 0089 says "never blanks that action".
    - Fix: count the blanks again once the menu stands. Tried: five scrolls over two widths, three times each and once more from the files of this folder: the action is never blanked, and nothing stays readable under the menu.
    - Cost to the character: none.
    - Seen: a browser test that opens the menu, scrolls up and down, and reads what is blank.
@@ -90,7 +90,7 @@ Who found each: L the lead, A and B the critics, with the number of their reply.
 ### Important
 
 3. **On a phone the dialog erases the whole page.** Composition. `dialog-phone.png`, left; `dialog.png`; finding 6.
-   - Evidence: after a real tap on "Add a run" at 390 × 844 the box stands on an empty screen. `phone.png` of the design shows the title and the bar over it, at a scroll where that button is 645 px under the window. ADR 0072 says what disappears at 1440 × 900 alone. At 1440 the box ends 28 px from the settings, the distance of "the next of its kind", and one critic read it as a panel beside them. On a phone it stops 6 px short of the margin, by a width of the browser.
+   - Evidence: after a real tap on "Add a run" at 390 × 844 the box stands on an empty screen. `phone.png` of the design shows the title and the bar over it, at a scroll where that button is 645 px under the window. ADR 0089 says what disappears at 1440 × 900 alone. At 1440 the box ends 28 px from the settings, the distance of "the next of its kind", and one critic read it as a panel beside them. On a phone it stops 6 px short of the margin, by a width of the browser.
    - Fix: a dialog blanks the rows it touches, not the list; it is as wide as the list, 540 px and not 568; no greatest width of the browser. Tried: on a phone "Network" and "Add a run" stay, at 1440 too, and the settings are 56 px away.
    - Cost: a piece of the list stands under the box, and the error takes two lines.
    - Seen: the dialog opened by a click on its button, at 390 and 1440 px.
@@ -101,7 +101,7 @@ Who found each: L the lead, A and B the critics, with the number of their reply.
    - Seen: a check that each text behind a dialog computes the grey of the system.
    - Who: L.
 5. **"More" does not say that its menu is open.** Composition. `menu.png`, left; finding 7.
-   - Evidence: the menu starts on "Compare the run", 184 px to the left of "More", which is drawn as when closed. A critic with an empty context gave the menu to "Compare the run". The place is the user's decision and stands (ADR 0072).
+   - Evidence: the menu starts on "Compare the run", 184 px to the left of "More", which is drawn as when closed. A critic with an empty context gave the menu to "Compare the run". The place is the user's decision and stands (ADR 0089).
    - Fix: while its menu is open, the button keeps `edge.active`, the form that says "acts now". Tried in light, dark and forced colours.
    - Cost: none.
    - Seen: the open menu in the three modes, at 390 and 1440 px.
@@ -161,7 +161,7 @@ Who found each: L the lead, A and B the critics, with the number of their reply.
 ### Minor
 
 15. The page of the distances names no token; the figure 14 stands on the edge of the field under it; `distances.png` and `distances-390.png` of the design stop before the four edges. The whole pages are kept here, `distances-whole.png` and `distances-390-whole.png`. Tried, seen in `not-this.png`, right: the figure outside the width of the field, and the name of the token as the first line of each text. Who: L, A9, A12, B10.
-16. The design says that `space.part` is "never the space under a title", and `voice.png` has 112 px there. The page is right and the sentence is not: two paragraphs in Literata stand 56 px apart, so ADR 0064 asks 112 around them. The fix of A8, 56 px, was tried and fails the audit at ten widths. Fix: the sentence. Who: A8, with another fix.
+16. The design says that `space.part` is "never the space under a title", and `voice.png` has 112 px there. The page is right and the sentence is not: two paragraphs in Literata stand 56 px apart, so ADR 0081 asks 112 around them. The fix of A8, 56 px, was tried and fails the audit at ten widths. Fix: the sentence. Who: A8, with another fix.
 17. On the CV the text still pairs with "Zorzi" alone. Its first line on the baseline of "Andrea", as every name beside a text, joins it to both: `cv-name.png`, right. Cost: the foot of the name no longer meets the text. Who: A11.
 18. Two of the ten lists of groups, `network` and `contributing`, are made by the program that draws the page, so a paragraph it drops is missing from both. Fix: write them by hand, or say it. Who: B9.
 19. At 200% the field in error hides the end of its value, where the message asks to count 12 characters: 9 or 10 of 11 show at 390 px, 7 at 320. For the component. Who: L, and both critics outside their tables.
@@ -171,18 +171,18 @@ Who found each: L the lead, A and B the critics, with the number of their reply.
 
 | Question | Recommended | Answer of the user, 2026-12-24 |
 | --- | --- | --- |
-| Finding 1, told its cost: count the blanks after the menu stands, or close the menu at a scroll? | count again | that (ADR 0074) |
-| Finding 2, told its costs: a menu that scrolls inside its room, or its entries in the flow of the page? | scrolls inside | that (ADR 0074) |
-| Finding 3, told that the phone was not said at the sign-off: does the dialog blank the rows it touches, or the whole list? | the rows | that (ADR 0074) |
+| Finding 1, told its cost: count the blanks after the menu stands, or close the menu at a scroll? | count again | that (ADR 0091) |
+| Finding 2, told its costs: a menu that scrolls inside its room, or its entries in the flow of the page? | scrolls inside | that (ADR 0091) |
+| Finding 3, told that the phone was not said at the sign-off: does the dialog blank the rows it touches, or the whole list? | the rows | that (ADR 0091) |
 | Findings 4 to 14: all of them, or the six that are seen? | all | all |
 | A line in "Role and bar" of `/sistema-progetta`: "A check that never failed proves nothing: each claim the report draws from a check has a fault planted against that very claim, seen to be caught; a state no check reaches is named, never counted as passed." It would have caught findings 10, 11 and 12 | add it | added |
 | A line in "What is seen" of the checklist of `/revisiona`: "What opens over a page is seen after it opened too: after a scroll, a resize and at the largest text, with every entry reached by the keyboard." It would have caught findings 1 and 2. No case of an evaluation stands beside it: the project has no component to render yet | add it | added |
 
 ### Kept, by the user's decision
 
-- The menu hangs from the row of the first action, not from "More" (ADR 0072): finding 5 answers what that costs.
+- The menu hangs from the row of the first action, not from "More" (ADR 0089): finding 5 answers what that costs.
 - A dialog at the side would leave the runs readable while one types a commit, and both critics call it the strongest option not chosen. Finding 3 gives back part of it.
-- The bar at the margin leaves the seam without its first line, and in Product over nothing (ADR 0069).
+- The bar at the margin leaves the seam without its first line, and in Product over nothing (ADR 0086).
 - The cover fails as before, and stays with its composition.
 
 ## Character
@@ -235,7 +235,7 @@ In the same file, "Reply A" and "Reply B".
 | A5 | Accepted, finding 7 | rerun: the three grounds, no other form | `held:` `.ai-docs/topics/design.md`, "never told by a ground alone", the second time: the next rung is a test, the crops that differ by a shape |
 | A6 | Accepted, finding 9 | rerun: the sheets with and without the rule; the note after the tables then breaks, and is kept whole | `work:` one rule of the print |
 | A7 | Accepted, in finding 3, with another width | rerun: 930 and 958; 480 px is no token, the width of the list is | |
-| A8 | Accepted, finding 16, with another fix | rerun: 112 px, the sentence says never; its fix fails ADR 0064 at ten widths | |
+| A8 | Accepted, finding 16, with another fix | rerun: 112 px, the sentence says never; its fix fails ADR 0081 at ten widths | |
 | A9 | Accepted, in finding 15 | seen; no name of a token in the page | |
 | A10 | Accepted, in finding 3 | rerun: 366 against 372 | |
 | A11 | Accepted, finding 17, with another fix | seen; tried on the first baseline | |
@@ -257,7 +257,7 @@ None owed: no finding was rejected. A calls finding 7 of the first crit solved a
 
 ## Sources
 
-- Read whole on 2026-12-24, in this worktree at `7d2b573`: the design with its renders and `source/`; the first crit; the brief and the route; ADRs 0062 to 0073; `.ai-docs/crit.md`, `craft.md`, `critique.md`, `skills/learning.md`; the checklist of `/revisiona`.
+- Read whole on 2026-12-24, in this worktree at `7d2b573`: the design with its renders and `source/`; the first crit; the brief and the route; ADRs 0079 to 0090; `.ai-docs/crit.md`, `craft.md`, `critique.md`, `skills/learning.md`; the checklist of `/revisiona`.
 - Figma, Main, by its MCP server, read only, on 2026-12-24: Strategic Foundations, Visual Alignment, the selected direction and the five cards of Color Specification, each seen as an image. They match `.ai-docs/topics/design.md`; nothing in them changes a finding. The design itself rests on the reading of 2026-12-23.
 - `origin/main` at `e3921b4`, exported to a scratch folder, for finding 14.
 - Level references, in the folder outside the repository that `.ai-docs/topics/design.md` names.

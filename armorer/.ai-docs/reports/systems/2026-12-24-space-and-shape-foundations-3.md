@@ -76,7 +76,7 @@ A press told by a ground alone broke "a state is told by a form" (`.ai-docs/topi
 | Option | Differs from the pointer without colour | Moves nothing | One rule for a button, an entry and a ring |
 | --- | --- | --- | --- |
 | The ground alone, the second round | no | yes | no |
-| **The line doubles** (the user decided, ADR 0075) | yes | yes | yes |
+| **The line doubles** (the user decided, ADR 0092) | yes | yes | yes |
 | The line moves inside by 2 px | yes, by 2 px of place | yes | no: an entry has a single bar |
 | The control turns over: its ink becomes its ground | yes | yes | no: an ordinary button pressed looks as the first button at rest |
 
@@ -87,7 +87,7 @@ A press told by a ground alone broke "a state is told by a form" (`.ai-docs/topi
 
 ### What covers
 
-ADR 0074 decided it; this round makes it hold.
+ADR 0091 decided it; this round makes it hold.
 
 - **The blanks.** While something is open, its place, the scroll and the window are compared at each frame, and what is blank is counted again when one moved. The second round listened to the scroll and counted before the menu had moved.
 - **The menu.** `position-try-order: most-height` gives the side with more room, and a greatest height keeps it there. When it opens, and when the window changes size, its row comes into sight, and to the foot of the window if the menu needs the room.
@@ -221,10 +221,10 @@ The list of the second round stands in `source/src/allowed.json`, with the lines
 | Test | Level | Where | Confirms |
 | --- | --- | --- | --- |
 | The signed values, types and media of the tokens | unit, Go | CI and local | the scale; tried here, below |
-| The media of `page.*`, and no value on a canvas | unit, Go | CI and local | ADR 0071; tried here |
+| The media of `page.*`, and no value on a canvas | unit, Go | CI and local | ADR 0088; tried here |
 | The generated style sheet, byte for byte | unit, Go | CI and local | one source; tried here |
 | Contrast of each pair | unit, Go | CI and local | the edges and the inks |
-| The audit, its planted faults, the walks and the forms | browser | CI | ADRs 0062, 0064, 0067 to 0075 |
+| The audit, its planted faults, the walks and the forms | browser | CI | ADRs 0079, 0081, 0084 to 0092 |
 
 For the owner: print the CV and an Evidence page; open the menu and the dialog with a screen reader, and with a finger.
 
@@ -253,7 +253,7 @@ The rounds of the type and the composition take from here what the second round 
 
 | To decide | Recommended | Answer of the user, 2026-12-24 |
 | --- | --- | --- |
-| The form of what is pressed, told that a pressed ring is near to a chosen one | the line doubles | that (ADR 0075) |
+| The form of what is pressed, told that a pressed ring is near to a chosen one | the line doubles | that (ADR 0092) |
 | **Sign-off of the foundations, third round**, told its costs: the cover, "Unit of time" blank under the menu, the menu that scrolls at 200%, and what is left to the components | sign | signed |
 | A line in "Role and bar" of `/direzione-critica`, after "Fidelity": "In a design too, the size, weight and ink of each text are read back from its renders and compared with the roles it declares." It would have caught the figures of the cover in the first crit. No case of an evaluation stands beside it: the project has no component to render yet | add it | added |
 
@@ -263,8 +263,8 @@ The rounds of the type and the composition take from here what the second round 
 
 ## Sources
 
-- The two crits and the two rounds, by the paths above; the signed brief and the route; ADRs 0031 and 0062 to 0074.
-- The default branch at `0179696`: the foundations of the icons, one ink in print, `internal/css`. Its ADRs 0033 to 0054 took the numbers this work was written with, 0033 to 0046, which are now 0062 to 0075. The type foundations on `worktree-type-foundations-landscape` at `8640ecf`.
+- The two crits and the two rounds, by the paths above; the signed brief and the route; ADRs 0031 and 0079 to 0091.
+- The default branch at `0179696`: the foundations of the icons, one ink in print, `internal/css`. Its ADRs 0033 to 0054 took the numbers this work was written with, 0033 to 0046, which are now 0079 to 0092. The type foundations on `worktree-type-foundations-landscape` at `8640ecf`.
 - The Design Tokens modules 2025.10 and their official suite, as stored on the default branch.
 - Figma, Main, read on 2026-12-24: the three frames of the first round.
 - Content: the benchmarks of `../monados` and `../CONTRIBUTING.md`, as in the second round.

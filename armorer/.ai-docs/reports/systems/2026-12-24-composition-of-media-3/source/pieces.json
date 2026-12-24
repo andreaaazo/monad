@@ -1,0 +1,523 @@
+{
+  "brand-phone": {
+    "alt": "Violet lines on black that gather into lit crests.",
+    "art": "field-phone.png",
+    "canvas": [
+      780,
+      1688
+    ],
+    "form": "brand",
+    "medium": "slide",
+    "name": false,
+    "theme": "brand",
+    "title": "A field of lines"
+  },
+  "brand-wide": {
+    "alt": "The Monad initials, raised by violet lines on black.",
+    "art": "wallpaper-monogram.png",
+    "canvas": [
+      2048,
+      1152
+    ],
+    "form": "brand",
+    "medium": "slide",
+    "name": true,
+    "theme": "brand",
+    "title": "Monad"
+  },
+  "cover-open": {
+    "art": "field-cover.png",
+    "form": "open",
+    "lines": [
+      "Watering by",
+      "what the soil",
+      "measures"
+    ],
+    "medium": "cover",
+    "theme": "brand",
+    "work": "garden"
+  },
+  "cover-result": {
+    "claim": "[water.percent]",
+    "form": "proof",
+    "label": [
+      [
+        "Mean, [garden.each] pairs, [one] garden"
+      ]
+    ],
+    "medium": "cover",
+    "of": "water",
+    "proof": [
+      "[water.fewer] litres in [garden.days] days:",
+      "controller [water.second], timer [water.first]"
+    ],
+    "shape": {
+      "bare": true
+    },
+    "theme": "brand",
+    "title": "[water.percent] [water.less] water with the controller than with the timer",
+    "work": "garden"
+  },
+  "cover-unclear": {
+    "claim": "Not clear",
+    "form": "proof",
+    "label": [
+      [
+        "Mean, [garden.each] pairs, [one] garden"
+      ]
+    ],
+    "medium": "cover",
+    "of": "weeds",
+    "proof": [
+      "if [weeds.fewer] weeds, [garden.days] days:",
+      "controller [weeds.second] kg, timer [weeds.first]"
+    ],
+    "shape": {
+      "bare": true
+    },
+    "theme": "brand",
+    "title": "Not clear if the controller grows [weeds.fewer] weeds than the timer",
+    "work": "garden"
+  },
+  "cover-worse": {
+    "claim": "[dry.difference]",
+    "form": "proof",
+    "label": [
+      [
+        "Mean, [garden.each] pairs, [one] garden"
+      ]
+    ],
+    "medium": "cover",
+    "of": "dry",
+    "proof": [
+      "[dry.less] days too dry, of [garden.days]:",
+      "controller [dry.second], timer [dry.first]"
+    ],
+    "shape": {
+      "bare": true
+    },
+    "theme": "brand",
+    "title": "[dry.difference] [dry.less] days too dry with the controller than with the timer",
+    "work": "garden"
+  },
+  "real-cover-name": {
+    "form": "proof",
+    "medium": "cover",
+    "of": "network / Cable / Name looked up after 20 s of silence, median",
+    "theme": "brand",
+    "work": "monados"
+  },
+  "real-cover-next": {
+    "form": "proof",
+    "medium": "cover",
+    "of": "network / Cable / Name looked up right after another, median",
+    "theme": "brand",
+    "work": "monados"
+  },
+  "real-cover-read": {
+    "form": "proof",
+    "medium": "cover",
+    "of": "disks / CPU without AES, NVMe / Large file, read",
+    "theme": "brand",
+    "work": "monados"
+  },
+  "real-cover-space": {
+    "form": "proof",
+    "medium": "cover",
+    "of": "disks / Desktop, NVMe / Space of the programs",
+    "theme": "brand",
+    "work": "monados"
+  },
+  "real-sheet": {
+    "findings": [
+      {
+        "of": "disks / SATA SSD / Programs, first read"
+      },
+      {
+        "of": "disks / SATA SSD / Large file, read"
+      }
+    ],
+    "form": "sheet",
+    "medium": "sheet",
+    "title": "Reads from an SSD: monados against disko",
+    "work": "monados"
+  },
+  "real-slide-disk": {
+    "form": "proof",
+    "medium": "slide",
+    "of": "disks / HDD as the second disk / Game, first read",
+    "work": "monados"
+  },
+  "real-slide-pieces": {
+    "form": "proof",
+    "medium": "slide",
+    "of": "disks / Desktop, NVMe / VM image after random writes",
+    "work": "monados"
+  },
+  "real-slide-read": {
+    "form": "proof",
+    "medium": "slide",
+    "of": "disks / CPU without AES, NVMe / Large file, read",
+    "work": "monados"
+  },
+  "sheet-garden": {
+    "findings": [
+      {
+        "claim": "[water.percent] [water.less]",
+        "of": "water",
+        "parts": [
+          [
+            "How it was measured",
+            "[garden.beds] beds in [garden.each] pairs of neighbours with the same plants; each line is a pair, from the lowest: its controller bed against its timer bed. The value is their mean. A coin chose which bed got the controller. The timer is set to [garden.daily] litres each morning, the controller to [garden.pour] when the soil holds under [garden.threshold] of water. A meter on each bed counted them, from [garden.when]."
+          ],
+          [
+            "How sure it is",
+            "[sure]: [water.interval], from [garden.draws] draws of the [garden.each] pairs."
+          ]
+        ],
+        "proof": [
+          "water with the controller than with the timer:",
+          "[water.second] litres a bed, not [water.first]. [water.pairs] used [water.less]."
+        ],
+        "shape": {},
+        "title": "[water.percent] [water.less] water with the controller than with the timer"
+      },
+      {
+        "claim": "[dry.difference] days",
+        "of": "dry",
+        "parts": [
+          [
+            "How far it holds",
+            "One garden, one summer, sandy soil. It says nothing of other soils, nor of the harvest. Too dry: under [garden.dry] of water at the end of the day. [sure]: [dry.interval] days [dry.less]."
+          ]
+        ],
+        "proof": [
+          "[dry.less] with too dry soil: [dry.second] a bed, not [dry.first], of [garden.days].",
+          "[dry.better] in [dry.pairs]."
+        ],
+        "shape": {},
+        "title": "[dry.difference] days [dry.less] with too dry soil with the controller than with the timer"
+      }
+    ],
+    "form": "sheet",
+    "medium": "sheet",
+    "title": "A garden watered by what its soil measures, not a timer",
+    "work": "garden"
+  },
+  "sheet-unclear-first": {
+    "findings": [
+      {
+        "claim": "Not clear",
+        "of": "weeds",
+        "parts": [
+          [
+            "How it was measured",
+            "[garden.beds] beds in [garden.each] pairs of neighbours with the same plants; each line is a pair, from the lowest: its controller bed against its timer bed. The value is their mean. A coin chose which bed got the controller."
+          ],
+          [
+            "How sure it is",
+            "[sure]: from [weeds.interval]. Zero is inside, so they may be the same."
+          ]
+        ],
+        "proof": [
+          "if the controller grows [weeds.fewer] weeds:",
+          "[weeds.second] kg a bed, not [weeds.first]. [weeds.better] in [weeds.pairs]."
+        ],
+        "shape": {},
+        "title": "Not clear if the controller grows [weeds.fewer] weeds than the timer"
+      },
+      {
+        "claim": "[dry.difference] days",
+        "of": "dry",
+        "parts": [
+          [
+            "How far it holds",
+            "One garden, one summer, sandy soil. It says nothing of other soils, nor of the harvest. Too dry: under [garden.dry] of water at the end of the day. [sure]: [dry.interval] days [dry.less]."
+          ]
+        ],
+        "proof": [
+          "[dry.less] with too dry soil: [dry.second] a bed, not [dry.first], of [garden.days].",
+          "[dry.better] in [dry.pairs]."
+        ],
+        "shape": {},
+        "title": "[dry.difference] days [dry.less] with too dry soil with the controller than with the timer"
+      }
+    ],
+    "form": "sheet",
+    "medium": "sheet",
+    "title": "A garden watered by what its soil measures, not a timer",
+    "work": "garden"
+  },
+  "sheet-unclear-last": {
+    "findings": [
+      {
+        "claim": "[water.percent] [water.less]",
+        "of": "water",
+        "parts": [
+          [
+            "How it was measured",
+            "[garden.beds] beds in [garden.each] pairs of neighbours with the same plants; each line is a pair, from the lowest: its controller bed against its timer bed. The value is their mean. A coin chose which bed got the controller. The timer is set to [garden.daily] litres each morning, the controller to [garden.pour] when the soil holds under [garden.threshold] of water. A meter on each bed counted them, from [garden.when]."
+          ],
+          [
+            "How sure it is",
+            "[sure]: [water.interval], from [garden.draws] draws of the [garden.each] pairs."
+          ]
+        ],
+        "proof": [
+          "water with the controller than with the timer:",
+          "[water.second] litres a bed, not [water.first]. [water.pairs] used [water.less]."
+        ],
+        "shape": {},
+        "title": "[water.percent] [water.less] water with the controller than with the timer"
+      },
+      {
+        "claim": "Not clear",
+        "of": "weeds",
+        "parts": [
+          [
+            "How sure it is",
+            "[sure]: from [weeds.interval]. Zero is inside, so they may be the same."
+          ],
+          [
+            "How far it holds",
+            "One garden, one summer, sandy soil. It says nothing of other soils, nor of the harvest."
+          ]
+        ],
+        "proof": [
+          "if the controller grows [weeds.fewer] weeds:",
+          "[weeds.second] kg a bed, not [weeds.first]. [weeds.better] in [weeds.pairs]."
+        ],
+        "shape": {},
+        "title": "Not clear if the controller grows [weeds.fewer] weeds than the timer"
+      }
+    ],
+    "form": "sheet",
+    "medium": "sheet",
+    "title": "A garden watered by what its soil measures, not a timer",
+    "work": "garden"
+  },
+  "slide-decision": {
+    "claim": "The timer stays",
+    "form": "decision",
+    "medium": "slide",
+    "proof": [
+      "in sandy soil: [dry.difference] [dry.less] days too dry",
+      "outweigh [water.percent] [water.less] water."
+    ],
+    "text": [
+      {
+        "lines": [
+          "In the heat a bed [garden.lost] water a day",
+          "than a pour gives: the controller’s met it",
+          "at [garden.eve.soil] of water, the timer’s at [garden.eve.timer]."
+        ],
+        "name": "Why"
+      },
+      {
+        "lines": [
+          "Filling the soil before the heat."
+        ],
+        "name": "What would change it"
+      }
+    ],
+    "title": "The timer stays in sandy soil",
+    "work": "garden"
+  },
+  "slide-dry": {
+    "claim": "[dry.difference] days",
+    "form": "proof",
+    "label": [
+      [
+        "Each line is a pair, from the lowest: its",
+        "controller bed against its timer bed."
+      ],
+      [
+        "Too dry: under [garden.dry] of water.",
+        "One garden, one summer, sandy soil."
+      ]
+    ],
+    "medium": "slide",
+    "of": "dry",
+    "proof": [
+      "[dry.less] with too dry soil: [dry.second] days a bed",
+      "with the controller, [dry.first] with the timer,",
+      "of [garden.days]. [dry.better] in [dry.pairs].",
+      "[sure]: [dry.interval] days [dry.less]."
+    ],
+    "shape": {},
+    "title": "[dry.difference] days [dry.less] with too dry soil with the controller than with the timer",
+    "work": "garden"
+  },
+  "slide-long": {
+    "address": "monad.example/garden/water",
+    "claim": "[total.difference] litres",
+    "form": "proof",
+    "label": [
+      [
+        "Each line is the sum of [garden.each] beds. The",
+        "timer is set to [garden.daily] litres a bed each",
+        "day, rain or not."
+      ],
+      [
+        "One garden, one summer, sandy soil."
+      ]
+    ],
+    "medium": "slide",
+    "of": "total",
+    "proof": [
+      "[total.less] for the beds of the controller:",
+      "[total.second] in [garden.days] days, not [total.first] for those",
+      "of the timer. [water.pairs] used [water.less]."
+    ],
+    "shape": {},
+    "title": "[total.difference] litres [total.less] with the controller than with the timer",
+    "work": "garden"
+  },
+  "slide-method": {
+    "form": "words",
+    "lines": [
+      "How the garden was measured"
+    ],
+    "medium": "slide",
+    "text": [
+      {
+        "lines": [
+          "[garden.beds] beds of [garden.size], in",
+          "[garden.each] pairs with the same plants."
+        ],
+        "name": "Where"
+      },
+      {
+        "lines": [
+          "A coin chose which bed of each pair",
+          "got the controller, and which the timer."
+        ],
+        "name": "Who gets what"
+      },
+      {
+        "lines": [
+          "The litres, and the soil each evening."
+        ],
+        "name": "What is counted"
+      }
+    ],
+    "work": "garden"
+  },
+  "slide-open": {
+    "art": "field-slide.png",
+    "form": "open",
+    "lines": [
+      "A garden watered by",
+      "what its soil measures,",
+      "not a timer"
+    ],
+    "medium": "slide",
+    "theme": "brand",
+    "work": "garden"
+  },
+  "slide-share": {
+    "claim": "[garden.share.soil] of days",
+    "form": "proof",
+    "label": [
+      [
+        "Each line is a bed with the controller,",
+        "from the lowest: [garden.drought] days. The value",
+        "is the mean of the [garden.each]."
+      ],
+      [
+        "Too dry: under [garden.dry] of water.",
+        "One garden, one summer, sandy soil."
+      ]
+    ],
+    "medium": "slide",
+    "of": "share",
+    "proof": [
+      "too dry with the controller, and [garden.share.timer]",
+      "with the timer: [dry.second] and [dry.first] days",
+      "of [garden.days]. [dry.better] in [dry.pairs]."
+    ],
+    "shape": {
+      "kind": "share",
+      "part": "too dry"
+    },
+    "title": "[garden.share.soil] of days too dry with the controller, [garden.share.timer] with the timer",
+    "work": "garden"
+  },
+  "slide-trend": {
+    "claim": "[trend.points] [trend.unit]",
+    "form": "proof",
+    "label": [
+      [
+        "Each line is a day: the thin ones a bed,",
+        "the thick one the mean of the [garden.each]. The",
+        "value is the median of the [trend.ends] days."
+      ],
+      [
+        "[garden.when].",
+        "One garden, one summer, sandy soil."
+      ]
+    ],
+    "medium": "slide",
+    "of": "trend",
+    "proof": [
+      "of soil water [trend.word] by the beds of the",
+      "timer: from [trend.before] in the first [trend.ends] days to",
+      "[trend.after] in the last [trend.ends]. [trend.beds] [trend.word] water."
+    ],
+    "shape": {
+      "kind": "trend",
+      "what": "water in the soil"
+    },
+    "title": "[trend.points] [trend.unit] of soil water [trend.word] by the beds of the timer in a summer",
+    "work": "garden"
+  },
+  "slide-unclear": {
+    "claim": "Not clear",
+    "form": "proof",
+    "label": [
+      [
+        "Each line is a pair, from the lowest: its",
+        "controller bed against its timer bed."
+      ],
+      [
+        "One garden, one summer, sandy soil."
+      ]
+    ],
+    "medium": "slide",
+    "of": "weeds",
+    "proof": [
+      "if the controller grows [weeds.fewer] weeds:",
+      "[weeds.second] kg a bed, not [weeds.first]. [weeds.better] in [weeds.same] of",
+      "the [garden.each] pairs. [sure]:",
+      "[weeds.interval]."
+    ],
+    "shape": {},
+    "title": "Not clear if the controller grows [weeds.fewer] weeds than the timer",
+    "work": "garden"
+  },
+  "slide-water": {
+    "claim": "[water.percent] [water.less]",
+    "form": "proof",
+    "label": [
+      [
+        "Each line is a pair, from the lowest: its",
+        "controller bed against its timer bed."
+      ],
+      [
+        "One garden, one summer, sandy soil.",
+        "It says nothing of the harvest."
+      ]
+    ],
+    "medium": "slide",
+    "of": "water",
+    "proof": [
+      "water with the controller than with",
+      "the timer: [water.second] litres a bed, not [water.first],",
+      "over [garden.days] days. [water.pairs] used [water.less].",
+      "[sure]: [water.interval]."
+    ],
+    "shape": {},
+    "title": "[water.percent] [water.less] water with the controller than with the timer",
+    "work": "garden"
+  }
+}

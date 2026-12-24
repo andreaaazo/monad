@@ -215,7 +215,7 @@ Word for word in the same file. Its counts are those of the draft: 35 conditions
 | 1 | Accepted: the eight are constants, Choice 2 is argued again | `readDimension` compares with `[]Unit{Pixel, Rem}`; the two patches of the plan write `dtcg.StrokeStyle("dashed")` by hand. Tests pass, lint 0 issues | `held:` `.ai-docs/principles.md`, principle 3: "an enumeration over a string" |
 | 2 | Accepted: two rows in `TestResolveRefusesAnotherType` | both exemptions planted in `follow` passed every test; now each fails | `held:` `.claude/skills/progetta/SKILL.md`, "For each value and condition the design writes, name the test that fails". The class came back: the line of "To decide", 2 |
 | 3 | Accepted: "Tests" names the two bases, "Plan" says where increment 2 starts | `internal/css/lengths.go:158:79: cannot use token (variable of struct type dtcg.Token) as role value`, rerun | minor |
-| 4 | Accepted: "Goals" cites the signed file | ADR 0071 says nothing of a line | minor |
+| 4 | Accepted: "Goals" cites the signed file | ADR 0088 says nothing of a line | minor |
 | 5 | Accepted: said in Choice 1, and in the plan of the doc | ADR 0023, "Decision" | minor |
 | 6 | Accepted: the gap is said plainly, and kept | the same mutation, still not seen | minor |
 | 7 | Accepted: the row says what was planted and what was there | `1-reader.patch`: `none` is not among its words | minor |

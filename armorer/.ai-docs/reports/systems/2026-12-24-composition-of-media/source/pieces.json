@@ -1,0 +1,421 @@
+{
+  "brand-phone": {
+    "art": {
+      "alt": "Violet lines on black that gather into lit crests.",
+      "file": "field-phone.png"
+    },
+    "canvas": [
+      780,
+      1688
+    ],
+    "form": "brand",
+    "medium": "slide",
+    "name": false,
+    "theme": "brand",
+    "title": "A field of lines"
+  },
+  "brand-wide": {
+    "art": {
+      "alt": "The Monad initials, raised by violet lines on black.",
+      "file": "wallpaper-monogram.png"
+    },
+    "canvas": [
+      2048,
+      1152
+    ],
+    "form": "brand",
+    "medium": "slide",
+    "name": true,
+    "theme": "brand",
+    "title": "Monad"
+  },
+  "cover-open": {
+    "art": {
+      "at": "-150px 0",
+      "file": "wallpaper-openfield.png",
+      "size": "1120px 630px"
+    },
+    "form": "open",
+    "lines": [
+      "A garden",
+      "watered by",
+      "what its soil",
+      "measures"
+    ],
+    "medium": "cover",
+    "theme": "brand",
+    "title": "A garden watered by what its soil measures"
+  },
+  "cover-result": {
+    "claim": "36%",
+    "form": "proof",
+    "holds": true,
+    "label": [
+      [
+        "24 beds, 60 days, 1 plot"
+      ],
+      [
+        "Sample: invented data",
+        "monad.example/garden"
+      ]
+    ],
+    "medium": "cover",
+    "proof": [
+      "less water than a timer:",
+      "304 litres a bed, not 478"
+    ],
+    "shape": {
+      "bare": true,
+      "kind": "runs",
+      "of": "water",
+      "zero": "0"
+    },
+    "theme": "brand",
+    "title": "36% less water than a timer"
+  },
+  "cover-worse": {
+    "claim": "4.3",
+    "form": "proof",
+    "holds": true,
+    "label": [
+      [
+        "24 beds, one garden"
+      ],
+      [
+        "Sample: invented data",
+        "monad.example/garden"
+      ]
+    ],
+    "medium": "cover",
+    "proof": [
+      "more dry days in 60:",
+      "9.6 a bed, not 5.3"
+    ],
+    "shape": {
+      "bare": true,
+      "kind": "runs",
+      "of": "dry",
+      "zero": "0"
+    },
+    "theme": "brand",
+    "title": "4.3 more dry days than a timer"
+  },
+  "sheet-garden": {
+    "findings": [
+      {
+        "claim": "36% less",
+        "holds": true,
+        "parts": [
+          [
+            "How it was measured",
+            "24 beds in 12 pairs of neighbours with the same plants; each line is a bed, from the lowest. A coin chose which bed got the controller. The timer gives 8 litres every morning, the controller 11 when the soil holds under 17% of water. A meter on each bed counted them, from 1 June to 30 July 2026."
+          ],
+          [
+            "How sure it is",
+            "95% interval: 33 to 40%, from 10,000 draws of the 12 pairs."
+          ]
+        ],
+        "proof": [
+          "water with the controller than with the timer:",
+          "304 litres a bed, not 478. All 12 pairs used less."
+        ],
+        "shape": {
+          "kind": "runs",
+          "of": "water",
+          "zero": "0 litres, less is better"
+        },
+        "title": "36% less water with the controller than with the timer"
+      },
+      {
+        "claim": "4.3 days",
+        "holds": true,
+        "label": [
+          [
+            "Sample: invented data",
+            "monad.example/garden"
+          ]
+        ],
+        "parts": [
+          [
+            "How far it holds",
+            "One garden, one summer, sandy soil. It says nothing of other soils, nor of the harvest. Too dry: under 14% of water at the end of the day. 95% interval: 0.8 to 7.4 days more."
+          ]
+        ],
+        "proof": [
+          "more with too dry soil: 9.6 a bed, not 5.3, of 60.",
+          "Worse in 10 of the 12 pairs."
+        ],
+        "shape": {
+          "kind": "runs",
+          "of": "dry",
+          "zero": "0 days, less is better"
+        },
+        "title": "4.3 days more with too dry soil with the controller than with the timer"
+      }
+    ],
+    "form": "sheet",
+    "medium": "sheet",
+    "owner": true,
+    "title": "36% less water with the controller than with the timer, and drier soil"
+  },
+  "slide-decision": {
+    "form": "words",
+    "lines": [
+      "The timer stays",
+      "where the soil dries fast"
+    ],
+    "medium": "slide",
+    "owner": true,
+    "text": [
+      {
+        "lines": [
+          "The controller waits until the soil is",
+          "dry, and sandy beds dry in a day."
+        ],
+        "name": "Why"
+      },
+      {
+        "lines": [
+          "A second probe, set deeper, that ends",
+          "the days with too dry soil."
+        ],
+        "name": "What would change it"
+      }
+    ],
+    "title": "The timer stays where the soil dries fast"
+  },
+  "slide-dry": {
+    "claim": "4.3 days",
+    "form": "proof",
+    "holds": true,
+    "label": [
+      [
+        "Each line is a bed, from the lowest.",
+        "Too dry: under 14% of water.",
+        "One garden, one summer, sandy soil."
+      ],
+      [
+        "Sample: invented data",
+        "monad.example/garden"
+      ]
+    ],
+    "medium": "slide",
+    "owner": true,
+    "proof": [
+      "more with too dry soil: 9.6 days a bed",
+      "with the controller, 5.3 with the timer,",
+      "of 60. Worse in 10 of the 12 pairs.",
+      "95% interval: 0.8 to 7.4 days more."
+    ],
+    "shape": {
+      "kind": "runs",
+      "of": "dry",
+      "zero": "0 days, less is better"
+    },
+    "title": "4.3 days more with too dry soil with the controller than with the timer"
+  },
+  "slide-long": {
+    "claim": "2,092 litres",
+    "form": "proof",
+    "holds": true,
+    "label": [
+      [
+        "Each line is the sum of 12 beds: eight",
+        "litres a day with the timer, rain or not.",
+        "One garden, one summer, sandy soil."
+      ],
+      [
+        "Sample: invented data",
+        "monad.example/garden/water"
+      ]
+    ],
+    "medium": "slide",
+    "owner": true,
+    "proof": [
+      "less in the garden with the controller:",
+      "3,644 for its 12 beds in 60 days, not",
+      "5,736. All 12 pairs used less."
+    ],
+    "shape": {
+      "kind": "total",
+      "names": {
+        "soil": [
+          "Controller that",
+          "reads the soil"
+        ],
+        "timer": [
+          "Timer set once,",
+          "on the first day"
+        ]
+      },
+      "of": "water",
+      "zero": "0 litres, less is better"
+    },
+    "title": "2,092 litres less with the controller than with the timer"
+  },
+  "slide-method": {
+    "form": "words",
+    "lines": [
+      "How the garden was measured"
+    ],
+    "medium": "slide",
+    "owner": true,
+    "text": [
+      {
+        "lines": [
+          "24 beds of 2 square metres, in",
+          "12 pairs with the same plants."
+        ],
+        "name": "Where"
+      },
+      {
+        "lines": [
+          "A coin chose which bed of each pair",
+          "got the controller, and which the timer."
+        ],
+        "name": "Who gets what"
+      },
+      {
+        "lines": [
+          "A meter on each bed counts the litres,",
+          "a probe reads the soil every evening."
+        ],
+        "name": "What is counted"
+      }
+    ],
+    "title": "How the garden was measured"
+  },
+  "slide-open": {
+    "art": {
+      "at": "-300px 0",
+      "file": "wallpaper-openfield.png",
+      "size": "1920px 1080px"
+    },
+    "form": "open",
+    "lines": [
+      "A garden watered by",
+      "what its soil measures,",
+      "against a timer"
+    ],
+    "medium": "slide",
+    "owner": true,
+    "theme": "brand",
+    "title": "A garden watered by what its soil measures, against a timer"
+  },
+  "slide-share": {
+    "claim": "16%",
+    "form": "proof",
+    "holds": true,
+    "label": [
+      [
+        "Each line is a bed, from the lowest.",
+        "Too dry: under 14% of water.",
+        "One garden, one summer, sandy soil."
+      ],
+      [
+        "Sample: invented data",
+        "monad.example/garden"
+      ]
+    ],
+    "medium": "slide",
+    "owner": true,
+    "proof": [
+      "of the days had too dry soil with the",
+      "controller: 9.6 of 60, mean of 12 beds.",
+      "From 5 to 16 days a bed."
+    ],
+    "shape": {
+      "kind": "share",
+      "of": "dry"
+    },
+    "title": "16% of the days with too dry soil, with the controller"
+  },
+  "slide-trend": {
+    "claim": "17 points",
+    "form": "proof",
+    "holds": true,
+    "label": [
+      [
+        "Each line is a day, the thin ones a bed,",
+        "the thick one the mean of the 12.",
+        "1 June to 30 July 2026, one garden."
+      ],
+      [
+        "Sample: invented data",
+        "monad.example/garden"
+      ]
+    ],
+    "medium": "slide",
+    "owner": true,
+    "proof": [
+      "of soil water lost in eight hot days",
+      "by the beds of the timer: from 30%",
+      "to 13%. All 12 beds lost water."
+    ],
+    "shape": {
+      "kind": "trend",
+      "of": "timer",
+      "zero": "0% of water"
+    },
+    "title": "17 points of soil water lost by the beds of the timer in eight hot days"
+  },
+  "slide-unclear": {
+    "claim": "Not clear",
+    "form": "proof",
+    "holds": false,
+    "label": [
+      [
+        "Each line is a bed, from the lowest.",
+        "One garden, one summer, sandy soil."
+      ],
+      [
+        "Sample: invented data",
+        "monad.example/garden"
+      ]
+    ],
+    "medium": "slide",
+    "owner": true,
+    "proof": [
+      "if the controller grows fewer weeds:",
+      "2.1 kg a bed, not 2.2. Fewer in 7 of",
+      "the 12 pairs. 95% interval: from",
+      "10% fewer to 1% more."
+    ],
+    "shape": {
+      "kind": "runs",
+      "of": "weeds",
+      "zero": "0 kg, less is better"
+    },
+    "title": "Not clear: the weeds with the controller and with the timer"
+  },
+  "slide-water": {
+    "claim": "36% less",
+    "form": "proof",
+    "holds": true,
+    "label": [
+      [
+        "Each line is a bed, from the lowest.",
+        "One garden, one summer, sandy soil.",
+        "It says nothing of the harvest."
+      ],
+      [
+        "Sample: invented data",
+        "monad.example/garden"
+      ]
+    ],
+    "medium": "slide",
+    "owner": true,
+    "proof": [
+      "water with the controller than with",
+      "the timer: 304 litres a bed, not 478,",
+      "over 60 days. All 12 pairs used less.",
+      "95% interval: 33 to 40%."
+    ],
+    "shape": {
+      "kind": "runs",
+      "of": "water",
+      "zero": "0 litres, less is better"
+    },
+    "title": "36% less water with the controller than with the timer"
+  }
+}
