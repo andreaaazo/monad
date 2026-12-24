@@ -7,7 +7,7 @@ package dtcg
 
 import (
 	"path/filepath"
-	"slices"
+	"reflect"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -22,12 +22,12 @@ func TestDeclaredGivesEachFileAsItIs(t *testing.T) {
 	}
 
 	want := []Token{
-		{Path: "r.a", Description: "Own.", Color: Color{Lightness: 0.1}},
+		{Path: "r.a", Description: "Own.", Value: Color{Lightness: 0.1}},
 		{Path: "r.c", Alias: "r.absent"},
 		{Path: "r.a", Alias: "r.b"},
 		{Path: "r.c", Alias: "r.absent"},
 	}
-	if !slices.Equal(got, want) {
+	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 }

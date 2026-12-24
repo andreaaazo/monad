@@ -14,18 +14,19 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   path inside the folder: `generated/neutral.tokens.json`, the steps that the neutral rule
   derives, or `generated/armorer.css`, the style sheet. It writes no file: `scripts/generate`
   writes it, or compares it, so a failed run never leaves a half-written one.
-- **It only wires,** and it is the one place of the code that knows the names of our files:
-  the rule, the resolver document, the generated files, and for the style sheet its layer, its
-  modifiers, its ground and its ink. `internal/dtcg` reads and writes tokens, `internal/ramp`
-  derives, `internal/css` writes the style sheet (principle 12).
+- **It only wires,** and it is the one place of the code that knows the names of our files: the
+  rule, the resolver document, the generated files, and for the style sheet its layer, its
+  modifiers, the medium that is paper, its ground and its ink. `internal/dtcg` reads and writes
+  tokens, `internal/ramp` derives, `internal/css` writes the style sheet (principle 12).
 - It never opens the file it makes, so a broken or missing one is made again, and its output
   is never its own input. The test gives it a file that names one more step: the output stays
   the same.
 - **The style sheet takes every token but the primitives,** which no product reads. A new
   group leaves by itself, and is seen; a list of the groups that leave would drop it in
-  silence.
-- It reads the default context from the document, never from a copy here: evidence and product
-  have the same colours today, so a wrong copy would give the same file.
+  silence. A token that is no colour stops it: `internal/css` refuses it by name.
+- It reads the default context and the default medium, the screen, from the document, never
+  from a copy here: evidence and product have the same colours today, so a wrong copy would give
+  the same file.
 - It prints nothing on a failure, and names the step that failed with its cause. `go run`
   turns every failure into exit 1, so the command has no other status.
 - `run` takes the arguments and the output, so its tests need no process. One test runs

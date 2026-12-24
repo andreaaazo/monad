@@ -1,0 +1,48 @@
+[
+  {
+    "full": true,
+    "name": "every-cover",
+    "page": "canvas/every-cover.html",
+    "w": 3950
+  },
+  {
+    "full": true,
+    "name": "cases-1440-dark",
+    "page": "out/cases.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "h": 630,
+    "name": "cover-unclear",
+    "page": "canvas/cover-unclear.html",
+    "w": 1200
+  },
+  {
+    "name": "readme-dark",
+    "page": "out/readme-dark.html",
+    "pick": ".shot",
+    "s": 2,
+    "w": 332
+  },
+  {
+    "full": true,
+    "name": "specimen-1440-dark",
+    "page": "out/specimen.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "full": true,
+    "name": "states-wide",
+    "page": "out/states-wide.html",
+    "w": 2300
+  },
+  {
+    "full": true,
+    "name": "trend-1440-light",
+    "page": "out/trend.html",
+    "theme": "light",
+    "w": 1440
+  }
+]

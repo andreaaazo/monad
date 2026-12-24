@@ -131,11 +131,10 @@ level (the user decided); no form is copied.
 
 ## Open points
 
-- **To build,** one increment at a time, after the reader of the type (the user decided the
-  order): first the reader of a line, since `internal/dtcg` does not read `strokeStyle`,
-  designed in `.ai-docs/reports/designs/2026-12-24-stroke-style-reader.md`. The modifier
-  `medium` comes with "one ink in print" (ADR 0053), the lengths and the extensions of a
-  token with the reader of the type. The second increment starts from "one ink in print" as
+- **To build,** one increment at a time (the user decided the order). The first is built:
+  `internal/dtcg` reads a line, `strokeStyle`, beside the lengths and the extensions of a token
+  (`.ai-docs/code/internal/dtcg.md`), so the signed files load. The modifier `medium` is built,
+  with `wide` and `sheet` (ADR 0053). The second increment starts from "one ink in print" as
   built: the trial of the third round no longer compiles on it.
 - There is no third crit: the one of what is built looks at the menu after a scroll, after a
   resize and at 200%, and at what is pressed.

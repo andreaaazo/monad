@@ -1,0 +1,6141 @@
+[
+  {
+    "from": "audio",
+    "part": "Sound",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with a simulated sound card",
+          "short": "simulated card"
+        }
+      ],
+      "kind": "answers",
+      "measure": "Sound server ready at the login",
+      "things": [
+        {
+          "answer": false,
+          "name": "NixOS default",
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "answer": true,
+          "code": true,
+          "name": "saving"
+        },
+        {
+          "answer": true,
+          "code": true,
+          "name": "fast"
+        }
+      ]
+    }
+  },
+  {
+    "from": "audio",
+    "part": "Sound",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with a simulated sound card",
+          "short": "simulated card"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Wait for the card after a silence, median",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            78.7,
+            85.3,
+            65.8,
+            60.1,
+            60.4,
+            63.5,
+            60.5,
+            64.0,
+            74.7,
+            60.0
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "code": true,
+          "name": "saving",
+          "runs": [
+            58.8,
+            76.9,
+            56.4,
+            63.9,
+            68.0,
+            67.0,
+            53.4,
+            57.0,
+            65.3,
+            58.0
+          ]
+        },
+        {
+          "code": true,
+          "name": "fast",
+          "runs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "unit": "ms"
+    }
+  },
+  {
+    "from": "audio",
+    "part": "Sound",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with a simulated sound card",
+          "short": "simulated card"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Wakeups of the processor in silence",
+      "rule": {
+        "apart": true,
+        "least": 1,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            0.0
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "code": true,
+          "name": "saving",
+          "runs": [
+            0.0
+          ]
+        },
+        {
+          "code": true,
+          "name": "fast",
+          "runs": [
+            23.47
+          ]
+        }
+      ],
+      "unit": "per second"
+    }
+  },
+  {
+    "from": "audio",
+    "part": "Sound",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with a simulated sound card",
+          "short": "simulated card"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Wait for a busy processor, mean",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "mean",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            44.89
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "code": true,
+          "name": "saving",
+          "runs": [
+            1.084
+          ]
+        },
+        {
+          "code": true,
+          "name": "fast",
+          "runs": [
+            1.316
+          ]
+        }
+      ],
+      "unit": "µs"
+    }
+  },
+  {
+    "from": "boot",
+    "part": "Boot",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Passphrase asked after, median",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            15.59,
+            15.04,
+            15.2
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            7.84,
+            7.503,
+            7.279
+          ]
+        }
+      ],
+      "unit": "s",
+      "words": {
+        "difference": "{word} {unit} to boot",
+        "percent": "{word} wait at boot",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} wait for the passphrase at boot",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Desktop, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Space of the programs",
+      "rule": {
+        "apart": true,
+        "least": 5,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            399.5,
+            399.5,
+            399.5
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            209.3,
+            209.3,
+            209.3
+          ]
+        }
+      ],
+      "unit": "MiB",
+      "words": {
+        "difference": "{word} {unit} for apps",
+        "percent": "{word} space for apps",
+        "verb": "there is",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} space for the programs",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Desktop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Programs, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            483.5,
+            539.9,
+            563.8
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            358.4,
+            345.9,
+            356.8
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write apps",
+        "percent": "{word} to write apps",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write the programs",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Desktop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Programs, first read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            1208.0,
+            1281.0,
+            1280.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            973.9,
+            1017.0,
+            1038.0
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to read apps",
+        "percent": "{word} to read apps",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "on a first read",
+          "short": "first read"
+        },
+        "whole": "{word} to read the programs",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Desktop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Game, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            312.6,
+            318.9,
+            336.3
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            334.7,
+            338.3,
+            335.2
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write a game",
+        "percent": "{word} to write a game",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write a game",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Desktop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Game, first read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            440.3,
+            434.1,
+            442.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            523.4,
+            421.9,
+            538.3
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} from a game",
+        "percent": "{word} to read a game",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "on a first read",
+          "short": "first read"
+        },
+        "whole": "{word} to read a game",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Desktop, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Written by reading the game again",
+      "rule": {
+        "apart": true,
+        "least": 1,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            6.727,
+            6.758,
+            7.008
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "unit": "MiB",
+      "words": {
+        "difference": "{word} {unit} written",
+        "percent": "{word} written",
+        "verb": "there is",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "when": {
+          "long": "on a second read",
+          "short": "game read again"
+        },
+        "whole": "{word} written to the disk by reading a game",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Desktop, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "VM image after random writes",
+      "rule": {
+        "apart": true,
+        "least": 100,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            86778,
+            86778,
+            86778
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "unit": "pieces",
+      "words": {
+        "difference": "{word} pieces of a VM",
+        "percent": "{word} pieces of a VM",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "when": {
+          "long": "after random writes",
+          "short": "random writes"
+        },
+        "whole": "{word} pieces in the image of a virtual machine",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Desktop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "VM image, read after that",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            550.4,
+            551.6,
+            546.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            1505.0,
+            1558.0,
+            1530.0
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} from a VM",
+        "percent": "{word} to read a VM",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "after random writes",
+          "short": "random writes"
+        },
+        "whole": "{word} to read the image of a virtual machine",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Desktop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Large file, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            579.5,
+            550.2,
+            608.1
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            334.4,
+            643.6,
+            560.2
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write a file",
+        "percent": "{word} to write a file",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write a large file",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Desktop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Large file, read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            803.1,
+            838.7,
+            832.5
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            796.3,
+            829.8,
+            846.3
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to read a file",
+        "percent": "{word} to read a file",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to read a large file",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Desktop, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "CPU to write 1 GiB",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            4.23,
+            4.33,
+            4.08
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            8.08,
+            3.62,
+            3.88
+          ]
+        }
+      ],
+      "unit": "s",
+      "words": {
+        "difference": "{word} CPU {unit} for a write",
+        "percent": "{word} CPU for a write",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} processor time to write 1 GiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Desktop, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "CPU to read 1 GiB",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            2.6,
+            2.52,
+            2.49
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            2.05,
+            1.99,
+            1.96
+          ]
+        }
+      ],
+      "unit": "s",
+      "words": {
+        "difference": "{word} CPU {unit} for a read",
+        "percent": "{word} CPU for a read",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} processor time to read 1 GiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Desktop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB random reads",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            9657.0,
+            11600.0,
+            9964.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            9449.0,
+            10450.0,
+            9529.0
+          ]
+        }
+      ],
+      "unit": "per second",
+      "words": {
+        "difference": "{word} random reads",
+        "percent": "{word} random reads",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} random reads of 4 KiB per second",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Desktop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB random writes",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            3666.0,
+            3765.0,
+            3668.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            3910.0,
+            3744.0,
+            3736.0
+          ]
+        }
+      ],
+      "unit": "per second",
+      "words": {
+        "difference": "{word} random writes",
+        "percent": "{word} random writes",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} random writes of 4 KiB per second",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Desktop, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB read, median wait",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            67.07,
+            65.28,
+            66.05
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            66.05,
+            64.77,
+            64.26
+          ]
+        }
+      ],
+      "unit": "µs",
+      "words": {
+        "difference": "{word} {unit} for a read",
+        "percent": "{word} wait for a read",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} wait for a read of 4 KiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Laptop, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a laptop",
+          "short": "laptop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Space of the programs",
+      "rule": {
+        "apart": true,
+        "least": 5,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            399.5,
+            399.5,
+            399.5
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            209.3,
+            209.3,
+            209.3
+          ]
+        }
+      ],
+      "unit": "MiB",
+      "words": {
+        "difference": "{word} {unit} for apps",
+        "percent": "{word} space for apps",
+        "verb": "there is",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} space for the programs",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Laptop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a laptop",
+          "short": "laptop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Programs, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            483.5,
+            539.9,
+            563.8
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            365.3,
+            348.6,
+            349.3
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write apps",
+        "percent": "{word} to write apps",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write the programs",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Laptop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a laptop",
+          "short": "laptop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Programs, first read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            1208.0,
+            1281.0,
+            1280.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            994.7,
+            968.3,
+            1009.0
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to read apps",
+        "percent": "{word} to read apps",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "on a first read",
+          "short": "first read"
+        },
+        "whole": "{word} to read the programs",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Laptop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a laptop",
+          "short": "laptop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Game, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            312.6,
+            318.9,
+            336.3
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            326.9,
+            328.5,
+            334.6
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write a game",
+        "percent": "{word} to write a game",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write a game",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Laptop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a laptop",
+          "short": "laptop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Game, first read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            440.3,
+            434.1,
+            442.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            532.3,
+            527.4,
+            527.3
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} from a game",
+        "percent": "{word} to read a game",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "on a first read",
+          "short": "first read"
+        },
+        "whole": "{word} to read a game",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Laptop, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a laptop",
+          "short": "laptop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Written by reading the game again",
+      "rule": {
+        "apart": true,
+        "least": 1,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            6.727,
+            6.758,
+            7.008
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "unit": "MiB",
+      "words": {
+        "difference": "{word} {unit} written",
+        "percent": "{word} written",
+        "verb": "there is",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "when": {
+          "long": "on a second read",
+          "short": "game read again"
+        },
+        "whole": "{word} written to the disk by reading a game",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Laptop, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a laptop",
+          "short": "laptop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "VM image after random writes",
+      "rule": {
+        "apart": true,
+        "least": 100,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            86778,
+            86778,
+            86778
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "unit": "pieces",
+      "words": {
+        "difference": "{word} pieces of a VM",
+        "percent": "{word} pieces of a VM",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "when": {
+          "long": "after random writes",
+          "short": "random writes"
+        },
+        "whole": "{word} pieces in the image of a virtual machine",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Laptop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a laptop",
+          "short": "laptop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "VM image, read after that",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            550.4,
+            551.6,
+            546.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            1503.0,
+            1537.0,
+            1537.0
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} from a VM",
+        "percent": "{word} to read a VM",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "after random writes",
+          "short": "random writes"
+        },
+        "whole": "{word} to read the image of a virtual machine",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Laptop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a laptop",
+          "short": "laptop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Large file, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            579.5,
+            550.2,
+            608.1
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            429.7,
+            567.0,
+            581.5
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write a file",
+        "percent": "{word} to write a file",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write a large file",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Laptop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a laptop",
+          "short": "laptop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Large file, read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            803.1,
+            838.7,
+            832.5
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            814.6,
+            837.3,
+            849.1
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to read a file",
+        "percent": "{word} to read a file",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to read a large file",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Laptop, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a laptop",
+          "short": "laptop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "CPU to write 1 GiB",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            4.23,
+            4.33,
+            4.08
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            4.37,
+            3.39,
+            3.2
+          ]
+        }
+      ],
+      "unit": "s",
+      "words": {
+        "difference": "{word} CPU {unit} for a write",
+        "percent": "{word} CPU for a write",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} processor time to write 1 GiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Laptop, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a laptop",
+          "short": "laptop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "CPU to read 1 GiB",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            2.6,
+            2.52,
+            2.49
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            2.03,
+            1.98,
+            1.94
+          ]
+        }
+      ],
+      "unit": "s",
+      "words": {
+        "difference": "{word} CPU {unit} for a read",
+        "percent": "{word} CPU for a read",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} processor time to read 1 GiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Laptop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a laptop",
+          "short": "laptop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB random reads",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            9657.0,
+            11600.0,
+            9964.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            10980.0,
+            9728.0,
+            10330.0
+          ]
+        }
+      ],
+      "unit": "per second",
+      "words": {
+        "difference": "{word} random reads",
+        "percent": "{word} random reads",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} random reads of 4 KiB per second",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Laptop, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a laptop",
+          "short": "laptop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB random writes",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            3666.0,
+            3765.0,
+            3668.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            5325.0,
+            5158.0,
+            5212.0
+          ]
+        }
+      ],
+      "unit": "per second",
+      "words": {
+        "difference": "{word} random writes",
+        "percent": "{word} random writes",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} random writes of 4 KiB per second",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "Laptop, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a laptop",
+          "short": "laptop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB read, median wait",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            67.07,
+            65.28,
+            66.05
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            65.28,
+            64.77,
+            65.28
+          ]
+        }
+      ],
+      "unit": "µs",
+      "words": {
+        "difference": "{word} {unit} for a read",
+        "percent": "{word} wait for a read",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} wait for a read of 4 KiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "SATA SSD",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on a simulated SATA SSD",
+          "short": "SATA"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Space of the programs",
+      "rule": {
+        "apart": true,
+        "least": 5,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            399.5,
+            399.5,
+            399.5
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            209.3,
+            209.3,
+            209.3
+          ]
+        }
+      ],
+      "unit": "MiB",
+      "words": {
+        "difference": "{word} {unit} for apps",
+        "percent": "{word} space for apps",
+        "verb": "there is",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} space for the programs",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "SATA SSD",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on a simulated SATA SSD",
+          "short": "SATA"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Programs, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            209.8,
+            204.2,
+            208.6
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            285.6,
+            292.8,
+            290.7
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write apps",
+        "percent": "{word} to write apps",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write the programs",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "SATA SSD",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on a simulated SATA SSD",
+          "short": "SATA"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Programs, first read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            613.7,
+            611.7,
+            614.4
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            999.3,
+            1010.0,
+            996.8
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to read apps",
+        "percent": "{word} to read apps",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "on a first read",
+          "short": "first read"
+        },
+        "whole": "{word} to read the programs",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "SATA SSD",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on a simulated SATA SSD",
+          "short": "SATA"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Game, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            185.2,
+            184.9,
+            182.1
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            178.9,
+            181.0,
+            180.6
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write a game",
+        "percent": "{word} to write a game",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write a game",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "SATA SSD",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on a simulated SATA SSD",
+          "short": "SATA"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Game, first read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            327.4,
+            322.1,
+            322.9
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            385.7,
+            398.9,
+            392.8
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} from a game",
+        "percent": "{word} to read a game",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "on a first read",
+          "short": "first read"
+        },
+        "whole": "{word} to read a game",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "SATA SSD",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on a simulated SATA SSD",
+          "short": "SATA"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Written by reading the game again",
+      "rule": {
+        "apart": true,
+        "least": 1,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            6.883,
+            6.82,
+            6.914
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "unit": "MiB",
+      "words": {
+        "difference": "{word} {unit} written",
+        "percent": "{word} written",
+        "verb": "there is",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "when": {
+          "long": "on a second read",
+          "short": "game read again"
+        },
+        "whole": "{word} written to the disk by reading a game",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "SATA SSD",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on a simulated SATA SSD",
+          "short": "SATA"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "VM image after random writes",
+      "rule": {
+        "apart": true,
+        "least": 100,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            86778,
+            86778,
+            86778
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "unit": "pieces",
+      "words": {
+        "difference": "{word} pieces of a VM",
+        "percent": "{word} pieces of a VM",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "when": {
+          "long": "after random writes",
+          "short": "random writes"
+        },
+        "whole": "{word} pieces in the image of a virtual machine",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "SATA SSD",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on a simulated SATA SSD",
+          "short": "SATA"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "VM image, read after that",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            323.9,
+            323.9,
+            322.9
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            576.1,
+            577.2,
+            576.6
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} from a VM",
+        "percent": "{word} to read a VM",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "after random writes",
+          "short": "random writes"
+        },
+        "whole": "{word} to read the image of a virtual machine",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "SATA SSD",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on a simulated SATA SSD",
+          "short": "SATA"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Large file, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            395.5,
+            400.5,
+            401.6
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            362.2,
+            396.7,
+            398.0
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write a file",
+        "percent": "{word} to write a file",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write a large file",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "SATA SSD",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on a simulated SATA SSD",
+          "short": "SATA"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Large file, read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            579.2,
+            580.2,
+            579.8
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            571.7,
+            578.5,
+            579.8
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to read a file",
+        "percent": "{word} to read a file",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to read a large file",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "SATA SSD",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on a simulated SATA SSD",
+          "short": "SATA"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "CPU to write 1 GiB",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            3.94,
+            3.5,
+            3.51
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            3.29,
+            2.6,
+            2.64
+          ]
+        }
+      ],
+      "unit": "s",
+      "words": {
+        "difference": "{word} CPU {unit} for a write",
+        "percent": "{word} CPU for a write",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} processor time to write 1 GiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "SATA SSD",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on a simulated SATA SSD",
+          "short": "SATA"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "CPU to read 1 GiB",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            2.45,
+            2.5,
+            2.45
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            1.66,
+            1.58,
+            1.61
+          ]
+        }
+      ],
+      "unit": "s",
+      "words": {
+        "difference": "{word} CPU {unit} for a read",
+        "percent": "{word} CPU for a read",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} processor time to read 1 GiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "SATA SSD",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on a simulated SATA SSD",
+          "short": "SATA"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB random reads",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            6201.0,
+            6242.0,
+            6153.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            6088.0,
+            6065.0,
+            6174.0
+          ]
+        }
+      ],
+      "unit": "per second",
+      "words": {
+        "difference": "{word} random reads",
+        "percent": "{word} random reads",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} random reads of 4 KiB per second",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "SATA SSD",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on a simulated SATA SSD",
+          "short": "SATA"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB random writes",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            2086.0,
+            2211.0,
+            2138.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            2448.0,
+            2481.0,
+            2488.0
+          ]
+        }
+      ],
+      "unit": "per second",
+      "words": {
+        "difference": "{word} random writes",
+        "percent": "{word} random writes",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} random writes of 4 KiB per second",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "SATA SSD",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on a simulated SATA SSD",
+          "short": "SATA"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB read, median wait",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            214.0,
+            212.0,
+            214.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            199.7,
+            197.6,
+            199.7
+          ]
+        }
+      ],
+      "unit": "µs",
+      "words": {
+        "difference": "{word} {unit} for a read",
+        "percent": "{word} wait for a read",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} wait for a read of 4 KiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "HDD as the second disk",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on a simulated hard disk",
+          "short": "hard disk"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Game, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            108.6,
+            109.3,
+            103.3
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            106.4,
+            108.4,
+            108.3
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write a game",
+        "percent": "{word} to write a game",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write a game",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "HDD as the second disk",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on a simulated hard disk",
+          "short": "hard disk"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Game, first read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            23.53,
+            23.86,
+            23.9
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            23.65,
+            23.65,
+            23.6
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} from a game",
+        "percent": "{word} to read a game",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "on a first read",
+          "short": "first read"
+        },
+        "whole": "{word} to read a game",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "HDD as the second disk",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on a simulated hard disk",
+          "short": "hard disk"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Written by reading the game again",
+      "rule": {
+        "apart": true,
+        "least": 1,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            7.391,
+            7.016,
+            7.07
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "unit": "MiB",
+      "words": {
+        "difference": "{word} {unit} written",
+        "percent": "{word} written",
+        "verb": "there is",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "when": {
+          "long": "on a second read",
+          "short": "game read again"
+        },
+        "whole": "{word} written to the disk by reading a game",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "HDD as the second disk",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on a simulated hard disk",
+          "short": "hard disk"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Game save after random writes",
+      "rule": {
+        "apart": true,
+        "least": 500,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            3907,
+            3907,
+            3907
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            2402,
+            2402,
+            2402
+          ]
+        }
+      ],
+      "unit": "pieces",
+      "words": {
+        "difference": "{word} pieces of a save",
+        "percent": "{word} pieces of a save",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "when": {
+          "long": "after random writes",
+          "short": "random writes"
+        },
+        "whole": "{word} pieces in the save of a game",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "HDD as the second disk",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on a simulated hard disk",
+          "short": "hard disk"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Game save, read after that",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            7.946,
+            7.953,
+            7.941
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            14.13,
+            14.16,
+            14.13
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to read a save",
+        "percent": "{word} to read a save",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "after random writes",
+          "short": "random writes"
+        },
+        "whole": "{word} to read the save of a game",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "HDD as the second disk",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on a simulated hard disk",
+          "short": "hard disk"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Large file, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            150.1,
+            145.2,
+            165.3
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            119.8,
+            140.0,
+            124.2
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write a file",
+        "percent": "{word} to write a file",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write a large file",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "HDD as the second disk",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on a simulated hard disk",
+          "short": "hard disk"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Large file, read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            201.8,
+            204.0,
+            204.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            200.0,
+            196.6,
+            199.2
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to read a file",
+        "percent": "{word} to read a file",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to read a large file",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "HDD as the second disk",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on a simulated hard disk",
+          "short": "hard disk"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "CPU to write 1 GiB",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            3.78,
+            3.89,
+            3.6
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            2.92,
+            2.98,
+            2.94
+          ]
+        }
+      ],
+      "unit": "s",
+      "words": {
+        "difference": "{word} CPU {unit} for a write",
+        "percent": "{word} CPU for a write",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} processor time to write 1 GiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "HDD as the second disk",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on a simulated hard disk",
+          "short": "hard disk"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "CPU to read 1 GiB",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            2.54,
+            2.63,
+            2.59
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            1.77,
+            1.97,
+            1.88
+          ]
+        }
+      ],
+      "unit": "s",
+      "words": {
+        "difference": "{word} CPU {unit} for a read",
+        "percent": "{word} CPU for a read",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} processor time to read 1 GiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "HDD as the second disk",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on a simulated hard disk",
+          "short": "hard disk"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB random reads",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            107.3,
+            107.3,
+            107.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            94.26,
+            94.05,
+            93.69
+          ]
+        }
+      ],
+      "unit": "per second",
+      "words": {
+        "difference": "{word} random reads",
+        "percent": "{word} random reads",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} random reads of 4 KiB per second",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "HDD as the second disk",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on a simulated hard disk",
+          "short": "hard disk"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB random writes",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            122.5,
+            122.1,
+            122.3
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            122.1,
+            122.0,
+            122.0
+          ]
+        }
+      ],
+      "unit": "per second",
+      "words": {
+        "difference": "{word} random writes",
+        "percent": "{word} random writes",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} random writes of 4 KiB per second",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "HDD as the second disk",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on a simulated hard disk",
+          "short": "hard disk"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB read, median wait",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            7897.0,
+            7897.0,
+            7897.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            7897.0,
+            7897.0,
+            7897.0
+          ]
+        }
+      ],
+      "unit": "µs",
+      "words": {
+        "difference": "{word} {unit} for a read",
+        "percent": "{word} wait for a read",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} wait for a read of 4 KiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "CPU without AES, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with a simulated NVMe and no AES",
+          "short": "no AES"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Space of the programs",
+      "rule": {
+        "apart": true,
+        "least": 5,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            399.5,
+            399.5,
+            399.5
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            209.3,
+            209.3,
+            209.3
+          ]
+        }
+      ],
+      "unit": "MiB",
+      "words": {
+        "difference": "{word} {unit} for apps",
+        "percent": "{word} space for apps",
+        "verb": "there is",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} space for the programs",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "CPU without AES, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with a simulated NVMe and no AES",
+          "short": "no AES"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Programs, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            324.4,
+            347.7,
+            345.6
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            394.4,
+            506.1,
+            490.3
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write apps",
+        "percent": "{word} to write apps",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write the programs",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "CPU without AES, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with a simulated NVMe and no AES",
+          "short": "no AES"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Programs, first read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            382.4,
+            379.5,
+            376.3
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            975.8,
+            1014.0,
+            934.0
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to read apps",
+        "percent": "{word} to read apps",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "on a first read",
+          "short": "first read"
+        },
+        "whole": "{word} to read the programs",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "CPU without AES, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with a simulated NVMe and no AES",
+          "short": "no AES"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Game, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            263.1,
+            284.3,
+            286.5
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            471.6,
+            469.1,
+            477.6
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write a game",
+        "percent": "{word} to write a game",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write a game",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "CPU without AES, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with a simulated NVMe and no AES",
+          "short": "no AES"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Game, first read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            195.5,
+            200.6,
+            201.1
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            467.3,
+            468.6,
+            453.9
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} from a game",
+        "percent": "{word} to read a game",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "on a first read",
+          "short": "first read"
+        },
+        "whole": "{word} to read a game",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "CPU without AES, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with a simulated NVMe and no AES",
+          "short": "no AES"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Written by reading the game again",
+      "rule": {
+        "apart": true,
+        "least": 1,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            6.945,
+            6.914,
+            6.914
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "unit": "MiB",
+      "words": {
+        "difference": "{word} {unit} written",
+        "percent": "{word} written",
+        "verb": "there is",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "when": {
+          "long": "on a second read",
+          "short": "game read again"
+        },
+        "whole": "{word} written to the disk by reading a game",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "CPU without AES, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with a simulated NVMe and no AES",
+          "short": "no AES"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "VM image after random writes",
+      "rule": {
+        "apart": true,
+        "least": 100,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            86778,
+            86778,
+            86778
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "unit": "pieces",
+      "words": {
+        "difference": "{word} pieces of a VM",
+        "percent": "{word} pieces of a VM",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "when": {
+          "long": "after random writes",
+          "short": "random writes"
+        },
+        "whole": "{word} pieces in the image of a virtual machine",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "CPU without AES, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with a simulated NVMe and no AES",
+          "short": "no AES"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "VM image, read after that",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            334.8,
+            332.9,
+            332.4
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            1526.0,
+            1621.0,
+            1662.0
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} from a VM",
+        "percent": "{word} to read a VM",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "after random writes",
+          "short": "random writes"
+        },
+        "whole": "{word} to read the image of a virtual machine",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "CPU without AES, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with a simulated NVMe and no AES",
+          "short": "no AES"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Large file, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            356.0,
+            362.6,
+            363.9
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            435.2,
+            925.9,
+            784.1
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write a file",
+        "percent": "{word} to write a file",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write a large file",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "CPU without AES, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with a simulated NVMe and no AES",
+          "short": "no AES"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Large file, read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            391.9,
+            394.6,
+            395.2
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            1225.0,
+            1364.0,
+            1291.0
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to read a file",
+        "percent": "{word} to read a file",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to read a large file",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "CPU without AES, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with a simulated NVMe and no AES",
+          "short": "no AES"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "CPU to write 1 GiB",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            10.36,
+            10.41,
+            10.48
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            7.93,
+            3.78,
+            3.96
+          ]
+        }
+      ],
+      "unit": "s",
+      "words": {
+        "difference": "{word} CPU {unit} for a write",
+        "percent": "{word} CPU for a write",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} processor time to write 1 GiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "CPU without AES, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with a simulated NVMe and no AES",
+          "short": "no AES"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "CPU to read 1 GiB",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            9.8,
+            9.82,
+            9.73
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            2.57,
+            2.5,
+            2.53
+          ]
+        }
+      ],
+      "unit": "s",
+      "words": {
+        "difference": "{word} CPU {unit} for a read",
+        "percent": "{word} CPU for a read",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} processor time to read 1 GiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "CPU without AES, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with a simulated NVMe and no AES",
+          "short": "no AES"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB random reads",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            11420.0,
+            9562.0,
+            9999.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            9858.0,
+            11320.0,
+            10910.0
+          ]
+        }
+      ],
+      "unit": "per second",
+      "words": {
+        "difference": "{word} random reads",
+        "percent": "{word} random reads",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} random reads of 4 KiB per second",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "CPU without AES, NVMe",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with a simulated NVMe and no AES",
+          "short": "no AES"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB random writes",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            3526.0,
+            3523.0,
+            3481.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            3872.0,
+            3858.0,
+            3917.0
+          ]
+        }
+      ],
+      "unit": "per second",
+      "words": {
+        "difference": "{word} random writes",
+        "percent": "{word} random writes",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} random writes of 4 KiB per second",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "disks",
+    "part": "CPU without AES, NVMe",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with a simulated NVMe and no AES",
+          "short": "no AES"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB read, median wait",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            105.0,
+            102.9,
+            100.9
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            79.36,
+            80.38,
+            82.43
+          ]
+        }
+      ],
+      "unit": "µs",
+      "words": {
+        "difference": "{word} {unit} for a read",
+        "percent": "{word} wait for a read",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} wait for a read of 4 KiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "memory",
+    "part": "With a swap disk, as with hibernation",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "RAM of the kernel tables",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            27.44
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            27.64
+          ]
+        }
+      ],
+      "unit": "MiB"
+    }
+  },
+  {
+    "from": "memory",
+    "part": "With a swap disk, as with hibernation",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "kind": "answers",
+      "measure": "Data that shrinks to a third, the program is not killed",
+      "things": [
+        {
+          "answer": true,
+          "name": "NixOS default",
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "answer": true,
+          "name": "monados"
+        }
+      ]
+    }
+  },
+  {
+    "from": "memory",
+    "part": "With a swap disk, as with hibernation",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Data that shrinks to a third, 99 reads of 100 under",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            288.8
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            101.9
+          ]
+        }
+      ],
+      "unit": "µs"
+    }
+  },
+  {
+    "from": "memory",
+    "part": "With a swap disk, as with hibernation",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Data that shrinks to a third, written to the disk",
+      "rule": {
+        "apart": true,
+        "least": 500,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            1361.0
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            1.207
+          ]
+        }
+      ],
+      "unit": "MiB"
+    }
+  },
+  {
+    "from": "memory",
+    "part": "With a swap disk, as with hibernation",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "kind": "answers",
+      "measure": "Data that does not shrink, the program is not killed",
+      "things": [
+        {
+          "answer": true,
+          "name": "NixOS default",
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "answer": true,
+          "name": "monados"
+        }
+      ]
+    }
+  },
+  {
+    "from": "memory",
+    "part": "With a swap disk, as with hibernation",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Data that does not shrink, 99 reads of 100 under",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            297.0
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            264.2
+          ]
+        }
+      ],
+      "unit": "µs"
+    }
+  },
+  {
+    "from": "memory",
+    "part": "With a swap disk, as with hibernation",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Data that does not shrink, written to the disk",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            1342.0
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            1223.0
+          ]
+        }
+      ],
+      "unit": "MiB"
+    }
+  },
+  {
+    "from": "memory",
+    "part": "Without a swap disk",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "RAM of the kernel tables",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            21.33
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            30.93
+          ]
+        }
+      ],
+      "unit": "MiB"
+    }
+  },
+  {
+    "from": "memory",
+    "part": "Without a swap disk",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "kind": "answers",
+      "measure": "Data that shrinks to a third, the program is not killed",
+      "things": [
+        {
+          "answer": false,
+          "name": "NixOS default",
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "answer": true,
+          "name": "monados"
+        }
+      ]
+    }
+  },
+  {
+    "from": "network",
+    "part": "Cable",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Name looked up after 20 s of silence, median",
+      "rule": {
+        "apart": true,
+        "least": 20,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            34.23,
+            30.19,
+            30.63,
+            31.52,
+            30.68
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            75.42,
+            75.96,
+            74.04,
+            74.82,
+            73.89
+          ]
+        }
+      ],
+      "unit": "ms",
+      "words": {
+        "difference": "{word} {unit} to find a name",
+        "percent": "{word} wait for a name",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "when": {
+          "long": "after 20 s idle",
+          "short": "after 20 s idle"
+        },
+        "whole": "{word} time to find a name",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "network",
+    "part": "Cable",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Name looked up right after another, median",
+      "rule": {
+        "apart": true,
+        "least": 20,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            31.06,
+            21.89,
+            21.83,
+            21.87,
+            21.77,
+            21.66,
+            23.73,
+            21.91,
+            21.83,
+            21.95
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            31.49,
+            21.9,
+            22.0,
+            21.91,
+            21.96,
+            22.01,
+            21.91,
+            21.96,
+            21.86,
+            21.93
+          ]
+        }
+      ],
+      "unit": "ms",
+      "words": {
+        "difference": "{word} {unit} to find a name",
+        "percent": "{word} wait for a name",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "when": {
+          "long": "right after another name",
+          "short": "after another name"
+        },
+        "whole": "{word} time to find a name",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "network",
+    "part": "Cable",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Clock one hour ahead, right after, median",
+      "rule": {
+        "apart": true,
+        "least": 5,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            0.3,
+            0.2967,
+            0.3016
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            5.235,
+            5.203,
+            5.23
+          ]
+        }
+      ],
+      "unit": "s",
+      "words": {
+        "difference": "{word} {unit} to set a clock",
+        "percent": "{word} time to set a clock",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "when": {
+          "long": "with a clock one hour ahead",
+          "short": "1 hour ahead"
+        },
+        "whole": "{word} time to set the clock right",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  },
+  {
+    "from": "network",
+    "part": "Cable",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "kind": "answers",
+      "measure": "False clock on the network refused",
+      "things": [
+        {
+          "answer": false,
+          "name": "NixOS default",
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "answer": true,
+          "name": "monados"
+        }
+      ]
+    }
+  },
+  {
+    "from": "network",
+    "part": "Cable",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Upload to a far server, median",
+      "rule": {
+        "apart": true,
+        "least": 100,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            82.95,
+            119.6,
+            112.5
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            350.5,
+            381.1,
+            357.4
+          ]
+        }
+      ],
+      "unit": "Mbit/s",
+      "words": {
+        "difference": "{word} {unit} to upload",
+        "percent": "{word} to upload",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "to a far server",
+          "short": "far server"
+        },
+        "whole": "{word} to upload a file",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    }
+  },
+  {
+    "from": "network",
+    "part": "Speed",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Wait of a packet, median",
+      "rule": {
+        "apart": true,
+        "least": 20,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            52.05
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "code": true,
+          "name": "saving",
+          "runs": [
+            49.25
+          ]
+        },
+        {
+          "code": true,
+          "name": "fast",
+          "runs": [
+            0.18
+          ]
+        }
+      ],
+      "unit": "ms"
+    }
+  },
+  {
+    "from": "network",
+    "part": "Speed",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Wait of a packet, 95 of 100 under",
+      "rule": {
+        "apart": true,
+        "least": 20,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            100.0
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "code": true,
+          "name": "saving",
+          "runs": [
+            97.3
+          ]
+        },
+        {
+          "code": true,
+          "name": "fast",
+          "runs": [
+            0.222
+          ]
+        }
+      ],
+      "unit": "ms"
+    }
+  },
+  {
+    "from": "network",
+    "part": "Speed",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Wait of a packet during an upload on the slow line, median",
+      "rule": {
+        "apart": true,
+        "least": 100,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            405.0
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "code": true,
+          "name": "saving",
+          "runs": [
+            37.55
+          ]
+        },
+        {
+          "code": true,
+          "name": "fast",
+          "runs": [
+            38.4
+          ]
+        }
+      ],
+      "unit": "ms"
+    }
+  },
+  {
+    "from": "network",
+    "part": "Speed",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Upload on the lossy line",
+      "rule": {
+        "apart": true,
+        "least": 20,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            10.07
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "code": true,
+          "name": "saving",
+          "runs": [
+            94.1
+          ]
+        },
+        {
+          "code": true,
+          "name": "fast",
+          "runs": [
+            91.49
+          ]
+        }
+      ],
+      "unit": "Mbit/s"
+    }
+  },
+  {
+    "from": "network",
+    "part": "Speed",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "From connecting to an address, median",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            120.0
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "code": true,
+          "name": "saving",
+          "runs": [
+            132.0
+          ]
+        },
+        {
+          "code": true,
+          "name": "fast",
+          "runs": [
+            129.5
+          ]
+        }
+      ],
+      "unit": "ms"
+    }
+  },
+  {
+    "from": "network",
+    "part": "Losing the network",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Network away for a minute, found again after",
+      "rule": {
+        "apart": true,
+        "least": 10,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            27.96
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "code": true,
+          "name": "saving",
+          "runs": [
+            28.45
+          ]
+        },
+        {
+          "code": true,
+          "name": "fast",
+          "runs": [
+            27.34
+          ]
+        }
+      ],
+      "unit": "s"
+    }
+  },
+  {
+    "from": "network",
+    "part": "Losing the network",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Lost network found again, worst case",
+      "rule": {
+        "apart": true,
+        "least": 10,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            307.2
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "code": true,
+          "name": "saving",
+          "runs": [
+            306.6
+          ]
+        },
+        {
+          "code": true,
+          "name": "fast",
+          "runs": [
+            66.93
+          ]
+        }
+      ],
+      "unit": "s"
+    }
+  },
+  {
+    "from": "network",
+    "part": "Losing the network",
+    "result": {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Silence while moving to another access point, median",
+      "rule": {
+        "apart": true,
+        "least": 100,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            238.1
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "code": true,
+          "name": "saving",
+          "runs": [
+            253.8
+          ]
+        },
+        {
+          "code": true,
+          "name": "fast",
+          "runs": [
+            231.5
+          ]
+        }
+      ],
+      "unit": "ms"
+    }
+  },
+  {
+    "from": "network",
+    "part": "Privacy",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        }
+      ],
+      "kind": "answers",
+      "measure": "Host name hidden from the network",
+      "things": [
+        {
+          "answer": false,
+          "name": "NixOS default",
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "answer": true,
+          "code": true,
+          "name": "saving"
+        },
+        {
+          "answer": true,
+          "code": true,
+          "name": "fast"
+        }
+      ]
+    }
+  },
+  {
+    "from": "network",
+    "part": "Privacy",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        }
+      ],
+      "kind": "answers",
+      "measure": "Real MAC hidden from the network",
+      "things": [
+        {
+          "answer": false,
+          "name": "NixOS default",
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "answer": true,
+          "code": true,
+          "name": "saving"
+        },
+        {
+          "answer": true,
+          "code": true,
+          "name": "fast"
+        }
+      ]
+    }
+  },
+  {
+    "from": "network",
+    "part": "Privacy",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        }
+      ],
+      "kind": "answers",
+      "measure": "Names looked up hidden from the network",
+      "things": [
+        {
+          "answer": false,
+          "name": "NixOS default",
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "answer": true,
+          "code": true,
+          "name": "saving"
+        },
+        {
+          "answer": true,
+          "code": true,
+          "name": "fast"
+        }
+      ]
+    }
+  },
+  {
+    "from": "network",
+    "part": "Privacy",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        }
+      ],
+      "kind": "answers",
+      "measure": "Another MAC on another network",
+      "things": [
+        {
+          "answer": false,
+          "name": "NixOS default",
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "answer": true,
+          "code": true,
+          "name": "saving"
+        },
+        {
+          "answer": true,
+          "code": true,
+          "name": "fast"
+        }
+      ]
+    }
+  },
+  {
+    "from": "network",
+    "part": "Privacy",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        }
+      ],
+      "kind": "answers",
+      "measure": "Another DHCPv6 identifier on another network",
+      "things": [
+        {
+          "answer": false,
+          "name": "NixOS default",
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "answer": true,
+          "code": true,
+          "name": "saving"
+        },
+        {
+          "answer": true,
+          "code": true,
+          "name": "fast"
+        }
+      ]
+    }
+  },
+  {
+    "from": "network",
+    "part": "Privacy",
+    "result": {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with simulated radios",
+          "short": "simulated radio"
+        }
+      ],
+      "kind": "answers",
+      "measure": "Another IPv6 link-local address on another network",
+      "things": [
+        {
+          "answer": false,
+          "name": "NixOS default",
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "answer": false,
+          "code": true,
+          "name": "saving"
+        },
+        {
+          "answer": false,
+          "code": true,
+          "name": "fast"
+        }
+      ]
+    }
+  }
+]

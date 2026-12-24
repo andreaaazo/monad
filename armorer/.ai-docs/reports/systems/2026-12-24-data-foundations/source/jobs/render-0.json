@@ -1,0 +1,72 @@
+[
+  {
+    "full": true,
+    "h": 900,
+    "name": "cases-1440-light",
+    "page": "out/cases.html",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "h": 1080,
+    "name": "c-slide-dark",
+    "page": "out/c-slide-dark.html",
+    "w": 1920
+  },
+  {
+    "full": true,
+    "h": 200,
+    "name": "readme-light",
+    "page": "out/readme-light.html",
+    "s": 2,
+    "w": 288
+  },
+  {
+    "h": 1123,
+    "name": "c-sheet",
+    "page": "out/c-sheet.html",
+    "w": 794
+  },
+  {
+    "full": true,
+    "h": 200,
+    "name": "readme-dark",
+    "page": "out/readme-dark.html",
+    "s": 2,
+    "w": 288
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "covered",
+    "page": "out/covered.html",
+    "w": 1240
+  },
+  {
+    "h": 1123,
+    "name": "sheet",
+    "page": "out/sheet.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "states-phone",
+    "page": "out/states-phone.html",
+    "w": 1690
+  },
+  {
+    "h": 630,
+    "name": "c-cover-six",
+    "page": "out/c-cover-six.html",
+    "w": 1200
+  },
+  {
+    "full": true,
+    "h": 1200,
+    "name": "every-cover",
+    "page": "out/c-every-cover.html",
+    "w": 2800
+  }
+]

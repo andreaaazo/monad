@@ -1,0 +1,913 @@
+{
+  "cases": {
+    "1": {
+      "better": "more",
+      "change": "+227%",
+      "groups": [
+        {
+          "high": "395",
+          "low": "392",
+          "median": "395",
+          "name": "disko default",
+          "runs": [
+            391.9,
+            394.6,
+            395.2
+          ]
+        },
+        {
+          "high": "1364",
+          "low": "1225",
+          "median": "1291",
+          "name": "monados",
+          "runs": [
+            1225.0,
+            1364.0,
+            1291.0
+          ]
+        }
+      ],
+      "holds": true,
+      "measure": "Large file, read",
+      "unit": "MiB/s",
+      "where": "CPU without AES, NVMe"
+    },
+    "2": {
+      "better": "more",
+      "change": "−34%",
+      "groups": [
+        {
+          "high": "564",
+          "low": "484",
+          "median": "540",
+          "name": "disko default",
+          "runs": [
+            483.5,
+            539.9,
+            563.8
+          ]
+        },
+        {
+          "high": "358",
+          "low": "346",
+          "median": "357",
+          "name": "monados",
+          "runs": [
+            358.4,
+            345.9,
+            356.8
+          ]
+        }
+      ],
+      "holds": true,
+      "measure": "Programs, written",
+      "unit": "MiB/s",
+      "where": "Desktop, NVMe"
+    },
+    "3": {
+      "better": "more",
+      "change": "−3%",
+      "groups": [
+        {
+          "high": "608",
+          "low": "550",
+          "median": "580",
+          "name": "disko default",
+          "runs": [
+            579.5,
+            550.2,
+            608.1
+          ]
+        },
+        {
+          "high": "644",
+          "low": "334",
+          "median": "560",
+          "name": "monados",
+          "runs": [
+            334.4,
+            643.6,
+            560.2
+          ]
+        }
+      ],
+      "holds": false,
+      "measure": "Large file, written",
+      "unit": "MiB/s",
+      "where": "Desktop, NVMe"
+    },
+    "4": {
+      "better": "less",
+      "change": "−7%",
+      "groups": [
+        {
+          "high": "214",
+          "low": "212",
+          "median": "214",
+          "name": "disko default",
+          "runs": [
+            214.0,
+            212.0,
+            214.0
+          ]
+        },
+        {
+          "high": "200",
+          "low": "198",
+          "median": "200",
+          "name": "monados",
+          "runs": [
+            199.7,
+            197.6,
+            199.7
+          ]
+        }
+      ],
+      "holds": false,
+      "measure": "4 KiB read, median wait",
+      "unit": "µs",
+      "where": "SATA SSD"
+    },
+    "5": {
+      "better": "less",
+      "groups": [
+        {
+          "name": "fast",
+          "runs": [
+            142.6,
+            255.0,
+            145.8,
+            263.9,
+            143.5,
+            238.6,
+            144.8,
+            236.8,
+            138.8,
+            144.5,
+            143.5,
+            234.3,
+            142.8,
+            260.2,
+            145.6,
+            247.5,
+            140.8,
+            257.9,
+            260.6,
+            255.2,
+            145.1,
+            263.3,
+            142.6,
+            260.4,
+            140.7,
+            231.5
+          ]
+        }
+      ],
+      "holds": null,
+      "measure": "Silence while moving to another access point, median of 3 moves",
+      "unit": "ms",
+      "where": "Losing the network"
+    },
+    "6": {
+      "better": "less",
+      "change": "−65%",
+      "groups": [
+        {
+          "high": "289",
+          "low": "289",
+          "median": "289",
+          "name": "NixOS default",
+          "runs": [
+            288.8
+          ]
+        },
+        {
+          "high": "102",
+          "low": "102",
+          "median": "102",
+          "name": "monados",
+          "runs": [
+            101.9
+          ]
+        }
+      ],
+      "holds": null,
+      "measure": "Data that shrinks to a third, 99 reads of 100 under",
+      "unit": "µs",
+      "where": "With a swap disk, as with hibernation"
+    }
+  },
+  "origin": {
+    "disks": {
+      "commit": "9bd173202ea6",
+      "date": "2026-12-17"
+    },
+    "memory": {
+      "commit": "0d22db9926dc",
+      "date": "2026-12-19"
+    },
+    "network": "26 entries, 2026-12-14 to 2026-12-23"
+  },
+  "table": [
+    {
+      "better": "less",
+      "change": "−48%",
+      "groups": [
+        {
+          "high": "400",
+          "low": "400",
+          "median": "400",
+          "name": "disko default",
+          "runs": [
+            399.5,
+            399.5,
+            399.5
+          ]
+        },
+        {
+          "high": "209",
+          "low": "209",
+          "median": "209",
+          "name": "monados",
+          "runs": [
+            209.3,
+            209.3,
+            209.3
+          ]
+        }
+      ],
+      "holds": true,
+      "measure": "Space of the programs",
+      "unit": "MiB",
+      "where": "Desktop, NVMe"
+    },
+    {
+      "better": "more",
+      "change": "−34%",
+      "groups": [
+        {
+          "high": "564",
+          "low": "484",
+          "median": "540",
+          "name": "disko default",
+          "runs": [
+            483.5,
+            539.9,
+            563.8
+          ]
+        },
+        {
+          "high": "358",
+          "low": "346",
+          "median": "357",
+          "name": "monados",
+          "runs": [
+            358.4,
+            345.9,
+            356.8
+          ]
+        }
+      ],
+      "holds": true,
+      "measure": "Programs, written",
+      "unit": "MiB/s",
+      "where": "Desktop, NVMe"
+    },
+    {
+      "better": "more",
+      "change": "−21%",
+      "groups": [
+        {
+          "high": "1281",
+          "low": "1208",
+          "median": "1280",
+          "name": "disko default",
+          "runs": [
+            1208.0,
+            1281.0,
+            1280.0
+          ]
+        },
+        {
+          "high": "1038",
+          "low": "974",
+          "median": "1017",
+          "name": "monados",
+          "runs": [
+            973.9,
+            1017.0,
+            1038.0
+          ]
+        }
+      ],
+      "holds": true,
+      "measure": "Programs, first read",
+      "unit": "MiB/s",
+      "where": "Desktop, NVMe"
+    },
+    {
+      "better": "more",
+      "change": "+5%",
+      "groups": [
+        {
+          "high": "336",
+          "low": "313",
+          "median": "319",
+          "name": "disko default",
+          "runs": [
+            312.6,
+            318.9,
+            336.3
+          ]
+        },
+        {
+          "high": "338",
+          "low": "335",
+          "median": "335",
+          "name": "monados",
+          "runs": [
+            334.7,
+            338.3,
+            335.2
+          ]
+        }
+      ],
+      "holds": false,
+      "measure": "Game, written",
+      "unit": "MiB/s",
+      "where": "Desktop, NVMe"
+    },
+    {
+      "better": "more",
+      "change": "+19%",
+      "groups": [
+        {
+          "high": "442",
+          "low": "434",
+          "median": "440",
+          "name": "disko default",
+          "runs": [
+            440.3,
+            434.1,
+            442.0
+          ]
+        },
+        {
+          "high": "538",
+          "low": "422",
+          "median": "523",
+          "name": "monados",
+          "runs": [
+            523.4,
+            421.9,
+            538.3
+          ]
+        }
+      ],
+      "holds": false,
+      "measure": "Game, first read",
+      "unit": "MiB/s",
+      "where": "Desktop, NVMe"
+    },
+    {
+      "better": "less",
+      "change": "−100%",
+      "groups": [
+        {
+          "high": "7.01",
+          "low": "6.73",
+          "median": "6.76",
+          "name": "disko default",
+          "runs": [
+            6.727,
+            6.758,
+            7.008
+          ]
+        },
+        {
+          "high": "0.00",
+          "low": "0.00",
+          "median": "0.00",
+          "name": "monados",
+          "runs": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "holds": true,
+      "measure": "Written by reading the game again",
+      "unit": "MiB",
+      "where": "Desktop, NVMe"
+    },
+    {
+      "better": "less",
+      "change": "−100%",
+      "groups": [
+        {
+          "high": "86778",
+          "low": "86778",
+          "median": "86778",
+          "name": "disko default",
+          "runs": [
+            86778,
+            86778,
+            86778
+          ]
+        },
+        {
+          "high": "2.00",
+          "low": "2.00",
+          "median": "2.00",
+          "name": "monados",
+          "runs": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "holds": true,
+      "measure": "VM image after random writes",
+      "unit": "fragments",
+      "where": "Desktop, NVMe"
+    },
+    {
+      "better": "more",
+      "change": "+178%",
+      "groups": [
+        {
+          "high": "552",
+          "low": "546",
+          "median": "550",
+          "name": "disko default",
+          "runs": [
+            550.4,
+            551.6,
+            546.0
+          ]
+        },
+        {
+          "high": "1558",
+          "low": "1505",
+          "median": "1530",
+          "name": "monados",
+          "runs": [
+            1505.0,
+            1558.0,
+            1530.0
+          ]
+        }
+      ],
+      "holds": true,
+      "measure": "VM image, read after that",
+      "unit": "MiB/s",
+      "where": "Desktop, NVMe"
+    },
+    {
+      "better": "more",
+      "change": "−3%",
+      "groups": [
+        {
+          "high": "608",
+          "low": "550",
+          "median": "580",
+          "name": "disko default",
+          "runs": [
+            579.5,
+            550.2,
+            608.1
+          ]
+        },
+        {
+          "high": "644",
+          "low": "334",
+          "median": "560",
+          "name": "monados",
+          "runs": [
+            334.4,
+            643.6,
+            560.2
+          ]
+        }
+      ],
+      "holds": false,
+      "measure": "Large file, written",
+      "unit": "MiB/s",
+      "where": "Desktop, NVMe"
+    },
+    {
+      "better": "more",
+      "change": "−0%",
+      "groups": [
+        {
+          "high": "839",
+          "low": "803",
+          "median": "832",
+          "name": "disko default",
+          "runs": [
+            803.1,
+            838.7,
+            832.5
+          ]
+        },
+        {
+          "high": "846",
+          "low": "796",
+          "median": "830",
+          "name": "monados",
+          "runs": [
+            796.3,
+            829.8,
+            846.3
+          ]
+        }
+      ],
+      "holds": false,
+      "measure": "Large file, read",
+      "unit": "MiB/s",
+      "where": "Desktop, NVMe"
+    },
+    {
+      "better": "less",
+      "change": "−8%",
+      "groups": [
+        {
+          "high": "4.33",
+          "low": "4.08",
+          "median": "4.23",
+          "name": "disko default",
+          "runs": [
+            4.23,
+            4.33,
+            4.08
+          ]
+        },
+        {
+          "high": "8.08",
+          "low": "3.62",
+          "median": "3.88",
+          "name": "monados",
+          "runs": [
+            8.08,
+            3.62,
+            3.88
+          ]
+        }
+      ],
+      "holds": false,
+      "measure": "CPU to write 1 GiB",
+      "unit": "s",
+      "where": "Desktop, NVMe"
+    },
+    {
+      "better": "less",
+      "change": "−21%",
+      "groups": [
+        {
+          "high": "2.60",
+          "low": "2.49",
+          "median": "2.52",
+          "name": "disko default",
+          "runs": [
+            2.6,
+            2.52,
+            2.49
+          ]
+        },
+        {
+          "high": "2.05",
+          "low": "1.96",
+          "median": "1.99",
+          "name": "monados",
+          "runs": [
+            2.05,
+            1.99,
+            1.96
+          ]
+        }
+      ],
+      "holds": true,
+      "measure": "CPU to read 1 GiB",
+      "unit": "s",
+      "where": "Desktop, NVMe"
+    },
+    {
+      "better": "more",
+      "change": "−4%",
+      "groups": [
+        {
+          "high": "11600",
+          "low": "9657",
+          "median": "9964",
+          "name": "disko default",
+          "runs": [
+            9657.0,
+            11600.0,
+            9964.0
+          ]
+        },
+        {
+          "high": "10450",
+          "low": "9449",
+          "median": "9529",
+          "name": "monados",
+          "runs": [
+            9449.0,
+            10450.0,
+            9529.0
+          ]
+        }
+      ],
+      "holds": false,
+      "measure": "4 KiB random reads",
+      "unit": "per second",
+      "where": "Desktop, NVMe"
+    },
+    {
+      "better": "more",
+      "change": "+2%",
+      "groups": [
+        {
+          "high": "3765",
+          "low": "3666",
+          "median": "3668",
+          "name": "disko default",
+          "runs": [
+            3666.0,
+            3765.0,
+            3668.0
+          ]
+        },
+        {
+          "high": "3910",
+          "low": "3736",
+          "median": "3744",
+          "name": "monados",
+          "runs": [
+            3910.0,
+            3744.0,
+            3736.0
+          ]
+        }
+      ],
+      "holds": false,
+      "measure": "4 KiB random writes",
+      "unit": "per second",
+      "where": "Desktop, NVMe"
+    },
+    {
+      "better": "less",
+      "change": "−2%",
+      "groups": [
+        {
+          "high": "67",
+          "low": "65",
+          "median": "66",
+          "name": "disko default",
+          "runs": [
+            67.07,
+            65.28,
+            66.05
+          ]
+        },
+        {
+          "high": "66",
+          "low": "64",
+          "median": "65",
+          "name": "monados",
+          "runs": [
+            66.05,
+            64.77,
+            64.26
+          ]
+        }
+      ],
+      "holds": false,
+      "measure": "4 KiB read, median wait",
+      "unit": "µs",
+      "where": "Desktop, NVMe"
+    }
+  ],
+  "trend": {
+    "better": "less",
+    "measure": "Silence while moving to another access point, median of 3 moves",
+    "results": [
+      {
+        "commit": "dca72a4411ff",
+        "date": "2026-12-14",
+        "fast": 142.6,
+        "NixOS default": 256.4,
+        "processor": "AMD EPYC 7763 64-Core Processor",
+        "saving": 259.1
+      },
+      {
+        "commit": "7e15659d58b2",
+        "date": "2026-12-14",
+        "fast": 255.0,
+        "NixOS default": 252.8,
+        "processor": "AMD EPYC 9V74 80-Core Processor",
+        "saving": 240.8
+      },
+      {
+        "commit": "e3b73c9a6520",
+        "date": "2026-12-16",
+        "fast": 145.8,
+        "NixOS default": 242.0,
+        "processor": "AMD EPYC 7763 64-Core Processor",
+        "saving": 262.4
+      },
+      {
+        "commit": "e61f6c6536dd",
+        "date": "2026-12-17",
+        "fast": 263.9,
+        "NixOS default": 268.2,
+        "processor": "Intel(R) Xeon(R) 6975P-C",
+        "saving": 254.8
+      },
+      {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "fast": 143.5,
+        "NixOS default": 253.6,
+        "processor": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+        "saving": 244.0
+      },
+      {
+        "commit": "cc6573acfd47",
+        "date": "2026-12-18",
+        "fast": 238.6,
+        "NixOS default": 239.2,
+        "processor": "AMD EPYC 9V45 96-Core Processor",
+        "saving": 238.5
+      },
+      {
+        "commit": "5f34b26d6937",
+        "date": "2026-12-18",
+        "fast": 144.8,
+        "NixOS default": 257.1,
+        "processor": "Intel(R) Xeon(R) 6975P-C",
+        "saving": 238.3
+      },
+      {
+        "commit": "e0fc8a1c2fe2",
+        "date": "2026-12-18",
+        "fast": 236.8,
+        "NixOS default": 262.4,
+        "processor": "AMD EPYC 9V45 96-Core Processor",
+        "saving": 222.1
+      },
+      {
+        "commit": "81c328f072ae",
+        "date": "2026-12-18",
+        "fast": 138.8,
+        "NixOS default": 255.4,
+        "processor": "Intel(R) Xeon(R) 6975P-C",
+        "saving": 250.2
+      },
+      {
+        "commit": "073289320c64",
+        "date": "2026-12-19",
+        "fast": 144.5,
+        "NixOS default": 236.2,
+        "processor": "AMD EPYC 9V74 80-Core Processor",
+        "saving": 240.7
+      },
+      {
+        "commit": "0571be449dd1",
+        "date": "2026-12-19",
+        "fast": 143.5,
+        "NixOS default": 252.6,
+        "processor": "AMD EPYC 7763 64-Core Processor",
+        "saving": 268.4
+      },
+      {
+        "commit": "6d21e184574d",
+        "date": "2026-12-19",
+        "fast": 234.3,
+        "NixOS default": 226.7,
+        "processor": "AMD EPYC 9V45 96-Core Processor",
+        "saving": 238.0
+      },
+      {
+        "commit": "a2a46b1ffd4a",
+        "date": "2026-12-19",
+        "fast": 142.8,
+        "NixOS default": 252.0,
+        "processor": "Intel(R) Xeon(R) 6975P-C",
+        "saving": 247.1
+      },
+      {
+        "commit": "0db1925212bf",
+        "date": "2026-12-19",
+        "fast": 260.2,
+        "NixOS default": 238.7,
+        "processor": "Intel(R) Xeon(R) 6975P-C",
+        "saving": 250.0
+      },
+      {
+        "commit": "fdd264ddfa1d",
+        "date": "2026-12-19",
+        "fast": 145.6,
+        "NixOS default": 264.5,
+        "processor": "AMD EPYC 7763 64-Core Processor",
+        "saving": 246.0
+      },
+      {
+        "commit": "488526915a16",
+        "date": "2026-12-19",
+        "fast": 247.5,
+        "NixOS default": 261.7,
+        "processor": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "saving": 243.9
+      },
+      {
+        "commit": "39156dbaf3ab",
+        "date": "2026-12-21",
+        "fast": 140.8,
+        "NixOS default": 263.8,
+        "processor": "AMD EPYC 7763 64-Core Processor",
+        "saving": 260.5
+      },
+      {
+        "commit": "cdefc54e598b",
+        "date": "2026-12-21",
+        "fast": 257.9,
+        "NixOS default": 245.7,
+        "processor": "Intel(R) Xeon(R) 6975P-C",
+        "saving": 244.2
+      },
+      {
+        "commit": "7b7a16708b91",
+        "date": "2026-12-21",
+        "fast": 260.6,
+        "NixOS default": 243.6,
+        "processor": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+        "saving": 266.8
+      },
+      {
+        "commit": "bafc847c6586",
+        "date": "2026-12-22",
+        "fast": 255.2,
+        "NixOS default": 273.8,
+        "processor": "AMD EPYC 7763 64-Core Processor",
+        "saving": 259.6
+      },
+      {
+        "commit": "33bae0dc3887",
+        "date": "2026-12-22",
+        "fast": 145.1,
+        "NixOS default": 256.3,
+        "processor": "Intel(R) Xeon(R) 6975P-C",
+        "saving": 257.3
+      },
+      {
+        "commit": "76efbf521754",
+        "date": "2026-12-22",
+        "fast": 263.3,
+        "NixOS default": 258.3,
+        "processor": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "saving": 262.2
+      },
+      {
+        "commit": "3fc2de23bb46",
+        "date": "2026-12-22",
+        "fast": 142.6,
+        "NixOS default": 258.8,
+        "processor": "AMD EPYC 7763 64-Core Processor",
+        "saving": 266.3
+      },
+      {
+        "commit": "10edb6528a28",
+        "date": "2026-12-23",
+        "fast": 260.4,
+        "NixOS default": 257.7,
+        "processor": "Intel(R) Xeon(R) 6975P-C",
+        "saving": 255.2
+      },
+      {
+        "commit": "9ed757370ff2",
+        "date": "2026-12-23",
+        "fast": 140.7,
+        "NixOS default": 241.8,
+        "processor": "AMD EPYC 7763 64-Core Processor",
+        "saving": 259.2
+      },
+      {
+        "commit": "127a2a5da568",
+        "date": "2026-12-23",
+        "fast": 231.5,
+        "NixOS default": 238.1,
+        "processor": "AMD EPYC 9V74 80-Core Processor",
+        "saving": 253.8
+      }
+    ],
+    "series": [
+      "NixOS default",
+      "saving",
+      "fast"
+    ],
+    "unit": "ms"
+  }
+}

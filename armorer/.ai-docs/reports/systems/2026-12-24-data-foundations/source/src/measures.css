@@ -1,0 +1,7 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.page { --data-run-thickness: 0.375rem; --data-run-gap: 0.125rem; --data-run-small-thickness: 0.25rem; --data-run-small-gap: 0.0625rem; --data-step-thickness: 0.125rem; --data-scale-thickness: 1px; --data-plot-height: 14rem; --data-row-height: 2.625rem; --data-group-gap: 2.625rem; }
+.sheet { --data-run-thickness: 5.333px; --data-run-gap: 1.778px; --data-run-small-thickness: 3.556px; --data-run-small-gap: 1px; --data-step-thickness: 1.778px; --data-scale-thickness: 1px; --data-plot-height: 200px; --data-row-height: 37.5px; --data-group-gap: 37.5px; }
+.slide { --data-run-thickness: 12px; --data-run-gap: 4px; --data-run-small-thickness: 8px; --data-run-small-gap: 2px; --data-scale-thickness: 2px; }
+.cover { --data-run-thickness: 18px; --data-run-gap: 6px; --data-run-small-thickness: 8px; --data-run-small-gap: 3px; --data-scale-thickness: 3px; }
+@media print { .page { --data-run-thickness: 5.333px; --data-run-gap: 1.778px; --data-run-small-thickness: 3.556px; --data-run-small-gap: 1px; --data-step-thickness: 1.778px; --data-scale-thickness: 1px; --data-plot-height: 200px; --data-row-height: 37.5px; --data-group-gap: 37.5px; } }

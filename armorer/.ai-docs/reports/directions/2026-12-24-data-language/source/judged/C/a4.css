@@ -1,0 +1,34 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@page { size: A4; margin: 0; }
+:root { --t: 1rem; --lh: 1.5rem; }
+body { width: 794px; height: 1123px; overflow: hidden; }
+main { padding: 40px 56px 0; }
+h1 { font-size: 1.75rem; line-height: 2rem; }
+h2, .rest caption { font-size: 1.25rem; line-height: 1.75rem; }
+h2 { margin: 1rem 0 .75rem; }
+.stack { display: grid; row-gap: 1rem; justify-items: start; }
+.stack .proof { max-width: 616px; text-box: trim-both cap alphabetic; }
+.secondary, .runs th, .nought { color: var(--color-text-primary); }
+.stack .claim { justify-self: start; }
+.stack .rise { --n: 2; }
+figure { margin-top: 1.25rem; }
+.runs { --figure: 1rem; --between: .5rem; --track: 0em; }
+.runs th { height: var(--figure); margin-bottom: calc(-1 * var(--figure)); line-height: var(--figure); }
+.runs .zero + tbody { margin-top: .25rem; }
+.rest { margin-top: 1.25rem; font-variant-numeric: tabular-nums; table-layout: fixed; }
+.rest caption { padding: 0 0 .25rem; }
+.rest caption span { float: right; font: 400 1rem/1.75rem "Inter", sans-serif; }
+.rest th, .rest td { padding: 0; line-height: 1.0625rem; vertical-align: baseline; }
+.rest thead th { padding: .125rem 0; }
+.rest thead th:nth-child(1) { width: 262px; }
+.rest thead th:nth-child(2) { width: 76px; text-align: right; }
+.rest thead th:nth-child(3) { text-align: left; padding-left: 24px; }
+.rest thead th:nth-child(4) { width: 132px; }
+.rest .part th { font-weight: 600; padding: .5rem 0 .125rem; }
+.rest tr { border: 0; }
+.rest .part, .rest .row { border-bottom: 1px solid var(--color-border-structure); }
+.rest .row th span { display: block; }
+.rest .row tr:first-child > * { padding-top: 1px; }
+.rest .row tr:last-child > *, .rest .row [rowspan] { padding-bottom: 2px; }
+.rest .set { padding-left: 24px; text-align: left; --tail: calc(var(--digits) * .6455em - var(--first)); }

@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Programs, written</title>
+<link rel="stylesheet" href="figure.css">
+<link rel="stylesheet" href="readme.css">
+<script src="../kit/data.js"></script>
+</head>
+<body>
+<main>
+<h1>monados writes the programs slower</h1>
+<figure></figure>
+</main>
+<script type="module">
+import { chart } from "./figure.js";
+const measure = window.DATA.cases["2"];
+const table = chart(measure, { how: "Read the left edge.", id: "2", label: `${measure.change}. ${measure.measure}, in ${measure.unit}, 3 runs each, in order of value`, mark: "monados" });
+table.dataset.one = "";
+document.querySelector("figure").append(table);
+</script>
+</body>
+</html>

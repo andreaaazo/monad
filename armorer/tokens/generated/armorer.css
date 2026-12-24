@@ -97,6 +97,16 @@
     --color-text-secondary: oklch(0.86 0.0077 308.68);
   }
 
+  @media print {
+    :root,
+    [data-context="brand"] {
+      --color-state-error: var(--color-text-primary);
+      --color-state-info: var(--color-text-primary);
+      --color-state-success: var(--color-text-primary);
+      --color-state-warning: var(--color-text-primary);
+    }
+  }
+
   :root,
   [data-theme],
   [data-context] {

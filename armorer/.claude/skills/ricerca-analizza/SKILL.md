@@ -56,6 +56,10 @@ builds on. Hold yourself to this:
   finding comes from that table.
 - An absolute word (none, every, only, nobody) names the set it was counted on, and that
   set is searched again, in each mode and variant the source ships, before the critique.
+- Every "none", "no", "all" and "never" of the draft is tested against each row of the
+  evidence before the critic reads it; the row that breaks it is named.
+- A study enters the evidence with its sample, its task and its result, and with what in
+  it speaks against the finding.
 - Seen, not described (principle 19): an evaluation judges renders and the steps a
   person takes, each finding at its render and place.
 - Define every term of the craft the first time you use it.

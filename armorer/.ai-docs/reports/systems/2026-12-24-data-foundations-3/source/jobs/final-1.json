@@ -1,0 +1,49 @@
+[
+  {
+    "full": true,
+    "name": "every-least",
+    "page": "out/every-least.html",
+    "w": 2700
+  },
+  {
+    "full": true,
+    "name": "cases-1440-light",
+    "page": "out/cases.html",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "full": true,
+    "name": "edges-least",
+    "page": "out/edges-least.html",
+    "w": 1760
+  },
+  {
+    "name": "readme-light",
+    "page": "out/readme-light.html",
+    "pick": ".shot",
+    "s": 2,
+    "w": 332
+  },
+  {
+    "full": true,
+    "name": "specimen-1440-light",
+    "page": "out/specimen.html",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "full": true,
+    "name": "table-1024-light",
+    "page": "out/table.html",
+    "theme": "light",
+    "w": 1024
+  },
+  {
+    "full": true,
+    "name": "trend-320-light",
+    "page": "out/trend.html",
+    "theme": "light",
+    "w": 320
+  }
+]

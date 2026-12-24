@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -49,6 +50,8 @@ type (
 		System         map[string]string  `json:"system"`
 		Dressed        []*dress           `json:"dressed"`
 		DressedOnPaper []*dress           `json:"dressedOnPaper"`
+		InkedOnPaper   []*look            `json:"inkedOnPaper"`
+		KeptOnPaper    []*look            `json:"keptOnPaper"`
 		Looks          []*look            `json:"looks"`
 		NativeRings    []*dress           `json:"nativeRings"`
 		Printed        []*look            `json:"printed"`
@@ -106,7 +109,15 @@ func TestBrowserKeepsTheRulesOfTheReadmeInForcedColors(t *testing.T) {
 		shown.check(t, "on screen", forcedParts(), seen.System)
 	}
 
-	onPaper := readmeParts()
+	if len(seen.Printed) != 117 {
+		t.Errorf("got %d combinations on paper, want 117", len(seen.Printed))
+	}
+
+	for _, shown := range seen.Printed {
+		shown.checkRoles(t, "on paper", shown.onPaper())
+	}
+
+	onPaper := paperParts()
 	onPaper["input accent-color"] = "auto"
 	onPaper["progress accent-color"] = "auto"
 
@@ -134,18 +145,9 @@ func (shown *dress) check(t *testing.T, medium string, parts, colors map[string]
 func (shown *look) check(t *testing.T, medium string, want view) {
 	t.Helper()
 
-	place := fmt.Sprintf(
-		"%s, page %+v, section %+v %s", medium, shown.Page, shown.Section, shown.Product,
-	)
-	signed := want.signed()
+	shown.checkRoles(t, medium, want)
 
-	for path := range signedRoles() {
-		got, signedColor := shown.Colors[propertyName(path)], computed(signed[path].Color)
-		if got != signedColor {
-			t.Errorf("%s: %s is %s, want %s", place, path, got, signedColor)
-		}
-	}
-
+	place := shown.place(medium)
 	if shown.Drawn != want.drawn() {
 		t.Errorf("%s: draws %+v, want %+v", place, shown.Drawn, want.drawn())
 	}
@@ -157,6 +159,19 @@ func (shown *look) check(t *testing.T, medium string, want view) {
 
 	if (shown.Paper == "exact") != (want.context == "brand") {
 		t.Errorf("%s: its grounds on paper are %q", place, shown.Paper)
+	}
+}
+
+func (shown *look) checkRoles(t *testing.T, medium string, want view) {
+	t.Helper()
+
+	signed := want.signed()
+
+	for path := range signedRoles() {
+		got, signedColor := shown.Colors[propertyName(path)], computed(signed[path].Value)
+		if got != signedColor {
+			t.Errorf("%s: %s is %s, want %s", shown.place(medium), path, got, signedColor)
+		}
 	}
 }
 
@@ -173,10 +188,10 @@ func (shown *look) expected(chosen system) view {
 	}
 
 	if shown.Page.Context == "brand" || shown.Section.Context == "brand" {
-		return view{theme: theme, context: "brand"}
+		return view{theme: theme, context: "brand", medium: "wide"}
 	}
 
-	return view{theme: theme, context: "evidence"}
+	return view{theme: theme, context: "evidence", medium: "wide"}
 }
 
 func (shown *look) hasDarkField(t *testing.T) bool {
@@ -187,9 +202,15 @@ func (shown *look) hasDarkField(t *testing.T) bool {
 
 func (shown *look) onPaper() view {
 	want := shown.expected(system{})
-	want.theme = "light"
+	want.theme, want.medium = "light", "sheet"
 
 	return want
+}
+
+func (shown *look) place(medium string) string {
+	return fmt.Sprintf(
+		"%s, page %+v, section %+v %s", medium, shown.Page, shown.Section, shown.Product,
+	)
 }
 
 func (seen *report) check(t *testing.T, chosen system) {
@@ -205,7 +226,7 @@ func (seen *report) check(t *testing.T, chosen system) {
 	product := drawing{Ground: "rgb(1, 2, 3)", Ink: "rgb(4, 5, 6)"}
 	want := map[string]drawing{
 		"none": product, "ordered": product,
-		"unordered": view{theme: "dark", context: "brand"}.drawn(),
+		"unordered": view{theme: "dark", context: "brand", medium: "wide"}.drawn(),
 	}
 
 	if !maps.Equal(seen.Products, want) {
@@ -225,10 +246,36 @@ func (seen *report) check(t *testing.T, chosen system) {
 		shown.check(t, "on screen", readmeParts(), want.colors())
 	}
 
-	seen.checkRulesOnPaper(t, readmeParts())
+	seen.checkInksOnPaper(t)
+	seen.checkStatesKeptOnPaper(t)
+	seen.checkRulesOnPaper(t, paperParts())
 	seen.checkRings(t, "--color-focus-ring", func(shown *dress) map[string]string {
 		return (&look{Section: shown.Section}).expected(chosen).colors()
 	})
+}
+
+func (seen *report) checkInksOnPaper(t *testing.T) {
+	t.Helper()
+
+	checkEachWay(t, seen.InkedOnPaper)
+
+	for _, shown := range seen.InkedOnPaper {
+		ownError := "rgb(1, 2, 3)"
+		if shown.Section.Context == "brand" {
+			ownError = "rgb(7, 8, 9)"
+		}
+
+		for name, want := range map[string]string{
+			"--color-state-error":   ownError,
+			"--color-state-info":    "rgb(4, 5, 6)",
+			"--color-state-success": "rgb(4, 5, 6)",
+			"--color-state-warning": "rgb(4, 5, 6)",
+		} {
+			if got := shown.Colors[name]; got != want {
+				t.Errorf("%s: %s is %s, want %s", shown.place("on paper"), name, got, want)
+			}
+		}
+	}
 }
 
 func (seen *report) checkRings(
@@ -273,10 +320,51 @@ func (seen *report) checkRulesOnPaper(t *testing.T, parts map[string]string) {
 	}
 }
 
+func (seen *report) checkStatesKeptOnPaper(t *testing.T) {
+	t.Helper()
+
+	checkEachWay(t, seen.KeptOnPaper)
+
+	for _, shown := range seen.KeptOnPaper {
+		signed := shown.onPaper()
+		signed.medium = "wide"
+
+		colors := signed.colors()
+		if shown.Section.Context != "brand" {
+			colors["--color-state-error"] = "rgb(1, 2, 3)"
+		}
+
+		for _, name := range propertyNames() {
+			if got := shown.Colors[name]; got != colors[name] {
+				t.Errorf("%s: %s is %s, want %s", shown.place("on paper"), name, got, colors[name])
+			}
+		}
+	}
+}
+
+func checkEachWay(t *testing.T, looks []*look) {
+	t.Helper()
+
+	places := make(map[string]bool)
+	for _, shown := range looks {
+		places[shown.place("on paper")] = strings.Contains(shown.Product, "@layer app {")
+	}
+
+	layered := maps.Clone(places)
+	maps.DeleteFunc(layered, func(_ string, inLayer bool) bool { return !inLayer })
+
+	if len(places) != 24 || len(layered) != 12 {
+		t.Errorf(
+			"got %d combinations with a rule of a product, %d of them in a layer, want 24 and 12",
+			len(places), len(layered),
+		)
+	}
+}
+
 func (shown view) colors() map[string]string {
 	colors := make(map[string]string)
 	for path, token := range shown.signed() {
-		colors[propertyName(path)] = computed(token.Color)
+		colors[propertyName(path)] = computed(token.Value)
 	}
 
 	return colors
@@ -286,8 +374,8 @@ func (shown view) drawn() drawing {
 	signed := shown.signed()
 
 	return drawing{
-		Ground: computed(signed["color.surface.page"].Color),
-		Ink:    computed(signed["color.text.primary"].Color),
+		Ground: computed(signed["color.surface.page"].Value),
+		Ink:    computed(signed["color.text.primary"].Value),
 	}
 }
 
@@ -365,7 +453,12 @@ func browse(t *testing.T, settings string) report {
 	return seen
 }
 
-func computed(color dtcg.Color) string {
+func computed(value dtcg.Value) string {
+	color, isColor := value.(dtcg.Color)
+	if !isColor {
+		return fmt.Sprintf("%+v, which is no color", value)
+	}
+
 	return fmt.Sprintf("oklch(%.6g %.6g %.6g)", color.Lightness, color.Chroma, color.Hue)
 }
 
@@ -377,10 +470,11 @@ func pageAddress(t *testing.T) string {
 		t.Fatal(err)
 	}
 
-	parts := readmeParts()
+	parts := paperParts()
 	maps.Copy(parts, forcedParts())
 
 	asked := url.Values{
+		"kept":   {readmeKeptStates(t)},
 		"name":   propertyNames(),
 		"order":  {readmeLayers(t)},
 		"part":   slices.Sorted(maps.Keys(parts)),
@@ -415,6 +509,18 @@ func forcedParts() map[string]string {
 	return parts
 }
 
+func paperParts() map[string]string {
+	parts := readmeParts()
+	parts[".part border-color"] = "rgb(7, 8, 9)"
+	parts[".part print-color-adjust"] = "exact"
+
+	for _, state := range []string{"error", "info", "success", "warning"} {
+		parts[".part>."+state+" color"] = "rgb(7, 8, 9)"
+	}
+
+	return parts
+}
+
 func readmeParts() map[string]string {
 	parts := map[string]string{
 		".bar background-color":                    "--color-data-series",
@@ -432,6 +538,12 @@ func readmeParts() map[string]string {
 		".highlight background-color":              "--color-surface-highlight",
 		".highlight>a color":                       "--color-text-inverse",
 		".node background-color":                   "--color-mark-node",
+		".own color":                               "rgb(1, 2, 3)",
+		".part border-color":                       "--color-state-error",
+		".part>.error color":                       "--color-state-error",
+		".part>.info color":                        "--color-state-info",
+		".part>.success color":                     "--color-state-success",
+		".part>.warning color":                     "--color-state-warning",
 		".wrong border-color":                      "rgb(1, 2, 3)",
 		"a color":                                  "--color-text-primary",
 		"a text-decoration-color":                  "--color-text-primary",

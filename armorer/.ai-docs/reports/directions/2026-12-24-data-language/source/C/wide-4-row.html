@@ -1,0 +1,114 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>The same line as the row of a table</title><link rel="stylesheet" href="wide.css"><script src="../kit/data.js"></script></head>
+<body>
+<script type="module">
+import { put, sheet, top, wide } from "./wide.js";
+import { bearing, decimalsOf, print, sorted } from "./figure.js";
+const rows = [7, 4, 9, 1, 6, 5, 10].map((i) => window.DATA.table[i]);
+const median = (runs) => sorted(runs)[1];
+const said = (row) => (row.holds ? row.change : "not clear");
+const rule = (plot, y) => {
+  const line = document.createElement("i");
+  line.style.cssText = `left:0;right:0;top:${y}px;border-top:1px solid var(--color-border-structure)`;
+  plot.append(line);
+};
+const head = (plot, row, y) => {
+  put(plot, `${row.measure}, ${row.unit}`, 0, y, "", "n");
+  const text = said(row);
+  put(plot, text, 560 - wide(text, 18, 400), y, "", "n");
+};
+const blocks = (scaleOf, { names = true, heavy = false } = {}) => (plot) => {
+  let y = 0;
+  for (const row of rows) {
+    head(plot, row, y);
+    y += 26;
+    const scale = scaleOf(row);
+    for (const group of row.groups) {
+      sorted(group.runs).forEach((run, i) => {
+        const text = print(run, decimalsOf(row));
+        const x = run * scale - bearing(text) * 18;
+        put(plot, text, x, y, heavy && i !== 1 ? "font-weight:400" : "");
+        if (names && i === 0) put(plot, group.name, x + wide(text) + 10 + wide(group.name, 18, 400) < 560 ? x + wide(text) + 10 : x - wide(group.name, 18, 400) - 10, y, "", "n");
+        y += 18;
+      });
+      y += 6;
+    }
+    y += 6;
+    rule(plot, y);
+    y += 12;
+  }
+  plot.style.height = `${y}px`;
+};
+const own = (row) => (560 - wide(print(top(row), decimalsOf(row)))) / top(row);
+const common = (row) => (560 - wide("1558")) / 2.84 / median(row.groups[0].runs);
+const medians = (plot) => {
+  let y = 0;
+  for (const row of rows) {
+    head(plot, row, y);
+    y += 26;
+    const scale = (common(row) * 330) / 515;
+    for (const group of row.groups) {
+      const d = decimalsOf(row);
+      const text = print(median(group.runs), d);
+      put(plot, text, median(group.runs) * scale - bearing(text) * 18, y);
+      const range = `${print(Math.min(...group.runs), d)} to ${print(Math.max(...group.runs), d)}`;
+      put(plot, range, 560 - wide(range, 18, 400), y, "", "n");
+      y += 22;
+    }
+    y += 6;
+    rule(plot, y);
+    y += 12;
+  }
+  plot.style.height = `${y}px`;
+};
+const panels = (plot) => {
+  let y = 0;
+  for (const row of rows) {
+    head(plot, row, y);
+    y += 26;
+    const scale = 300 / 2.84 / median(row.groups[0].runs);
+    row.groups.forEach((group, side) =>
+      sorted(group.runs).forEach((run, i) => {
+        const text = print(run, decimalsOf(row));
+        put(plot, text, side * 200 + run * scale - bearing(text) * 18, y + i * 18);
+      }),
+    );
+    y += 60;
+    rule(plot, y);
+    y += 12;
+  }
+  plot.style.height = `${y}px`;
+};
+const flush = (plot) => {
+  let y = 0;
+  for (const row of rows) {
+    head(plot, row, y);
+    y += 26;
+    for (const group of row.groups) {
+      put(plot, group.name, 0, y, "", "n");
+      sorted(group.runs).forEach((run, i) => {
+        const text = print(run, decimalsOf(row));
+        put(plot, text, 260 + i * 100 - wide(text), y);
+      });
+      y += 22;
+    }
+    y += 6;
+    rule(plot, y);
+    y += 12;
+  }
+  plot.style.height = `${y}px`;
+};
+sheet("The same line as the row of a table", [
+  [27, "Both blocks, each row on its own scale", "The larger group always ends at the right.", blocks(own)],
+  [28, "Both blocks, every row on one scale", "The median of the disko default is one length in every row.", blocks(common)],
+  [29, "The same, the middle run heavier", "The two medians are found at once.", blocks(common, { heavy: true })],
+  [30, "Only the medians placed", "The range is written beside them.", medians],
+  [31, "A panel for each group", "The first is a straight column, the second leaves it.", panels],
+  [32, "In their columns, not placed", "Every run, in order of value.", flush],
+], ["1"]);
+</script>
+</body>
+</html>

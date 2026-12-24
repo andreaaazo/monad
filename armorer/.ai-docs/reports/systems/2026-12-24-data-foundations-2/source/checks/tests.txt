@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: exactly 10% holds, whatever its digits
+ok 1 - exactly 10% holds, whatever its digits
+  ---
+  duration_ms: 30.884613
+  type: 'test'
+  ...
+# Subtest: an even number of runs has its median between two of them
+ok 2 - an even number of runs has its median between two of them
+  ---
+  duration_ms: 8.870042
+  type: 'test'
+  ...
+# Subtest: under 100% a difference is said in percent, from there in its unit
+ok 3 - under 100% a difference is said in percent, from there in its unit
+  ---
+  duration_ms: 0.71064
+  type: 'test'
+  ...
+# Subtest: a difference short of the rule never reads as the rule
+ok 4 - a difference short of the rule never reads as the rule
+  ---
+  duration_ms: 0.170562
+  type: 'test'
+  ...
+# Subtest: the mean and a rule with no apart are honoured
+ok 5 - the mean and a rule with no apart are honoured
+  ---
+  duration_ms: 1.059758
+  type: 'test'
+  ...
+# Subtest: each thing is judged against the first, and the claim takes the one that holds
+ok 6 - each thing is judged against the first, and the claim takes the one that holds
+  ---
+  duration_ms: 1.708641
+  type: 'test'
+  ...
+# Subtest: what cannot be drawn is refused by name
+ok 7 - what cannot be drawn is refused by name
+  ---
+  duration_ms: 0.545568
+  type: 'test'
+  ...
+# Subtest: a piece that leaves out a name or a condition is refused
+ok 8 - a piece that leaves out a name or a condition is refused
+  ---
+  duration_ms: 1.02885
+  type: 'test'
+  ...
+# Subtest: a title takes its word from the data
+ok 9 - a title takes its word from the data
+  ---
+  duration_ms: 2.284226
+  type: 'test'
+  ...
+# Subtest: a word of comparison typed by hand is refused
+ok 10 - a word of comparison typed by hand is refused
+  ---
+  duration_ms: 1.553158
+  type: 'test'
+  ...
+# Subtest: the judge agrees with the rule of the study on its own data
+ok 11 - the judge agrees with the rule of the study on its own data
+  ---
+  duration_ms: 0.390456
+  type: 'test'
+  ...
+# Subtest: each medium has the measures of a run
+ok 12 - each medium has the measures of a run
+  ---
+  duration_ms: 3.367508
+  type: 'test'
+  ...
+# Subtest: a slide and a cover are refused the measures of a page
+ok 13 - a slide and a cover are refused the measures of a page
+  ---
+  duration_ms: 1.942412
+  type: 'test'
+  ...
+# Subtest: a medium spelt wrong is refused by name
+ok 14 - a medium spelt wrong is refused by name
+  ---
+  duration_ms: 0.503028
+  type: 'test'
+  ...
+# Subtest: a value of a medium that forgets its list is refused
+ok 15 - a value of a medium that forgets its list is refused
+  ---
+  duration_ms: 0.364086
+  type: 'test'
+  ...
+# Subtest: the sheet has the node of the composition
+ok 16 - the sheet has the node of the composition
+  ---
+  duration_ms: 0.376289
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 207.743092

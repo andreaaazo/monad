@@ -113,20 +113,16 @@
     "kind": "Unsupported"
   },
   "format/negative/dimensions/dimension-missing-unit.json": {
-    "feature": "dimension",
-    "kind": "Unsupported"
+    "kind": "MissingMember"
   },
   "format/negative/dimensions/dimension-missing-value.json": {
-    "feature": "dimension",
-    "kind": "Unsupported"
+    "kind": "MissingMember"
   },
   "format/negative/dimensions/dimension-string-value.json": {
-    "feature": "dimension",
-    "kind": "Unsupported"
+    "kind": "MemberType"
   },
   "format/negative/dimensions/dimension-wrong-unit.json": {
-    "feature": "dimension",
-    "kind": "Unsupported"
+    "kind": "InvalidValue"
   },
   "format/negative/durations/duration-missing-unit.json": {
     "feature": "duration",
@@ -141,28 +137,22 @@
     "kind": "Unsupported"
   },
   "format/negative/fontFamily/fontFamily-array-with-number.json": {
-    "feature": "fontFamily",
-    "kind": "Unsupported"
+    "kind": "MemberType"
   },
   "format/negative/fontFamily/fontFamily-number.json": {
-    "feature": "fontFamily",
-    "kind": "Unsupported"
+    "kind": "MemberType"
   },
   "format/negative/fontWeight/fontWeight-out-of-range-high.json": {
-    "feature": "fontWeight",
-    "kind": "Unsupported"
+    "kind": "Range"
   },
   "format/negative/fontWeight/fontWeight-out-of-range-low.json": {
-    "feature": "fontWeight",
-    "kind": "Unsupported"
+    "kind": "Range"
   },
   "format/negative/fontWeight/fontWeight-unknown-string.json": {
-    "feature": "fontWeight",
-    "kind": "Unsupported"
+    "kind": "InvalidValue"
   },
   "format/negative/fontWeight/fontWeight-wrong-case.json": {
-    "feature": "fontWeight",
-    "kind": "Unsupported"
+    "kind": "InvalidValue"
   },
   "format/negative/gradients/gradient-empty-array.json": {
     "feature": "gradient",
@@ -231,8 +221,7 @@
     "kind": "Unsupported"
   },
   "format/negative/references/circular-reference-chain.json": {
-    "feature": "dimension",
-    "kind": "Unsupported"
+    "kind": "Cycle"
   },
   "format/negative/references/color-curly-brace-in-subvalue.json": {
     "feature": "number",
@@ -251,7 +240,7 @@
     "kind": "Unsupported"
   },
   "format/negative/references/composite-ref-wrong-subvalue-type.json": {
-    "feature": "dimension",
+    "feature": "shadow",
     "kind": "Unsupported"
   },
   "format/negative/references/cubicBezier-curly-brace-in-subvalue.json": {
@@ -259,8 +248,7 @@
     "kind": "Unsupported"
   },
   "format/negative/references/dimension-curly-brace-in-subvalue.json": {
-    "feature": "dimension",
-    "kind": "Unsupported"
+    "kind": "MemberType"
   },
   "format/negative/references/duration-curly-brace-in-subvalue.json": {
     "feature": "duration",
@@ -368,8 +356,7 @@
     "kind": "Unsupported"
   },
   "format/negative/references/reference-type-mismatch.json": {
-    "feature": "dimension",
-    "kind": "Unsupported"
+    "kind": "TypeMismatch"
   },
   "format/negative/references/reference-with-spaces.json": {
     "kind": "MissingTarget"
@@ -378,7 +365,7 @@
     "kind": "Cycle"
   },
   "format/negative/references/stroke-dashArray-ref-wrong-type.json": {
-    "feature": "strokeStyle",
+    "feature": "number",
     "kind": "Unsupported"
   },
   "format/negative/shadows/shadow-array-with-non-object.json": {
@@ -410,27 +397,26 @@
     "kind": "Unsupported"
   },
   "format/negative/strokeStyles/strokeStyle-dashArray-non-dimension.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/negative/strokeStyles/strokeStyle-empty-dashArray.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/negative/strokeStyles/strokeStyle-missing-dashArray.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/negative/strokeStyles/strokeStyle-missing-lineCap.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/negative/strokeStyles/strokeStyle-unknown-string.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "InvalidValue"
   },
   "format/negative/strokeStyles/strokeStyle-wrong-lineCap.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/negative/token-name/token-name-curly-brace.json": {
@@ -455,32 +441,25 @@
     "kind": "Unsupported"
   },
   "format/negative/typography/typography-composite-dimension-wrong-type.json": {
-    "feature": "typography",
-    "kind": "Unsupported"
+    "kind": "MemberType"
   },
   "format/negative/typography/typography-lineHeight-wrong-type.json": {
-    "feature": "typography",
-    "kind": "Unsupported"
+    "kind": "MemberType"
   },
   "format/negative/typography/typography-missing-fontFamily.json": {
-    "feature": "typography",
-    "kind": "Unsupported"
+    "kind": "MissingMember"
   },
   "format/negative/typography/typography-missing-fontSize.json": {
-    "feature": "typography",
-    "kind": "Unsupported"
+    "kind": "MissingMember"
   },
   "format/negative/typography/typography-missing-fontWeight.json": {
-    "feature": "typography",
-    "kind": "Unsupported"
+    "kind": "MissingMember"
   },
   "format/negative/typography/typography-missing-letterSpacing.json": {
-    "feature": "typography",
-    "kind": "Unsupported"
+    "kind": "MissingMember"
   },
   "format/negative/typography/typography-missing-lineHeight.json": {
-    "feature": "typography",
-    "kind": "Unsupported"
+    "kind": "MissingMember"
   },
   "format/positive/borders/border-basic.json": {
     "feature": "border",
@@ -570,24 +549,19 @@
     "kind": "Unsupported"
   },
   "format/positive/dimensions/extreme-dimension-values.json": {
-    "feature": "dimension",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/dimensions/fractional-value.json": {
-    "feature": "dimension",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/dimensions/px-basic.json": {
-    "feature": "dimension",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/dimensions/rem-basic.json": {
-    "feature": "dimension",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/dimensions/zero-value.json": {
-    "feature": "dimension",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/durations/fractional-seconds.json": {
     "feature": "duration",
@@ -606,47 +580,43 @@
     "kind": "Unsupported"
   },
   "format/positive/fontFamily/family-array.json": {
-    "feature": "fontFamily",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/fontFamily/family-single-element.json": {
-    "feature": "fontFamily",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/fontFamily/family-string.json": {
-    "feature": "fontFamily",
+    "feature": "fontFamily as a text",
     "kind": "Unsupported"
   },
   "format/positive/fontWeight/extreme-font-weights.json": {
-    "feature": "fontWeight",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/fontWeight/weight-black.json": {
-    "feature": "fontWeight",
+    "feature": "fontWeight as a text",
     "kind": "Unsupported"
   },
   "format/positive/fontWeight/weight-extra-bold.json": {
-    "feature": "fontWeight",
+    "feature": "fontWeight as a text",
     "kind": "Unsupported"
   },
   "format/positive/fontWeight/weight-hairline.json": {
-    "feature": "fontWeight",
+    "feature": "fontWeight as a text",
     "kind": "Unsupported"
   },
   "format/positive/fontWeight/weight-numeric.json": {
-    "feature": "fontWeight",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/fontWeight/weight-string.json": {
-    "feature": "fontWeight",
+    "feature": "fontWeight as a text",
     "kind": "Unsupported"
   },
   "format/positive/fontWeight/weight-thin.json": {
-    "feature": "fontWeight",
+    "feature": "fontWeight as a text",
     "kind": "Unsupported"
   },
   "format/positive/fontWeight/weight-ultra-black.json": {
-    "feature": "fontWeight",
+    "feature": "fontWeight as a text",
     "kind": "Unsupported"
   },
   "format/positive/gradients/gradient-basic.json": {
@@ -701,7 +671,7 @@
     "kind": "Unsupported"
   },
   "format/positive/metadata/with-extensions.json": {
-    "feature": "$extensions",
+    "feature": "srgb",
     "kind": "Unsupported"
   },
   "format/positive/numbers/negative.json": {
@@ -733,7 +703,7 @@
     "kind": "Unsupported"
   },
   "format/positive/references/composite-with-refs.json": {
-    "feature": "dimension",
+    "feature": "shadow",
     "kind": "Unsupported"
   },
   "format/positive/references/cross-composite-refs.json": {
@@ -765,7 +735,7 @@
     "kind": "Unsupported"
   },
   "format/positive/references/strokestyle-dasharray-ref.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/positive/references/typography-property-refs.json": {
@@ -785,48 +755,40 @@
     "kind": "Unsupported"
   },
   "format/positive/strokeStyles/custom-dash-butt-cap.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/positive/strokeStyles/custom-dash-square-cap.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/positive/strokeStyles/custom-dash.json": {
-    "feature": "strokeStyle",
+    "feature": "strokeStyle as an object",
     "kind": "Unsupported"
   },
   "format/positive/strokeStyles/dashed.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/strokeStyles/dotted.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/strokeStyles/double.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/strokeStyles/groove.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/strokeStyles/inset.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/strokeStyles/outset.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/strokeStyles/ridge.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/strokeStyles/solid.json": {
-    "feature": "strokeStyle",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/transitions/transition-basic.json": {
     "feature": "transition",
@@ -837,19 +799,19 @@
     "kind": "Unsupported"
   },
   "format/positive/typography/typography-basic.json": {
-    "feature": "typography",
+    "feature": "fontFamily as a text",
     "kind": "Unsupported"
   },
   "format/positive/typography/typography-negative-letterspacing.json": {
-    "feature": "typography",
+    "feature": "fontFamily as a text",
     "kind": "Unsupported"
   },
   "format/positive/typography/typography-rem-fontsize.json": {
-    "feature": "typography",
+    "feature": "fontFamily as a text",
     "kind": "Unsupported"
   },
   "format/positive/typography/typography-string-weight.json": {
-    "feature": "typography",
+    "feature": "fontFamily as a text",
     "kind": "Unsupported"
   },
   "resolver/negative/circular-reference-in-sets.json": {

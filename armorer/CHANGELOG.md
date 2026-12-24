@@ -32,6 +32,10 @@ that its `README.md` gives a product to copy. The format is
 - The choices: `theme`, light or dark, and `context`, evidence, product or brand. With
   none made, light and evidence. Brand takes the values of dark, with the page and the ring
   of the node on Void Black.
+- The choice `medium`: wide, a window, or sheet, a page of A4 or a web page that is printed.
+  With none made, wide. On a sheet the four states take the ink of the text,
+  `color.text.primary`. The style sheet makes this choice by itself as a page prints or is saved
+  as a PDF, a slide too: it has no attribute.
 - The style sheet of the roles, `tokens/generated/armorer.css`: a custom property for each
   role, the attributes `data-theme` and `data-context`, and the cascade layers
   `armorer.theme` and `armorer.context`. A page that links it draws its ground and its ink,
@@ -39,8 +43,9 @@ that its `README.md` gives a product to copy. The format is
   browser imposes a dark one. On paper a chosen dark takes the values of light, and Brand
   keeps its ground.
 - The rules of `README.md` for what the sheet does not draw: a link, the selection, the native
-  controls, the classes `.field`, `.button` and `.filled`, and, in forced colours, a highlight,
-  a bar and a node.
+  controls, the classes `.field`, `.button` and `.filled`; in forced colours, a highlight, a bar
+  and a node; and, on paper, the ground and the states of a part with an ink of its own, in the
+  layer `armorer.paper`.
 - The primitives under the roles, which no product reads: the brand colours, the chromatic
   steps, and the neutral steps, derived from Void Black and Paper White by a rule. The
   descriptions of the first two say the intent, never a measure; a neutral step is named by

@@ -71,14 +71,17 @@ it. It names no token, theme or context: the files of Armorer are `tokens/contra
 - It checks every entry of `When`, even after one matches, so whether an input is refused
   never depends on the order of the entries.
 - **The tokens are those the resolver gives for the same input.** `Measure` cannot tell: an
-  unknown theme or context, or dark tokens with a light input, are the fault of the caller.
+  unknown theme, context or medium, or dark tokens with a light input, are the fault of the caller.
   The resolver refuses the first, when it gets the same input. The tokens are an argument
   because the seeded faults change one in memory.
+- **A path that names a token of another type is refused as one that names none**
+  (`ErrPath`, "path that names no color"), in the pairs and in the gaps: a style of text has
+  no contrast of its own.
 - The same pair given twice is refused, by a rule written twice or by a ground named twice.
   The same token on the same ground for two uses, or at two sizes or weights, is two pairs.
 - A pair keeps its measure whole, and `Holds` compares that: a table that rounds it is for
   people.
-- **What the code alone lets through,** and the schema or the six views of `tokens/` stop:
+- **What the code alone lets through,** and the schema or the twelve views of `tokens/` stop:
   - a rule that is not for the input is not checked: a wrong path or size in it is refused
     only for an input it is for;
   - a value in `When` that no context has, as a mistyped theme, matches nothing in silence;

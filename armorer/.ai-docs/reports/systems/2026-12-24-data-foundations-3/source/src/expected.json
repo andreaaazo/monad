@@ -1,0 +1,115 @@
+{
+  "cases": [
+    [
+      "Without AES in the processor, monados reads a large file faster",
+      "+896 MiB/s",
+      "in the speed to read a large file: 1,291 MiB/s with monados, 395 with the disko default, with a simulated NVMe and no AES, in a virtual machine. Medians of 3 runs each. It holds."
+    ],
+    [
+      "Writing a large file, neither is clearly faster",
+      "Not clear",
+      "in the speed to write a large file: 560 MiB/s with monados, 580 with the disko default, on the simulated NVMe of a desktop, in a virtual machine. Medians of 3 runs each. It does not hold: the runs mix."
+    ],
+    [
+      "On a simulated NVMe, monados writes the programs slower",
+      "−34%",
+      "in the speed to write the programs: 357 MiB/s with monados, 540 with the disko default, on the simulated NVMe of a desktop, in a virtual machine. Medians of 3 runs each. It holds."
+    ],
+    [
+      "Small reads of a simulated SSD come apart, by less than the rule asks",
+      "Not clear",
+      "in the median wait of a read of 4 KiB: 200 µs with monados, 214 with the disko default, on a simulated SATA SSD, in a virtual machine. Medians of 3 runs each. It does not hold: 7%, and the rule asks 10%."
+    ],
+    [
+      "With fast, the network goes silent for one of two times",
+      "",
+      "While moving to another access point with fast: 15 of 30 results, from 139 to 146 ms, and 15 of 30 results, from 225 to 264 ms, with simulated radios. Nothing lies between. Each result is the median of 3 moves, whose runs were not kept."
+    ],
+    [
+      "Reads of swapped memory, measured only once",
+      "",
+      "99 reads of 100 end within: 102 µs with monados, 289 with the NixOS default, in a virtual machine. One run of each, so nothing is claimed."
+    ]
+  ],
+  "guides": [
+    [
+      "Holds",
+      "",
+      "+896 MiB/s in the speed to read a large file: 1,291 MiB/s with monados, 395 with the disko default, with a simulated NVMe and no AES, in a virtual machine. Medians of 3 runs each. It holds: no run of one passes a run of the other, and the difference is 10% or more."
+    ],
+    [
+      "Not clear",
+      "",
+      "Not clear in the speed to write a large file: 560 MiB/s with monados, 580 with the disko default, on the simulated NVMe of a desktop, in a virtual machine. Medians of 3 runs each. It does not hold: the runs mix."
+    ],
+    [
+      "One run",
+      "",
+      "99 reads of 100 end within: 102 µs with monados, 289 with the NixOS default, in a virtual machine. One run of each, so nothing is claimed."
+    ]
+  ],
+  "readme-dark": [
+    [
+      "Large file, read: +896 MiB/s"
+    ]
+  ],
+  "readme-light": [
+    [
+      "Large file, read: +896 MiB/s"
+    ]
+  ],
+  "sheet": [
+    [
+      "Small reads of a simulated SSD come apart, by less than the rule asks",
+      "Not clear",
+      "in the median wait of a read of 4 KiB: 200 µs with monados, 214 with the disko default, on a simulated SATA SSD, in a virtual machine. Medians of 3 runs each. It does not hold: 7%, and the rule asks 10%."
+    ],
+    [
+      "Desktop, NVMe",
+      "7 of 15",
+      "differences hold between monados and the disko default, on the simulated NVMe of a desktop, in a virtual machine: 5 in favour of monados, 2 against. Medians of 3 runs each."
+    ]
+  ],
+  "specimen": [
+    [
+      "Signal Violet is as vivid as sRGB allows",
+      "",
+      "Of the largest chroma that sRGB shows at its lightness and hue: 100% with Signal Violet, 60% with Resonance Ember, 35% with Flux Blue. Each value is computed, so it has no runs."
+    ],
+    [
+      "Each hue is most vivid at a lightness of its own",
+      "",
+      "Largest chroma in sRGB: 0.03 to 0.29 for Signal Violet, highest at lightness 0.55; 0.02 to 0.29 for Flux Blue, highest at lightness 0.45; 0.01 to 0.18 for Resonance Ember, highest at lightness 0.75; 0.02 to 0.24 for the red of an error, highest at lightness 0.60. Nothing is claimed. Each step is computed."
+    ]
+  ],
+  "table": [
+    [
+      "Desktop, NVMe",
+      "7 of 15",
+      "differences hold between monados and the disko default, on the simulated NVMe of a desktop, in a virtual machine: 5 in favour of monados, 2 against. Medians of 3 runs each."
+    ],
+    [
+      "Sound",
+      "",
+      "saving and fast against the NixOS default, with a simulated sound card: 1 of 6 differences holds, 1 for the better, 0 for the worse. The 2 with a yes or a no are not counted."
+    ]
+  ],
+  "trend": [
+    [
+      "Arctic sea ice shrank most in September",
+      "−35%",
+      "2.52 million km² less in the extent of the Arctic sea ice in September: 4.77, from 7.29. Medians of the last 10 years and of the first 10, 1979 to 2026. It holds. The others changed less: −1.54 (−12%) in December, −1.49 (−12%) in June, −1.44 (−9%) in March.",
+      "Fetterer, F., Knowles, K., Meier, W. N., Savoie, M., Windnagel, A. K. and Stafford, T. (2025). Sea Ice Index, version 4 (G02135). National Snow and Ice Data Center. Monthly extent, northern hemisphere, read on 24 December 2026."
+    ],
+    [
+      "The silence of fast falls in two, and the date does not say which",
+      "",
+      "While moving to another access point with fast: 15 of 30 results, from 139 to 146 ms, and 15 of 30 results, from 225 to 264 ms, with simulated radios. Nothing lies between. Each result is the median of 3 moves, whose runs were not kept."
+    ],
+    [
+      "In ten days, no change of the silence holds",
+      "Not clear",
+      "in the silence of a move with the NixOS default: 249.5 ms, from 254.5, with simulated radios. Medians of the last 10 results and of the first 10, 14 December to 23 December. It does not hold: the results of one end mix with those of the other. Each result is the median of 3 moves, whose runs were not kept."
+    ]
+  ]
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><title>Wide sheet: the row of a table and the trend</title><link rel="stylesheet" href="../kit/type.css"><script src="../kit/data.js"></script><script src="gate.js"></script>
+<style>body{width:1920px;padding:40px 56px 56px}h1{margin-bottom:28px}.sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:40px 48px}.cell p{line-height:24px;height:48px}.cell b{font-weight:600}svg{display:block;overflow:visible;margin-top:14px}</style></head>
+<body><h1>How a row holds its runs, and how a trend does: twelve forms</h1><div class="sheet"></div>
+<script>
+const S='var(--color-data-series)',G='var(--color-border-structure)',P='var(--color-surface-page)',I='var(--color-text-primary)',W=400;
+const ln=(a,b,c,d,s,w)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${s}" stroke-width="${w}"/>`,dot=(x,y,f,r=4)=>f?`<circle cx="${x}" cy="${y}" r="${r+1}" fill="${S}"/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="${P}" stroke="${S}" stroke-width="2"/>`;
+const rows=[2,9,11,8].map(i=>DATA.table[i-1]),T=DATA.trend.results,ser=DATA.trend.series;
+const tab=k=>{let o='',y=0;const Hr=k==='tworows'?40:k==='onerow'?24:k==='monados'?44:78;rows.forEach(r=>{const [a,b]=r.groups.map(g=>g.runs),m=GATE.middle(a),top=k==='own'?Math.max(...a,...b)/m*1.05:2.95;const x=v=>k==='log'?Math.max(0,(Math.log2(v/m)+1.6)/3.2*W):k==='cut'?(v/m-.5)*W:k==='swing'?W/2+(v/m-1)*W/4:v/m/top*W;const X=v=>Math.max(-6,Math.min(W+6,x(v)));
+if(k==='swing')o+=ln(W/2,y,W/2,y+Hr,I,2);else if(k!=='none'&&k!=='own2'){o+=ln(X(m*.9),y+(k==='broken'?10:0),X(m*.9),y+Hr-(k==='broken'?10:0),I,2)+ln(X(m*1.1),y+(k==='broken'?10:0),X(m*1.1),y+Hr-(k==='broken'?10:0),I,2)}
+if(!['log','cut','swing'].includes(k))o+=ln(.5,y,.5,y+Hr,G,1);
+const put=(v,j,i)=>{const p=v<=m*.9||v>=m*1.1;let yy=k==='tworows'?y+12+i*16:k==='onerow'?y+12:k==='monados'?y+9+j*13:y+8+j*11+i*37;o+=dot(X(v),yy,p&&i)};
+if(k!=='monados')a.forEach((v,j)=>put(v,j,0));b.forEach((v,j)=>put(v,j,1));y+=Hr;o+=ln(0,y+.5,W,y+.5,G,1)});return `<svg width="${W}" height="${y+2}">${o}</svg>`};
+const tr=k=>{let o='',H=300;if(k==='across'){const y=v=>H-v/372*H,x=i=>8+i*15;o+=ln(0,y(154.5),W,y(154.5),I,2)+ln(0,y(354.5),W,y(354.5),I,2)+ln(0,H+.5,W,H+.5,G,1);T.forEach((t,i)=>{const v=t.fast;o+=dot(x(i),y(v),v<154.5)})}
+else if(k==='joined'){const y=v=>H-v/372*H,x=i=>8+i*15;o+=ln(0,H+.5,W,H+.5,G,1);ser.forEach((s,q)=>{o+=`<polyline fill="none" stroke="var(--color-data-series-${q+1})" stroke-width="2" points="${T.map((t,i)=>x(i)+','+y(t[s])).join(' ')}"/>`})}
+else if(k==='together'){const x=v=>v/372*W;o+=ln(.5,0,.5,H,G,1)+ln(x(154.5),0,x(154.5),H,I,2)+ln(x(354.5),0,x(354.5),H,I,2);T.forEach((t,i)=>ser.forEach((s,q)=>{o+=q===2?dot(x(t[s]),6+i*11.4,t[s]<154.5):`<rect x="${x(t[s])-4}" y="${2+i*11.4}" width="8" height="8" fill="${q?S:P}" stroke="${S}" stroke-width="2"/>`}))}
+else{const w=120;ser.forEach((s,q)=>{const x=v=>q*140+v/372*w;o+=ln(q*140+.5,0,q*140+.5,H,G,1)+ln(x(154.5),0,x(154.5),H,I,2)+ln(x(354.5),0,x(354.5),H,I,2);T.forEach((t,i)=>{o+=dot(x(t[s]),6+i*11.4,s==='fast'&&t[s]<154.5)})})}
+return `<svg width="${W}" height="${H+4}">${o}</svg>`};
+const V=[['run','The lines run through every row; a run has its own height',tab],['broken','The lines stop at each row',tab],['tworows','One height for each group: runs cover each other',tab],['onerow','One height for all: nobody can count them',tab],['monados','Only the runs of monados',tab],['cut','From half to one and a half: the rest falls off the edge',tab],['log','Doublings instead of true distance, and no zero',tab],['own','Each row on its own scale: the lines jump',tab],['across','Time across, one setting only',tr],['joined','Time across, three joined lines',tr],['together','Time down, three settings in one drawing',tr],['panels','Time down, a drawing for each setting',tr]];
+document.querySelector('.sheet').innerHTML=V.map(([k,t,f],i)=>`<div class="cell"><p><b>${i+1}</b> ${t}</p>${f(k)}</div>`).join('');
+</script></body></html>

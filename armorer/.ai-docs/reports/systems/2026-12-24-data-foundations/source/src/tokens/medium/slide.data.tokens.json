@@ -1,0 +1,42 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "data": {
+    "$type": "dimension",
+    "run": {
+      "gap": {
+        "$value": {
+          "unit": "px",
+          "value": 4
+        }
+      },
+      "thickness": {
+        "$value": {
+          "unit": "px",
+          "value": 12
+        }
+      }
+    },
+    "run-small": {
+      "gap": {
+        "$value": {
+          "unit": "px",
+          "value": 2
+        }
+      },
+      "thickness": {
+        "$value": {
+          "unit": "px",
+          "value": 8
+        }
+      }
+    },
+    "scale": {
+      "thickness": {
+        "$value": {
+          "unit": "px",
+          "value": 2
+        }
+      }
+    }
+  }
+}

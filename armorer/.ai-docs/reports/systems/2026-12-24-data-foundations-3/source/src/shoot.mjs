@@ -1,0 +1,230 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+
+const [, , list, out, port = "9391"] = process.argv;
+const jobs = JSON.parse(fs.readFileSync(list, "utf8"));
+const base = path.resolve(import.meta.dirname, "..");
+fs.mkdirSync(out, {
+  recursive: true,
+});
+const chrome = spawn(
+  "/snap/bin/chromium",
+  [
+    "--headless=new",
+    "--disable-gpu",
+    "--hide-scrollbars",
+    "--no-first-run",
+    "--allow-file-access-from-files",
+    `--remote-debugging-port=${port}`,
+    `--user-data-dir=${base}/profile-${port}`,
+    "about:blank",
+  ],
+  {
+    stdio: "ignore",
+  },
+);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let up = false;
+for (let i = 0; i < 80 && !up; i++) {
+  try {
+    await fetch(`http://127.0.0.1:${port}/json/version`);
+    up = true;
+  } catch {
+    await sleep(200);
+  }
+}
+if (!up) {
+  console.error("chromium did not start");
+  chrome.kill();
+  process.exit(1);
+}
+const run = async (job) => {
+  const tab = await (
+    await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, {
+      method: "PUT",
+    })
+  ).json();
+  const ws = new WebSocket(tab.webSocketDebuggerUrl);
+  await new Promise((r) => {
+    ws.onopen = r;
+  });
+  let id = 0;
+  const wait = new Map();
+  ws.onmessage = (e) => {
+    const d = JSON.parse(e.data);
+    if (d.id) {
+      wait.get(d.id)?.(
+        d.result ?? {
+          error: d.error,
+        },
+      );
+      wait.delete(d.id);
+    }
+  };
+  const send = (method, params = {}) =>
+    new Promise((r) => {
+      const i = ++id;
+      wait.set(i, r);
+      ws.send(
+        JSON.stringify({
+          id: i,
+          method,
+          params,
+        }),
+      );
+    });
+  const run = async (expression) => {
+    const r = await send("Runtime.evaluate", {
+      awaitPromise: true,
+      expression,
+      returnByValue: true,
+    });
+    if (r.exceptionDetails)
+      console.log(
+        job.name,
+        "ERROR",
+        r.exceptionDetails.exception?.description?.slice(0, 300),
+      );
+    return r.result?.value;
+  };
+  await send("Page.enable");
+  const w = job.w ?? 1440;
+  const h = job.h ?? 900;
+  await send("Emulation.setDeviceMetricsOverride", {
+    deviceScaleFactor: job.s ?? 1,
+    height: h,
+    mobile: false,
+    width: w,
+  });
+  if (job.noscript)
+    await send("Emulation.setScriptExecutionDisabled", {
+      value: true,
+    });
+  const media = [];
+  if (job.forced)
+    media.push({
+      name: "forced-colors",
+      value: "active",
+    });
+  if (media.length)
+    await send("Emulation.setEmulatedMedia", {
+      features: media,
+    });
+  await send("Page.navigate", {
+    url: `file://${base}/${job.page}`,
+  });
+  await sleep(job.wait ?? 700);
+  const css = [
+    job.theme ? "" : "",
+    job.zoomtext ? `html{font-size:${job.zoomtext}% !important}` : "",
+    job.spacing
+      ? "*{line-height:1.5 !important;letter-spacing:.12em !important;word-spacing:.16em !important}p{margin-bottom:2em !important}"
+      : "",
+    job.css ?? "",
+  ].join("");
+  await run(
+    `(async()=>{${job.theme ? `document.documentElement.dataset.theme=${JSON.stringify(job.theme)};` : ""}const s=document.createElement('style');s.textContent=${JSON.stringify(css)};document.head.append(s);await Promise.all([...document.fonts].map(f=>f.load()));await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return 1})()`,
+  );
+  const faces = await run(
+    "[...document.fonts].map(f=>f.family+' '+f.weight+' '+f.status).filter(f=>!f.endsWith('loaded')).concat(document.fonts.size?[]:['no faces']).join()",
+  );
+  if (faces) console.log(job.name, "FONTS", faces);
+  if (job.pdf) {
+    const pdf = await send("Page.printToPDF", {
+      generateTaggedPDF: true,
+      preferCSSPageSize: true,
+      printBackground: job.ground !== false,
+    });
+    fs.writeFileSync(`${out}/${job.name}.pdf`, Buffer.from(pdf.data, "base64"));
+  }
+  if (job.eval) {
+    const file = path.resolve(base, job.eval);
+    fs.writeFileSync(
+      `${out}/${job.name}.json`,
+      String(await run(fs.readFileSync(file, "utf8"))),
+    );
+  }
+  if (job.ax) {
+    const { nodes } = await send("Accessibility.getFullAXTree");
+    const by = new Map(
+        nodes.map((n) => [
+          n.nodeId,
+          n,
+        ]),
+      ),
+      walk = (n) => [
+        n,
+        ...n.childIds.flatMap((i) => walk(by.get(i))),
+      ];
+    const seen = walk(nodes[0])
+      .filter((n) => !n.ignored)
+      .map((n) => ({
+        name: n.name?.value,
+        role: n.role?.value,
+      }));
+    fs.writeFileSync(`${out}/${job.name}.json`, JSON.stringify(seen));
+  }
+  const picked =
+    job.pick &&
+    JSON.parse(
+      await run(
+        `(()=>{const r=document.querySelector(${JSON.stringify(job.pick)}).getBoundingClientRect();return JSON.stringify({height:Math.ceil(r.height),scale:1,width:Math.ceil(r.width),x:r.left+scrollX,y:r.top+scrollY})})()`,
+      ),
+    );
+  if (job.shot !== false && !job.pdf) {
+    const height = await run("document.documentElement.scrollHeight");
+    const clip = picked
+      ? picked
+      : job.full
+        ? {
+            height: Math.min(height, job.full === true ? 16000 : job.full),
+            scale: 1,
+            width: w,
+            x: 0,
+            y: 0,
+          }
+        : {
+            height: h,
+            scale: 1,
+            width: w,
+            x: 0,
+            y: 0,
+          };
+    const shot = await send("Page.captureScreenshot", {
+      captureBeyondViewport: true,
+      clip,
+      format: "png",
+    });
+    fs.writeFileSync(
+      `${out}/${job.name}.png`,
+      Buffer.from(shot.data, "base64"),
+    );
+  }
+  ws.close();
+  await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`);
+};
+const queue = [
+  ...jobs,
+];
+await Promise.all(
+  Array.from(
+    {
+      length: 4,
+    },
+    async () => {
+      while (queue.length) {
+        const job = queue.shift();
+        try {
+          await run(job);
+        } catch (e) {
+          console.log(job.name, "FAIL", e.message);
+        }
+      }
+    },
+  ),
+);
+chrome.kill("SIGTERM");
+process.exit(0);

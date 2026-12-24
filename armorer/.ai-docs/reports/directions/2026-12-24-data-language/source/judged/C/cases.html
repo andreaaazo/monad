@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Where monados is faster, slower, or neither</title>
+<link rel="stylesheet" href="figure.css">
+<link rel="stylesheet" href="cases.css">
+<script src="../kit/data.js"></script>
+</head>
+<body>
+<div class="page">
+<header class="top"><p class="name">Monad</p><nav aria-label="Site"><ul><li><a href="#">Work</a></li><li><a href="#">Notes</a></li><li><a href="#">CV</a></li></ul></nav></header>
+<main>
+<div class="on-axis intro">
+<h1>Where monados is faster, slower, or neither</h1>
+<p class="secondary">Andrea Zorzi, 23 December 2026</p>
+<p class="text">Each value is a measurement we ran more than once. Every run is drawn. A difference holds when it is at least 10%, and the runs of one are all better or all worse than those of the other.</p>
+<p class="text">Each figure is one run, indented from zero by its value: read the left edge.</p>
+</div>
+<section data-of="1">
+<h2 class="on-axis">Without AES in the processor, monados reads a large file faster</h2>
+<div class="unit"><p class="claim"><span class="rise fig">+227%</span></p><p class="proof">in the speed to read a large file: 1291&nbsp;MiB/s with monados, 395 with the disko default, medians of 3 runs each. It holds: more than 10%, and no run mixes.</p></div>
+</section>
+<section data-of="2">
+<h2 class="on-axis">monados writes the programs slower</h2>
+<div class="unit"><p class="claim"><span class="rise fig">−34%</span></p><p class="proof">in the speed to write the programs: 357&nbsp;MiB/s with monados, 540 with the disko default, medians of 3 runs each. It holds: more than 10%, and no run mixes.</p></div>
+</section>
+<section data-of="3">
+<h2 class="on-axis">Writing a large file, neither is clearly faster</h2>
+<div class="unit"><p class="claim"><span class="rise">Not clear</span></p><p class="proof">in the speed to write a large file: 560&nbsp;MiB/s with monados, 580 with the disko default, medians of 3 runs each. It does not hold: the runs mix.</p></div>
+</section>
+<section data-of="4">
+<h2 class="on-axis">Small reads on a SATA SSD come apart, by less than the rule asks</h2>
+<div class="unit"><p class="claim"><span class="rise">Not clear</span></p><p class="proof">in the median wait of a read of 4&nbsp;KiB: 200&nbsp;µs with monados, 214 with the disko default, medians of 3 runs each. It does not hold: less than 10%.</p></div>
+</section>
+<section data-of="5">
+<h2 class="on-axis">With <code>fast</code>, the network goes silent for one of two times</h2>
+<div class="unit"><p class="claim"><span class="rise">Two waits</span></p><p class="proof">while moving to another access point: 13 results from 139 to 146&nbsp;ms, 13 from 232 to 264. The same processor gives both. Each result is the median of 3 moves.</p></div>
+</section>
+<section data-of="6">
+<h2 class="on-axis">Memory that shrinks to a third: one run of each</h2>
+<div class="unit"><p class="claim"><span class="rise">One run</span></p><p class="proof">of each, so nothing is claimed: 99 reads of 100 take less than 102&nbsp;µs with monados, 289 with the NixOS default, in a machine with 2&nbsp;GiB of RAM.</p></div>
+</section>
+</main>
+</div>
+<script type="module" src="cases.js"></script>
+</body>
+</html>

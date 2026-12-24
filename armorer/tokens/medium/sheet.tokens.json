@@ -1,0 +1,24 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "color": {
+    "$type": "color",
+    "state": {
+      "error": {
+        "$description": "The error on a sheet: its icon, its word and its edge, in the ink of the text.",
+        "$value": "{color.text.primary}"
+      },
+      "info": {
+        "$description": "Information on a sheet: its icon and its word, in the ink of the text.",
+        "$value": "{color.text.primary}"
+      },
+      "success": {
+        "$description": "The success on a sheet: its icon and its word, in the ink of the text.",
+        "$value": "{color.text.primary}"
+      },
+      "warning": {
+        "$description": "The warning on a sheet: its icon and its word, in the ink of the text.",
+        "$value": "{color.text.primary}"
+      }
+    }
+  }
+}

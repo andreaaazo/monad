@@ -1,0 +1,12 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+html { font-size: 24px; }
+body { width: 1920px; height: 1080px; overflow: hidden; }
+section { display: block; padding-top: 2.25rem; }
+.page { --field: 29rem; --measure: 35rem; }
+h1 { margin-bottom: 1.25rem; font: 500 1.5rem/2.25rem "Barlow", sans-serif; }
+.proof { text-wrap: pretty; }
+.unit { --n: 3; }
+figure { margin-top: 2.25rem; }
+.runs[data-many] { --figure: 1.125rem; }
+.runs .zero + tbody { margin-top: .25rem; }

@@ -23,11 +23,25 @@ const (
 	memberValue       = "$value"
 
 	formatSchema = "https://www.designtokens.org/schemas/2025.10/format.json"
-	typeColor    = "color"
+
+	typeColor       = "color"
+	typeDimension   = "dimension"
+	typeFontFamily  = "fontFamily"
+	typeFontWeight  = "fontWeight"
+	typeNumber      = "number"
+	typeStrokeStyle = "strokeStyle"
+	typeTypography  = "typography"
 )
 
+type declaredToken struct {
+	aliases map[string]string
+	file    string
+	kind    string
+	token   Token
+}
+
 type tokenFile struct {
-	tokens map[string]Token
+	tokens map[string]declaredToken
 	name   string
 	groups []string
 }
@@ -59,7 +73,7 @@ func readTokenFile(name string, content []byte) (*tokenFile, error) {
 	reader.checkMembers()
 	reader.checkTypes()
 
-	file := &tokenFile{name: name, tokens: make(map[string]Token)}
+	file := &tokenFile{name: name, tokens: make(map[string]declaredToken)}
 
 	for _, node := range reader.nodes {
 		if !node.isToken() {
@@ -68,7 +82,7 @@ func readTokenFile(name string, content []byte) (*tokenFile, error) {
 			continue
 		}
 
-		if node.kind == typeColor || node.isAlias() {
+		if slices.Contains(readTypes(), node.kind) || node.isAlias() {
 			file.tokens[node.path] = reader.readToken(node)
 		}
 	}
@@ -128,6 +142,10 @@ func (reader *tokenReader) checkMembers() {
 			if node.has(name) {
 				reader.faults.add(Unsupported, node.path, name)
 			}
+		}
+
+		if node.has(memberExtensions) && !node.isToken() {
+			reader.faults.add(Unsupported, node.path, memberExtensions)
 		}
 	}
 }
@@ -201,7 +219,7 @@ func (reader *tokenReader) checkTypes() {
 		declared, valid := readString(node.members[memberType])
 
 		switch {
-		case valid && declared != typeColor:
+		case valid && !slices.Contains(readTypes(), declared):
 			reader.faults.add(Unsupported, node.path, declared)
 		case node.kind == "" && isReference(node.members[memberValue]):
 			reader.faults.add(Unsupported, node.path, memberReference)
@@ -238,6 +256,12 @@ func memberKinds() map[string][]jsontext.Kind {
 	}
 }
 
+func readTypes() []string {
+	return []string{
+		typeColor, typeDimension, typeFontFamily, typeFontWeight, typeStrokeStyle, typeTypography,
+	}
+}
+
 func readString(value jsontext.Value) (string, bool) {
 	if value.Kind() != jsontext.KindString {
 		return "", false
@@ -250,13 +274,14 @@ func readString(value jsontext.Value) (string, bool) {
 
 func tokenTypes() []string {
 	return []string{
-		"border", typeColor, "cubicBezier", "dimension", "duration", "fontFamily", "fontWeight",
-		"gradient", "number", "shadow", "strokeStyle", "transition", "typography",
+		"border", typeColor, "cubicBezier", typeDimension, "duration", typeFontFamily,
+		typeFontWeight, "gradient", typeNumber, "shadow", typeStrokeStyle, "transition",
+		typeTypography,
 	}
 }
 
 func unsupportedMembers() []string {
-	return []string{memberDeprecated, memberExtends, memberExtensions, memberReference}
+	return []string{memberDeprecated, memberExtends, memberReference}
 }
 
 func validName(name string) bool {
