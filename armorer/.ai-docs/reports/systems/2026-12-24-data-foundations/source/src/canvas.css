@@ -1,0 +1,17 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+html, body, p, h1 { margin: 0; }
+.canvas { position: relative; overflow: hidden; background: var(--color-surface-page); color: var(--color-text-primary); font: var(--data); }
+.canvas i, .c-claim, .c-shape, .c-label, .c-who, .s-name, .s-foot { position: absolute; }
+.c-claim { font-family: "Barlow", sans-serif; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; color: var(--color-text-display); }
+.c-tied { display: flex; }
+.c-tied::after { content: ""; flex: 1; height: var(--tie); margin: var(--down) 0 0 var(--off); background: var(--color-border-structure); }
+.c-label p, .s-name, .s-foot { white-space: nowrap; }
+.c-line { background: var(--color-border-structure); }
+.c-thick { background: var(--color-data-step); }
+.c-node { box-sizing: border-box; border: solid var(--color-mark-ring); border-radius: 50%; background: var(--color-mark-node); }
+.c-who { font: var(--heading); }
+.shape { position: relative; font: var(--data); font-variant-numeric: tabular-nums lining-nums; }
+.shape b { font-weight: 600; }
+.s-run { background: var(--color-data-series); outline: var(--data-run-small-gap) solid var(--color-surface-page); }
+.s-zero { inset: 100% 0 auto; border-top: var(--data-scale-thickness) solid var(--color-border-structure); }

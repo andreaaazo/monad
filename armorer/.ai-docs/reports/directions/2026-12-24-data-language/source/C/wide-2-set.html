@@ -1,0 +1,128 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>How figures that would cover each other are set</title><link rel="stylesheet" href="wide.css"><script src="../kit/data.js"></script></head>
+<body>
+<script type="module">
+import { dodge, list, put, sheet, top, wide } from "./wide.js";
+import { bearing, print, sorted } from "./figure.js";
+const kept = (runs) => runs;
+const merged = (plot, measure) => {
+  const scale = (560 - wide("1364") - 34) / top(measure);
+  let y = 0;
+  for (const group of measure.groups) {
+    put(plot, group.name, 0, y, "", "n");
+    y += 24;
+    const count = new Map();
+    for (const run of sorted(group.runs)) {
+      const text = print(run);
+      const old = count.get(text) ?? { n: 0, run };
+      count.set(text, { n: old.n + 1, run: old.run });
+    }
+    for (const [text, { n, run }] of count) {
+      const x = run * scale - bearing(text) * 18;
+      put(plot, text, x, y);
+      if (n > 1) put(plot, `× ${n}`, x + wide(text) + 6, y, "", "n");
+      y += 18;
+    }
+    y += 14;
+  }
+  plot.style.height = `${y}px`;
+};
+const pushed = (plot, measure) => {
+  const scale = (560 - wide("1364")) / top(measure);
+  let y = 0;
+  for (const group of measure.groups) {
+    put(plot, group.name, 0, y, "", "n");
+    y += 24;
+    const runs = sorted(group.runs);
+    const step = wide(print(runs.at(-1))) + 6;
+    const xs = runs.map((run) => run * scale);
+    for (let pass = 0; pass < 400; pass++)
+      for (let i = 1; i < xs.length; i++) {
+        const miss = step - (xs[i] - xs[i - 1]);
+        if (miss > 0) {
+          xs[i] += miss / 2;
+          xs[i - 1] -= miss / 2;
+        }
+      }
+    runs.forEach((run, i) => put(plot, print(run), xs[i], y));
+    y += 32;
+  }
+  plot.style.height = `${y}px`;
+};
+const leaves = (plot, measure, id) => {
+  const step = id === "5" ? 10 : 100;
+  const scale = 500 / top(measure);
+  let y = 0;
+  for (const group of measure.groups) {
+    put(plot, group.name, 0, y, "", "n");
+    y += 26;
+    const stems = new Map();
+    for (const run of sorted(group.runs)) {
+      const stem = Math.floor(Math.round(run) / step);
+      stems.set(stem, [...(stems.get(stem) ?? []), Math.round(run) % step]);
+    }
+    let deep = 0;
+    for (const [stem, tail] of stems) {
+      const x = stem * step * scale;
+      put(plot, String(stem), x, y, "", "n");
+      tail.forEach((leaf, i) => put(plot, String(leaf).padStart(id === "5" ? 1 : 2, "0"), x, y + 20 + i * 18));
+      deep = Math.max(deep, tail.length);
+    }
+    y += 20 + deep * 18 + 14;
+  }
+  plot.style.height = `${y}px`;
+};
+const shared = (plot, measure) => {
+  const scale = (560 - wide(print(top(measure)))) / top(measure);
+  let x = 0;
+  for (const group of measure.groups) {
+    put(plot, group.name, x, 0, "", "n");
+    x += 140;
+    sorted(group.runs).forEach((run, i) =>
+      put(plot, print(run), run * scale - bearing(print(run)) * 18, 24 + i * 18, group.name === "monados" ? "" : "font-weight:400"),
+    );
+  }
+  plot.style.height = `${24 + Math.max(...measure.groups.map((group) => group.runs.length)) * 18}px`;
+};
+const mixed = (plot, measure) => {
+  const scale = (560 - wide(print(top(measure)))) / top(measure);
+  const all = measure.groups.flatMap((group) => group.runs.map((run) => [run, group.name])).sort((a, b) => a[0] - b[0]);
+  all.forEach(([run, name], i) => {
+    const text = print(run);
+    put(plot, text, run * scale - bearing(text) * 18, i * 18);
+    put(plot, name, 0, i * 18, "", "n");
+  });
+  plot.style.height = `${all.length * 18}px`;
+};
+const flush = (plot, measure) => {
+  let y = 0;
+  for (const group of measure.groups) {
+    put(plot, group.name, 0, y, "", "n");
+    y += 24;
+    for (const run of sorted(group.runs)) {
+      put(plot, print(run), 160 + wide("0000") - wide(print(run)), y);
+      y += 18;
+    }
+    y += 14;
+  }
+  plot.style.height = `${y}px`;
+};
+sheet("How figures that would cover each other are set", [
+  [7, "A line each, in order of value, 18 on 18", "The chosen one, for the comparison.", (p, m) => list(p, m)],
+  [8, "A line each, in the order they were run", "What happened first stands first.", (p, m) => list(p, m, { order: kept })],
+  [9, "A line each, 18 on 28", "The leading of the text.", (p, m) => list(p, m, { pitch: 28 })],
+  [10, "Sharing lines where there is room, from above", "As few lines as the figures allow.", (p, m) => dodge(p, m)],
+  [11, "Sharing lines, from a base", "A pile, as a histogram.", (p, m) => dodge(p, m, { base: "bottom" })],
+  [12, "Equal figures once, with their count", "Fewer figures, the same runs.", merged],
+  [13, "One line for a group, pushed apart", "Nothing covered, nothing where it falls.", pushed],
+  [14, "Only the last digits", "The first ones stand once above them.", leaves],
+  [15, "Both groups on the same lines", "Told apart by weight, a line for each rank.", shared],
+  [16, "All runs in one order", "The names alternate where the groups mix.", mixed],
+  [17, "In their column, not placed", "The table of today: what the place adds.", flush],
+]);
+</script>
+</body>
+</html>

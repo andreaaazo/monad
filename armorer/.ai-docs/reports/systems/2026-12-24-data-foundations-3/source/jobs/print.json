@@ -1,0 +1,33 @@
+[
+  {
+    "h": 1123,
+    "name": "print",
+    "page": "out/sheet.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "css": "@media print{.d-table thead{display:block!important}}",
+    "h": 1123,
+    "name": "x-head",
+    "page": "out/sheet.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "css": "@media print{.d-table{width:120%!important}}",
+    "h": 1123,
+    "name": "x-wide",
+    "page": "out/sheet.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "css": "@media print{.t-row:nth-child(4){display:none!important}}",
+    "h": 1123,
+    "name": "x-row",
+    "page": "out/sheet.html",
+    "pdf": true,
+    "w": 794
+  }
+]

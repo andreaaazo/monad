@@ -1,0 +1,1889 @@
+{
+  "down": {
+    "better": "more",
+    "groups": [
+      {
+        "code": false,
+        "name": "disko default",
+        "runs": [
+          483.5,
+          539.9,
+          563.8
+        ]
+      },
+      {
+        "code": false,
+        "name": "monados",
+        "runs": [
+          358.4,
+          345.9,
+          356.8
+        ]
+      }
+    ],
+    "measure": "Programs, written",
+    "origin": {
+      "commit": "9bd173202ea6",
+      "date": "2026-12-17",
+      "file": "disks.jsonl",
+      "part": "Desktop, NVMe"
+    },
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "unit": "MiB/s"
+  },
+  "five": {
+    "better": "less",
+    "groups": [
+      {
+        "code": false,
+        "name": "NixOS default",
+        "runs": [
+          30.72,
+          30.75,
+          28.94,
+          30.66,
+          28.92
+        ]
+      },
+      {
+        "code": false,
+        "name": "monados",
+        "runs": [
+          77.57,
+          72.36,
+          73.51,
+          75.2,
+          75.69
+        ]
+      }
+    ],
+    "measure": "Name looked up after 20 s of silence, median",
+    "origin": {
+      "commit": "b6a0c2b51966",
+      "date": "2026-12-23",
+      "file": "network.jsonl",
+      "part": "Cable"
+    },
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "unit": "ms"
+  },
+  "ice": {
+    "digits": 2,
+    "lanes": [
+      {
+        "full": "1979",
+        "mark": "1979"
+      },
+      {
+        "full": "1980",
+        "mark": "1980"
+      },
+      {
+        "full": "1981",
+        "mark": ""
+      },
+      {
+        "full": "1982",
+        "mark": ""
+      },
+      {
+        "full": "1983",
+        "mark": ""
+      },
+      {
+        "full": "1984",
+        "mark": ""
+      },
+      {
+        "full": "1985",
+        "mark": ""
+      },
+      {
+        "full": "1986",
+        "mark": ""
+      },
+      {
+        "full": "1987",
+        "mark": ""
+      },
+      {
+        "full": "1988",
+        "mark": ""
+      },
+      {
+        "full": "1989",
+        "mark": ""
+      },
+      {
+        "full": "1990",
+        "mark": "1990"
+      },
+      {
+        "full": "1991",
+        "mark": ""
+      },
+      {
+        "full": "1992",
+        "mark": ""
+      },
+      {
+        "full": "1993",
+        "mark": ""
+      },
+      {
+        "full": "1994",
+        "mark": ""
+      },
+      {
+        "full": "1995",
+        "mark": ""
+      },
+      {
+        "full": "1996",
+        "mark": ""
+      },
+      {
+        "full": "1997",
+        "mark": ""
+      },
+      {
+        "full": "1998",
+        "mark": ""
+      },
+      {
+        "full": "1999",
+        "mark": ""
+      },
+      {
+        "full": "2000",
+        "mark": "2000"
+      },
+      {
+        "full": "2001",
+        "mark": ""
+      },
+      {
+        "full": "2002",
+        "mark": ""
+      },
+      {
+        "full": "2003",
+        "mark": ""
+      },
+      {
+        "full": "2004",
+        "mark": ""
+      },
+      {
+        "full": "2005",
+        "mark": ""
+      },
+      {
+        "full": "2006",
+        "mark": ""
+      },
+      {
+        "full": "2007",
+        "mark": ""
+      },
+      {
+        "full": "2008",
+        "mark": ""
+      },
+      {
+        "full": "2009",
+        "mark": ""
+      },
+      {
+        "full": "2010",
+        "mark": "2010"
+      },
+      {
+        "full": "2011",
+        "mark": ""
+      },
+      {
+        "full": "2012",
+        "mark": ""
+      },
+      {
+        "full": "2013",
+        "mark": ""
+      },
+      {
+        "full": "2014",
+        "mark": ""
+      },
+      {
+        "full": "2015",
+        "mark": ""
+      },
+      {
+        "full": "2016",
+        "mark": ""
+      },
+      {
+        "full": "2017",
+        "mark": ""
+      },
+      {
+        "full": "2018",
+        "mark": ""
+      },
+      {
+        "full": "2019",
+        "mark": ""
+      },
+      {
+        "full": "2020",
+        "mark": "2020"
+      },
+      {
+        "full": "2021",
+        "mark": ""
+      },
+      {
+        "full": "2022",
+        "mark": ""
+      },
+      {
+        "full": "2023",
+        "mark": ""
+      },
+      {
+        "full": "2024",
+        "mark": ""
+      },
+      {
+        "full": "2025",
+        "mark": ""
+      },
+      {
+        "full": "2026",
+        "mark": "2026"
+      }
+    ],
+    "room": 5,
+    "series": [
+      {
+        "name": "March",
+        "runs": [
+          16.34,
+          16.04,
+          15.63,
+          16.04,
+          16.09,
+          15.58,
+          15.89,
+          15.91,
+          15.82,
+          15.96,
+          15.42,
+          15.87,
+          15.42,
+          15.48,
+          15.81,
+          15.55,
+          15.26,
+          15.12,
+          15.47,
+          15.6,
+          15.4,
+          15.22,
+          15.52,
+          15.35,
+          15.48,
+          14.99,
+          14.69,
+          14.42,
+          14.54,
+          15.18,
+          14.98,
+          15.14,
+          14.55,
+          15.2,
+          15.03,
+          14.76,
+          14.37,
+          14.4,
+          14.29,
+          14.3,
+          14.57,
+          14.73,
+          14.66,
+          14.59,
+          14.43,
+          14.87,
+          14.12,
+          14.13
+        ]
+      },
+      {
+        "name": "June",
+        "runs": [
+          12.53,
+          12.2,
+          12.43,
+          12.48,
+          12.3,
+          12.15,
+          12.22,
+          11.98,
+          12.49,
+          11.94,
+          12.24,
+          11.64,
+          12.11,
+          12.15,
+          11.87,
+          12.02,
+          11.44,
+          12.08,
+          11.74,
+          11.71,
+          11.78,
+          11.67,
+          11.46,
+          11.58,
+          11.6,
+          11.45,
+          11.16,
+          10.92,
+          11.22,
+          11.21,
+          11.32,
+          10.59,
+          10.75,
+          10.67,
+          11.36,
+          11.03,
+          10.88,
+          10.41,
+          10.76,
+          10.78,
+          10.59,
+          10.59,
+          10.77,
+          10.88,
+          10.99,
+          10.85,
+          10.4,
+          10.42
+        ]
+      },
+      {
+        "name": "September",
+        "runs": [
+          7.05,
+          7.67,
+          7.14,
+          7.3,
+          7.39,
+          6.81,
+          6.7,
+          7.41,
+          7.28,
+          7.37,
+          7.01,
+          6.14,
+          6.47,
+          7.47,
+          6.4,
+          7.14,
+          6.08,
+          7.58,
+          6.69,
+          6.54,
+          6.12,
+          6.25,
+          6.73,
+          5.83,
+          6.12,
+          5.98,
+          5.5,
+          5.86,
+          4.27,
+          4.69,
+          5.26,
+          4.87,
+          4.56,
+          3.57,
+          5.21,
+          5.22,
+          4.62,
+          4.53,
+          4.82,
+          4.79,
+          4.36,
+          4.0,
+          4.95,
+          4.9,
+          4.38,
+          4.35,
+          4.75,
+          4.81
+        ]
+      },
+      {
+        "name": "December",
+        "runs": [
+          13.34,
+          13.59,
+          13.34,
+          13.64,
+          13.3,
+          12.99,
+          13.05,
+          13.22,
+          null,
+          13.63,
+          13.39,
+          13.11,
+          12.95,
+          13.41,
+          13.32,
+          13.27,
+          12.92,
+          12.86,
+          13.08,
+          12.76,
+          12.64,
+          12.64,
+          12.49,
+          12.61,
+          12.59,
+          12.55,
+          12.23,
+          11.95,
+          12.03,
+          12.36,
+          12.2,
+          11.83,
+          12.15,
+          12.01,
+          12.18,
+          12.35,
+          12.04,
+          11.46,
+          11.74,
+          11.86,
+          11.9,
+          11.73,
+          12.15,
+          11.89,
+          11.98,
+          11.41,
+          11.22,
+          null
+        ]
+      }
+    ],
+    "unit": "million km²"
+  },
+  "less": {
+    "better": "less",
+    "groups": [
+      {
+        "code": false,
+        "name": "NixOS default",
+        "runs": [
+          15.59,
+          15.04,
+          15.2
+        ]
+      },
+      {
+        "code": false,
+        "name": "monados",
+        "runs": [
+          7.84,
+          7.503,
+          7.279
+        ]
+      }
+    ],
+    "measure": "Passphrase asked after, median",
+    "origin": {
+      "commit": "dca72a4411ff",
+      "date": "2026-12-14",
+      "file": "boot.jsonl",
+      "part": "Boot"
+    },
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "unit": "s"
+  },
+  "many": {
+    "better": "less",
+    "each": "results",
+    "groups": [
+      {
+        "code": false,
+        "name": "NixOS default",
+        "runs": [
+          256.4,
+          252.8,
+          242.0,
+          268.2,
+          253.6,
+          239.2,
+          257.1,
+          262.4,
+          255.4,
+          236.2,
+          252.6,
+          226.7,
+          252.0,
+          238.7,
+          264.5,
+          261.7,
+          263.8,
+          245.7,
+          243.6,
+          273.8,
+          256.3,
+          258.3,
+          258.8,
+          257.7,
+          241.8,
+          242.7,
+          275.0,
+          232.9,
+          240.5,
+          235.4
+        ]
+      },
+      {
+        "code": true,
+        "name": "saving",
+        "runs": [
+          259.1,
+          240.8,
+          262.4,
+          254.8,
+          244.0,
+          238.5,
+          238.3,
+          222.1,
+          250.2,
+          240.7,
+          268.4,
+          238.0,
+          247.1,
+          250.0,
+          246.0,
+          243.9,
+          260.5,
+          244.2,
+          266.8,
+          259.6,
+          257.3,
+          262.2,
+          266.3,
+          255.2,
+          259.2,
+          250.8,
+          283.1,
+          235.2,
+          259.4,
+          223.7
+        ]
+      }
+    ],
+    "measure": "Silence while moving to another access point, median",
+    "rule": {
+      "percent": 10
+    },
+    "unit": "ms"
+  },
+  "mixed": {
+    "better": "more",
+    "groups": [
+      {
+        "code": false,
+        "name": "disko default",
+        "runs": [
+          579.5,
+          550.2,
+          608.1
+        ]
+      },
+      {
+        "code": false,
+        "name": "monados",
+        "runs": [
+          334.4,
+          643.6,
+          560.2
+        ]
+      }
+    ],
+    "measure": "Large file, written",
+    "origin": {
+      "commit": "9bd173202ea6",
+      "date": "2026-12-17",
+      "file": "disks.jsonl",
+      "part": "Desktop, NVMe"
+    },
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "unit": "MiB/s"
+  },
+  "one": {
+    "better": "less",
+    "groups": [
+      {
+        "code": false,
+        "name": "NixOS default",
+        "runs": [
+          288.8
+        ]
+      },
+      {
+        "code": false,
+        "name": "monados",
+        "runs": [
+          101.9
+        ]
+      }
+    ],
+    "measure": "Data that shrinks to a third, 99 reads of 100 under",
+    "origin": {
+      "commit": "0d22db9926dc",
+      "date": "2026-12-19",
+      "file": "memory.jsonl",
+      "part": "With a swap disk, as with hibernation"
+    },
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "unit": "µs"
+  },
+  "short": {
+    "better": "less",
+    "groups": [
+      {
+        "code": false,
+        "name": "disko default",
+        "runs": [
+          214.0,
+          212.0,
+          214.0
+        ]
+      },
+      {
+        "code": false,
+        "name": "monados",
+        "runs": [
+          199.7,
+          197.6,
+          199.7
+        ]
+      }
+    ],
+    "measure": "4 KiB read, median wait",
+    "origin": {
+      "commit": "9bd173202ea6",
+      "date": "2026-12-17",
+      "file": "disks.jsonl",
+      "part": "SATA SSD"
+    },
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "unit": "µs"
+  },
+  "shorts": [
+    {
+      "better": "more",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            185.2,
+            184.9,
+            182.1
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            178.9,
+            181.0,
+            180.6
+          ]
+        }
+      ],
+      "measure": "Game, written",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "SATA SSD"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "MiB/s"
+    },
+    {
+      "better": "less",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            214.0,
+            212.0,
+            214.0
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            199.7,
+            197.6,
+            199.7
+          ]
+        }
+      ],
+      "measure": "4 KiB read, median wait",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "SATA SSD"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "µs"
+    },
+    {
+      "better": "more",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            201.8,
+            204.0,
+            204.0
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            200.0,
+            196.6,
+            199.2
+          ]
+        }
+      ],
+      "measure": "Large file, read",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "HDD as the second disk"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "MiB/s"
+    },
+    {
+      "better": "more",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            3526.0,
+            3523.0,
+            3481.0
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            3872.0,
+            3858.0,
+            3917.0
+          ]
+        }
+      ],
+      "measure": "4 KiB random writes",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "CPU without AES, NVMe"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "per second"
+    }
+  ],
+  "still": {
+    "better": "less",
+    "groups": [
+      {
+        "code": false,
+        "name": "disko default",
+        "runs": [
+          399.5,
+          399.5,
+          399.5
+        ]
+      },
+      {
+        "code": false,
+        "name": "monados",
+        "runs": [
+          209.3,
+          209.3,
+          209.3
+        ]
+      }
+    ],
+    "measure": "Space of the programs",
+    "origin": {
+      "commit": "9bd173202ea6",
+      "date": "2026-12-17",
+      "file": "disks.jsonl",
+      "part": "Desktop, NVMe"
+    },
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "unit": "MiB"
+  },
+  "table": [
+    {
+      "better": "less",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            399.5,
+            399.5,
+            399.5
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            209.3,
+            209.3,
+            209.3
+          ]
+        }
+      ],
+      "measure": "Space of the programs",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "Desktop, NVMe"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "MiB"
+    },
+    {
+      "better": "more",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            483.5,
+            539.9,
+            563.8
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            358.4,
+            345.9,
+            356.8
+          ]
+        }
+      ],
+      "measure": "Programs, written",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "Desktop, NVMe"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "MiB/s"
+    },
+    {
+      "better": "more",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            1208.0,
+            1281.0,
+            1280.0
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            973.9,
+            1017.0,
+            1038.0
+          ]
+        }
+      ],
+      "measure": "Programs, first read",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "Desktop, NVMe"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "MiB/s"
+    },
+    {
+      "better": "more",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            312.6,
+            318.9,
+            336.3
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            334.7,
+            338.3,
+            335.2
+          ]
+        }
+      ],
+      "measure": "Game, written",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "Desktop, NVMe"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "MiB/s"
+    },
+    {
+      "better": "more",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            440.3,
+            434.1,
+            442.0
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            523.4,
+            421.9,
+            538.3
+          ]
+        }
+      ],
+      "measure": "Game, first read",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "Desktop, NVMe"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "MiB/s"
+    },
+    {
+      "better": "less",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            6.727,
+            6.758,
+            7.008
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "measure": "Written by reading the game again",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "Desktop, NVMe"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "MiB"
+    },
+    {
+      "better": "less",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            86778,
+            86778,
+            86778
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "measure": "VM image after random writes",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "Desktop, NVMe"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "fragments"
+    },
+    {
+      "better": "more",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            550.4,
+            551.6,
+            546.0
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            1505.0,
+            1558.0,
+            1530.0
+          ]
+        }
+      ],
+      "measure": "VM image, read after that",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "Desktop, NVMe"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "MiB/s"
+    },
+    {
+      "better": "more",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            579.5,
+            550.2,
+            608.1
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            334.4,
+            643.6,
+            560.2
+          ]
+        }
+      ],
+      "measure": "Large file, written",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "Desktop, NVMe"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "MiB/s"
+    },
+    {
+      "better": "more",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            803.1,
+            838.7,
+            832.5
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            796.3,
+            829.8,
+            846.3
+          ]
+        }
+      ],
+      "measure": "Large file, read",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "Desktop, NVMe"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "MiB/s"
+    },
+    {
+      "better": "less",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            4.23,
+            4.33,
+            4.08
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            8.08,
+            3.62,
+            3.88
+          ]
+        }
+      ],
+      "measure": "CPU to write 1 GiB",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "Desktop, NVMe"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "s"
+    },
+    {
+      "better": "less",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            2.6,
+            2.52,
+            2.49
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            2.05,
+            1.99,
+            1.96
+          ]
+        }
+      ],
+      "measure": "CPU to read 1 GiB",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "Desktop, NVMe"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "s"
+    },
+    {
+      "better": "more",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            9657.0,
+            11600.0,
+            9964.0
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            9449.0,
+            10450.0,
+            9529.0
+          ]
+        }
+      ],
+      "measure": "4 KiB random reads",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "Desktop, NVMe"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "per second"
+    },
+    {
+      "better": "more",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            3666.0,
+            3765.0,
+            3668.0
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            3910.0,
+            3744.0,
+            3736.0
+          ]
+        }
+      ],
+      "measure": "4 KiB random writes",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "Desktop, NVMe"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "per second"
+    },
+    {
+      "better": "less",
+      "groups": [
+        {
+          "code": false,
+          "name": "disko default",
+          "runs": [
+            67.07,
+            65.28,
+            66.05
+          ]
+        },
+        {
+          "code": false,
+          "name": "monados",
+          "runs": [
+            66.05,
+            64.77,
+            64.26
+          ]
+        }
+      ],
+      "measure": "4 KiB read, median wait",
+      "origin": {
+        "commit": "9bd173202ea6",
+        "date": "2026-12-17",
+        "file": "disks.jsonl",
+        "part": "Desktop, NVMe"
+      },
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "unit": "µs"
+    }
+  ],
+  "ten": {
+    "better": "less",
+    "groups": [
+      {
+        "code": false,
+        "name": "NixOS default",
+        "runs": [
+          31.23,
+          22.68,
+          24.0,
+          27.78,
+          21.71,
+          21.68,
+          21.72,
+          21.57,
+          21.59,
+          21.6
+        ]
+      },
+      {
+        "code": false,
+        "name": "monados",
+        "runs": [
+          30.51,
+          21.89,
+          21.89,
+          21.68,
+          21.58,
+          21.7,
+          21.75,
+          21.72,
+          21.67,
+          21.7
+        ]
+      }
+    ],
+    "measure": "Name looked up right after another, median",
+    "origin": {
+      "commit": "b6a0c2b51966",
+      "date": "2026-12-23",
+      "file": "network.jsonl",
+      "part": "Cable"
+    },
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "unit": "ms"
+  },
+  "three": {
+    "better": "less",
+    "groups": [
+      {
+        "code": false,
+        "name": "NixOS default",
+        "runs": [
+          78.7,
+          85.3,
+          65.8,
+          60.1,
+          60.4,
+          63.5,
+          60.5,
+          64.0,
+          74.7,
+          60.0
+        ]
+      },
+      {
+        "code": true,
+        "name": "fast",
+        "runs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "code": true,
+        "name": "saving",
+        "runs": [
+          58.8,
+          76.9,
+          56.4,
+          63.9,
+          68.0,
+          67.0,
+          53.4,
+          57.0,
+          65.3,
+          58.0
+        ]
+      }
+    ],
+    "measure": "Wait for the card after a silence, median",
+    "origin": {
+      "commit": "c1e4c3883542",
+      "date": "2026-12-14",
+      "file": "audio.jsonl",
+      "part": "Sound"
+    },
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "unit": "ms"
+  },
+  "trend": {
+    "better": "less",
+    "lanes": [
+      {
+        "full": "14 December",
+        "mark": "14"
+      },
+      {
+        "full": "14 December",
+        "mark": ""
+      },
+      {
+        "full": "16 December",
+        "mark": "16"
+      },
+      {
+        "full": "17 December",
+        "mark": "17"
+      },
+      {
+        "full": "17 December",
+        "mark": ""
+      },
+      {
+        "full": "18 December",
+        "mark": "18"
+      },
+      {
+        "full": "18 December",
+        "mark": ""
+      },
+      {
+        "full": "18 December",
+        "mark": ""
+      },
+      {
+        "full": "18 December",
+        "mark": ""
+      },
+      {
+        "full": "19 December",
+        "mark": "19"
+      },
+      {
+        "full": "19 December",
+        "mark": ""
+      },
+      {
+        "full": "19 December",
+        "mark": ""
+      },
+      {
+        "full": "19 December",
+        "mark": ""
+      },
+      {
+        "full": "19 December",
+        "mark": ""
+      },
+      {
+        "full": "19 December",
+        "mark": ""
+      },
+      {
+        "full": "19 December",
+        "mark": ""
+      },
+      {
+        "full": "21 December",
+        "mark": "21"
+      },
+      {
+        "full": "21 December",
+        "mark": ""
+      },
+      {
+        "full": "21 December",
+        "mark": ""
+      },
+      {
+        "full": "22 December",
+        "mark": "22"
+      },
+      {
+        "full": "22 December",
+        "mark": ""
+      },
+      {
+        "full": "22 December",
+        "mark": ""
+      },
+      {
+        "full": "22 December",
+        "mark": ""
+      },
+      {
+        "full": "23 December",
+        "mark": "23"
+      },
+      {
+        "full": "23 December",
+        "mark": ""
+      },
+      {
+        "full": "23 December",
+        "mark": ""
+      },
+      {
+        "full": "23 December",
+        "mark": ""
+      },
+      {
+        "full": "23 December",
+        "mark": ""
+      },
+      {
+        "full": "23 December",
+        "mark": ""
+      },
+      {
+        "full": "23 December",
+        "mark": ""
+      }
+    ],
+    "origin": {
+      "file": "network.jsonl"
+    },
+    "series": [
+      {
+        "code": false,
+        "name": "NixOS default",
+        "runs": [
+          256.4,
+          252.8,
+          242.0,
+          268.2,
+          253.6,
+          239.2,
+          257.1,
+          262.4,
+          255.4,
+          236.2,
+          252.6,
+          226.7,
+          252.0,
+          238.7,
+          264.5,
+          261.7,
+          263.8,
+          245.7,
+          243.6,
+          273.8,
+          256.3,
+          258.3,
+          258.8,
+          257.7,
+          241.8,
+          242.7,
+          275.0,
+          232.9,
+          240.5,
+          235.4
+        ]
+      },
+      {
+        "code": true,
+        "name": "saving",
+        "runs": [
+          259.1,
+          240.8,
+          262.4,
+          254.8,
+          244.0,
+          238.5,
+          238.3,
+          222.1,
+          250.2,
+          240.7,
+          268.4,
+          238.0,
+          247.1,
+          250.0,
+          246.0,
+          243.9,
+          260.5,
+          244.2,
+          266.8,
+          259.6,
+          257.3,
+          262.2,
+          266.3,
+          255.2,
+          259.2,
+          250.8,
+          283.1,
+          235.2,
+          259.4,
+          223.7
+        ]
+      },
+      {
+        "code": true,
+        "name": "fast",
+        "runs": [
+          142.6,
+          255.0,
+          145.8,
+          263.9,
+          143.5,
+          238.6,
+          144.8,
+          236.8,
+          138.8,
+          144.5,
+          143.5,
+          234.3,
+          142.8,
+          260.2,
+          145.6,
+          247.5,
+          140.8,
+          257.9,
+          260.6,
+          255.2,
+          145.1,
+          263.3,
+          142.6,
+          260.4,
+          140.7,
+          255.6,
+          142.5,
+          232.4,
+          144.5,
+          225.4
+        ]
+      }
+    ],
+    "unit": "ms"
+  },
+  "two": {
+    "better": "less",
+    "each": "results",
+    "groups": [
+      {
+        "code": true,
+        "name": "fast",
+        "runs": [
+          138.8,
+          140.7,
+          140.8,
+          142.5,
+          142.6,
+          142.6,
+          142.8,
+          143.5,
+          143.5,
+          144.5,
+          144.5,
+          144.8,
+          145.1,
+          145.6,
+          145.8
+        ]
+      },
+      {
+        "code": true,
+        "name": "fast",
+        "runs": [
+          225.4,
+          232.4,
+          234.3,
+          236.8,
+          238.6,
+          247.5,
+          255.0,
+          255.2,
+          255.6,
+          257.9,
+          260.2,
+          260.4,
+          260.6,
+          263.3,
+          263.9
+        ]
+      }
+    ],
+    "measure": "Silence while moving to another access point, median",
+    "parts": true,
+    "rule": {
+      "percent": 10
+    },
+    "unit": "ms"
+  },
+  "up": {
+    "better": "more",
+    "groups": [
+      {
+        "code": false,
+        "name": "disko default",
+        "runs": [
+          391.9,
+          394.6,
+          395.2
+        ]
+      },
+      {
+        "code": false,
+        "name": "monados",
+        "runs": [
+          1225.0,
+          1364.0,
+          1291.0
+        ]
+      }
+    ],
+    "measure": "Large file, read",
+    "origin": {
+      "commit": "9bd173202ea6",
+      "date": "2026-12-17",
+      "file": "disks.jsonl",
+      "part": "CPU without AES, NVMe"
+    },
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "unit": "MiB/s"
+  },
+  "upload": {
+    "better": "more",
+    "groups": [
+      {
+        "code": false,
+        "name": "NixOS default",
+        "runs": [
+          102.9,
+          149.5,
+          107.3
+        ]
+      },
+      {
+        "code": false,
+        "name": "monados",
+        "runs": [
+          378.1,
+          378.3,
+          381.6
+        ]
+      }
+    ],
+    "measure": "Upload to a far server, median",
+    "origin": {
+      "commit": "b6a0c2b51966",
+      "date": "2026-12-23",
+      "file": "network.jsonl",
+      "part": "Cable"
+    },
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "unit": "Mbit/s"
+  }
+}

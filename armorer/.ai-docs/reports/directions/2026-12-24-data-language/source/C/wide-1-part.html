@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>Which part stands on the value</title><link rel="stylesheet" href="wide.css"><script src="../kit/data.js"></script></head>
+<body>
+<script type="module">
+import { list, put, sheet, top, wide } from "./wide.js";
+import { bearing, print, sorted } from "./figure.js";
+const height = (plot, measure) => {
+  const max = top(measure), H = 190;
+  plot.style.height = `${H + 60}px`;
+  let x = 0;
+  for (const group of measure.groups) {
+    const start = x;
+    const placed = [];
+    for (const run of group.runs) {
+      const y = H - (run / max) * H;
+      let at = start;
+      while (placed.some(([px, py]) => Math.abs(py - y) < 15 && Math.abs(px - at) < 40)) at += 41;
+      placed.push([at, y]);
+      put(plot, print(run), at, y - 9);
+      x = Math.max(x, at + 41);
+    }
+    put(plot, group.name, start, H + 24, "", "n");
+    x = Math.max(x, start + 150) + 24;
+  }
+};
+const words = (plot, measure) => {
+  const scale = 560 / top(measure);
+  let y = 0;
+  for (const group of measure.groups) {
+    for (const run of sorted(group.runs)) {
+      const text = print(run);
+      put(plot, text, run * scale - wide(text), y);
+      if (run * scale - wide(text) > wide(group.name, 18, 400) + 8) put(plot, group.name, 0, y, "", "n");
+      y += 18;
+    }
+    y += 14;
+  }
+  plot.style.height = `${y}px`;
+};
+sheet("Which part of the figure stands on its value", [
+  [1, "The first digit", "The left edge is the value; zero is the margin.", (p, m) => list(p, m)],
+  [2, "The last digit", "The right edge is the value, as in a column of a table.", (p, m) => list(p, m, { part: "right" })],
+  [3, "The middle", "The centre is the value, as with a dot.", (p, m) => list(p, m, { part: "centre" })],
+  [4, "The decimal point", "The point is the value; the kept precision is written.", (p, m) => list(p, m, { decimals: 1, part: "point" })],
+  [5, "The height", "The middle of the line is the value, zero is below; what agrees stands in one line.", height],
+  [6, "A line of words as long as its value", "The name starts at zero, the figure ends at its value.", words],
+]);
+</script>
+</body>
+</html>

@@ -118,6 +118,9 @@ Read it before the first source.
 - Each success criterion of the brief that a render can show, checked on each route before
   the critic, by the measure it names; what the routes share (its words, its pages) first,
   since its fault is in all of them.
+- Before the critic sees them, a script runs on every page of every route: each figure
+  printed is in the shared content, and no text leaves the page at 320 px, with the
+  reader's spacing or at 200%.
 - For each route: its idea and chain, what it gives, its risk, and what it would cost to
   build as a system.
 

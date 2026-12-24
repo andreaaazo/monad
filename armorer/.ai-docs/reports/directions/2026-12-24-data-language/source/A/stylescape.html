@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>One line, or a break in it</title>
+<link rel="stylesheet" href="../kit/type.css"><link rel="stylesheet" href="lines.css"><link rel="stylesheet" href="table.css">
+<style>
+body { width: 1920px; height: 1080px; }
+main { display: grid; grid-template-columns: 1224px 696px; height: 1080px; }
+.here { padding: 64px 48px 0 64px; }
+.beside { padding: 56px 64px 0 56px; }
+.unit { --n: 3; --w: 4.2; grid-template-columns: 33rem 32rem; }
+.hero .plot { height: 22.5rem; margin-top: 2.25rem; width: calc(2 * var(--field) + var(--gap)); }
+.strip { display: grid; grid-template-columns: repeat(4, 256px); column-gap: 24px; margin-top: 2.75rem; }
+h2 { font: 600 1.125rem/1.75rem "Inter", sans-serif; }
+.strip .plot { --between: 1.25rem; margin-top: .75rem; height: 7rem; --head: .25rem; }
+.strip .comparison { height: 13.5rem; --head: 1.75rem; margin-top: 1rem; }
+.strip .unit-of, .strip .rest { display: none; }
+.beside .many { height: 15.5rem; margin: 1rem 0 2.75rem; }
+.beside .trend { height: 14.5rem; --head: 0rem; --thick: .3125rem; margin: 2.75rem 0; }
+.beside .trend .label { top: auto; bottom: calc(100% + var(--off)); left: auto; right: 0; }
+table { margin-top: 0; }
+.c-median { width: 3.75rem; } .c-drawn { width: 10rem; } .c-verdict { width: 5rem; }
+.unit-head, .range { display: none; }
+</style>
+<script src="../kit/data.js"></script>
+</head>
+<body><main>
+<div class="here">
+<div class="hero"><div class="unit"><p class="claim" data-one><span class="rise fig">+227%</span></p><p class="proof">in the speed to read a large file: 1291 MiB/s with monados, 395 with the disko default, medians of 3 runs each. It holds: more than 10%, and no run mixes.</p></div><div id="hero"></div></div>
+<div class="strip" id="numbers"></div>
+<div class="strip" id="relations"></div>
+</div>
+<div class="beside" id="beside"><h2>Two waits, from the lowest to the highest</h2><div id="two"></div><h2>The same 26 results, by date</h2><div id="when"></div>
+<h2>Three rows of a table, each on its own zero</h2>
+<table><colgroup><col class="c-measure"><col class="c-median"><col class="c-median"><col class="c-drawn"><col class="c-verdict"></colgroup><tbody id="rows"></tbody></table>
+</div>
+</main>
+<script type="module">
+import { DATA, comparison, loose, many, trend } from "./lines.js";
+import { rows } from "./table.js";
+const put = (id, html) => { document.getElementById(id).innerHTML = html; };
+const c = DATA.cases, results = DATA.trend.results;
+document.getElementById("beside").dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+new MutationObserver(() => { document.getElementById("beside").dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; }).observe(document.documentElement, { attributes: true });
+put("hero", comparison(c["1"], "1", { say: "+227%." }));
+put("numbers", [
+  ["1 run", c["6"].groups[1].runs, "monados"],
+  ["3 runs", c["1"].groups[0].runs, "disko default"],
+  ["10 results", results.slice(0, 10).map((r) => r.saving), "saving"],
+  ["26 results", c["5"].groups[0].runs, "fast"],
+].map(([h, r, n]) => `<div><h2>${h}</h2>${loose(r, n)}</div>`).join(""));
+put("relations", [["2", "Apart, a loss"], ["3", "Mixed"], ["4", "Apart by less than 10%"], ["6", "One run of each"]].map(([id, h]) => `<div><h2>${h}</h2>${comparison(c[id], id, { dot: false })}</div>`).join(""));
+put("two", many(c["5"], "5"));
+put("when", trend("fast", 300, [0, 100, 200, 300]));
+const all = document.createElement("table");
+all.innerHTML = rows({ ranges: false, words: false });
+document.getElementById("rows").append(...["row8", "row3", "row9"].map((id) => all.querySelector(`[data-case="${id}"]`).closest("tr")));
+</script>
+</body></html>

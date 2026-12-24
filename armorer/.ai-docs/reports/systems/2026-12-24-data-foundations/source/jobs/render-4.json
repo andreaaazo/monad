@@ -1,0 +1,66 @@
+[
+  {
+    "full": true,
+    "h": 900,
+    "name": "trend-1440-dark",
+    "page": "out/trend.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "trend-1440-light",
+    "page": "out/trend.html",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "h": 1080,
+    "name": "c-slide-mixed",
+    "page": "out/c-slide-mixed.html",
+    "w": 1920
+  },
+  {
+    "full": true,
+    "h": 844,
+    "name": "cases-390-light",
+    "page": "out/cases.html",
+    "theme": "light",
+    "w": 390
+  },
+  {
+    "h": 560,
+    "name": "pairs",
+    "page": "out/pairs.html",
+    "w": 1900
+  },
+  {
+    "full": true,
+    "h": 844,
+    "name": "cases-320-light",
+    "page": "out/cases.html",
+    "theme": "light",
+    "w": 320
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "wrong",
+    "page": "out/wrong.html",
+    "w": 1240
+  },
+  {
+    "h": 1080,
+    "name": "c-slide",
+    "page": "out/c-slide.html",
+    "w": 1920
+  },
+  {
+    "full": true,
+    "h": 1200,
+    "name": "every-sheet",
+    "page": "out/c-every-sheet.html",
+    "w": 2100
+  }
+]

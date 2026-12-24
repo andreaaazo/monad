@@ -1,0 +1,22 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.plot { --run: var(--color-text-primary); --thick: .375rem; --cut: .125rem; --between: var(--gap); --head: 1.75rem; --off: .5rem; position: relative; display: grid; grid-template-columns: var(--lanes); font-variant-numeric: tabular-nums; }
+.lane, .between { position: relative; min-width: 0; }
+.run { position: absolute; left: 0; right: var(--cut); height: var(--thick); background: var(--run); bottom: calc(round(var(--v) * (100% - var(--head)), 1px) - var(--thick) / 2); }
+.lane.last .run { right: 0; }
+.value, .label, .scale { position: absolute; left: 0; white-space: nowrap; line-height: 1.75rem; text-box: trim-both cap alphabetic; }
+.value { bottom: calc(round(var(--v) * (100% - var(--head)), 1px) + var(--thick) / 2 + var(--off)); }
+.value.end { left: auto; right: var(--cut); }
+.lane.last .value.end { right: 0; }
+.value.median { font-weight: 600; }
+.label { top: calc(100% - round(var(--v) * (100% - var(--head)), 1px) + var(--thick) / 2 + var(--off)); }
+.scale { bottom: var(--off); }
+.zero { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--color-border-structure); }
+.grid-line { position: absolute; left: 0; right: 0; height: 1px; background: var(--color-border-structure); bottom: round(var(--v) * (100% - var(--head)), 1px); }
+.step { position: absolute; left: 0; width: 50%; bottom: round(var(--low) * (100% - var(--head)), 1px); top: calc(100% - round(var(--high) * (100% - var(--head)), 1px)); border: 0 solid var(--color-border-structure); border-right-width: 1px; }
+.step.up { border-bottom-width: 1px; }
+.step.down { border-top-width: 1px; }
+.step.down { top: calc(100% - round(var(--high) * (100% - var(--head)), 1px) - 1px); }
+.step-end { position: absolute; left: 50%; right: 0; height: 1px; background: var(--color-border-structure); bottom: round(var(--v) * (100% - var(--head)), 1px); }
+.between .node { position: absolute; left: calc(50% - .4375rem - 2.5px); bottom: calc(round(var(--v) * (100% - var(--head)), 1px) - .4375rem - 2px); }
+.lanes { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }

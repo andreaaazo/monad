@@ -1,0 +1,420 @@
+{
+  "4 KiB random reads": {
+    "unit": "per second",
+    "words": {
+      "difference": "{word} random reads",
+      "percent": "{word} random reads",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "whole": "{word} random reads of 4 KiB per second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "4 KiB random writes": {
+    "unit": "per second",
+    "words": {
+      "difference": "{word} random writes",
+      "percent": "{word} random writes",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "whole": "{word} random writes of 4 KiB per second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "4 KiB read, median wait": {
+    "unit": "µs",
+    "words": {
+      "difference": "{word} {unit} for a read",
+      "percent": "{word} wait for a read",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "whole": "{word} wait for a read of 4 KiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "Clock one hour ahead, right after, median": {
+    "unit": "s",
+    "words": {
+      "difference": "{word} {unit} to set a clock",
+      "percent": "{word} time to set a clock",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": {
+        "long": "with a clock one hour ahead",
+        "short": "1 hour ahead"
+      },
+      "whole": "{word} time to set the clock right",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "CPU to read 1 GiB": {
+    "unit": "s",
+    "words": {
+      "difference": "{word} CPU {unit} for a read",
+      "percent": "{word} CPU for a read",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "whole": "{word} processor time to read 1 GiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "CPU to write 1 GiB": {
+    "unit": "s",
+    "words": {
+      "difference": "{word} CPU {unit} for a write",
+      "percent": "{word} CPU for a write",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "whole": "{word} processor time to write 1 GiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "Game save after random writes": {
+    "unit": "pieces",
+    "words": {
+      "difference": "{word} pieces of a save",
+      "percent": "{word} pieces of a save",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": {
+        "long": "after random writes",
+        "short": "random writes"
+      },
+      "whole": "{word} pieces in the save of a game",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "Game save, read after that": {
+    "unit": "MiB/s",
+    "words": {
+      "difference": "{word} {unit} to read a save",
+      "percent": "{word} to read a save",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": {
+        "long": "after random writes",
+        "short": "random writes"
+      },
+      "whole": "{word} to read the save of a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "Game, first read": {
+    "unit": "MiB/s",
+    "words": {
+      "difference": "{word} {unit} from a game",
+      "percent": "{word} to read a game",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": {
+        "long": "on a first read",
+        "short": "first read"
+      },
+      "whole": "{word} to read a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "Game, written": {
+    "unit": "MiB/s",
+    "words": {
+      "difference": "{word} {unit} to write a game",
+      "percent": "{word} to write a game",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "whole": "{word} to write a game",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "Large file, read": {
+    "unit": "MiB/s",
+    "words": {
+      "difference": "{word} {unit} to read a file",
+      "percent": "{word} to read a file",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "whole": "{word} to read a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "Large file, written": {
+    "unit": "MiB/s",
+    "words": {
+      "difference": "{word} {unit} to write a file",
+      "percent": "{word} to write a file",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "whole": "{word} to write a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "Name looked up after 20 s of silence, median": {
+    "unit": "ms",
+    "words": {
+      "difference": "{word} {unit} to find a name",
+      "percent": "{word} wait for a name",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": {
+        "long": "after 20 s idle",
+        "short": "after 20 s idle"
+      },
+      "whole": "{word} time to find a name",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "Name looked up right after another, median": {
+    "unit": "ms",
+    "words": {
+      "difference": "{word} {unit} to find a name",
+      "percent": "{word} wait for a name",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": {
+        "long": "right after another name",
+        "short": "after another name"
+      },
+      "whole": "{word} time to find a name",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "Passphrase asked after, median": {
+    "unit": "s",
+    "words": {
+      "difference": "{word} {unit} to boot",
+      "percent": "{word} wait at boot",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "whole": "{word} wait for the passphrase at boot",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "Programs, first read": {
+    "unit": "MiB/s",
+    "words": {
+      "difference": "{word} {unit} to read apps",
+      "percent": "{word} to read apps",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": {
+        "long": "on a first read",
+        "short": "first read"
+      },
+      "whole": "{word} to read the programs",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "Programs, written": {
+    "unit": "MiB/s",
+    "words": {
+      "difference": "{word} {unit} to write apps",
+      "percent": "{word} to write apps",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "whole": "{word} to write the programs",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "Space of the programs": {
+    "unit": "MiB",
+    "words": {
+      "difference": "{word} {unit} for apps",
+      "percent": "{word} space for apps",
+      "verb": "there is",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "whole": "{word} space for the programs",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "Upload to a far server, median": {
+    "unit": "Mbit/s",
+    "words": {
+      "difference": "{word} {unit} to upload",
+      "percent": "{word} to upload",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": {
+        "long": "to a far server",
+        "short": "far server"
+      },
+      "whole": "{word} to upload a file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "VM image after random writes": {
+    "unit": "pieces",
+    "words": {
+      "difference": "{word} pieces of a VM",
+      "percent": "{word} pieces of a VM",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": {
+        "long": "after random writes",
+        "short": "random writes"
+      },
+      "whole": "{word} pieces in the image of a virtual machine",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "VM image, read after that": {
+    "unit": "MiB/s",
+    "words": {
+      "difference": "{word} {unit} from a VM",
+      "percent": "{word} to read a VM",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": {
+        "long": "after random writes",
+        "short": "random writes"
+      },
+      "whole": "{word} to read the image of a virtual machine",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "Written by reading the game again": {
+    "unit": "MiB",
+    "words": {
+      "difference": "{word} {unit} written",
+      "percent": "{word} written",
+      "verb": "there is",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": {
+        "long": "on a second read",
+        "short": "game read again"
+      },
+      "whole": "{word} written to the disk by reading a game",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  }
+}

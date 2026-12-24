@@ -1,0 +1,20 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+html { font-size: 16px; }
+body { width: 1200px; height: 630px; overflow: hidden; color: var(--color-text-display); }
+main { padding: 48px 56px 0; }
+h1 { font-size: 64px; line-height: 68px; color: var(--color-text-display); }
+h1 span { display: block; }
+figure { margin-top: 44px; }
+figure { position: relative; }
+.from { position: absolute; z-index: 1; left: 20px; top: 0; font-size: 56px; line-height: 56px; }
+figure::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--color-border-structure); }
+.runs { --figure: 56px; --between: 0px; --track: 0em; position: relative; }
+.runs tbody { display: block; position: relative; }
+.runs tr { display: block; border: 0; }
+.runs th { position: absolute; top: 0; left: 424px; font-size: 56px; line-height: 56px; }
+.runs tbody + tbody { padding-top: 12px; }
+.runs tbody + tbody th { top: 12px; left: 0; width: max-content; margin-left: calc(var(--share) * (100% - var(--tail))); translate: calc(-100% - 24px) 0; --tail: calc(var(--digits) * (.6455em + var(--track)) - var(--first)); }
+.run { color: var(--color-text-display); }
+.runs td .node { width: 38px; height: 38px; border-width: 0; translate: calc(-100% - 12px) -50%; }
+.unit-word { position: absolute; top: 0; left: 424px; color: var(--color-text-secondary); }

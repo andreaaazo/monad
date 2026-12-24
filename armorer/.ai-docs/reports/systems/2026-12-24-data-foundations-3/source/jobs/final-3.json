@@ -1,0 +1,40 @@
+[
+  {
+    "full": true,
+    "name": "every-sheet",
+    "page": "canvas/every-sheet.html",
+    "w": 3440
+  },
+  {
+    "full": true,
+    "name": "cases-390-light",
+    "page": "out/cases.html",
+    "theme": "light",
+    "w": 390
+  },
+  {
+    "full": true,
+    "name": "every-table",
+    "page": "out/every-table.html",
+    "w": 1440
+  },
+  {
+    "h": 1080,
+    "name": "slide-holds",
+    "page": "canvas/slide-holds.html",
+    "w": 1920
+  },
+  {
+    "full": true,
+    "name": "states-least",
+    "page": "out/states-least.html",
+    "w": 1760
+  },
+  {
+    "full": true,
+    "name": "table-1440-light",
+    "page": "out/table.html",
+    "theme": "light",
+    "w": 1440
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "mark": {
+    "$type": "dimension",
+    "node": {
+      "$value": {
+        "unit": "px",
+        "value": 12
+      }
+    },
+    "ring": {
+      "$value": {
+        "unit": "px",
+        "value": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,382 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.plot-box { container: plot / inline-size; }
+.plot,
+.d-trend {
+  --ink: var(--color-data-series);
+  --thick: var(--data-run-thickness);
+  --cut: var(--data-run-gap);
+  --fine: var(--data-step-thickness);
+  --hair: var(--data-scale-thickness);
+  --height: var(--data-plot-height);
+  --between: var(--data-group-gap);
+  position: relative;
+  font: var(--data);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.plot { padding-top: 1lh; }
+.plot table,
+.plot tbody,
+.d-body { display: grid; }
+.plot table { width: 100%; }
+.plot tbody,
+.d-body {
+  grid-template-columns: var(--of);
+  column-gap: var(--between);
+}
+.parts { --between: var(--cut); }
+.d-group {
+  display: grid;
+  position: relative;
+  height: var(--height);
+  border: 0;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+.plot th,
+.plot td,
+.d-trend th,
+.d-trend td { padding: 0; }
+.d-run {
+  position: relative;
+  grid-row: 1;
+}
+.d-run::before {
+  content: "";
+  position: absolute;
+  inset: auto var(--cut) calc(round(var(--v) * var(--height), 1px) - var(--thick) / 2) 0;
+  border-top: var(--thick) solid var(--ink);
+  outline: var(--cut) solid var(--ground, var(--color-surface-page));
+  z-index: 1;
+}
+.d-run.last::before { right: 0; }
+.d-value,
+.d-name {
+  position: absolute;
+  left: 0;
+  z-index: 2;
+}
+.d-value { white-space: nowrap; }
+.d-value b { font-weight: 600; }
+.above .mid {
+  left: auto;
+  right: var(--cut);
+  min-width: calc(100% - var(--cut));
+}
+.above .start {
+  left: 0;
+  right: auto;
+}
+.above .d-value { bottom: calc(round(var(--v) * var(--height), 1px) + var(--thick) / 2); }
+.below .d-value { top: calc(100% - round(var(--v) * var(--height), 1px) + var(--thick) / 2); }
+.d-name {
+  width: calc(100% + var(--between) / 2 - 0.5rem);
+  font: var(--data);
+  top: calc(100% - round(var(--low) * var(--height), 1px) + var(--thick) / 2);
+}
+.below .d-name { margin-top: 1lh; }
+.parts .below .d-name { margin-top: 0; }
+.pairs .d-name { max-width: 45%; white-space: normal; }
+.lifted .d-name {
+  top: auto;
+  bottom: calc(round(var(--mid) * var(--height), 1px) + var(--thick) / 2 + 1lh);
+}
+.d-ends { display: none; }
+.d-size { display: block; }
+.none .d-name { bottom: 0.25rem; }
+.ends .d-ends + .d-size { display: none; }
+.small {
+  --thick: var(--data-run-small-thickness);
+  --cut: var(--data-run-small-gap);
+}
+.d-base,
+.d-limit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(1lh + var(--height) - round(var(--zero) * var(--height), 1px) - var(--hair) / 2);
+  border-top: var(--hair) solid var(--color-border-structure);
+}
+.d-limit { top: calc(1lh + var(--height) - round(var(--v) * var(--height), 1px)); }
+.d-scale { padding-top: 0.5rem; }
+.d-step {
+  --lane: calc((100% - var(--gaps) * var(--between)) / var(--total));
+  --a: calc(var(--first) * var(--lane));
+  --x: calc(var(--a) + var(--between) / 2);
+  position: absolute;
+  inset: 1lh 0 auto;
+  height: var(--height);
+}
+.d-step i { position: absolute; border: 0 solid var(--color-data-step); z-index: 1; }
+.d-step .from {
+  left: calc(var(--a) - var(--out) * var(--lane) + var(--cut));
+  right: calc(100% - var(--x));
+  bottom: calc(round(var(--p) * var(--height), 1px) - var(--fine) / 2);
+  border-top-width: var(--fine);
+}
+.d-step .to {
+  left: var(--x);
+  right: calc(100% - var(--a) - var(--between) - var(--into) * var(--lane) + var(--cut));
+  bottom: calc(round(var(--q) * var(--height), 1px) - var(--fine) / 2);
+  border-top-width: var(--fine);
+}
+.d-step .rise {
+  left: calc(var(--x) - var(--fine) / 2);
+  bottom: calc(round(min(var(--p), var(--q)) * var(--height), 1px) - var(--fine) / 2);
+  top: calc(100% - round(max(var(--p), var(--q)) * var(--height), 1px) - var(--fine) / 2);
+  border-left-width: var(--fine);
+}
+.d-step .node {
+  --size: var(--node, 0.875rem);
+  width: var(--size);
+  height: var(--size);
+  left: calc(var(--x) - var(--size) / 2 - var(--ring, 2px));
+  bottom: calc(round(var(--q) * var(--height), 1px) - var(--size) / 2 - var(--ring, 2px));
+  border: var(--ring, 2px) solid var(--color-mark-ring);
+  z-index: 3;
+}
+.need .cap {
+  left: calc(var(--x) - 0.625rem);
+  width: 1.25rem;
+  bottom: calc(round(var(--q) * var(--height), 1px) - var(--fine) / 2);
+  border-top-width: var(--fine);
+}
+.asked {
+  position: absolute;
+  left: calc(var(--x) - var(--between) / 2);
+  width: var(--between);
+  text-align: center;
+  bottom: calc(max(var(--p), var(--q)) * var(--height) + var(--thick) / 2);
+}
+.hidden,
+.plot.ends .d-value:not(.mid) { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+.plot.ends .d-ends { display: block; }
+.d-unit { display: none; }
+.beside .d-unit { display: inline; }
+@container plot (min-width: 17.75rem) { .unit-0 .d-unit { display: inline; } }
+@container plot (min-width: 22rem) { .unit-1 .d-unit { display: inline; } }
+@container plot (min-width: 30rem) { .unit-2 .d-unit { display: inline; } }
+@container plot (min-width: 44rem) { .unit-3 .d-unit { display: inline; } }
+@container plot (min-width: 66rem) { .unit-4 .d-unit { display: inline; } }
+.plot.row {
+  --height: var(--data-row-height);
+  --between: calc(var(--data-group-gap) / 2);
+  padding: 0;
+  line-height: 0;
+}
+.row .d-step { top: 0; }
+.d-trend {
+  --gutter: 2.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--gutter) + var(--n) * 0.625rem), 1fr));
+  gap: 1lh var(--between);
+}
+.d-head { margin-bottom: 1lh; font-weight: 600; }
+.d-field table { margin-left: var(--gutter); width: auto; }
+.d-range { display: inline-block; }
+.d-field { position: relative; }
+.d-field tbody {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+.d-field table { display: block; }
+.d-field tr {
+  display: block;
+  position: relative;
+  height: calc(var(--height) + 1lh + 0.25rem);
+  border: 0;
+}
+.d-field td { position: absolute; inset: 0 0 auto; height: var(--height); }
+.d-track { container: plot / inline-size; }
+@container plot (max-width: 23.9rem) { .d-more span:last-child { display: none; } }
+@container plot (max-width: 17.7rem) { .d-least span:last-child { display: none; } }
+.d-date { position: absolute; top: calc(var(--height) + 0.25rem); left: 0; }
+.d-line {
+  position: absolute;
+  inset: calc(var(--height) - round(var(--v) * var(--height), 1px)) 0 auto;
+  border-top: var(--hair) solid var(--color-border-structure);
+  font-style: normal;
+}
+.d-line span { position: absolute; bottom: 0; left: 0; }
+.d-note { margin-top: 0.5rem; font: var(--data); }
+@container plot (max-width: 17.7rem) {
+  .all-0 .d-value:not(.mid) { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+  .all-0 .d-ends { display: block; }
+  .all-0 .d-ends + .d-size { display: none; }
+  .small-0 { --thick: var(--data-run-small-thickness); --cut: var(--data-run-small-gap); }
+}
+@container plot (max-width: 21.9rem) {
+  .all-1 .d-value:not(.mid) { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+  .all-1 .d-ends { display: block; }
+  .all-1 .d-ends + .d-size { display: none; }
+  .small-1 { --thick: var(--data-run-small-thickness); --cut: var(--data-run-small-gap); }
+}
+@container plot (max-width: 29.9rem) {
+  .all-2 .d-value:not(.mid) { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+  .all-2 .d-ends { display: block; }
+  .all-2 .d-ends + .d-size { display: none; }
+  .small-2 { --thick: var(--data-run-small-thickness); --cut: var(--data-run-small-gap); }
+}
+@container plot (max-width: 43.9rem) {
+  .all-3 .d-value:not(.mid) { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+  .all-3 .d-ends { display: block; }
+  .all-3 .d-ends + .d-size { display: none; }
+  .small-3 { --thick: var(--data-run-small-thickness); --cut: var(--data-run-small-gap); }
+}
+@container plot (max-width: 65.9rem) {
+  .all-4 .d-value:not(.mid) { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+  .all-4 .d-ends { display: block; }
+  .all-4 .d-ends + .d-size { display: none; }
+  .small-4 { --thick: var(--data-run-small-thickness); --cut: var(--data-run-small-gap); }
+}
+.d-table {
+  font: var(--data);
+  font-variant-numeric: tabular-nums lining-nums;
+  table-layout: auto;
+}
+.d-table thead th { font: var(--strong); padding: 0 0 0.5rem; vertical-align: bottom; }
+.d-table tr { border: 0; }
+.d-table th,
+.d-table td {
+  padding: 0;
+  vertical-align: baseline;
+}
+.d-table thead th,
+.d-table .t-mid,
+.d-table .t-change { white-space: nowrap; }
+.d-table thead,
+.d-table tbody { border-bottom: var(--data-scale-thickness) solid var(--color-border-structure); }
+.t-row > * { height: 1lh; line-height: 2lh; }
+.t-row > :not(.t-unit) { border-bottom: var(--data-scale-thickness) solid var(--color-border-structure); }
+.t-row > .t-unit { padding-right: 1.75rem; }
+.t-unit span { display: none; }
+.d-table .t-mid,
+.d-table .t-change { text-align: right; padding-left: 1.75rem; }
+.d-table .t-mid b,
+.d-table .t-change { font: var(--strong); line-height: inherit; }
+.d-table .t-range { padding-left: 0.75rem; color: var(--color-text-secondary); }
+.d-table .t-runs { width: 9rem; padding-left: 1.75rem; }
+.d-table td.t-runs { vertical-align: bottom; line-height: 0; }
+.d-table .t-row:last-child > :not(.t-unit) { border-bottom: 0; }
+.t-with { display: none; }
+@container plot (max-width: 79.9rem) {
+  .d-table,
+  .d-table thead,
+  .d-table tbody { display: block; }
+  .d-table tbody { border: 0; }
+  .d-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 7.4em 7.4em 5.6em 7.1em;
+    grid-template-rows: auto 1fr;
+    column-gap: 0.75em;
+  }
+  .d-table thead tr > :nth-child(1),
+  .d-table thead tr > .t-range { display: none; }
+  .d-table tr > .t-what,
+  .d-table tr > .t-mid,
+  .d-table tr > .t-range,
+  .d-table tr > .t-change,
+  .d-table tr > .t-runs,
+  .d-table .t-mid b,
+  .d-table thead tr > * { height: auto; line-height: inherit; padding: 0; border: 0; width: auto; }
+  .d-table thead { padding-bottom: 0.5rem; }
+  .t-row > .t-unit { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+  .t-with { display: block; color: var(--color-text-secondary); }
+  .d-table .t-row { border-bottom: var(--data-scale-thickness) solid var(--color-border-structure); }
+  .t-row > .t-what { grid-column: 1; grid-row: 1 / span 2; white-space: normal; }
+  .t-row > .t-mid { grid-row: 1; }
+  .t-row > .t-range { grid-row: 2; text-align: right; }
+  .t-row > .t-0 { grid-column: 2; }
+  .t-row > .t-1 { grid-column: 3; }
+  .d-table .t-row > .t-runs { grid-column: 4; grid-row: 1 / span 2; align-self: end; line-height: 0; }
+  .t-row > .t-change { grid-column: 5; grid-row: 1; }
+}
+@container plot (max-width: 41.9rem) {
+  .d-table thead { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+  .d-table .t-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: none;
+    column-gap: var(--data-group-gap);
+    padding-top: 0.5lh;
+  }
+  .d-table .t-row > .t-unit {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    grid-column: 1 / -1;
+    line-height: inherit;
+    padding: 0 0 0.5lh;
+  }
+  .t-unit span { display: inline; }
+  .t-with { display: none; }
+  .d-table tr > .t-what { grid-column: 1 / -1; grid-row: 2; font: var(--strong); }
+  .d-table tr > .t-change { grid-column: 1 / -1; grid-row: 3; text-align: left; }
+  .d-table tr > .t-mid { grid-row: 4; text-align: left; padding-top: 0.25lh; }
+  .t-row > .t-mid::before { content: attr(data-of); display: block; }
+  .d-table tr > .t-range { grid-row: 5; text-align: left; white-space: normal; }
+  .t-row > .t-0 { grid-column: 1; }
+  .t-row > .t-1 { grid-column: 2; }
+  .d-table .t-row > .t-runs { grid-column: 1 / -1; grid-row: 6; padding-top: 0.75rem; }
+  .t-row .plot.row { --between: var(--data-group-gap); }
+}
+.case { margin-top: calc(4 * var(--row)); }
+.case > h2 { margin: 0 0 0.75rem calc(var(--field) + var(--gap)); max-width: var(--measure); text-wrap: balance; }
+.case > .plot-box,
+.case > .d-figure { margin-top: calc(1.5 * var(--row)); }
+.case > .plot-box { max-width: calc(var(--field) + var(--gap) + var(--measure)); }
+.case > .full { max-width: 82rem; }
+.case .rule { margin: var(--row) 0 0 calc(var(--field) + var(--gap)); max-width: var(--measure); font: var(--body); }
+@container page (max-width: 75rem) {
+  .case { margin-top: calc(3 * var(--row)); }
+  .case > h2,
+  .case .rule { margin-left: 0; }
+  .case > .plot-box,
+  .case > .d-figure { margin-top: var(--row); }
+  .case > .plot-box { max-width: none; }
+}
+@media print {
+  .case { margin-top: calc(2 * var(--row)); }
+  .plot-box:has(.d-table) { container-type: normal; }
+  .d-table,
+  .d-table thead,
+  .d-table tbody { display: block; }
+  .d-table tbody { border: 0; }
+  .d-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 7.4em 7.4em 5.6em 7.1em;
+    grid-template-rows: auto 1fr;
+    column-gap: 0.75em;
+  }
+  .d-table thead tr > :nth-child(1),
+  .d-table thead tr > .t-range { display: none; }
+  .d-table tr > .t-what,
+  .d-table tr > .t-mid,
+  .d-table tr > .t-range,
+  .d-table tr > .t-change,
+  .d-table tr > .t-runs,
+  .d-table .t-mid b,
+  .d-table thead tr > * { height: auto; line-height: inherit; padding: 0; border: 0; width: auto; }
+  .d-table thead { padding-bottom: 0.5rem; }
+  .t-row > .t-unit { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+  .t-with { display: block; color: var(--color-text-secondary); }
+  .d-table .t-row { border-bottom: var(--data-scale-thickness) solid var(--color-border-structure); }
+  .t-row > .t-what { grid-column: 1; grid-row: 1 / span 2; white-space: normal; }
+  .t-row > .t-mid { grid-row: 1; }
+  .t-row > .t-range { grid-row: 2; text-align: right; }
+  .t-row > .t-0 { grid-column: 2; }
+  .t-row > .t-1 { grid-column: 3; }
+  .d-table .t-row > .t-runs { grid-column: 4; grid-row: 1 / span 2; align-self: end; line-height: 0; }
+  .t-row > .t-change { grid-column: 5; grid-row: 1; }
+  .plot-box .plot,
+  .d-track,
+  .t-row { break-inside: avoid; }
+}
+.sheet .d-step .node { --node: 10px; --ring: 2px; }
+.shot { padding: 1rem; }
+.shot > .strong { margin-bottom: 0.5rem; }
+nav { font: var(--label); }
+.opening > .body + .body { margin-top: var(--row); }
+.claim.words { word-spacing: 0; }
+@media (forced-colors: active) {
+  .d-run::before { outline-color: Canvas; }
+}

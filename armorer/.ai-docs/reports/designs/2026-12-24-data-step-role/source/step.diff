@@ -1,0 +1,62 @@
+diff --git a/armorer/CHANGELOG.md b/armorer/CHANGELOG.md
+index 0953a93..09ab342 100644
+--- a/armorer/CHANGELOG.md
++++ b/armorer/CHANGELOG.md
+@@ -31 +31 @@ that its `README.md` gives a product to copy. The format is
+-    `color.data.series.3`, `color.data.series.4`.
++    `color.data.series.3`, `color.data.series.4`, `color.data.step`.
+diff --git a/armorer/tokens/contrast.json b/armorer/tokens/contrast.json
+index ebc7515..3be2f6c 100644
+--- a/armorer/tokens/contrast.json
++++ b/armorer/tokens/contrast.json
+@@ -404,0 +405,9 @@
++    },
++    {
++      "on": [
++        "color.surface.page",
++        "color.surface.raised"
++      ],
++      "token": "color.data.step",
++      "use": "nontext",
++      "why": "The step and the line of a level, against the page and a figure plate."
+diff --git a/armorer/tokens/contrast_test.go b/armorer/tokens/contrast_test.go
+index 2af958e..00a40c4 100644
+--- a/armorer/tokens/contrast_test.go
++++ b/armorer/tokens/contrast_test.go
+@@ -527,0 +528,2 @@ func signedPairs() []signedPair {
++		{"data.step", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
++		{"data.step", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
+diff --git a/armorer/tokens/generated/armorer.css b/armorer/tokens/generated/armorer.css
+index 602d704..b9416c1 100644
+--- a/armorer/tokens/generated/armorer.css
++++ b/armorer/tokens/generated/armorer.css
+@@ -25,0 +26 @@
++    --color-data-step: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81));
+@@ -80,0 +82 @@
++    --color-data-step: oklch(0.95 0.0055 312.81);
+diff --git a/armorer/tokens/theme/dark.tokens.json b/armorer/tokens/theme/dark.tokens.json
+index 109a357..01e84f1 100644
+--- a/armorer/tokens/theme/dark.tokens.json
++++ b/armorer/tokens/theme/dark.tokens.json
+@@ -68,0 +69,4 @@
++      },
++      "step": {
++        "$description": "The step from one level to another where the difference holds, the short one that stops at what the rule asks, and the line of a level that no run holds. A level is the median or the mean of a group.",
++        "$value": "{primitive.neutral.95}"
+diff --git a/armorer/tokens/theme/light.tokens.json b/armorer/tokens/theme/light.tokens.json
+index 2fca88f..fe4b233 100644
+--- a/armorer/tokens/theme/light.tokens.json
++++ b/armorer/tokens/theme/light.tokens.json
+@@ -68,0 +69,4 @@
++      },
++      "step": {
++        "$description": "The step from one level to another where the difference holds, the short one that stops at what the rule asks, and the line of a level that no run holds. A level is the median or the mean of a group.",
++        "$value": "{primitive.neutral.20}"
+diff --git a/armorer/tokens/tokens_test.go b/armorer/tokens/tokens_test.go
+index 818504b..34b2fe5 100644
+--- a/armorer/tokens/tokens_test.go
++++ b/armorer/tokens/tokens_test.go
+@@ -345,0 +346 @@ func TestRolesKeepTheOrderTheirDescriptionsSay(t *testing.T) {
++			{"data.step", "data.series.$root"},
+@@ -710,0 +712 @@ func signedRoles() map[string]pins {
++		"color.data.step":                  {light: "neutral.20", dark: "neutral.95"},

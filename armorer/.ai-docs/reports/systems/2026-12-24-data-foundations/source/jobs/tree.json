@@ -1,0 +1,23 @@
+[
+  {
+    "ax": true,
+    "h": 900,
+    "name": "ax-cases",
+    "page": "out/cases.html",
+    "w": 1440
+  },
+  {
+    "ax": true,
+    "h": 844,
+    "name": "ax-trend",
+    "page": "out/trend.html",
+    "w": 390
+  },
+  {
+    "ax": true,
+    "h": 844,
+    "name": "ax-table",
+    "page": "out/table.html",
+    "w": 390
+  }
+]

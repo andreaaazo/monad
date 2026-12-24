@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Where monados is faster, slower, or neither</title>
+<link rel="stylesheet" href="gate.css"><script src="../kit/data.js"></script><script src="gate.js"></script>
+<style>
+.heading { margin-top: 3.5rem; margin-bottom: 7rem; } .heading p { margin-top: .5rem; } .heading .opening { margin-top: 1.75rem; }
+.case { min-height: 100vh; } .case h2 { margin-bottom: 1.75rem; } .case .gate { margin-top: 3.5rem; }
+.case[data-id="5"] .gate { --pitch: .875rem; --d: .625rem; }
+@container page (max-width: 78rem) { .case { padding-bottom: 3.5rem; } .case .unit { --n: 2; --w: 4.6; } .case .gate { margin-top: 1.75rem; } .heading { margin-top: 1.75rem; margin-bottom: 3.5rem; } }
+</style></head><body><div class="page"><header class="top"><a class="name" href="#">Monad</a><nav aria-label="Site"><ul><li><a href="#">Work</a></li><li><a href="#">Notes</a></li><li><a href="#">CV</a></li></ul></nav></header>
+<main><div class="heading on-axis text"><h1>Where monados is faster, slower, or neither</h1><p class="secondary" data-secondary>Andrea Zorzi, 23 December 2026</p><p class="opening" data-voice="opening">Each value is a measurement we ran more than once. Every run is drawn. A difference holds when it is at least 10%, and the runs of one are all better or all worse than those of the other.</p></div><div id="cases"></div></main></div>
+<script>
+const T={1:["Without AES in the processor, monados reads a large file faster","+227%","in the speed to read a large file: 1291&nbsp;MiB/s with monados, 395 with the disko default, medians of 3 runs each. It holds: more than 10%, and no run mixes.",1420],
+2:["monados writes the programs slower","−34%","in the speed to write the programs: 357&nbsp;MiB/s with monados, 540 with the disko default, medians of 3 runs each. It holds: more than 10%, and no run mixes.",0],
+3:["Writing a large file, neither is clearly faster","Not clear","in the speed to write a large file: 560&nbsp;MiB/s with monados, 580 with the disko default, medians of 3 runs each. It does not hold: the runs mix.",0],
+4:["Small reads on a SATA SSD come apart, by less than the rule asks","Not clear","in the median wait of a read of 4&nbsp;KiB: 200&nbsp;µs with monados, 214 with the disko default, medians of 3 runs each. It does not hold: less than 10%.",0],
+5:["With <code>fast</code>, the network goes silent for one of two times","Two waits","while moving to another access point: 13 results from 139 to 146&nbsp;ms, 13 from 232 to 264. The same processor gives both. Each result is the median of 3 moves.",0],
+6:["Memory that shrinks to a third: one run of each","One run","of each, so nothing is claimed: 99 reads of 100 take less than 102&nbsp;µs with monados, 289 with the NixOS default, in a machine with 2&nbsp;GiB of RAM.",0]};
+const READ={1:"Each circle is a run, the first at the top. The two lines stand 10% either side of the middle run of the default. A run of monados fills when it passes a line.",2:null,5:"Each circle is a result, the first at the top. The lines stand 100 ms either side of the middle result of the NixOS default: the least change this benchmark counts.",6:"Each circle is a run. One run sets no line."};
+const draw=()=>{document.getElementById('cases').innerHTML=Object.entries(T).map(([id,[h,claim,lines,m]])=>{const c=DATA.cases[id],all=c.groups.flatMap(g=>g.runs),judged=c.groups.length===2&&all.length>2;const g=judged?GATE.lines(c.groups[0].runs):[0,0];const max=id==='5'?372:GATE.reach(all,g[1]);
+const plain=lines.replace(/&nbsp;/g,' ');
+const lab=id==='5'?GATE.lines(DATA.trend.results.map(t=>t['NixOS default']),.1,100):undefined;
+return `<section class="case" data-id="${id}"><h2 class="on-axis">${h}</h2><div class="duo" data-fit="3" data-one style="--n:3"><p class="unit"><span class="claim"><span class="rise ${/\d/.test(claim)?'fig':'word'}">${claim}</span></span> <span class="proof">${lines}</span></p></div><figure>${GATE.comparison(id,c,max,claim+' '+plain,lab)}${READ[id]===undefined||READ[id]===null?`<figcaption class="reading on-axis"><p>The lines stand 10% either side of the middle run of the default. A run past a line is filled.</p></figcaption>`:`<figcaption class="reading on-axis"><p>${READ[id]}</p></figcaption>`}</figure></section>`}).join('')};
+draw();new ResizeObserver(draw).observe(document.getElementById('cases'));
+</script></body></html>

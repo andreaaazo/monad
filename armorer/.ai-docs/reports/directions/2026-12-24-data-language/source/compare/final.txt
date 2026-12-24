@@ -1,0 +1,219 @@
+## A a4 794 light
+16 charts, 0 problems
+
+## A cases 1440 dark
+6 charts, 0 problems
+
+## A cases 1440 light
+6 charts, 0 problems
+
+## A cases 320 light
+  FAIL line height: 1.20 in 3 lines "Where monados is faster, slower, or neither"
+6 charts, 0 problems
+
+## A cases 390 light
+6 charts, 0 problems
+
+## A cover 1200 dark
+  FAIL line height: 1.09 in 4 lines "monados readsa large fileat three timesthe speed"
+1 charts, 0 problems
+
+## A readme 288 dark
+  FAIL one rises: "Programs, written" and "564" at 18px in one view
+  FAIL one rises: "564" and "540" at 18px in one view
+  FAIL one rises: "540" and "484" at 18px in one view
+  FAIL one rises: "484" and "disko default" at 18px in one view
+  FAIL one rises: "disko default" and "358" at 18px in one view
+  FAIL one rises: "358" and "357" at 18px in one view
+  FAIL one rises: "357" and "346" at 18px in one view
+  FAIL one rises: "346" and "monados" at 18px in one view
+  FAIL one rises: "monados" and "0" at 18px in one view
+  FAIL one rises: "0" and "MiB/s, more is better" at 18px in one view
+1 charts, 0 problems
+
+## A readme 288 light
+  FAIL one rises: "Programs, written" and "564" at 18px in one view
+  FAIL one rises: "564" and "540" at 18px in one view
+  FAIL one rises: "540" and "484" at 18px in one view
+  FAIL one rises: "484" and "disko default" at 18px in one view
+  FAIL one rises: "disko default" and "358" at 18px in one view
+  FAIL one rises: "358" and "357" at 18px in one view
+  FAIL one rises: "357" and "346" at 18px in one view
+  FAIL one rises: "346" and "monados" at 18px in one view
+  FAIL one rises: "monados" and "0" at 18px in one view
+  FAIL one rises: "0" and "MiB/s, more is better" at 18px in one view
+1 charts, 0 problems
+
+## A slide 1920 light
+1 charts, 0 problems
+
+## A stylescape 1920 light
+10 charts, 0 problems
+
+## A table 1440 dark
+15 charts, 0 problems
+
+## A table 1440 light
+15 charts, 0 problems
+
+## A table 320 light
+15 charts, 0 problems
+
+## A table 390 light
+15 charts, 0 problems
+
+## A trend 1440 dark
+3 charts, 0 problems
+
+## A trend 1440 light
+3 charts, 0 problems
+
+## A trend 320 light
+3 charts, 0 problems
+
+## A trend 390 light
+3 charts, 0 problems
+
+## B a4 794 light
+16 charts, 0 problems
+
+## B cases 1440 dark
+6 charts, 0 problems
+
+## B cases 1440 light
+6 charts, 0 problems
+
+## B cases 320 light
+  FAIL line height: 1.20 in 3 lines "Where monados is faster, slower, or neither"
+  FAIL paragraph gap: 1.00 "disko default"
+  FAIL paragraph gap: 1.00 "monados"
+  FAIL paragraph gap: 1.00 "fast"
+  FAIL paragraph gap: 1.00 "NixOS default"
+6 charts, 0 problems
+
+## B cases 390 light
+  FAIL paragraph gap: 1.00 "disko default"
+  FAIL paragraph gap: 1.00 "monados"
+  FAIL paragraph gap: 1.00 "fast"
+  FAIL paragraph gap: 1.00 "NixOS default"
+6 charts, 0 problems
+
+## B cover 1200 dark
+1 charts, 0 problems
+
+## B readme 288 dark
+  FAIL one rises: "Programs, written" and "From 0 MiB/s, more is better" at 18px in one view
+  FAIL one rises: "From 0 MiB/s, more is better" and "−10%" at 18px in one view
+  FAIL one rises: "−10%" and "+10%" at 18px in one view
+  FAIL one rises: "+10%" and "disko default" at 18px in one view
+  FAIL one rises: "disko default" and "484" at 18px in one view
+  FAIL one rises: "484" and "540" at 18px in one view
+  FAIL one rises: "540" and "564" at 18px in one view
+  FAIL one rises: "564" and "monados" at 18px in one view
+  FAIL one rises: "monados" and "358" at 18px in one view
+  FAIL one rises: "358" and "346" at 18px in one view
+  FAIL one rises: "346" and "357" at 18px in one view
+  FAIL paragraph gap: 1.00 "disko default"
+  FAIL paragraph gap: 1.00 "monados"
+1 charts, 0 problems
+
+## B readme 288 light
+  FAIL one rises: "Programs, written" and "From 0 MiB/s, more is better" at 18px in one view
+  FAIL one rises: "From 0 MiB/s, more is better" and "−10%" at 18px in one view
+  FAIL one rises: "−10%" and "+10%" at 18px in one view
+  FAIL one rises: "+10%" and "disko default" at 18px in one view
+  FAIL one rises: "disko default" and "484" at 18px in one view
+  FAIL one rises: "484" and "540" at 18px in one view
+  FAIL one rises: "540" and "564" at 18px in one view
+  FAIL one rises: "564" and "monados" at 18px in one view
+  FAIL one rises: "monados" and "358" at 18px in one view
+  FAIL one rises: "358" and "346" at 18px in one view
+  FAIL one rises: "346" and "357" at 18px in one view
+  FAIL paragraph gap: 1.00 "disko default"
+  FAIL paragraph gap: 1.00 "monados"
+1 charts, 0 problems
+
+## B slide 1920 light
+1 charts, 0 problems
+
+## B stylescape 1920 light
+  FAIL one rises: "+227%" and "13 of 26" at 98.71px in one view
+4 charts, 0 problems
+
+## B table 1440 dark
+15 charts, 0 problems
+
+## B table 1440 light
+15 charts, 0 problems
+
+## B table 320 light
+15 charts, 0 problems
+
+## B table 390 light
+15 charts, 0 problems
+
+## B trend 1440 dark
+3 charts, 0 problems
+
+## B trend 1440 light
+3 charts, 0 problems
+
+## B trend 320 light
+3 charts, 0 problems
+
+## B trend 390 light
+3 charts, 0 problems
+
+## C a4 794 light
+1 charts, 0 problems
+
+## C cases 1440 dark
+6 charts, 0 problems
+
+## C cases 1440 light
+6 charts, 0 problems
+
+## C cases 320 light
+6 charts, 0 problems
+
+## C cases 390 light
+6 charts, 0 problems
+
+## C cover 1200 dark
+1 charts, 0 problems
+
+## C readme 288 dark
+1 charts, 0 problems
+
+## C readme 288 light
+1 charts, 0 problems
+
+## C slide 1920 light
+1 charts, 0 problems
+
+## C stylescape 1920 light
+8 charts, 0 problems
+
+## C table 1440 dark
+15 charts, 0 problems
+
+## C table 1440 light
+15 charts, 0 problems
+
+## C table 320 light
+15 charts, 0 problems
+
+## C table 390 light
+15 charts, 0 problems
+
+## C trend 1440 dark
+3 charts, 0 problems
+
+## C trend 1440 light
+3 charts, 0 problems
+
+## C trend 320 light
+3 charts, 0 problems
+
+## C trend 390 light
+3 charts, 0 problems

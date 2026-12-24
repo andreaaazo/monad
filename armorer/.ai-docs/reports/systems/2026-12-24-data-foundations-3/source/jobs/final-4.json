@@ -1,0 +1,41 @@
+[
+  {
+    "full": true,
+    "name": "every-slide",
+    "page": "canvas/every-slide.html",
+    "w": 4720
+  },
+  {
+    "full": true,
+    "name": "cases-text-200",
+    "page": "out/cases.html",
+    "theme": "light",
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "full": true,
+    "name": "guides",
+    "page": "out/guides.html",
+    "w": 1240
+  },
+  {
+    "h": 1080,
+    "name": "slide-too-little",
+    "page": "canvas/slide-too-little.html",
+    "w": 1920
+  },
+  {
+    "full": true,
+    "name": "states-phone",
+    "page": "out/states-phone.html",
+    "w": 1720
+  },
+  {
+    "full": true,
+    "name": "table-390-light",
+    "page": "out/table.html",
+    "theme": "light",
+    "w": 390
+  }
+]

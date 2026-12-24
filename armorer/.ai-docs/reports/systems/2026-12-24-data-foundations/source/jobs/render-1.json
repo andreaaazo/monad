@@ -1,0 +1,64 @@
+[
+  {
+    "full": true,
+    "h": 900,
+    "name": "states-wide-dark",
+    "page": "out/states-wide-dark.html",
+    "w": 2300
+  },
+  {
+    "h": 630,
+    "name": "c-cover-twelve",
+    "page": "out/c-cover-twelve.html",
+    "w": 1200
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "states-phone-dark",
+    "page": "out/states-phone-dark.html",
+    "w": 1690
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "guides",
+    "page": "out/guides.html",
+    "w": 1240
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "states-least",
+    "page": "out/states-least.html",
+    "w": 1760
+  },
+  {
+    "h": 420,
+    "name": "x-trend",
+    "page": "out/x-trend.html",
+    "w": 1280
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "states-wide",
+    "page": "out/states-wide.html",
+    "w": 2300
+  },
+  {
+    "full": true,
+    "h": 844,
+    "name": "table-390-light",
+    "page": "out/table.html",
+    "theme": "light",
+    "w": 390
+  },
+  {
+    "forced": true,
+    "h": 900,
+    "name": "forced-trend",
+    "page": "out/trend.html",
+    "w": 1440
+  }
+]

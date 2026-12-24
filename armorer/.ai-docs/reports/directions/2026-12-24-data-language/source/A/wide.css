@@ -1,0 +1,15 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+body { padding: 48px 64px; }
+.head, .version { display: grid; grid-template-columns: 300px 1fr; column-gap: 40px; }
+.head { align-items: end; padding-bottom: 12px; border-bottom: 1px solid var(--color-border-structure); }
+.head .cells { font-weight: 600; }
+.cells { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 56px; }
+.version { padding: 26px 0; border-bottom: 1px solid var(--color-border-structure); grid-template-rows: auto 1fr; }
+.version h2 { font: 600 24px/28px "Barlow", sans-serif; grid-column: 1; }
+.version p { grid-column: 1; max-width: 290px; }
+.version .cells { grid-column: 2; grid-row: 1 / span 2; }
+svg { display: block; overflow: visible; }
+.run { fill: var(--color-data-series-1); }
+.zero, .thread { fill: var(--color-border-structure); }
+.join { fill: none; stroke: var(--color-data-series-1); stroke-width: 1; }

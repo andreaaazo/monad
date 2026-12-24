@@ -199,6 +199,8 @@ from one release to the next.
   value in each theme and mode, and a description (principle 3). A literal visual value in
   a component (a colour, a size, a duration, an easing) where a token exists, or should,
   is a fault.
+- The description of a token is true in every medium that draws with it, or names those
+  where it holds: it is read against the signed drawing of each.
 - A component reads semantic or component tokens, never a primitive; a primitive that
   changes moves every token that aliases it, and the change names them.
 - The tokens are data in the format and version the project pins; the code reads what is

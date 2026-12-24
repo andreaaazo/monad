@@ -1,0 +1,13 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@import url("../kit/type.css");
+body { width: 1920px; padding: 48px 60px 60px; }
+h1 { max-width: 60rem; }
+.sheet { display: grid; grid-template-columns: repeat(3, 560px); column-gap: 60px; row-gap: 72px; margin-top: 40px; }
+.cell h2 { font: 600 1.125rem/1.75rem "Barlow", sans-serif; }
+.cell p { color: var(--color-text-secondary); min-height: 3.5rem; }
+.plot { position: relative; margin-top: 28px; }
+.plot > * { position: absolute; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plot > .f { font: 600 18px/18px "Inter", sans-serif; font-variant-numeric: tabular-nums; }
+.plot > .n { font: 400 18px/18px "Inter", sans-serif; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
+.edge { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--color-border-structure); }

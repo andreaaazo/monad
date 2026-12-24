@@ -1,0 +1,39 @@
+[
+  {
+    "full": true,
+    "name": "every-wide",
+    "page": "out/every-wide.html",
+    "w": 3780
+  },
+  {
+    "h": 630,
+    "name": "cover-holds",
+    "page": "canvas/cover-holds.html",
+    "w": 1200
+  },
+  {
+    "full": true,
+    "name": "places",
+    "page": "out/places.html",
+    "w": 1000
+  },
+  {
+    "h": 1080,
+    "name": "slide-unclear",
+    "page": "canvas/slide-unclear.html",
+    "w": 1920
+  },
+  {
+    "full": true,
+    "name": "states-phone-dark",
+    "page": "out/states-phone-dark.html",
+    "w": 1720
+  },
+  {
+    "full": true,
+    "name": "trend-1440-dark",
+    "page": "out/trend.html",
+    "theme": "dark",
+    "w": 1440
+  }
+]

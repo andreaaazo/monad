@@ -1,0 +1,27 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@import url("../kit/type.css");
+.runs { --figure: 2.25rem; --between: 2.25rem; --track: -.02em; display: block; width: 100%; font-variant-numeric: tabular-nums; }
+.runs[data-many] { --figure: 1.25rem; --track: 0em; }
+.runs tbody { display: grid; grid-template-columns: var(--field) minmax(0, 1fr); column-gap: var(--gap); }
+.runs tbody + tbody { margin-top: var(--between); }
+.runs .zero + tbody { margin-top: .5rem; }
+.runs tr { display: contents; }
+.runs th, .runs td { display: block; padding: 0; text-align: left; white-space: nowrap; font-weight: 400; }
+.runs th { grid-column: 1; justify-self: end; color: var(--color-text-secondary); font-size: var(--t); line-height: var(--figure); }
+.runs td { grid-column: 2; position: relative; font-size: var(--figure); line-height: var(--figure); height: var(--figure); }
+.runs td { --tail: calc(var(--digits) * (.6455em + var(--track)) + var(--points) * .2686em - var(--first)); }
+.run { display: block; width: max-content; font-weight: 600; letter-spacing: var(--track); margin-left: calc(var(--share) * (100% - var(--tail))); text-indent: calc(-1 * var(--bearing)); }
+.nought { display: block; width: max-content; color: var(--color-text-secondary); font-size: var(--t); text-indent: -.067em; }
+.runs td .node { position: absolute; top: 50%; left: calc(var(--share) * (100% - var(--tail))); translate: calc(-100% - .375rem) -50%; }
+@container page (max-width: 78rem) {
+  .runs { --figure: 1.5rem; --between: .75rem; --track: 0em; }
+  .runs[data-many] { --figure: 1.125rem; }
+  .runs tbody { grid-template-columns: minmax(0, 1fr); }
+  .runs th, .runs td { grid-column: 1; }
+  .runs th { justify-self: start; line-height: 1.75rem; }
+}
+@container page (max-width: 78rem) {
+  h1 { font-size: 1.5rem; line-height: 2.25rem; }
+  .unit .rise { white-space: normal; }
+}

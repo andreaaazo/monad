@@ -1,0 +1,12 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.intro { display: grid; row-gap: 1.75rem; padding: 2rem 0; }
+.intro .secondary { margin-top: -1rem; }
+section { min-height: 100vh; padding-top: 4.5rem; }
+section h2 { margin-bottom: 1.25rem; text-wrap: balance; }
+section .unit { --n: 3; }
+figure { margin-top: 2.5rem; }
+@container page (max-width: 78rem) {
+  section { min-height: calc(100vh + 4.5rem); padding-top: 3rem; }
+  section .unit { --n: 2; --w: 4.4; }
+}

@@ -1,0 +1,3 @@
+cover: 124 values, 122 over their run, 2 between two runs
+sheet: 304 values, 88 beside it, 212 over their run, 4 between two runs
+slide: 152 values, 118 over their run, 32 beside it, 2 between two runs

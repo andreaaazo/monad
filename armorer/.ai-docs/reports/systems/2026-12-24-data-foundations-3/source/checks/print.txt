@@ -1,0 +1,4 @@
+print: 3 sheets, 15 rows, 0 faults
+x-head: 3 sheets, 15 rows, 1 faults | page 3: the head of a table on each sheet: missing
+x-wide: 3 sheets, 15 rows, 5 faults | page 2: inside the margins: monados | page 2: inside the margins: + | page 2: the head of a table on each sheet: missing | page 3: inside the margins: monados | page 3: the head of a table on each sheet: missing
+x-row: 3 sheets, 15 rows, 1 faults | every row is printed: Game, first read
