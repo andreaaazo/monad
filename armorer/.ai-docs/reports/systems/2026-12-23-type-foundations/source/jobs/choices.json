@@ -1,0 +1,216 @@
+[
+  {
+    "h": 844,
+    "name": "words-390-a",
+    "page": "out/contributing.html",
+    "pick": "#when-a-check-fails",
+    "w": 390
+  },
+  {
+    "css": ".words,.words thead,.words tbody{display:table}.words{display:table;table-layout:auto;width:max-content;max-width:none}.words tbody{display:table-row-group}.words thead{display:table-header-group}.words tr{display:table-row}.words:not(.pair) thead th+th,.words th,.words td,.words td+td,.words tr>:first-child{display:table-cell;padding:.5rem 1.5rem .5rem 0;max-width:22rem;min-width:11rem;width:auto;text-align:start;font-weight:400}.words td::before{display:none !important}.words-box{overflow-x:auto}.words tr{border-bottom:1px solid var(--color-border-control)}",
+    "h": 844,
+    "name": "words-390-b",
+    "page": "out/contributing.html",
+    "pick": "#when-a-check-fails",
+    "w": 390
+  },
+  {
+    "h": 700,
+    "name": "words-1440-a",
+    "page": "out/contributing.html",
+    "pick": "#when-a-check-fails",
+    "w": 1440
+  },
+  {
+    "css": ".part>.words-box{grid-column:2;width:47rem;overflow-x:auto}.words{table-layout:auto;width:max-content}.words tr>:first-child{width:auto;text-align:start}.words th,.words td{max-width:26rem;padding-right:1.5rem}",
+    "h": 700,
+    "name": "words-1440-b",
+    "page": "out/contributing.html",
+    "pick": "#when-a-check-fails",
+    "w": 1440
+  },
+  {
+    "h": 844,
+    "name": "five-390-a",
+    "page": "out/network.html",
+    "pick": "#history",
+    "w": 390
+  },
+  {
+    "css": ".figures,.figures thead,.figures tbody,.figures tr{display:revert}.figures{display:table;width:max-content}.figures thead{display:table-header-group}.figures tbody{display:table-row-group}.figures tr{display:table-row}.figures th,.figures td,.figures td+td,.figures th+th{display:table-cell !important;padding:.5rem 0 .5rem 1.25rem;white-space:nowrap;text-align:end}.figures th:first-child,.figures tr>:first-child{padding-left:0;text-align:start}.figures-box{overflow-x:auto}",
+    "h": 844,
+    "name": "five-390-b",
+    "page": "out/network.html",
+    "pick": "#history",
+    "w": 390
+  },
+  {
+    "h": 844,
+    "name": "command-390-a",
+    "page": "out/contributing.html",
+    "pick": "#setup",
+    "w": 390
+  },
+  {
+    "css": "pre{white-space:pre;overflow-x:auto}.line{padding:0;text-indent:0}",
+    "h": 844,
+    "name": "command-390-b",
+    "page": "out/contributing.html",
+    "pick": "#setup",
+    "w": 390
+  },
+  {
+    "h": 900,
+    "name": "large-1440-a",
+    "page": "out/network.html",
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "css": ".claim-2,.claim-3,.claim-4{font-size:58px !important}",
+    "h": 900,
+    "name": "large-1440-b",
+    "page": "out/network.html",
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "h": 844,
+    "name": "large-390-a",
+    "page": "out/network.html",
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "css": ".claim-2,.claim-3,.claim-4{font-size:58px !important}",
+    "h": 844,
+    "name": "large-390-b",
+    "page": "out/network.html",
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "h": 810,
+    "name": "small-a",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "css": ".btn,.opt{font:600 16px/24px Inter;letter-spacing:0}.run .when{font:500 12px/18px Inter;color:var(--color-text-secondary)}.run .when code,.run .when .code{font-size:12px;line-height:18px}.btn{padding:.5rem 1rem}",
+    "h": 810,
+    "name": "small-b",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "h": 900,
+    "name": "after",
+    "page": "out/boot.html",
+    "w": 1440
+  },
+  {
+    "h": 844,
+    "name": "phone-a",
+    "page": "out/network.html",
+    "w": 390
+  },
+  {
+    "css": ".claim-2,.claim-3,.claim-4{font-size:98px !important;letter-spacing:-.02em}",
+    "h": 844,
+    "name": "phone-b",
+    "page": "out/network.html",
+    "w": 390
+  },
+  {
+    "h": 844,
+    "name": "phone-c",
+    "page": "out/network.html",
+    "pick": "#cable",
+    "w": 390
+  },
+  {
+    "css": ".claim-2,.claim-3,.claim-4{font-size:98px !important;letter-spacing:-.02em}",
+    "h": 844,
+    "name": "phone-d",
+    "page": "out/network.html",
+    "pick": "#cable",
+    "w": 390
+  },
+  {
+    "css": "",
+    "h": 1500,
+    "name": "layout-a",
+    "page": "out/contributing.html",
+    "y": 0
+  },
+  {
+    "css": ".part{grid-template-columns:32rem;margin-left:calc(33rem + 1.75rem);row-gap:8px}.part>h2{grid-column:1;justify-self:start;text-align:start}.part>.text{grid-column:1}.part>.words-box,.part>.figures-box{grid-column:1;width:47rem;margin-top:20px}.words tr>:first-child{width:12rem;text-align:start}.part>.wide+*{margin-top:20px}",
+    "h": 1500,
+    "name": "layout-c",
+    "page": "out/contributing.html",
+    "y": 0
+  },
+  {
+    "css": ".top{grid-template-columns:1fr auto}.opening{margin-left:0}.part{display:block}.part>h2{text-align:start;justify-self:start}.part>*+*{margin-top:28px}.part>h2+*{margin-top:8px}.part>.text{max-width:32rem}.part>.wide{width:100%}.words tr>:first-child{width:22rem;text-align:start}",
+    "h": 1500,
+    "name": "layout-b",
+    "page": "out/contributing.html",
+    "y": 0
+  },
+  {
+    "h": 1500,
+    "name": "p1",
+    "page": "out/network.html",
+    "w": 390
+  },
+  {
+    "h": 1500,
+    "name": "p2",
+    "page": "out/network.html",
+    "pick": "#wi-fi",
+    "w": 390
+  },
+  {
+    "h": 1500,
+    "name": "p3",
+    "page": "out/contributing.html",
+    "pick": "#when-a-check-fails",
+    "w": 390
+  },
+  {
+    "h": 1500,
+    "name": "p4",
+    "page": "out/product.html",
+    "w": 390
+  },
+  {
+    "h": 1500,
+    "name": "p5",
+    "page": "out/brand.html",
+    "w": 390
+  },
+  {
+    "h": 1080,
+    "name": "s1",
+    "page": "out/slide.html",
+    "w": 1920
+  },
+  {
+    "h": 1080,
+    "name": "s2",
+    "page": "out/slide-network.html",
+    "w": 1920
+  },
+  {
+    "h": 1080,
+    "name": "s3",
+    "page": "out/slide-limits.html",
+    "w": 1920
+  },
+  {
+    "h": 1080,
+    "name": "s4",
+    "page": "out/slide-open.html",
+    "w": 1920
+  }
+]

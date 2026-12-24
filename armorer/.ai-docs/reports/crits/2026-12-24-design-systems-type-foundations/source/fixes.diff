@@ -1,0 +1,38 @@
+--- src/build.py
++++ src/build.py
+@@ -64 +64 @@
+-        "@container page (max-width: 75rem) { " + " ".join(narrow) + " }"
++        "@container page (width < 75rem) { " + " ".join(narrow) + " }"
+--- src/check.py
++++ src/check.py
+@@ -33 +33 @@
+-            into[key] = {**into[key], **value}
++            into[key] = copy.deepcopy(value)
+--- src/page.css
++++ src/page.css
+@@ -81 +81 @@
+-  --field: 33rem;
++  --field: 32.125rem;
+@@ -83 +83 @@
+-  --gap: 1.75rem;
++  --gap: 2.625rem;
+@@ -623 +623 @@
+-@container page (max-width: 75rem) {
++@container page (width < 75rem) {
+@@ -715 +715 @@
+-    font-size: min(var(--claim-2-size), (1lh + 0.7275em) / 0.7, 18.5cqi);
++    font-size: min(var(--claim-2-size), (1lh + 0.7275em) / 0.7, (100cqi - 2 * var(--side)) / 4.9);
+@@ -730 +730 @@
+-@container page (max-width: 75rem) {
++@container page (width < 75rem) {
+@@ -901,0 +902,5 @@
++}
++
++@container page (width < 75rem) {
++  .proof { max-width: 28rem; }
++  .claim { line-height: 1; }
+--- src/tokens.py
++++ src/tokens.py
+@@ -81 +81 @@
+-    if first:
++    if True:

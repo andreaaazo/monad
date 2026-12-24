@@ -129,8 +129,8 @@ it. It names no token, theme or context: the files of Armorer are `tokens/contra
 - **A text set larger than its rule says.** `color.text.primary` is declared from 18 px and
   is Lc 96.8 on the page in light: past the most of 90, a title of 40 px in it breaks Gold,
   and every test passes. Declared at 37 or 40 px it is refused, at 36 it holds. It closes
-  with the foundations of the type, which bring the first real sizes: each is measured at
-  its own.
+  with the tokens of the type, designed and not built, which bring the first real sizes: each
+  is measured at its own.
 - A `why` that says nothing: the review reads it.
 - Six of the thirteen constants moved by 0.01%, one way each: a reader compares them with
   the document.

@@ -1,0 +1,339 @@
+# Network benchmark
+
+Written by `task bench:network`, in virtual machines without the Internet.
+
+By cable, a machine of the same test answers as the Internet: the resolver, the
+clocks and a server. The names cross a line with 20 ms of delay, and the far
+server is behind one with 500 Mbit/s and 100 ms.
+
+By Wi-Fi the radios are simulated (`mac80211_hwsim`): the waits are those of the
+kernel and of iwd, the speed and the range of a real card are not measured. The
+power saving is on from the start, as the kernel asks of a real card; whether
+that card then sleeps is up to its driver. The uploads cross the radio and then
+a simulated line. The lossy one has 100 Mbit/s, 20 ms of delay and loses 5
+packets of 1000; the slow one has 20 Mbit/s, 10 ms of delay and a router that
+queues 1000 packets.
+
+## Cable
+
+| Measure                                      | NixOS default | monados    |
+| -------------------------------------------- | ------------- | ---------- |
+| Name looked up after 20 s of silence, median | 31 ms         | 74 ms      |
+| Name looked up right after another, median   | 22 ms         | 22 ms      |
+| Clock one hour ahead, right after, median    | 0.29 s        | 5.18 s     |
+| False clock on the network refused           | no            | yes        |
+| Upload to a far server, median               | 123 Mbit/s    | 388 Mbit/s |
+
+## Wi-Fi
+
+### Speed
+
+| Measure                                                    | NixOS default | `saving`  | `fast`    |
+| ---------------------------------------------------------- | ------------- | --------- | --------- |
+| Wait of a packet, median                                   | 51 ms         | 51 ms     | 0.19 ms   |
+| Wait of a packet, 95 of 100 under                          | 97 ms         | 98 ms     | 0.24 ms   |
+| Wait of a packet during an upload on the slow line, median | 405 ms        | 38 ms     | 36 ms     |
+| Upload on the lossy line                                   | 7.58 Mbit/s   | 91 Mbit/s | 93 Mbit/s |
+| From connecting to an address, median                      | 110 ms        | 119 ms    | 128 ms    |
+
+### Losing the network
+
+| Measure                                              | NixOS default | `saving` | `fast` |
+| ---------------------------------------------------- | ------------- | -------- | ------ |
+| Network away for a minute, found again after         | 28 s          | 29 s     | 28 s   |
+| Lost network found again, worst case                 | 307 s         | 307 s    | 67 s   |
+| Silence while moving to another access point, median | 233 ms        | 235 ms   | 232 ms |
+
+### Privacy
+
+| Measure                                            | NixOS default | `saving` | `fast` |
+| -------------------------------------------------- | ------------- | -------- | ------ |
+| Host name hidden from the network                  | no            | yes      | yes    |
+| Real MAC hidden from the network                   | no            | yes      | yes    |
+| Names looked up hidden from the network            | no            | yes      | yes    |
+| Another MAC on another network                     | no            | yes      | yes    |
+| Another DHCPv6 identifier on another network       | no            | yes      | yes    |
+| Another IPv6 link-local address on another network | no            | no       | no     |
+
+Samples by cable: 5 silences, 10 names in a row, 3 clocks, 3 uploads, 1 false clock.
+Samples by Wi-Fi: 100 packets, 40 during an upload, 20 connections, 3 moves, 1 of everything else.
+Versions: Linux 6.18.68, NixOS 27.05.20261216.23bf328, iwd 3.12, chrony 4.9.
+
+## History
+
+An entry is added when a setting or the list of the measures changes, or when a
+result that does not depend on the speed of the machine moves by at least 10%.
+The other results are compared only with those of the same processor, through
+their difference from the default of the same run, shown in brackets.
+
+### 2026-12-23, `d7e41ac4ac2f`
+
+Measured on `AMD EPYC 9V45 96-Core Processor` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+| Measure                         | Where  | Before    | After     |        |
+| ------------------------------- | ------ | --------- | --------- | ------ |
+| Speed: Upload on the lossy line | `fast` | 71 Mbit/s | 93 Mbit/s | better |
+
+### 2026-12-23, `6a841d768a4b`
+
+Measured on `AMD EPYC 7763 64-Core Processor` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
+
+| Measure                                                                  | Where  | Before | After  |        |
+| ------------------------------------------------------------------------ | ------ | ------ | ------ | ------ |
+| Losing the network: Silence while moving to another access point, median | `fast` | 256 ms | 142 ms | better |
+
+### 2026-12-23, `449e86fc545a`
+
+Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+| Measure                                                                  | Where   | Before     | After      |        |
+| ------------------------------------------------------------------------ | ------- | ---------- | ---------- | ------ |
+| Cable: Upload to a far server, median                                    | monados | 272 Mbit/s | 374 Mbit/s | better |
+| Losing the network: Silence while moving to another access point, median | `fast`  | 141 ms     | 256 ms     | worse  |
+
+### 2026-12-23, `9ed757370ff2`
+
+Measured on `AMD EPYC 7763 64-Core Processor` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
+
+| Measure                                                                  | Where  | Before | After  |        |
+| ------------------------------------------------------------------------ | ------ | ------ | ------ | ------ |
+| Losing the network: Silence while moving to another access point, median | `fast` | 260 ms | 141 ms | better |
+
+### 2026-12-23, `10edb6528a28`
+
+Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+| Measure                                                                  | Where  | Before | After  |       |
+| ------------------------------------------------------------------------ | ------ | ------ | ------ | ----- |
+| Losing the network: Silence while moving to another access point, median | `fast` | 143 ms | 260 ms | worse |
+
+### 2026-12-22, `3fc2de23bb46`
+
+Measured on `AMD EPYC 7763 64-Core Processor` and not on `INTEL(R) XEON(R) PLATINUM 8573C`: the speeds are not compared.
+
+| Measure                                                                  | Where  | Before | After  |        |
+| ------------------------------------------------------------------------ | ------ | ------ | ------ | ------ |
+| Losing the network: Silence while moving to another access point, median | `fast` | 263 ms | 143 ms | better |
+
+### 2026-12-22, `76efbf521754`
+
+Measured on `INTEL(R) XEON(R) PLATINUM 8573C` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
+
+| Measure                                                                  | Where    | Before    | After     |        |
+| ------------------------------------------------------------------------ | -------- | --------- | --------- | ------ |
+| Speed: Upload on the lossy line                                          | `saving` | 58 Mbit/s | 79 Mbit/s | better |
+| Losing the network: Silence while moving to another access point, median | `fast`   | 145 ms    | 263 ms    | worse  |
+
+### 2026-12-22, `33bae0dc3887`
+
+Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+| Measure                                                                  | Where  | Before | After  |        |
+| ------------------------------------------------------------------------ | ------ | ------ | ------ | ------ |
+| Losing the network: Silence while moving to another access point, median | `fast` | 255 ms | 145 ms | better |
+
+### 2026-12-22, `bafc847c6586`
+
+Measured on `AMD EPYC 7763 64-Core Processor` and not on `Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz`: the speeds are not compared.
+
+| Measure                         | Where    | Before    | After     |       |
+| ------------------------------- | -------- | --------- | --------- | ----- |
+| Speed: Upload on the lossy line | `saving` | 96 Mbit/s | 74 Mbit/s | worse |
+| Speed: Upload on the lossy line | `fast`   | 94 Mbit/s | 71 Mbit/s | worse |
+
+### 2026-12-21, `7b7a16708b91`
+
+Measured on `Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
+
+| Measure                               | Where         | Before     | After     |        |
+| ------------------------------------- | ------------- | ---------- | --------- | ------ |
+| Cable: Upload to a far server, median | NixOS default | 178 Mbit/s | 76 Mbit/s | worse  |
+| Speed: Upload on the lossy line       | `saving`      | 62 Mbit/s  | 96 Mbit/s | better |
+| Speed: Upload on the lossy line       | `fast`        | 60 Mbit/s  | 94 Mbit/s | better |
+
+### 2026-12-21, `cdefc54e598b`
+
+Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+| Measure                                                                  | Where  | Before | After  |       |
+| ------------------------------------------------------------------------ | ------ | ------ | ------ | ----- |
+| Losing the network: Silence while moving to another access point, median | `fast` | 141 ms | 258 ms | worse |
+
+### 2026-12-21, `39156dbaf3ab`
+
+Measured on `AMD EPYC 7763 64-Core Processor` and not on `INTEL(R) XEON(R) PLATINUM 8573C`: the speeds are not compared.
+
+| Measure                                                                  | Where  | Before | After  |        |
+| ------------------------------------------------------------------------ | ------ | ------ | ------ | ------ |
+| Losing the network: Silence while moving to another access point, median | `fast` | 248 ms | 141 ms | better |
+
+### 2026-12-19, `488526915a16`
+
+Measured on `INTEL(R) XEON(R) PLATINUM 8573C` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+| Measure                                                                  | Where  | Before | After  |       |
+| ------------------------------------------------------------------------ | ------ | ------ | ------ | ----- |
+| Losing the network: Silence while moving to another access point, median | `fast` | 146 ms | 248 ms | worse |
+
+### 2026-12-19, `fdd264ddfa1d`
+
+Measured on `AMD EPYC 7763 64-Core Processor` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
+
+| Measure                                                                  | Where  | Before | After  |        |
+| ------------------------------------------------------------------------ | ------ | ------ | ------ | ------ |
+| Losing the network: Silence while moving to another access point, median | `fast` | 260 ms | 146 ms | better |
+
+### 2026-12-19, `0db1925212bf`
+
+| Measure                                                                  | Where  | Before | After  |       |
+| ------------------------------------------------------------------------ | ------ | ------ | ------ | ----- |
+| Losing the network: Silence while moving to another access point, median | `fast` | 143 ms | 260 ms | worse |
+
+### 2026-12-19, `a2a46b1ffd4a`
+
+Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 9V45 96-Core Processor`: the speeds are not compared.
+
+| Measure                         | Where    | Before    | After     |       |
+| ------------------------------- | -------- | --------- | --------- | ----- |
+| Speed: Upload on the lossy line | `saving` | 93 Mbit/s | 63 Mbit/s | worse |
+| Speed: Upload on the lossy line | `fast`   | 87 Mbit/s | 62 Mbit/s | worse |
+
+### 2026-12-19, `6d21e184574d`
+
+Measured on `AMD EPYC 9V45 96-Core Processor` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+| Measure                         | Where    | Before    | After     |        |
+| ------------------------------- | -------- | --------- | --------- | ------ |
+| Speed: Upload on the lossy line | `saving` | 73 Mbit/s | 93 Mbit/s | better |
+
+### 2026-12-19, `0571be449dd1`
+
+Measured on `AMD EPYC 7763 64-Core Processor` and not on `AMD EPYC 9V74 80-Core Processor`: the speeds are not compared.
+
+| Measure                         | Where  | Before    | After     |       |
+| ------------------------------- | ------ | --------- | --------- | ----- |
+| Speed: Upload on the lossy line | `fast` | 96 Mbit/s | 73 Mbit/s | worse |
+
+### 2026-12-19, `073289320c64`
+
+Measured on `AMD EPYC 9V74 80-Core Processor` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
+
+| Measure                         | Where    | Before    | After     |        |
+| ------------------------------- | -------- | --------- | --------- | ------ |
+| Speed: Upload on the lossy line | `saving` | 61 Mbit/s | 90 Mbit/s | better |
+| Speed: Upload on the lossy line | `fast`   | 59 Mbit/s | 96 Mbit/s | better |
+
+### 2026-12-18, `81c328f072ae`
+
+Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 9V45 96-Core Processor`: the speeds are not compared.
+
+| Measure                         | Where    | Before    | After     |       |
+| ------------------------------- | -------- | --------- | --------- | ----- |
+| Speed: Upload on the lossy line | `saving` | 91 Mbit/s | 61 Mbit/s | worse |
+| Speed: Upload on the lossy line | `fast`   | 85 Mbit/s | 59 Mbit/s | worse |
+
+### 2026-12-18, `e0fc8a1c2fe2`
+
+Measured on `AMD EPYC 9V45 96-Core Processor` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
+
+| Measure                         | Where    | Before    | After     |        |
+| ------------------------------- | -------- | --------- | --------- | ------ |
+| Speed: Upload on the lossy line | `saving` | 64 Mbit/s | 91 Mbit/s | better |
+| Speed: Upload on the lossy line | `fast`   | 63 Mbit/s | 85 Mbit/s | better |
+
+### 2026-12-18, `5f34b26d6937`
+
+Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 9V45 96-Core Processor`: the speeds are not compared.
+
+| Measure                         | Where    | Before    | After     |       |
+| ------------------------------- | -------- | --------- | --------- | ----- |
+| Speed: Upload on the lossy line | `saving` | 95 Mbit/s | 64 Mbit/s | worse |
+| Speed: Upload on the lossy line | `fast`   | 95 Mbit/s | 63 Mbit/s | worse |
+
+### 2026-12-18, `cc6573acfd47`
+
+Measured on `AMD EPYC 9V45 96-Core Processor` and not on `Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz`: the speeds are not compared.
+
+| Measure                                             | Where   | Before     | After      |        |
+| --------------------------------------------------- | ------- | ---------- | ---------- | ------ |
+| Cable: Name looked up after 20 s of silence, median | monados | 95 ms      | 72 ms      | better |
+| Cable: Upload to a far server, median               | monados | 285 Mbit/s | 390 Mbit/s | better |
+
+### 2026-12-17, `9bd173202ea6`
+
+Measured on `Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
+
+Versions:
+
+- NixOS from `27.05.20261215.0e38b80` to `27.05.20261216.23bf328`
+
+| Measure                                                                  | Where    | Before    | After     |        |
+| ------------------------------------------------------------------------ | -------- | --------- | --------- | ------ |
+| Speed: Upload on the lossy line                                          | `saving` | 63 Mbit/s | 85 Mbit/s | better |
+| Speed: Upload on the lossy line                                          | `fast`   | 60 Mbit/s | 88 Mbit/s | better |
+| Losing the network: Silence while moving to another access point, median | `fast`   | 264 ms    | 144 ms    | better |
+
+### 2026-12-17, `e61f6c6536dd`
+
+Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+Versions:
+
+- Linux from `6.18.67` to `6.18.68`
+- NixOS from `27.05.20261213.39b5f66` to `27.05.20261215.0e38b80`
+
+| Measure                                                                  | Where  | Before | After  |       |
+| ------------------------------------------------------------------------ | ------ | ------ | ------ | ----- |
+| Losing the network: Silence while moving to another access point, median | `fast` | 146 ms | 264 ms | worse |
+
+### 2026-12-16, `e3b73c9a6520`
+
+Measured on `AMD EPYC 7763 64-Core Processor` and not on `AMD EPYC 9V74 80-Core Processor`: the speeds are not compared.
+
+Versions:
+
+- NixOS from `27.05.20261209.a349d4b` to `27.05.20261213.39b5f66`
+
+| Measure                                                                  | Where  | Before    | After     |        |
+| ------------------------------------------------------------------------ | ------ | --------- | --------- | ------ |
+| Speed: Upload on the lossy line                                          | `fast` | 92 Mbit/s | 71 Mbit/s | worse  |
+| Losing the network: Silence while moving to another access point, median | `fast` | 255 ms    | 146 ms    | better |
+
+### 2026-12-14, `7e15659d58b2`
+
+Measured on `AMD EPYC 9V74 80-Core Processor` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+| Measure                                                                  | Where  | Before    | After     |        |
+| ------------------------------------------------------------------------ | ------ | --------- | --------- | ------ |
+| Speed: Upload on the lossy line                                          | `fast` | 71 Mbit/s | 92 Mbit/s | better |
+| Losing the network: Silence while moving to another access point, median | `fast` | 143 ms    | 255 ms    | worse  |
+
+### 2026-12-14, `dca72a4411ff`
+
+Measured on `AMD EPYC 7763 64-Core Processor` and not on `not recorded`: the speeds are not compared.
+
+Versions:
+
+- chrony set to `4.9`
+
+New measures:
+
+- Cable: Name looked up after 20 s of silence, median
+- Cable: Name looked up right after another, median
+- Cable: Clock one hour ahead, right after, median
+- Cable: False clock on the network refused
+- Cable: Upload to a far server, median
+- Speed: Wait of a packet during an upload on the slow line, median
+- Speed: Upload on the lossy line
+- Losing the network: Network away for a minute, found again after
+- Losing the network: Silence while moving to another access point, median
+- Privacy: Names looked up hidden from the network
+- Privacy: Another MAC on another network
+- Privacy: Another DHCPv6 identifier on another network
+- Privacy: Another IPv6 link-local address on another network
+
+No result moved clearly.
+
+### 2026-12-13, `383c6d5039c2`
+
+The first result kept.

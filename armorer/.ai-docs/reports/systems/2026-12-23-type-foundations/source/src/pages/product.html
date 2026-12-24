@@ -1,0 +1,18 @@
+{"title": "Benchmarks, Monad", "attributes": "data-theme=\"light\" data-context=\"product\""}
+<h1 class="title task">Choose the run to compare</h1>
+<div class="cols">
+<ul class="runs">
+<li class="run hover"><input type="radio" name="run" aria-label="Audio"><i class="ring"></i><div><h2 class="heading">Audio</h2><p class="body">Wait for the sound card after a silence</p></div><p class="data when">14 December 2026<br><code>c1e4c3883542</code></p></li>
+<li class="run on"><input type="radio" name="run" checked aria-label="Boot"><i class="node"></i><div><h2 class="heading">Boot</h2><p class="body">Passphrase of the disk on the screen</p></div><p class="data when">14 December 2026<br><code>dca72a4411ff</code></p><dl class="got data"><dt>7.34&nbsp;s</dt><dd>with monados. Median of 3&nbsp;boots.</dd><dt>15&nbsp;s</dt><dd>with the NixOS default. Median of 3&nbsp;boots.</dd></dl></li>
+<li class="run focus"><input type="radio" name="run" aria-label="Disks"><i class="ring"></i><div><h2 class="heading">Disks</h2><p class="body">Space, reading and writing, by kind of disk</p></div><p class="data when">17 December 2026<br><code>9bd173202ea6</code></p></li>
+<li class="run"><div><h2 class="heading">Memory</h2><p class="body">Reads of a program larger than the memory</p><div class="label state"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6.7 2h6.6L18 6.7v6.6L13.3 18H6.7L2 13.3V6.7z"/><path d="M10 5.8v5.2M10 13.2v1.6"/></svg><span>Not loaded: the file of this run was not found.</span></div></div><div class="data when"><p>19 December 2026</p><button class="btn label" type="button">Try again</button></div></li>
+<li class="run"><input type="radio" name="run" aria-label="Network"><i class="ring"></i><div><h2 class="heading">Network</h2><p class="body">Names, clocks and transfers, by cable and by Wi-Fi</p></div><p class="data when">23 December 2026<br><code>9ed757370ff2</code></p></li>
+</ul>
+<div>
+<form>
+<fieldset><legend class="heading">Compare with</legend><label class="opt label"><input type="radio" name="w" checked>NixOS default</label><label class="opt label"><input type="radio" name="w">Entry before</label></fieldset>
+<fieldset><legend class="heading">Show</legend><label class="opt label"><input type="radio" name="s" checked>Every measure</label><label class="opt label"><input type="radio" name="s">Differences of at least 10%</label></fieldset>
+<fieldset><legend class="heading">Unit of time</legend><label class="opt label"><input type="radio" name="u" checked>Seconds</label><label class="opt label off"><input type="radio" name="u" disabled>Milliseconds</label><p class="why body">Boot has only seconds.</p></fieldset>
+</form>
+<p class="acts"><button class="btn label first" type="button">Compare the run</button><button class="btn label" type="button">Copy the result</button></p>
+</div></div>

@@ -1,0 +1,170 @@
+[
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1400,
+    "name": "ph-table",
+    "page": "out/network.html",
+    "pick": ".figures",
+    "w": 390
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1400,
+    "name": "ph-words",
+    "page": "out/contributing.html",
+    "pick": ".words",
+    "w": 390
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1400,
+    "name": "ph-setup",
+    "page": "out/contributing.html",
+    "pick": "#setup,.part",
+    "w": 390
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1400,
+    "name": "ph-product",
+    "page": "out/product.html",
+    "w": 390
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1400,
+    "name": "ph-320",
+    "page": "out/contributing.html",
+    "pick": ".words",
+    "w": 320
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 900,
+    "name": "x2-prose",
+    "page": "out/contributing.html",
+    "pick": "ol",
+    "s": 2,
+    "w": 1440
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 900,
+    "name": "x2-product",
+    "page": "out/product.html",
+    "s": 2,
+    "w": 1440
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 844,
+    "name": "x2-phone",
+    "page": "out/network.html",
+    "s": 2,
+    "w": 390
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 844,
+    "name": "x2-phone-words",
+    "page": "out/contributing.html",
+    "pick": ".words",
+    "s": 2,
+    "w": 390
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 844,
+    "name": "x2-phone-product",
+    "page": "out/product.html",
+    "s": 2,
+    "w": 390
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1500,
+    "name": "z-1440",
+    "page": "out/network.html",
+    "w": 1440,
+    "zoomtext": 200
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1500,
+    "name": "z-390",
+    "page": "out/network.html",
+    "w": 390,
+    "zoomtext": 200
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1500,
+    "name": "r-320",
+    "page": "out/network.html",
+    "pick": ".duo:nth-of-type(3), .part .duo",
+    "spacing": true,
+    "w": 320
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 560,
+    "name": "new-claims",
+    "page": "out/network.html",
+    "w": 1440,
+    "y": 180
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 760,
+    "name": "new-phone",
+    "page": "out/network.html",
+    "w": 390
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1100,
+    "name": "new-setup",
+    "page": "out/contributing.html",
+    "pick": "#setup",
+    "w": 390
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 700,
+    "name": "new-words",
+    "page": "out/contributing.html",
+    "pick": ".words",
+    "w": 390
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 560,
+    "name": "old-claims",
+    "page": "old/out/network.html",
+    "w": 1440,
+    "y": 180
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 760,
+    "name": "old-phone",
+    "page": "old/out/network.html",
+    "w": 390
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 1100,
+    "name": "old-setup",
+    "page": "old/out/contributing.html",
+    "pick": "#setup",
+    "w": 390
+  },
+  {
+    "eval": "trials/surfaces.js",
+    "h": 700,
+    "name": "old-words",
+    "page": "old/out/contributing.html",
+    "pick": ".words",
+    "w": 390
+  }
+]

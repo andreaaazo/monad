@@ -1,0 +1,36 @@
+{
+  "claims": [
+    {
+      "after": "title",
+      "lines": 4,
+      "node": true,
+      "pair": [
+        {
+          "proof": "for a packet to cross while an upload fills the slow line, with monados in `saving`. Median of 40 packets. The line has 20 Mbit/s, 10 ms of delay and a router that queues 1000 packets; the radio is simulated.",
+          "value": "38 ms"
+        },
+        {
+          "proof": "for a packet on the same line, with the NixOS default. Median of 40 packets. In both, the wait is that of the kernel and of iwd: the speed and the range of a real card are not measured.",
+          "value": "405 ms"
+        }
+      ]
+    },
+    {
+      "after": "Cable",
+      "lines": 3,
+      "node": false,
+      "pair": [
+        {
+          "proof": "for an upload to a far server by cable, with monados. Median of 3 uploads. The server is behind a line with 500 Mbit/s and 100 ms.",
+          "value": "388 Mbit/s"
+        },
+        {
+          "proof": "for the same upload with the NixOS default. Median of 3 uploads. In both, a machine of the same test answers as the Internet.",
+          "value": "123 Mbit/s"
+        }
+      ]
+    }
+  ],
+  "commit": "09bae16594ee",
+  "file": "monados/docs/benchmarks/network.md"
+}

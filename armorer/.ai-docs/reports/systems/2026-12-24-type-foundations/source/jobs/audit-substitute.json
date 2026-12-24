@@ -1,0 +1,254 @@
+[
+  {
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "network-1440-substitute",
+    "nofonts": true,
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 768,
+    "name": "network-1024-substitute",
+    "nofonts": true,
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 844,
+    "name": "network-390-substitute",
+    "nofonts": true,
+    "page": "out/network.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 640,
+    "name": "network-320-substitute",
+    "nofonts": true,
+    "page": "out/network.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "contributing-1440-substitute",
+    "nofonts": true,
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 768,
+    "name": "contributing-1024-substitute",
+    "nofonts": true,
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 844,
+    "name": "contributing-390-substitute",
+    "nofonts": true,
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 640,
+    "name": "contributing-320-substitute",
+    "nofonts": true,
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "boot-1440-substitute",
+    "nofonts": true,
+    "page": "out/boot.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 768,
+    "name": "boot-1024-substitute",
+    "nofonts": true,
+    "page": "out/boot.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 844,
+    "name": "boot-390-substitute",
+    "nofonts": true,
+    "page": "out/boot.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 640,
+    "name": "boot-320-substitute",
+    "nofonts": true,
+    "page": "out/boot.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "product-1440-substitute",
+    "nofonts": true,
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 768,
+    "name": "product-1024-substitute",
+    "nofonts": true,
+    "page": "out/product.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 844,
+    "name": "product-390-substitute",
+    "nofonts": true,
+    "page": "out/product.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 640,
+    "name": "product-320-substitute",
+    "nofonts": true,
+    "page": "out/product.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "brand-1440-substitute",
+    "nofonts": true,
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 768,
+    "name": "brand-1024-substitute",
+    "nofonts": true,
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 844,
+    "name": "brand-390-substitute",
+    "nofonts": true,
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 640,
+    "name": "brand-320-substitute",
+    "nofonts": true,
+    "page": "out/brand.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "short-1440-substitute",
+    "nofonts": true,
+    "page": "out/short.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 768,
+    "name": "short-1024-substitute",
+    "nofonts": true,
+    "page": "out/short.html",
+    "shot": false,
+    "w": 1024
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 844,
+    "name": "short-390-substitute",
+    "nofonts": true,
+    "page": "out/short.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 640,
+    "name": "short-320-substitute",
+    "nofonts": true,
+    "page": "out/short.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 1080,
+    "name": "slide-substitute",
+    "nofonts": true,
+    "page": "out/slide.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 1080,
+    "name": "slide-network-substitute",
+    "nofonts": true,
+    "page": "out/slide-network.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 1080,
+    "name": "slide-limits-substitute",
+    "nofonts": true,
+    "page": "out/slide-limits.html",
+    "shot": false,
+    "w": 1920
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 1080,
+    "name": "slide-open-substitute",
+    "nofonts": true,
+    "page": "out/slide-open.html",
+    "shot": false,
+    "w": 1920
+  }
+]

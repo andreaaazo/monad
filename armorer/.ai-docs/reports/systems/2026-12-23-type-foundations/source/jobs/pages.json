@@ -1,0 +1,105 @@
+[
+  {
+    "full": 1720,
+    "h": 900,
+    "name": "network-light",
+    "page": "out/network.html",
+    "w": 1440
+  },
+  {
+    "full": 1720,
+    "h": 900,
+    "name": "network-dark",
+    "page": "out/network.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "full": 1900,
+    "h": 900,
+    "name": "contributing-light",
+    "page": "out/contributing.html",
+    "w": 1440
+  },
+  {
+    "h": 810,
+    "name": "product-light",
+    "page": "out/product.html",
+    "w": 1440
+  },
+  {
+    "h": 810,
+    "name": "product-dark",
+    "page": "out/product.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "full": 1400,
+    "h": 900,
+    "name": "brand",
+    "page": "out/brand.html",
+    "w": 1440
+  },
+  {
+    "h": 1123,
+    "name": "cv",
+    "page": "out/cv.html",
+    "w": 794
+  },
+  {
+    "h": 1123,
+    "name": "cv",
+    "page": "out/cv.html",
+    "w": 794
+  },
+  {
+    "h": 1080,
+    "name": "slide",
+    "page": "out/slide.html",
+    "w": 1920
+  },
+  {
+    "h": 630,
+    "name": "cover",
+    "page": "out/cover.html",
+    "w": 1200
+  },
+  {
+    "h": 630,
+    "name": "cover-claim",
+    "page": "out/cover-claim.html",
+    "w": 1200
+  },
+  {
+    "h": 630,
+    "name": "cover-claim-390",
+    "page": "out/cover-claim.html",
+    "s": 0.325,
+    "w": 1200
+  },
+  {
+    "h": 1300,
+    "name": "boot",
+    "page": "out/boot.html",
+    "w": 1440
+  },
+  {
+    "h": 1080,
+    "name": "slide-network",
+    "page": "out/slide-network.html",
+    "w": 1920
+  },
+  {
+    "h": 1080,
+    "name": "slide-limits",
+    "page": "out/slide-limits.html",
+    "w": 1920
+  },
+  {
+    "h": 1080,
+    "name": "slide-open",
+    "page": "out/slide-open.html",
+    "w": 1920
+  }
+]

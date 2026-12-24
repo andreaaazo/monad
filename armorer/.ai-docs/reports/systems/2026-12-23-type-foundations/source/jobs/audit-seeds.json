@@ -1,0 +1,64 @@
+[
+  {
+    "css": ".text p{font-size:17px}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-size",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".claim-4{font-size:170px !important}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-claim",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".figures{width:1500px}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-overflow",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text{max-width:60rem;width:60rem}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-line",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".figures td{font-variant-numeric:proportional-nums}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-digits",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "css": ".text p{line-height:24px}",
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "seed-tight",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "src/audit.js",
+    "h": 900,
+    "name": "clean",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  }
+]

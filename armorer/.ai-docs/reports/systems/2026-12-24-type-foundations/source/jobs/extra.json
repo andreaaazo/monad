@@ -1,0 +1,117 @@
+[
+  {
+    "ax": true,
+    "h": 900,
+    "name": "ax-contributing-1440",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "ax": true,
+    "h": 900,
+    "name": "ax-contributing-390",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "ax": true,
+    "h": 900,
+    "name": "ax-contributing-320",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "ax": true,
+    "h": 900,
+    "name": "ax-network-1440",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "ax": true,
+    "h": 900,
+    "name": "ax-network-390",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "ax": true,
+    "h": 900,
+    "name": "ax-network-320",
+    "page": "out/network.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "eval": "trials/copyall.js",
+    "h": 900,
+    "name": "copy-1440",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 1440
+  },
+  {
+    "eval": "trials/copyall.js",
+    "h": 900,
+    "name": "copy-390",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 390
+  },
+  {
+    "eval": "trials/copyall.js",
+    "h": 900,
+    "name": "copy-320",
+    "page": "out/contributing.html",
+    "shot": false,
+    "w": 320
+  },
+  {
+    "h": 1123,
+    "name": "pdf-contributing",
+    "page": "out/contributing.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "h": 1123,
+    "name": "pdf-network",
+    "page": "out/network.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "h": 1123,
+    "name": "pdf-boot",
+    "page": "out/boot.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "h": 1123,
+    "name": "pdf-cv",
+    "page": "out/cv.html",
+    "pdf": true,
+    "w": 794
+  },
+  {
+    "h": 1080,
+    "name": "pdf-slide",
+    "page": "out/slide.html",
+    "pdf": true,
+    "w": 1920
+  },
+  {
+    "forced": true,
+    "h": 900,
+    "name": "forced-contributing",
+    "page": "out/contributing.html",
+    "pick": "#commits, h2:nth-of-type(1)",
+    "w": 390
+  }
+]
