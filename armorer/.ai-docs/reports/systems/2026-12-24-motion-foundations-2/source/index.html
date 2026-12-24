@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="it" data-theme="light" data-context="product">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Le fondamenta del movimento</title>
+<link rel="stylesheet" href="kit/type.css"><link rel="stylesheet" href="kit/parts.css">
+<style>
+html, body { height: 100%; } body { display: flex; flex-direction: column; color: var(--color-text-primary); background: var(--color-surface-page); }
+form { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; align-items: center; padding: .5rem 1rem; border-bottom: 1px solid var(--color-border-structure); }
+fieldset { display: flex; flex-wrap: wrap; column-gap: 1rem; align-items: center; border: 0; margin: 0; padding: 0; min-width: 0; } legend { float: left; font-weight: 600; margin-right: 1rem; padding: 0; }
+label { display: flex; align-items: center; column-gap: .375rem; min-height: 2.25rem; cursor: pointer; }
+input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--color-text-primary); }
+button { font: 500 1.125rem/1.75rem "Inter", sans-serif; border-radius: 2px; padding: .25rem 1rem; border: 1px solid var(--color-border-control); background: var(--color-surface-raised); color: inherit; cursor: pointer; }
+.do { flex-basis: 100%; }
+main { flex: 1; min-height: 0; overflow: auto; background: var(--color-surface-pressed); } iframe { display: block; width: 100%; height: 100%; border: 0; margin: auto; } main.phone iframe { width: 390px; max-width: 100%; }
+</style></head>
+<body><form>
+<fieldset><legend>Pagina</legend><label><input type="radio" name="page" value="product" checked>Elenco</label><label><input type="radio" name="page" value="add">Modulo</label><label><input type="radio" name="page" value="evidence">Nota</label><label><input type="radio" name="page" value="brand">Apertura</label></fieldset>
+<fieldset><legend>Tema</legend><label><input type="radio" name="theme" value="light" checked>chiaro</label><label><input type="radio" name="theme" value="dark">scuro</label></fieldset>
+<fieldset><legend>Movimento</legend><label><input type="radio" name="motion" value="full" checked>intero</label><label><input type="radio" name="motion" value="reduced">ridotto</label></fieldset>
+<fieldset><legend>Vista</legend><label><input type="radio" name="view" value="wide" checked>larga</label><label><input type="radio" name="view" value="phone">telefono</label></fieldset>
+<fieldset><legend>Velocità</legend><label><input type="radio" name="speed" value="1" checked>vera</label><label><input type="radio" name="speed" value="0.1">un decimo</label></fieldset>
+<button type="button">Rivedi</button><p class="do" role="status"></p>
+</form><main><iframe title="La pagina di prova"></iframe></main>
+<script>
+const form = document.querySelector("form");
+const frame = document.querySelector("iframe");
+const DO = {
+  add: "Premi «Add the run»: il commit è sbagliato. Togli la x, metti una f e premi ancora. Poi segui il posto nelle parole sotto il pulsante.",
+  brand: "La firma parte da sola, una volta. Poi, più in basso, apri e chiudi la domanda.",
+  evidence: "Apri e chiudi la domanda sotto i numeri: qui le linee non viaggiano.",
+  product: "Premi «Remove from the list», poi «Remove the run»: tre linee larghe quanto l'elenco chiudono il vuoto. Poi segui il posto nelle parole, e premi «Put it back».",
+};
+const show = () => {
+  const { page, theme, motion, speed, view } = Object.fromEntries(new FormData(form));
+  document.querySelector("main").className = view;
+  document.querySelector(".do").textContent = DO[page];
+  frame.src = `kit/pages/${page}.html?${new URLSearchParams({ route: "F", motion, speed, replay: 1, ...(page === "brand" ? {} : { theme }) })}`;
+};
+form.addEventListener("change", show);
+document.querySelector("button").addEventListener("click", show);
+show();
+</script></body></html>

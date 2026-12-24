@@ -6,11 +6,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Design
 
-Armorer starts with the work in Personal Brand → Main, by the method of ADR 0003. Colour
-has its brief (2026-12-19, ADRs 0005, 0006), its route (2026-12-20, ADR 0007) and its
-foundations, revised after two crits (ADR 0018). Type has its brief and its route
-(2026-12-23, ADRs 0029 to 0032); its foundations are next. Icons have all three (ADRs 0041
-to 0052), in `.ai-docs/topics/icons.md`. New sections follow `.ai-docs/templates/design.md`.
+Armorer starts with the work in Personal Brand → Main, by the method of ADR 0003.
+"Engagement" says what is signed, with the ADRs and the report of each; the foundations
+of the type are next. Icons are in `.ai-docs/topics/icons.md`, and motion in its part,
+`.ai-docs/topics/design/motion.md`. New sections follow `.ai-docs/templates/design.md`.
 
 ## Inputs to the brief
 
@@ -30,18 +29,18 @@ The scope the owner confirmed on 2026-12-19, for the brief signed the same day:
   "Direction" and wait for the foundations of the type.
 - The owner alone approves the work and set no fixed deadline. Keep external reference
   images and origins in `~/.local/share/armorer/references/` (the user decided).
-- Use desk research only (the user decided): participant studies wait until the owner
-  asks. Label assumptions about users separately from observed evidence.
+- Use desk research only (the user decided): no interview or other study with people
+  unless the owner asks. Label assumptions about users apart from observed evidence.
 - The owner deferred product trials and implementation choices.
 
 ## What is supported
 
-From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031), icons.
+From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031), icons, motion.
 
 | What | Values |
 | --- | --- |
-| Platforms the project ships to, each at its pinned version | web pages and software interfaces in a browser, checked in the browser that `mise.toml` pins; PDF in A4, on screen and printed; slides of 1920 × 1080; covers of 1200 × 630 (the user decided on the media). GitHub sets a README in its own faces: there only the order and the images carry the language |
-| Themes and modes | contexts Brand, Evidence, Product; Brand dark; Evidence and Product in light and dark: the reader's explicit choice, remembered, then the preference of the system, which no browser changes (ADR 0037), then light, a technical fallback only (the user decided, ADR 0025); Evidence designed light first; Product's first appearance to be tested; no high-contrast mode (the user decided). In the tokens: the modifier `theme`, light or dark, and the modifier `context`, evidence, product or brand, evidence by default (ADR 0025), of the DTCG Resolver; Brand is dark on Void Black in both themes (ADR 0010); the platform's forced colours are honoured, and a Brand or theme section may sit inside a page (ADR 0018); on paper a chosen dark prints in light and Brand keeps its black (the user decided, ADR 0040) |
+| Platforms the project ships to, each at its pinned version | web pages and software interfaces in a browser, checked in the browser that `mise.toml` pins; PDF in A4, on screen and printed; slides of 1920 × 1080; covers of 1200 × 630 (the user decided on the media). Only pages and interfaces in a browser move, at 60 Hz or more; reduced motion follows the setting of the system. GitHub sets a README in its own faces: there only the order and the images carry the language |
+| Themes and modes | contexts Brand, Evidence, Product; Brand dark; Evidence and Product in light and dark: the reader's explicit choice, remembered, then the preference of the system, which no browser changes (ADR 0037), then light, a technical fallback only (the user decided, ADR 0025); Evidence designed light first; Product's first appearance to be tested; no high-contrast mode (the user decided). In the tokens: the modifier `theme`, light or dark, and the modifier `context`, evidence, product or brand, evidence by default (ADR 0025), of the DTCG Resolver; another, `motion`, full or reduced, is designed and not built (ADR 0060); Brand is dark on Void Black in both themes (ADR 0010); the platform's forced colours are honoured, and a Brand or theme section may sit inside a page (ADR 0018); on paper a chosen dark prints in light and Brand keeps its black (the user decided, ADR 0040) |
 | Densities | one |
 | Scale factors | 1 and 2 |
 | Window classes | 320 px, the floor; 390, a phone; 1440, a computer |
@@ -55,29 +54,31 @@ From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031
 | The brief, colour | `/strategia-definisci` | 2026-12-19 | 0005, 0006 | `.ai-docs/reports/briefs/2026-12-19-colour-language.md` |
 | The brief, type | `/strategia-definisci` | 2026-12-23 | 0029, 0030, 0031 | `.ai-docs/reports/briefs/2026-12-23-type-language.md` |
 | The brief, icons | `/strategia-definisci` | 2026-12-23 | 0042, 0043, 0044 | `.ai-docs/reports/briefs/2026-12-23-icons.md` |
+| The brief, motion | `/strategia-definisci` | 2026-12-23 | 0055, 0056, 0057 | `.ai-docs/reports/briefs/2026-12-23-motion-language.md` |
 | The route, colour | `/direzione-esplora` | 2026-12-20 | 0007 | `.ai-docs/reports/directions/2026-12-20-colour-language.md` |
 | The route, type | `/direzione-esplora` | 2026-12-23 | 0032 | `.ai-docs/reports/directions/2026-12-23-type-language.md` |
 | The route, icons | `/direzione-esplora` | 2026-12-23 | 0045 | `.ai-docs/reports/directions/2026-12-23-icons.md` |
+| The route, motion | `/direzione-esplora` | 2026-12-24 | 0058 | `.ai-docs/reports/directions/2026-12-23-motion-language.md` |
 | The identity | `/brand-disegna` | not in the brief | | |
 | The name | `/copy-scrive` | not in the brief | | |
 | The foundations of the system | `/sistema-progetta` | 2026-12-20, colour, third round; its fixes 2026-12-21 | 0008, 0009, 0011, 0012, 0013, 0018, 0028 | `.ai-docs/reports/systems/2026-12-21-colour-foundations.md` |
 | The foundations of the icons | `/sistema-progetta` | 2026-12-24 | 0046 to 0052 | `.ai-docs/reports/systems/2026-12-24-icon-foundations.md`, corrected in `-2.md` |
+| The foundations of the motion | `/sistema-progetta` | 2026-12-24; crit: ready with fixes, `.ai-docs/reports/crits/2026-12-24-design-systems-motion-foundations.md`; fixes signed on 2026-12-24 | 0059, 0060, 0061 | `.ai-docs/reports/systems/2026-12-24-motion-foundations.md`; the fixes, `.ai-docs/reports/systems/2026-12-24-motion-foundations-2.md` |
 | Each component, until it is built | `/sistema-progetta` | not in the brief | | |
 | The structure of each experience, until it is built | `/ux-progetta` | not in the brief | | |
 | The latest release | `/consegna` | not in the brief | | |
 
 ## Platform of the brand
 
-Taken from Figma, Strategic Foundations `596:198` (ADR 0004, ADR 0005). Purpose: "I
-build because I enjoy turning difficult ideas into working systems that people
-genuinely use." Personality: ambitious, not status-seeking; precise, not inflexible;
-curious, not trend-driven; serious, not closed; confident, not boastful. Voice: the
-five principles of the file, "Precision Before Spectacle" to "Evidence Over
-Decoration". Proposition of the colour language: a technical reader finds what
-matters first, and trusts it, because Monad's colour never points anywhere else. Idea:
-hold the field, light the crest. Proposition of the type language: in Monad's work the
-proof is as easy to read as the claim. Idea: nothing sinks, one thing rises (ADR 0030).
-Of the icons: nobody has to guess what a sign means; an icon is a word you already know.
+Taken from Figma, Strategic Foundations `596:198` (ADR 0004, ADR 0005). Purpose: "I build
+because I enjoy turning difficult ideas into working systems that people genuinely use."
+Personality: ambitious, not status-seeking; precise, not inflexible; curious, not trend-driven;
+serious, not closed; confident, not boastful. Voice: the five principles of the file, "Precision
+Before Spectacle" to "Evidence Over Decoration". Proposition of the colour language: a technical
+reader finds what matters first, and trusts it, because Monad's colour never points anywhere
+else. Idea: hold the field, light the crest. Proposition of the type language: in Monad's work
+the proof is as easy to read as the claim. Idea: nothing sinks, one thing rises (ADR 0030). Of
+the icons: nobody has to guess what a sign means; an icon is a word you already know.
 
 ## Architecture of the brand
 
@@ -157,16 +158,15 @@ level and the intent, and no form of them is copied.
 
 ## Direction
 
-Colour: route B, Paper and hairline (the user decided on 2026-12-20, ADR 0007). Idea:
-ruled in blue, written in ink, marked once. The reading surface sits one step under Paper
-White; Flux Blue draws only structure (section rules, chart grids and axes, the cover's
-frame); every word is set in inks derived from Void Black, a link too, underlined (ADR
-0036); Signal Violet is one node with an ink ring and a paper gap, at the joint where a
-rule meets what matters. Selection is the node, focus an ink ring; Delete is filled only
-when pressed; covers sit on Void Black. Palette, pairs and pages: the report's `source/B/`.
-
-Criterion 5 of the brief reads "defined", not "used": no role is defined for one
-context only, and one may be missing with its element (the user decided on 2026-12-20).
+Colour: route B, Paper and hairline (the user decided on 2026-12-20, ADR 0007). Idea: ruled in
+blue, written in ink, marked once. The reading surface sits one step under Paper White; Flux
+Blue draws only structure (section rules, chart grids and axes, the cover's frame, the lines at
+rest of ADR 0061); every word is set in inks derived from Void Black, a link too, underlined
+(ADR 0036); Signal Violet is one node with an ink ring and a paper gap, at the joint where a
+rule meets what matters. Selection is the node, focus an ink ring; Delete is filled only when
+pressed; covers sit on Void Black. Palette, pairs and pages: the report's `source/B/`. Criterion
+5 of the brief reads "defined", not "used": no role is defined for one context only, and one may
+be missing with its element (the user decided on 2026-12-20).
 
 Type: route C, "No claim is bigger than its proof" (the user decided on 2026-12-23, ADR
 0032). A claim is as tall as the lines that prove it, stands beside them on one axis, and

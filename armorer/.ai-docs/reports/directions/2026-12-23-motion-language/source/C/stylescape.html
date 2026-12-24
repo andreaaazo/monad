@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>Motion route, stylescape</title>
+<link rel="stylesheet" href="../kit/type.css">
+<link rel="stylesheet" href="tokens.css">
+<style>
+html, body { width: 1920px; height: 1080px; } body { container-type: normal; overflow: hidden; }
+.board > * { position: absolute; }
+.shot { overflow: hidden; background-repeat: no-repeat; }
+.brand { left: 0; top: 0; width: 1088px; height: 680px; background-image: url(stills/brand.png); background-size: 1088px auto; }
+.list { left: 0; top: 726px; width: 530px; height: 354px; background-image: url(stills/choose-near.png); background-position: -24px -316px; }
+.note { left: 536px; top: 726px; width: 560px; height: 354px; background-image: url(stills/note.png); background-position: -616px -310px; }
+.label { font: 500 16px/24px "Inter", sans-serif; }
+.idea { left: 1152px; top: 44px; font: 500 58px/64px "Barlow", sans-serif; color: var(--color-text-display); white-space: nowrap; }
+.sign { left: 1152px; top: 212px; width: 704px; height: 116px; display: grid; grid-template-columns: 330px 1fr; column-gap: 44px; }
+.sign p { font-size: 18px; line-height: 28px; }
+.came { border-left: 2px solid var(--color-text-primary); padding: 0 0 0 20px; height: 84px; align-self: start; }
+.went { border-top: 2px solid var(--color-text-primary); padding-top: 12px; align-self: start; }
+.left { left: 1152px; top: 330px; width: 704px; display: grid; grid-template-columns: repeat(5, 1fr); }
+.left div { display: flex; align-items: center; column-gap: 12px; font: 500 16px/24px "Inter", sans-serif; font-variant-numeric: tabular-nums; } .left i { width: 2px; height: 48px; background: var(--color-text-primary); }
+.slide { left: 1152px; top: 412px; width: 704px; height: 396px; background-image: url(stills/slide.png); background-size: 704px auto; outline: 1px solid var(--color-border-structure); }
+.cover { left: 1152px; top: 840px; width: 390px; height: 205px; background-image: url(stills/cover.png); background-size: 390px auto; }
+.set { left: 1574px; top: 836px; width: 282px; display: grid; grid-template-columns: 1fr max-content; font: 500 18px/28px "Inter", sans-serif; font-variant-numeric: tabular-nums; } .set dd { text-align: right; } .set > * { border-bottom: 1px solid var(--color-border-structure); padding: 6px 0; }
+</style></head>
+<body><main class="board">
+<div class="shot brand" role="img" aria-label="The opening page at a quarter of the signature: the lines gather into the initials, and their old places are still lit"></div>
+<p class="label" style="left:40px;top:696px">Another run is chosen: the first frame</p><div class="shot list" role="img" aria-label="The list of runs, with an upright line beside the run that was chosen"></div>
+<p class="label" style="left:552px;top:696px">An answer opens: the first frame</p><div class="shot note" role="img" aria-label="An answer with an upright line as tall as it is, under the minus sign"></div>
+<h1 class="idea">The change comes first.<br>A line stays to show where.</h1>
+<div class="sign"><p class="came">Upright: something came.<br>The line is as tall as what came.</p><p class="went">Level: something closed.<br>The line lies where it closed.</p></div>
+<div class="left"><div><i></i>0 ms</div><div><i style="opacity:.95"></i>75 ms</div><div><i style="opacity:.79"></i>150 ms</div><div><i style="opacity:.47"></i>225 ms</div><div><i style="opacity:.2"></i>270 ms</div></div>
+<div class="shot slide" role="img" aria-label="The slide: 7.34 s with monados, 15 s with the NixOS default, to scale"></div>
+<div class="shot cover" role="img" aria-label="The cover, at the size of a phone"></div>
+<dl class="set"><dt>Evidence</dt><dd>140 ms</dd><dt>What closes</dt><dd>200 ms</dd><dt>Product</dt><dd>300 ms</dd><dt>The signature</dt><dd>2600 ms</dd><dt>Less motion</dt><dd>200 ms at most</dd></dl>
+</main></body></html>

@@ -1,0 +1,54 @@
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+--- a/F/motion.js
++++ b/F/motion.js
+@@ -114,18 +114,17 @@
+       "arrive",
+     );
+ };
+-const went = (element, { left, top, bottom }) => {
++const went = (element, { left, top, bottom, right }) => {
+   if (!travels(element)) return;
+-  const wide = Math.min(three("start", element).at(-1), left - EDGE);
+   for (const far of three("start", element))
+     pass(
+       "level",
+       {
+-        left: `${left + scrollX - wide}px`,
++        left: `${left + scrollX}px`,
+         top: `${top + scrollY}px`,
+-        width: `${wide}px`,
++        width: `${right - left}px`,
+       },
+-      `translateY(${Math.min(far, bottom - top)}px)`,
++      `translateY(${whole(far / 2)}px)`,
+       "leave",
+     );
+ };
+@@ -281,10 +280,11 @@
+     before: ({ panel, opening }) => {
+       clear();
+       if (opening) return null;
+-      const { left, top, bottom } = place(panel);
++      const { left, top, bottom, right } = place(panel);
+       return {
+         bottom,
+         left,
++        right,
+         top,
+       };
+     },
+@@ -293,10 +293,11 @@
+     after: ({ rows, status }, was) => went(status ?? rows[0], was),
+     before: ({ row }) => {
+       clear();
+-      const { left, top, bottom } = place(row);
++      const { left, top, bottom, right } = place(row);
+       return {
+         bottom,
+         left,
++        right,
+         top: top - 1,
+       };
+     },

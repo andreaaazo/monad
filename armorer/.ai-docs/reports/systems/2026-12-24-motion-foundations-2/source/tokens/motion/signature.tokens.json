@@ -1,0 +1,51 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "motion": {
+    "signature": {
+      "$description": "The one moment of Brand: once in a visit, on the opening page, the lines gather into the monogram.",
+      "$type": "transition",
+      "gather": {
+        "$description": "The lines go from the open field to their place in the monogram.",
+        "$value": {
+          "delay": {
+            "unit": "ms",
+            "value": 0
+          },
+          "duration": {
+            "unit": "ms",
+            "value": 1820
+          },
+          "timingFunction": "{primitive.curve.gather}"
+        }
+      },
+      "light": {
+        "$description": "The light of the lines grows from that of the field to that of the monogram.",
+        "$value": {
+          "delay": {
+            "unit": "ms",
+            "value": 260
+          },
+          "duration": {
+            "unit": "ms",
+            "value": 1560
+          },
+          "timingFunction": "{primitive.curve.gather}"
+        }
+      },
+      "settle": {
+        "$description": "The artwork takes the place of the lines drawn, and is unchanged at the end.",
+        "$value": {
+          "delay": {
+            "unit": "ms",
+            "value": 1820
+          },
+          "duration": {
+            "unit": "ms",
+            "value": 780
+          },
+          "timingFunction": "{primitive.curve.gather}"
+        }
+      }
+    }
+  }
+}

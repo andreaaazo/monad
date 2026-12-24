@@ -1,0 +1,156 @@
+{
+  "Ant Design": {
+    "file": "es/theme/themes/shared/genCommonMapToken.js",
+    "ms": [
+      100,
+      200,
+      300
+    ],
+    "package": "antd@6.7.4"
+  },
+  "Atlassian": {
+    "file": "dist/esm/artifacts/palettes-raw/motion-palette.js",
+    "ms": [
+      0,
+      50,
+      100,
+      150,
+      200,
+      250,
+      400,
+      600
+    ],
+    "package": "@atlaskit/tokens@20.17.0"
+  },
+  "Carbon": {
+    "file": "es/index.js",
+    "ms": [
+      70,
+      110,
+      150,
+      240,
+      400,
+      700
+    ],
+    "package": "@carbon/motion@11.59.0"
+  },
+  "Cloudscape": {
+    "file": "index-visual-refresh.json",
+    "ms": [
+      115,
+      165,
+      250
+    ],
+    "package": "@cloudscape-design/design-tokens@3.0.121"
+  },
+  "EUI": {
+    "file": "lib/eui_theme_borealis_light.json",
+    "ms": [
+      90,
+      150,
+      250,
+      350,
+      500
+    ],
+    "package": "@elastic/eui-theme-borealis@8.5.0"
+  },
+  "Fluent": {
+    "file": "lib/global/durations.js",
+    "ms": [
+      50,
+      100,
+      150,
+      200,
+      250,
+      300,
+      400,
+      500
+    ],
+    "package": "@fluentui/tokens@1.0.0-alpha.25"
+  },
+  "GitLab": {
+    "file": "src/scss/variables.scss",
+    "ms": [
+      100,
+      200,
+      400
+    ],
+    "package": "@gitlab/ui@147.1.1"
+  },
+  "Material": {
+    "file": "tokens/versions/latest/sass/_md-sys-motion.scss",
+    "ms": [
+      50,
+      100,
+      150,
+      200,
+      250,
+      300,
+      350,
+      400,
+      450,
+      500,
+      550,
+      600,
+      700,
+      800,
+      900,
+      1000
+    ],
+    "package": "@material/web@2.5.0"
+  },
+  "Polaris": {
+    "file": "dist/esm/src/themes/base/motion.mjs",
+    "ms": [
+      0,
+      50,
+      100,
+      150,
+      200,
+      250,
+      300,
+      350,
+      400,
+      450,
+      500,
+      5000
+    ],
+    "package": "@shopify/polaris-tokens@9.4.2"
+  },
+  "Primer": {
+    "file": "src/tokens/base/motion/timing.json5",
+    "ms": [
+      0,
+      50,
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900,
+      1000
+    ],
+    "package": "@primer/primitives@11.10.1"
+  },
+  "Salesforce": {
+    "file": "design-tokens/dist/primitive.json",
+    "ms": [
+      0,
+      50,
+      100,
+      200,
+      400
+    ],
+    "package": "@salesforce-ux/design-system@2.264.3"
+  },
+  "Tailwind": {
+    "file": "theme.css",
+    "ms": [
+      150
+    ],
+    "package": "tailwindcss@4.3.5"
+  }
+}

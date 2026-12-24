@@ -1,0 +1,20 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+html, body, [data-context] { color: var(--color-text-primary); background: var(--color-surface-page); }
+.line { position: absolute; z-index: 1; box-sizing: border-box; pointer-events: none; }
+.line.up { width: 0; border-left: var(--motion-line-width) solid var(--color-mark-change); }
+.line.level { height: 0; border-top: var(--motion-line-width) solid var(--color-mark-change); }
+.answer { position: relative; }
+.stay { position: absolute; left: var(--motion-line-rest-3); top: .25rem; bottom: .875rem; width: 0; pointer-events: none; }
+.stay b { position: absolute; top: 0; bottom: 0; border-left: var(--motion-line-width) solid var(--color-border-structure); }
+.stay b:nth-child(1) { left: calc(-1 * var(--motion-line-rest-1)); }
+.stay b:nth-child(2) { left: calc(-1 * var(--motion-line-rest-2)); }
+.stay b:nth-child(3) { left: calc(-1 * var(--motion-line-rest-3)); }
+dialog { overflow: visible; padding: 0; }
+dialog[open] { display: flex; }
+.inside { flex: 1; min-width: 0; overflow: auto; padding: 1.75rem; }
+.round { position: absolute; border: var(--motion-line-width) solid var(--color-border-structure); pointer-events: none; }
+.round.r1 { inset: calc(-1 * var(--motion-line-rest-1)); z-index: -1; background: var(--color-surface-raised); }
+.round.r2 { inset: calc(-1 * var(--motion-line-rest-2)); z-index: -2; background: var(--color-surface-page); }
+.round.r3 { inset: calc(-1 * var(--motion-line-rest-3)); z-index: -3; background: var(--color-surface-page); }
+.acts .btn { white-space: normal; }

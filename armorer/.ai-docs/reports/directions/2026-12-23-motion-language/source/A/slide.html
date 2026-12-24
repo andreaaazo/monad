@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>Boot benchmark, slide</title>
+<link rel="stylesheet" href="../kit/type.css">
+<style>
+html, body { width: 1920px; height: 1080px; } body { container-type: normal; overflow: hidden; }
+main > * { position: absolute; margin: 0; }
+h1 { left: 88px; top: 88px; font: 500 60px/72px "Barlow", sans-serif; text-box: trim-both cap alphabetic; }
+svg { left: 0; bottom: 228px; color: var(--color-data-series); overflow: visible; }
+.level { display: grid; row-gap: 26px; } .level b { font: 500 1px/1 "Barlow", sans-serif; color: var(--color-text-display); text-box: trim-both cap alphabetic; word-spacing: -.1em; }
+.of { font-size: 30px; line-height: 42px; bottom: 168px; }
+.was { left: 88px; bottom: 702px; } .was b { font-size: 112px; }
+.is { left: 1160px; bottom: 472px; } .is b { font-size: 232px; }
+.is { display: flex; align-items: last baseline; } .node { position: static; margin-left: 24px; margin-bottom: -3px; width: 28px; height: 28px; border-width: 3px; }
+.foot { left: 88px; right: 88px; bottom: 72px; display: flex; align-items: baseline; column-gap: 72px; font-size: 27px; line-height: 40px; }
+.foot strong { font: 600 36px/40px "Barlow", sans-serif; } .foot code { font-size: 27px; } .foot .how { margin-left: auto; }
+</style></head>
+<body><main>
+<h1>The disk passphrase is on the screen in half the time</h1>
+<svg width="1920" height="450" role="img" aria-label="Sixteen lines, 15 seconds high at the left, close to 7.34 seconds high at the right"></svg>
+<p class="level was"><b>15&nbsp;s</b></p>
+<p class="level is"><b>7.34&nbsp;s</b><i class="node"></i></p>
+<p class="of" style="left:88px">with the NixOS default. The height is the wait, to scale.</p><p class="of" style="left:1160px">with monados</p>
+<p class="foot"><strong>Monad</strong><span>Median of 3&nbsp;boots each, in a virtual machine with UEFI</span><span class="how"><code>task bench:boot</code>, 14&nbsp;December&nbsp;2026</span></p>
+</main><script type="module">import { fold } from "./fold.js"; fold(document.querySelector("svg"), { from: 15, to: 7.34, lines: 15, unit: 30, flat: [400, 800], run: 1920, curve: [.7, 0, .24, 1], weight: 1.5 });</script></body></html>

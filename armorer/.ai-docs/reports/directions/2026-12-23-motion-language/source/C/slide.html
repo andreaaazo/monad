@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>Boot benchmark, slide</title>
+<link rel="stylesheet" href="../kit/type.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="still.css">
+<style>
+:root { --t: 36px; --lh: 54px; --field: 1010px; --gap: 72px; --measure: 660px; --second: 65.2px; --wide: 420px; --hair: 2px; --ink: 4px; --rest: 26px; }
+html, body { width: 1920px; height: 1080px; } body { container-type: normal; overflow: hidden; }
+.slide { position: absolute; inset: 0; }
+h1 { position: absolute; left: 1170px; top: 72px; font: 500 45px/54px "Barlow", sans-serif; }
+.unit { position: absolute; left: 88px; grid-template-columns: var(--field) var(--measure); column-gap: var(--gap); --n: 4; --w: 2.36; }
+.unit.is { bottom: calc(1080px - var(--second) * 7.34 + var(--rest)); } .unit.was { bottom: calc(1080px - var(--second) * 15 + var(--rest)); }
+.stands { left: var(--wide); width: calc(1920px - var(--wide)); height: 0; margin-top: -2px; }
+.stands.is { top: calc(var(--second) * 7.34 - 2px); } .stands.was { top: calc(var(--second) * 15); }
+.node { width: 28px; height: 28px; border-width: 3px; } .claim .node { right: -53px; bottom: -3px; }
+.brand { position: absolute; z-index: 1; left: 88px; top: 72px; color: var(--color-text-inverse); font: 600 36px/54px "Barlow", sans-serif; }
+.source { position: absolute; left: 1170px; top: 1006px; font-size: 27px; line-height: 40px; } .source code { font-size: 27px; }
+figcaption { position: absolute; left: 88px; top: 1006px; font-size: 27px; line-height: 40px; }
+</style></head>
+<body><main class="slide">
+<p class="brand">Monad</p><h1>The disk passphrase is on<br>the screen in half the time</h1>
+<figure><div class="trace-of" data-trace data-was="15" data-is="7.34" data-instants="16" aria-hidden="true"><b></b></div>
+<i class="stands is"></i><i class="stands was"></i>
+<p class="unit is" data-one><span class="claim"><span class="rise fig">7.34&nbsp;s</span><i class="node"></i></span> <span class="proof">with monados. Median of 3&nbsp;boots, in a virtual machine with&nbsp;UEFI.</span></p>
+<p class="unit was"><span class="claim"><span class="rise fig">15&nbsp;s</span></span> <span class="proof">with the NixOS default, on the same machine. Median of 3&nbsp;boots.</span></p>
+<figcaption>Seconds to the passphrase, to scale. The lines between are not measured.</figcaption></figure>
+<p class="source"><code>task bench:boot</code>, 14 December 2026</p>
+</main><script type="module" src="still.js"></script></body></html>

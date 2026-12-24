@@ -192,13 +192,16 @@ constant, and not verified on a source. Every other fact names its source.
   middle, its two arms in equal steps.
 - Data is labelled directly where it can be, the legend second, and colour is never its
   only key (principle 21); each chart has its data as text or a table too.
+- Every mark on a scale is a measure, or the figure says beside it that it is not; the
+  key is true at every point of the drawing.
 
 ## Motion
 
 - Motion has a purpose: feedback, orientation, continuity between states, or character
   where the brand asks for it. A motion with none of them is removed.
-- Duration grows with distance and size; entering eases out, leaving eases in, and small
-  feedback is the fastest [E]. Durations and easings are tokens.
+- Duration grows with distance and size, and shrinks with how often the motion is met;
+  entering eases out, leaving for good eases in, what stays near slows at its end, and
+  small feedback is the fastest [E]. Durations and easings are tokens.
 - Motion never blocks input, never loops without a reason, and has its reduced variant
   where the platform asks for less motion.
 - Nothing flashes.

@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="dark" data-context="brand">
+<head><meta charset="utf-8"><title>Boot benchmark, cover</title>
+<link rel="stylesheet" href="../kit/type.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="still.css">
+<style>
+:root { --t: 56px; --lh: 64px; --second: 39.4px; --wide: 240px; --hair: 3px; --ink: 6px; --rest: 24px; }
+html, body { width: 1200px; height: 630px; } body { container-type: normal; overflow: hidden; }
+.cover { position: absolute; inset: 0; overflow: hidden; }
+.say { position: absolute; left: 300px; top: 336px; font: 500 56px/64px "Barlow", sans-serif; text-box: trim-both cap alphabetic; white-space: nowrap; color: var(--color-text-display); }
+.fact { position: absolute; left: 300px; white-space: nowrap; }
+.fact .rise { display: block; font-size: 256px; margin-left: -4px; } .fact.is { bottom: calc(630px - var(--second) * 7.34 + var(--rest) + var(--ink)); } .fact.was { bottom: calc(630px - var(--second) * 15 + var(--rest)); }
+.proof { text-box: trim-both cap alphabetic; }
+.stands { left: var(--wide); width: calc(1200px - var(--wide)); height: 0; }
+.stands.is { top: calc(var(--second) * 7.34 - var(--ink)); } .stands.was { top: calc(var(--second) * 15 - var(--hair)); }
+.join { position: relative; display: block; } .join .node { position: absolute; width: 30px; height: 30px; border-width: 0; right: -52px; bottom: 0; }
+.crest { position: absolute; left: 0; top: 0; width: var(--wide); height: calc(var(--second) * 7.34 - var(--ink)); overflow: hidden; } .crest img { position: absolute; width: 1700px; left: -505px; top: -85px; }
+.cover .stands.is { left: 0; width: 1200px; }
+</style></head>
+<body><main class="cover">
+<p class="say">monados asks for the disk<br>passphrase in half the time</p>
+<div class="trace-of" data-trace data-was="15" data-is="7.34" data-instants="12" aria-hidden="true"></div>
+<div class="crest" data-art><img src="../kit/artwork/wallpaper-openfield.png" alt=""></div>
+<i class="stands is"></i><i class="stands was"></i>
+<p class="fact is" data-one><span class="join"><span class="rise fig">7.34&nbsp;s</span><i class="node"></i></span></p>
+<p class="fact was"><span class="proof">against 15&nbsp;s with the NixOS default</span></p>
+</main><script type="module" src="still.js"></script></body></html>

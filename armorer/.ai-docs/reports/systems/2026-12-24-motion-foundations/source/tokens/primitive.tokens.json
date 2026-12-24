@@ -1,0 +1,185 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "primitive": {
+    "$description": "Primitive values: no product reads them; semantic tokens alias them.",
+    "$type": "color",
+    "brand": {
+      "accent": {
+        "$description": "Resonance Ember, immutable: the rare warm counterpoint of artwork.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.664587963,
+            0.094639557,
+            58.81
+          ]
+        }
+      },
+      "paper": {
+        "$description": "Paper White, immutable: the light endpoint of the neutrals.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9934,
+            0.00448,
+            314.81
+          ]
+        }
+      },
+      "primary": {
+        "$description": "Signal Violet, immutable: the brand's highest-emphasis chromatic signal.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.709587963,
+            0.176901996,
+            298.81
+          ]
+        }
+      },
+      "secondary": {
+        "$description": "Flux Blue, immutable: the supporting chromatic flow of structure and connection.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.619587963,
+            0.072021312,
+            273.81
+          ]
+        }
+      },
+      "void": {
+        "$description": "Void Black, immutable: the dark endpoint of the neutrals, and the ground of brand moments.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.1015,
+            0.0087,
+            273.81
+          ]
+        }
+      }
+    },
+    "chromatic": {
+      "$description": "Muted hues for states and structure, each quieter than Signal Violet.",
+      "27": {
+        "42": {
+          "$description": "Red, deep enough to fill under light text.",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.42,
+              0.09,
+              27
+            ]
+          }
+        },
+        "47": {
+          "$description": "Red ink for a light surface.",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.47,
+              0.1,
+              27
+            ]
+          }
+        },
+        "84": {
+          "$description": "Red for a dark surface: ink, or a fill under dark text.",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.84,
+              0.05,
+              27
+            ]
+          }
+        }
+      },
+      "80": {
+        "45": {
+          "$description": "Amber ink for a light surface.",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.45,
+              0.06,
+              80
+            ]
+          }
+        },
+        "84": {
+          "$description": "Amber ink for a dark surface.",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.84,
+              0.05,
+              80
+            ]
+          }
+        }
+      },
+      "150": {
+        "45": {
+          "$description": "Green ink for a light surface.",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.45,
+              0.07,
+              150
+            ]
+          }
+        },
+        "84": {
+          "$description": "Green ink for a dark surface.",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.84,
+              0.065,
+              150
+            ]
+          }
+        }
+      },
+      "274": {
+        "72": {
+          "$description": "The hue of Flux Blue, for lines on a dark surface.",
+          "$value": {
+            "colorSpace": "oklch",
+            "components": [
+              0.72,
+              0.05,
+              273.81
+            ]
+          }
+        }
+      }
+    },
+    "curve": {
+      "$description": "How a change is spread over its time.",
+      "$type": "cubicBezier",
+      "arrive": {
+        "$description": "Fast at once, then slowing: an answer is seen in its first frame, and settles.",
+        "$value": [
+          0.2,
+          0.7,
+          0.2,
+          1
+        ]
+      },
+      "gather": {
+        "$description": "It starts slowly and settles: many lines set off together, in the artwork alone.",
+        "$value": [
+          0.25,
+          0,
+          0.2,
+          1
+        ]
+      }
+    }
+  }
+}

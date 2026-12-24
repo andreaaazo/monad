@@ -1,0 +1,22 @@
+{
+  "arxiv-html": "https://arxiv.org/html/2401.04088v1",
+  "ciechanowski": "https://ciechanow.ski/mechanical-watch/",
+  "cloudflare-home": "https://www.cloudflare.com/",
+  "cloudflare-post": "https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/",
+  "danluu": "https://danluu.com/input-lag/",
+  "distill": "https://distill.pub/2017/momentum/",
+  "github-home": "https://github.com/",
+  "gwern": "https://gwern.net/design",
+  "linear-home": "https://linear.app/",
+  "linear-post": "https://linear.app/now/scaling-the-linear-sync-engine",
+  "modal-home": "https://modal.com/",
+  "nothing-home": "https://nothing.tech/",
+  "oxide-home": "https://oxide.computer/",
+  "quanta": "https://www.quantamagazine.org/",
+  "raycast-home": "https://www.raycast.com/",
+  "stripe-home": "https://stripe.com/",
+  "stripe-post": "https://stripe.com/blog/canonical-log-lines",
+  "teenage-home": "https://teenage.engineering/",
+  "vercel-home": "https://vercel.com/",
+  "vercel-post": "https://vercel.com/blog/how-we-optimized-package-imports-in-next-js"
+}

@@ -1,0 +1,7 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.trace-of { position: absolute; left: 0; top: 0; width: var(--wide); height: calc(var(--second) * 15); }
+.trace-of > b { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--second) * 7.34); background: var(--color-text-primary); }
+.trace-of > i { position: absolute; left: 0; width: 100%; height: var(--hair); margin-top: calc(-1 * var(--hair)); background: var(--color-border-structure); }
+.stands { position: absolute; right: 0; border-bottom: var(--hair) solid var(--color-border-structure); }
+.stands.is { border-bottom: var(--ink) solid var(--color-text-primary); }

@@ -111,6 +111,9 @@ Each decision, of an ADR or of a report:
 - On the default branch only the status and the `Details:` line of an ADR change. When
   those in force of one subject grow, one ADR supersedes them all, and keeps each mark of
   the user.
+- An ADR not yet on the default branch whose number was taken there gets the next free one
+  when its work merges that branch: its Context says the old number, the docs and the
+  register follow, and the reports stay as they are (the user decided).
 
 ## The register
 

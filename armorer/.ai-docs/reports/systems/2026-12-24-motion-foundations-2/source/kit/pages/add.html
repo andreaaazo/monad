@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light" data-context="product">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Add a run to the list</title>
+<link rel="stylesheet" href="../type.css">
+<link rel="stylesheet" href="../parts.css">
+<link rel="stylesheet" href="../../F/route.css">
+<style>
+h1 { margin-top: 2.625rem; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 26rem; column-gap: 4rem; margin-top: 2.625rem; align-items: start; padding-bottom: 5rem; }
+.btn { font: 500 1.125rem/1.75rem "Inter", sans-serif; border-radius: 2px; padding: .4375rem 1.125rem; border: 1px solid var(--color-border-control); background: var(--color-surface-raised); color: var(--color-text-primary); position: relative; }
+.btn.first { background: var(--color-action-primary); border-color: var(--color-action-primary); color: var(--color-text-inverse); }
+.bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: .875rem; }
+.menu { position: relative; } .menu ul { position: absolute; right: 0; top: calc(100% + 4px); z-index: 3; list-style: none; min-width: 15rem; border: 1px solid var(--color-border-structure); background: var(--color-surface-raised); padding: .4375rem 0; }
+.menu li { padding: .25rem 1.125rem; } .menu li[aria-checked="true"] { font-weight: 500; }
+.runs { list-style: none; border-top: 1px solid var(--color-border-structure); }
+.runs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; padding: .6875rem 1rem; border-bottom: 1px solid var(--color-border-structure); }
+.runs h3 { font: 500 1.5rem/1.75rem "Barlow", sans-serif; margin: 0; } .runs .when { text-align: right; }
+label { display: block; font-weight: 500; }
+.field { width: 100%; margin-top: .25rem; font: 400 1.125rem/1.75rem "JetBrains Mono", monospace; padding: .4375rem .75rem; border: 1px solid var(--color-border-control); border-radius: 2px; background: var(--color-surface-raised); color: var(--color-text-primary); }
+.field[aria-invalid="true"] { border-color: var(--color-state-error); }
+.field:focus-visible, .btn:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+.wrong { display: flex; column-gap: .5rem; align-items: baseline; margin-top: .4375rem; color: var(--color-state-error); font-weight: 500; } .wrong svg { flex: none; position: relative; top: 3px; }
+.note { margin-top: 1.25rem; } .acts { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+.words { min-height: 1.75rem; margin-top: .875rem; }
+@container page (max-width: 78rem) { .cols { grid-template-columns: minmax(0, 1fr); row-gap: 2.625rem; margin-top: 1.75rem; } h1 { margin-top: 1.25rem; } }
+</style></head>
+<body><div class="page">
+<header class="top"><a class="name" href="#">Monad</a><nav aria-label="Site"><ul><li><a href="#">Work</a></li><li><a href="#">Notes</a></li><li><a href="#" aria-current="page">Benchmarks</a></li></ul></nav></header>
+<main><h1>Add a run to the list</h1>
+<div class="cols">
+<div><div class="bar"><h2>In the list</h2><div class="menu"><button class="btn" type="button" data-sort aria-haspopup="menu" aria-expanded="false">Order: newest last</button><ul role="menu" hidden><li role="menuitemradio" aria-checked="true">Newest last</li><li role="menuitemradio" aria-checked="false" data-first>Newest first</li></ul></div></div>
+<ul class="runs" data-runs>
+<li data-day="14"><div><h3>Audio</h3><p>Wait for the sound card after a silence</p></div><p class="when">14 December 2026<br><code>c1e4c3883542</code></p></li>
+<li data-day="17"><div><h3>Disks</h3><p>Space, reading and writing, by kind of disk</p></div><p class="when">17 December 2026<br><code>9bd173202ea6</code></p></li>
+<li data-day="23"><div><h3>Network</h3><p>Names, clocks and transfers, by cable and by Wi-Fi</p></div><p class="when">23 December 2026<br><code>9ed757370ff2</code></p></li>
+</ul></div>
+<form novalidate><label for="commit">Commit of the run</label>
+<input class="field" id="commit" value="dca72a4411fx" spellcheck="false" autocomplete="off">
+<p class="wrong" id="wrong" role="alert" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6.7 2h6.6L18 6.7v6.6L13.3 18H6.7L2 13.3V6.7z"/><path d="M10 5.8v5.2M10 13.2v1.6"/></svg><span>A commit has only digits and the letters a to f. Take the x away.</span></p>
+<div class="note"><button type="button" class="ask" data-note aria-expanded="false" aria-controls="where"><i class="plus" aria-hidden="true"></i><span>Where the commit is written</span></button>
+<div class="answer" id="where" hidden><p>In the entry of the benchmark, after the date. The first twelve signs are enough.</p></div></div>
+<p class="acts"><button class="btn first" data-add>Add the run</button></p>
+<p class="words" role="status" data-status hidden><span data-name></span>, <a data-place></a>, <span data-after></span></p></form>
+</div></main></div>
+<script type="module" src="add.js"></script></body></html>

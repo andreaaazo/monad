@@ -15,7 +15,7 @@ Armorer is the design system in the Monad monorepo (the user decided on
 | --- | --- |
 | Personal Brand → Main, in Figma | Defines the brand; read first through the Figma MCP, named without its link (ADR 0004). See `.ai-docs/topics/design.md` for the frame inventory and open points. |
 | `../assets/` | Not read: its brand book and exports are old; the brand comes only from the Figma file (the user decided on 2026-12-19). |
-| `.ai-docs/topics/design.md` | Scope of the shared system. Product applications come later. |
+| `.ai-docs/topics/design.md` | Scope of the shared system, with its part `design/motion.md`. Product applications come later. |
 | `.ai-docs/topics/colour.md` | Checked transcription of the existing colour specification. |
 | `.ai-docs/topics/icons.md` | The language of the icons, their base and their values. |
 | `.ai-docs/reports/studies/2026-12-19-design-system-references.md` | External precedents and questions to test. |

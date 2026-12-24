@@ -1,0 +1,85 @@
+  note choose: at 0% "Disks" is 69 px from its place, allowed only if it was there before
+  note choose: at 0% "Space, reading and writing, by kind of d" is 69 px from its place, allowed only if it was there before
+  note choose: at 0% "17 December 2026" is 69 px from its place, allowed only if it was there before
+  note choose: at 0% "9bd173202ea6" is 69 px from its place, allowed only if it was there before
+  note choose: at 0% "Memory" is 69 px from its place, allowed only if it was there before
+  note choose: at 0% "Reads of a program larger than the memor" is 69 px from its place, allowed only if it was there before
+  note choose: at 0% "19 December 2026" is 69 px from its place, allowed only if it was there before
+  note choose: at 0% "0d22db9926dc" is 69 px from its place, allowed only if it was there before
+  note choose: at 0% "Network" is 69 px from its place, allowed only if it was there before
+  note choose: at 0% "Names, clocks and transfers, by cable an" is 69 px from its place, allowed only if it was there before
+  note choose: at 0% "23 December 2026" is 69 px from its place, allowed only if it was there before
+  note choose: at 0% "9ed757370ff2" is 69 px from its place, allowed only if it was there before
+  note choose: at 0% "Reading the run: 0 of 4 parts." is 69 px from its place, allowed only if it was there before
+{"act":"choose","animations":3,"ms":240}
+  note choose-near: at 0% "Disks" is 35 px from its place, allowed only if it was there before
+  note choose-near: at 0% "Space, reading and writing, by kind of d" is 35 px from its place, allowed only if it was there before
+  note choose-near: at 0% "17 December 2026" is 35 px from its place, allowed only if it was there before
+  note choose-near: at 0% "9bd173202ea6" is 35 px from its place, allowed only if it was there before
+  note choose-near: at 0% "Reading the run: 0 of 5 kinds of disk." is 35 px from its place, allowed only if it was there before
+  note choose-near: at 0% "Memory" is 34 px from its place, allowed only if it was there before
+  note choose-near: at 0% "Reads of a program larger than the memor" is 34 px from its place, allowed only if it was there before
+  note choose-near: at 0% "19 December 2026" is 34 px from its place, allowed only if it was there before
+  note choose-near: at 0% "0d22db9926dc" is 34 px from its place, allowed only if it was there before
+  note choose-near: at 0% "Network" is 34 px from its place, allowed only if it was there before
+  note choose-near: at 0% "Names, clocks and transfers, by cable an" is 34 px from its place, allowed only if it was there before
+  note choose-near: at 0% "23 December 2026" is 34 px from its place, allowed only if it was there before
+  note choose-near: at 0% "9ed757370ff2" is 34 px from its place, allowed only if it was there before
+{"act":"choose-near","animations":3,"ms":240}
+{"act":"dialog","animations":1,"ms":240}
+{"act":"dialog-close","animations":1,"ms":80}
+  note fail: at 0% "Disks" is 36 px from its place, allowed only if it was there before
+  note fail: at 0% "Space, reading and writing, by kind of d" is 36 px from its place, allowed only if it was there before
+  note fail: at 0% "17 December 2026" is 36 px from its place, allowed only if it was there before
+  note fail: at 0% "9bd173202ea6" is 36 px from its place, allowed only if it was there before
+  note fail: at 0% "Memory" is 35 px from its place, allowed only if it was there before
+  note fail: at 0% "Reads of a program larger than the memor" is 35 px from its place, allowed only if it was there before
+  note fail: at 0% "19 December 2026" is 35 px from its place, allowed only if it was there before
+  note fail: at 0% "0d22db9926dc" is 35 px from its place, allowed only if it was there before
+  note fail: at 0% "Not loaded: the file of this run was not" is 45 px from its place, allowed only if it was there before
+  note fail: at 0% "Try again" is 45 px from its place, allowed only if it was there before
+  note fail: at 0% "Network" is 34 px from its place, allowed only if it was there before
+  note fail: at 0% "Names, clocks and transfers, by cable an" is 34 px from its place, allowed only if it was there before
+  note fail: at 0% "23 December 2026" is 34 px from its place, allowed only if it was there before
+  note fail: at 0% "9ed757370ff2" is 34 px from its place, allowed only if it was there before
+{"act":"fail","animations":1,"ms":240}
+{"act":"note-brand","animations":1,"ms":240}
+  note note-brand-close: at 0% "Monad, AGPL-3.0-or-later" is 102 px from its place, allowed only if it was there before
+{"act":"note-brand-close","animations":1,"ms":240}
+{"act":"note-evidence","animations":0,"ms":0}
+{"act":"note-evidence-close","animations":0,"ms":0}
+  note read: at 0% "Disks" is 69 px from its place, allowed only if it was there before
+  note read: at 0% "Space, reading and writing, by kind of d" is 69 px from its place, allowed only if it was there before
+  note read: at 0% "17 December 2026" is 69 px from its place, allowed only if it was there before
+  note read: at 0% "9bd173202ea6" is 69 px from its place, allowed only if it was there before
+  note read: at 0% "Memory" is 69 px from its place, allowed only if it was there before
+  note read: at 0% "Reads of a program larger than the memor" is 69 px from its place, allowed only if it was there before
+  note read: at 0% "19 December 2026" is 69 px from its place, allowed only if it was there before
+  note read: at 0% "0d22db9926dc" is 69 px from its place, allowed only if it was there before
+  note read: at 0% "Network" is 69 px from its place, allowed only if it was there before
+  note read: at 0% "Names, clocks and transfers, by cable an" is 69 px from its place, allowed only if it was there before
+  note read: at 0% "23 December 2026" is 69 px from its place, allowed only if it was there before
+  note read: at 0% "9ed757370ff2" is 69 px from its place, allowed only if it was there before
+  note read: at 0% "83 ms" is 74 px from its place, allowed only if it was there before
+  note read: at 0% "with monados, the first name after a sil" is 74 px from its place, allowed only if it was there before
+  note read: at 0% "35 ms" is 74 px from its place, allowed only if it was there before
+  note read: at 0% "with the NixOS default. Median of 5." is 74 px from its place, allowed only if it was there before
+{"act":"read","animations":1,"ms":240}
+  note remove: at 0% "Disks" is 148 px from its place, allowed only if it was there before
+  note remove: at 0% "Space, reading and writing, by kind of d" is 148 px from its place, allowed only if it was there before
+  note remove: at 0% "17 December 2026" is 148 px from its place, allowed only if it was there before
+  note remove: at 0% "9bd173202ea6" is 148 px from its place, allowed only if it was there before
+  note remove: at 0% "Memory" is 148 px from its place, allowed only if it was there before
+  note remove: at 0% "Reads of a program larger than the memor" is 148 px from its place, allowed only if it was there before
+  note remove: at 0% "19 December 2026" is 148 px from its place, allowed only if it was there before
+  note remove: at 0% "0d22db9926dc" is 148 px from its place, allowed only if it was there before
+  note remove: at 0% "Network" is 148 px from its place, allowed only if it was there before
+  note remove: at 0% "Names, clocks and transfers, by cable an" is 148 px from its place, allowed only if it was there before
+  note remove: at 0% "23 December 2026" is 148 px from its place, allowed only if it was there before
+  note remove: at 0% "9ed757370ff2" is 148 px from its place, allowed only if it was there before
+  note remove: at 0% "Boot is no longer in this list." is 148 px from its place, allowed only if it was there before
+  note remove: at 0% "Put it back" is 148 px from its place, allowed only if it was there before
+{"act":"remove","animations":4,"ms":240}
+{"act":"restore","animations":1,"ms":240}
+{"curves":["linear(0 0%, 0 33.333333333333336%, 0.5714285714285714 33.333333333333336%, 0.5714285714285714 66.66666666666667%, 0.8571428571428571 66.66666666666667%, 0.8571428571428571 100%, 1 100%)","linear(0.42857142857142855 0%, 0.42857142857142855 100%)"],"durations":[80,240],"faults":0}
+{"answered":{"secondChoice":true,"closesWhileOpening":true,"opensWhileClosing":true,"left":0,"running":0}}

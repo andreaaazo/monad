@@ -1,0 +1,123 @@
+A choose 1440 first [ 55, 46, 35 ]
+   rest []
+A choose 390 first [ 11, 6.5, 1 ]
+   rest []
+A fail: lines during wait []
+   first frame of failure [ 103, 94, 83 ]
+B before network [
+  'audio:243:0',
+  'boot:322:338',
+  'disks:470:0',
+  'memory:549:0',
+  'network:628:0'
+]
+   0 [
+  'audio:243:0',
+  'boot:322:0',
+  'disks:470:0',
+  'memory:549:0',
+  'network:628:644'
+]
+   85 [
+  'audio:243:0',
+  'boot:322:0',
+  'disks:431:0',
+  'memory:510:0',
+  'network:589:605'
+]
+   165 [
+  'audio:243:0',
+  'boot:322:0',
+  'disks:411:0',
+  'memory:490:0',
+  'network:569:585'
+]
+   240 [
+  'audio:243:0',
+  'boot:322:0',
+  'disks:401:0',
+  'memory:480:0',
+  'network:559:575'
+]
+B before memory [
+  'audio:243:0',
+  'boot:322:338',
+  'disks:470:0',
+  'memory:549:0',
+  'network:628:0'
+]
+   0 [
+  'audio:243:0',
+  'boot:322:0',
+  'disks:437:0',
+  'memory:515:531',
+  'network:628:0'
+]
+   85 [
+  'audio:243:0',
+  'boot:322:0',
+  'disks:416:0',
+  'memory:495:511',
+  'network:609:0'
+]
+   165 [
+  'audio:243:0',
+  'boot:322:0',
+  'disks:406:0',
+  'memory:485:501',
+  'network:599:0'
+]
+   240 [
+  'audio:243:0',
+  'boot:322:0',
+  'disks:401:0',
+  'memory:480:496',
+  'network:594:0'
+]
+B before disks [
+  'audio:243:0',
+  'boot:322:338',
+  'disks:470:0',
+  'memory:549:0',
+  'network:628:0'
+]
+   0 [
+  'audio:243:0',
+  'boot:322:0',
+  'disks:436:452',
+  'memory:549:0',
+  'network:628:0'
+]
+   85 [
+  'audio:243:0',
+  'boot:322:0',
+  'disks:416:432',
+  'memory:530:0',
+  'network:609:0'
+]
+   165 [
+  'audio:243:0',
+  'boot:322:0',
+  'disks:406:422',
+  'memory:520:0',
+  'network:599:0'
+]
+   240 [
+  'audio:243:0',
+  'boot:322:0',
+  'disks:401:417',
+  'memory:515:0',
+  'network:594:0'
+]
+rest A product true
+rest A evidence true
+signature key A [ false, true ]
+reduced signature last at once A true
+rest B product true
+rest B evidence true
+signature key B [ false, true ]
+reduced signature last at once B true
+rest C product true
+rest C evidence true
+signature key C [ false, true ]
+reduced signature last at once C true

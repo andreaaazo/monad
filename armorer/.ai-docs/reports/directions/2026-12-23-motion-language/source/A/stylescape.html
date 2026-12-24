@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>Stylescape: the lines close on what changed</title>
+<link rel="stylesheet" href="../kit/type.css"><link rel="stylesheet" href="../kit/parts.css"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="route.css">
+<style>
+.runs { list-style: none; border-top: 1px solid var(--color-border-structure); }
+.run { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; padding: .6875rem 1rem .6875rem 3rem; border-bottom: 1px solid var(--color-border-structure); }
+.run input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.run h2 { font: 500 1.5rem/1.75rem "Barlow", sans-serif; }
+.run .when { text-align: right; }
+.run .node, .run .ring { position: absolute; left: 1rem; top: 1rem; }
+.run .ring { width: 1.125rem; height: 1.125rem; border: 1px solid var(--color-border-control); border-radius: 50%; } .run.hover .ring { border: 2px solid var(--color-text-primary); }
+.got { grid-column: 1 / -1; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: .75rem; margin-top: .4375rem; align-items: baseline; } .got dt { font: 500 1.5rem/1.75rem "Barlow", sans-serif; text-align: right; }
+.run.hover, .run:hover { background: var(--color-surface-pressed); }
+.run.on { background: var(--color-surface-raised); }
+.run.focus, .run:has(input:focus-visible) { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; }
+.state { display: inline-flex; align-items: center; column-gap: .5rem; color: var(--color-state-error); font-weight: 500; }
+.state svg { flex: none; }
+.btn { font: 500 1.125rem/1.75rem "Inter", sans-serif; border-radius: 2px; padding: .4375rem 1.125rem; border: 1px solid var(--color-border-control); background: var(--color-surface-raised); color: var(--color-text-primary); position: relative; }
+.btn.first { background: var(--color-action-primary); border-color: var(--color-action-primary); color: var(--color-text-inverse); }
+html, body { width: 1920px; height: 1080px; } body { container-type: normal; overflow: hidden; }
+.board { position: absolute; inset: 0; display: grid; grid-template-columns: 960px 960px; grid-template-rows: 540px 540px; }
+.cell { position: relative; overflow: hidden; }
+.night { background: #030306; background: var(--color-surface-page); }
+.night img { position: absolute; width: 1240px; left: -180px; top: -150px; }
+.say { position: absolute; left: 72px; top: 64px; font: 500 56px/60px "Barlow", sans-serif; color: var(--color-text-display); margin: 0; white-space: nowrap; }
+.fold { position: absolute; left: 0; bottom: 72px; color: var(--color-data-series); overflow: visible; }
+.num { position: absolute; font: 500 1px/1 "Barlow", sans-serif; color: var(--color-text-display); text-box: trim-both cap alphabetic; margin: 0; word-spacing: -.1em; }
+.runs { position: absolute; left: 88px; top: 24px; width: 560px; list-style: none; margin: 0; padding: 0; }
+.steps { position: absolute; right: 40px; top: 28px; display: grid; row-gap: 20px; width: 190px; font-size: 18px; line-height: 28px; }
+.steps svg { display: block; color: var(--color-text-primary); }
+.box { position: absolute; left: 88px; top: 96px; width: 528px; padding: 28px; background: var(--color-surface-raised); border: 1px solid var(--color-border-structure); }
+.box .contour { z-index: 0; background: none; } .box h2 { margin-bottom: 8px; }
+.box .acts { position: relative; z-index: 1; display: flex; column-gap: 12px; margin-top: 20px; }
+.shut { position: absolute; left: 88px; top: 392px; width: 528px; border-top: 1px solid var(--color-border-structure); padding: 10px 0 0 48px; }
+.tall { position: absolute; top: -1px; bottom: 0; width: 1px; background: var(--color-text-primary); }
+.tick { position: absolute; left: -28px; width: 28px; height: 1px; background: var(--color-text-primary); }
+</style></head>
+<body><main class="board">
+<section class="cell"><p class="say">The lines close on what changed.</p>
+<svg class="fold" width="960" height="240"></svg><p class="num" style="left:72px;bottom:324px;font-size:44px">15&nbsp;s</p><p class="num" style="left:560px;bottom:202px;font-size:112px">7.34&nbsp;s</p><i class="node" style="position:absolute;left:830px;bottom:202px"></i></section>
+<section class="cell night" data-theme="dark" data-context="brand"><img src="../kit/artwork/wallpaper-monogram.png" alt=""></section>
+<section class="cell"><ul class="runs">
+<li class="run"><i class="ring"></i><div><h2>Boot</h2><p>Passphrase of the disk on the screen</p></div></li>
+<li class="run on"><i class="node"></i><div><h2>Network</h2><p>Names, clocks and transfers</p></div><p class="when">23 December 2026</p><dl class="got part"><dt>83&nbsp;ms</dt><dd>with monados, the first name after a silence</dd><dt>35&nbsp;ms</dt><dd>with the NixOS default</dd></dl><i class="tall" style="left:-9px"></i><i class="tall" style="left:-18px"></i><i class="tall" style="left:-29px"></i></li></ul>
+<div class="shut" style="top:356px"><i class="tick" style="top:8px"></i><i class="tick" style="top:17px"></i><i class="tick" style="top:28px"></i><h2>Disks</h2><p>What leaves: its gap closes, and no word moves.</p></div>
+<div class="steps"><div><svg width="60" height="72"><path d="M48 0h12v72h-12z" fill="var(--color-surface-raised)"/><path d="M48 .5h12M48 71.5h12" stroke="var(--color-border-structure)"/><path d="M20.5 0v72M31.5 0v72M40.5 0v72" stroke="currentColor"/></svg>0 ms</div><div><svg width="60" height="72"><path d="M48 0h12v72h-12z" fill="var(--color-surface-raised)"/><path d="M48 .5h12M48 71.5h12" stroke="var(--color-border-structure)"/><path d="M40.5 0v72M43.5 0v72M46.5 0v72" stroke="currentColor"/></svg>60 ms</div><div><svg width="60" height="72"><path d="M48 0h12v72h-12z" fill="var(--color-surface-raised)"/><path d="M48 .5h12M48 71.5h12" stroke="var(--color-border-structure)"/></svg>240 ms, gone</div></div></section>
+<section class="cell" data-theme="dark"><div class="box"><i class="contour one"></i><i class="contour two"></i><h2>Remove Boot from this list?</h2><p>The run stays in the repository, in the entry of 14 December 2026. Only this list changes.</p><p class="acts"><button class="btn first" type="button">Remove the run</button><button class="btn" type="button">Keep it</button></p></div>
+<p style="position:absolute;left:88px;top:392px;width:640px;margin:0">Near is a narrow gap, far is a wide one. It is how the artwork raises a ridge, and here it takes the place of the shadow.</p></section>
+</main><script type="module">import { fold } from "./fold.js"; fold(document.querySelector(".fold"), { from: 15, to: 7.34, lines: 15, unit: 16, flat: [150, 420], run: 960, curve: [.7, 0, .24, 1] });</script></body></html>

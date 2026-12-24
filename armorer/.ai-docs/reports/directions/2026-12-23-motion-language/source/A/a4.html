@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>monados asks for the disk passphrase in half the time</title>
+<link rel="stylesheet" href="../kit/type.css">
+<style>
+@page { size: A4; margin: 0; }
+html, body { width: 794px; height: 1122px; } body { container-type: normal; font-size: 16px; line-height: 24px; overflow: hidden; }
+main { position: absolute; inset: 64px 72px 56px; }
+h1 { font: 500 36px/40px "Barlow", sans-serif; } .by { margin-top: 8px; }
+figure { position: relative; height: 494px; margin: 60px 0 0; } figure > * { position: absolute; }
+svg { left: 0; top: 66px; color: var(--color-data-series); overflow: visible; }
+.level b { display: block; font: 500 1px/1 "Barlow", sans-serif; color: var(--color-text-display); text-box: trim-both cap alphabetic; word-spacing: -.1em; }
+.was { left: 0; bottom: 442px; } .was b { font-size: 60px; }
+.is { left: 366px; top: 113px; } .is b { font-size: 112px; }
+.is { display: flex; align-items: last baseline; } .node { margin-left: 10px; margin-bottom: -1px; width: 10px; height: 10px; }
+.note { font-size: 16px; line-height: 24px; width: 290px; top: 348px; } .right { left: 366px; }
+figcaption { left: 0; width: 290px; top: 410px; }
+.text { display: grid; grid-template-columns: 1fr; margin-left: 0; margin-top: 20px; row-gap: 12px; max-width: none; }
+.text h2 { font: 500 24px/30px "Barlow", sans-serif; }
+footer { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; }
+</style></head>
+<body><main>
+<h1>monados asks for the disk passphrase<br>in half the time</h1><p class="by secondary">Andrea Zorzi, 14 December 2026</p>
+<figure>
+<svg width="650" height="270" role="img" aria-label="Sixteen lines, 15 seconds high at the left, close to 7.34 seconds high at the right"></svg>
+<p class="level was"><b>15&nbsp;s</b></p><p class="level is"><b>7.34&nbsp;s</b><i class="node"></i></p>
+<p class="note">with the NixOS default, on the same machine. Median of 3&nbsp;boots.</p>
+<p class="note right">with monados, from the power on to the passphrase. Median of 3&nbsp;boots.</p>
+<figcaption>The height is the wait, to scale.</figcaption>
+</figure>
+<section class="text"><h2>What was measured</h2>
+<p>The time goes from the power on to the passphrase of the disk on the screen. The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine. In both, GRUB is not started: its menu waits for 2&nbsp;s more. This is not the time to a usable desktop, and a real machine adds the time of its own firmware.</p>
+<p>Read it as a comparison between two systems on one machine, not as the speed of yours.</p></section>
+<footer><span class="name">Monad</span><code>task bench:boot</code></footer>
+</main><script type="module">import { fold } from "./fold.js"; fold(document.querySelector("svg"), { from: 15, to: 7.34, lines: 15, unit: 18, flat: [120, 284], run: 650, curve: [.7, 0, .24, 1] });</script></body></html>

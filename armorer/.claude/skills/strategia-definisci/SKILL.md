@@ -51,6 +51,12 @@ studio will answer for years. Hold yourself to this:
 - One contract: the idea, each principle and each success criterion are checked against
   the accessibility target and the mandatories before the critic; a form the target
   forbids is not asked.
+- Criteria tried: before the critic, run each success criterion that can already run, with
+  the tool it names, on a case that should pass and on one that should fail; the brief
+  names both cases.
+- Shown, not claimed: beside each clause of the insight stands the sentence of its study
+  that says it, or "assumed"; the chosen idea stands in the table of alternatives, scored
+  on the same columns.
 - Define every term of the craft the first time you use it.
 
 ## Precedence

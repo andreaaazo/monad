@@ -1,0 +1,52 @@
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -23 +23 @@
+-  - marks: `color.mark.node`, `color.mark.ring`;
++  - marks: `color.mark.change`, `color.mark.node`, `color.mark.ring`;
+--- a/tokens/contrast.json
++++ b/tokens/contrast.json
+@@ -393,0 +394,10 @@
++    },
++    {
++      "on": [
++        "color.surface.page",
++        "color.surface.raised",
++        "color.surface.pressed"
++      ],
++      "token": "color.mark.change",
++      "use": "nontext",
++      "why": "The line that marks a change, beside a row, a message or a note."
+--- a/tokens/contrast_test.go
++++ b/tokens/contrast_test.go
+@@ -373,0 +374,3 @@
++		{"mark.change", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
++		{"mark.change", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
++		{"mark.change", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},
+--- a/tokens/theme/dark.tokens.json
++++ b/tokens/theme/dark.tokens.json
+@@ -43 +43 @@
+-        "$description": "Evidence structure only: section rules, chart grids and axes, the frame of a cover.",
++        "$description": "Structure: section rules, chart grids and axes, the frame of a cover, and the lines that stay beside an open answer or round a dialog.",
+@@ -77,0 +78,4 @@
++      "change": {
++        "$description": "The line that shows where something has just changed: it passes, and is gone.",
++        "$value": "{primitive.neutral.95}"
++      },
+--- a/tokens/theme/light.tokens.json
++++ b/tokens/theme/light.tokens.json
+@@ -43 +43 @@
+-        "$description": "Evidence structure only: section rules, chart grids and axes, the frame of a cover.",
++        "$description": "Structure: section rules, chart grids and axes, the frame of a cover, and the lines that stay beside an open answer or round a dialog.",
+@@ -77,0 +78,4 @@
++      "change": {
++        "$description": "The line that shows where something has just changed: it passes, and is gone.",
++        "$value": "{primitive.neutral.20}"
++      },
+--- a/tokens/tokens_test.go
++++ b/tokens/tokens_test.go
+@@ -641,0 +642 @@
++		"color.mark.change":                {light: "neutral.20", dark: "neutral.95"},

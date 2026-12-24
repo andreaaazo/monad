@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="dark" data-context="brand">
+<head><meta charset="utf-8"><title>Boot benchmark, cover</title>
+<link rel="stylesheet" href="../kit/type.css">
+<link rel="stylesheet" href="route.css">
+<style>
+:root { --t: 56px; --lh: 64px; }
+html, body { width: 1200px; height: 630px; } body { container-type: normal; overflow: hidden; }
+.cover { --page: 1200px; --dot: 30px; --off: 0px; position: absolute; inset: 0; overflow: hidden; color: var(--color-text-display); }
+h1 { position: absolute; left: 48px; top: 48px; font: 500 56px/64px "Barlow", sans-serif; text-box: trim-both cap alphabetic; white-space: nowrap; }
+.of { position: absolute; top: 196px; text-align: right; } .of .rise { --n: 2; display: block; }
+.of .who { display: block; margin-top: 30px; text-box: trim-both cap alphabetic; white-space: nowrap; }
+.now { right: calc(var(--page) - var(--a) + 48px); } .then { right: 48px; }
+.stop { left: var(--a); top: 273px; }
+.still { position: absolute; top: 412px; bottom: 0; width: var(--a); left: calc(var(--at) - var(--a)); overflow: hidden; background: var(--color-surface-page); border-right: 1px solid var(--color-border-structure); }
+.still img { position: absolute; width: 587px; height: 218px; left: 0; top: 0; }
+</style></head>
+<body><main class="cover scale">
+<h1>monados asks for the disk passphrase<br>in half the time</h1>
+<p class="of now"><span class="rise fig">7.34&nbsp;s</span><span class="who">monados</span></p>
+<p class="of then"><span class="rise fig">15&nbsp;s</span><span class="who">NixOS default</span></p>
+<i class="stop node"></i>
+<div data-art>
+<div class="still" style="--at: var(--d)"><img src="stills/state-0.png" alt=""></div>
+<div class="still" style="--at: var(--c)"><img src="stills/state-1.png" alt=""></div>
+<div class="still" style="--at: var(--b)"><img src="stills/state-2.png" alt=""></div>
+<div class="still" style="--at: var(--a)"><img src="stills/state-3.png" alt=""></div>
+</div>
+</main></body></html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="dark" data-context="brand">
+<head><meta charset="utf-8"><title>Boot benchmark, cover</title>
+<link rel="stylesheet" href="../type.css">
+<style>
+:root { --t: 56px; --lh: 64px; }
+html, body { width: 1200px; height: 630px; } body { container-type: normal; overflow: hidden; }
+.cover { position: absolute; inset: 0; overflow: hidden; }
+.cover [data-art] { position: absolute; inset: 328px 0 0; overflow: hidden; } .cover img { position: absolute; left: 0; top: -253px; width: 1200px; }
+.say { position: absolute; left: 52px; top: 48px; color: var(--color-text-display); }
+.over { font: 500 56px/64px "Barlow", sans-serif; text-box: trim-both cap alphabetic; white-space: nowrap; }
+.last { display: flex; align-items: flex-end; column-gap: 60px; margin-top: 40px; white-space: nowrap; }
+.proof { text-box: trim-both cap alphabetic; } .join { position: relative; } .rise { display: block; }
+.join .node { position: absolute; width: 30px; height: 30px; border-width: 0; right: -45px; bottom: 0; }
+</style></head>
+<body><main class="cover"><div data-art><img src="../artwork/wallpaper-monogram.png" alt=""></div>
+<div class="say" data-ground="#030306"><p class="over">monados asks for the disk passphrase<br>in half the time</p>
+<p class="last" style="--n:2" data-one><span class="join"><span class="rise fig">7.34&nbsp;s</span><i class="node"></i></span> <span class="proof">against 15&nbsp;s with<br>the NixOS default</span></p></div>
+</main></body></html>
