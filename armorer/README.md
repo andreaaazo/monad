@@ -36,8 +36,9 @@ default appearance for Product is open.
   a role such as `color.text.primary` says what a colour is for, in light, in dark and in
   Brand. Every change to one is in the [changelog](CHANGELOG.md).
 - Barlow sets titles, Inter text and labels, Literata the passages where a person
-  speaks, JetBrains Mono code, commands and identifiers. All four have an open
-  licence. Their sizes, weights and spacing are designed for Armorer.
+  speaks, JetBrains Mono code, commands and identifiers. Their files are in
+  [`fonts/`](fonts/), each family with its open licence beside it. Their sizes, weights and
+  spacing are designed for Armorer.
 
 ## Proposed first trial
 

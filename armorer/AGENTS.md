@@ -99,7 +99,7 @@ of what is seen made from a render (19).
 | `README.md`, `CHANGELOG.md` | scope, design characteristics and proposed first trial; every change to the tokens |
 | `tokens/` | the decisions of the system, as data, with their tests: the colour tokens, the neutral rule, what is generated from it, the pairs with their contrast, and the official schemas that hold the tokens |
 | `cmd/generate/` | the command that derives the neutral tokens |
-| `fonts/` | the test that refuses every font in the whole repository, until the open ones enter |
+| `fonts/` | the four open families, the list of their origins and SHA-256, and the test that refuses any other font in the whole repository |
 | `internal/dtcg/` | the reader of the design tokens, and the official test suite it runs |
 | `internal/oklch/`, `internal/contrast/`, `internal/ramp/` | a color as sRGB shows it, the contrast of two colors and of each pair a file names, and the generator of a ramp from its rule |
 | `go.mod`, `go.sum`, `mise.toml`, `Taskfile.yml`, `scripts/` | the Go module, its pinned Go, its tasks and the script of each |

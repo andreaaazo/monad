@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "digest": {
+      "description": "The SHA-256 of the file, in lower case.",
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "family": {
+      "additionalProperties": false,
+      "description": "A family. Its name here is the name of its folder.",
+      "properties": {
+        "commit": {
+          "description": "The commit of the repository that every file comes from.",
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "files": {
+          "additionalProperties": {
+            "$ref": "#/definitions/digest"
+          },
+          "description": "The font files, by their path in the repository. Here each one keeps its name.",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^([^/.][^/]*/)*[^/]+\\.(ttf|woff2)$"
+          },
+          "type": "object"
+        },
+        "license": {
+          "additionalProperties": {
+            "$ref": "#/definitions/digest"
+          },
+          "description": "The text of the licence, by its path in the repository. Here it keeps its name.",
+          "maxProperties": 1,
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[^/]+\\.txt$"
+          },
+          "type": "object"
+        },
+        "repository": {
+          "description": "The repository where the family is made.",
+          "pattern": "^https://github\\.com/[^/]+/[^/]+$",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version, as the tag of the repository that names the commit.",
+          "pattern": "^v?[0-9]+\\.[0-9]+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "commit",
+        "files",
+        "license",
+        "repository",
+        "version"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "The font files of the repository, each with its origin and its SHA-256. No other font may enter it.",
+  "properties": {
+    "$schema": {
+      "const": "./fonts.schema.json",
+      "description": "This schema, which editors read."
+    },
+    "families": {
+      "additionalProperties": {
+        "$ref": "#/definitions/family"
+      },
+      "description": "The four families, all under the SIL Open Font License 1.1.",
+      "propertyNames": {
+        "enum": [
+          "barlow",
+          "inter",
+          "jetbrains-mono",
+          "literata"
+        ]
+      },
+      "required": [
+        "barlow",
+        "inter",
+        "jetbrains-mono",
+        "literata"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "$schema",
+    "families"
+  ],
+  "type": "object"
+}

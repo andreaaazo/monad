@@ -1,0 +1,121 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# Review of the open fonts, 2026-12-23: the critics' briefs and replies
+
+A part of `.ai-docs/reports/reviews/2026-12-23-open-fonts.md`. It holds, word for word, what each critic was given and what it returned. The verdicts are in the report.
+
+## Brief A
+
+You review a change before it is pushed. Its push publishes 24 font files and 4 licence texts in a public repository, and what is published there cannot be called back. Find what is wrong. Each finding with evidence anyone can rerun.
+
+The worktree is `/home/andreaaazo/Dev/monad/.claude/worktrees/open-font-files`, the project is its folder `armorer/`; paths below start from `armorer/`. The work is its one commit: `git show --stat HEAD`, then `git show HEAD -- <path>` and each new file, whole. The default branch is `origin/main`, one commit ahead of the base.
+
+Read first, whole:
+1. `CLAUDE.md`.
+2. `.ai-docs/principles.md`, `.ai-docs/sources.md`.
+3. `.claude/skills/revisiona/checklist.md`: your sections are "Reversibility and blast radius", "Configuration and composition", "State and data", "Start and storage", "Deployment and update" and "Design system", with the "Scale of gravity".
+4. What binds the change: ADRs 0028 and 0033 in `.ai-docs/decisions/`; the design, `.ai-docs/reports/designs/2026-12-23-open-fonts.md`; its review, `.ai-docs/reports/reviews/2026-12-23-design-open-fonts.md`, whose findings 2, 4, 10, 11 and 13 this change had to fix.
+
+Then the work: `fonts/fonts.json`, `fonts/fonts.schema.json`, `fonts/fonts_test.go`, the names and sizes of the files in `fonts/`, `../REUSE.toml`, `../LICENSES/OFL-1.1-no-RFN.txt`, `.ai-docs/code/fonts.md` with its two blocks of commands, and the lines changed in `README.md`, `CLAUDE.md`, `AGENTS.md`, `.ai-docs/overview.md`, `.ai-docs/topics/design.md` and `.claude/skills/revisiona/checklist.md`. For the fidelity of the docs: read `.ai-docs/code/fonts.md` first, write down what it says the code does, then find where the code or the commands do otherwise. Does the change do what was agreed, no less and no more? Read the report of its author, `.ai-docs/reports/reviews/2026-12-23-implementation-open-fonts-2.md`, last, once your own findings are written: its claims are part of the work, not evidence.
+
+To run a trial, `git clone` the worktree into your own new folder `/home/andreaaazo/.claude/jobs/fe8f21ec/tmp/review-a/`, and set `TMPDIR=/home/andreaaazo/.claude/jobs/fe8f21ec/tmp/review-a/tmp` (create it) and `MISE_TRUSTED_CONFIG_PATHS=/home/andreaaazo/.claude/jobs/fe8f21ec/tmp`. The unit tests run there with `armorer/scripts/test`; the licences, from the root, with `mise x 'pypi:reuse@6.3.0~uv~cf4795fa0a512765' -- reuse lint`. The first block of "The door" reads four public repositories, about 32 requests: run it at most three times. Never run its second block against the real remote; a bare clone on the disk may stand for it. For fonts to seed, use free ones from `/usr/share/fonts`.
+
+Rules: no `WebFetch`; nothing written in the working tree; no long test, no command over a minute; nothing pushed, nothing posted; read forges with `gh api`, `curl` and `git ls-remote`, read only, and put nothing about the user or the project in a request. Never read `../assets/`, old sessions or `~/.cache/armorer-research`. Python that reads a downloaded file runs with `-I`.
+
+Return your findings in the shape your instructions give.
+
+## Reply A
+
+- Given: the worktree at `85079f8`, its one commit, the bar, ADRs 0028 and 0033, the design and its review. I read the author's report last, after my trials. Not given: any verdict. Not covered: a full `task verify`, the real push, the second half of the checklist, and rendering.
+- Tools: Read, Bash, WebSearch (not used), SubagentHandback.
+- Verdict on my half: **no blocking and no important finding.** The 28 committed blobs are the approved ones and match their origins. Four minor findings; I would fix 1 before the push.
+
+Trials ran in `/home/andreaaazo/.claude/jobs/fe8f21ec/tmp/review-a/`: `repo` is a clone, `door` is a clone whose origin is the bare clone `bare.git`. The worktree is still clean.
+
+| # | Finding | Gravity | Evidence | Sure | Refuted by |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **The push block infers the commit from a clean `git status`, and that inference has two holes.** No step reads the bytes of the commit. (A) A font hidden by `.git/info/exclude` can be missing from the commit: the second look disables only `core.excludesFile`. (B) A listed file marked `assume-unchanged` can be committed with other bytes while the disk holds the right ones. In both cases everything is green and the push goes out. In B another font is published under a listed name. So `.ai-docs/code/fonts.md` is too strong in two places: "A clean tree, since the tests read the disk and the push sends the commit", and "The two conditions of the push above stop both", said of a font staged with another file on the disk. Minor because neither state exists today: `git ls-files -v` shows 0 flagged files in the worktree and in the main checkout, and `.git/info/exclude` names no font. **Fix:** before the push, compare each blob of `HEAD` with the list. For each digest and place in `fonts.json`, run `git cat-file blob "HEAD:./<place>" \| sha256sum` from `armorer/fonts`, and require 28 `ok`. | minor | In `door`, the second block as written, with `task` replaced by `armorer/scripts/test` and `check_origin` stubbed (it reads only the list and the network, which neither fault changes). **A:** add `Barlow-Bold.woff2` to `.git/info/exclude`, `git rm --cached` it, amend: `[new branch] HEAD -> work`, and the pushed tree lacks the file. **B:** commit `Go-Medium.ttf` as `Barlow-Bold.woff2`, `git update-index --assume-unchanged`, restore the right file on disk: pushed, and the published blob is `e06de990…`, not `4c34b1c9…`. The unit tests printed `ok` in both states. The blob comparison gave 27 `ok` and 1 `WRONG` on each, and 28 `ok` on the real commit. | reproduced | the block stopping on A or B |
+| 2 | **The door has no form for a second push to the same pull request.** `/consegna` ships a fix of an open pull request as "the squash, the commit and the push alone" (`.claude/skills/consegna/SKILL.md:137`). The branch is then two commits ahead, so the block always refuses. It fails closed, but the only way on is a push by hand with no check, and that push may change a font. **Fix:** one sentence in "The door": a fix amends the one commit and passes the whole block again (this needs a forced push of the branch), or it uses a named variant that checks each new commit. | minor | `door`, with a second commit: the block returns 1 and pushes nothing. | reproduced (the refusal); inferred (the push by hand) | a line of `fonts.md` or `/consegna` that gives the commands for a fix |
+| 3 | **The push block stops without saying why.** A second commit, an untracked file or a hidden font gives exit 1 and no message, only the output of `git fetch`. Principle 5: "every message says what failed and where". The user pastes this block at the one-way step, and silence there invites a bare `git push`. **Fix:** a message for each condition, such as `\|\| { printf 'more than one commit\n' >&2; false; }`. | minor | `door`: the output with two commits and with `touch zz` is only `* branch main -> FETCH_HEAD`. | reproduced | a message printed in either case |
+| 4 | **The commit does not merge cleanly with today's `origin/main`.** `d3f0c68` changed the same "Full ARC Gold" point of `.ai-docs/topics/design.md`. The two sides differ in meaning: main still says it "waits for the fonts", and adds increment 4 of the contrast engine. Taking either side whole loses a true fact. `/consegna` handles the merge, so this is a warning. **Fix:** keep "the fonts, which are in `fonts/`" from here and the text on the engine from main. Then run the tests and the door on the merged tree. | minor | `git merge-tree --write-tree --name-only HEAD origin/main`: `CONFLICT (content)` in that file only. With main's code merged in and the conflict left open, the unit tests pass and `AGENTS.md` equals `CLAUDE.md`. | reproduced | a clean merge |
+
+**Findings of the design review this change had to fix**
+- **2, the gate:** fixed. A failed origin check, a red verify, an untracked file and a second commit each stop the push; the good case pushes. What remains is finding 1 above.
+- **4:** the command is now `task --dir armorer test:unit`. I ran the script behind it, not the task.
+- **10:** the block asks for `refs/tags/<tag>^{}` too and takes the last line. I read this and did not rerun it on an annotated tag.
+- **11:** `placeDigests` keeps both digests and `findChanged` refuses the file; both have a test.
+- **13:** the reason is in `fonts.md` and the messages name `armorer/fonts/fonts.json`.
+
+**Runner-up:** publish only what a signed rule uses, without the nine italics of Barlow (15 fonts, 2.5 MB). Principle 10 favours it: no rule uses those italics, nothing reads any font yet, and a later addition would reuse the same list, tests and door. It loses because the user chose whole families and approved this exact list, and each publication opens the one-way door again. I see no reason to reopen it.
+
+**Right as it is, tried and not broken**
+- **The bytes:** all 28 committed blobs match `fonts.json`, whose digests are those of the approved list. Total 2,907,221 bytes, all plain files of mode 100644.
+- **The origin:** the first block gives 32 `ok` and exit 0 in Bash. In zsh, against the real origins, the whole door passed and pushed to the local bare clone. With `curl` and `git ls-remote` failing, it stops in both shells.
+- **What the fonts say of themselves** (fontTools): the expected family and version in each, the SIL OFL in each licence field, `fsType` 0 in all 24. Inter calls itself 4.001, as the design says.
+- **Barlow 1.408:** the `tnum` digits have one width in each of the 18 styles.
+- **The licences:** `LICENSES/OFL-1.1-no-RFN.txt` equals the SPDX 3.29.0 text (`8eea8287…`). No licence text reserves a name. The four holders in `REUSE.toml` match them. `reuse lint` is compliant, 1662 of 1662.
+- **A nested `armorer/fonts/REUSE.toml`** that claims the AGPL does not win over the root blocks.
+- **The guard:** a free font put in `monados/` as `x.bin` is refused with a clear message.
+- **The checks:** the unit tests pass, `fonts` in 0.1 to 0.3 s. `task check` got through the shared, Armorer, yamlfmt and maps checks; my 55 s limit then stopped it in the Nix evaluation of monados, so that part is not verified.
+- **The docs:** apart from the two sentences of finding 1, I found no claim of `fonts.md` that the code or the commands contradict. The Map, the overview, the topic and the README match the change.
+- **The scope:** what was agreed. The extra line in the checklist has the user's yes recorded in the author's report, and `/consegna` says such lines belong to the change. No token changed, so no changelog line is due.
+- **State, start and update:** nothing reads the fonts and no deployment changes. The one door is the push, and it is named as such.
+
+## Brief B
+
+You review a change before it is pushed. Its push publishes 24 font files and 4 licence texts in a public repository, and what is published there cannot be called back. Find what is wrong. Each finding with evidence anyone can rerun.
+
+The worktree is `/home/andreaaazo/Dev/monad/.claude/worktrees/open-font-files`, the project is its folder `armorer/`; paths below start from `armorer/`. The work is its one commit: `git show --stat HEAD`, then `git show HEAD -- <path>` and each new file, whole. The default branch is `origin/main`, one commit ahead of the base.
+
+Read first, whole:
+1. `CLAUDE.md`.
+2. `.ai-docs/principles.md`, `.ai-docs/sources.md`.
+3. `.claude/skills/revisiona/checklist.md`: your sections are "Services", "Security", "Dependencies and cost", "Tests" and "What is seen", with the "Scale of gravity".
+4. What binds the change: ADRs 0028 and 0033 in `.ai-docs/decisions/`; the design, `.ai-docs/reports/designs/2026-12-23-open-fonts.md`; its review, `.ai-docs/reports/reviews/2026-12-23-design-open-fonts.md`, whose findings 2, 4, 10, 11 and 13 this change had to fix.
+
+Then the work: `fonts/fonts_test.go`, `fonts/fonts.schema.json`, `fonts/fonts.json`, the names and sizes of the files in `fonts/`, `../REUSE.toml`, `../LICENSES/OFL-1.1-no-RFN.txt`, `.ai-docs/code/fonts.md` with its two blocks of commands, and the lines changed in the other docs and in `.claude/skills/revisiona/checklist.md`. For each test: which fault does it hold, is it red for the reason it names, and which harmful fault passes it? For each command of the two blocks: what does it do when a step before it fails? For the fidelity of the docs: read `.ai-docs/code/fonts.md` first, write down what it says the change does, then find where the code or the commands do otherwise. Read the report of its author, `.ai-docs/reports/reviews/2026-12-23-implementation-open-fonts-2.md`, last, once your own findings are written: its claims are part of the work, not evidence.
+
+To run a trial, `git clone` the worktree into your own new folder `/home/andreaaazo/.claude/jobs/fe8f21ec/tmp/review-b/`, and set `TMPDIR=/home/andreaaazo/.claude/jobs/fe8f21ec/tmp/review-b/tmp` (create it) and `MISE_TRUSTED_CONFIG_PATHS=/home/andreaaazo/.claude/jobs/fe8f21ec/tmp`. The unit tests run there with `armorer/scripts/test`; the licences, from the root, with `mise x 'pypi:reuse@6.3.0~uv~cf4795fa0a512765' -- reuse lint`. The first block of "The door" reads four public repositories, about 32 requests: run it at most three times. Never run its second block against the real remote; a bare clone on the disk may stand for it. For fonts to seed, use free ones from `/usr/share/fonts`.
+
+Rules: no `WebFetch`; nothing written in the working tree; no long test, no command over a minute; nothing pushed, nothing posted; read forges with `gh api`, `curl` and `git ls-remote`, read only, and put nothing about the user or the project in a request. Never read `../assets/`, old sessions or `~/.cache/armorer-research`. Python that reads a downloaded file runs with `-I`.
+
+Return your findings in the shape your instructions give.
+
+## Reply B
+
+- Given: the one commit `85079f8` on `09bae16`, the bar (`armorer/CLAUDE.md`, principles, sources, the checklist sections "Services", "Security", "Dependencies and cost", "Tests", "What is seen"), ADRs 0028 and 0033, the design and its review. The author's report was read last, after my own trials. Not given: the first critic's half of the checklist, and the body of the pull request.
+- Tools: Read, Bash, WebSearch (not used), SubagentHandback.
+
+**The 28 files are right, and I found nothing wrong in what this push would publish.** The faults are in the gate that protects the push, and in checks that will be trusted at the next font change.
+
+Paths start from `/home/andreaaazo/Dev/monad/.claude/worktrees/open-font-files/armorer/`. Trials ran in clones under `/home/andreaaazo/.claude/jobs/fe8f21ec/tmp/review-b/`. For the second block of "The door" I used a bare clone on disk as the remote. `check_origin` was a stand-in that always passes, and `task verify` ran only the real `scripts/test`.
+
+| # | Finding | Gravity | Evidence | Sure | Refuted by |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **The clean-tree gate passes when `git status` fails.** `[[ -z $(git status --porcelain) ]]` drops the exit status, so a failed command gives an empty text, which reads as "clean". Both looks have this fault. It breaks the line this same commit adds to the checklist: "A check that reads the output of another command fails when that command fails". It is also the fault already fixed for `curl` in the first block. In practice the tests read the right file on disk while the push sends another one from the commit. The trigger is rare (my trial used a bad `status.*` value in the Git config), but what goes out cannot be called back. A corrupt index is not a trigger: `git fetch` stops first. | important | `.ai-docs/code/fonts.md:99-100`. I committed `/usr/share/fonts/fonts-go/Go-Medium.ttf` as `barlow/Barlow-Bold.woff2` and put the right file back on disk. With `git status` working: exit 1, nothing pushed. After `git config status.showUntrackedFiles bogus`: `fatal: bad config variable`, then `ok .../armorer/fonts`, `[new branch] HEAD -> feat`, exit 0. The pushed blob is `e06de990...`, the Go font. **The real `check_origin` would not stop it**, since it reads only the list. Fix, tried: `tree=$(git status --porcelain --untracked-files=all) && [[ -z ${tree} ]]`. It exits 128 on the failure and still pushes when all is right. | reproduced | a run where `git status` exits non-zero and the block stops before the push |
+| 2 | **A licence that reserves its name passes the test that says it refuses one.** `isLicensed` checks only that the first line ends after the address. The row "a reserved name" tries the clause only on that same line. Real OFL files also put it on the second line. A new version or a corrected list could then be recorded as `OFL-1.1-no-RFN`, a false licence, with every check green. Nothing in "Open points" says so. The four texts of today are not affected. | important (fails silently at the next update) | `fonts/fonts_test.go`, `isLicensed` and `TestEachLicenseFaultIsFound`. I added `with Reserved Font Name "Barlow".` as line 2 of `barlow/OFL.txt` and updated its digest: `ok .../armorer/fonts`. A real case of that form is `google/fonts`, `ofl/ptsans/OFL.txt`, on `main` today: line 1 is the copyright, line 2 is `with Reserved Font Names "PT Sans" and "ParaType".` Fix, tried: end the expression with `\)\n\n`. The four real texts stay green and the seeded one turns red. Add a row for the second line. | reproduced | a test that turns red on that seeded text at `85079f8` |
+| 3 | **The second look at `armorer/fonts` still misses a font that is on disk and not in the commit.** It skips only `core.excludesFile`. It does not skip `.git/info/exclude`, nor `status.showUntrackedFiles=no`, a common setting. The doc gives this look as the answer to that case. The result is an incomplete publication, which CI shows only after the push. No wrong font goes out this way. | minor | `.ai-docs/code/fonts.md:100` and `:106-109`. I took `JetBrainsMono[wght].ttf` out of the commit and left it on disk. With each of the two settings alone, the tests are `ok`, the block pushes and exits 0. Fix, tried: `git status --porcelain --untracked-files=all --ignored armorer/fonts`, with its exit status kept as in finding 1. Both cases then exit 1, and the clean case pushes. | reproduced | the block stopping on either setting |
+| 4 | **A path with `..` in the list leaves the recorded repository, and the check against the origin still says `ok`.** The schema refuses only a leading `/`. `curl` resolves `/../` before it sends the request, so a file from any GitHub repository can be recorded as a file of `jpt/barlow` at its commit. The doc says that "a fork given as the origin is red too"; this route is not. It is minor because no path of today has `..`, and the printed address shows it to a careful reader. | minor | `fonts/fonts.schema.json`, `propertyNames` of `files`. In the list of Barlow I put `../../../rsms/inter/e3a3d4c.../docs/font-files/InterVariable.woff2` with Inter's digest, and Inter's file in `barlow/`. Unit tests `ok`; the first block, live: 32 `ok`, exit 0. Fix, tried: the pattern `^([^/.][^/]*/)*[^/.][^/]*\.(ttf\|woff2)$` takes the real list and refuses this path. Add a row to `TestSchemaRefusesEachFault`. | reproduced | the schema or the first block refusing that path |
+| 5 | **The door has no form for a second push to the same pull request.** The block needs exactly one commit over `origin/main`. `/consegna` handles a fix of an open pull request as one more commit and a push, so the count is 2 and the block refuses. The likely outcome is a bare `git push` with no gate, on the branch where a wrong font would matter most. The doc should say what to do: for example amend and force with lease, or a new branch, when a font changes. | minor | `.ai-docs/code/fonts.md:93-107`; `.claude/skills/consegna/SKILL.md`, "Report": "For a fix of an open pull request: the squash, the commit and the push alone" | inferred, from the two texts | a line in either file that gives the gate for that push |
+| 6 | **The reviewed tree is not the one that will ship.** `origin/main` (`d3f0c68`) conflicts with this commit in `.ai-docs/topics/design.md`, on the "Full ARC Gold" point. The text of `main` still says that Gold "waits for the fonts", which this commit makes false. Taking that side whole brings back a stale fact; taking this side whole loses the new links to the contrast design. No font, list, test or licence file conflicts. | minor | `git merge` of `origin/main` in a clone: `CONFLICT (content): Merge conflict in armorer/.ai-docs/topics/design.md`, one hunk. With only that conflict open, `scripts/test` passes every package. | reproduced | a merge with no conflict |
+
+- Runner-up: the strongest rival to this gate is a check that reads the commit itself instead of proving that the disk equals it. For each line of the list, `git cat-file blob HEAD:<path> | sha256sum` compares what will be pushed, and `git ls-tree -r HEAD` gives the files. It needs no clean tree, so findings 1 and 3 could not exist, and no Git setting could hide anything. The design review rejected the nearest form, reading the index in the guard, because "the clean tree already makes the disk, the index and the commit the same". Findings 1 and 3 show that this holds only while `git status` works and hides nothing. The chosen form still wins on size: with the two fixes it is one short block, and the guard can also see a font before it is committed.
+
+- Right as it is:
+  - **The files:** all 28 match the list on disk and as blobs in the commit. They total 2,907,221 bytes, all with mode 100644 and no link.
+  - **The origin:** the first block, run live as written in Bash, gives 32 `ok` and exit 0. The digests and commits in `fonts.json` are those of the design's list.
+  - **What the fonts say of themselves:** I read all 24 with fontTools. Barlow says 1.408, Literata 3.103, JetBrains Mono 2.304, and Inter 4.001, as the design explains. Each names the OFL 1.1, has `fsType` 0 and holds no "Reserved Font Name". The three trademarks are the ones the doc names.
+  - **The licences:** `OFL-1.1-no-RFN.txt` is byte for byte the text of SPDX v3.29.0. The four holders in `../REUSE.toml` match the first lines of the licence files. `reuse lint` is compliant, 1662 of 1662.
+  - **Finding 2 of the design review:** the first block now fails by its exit code and is joined to the push. A clean tree pushes; a commit with other bytes than the disk stops. What is left is findings 1 and 3.
+  - **Findings 4, 10, 11 and 13 of the design review:** fixed. The author's report gives the command that runs after the merge, the first block asks for the `^{}` form of each tag, two files of one name turn the test red, and the message names `armorer/fonts/fonts.json`. I read the code for 10 and did not rerun an annotated tag.
+  - **The guard:** a listed file replaced by another name was named by both tests, for the right reason. Its documented blind spots are honest.
+  - **A push from `main` by mistake:** the block itself would allow it, but the recorded ruleset of the default branch requires a pull request, with no bypass.
+  - **Services, cost, what is seen:** no process, port, privilege, secret or new dependency. Nothing is rendered yet, and each typeface has its licence beside it.
+  - **The new checklist line:** the user's yes is recorded in the author's report.
+
+- Not verified: the whole `task check`. I stopped it at 58 s; it had passed the shared and Armorer checks and was in the Nix check of `monados`. Also not run: the real `task verify` inside the block, and the real remote.
+- One side effect: I ran `git merge-tree --write-tree` once in the worktree. It changed no file, branch or index, but it may have left a few unreferenced objects in the shared Git store. `git status` there is clean.
