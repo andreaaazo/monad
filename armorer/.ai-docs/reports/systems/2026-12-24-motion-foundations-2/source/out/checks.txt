@@ -1,0 +1,94 @@
+== table.mjs
+{"check":"the signed table, in every page and section","faults":0,"looked":20646}
+== still.mjs
+{"check":"in the still dose no line moves, none passes, and those that stay fade in","faults":0,"looked":37}
+== measure.mjs
+{"check":"every distance, from the edge to the far side of the line","faults":0,"looked":63}
+== air.mjs
+add, 1440: 6 boxes of lines, 0 touch a glyph
+add, 1440 at 200%: 6 boxes of lines, 0 touch a glyph
+add, 1440, forced colours: 6 boxes of lines, 0 touch a glyph
+add, 390: 6 boxes of lines, 0 touch a glyph
+add, 390 at 200%: 0 boxes of lines, 0 touch a glyph
+choose, 1440: 6 boxes of lines, 0 touch a glyph
+choose, 1440 at 200%: 6 boxes of lines, 0 touch a glyph
+choose, 1440, forced colours: 6 boxes of lines, 0 touch a glyph
+choose, 390: 6 boxes of lines, 0 touch a glyph
+choose, 390 at 200%: 6 boxes of lines, 0 touch a glyph
+fail, 1440: 6 boxes of lines, 0 touch a glyph
+fail, 1440 at 200%: 6 boxes of lines, 0 touch a glyph
+fail, 1440, forced colours: 6 boxes of lines, 0 touch a glyph
+fail, 390: 6 boxes of lines, 0 touch a glyph
+fail, 390 at 200%: 6 boxes of lines, 0 touch a glyph
+note-brand-close, 1440: 6 boxes of lines, 0 touch a glyph
+note-brand-close, 1440 at 200%: 6 boxes of lines, 0 touch a glyph
+note-brand-close, 1440, forced colours: 6 boxes of lines, 0 touch a glyph
+note-brand-close, 390: 6 boxes of lines, 0 touch a glyph
+note-brand-close, 390 at 200%: 6 boxes of lines, 0 touch a glyph
+remove, 1440: 6 boxes of lines, 0 touch a glyph
+remove, 1440 at 200%: 6 boxes of lines, 0 touch a glyph
+remove, 1440, forced colours: 6 boxes of lines, 0 touch a glyph
+remove, 390: 6 boxes of lines, 0 touch a glyph
+remove, 390 at 200%: 0 boxes of lines, 0 touch a glyph
+restore, 1440: 6 boxes of lines, 0 touch a glyph
+restore, 1440 at 200%: 6 boxes of lines, 0 touch a glyph
+restore, 1440, forced colours: 6 boxes of lines, 0 touch a glyph
+restore, 390: 6 boxes of lines, 0 touch a glyph
+restore, 390 at 200%: 6 boxes of lines, 0 touch a glyph
+wrong, 1440: 6 boxes of lines, 0 touch a glyph
+wrong, 1440 at 200%: 6 boxes of lines, 0 touch a glyph
+wrong, 1440, forced colours: 6 boxes of lines, 0 touch a glyph
+wrong, 390: 6 boxes of lines, 0 touch a glyph
+wrong, 390 at 200%: 6 boxes of lines, 0 touch a glyph
+{"check":"no line nearer than 3 px to a letter, an icon or a ring, read from the pixels","faults":0,"looked":70}
+== follow.mjs
+{"check":"the setting takes what runs to its last frame, and a total of 0 is the last frame","faults":0,"looked":21}
+== place.mjs
+{"check":"out of the window no line, and the words lead to the place","faults":0,"looked":44}
+== kit/tool.mjs check
+{"act":"choose","animations":3,"ms":240}
+{"act":"choose-near","animations":3,"ms":240}
+{"act":"dialog","animations":3,"ms":240}
+{"act":"dialog-close","animations":0,"ms":0}
+{"act":"fail","animations":3,"ms":240}
+{"act":"read","animations":3,"ms":240}
+{"act":"remove","animations":3,"ms":160}
+{"act":"restore","animations":3,"ms":240}
+{"act":"note-evidence","animations":3,"ms":100}
+{"act":"note-evidence-close","animations":0,"ms":0}
+{"act":"note-brand","animations":3,"ms":240}
+{"act":"note-brand-close","animations":3,"ms":160}
+{"curves":["cubic-bezier(0.2, 0.7, 0.2, 1)"],"durations":[100,160,240],"faults":0}
+{"answered":{"secondChoice":true,"closesWhileOpening":true,"opensWhileClosing":true,"left":0,"running":0}}
+== double.mjs
+{"name":"dialog-390-double","focus":"Keep it","inside":[764,1212],"outer":[30,30,30,30],"overflows":false,"wide":0}
+{"name":"dialog-320-light","focus":"Keep it","inside":[368,368],"outer":[12,126,12,126],"overflows":false,"wide":0}
+{"name":"dialog-1440-light","focus":"Keep it","inside":[220,220],"outer":[447,330,447,330],"overflows":false,"wide":0}
+== faults.py
+the still dose travels | table | 3468 faults | full, light, undefined undefined, inside undefined undefined: arrive-duration: "240ms", wanted "0ms"
+the still dose travels | still | 20 faults | choose, less motion: {"changed":7,"passing":21}, wanted {"changed":0,"passing":0}
+no rule for a line that does not travel | still | 11 faults | choose, less motion, lines ever drawn: 3, wanted 0
+still without the signature | table | 4974 faults | full, light, undefined undefined, inside undefined undefined: signature-gather-curve: "", wanted "cubic-bezier(0.25, 0, 0.2, 1)"
+a theme only on the page | table | 243 faults | full, light, undefined undefined, inside undefined dark: border-structure: "oklch(0.619587963 0.072021312 273.81)", wanted "oklch(0.72 0.05 273.81)"
+the acts do not follow the setting | follow | 8 faults | choose: the page asks, animations left: 3, wanted 0
+the signature does not follow the setting | follow | 2 faults | the signature: the page asks: {"drawn":true,"picture":false}, wanted {"drawn":false,"picture":true}
+a total of 0 is divided | follow | 1 faults | the signature with less motion, from its own tokens: "Failed to set the 'currentTime' property on 'Animation': The provided double value is non-finite.", wanted {"duration":0,"line":{"
+the old rest | table | 1200 faults | full, light, undefined undefined, inside undefined undefined: line-rest-2: "5px", wanted "4px"
+the old rest | measure | 7 faults | dialog {}: end: [1,5,10], wanted [1,4,10]
+another point of measure | measure | 12 faults | choose {}: start: [7,16,27], wanted [8,17,28]
+no least room | measure | 6 faults | choose {"css":".page { padding-left: 10px !important; padding-right: 10px !important; }","h":844,"scale":2,"w":390}: start: [2.5,5.5,9], wanted []
+the face read as one word | air | 1 faults | remove, 1440, forced colours: boxes of lines: 0, wanted 6
+no space to the letters | table | 666 faults | full, light, undefined undefined, inside undefined undefined: line-clearance: "0px", wanted "4px"
+no space to the letters | air | 19 faults | choose, 390 at 200%: ink nearer than 3 px to a line: 3, wanted 0
+the place kept before the scroll | air | 1 faults | remove, 390: ink nearer than 3 px to a line: 5, wanted 0
+lines drawn out of the window | place | 3 faults | remove at 320: lines out of the window: 3, wanted 0
+the words lead nowhere | place | 9 faults | restore at 390: the way to the place: {"inside":false}, wanted {"inside":true,"name":"Disks"}
+{"faults seeded": 15, "not found": 0}
+== signature.mjs of the first report
+{"durations":[2600,2600],"largest":7.216449660063518e-16,"moments":261}
+== increment-1.patch on the module of Armorer
+ok  	github.com/andreaaazo/monad/armorer/tokens	0.168s
+ok  	github.com/andreaaazo/monad/armorer/internal/contrast	0.003s
+ok  	github.com/andreaaazo/monad/armorer/internal/dtcg	0.018s
+ok  	github.com/andreaaazo/monad/armorer/internal/oklch	0.002s
+ok  	github.com/andreaaazo/monad/armorer/internal/ramp	0.002s

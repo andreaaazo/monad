@@ -1,0 +1,10 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:root {
+  --duration-mark: 100ms;
+  --duration-leave: 160ms;
+  --duration-close: 240ms;
+  --duration-signature: 2600ms;
+  --curve-arrive: cubic-bezier(.2, .7, .2, 1);
+  --curve-gather: cubic-bezier(.25, 0, .2, 1);
+}

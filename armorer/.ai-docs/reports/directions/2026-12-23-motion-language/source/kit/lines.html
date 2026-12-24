@@ -1,0 +1,5 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<meta charset="utf-8"><title>The lines at one state</title><body style="margin:0;background:#030306"><canvas id="c" style="width:2048px;display:block"></canvas>
+<script type="module">import { field } from "./signature.js"; const drawn = await field(document.querySelector("#c"), "artwork"); window.go = (lift, picture = 0) => drawn.draw({ line: () => ({ lift }), picture }); window.go(0); document.body.dataset.ready = 1;</script>

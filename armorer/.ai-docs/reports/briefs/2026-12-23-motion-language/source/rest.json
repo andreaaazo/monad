@@ -1,0 +1,202 @@
+{
+  "arxiv-html": {
+    "no-preference": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    }
+  },
+  "ciechanowski": {
+    "no-preference": {
+      "changing, % of the window": 0.23,
+      "frames": 5
+    },
+    "reduce": {
+      "changing, % of the window": 0.15,
+      "frames": 3
+    }
+  },
+  "cloudflare-home": {
+    "no-preference": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 0.0,
+      "frames": 16
+    }
+  },
+  "cloudflare-post": {
+    "no-preference": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    }
+  },
+  "danluu": {
+    "no-preference": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 0.0,
+      "frames": 16
+    }
+  },
+  "distill": {
+    "no-preference": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    }
+  },
+  "github-home": {
+    "no-preference": {
+      "changing, % of the window": 0.12,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    }
+  },
+  "gwern": {
+    "no-preference": {
+      "changing, % of the window": 1.66,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 1.89,
+      "frames": 17
+    }
+  },
+  "linear-home": {
+    "no-preference": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    }
+  },
+  "linear-post": {
+    "no-preference": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    }
+  },
+  "modal-home": {
+    "no-preference": {
+      "changing, % of the window": 12.69,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    }
+  },
+  "nothing-home": {
+    "no-preference": {
+      "changing, % of the window": 0.14,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 0.1,
+      "frames": 17
+    }
+  },
+  "oxide-home": {
+    "no-preference": {
+      "changing, % of the window": 6.19,
+      "frames": 16
+    },
+    "reduce": {
+      "changing, % of the window": 5.58,
+      "frames": 16
+    }
+  },
+  "quanta": {
+    "no-preference": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    }
+  },
+  "raycast-home": {
+    "no-preference": {
+      "changing, % of the window": 9.26,
+      "frames": 2
+    },
+    "reduce": {
+      "changing, % of the window": 0.0,
+      "frames": 18
+    }
+  },
+  "stripe-home": {
+    "no-preference": {
+      "changing, % of the window": 30.31,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 0.02,
+      "frames": 17
+    }
+  },
+  "stripe-post": {
+    "no-preference": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    }
+  },
+  "teenage-home": {
+    "no-preference": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    }
+  },
+  "vercel-home": {
+    "no-preference": {
+      "changing, % of the window": 0.42,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 0.0,
+      "frames": 16
+    }
+  },
+  "vercel-post": {
+    "no-preference": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    },
+    "reduce": {
+      "changing, % of the window": 0.0,
+      "frames": 17
+    }
+  }
+}

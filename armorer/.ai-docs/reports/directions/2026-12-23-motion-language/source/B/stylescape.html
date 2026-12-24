@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>Four stills, stylescape</title>
+<link rel="stylesheet" href="../kit/type.css">
+<link rel="stylesheet" href="route.css">
+<style>
+html, body { width: 1920px; height: 1080px; } body { container-type: normal; overflow: hidden; position: relative; font-size: 18px; line-height: 28px; }
+.sheet { position: absolute; top: 0; bottom: 0; overflow: hidden; }
+.one { left: 0; width: 1097px; } .two { left: 1097px; width: 549px; } .three { left: 1646px; width: 274px; background: var(--color-surface-highlight); color: var(--color-text-inverse); }
+.sign { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: 548px 548px; column-gap: 1px; background: #0000; }
+.sign figure { background: var(--color-surface-page); color: var(--color-text-primary); padding-bottom: 9px; }
+.sign img { display: block; width: 548px; height: 220px; } figcaption { padding: 7px 0 0 32px; font-weight: 500; }
+.said p { text-box: trim-both cap alphabetic; }
+.idea { position: absolute; left: 64px; top: 590px; font: 500 68px/76px "Barlow", sans-serif; color: var(--color-text-display); text-box: trim-both cap alphabetic; white-space: nowrap; }
+.print { position: absolute; left: 64px; top: 806px; width: 700px; height: 220px; }
+.print .at { position: absolute; left: var(--at); top: 0; } .print img { display: block; width: 528px; }
+.print ol { position: absolute; left: 604px; top: 0; list-style: none; margin: 0; padding: 0; font: 500 24px/28px "Barlow", sans-serif; }
+.said { position: absolute; left: 668px; top: 806px; width: 368px; }
+.said p + p { margin-top: 28px; }
+.two img { display: block; } .two .cover { width: 549px; height: 288px; } .two .slide { width: 549px; height: 309px; margin-bottom: 0; }
+.three > * { position: absolute; left: 32px; }
+.three p { text-box: trim-both cap alphabetic; }
+.three .step { left: 0; width: 274px; border-top: 1px solid var(--color-text-inverse); }
+.three .gap { left: auto; right: 32px; font: 500 28px/28px "Barlow", sans-serif; text-box: trim-both cap alphabetic; }
+.roles { display: grid; grid-template-columns: repeat(5, 42px); } .roles i { height: 42px; }
+.three .mark { width: 24px; height: 24px; border-radius: 50%; box-sizing: border-box; } .three .ring { border: 2px solid var(--color-text-inverse); } .three .full { background: var(--color-mark-node); }
+.three .figure { font: 500 74px/74px "Barlow", sans-serif; text-box: trim-both cap alphabetic; white-space: nowrap; }
+.three .voice { font: 400 20px/30px "Literata", serif; text-box: trim-both cap alphabetic; white-space: nowrap; }
+.label { position: absolute; left: 48px; bottom: 22px; font-weight: 500; }
+</style></head>
+<body><main>
+<section class="sheet one">
+<div class="sign" data-theme="light"><figure><img src="stills/signature-1.png" alt=""><figcaption>The field, 1200&nbsp;ms</figcaption></figure><figure><img src="stills/signature-2.png" alt=""><figcaption>Four sevenths, 600&nbsp;ms</figcaption></figure><figure><img src="stills/signature-3.png" alt=""><figcaption>Six sevenths, 300&nbsp;ms</figcaption></figure><figure><img src="stills/signature-4.png" alt=""><figcaption>The artwork, and rest</figcaption></figure></div>
+<p class="idea">Every movement is four stills,<br>each step half of the last.</p>
+<div class="print"><div class="at" style="--at:28px"><img src="stills/dialog.png" alt=""></div><div class="at" style="--at:12px"><img src="stills/dialog.png" alt=""></div><div class="at" style="--at:4px"><img src="stills/dialog.png" alt=""></div><div class="at" style="--at:0px"><img src="stills/dialog.png" alt=""></div></div>
+<div class="said"><p>A dialog, from its button: 28, 12, 4 and 0&nbsp;px from its place, 80&nbsp;ms each. One line of text, closed by 16, 8 and 4.</p><p>Here the four are printed together, at their size of use.</p></div>
+</section>
+<section class="sheet two"><img class="cover" src="stills/cover.png" alt=""><img class="slide" src="stills/slide.png" alt=""><img src="stills/remove-1.png" width="549" height="387" alt=""><p class="label">A run is gone at once, and its gap closes.</p></section>
+<section class="sheet three">
+<p style="top:36px">A line of text is 28&nbsp;px.<br>It closes by halves.</p>
+<i class="step" style="top:112px"></i><i class="step" style="top:240px"></i><i class="step" style="top:304px"></i><i class="step" style="top:336px"></i>
+<b class="gap" style="top:166px">16</b><b class="gap" style="top:262px">8</b><b class="gap" style="top:310px">4</b>
+<p style="top:372px">In Evidence, and when<br>less motion is asked,<br>only the last still.</p>
+<i class="mark ring" style="top:500px;left:32px"></i><i class="mark ring" style="top:500px;left:136px"></i><i class="mark ring" style="top:500px;left:188px"></i><i class="mark full" style="top:500px;left:214px"></i>
+<p class="figure" style="top:602px">7.34&nbsp;s</p>
+<p class="voice" style="top:712px">An encrypted<br>computer starts twice</p>
+<p style="top:806px"><code>task bench:boot</code></p>
+<div class="roles" style="top:986px"><i style="background:var(--color-surface-raised)"></i><i style="background:var(--color-surface-page)"></i><i style="background:var(--color-surface-pressed)"></i><i style="background:var(--color-border-structure)"></i><i style="background:var(--color-text-display)"></i></div>
+</section>
+</main></body></html>

@@ -1,0 +1,15 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.bar { position: absolute; top: 0; bottom: 0; left: 0; width: 0; font-size: 0; pointer-events: none; }
+.bar b { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--color-border-structure); }
+.bar b:nth-child(1) { left: -1px; }
+.bar b:nth-child(2) { left: -5px; }
+.bar b:nth-child(3) { left: -10px; }
+.answer { position: relative; }
+.answer .bar { left: .625rem; top: .25rem; bottom: .875rem; }
+dialog { overflow: visible; }
+.sheet { position: absolute; inset: -1px; border: 1px solid var(--color-border-structure); z-index: -1; background: var(--color-surface-raised); pointer-events: none; }
+.contour { position: absolute; z-index: -2; background: var(--color-surface-page); border: 1px solid var(--color-border-structure); pointer-events: none; }
+.contour.one { inset: -5px; }
+.contour.two { inset: -10px; z-index: -3; }
+.passing { position: absolute; z-index: 1; background: var(--color-text-primary); pointer-events: none; }

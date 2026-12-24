@@ -1,0 +1,14 @@
+{"act":"choose","animations":0,"ms":0}
+{"act":"choose-near","animations":0,"ms":0}
+{"act":"dialog","animations":3,"ms":100}
+{"act":"dialog-close","animations":0,"ms":0}
+{"act":"fail","animations":0,"ms":0}
+{"act":"note-brand","animations":3,"ms":100}
+{"act":"note-evidence","animations":3,"ms":100}
+{"act":"note-evidence-close","animations":0,"ms":0}
+{"act":"read","animations":0,"ms":0}
+{"act":"remove","animations":0,"ms":0}
+{"act":"restore","animations":0,"ms":0}
+{"act":"note-brand-close","animations":0,"ms":0}
+{"curves":["cubic-bezier(0.2, 0.7, 0.2, 1)"],"durations":[100],"faults":0}
+{"answered":{"secondChoice":true,"closesWhileOpening":true,"opensWhileClosing":true,"left":0,"running":0}}

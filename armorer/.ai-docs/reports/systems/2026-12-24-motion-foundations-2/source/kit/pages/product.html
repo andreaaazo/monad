@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light" data-context="product">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Benchmarks, Monad</title>
+<link rel="stylesheet" href="../type.css">
+<link rel="stylesheet" href="../parts.css">
+<style>
+.task { display: flex; align-items: flex-end; column-gap: 2.5rem; margin-top: 2.625rem; }
+.task h1 { font: inherit; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 22.5rem; column-gap: 4rem; margin-top: 3.5rem; align-items: start; padding-bottom: 2rem; }
+.runs { list-style: none; border-top: 1px solid var(--color-border-structure); }
+.run { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; padding: .6875rem 1rem .6875rem 3rem; border-bottom: 1px solid var(--color-border-structure); }
+.run input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.run h2 { font: 500 1.5rem/1.75rem "Barlow", sans-serif; }
+.run .when { text-align: right; }
+.run .node, .run .ring { position: absolute; left: 1rem; top: 1rem; }
+.run .ring { width: 1.125rem; height: 1.125rem; border: 1px solid var(--color-border-control); border-radius: 50%; } .run.hover .ring { border: 2px solid var(--color-text-primary); }
+.got { grid-column: 1 / -1; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: .75rem; margin-top: .4375rem; align-items: baseline; } .got dt { font: 500 1.5rem/1.75rem "Barlow", sans-serif; text-align: right; }
+.run.hover, .run:hover { background: var(--color-surface-pressed); }
+.run.on { background: var(--color-surface-raised); }
+.run.focus, .run:has(input:focus-visible) { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; }
+.state { display: inline-flex; align-items: center; column-gap: .5rem; color: var(--color-state-error); font-weight: 500; }
+.state svg { flex: none; }
+.btn { font: 500 1.125rem/1.75rem "Inter", sans-serif; border-radius: 2px; padding: .4375rem 1.125rem; border: 1px solid var(--color-border-control); background: var(--color-surface-raised); color: var(--color-text-primary); position: relative; }
+.btn.first { background: var(--color-action-primary); border-color: var(--color-action-primary); color: var(--color-text-inverse); }
+fieldset { border: 0; margin: 0 0 1.75rem; padding: 0; min-width: 0; } legend { font: 500 1.5rem/1.75rem "Barlow", sans-serif; padding: 0; margin-bottom: .4375rem; }
+.opt { display: flex; column-gap: .75rem; align-items: center; min-height: 2.25rem; }
+.opt input { appearance: none; margin: 0; width: 1.25rem; height: 1.25rem; border: 1px solid var(--color-border-control); border-radius: 50%; background: var(--color-surface-raised); flex: none; }
+.opt input:checked { border: .375rem solid var(--color-text-primary); }
+.opt.off { color: var(--color-text-secondary); font-weight: 500; } .why { padding-left: 2rem; } .opt.off input { border-style: dashed; background: none; }
+.acts { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+@container page (max-width: 78rem) {
+  .task { display: block; margin-top: 1.25rem; } .task .rise { font-size: 1.875rem; line-height: 2.25rem; text-box: normal; white-space: normal; }
+  .cols { grid-template-columns: minmax(0, 1fr); row-gap: 2.625rem; margin-top: 1.75rem; }
+}
+@container page (max-width: 44rem) { .run { grid-template-columns: minmax(0, 1fr); } .run .when { text-align: left; } .run { padding-right: .5rem; } }
+@container page (max-width: 14rem) { .run { padding-left: 0; padding-top: 3rem; } .run .node, .run .ring { left: 0; } .got { grid-template-columns: minmax(0, 1fr); } .got dt { text-align: left; } }
+</style></head>
+<body><div class="page">
+<header class="top"><a class="name" href="#">Monad</a><nav aria-label="Site"><ul><li><a href="#">Work</a></li><li><a href="#">Notes</a></li><li><a href="#" aria-current="page">Benchmarks</a></li></ul></nav></header>
+<main>
+<div class="task" data-one><h1><span class="rise step">Choose the run to compare</span></h1></div>
+<div class="cols">
+<div><ul class="runs">
+<li class="run" data-run="audio" data-parts="1" data-wait="Reading the run: {n} of 1 part."><input type="radio" name="run" aria-label="Audio"><i class="ring" aria-hidden="true"></i><i class="node" aria-hidden="true"></i><div class="what"><h2>Audio</h2><p>Wait for the sound card after a silence</p></div><p class="when">14 December 2026<br><code>c1e4c3883542</code></p><p class="part" data-part="waiting" role="status" hidden><span data-count></span></p><dl class="part got" data-part="result" hidden><dt>0&nbsp;ms</dt><dd>with <code>fast</code>, whose card never sleeps. Median of 10.</dd><dt>64&nbsp;ms</dt><dd>with the NixOS default. Median of 10.</dd></dl></li>
+<li class="run on" data-run="boot" data-parts="1" data-wait="Reading the run: {n} of 1 part." data-read><input type="radio" name="run" aria-label="Boot" checked><i class="ring" aria-hidden="true"></i><i class="node" aria-hidden="true"></i><div class="what"><h2>Boot</h2><p>Passphrase of the disk on the screen</p></div><p class="when">14 December 2026<br><code>dca72a4411ff</code></p><p class="part" data-part="waiting" role="status" hidden><span data-count></span></p><dl class="part got" data-part="result"><dt>7.34&nbsp;s</dt><dd>with monados. Median of 3&nbsp;boots.</dd><dt>15&nbsp;s</dt><dd>with the NixOS default. Median of 3&nbsp;boots.</dd></dl></li>
+<li class="run" data-run="disks" data-parts="5" data-wait="Reading the run: {n} of 5 kinds of disk."><input type="radio" name="run" aria-label="Disks"><i class="ring" aria-hidden="true"></i><i class="node" aria-hidden="true"></i><div class="what"><h2>Disks</h2><p>Space, reading and writing, by kind of disk</p></div><p class="when">17 December 2026<br><code>9bd173202ea6</code></p><p class="part" data-part="waiting" role="status" hidden><span data-count></span></p><dl class="part got" data-part="result" hidden><dt>209&nbsp;MiB</dt><dd>with monados, the programs on disk. Median of 3&nbsp;runs.</dd><dt>400&nbsp;MiB</dt><dd>with the NixOS default. Median of 3&nbsp;runs.</dd></dl></li>
+<li class="run" data-run="memory" data-parts="2" data-wait="Reading the run: {n} of 2 parts." data-fails><input type="radio" name="run" aria-label="Memory"><i class="ring" aria-hidden="true"></i><i class="node" aria-hidden="true"></i><div class="what"><h2>Memory</h2><p>Reads of a program larger than the memory</p></div><p class="when">19 December 2026<br><code>0d22db9926dc</code></p><p class="part" data-part="waiting" role="status" hidden><span data-count></span></p><div class="part failed" data-part="failed" role="alert" hidden><p class="state"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6.7 2h6.6L18 6.7v6.6L13.3 18H6.7L2 13.3V6.7z"/><path d="M10 5.8v5.2M10 13.2v1.6"/></svg><span>Not loaded: the file of this run was not found.</span></p><button class="btn" type="button" data-again>Try again</button></div></li>
+<li class="run" data-run="network" data-parts="4" data-wait="Reading the run: {n} of 4 parts."><input type="radio" name="run" aria-label="Network"><i class="ring" aria-hidden="true"></i><i class="node" aria-hidden="true"></i><div class="what"><h2>Network</h2><p>Names, clocks and transfers, by cable and by Wi-Fi</p></div><p class="when">23 December 2026<br><code>9ed757370ff2</code></p><p class="part" data-part="waiting" role="status" hidden><span data-count></span></p><dl class="part got" data-part="result" hidden><dt>83&nbsp;ms</dt><dd>with monados, the first name after a silence. Median of 5.</dd><dt>35&nbsp;ms</dt><dd>with the NixOS default. Median of 5.</dd></dl></li>
+</ul>
+<p class="said" data-status role="status" hidden><span><span data-name></span>, <a data-place></a>, <span data-after></span></span> <button class="btn" type="button">Put it back</button></p></div>
+<div>
+<form>
+<fieldset><legend>Compare with</legend><label class="opt"><input type="radio" name="w" checked>NixOS default</label><label class="opt"><input type="radio" name="w">Entry before</label></fieldset>
+<fieldset><legend>Show</legend><label class="opt"><input type="radio" name="s" checked>Every measure</label><label class="opt"><input type="radio" name="s">Differences of at least 10%</label></fieldset>
+<fieldset><legend>Unit of time</legend><label class="opt"><input type="radio" name="u" checked>Seconds</label><label class="opt off"><input type="radio" name="u" disabled>Milliseconds</label><p class="why">Boot has only seconds.</p></fieldset>
+</form>
+<p class="acts"><button class="btn first" type="button">Compare the run</button><button class="btn" type="button" data-ask>Remove from the list</button></p>
+</div></div></main></div>
+<dialog aria-labelledby="q"><h2 id="q">Remove <span data-name></span> from this list?</h2><p>The run stays in the repository, in the entry of <span data-entry></span>. Only this list changes.</p><p class="acts"><button class="btn first" type="button" data-remove>Remove the run</button><button class="btn" type="button" data-keep autofocus>Keep it</button></p></dialog>
+<script type="module" src="../app.js"></script></body></html>

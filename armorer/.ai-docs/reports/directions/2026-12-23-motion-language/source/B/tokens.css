@@ -1,0 +1,8 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:root {
+  --duration-still: 80ms;
+  --duration-line: 240ms;
+  --curve-arrives: linear(0 0% calc(100% / 3), calc(4 / 7) calc(100% / 3) calc(200% / 3), calc(6 / 7) calc(200% / 3) 100%, 1 100%);
+  --curve-leaves: linear(calc(3 / 7) 0%, calc(3 / 7) 100%);
+}

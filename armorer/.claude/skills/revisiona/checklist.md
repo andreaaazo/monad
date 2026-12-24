@@ -183,6 +183,8 @@ from one release to the next.
   failed download gives has a SHA-256 too.
 - A check that is moved or removed keeps what it proved before, or the change says what
   it gives up and where else it is proved.
+- A change that adds to what a test reads, as a line of a changelog, seeds again the faults
+  that test caught there: what is added can make it pass.
 - A test that trusts a tool as its judge, as a validator whose updates merge by
   themselves, is run once with each rule it relies on switched off in a copy of that tool:
   a rule that can go with every test green gets a fault of its own.

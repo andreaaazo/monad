@@ -1,0 +1,37 @@
+lab, literal.mjs
+{"cases":24,"faults":0,"values":600}
+lab, setting.mjs
+the signature runs {"lines":true,"picture":false,"token":"1820ms"}
+1300 ms after the setting {"lines":true,"picture":false,"token":"0ms"}
+lab, removal-phone.mjs
+390 x 844 {"lines":[-533,-524,-513],"words":237}
+320 x 640 {"lines":[-793,-784,-773],"words":33}
+lab, probe.mjs
+the signature with less motion "Failed to set the 'currentTime' property on 'Animation': The provided double value is non-finite."
+1440 px at scale 1, the lines start at [[55,56],[46,47],[35,36]]
+the row is at [[64,952]]
+390 px at scale 2, the lines start at [[10.5,11.5],[6,7],[0,1]]
+the row is at [[16,374]]
+390 px at scale 3, the lines start at [[10.67,11.67],[6,7],[0,1]]
+the row is at [[16,374]]
+the dialog is at [[456,984]]
+its lines rest at [[456,984],[452,988],[447,993]]
+the edge of the answer is at [[642,642]]
+its lines rest at [[641,642],[637,638],[632,633]]
+no-rule, travel.mjs
+with less motion, at 0 ms, the lines are at [62,58,53]
+with less motion, at 50 ms, the lines are at [62.9,62.6,62.3]
+broken, combos.mjs
+{"cases":156,"faults":0,"values":9672}
+broken, literal.mjs
+full evidence null line-start-1 8px wanted 1px
+full evidence null line-start-2 17px wanted 5px
+full evidence null line-start-3 28px wanted 10px
+full evidence evidence line-start-1 8px wanted 1px
+{"cases":24,"faults":48,"values":600}
+broken, kit/tool.mjs
+{"act":"choose","animations":3,"ms":100}
+{"act":"dialog","animations":3,"ms":100}
+{"act":"note-evidence","animations":3,"ms":100}
+{"curves":["cubic-bezier(0.2, 0.7, 0.2, 1)"],"durations":[100],"faults":0}
+{"answered":{"secondChoice":true,"closesWhileOpening":true,"opensWhileClosing":true,"left":0,"running":0}}

@@ -1,0 +1,23 @@
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+--- a/F/motion.js
++++ b/F/motion.js
+@@ -117,7 +117,7 @@
+ const went = (element, { left, top, bottom }) => {
+   if (!travels(element)) return;
+   const wide = Math.min(three("start", element).at(-1), left - EDGE);
+-  for (const far of three("start", element))
++  for (const far of [-17, 0, 17])
+     pass(
+       "level",
+       {
+@@ -125,7 +125,7 @@
+         top: `${top + scrollY}px`,
+         width: `${wide}px`,
+       },
+-      `translateY(${Math.min(far, bottom - top)}px)`,
++      `translateY(${far}px)`,
+       "leave",
+     );
+ };

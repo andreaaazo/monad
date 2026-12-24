@@ -1,0 +1,110 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "description": "The tokens of Armorer, colour and motion: the primitives, then the appearance, then the context of the view, then the preference for less motion.",
+  "modifiers": {
+    "context": {
+      "contexts": {
+        "brand": [
+          {
+            "$ref": "theme/dark.tokens.json"
+          },
+          {
+            "$ref": "context/brand.tokens.json"
+          },
+          {
+            "$ref": "motion/still.tokens.json"
+          },
+          {
+            "$ref": "motion/moving.tokens.json"
+          },
+          {
+            "$ref": "motion/signature.tokens.json"
+          }
+        ],
+        "evidence": [
+          {
+            "$ref": "motion/still.tokens.json"
+          }
+        ],
+        "product": [
+          {
+            "$ref": "motion/still.tokens.json"
+          },
+          {
+            "$ref": "motion/moving.tokens.json"
+          }
+        ]
+      },
+      "default": "evidence",
+      "description": "The context of the view, by the dials of Visual Alignment: Brand is dark on Void Black in both appearances."
+    },
+    "motion": {
+      "contexts": {
+        "full": [],
+        "reduced": [
+          {
+            "$ref": "motion/still.tokens.json"
+          }
+        ]
+      },
+      "default": "full",
+      "description": "The preference of the reader for less motion, as the system gives it: reduced takes the still dose in every context."
+    },
+    "theme": {
+      "contexts": {
+        "dark": [
+          {
+            "$ref": "theme/dark.tokens.json"
+          }
+        ],
+        "light": [
+          {
+            "$ref": "theme/light.tokens.json"
+          }
+        ]
+      },
+      "default": "light",
+      "description": "The appearance: the choice of the reader, then the preference of the system, then light, a technical fallback only."
+    }
+  },
+  "name": "Armorer",
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/primitive"
+    },
+    {
+      "$ref": "#/sets/constant"
+    },
+    {
+      "$ref": "#/modifiers/theme"
+    },
+    {
+      "$ref": "#/modifiers/context"
+    },
+    {
+      "$ref": "#/modifiers/motion"
+    }
+  ],
+  "sets": {
+    "constant": {
+      "description": "What no choice changes: the short fade, the lines at rest and the space they keep.",
+      "sources": [
+        {
+          "$ref": "motion/constant.tokens.json"
+        }
+      ]
+    },
+    "primitive": {
+      "description": "The brand colours, the neutral ramp, the chromatic steps and the curves.",
+      "sources": [
+        {
+          "$ref": "primitive.tokens.json"
+        },
+        {
+          "$ref": "generated/neutral.tokens.json"
+        }
+      ]
+    }
+  },
+  "version": "2025.10"
+}

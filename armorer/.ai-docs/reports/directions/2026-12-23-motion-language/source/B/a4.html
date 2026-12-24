@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>monados asks for the disk passphrase in half the time</title>
+<link rel="stylesheet" href="../kit/type.css">
+<link rel="stylesheet" href="route.css">
+<style>
+@page { size: A4; margin: 0; }
+:root { --t: 16px; --lh: 24px; --in: 32px; --side: 56px; }
+html, body { width: 794px; height: 1123px; } body { container-type: normal; overflow: hidden; }
+.sheet { --page: 794px; --ink: 1.5px; --dot: 14px; --off: 9px; position: absolute; inset: 0; overflow: hidden; }
+.drawing { position: absolute; left: 0; right: 0; top: 0; height: 628px; margin: 0; }
+.now { position: absolute; left: 0; top: 0; bottom: 0; width: var(--a); background: var(--color-surface-highlight); color: var(--color-text-inverse); }
+.then { position: absolute; left: var(--c); right: 0; top: 0; bottom: 0; }
+h1 { position: absolute; left: var(--side); top: 56px; font: 500 34px/40px "Barlow", sans-serif; text-box: trim-both cap alphabetic; white-space: nowrap; }
+.rise { --n: 4; position: absolute; top: 368px; right: var(--in); } .now .rise { color: inherit; }
+.stop { top: 438px; }
+.proof { position: absolute; top: 484px; text-box: trim-both cap alphabetic; } .now .proof { left: var(--side); right: var(--in); } .then .proof { left: 32px; right: 18px; }
+.axis { position: absolute; left: 32px; right: 18px; top: 56px; text-box: trim-both cap alphabetic; }
+.opening { position: absolute; left: var(--side); top: 684px; width: 290px; font: 400 21px/30px "Literata", serif; text-box: trim-both cap alphabetic; text-wrap: pretty; }
+.how { position: absolute; left: calc(var(--a) + 24px); right: var(--side); top: 684px; }
+h2 { font: 500 21px/30px "Barlow", sans-serif; text-box: trim-both cap alphabetic; } .how p { margin-top: 18px; text-wrap: pretty; }
+.foot { position: absolute; bottom: 56px; text-box: trim-both cap alphabetic; } .foot.l { left: var(--side); } .foot.r { left: calc(var(--a) + 24px); }
+.brand { font: 600 18px/24px "Barlow", sans-serif; }
+</style></head>
+<body><main class="sheet scale">
+<figure class="drawing">
+<div class="now"><h1>monados asks for<br>the disk passphrase<br>in half the time</h1>
+<span class="rise fig">7.34&nbsp;s</span>
+<p class="proof">with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots.</p></div>
+<i class="edge" style="left:var(--b)"></i><i class="edge" style="left:var(--c)"></i><i class="edge" style="left:var(--d)"></i>
+<i class="stop" style="left:var(--d)"></i>
+<div class="then"><figcaption class="axis">The wait, in seconds.<br>The page is 15&nbsp;s wide.<br>The lines between<br>are not measured.</figcaption>
+<span class="rise fig">15&nbsp;s</span>
+<p class="proof">with the NixOS default, on the same machine. Median of 3&nbsp;boots.</p></div>
+<i class="stop node" style="left:var(--a)"></i>
+</figure>
+<p class="opening">An encrypted computer starts twice: once for the machine, and once for the person who types the passphrase. We measured the wait before the second one.</p>
+<section class="how"><h2>What was measured</h2>
+<p>The time goes from the power on to the passphrase of the disk on the screen. The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine. In both, GRUB is not started: its menu waits for 2&nbsp;s more. This is not the time to a usable desktop, and a real machine adds the time of its own firmware.</p></section>
+<p class="foot l brand">Monad</p>
+<p class="foot r"><code>task bench:boot</code><br>Andrea Zorzi, 14 December 2026</p>
+</main></body></html>

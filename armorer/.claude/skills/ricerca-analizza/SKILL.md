@@ -49,6 +49,9 @@ builds on. Hold yourself to this:
   so the design should Z"); a finding that changes nothing is noted, not promoted.
 - Every criterion the request names has its finding, or a limit that says why it has none,
   and its row in the table that compares the options.
+- In a landscape, Evidence holds a table of source by criterion: each cell is a quote or
+  a number with its place, or "not found" after a search of every page read. A count in a
+  finding comes from that table.
 - Seen, not described (principle 19): an evaluation judges renders and the steps a
   person takes, each finding at its render and place.
 - Define every term of the craft the first time you use it.

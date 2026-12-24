@@ -1,0 +1,63 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "motion": {
+    "$description": "The lines travel: the dose of Product, and of Brand beside its signature.",
+    "arrive": {
+      "$description": "Something new is here: how its lines come. They close from where they start to where they end.",
+      "$type": "transition",
+      "$value": {
+        "delay": {
+          "unit": "ms",
+          "value": 0
+        },
+        "duration": {
+          "unit": "ms",
+          "value": 240
+        },
+        "timingFunction": "{primitive.curve.arrive}"
+      }
+    },
+    "leave": {
+      "$description": "Something is gone: how the lines close its gap. Never slower than what comes.",
+      "$type": "transition",
+      "$value": {
+        "delay": {
+          "unit": "ms",
+          "value": 0
+        },
+        "duration": {
+          "unit": "ms",
+          "value": 160
+        },
+        "timingFunction": "{primitive.curve.arrive}"
+      }
+    },
+    "line": {
+      "$type": "dimension",
+      "start": {
+        "$description": "Where the three lines start: from the edge of what changed to the far side of each line. Where the free space is less than the farthest, the three shrink together to fit it.",
+        "1": {
+          "$description": "Where the nearest line starts.",
+          "$value": {
+            "unit": "px",
+            "value": 8
+          }
+        },
+        "2": {
+          "$description": "Where the middle line starts.",
+          "$value": {
+            "unit": "px",
+            "value": 17
+          }
+        },
+        "3": {
+          "$description": "Where the farthest line starts: one line of the text away, at the reading size. It does not grow with the text.",
+          "$value": {
+            "unit": "px",
+            "value": 28
+          }
+        }
+      }
+    }
+  }
+}

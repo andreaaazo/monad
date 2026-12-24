@@ -1,0 +1,28 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+[hidden] { display: none !important; }
+.ask { display: flex; align-items: flex-start; column-gap: .75rem; width: 100%; padding: .5rem 0; border: 0; background: none; color: inherit; font: 500 1.125rem/1.75rem "Inter", sans-serif; text-align: left; cursor: pointer; }
+.ask:focus-visible, .btn:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+.ask:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.plus { position: relative; flex: none; width: 1.125rem; height: 1.75rem; }
+.plus::before, .plus::after { content: ""; position: absolute; left: .0625rem; top: calc(.875rem - 1px); width: 1rem; height: 2px; background: currentColor; }
+.plus::after { transform: rotate(90deg); }
+[aria-expanded="true"] .plus::after { display: none; }
+.answer { padding: .25rem 0 .875rem 1.875rem; }
+.run { cursor: pointer; }
+.run input { z-index: 1; }
+.run .node, .run.on .ring { display: none; }
+.run.on .node { display: block; }
+.run .part { grid-column: 1 / -1; margin-top: .4375rem; }
+.run .failed { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.5rem; row-gap: .5rem; }
+.run .btn { z-index: 2; }
+.btn { cursor: pointer; }
+.btn:hover { border-color: var(--color-border-control-hover); }
+.btn:active { background: var(--color-surface-pressed); }
+.btn.first:hover { background: var(--color-action-primary-hover); }
+.btn.first:active { background: var(--color-action-primary-pressed); }
+.said { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.5rem; row-gap: .5rem; padding: .6875rem 1rem .6875rem 3rem; }
+dialog { width: min(33rem, 100vw - 2rem); margin: auto; padding: 1.75rem; border: 1px solid var(--color-border-structure); border-radius: 2px; background: var(--color-surface-raised); color: var(--color-text-primary); }
+dialog h2 { margin-bottom: .5rem; }
+dialog::backdrop { background: color-mix(in srgb, var(--color-surface-page) 70%, transparent); }
+.acts .btn { white-space: nowrap; }

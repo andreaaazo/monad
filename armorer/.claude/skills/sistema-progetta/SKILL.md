@@ -44,6 +44,9 @@ this:
   and scale factor (principles 19 and 21).
 - Each check it ran is reported whole: every failure its output records is named in the
   report and in the reply, those of a rejected option included.
+- Each check it reports has been seen to fail: run on a copy with the very fault it guards
+  against seeded in, its expected values written apart from the code that makes the
+  output; the report names the fault.
 - A published interface: the names and meanings of tokens and the interfaces of
   components are what products build against. A rename, a removal or a change of
   meaning is a one-way door, with its deprecation, its migration and its version

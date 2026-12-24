@@ -1,0 +1,3 @@
+{"name":"dialog-390-double","focus":"Keep it","inside":[764,1212],"outer":[30,30,30,30],"overflows":false,"wide":0}
+{"name":"dialog-320-light","focus":"Keep it","inside":[368,368],"outer":[12,126,12,126],"overflows":false,"wide":0}
+{"name":"dialog-1440-light","focus":"Keep it","inside":[220,220],"outer":[447,330,447,330],"overflows":false,"wide":0}

@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="dark" data-context="brand">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Monad, Controlled Performance</title>
+<link rel="stylesheet" href="../type.css">
+<link rel="stylesheet" href="../parts.css">
+<style>
+.art { position: relative; height: 36.875cqi; margin-top: 1.75rem; overflow: hidden; }
+.art :is(img, canvas) { position: absolute; left: 0; top: -16.2cqi; width: 100%; }
+.hero { margin-top: 2.1875rem; display: grid; grid-template-columns: max-content 21.5rem; column-gap: var(--gap); row-gap: 1.75rem; align-items: end; }
+.hero h1 { display: contents; font: inherit; }
+.hero .claim { grid-column: 1; } .hero .proof { grid-column: 2; text-box: trim-both cap alphabetic; }
+.a { grid-row: 1; } .b { grid-row: 2; }
+.work { padding: 5.25rem 0; display: grid; row-gap: 5.25rem; --measure: 40rem; }
+.work h2 { font: inherit; }
+.work .rise { font-size: calc((var(--lh) + var(--t) * .7275) / .7); }
+.work a { text-decoration: none; }
+footer { padding: 1.75rem 0; border-top: 1px solid var(--color-border-structure); }
+@container page (max-width: 78rem) {
+  .hero { margin-top: 1.75rem; grid-template-columns: minmax(0, 1fr); row-gap: 0; max-width: 32rem; }
+  .hero .proof { grid-column: 1; } .hero .claim { font-size: 1rem; } .hero .rise { font-size: min(calc(((var(--n) - 1) * var(--lh) + var(--t) * .7275) / .7), calc((100cqi - 2 * var(--side) - 1.625rem) / var(--w))); }
+  .proof.a { grid-row: 2; margin: 1.125rem 0 2.1875rem; } .claim.b { grid-row: 3; } .proof.b { grid-row: 4; margin-top: 1.125rem; }
+  .work .rise { font-size: 1.875rem; line-height: 2.25rem; white-space: normal; }
+  .work { padding: 4.375rem 0; row-gap: 3.5rem; }
+}
+@container page (max-width: 40rem) { .art { height: 17.5rem; } .art :is(img, canvas) { width: 42rem; left: -8.75rem; top: -5.75rem; } }
+@container page (max-width: 14rem) { .work .rise { font-size: 1.5rem; line-height: 1.875rem; } }
+</style></head>
+<body><div class="page">
+<header class="top"><a class="name" href="#">Monad</a><nav aria-label="Site"><ul><li><a href="#">Work</a></li><li><a href="#">Notes</a></li><li><a href="#">CV</a></li></ul></nav></header>
+<div class="hero" data-fit="4" data-one style="--n:4;--w:5.65">
+<h1><span class="claim a"><span class="rise">Controlled</span></span> <span class="claim b"><span class="rise">Performance</span><i class="node"></i></span></h1>
+<p class="proof a">Complex ideas engineered with critical problem solving and precision into complete, verifiable and performant systems.</p>
+<p class="proof b">7.34&nbsp;s to the disk passphrase on the screen, against 15&nbsp;s with the NixOS default. Median of 3&nbsp;boots each, in a virtual machine.</p></div></div>
+<div class="art" data-art data-opening><img class="first" src="../artwork/field-flat.png" alt="" hidden><canvas aria-hidden="true" hidden></canvas><img class="last" src="../artwork/wallpaper-monogram.png" alt=""></div>
+<div class="page"><main class="work">
+<div class="unit"><h2 class="claim"><a class="rise" href="#">monados</a></h2><p class="proof">A NixOS system for one owner, whose speed is measured against the default of NixOS.</p></div>
+<div class="unit"><h2 class="claim"><a class="rise" href="#">Armorer</a></h2><p class="proof">The design system of Monad: colour, type, layout and interaction decided once, and checked.</p></div>
+<div class="unit"><h2 class="claim"><a class="rise" href="#">Boot benchmark</a></h2><p class="proof">Disk passphrase on the screen after 7.34&nbsp;s, against 15&nbsp;s with the NixOS default. Median of 3&nbsp;boots each, in a virtual machine.</p></div>
+<div class="unit"><span></span><div class="note"><button type="button" class="ask" data-note aria-expanded="false" aria-controls="how"><i class="plus" aria-hidden="true"></i><span>How the boot was measured</span></button>
+<div class="answer" id="how" hidden><p>From the power on to the passphrase of the disk on the screen. The machine is virtual, with UEFI and two processors, and its graphics card has its driver outside the initrd, as on a real machine.</p></div></div></div>
+</main><footer class="secondary" data-secondary>Monad, AGPL-3.0-or-later</footer>
+</div><script type="module" src="../unit.js"></script>
+<script type="module" src="../app.js"></script></body></html>

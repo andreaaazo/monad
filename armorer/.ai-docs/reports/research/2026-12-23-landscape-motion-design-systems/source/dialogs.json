@@ -1,0 +1,1227 @@
+{
+  "browser": "159.0.8154.58",
+  "date": "2026-12-23",
+  "runs": 3,
+  "systems": {
+    "Ant Design": {
+      "full": {
+        "close": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 200,
+              "easing": "linear",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 200,
+              "easing": "cubic-bezier(0.78, 0.14, 0.15, 0.86)",
+              "moves": {
+                "opacity": "1 > 0",
+                "transform": "scale(1) > scale(0.2)"
+              },
+              "on": "dialog"
+            }
+          ],
+          "seenMs": [
+            183,
+            200,
+            200
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 200,
+              "easing": "linear",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 300,
+              "easing": "cubic-bezier(0.08, 0.82, 0.17, 1)",
+              "moves": {
+                "opacity": "0 > 1",
+                "transform": "scale(0.2) > scale(1)"
+              },
+              "on": "dialog"
+            }
+          ],
+          "seenMs": [
+            328,
+            317,
+            317
+          ]
+        }
+      },
+      "reduced": {
+        "close": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 200,
+              "easing": "linear",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 200,
+              "easing": "cubic-bezier(0.78, 0.14, 0.15, 0.86)",
+              "moves": {
+                "opacity": "1 > 0",
+                "transform": "scale(1) > scale(0.2)"
+              },
+              "on": "dialog"
+            }
+          ],
+          "seenMs": [
+            200,
+            183,
+            200
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 200,
+              "easing": "linear",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 300,
+              "easing": "cubic-bezier(0.08, 0.82, 0.17, 1)",
+              "moves": {
+                "opacity": "0 > 1",
+                "transform": "scale(0.2) > scale(1)"
+              },
+              "on": "dialog"
+            }
+          ],
+          "seenMs": [
+            334,
+            333,
+            334
+          ]
+        }
+      },
+      "url": "https://ant.design/components/modal"
+    },
+    "Atlassian": {
+      "full": {
+        "close": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 200,
+              "easing": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 200,
+              "easing": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+              "moves": {
+                "transform": "scale(1) > scale(0.95)"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            185,
+            184,
+            184
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 250,
+              "easing": "cubic-bezier(0.4, 0, 0, 1)",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 250,
+              "easing": "cubic-bezier(0.4, 0, 0, 1)",
+              "moves": {
+                "transform": "scale(0.95) > scale(1)"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            216,
+            226,
+            231
+          ]
+        }
+      },
+      "reduced": {
+        "close": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 200,
+              "easing": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 200,
+              "easing": "cubic-bezier(0.6, 0, 0.8, 0.6)",
+              "moves": {
+                "transform": "scale(1) > scale(0.95)"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            0,
+            0,
+            0
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 250,
+              "easing": "cubic-bezier(0.4, 0, 0, 1)",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 250,
+              "easing": "cubic-bezier(0.4, 0, 0, 1)",
+              "moves": {
+                "transform": "scale(0.95) > scale(1)"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "url": "https://atlassian.design/components/modal-dialog/examples"
+    },
+    "Carbon": {
+      "full": {
+        "close": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 240,
+              "easing": "cubic-bezier(0.4, 0.14, 1, 1)",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "presentation"
+            },
+            {
+              "delay": 0,
+              "duration": 240,
+              "easing": "cubic-bezier(0.4, 0.14, 1, 1)",
+              "moves": {
+                "transform": "translate(0px) > translateY(-24px)"
+              },
+              "on": "dialog"
+            }
+          ],
+          "seenMs": [
+            233,
+            233,
+            219
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 240,
+              "easing": "cubic-bezier(0, 0, 0.3, 1)",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "presentation"
+            },
+            {
+              "delay": 0,
+              "duration": 240,
+              "easing": "cubic-bezier(0, 0, 0.3, 1)",
+              "moves": {
+                "transform": "translateY(-24px) > translate(0px)"
+              },
+              "on": "dialog"
+            }
+          ],
+          "seenMs": [
+            237,
+            233,
+            233
+          ]
+        }
+      },
+      "reduced": {
+        "close": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 240,
+              "easing": "cubic-bezier(0.4, 0.14, 1, 1)",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "presentation"
+            },
+            {
+              "delay": 0,
+              "duration": 240,
+              "easing": "cubic-bezier(0.4, 0.14, 1, 1)",
+              "moves": {
+                "transform": "translate(0px) > translateY(-24px)"
+              },
+              "on": "dialog"
+            }
+          ],
+          "seenMs": [
+            233,
+            257,
+            252
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 240,
+              "easing": "cubic-bezier(0, 0, 0.3, 1)",
+              "moves": {
+                "transform": "translateY(-24px) > translate(0px)"
+              },
+              "on": "dialog"
+            }
+          ],
+          "seenMs": [
+            236,
+            233,
+            243
+          ]
+        }
+      },
+      "url": "https://react.carbondesignsystem.com/iframe.html?id=components-modal--with-state-manager&viewMode=story"
+    },
+    "Cloudscape": {
+      "full": {
+        "close": {
+          "animations": [],
+          "seenMs": [
+            0,
+            0,
+            0
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 115,
+              "easing": "ease-out",
+              "moves": {
+                "opacity": "0.2 > 1"
+              },
+              "on": "dialog"
+            },
+            {
+              "delay": 0,
+              "duration": 115,
+              "easing": "cubic-bezier(0, 0, 0, 1)",
+              "moves": {
+                "transform": "scale(0.95) > scale(1)"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 115,
+              "easing": "cubic-bezier(0, 0, 0, 1)",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            88,
+            98,
+            102
+          ]
+        }
+      },
+      "reduced": {
+        "close": {
+          "animations": [],
+          "seenMs": [
+            0,
+            0,
+            0
+          ]
+        },
+        "open": {
+          "animations": [],
+          "seenMs": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "url": "https://cloudscape.design/components/modal/?tabId=playground"
+    },
+    "Fluent": {
+      "full": {
+        "close": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 250,
+              "easing": "cubic-bezier(0.8, 0, 0.78, 1)",
+              "moves": {
+                "scale": "1 > 0.85"
+              },
+              "on": "dialog"
+            },
+            {
+              "delay": 0,
+              "duration": 250,
+              "easing": "cubic-bezier(0.8, 0, 0.78, 1)",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "dialog"
+            },
+            {
+              "delay": 0,
+              "duration": 250,
+              "easing": "cubic-bezier(0.33, 0, 0.67, 1)",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            233,
+            237,
+            228
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 250,
+              "easing": "cubic-bezier(0, 0, 0, 1)",
+              "moves": {
+                "scale": "0.85 > 1"
+              },
+              "on": "dialog"
+            },
+            {
+              "delay": 0,
+              "duration": 250,
+              "easing": "cubic-bezier(0, 0, 0, 1)",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "dialog"
+            },
+            {
+              "delay": 0,
+              "duration": 250,
+              "easing": "cubic-bezier(0.33, 0, 0.67, 1)",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            231,
+            265,
+            248
+          ]
+        }
+      },
+      "reduced": {
+        "close": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 1,
+              "easing": "cubic-bezier(0.8, 0, 0.78, 1)",
+              "moves": {
+                "scale": "1 > 0.85"
+              },
+              "on": "dialog"
+            },
+            {
+              "delay": 0,
+              "duration": 1,
+              "easing": "cubic-bezier(0.8, 0, 0.78, 1)",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "dialog"
+            },
+            {
+              "delay": 0,
+              "duration": 1,
+              "easing": "cubic-bezier(0.33, 0, 0.67, 1)",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            0,
+            5,
+            0
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 1,
+              "easing": "cubic-bezier(0, 0, 0, 1)",
+              "moves": {
+                "scale": "0.85 > 1"
+              },
+              "on": "dialog"
+            },
+            {
+              "delay": 0,
+              "duration": 1,
+              "easing": "cubic-bezier(0, 0, 0, 1)",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "dialog"
+            },
+            {
+              "delay": 0,
+              "duration": 1,
+              "easing": "cubic-bezier(0.33, 0, 0.67, 1)",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            1,
+            41,
+            0
+          ]
+        }
+      },
+      "url": "https://storybooks.fluentui.dev/react/iframe.html?id=components-dialog--default&viewMode=story"
+    },
+    "GitLab": {
+      "full": {
+        "close": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 150,
+              "easing": "linear",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "dialog"
+            },
+            {
+              "delay": 0,
+              "duration": 300,
+              "easing": "ease-out",
+              "moves": {
+                "transform": "none > translateY(-50px)"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            130,
+            114,
+            131
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 150,
+              "easing": "linear",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "dialog"
+            },
+            {
+              "delay": 0,
+              "duration": 300,
+              "easing": "ease-out",
+              "moves": {
+                "transform": "translateY(-50px) > none"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            304,
+            285,
+            299
+          ]
+        }
+      },
+      "reduced": {
+        "close": {
+          "animations": [],
+          "seenMs": [
+            0,
+            0,
+            0
+          ]
+        },
+        "open": {
+          "animations": [],
+          "seenMs": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "url": "https://design.gitlab.com/components/modal"
+    },
+    "Material": {
+      "full": {
+        "close": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 150,
+              "easing": "cubic-bezier(0.3, 0, 0.8, 0.15)",
+              "moves": {
+                "transform": "translateY(0px) > translateY(-50px)"
+              },
+              "on": "dialog"
+            },
+            {
+              "delay": 0,
+              "duration": 150,
+              "easing": "linear",
+              "moves": {
+                "opacity": "0.32 > 0"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 150,
+              "easing": "cubic-bezier(0.3, 0, 0.8, 0.15)",
+              "moves": {
+                "height": "100% > 35%"
+              },
+              "on": "div::before"
+            },
+            {
+              "delay": 100,
+              "duration": 50,
+              "easing": "linear",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div::before"
+            },
+            {
+              "delay": 0,
+              "duration": 100,
+              "easing": "linear",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 100,
+              "easing": "linear",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 100,
+              "easing": "linear",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            174,
+            155,
+            168
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 500,
+              "easing": "cubic-bezier(0.3, 0, 0, 1)",
+              "moves": {
+                "transform": "translateY(-50px) > translateY(0px)"
+              },
+              "on": "dialog"
+            },
+            {
+              "delay": 0,
+              "duration": 500,
+              "easing": "linear",
+              "moves": {
+                "opacity": "0 > 0.32"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 50,
+              "easing": "linear",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div::before"
+            },
+            {
+              "delay": 0,
+              "duration": 500,
+              "easing": "cubic-bezier(0.3, 0, 0, 1)",
+              "moves": {
+                "height": "35% > 100%"
+              },
+              "on": "div::before"
+            },
+            {
+              "delay": 0,
+              "duration": 250,
+              "easing": "linear",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 250,
+              "easing": "linear",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 300,
+              "easing": "linear",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            489,
+            514,
+            509
+          ]
+        }
+      },
+      "reduced": {
+        "close": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 150,
+              "easing": "cubic-bezier(0.3, 0, 0.8, 0.15)",
+              "moves": {
+                "transform": "translateY(0px) > translateY(-50px)"
+              },
+              "on": "dialog"
+            },
+            {
+              "delay": 0,
+              "duration": 150,
+              "easing": "linear",
+              "moves": {
+                "opacity": "0.32 > 0"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 150,
+              "easing": "cubic-bezier(0.3, 0, 0.8, 0.15)",
+              "moves": {
+                "height": "100% > 35%"
+              },
+              "on": "div::before"
+            },
+            {
+              "delay": 100,
+              "duration": 50,
+              "easing": "linear",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div::before"
+            },
+            {
+              "delay": 0,
+              "duration": 100,
+              "easing": "linear",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 100,
+              "easing": "linear",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 100,
+              "easing": "linear",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            151,
+            134,
+            138
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 500,
+              "easing": "cubic-bezier(0.3, 0, 0, 1)",
+              "moves": {
+                "transform": "translateY(-50px) > translateY(0px)"
+              },
+              "on": "dialog"
+            },
+            {
+              "delay": 0,
+              "duration": 500,
+              "easing": "linear",
+              "moves": {
+                "opacity": "0 > 0.32"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 50,
+              "easing": "linear",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div::before"
+            },
+            {
+              "delay": 0,
+              "duration": 500,
+              "easing": "cubic-bezier(0.3, 0, 0, 1)",
+              "moves": {
+                "height": "35% > 100%"
+              },
+              "on": "div::before"
+            },
+            {
+              "delay": 0,
+              "duration": 250,
+              "easing": "linear",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 250,
+              "easing": "linear",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 300,
+              "easing": "linear",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            521,
+            507,
+            512
+          ]
+        }
+      },
+      "url": "https://material-web.dev/components/dialog/stories/"
+    },
+    "Primer": {
+      "full": {
+        "close": {
+          "animations": [],
+          "seenMs": [
+            0,
+            0,
+            0
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 200,
+              "easing": "cubic-bezier(0.33, 1, 0.68, 1)",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 1,
+              "duration": 200,
+              "easing": "cubic-bezier(0.33, 1, 0.68, 1)",
+              "moves": {
+                "opacity": "0 > 1",
+                "transform": "scale(0.5) > scale(1)"
+              },
+              "on": "dialog"
+            },
+            {
+              "delay": 0,
+              "duration": 100,
+              "easing": "ease-in",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "span"
+            }
+          ],
+          "seenMs": [
+            205,
+            177,
+            207
+          ]
+        }
+      },
+      "reduced": {
+        "close": {
+          "animations": [],
+          "seenMs": [
+            0,
+            0,
+            0
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 200,
+              "easing": "cubic-bezier(0.33, 1, 0.68, 1)",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            221,
+            195,
+            177
+          ]
+        }
+      },
+      "url": "https://primer.style/product/components/dialog/"
+    },
+    "Radix": {
+      "full": {
+        "close": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 160,
+              "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div::before"
+            },
+            {
+              "delay": 0,
+              "duration": 100,
+              "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+              "moves": {
+                "opacity": "1 > 0",
+                "transform": "translateY(0px) scale(1) > translateY(5px) scale(0.99)"
+              },
+              "on": "dialog"
+            }
+          ],
+          "seenMs": [
+            168,
+            156,
+            150
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 200,
+              "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div::before"
+            },
+            {
+              "delay": 0,
+              "duration": 200,
+              "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+              "moves": {
+                "opacity": "0 > 1",
+                "transform": "translateY(5px) scale(0.97) > translateY(0px) scale(1)"
+              },
+              "on": "dialog"
+            }
+          ],
+          "seenMs": [
+            210,
+            204,
+            236
+          ]
+        }
+      },
+      "reduced": {
+        "close": {
+          "animations": [],
+          "seenMs": [
+            0,
+            0,
+            0
+          ]
+        },
+        "open": {
+          "animations": [],
+          "seenMs": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "url": "https://www.radix-ui.com/themes/docs/components/dialog"
+    },
+    "Spectrum": {
+      "full": {
+        "close": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 130,
+              "easing": "cubic-bezier(0.45, 0, 0.4, 1)",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 130,
+              "easing": "cubic-bezier(0.45, 0, 0.4, 1)",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            121,
+            121,
+            116
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 250,
+              "easing": "cubic-bezier(0.45, 0, 0.4, 1)",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 160,
+              "duration": 250,
+              "easing": "cubic-bezier(0.45, 0, 0.4, 1)",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 160,
+              "duration": 250,
+              "easing": "cubic-bezier(0.45, 0, 0.4, 1)",
+              "moves": {
+                "translate": "0px 20px > none"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            400,
+            397,
+            396
+          ]
+        }
+      },
+      "reduced": {
+        "close": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 130,
+              "easing": "cubic-bezier(0.45, 0, 0.4, 1)",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 0,
+              "duration": 130,
+              "easing": "cubic-bezier(0.45, 0, 0.4, 1)",
+              "moves": {
+                "opacity": "1 > 0"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            119,
+            122,
+            116
+          ]
+        },
+        "open": {
+          "animations": [
+            {
+              "delay": 0,
+              "duration": 250,
+              "easing": "cubic-bezier(0.45, 0, 0.4, 1)",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 160,
+              "duration": 250,
+              "easing": "cubic-bezier(0.45, 0, 0.4, 1)",
+              "moves": {
+                "opacity": "0 > 1"
+              },
+              "on": "div"
+            },
+            {
+              "delay": 160,
+              "duration": 250,
+              "easing": "cubic-bezier(0.45, 0, 0.4, 1)",
+              "moves": {
+                "translate": "0px 20px > none"
+              },
+              "on": "div"
+            }
+          ],
+          "seenMs": [
+            399,
+            402,
+            409
+          ]
+        }
+      },
+      "url": "https://spectrum.adobe.com/web/rsp/components/standard-dialog"
+    }
+  }
+}

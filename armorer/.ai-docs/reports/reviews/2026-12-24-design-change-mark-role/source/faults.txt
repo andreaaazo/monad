@@ -1,0 +1,35 @@
+CONTROL, no fault: no test fails
+CONTROL again, no fault: no test fails
+role missing in dark: task generate refuses; TestEveryRoleHasPair, TestGeneratedFilesAreInLine, TestPairsAreTheSignedOnes, TestPairsHold, TestRolesMeanTheSameInBothThemes, TestTokensAreTheSignedOnes
+role missing in light: task generate refuses; TestGeneratedFilesAreInLine, TestPairsHold, TestRolesMeanTheSameInBothThemes; panic
+role missing in both: TestBrandWritesEveryRoleButTheOneTheReadmeNames, TestBrowserGivesTheSignedColorsInEveryCombination, TestChangelogNamesTheRoles, TestEveryRoleHasPair, TestPairsAreTheSignedOnes, TestPairsHold, TestPairsRefuseTheSeededFaults, TestSheetHoldsTheRolesAlone, TestTokensAreTheSignedOnes
+role in light one step off: TestBrowserGivesTheSignedColorsInEveryCombination, TestPairsAreTheSignedOnes, TestTokensAreTheSignedOnes
+role in dark one step off: TestBrowserGivesTheSignedColorsInEveryCombination, TestPairsAreTheSignedOnes, TestTokensAreTheSignedOnes
+role in light as an alias of the ink of the text: TestTokensAreTheSignedOnes
+role with no words in both: TestTokensAreDescribedAndInsideSRGB
+words of the role changed in dark alone: TestRolesMeanTheSameInBothThemes
+words of the role changed in both: no test fails
+words of structure narrow again in dark alone: TestRolesMeanTheSameInBothThemes
+words of structure narrow again in both: no test fails
+rule of the role missing: TestEveryRoleHasPair, TestPairsAreTheSignedOnes
+rule and rows of the role missing: TestEveryRoleHasPair
+rule of the role without pressed: TestPairsAreTheSignedOnes
+rule and row of the role without pressed: no test fails
+rule of the role for light alone: TestPairsAreTheSignedOnes
+rule of the role as text: TestContrastSchemaTakesItsEdges, TestContrastSchemaTakesTheRules, TestEveryRoleHasPair, TestPairsAreTheSignedOnes, TestPairsHold, TestPairsRefuseTheSeededFaults
+reason of the role empty: TestContrastSchemaTakesItsEdges, TestContrastSchemaTakesTheRules
+reason of the role says nothing: no test fails
+structure without pressed in the rule: TestPairsAreTheSignedOnes
+structure without pressed in rule and row: no test fails
+row of structure on pressed off by 0.1: TestPairsAreTheSignedOnes
+row of the role off by 0.1: TestPairsAreTheSignedOnes
+least of the role 44: TestPairsAreTheSignedOnes
+row of the role missing in the colour table: TestBrandWritesEveryRoleButTheOneTheReadmeNames, TestSheetHoldsTheRolesAlone, TestTokensAreTheSignedOnes
+Brand gives the role another value: TestBrowserGivesTheSignedColorsInEveryCombination, TestPairsAreTheSignedOnes, TestTokensAreTheSignedOnes
+no name in the changelog: TestChangelogNamesTheRoles
+the name removed in the changelog: TestChangelogNamesTheRoles
+the sheet not generated again: TestBrandWritesEveryRoleButTheOneTheReadmeNames, TestBrowserGivesTheSignedColorsInEveryCombination, TestGeneratedFilesAreInLine, TestSheetHoldsTheRolesAlone
+the sheet edited by hand: TestBrowserGivesTheSignedColorsInEveryCombination, TestGeneratedFilesAreInLine
+structure taken out of the list of Added: no test fails
+rule of the role as a text of 18 px: TestPairsAreTheSignedOnes
+no line for the wider meaning: no test fails

@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>Wide sheet 1: where the lines close on a chosen row</title>
+<link rel="stylesheet" href="../kit/type.css">
+<style>
+body { container-type: normal; width: 2560px; padding: 40px; font-size: 16px; line-height: 24px; }
+.sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 40px; }
+.version h2 { font: 500 24px/28px "Barlow", sans-serif; margin-bottom: 12px; }
+.frames { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.frame { position: relative; height: 236px; overflow: hidden; border: 1px dotted var(--color-border-structure); }
+.list { position: absolute; left: 34px; right: 34px; top: 20px; border-top: 1px solid var(--color-border-structure); }
+.row { position: relative; height: 64px; padding: 7px 0 0 30px; border-bottom: 1px solid var(--color-border-structure); font-size: 13px; line-height: 20px; }
+.row b { display: block; font: 500 18px/22px "Barlow", sans-serif; }
+.row.on { background: var(--color-surface-raised); }
+.row i { position: absolute; left: 9px; top: 11px; width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--color-border-control); }
+.row.on i { background: var(--color-mark-node); border: 1.5px solid var(--color-mark-ring); }
+.line { position: absolute; background: var(--color-text-primary); }
+</style></head><body><main class="sheet"></main>
+<script type="module">
+const T = 64, B = 128;
+const mix = (a, b, p) => a + (b - a) * p;
+const ease = (t) => 1 - (1 - t) ** 3;
+const V = (x, top = T, bottom = B) => ({ x, y: top, w: 1, h: bottom - top });
+const H = (y, l = 0, r = 1) => ({ y, l, r, h: 1 });
+const box = (d) => ({ d });
+const set = (from, to) => (p) => from.map((a, i) => mix(a, to[i], p));
+const versions = {
+  "1  Pair of rules, inside the row, top and bottom": (p) => set([11], [3])(p).flatMap((d) => [H(T + d), H(B - d)]),
+  "2  Three rules inside, top and bottom": (p) => set([14, 9, 4], [8, 4, 1])(p).flatMap((d) => [H(T + d), H(B - d)]),
+  "3  One contour from outside, on every side": (p) => set([28], [0])(p).map(box),
+  "4  Three contours from outside, on every side": (p) => set([28, 17, 8], [9, 4, 0])(p).map(box),
+  "5  One line from the margin, at the left": (p) => set([-28], [0])(p).map((x) => V(x)),
+  "6  Three lines from the margin, at the left": (p) => set([-30, -19, -9], [-9, -4, 0])(p).map((x) => V(x)),
+  "7  Five lines from the margin, at the left": (p) => set([-33, -25, -17, -9, 0], [-13, -8, -5, -2, 0])(p).map((x) => V(x)),
+  "8  Three lines from both margins": (p) => set([-30, -19, -9], [-9, -4, 0])(p).flatMap((x) => [V(x), { ...V(x), mirror: true }]),
+  "9  The bar goes from the old row to the new one, then closes": (p) => set([-9, -4, 0], [-9, -4, 0])(p).map((x) => V(x, mix(0, T, p), mix(64, B, p))),
+  "10  The bar goes and its gaps open on the way": (p) => { const o = Math.sin(Math.PI * p); return [-9 - 16 * o, -4 - 9 * o, 0].map((x) => V(x, mix(0, T, p), mix(64, B, p))); },
+  "11  Lines across the row, closing on its words": (p) => set([6, 58], [30, 34])(p).map((d) => H(T + d, 0.62, 1)),
+  "12  The rules of the neighbours come close": (p) => [H(T - mix(20, 4, p)), H(B + mix(20, 4, p))],
+  "13  A fan: the lines open at the top and close below": (p) => [0, 1, 2, 3].map((i) => ({ fan: i, p })),
+  "14  Lines close on the node only": (p) => set([15, 10], [6, 3])(p).map((d) => ({ node: d })),
+};
+const place = (l, frame) => {
+  const e = document.createElement("div"); e.className = "line"; const s = e.style; const list = frame.querySelector(".list");
+  const ink = (o = 1) => (s.opacity = o);
+  if ("d" in l) { Object.assign(s, { background: "none", border: "1px solid var(--color-text-primary)", left: `${-l.d}px`, right: `${-l.d}px`, top: `${T - l.d - 1}px`, height: `${B - T + 2 * l.d}px`, boxSizing: "border-box" }); }
+  else if ("node" in l) { Object.assign(s, { background: "none", border: "1px solid var(--color-text-primary)", borderRadius: "50%", left: `${14.5 - 5.5 - l.node}px`, top: `${T + 16.5 - 5.5 - l.node}px`, width: `${11 + 2 * l.node}px`, height: `${11 + 2 * l.node}px`, boxSizing: "border-box" }); }
+  else if ("fan" in l) { Object.assign(s, { left: `${mix(-8 * l.fan - 4, -3 * l.fan, l.p)}px`, top: `${T}px`, width: "1px", height: `${B - T}px`, transformOrigin: "bottom", transform: `rotate(${-mix(6 * l.fan, 0, l.p)}deg)` }); }
+  else if ("w" in l) { Object.assign(s, { [l.mirror ? "right" : "left"]: `${l.x}px`, top: `${l.y - 1}px`, width: "1px", height: `${l.h}px` }); }
+  else { Object.assign(s, { left: `${l.l * 100}%`, right: `${(1 - l.r) * 100}%`, top: `${l.y - 1}px`, height: "1px" }); }
+  ink(); list.append(e);
+};
+for (const [name, lines] of Object.entries(versions)) {
+  const v = document.createElement("section"); v.className = "version"; v.innerHTML = `<h2>${name}</h2><div class="frames"></div>`;
+  for (const t of [0, .25, .5, 1]) {
+    const f = document.createElement("div"); f.className = "frame";
+    f.innerHTML = `<div class="list"><div class="row"><i></i><b>Boot</b>Passphrase of the disk</div><div class="row on"><i></i><b>Disks</b>Space, reading and writing</div><div class="row"><i></i><b>Memory</b>Reads of a program</div></div>`;
+    v.querySelector(".frames").append(f); for (const l of lines(ease(t))) place(l, f);
+  }
+  document.querySelector(".sheet").append(v);
+}
+</script></body></html>

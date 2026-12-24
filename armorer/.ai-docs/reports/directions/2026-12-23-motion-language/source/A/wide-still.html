@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>Wide sheet: a change told while still</title>
+<link rel="stylesheet" href="../kit/type.css">
+<style>
+body { container-type: normal; width: 2400px; padding: 40px; }
+main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px 56px; }
+h2 { font: 500 22px/28px "Barlow", sans-serif; margin-bottom: 14px; }
+svg { display: block; overflow: visible; }
+</style></head><body><main></main>
+<script type="module">
+import { fold } from "./fold.js";
+const soft = [.7, 0, .24, 1], out = [.2, .7, .2, 1];
+const base = { from: 15, to: 7.34, lines: 15, unit: 18, flat: [90, 170], run: 700, curve: soft };
+const V = {
+  "1  Height is time, on one base, 15 gaps": {},
+  "2  The same, about the middle": { anchor: .5 },
+  "3  From the top edge": { anchor: 1 },
+  "4  30 gaps": { lines: 30 },
+  "5  8 gaps": { lines: 8 },
+  "6  The curve of what arrives": { curve: out },
+  "7  Width is time, from above to below": { across: false, unit: 44, run: 270, flat: [30, 50] },
+  "8  The same, about the middle": { across: false, unit: 44, run: 270, flat: [30, 50], anchor: .5 },
+  "9  Only the first and the last line": { lines: 1 },
+  "10  No level stretch at the start": { flat: [0, 170] },
+  "11  A sharp fall": { flat: [300, 300] },
+  "12  4 gaps, heavier line": { lines: 4, weight: 2 },
+};
+for (const [n, v] of Object.entries(V)) {
+  const s = document.createElement("section"); s.innerHTML = `<h2>${n}</h2><svg width="700" height="272"></svg>`; document.querySelector("main").append(s);
+  fold(s.querySelector("svg"), { ...base, ...v });
+}
+</script></body></html>

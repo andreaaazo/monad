@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>Boot benchmark, slide</title>
+<link rel="stylesheet" href="../type.css">
+<style>
+:root { --t: 36px; --lh: 54px; --field: 1010px; --gap: 72px; --measure: 660px; }
+html, body { width: 1920px; height: 1080px; } body { container-type: normal; overflow: hidden; }
+.slide { position: absolute; inset: 0; padding: 88px 88px; }
+.slide .duo { position: absolute; left: 88px; bottom: 236px; row-gap: 64px; } .slide .unit { grid-template-columns: var(--field) var(--measure); column-gap: var(--gap); }
+h1 { font: 500 45px/54px "Barlow", sans-serif; margin-left: 1082px; }
+.node { width: 28px; height: 28px; border-width: 3px; } .claim .node { right: -53px; bottom: -3px; }
+.foot { position: absolute; left: 1170px; bottom: 84px; font-size: 27px; line-height: 40px; }
+.foot code { font-size: 27px; } .brand { position: absolute; left: 88px; bottom: 84px; font: 600 36px/40px "Barlow", sans-serif; }
+</style></head>
+<body><main class="slide">
+<h1>The disk passphrase is on<br>the screen in half the time</h1>
+<div class="duo" data-fit="4" data-one style="--n:4;--w:2.36">
+<p class="unit"><span class="claim"><span class="rise fig">7.34&nbsp;s</span><i class="node"></i></span> <span class="proof">with monados, from the power on to the passphrase of the disk on the screen. Median of 3&nbsp;boots, in a virtual machine with&nbsp;UEFI.</span></p>
+<p class="unit"><span class="claim"><span class="rise fig">15&nbsp;s</span></span> <span class="proof">with the NixOS default, on the same machine. Median of 3&nbsp;boots. In both, GRUB is not started: its menu waits for 2&nbsp;s&nbsp;more.</span></p></div>
+<p class="brand">Monad</p><p class="foot"><code>task bench:boot</code><br>14 December 2026</p>
+</main><script type="module" src="../unit.js"></script></body></html>
