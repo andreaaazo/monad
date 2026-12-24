@@ -72,4 +72,4 @@ For the colour of the step: `color.text.primary`, the status quo, against a role
 
 ## Consequences
 
-- The measures wait for the tokens of the type, which bring `dimension` to the reader, and for the media that `medium` does not have yet (ADR 0053). The colour of the step waits for neither: `.ai-docs/reports/designs/2026-12-24-data-step-role.md`.
+- The measures wait for a style sheet that takes a token that is no colour, and for the media that `medium` does not have yet (ADR 0053). The reader takes a `dimension` already. The colour of the step waits for neither: `.ai-docs/reports/designs/2026-12-24-data-step-role.md`.

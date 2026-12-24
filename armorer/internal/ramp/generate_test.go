@@ -6,6 +6,7 @@
 package ramp
 
 import (
+	"reflect"
 	"slices"
 	"testing"
 
@@ -22,15 +23,15 @@ func TestGenerateGivesEachNamedStepOnce(t *testing.T) {
 		{
 			Path:        "a.steps.33",
 			Description: "Step 33 of a.steps, between a.dark and a.light.",
-			Color:       dtcg.Color{Lightness: 0.33, Chroma: 0.027, Hue: 31.5},
+			Value:       dtcg.Color{Lightness: 0.33, Chroma: 0.027, Hue: 31.5},
 		},
 		{
 			Path:        "a.steps.71",
 			Description: "Step 71 of a.steps, between a.dark and a.light.",
-			Color:       dtcg.Color{Lightness: 0.71, Chroma: 0.03, Hue: 50.5},
+			Value:       dtcg.Color{Lightness: 0.71, Chroma: 0.03, Hue: 50.5},
 		},
 	}
-	if !slices.Equal(got, want) {
+	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 }
@@ -39,7 +40,7 @@ func TestGenerateOrdersStepsByNumber(t *testing.T) {
 	t.Parallel()
 
 	tokens := declared("a.steps.10", "a.steps.9")
-	tokens[0].Color.Lightness = 0.05
+	tokens[0].Value = dtcg.Color{Lightness: 0.05, Chroma: 0.01, Hue: 20}
 
 	got, err := Generate(steps(), tokens)
 	checkRefusal(t, err, nil)
@@ -57,6 +58,9 @@ func TestGenerateRefusesWhatItCannotDerive(t *testing.T) {
 	aliased := declared("a.steps.33")
 	aliased[0] = dtcg.Token{Path: "a.dark", Alias: "a.light"}
 
+	weighed := declared("a.steps.33")
+	weighed[0] = dtcg.Token{Path: "a.dark", Value: dtcg.FontWeight(400)}
+
 	for _, testCase := range []struct {
 		want   error
 		name   string
@@ -67,6 +71,7 @@ func TestGenerateRefusesWhatItCannotDerive(t *testing.T) {
 		{name: "end declared twice", tokens: twice, want: ErrEnd},
 		{name: "end declared again as an alias", tokens: again, want: ErrEnd},
 		{name: "end is an alias", tokens: aliased, want: ErrEnd},
+		{name: "end is a weight", tokens: weighed, want: ErrEnd},
 		{name: "no step named", tokens: declared("a.dark"), want: ErrNoStep},
 		{name: "step of another group", tokens: declared("a.steps2.33"), want: ErrNoStep},
 		{name: "step is a word", tokens: declared("a.steps.mid"), want: ErrName},
@@ -92,8 +97,8 @@ func TestGenerateRefusesWhatItCannotDerive(t *testing.T) {
 
 func declared(aliases ...string) []dtcg.Token {
 	tokens := []dtcg.Token{
-		{Path: "a.dark", Color: dark()},
-		{Path: "a.light", Color: light()},
+		{Path: "a.dark", Value: dark()},
+		{Path: "a.light", Value: light()},
 	}
 
 	return slices.AppendSeq(tokens, func(yield func(dtcg.Token) bool) {

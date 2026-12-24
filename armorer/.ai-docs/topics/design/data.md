@@ -73,9 +73,9 @@ user decided on 2026-12-24, ADR 0104).
   an error on a slide or a cover (ADR 0113). The colours are `color.data.series.$root`,
   `color.data.step`, `color.border.structure` and the node; on the page the step stays at
   least Lc 14 stronger than its runs. The files are in
-  `source/src/tokens/` of the report, one for each medium (ADR 0078), until the tokens of the
-  type bring `dimension` to the reader, which refuses it by name today, and `medium` gets a
-  narrow window, a slide and a cover beside `wide` and `sheet` (ADR 0053).
+  `source/src/tokens/` of the report, one for each medium (ADR 0078), until the style sheet
+  takes a token that is no colour, which it refuses today, and `medium` gets a narrow window,
+  a slide and a cover beside `wide` and `sheet` (ADR 0053).
 - Contrast: 60 pairs, none under its target. The node on the light page is at Lc 45.1
   against 45, and its ring carries it. No secondary ink on a drawing: its words are at 400.
 

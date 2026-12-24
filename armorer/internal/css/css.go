@@ -30,6 +30,8 @@ const (
 )
 
 var (
+	// ErrColor says that a token holds another type, which has no form in the sheet.
+	ErrColor = errors.New("a value that is no color")
 	// ErrFollows says that a context changes both its colors and what the theme does to them.
 	ErrFollows = errors.New("follows the theme with colors of its own")
 	// ErrName says that a path or a context has a name the sheet cannot hold.
@@ -65,13 +67,17 @@ type Sheet struct {
 
 type (
 	declaration struct{ Name, Value string }
-	section     struct {
+	role        struct {
+		alias string
+		color dtcg.Color
+	}
+	section struct {
 		Context string
 		Scheme  string
 		Roles   []declaration
 	}
 	themes map[string]view
-	view   map[string]dtcg.Token
+	view   map[string]role
 )
 
 // Write gives the style sheet of every permutation of the three modifiers. A context with colors
@@ -225,7 +231,7 @@ func (sheet *Sheet) read(permutations []dtcg.Permutation) (map[string]map[string
 }
 
 func (sheet *Sheet) scheme(shown view) string {
-	if shown[property(sheet.Ground)].Color.Lightness < shown[property(sheet.Ink)].Color.Lightness {
+	if shown[property(sheet.Ground)].color.Lightness < shown[property(sheet.Ink)].color.Lightness {
 		return dark
 	}
 
@@ -262,7 +268,7 @@ func (shown themes) declarations() []declaration {
 	roles := make([]declaration, 0, len(shown[light]))
 
 	for _, name := range shown[light].names() {
-		value, other := oklch(shown[light][name].Color), oklch(shown[dark][name].Color)
+		value, other := oklch(shown[light][name].color), oklch(shown[dark][name].color)
 		if value != other {
 			value = "light-dark(" + value + ", " + other + ")"
 		}
@@ -282,11 +288,11 @@ func (shown view) changes(screen view) ([]declaration, error) {
 	roles := make([]declaration, 0)
 
 	for _, name := range names {
-		if sameColor(shown[name], screen[name]) && shown[name].Alias == screen[name].Alias {
+		if shown[name] == screen[name] {
 			continue
 		}
 
-		origin := property(shown[name].Alias)
+		origin := property(shown[name].alias)
 		if _, found := shown[origin]; !found {
 			return nil, fmt.Errorf("%s takes its color from no other role: %w", name, ErrPaper)
 		}
@@ -364,12 +370,17 @@ func readView(tokens []dtcg.Token) (view, error) {
 			return nil, err
 		}
 
-		shown[property(path)] = token
+		color, isColor := token.Value.(dtcg.Color)
+		if !isColor {
+			return nil, fmt.Errorf("%s holds %w", path, ErrColor)
+		}
+
+		shown[property(path)] = role{alias: token.Alias, color: color}
 	}
 
 	return shown, nil
 }
 
-func sameColor(token, other dtcg.Token) bool {
-	return token.Color == other.Color
+func sameColor(shown, other role) bool {
+	return shown.color == other.color
 }

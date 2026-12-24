@@ -140,13 +140,14 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 
 ## Open points
 
-- **To build,** in five increments, by the report of 2026-12-24: the reader, designed in
-  `.ai-docs/reports/designs/2026-12-24-type-token-reader.md`; the tokens; the style sheet; the
-  check of the pages; the resolved views.
-- **The draft of the reader,** `source/reader.diff` of its design, was made on `3d1dd03`. It
-  still applies on `edc45ec`, and there the build stops at what reads `token.Color` since: one
-  line of `internal/css/css.go`, and the tests of `internal/css`, `internal/contrast` and
-  `tokens/`.
+- **To build,** in five increments, by the report of 2026-12-24. The first, the reader, is
+  built (`.ai-docs/code/internal/dtcg.md`). Then the tokens, with the schema of our key in
+  `$extensions` and a test that each family is known and no size is 0 or less; the style sheet;
+  the check of the pages; the resolved views.
+- **The tokens cannot enter alone:** the style sheet refuses a token that is no colour, so with
+  the first of them `task generate` stops (tried). The design of the second increment chooses:
+  the tokens with their form in the sheet, or a command that says which groups the sheet leaves
+  out until the third.
 - **The tokens change as they enter,** by what was decided after they were signed:
   - a claim stands 14 px from its proof, `space.within`, with the node at the end of the
     proof, and not 42 px (ADR 0083);

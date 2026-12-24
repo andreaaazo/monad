@@ -34,7 +34,7 @@ func TestNeutralRuleGivesTheSignedSteps(t *testing.T) {
 
 	got := make(map[string]dtcg.Color)
 	for _, step := range steps {
-		got[step.Path] = step.Color
+		got[step.Path] = colorOf(t, step.Value)
 	}
 
 	want := signedColors()
