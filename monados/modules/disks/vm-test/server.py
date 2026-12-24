@@ -34,6 +34,8 @@ UNITS_FAILED = 4
 QUIET = "status=none"
 TIMER = dt.timedelta(seconds=45)
 WAIT = dt.timedelta(minutes=5)
+PROMPT = dt.timedelta(minutes=2)
+QUERY = "Starting password query on /dev/ttyS0"
 STATUS = "runuser --user nobody -- monad-disks status"
 LAYOUT = "/etc/monad-disks/layout.json"
 RECOVERY = re.compile(r"Recovery passphrase[^:]*: ([a-z-]+)")
@@ -94,7 +96,7 @@ def boot(
 ) -> None:
     machine.start()
     if typed is not None:
-        machine.wait_for_console_text("Please enter passphrase")
+        machine.wait_for_console_text(QUERY, timeout=PROMPT)
         machine.send_console(f"{typed}\n")
     machine.wait_for_unit("multi-user.target")
     if fast:
