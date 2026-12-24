@@ -178,6 +178,24 @@ func (reader *tokenReader) readNumber(spot place, value jsontext.Value) float64 
 	return number
 }
 
+func (reader *tokenReader) readStrokeStyle(path string, value jsontext.Value) StrokeStyle {
+	text, isText := readString(value)
+
+	switch {
+	case isReference(value):
+		reader.faults.add(Unsupported, path, memberReference)
+	case value.Kind() == jsontext.KindBeginObject:
+		reader.faults.add(Unsupported, path, typeStrokeStyle+" as an object")
+	case !isText:
+		reader.faults.add(MemberType, path, memberValue)
+	case !slices.Contains(strokeStyles(), StrokeStyle(text)):
+		reader.faults.add(InvalidValue, path, text)
+	default:
+	}
+
+	return StrokeStyle(text)
+}
+
 func (reader *tokenReader) readToken(node tokenNode) declaredToken {
 	declared := declaredToken{
 		file:  reader.faults.file,
@@ -187,9 +205,13 @@ func (reader *tokenReader) readToken(node tokenNode) declaredToken {
 	declared.token.Description, _ = readString(node.members[memberDescription])
 
 	value, found := node.members[memberValue]
+	text, _ := readString(value)
+	_, isAlias := cutBraces(text)
 
 	switch {
 	case !found:
+	case node.kind == typeStrokeStyle && !isAlias:
+		declared.token.Value = reader.readStrokeStyle(node.path, value)
 	case node.kind == typeTypography && value.Kind() == jsontext.KindBeginObject:
 		declared.token.Value, declared.aliases = reader.readTypography(node.path, value)
 	default:
@@ -298,6 +320,10 @@ func setPart(style *Typography, member string, value Value) bool {
 	}
 
 	return taken
+}
+
+func strokeStyles() []StrokeStyle {
+	return []StrokeStyle{Solid, Dashed, Dotted, Double, Groove, Ridge, Outset, Inset}
 }
 
 func typographyKinds() map[string]string {

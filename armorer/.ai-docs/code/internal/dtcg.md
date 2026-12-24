@@ -8,8 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 The reader and the writer of the design tokens: a strict subset of DTCG 2025.10 (ADR 0023).
 It reads a resolver document with the token files it names, resolves them for one choice of
-contexts, and writes a file of colors. It reads five types: the color, and the four of the
-text.
+contexts, and writes a file of colors. It reads six types: the color, the four of the text,
+and how a line is drawn.
 
 | File | What it holds |
 | --- | --- |
@@ -23,18 +23,18 @@ text.
 
 ## How it works
 
-- **A token holds one `Value`,** one of five Go types: `Color`, `Dimension`, `FontFamily`,
-  `FontWeight`, `Typography`. No other package can write the method that makes one, since it is
-  not exported. A type that embeds one of ours still compiles as a `Value`, and is none of the
-  five. Who wants a color asks for it, `color, isColor := token.Value.(dtcg.Color)`, and must
-  say what happens when it is none: with one field for each type, a style read as black in
-  silence, tried on `contrast` and on the style sheet. `css`, `contrast` and `ramp` refuse it
+- **A token holds one `Value`,** one of six Go types: `Color`, `Dimension`, `FontFamily`,
+  `FontWeight`, `StrokeStyle`, `Typography`. No other package can write the method that makes
+  one, since it is not exported. A type that embeds one of ours still compiles as a `Value`, and
+  is none of the six. Who wants a color asks for it, `color, isColor := token.Value.(dtcg.Color)`,
+  and must say what happens when it is none: with one field for each type, a style read as black
+  in silence, tried on `contrast` and on the style sheet. `css`, `contrast` and `ramp` refuse it
   by name.
 - **`Value` is nil when it is not known,** and only `Declared` gives such a token. `Resolve`
   always gives a value.
 - A `Token` cannot be compared with `==`: the compiler refuses it, for the bytes it holds, and
   on a list of fonts it would stop the program. Tests use `reflect.DeepEqual`.
-- Nobody switches on the five types yet. The first who does writes `//sumtype:decl` on
+- Nobody switches on the six types yet. The first who does writes `//sumtype:decl` on
   `Value`, so the lint names a type left out, and a `nolint` for `exhaustive`, which also asks
   for pointers that nobody makes (tried in the design).
 - `Load(dir, name)` reads everything and refuses every fault of a file. `Resolve(input)`
@@ -75,17 +75,21 @@ text.
 
 ## The subset
 
-- **Read:** the five types, as the table below says; aliases in braces; `$root`; `$type`
+- **Read:** the six types, as the table below says; aliases in braces; `$root`; `$type`
   inherited from a group; `$description`; the `$extensions` of a token; `$schema`, absent or
   equal to the official address of its kind of file. `$defs` is ignored, as the Resolver asks
   (4.5).
 - **Refused as `Unsupported`,** with the name of the feature, whatever is valid DTCG and no
   file of ours uses: the other types and colour spaces, `alpha`, `hex`, `none`, a font or a
-  weight as a text, `$deprecated`, `$extends`, the `$extensions` of a group or of a whole
-  file, which `Resolve` has nowhere to give, a `$ref` in a token; tokens, sets and
-  modifiers written inside the document; a set named as a source; members beside a
+  weight as a text, a line as an object, `$deprecated`, `$extends`, the `$extensions` of a
+  group or of a whole file, which `Resolve` has nowhere to give, a `$ref` in a token; tokens,
+  sets and modifiers written inside the document; a set named as a source; members beside a
   `$ref`; an address, a fragment, a pointer to anything but a set or a modifier, or one
   with `~`.
+- **The eight names of a line enter together,** though no file of `tokens/` has a line yet, the
+  signed ones use `dashed` alone, and ADR 0023 refuses each unused feature. They are one closed
+  list: a reader of `dashed` alone lists the other seven too, to tell a word not used from a
+  wrong one.
 - **Stricter than DTCG, on purpose,** since each would give a wrong colour in silence:
   - a token that two files of the sets declare: the order of the files would decide;
   - a set after a modifier: it would undo the chosen theme;
@@ -108,6 +112,7 @@ text.
 | `dimension` | a `value`, a number, and a `unit`, `px` or `rem` | another unit: `InvalidValue` |
 | `fontFamily` | a list of one name or more, in its order | a text: `Unsupported`; an empty list, or an alias inside it: `InvalidValue` |
 | `fontWeight` | a number from 1 to 1000 | outside: `Range`; one of the 18 words of the format: `Unsupported`; any other text, as `"Bold"` or `"400"`: `InvalidValue` |
+| `strokeStyle` | one of the eight names of the format, as `dashed` | an object, with the lengths of its dashes: `Unsupported`; any other text, as `"none"` or `"hidden"` of a style sheet: `InvalidValue` |
 | `typography` | its five members, each a value or an alias; `lineHeight` a number | each fault of its parts |
 
 - A member left out is `MissingMember`, one more `UnknownMember`, one of another JSON type
@@ -118,6 +123,13 @@ text.
   of the known families, which comes with the tokens of the type, stops both.
 - Nothing is refused for taste: a size under 0 is read. A number that no float holds, as
   `1e999`, is `Range`, at its part.
+- **A line as an object is never read as the nearest name.** The format lets a tool that shows
+  or exports a line do so ("Fallbacks" of "Stroke style"); in a reader it would change the line
+  and tell nobody. No file of ours has one, and a border of CSS cannot draw it.
+- **`readToken` reads a line, not `readValue`:** a line is part of no type we read. In
+  `readValue` its words need a case before the one of the texts, with a condition on the alias,
+  and that is 11 where the lint allows 10 (tried). The next type that is a part of another splits
+  `readValue`, and may move the line there.
 - `lineHeight` as an alias always ends in a refusal, since no `number` is read yet.
 - **Where a fault points:** a wrong value, at its part, `type.body.fontSize.unit`; a member of
   the wrong JSON type, missing or unknown, at what holds it, `type.body`, with the name of the
@@ -166,13 +178,13 @@ text.
 - A row may not refuse a valid fixture for a fault, nor accept an invalid one. That does
   not make an edited row safe: a fixture whose rule is deleted can fall to another
   `Unsupported`, and a new row would hide it.
-- **What the suite does not prove.** Of its 147 invalid fixtures 59 end on their own fault
-  and 88 on a feature outside the subset; of its 103 valid ones 11 are accepted. Its four
+- **What the suite does not prove.** Of its 147 invalid fixtures 60 end on their own fault
+  and 87 on a feature outside the subset; of its 103 valid ones 19 are accepted. Its four
   valid styles are refused, for a family as a text. It holds no input. So each rule has a
   fixture of ours too, with that fault alone.
-- `read_test.go` holds the types of the text, the aliases of the parts, the type rule and
-  `$extensions`; the colors stay in `tokens_test.go`. Its list of fonts is in an order that no
-  sort gives.
+- `read_test.go` holds the types of the text and of a line, the aliases of the parts, the type
+  rule and `$extensions`; the colors stay in `tokens_test.go`. Its list of fonts is in an order
+  that no sort gives.
 - To widen the subset: change the rows of the fixtures it reaches first, from their
   purpose, then the code.
 
@@ -185,5 +197,7 @@ text.
   refusal: that a value is a color, in `Write`, which the reading back finds too; a missing
   `unit` and a missing part of a style, each a second fault behind the first; a `null` in a list
   of fonts, which the next check calls the same; what is no object, in `isReference`.
+- A ninth name added to the list of the lines is seen by no test, until a file of tokens uses
+  it: then the official schema refuses it, in the tests of `tokens/`.
 - Two resolutions of one document at the same time are not tested. `Resolve` changes
   nothing in the document, and a test holds that two inputs share no list of files.
