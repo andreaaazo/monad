@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>A controller that waters a garden by what the soil measures: 36% less water, and drier soil</title>
+<link rel="stylesheet" href="route.css">
+<style>@page { size: A4; margin: 0; } :root { --w: 794px; --h: 1123px; --t: 16px; --lh: 24px; --side: 40px; --axis: 536px; --n: 3; --rim: 4px; } .node { --d: 20px; --ring: 2px; } .small { --n: 2; } .on-other { font-weight: 600; } .block { text-box: trim-both cap alphabetic; top: var(--y); left: var(--side); width: 456px; } h2 { font: 500 24px/30px "Barlow", sans-serif; text-box: trim-both cap alphabetic; white-space: nowrap; top: var(--y); left: var(--side); } h2.at { left: var(--axis); }</style></head>
+<body><main class="piece">
+<figure><svg class="mass" data-part="shape" style="--y:0px" viewBox="0 0 794 480" width="794" height="480" role="img" aria-label="Two masses that start at the left edge, twelve steps each, one step for each bed, longest first. The page is 502 litres wide. Controller, litres a bed: 367, 332, 326, 311, 309, 301, 298, 290, 289, 282, 270, 269; mean 304. Timer: 502, 488, 487, 487, 486, 482, 476, 471, 470, 465, 465, 457; mean 478."><path class="first" d="M0 0H580.47V20H525.12V40H515.63V60H491.9V80H488.74V100H476.08V120H471.34V140H458.69V160H457.1V180H446.03V200H427.05V220H425.47V240H0Z"/><g transform="translate(0 240)"><clipPath id="o7302-129"><path d="M0 0H794V20H771.86V40H770.27V60H770.27V80H768.69V100H762.37V120H752.88V140H744.97V160H743.39V180H735.48V200H735.48V220H722.82V240H0Z"/></clipPath><path class="other" clip-path="url(#o7302-129)" d="M0 0H794V20H771.86V40H770.27V60H770.27V80H768.69V100H762.37V120H752.88V140H744.97V160H743.39V180H735.48V200H735.48V220H722.82V240H0"/></g></svg></figure>
+<h1 class="claim" data-part="claim" data-one style="--y:64px">36% less</h1>
+<p class="words" data-part="proof" style="--y:64px">water a bed when the soil<br>decides: 304 litres, against<br>478, over 60 days.</p>
+<i class="node" style="--x:480.3px;--y:100px"></i>
+<p class="words" style="--y:154px">All 12 pairs used less.<br>95% interval: 33 to 40%.</p>
+<p class="label on-first" style="--y:214px">Controller: 304 litres</p>
+<p class="label" style="--y:254px">Timer: 478 litres</p>
+<p class="words side" style="--y:424px">This page is 502 litres wide.<br>Each step is one bed, longest first; the dot marks 304.</p>
+<figure><svg class="mass" data-part="shape" style="--y:528px" viewBox="0 0 794 240" width="794" height="240" role="img" aria-label="The same drawing for the days with the soil too dry. Here the page is 20 days wide. Controller, days a bed: 16, 13, 11, 11, 10, 10, 9, 9, 8, 7, 6, 5; mean 9.6. Timer: 20, 19, 8, 6, 4, 4, 1, 1, 0, 0, 0, 0; mean 5.3."><path class="first" d="M0 0H635.2V10H516.1V20H436.7V30H436.7V40H397V50H397V60H357.3V70H357.3V80H317.6V90H277.9V100H238.2V110H198.5V120H0Z"/><g transform="translate(0 120)"><clipPath id="o4140-72"><path d="M0 0H794V10H754.3V20H317.6V30H238.2V40H158.8V50H158.8V60H39.7V70H39.7V80H0Z"/></clipPath><path class="other" clip-path="url(#o4140-72)" d="M0 0H794V10H754.3V20H317.6V30H238.2V40H158.8V50H158.8V60H39.7V70H39.7V80H0"/></g></svg></figure>
+<h2 class="claim small" style="--y:552px">4.3 days</h2>
+<p class="words" style="--y:552px">more with the soil too dry:<br>9.6 a bed, against 5.3.</p>
+<p class="label on-first" style="--y:624px">Controller: 9.6 days</p>
+<p class="label" style="--y:652px">Timer: 5.3 days</p>
+<p class="words" style="--y:684px">Of 60 days. Worse in 10 of<br>the 12 pairs. 95% interval:<br>0.8 to 7.4 days more.</p>
+<p class="words side" style="--y:756px">Here the page is 20 days wide.</p>
+<h2 style="--y:822px">How it was measured</h2>
+<p class="block" data-part="method" style="--y:860px">24 beds of 2 square metres, in 12 pairs of neighbours with the same plants. A coin chose which bed of each pair got the controller. The timer gives 8 litres every morning at six. The controller measures the soil at six, and gives 11 litres when it holds under 17% of water. A meter on each bed counted the litres, from 1 June to 30 July 2026, with eight hot days from 7 to 14 July. The interval comes from 10,000 draws of the 12 pairs. Too dry means under 14% of water at the end of the day.</p>
+<h2 class="at" style="--y:822px">How far it holds</h2>
+<p class="words" style="--y:860px">One garden, one summer,<br>sandy soil. It says nothing<br>of other soils, nor of the<br>harvest.</p>
+<p class="words" data-part="sample" style="--y:1004px">Sample: invented data<br><code>monad.example/garden</code></p>
+<p class="words name" data-part="name" style="--y:1052px">Monad, Andrea Zorzi</p>
+</main></body></html>

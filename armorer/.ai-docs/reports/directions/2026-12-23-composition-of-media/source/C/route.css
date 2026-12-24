@@ -1,0 +1,30 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@import url("../kit/fonts.css");
+@import url("../kit/colour.css");
+:root { --t: 36px; --lh: 54px; --side: 96px; --axis: 1296px; --n: 3; --cut: var(--color-surface-page); }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+h1, h2, p, figure, ul, dl, dd { margin: 0; padding: 0; font: inherit; }
+body { width: var(--w); height: var(--h); font: 400 var(--t)/var(--lh) "Inter", sans-serif; color: var(--color-text-primary); background: var(--color-surface-page); font-variant-numeric: proportional-nums; }
+code { font-family: "JetBrains Mono", monospace; font-variant-ligatures: none; }
+.piece { position: relative; width: var(--w); height: var(--h); overflow: hidden; }
+.piece > * { position: absolute; }
+.piece > figure { position: static; }
+.mass { position: absolute; left: 0; top: var(--y, 0); display: block; width: 100%; }
+.mass path { shape-rendering: crispEdges; }
+.first { fill: var(--color-data-series-1); }
+.other { fill: none; stroke: var(--color-data-series-1); stroke-width: var(--rim, 8px); }
+.on-first { color: var(--color-text-inverse); background: var(--color-data-series-1); }
+.on-first { width: fit-content; }
+.claim { left: var(--side); top: var(--y); margin-left: -.035em; font: 500 calc(((var(--n) - 1) * var(--lh) + var(--t) * .727) / .7)/1 "Barlow", sans-serif; text-box: trim-both cap alphabetic; white-space: nowrap; color: var(--cut); background: var(--color-data-series-1); }
+.words { text-box: trim-both cap alphabetic; white-space: nowrap; top: var(--y); }
+.words, .title { left: var(--axis); }
+.side { left: var(--side); }
+.label { left: var(--side); top: var(--y); text-box: trim-both cap alphabetic; white-space: nowrap; font-weight: 600; }
+.secondary { color: var(--color-text-secondary); }
+.name { font: 600 var(--t)/var(--lh) "Barlow", sans-serif; }
+.title { top: var(--y); font: 500 calc(var(--t) * 1.5)/calc(var(--lh) * 1.25) "Barlow", sans-serif; text-box: trim-both cap alphabetic; white-space: nowrap; }
+.node { left: var(--x); top: var(--y); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; background: var(--color-mark-node); border: var(--ring) solid var(--color-mark-ring); }
+.art { left: 0; top: 0; height: 100%; overflow: hidden; }
+.art img { position: absolute; display: block; }

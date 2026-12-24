@@ -1,0 +1,59 @@
+caught value slide layout.canvas.width +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value slide layout.canvas.height +1 -> TestTokensAreTheSignedOnes
+caught value slide layout.margin +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value slide layout.thing +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value slide mark.node +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value slide mark.ring +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value slide mark.tie +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value cover layout.canvas.width +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value cover layout.canvas.height +1 -> TestTokensAreTheSignedOnes
+caught value cover layout.margin +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value cover layout.thing +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value cover mark.node +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value cover mark.ring +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value cover mark.tie +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value sheet layout.canvas.width +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value sheet layout.canvas.height +1 -> TestTokensAreTheSignedOnes
+caught value sheet layout.margin +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value sheet layout.thing +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value sheet mark.node +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value sheet mark.ring +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught value sheet mark.tie +1 -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught cover forgets mark.ring -> TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught node of the slide and its row both 36 -> TestMeasuresOfEachCanvasAddUp
+caught margin of the sheet and its row both 60 -> TestMeasuresOfEachCanvasAddUp
+caught tie of the cover and its row both 4 -> TestMeasuresOfEachCanvasAddUp
+MISSED height of the slide and its row both 1200 -> nothing
+caught ring of the slide and its row both 13 -> TestMeasuresOfEachCanvasAddUp
+caught unit rem -> TestTokensAreTheSignedOnes
+caught unit left out -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheRoles and 20 more
+caught value left out -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheRoles and 20 more
+caught value empty -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheRoles and 20 more
+caught type left out -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheRoles and 20 more
+caught type is color -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheRoles and 20 more
+caught description left out -> TestMeasuresMeanTheSameOnEachCanvas, TestTokensAreDescribedAndInsideSRGB
+caught description of the cover drifts -> TestMeasuresMeanTheSameOnEachCanvas
+caught empty file -> TestMeasuresOfEachCanvasAddUp, TestOfficialSchemasTakeAnUnknownFlagOnlyBesideAReference, TestOfficialSchemasTakeEachFile and 1 more
+caught file of no bytes -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheRoles and 23 more
+caught file gone -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheRoles and 24 more
+caught file not named by the document -> TestDocumentNamesEveryTokenFile, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught cover takes the file of the slide -> TestDocumentNamesEveryTokenFile, TestMeasuresOfEachCanvasAddUp, TestTokensAreTheSignedOnes
+caught the measures in every window -> TestTokensAreTheSignedOnes
+caught no slide -> TestBrandColorsServeOnlyTheRolesTheirCardsName, TestCanvasesKeepTheColorsOfTheScreen, TestChangelogNamesTheRoles and 13 more
+caught a medium of another name -> TestContrastSchemaNamesTheChoicesOfTheDocument, TestGeneratedFilesAreInLine, TestModifiersAreTheSignedOnes
+caught a second file of the sheet with the same node -> TestEachMediumIsOneFile
+caught a colour in the file of the slide -> TestCanvasesKeepTheColorsOfTheScreen, TestPairsAreTheSignedOnes, TestTokensAreTheSignedOnes
+caught an eighth measure -> TestChangelogNamesTheRoles, TestMeasuresMeanTheSameOnEachCanvas, TestTokensAreTheSignedOnes
+caught changelog without mark.tie -> TestChangelogNamesTheRoles
+caught changelog with a name that is none -> TestChangelogNamesTheRoles
+caught schema of the pairs without cover -> TestContrastSchemaNamesTheChoicesOfTheDocument
+caught generator keeps cover and slide -> TestGeneratedFilesAreInLine
+caught generator keeps the measures -> TestGeneratedFilesAreInLine
+caught refusal without the view -> TestPermutationsNameTheChoiceThatLacksToken
+caught the height left out of a cover -> TestTokensAreTheSignedOnes
+caught generator keeps mark -> TestGeneratedFilesAreInLine
+caught css takes a token with no colour, generator keeps the measures -> TestGeneratedFilesAreInLine, TestWriteRefusesWhatTheSheetCannotSay
+caught css takes a token with no colour -> TestWriteRefusesWhatTheSheetCannotSay
+caught description of the sheet empty -> TestMeasuresMeanTheSameOnEachCanvas, TestTokensAreDescribedAndInsideSRGB
+caught the slide paints the states, its row too -> TestCanvasesKeepTheColorsOfTheScreen, TestPairsAreTheSignedOnes
+58 faults, 1 missed

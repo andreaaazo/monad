@@ -1,0 +1,217 @@
+diff -ru design/facts.py words/facts.py
+--- design/facts.py
++++ words/facts.py
+@@ -125,6 +125,7 @@
+ def facts():
+     out = {f"garden.{key}": value for key, value in garden().items()}
+     out["sure"] = "95% interval"
++    out |= {"dns.idle": "20 s", "sample": "Sample: invented data", "garden.draws": "10,000", "one": "1"}
+     for name, result in RESULTS.items():
+         found = change(result) if "moments" in result else two(result)
+         out |= {f"{name}.{key}": value for key, value in found.items()}
+diff -ru design/pieces.json words/pieces.json
+--- design/pieces.json
++++ words/pieces.json
+@@ -43,13 +43,13 @@
+   "form": "proof",
+   "label": [
+    [
+-    "Mean, [garden.each] beds, [garden.days] days"
++    "Mean, [garden.each] beds, [one] garden"
+    ]
+   ],
+   "medium": "cover",
+   "of": "water",
+   "proof": [
+-   "[water.less] water, litres a bed:",
++   "[water.less] water, l in [garden.days] days:",
+    "controller [water.second], timer [water.first]"
+   ],
+   "shape": {
+@@ -65,7 +65,7 @@
+   "form": "proof",
+   "label": [
+    [
+-    "Mean, [garden.each] beds, [garden.days] days"
++    "Mean, [garden.each] beds, [one] garden"
+    ]
+   ],
+   "medium": "cover",
+@@ -87,7 +87,7 @@
+   "form": "proof",
+   "label": [
+    [
+-    "Mean, [garden.each] beds, [garden.days] days"
++    "Mean, [garden.each] beds, [one] garden"
+    ]
+   ],
+   "medium": "cover",
+@@ -109,14 +109,14 @@
+   "form": "proof",
+   "label": [
+    [
+-    "Median of [dns.runs], by cable"
++    "[dns.runs] runs, after [dns.idle] idle"
+    ]
+   ],
+   "medium": "cover",
+   "of": "dns",
+   "proof": [
+    "[dns.less] ms to find a name:",
+-   "monados [dns.second], default [dns.first]"
++   "monados [dns.second], NixOS [dns.first]"
+   ],
+   "shape": {
+    "bare": true,
+@@ -131,14 +131,14 @@
+   "form": "proof",
+   "label": [
+    [
+-    "Median of [read-cover.runs], no AES"
++    "[read-cover.runs] runs, no AES"
+    ]
+   ],
+   "medium": "cover",
+   "of": "read-cover",
+   "proof": [
+    "[read-cover.less] GiB/s in a read:",
+-   "monados [read-cover.second], default [read-cover.first]"
++   "monados [read-cover.second], disko [read-cover.first]"
+   ],
+   "shape": {
+    "bare": true,
+@@ -203,8 +203,8 @@
+   "form": "proof",
+   "label": [
+    [
+-    "Each line is a run, each value the",
+-    "median of its [read.runs]."
++    "Each line is a run, from the lowest;",
++    "each value is the median of the [read.runs]."
+    ],
+    [
+     "A processor without AES, on NVMe."
+@@ -231,11 +231,11 @@
+     "parts": [
+      [
+       "How it was measured",
+-      "[garden.beds] beds in [garden.each] pairs of neighbours with the same plants; each line is a bed, each value the mean of its [garden.each]. A coin chose which bed got the controller. The timer gives [garden.daily] litres each morning, the controller [garden.pour] when the soil holds under [garden.threshold] of water. A meter on each bed counted them, from [garden.when]."
++      "[garden.beds] beds in [garden.each] pairs of neighbours with the same plants; each line is a bed, from the lowest, each value the mean of its [garden.each]. A coin chose which bed got the controller. The timer gives [garden.daily] litres each morning, the controller [garden.pour] when the soil holds under [garden.threshold] of water. A meter on each bed counted them, from [garden.when]."
+      ],
+      [
+       "How sure it is",
+-      "[sure]: [garden.water.interval], from draws of the [garden.each] pairs."
++      "[sure]: [garden.water.interval], from [garden.draws] draws of the [garden.each] pairs."
+      ]
+     ],
+     "proof": [
+@@ -357,14 +357,16 @@
+    {
+     "lines": [
+      "In the heat a bed [garden.lost] water a day",
+-     "than a pour gives, and the controller",
+-     "met it at [garden.eve.soil] of water, not [garden.eve.timer]."
++     "than a pour gives. The controller's beds",
++     "met it at [garden.eve.soil] of water, the timer's",
++     "at [garden.eve.timer]."
+     ],
+     "name": "Why"
+    },
+    {
+     "lines": [
+-     "A soil that is filled before the heat."
++     "A controller that fills the soil before",
++     "the heat."
+     ],
+     "name": "What would change it"
+    }
+@@ -377,8 +379,8 @@
+   "form": "proof",
+   "label": [
+    [
+-    "Each line is a bed, each value the",
+-    "mean of its [garden.each]."
++    "Each line is a bed, from the lowest;",
++    "each value is the mean of the [garden.each]."
+    ],
+    [
+     "Too dry: under [garden.dry] of water.",
+@@ -406,8 +408,8 @@
+   "label": [
+    [
+     "Each line is the sum of [garden.each] beds. The",
+-    "timer gives [garden.daily] litres a bed each day,",
+-    "rain or not."
++    "timer is set to [garden.daily] litres a bed each",
++    "day, rain or not."
+    ],
+    [
+     "[garden.limits]"
+@@ -469,7 +471,7 @@
+   "work": "garden"
+  },
+  "slide-share": {
+-  "claim": "[garden.share.soil] too dry",
++  "claim": "[garden.share.soil] of days",
+   "form": "proof",
+   "label": [
+    [
+@@ -485,8 +487,8 @@
+   "medium": "slide",
+   "of": "dry",
+   "proof": [
+-   "of the days with the controller, and",
+-   "[garden.share.timer] with the timer: [dry.second] and [dry.first] days",
++   "too dry with the controller, and [garden.share.timer]",
++   "with the timer: [dry.second] and [dry.first] days",
+    "of [garden.days]. [dry.better] in [dry.pairs]."
+   ],
+   "shape": {
+@@ -529,8 +531,8 @@
+   "form": "proof",
+   "label": [
+    [
+-    "Each line is a bed, each value the",
+-    "mean of its [garden.each]."
++    "Each line is a bed, from the lowest;",
++    "each value is the mean of the [garden.each]."
+    ],
+    [
+     "[garden.limits]"
+@@ -555,8 +557,8 @@
+   "form": "proof",
+   "label": [
+    [
+-    "Each line is a bed, each value the",
+-    "mean of its [garden.each]."
++    "Each line is a bed, from the lowest;",
++    "each value is the mean of the [garden.each]."
+    ],
+    [
+     "[garden.limits]",
+diff -ru design/results.py words/results.py
+--- design/results.py
++++ words/results.py
+@@ -109,7 +109,7 @@
+             {
+                 "names": (name,),
+                 "runs": group,
+-                "short": "default" if "default" in name else name,
++                "short": name.split()[0],
+             }
+             for name, group in zip(
+                 (one["name"] for one in found["groups"]), runs, strict=True
+diff -ru design/shape.py words/shape.py
+--- design/shape.py
++++ words/shape.py
+@@ -287,6 +287,10 @@
+         kept = len(shape.body), len(shape.taken)
+         try:
+             shape.say([value], inside, places, what, y)
++            top = lowest + slot.tie + slot.lift
++            others = [shape.y(level) for level in levels if level != one]
++            if any(abs(top - other) < abs(top - y) for other in others):
++                raise ValueError("the name stands at the level of the other")
+             shape.say(
+                 names,
+                 inside,

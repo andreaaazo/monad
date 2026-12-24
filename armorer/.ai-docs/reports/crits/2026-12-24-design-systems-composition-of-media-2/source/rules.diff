@@ -1,0 +1,322 @@
+diff -ru design/build.py rules/build.py
+--- design/build.py
++++ rules/build.py
+@@ -114,7 +114,7 @@
+     """The words of a verdict are too wide for a cover, and keep their size on two rows."""
+     return (
+         said.split()
+-        if piece.get("medium") == "cover" and said == UNCLEAR
++        if piece.get("medium") == "cover" and said == UNCLEAR and not piece.get("small")
+         else [said]
+     )
+
+@@ -127,6 +127,8 @@
+     step = f"type.claim.{len(piece['proof'])}"
+     size = tokens[f"{step}.size"]
+     rows = rows_of(piece, said)
++    if said == UNCLEAR and piece.get("small"):
++        size = 112
+     style = (
+         f"--claim-size:{size}px;--claim-tracking:{tokens[f'{step}.tracking']}px;"
+         f"--claim-bearing:{bearing(said, size):.1f}px"
+@@ -168,6 +170,8 @@
+ def shape(piece, tokens, height):
+     told(piece)
+     size = tokens[f"type.claim.{len(piece['proof'])}.size"]
++    if piece.get("small"):
++        size = 112
+     slot = Slot(
+         thing=tokens["layout.thing"],
+         height=round(height - CAP * size - more(piece, tokens)),
+diff -ru design/pieces.json rules/pieces.json
+--- design/pieces.json
++++ rules/pieces.json
+@@ -38,6 +38,29 @@
+   "theme": "brand",
+   "work": "garden"
+  },
++ "cover-pairs": {
++  "claim": "[dry.difference]",
++  "form": "proof",
++  "label": [
++   [
++    "Mean, [garden.each] beds, [garden.days] days"
++   ]
++  ],
++  "medium": "cover",
++  "of": "dry",
++  "proof": [
++   "[dry.less] days too dry, of [garden.days]:",
++   "controller [dry.second], timer [dry.first]"
++  ],
++  "shape": {
++   "bare": true,
++   "kind": "pairs",
++   "of": "dry"
++  },
++  "theme": "brand",
++  "title": "[dry.difference] [dry.less] days too dry with the controller than with the timer",
++  "work": "garden"
++ },
+  "cover-result": {
+   "claim": "[water.percent]",
+   "form": "proof",
+@@ -60,6 +83,52 @@
+   "title": "[water.percent] [water.less] water with the controller than with the timer",
+   "work": "garden"
+  },
++ "cover-rows": {
++  "claim": "[space.percent]",
++  "form": "proof",
++  "label": [
++   [
++    "Median of [space.runs], NVMe"
++   ]
++  ],
++  "medium": "cover",
++  "of": "space",
++  "proof": [
++   "[space.less] MiB for programs:",
++   "monados [space.second],",
++   "disko [space.first]"
++  ],
++  "shape": {
++   "bare": true,
++   "of": "space"
++  },
++  "theme": "brand",
++  "title": "[space.percent] [space.less] space for the programs than the default",
++  "work": "monados"
++ },
++ "cover-small": {
++  "claim": "Not clear",
++  "form": "proof",
++  "label": [
++   [
++    "Mean, [garden.each] beds, [garden.days] days"
++   ]
++  ],
++  "medium": "cover",
++  "of": "weeds",
++  "proof": [
++   "if [weeds.fewer] weeds, kg a bed:",
++   "controller [weeds.second], timer [weeds.first]"
++  ],
++  "shape": {
++   "bare": true,
++   "of": "weeds"
++  },
++  "small": true,
++  "theme": "brand",
++  "title": "Not clear if the controller grows [weeds.fewer] weeds than the timer",
++  "work": "garden"
++ },
+  "cover-unclear": {
+   "claim": "Not clear",
+   "form": "proof",
+@@ -215,7 +284,7 @@
+   "proof": [
+    "[read.less] to read a large file than the",
+    "default: [read.second], not [read.first].",
+-   "No run of one passes the other's."
++   "No run of the default is as fast."
+   ],
+   "shape": {
+    "of": "read"
+@@ -231,7 +300,7 @@
+     "parts": [
+      [
+       "How it was measured",
+-      "[garden.beds] beds in [garden.each] pairs of neighbours with the same plants; each line is a bed, each value the mean of its [garden.each]. A coin chose which bed got the controller. The timer gives [garden.daily] litres each morning, the controller [garden.pour] when the soil holds under [garden.threshold] of water. A meter on each bed counted them, from [garden.when]."
++      "[garden.beds] beds in [garden.each] pairs of neighbours with the same plants; each line is a pair, from the lowest, its controller bed against its timer bed. A coin chose which bed got the controller. The timer gives [garden.daily] litres each morning, the controller [garden.pour] when the soil holds under [garden.threshold] of water. A meter on each bed counted them, from [garden.when]."
+      ],
+      [
+       "How sure it is",
+@@ -242,6 +311,10 @@
+      "water with the controller than with the timer:",
+      "[water.second] litres a bed, not [water.first]. [water.pairs] used [water.less]."
+     ],
++    "shape": {
++     "kind": "pairs",
++     "percent": true
++    },
+     "title": "[water.percent] [water.less] water with the controller than with the timer"
+    },
+    {
+@@ -257,6 +330,9 @@
+      "[dry.less] with too dry soil: [dry.second] a bed, not [dry.first], of [garden.days].",
+      "[dry.better] in [dry.pairs]."
+     ],
++    "shape": {
++     "kind": "pairs"
++    },
+     "title": "[dry.difference] days [dry.less] with too dry soil with the controller than with the timer"
+    }
+   ],
+@@ -357,14 +433,14 @@
+    {
+     "lines": [
+      "In the heat a bed [garden.lost] water a day",
+-     "than a pour gives, and the controller",
+-     "met it at [garden.eve.soil] of water, not [garden.eve.timer]."
++     "than a pour gives: the controller's met it",
++     "at [garden.eve.soil] of water, the timer's at [garden.eve.timer]."
+     ],
+     "name": "Why"
+    },
+    {
+     "lines": [
+-     "A soil that is filled before the heat."
++     "Filling the soil before the heat."
+     ],
+     "name": "What would change it"
+    }
+@@ -468,6 +544,35 @@
+   "theme": "brand",
+   "work": "garden"
+  },
++ "slide-pairs": {
++  "claim": "[dry.difference] days",
++  "form": "proof",
++  "label": [
++   [
++    "Each line is a pair of beds, from the",
++    "lowest: the days of its controller bed",
++    "over those of its timer bed."
++   ],
++   [
++    "Too dry: under [garden.dry] of water.",
++    "[garden.limits]"
++   ]
++  ],
++  "medium": "slide",
++  "of": "dry",
++  "proof": [
++   "[dry.less] with too dry soil: [dry.second] days a bed",
++   "with the controller, [dry.first] with the timer,",
++   "of [garden.days]. [dry.better] in [dry.pairs].",
++   "[sure]: [dry.interval] days [dry.less]."
++  ],
++  "shape": {
++   "kind": "pairs",
++   "of": "dry"
++  },
++  "title": "[dry.difference] days [dry.less] with too dry soil with the controller than with the timer",
++  "work": "garden"
++ },
+  "slide-share": {
+   "claim": "[garden.share.soil] too dry",
+   "form": "proof",
+@@ -576,5 +681,35 @@
+   },
+   "title": "[water.percent] [water.less] water with the controller than with the timer",
+   "work": "garden"
++ },
++ "slide-water-pairs": {
++  "claim": "[water.percent] [water.less]",
++  "form": "proof",
++  "label": [
++   [
++    "Each line is a pair of beds, from the",
++    "lowest: the water of its controller bed",
++    "against that of its timer bed."
++   ],
++   [
++    "[garden.limits]",
++    "It says nothing of the harvest."
++   ]
++  ],
++  "medium": "slide",
++  "of": "water",
++  "proof": [
++   "water with the controller than with",
++   "the timer: [water.second] litres a bed, not [water.first],",
++   "over [garden.days] days. [water.pairs] used [water.less].",
++   "[sure]: [garden.water.interval]."
++  ],
++  "shape": {
++   "kind": "pairs",
++   "of": "water",
++   "percent": true
++  },
++  "title": "[water.percent] [water.less] water with the controller than with the timer",
++  "work": "garden"
+  }
+ }
+\ No newline at end of file
+diff -ru design/shape.py rules/shape.py
+--- design/shape.py
++++ rules/shape.py
+@@ -3,7 +3,7 @@
+ # SPDX-License-Identifier: AGPL-3.0-or-later
+ """The runs under a claim, and the tie from the claim to the step its number names, as SVG."""
+
+-from dataclasses import dataclass, field
++from dataclasses import dataclass, field, replace
+ from html import escape
+ from statistics import mean
+
+@@ -384,7 +384,50 @@
+     )
+
+
+-KINDS = {"share": share, "trend": trend, "two": two}
++class Signed(Shape):
++    """A drawing whose zero stands above its foot, for differences of either sign."""
++
++    base = 0
++
++    def y(self, value):
++        return self.base - round(value * self.scale)
++
++
++def pairs(spec, slot, result):
++    """One line for each pair, the second less the first, over the zero that means no difference."""
++    first, second = (group["runs"] for group in result["groups"])
++    percent = spec.get("percent")
++    each = sorted(
++        (100 * (b - a) / a if percent else b - a)
++        for a, b in zip(first, second, strict=True)
++    )
++    middle = mean(each)
++    if spec.get("under"):
++        slot = replace(slot, under=spec["under"])
++    room = slot.height - slot.under - slot.run[0]
++    low, high = min(0, *each), max(0, *each)
++    shape = Signed(slot, room / (high - low))
++    shape.base = round(slot.height - slot.run[0] / 2 + low * shape.scale)
++    zero, held = shape.y(0), shape.y(middle)
++    shape.levels = [(held, 0), (zero, 0)]
++    shape.rect("tie", slot.axis - slot.tie // 2, 0, slot.tie, max(zero, held))
++    for y in (zero, held):
++        shape.rect("level", 0, y, slot.axis, slot.tie)
++    shape.rect("step", slot.axis - slot.step // 2, min(zero, held), slot.step, abs(zero - held) + slot.tie)
++    shape.runs(each, 0, slot.thing)
++    inside = (0, slot.thing)
++    word = "more" if middle > 0 else "less"
++    said_ = said(abs(middle), result["digits"]) + ("%" if percent else "")
++    name = f" {word}" if percent else f" {result['unit']} {word}"
++    bare = spec.get("bare")
++    row = [("value", said_)] if bare else [("value", said_), ("name", name)]
++    lane = slot.thing / len(each)
++    shape.say([row], inside, [*(("start", i * lane, side, held) for i in range(len(each)) for side in ("over", "under")), *(("end", (i + 1) * lane, side, held) for i in range(len(each)) for side in ("over", "under"))], "the mean")
++    shape.say([[("name", "0" if bare else "0, no difference")]], inside, [("end", slot.thing, "under", zero), ("end", slot.thing, "over", zero), ("start", 0, "over", zero), ("start", 0, "under", zero)], "the zero")
++    return shape.svg("pairs")
++
++
++KINDS = {"pairs": pairs, "share": share, "trend": trend, "two": two}
+
+
+ def draw(spec, slot):
+diff -ru design/system.css rules/system.css
+--- design/system.css
++++ rules/system.css
+@@ -22,7 +22,7 @@
+ }
+ .finding { display: grid; grid-column: 1 / -1; grid-template: auto minmax(0, 1fr) / subgrid; }
+ hgroup { display: contents; }
+-.claim { grid-area: 1 / 1; position: relative; white-space: nowrap; color: var(--color-text-display); font: 500 var(--claim-size)/1 "Barlow", sans-serif; letter-spacing: var(--claim-tracking); text-box: trim-both cap alphabetic; }
++.claim { grid-area: 1 / 1; align-self: start; position: relative; white-space: nowrap; color: var(--color-text-display); font: 500 var(--claim-size)/1 "Barlow", sans-serif; letter-spacing: var(--claim-tracking); text-box: trim-both cap alphabetic; }
+ .claim > span { margin-left: calc(-1 * var(--claim-bearing)); anchor-name: --said; }
+ .proof { grid-area: 1 / 2; align-self: start; text-box: trim-both cap alphabetic; }
+ .claim > span:has(br) { display: block; }

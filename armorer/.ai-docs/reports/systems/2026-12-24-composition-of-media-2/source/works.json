@@ -1,0 +1,12 @@
+{
+  "garden": {
+    "address": "monad.example/garden",
+    "from": "Sample: invented data",
+    "invented": true
+  },
+  "monados": {
+    "address": "monad.example/results",
+    "from": "Runs of December 2026",
+    "invented": false
+  }
+}

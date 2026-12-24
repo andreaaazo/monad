@@ -1,0 +1,8 @@
+cover: disks results / Desktop, NVMe / VM image after random writes : the claim '86,776' is 442 px wide
+cover: disks results / Laptop, NVMe / VM image after random writes : the claim '86,776' is 442 px wide
+cover: disks results / SATA SSD / VM image after random writes : the claim '86,776' is 442 px wide
+cover: disks results / CPU without AES, NVMe / VM image after random writes : the claim '86,776' is 442 px wide
+cover: disks results / CPU without AES, NVMe / VM image, read after that : the zero, '0', has no place where it covers nothing
+sheet: network results / Cable / Clock one hour ahead, right after, median : the zero, '0 s', has no place where it covers nothing
+slide: network results / Cable / Clock one hour ahead, right after, median : the zero, '0 s', has no place where it covers nothing
+{'holds': 50, 'cover drawn': 72, 'sheet drawn': 76, 'slide drawn': 76, 'not clear': 27, 'cover refused': 5, 'sheet with a short zero': 4, 'sheet refused': 1, 'slide refused': 1}

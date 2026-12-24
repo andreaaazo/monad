@@ -1,0 +1,21 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@import url("../kit/fonts.css");
+@import url("../kit/colour.css");
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--color-surface-page); }
+body { position: relative; overflow: hidden; background: var(--color-surface-page); color: var(--color-text-primary); font: 400 var(--t)/var(--lh) "Inter", sans-serif; }
+main > *, .at { position: absolute; }
+.rise { font: 500 calc(((var(--n) - 1) * var(--lh) + .727 * var(--t)) / .7)/1 "Barlow", sans-serif; color: var(--color-text-display); white-space: nowrap; text-box: trim-both cap alphabetic; word-spacing: -.1em; }
+.proof { text-box: trim-both cap alphabetic; white-space: nowrap; }
+.line { left: 0; right: 0; height: var(--hair); background: var(--color-border-structure); }
+.node { width: var(--node); height: var(--node); border-radius: 50%; background: var(--color-mark-node); border: calc(var(--node) / 8) solid var(--color-mark-ring); }
+[data-context="brand"] .node { border-color: var(--color-text-primary); }
+.title { font: 500 calc(var(--t) * 1.5)/calc(var(--t) * 2) "Barlow", sans-serif; }
+.name { font: 600 var(--t)/var(--lh) "Barlow", sans-serif; }
+.secondary { color: var(--color-text-secondary); }
+.shape { left: 0; top: 0; }
+.bed { fill: var(--color-data-series-1); }
+.mark { fill: var(--color-data-series-3); }
+[data-art] { overflow: hidden; }
+[data-art] img { position: absolute; display: block; }

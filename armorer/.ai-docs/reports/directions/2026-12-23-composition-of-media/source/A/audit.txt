@@ -1,0 +1,9 @@
+{"h":630,"height":630,"jump":2.86,"longestLine":26,"lowestLc":86.5,"page":"cover.html","problems":0,"sizes":{"51.4":1,"18.2":8},"texts":9,"theme":"as authored","w":1200}
+{"h":1080,"height":1080,"jump":2.67,"longestLine":0,"lowestLc":86.5,"page":"slide-1.html","problems":0,"sizes":{"24":3,"48":1},"texts":4,"theme":"as authored","w":1920}
+{"h":1080,"height":1080,"jump":9.96,"longestLine":37,"lowestLc":85.4,"page":"slide-2.html","problems":0,"sizes":{"24":10,"179.22":1},"texts":11,"theme":"as authored","w":1920}
+{"h":1080,"height":1080,"jump":9.96,"longestLine":40,"lowestLc":85.4,"page":"slide-3.html","problems":0,"sizes":{"24":10,"179.22":1},"texts":11,"theme":"as authored","w":1920}
+{"h":1080,"height":1080,"jump":8.3,"longestLine":49,"lowestLc":85.4,"page":"stylescape.html","problems":0,"sizes":{"20":11,"24":1,"149.35":1},"texts":13,"theme":"as authored","w":1920}
+{"h":1080,"height":1080,"jump":9.96,"longestLine":37,"lowestLc":85.8,"page":"slide-2.html","problems":0,"sizes":{"24":10,"179.22":1},"texts":11,"theme":"dark","w":1920}
+{"h":1080,"height":1080,"jump":9.96,"longestLine":40,"lowestLc":85.8,"page":"slide-3.html","problems":0,"sizes":{"24":10,"179.22":1},"texts":11,"theme":"dark","w":1920}
+{"h":1123,"height":1123,"jump":7.47,"longestLine":68,"lowestLc":85.4,"page":"page.html","problems":0,"sizes":{"16":19,"24":1,"119.47":1},"texts":21,"theme":"as authored","w":794}
+{"h":1152,"height":1152,"jump":1.78,"longestLine":0,"lowestLc":96.7,"page":"brand.html","problems":0,"sizes":{"32":1},"texts":1,"theme":"as authored","w":2048}
