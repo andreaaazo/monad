@@ -1,0 +1,19 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.trend { --d: .75rem; --pitch: 1.125rem; display: grid; grid-template-columns: 6.75rem repeat(var(--n), minmax(0, 1fr)); column-gap: 2.5rem; }
+.trend .rows { padding: .4375rem 0; }
+.trend .of { white-space: nowrap; } .trend .of b { font-weight: 600; }
+.days { position: relative; margin-top: 3.9375rem; }
+.days b { font-weight: 400; position: absolute; right: 0; bottom: 100%; margin-bottom: .4375rem; }
+.day { position: absolute; right: 0; top: calc(var(--i) * var(--pitch)); line-height: var(--pitch); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@container page (max-width: 78rem) {
+  .trend { --d: .625rem; --pitch: 1rem; column-gap: .75rem; grid-template-columns: 1.5rem repeat(var(--n), minmax(0, 1fr)); }
+  .trend .of { white-space: normal; min-height: 3.5rem; display: grid; align-items: end; }
+  .days { margin-top: 5.6875rem; } .days b { display: none; } .day.near { display: none; }
+  .trend .scale span:not(:first-child, .end) { display: none; }
+}
+@container page (max-width: 17rem) {
+  .trend { grid-template-columns: 1.5rem minmax(0, 1fr); row-gap: 1.75rem; }
+  .days { grid-row: 1; }
+  .panel { grid-column: 2; }
+}

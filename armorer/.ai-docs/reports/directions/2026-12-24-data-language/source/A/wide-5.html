@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><title>Wide 5: weight, cut, words and node</title>
+<link rel="stylesheet" href="../kit/type.css"><link rel="stylesheet" href="wide.css">
+<style>
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 64px; padding-top: 28px; }
+.grid h2 { font: 600 24px/28px "Barlow", sans-serif; }
+.grid p { padding-bottom: 14px; min-height: 70px; }
+svg text { font: 400 18px "Inter"; fill: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+svg text.b { font-weight: 600; }
+.lead { fill: none; stroke: var(--color-border-structure); stroke-width: 1; }
+circle.node { fill: var(--color-mark-node); stroke: var(--color-mark-ring); stroke-width: 2; }
+</style>
+<script src="../kit/data.js"></script>
+</head>
+<body><main>
+<h1>Wide 5: weight, cut, words and node, on the turned form</h1>
+<div class="grid" id="v"></div>
+</main>
+<script type="module">
+import { el, up, groupsOf, topOf, plate, mark, zeroAt } from "./wide.js";
+const W = 552, H = 250;
+const text = (s, x, y, t, cls = "", anchor = "start") => { const e = el("text", { x, y, class: cls, "text-anchor": anchor }, s); e.textContent = t; };
+const draw = (host, id, o) => {
+  const { t = 6, cut = 2, gap = 40, value = "over", name = "under", node = "corner", order = [1, 0], lead = 0 } = o;
+  const s = plate(host, id, { w: W, h: H + 34, axis: "y" }), gs = window.DATA.cases[id].groups, holds = window.DATA.cases[id].holds;
+  const y = (v) => H - (v / topOf(id)) * (H - 40), slot = (W - gap) / 2, ends = [];
+  zeroAt(s, 0, H, W, 1);
+  gs.forEach((g, k) => {
+    const x0 = k * (slot + gap), runs = up(g.runs), l = slot / Math.max(3, runs.length), printed = [g.low, g.median, g.high];
+    runs.forEach((v, i) => {
+      mark(s, g, v, { x: x0 + i * l, y: Math.round(y(v) - t / 2), width: l - (i < runs.length - 1 ? cut : 0), height: t });
+      if (value === "over") text(s, x0 + i * l, y(v) - t / 2 - 9, printed[i], i === 1 ? "b" : "");
+      if (value === "under") text(s, x0 + i * l, y(v) + t / 2 + 20, printed[i], i === 1 ? "b" : "");
+      if (value === "median" && i === 1) text(s, x0 + i * l, y(v) - t / 2 - 9, printed[1], "b");
+    });
+    if (name === "under") text(s, x0, y(runs[0]) + t / 2 + 22, g.name);
+    if (name === "ground") text(s, x0, H + 24, g.name);
+    if (name === "over") text(s, x0, y(runs[0]) - t / 2 - 36, g.name);
+    ends.push({ x0, x1: x0 + slot, a: y(runs[0]), z: y(runs.at(-1)) });
+  });
+  if (!holds || node === "none") return;
+  const [p, q] = ends, mid = (p.x1 + q.x0) / 2;
+  const dot = (x, yy) => el("circle", { cx: x, cy: yy, r: 8, class: "node" }, s);
+  if (node === "corner") { el("path", { d: `M${p.x1} ${Math.round(p.z) + .5}H${Math.round(mid) + .5}V${Math.round(q.a) + .5}`, class: "lead" }, s); dot(mid, q.a); }
+  if (node === "middle") { el("path", { d: `M${p.x1} ${Math.round(p.z) + .5}H${Math.round(mid) + .5}V${Math.round(q.a) + .5}H${q.x0}`, class: "lead" }, s); dot(mid, (p.z + q.a) / 2); }
+  if (node === "touch") { el("path", { d: `M${p.x1} ${Math.round(p.z) + .5}H${Math.round(q.x0) + .5}V${Math.round(q.a) + .5}`, class: "lead" }, s); dot(q.x0, q.a); }
+  if (node === "alone") dot(mid, q.a);
+};
+const versions = [
+  ["22", "3 px, cut 2. Values over, name under, node at the corner.", "1", { t: 3 }],
+  ["23", "6 px, cut 2.", "1", { t: 6 }],
+  ["24", "12 px, cut 3.", "1", { t: 12, cut: 3 }],
+  ["25", "6 px, no cut: the runs cannot be counted.", "1", { cut: 0 }],
+  ["26", "6 px, cut 10: agreement comes apart.", "1", { cut: 10 }],
+  ["27", "Names on the ground, far from their line.", "1", { name: "ground" }],
+  ["28", "Name over the values.", "1", { name: "over" }],
+  ["29", "Only the median written, node in the middle of the step.", "1", { value: "median", node: "middle" }],
+  ["30", "Node on the line itself.", "1", { node: "touch" }],
+  ["31", "The loss: the same form, down.", "2", {}],
+  ["32", "The runs mix: no step, no node.", "3", {}],
+  ["33", "Apart by 7%: no step, no node.", "4", {}],
+];
+for (const [n, name, id, o] of versions) {
+  const f = document.createElement("figure");
+  f.innerHTML = `<h2>${n}</h2><p>${name}</p>`;
+  document.getElementById("v").append(f);
+  draw(f, id, o);
+}
+</script>
+</body></html>

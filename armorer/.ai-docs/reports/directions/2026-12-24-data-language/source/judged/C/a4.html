@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Disks: what holds and what does not</title>
+<link rel="stylesheet" href="figure.css">
+<link rel="stylesheet" href="a4.css">
+<script src="../kit/data.js"></script>
+</head>
+<body>
+<main>
+<h1>Disks: what holds and what does not</h1>
+<p class="secondary by">Andrea Zorzi, 23 December 2026</p>
+<section data-of="4" data-how="Each figure is one run, indented from here by its value.">
+<h2>Small reads on a SATA SSD come apart, by less than the rule asks</h2>
+<div class="stack"><p class="claim"><span class="rise">Not clear</span></p><p class="proof">in the median wait of a read of 4&nbsp;KiB: 200&nbsp;µs with monados, 214 with the disko default, medians of 3 runs each. It does not hold: less than 10%.</p></div>
+</section>
+</main>
+<script type="module" src="cases.js"></script>
+<script type="module" src="a4.js"></script>
+</body>
+</html>

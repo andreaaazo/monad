@@ -1,0 +1,82 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "data": {
+    "group": {
+      "gap": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 37.5
+        }
+      }
+    },
+    "plot": {
+      "height": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 200
+        }
+      }
+    },
+    "row": {
+      "height": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 37.5
+        }
+      }
+    },
+    "run": {
+      "gap": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 1.778
+        }
+      },
+      "thickness": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 5.333
+        }
+      }
+    },
+    "run-small": {
+      "gap": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 1
+        }
+      },
+      "thickness": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 3.556
+        }
+      }
+    },
+    "scale": {
+      "thickness": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 1
+        }
+      }
+    },
+    "step": {
+      "thickness": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 1.778
+        }
+      }
+    }
+  }
+}

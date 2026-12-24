@@ -17,6 +17,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         color: var(--color-text-inverse);
       }
       .node { background-color: var(--color-mark-node); }
+      .own {
+        --color-state-error: rgb(1, 2, 3);
+        color: var(--color-state-error);
+      }
+      .part {
+        --color-text-primary: rgb(7, 8, 9);
+        border: 1px solid var(--color-state-error);
+      }
+      .part > .error { color: var(--color-state-error); }
+      .part > .info { color: var(--color-state-info); }
+      .part > .success { color: var(--color-state-success); }
+      .part > .warning { color: var(--color-state-warning); }
     </style>
     <style id="rules"></style>
   </head>
@@ -45,6 +57,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <input class="button" type="submit" disabled />
       <div class="bar"></div>
       <div class="node"></div>
+      <div class="part">
+        <span class="error">An error</span>
+        <span class="info">An information</span>
+        <span class="success">A success</span>
+        <span class="warning">A warning</span>
+      </div>
+      <div class="part own">A part with a colour of the product for its error</div>
     </section>
     <script src="page.js"></script>
   </body>

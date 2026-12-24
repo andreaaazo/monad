@@ -1,0 +1,125 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "data": {
+    "$type": "dimension",
+    "group": {
+      "gap": {
+        "$extensions": {
+          "io.github.andreaaazo.armorer": {
+            "media": [
+              "wide",
+              "narrow",
+              "sheet"
+            ]
+          }
+        },
+        "$value": {
+          "unit": "px",
+          "value": 37.5
+        }
+      }
+    },
+    "plot": {
+      "height": {
+        "$extensions": {
+          "io.github.andreaaazo.armorer": {
+            "media": [
+              "wide",
+              "narrow",
+              "sheet"
+            ]
+          }
+        },
+        "$value": {
+          "unit": "px",
+          "value": 200
+        }
+      }
+    },
+    "row": {
+      "height": {
+        "$extensions": {
+          "io.github.andreaaazo.armorer": {
+            "media": [
+              "wide",
+              "narrow",
+              "sheet"
+            ]
+          }
+        },
+        "$value": {
+          "unit": "px",
+          "value": 37.5
+        }
+      }
+    },
+    "run": {
+      "gap": {
+        "$value": {
+          "unit": "px",
+          "value": 1.778
+        }
+      },
+      "thickness": {
+        "$value": {
+          "unit": "px",
+          "value": 5.333
+        }
+      }
+    },
+    "run-small": {
+      "gap": {
+        "$value": {
+          "unit": "px",
+          "value": 1
+        }
+      },
+      "thickness": {
+        "$value": {
+          "unit": "px",
+          "value": 3.556
+        }
+      }
+    },
+    "scale": {
+      "thickness": {
+        "$value": {
+          "unit": "px",
+          "value": 1
+        }
+      }
+    },
+    "step": {
+      "thickness": {
+        "$extensions": {
+          "io.github.andreaaazo.armorer": {
+            "media": [
+              "wide",
+              "narrow",
+              "sheet"
+            ]
+          }
+        },
+        "$value": {
+          "unit": "px",
+          "value": 1.778
+        }
+      }
+    }
+  },
+  "mark": {
+    "$type": "dimension",
+    "node": {
+      "$value": {
+        "unit": "px",
+        "value": 12
+      }
+    },
+    "ring": {
+      "$value": {
+        "unit": "px",
+        "value": 2
+      }
+    }
+  }
+}

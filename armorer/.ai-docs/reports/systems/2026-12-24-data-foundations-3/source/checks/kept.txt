@@ -1,0 +1,53 @@
+before-after-covers: the node, 1152 pixels
+before-after-guide: no node
+before-after-readme: the node, 1156 pixels
+before-after-sheet: the node, 76 pixels
+before-after-slides: the node, 40 pixels
+before-after-table: no node
+before-after-trend: the node, 260 pixels
+cases-1440-dark: the node, 248 pixels
+cases-1440-light: the node, 248 pixels
+cases-320-light: the node, 248 pixels
+cases-390-light: the node, 248 pixels
+cases-text-200: the node, 1464 pixels
+cover-holds: the node, 557 pixels
+cover-unclear: no node
+edges-least: the node, 1612 pixels
+edges-phone: the node, 1612 pixels
+every-cover: the node, 3885 pixels
+every-least: the node, 6200 pixels
+every-phone: the node, 6200 pixels
+every-sheet: the node, 781 pixels
+every-slide: the node, 764 pixels
+every-table: no node
+every-wide: the node, 6200 pixels
+forced-dark: not read, its inks are those of the system
+forced-light: not read, its inks are those of the system
+forced-trend-dark: not read, its inks are those of the system
+guides: the node, 868 pixels
+places: the node, 1364 pixels
+print-1: no node
+print-2: no node
+print-3: no node
+readme-dark: the node, 557 pixels
+readme-light: the node, 557 pixels
+sheet-two: the node, 36 pixels
+slide-holds: the node, 208 pixels
+slide-too-little: no node
+slide-unclear: no node
+specimen-1440-dark: no node
+specimen-1440-light: no node
+specimen-390-light: no node
+states-least: the node, 1240 pixels
+states-phone-dark: the node, 1240 pixels
+states-phone: the node, 1240 pixels
+states-wide: the node, 1240 pixels
+table-1024-light: no node
+table-1440-dark: no node
+table-1440-light: no node
+table-390-light: no node
+trend-1440-dark: the node, 124 pixels
+trend-1440-light: the node, 124 pixels
+trend-320-light: the node, 124 pixels
+trend-390-light: the node, 124 pixels
+52 images, 0 faults

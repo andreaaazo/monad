@@ -1,0 +1,811 @@
+{
+  "edges": [
+    {
+      "form": "comparison",
+      "result": {
+        "better": "less",
+        "conditions": [],
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the wait to read a large file",
+        "rule": {
+          "apart": true,
+          "percent": 10
+        },
+        "statistic": "median",
+        "things": [
+          {
+            "name": "disko default",
+            "runs": [
+              10,
+              20,
+              30,
+              40
+            ]
+          },
+          {
+            "name": "monados",
+            "runs": [
+              60,
+              70,
+              80,
+              90
+            ]
+          }
+        ],
+        "unit": "ms"
+      },
+      "say": "Four runs each"
+    },
+    {
+      "form": "comparison",
+      "result": {
+        "better": "less",
+        "conditions": [],
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the wait to read a large file",
+        "rule": {
+          "apart": true,
+          "percent": 10
+        },
+        "statistic": "median",
+        "things": [
+          {
+            "name": "disko default",
+            "runs": [
+              100,
+              200
+            ]
+          },
+          {
+            "name": "monados",
+            "runs": [
+              300,
+              500
+            ]
+          }
+        ],
+        "unit": "ms"
+      },
+      "say": "Two runs each, apart from zero"
+    },
+    {
+      "form": "comparison",
+      "result": {
+        "better": "less",
+        "conditions": [
+          {
+            "long": "with a simulated sound card",
+            "short": "simulated card"
+          }
+        ],
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the wait for the sound card after a silence",
+        "rule": {
+          "apart": true,
+          "percent": 10
+        },
+        "statistic": "median",
+        "things": [
+          {
+            "name": "NixOS default",
+            "runs": [
+              10,
+              10,
+              10
+            ],
+            "said": "the NixOS default",
+            "short": "NixOS"
+          },
+          {
+            "code": true,
+            "name": "fast",
+            "runs": [
+              10,
+              10,
+              11
+            ]
+          },
+          {
+            "code": true,
+            "name": "saving",
+            "runs": [
+              2,
+              2,
+              2
+            ]
+          }
+        ],
+        "title": {
+          "holds": "After a silence, the card of `fast` answers [later|at once]"
+        },
+        "unit": "ms"
+      },
+      "say": "Three things, the third holds"
+    },
+    {
+      "form": "comparison",
+      "result": {
+        "better": "less",
+        "conditions": [],
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the wait to read a large file",
+        "rule": {
+          "apart": true,
+          "percent": 10
+        },
+        "statistic": "median",
+        "things": [
+          {
+            "name": "disko default",
+            "runs": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "monados",
+            "runs": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "unit": "ms"
+      },
+      "say": "Every value zero"
+    },
+    {
+      "form": "comparison",
+      "result": {
+        "better": "less",
+        "conditions": [],
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the wait to read a large file",
+        "rule": {
+          "apart": true,
+          "percent": 10
+        },
+        "statistic": "median",
+        "things": [
+          {
+            "name": "disko default",
+            "runs": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "monados",
+            "runs": [
+              5,
+              5,
+              6
+            ]
+          }
+        ],
+        "unit": "ms"
+      },
+      "say": "The first at zero"
+    },
+    {
+      "form": "comparison",
+      "result": {
+        "better": "less",
+        "conditions": [],
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the wait to read a large file",
+        "rule": {
+          "apart": true,
+          "percent": 10
+        },
+        "statistic": "median",
+        "things": [
+          {
+            "name": "disko default",
+            "runs": [
+              5,
+              5,
+              6
+            ]
+          },
+          {
+            "name": "monados",
+            "runs": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "unit": "ms"
+      },
+      "say": "The second at zero"
+    },
+    {
+      "form": "comparison",
+      "result": {
+        "conditions": [],
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the wait to read a large file",
+        "rule": {
+          "apart": true,
+          "percent": 10
+        },
+        "statistic": "median",
+        "things": [
+          {
+            "name": "disko default",
+            "runs": [
+              40,
+              41,
+              43
+            ]
+          },
+          {
+            "name": "monados",
+            "runs": [
+              60,
+              61,
+              62
+            ]
+          }
+        ],
+        "unit": "ms"
+      },
+      "say": "Neither way is better"
+    },
+    {
+      "form": "comparison",
+      "result": {
+        "better": "less",
+        "conditions": [],
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the wait to read a large file",
+        "rule": {
+          "apart": true,
+          "percent": 10
+        },
+        "statistic": "median",
+        "things": [
+          {
+            "name": "disko default",
+            "runs": [
+              10
+            ]
+          },
+          {
+            "name": "monados",
+            "runs": [
+              20,
+              21,
+              22
+            ]
+          }
+        ],
+        "unit": "ms"
+      },
+      "say": "One run against three"
+    },
+    {
+      "form": "comparison",
+      "result": {
+        "better": "more",
+        "conditions": [],
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the speed to read a large file",
+        "rule": {
+          "apart": true,
+          "percent": 10
+        },
+        "statistic": "median",
+        "things": [
+          {
+            "name": "disko default with LUKS2 and Btrfs compression",
+            "runs": [
+              1000000,
+              1234567,
+              1300000
+            ],
+            "short": "disko"
+          },
+          {
+            "name": "monados with the hibernation profile and swap",
+            "runs": [
+              2000000,
+              2100000,
+              2200000
+            ],
+            "short": "monados"
+          }
+        ],
+        "unit": "per second"
+      },
+      "say": "Long names, seven digits"
+    },
+    {
+      "form": "comparison",
+      "result": {
+        "better": "less",
+        "conditions": [],
+        "digits": 2,
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the wait to read a large file",
+        "rule": {
+          "apart": true,
+          "percent": 10
+        },
+        "statistic": "median",
+        "things": [
+          {
+            "name": "disko default",
+            "runs": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "monados",
+            "runs": [
+              0.9,
+              0.9,
+              0.9
+            ]
+          }
+        ],
+        "unit": "ms"
+      },
+      "say": "Exactly 10%"
+    },
+    {
+      "form": "comparison",
+      "result": {
+        "better": "less",
+        "conditions": [],
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the wait to read a large file",
+        "rule": {
+          "apart": true,
+          "percent": 10
+        },
+        "statistic": "mean",
+        "things": [
+          {
+            "name": "disko default",
+            "runs": [
+              1,
+              2,
+              6
+            ]
+          },
+          {
+            "name": "monados",
+            "runs": [
+              11,
+              12,
+              16
+            ]
+          }
+        ],
+        "unit": "ms"
+      },
+      "say": "A mean"
+    },
+    {
+      "form": "comparison",
+      "result": {
+        "better": "less",
+        "conditions": [],
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the speed to read a large file",
+        "rule": {
+          "apart": true,
+          "percent": 10
+        },
+        "statistic": "median",
+        "things": [
+          {
+            "name": "disko default",
+            "runs": [
+              90,
+              91,
+              92
+            ]
+          },
+          {
+            "name": "monados",
+            "runs": [
+              45,
+              46,
+              47
+            ]
+          }
+        ],
+        "unit": "%"
+      },
+      "say": "A share"
+    },
+    {
+      "form": "comparison",
+      "result": {
+        "better": "less",
+        "conditions": [],
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the wait to read a large file",
+        "rule": {
+          "apart": true,
+          "percent": 10
+        },
+        "statistic": "median",
+        "things": [
+          {
+            "name": "disko default",
+            "runs": [
+              1,
+              2
+            ],
+            "said": "the disko default",
+            "short": "disko"
+          },
+          {
+            "name": "monados",
+            "runs": [
+              4,
+              5
+            ]
+          }
+        ],
+        "unit": "ms"
+      },
+      "say": "Two runs each, a level between them"
+    },
+    {
+      "form": "comparison",
+      "result": {
+        "better": "less",
+        "conditions": [],
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the wait to read a large file",
+        "rule": {
+          "apart": true,
+          "percent": 10
+        },
+        "statistic": "mean",
+        "things": [
+          {
+            "name": "disko default",
+            "runs": [
+              1,
+              2,
+              2
+            ],
+            "said": "the disko default",
+            "short": "disko"
+          },
+          {
+            "name": "monados",
+            "runs": [
+              4,
+              5,
+              5
+            ]
+          }
+        ],
+        "unit": "ms"
+      },
+      "say": "A mean that is no run"
+    },
+    {
+      "form": "comparison",
+      "result": {
+        "better": "less",
+        "conditions": [],
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the wait to read a large file",
+        "rule": {
+          "apart": true,
+          "least": 5
+        },
+        "statistic": "median",
+        "things": [
+          {
+            "name": "disko default",
+            "runs": [
+              0,
+              0,
+              0
+            ],
+            "said": "the disko default",
+            "short": "disko"
+          },
+          {
+            "name": "monados",
+            "runs": [
+              4.9,
+              4.96,
+              5.1
+            ]
+          }
+        ],
+        "unit": "ms"
+      },
+      "say": "Short of a least by a hair"
+    },
+    {
+      "form": "comparison",
+      "result": {
+        "better": "less",
+        "conditions": [
+          {
+            "long": "with \"zstd\" & <4 KiB> blocks",
+            "short": "zstd"
+          }
+        ],
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the wait to read a large file",
+        "rule": {
+          "apart": true,
+          "percent": 10
+        },
+        "statistic": "median",
+        "things": [
+          {
+            "name": "R&D <old>",
+            "runs": [
+              10,
+              11,
+              12
+            ]
+          },
+          {
+            "name": "R&D <new>",
+            "runs": [
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "unit": "ms"
+      },
+      "say": "Names and conditions with marks"
+    },
+    {
+      "form": "comparison",
+      "result": {
+        "better": "less",
+        "conditions": [],
+        "each": {
+          "many": "runs",
+          "one": "run"
+        },
+        "kind": "things",
+        "measure": "Made for the test",
+        "phrase": "in the wait to read a large file",
+        "rule": {
+          "apart": true,
+          "percent": 10
+        },
+        "statistic": "median",
+        "things": [
+          {
+            "name": "disko default",
+            "runs": [
+              10,
+              11,
+              12
+            ],
+            "said": "the disko default",
+            "short": "disko"
+          },
+          {
+            "missing": "the disk filled up",
+            "name": "monados"
+          }
+        ],
+        "unit": "ms"
+      },
+      "say": "The second is missing"
+    }
+  ],
+  "states": [
+    {
+      "form": "comparison",
+      "result": "up",
+      "say": "Holds, more is better"
+    },
+    {
+      "form": "comparison",
+      "result": "down",
+      "say": "Holds, a loss"
+    },
+    {
+      "form": "comparison",
+      "result": "less",
+      "say": "Holds, less is better"
+    },
+    {
+      "form": "comparison",
+      "result": "still",
+      "say": "Holds, runs that cannot vary"
+    },
+    {
+      "form": "comparison",
+      "result": "upload",
+      "say": "Holds, one run far from its group"
+    },
+    {
+      "form": "comparison",
+      "result": "mixed",
+      "say": "Not clear, the runs mix"
+    },
+    {
+      "form": "comparison",
+      "result": "short",
+      "say": "Not clear, too little"
+    },
+    {
+      "form": "comparison",
+      "result": "near",
+      "say": "Not clear, too little, upwards"
+    },
+    {
+      "form": "comparison",
+      "result": "clock",
+      "say": "Not clear, short of a least in the unit"
+    },
+    {
+      "form": "comparison",
+      "result": "five",
+      "say": "Five runs"
+    },
+    {
+      "form": "comparison",
+      "result": "ten",
+      "say": "Ten runs, an even number"
+    },
+    {
+      "form": "comparison",
+      "result": "many",
+      "say": "Thirty results"
+    },
+    {
+      "form": "comparison",
+      "result": "two",
+      "say": "Two outcomes"
+    },
+    {
+      "form": "comparison",
+      "result": "three",
+      "say": "Three things, the second holds"
+    },
+    {
+      "form": "comparison",
+      "result": "uneven",
+      "say": "Groups of unequal size"
+    },
+    {
+      "form": "comparison",
+      "result": "one",
+      "say": "One run"
+    },
+    {
+      "form": "comparison",
+      "result": "missing",
+      "say": "No result"
+    },
+    {
+      "form": "pairs",
+      "result": "pairs",
+      "say": "Pairs"
+    },
+    {
+      "form": "closer",
+      "result": "short",
+      "say": "A closer look, downwards"
+    },
+    {
+      "form": "closer",
+      "result": "near",
+      "say": "A closer look, upwards"
+    },
+    {
+      "form": "trend",
+      "result": "ice",
+      "say": "A trend that holds"
+    },
+    {
+      "form": "trend",
+      "result": "thin",
+      "say": "A trend, only one of two holds"
+    },
+    {
+      "form": "trend",
+      "result": "drift",
+      "say": "A trend that does not hold"
+    }
+  ]
+}

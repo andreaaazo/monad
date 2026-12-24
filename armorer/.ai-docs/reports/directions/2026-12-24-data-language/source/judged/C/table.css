@@ -1,0 +1,51 @@
+/* SPDX-FileCopyrightText: 2026 Andrea Zorzi */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+main { padding: 4rem 0 6rem; }
+h1 { margin-bottom: 1.25rem; }
+.unit { --n: 3; }
+.how { margin-top: 1.75rem; }
+.sheet { --track: 0em; table-layout: fixed; margin-top: 3rem; }
+.sheet th, .sheet td { padding: 0; text-align: left; vertical-align: top; white-space: normal; line-height: 1.75rem; }
+.sheet thead th:nth-child(1) { width: 18.5rem; }
+.sheet thead th:nth-child(2) { width: 6.5rem; }
+.sheet thead th:nth-child(3) { width: 10.5rem; }
+.sheet tr { border: 0; }
+.sheet .part, .sheet .row { border-bottom: 1px solid var(--color-border-structure); }
+.sheet .part th { font: 500 1.5rem/2.25rem "Barlow", sans-serif; padding: 2.5rem 0 .75rem; }
+.sheet thead + .part th { padding-top: 1.5rem; }
+.sheet .part span { color: var(--color-text-secondary); }
+.sheet .what span { display: block; color: var(--color-text-secondary); }
+.sheet .change, .sheet thead th:nth-child(2) { text-align: right; }
+.sheet .who, .sheet thead th:nth-child(3) { text-align: right; padding-right: var(--gap); }
+.sheet .who { color: var(--color-text-secondary); }
+.sheet .drawn, .sheet .who { line-height: 1.125rem; }
+.sheet .what, .sheet .change { padding: .5rem 0; }
+.sheet .row tr:first-child > .drawn, .sheet .row tr:first-child > .who { padding-top: .8125rem; }
+.sheet .row tr:last-child > * { padding-top: .5rem; padding-bottom: .8125rem; }
+.drawn { --tail: calc(var(--digits) * .6455em + var(--points) * .2686em - var(--first)); }
+@container page (max-width: 78rem) {
+  main { padding: 1.75rem 0 4rem; }
+  .unit { --n: 2; --w: 3.2; }
+  .sheet, .sheet .part, .sheet .part tr, .sheet .part th { display: block; }
+  .sheet { margin-top: 0; }
+  .sheet thead { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+  .sheet .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; padding: .5rem 0 .8125rem; }
+  .sheet .row tr { display: contents; }
+  .sheet .row tr:first-child > *, .sheet .row tr:last-child > * { display: block; padding: 0; }
+  .sheet .what { padding-bottom: .25rem; }
+  .sheet .what span { display: inline; }
+  .sheet .row .drawn { grid-column: 1 / -1; }
+  .sheet .row tr:first-child > .drawn, .sheet .row tr:first-child > .who { grid-row: 2; margin-top: .125rem; padding: 0; }
+  .sheet .row tr:last-child > * { grid-row: 3; margin-top: .375rem; }
+  .sheet .row .who { --tail: calc(var(--digits) * .6455em + var(--points) * .2686em - var(--first)); grid-column: 1 / -1; justify-self: start; height: 1.125rem; white-space: nowrap; margin-left: calc(var(--share) * (100% - var(--tail)) + var(--own) * .6455em + var(--dot) * .2686em + .625rem); padding: 0; }
+  .sheet .row .who[data-side="left"] { margin-left: calc(var(--share) * (100% - var(--tail))); translate: calc(-100% - .5rem); padding: 0; }
+}
+@container page (max-width: 14rem) {
+  .sheet .row { grid-template-columns: minmax(0, 1fr); }
+  .sheet .change { grid-row: 2; text-align: left; }
+  .sheet .row tr:first-child > .who { grid-row: 3; }
+  .sheet .row tr:first-child > .drawn { grid-row: 4; }
+  .sheet .row tr:last-child > .who { grid-row: 5; }
+  .sheet .row tr:last-child > .drawn { grid-row: 6; margin-top: 0; }
+  .sheet .row .who, .sheet .row .who[data-side="left"] { height: auto; margin-left: 0; translate: 0; line-height: 1.75rem; }
+}

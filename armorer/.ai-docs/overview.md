@@ -15,7 +15,7 @@ Armorer is the design system in the Monad monorepo (the user decided on
 | --- | --- |
 | Personal Brand → Main, in Figma | Defines the brand; read first through the Figma MCP, named without its link (ADR 0004). See `.ai-docs/topics/design.md` for the frame inventory and open points. |
 | `../assets/` | Not read: its brand book and exports are old; the brand comes only from the Figma file (the user decided on 2026-12-19). |
-| `.ai-docs/topics/design.md` | Scope of the shared system, with its parts `design/motion.md`, `design/space.md` and `design/composition.md`. Product applications come later. |
+| `.ai-docs/topics/design.md` | Scope of the shared system, with its parts `design/type.md`, `design/motion.md`, `design/space.md`, `design/data.md` and `design/composition.md`. Product applications come later. |
 | `.ai-docs/topics/colour.md` | Checked transcription of the existing colour specification. |
 | `.ai-docs/topics/icons.md` | The language of the icons, their base and their values. |
 | `.ai-docs/reports/studies/2026-12-19-design-system-references.md` | External precedents and questions to test. |
@@ -36,8 +36,8 @@ nothing is published.
 | `tokens/` | the decisions, as data, with their tests: the colour tokens, the neutral rule, the files generated from them, the pairs with the contrast each must have, the gaps the roles keep between them, and the official schemas that hold the tokens | `.ai-docs/code/tokens.md` |
 | `cmd/generate/` | prints one generated file: the neutral tokens, or the style sheet | `.ai-docs/code/cmd.md` |
 | `fonts/` | the files of the four open families, with their origins and SHA-256; a test refuses any other font in the whole repository | `.ai-docs/code/fonts.md` |
-| `internal/dtcg/` | reads the tokens, resolves them for one theme and context, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
-| `internal/css/` | writes the style sheet of the roles, for every theme and context | `.ai-docs/code/internal/css.md` |
+| `internal/dtcg/` | reads the tokens, resolves them for one theme, context and medium, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
+| `internal/css/` | writes the style sheet of the roles, for every theme and context, on screen and on paper | `.ai-docs/code/internal/css.md` |
 | `internal/oklch/` | tells whether sRGB can show a color, and gives its bytes | `.ai-docs/code/internal/oklch.md` |
 | `internal/contrast/` | measures the contrast of a color on its ground, from the bytes `oklch` gives, and holds the pairs a file names to what their use needs, and the gaps between tokens to what another file asks | `.ai-docs/code/internal/contrast.md` |
 | `internal/ramp/` | gives the color of each step of a ramp, by a rule, and a token for each step the others name | `.ai-docs/code/internal/ramp.md` |

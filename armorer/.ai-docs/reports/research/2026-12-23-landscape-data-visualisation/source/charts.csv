@@ -1,0 +1,23 @@
+id,image,publisher,form,title,claim_in_subtitle,value_grid_lines,grid_direction,vertical_axis_line,unit_on_axis_labels,series_key,values_on_marks,tied_annotation,sample_size_in_view,interval_drawn
+S1,data-guardian-nfyo5,The Guardian,area,label,no,4,horizontal,no,once,legend,none,curved arrow,no,no
+S2,data-guardian-32JlZ,The Guardian,columns,label,no,3,horizontal,no,once,one series,none,no,no,no
+S3,data-guardian-g7mmN,The Guardian,bars,claim,no,0,none,no,no value axis,one series,all,no,no,no
+S4,data-guardian-ealvs,The Guardian,area,label,no,7,horizontal,no,"word once, m on each",legend,none,no,no,no
+S5,data-guardian-GzHYd,The Guardian,area,label,no,8,horizontal,no,"word once, m on each",legend,none,no,no,no
+S6,data-abc-recession,ABC News Australia,step line,label,no,5,horizontal,no,on each,one series,none,no,no,no
+S7,data-reuters-superheroes,Reuters Graphics,matrix,label,no,0,none,no,no value axis,direct,some,"straight, solid",no,no
+S8,data-reuters-ipo,Reuters Graphics,scatter,claim,no,9,both,yes,once,direct,none,"curved, dashed, arrow",no,no
+S9,data-reuters-pac,Reuters Graphics,proportional areas,label,yes,0,none,no,no value axis,direct,all,no,no,no
+S10,data-reuters-big,Reuters Graphics,areas in rows,label,yes,0,none (month lines),no,once,direct,none,straight and curved arrows,no,no
+S11,data-reuters-trade,Reuters Graphics,arrows from a base,"none of its own (the headline of the story, 64 px, stands beside it)",no,0,none,no,no value axis,one series,all,no,no,no
+S12,data-nzz-export,NZZ,bubbles,label,no,0,none,no,no value axis,one series,some,no,no,no
+S13,data-owid-life,Our World in Data,lines,label,no,9,horizontal,no,on each,direct,none,no,no,no
+S14,data-pew-radio,Pew Research Center,stacked areas,claim,no,0,none,no,no value axis,direct,all,no,yes,no
+S15,data-pew-therm,Pew Research Center,slope,claim,no,0,none,no,no value axis,direct,all,elbow brackets,no,no
+S16,data-pew-beliefs,Pew Research Center,pictogram,claim,no,0,none,no,no value axis,direct,all,no,no,no
+S17,data-ons-line,ONS,lines,claim,no,5,horizontal,no,once,legend,none,no,no,no
+S18,data-ons-bars,ONS,bars,claim,no,8,vertical,yes,once,one series,none,no,no,no
+S19,data-pudding-line,The Pudding,dots in rows,question,no,0,none (row guides),no,no value axis,direct,some,no,no,no
+S20,data-carbon-line,Carbon Charts,lines,label,no,8,both,yes,none,legend,none,no,no,no
+S21,data-cloudscape-dash,Cloudscape,stacked columns,label,no,1 as captured (changes with the height),horizontal,no,once,legend,none,no,no,no
+S22,data-cloudscape-dash,Cloudscape,lines,label,no,1 as captured (changes with the height),horizontal,no,once,legend,none,no,no,no

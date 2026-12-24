@@ -34,7 +34,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Chosen (the user decided): on a sheet of A4, printed or as a PDF, `color.state.error`, `color.state.warning`, `color.state.success` and `color.state.info` have the value of `color.text.primary`.
 - Why it wins: drivers 1 and 2. It loses driver 3, accepted: the four outlines tell the states apart with no colour.
-- Details: `.ai-docs/topics/icons.md`, "The place of an icon".
+- Details: `.ai-docs/topics/icons.md`, "The place of an icon"; `.ai-docs/code/internal/css.md`.
 
 ## Rejected
 

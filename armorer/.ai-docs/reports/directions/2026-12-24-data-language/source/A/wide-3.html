@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><title>Wide 3: how two groups lie together</title>
+<link rel="stylesheet" href="../kit/type.css"><link rel="stylesheet" href="wide.css">
+<script src="../kit/data.js"></script>
+</head>
+<body><main>
+<h1>Wide 3: how runs and groups lie next to each other</h1>
+<div class="head"><p>Runs alone, from 0</p><div class="cells"><p>Case 1: 3 and 3 runs</p><p>Case 3: 3 and 3 runs</p><p>Case 5: 26 results</p></div></div>
+<div id="v"></div>
+</main>
+<script type="module">
+import { el, up, groupsOf, topOf, plate, mark, zeroAt, sheet } from "./wide.js";
+const X = (id, w) => (v) => (v / topOf(id)) * (w - 8);
+const versions = [
+  { n: 11, name: "Both groups in the same lanes: two lines stand apart, or cross.", draw: (f, id, { w, h }) => {
+    const s = plate(f, id, { w, h }), x = X(id, w), gs = groupsOf(id);
+    zeroAt(s, 0, 0, 1, h);
+    gs.forEach((g, k) => up(g.runs).forEach((v, i, a) => mark(s, g, v, { x: x(v) - (k ? 1.5 : 4), y: (i * h) / a.length, width: k ? 3 : 8, height: h / a.length - 2 })));
+  } },
+  { n: 12, name: "The two groups shuffled, lane by lane.", draw: (f, id, { w, h }) => {
+    const s = plate(f, id, { w, h }), x = X(id, w), gs = groupsOf(id), n = gs.length * gs[0].runs.length, l = h / n;
+    zeroAt(s, 0, 0, 1, h);
+    gs.forEach((g, k) => up(g.runs).forEach((v, i) => mark(s, g, v, { x: x(v) - (k ? 1.5 : 4), y: (i * gs.length + k) * l, width: k ? 3 : 8, height: l - 2 })));
+  } },
+  { n: 13, name: "Turned: values go up, the runs go across.", draw: (f, id, { w, h }) => {
+    const s = plate(f, id, { w, h, axis: "y" }), gs = groupsOf(id), y = (v) => h - (v / topOf(id)) * (h - 8), n = gs.reduce((a, g) => a + g.runs.length, 0), gap = 40, l = (w - gap * (gs.length - 1)) / n;
+    zeroAt(s, 0, h - .5, w, 1);
+    let at = 0;
+    for (const g of gs) { up(g.runs).forEach((v, i) => mark(s, g, v, { x: at + i * l, y: y(v) - 3, width: l - 2, height: 6 })); at += g.runs.length * l + gap; }
+  } },
+  { n: 14, name: "Always the same height: a run is a share of the line.", draw: (f, id, { w, h }) => {
+    const s = plate(f, id, { w, h }), x = X(id, w), gs = groupsOf(id), b = 74;
+    zeroAt(s, 0, 0, 1, gs.length * b + (gs.length - 1) * 20);
+    gs.forEach((g, k) => up(g.runs).forEach((v, i, a) => mark(s, g, v, { x: x(v) - 3, y: k * (b + 20) + (i * b) / a.length, width: 6, height: b / a.length - (a.length > 9 ? .8 : 2) })));
+  } },
+  { n: 15, name: "A slanted line for each run, from group to group.", draw: (f, id, { w, h }) => {
+    const s = plate(f, id, { w, h }), x = X(id, w), gs = groupsOf(id);
+    zeroAt(s, 0, 0, 1, h);
+    if (gs.length > 1) { const [a, b] = gs.map((g) => g.runs); a.forEach((v, i) => el("path", { d: `M${x(v)} 0L${x(b[i])} ${h}`, class: "join", style: "stroke-width:3" }, s)); }
+    gs.forEach((g, k) => g.runs.forEach((v) => mark(s, g, v, { x: x(v) - 1.5, y: k ? h - 14 : 0, width: 3, height: gs.length > 1 ? 14 : h })));
+  } },
+  { n: 16, name: "Lines from 0 whose ends stand up and meet.", draw: (f, id, { w, h }) => {
+    const s = plate(f, id, { w, h }), x = X(id, w), gs = groupsOf(id), n = gs.reduce((a, g) => a + g.runs.length, 0), gap = 20, l = (h - gap * (gs.length - 1)) / n;
+    let at = 0;
+    zeroAt(s, 0, 0, 1, h);
+    for (const g of gs) { up(g.runs).forEach((v, i) => { el("rect", { x: 0, y: at + i * l + l / 2 - 1, width: x(v), height: 2, class: "run" }, s); mark(s, g, v, { x: x(v) - 3, y: at + i * l, width: 6, height: l - 2 }); }); at += g.runs.length * l + gap; }
+  } },
+];
+sheet(document.getElementById("v"), versions, ["1", "3", "5"], { w: 440, h: 168 });
+</script>
+</body></html>

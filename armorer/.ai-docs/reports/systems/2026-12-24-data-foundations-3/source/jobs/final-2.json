@@ -1,0 +1,48 @@
+[
+  {
+    "full": true,
+    "name": "every-phone",
+    "page": "out/every-phone.html",
+    "w": 3260
+  },
+  {
+    "full": true,
+    "name": "cases-320-light",
+    "page": "out/cases.html",
+    "theme": "light",
+    "w": 320
+  },
+  {
+    "full": true,
+    "name": "edges-phone",
+    "page": "out/edges-phone.html",
+    "w": 1720
+  },
+  {
+    "h": 1123,
+    "name": "sheet-two",
+    "page": "canvas/sheet-two.html",
+    "w": 794
+  },
+  {
+    "full": true,
+    "name": "specimen-390-light",
+    "page": "out/specimen.html",
+    "theme": "light",
+    "w": 390
+  },
+  {
+    "full": true,
+    "name": "table-1440-dark",
+    "page": "out/table.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "full": true,
+    "name": "trend-390-light",
+    "page": "out/trend.html",
+    "theme": "light",
+    "w": 390
+  }
+]

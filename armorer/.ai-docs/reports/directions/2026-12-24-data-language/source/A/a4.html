@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><title>Disks: what holds and what does not</title>
+<link rel="stylesheet" href="../kit/type.css"><link rel="stylesheet" href="lines.css"><link rel="stylesheet" href="table.css">
+<style>
+@page { size: A4; margin: 0; }
+:root { --t: 1rem; --lh: 1.5rem; }
+body { width: 794px; height: 1123px; container: none; }
+main { padding: 36px 36px 0; }
+h1 { font-size: 1.5rem; line-height: 2rem; }
+h2 { font-size: 1.25rem; line-height: 1.75rem; padding: 1.125rem 0 .75rem; }
+.unit { --n: 2; display: block; }
+.unit .claim { display: block; justify-self: start; }
+.unit .claim .rise { font-size: calc(((var(--n) - 1) * var(--lh) + var(--t) * .7275) / .7); }
+.unit .proof { margin-top: 1.125rem; max-width: 40rem; }
+.plot.comparison { --thick: 5px; --between: 1.5rem; --head: 1.375rem; height: 9.25rem; margin-top: 1.75rem; }
+.rule { margin-top: 1.5rem; max-width: 36rem; }
+.byline { color: var(--color-text-primary); }
+table { margin-top: 1rem; }
+thead th:nth-child(n) { padding-bottom: .375rem; line-height: 1.25rem; vertical-align: bottom; }
+.c-unit { width: 124px; } .c-median { width: 58px; } .c-monados { width: 80px; } .c-drawn { width: 118px; } .c-verdict { width: 84px; }
+thead th:nth-child(n) { white-space: normal; }
+thead th:nth-child(3), thead th:nth-child(4) { text-align: right; }
+tbody th, tbody td { padding: .625rem 0 .25rem; line-height: 1.25rem; }
+tbody .drawn, thead .drawn { padding-left: 1.125rem; }
+.plot.row { --thick: 3px; --fine: 1.5px; --cut: 1.5px; --between: .75rem; height: 1.6875rem; }
+</style>
+<script src="../kit/data.js"></script>
+</head>
+<body><main>
+<h1>Disks: what holds and what does not</h1>
+<p class="byline">Andrea Zorzi, 23 December 2026</p>
+<h2>Small reads on a SATA SSD come apart, by less than the rule asks</h2>
+<div class="unit"><p class="claim" data-one><span class="rise">Not clear</span></p><p class="proof">in the median wait of a read of 4 KiB: 200 µs with monados, 214 with the disko default, medians of 3 runs each. It does not hold: less than 10%.</p></div>
+<div id="c"></div>
+<p class="rule">A difference holds when it is at least 10%, and the runs of one are all better or all worse than those of the other. A step joins the medians where it holds.</p>
+<table id="t" aria-label="Desktop, NVMe: the median and the 3 runs of 15 measures, and their difference">
+<colgroup><col class="c-unit"><col class="c-measure"><col class="c-median"><col class="c-monados"><col class="c-drawn"><col class="c-verdict"></colgroup>
+<thead><tr><th scope="col">Unit, better if</th><th scope="col">Desktop, NVMe</th><th scope="col">disko default</th><th scope="col">monados</th><th class="drawn" scope="col">3 runs each</th><th scope="col">Difference</th></tr></thead>
+</table>
+</main>
+<script type="module">
+import { DATA, comparison } from "./lines.js";
+import { rows } from "./table.js";
+document.getElementById("c").innerHTML = comparison(DATA.cases["4"], "4", { say: "Not clear." });
+document.getElementById("t").insertAdjacentHTML("beforeend", rows({ ranges: false, words: false }));
+</script>
+</body></html>

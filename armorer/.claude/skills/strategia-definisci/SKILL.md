@@ -36,6 +36,8 @@ studio will answer for years. Hold yourself to this:
   with the study of `/ricerca-analizza` that would test it. A source about other people, or
   another medium, is an analogy: it leaves the insight assumed. A competitor, a reference
   or a number cites where it was seen.
+- An insight at its true size: beside it stand the numbers of its study, its largest group
+  and what speaks against it, and its words claim no more than they do.
 - One proposition: what the work must make people think, feel or do, in one sentence. A
   brief that asks for everything asks for nothing.
 - Principles that decide. A principle of the product is a trade-off, "this over that",
@@ -69,6 +71,9 @@ studio will answer for years. Hold yourself to this:
   it, and no principle or criterion narrows what it left free.
 - Tried on its material: each success criterion is read against the real text, page or
   product it names before the critic, so that none asks what that material cannot give.
+- Tried on the real thing: before the critic, the idea, each principle and each criterion
+  are applied to real content of the project, one case that suits them, one that does not
+  and one that goes against the owner; where a case breaks them, they change.
 - Define every term of the craft the first time you use it.
 
 ## Precedence

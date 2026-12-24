@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where monados is faster, slower, or neither</title>
+<link rel="stylesheet" href="../kit/type.css"><link rel="stylesheet" href="lines.css">
+<style>
+.intro { padding: 3rem 0 1rem; }
+.intro p + p { margin-top: 1.75rem; }
+.intro h1 { padding-bottom: .25rem; text-wrap: balance; }
+.case { min-height: 100vh; padding: 4.5rem 0 3.5rem; display: flex; flex-direction: column; }
+.case h2 { padding-bottom: 1.25rem; text-wrap: balance; }
+.case .unit { --n: 3; --w: 4.2; }
+.case .plot { flex: 1; min-height: 20rem; margin-top: 3.5rem; max-width: calc(2 * var(--field) + var(--gap)); }
+@container page (max-width: 78rem) {
+  .case .unit { --n: 2; --tail: 0rem; }
+  .case { padding: 3rem 0; }
+  .case .plot { flex: none; height: 20rem; --between: 1.75rem; margin-top: 2.5rem; max-width: none; }
+  .comparison .unit-of { display: none; }
+  .many .value.start { bottom: calc(round(var(--clear) * (100% - var(--head)), 1px) + var(--thick) / 2 + .375rem); }
+}
+@container page (max-width: 21rem) {
+  .case .plot { --between: 1.5rem; }
+  .comparison .value { left: auto; right: var(--cut); }
+  .comparison .lane.last .value { right: 0; }
+  #case-6 .value { left: 0; right: auto; }
+}
+</style>
+<script src="../kit/data.js"></script>
+</head>
+<body>
+<div class="page">
+<header class="top"><p class="name">Monad</p><nav aria-label="Site"><ul><li><a href="#work">Work</a></li><li><a href="#notes">Notes</a></li><li><a href="#cv">CV</a></li></ul></nav></header>
+<main>
+<div class="intro on-axis"><div class="text">
+<h1>Where monados is faster, slower, or neither</h1>
+<p class="secondary">Andrea Zorzi, 23 December 2026</p>
+<p>Each value is a measurement we ran more than once. Every run is drawn. A difference holds when it is at least 10%, and the runs of one are all better or all worse than those of the other.</p>
+<p>Each short line is one run, as high as its value, set from the lowest to the highest. Runs that agree draw one line. Where a difference holds, a step joins the two.</p>
+</div></div>
+<div id="cases"></div>
+</main>
+</div>
+<script type="module">
+import { DATA, comparison, many } from "./lines.js";
+const TEXT = [
+  ["1", "Without AES in the processor, monados reads a large file faster", "+227%", "in the speed to read a large file: 1291 MiB/s with monados, 395 with the disko default, medians of 3 runs each. It holds: more than 10%, and no run mixes."],
+  ["2", "monados writes the programs slower", "−34%", "in the speed to write the programs: 357 MiB/s with monados, 540 with the disko default, medians of 3 runs each. It holds: more than 10%, and no run mixes."],
+  ["3", "Writing a large file, neither is clearly faster", "Not clear", "in the speed to write a large file: 560 MiB/s with monados, 580 with the disko default, medians of 3 runs each. It does not hold: the runs mix."],
+  ["4", "Small reads on a SATA SSD come apart, by less than the rule asks", "Not clear", "in the median wait of a read of 4 KiB: 200 µs with monados, 214 with the disko default, medians of 3 runs each. It does not hold: less than 10%."],
+  ["5", "With <code>fast</code>, the network goes silent for one of two times", "Two waits", "while moving to another access point: 13 results from 139 to 146 ms, 13 from 232 to 264. The same processor gives both. Each result is the median of 3 moves."],
+  ["6", "Memory that shrinks to a third: one run of each", "One run", "of each, so nothing is claimed: 99 reads of 100 take less than 102 µs with monados, 289 with the NixOS default, in a machine with 2 GiB of RAM."],
+];
+document.getElementById("cases").innerHTML = TEXT.map(([id, head, claim, lines]) => {
+  const c = DATA.cases[id], o = { say: claim + "." };
+  return `<section class="case" id="case-${id}"><h2 class="on-axis text">${head}</h2><div class="unit"><p class="claim" data-one><span class="rise${/\d/.test(claim) ? " fig" : ""}">${claim}</span></p><p class="proof">${lines}</p></div>${c.groups.length > 1 ? comparison(c, id, o) : many(c, id, o)}</section>`;
+}).join("");
+</script>
+</body></html>

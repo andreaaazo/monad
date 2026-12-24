@@ -1,0 +1,88 @@
+diff --git a/armorer/CHANGELOG.md b/armorer/CHANGELOG.md
+index 0953a936..09ab342d 100644
+--- a/armorer/CHANGELOG.md
++++ b/armorer/CHANGELOG.md
+@@ -31 +31 @@ that its `README.md` gives a product to copy. The format is
+-    `color.data.series.3`, `color.data.series.4`.
++    `color.data.series.3`, `color.data.series.4`, `color.data.step`.
+diff --git a/armorer/tokens/constraints.json b/armorer/tokens/constraints.json
+index fa99bd7a..df6d3691 100644
+--- a/armorer/tokens/constraints.json
++++ b/armorer/tokens/constraints.json
+@@ -25,0 +26,9 @@
++    {
++      "least": 14,
++      "on": "color.surface.page",
++      "tokens": [
++        "color.data.step",
++        "color.data.series.$root"
++      ],
++      "why": "The step is the result. In light it was seen apart from its runs at 14.5, and melting into them at 0; nobody has looked in between."
++    },
+diff --git a/armorer/tokens/constraints_test.go b/armorer/tokens/constraints_test.go
+index e7e2e05a..cdb0c6f9 100644
+--- a/armorer/tokens/constraints_test.go
++++ b/armorer/tokens/constraints_test.go
+@@ -274,0 +275 @@ func signedGaps() []signedGap {
++		{"data.step", "data.series.$root", page, 14, 14.5, 46.9},
+diff --git a/armorer/tokens/contrast.json b/armorer/tokens/contrast.json
+index ebc75152..3be2f6c3 100644
+--- a/armorer/tokens/contrast.json
++++ b/armorer/tokens/contrast.json
+@@ -404,0 +405,9 @@
++    },
++    {
++      "on": [
++        "color.surface.page",
++        "color.surface.raised"
++      ],
++      "token": "color.data.step",
++      "use": "nontext",
++      "why": "The step and the line of a level, against the page and a figure plate."
+diff --git a/armorer/tokens/contrast_test.go b/armorer/tokens/contrast_test.go
+index 2af958ee..2f2d6d35 100644
+--- a/armorer/tokens/contrast_test.go
++++ b/armorer/tokens/contrast_test.go
+@@ -138,0 +139,7 @@ func TestSeededFaultsAreRefused(t *testing.T) {
++		{
++			name:  "the step nearer to its runs",
++			theme: "light",
++			role:  "color.data.step",
++			color: dtcg.Color{Lightness: 0.22, Chroma: 0.0128, Hue: 279.26},
++			want:  []string{"color.data.step to color.data.series.$root"},
++		},
+@@ -527,0 +535,2 @@ func signedPairs() []signedPair {
++		{"data.step", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
++		{"data.step", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
+diff --git a/armorer/tokens/generated/armorer.css b/armorer/tokens/generated/armorer.css
+index 602d704b..b9416c1a 100644
+--- a/armorer/tokens/generated/armorer.css
++++ b/armorer/tokens/generated/armorer.css
+@@ -25,0 +26 @@
++    --color-data-step: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81));
+@@ -80,0 +82 @@
++    --color-data-step: oklch(0.95 0.0055 312.81);
+diff --git a/armorer/tokens/theme/dark.tokens.json b/armorer/tokens/theme/dark.tokens.json
+index 109a3572..950679ad 100644
+--- a/armorer/tokens/theme/dark.tokens.json
++++ b/armorer/tokens/theme/dark.tokens.json
+@@ -68,0 +69,4 @@
++      },
++      "step": {
++        "$description": "The step from one level to another where the difference holds, the short one that stops at what the rule asks, and, on a page, the line of a level that no run holds. A level is the median or the mean of the runs it stands for.",
++        "$value": "{primitive.neutral.95}"
+diff --git a/armorer/tokens/theme/light.tokens.json b/armorer/tokens/theme/light.tokens.json
+index 2fca88f3..ad2969a0 100644
+--- a/armorer/tokens/theme/light.tokens.json
++++ b/armorer/tokens/theme/light.tokens.json
+@@ -68,0 +69,4 @@
++      },
++      "step": {
++        "$description": "The step from one level to another where the difference holds, the short one that stops at what the rule asks, and, on a page, the line of a level that no run holds. A level is the median or the mean of the runs it stands for.",
++        "$value": "{primitive.neutral.20}"
+diff --git a/armorer/tokens/tokens_test.go b/armorer/tokens/tokens_test.go
+index 818504b4..52b29fc3 100644
+--- a/armorer/tokens/tokens_test.go
++++ b/armorer/tokens/tokens_test.go
+@@ -710,0 +711 @@ func signedRoles() map[string]pins {
++		"color.data.step":                  {light: "neutral.20", dark: "neutral.95"},

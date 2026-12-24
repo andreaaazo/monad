@@ -36,7 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Chosen (the user decided): `medium` is the last modifier of the document, with `wide`, the default and empty, and `sheet`, which names `medium/sheet.tokens.json`. The generator writes under `@media print` what differs between the two. The type adds its three values and its own tokens later.
 - Why it wins: on driver 1. It loses on driver 3, since it publishes three names early; accepted, because they are already signed.
-- Details: `.ai-docs/topics/icons.md`, "Open points", until it is built.
+- Details: `.ai-docs/code/tokens.md`, "The files", and `.ai-docs/code/internal/css.md`.
 
 ## Rejected
 

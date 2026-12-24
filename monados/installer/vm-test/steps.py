@@ -419,8 +419,19 @@ def go_back(machine: QemuMachine) -> None:
         expect(machine, name, run, "same")
 
 
+def start(machine: QemuMachine, *, allow_reboot: bool = False) -> None:
+    machine.start(allow_reboot=allow_reboot)
+    mapped = Path(f"/proc/{machine.pid}/maps").read_text(encoding="utf-8")
+    if "qemu-system" not in mapped:
+        message = f"process {machine.pid} is not QEMU"
+        raise AssertionError(message)
+    if "io_uring" in mapped:
+        message = "QEMU has io_uring, whose main loop can miss a read"
+        raise AssertionError(message)
+
+
 def set_up(machine: QemuMachine, revision: str) -> None:
-    machine.start(allow_reboot=True)
+    start(machine, allow_reboot=True)
     prepare(machine)
     build_others(machine)
     interrupt(machine)
@@ -443,11 +454,11 @@ def leave_and_return(
     machine.crash()
 
     firmware(paths, "--inplace", str(variables), "--delete", "PK")
-    rescue.start()
+    start(rescue)
     enroll(rescue)
     turn_off(rescue)
 
-    machine.start(allow_reboot=True)
+    start(machine, allow_reboot=True)
     log_in(machine)
     started(machine, "second")
     expect(machine, "backups", f"echo $(ls {KEYS}/backup)", "1 2")
@@ -473,12 +484,12 @@ def main(
             turn_off(machine)
 
             firmware(paths, "--inplace", str(variables), "--set-false", SWITCH)
-            rescue.start()
+            start(rescue)
             repair(rescue)
             turn_off(rescue)
 
             firmware(paths, "--inplace", str(variables), "--set-true", SWITCH)
-            machine.start(allow_reboot=True)
+            start(machine, allow_reboot=True)
             log_in(machine)
             started(machine, "second")
             go_back(machine)

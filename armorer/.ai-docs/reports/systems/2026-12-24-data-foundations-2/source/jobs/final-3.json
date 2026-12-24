@@ -1,0 +1,60 @@
+[
+  {
+    "full": true,
+    "name": "specimen-1440-light",
+    "page": "out/specimen.html",
+    "theme": "light",
+    "w": 1440
+  },
+  {
+    "full": true,
+    "name": "table-1440-dark",
+    "page": "out/table.html",
+    "theme": "dark",
+    "w": 1440
+  },
+  {
+    "full": true,
+    "name": "trend-390-light",
+    "page": "out/trend.html",
+    "theme": "light",
+    "w": 390
+  },
+  {
+    "full": true,
+    "name": "cases-320-light",
+    "page": "out/cases.html",
+    "theme": "light",
+    "w": 320
+  },
+  {
+    "full": true,
+    "name": "states-least",
+    "page": "out/states-least.html",
+    "w": 1760
+  },
+  {
+    "full": true,
+    "name": "every-least",
+    "page": "out/every-least.html",
+    "w": 2700
+  },
+  {
+    "full": true,
+    "name": "guides",
+    "page": "out/guides.html",
+    "w": 1240
+  },
+  {
+    "h": 1080,
+    "name": "slide-holds",
+    "page": "canvas/slide-holds.html",
+    "w": 1920
+  },
+  {
+    "full": true,
+    "name": "every-cover",
+    "page": "canvas/every-cover.html",
+    "w": 3960
+  }
+]

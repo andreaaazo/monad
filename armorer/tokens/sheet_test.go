@@ -12,8 +12,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/andreaaazo/monad/armorer/internal/dtcg"
 )
 
 const property = `--color-[a-z0-9-]+`
@@ -95,6 +93,56 @@ func TestBrandWritesEveryRoleButTheOneTheReadmeNames(t *testing.T) {
 	}
 }
 
+func TestPaperInksTheRolesTheReadmeNames(t *testing.T) {
+	t.Parallel()
+
+	words := regexp.MustCompile(
+		"(?s)- The four states, (.*?), print in the ink of the text.*?That ink is the `(.*?)`",
+	).FindStringSubmatch(readReadme(t))
+	if words == nil {
+		t.Fatal("README.md does not name the roles that paper inks, and their ink")
+	}
+
+	named := regexp.MustCompile(property).FindAllString(words[1], -1)
+	slices.Sort(named)
+
+	inked := make([]string, 0, len(named))
+
+	for _, line := range regexp.MustCompile(`(`+property+`): var\(`+words[2]+`\);`).
+		FindAllStringSubmatch(readSheet(t), -1) {
+		inked = append(inked, line[1])
+	}
+
+	if len(named) == 0 || !slices.Equal(inked, named) {
+		t.Errorf("paper inks %q, README.md names %q", inked, named)
+	}
+}
+
+func TestReadmeGivesAPartTheInkOfTheSheet(t *testing.T) {
+	t.Parallel()
+
+	inks := regexp.MustCompile(`--color-state-.*: var\(.*;`)
+
+	got, want := inks.FindAllString(readmeRules(t), -1), inks.FindAllString(readSheet(t), -1)
+	if len(want) != 4 || !slices.Equal(got, want) {
+		t.Errorf("README.md gives the states of a part %q, the sheet %q", got, want)
+	}
+}
+
+func TestReadmeRulesHoldUnderTheseConditionsAlone(t *testing.T) {
+	t.Parallel()
+
+	checkReadmeSays(t, "After the link, this rule keeps the ground of the part on paper")
+
+	const want = "@media screen and (forced-colors: active), " +
+		"@media print and (forced-colors: active), @layer armorer.paper, @media print"
+
+	conditions := regexp.MustCompile(`@[^{;]*[^{; ]`).FindAllString(readmeRules(t), -1)
+	if got := strings.Join(conditions, ", "); got != want {
+		t.Errorf("the rules of README.md hold under %q, want %q", got, want)
+	}
+}
+
 func TestSheetOrdersItsLayersAndPrefersLight(t *testing.T) {
 	t.Parallel()
 
@@ -109,7 +157,7 @@ func TestSheetOrdersItsLayersAndPrefersLight(t *testing.T) {
 }
 
 func propertyName(path string) string {
-	return "--" + strings.ReplaceAll(roleName(dtcg.Token{Path: path}), ".", "-")
+	return "--" + strings.ReplaceAll(roleName(path), ".", "-")
 }
 
 func propertyNames() []string {
@@ -145,6 +193,30 @@ func readReadme(t *testing.T) string {
 	}
 
 	return string(content)
+}
+
+func checkReadmeSays(t *testing.T, words string) {
+	t.Helper()
+
+	if !strings.Contains(strings.Join(strings.Fields(readReadme(t)), " "), words) {
+		t.Fatalf("README.md does not say: %s", words)
+	}
+}
+
+func readmeKeptStates(t *testing.T) string {
+	t.Helper()
+
+	checkReadmeSays(t, "after the link, inside `@layer armorer.paper` and `@media print`, on "+
+		"`:root` and `[data-context=\"brand\"]`, with the lines of the four states that "+
+		"hold `light-dark()` in `armorer.css`")
+
+	states := regexp.MustCompile(`--color-state-.*light-dark\(.*;`).FindAllString(readSheet(t), -1)
+	if len(states) != 4 {
+		t.Fatalf("the sheet has the states %q with light-dark(), want four", states)
+	}
+
+	return `@layer armorer.paper { @media print { :root, [data-context="brand"] { ` +
+		strings.Join(states, " ") + " } } }"
 }
 
 func readmeLayers(t *testing.T) string {

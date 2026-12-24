@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><title>Wide 1: the shape of a run</title>
+<link rel="stylesheet" href="../kit/type.css"><link rel="stylesheet" href="wide.css">
+<script src="../kit/data.js"></script>
+</head>
+<body><main>
+<h1>Wide 1: the run as a length, and the run as a place</h1>
+<div class="head"><p>Runs alone, 0 at the left</p><div class="cells"><p>Case 1: 3 and 3 runs</p><p>Case 3: 3 and 3 runs</p><p>Case 5: 26 results</p></div></div>
+<div id="v"></div>
+</main>
+<script type="module">
+import { el, up, groupsOf, topOf, plate, mark, zeroAt, sheet } from "./wide.js";
+const lanes = (id) => (groupsOf(id).length > 1 ? { few: true } : { few: false });
+const base = (host, id, { w, h }) => {
+  const s = plate(host, id, { w, h });
+  const x = (v) => (v / topOf(id)) * (w - 8);
+  return { s, x, w, h, few: lanes(id).few, groups: groupsOf(id) };
+};
+const stack = (c, gap) => {
+  const n = c.groups.reduce((a, g) => a + g.runs.length, 0);
+  const lane = (c.h - gap * (c.groups.length - 1)) / n;
+  let y = 0;
+  return c.groups.map((g) => {
+    const top = y;
+    y += lane * g.runs.length + gap;
+    return { g, top, lane };
+  });
+};
+const versions = [
+  { n: 1, name: "Thin lines from 0. The ends draw an edge.", draw: (f, id, z) => {
+    const c = base(f, id, z);
+    for (const { g, top, lane } of stack(c, 20)) up(g.runs).forEach((v, i) => mark(c.s, g, v, { x: 0, y: top + lane * (i + .5) - 1.5, width: c.x(v), height: 3 }, "right"));
+    zeroAt(c.s, 0, 0, 1, c.h);
+  } },
+  { n: 2, name: "The same, as thick as the lane: a bar cut in runs.", draw: (f, id, z) => {
+    const c = base(f, id, z);
+    for (const { g, top, lane } of stack(c, 20)) up(g.runs).forEach((v, i) => mark(c.s, g, v, { x: 0, y: top + lane * i, width: c.x(v), height: lane - 2 }, "right"));
+    zeroAt(c.s, 0, 0, 1, c.h);
+  } },
+  { n: 3, name: "A field across the plot. Each line is heavy up to its value, then thin.", draw: (f, id, z) => {
+    const c = base(f, id, z);
+    for (const { g, top, lane } of stack(c, 20)) up(g.runs).forEach((v, i) => {
+      const y = top + lane * (i + .5);
+      el("rect", { x: 0, y: Math.round(y), width: c.w, height: 1, class: "thread" }, c.s);
+      mark(c.s, g, v, { x: 0, y: y - 2.5, width: c.x(v), height: 5 }, "right");
+    });
+  } },
+  { n: 4, name: "A field across the plot. Each line steps down at its value.", draw: (f, id, z) => {
+    const c = base(f, id, z);
+    for (const { g, top, lane } of stack(c, 20)) up(g.runs).forEach((v, i) => {
+      const y = top + lane * i + 1, d = lane * .55;
+      el("path", { d: `M0 ${y}H${c.x(v)}V${y + d}H${c.w}`, class: "join", "stroke-width": 2, style: "stroke-width:2" }, c.s);
+      mark(c.s, g, v, { x: c.x(v) - 1, y, width: 2, height: d });
+    });
+  } },
+  { n: 5, name: "A line at each value, all in one band.", draw: (f, id, z) => {
+    const c = base(f, id, z), n = c.groups.length, b = (c.h - 20 * (n - 1)) / n;
+    c.groups.forEach((g, k) => g.runs.forEach((v) => mark(c.s, g, v, { x: c.x(v) - 1.5, y: k * (b + 20), width: 3, height: b })));
+    zeroAt(c.s, 0, 0, 1, c.h);
+  } },
+].map((v) => v);
+sheet(document.getElementById("v"), versions, ["1", "3", "5"], { w: 440, h: 168 });
+</script>
+</body></html>

@@ -8,8 +8,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Armorer starts with the work in Personal Brand → Main, by the method of ADR 0003.
 "Engagement" says what is signed, with the ADRs and the report of each. Icons are in
-`.ai-docs/topics/icons.md`. Its parts, in `design/`: `type.md`, `motion.md`, `space.md`, and
-`composition.md` for covers, slides, A4 and brand works. New ones follow
+`.ai-docs/topics/icons.md`. Its parts, in `design/`: `type.md`, `motion.md`, `space.md`,
+`data.md` for charts and tables, and `composition.md` for covers, slides, A4 and brand works. New
+ones follow
 `.ai-docs/templates/design.md`.
 
 ## Inputs to the brief
@@ -35,12 +36,12 @@ The scope the owner confirmed on 2026-12-19, for the brief signed the same day:
 
 ## What is supported
 
-From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031), icons, motion, space, composition.
+From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031), icons, motion, space, composition, data.
 
 | What | Values |
 | --- | --- |
 | Platforms the project ships to, each at its pinned version | web pages and software interfaces in a browser, checked in the browser that `mise.toml` pins; PDF in A4, on screen and printed; slides of 1920 × 1080; covers of 1200 × 630 (the user decided on the media). Only pages and interfaces in a browser move, at 60 Hz or more; reduced motion follows the setting of the system. GitHub sets a README in its own faces: there only the order and the images carry the language |
-| Themes and modes | contexts Brand, Evidence, Product; Brand dark; Evidence and Product in light and dark: the reader's explicit choice, remembered, then the preference of the system, which no browser changes (ADR 0037), then light, a technical fallback only (the user decided, ADR 0025); Evidence designed light first; Product's first appearance to be tested; no high-contrast mode (the user decided). In the tokens: the modifier `theme`, light or dark, and the modifier `context`, evidence, product or brand, evidence by default (ADR 0025), of the DTCG Resolver; another, `motion`, full or reduced, is designed and not built (ADR 0060); Brand is dark on Void Black in both themes (ADR 0010); the platform's forced colours are honoured, and a Brand or theme section may sit inside a page (ADR 0018); on paper a chosen dark prints in light and Brand keeps its black (the user decided, ADR 0040) |
+| Themes and modes | contexts Brand, Evidence, Product; Brand dark; Evidence and Product in light and dark: the reader's explicit choice, remembered, then the preference of the system, which no browser changes (ADR 0037), then light, a technical fallback only (the user decided, ADR 0025); Evidence designed light first; Product's first appearance to be tested; no high-contrast mode (the user decided). In the tokens: the modifier `theme`, light or dark, and the modifier `context`, evidence, product or brand, evidence by default (ADR 0025), of the DTCG Resolver, and the modifier `medium`, wide or sheet, wide by default (ADR 0053); another, `motion`, full or reduced, is designed and not built (ADR 0060); Brand is dark on Void Black in both themes (ADR 0010); the platform's forced colours are honoured, and a Brand or theme section may sit inside a page (ADR 0018); on paper a chosen dark prints in light and Brand keeps its black (the user decided, ADR 0040), and the four states take the ink of the text (the user decided, ADRs 0048 and 0050) |
 | Densities | one; a second when a product asks for it with a real case (the user decided) |
 | Scale factors | 1 and 2 |
 | Window classes | 320 px, the floor; 390, a phone; 1440, a computer. A page changes form at widths in rem, `window.*` (ADRs 0083, 0087) |
@@ -58,12 +59,14 @@ From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031
 | The brief, motion | `/strategia-definisci` | 2026-12-23 | 0055, 0056, 0057 | `.ai-docs/reports/briefs/2026-12-23-motion-language.md` |
 | The brief, space and shape | `/strategia-definisci` | 2026-12-23 | 0080, 0081 | `.ai-docs/reports/briefs/2026-12-23-space-and-shape.md` |
 | The brief, composition | `/strategia-definisci` | 2026-12-23 | 0062 | `.ai-docs/reports/briefs/2026-12-23-composition-of-media.md` |
+| The brief, data | `/strategia-definisci` | 2026-12-23 | 0103 | `.ai-docs/reports/briefs/2026-12-23-data-language.md` |
 | The route, colour | `/direzione-esplora` | 2026-12-20 | 0007 | `.ai-docs/reports/directions/2026-12-20-colour-language.md` |
 | The route, type | `/direzione-esplora` | 2026-12-23 | 0032 | `.ai-docs/reports/directions/2026-12-23-type-language.md` |
 | The route, icons | `/direzione-esplora` | 2026-12-23 | 0045 | `.ai-docs/reports/directions/2026-12-23-icons.md` |
 | The route, motion | `/direzione-esplora` | 2026-12-24 | 0058 | `.ai-docs/reports/directions/2026-12-23-motion-language.md` |
 | The route, space and shape | `/direzione-esplora` | 2026-12-24 | 0082 | `.ai-docs/reports/directions/2026-12-24-space-and-shape.md` |
 | The route, composition | `/direzione-esplora` | 2026-12-23 | 0063 | `.ai-docs/reports/directions/2026-12-23-composition-of-media.md` |
+| The route, data | `/direzione-esplora` | 2026-12-24 | 0104 | `.ai-docs/reports/directions/2026-12-24-data-language.md` |
 | The identity | `/brand-disegna` | not in the brief | | |
 | The name | `/copy-scrive` | not in the brief | | |
 | The foundations of the system | `/sistema-progetta` | 2026-12-20, colour, third round; its fixes 2026-12-21 | 0008, 0009, 0011, 0012, 0013, 0018, 0028 | `.ai-docs/reports/systems/2026-12-21-colour-foundations.md` |
@@ -72,7 +75,9 @@ From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031
 | The foundations of the motion | `/sistema-progetta` | 2026-12-24; crit: ready with fixes, `.ai-docs/reports/crits/2026-12-24-design-systems-motion-foundations.md`; fixes signed on 2026-12-24 | 0059, 0060, 0061 | `.ai-docs/reports/systems/2026-12-24-motion-foundations.md`; the fixes, `.ai-docs/reports/systems/2026-12-24-motion-foundations-2.md` |
 | The foundations of space and shape | `/sistema-progetta` | 2026-12-24, third round, which fixes its second crit | 0083 to 0092 | `.ai-docs/reports/systems/2026-12-24-space-and-shape-foundations-3.md` |
 | The foundations of the composition | `/sistema-progetta` | 2026-12-24, third round, with the fixes of the second crit | 0064 to 0067, 0070, 0072 to 0077 | `.ai-docs/reports/systems/2026-12-24-composition-of-media-3.md` |
+| The foundations of the data | `/sistema-progetta` | 2026-12-24, third round, which fixes its second crit | 0105, 0106, 0109 to 0111, 0113 to 0116 | `.ai-docs/reports/systems/2026-12-24-data-foundations-3.md` |
 | Each component, until it is built | `/sistema-progetta` | 2026-12-24: the result, the decision, the A4 page and the opening, third round; the slide of words, second round; the brand work, first round | 0064, 0066 to 0070, 0073 to 0077 | `.ai-docs/reports/systems/2026-12-24-composition-of-media-3.md` |
+| Each component of the data, until it is built | `/sistema-progetta` | 2026-12-24, third round: the trend by the user; the comparison and the results table by the session the user delegated | 0107, 0108, 0110, 0112, 0116 | `.ai-docs/reports/systems/2026-12-24-data-foundations-3.md` |
 | The structure of each experience, until it is built | `/ux-progetta` | not in the brief | | |
 | The latest release | `/consegna` | not in the brief | | |
 
@@ -103,7 +108,7 @@ or a face; the language varies only by context and appearance; token names say t
 - One set of roles dosed by context over a palette per context.
 - A field with a trace of the hue over neutral grey.
 
-Of the type (ADRs 0030 and 0094) and of space (ADR 0080): their parts. Of the icons
+Of the type (ADRs 0030 and 0094), of space (ADR 0080) and of the data (ADR 0103): their parts. Of the icons
 (ADR 0042): `.ai-docs/topics/icons.md`, "The language".
 
 ## Accessibility target
@@ -172,7 +177,8 @@ Icons: route A, "Stop, danger, notice: you know them from the road" (the user de
 2026-12-23, ADR 0045). Only the error is solid. Its facts are in `.ai-docs/topics/icons.md`.
 Space: route A, "A gap is a line left blank" (the user decided, ADR 0082); it replaces that of the
 type's route: `.ai-docs/topics/design/space.md`. Composition: route B, "The label never comes off"
-(the user decided on 2026-12-23, ADR 0063): `.ai-docs/topics/design/composition.md`.
+(the user decided on 2026-12-23, ADR 0063): `.ai-docs/topics/design/composition.md`. Data: route A,
+runs as level lines, what holds as a step (ADRs 0104, 0106): `.ai-docs/topics/design/data.md`.
 
 The renders of a route that hold the owner's artwork, as covers and stylescapes, stay
 outside the repository, in `~/.local/share/armorer/routes/` (the user decided), in the
@@ -186,10 +192,11 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   October 2025, for the token files, authored and generated. They hold OKLCH and no `hex` (the
   user decided, ADR 0008, superseded by ADR 0024 on the source).
 - Outputs: two (the user decided, ADR 0038): the CSS of the roles, whose theme `color-scheme`
-  chooses (`.ai-docs/code/internal/css.md`), and the JSON of the six views, the next increment.
+  chooses (`.ai-docs/code/internal/css.md`), and the JSON of the views, next: twelve since
+  `medium`, so it is designed again (ADR 0053).
 - Engine (the user decided, ADR 0024): decisions are authored by hand in DTCG (the five anchors,
-  the chromatic steps, the role pins per theme and context, the resolver document, the contrast
-  rules, the constraints), with the neutral rule's parameters in a file of their own; what a
+  the chromatic steps, the role pins per theme, context and medium, the resolver document, the
+  contrast rules, the constraints), with the neutral rule's parameters in a file of their own; what a
   signed rule derives is generated, the neutral primitives for the steps the roles reference, into
   a committed DTCG file kept in line by a check. Its stages do not mix: decisions, generation,
   resolution, validation, export. Roles stay authored: order, distinct states and every pair on
@@ -206,9 +213,10 @@ folder named as the report; so do those with icons not yet licensed, a system's 
 - The source: the DTCG decisions, `contrast.json` and the constraints, each with its schema where
   it is ours, and the neutral rule's file, by hand; the neutral primitives, the CSS, the resolved
   views, the matrix of pairs and the provenance are generated from them, read by a resolver that
-  follows the DTCG Resolver and refuses by name what it does not support (`$extends`, a `$ref`
-  value). A Brand or theme section may sit in a page, nothing inside a Brand section (ADR 0018);
-  each draws its own ink and ground, and so does the page.
+  follows the DTCG Resolver, takes colours and the four types of the text, and refuses by name
+  what it does not support (`$extends`, a `$ref` value). A Brand or theme section may sit in a
+  page, nothing inside a Brand section (ADR 0018); each draws its own ink and ground, and so
+  does the page.
 - Fonts: whole families, in `fonts/`, from the tag of each project: Barlow 1.408, whose figures
   line up as those of 1.422 do not, Inter 4.1, Literata 3.103 and JetBrains Mono 2.304 (the user
   decided, ADR 0033). A test refuses every other font in the repository. Only a family whose

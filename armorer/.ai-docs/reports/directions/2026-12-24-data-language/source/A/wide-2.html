@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Andrea Zorzi -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><title>Wide 2: a lane for each run</title>
+<link rel="stylesheet" href="../kit/type.css"><link rel="stylesheet" href="wide.css">
+<script src="../kit/data.js"></script>
+</head>
+<body><main>
+<h1>Wide 2: each run stands at its value, in a lane of its own</h1>
+<div class="head"><p>Runs alone, 0 at the left</p><div class="cells"><p>Case 1: 3 and 3 runs</p><p>Case 3: 3 and 3 runs</p><p>Case 5: 26 results</p></div></div>
+<div id="v"></div>
+</main>
+<script type="module">
+import { el, up, groupsOf, topOf, plate, mark, zeroAt, sheet } from "./wide.js";
+const base = (host, id, { w, h }) => {
+  const s = plate(host, id, { w, h });
+  return { s, x: (v) => (v / topOf(id)) * (w - 8), w, h, groups: groupsOf(id) };
+};
+const stack = (c, gap) => {
+  const n = c.groups.reduce((a, g) => a + g.runs.length, 0), lane = (c.h - gap * (c.groups.length - 1)) / n;
+  let y = 0;
+  return c.groups.map((g) => { const top = y; y += lane * g.runs.length + gap; return { g, top, lane }; });
+};
+const broken = ({ sort = true, cut = 2, t = 6, gap = 20, thread = 0, join = false }) => (f, id, z) => {
+  const c = base(f, id, z);
+  zeroAt(c.s, 0, 0, 1, c.h);
+  for (const { g, top, lane } of stack(c, gap)) {
+    const runs = sort ? up(g.runs) : g.runs;
+    runs.forEach((v, i) => {
+      const y = top + lane * i;
+      if (thread) el("rect", { x: 1, y: Math.round(y + lane / 2), width: c.x(v) - 1, height: thread, class: "thread" }, c.s);
+      if (join && i) el("path", { d: `M${c.x(runs[i - 1])} ${Math.round(y) - .5}H${c.x(v)}`, class: "join" }, c.s);
+      mark(c.s, g, v, { x: c.x(v) - t / 2, y, width: t, height: lane - cut });
+    });
+  }
+};
+const versions = [
+  { n: 6, name: "In the order they were run.", draw: broken({ sort: false }) },
+  { n: 7, name: "From the lowest to the highest.", draw: broken({}) },
+  { n: 8, name: "Sorted, with no cut between runs.", draw: broken({ cut: 0 }) },
+  { n: 9, name: "Sorted and joined: a stair.", draw: broken({ join: true, cut: 0, t: 5 }) },
+  { n: 10, name: "Sorted, each with a thread from 0.", draw: broken({ thread: 1 }) },
+];
+sheet(document.getElementById("v"), versions, ["1", "3", "5"], { w: 440, h: 168 });
+</script>
+</body></html>

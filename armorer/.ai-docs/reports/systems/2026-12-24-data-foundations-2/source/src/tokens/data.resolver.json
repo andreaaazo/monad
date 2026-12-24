@@ -1,0 +1,53 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "description": "The measures of data by medium. A token with a list of media has no value on any other.",
+  "modifiers": {
+    "medium": {
+      "contexts": {
+        "cover": [
+          {
+            "$ref": "medium/cover.data.tokens.json"
+          }
+        ],
+        "narrow": [],
+        "sheet": [
+          {
+            "$ref": "medium/sheet.data.tokens.json"
+          },
+          {
+            "$ref": "medium/sheet.mark.tokens.json"
+          }
+        ],
+        "slide": [
+          {
+            "$ref": "medium/slide.data.tokens.json"
+          }
+        ],
+        "wide": []
+      },
+      "default": "wide",
+      "description": "The media of the system: a page that is printed is a sheet."
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/data"
+    },
+    {
+      "$ref": "#/modifiers/medium"
+    }
+  ],
+  "sets": {
+    "data": {
+      "sources": [
+        {
+          "$ref": "data.tokens.json"
+        },
+        {
+          "$ref": "mark.tokens.json"
+        }
+      ]
+    }
+  },
+  "version": "2025.10"
+}

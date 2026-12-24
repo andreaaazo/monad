@@ -1,0 +1,3758 @@
+{
+  "chroma": {
+    "basis": "computed",
+    "conditions": [],
+    "digits": 2,
+    "each": {
+      "many": "steps",
+      "one": "step"
+    },
+    "kind": "trend",
+    "marks": [
+      {
+        "full": "lightness 0.05"
+      },
+      {
+        "full": "lightness 0.10",
+        "mark": "0.1"
+      },
+      {
+        "full": "lightness 0.15"
+      },
+      {
+        "full": "lightness 0.20"
+      },
+      {
+        "full": "lightness 0.25"
+      },
+      {
+        "full": "lightness 0.30",
+        "mark": "0.3"
+      },
+      {
+        "full": "lightness 0.35"
+      },
+      {
+        "full": "lightness 0.40"
+      },
+      {
+        "full": "lightness 0.45"
+      },
+      {
+        "full": "lightness 0.50",
+        "mark": "0.5"
+      },
+      {
+        "full": "lightness 0.55"
+      },
+      {
+        "full": "lightness 0.60"
+      },
+      {
+        "full": "lightness 0.65"
+      },
+      {
+        "full": "lightness 0.70",
+        "mark": "0.7"
+      },
+      {
+        "full": "lightness 0.75"
+      },
+      {
+        "full": "lightness 0.80"
+      },
+      {
+        "full": "lightness 0.85"
+      },
+      {
+        "full": "lightness 0.90",
+        "mark": "0.9"
+      },
+      {
+        "full": "lightness 0.95"
+      }
+    ],
+    "measure": "Largest chroma in sRGB",
+    "series": [
+      {
+        "name": "Signal Violet",
+        "runs": [
+          0.027,
+          0.0538,
+          0.0806,
+          0.1075,
+          0.1343,
+          0.1612,
+          0.1881,
+          0.2149,
+          0.2418,
+          0.2687,
+          0.2926,
+          0.2549,
+          0.2186,
+          0.1835,
+          0.1497,
+          0.1173,
+          0.0861,
+          0.0562,
+          0.0275
+        ],
+        "said": "for Signal Violet"
+      },
+      {
+        "name": "Flux Blue",
+        "runs": [
+          0.0318,
+          0.0635,
+          0.0952,
+          0.1269,
+          0.1586,
+          0.1904,
+          0.2221,
+          0.2538,
+          0.2855,
+          0.2829,
+          0.25,
+          0.218,
+          0.1871,
+          0.1572,
+          0.1284,
+          0.1007,
+          0.074,
+          0.0484,
+          0.0237
+        ],
+        "said": "for Flux Blue"
+      },
+      {
+        "name": "Resonance Ember",
+        "runs": [
+          0.012,
+          0.0238,
+          0.0356,
+          0.0475,
+          0.0593,
+          0.0712,
+          0.0831,
+          0.0949,
+          0.1068,
+          0.1187,
+          0.1305,
+          0.1424,
+          0.1543,
+          0.1661,
+          0.178,
+          0.1383,
+          0.0996,
+          0.0638,
+          0.0307
+        ],
+        "said": "for Resonance Ember"
+      },
+      {
+        "name": "The red of an error",
+        "runs": [
+          0.0205,
+          0.0408,
+          0.0611,
+          0.0815,
+          0.1019,
+          0.1223,
+          0.1426,
+          0.163,
+          0.1834,
+          0.2038,
+          0.2241,
+          0.2445,
+          0.2359,
+          0.191,
+          0.1507,
+          0.1145,
+          0.0817,
+          0.052,
+          0.0249
+        ],
+        "said": "for the red of an error"
+      }
+    ],
+    "title": {
+      "unclear": "Each hue is most vivid at a lightness of its own"
+    },
+    "unit": "chroma"
+  },
+  "clock": {
+    "better": "less",
+    "conditions": [
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Clock one hour ahead, right after, median",
+    "rule": {
+      "apart": true,
+      "least": 5,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          0.3,
+          0.2967,
+          0.3016
+        ],
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          5.235,
+          5.203,
+          5.23
+        ]
+      }
+    ],
+    "unit": "s",
+    "words": {
+      "difference": "{word} {unit} to set a clock",
+      "percent": "{word} time to set a clock",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": {
+        "long": "with a clock one hour ahead",
+        "short": "1 hour ahead"
+      },
+      "whole": "{word} time to set the clock right",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "down": {
+    "better": "more",
+    "conditions": [
+      {
+        "long": "on the simulated NVMe of a desktop",
+        "short": "desktop"
+      },
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Programs, written",
+    "phrase": "in the speed to write the programs",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "disko default",
+        "runs": [
+          483.5,
+          539.9,
+          563.8
+        ],
+        "said": "the disko default",
+        "short": "disko"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          358.4,
+          345.9,
+          356.8
+        ]
+      }
+    ],
+    "title": {
+      "holds": "On a simulated NVMe, monados writes the programs [faster|slower]"
+    },
+    "unit": "MiB/s",
+    "words": {
+      "difference": "{word} {unit} to write apps",
+      "percent": "{word} to write apps",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "whole": "{word} to write the programs",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "drift": {
+    "basis": "the median of 3 moves, whose runs were not kept",
+    "better": "less",
+    "claims": {
+      "ends": 10,
+      "series": [
+        "NixOS default",
+        "saving"
+      ]
+    },
+    "conditions": [
+      {
+        "long": "with simulated radios",
+        "short": "simulated radio"
+      }
+    ],
+    "each": {
+      "many": "results",
+      "one": "result"
+    },
+    "kind": "trend",
+    "marks": [
+      {
+        "full": "14 December",
+        "mark": "14"
+      },
+      {
+        "full": "14 December"
+      },
+      {
+        "full": "16 December",
+        "mark": "16"
+      },
+      {
+        "full": "17 December",
+        "mark": "17"
+      },
+      {
+        "full": "17 December"
+      },
+      {
+        "full": "18 December",
+        "mark": "18"
+      },
+      {
+        "full": "18 December"
+      },
+      {
+        "full": "18 December"
+      },
+      {
+        "full": "18 December"
+      },
+      {
+        "full": "19 December",
+        "mark": "19"
+      },
+      {
+        "full": "19 December"
+      },
+      {
+        "full": "19 December"
+      },
+      {
+        "full": "19 December"
+      },
+      {
+        "full": "19 December"
+      },
+      {
+        "full": "19 December"
+      },
+      {
+        "full": "19 December"
+      },
+      {
+        "full": "21 December",
+        "mark": "21"
+      },
+      {
+        "full": "21 December"
+      },
+      {
+        "full": "21 December"
+      },
+      {
+        "full": "22 December",
+        "mark": "22"
+      },
+      {
+        "full": "22 December"
+      },
+      {
+        "full": "22 December"
+      },
+      {
+        "full": "22 December"
+      },
+      {
+        "full": "23 December",
+        "mark": "23"
+      },
+      {
+        "full": "23 December"
+      },
+      {
+        "full": "23 December"
+      },
+      {
+        "full": "23 December"
+      },
+      {
+        "full": "23 December"
+      },
+      {
+        "full": "23 December"
+      },
+      {
+        "full": "23 December"
+      }
+    ],
+    "measure": "Silence while moving to another access point",
+    "phrase": "in the silence of a move",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "series": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          256.4,
+          252.8,
+          242.0,
+          268.2,
+          253.6,
+          239.2,
+          257.1,
+          262.4,
+          255.4,
+          236.2,
+          252.6,
+          226.7,
+          252.0,
+          238.7,
+          264.5,
+          261.7,
+          263.8,
+          245.7,
+          243.6,
+          273.8,
+          256.3,
+          258.3,
+          258.8,
+          257.7,
+          241.8,
+          242.7,
+          275.0,
+          232.9,
+          240.5,
+          235.4
+        ],
+        "said": "with the NixOS default"
+      },
+      {
+        "code": true,
+        "name": "saving",
+        "runs": [
+          259.1,
+          240.8,
+          262.4,
+          254.8,
+          244.0,
+          238.5,
+          238.3,
+          222.1,
+          250.2,
+          240.7,
+          268.4,
+          238.0,
+          247.1,
+          250.0,
+          246.0,
+          243.9,
+          260.5,
+          244.2,
+          266.8,
+          259.6,
+          257.3,
+          262.2,
+          266.3,
+          255.2,
+          259.2,
+          250.8,
+          283.1,
+          235.2,
+          259.4,
+          223.7
+        ],
+        "said": "with saving"
+      },
+      {
+        "code": true,
+        "name": "fast",
+        "runs": [
+          142.6,
+          255.0,
+          145.8,
+          263.9,
+          143.5,
+          238.6,
+          144.8,
+          236.8,
+          138.8,
+          144.5,
+          143.5,
+          234.3,
+          142.8,
+          260.2,
+          145.6,
+          247.5,
+          140.8,
+          257.9,
+          260.6,
+          255.2,
+          145.1,
+          263.3,
+          142.6,
+          260.4,
+          140.7,
+          255.6,
+          142.5,
+          232.4,
+          144.5,
+          225.4
+        ],
+        "said": "with fast"
+      }
+    ],
+    "statistic": "median",
+    "title": {
+      "unclear": "In ten days, no change of the silence holds"
+    },
+    "unit": "ms"
+  },
+  "five": {
+    "better": "less",
+    "conditions": [
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Name looked up after 20 s of silence, median",
+    "rule": {
+      "apart": true,
+      "least": 20,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          34.23,
+          30.19,
+          30.63,
+          31.52,
+          30.68
+        ],
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          75.42,
+          75.96,
+          74.04,
+          74.82,
+          73.89
+        ]
+      }
+    ],
+    "unit": "ms",
+    "words": {
+      "difference": "{word} {unit} to find a name",
+      "percent": "{word} wait for a name",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": {
+        "long": "after 20 s idle",
+        "short": "after 20 s idle"
+      },
+      "whole": "{word} time to find a name",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "ice": {
+    "claims": {
+      "ends": 10,
+      "most": true,
+      "series": [
+        "September",
+        "March"
+      ]
+    },
+    "conditions": [],
+    "digits": 2,
+    "each": {
+      "many": "years",
+      "one": "year"
+    },
+    "kind": "trend",
+    "marks": [
+      {
+        "full": "1979",
+        "mark": "1979"
+      },
+      {
+        "full": "1980",
+        "mark": "1980"
+      },
+      {
+        "full": "1981"
+      },
+      {
+        "full": "1982"
+      },
+      {
+        "full": "1983"
+      },
+      {
+        "full": "1984"
+      },
+      {
+        "full": "1985"
+      },
+      {
+        "full": "1986"
+      },
+      {
+        "full": "1987"
+      },
+      {
+        "full": "1988"
+      },
+      {
+        "full": "1989"
+      },
+      {
+        "full": "1990",
+        "mark": "1990"
+      },
+      {
+        "full": "1991"
+      },
+      {
+        "full": "1992"
+      },
+      {
+        "full": "1993"
+      },
+      {
+        "full": "1994"
+      },
+      {
+        "full": "1995"
+      },
+      {
+        "full": "1996"
+      },
+      {
+        "full": "1997"
+      },
+      {
+        "full": "1998"
+      },
+      {
+        "full": "1999"
+      },
+      {
+        "full": "2000",
+        "mark": "2000"
+      },
+      {
+        "full": "2001"
+      },
+      {
+        "full": "2002"
+      },
+      {
+        "full": "2003"
+      },
+      {
+        "full": "2004"
+      },
+      {
+        "full": "2005"
+      },
+      {
+        "full": "2006"
+      },
+      {
+        "full": "2007"
+      },
+      {
+        "full": "2008"
+      },
+      {
+        "full": "2009"
+      },
+      {
+        "full": "2010",
+        "mark": "2010"
+      },
+      {
+        "full": "2011"
+      },
+      {
+        "full": "2012"
+      },
+      {
+        "full": "2013"
+      },
+      {
+        "full": "2014"
+      },
+      {
+        "full": "2015"
+      },
+      {
+        "full": "2016"
+      },
+      {
+        "full": "2017"
+      },
+      {
+        "full": "2018"
+      },
+      {
+        "full": "2019"
+      },
+      {
+        "full": "2020",
+        "mark": "2020"
+      },
+      {
+        "full": "2021"
+      },
+      {
+        "full": "2022"
+      },
+      {
+        "full": "2023"
+      },
+      {
+        "full": "2024"
+      },
+      {
+        "full": "2025"
+      },
+      {
+        "full": "2026",
+        "mark": "2026"
+      }
+    ],
+    "measure": "Extent of the Arctic sea ice",
+    "phrase": "in the extent of the Arctic sea ice",
+    "rule": {
+      "apart": true
+    },
+    "series": [
+      {
+        "name": "March",
+        "runs": [
+          16.34,
+          16.04,
+          15.63,
+          16.04,
+          16.09,
+          15.58,
+          15.89,
+          15.91,
+          15.82,
+          15.96,
+          15.42,
+          15.87,
+          15.42,
+          15.48,
+          15.81,
+          15.55,
+          15.26,
+          15.12,
+          15.47,
+          15.6,
+          15.4,
+          15.22,
+          15.52,
+          15.35,
+          15.48,
+          14.99,
+          14.69,
+          14.42,
+          14.54,
+          15.18,
+          14.98,
+          15.14,
+          14.55,
+          15.2,
+          15.03,
+          14.76,
+          14.37,
+          14.4,
+          14.29,
+          14.3,
+          14.57,
+          14.73,
+          14.66,
+          14.59,
+          14.43,
+          14.87,
+          14.12,
+          14.13
+        ],
+        "said": "in March"
+      },
+      {
+        "name": "June",
+        "runs": [
+          12.53,
+          12.2,
+          12.43,
+          12.48,
+          12.3,
+          12.15,
+          12.22,
+          11.98,
+          12.49,
+          11.94,
+          12.24,
+          11.64,
+          12.11,
+          12.15,
+          11.87,
+          12.02,
+          11.44,
+          12.08,
+          11.74,
+          11.71,
+          11.78,
+          11.67,
+          11.46,
+          11.58,
+          11.6,
+          11.45,
+          11.16,
+          10.92,
+          11.22,
+          11.21,
+          11.32,
+          10.59,
+          10.75,
+          10.67,
+          11.36,
+          11.03,
+          10.88,
+          10.41,
+          10.76,
+          10.78,
+          10.59,
+          10.59,
+          10.77,
+          10.88,
+          10.99,
+          10.85,
+          10.4,
+          10.42
+        ],
+        "said": "in June"
+      },
+      {
+        "name": "September",
+        "runs": [
+          7.05,
+          7.67,
+          7.14,
+          7.3,
+          7.39,
+          6.81,
+          6.7,
+          7.41,
+          7.28,
+          7.37,
+          7.01,
+          6.14,
+          6.47,
+          7.47,
+          6.4,
+          7.14,
+          6.08,
+          7.58,
+          6.69,
+          6.54,
+          6.12,
+          6.25,
+          6.73,
+          5.83,
+          6.12,
+          5.98,
+          5.5,
+          5.86,
+          4.27,
+          4.69,
+          5.26,
+          4.87,
+          4.56,
+          3.57,
+          5.21,
+          5.22,
+          4.62,
+          4.53,
+          4.82,
+          4.79,
+          4.36,
+          4.0,
+          4.95,
+          4.9,
+          4.38,
+          4.35,
+          4.75,
+          4.81
+        ],
+        "said": "in September"
+      },
+      {
+        "name": "December",
+        "runs": [
+          13.34,
+          13.59,
+          13.34,
+          13.64,
+          13.3,
+          12.99,
+          13.05,
+          13.22,
+          null,
+          13.63,
+          13.39,
+          13.11,
+          12.95,
+          13.41,
+          13.32,
+          13.27,
+          12.92,
+          12.86,
+          13.08,
+          12.76,
+          12.64,
+          12.64,
+          12.49,
+          12.61,
+          12.59,
+          12.55,
+          12.23,
+          11.95,
+          12.03,
+          12.36,
+          12.2,
+          11.83,
+          12.15,
+          12.01,
+          12.18,
+          12.35,
+          12.04,
+          11.46,
+          11.74,
+          11.86,
+          11.9,
+          11.73,
+          12.15,
+          11.89,
+          11.98,
+          11.41,
+          11.22,
+          null
+        ],
+        "said": "in December"
+      }
+    ],
+    "source": "Fetterer, F., Knowles, K., Meier, W. N., Savoie, M., Windnagel, A. K. and Stafford, T. (2025). Sea Ice Index, version 4 (G02135). National Snow and Ice Data Center. Monthly extent, northern hemisphere, read on 24 December 2026.",
+    "statistic": "median",
+    "title": {
+      "holds": "Arctic sea ice [grew|shrank] most in September"
+    },
+    "unit": "million km²"
+  },
+  "less": {
+    "better": "less",
+    "conditions": [
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Passphrase asked after, median",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          15.59,
+          15.04,
+          15.2
+        ],
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          7.84,
+          7.503,
+          7.279
+        ]
+      }
+    ],
+    "unit": "s",
+    "words": {
+      "difference": "{word} {unit} to boot",
+      "percent": "{word} wait at boot",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "whole": "{word} wait for the passphrase at boot",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "many": {
+    "basis": "the median of 3 moves, whose runs were not kept",
+    "better": "less",
+    "conditions": [
+      {
+        "long": "with simulated radios",
+        "short": "simulated radio"
+      }
+    ],
+    "each": {
+      "many": "results",
+      "one": "result"
+    },
+    "kind": "things",
+    "measure": "Silence while moving to another access point",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          256.4,
+          252.8,
+          242.0,
+          268.2,
+          253.6,
+          239.2,
+          257.1,
+          262.4,
+          255.4,
+          236.2,
+          252.6,
+          226.7,
+          252.0,
+          238.7,
+          264.5,
+          261.7,
+          263.8,
+          245.7,
+          243.6,
+          273.8,
+          256.3,
+          258.3,
+          258.8,
+          257.7,
+          241.8,
+          242.7,
+          275.0,
+          232.9,
+          240.5,
+          235.4
+        ],
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "code": true,
+        "name": "saving",
+        "runs": [
+          259.1,
+          240.8,
+          262.4,
+          254.8,
+          244.0,
+          238.5,
+          238.3,
+          222.1,
+          250.2,
+          240.7,
+          268.4,
+          238.0,
+          247.1,
+          250.0,
+          246.0,
+          243.9,
+          260.5,
+          244.2,
+          266.8,
+          259.6,
+          257.3,
+          262.2,
+          266.3,
+          255.2,
+          259.2,
+          250.8,
+          283.1,
+          235.2,
+          259.4,
+          223.7
+        ]
+      }
+    ],
+    "unit": "ms"
+  },
+  "missing": {
+    "better": "less",
+    "conditions": [
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Data that shrinks to a third, 99 reads of 100 under",
+    "phrase": "99 reads of 100 end within",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "missing": "stopped for want of memory",
+        "name": "NixOS default",
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          101.9
+        ]
+      }
+    ],
+    "title": {
+      "unclear": "Reads of swapped memory, measured only once"
+    },
+    "unit": "µs"
+  },
+  "mixed": {
+    "better": "more",
+    "conditions": [
+      {
+        "long": "on the simulated NVMe of a desktop",
+        "short": "desktop"
+      },
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Large file, written",
+    "phrase": "in the speed to write a large file",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "disko default",
+        "runs": [
+          579.5,
+          550.2,
+          608.1
+        ],
+        "said": "the disko default",
+        "short": "disko"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          334.4,
+          643.6,
+          560.2
+        ]
+      }
+    ],
+    "title": {
+      "unclear": "Writing a large file, neither is clearly faster"
+    },
+    "unit": "MiB/s",
+    "words": {
+      "difference": "{word} {unit} to write a file",
+      "percent": "{word} to write a file",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "whole": "{word} to write a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "near": {
+    "better": "more",
+    "conditions": [
+      {
+        "long": "with a simulated NVMe and no AES",
+        "short": "no AES"
+      },
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "4 KiB random writes",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "disko default",
+        "runs": [
+          3526.0,
+          3523.0,
+          3481.0
+        ],
+        "said": "the disko default",
+        "short": "disko"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          3872.0,
+          3858.0,
+          3917.0
+        ]
+      }
+    ],
+    "unit": "per second",
+    "words": {
+      "difference": "{word} random writes",
+      "percent": "{word} random writes",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "whole": "{word} random writes of 4 KiB per second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "one": {
+    "better": "less",
+    "conditions": [
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Data that shrinks to a third, 99 reads of 100 under",
+    "phrase": "99 reads of 100 end within",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          288.8
+        ],
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          101.9
+        ]
+      }
+    ],
+    "title": {
+      "unclear": "Reads of swapped memory, measured only once"
+    },
+    "unit": "µs"
+  },
+  "pairs": {
+    "basis": "the median of 3 moves, whose runs were not kept",
+    "better": "less",
+    "conditions": [
+      {
+        "long": "with simulated radios",
+        "short": "simulated radio"
+      }
+    ],
+    "each": {
+      "many": "results",
+      "one": "result"
+    },
+    "kind": "pairs",
+    "measure": "Silence while moving to another access point",
+    "phrase": "while moving to another access point",
+    "statistic": "median",
+    "things": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          256.4,
+          252.8,
+          242.0,
+          268.2,
+          253.6,
+          239.2,
+          257.1,
+          262.4,
+          255.4,
+          236.2,
+          252.6,
+          226.7,
+          252.0,
+          238.7,
+          264.5,
+          261.7,
+          263.8,
+          245.7,
+          243.6,
+          273.8,
+          256.3,
+          258.3,
+          258.8,
+          257.7,
+          241.8,
+          242.7,
+          275.0,
+          232.9,
+          240.5,
+          235.4
+        ],
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "code": true,
+        "name": "fast",
+        "runs": [
+          142.6,
+          255.0,
+          145.8,
+          263.9,
+          143.5,
+          238.6,
+          144.8,
+          236.8,
+          138.8,
+          144.5,
+          143.5,
+          234.3,
+          142.8,
+          260.2,
+          145.6,
+          247.5,
+          140.8,
+          257.9,
+          260.6,
+          255.2,
+          145.1,
+          263.3,
+          142.6,
+          260.4,
+          140.7,
+          255.6,
+          142.5,
+          232.4,
+          144.5,
+          225.4
+        ]
+      }
+    ],
+    "unit": "ms"
+  },
+  "share": {
+    "basis": "computed, so it has no runs",
+    "conditions": [],
+    "digits": 0,
+    "each": {
+      "many": "values",
+      "one": "value"
+    },
+    "kind": "things",
+    "measure": "Share of the largest chroma that sRGB shows",
+    "phrase": "of the largest chroma that sRGB shows at its lightness and hue",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "Signal Violet",
+        "runs": [
+          100
+        ]
+      },
+      {
+        "name": "Resonance Ember",
+        "runs": [
+          60
+        ]
+      },
+      {
+        "name": "Flux Blue",
+        "runs": [
+          35
+        ]
+      }
+    ],
+    "title": {
+      "unclear": "Signal Violet is as vivid as sRGB allows"
+    },
+    "unit": "%"
+  },
+  "short": {
+    "better": "less",
+    "conditions": [
+      {
+        "long": "on a simulated SATA SSD",
+        "short": "SATA"
+      },
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "4 KiB read, median wait",
+    "phrase": "in the median wait of a read of 4 KiB",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "disko default",
+        "runs": [
+          214.0,
+          212.0,
+          214.0
+        ],
+        "said": "the disko default",
+        "short": "disko"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          199.7,
+          197.6,
+          199.7
+        ]
+      }
+    ],
+    "title": {
+      "unclear": "Small reads of a simulated SSD come apart, by less than the rule asks"
+    },
+    "unit": "µs",
+    "words": {
+      "difference": "{word} {unit} for a read",
+      "percent": "{word} wait for a read",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "whole": "{word} wait for a read of 4 KiB",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "sound": [
+    {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "with a simulated sound card",
+          "short": "simulated card"
+        }
+      ],
+      "kind": "answers",
+      "measure": "Sound server ready at the login",
+      "things": [
+        {
+          "answer": false,
+          "name": "NixOS default",
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "answer": true,
+          "code": true,
+          "name": "saving"
+        },
+        {
+          "answer": true,
+          "code": true,
+          "name": "fast"
+        }
+      ]
+    },
+    {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with a simulated sound card",
+          "short": "simulated card"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Wait for the card after a silence, median",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            78.7,
+            85.3,
+            65.8,
+            60.1,
+            60.4,
+            63.5,
+            60.5,
+            64.0,
+            74.7,
+            60.0
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "code": true,
+          "name": "saving",
+          "runs": [
+            58.8,
+            76.9,
+            56.4,
+            63.9,
+            68.0,
+            67.0,
+            53.4,
+            57.0,
+            65.3,
+            58.0
+          ]
+        },
+        {
+          "code": true,
+          "name": "fast",
+          "runs": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "unit": "ms"
+    },
+    {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with a simulated sound card",
+          "short": "simulated card"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Wakeups of the processor in silence",
+      "rule": {
+        "apart": true,
+        "least": 1,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            0.0
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "code": true,
+          "name": "saving",
+          "runs": [
+            0.0
+          ]
+        },
+        {
+          "code": true,
+          "name": "fast",
+          "runs": [
+            23.47
+          ]
+        }
+      ],
+      "unit": "per second"
+    },
+    {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "with a simulated sound card",
+          "short": "simulated card"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Wait for a busy processor, mean",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "mean",
+      "things": [
+        {
+          "name": "NixOS default",
+          "runs": [
+            44.89
+          ],
+          "said": "the NixOS default",
+          "short": "NixOS"
+        },
+        {
+          "code": true,
+          "name": "saving",
+          "runs": [
+            1.084
+          ]
+        },
+        {
+          "code": true,
+          "name": "fast",
+          "runs": [
+            1.316
+          ]
+        }
+      ],
+      "unit": "µs"
+    }
+  ],
+  "still": {
+    "better": "less",
+    "conditions": [
+      {
+        "long": "on the simulated NVMe of a desktop",
+        "short": "desktop"
+      },
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Space of the programs",
+    "rule": {
+      "apart": true,
+      "least": 5,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "disko default",
+        "runs": [
+          399.5,
+          399.5,
+          399.5
+        ],
+        "said": "the disko default",
+        "short": "disko"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          209.3,
+          209.3,
+          209.3
+        ]
+      }
+    ],
+    "unit": "MiB",
+    "words": {
+      "difference": "{word} {unit} for apps",
+      "percent": "{word} space for apps",
+      "verb": "there is",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "whole": "{word} space for the programs",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "table": [
+    {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Space of the programs",
+      "rule": {
+        "apart": true,
+        "least": 5,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            399.5,
+            399.5,
+            399.5
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            209.3,
+            209.3,
+            209.3
+          ]
+        }
+      ],
+      "unit": "MiB",
+      "words": {
+        "difference": "{word} {unit} for apps",
+        "percent": "{word} space for apps",
+        "verb": "there is",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} space for the programs",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    },
+    {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Programs, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            483.5,
+            539.9,
+            563.8
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            358.4,
+            345.9,
+            356.8
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write apps",
+        "percent": "{word} to write apps",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write the programs",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    },
+    {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Programs, first read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            1208.0,
+            1281.0,
+            1280.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            973.9,
+            1017.0,
+            1038.0
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to read apps",
+        "percent": "{word} to read apps",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "on a first read",
+          "short": "first read"
+        },
+        "whole": "{word} to read the programs",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    },
+    {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Game, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            312.6,
+            318.9,
+            336.3
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            334.7,
+            338.3,
+            335.2
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write a game",
+        "percent": "{word} to write a game",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write a game",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    },
+    {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Game, first read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            440.3,
+            434.1,
+            442.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            523.4,
+            421.9,
+            538.3
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} from a game",
+        "percent": "{word} to read a game",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "on a first read",
+          "short": "first read"
+        },
+        "whole": "{word} to read a game",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    },
+    {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Written by reading the game again",
+      "rule": {
+        "apart": true,
+        "least": 1,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            6.727,
+            6.758,
+            7.008
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "unit": "MiB",
+      "words": {
+        "difference": "{word} {unit} written",
+        "percent": "{word} written",
+        "verb": "there is",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "when": {
+          "long": "on a second read",
+          "short": "game read again"
+        },
+        "whole": "{word} written to the disk by reading a game",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    },
+    {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "VM image after random writes",
+      "rule": {
+        "apart": true,
+        "least": 100,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            86778,
+            86778,
+            86778
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "unit": "pieces",
+      "words": {
+        "difference": "{word} pieces of a VM",
+        "percent": "{word} pieces of a VM",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "when": {
+          "long": "after random writes",
+          "short": "random writes"
+        },
+        "whole": "{word} pieces in the image of a virtual machine",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    },
+    {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "VM image, read after that",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            550.4,
+            551.6,
+            546.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            1505.0,
+            1558.0,
+            1530.0
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} from a VM",
+        "percent": "{word} to read a VM",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "when": {
+          "long": "after random writes",
+          "short": "random writes"
+        },
+        "whole": "{word} to read the image of a virtual machine",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    },
+    {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Large file, written",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            579.5,
+            550.2,
+            608.1
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            334.4,
+            643.6,
+            560.2
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to write a file",
+        "percent": "{word} to write a file",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to write a large file",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    },
+    {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "Large file, read",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            803.1,
+            838.7,
+            832.5
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            796.3,
+            829.8,
+            846.3
+          ]
+        }
+      ],
+      "unit": "MiB/s",
+      "words": {
+        "difference": "{word} {unit} to read a file",
+        "percent": "{word} to read a file",
+        "verb": "it is",
+        "ways": [
+          "slow",
+          "fast"
+        ],
+        "whole": "{word} to read a large file",
+        "words": [
+          "slower",
+          "faster"
+        ]
+      }
+    },
+    {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "CPU to write 1 GiB",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            4.23,
+            4.33,
+            4.08
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            8.08,
+            3.62,
+            3.88
+          ]
+        }
+      ],
+      "unit": "s",
+      "words": {
+        "difference": "{word} CPU {unit} for a write",
+        "percent": "{word} CPU for a write",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} processor time to write 1 GiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    },
+    {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "CPU to read 1 GiB",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            2.6,
+            2.52,
+            2.49
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            2.05,
+            1.99,
+            1.96
+          ]
+        }
+      ],
+      "unit": "s",
+      "words": {
+        "difference": "{word} CPU {unit} for a read",
+        "percent": "{word} CPU for a read",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} processor time to read 1 GiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    },
+    {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB random reads",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            9657.0,
+            11600.0,
+            9964.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            9449.0,
+            10450.0,
+            9529.0
+          ]
+        }
+      ],
+      "unit": "per second",
+      "words": {
+        "difference": "{word} random reads",
+        "percent": "{word} random reads",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} random reads of 4 KiB per second",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    },
+    {
+      "better": "more",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB random writes",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            3666.0,
+            3765.0,
+            3668.0
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            3910.0,
+            3744.0,
+            3736.0
+          ]
+        }
+      ],
+      "unit": "per second",
+      "words": {
+        "difference": "{word} random writes",
+        "percent": "{word} random writes",
+        "verb": "there are",
+        "ways": [
+          "low",
+          "high"
+        ],
+        "whole": "{word} random writes of 4 KiB per second",
+        "words": [
+          "fewer",
+          "more"
+        ]
+      }
+    },
+    {
+      "better": "less",
+      "conditions": [
+        {
+          "long": "on the simulated NVMe of a desktop",
+          "short": "desktop"
+        },
+        {
+          "long": "in a virtual machine",
+          "short": "VM"
+        }
+      ],
+      "each": {
+        "many": "runs",
+        "one": "run"
+      },
+      "kind": "things",
+      "measure": "4 KiB read, median wait",
+      "rule": {
+        "apart": true,
+        "percent": 10
+      },
+      "statistic": "median",
+      "things": [
+        {
+          "name": "disko default",
+          "runs": [
+            67.07,
+            65.28,
+            66.05
+          ],
+          "said": "the disko default",
+          "short": "disko"
+        },
+        {
+          "name": "monados",
+          "runs": [
+            66.05,
+            64.77,
+            64.26
+          ]
+        }
+      ],
+      "unit": "µs",
+      "words": {
+        "difference": "{word} {unit} for a read",
+        "percent": "{word} wait for a read",
+        "verb": "there is",
+        "ways": [
+          "short",
+          "long"
+        ],
+        "whole": "{word} wait for a read of 4 KiB",
+        "words": [
+          "less",
+          "more"
+        ]
+      }
+    }
+  ],
+  "ten": {
+    "better": "less",
+    "conditions": [
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Name looked up right after another, median",
+    "phrase": "in the wait for a name looked up right after another",
+    "rule": {
+      "apart": true,
+      "least": 20,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          31.06,
+          21.89,
+          21.83,
+          21.87,
+          21.77,
+          21.66,
+          23.73,
+          21.91,
+          21.83,
+          21.95
+        ],
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          31.49,
+          21.9,
+          22.0,
+          21.91,
+          21.96,
+          22.01,
+          21.91,
+          21.96,
+          21.86,
+          21.93
+        ]
+      }
+    ],
+    "title": {
+      "unclear": "A name looked up right after another takes as long, or nearly"
+    },
+    "unit": "ms",
+    "words": {
+      "difference": "{word} {unit} to find a name",
+      "percent": "{word} wait for a name",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": {
+        "long": "right after another name",
+        "short": "after another name"
+      },
+      "whole": "{word} time to find a name",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "thin": {
+    "claims": {
+      "ends": 10,
+      "most": true,
+      "series": [
+        "September",
+        "March"
+      ]
+    },
+    "conditions": [],
+    "digits": 2,
+    "each": {
+      "many": "years",
+      "one": "year"
+    },
+    "kind": "trend",
+    "marks": [
+      {
+        "full": "1979",
+        "mark": "1979"
+      },
+      {
+        "full": "1980",
+        "mark": "1980"
+      },
+      {
+        "full": "1981"
+      },
+      {
+        "full": "1982"
+      },
+      {
+        "full": "1983"
+      },
+      {
+        "full": "1984"
+      },
+      {
+        "full": "1985"
+      },
+      {
+        "full": "1986"
+      },
+      {
+        "full": "1987"
+      },
+      {
+        "full": "1988"
+      },
+      {
+        "full": "1989"
+      },
+      {
+        "full": "1990",
+        "mark": "1990"
+      },
+      {
+        "full": "1991"
+      },
+      {
+        "full": "1992"
+      },
+      {
+        "full": "1993"
+      },
+      {
+        "full": "1994"
+      },
+      {
+        "full": "1995"
+      },
+      {
+        "full": "1996"
+      },
+      {
+        "full": "1997"
+      },
+      {
+        "full": "1998"
+      },
+      {
+        "full": "1999"
+      },
+      {
+        "full": "2000",
+        "mark": "2000"
+      },
+      {
+        "full": "2001"
+      },
+      {
+        "full": "2002"
+      },
+      {
+        "full": "2003"
+      },
+      {
+        "full": "2004"
+      },
+      {
+        "full": "2005"
+      },
+      {
+        "full": "2006"
+      },
+      {
+        "full": "2007"
+      },
+      {
+        "full": "2008"
+      },
+      {
+        "full": "2009"
+      },
+      {
+        "full": "2010",
+        "mark": "2010"
+      },
+      {
+        "full": "2011"
+      },
+      {
+        "full": "2012"
+      },
+      {
+        "full": "2013"
+      },
+      {
+        "full": "2014"
+      },
+      {
+        "full": "2015"
+      },
+      {
+        "full": "2016"
+      },
+      {
+        "full": "2017"
+      },
+      {
+        "full": "2018"
+      },
+      {
+        "full": "2019"
+      },
+      {
+        "full": "2020",
+        "mark": "2020"
+      },
+      {
+        "full": "2021"
+      },
+      {
+        "full": "2022"
+      },
+      {
+        "full": "2023"
+      },
+      {
+        "full": "2024"
+      },
+      {
+        "full": "2025"
+      },
+      {
+        "full": "2026",
+        "mark": "2026"
+      }
+    ],
+    "measure": "Extent of the Arctic sea ice",
+    "phrase": "in the extent of the Arctic sea ice",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "series": [
+      {
+        "name": "March",
+        "runs": [
+          16.34,
+          16.04,
+          15.63,
+          16.04,
+          16.09,
+          15.58,
+          15.89,
+          15.91,
+          15.82,
+          15.96,
+          15.42,
+          15.87,
+          15.42,
+          15.48,
+          15.81,
+          15.55,
+          15.26,
+          15.12,
+          15.47,
+          15.6,
+          15.4,
+          15.22,
+          15.52,
+          15.35,
+          15.48,
+          14.99,
+          14.69,
+          14.42,
+          14.54,
+          15.18,
+          14.98,
+          15.14,
+          14.55,
+          15.2,
+          15.03,
+          14.76,
+          14.37,
+          14.4,
+          14.29,
+          14.3,
+          14.57,
+          14.73,
+          14.66,
+          14.59,
+          14.43,
+          14.87,
+          14.12,
+          14.13
+        ],
+        "said": "in March"
+      },
+      {
+        "name": "June",
+        "runs": [
+          12.53,
+          12.2,
+          12.43,
+          12.48,
+          12.3,
+          12.15,
+          12.22,
+          11.98,
+          12.49,
+          11.94,
+          12.24,
+          11.64,
+          12.11,
+          12.15,
+          11.87,
+          12.02,
+          11.44,
+          12.08,
+          11.74,
+          11.71,
+          11.78,
+          11.67,
+          11.46,
+          11.58,
+          11.6,
+          11.45,
+          11.16,
+          10.92,
+          11.22,
+          11.21,
+          11.32,
+          10.59,
+          10.75,
+          10.67,
+          11.36,
+          11.03,
+          10.88,
+          10.41,
+          10.76,
+          10.78,
+          10.59,
+          10.59,
+          10.77,
+          10.88,
+          10.99,
+          10.85,
+          10.4,
+          10.42
+        ],
+        "said": "in June"
+      },
+      {
+        "name": "September",
+        "runs": [
+          7.05,
+          7.67,
+          7.14,
+          7.3,
+          7.39,
+          6.81,
+          6.7,
+          7.41,
+          7.28,
+          7.37,
+          7.01,
+          6.14,
+          6.47,
+          7.47,
+          6.4,
+          7.14,
+          6.08,
+          7.58,
+          6.69,
+          6.54,
+          6.12,
+          6.25,
+          6.73,
+          5.83,
+          6.12,
+          5.98,
+          5.5,
+          5.86,
+          4.27,
+          4.69,
+          5.26,
+          4.87,
+          4.56,
+          3.57,
+          5.21,
+          5.22,
+          4.62,
+          4.53,
+          4.82,
+          4.79,
+          4.36,
+          4.0,
+          4.95,
+          4.9,
+          4.38,
+          4.35,
+          4.75,
+          4.81
+        ],
+        "said": "in September"
+      },
+      {
+        "name": "December",
+        "runs": [
+          13.34,
+          13.59,
+          13.34,
+          13.64,
+          13.3,
+          12.99,
+          13.05,
+          13.22,
+          null,
+          13.63,
+          13.39,
+          13.11,
+          12.95,
+          13.41,
+          13.32,
+          13.27,
+          12.92,
+          12.86,
+          13.08,
+          12.76,
+          12.64,
+          12.64,
+          12.49,
+          12.61,
+          12.59,
+          12.55,
+          12.23,
+          11.95,
+          12.03,
+          12.36,
+          12.2,
+          11.83,
+          12.15,
+          12.01,
+          12.18,
+          12.35,
+          12.04,
+          11.46,
+          11.74,
+          11.86,
+          11.9,
+          11.73,
+          12.15,
+          11.89,
+          11.98,
+          11.41,
+          11.22,
+          null
+        ],
+        "said": "in December"
+      }
+    ],
+    "source": "Fetterer, F., Knowles, K., Meier, W. N., Savoie, M., Windnagel, A. K. and Stafford, T. (2025). Sea Ice Index, version 4 (G02135). National Snow and Ice Data Center. Monthly extent, northern hemisphere, read on 24 December 2026.",
+    "statistic": "median",
+    "title": {
+      "holds": "Arctic sea ice [grew|shrank] most in September"
+    },
+    "unit": "million km²"
+  },
+  "three": {
+    "better": "less",
+    "conditions": [
+      {
+        "long": "with a simulated sound card",
+        "short": "simulated card"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Wait for the card after a silence, median",
+    "phrase": "in the wait for the sound card after a silence",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          78.7,
+          85.3,
+          65.8,
+          60.1,
+          60.4,
+          63.5,
+          60.5,
+          64.0,
+          74.7,
+          60.0
+        ],
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "code": true,
+        "name": "fast",
+        "runs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "code": true,
+        "name": "saving",
+        "runs": [
+          58.8,
+          76.9,
+          56.4,
+          63.9,
+          68.0,
+          67.0,
+          53.4,
+          57.0,
+          65.3,
+          58.0
+        ]
+      }
+    ],
+    "title": {
+      "holds": "After a silence, the card of `fast` answers [later|at once]"
+    },
+    "unit": "ms"
+  },
+  "trend": {
+    "basis": "the median of 3 moves, whose runs were not kept",
+    "better": "less",
+    "conditions": [
+      {
+        "long": "with simulated radios",
+        "short": "simulated radio"
+      }
+    ],
+    "each": {
+      "many": "results",
+      "one": "result"
+    },
+    "kind": "trend",
+    "marks": [
+      {
+        "full": "14 December",
+        "mark": "14"
+      },
+      {
+        "full": "14 December"
+      },
+      {
+        "full": "16 December",
+        "mark": "16"
+      },
+      {
+        "full": "17 December",
+        "mark": "17"
+      },
+      {
+        "full": "17 December"
+      },
+      {
+        "full": "18 December",
+        "mark": "18"
+      },
+      {
+        "full": "18 December"
+      },
+      {
+        "full": "18 December"
+      },
+      {
+        "full": "18 December"
+      },
+      {
+        "full": "19 December",
+        "mark": "19"
+      },
+      {
+        "full": "19 December"
+      },
+      {
+        "full": "19 December"
+      },
+      {
+        "full": "19 December"
+      },
+      {
+        "full": "19 December"
+      },
+      {
+        "full": "19 December"
+      },
+      {
+        "full": "19 December"
+      },
+      {
+        "full": "21 December",
+        "mark": "21"
+      },
+      {
+        "full": "21 December"
+      },
+      {
+        "full": "21 December"
+      },
+      {
+        "full": "22 December",
+        "mark": "22"
+      },
+      {
+        "full": "22 December"
+      },
+      {
+        "full": "22 December"
+      },
+      {
+        "full": "22 December"
+      },
+      {
+        "full": "23 December",
+        "mark": "23"
+      },
+      {
+        "full": "23 December"
+      },
+      {
+        "full": "23 December"
+      },
+      {
+        "full": "23 December"
+      },
+      {
+        "full": "23 December"
+      },
+      {
+        "full": "23 December"
+      },
+      {
+        "full": "23 December"
+      }
+    ],
+    "measure": "Silence while moving to another access point",
+    "series": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          256.4,
+          252.8,
+          242.0,
+          268.2,
+          253.6,
+          239.2,
+          257.1,
+          262.4,
+          255.4,
+          236.2,
+          252.6,
+          226.7,
+          252.0,
+          238.7,
+          264.5,
+          261.7,
+          263.8,
+          245.7,
+          243.6,
+          273.8,
+          256.3,
+          258.3,
+          258.8,
+          257.7,
+          241.8,
+          242.7,
+          275.0,
+          232.9,
+          240.5,
+          235.4
+        ],
+        "said": "with the NixOS default"
+      },
+      {
+        "code": true,
+        "name": "saving",
+        "runs": [
+          259.1,
+          240.8,
+          262.4,
+          254.8,
+          244.0,
+          238.5,
+          238.3,
+          222.1,
+          250.2,
+          240.7,
+          268.4,
+          238.0,
+          247.1,
+          250.0,
+          246.0,
+          243.9,
+          260.5,
+          244.2,
+          266.8,
+          259.6,
+          257.3,
+          262.2,
+          266.3,
+          255.2,
+          259.2,
+          250.8,
+          283.1,
+          235.2,
+          259.4,
+          223.7
+        ],
+        "said": "with saving"
+      },
+      {
+        "code": true,
+        "name": "fast",
+        "runs": [
+          142.6,
+          255.0,
+          145.8,
+          263.9,
+          143.5,
+          238.6,
+          144.8,
+          236.8,
+          138.8,
+          144.5,
+          143.5,
+          234.3,
+          142.8,
+          260.2,
+          145.6,
+          247.5,
+          140.8,
+          257.9,
+          260.6,
+          255.2,
+          145.1,
+          263.3,
+          142.6,
+          260.4,
+          140.7,
+          255.6,
+          142.5,
+          232.4,
+          144.5,
+          225.4
+        ],
+        "said": "with fast"
+      }
+    ],
+    "title": {
+      "unclear": "The silence of `fast` falls in two, and the date does not say which"
+    },
+    "unit": "ms"
+  },
+  "two": {
+    "basis": "the median of 3 moves, whose runs were not kept",
+    "better": "less",
+    "conditions": [
+      {
+        "long": "with simulated radios",
+        "short": "simulated radio"
+      }
+    ],
+    "each": {
+      "many": "results",
+      "one": "result"
+    },
+    "kind": "outcomes",
+    "measure": "Silence while moving to another access point",
+    "phrase": "while moving to another access point",
+    "thing": {
+      "code": true,
+      "name": "fast",
+      "runs": [
+        142.6,
+        255.0,
+        145.8,
+        263.9,
+        143.5,
+        238.6,
+        144.8,
+        236.8,
+        138.8,
+        144.5,
+        143.5,
+        234.3,
+        142.8,
+        260.2,
+        145.6,
+        247.5,
+        140.8,
+        257.9,
+        260.6,
+        255.2,
+        145.1,
+        263.3,
+        142.6,
+        260.4,
+        140.7,
+        255.6,
+        142.5,
+        232.4,
+        144.5,
+        225.4
+      ]
+    },
+    "title": {
+      "unclear": "With `fast`, the network goes silent for one of two times"
+    },
+    "unit": "ms"
+  },
+  "uneven": {
+    "better": "less",
+    "conditions": [
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Name looked up after 20 s of silence, median",
+    "rule": {
+      "apart": true,
+      "least": 20,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          34.23,
+          30.19,
+          30.63,
+          31.52,
+          30.68
+        ],
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          75.42,
+          75.96,
+          74.04
+        ]
+      }
+    ],
+    "unit": "ms",
+    "words": {
+      "difference": "{word} {unit} to find a name",
+      "percent": "{word} wait for a name",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": {
+        "long": "after 20 s idle",
+        "short": "after 20 s idle"
+      },
+      "whole": "{word} time to find a name",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "up": {
+    "better": "more",
+    "conditions": [
+      {
+        "long": "with a simulated NVMe and no AES",
+        "short": "no AES"
+      },
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Large file, read",
+    "phrase": "in the speed to read a large file",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "disko default",
+        "runs": [
+          391.9,
+          394.6,
+          395.2
+        ],
+        "said": "the disko default",
+        "short": "disko"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          1225.0,
+          1364.0,
+          1291.0
+        ]
+      }
+    ],
+    "title": {
+      "holds": "Without AES in the processor, monados reads a large file [faster|slower]"
+    },
+    "unit": "MiB/s",
+    "words": {
+      "difference": "{word} {unit} to read a file",
+      "percent": "{word} to read a file",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "whole": "{word} to read a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "upload": {
+    "better": "more",
+    "conditions": [
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Upload to a far server, median",
+    "rule": {
+      "apart": true,
+      "least": 100,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          82.95,
+          119.6,
+          112.5
+        ],
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          350.5,
+          381.1,
+          357.4
+        ]
+      }
+    ],
+    "unit": "Mbit/s",
+    "words": {
+      "difference": "{word} {unit} to upload",
+      "percent": "{word} to upload",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "when": {
+        "long": "to a far server",
+        "short": "far server"
+      },
+      "whole": "{word} to upload a file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  }
+}

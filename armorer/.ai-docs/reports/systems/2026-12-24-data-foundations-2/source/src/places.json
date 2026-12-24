@@ -1,0 +1,81 @@
+[
+  {
+    "least": {
+      "comparison": 900
+    },
+    "place": "in the flow of a page",
+    "put": "{comparison}"
+  },
+  {
+    "least": {
+      "comparison": 284,
+      "pairs": 284
+    },
+    "place": "two in a flexible row",
+    "put": "<div style=\"display:flex;gap:2rem\">{comparison}{pairs}</div>"
+  },
+  {
+    "least": {
+      "comparison": 284
+    },
+    "place": "one beside words in a flexible row",
+    "put": "<div style=\"display:flex;gap:2rem\"><p>Words that stand beside a drawing.</p>{comparison}</div>"
+  },
+  {
+    "least": {
+      "comparison": 440,
+      "trend": 440
+    },
+    "place": "in a grid of two columns",
+    "put": "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:2rem\">{comparison}{trend}</div>"
+  },
+  {
+    "least": {
+      "comparison": 284
+    },
+    "place": "in a grid whose column takes the width of its content",
+    "put": "<div style=\"display:grid;grid-template-columns:max-content 1fr;gap:2rem\">{comparison}<p>Words.</p></div>"
+  },
+  {
+    "least": {
+      "comparison": 860
+    },
+    "place": "in an item of a list, between two paragraphs",
+    "put": "<ul><li><p>A first paragraph.</p>{comparison}<p>A second one.</p></li></ul>"
+  },
+  {
+    "least": {
+      "comparison": 284
+    },
+    "place": "in a cell of a table",
+    "put": "<table><tr><td>{comparison}</td><td>Words in the other cell.</td></tr></table>"
+  },
+  {
+    "least": {
+      "comparison": 284
+    },
+    "place": "floated, with no width",
+    "put": "<div style=\"overflow:auto\"><div style=\"float:right\">{comparison}</div><p>Words around it.</p></div>"
+  },
+  {
+    "least": {
+      "trend": 284
+    },
+    "place": "a trend in a flexible row",
+    "put": "<div style=\"display:flex;gap:2rem\">{trend}<p>Words.</p></div>"
+  },
+  {
+    "least": {
+      "table": 284
+    },
+    "place": "a table in a flexible row",
+    "put": "<div style=\"display:flex;gap:2rem\">{table}<p>Words.</p></div>"
+  },
+  {
+    "least": {
+      "comparison": 860
+    },
+    "place": "inside larger text and in a dark part",
+    "put": "<div data-theme=\"dark\" style=\"font-size:30px;background:var(--color-surface-page);padding:1rem;color:var(--color-text-primary)\">{comparison}</div>"
+  }
+]

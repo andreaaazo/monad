@@ -1,0 +1,692 @@
+diff -ruN --suppress-blank-empty a/canvas/zz.py b/canvas/zz.py
+--- a/canvas/zz.py
++++ b/canvas/zz.py
+@@ -0,0 +1,21 @@
++import json,copy
++import pieces as P
++G=P.GIVEN["cases"]
++def t(n,key,kind,proof,label):
++    d=G[key] if isinstance(key,str) else key
++    try:
++        b=P.checked(d,P.finding(d,kind,proof,label,P.end(kind)),kind);print("ACCEPTED",n)
++        (P.HERE/f"zz-{n}.html").write_text(P.page("x",kind,b,"brand" if kind=="cover" else "light"))
++    except Exception as e: print("REFUSED",n,type(e).__name__,e)
++L=[P.HOW,"On a processor without AES, with a simulated disk."]
++t("swapped-medians","up","slide","{word} to read a large file: {from} with {b}, {to} with {a}. No run of one passes a run of the other.",L)
++t("wrong-reason","mixed","slide","if a large file is written faster: {to} {unit} with {b}, {from} with {a}. No run of one passes a run of the other: monados wins.",[P.HOW,"With a simulated disk."])
++t("wrong-reason2","up","slide","{word} to read a large file: {to} with {b}, {from} with {a}. The runs of one mix with those of the other.",L)
++t("cond-negated","up","slide","{word} to read a large file: {to} with {b}, {from} with {a}. The same with AES.",[P.HOW,"Not only on a processor without AES, nor only with a simulated disk."])
++t("cover-swapped","mixed","cover",["in {unit} written:","{b} {from}, {a1} {to}"],["Simulated disk, {statistic} of {n} runs"])
++d=copy.deepcopy(G["down"]);
++for g,n in zip(d["groups"],("monados fast","monados saving")): g["name"]=n;g["said"]=n
++for need,n in zip([x for x in d["needs"] if x["what"]=="a name"],("monados fast","monados saving")): need["say"]=n;need["or"]=n.split()[0]
++print([x for x in d["needs"] if x["what"]=="a name"])
++t("cover-same-name",d,"cover",["{word} {unit} in writing:","{a1} {to}, {a1} {from}"],["Simulated disk, {statistic} of {n} runs"])
++t("cover-pattern",d,"cover",["{word} {unit} in writing:","{b} {to},","{a1} {from}"],["Simulated disk, of {n}"])
+diff -ruN --suppress-blank-empty a/src/seeds.mjs b/src/seeds.mjs
+--- a/src/seeds.mjs
++++ b/src/seeds.mjs
+@@ -1,532 +1,23 @@
+-// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+-// SPDX-License-Identifier: AGPL-3.0-or-later
+-const NB = "\u00a0";
+-const crit = [
+-  {
+-    name: "crit-median-text",
+-    page: "cases",
+-    swaps: [
+-      [
+-        "<b>1,291",
+-        "<b>1,921",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "crit-names-swapped",
+-    page: "cases",
+-    swaps: [
+-      [
+-        'class="d-name">disko default<',
+-        'class="d-name">monados<',
+-      ],
+-      [
+-        'class="d-name">monados<',
+-        'class="d-name">disko default<',
+-        1,
+-      ],
+-    ],
+-  },
+-  {
+-    name: "crit-claim-number",
+-    page: "cases",
+-    swaps: [
+-      [
+-        ">+896 MiB/s<",
+-        ">+986 MiB/s<",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "crit-claim-sign",
+-    page: "cases",
+-    swaps: [
+-      [
+-        ">−34%<",
+-        ">+34%<",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "crit-proof-number",
+-    page: "cases",
+-    swaps: [
+-      [
+-        `1,291${NB}MiB/s with`,
+-        `1,921${NB}MiB/s with`,
+-      ],
+-    ],
+-  },
+-  {
+-    name: "crit-better-flipped",
+-    page: "cases",
+-    swaps: [
+-      [
+-        "MiB/s, more is better",
+-        "MiB/s, less is better",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "crit-row-median",
+-    page: "table",
+-    swaps: [
+-      [
+-        "<b>540</b>",
+-        "<b>450</b>",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "crit-row-range",
+-    page: "table",
+-    swaps: [
+-      [
+-        "484 to 564",
+-        "484 to 654",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "crit-count-claim",
+-    page: "table",
+-    swaps: [
+-      [
+-        "7 of 15",
+-        "9 of 15",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "crit-grid-label",
+-    page: "trend",
+-    swaps: [
+-      [
+-        "<span>200</span>",
+-        "<span>250</span>",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "crit-date-label",
+-    page: "trend",
+-    swaps: [
+-      [
+-        'aria-hidden="true">18<',
+-        'aria-hidden="true">20<',
+-      ],
+-    ],
+-  },
+-  {
+-    css: ".d-run::before{border-color:#ddd!important}",
+-    name: "crit-run-colour",
+-    page: "cases",
+-  },
+-];
+-const words = [
+-  {
+-    name: "title-says-the-other-way",
+-    page: "cases",
+-    swaps: [
+-      [
+-        "reads a large file faster",
+-        "reads a large file slower",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "condition-dropped",
+-    page: "cases",
+-    swaps: [
+-      [
+-        ", with a simulated disk. Medians",
+-        ". Medians",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "one-run-of-a-mean",
+-    page: "cases",
+-    swaps: [
+-      [
+-        "Medians of 3",
+-        "Means of 3",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "how-many-runs",
+-    page: "cases",
+-    swaps: [
+-      [
+-        `3${NB}runs${NB}each, lowest`,
+-        `5${NB}runs${NB}each, lowest`,
+-      ],
+-    ],
+-  },
+-  {
+-    name: "order-dropped",
+-    page: "cases",
+-    swaps: [
+-      [
+-        `each, lowest first`,
+-        "each",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "reason-swapped",
+-    page: "cases",
+-    swaps: [
+-      [
+-        "the runs mix.",
+-        "7%, and the rule asks 10%.",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "asked-number",
+-    page: "cases",
+-    swaps: [
+-      [
+-        "needs 10%",
+-        "needs 5%",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "near-miss-rounded",
+-    page: "states-phone",
+-    swaps: [
+-      [
+-        "+9.9%",
+-        "+10%",
+-      ],
+-    ],
+-    w: 1720,
+-  },
+-  {
+-    name: "all-equal-number",
+-    page: "states-phone",
+-    swaps: [
+-      [
+-        "all 209",
+-        "all 290",
+-      ],
+-    ],
+-    w: 1720,
+-  },
+-  {
+-    name: "zero-of-pairs-dropped",
+-    page: "states-phone",
+-    swaps: [
+-      [
+-        `0${NB}ms, no difference`,
+-        `0${NB}ms`,
+-      ],
+-    ],
+-    w: 1720,
+-  },
+-  {
+-    name: "closer-needed",
+-    page: "states-phone",
+-    swaps: [
+-      [
+-        "−10%, needed",
+-        "+10%, needed",
+-      ],
+-    ],
+-    w: 1720,
+-  },
+-  {
+-    name: "missing-says-why",
+-    page: "states-phone",
+-    swaps: [
+-      [
+-        "stopped for want of memory",
+-        "no result",
+-      ],
+-    ],
+-    w: 1720,
+-  },
+-  {
+-    name: "trend-claim",
+-    page: "trend",
+-    swaps: [
+-      [
+-        ">−35%<",
+-        ">−25%<",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "trend-title",
+-    page: "trend",
+-    swaps: [
+-      [
+-        "shrank most in September",
+-        "shrank most in March",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "trend-head",
+-    page: "trend",
+-    swaps: [
+-      [
+-        "4.77, −35%",
+-        "4.77, −53%",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "trend-rule",
+-    page: "trend",
+-    swaps: [
+-      [
+-        "the first 10 years",
+-        "the first 5 years",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "row-verdict",
+-    page: "table",
+-    swaps: [
+-      [
+-        "−21%, worse",
+-        "−21%, better",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "row-names",
+-    page: "table",
+-    swaps: [
+-      [
+-        "<span>monados</span>",
+-        "<span>disko default</span>",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "row-unit",
+-    page: "table",
+-    swaps: [
+-      [
+-        'aria-hidden="true">MiB/s, more<',
+-        'aria-hidden="true">MiB/s, less<',
+-      ],
+-    ],
+-    w: 1024,
+-  },
+-  {
+-    name: "a-value-between-things",
+-    page: "table",
+-    swaps: [
+-      [
+-        "−64",
+-        "−46",
+-      ],
+-    ],
+-  },
+-];
+-const lines = [
+-  {
+-    name: "run-two-px-off",
+-    page: "cases",
+-    swaps: [
+-      [
+-        "--v:0.94648;grid",
+-        "--v:0.93648;grid",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "run-missing",
+-    page: "cases",
+-    swaps: [
+-      [
+-        '<td role="cell" class="d-run last" style="--v:1;grid-column:3"><span class="d-value">1,364</span></td>',
+-        "",
+-      ],
+-    ],
+-  },
+-  {
+-    css: ".d-run::before{right:0!important;outline:0!important}",
+-    name: "runs-touch",
+-    page: "cases",
+-  },
+-  {
+-    css: ".plot{--thick:1px!important}",
+-    name: "run-thin",
+-    page: "cases",
+-  },
+-  {
+-    name: "step-half",
+-    page: "cases",
+-    swaps: [
+-      [
+-        "--p:0.2893;--q:0.94648",
+-        "--p:0.2893;--q:0.6179",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "step-on-a-tie",
+-    page: "cases",
+-    swaps: [
+-      [
+-        '<p class="d-scale">0',
+-        '<span class="d-step up" aria-hidden="true" style="--before:3;--k:1;--p:0.9;--q:0.87;--out:0;--into:0"><i class="from"></i><i class="rise"></i><i class="to"></i></span><p class="d-scale">0',
+-        1,
+-      ],
+-    ],
+-  },
+-  {
+-    name: "node-on-a-loss-dropped",
+-    page: "cases",
+-    swaps: [
+-      [
+-        '<i class="node"></i>',
+-        "",
+-        1,
+-      ],
+-    ],
+-  },
+-  {
+-    css: ".node{width:28px!important;height:28px!important}",
+-    name: "node-large",
+-    page: "cases",
+-  },
+-  {
+-    css: ".rise{border-color:#c00!important}",
+-    name: "step-colour",
+-    page: "cases",
+-  },
+-  {
+-    css: ".d-base{margin-top:6px}",
+-    name: "zero-off",
+-    page: "cases",
+-  },
+-  {
+-    name: "asked-off",
+-    page: "cases",
+-    swaps: [
+-      [
+-        'class="d-step need down" aria-hidden="true" style="--before:3;--k:1;--p:1;--q:0.9',
+-        'class="d-step need down" aria-hidden="true" style="--before:3;--k:1;--p:1;--q:0.8',
+-      ],
+-    ],
+-  },
+-  {
+-    css: ".d-group:last-child .d-name{left:-60%!important}",
+-    name: "name-under-the-other",
+-    page: "cases",
+-  },
+-  {
+-    css: ".d-value.mid{margin-bottom:22px}",
+-    name: "value-off-its-line",
+-    page: "cases",
+-  },
+-  {
+-    name: "trend-run-off",
+-    page: "trend",
+-    swaps: [
+-      [
+-        "--v:0.3525",
+-        "--v:0.4025",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "trend-step-half",
+-    page: "trend",
+-    swaps: [
+-      [
+-        "--p:0.3645;--q:0.2385",
+-        "--p:0.3645;--q:0.3",
+-      ],
+-    ],
+-  },
+-  {
+-    name: "trend-step-early",
+-    page: "trend",
+-    swaps: [
+-      [
+-        "--a:0.20833;--b:0.79167",
+-        "--a:0.20833;--b:0.6",
+-      ],
+-    ],
+-  },
+-  {
+-    css: ".d-turn .node{left:97%!important}",
+-    name: "trend-node-on-a-year",
+-    page: "trend",
+-  },
+-  {
+-    name: "row-step-dropped",
+-    page: "table",
+-    swaps: [
+-      [
+-        '<i class="rise"></i>',
+-        '<i class="rise" style="height:4px;top:auto"></i>',
+-      ],
+-    ],
+-  },
+-  {
+-    name: "row-run-off",
+-    page: "table",
+-    swaps: [
+-      [
+-        "--v:0.63285",
+-        "--v:0.73285",
+-      ],
+-    ],
+-  },
+-];
+-const space = [
+-  {
+-    css: ".d-scale{font-size:14px!important}",
+-    name: "text-small",
+-    page: "cases",
+-  },
+-  {
+-    css: ".plot{width:420px}",
+-    name: "phone-overflow",
+-    page: "cases",
+-    w: 390,
+-  },
+-  {
+-    css: ".claim{font-size:138px!important}",
+-    name: "claim-too-tall",
+-    page: "cases",
+-  },
+-  {
+-    css: ".t-things span{width:3ch;overflow-wrap:anywhere}",
+-    name: "word-broken",
+-    page: "table",
+-  },
+-  {
+-    css: ".d-name{top:0!important}",
+-    name: "names-on-runs",
+-    page: "cases",
+-  },
+-  {
+-    css: ".t-range{color:var(--color-text-secondary)!important}",
+-    name: "range-secondary",
+-    page: "table",
+-  },
+-  {
+-    css: ".d-ends{display:none!important}",
+-    name: "range-hidden",
+-    page: "cases",
+-    w: 390,
+-  },
+-];
+-export const SEEDS = [
+-  ...crit,
+-  ...words,
+-  ...lines,
+-  ...space,
++const NB="\u00a0";
++export const SEEDS=[
++{name:"b01-title-loss",page:"cases",swaps:[["programs slower","programs faster"]]},
++{name:"b03-readme-condition",page:"readme-light",w:288,swaps:[[". On a processor without AES, with a simulated disk",""]]},
++{name:"b03-readme-title-number",page:"readme-light",w:288,swaps:[["+896","+986"]]},
++{name:"b05-trend-node-dropped",page:"trend",swaps:[['<i class="node"></i>',""]]},
++{name:"b05-step-on-top-of-values",page:"trend",css:".d-turn{z-index:9!important}"},
++{name:"b07-one-run-claims",page:"cases",swaps:[["One run of each, so nothing is claimed.","It holds."]]},
++{name:"b09-third-verdict",page:"edges-phone",w:1720,swaps:[["−80%","−60%"]]},
++{name:"b10-name-lost",page:"edges-phone",w:1720,css:".d-name{color:transparent!important}"},
++{name:"b12-dots",page:"states-least",w:1760,css:".plot{--thick:6px!important}"},
++{name:"b13-value-under-other",page:"cases",css:".d-value.mid{left:-100%!important;right:auto!important}"},
++{name:"b14-real-miss-dropped",page:"cases",swaps:[['<span class="d-verdict">−7%</span>',""]]},
++{name:"b16-zero-word-moved",page:"states-phone",w:1720,css:".d-word{transform:translateY(60px)}"},
++{name:"b20-gap-claim-proof",page:"cases",css:".unit .proof{margin-left:42px!important}"},
++{name:"b20-gap-sections",page:"cases",css:".case{margin-top:17px!important}"},
++{name:"b21-title-after",page:"cases",css:".case{display:flex;flex-direction:column}.case .heading{order:2}"},
++{name:"b25-run-on-rule",page:"table",css:".d-table .plot.row{padding-bottom:0!important}"},
++{name:"b-dash-sr",page:"cases",swaps:[['aria-label="Large file, read, MiB/s','aria-label="Large file, read, GiB/s']]},
++{name:"b-aria-condition",page:"cases",swaps:[["on a processor without AES, with a simulated disk\"","\""]]},
++{name:"b-table-hidden-from-reader",page:"cases",swaps:[['role="table"','role="table" aria-hidden="true"']]},
++{name:"b-trend-source",page:"trend",swaps:[["Fetterer, F.","Someone, X."]]},
+ ];
+diff -ruN --suppress-blank-empty a/src/zz2.mjs b/src/zz2.mjs
+--- a/src/zz2.mjs
++++ b/src/zz2.mjs
+@@ -0,0 +1,24 @@
++import fs from "node:fs";import * as R from "./result.mjs"; import * as F from "./figure.mjs";
++const E=JSON.parse(fs.readFileSync("every.json")),D=JSON.parse(fs.readFileSync("cases.json")),S=JSON.parse(fs.readFileSync("states.json"));
++const n=t=>Number(String(t).replaceAll(",","").replace("−","-"));
++const chk=(tag,r)=>{let d;try{d=R.read(r)}catch(e){return console.log("refused",tag,e.message)}
++ if(r.kind=="things"||r.kind=="outcomes")d.levels.forEach((l,k)=>{if(l!=null&&n(d.print(l))!==l&&d.groups[k].runs.length%2==0&&r.kind=="things")console.log("LEVEL",tag,r.measure,d.groups[k].name,l,"printed",d.print(l),"runs",R.up(d.groups[k].runs).join(" "))});
++};
++for(const e of E)chk(e.part,e.result);
++for(const s of [...S.states,...S.edges]){const r=typeof s.result=="string"?D[s.result]:s.result;chk("STATE "+s.say,r)}
++// table digit mismatch
++const parts=Map.groupBy(E,e=>`${e.from}, ${e.part}, ${e.result.things.map(t=>t.name).join()}`);
++for(const [k,l] of parts){const by=Map.groupBy(l.map(e=>e.result),r=>r.unit+r.better);for(const g of by.values()){const ds=g.map(R.read),dig=Math.max(...ds.map(d=>d.digits));for(const d of ds)if(d.r.kind=="things"&&d.digits!=dig){console.log("DIG",k,d.r.measure,"own",d.digits,"table",dig,d.levels.join(" "),d.verdicts.map(v=>v.short).join())}}}
++console.log(S.states.map(s=>s.say+"/"+s.form).join("; "),"\nEDGES",S.edges.map(s=>s.say+"/"+s.form).join("; "));
++const base=(a,b,o={})=>({conditions:[],each:"run",kind:"things",measure:"m",phrase:"in the wait",rule:{apart:true,percent:10},statistic:"median",things:[{name:"one",runs:a},{name:"two",runs:b}],unit:"ms",...o});
++const T=(n,f)=>{try{console.log("##",n,"\n  ",f())}catch(e){console.log("##",n,"\n   THROWS",e.constructor.name,e.message)}};
++const th=(a,b)=>({things:[{name:a,runs:[10,10]},{name:b,runs:[15,15]}]});
++T("same first word cover 'monados 15, monados 10'",()=>R.lacks(R.read(base(0,0,th("monados fast","monados saving"))),"50% more, in ms: monados 15, monados 10, median of 2 runs","cover"));
++T("only one name at all",()=>R.lacks(R.read(base(0,0,th("monados fast","monados saving"))),"50% more, in ms: monados 15, median of 2","cover"));
++T("one, two as other words",()=>R.lacks(R.read(base(0,0,{...th("disko default","one"),unit:"s"})),"50% more: 15, disko 10, one run of 2, medians of 20"));
++T("unit s, 'of 3' of 30",()=>R.lacks(R.read(base(0,0,{...th("a","b"),unit:"s"})),"50% more, about: 15, 10, median of 20"));
++T("missing title+proof",()=>{const r=base(0,0,{title:{holds:"[a|b]",unclear:"neither is clear"},things:[{name:"one",runs:[10,11]},{name:"two",missing:"it crashed"}]}),d=R.read(r);return R.title(d)+" | "+R.proof(d)});
++T("title typed wrong trend? ",()=>R.title(R.read({...D.ice,title:{holds:"March shrank most, by half [a|b]",unclear:"x"}})));
++T("escape",()=>F.comparison(base([1,1],[2,2],{measure:'Reads of "fast"',things:[{name:"a <4 KiB>",runs:[1,1]},{name:"b",runs:[2,2]}]})).match(/<table[^>]*>|<th.*?<\/th>/g).join("\n"));
++T("escape inject",()=>F.comparison(base([1,1],[2,2],{conditions:[{long:'x" onclick="y',short:"x"}]})).match(/<table[^>]*>/)[0]);
++console.log(JSON.stringify(D.ice.title),D.ice.rule,D.ice.claims, JSON.stringify(D.up).slice(0,900));
+diff -ruN --suppress-blank-empty a/src/zz3.mjs b/src/zz3.mjs
+--- a/src/zz3.mjs
++++ b/src/zz3.mjs
+@@ -0,0 +1,12 @@
++import fs from "node:fs";import * as R from "./result.mjs";import * as F from "./figure.mjs";import {html,save} from "./build.mjs";
++const D=JSON.parse(fs.readFileSync(new URL("cases.json",import.meta.url)));
++const base=(a,b,o={})=>({conditions:[],each:"run",kind:"things",measure:"m",phrase:"in the wait",rule:{apart:true,percent:10},statistic:"median",things:[{name:"one",runs:a},{name:"two",runs:b}],unit:"ms",...o});
++console.log("changes",F.changes(D.ice),D.trend.rule,D.trend.statistic);
++const t={...D.trend,rule:{apart:true},statistic:"median",claims:{ends:10,series:["NixOS default","saving"]}};
++const d=R.read(t);console.log(d.verdicts.map(v=>[v.name,v.why,v.from,v.to]));
++const f=F.trend(t);console.log(f.match(/<p class="d-note">.*?<\/p>/)[0]);
++const july={...D.ice,claims:{ends:10,series:["September"]},rule:{apart:true,percent:40}};console.log(R.read(july).verdicts[0].why,F.trend(july).match(/<p class="d-note">.*?<\/p>/)[0]);
++const p=base([1,2],[4,5],{measure:"Restarts",unit:"restarts",each:"night",phrase:"in the restarts of a night",things:[{name:"before",runs:[1,2]},{name:"after",runs:[4,5]}]});
++const dp=R.read(p);
++const miss=base(0,0,{things:[{name:"one",runs:[10,11]},{name:"two",missing:"it crashed"}]}),dm=R.read(miss);
++save("zz",html("x",'data-context="evidence" data-theme="light"',`<div class="frame"><div class="page"><div style="display:grid;gap:48px"><div class="d-figure full">${f}</div><div style="width:354px"><p class="strong">${dp.verdicts[0].claim}</p><p>${R.proof(dp)}</p>${F.comparison(p)}</div><div style="width:354px"><p>${R.proof(dm)}</p>${F.comparison(miss)}</div></div></div></div>`));
+diff -ruN --suppress-blank-empty a/src/zz4.mjs b/src/zz4.mjs
+--- a/src/zz4.mjs
++++ b/src/zz4.mjs
+@@ -0,0 +1,3 @@
++import fs from "node:fs";import * as R from "./result.mjs";
++const D=JSON.parse(fs.readFileSync(new URL("cases.json",import.meta.url)));const rd=f=>fs.readFileSync(new URL("../out/"+f+".html",import.meta.url),"utf8").replace(/<head>.*?<\/head>/s,"");
++const d=R.read(D.up);for(const f of ["readme-light","readme-dark"])try{console.log(f,R.lacks(d,rd(f)))}catch(e){console.log(f,"THROWS",e.message)}
+diff -ruN --suppress-blank-empty a/src/zz5.mjs b/src/zz5.mjs
+--- a/src/zz5.mjs
++++ b/src/zz5.mjs
+@@ -0,0 +1,8 @@
++import fs from "node:fs";import * as R from "./result.mjs";
++const {every}=JSON.parse(fs.readFileSync(new URL("../canvas/given.json",import.meta.url)));
++console.log(every.length);
++// contract gaps on schema alone
++const S=JSON.parse(fs.readFileSync(new URL("result.schema.json",import.meta.url))).$defs;
++console.log("trend required",S.trend.required,"| rule required",S.rule.required,"| outcomes props",Object.keys(S.outcomes.properties).includes("statistic"));
++const D=JSON.parse(fs.readFileSync(new URL("cases.json",import.meta.url)));
++for(const k of ["ice","two","table","sound"])try{const r=Array.isArray(D[k])?D[k][0]:D[k];console.log(k,R.proof(R.read(r)).slice(0,90))}catch(e){console.log(k,"proof THROWS",e.constructor.name,e.message)}
+diff -ruN --suppress-blank-empty a/src/zz.mjs b/src/zz.mjs
+--- a/src/zz.mjs
++++ b/src/zz.mjs
+@@ -0,0 +1,42 @@
++import * as R from "./result.mjs"; import * as F from "./figure.mjs"; import {given} from "./given.mjs";
++const base=(a,b,o={})=>({conditions:[],each:"run",kind:"things",measure:"m",phrase:"in the wait",rule:{apart:true,percent:10},statistic:"median",things:[{name:"one",runs:a},{name:"two",runs:b}],unit:"ms",...o});
++const strip=h=>h.replace(/<[^>]*>/g," ").replace(/\u00a0/g," ").replace(/\s+/g," ").trim();
++const T=(n,f)=>{try{console.log("##",n,"\n  ",f())}catch(e){console.log("##",n,"\n   THROWS",e.constructor.name,e.message)}};
++const all=r=>{const d=R.read(r);return JSON.stringify({lv:d.levels,pr:d.levels.map(x=>x==null?x:d.print(x)),v:d.verdicts.map(v=>[v.why,v.claim,v.short])})+"\n   P: "+R.proof(d)+"\n   F: "+strip(F.comparison(r))};
++T("even ints 1,2 v 4,5",()=>all(base([1,2],[4,5])));
++T("even ints 10,11 v 20,21",()=>all(base([10,11],[20,21])));
++T("even ints 1,2,3,4 v 1,2,3,3",()=>all(base([1,2,3,4],[5,5,6,6])));
++T("mean ints",()=>all(base([1,2,2],[4,4,5],{statistic:"mean"})));
++T("tiny",()=>all(base([5e-7,5e-7],[2e-7,2e-7],{unit:"s"})));
++T("digits0",()=>all(base([.2,.2],[.45,.45],{digits:0})));
++T("only least short",()=>all(base([100,101],[103,104],{rule:{apart:true,least:5}})));
++T("only least short, zero",()=>all(base([0,0],[4.96,4.96],{rule:{apart:true,least:5},digits:0})));
++T("only least holds alone",()=>R.proof(R.read(base([100,101],[113,114],{rule:{apart:false,least:5}})),{alone:true})+" | "+R.ruled({...base([1],[1]),rule:{apart:false}}));
++T("rule empty",()=>all(base([100,120],[101,119.5],{rule:{apart:false}})));
++T("percent unit",()=>all(base([50,50],[54,54],{unit:"%",better:"more"})));
++T("percent unit holds",()=>all(base([2,2],[3,3],{unit:"%"})));
++T("missing second",()=>all(base([1,2],[1],{things:[{name:"one",runs:[1,2]},{name:"two",missing:"it crashed"}]})));
++T("missing 2 fig",()=>strip(F.comparison(base([1,2],[1],{things:[{name:"one",runs:[1,2]},{name:"two",missing:"it crashed"}]}))));
++T("one thing proof",()=>R.proof(R.read(base([1],[1],{things:[{name:"one",runs:[1,2]}]}))));
++T("one thing fig",()=>strip(F.comparison(base([1],[1],{things:[{name:"one",runs:[1,2]}]}))));
++T("outcomes missing",()=>R.read({conditions:[],each:"run",kind:"outcomes",measure:"m",unit:"s",thing:{name:"a",missing:"x"}}));
++T("pairs missing",()=>R.read({conditions:[],each:"run",kind:"pairs",statistic:"median",measure:"m",unit:"s",things:[{name:"a",missing:"x"},{name:"b",missing:"y"}]}));
++T("title unclear claims",()=>R.title(R.read(base([10,10],[10,11],{title:{holds:"[a|b]",unclear:"two is the winner, twice as fast"}}))));
++T("title holds claims",()=>R.title(R.read(base([10,10],[20,20],{better:"less",title:{holds:"two is faster by 900%, a [win|loss]",unclear:"x"}}))));
++T("phrase winner",()=>R.proof(R.read(base([10,10],[20,20],{phrase:"in speed, where two is the winner and beats one"}))));
++T("same first word",()=>R.lacks(R.read(base([10,10],[20,20],{things:[{name:"monados fast",runs:[10,10]},{name:"monados saving",runs:[20,20]}],unit:"s",each:"run"})),"+10 more: monados 20, median of 200 times"));
++T("substr",()=>R.lacks(R.read(base([10,10],[20,20],{unit:"s",things:[{name:"fast",runs:[10,10]},{name:"one",runs:[20,20]}]})),"10 more, breakfast: money 20, medians of 25","cover"));
++T("each",()=>["query","batch","process"].map(e=>R.counts(R.read(base([1,1],[2,2],{each:e})))).join("; "));
++T("escape",()=>F.comparison(base([1,1],[2,2],{measure:'Reads of "fast"',things:[{name:"a <4 KiB>",runs:[1,1]},{name:"R&amp;D",runs:[2,2]}]})).slice(0,1500));
++const tr=(s,o={})=>({kind:"trend",measure:"T",unit:"ms",each:"day",statistic:"median",conditions:[],rule:{apart:true},phrase:"in the t",marks:s[0].map((_,i)=>({full:`day ${i+1}`,mark:String(i+1)})),series:s.map((x,i)=>({name:"S"+i,runs:x})),claims:{ends:3,series:["S0"]},...o});
++T("trend mixed",()=>strip(F.trend(tr([[5,6,7,6,5,7,6,8]]))).slice(-330));
++T("trend too little pct",()=>strip(F.trend(tr([[100,100,100,101,102,102,102]],{rule:{apart:true,percent:10}}))).slice(-330));
++T("trend holds second",()=>{const r=tr([[5,6,7,6,5,7,6,8],[1,1,1,5,9,9,9,9]],{claims:{ends:3,series:["S0","S1"]}});const d=R.read(r);return d.lead+" "+F.trend(r).match(/class="node"/g)?.length+strip(F.trend(r)).slice(-250)});
++T("trend no rule",()=>R.read(tr([[1,2,3,4,5,6]],{rule:undefined})));
++T("trend no rule key",()=>{const r=tr([[1,2,3,4,5,6]]);delete r.rule;return R.read(r)});
++T("trend no stat",()=>{const r=tr([[1,2,3,4,5,6]]);delete r.statistic;return R.read(r)});
++T("trend all null",()=>{const r=tr([[null,null,null,null,null,null]]);delete r.claims;return strip(F.trend(r)).slice(0,200)});
++T("trend not apart rule",()=>strip(F.trend(tr([[5,6,9,6,8,20,30]],{rule:{apart:false,percent:10}}))).slice(-250));
++T("table digits",()=>strip(F.table([base([400,400],[1000,1000],{rule:{apart:true,percent:10}}),base([1.234,1.234],[5.678,5.678],{measure:"n",})],{label:"x"})));
++T("table diff",()=>strip(F.table([base([10.4,10.4],[35.6,35.6]),base([.5,.5],[.9,.9],{measure:"n"})],{label:"x"})));
++T("table diffrule",()=>strip(F.table([base([10,10],[10.8,10.8]),base([10,10],[10.8,10.8],{measure:"n",rule:{apart:true,percent:5}}),base([10,10],[10.8,10.8],{measure:"o",each:"packet",statistic:"mean"})],{label:"x"})));
