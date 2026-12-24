@@ -15,15 +15,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `options.nix` | the schema: the disks, `hibernation`, `battery`, the type of a disk, and `reservedSize`, which the layout computes and the installer reads |
 | `layout.nix` | `disko.devices`, and the assertions on the RAM and that the persistence slice is on |
 | `report.nix` | what the slice reads from the facter report: `aes` and `memoryBytes` |
-| `keys.nix` | where the keys of the data are kept on the system |
+| `keys.nix` | where the keys of the data are |
 | `shared.nix` | what both layouts share; as the two above and `system.nix`, a value, not a module |
 | `server.nix` | the layout of `monad.disks.server`, its initrd, `mdadm.conf`, crypttab and `layout.json` |
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |
-| `crypttab.nix` | the line of the bulk disk in `/etc/crypttab` |
+| `crypttab.nix` | the bulk disk in `/etc/crypttab` |
 | `initrd.nix` | the Adiantum modules the initrd loads on demand, without AES |
 | `root.nix` | `/` emptied at every boot, always |
-| `program/` | `monad-disks`, in Go: `status`, `join`, `replace` |
+| `program/` | `monad-disks`, in Go: `status`, `join`, `replace`; in its tests, late changes follow `synctest.Wait` |
 | `tests.nix` | the unit tests |
 | `vm-test/` | `machines.nix`: the workstation, with two reboots; the others: the server |
 
@@ -76,7 +76,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   two copies; an ESP of 4 GiB with `noexec,nosuid,nodev,nosymfollow`.
 - `nosuid`, `nodev`: every subvolume but `@cache`; `noexec`: `@persist`, `@snapshots`,
   `@swap`.
-- `/` is on the disk, in `@root`, and empty at every boot (the user decided).
+- `/`, with `/tmp`, is on the disk, in `@root`, and empty at every boot (the user decided).
 - `reset-root`, in the initrd, creates an empty subvolume and swaps it with `@root` (`mv
   --exchange`), so there is always a root; the old one stays as `@previous` until the next
   boot.
@@ -87,7 +87,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   root, not in the emergency mode, which a locked `root` cannot enter.
 - One old root only (the user decided), for a file forgotten: `sudo mount --mkdir -o
   subvolid=5 /dev/mapper/system /run/disk`, then `/run/disk/@previous`.
-- `/tmp` is in `@root` too (the user decided).
 - AES counts when every CPU of the report has it; a report with no CPU, or a CPU with no
   features, fails.
 - The swap file is twice the RAM (the user decided), from `phys_mem` of the report; a sum
@@ -225,14 +224,13 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   SATA SSD and the HDD are held by the `throttling` of QEMU; the CPU without AES is
   `qemu64`.
 - Each layout runs three times, in turns; a difference counts from 10%, with the three
-  runs all better or all worse. The limits are only on what does not move.
-- Not measured: `@models`, the swap file and the unlock of the second disk.
+  runs all better or all worse. The limits are on what does not move.
 
 ## Rejected
 
 | Option | Why not |
 | --- | --- |
-| The five earlier layouts of the user as a base plus deltas | one layout built from the settings, with measured values (the user decided) |
+| The five earlier layouts of the user as a base plus deltas | one layout, measured (the user decided) |
 | The Adiantum modules in `boot.initrd.kernelModules` | the generic `nhpoly1305` comes first, and the faster never load |
 | `compress-force`; models compressed on NVMe or HDD | it recompresses games and models, with more CPU; slower (benchmark) |
 | `--perf-high_priority`; single metadata | a higher latency (benchmark); the spare copy of the metadata lost |
@@ -251,7 +249,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   includes the LUKS prompt is not verified.
 - In a VM the watchdog (`iTCO_wdt`) restarts the machine within 20 seconds of a resume:
   check a real one; `task run` cannot hibernate.
-- Not measured: an HDD as system disk, wear, battery.
+- Not measured: `@models`, the swap file, the unlock of the second disk, an HDD as system
+  disk, wear, battery.
 - The slice that installs a program points it to `@models` or `@vms` (`OLLAMA_MODELS`,
   `HF_HOME`, the pool of libvirt).
 - No VM stick is USB: unit tests hold `usb_storage`, `uas`.
@@ -266,6 +265,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   - md drops a TRIM on an HDD partner (`raid1-10.c:125`), so a `check` counts freed blocks
     as mismatches.
   - `replace` refuses a working disk.
+  - After a copy md shows `idle`, `recover`, `idle` (`md.c:10445`): `replace` may say "at
+    work" once (not seen).
   - On a larger disk a btrfs keeps its old size. After a reduced boot, `unlock-<set>-<n>`
     stays failed until the next.
   - mdadm refuses, after the format, a disk smaller by less than its integrity takes.
