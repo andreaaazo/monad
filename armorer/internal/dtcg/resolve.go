@@ -21,11 +21,6 @@ func (named link) mismatch(value Value) error {
 }
 
 func fill(merged map[string]declaredToken, named *declaredToken) error {
-	style, isStyle := named.token.Value.(Typography)
-	if !isStyle {
-		return nil
-	}
-
 	for _, member := range sortedKeys(named.aliases) {
 		start := link{
 			file:   named.file,
@@ -38,12 +33,10 @@ func fill(merged map[string]declaredToken, named *declaredToken) error {
 			return err
 		}
 
-		if !setPart(&style, member, part.token.Value) {
+		if !named.token.setPart(member, part.token.Value) {
 			return start.mismatch(part.token.Value)
 		}
 	}
-
-	named.token.Value = style
 
 	return nil
 }

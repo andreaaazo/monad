@@ -25,11 +25,14 @@ const (
 	formatSchema = "https://www.designtokens.org/schemas/2025.10/format.json"
 
 	typeColor       = "color"
+	typeCubicBezier = "cubicBezier"
 	typeDimension   = "dimension"
+	typeDuration    = "duration"
 	typeFontFamily  = "fontFamily"
 	typeFontWeight  = "fontWeight"
 	typeNumber      = "number"
 	typeStrokeStyle = "strokeStyle"
+	typeTransition  = "transition"
 	typeTypography  = "typography"
 )
 
@@ -258,7 +261,8 @@ func memberKinds() map[string][]jsontext.Kind {
 
 func readTypes() []string {
 	return []string{
-		typeColor, typeDimension, typeFontFamily, typeFontWeight, typeStrokeStyle, typeTypography,
+		typeColor, typeCubicBezier, typeDimension, typeDuration, typeFontFamily, typeFontWeight,
+		typeStrokeStyle, typeTransition, typeTypography,
 	}
 }
 
@@ -274,8 +278,8 @@ func readString(value jsontext.Value) (string, bool) {
 
 func tokenTypes() []string {
 	return []string{
-		"border", typeColor, "cubicBezier", typeDimension, "duration", typeFontFamily,
-		typeFontWeight, "gradient", typeNumber, "shadow", typeStrokeStyle, "transition",
+		"border", typeColor, typeCubicBezier, typeDimension, typeDuration, typeFontFamily,
+		typeFontWeight, "gradient", typeNumber, "shadow", typeStrokeStyle, typeTransition,
 		typeTypography,
 	}
 }

@@ -11,7 +11,8 @@ A part of `.ai-docs/topics/design.md`: the language of motion, by its signed bri
 route (ADR 0058) and its foundations, `.ai-docs/reports/systems/2026-12-24-motion-foundations.md`
 with its fixes in `2026-12-24-motion-foundations-2.md` beside it (ADRs 0059 to 0061), all signed
 by the user. The colours of its lines are in `tokens/`; the motion tokens are designed and not
-built. What the design and the review of those colours call ADR 0047,
+built. `internal/dtcg` reads their types, so the signed files load
+(`.ai-docs/code/internal/dtcg.md`). What the design and the review of those colours call ADR 0047,
 `.ai-docs/reports/designs/2026-12-24-change-mark-role.md`, is ADR 0061 here.
 
 To *move* is any change spread over more than one frame: of place, size, shape, colour or
@@ -171,6 +172,9 @@ The one that is missing was looked for before the routes were drawn, and not fou
   black veil of 5% takes `color.border.structure` on the page from Lc 56.5 to 49.5, and one of
   10% to 42.6, under the 45 it needs. In dark it does not, nor does a veil of the colour of the
   page, as in the trial. So its lines are measured on the ground that the veil gives.
+- For the increment of the motion tokens: a test that no duration is under 0. The reader takes one,
+  since the format sets no limit, but CSS Transitions 1 makes the declaration invalid, so the
+  motion is lost and nothing says so. A wait under 0 has a meaning there.
 - For the increment that draws the lines: a line that is seen does not prove that the style sheet
   has the role. With a missing `--color-mark-change`, `border-left-color` alone falls back to the
   ink of the text, the same colour in every view. So its test asks who set the value.
@@ -178,7 +182,8 @@ The one that is missing was looked for before the routes were drawn, and not fou
   filled mark vanish, since they are grounds.
 - A dense table may have no space under the seam: then a removal is a cut. To see with the density.
 - The writer of the style sheet takes three choices, `theme`, `context` and `medium`, and colours
-  alone: with `motion` in the resolver document it refuses to write (tried). So the increment of
+  alone: with `motion` in the resolver document it refuses to write, and
+  `TestGeneratedFilesAreInLine` of `cmd/generate` fails (tried). So the increment of
   the motion tokens also teaches it to leave them out, or to write them.
 - `motion` and `medium` (ADR 0053) are each signed as the last choice of the resolver document. The
   first is for motion and the second for the colours and the type of a sheet, so no token is in

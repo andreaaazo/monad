@@ -658,9 +658,10 @@ func styleCases() []refusalCase {
 	styleOf := func(member, value string) string {
 		return oneOf("typography", styleWith(map[string]string{member: value}))
 	}
-	missing := make([]refusalCase, 0, len(typographyKinds()))
+	names := []string{"fontFamily", "fontSize", "fontWeight", "letterSpacing", "lineHeight"}
+	missing := make([]refusalCase, 0, len(names))
 
-	for _, member := range sortedKeys(typographyKinds()) {
+	for _, member := range names {
 		missing = append(missing, refusalCase{
 			name:    "style with no " + member,
 			content: styleOf(member, ""),
