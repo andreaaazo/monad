@@ -1,0 +1,23 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Images side by side, two in a row</title>
+    <style>
+      body { display: grid; grid-template-columns: max-content max-content; margin: 0; width: max-content; }
+      img { display: block; }
+    </style>
+  </head>
+  <body>
+    <script>
+      for (const name of new URLSearchParams(location.search).getAll("image")) {
+        document.body.append(Object.assign(new Image(), { src: name }));
+      }
+    </script>
+  </body>
+</html>

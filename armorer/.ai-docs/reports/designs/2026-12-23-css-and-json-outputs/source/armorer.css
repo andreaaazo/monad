@@ -1,0 +1,66 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Andrea Zorzi
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+@layer armorer.theme, armorer.context;
+
+@layer armorer.theme {
+  :root {
+    color-scheme: light dark;
+    --color-action-destructive-pressed: light-dark(oklch(0.42 0.09 27), oklch(0.84 0.05 27));
+    --color-action-primary: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81));
+    --color-action-primary-hover: light-dark(oklch(0.3 0.0155 282.93), oklch(0.9 0.0068 310.52));
+    --color-action-primary-pressed: light-dark(oklch(0.38 0.0183 286.61), oklch(0.86 0.0077 308.68));
+    --color-border-control: light-dark(oklch(0.6 0.0141 296.73), oklch(0.7 0.0117 301.32));
+    --color-border-control-hover: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81));
+    --color-border-control-pressed: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81));
+    --color-border-structure: light-dark(oklch(0.619587963 0.072021312 273.81), oklch(0.72 0.05 273.81));
+    --color-data-series: light-dark(oklch(0.41 0.0188 287.99), oklch(0.7 0.0117 301.32));
+    --color-data-series-1: light-dark(oklch(0.41 0.0188 287.99), oklch(0.86 0.0077 308.68));
+    --color-data-series-2: light-dark(oklch(0.5 0.0166 292.13), oklch(0.81 0.009 306.38));
+    --color-data-series-3: light-dark(oklch(0.58 0.0146 295.81), oklch(0.76 0.0102 304.08));
+    --color-data-series-4: light-dark(oklch(0.66 0.0126 299.48), oklch(0.7 0.0117 301.32));
+    --color-focus-ring: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81));
+    --color-mark-node: oklch(0.709587963 0.176901996 298.81);
+    --color-mark-ring: light-dark(oklch(0.2 0.0121 278.34), oklch(0.19 0.0118 277.88));
+    --color-state-error: light-dark(oklch(0.47 0.1 27), oklch(0.84 0.05 27));
+    --color-state-info: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81));
+    --color-state-success: light-dark(oklch(0.45 0.07 150), oklch(0.84 0.065 150));
+    --color-state-warning: light-dark(oklch(0.45 0.06 80), oklch(0.84 0.05 80));
+    --color-surface-highlight: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81));
+    --color-surface-page: light-dark(oklch(0.96 0.0053 313.27), oklch(0.19 0.0118 277.88));
+    --color-surface-pressed: light-dark(oklch(0.93 0.006 311.9), oklch(0.16 0.0107 276.5));
+    --color-surface-raised: light-dark(oklch(0.99 0.0046 314.65), oklch(0.24 0.0135 280.18));
+    --color-text-disabled: light-dark(oklch(0.52 0.0161 293.05), oklch(0.77 0.0099 304.54));
+    --color-text-display: light-dark(oklch(0.38 0.0183 286.61), oklch(0.9 0.0068 310.52));
+    --color-text-inverse: light-dark(oklch(0.99 0.0046 314.65), oklch(0.19 0.0118 277.88));
+    --color-text-placeholder: light-dark(oklch(0.52 0.0161 293.05), oklch(0.77 0.0099 304.54));
+    --color-text-primary: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81));
+    --color-text-secondary: light-dark(oklch(0.38 0.0183 286.61), oklch(0.86 0.0077 308.68));
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+  }
+}
+
+@layer armorer.context {
+  [data-context="brand"] {
+    color-scheme: only dark;
+    --color-mark-ring: oklch(0.1015 0.0087 273.81);
+    --color-surface-page: oklch(0.1015 0.0087 273.81);
+  }
+
+  :root,
+  [data-theme],
+  [data-context] {
+    background-color: var(--color-surface-page);
+    color: var(--color-text-primary);
+  }
+}

@@ -19,38 +19,40 @@ Armorer is the design system in the Monad monorepo (the user decided on
 | `.ai-docs/topics/colour.md` | Checked transcription of the existing colour specification. |
 | `.ai-docs/reports/studies/2026-12-19-design-system-references.md` | External precedents and questions to test. |
 
-There is no import from Figma, dependency on monados, runtime, deployment or release. One
-file is generated, inside the module: the neutral tokens. No consumer reads the tokens yet.
+There is no import from Figma, dependency on monados, runtime, deployment or release. Two
+files are generated, inside the module: the neutral tokens, and the style sheet of the
+roles. No consumer reads them yet.
 
 ## The Go module
 
 `armorer/` is one Go module, `github.com/andreaaazo/monad/armorer` (ADR 0023). Its code
 uses the standard library alone, and the lint refuses any other import; its tests also use
-a JSON Schema validator. Its one program derives the neutral tokens, and nothing is
-published.
+a JSON Schema validator and a browser. Its one program derives each generated file, and
+nothing is published.
 
 | Part | What it is | Its doc |
 | --- | --- | --- |
-| `tokens/` | the decisions, as data, with their tests: the colour tokens, the neutral rule, the file generated from it, the pairs with the contrast each must have, and the official schemas that hold the tokens | `.ai-docs/code/tokens.md` |
-| `cmd/generate/` | prints the neutral tokens that the rule derives | `.ai-docs/code/cmd.md` |
+| `tokens/` | the decisions, as data, with their tests: the colour tokens, the neutral rule, the files generated from them, the pairs with the contrast each must have, and the official schemas that hold the tokens | `.ai-docs/code/tokens.md` |
+| `cmd/generate/` | prints one generated file: the neutral tokens, or the style sheet | `.ai-docs/code/cmd.md` |
 | `fonts/` | the files of the four open families, with their origins and SHA-256; a test refuses any other font in the whole repository | `.ai-docs/code/fonts.md` |
 | `internal/dtcg/` | reads the tokens, resolves them for one theme and context, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
+| `internal/css/` | writes the style sheet of the roles, for every theme and context | `.ai-docs/code/internal/css.md` |
 | `internal/oklch/` | tells whether sRGB can show a color, and gives its bytes | `.ai-docs/code/internal/oklch.md` |
 | `internal/contrast/` | measures the contrast of a color on its ground, from the bytes `oklch` gives, and holds the pairs a file names to what their use needs | `.ai-docs/code/internal/contrast.md` |
 | `internal/ramp/` | gives the color of each step of a ramp, by a rule, and a token for each step the others name | `.ai-docs/code/internal/ramp.md` |
-| `Taskfile.yml`, `scripts/`, `mise.toml` | its tasks, their scripts and its pinned Go | `.ai-docs/code/scripts.md` |
+| `Taskfile.yml`, `scripts/`, `mise.toml` | its tasks, their scripts, its pinned Go and the pinned browser of its tests | `.ai-docs/code/scripts.md` |
 
 - **The layers:** the data lives in `tokens/`, with the tests of its decisions; the
   mechanism lives in `internal/`, and names no token, role or theme of Armorer
-  (principle 12). `ramp` and `contrast` use `oklch`, and all three use the types of
-  `dtcg`, which imports none. `cmd/generate` wires `ramp` to the files, and alone knows
-  their names; the pairs are read by the tests of `tokens/`.
+  (principle 12). `ramp` and `contrast` use `oklch`; `css` and all three use the types of
+  `dtcg`, which imports none. `cmd/generate` wires `ramp` and `css` to the files, and alone
+  knows their names; the pairs are read by the tests of `tokens/`.
 - **The root knows it by name** in `../Taskfile.yml`, `../mise.toml`,
   `../.github/renovate.json`, the allowed commands of
   `../.github/workflows/renovate.yml`, and the scopes of
   `../tools/commits/config/commitlint.config.mjs`. The root `task check` fails when one
   of the first four leaves it out. `../REUSE.toml` and the JSON scripts of
-  `../tools/checks/` name three of its folders: the generated tokens, the official test suite
+  `../tools/checks/` name three of its folders: the generated files, the official test suite
   and the official schemas.
 
 ## Checks

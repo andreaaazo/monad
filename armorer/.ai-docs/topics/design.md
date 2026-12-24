@@ -20,8 +20,7 @@ The scope the owner confirmed on 2026-12-19, for the brief signed the same day:
 - Monad is the shared identity. Armorer is the name of the system across Monad's visual
   products, including the brand, documentation, website and software (the user decided).
 - Define the shared foundations across Monad before applying them to any product (the user
-  decided). The current colour research and strategy are independent of any platform,
-  toolkit or product workflow.
+  decided). The colour research and strategy depend on no platform, toolkit or product.
 - The monados shell is a future application of Armorer. Exclude it from the current
   research question, reference selection, requirements, examples and evaluation criteria
   (the user decided). The benchmark in `README.md` is also a possible later application.
@@ -44,8 +43,8 @@ the type language (ADR 0030, ADR 0031).
 
 | What | Values |
 | --- | --- |
-| Platforms the project ships to, each at its pinned version | web pages and software interfaces in a browser, checked in Chromium 159; PDF in A4, on screen and printed; slides of 1920 × 1080; covers of 1200 × 630 (the user decided on the media). GitHub sets a README in its own faces: there only the order and the images carry the language |
-| Themes and modes | contexts Brand, Evidence, Product; Brand dark; Evidence and Product in light and dark: the reader's explicit choice, remembered, then the preference of the system, then light, a technical fallback only (the user decided, ADR 0025); Evidence designed light first; Product's first appearance to be tested; no high-contrast mode (the user decided). In the tokens: the modifier `theme`, light or dark, and the modifier `context`, evidence, product or brand, evidence by default (ADR 0025), of the DTCG Resolver; Brand is dark on Void Black in both themes (ADR 0010); the platform's forced colours are honoured, and a Brand or theme section may sit inside a page (ADR 0018) |
+| Platforms the project ships to, each at its pinned version | web pages and software interfaces in a browser, checked in the browser that `mise.toml` pins; PDF in A4, on screen and printed; slides of 1920 × 1080; covers of 1200 × 630 (the user decided on the media). GitHub sets a README in its own faces: there only the order and the images carry the language |
+| Themes and modes | contexts Brand, Evidence, Product; Brand dark; Evidence and Product in light and dark: the reader's explicit choice, remembered, then the preference of the system, which no browser changes (ADR 0037), then light, a technical fallback only (the user decided, ADR 0025); Evidence designed light first; Product's first appearance to be tested; no high-contrast mode (the user decided). In the tokens: the modifier `theme`, light or dark, and the modifier `context`, evidence, product or brand, evidence by default (ADR 0025), of the DTCG Resolver; Brand is dark on Void Black in both themes (ADR 0010); the platform's forced colours are honoured, and a Brand or theme section may sit inside a page (ADR 0018); on paper a chosen dark prints in light and Brand keeps its black (the user decided, ADR 0040) |
 | Densities | one |
 | Scale factors | 1 and 2 |
 | Window classes | 320 px, the floor; 390, a phone; 1440, a computer |
@@ -157,10 +156,10 @@ level and the intent, and no form of them is copied.
 Colour: route B, Paper and hairline (the user decided on 2026-12-20, ADR 0007). Idea:
 ruled in blue, written in ink, marked once. The reading surface sits one step under Paper
 White; Flux Blue draws only structure (section rules, chart grids and axes, the cover's
-frame); every word is set in inks derived from Void Black; Signal Violet is one node
-with an ink ring and a paper gap, at the joint where a rule meets what matters.
-Selection is the node, focus an ink ring; Delete is filled only when pressed; covers sit
-on Void Black. Its palette, pairs and pages are in the report's `source/B/`.
+frame); every word is set in inks derived from Void Black, a link too, underlined (ADR
+0036); Signal Violet is one node with an ink ring and a paper gap, at the joint where a
+rule meets what matters. Selection is the node, focus an ink ring; Delete is filled only
+when pressed; covers sit on Void Black. Palette, pairs and pages: the report's `source/B/`.
 
 Criterion 5 of the brief reads "defined", not "used": no role is defined for one
 context only, and one may be missing with its element (the user decided on 2026-12-20).
@@ -181,12 +180,14 @@ folder named as the report.
 
 ## System
 
-- Language: the resolver, the generator and their tests are written in Go (the user
-  decided, ADR 0020); the renders and the Figma sync, later, read what the Go code
-  generates.
+- Language: Go, for the resolver, the generator and their tests (the user decided, ADR
+  0020); the renders and the Figma sync, later, read what it generates.
 - Format: the DTCG Format, Color and Resolver modules 2025.10, Final Community Group
-  Report of 28 October 2025, for what is authored and what is generated. They hold OKLCH
+  Report of 28 October 2025, for the token files, authored and generated. They hold OKLCH
   and no `hex` (the user decided, ADR 0008, superseded by ADR 0024 on the source).
+- Outputs: two (the user decided, ADR 0038): the CSS of the roles, whose theme `color-scheme`
+  chooses (`.ai-docs/code/internal/css.md`), and the JSON of the six views, the next
+  increment.
 - Engine (the user decided, ADR 0024): decisions are authored by hand in DTCG (the five
   anchors, the chromatic steps, the role pins per theme and context, the resolver
   document, the contrast rules, the constraints), with the neutral rule's parameters in
@@ -205,13 +206,12 @@ folder named as the report.
   Primitives are `primitive.brand.<Figma label>`, `primitive.neutral.<L × 100>` and
   `primitive.chromatic.<H rounded>.<L × 100>`. A name never holds a hue word, a size in
   pixels or a product (the user decided, ADR 0009, ADR 0013).
-- The source: the DTCG decisions, `contrast.json` and the constraints, each with its
-  schema where it is ours, and the neutral rule's file, written by hand; the neutral
-  primitives, the CSS, the resolved views, the matrix of pairs and the provenance are
-  generated from them, read by a resolver that follows the DTCG Resolver and refuses by name what it does not support
-  (`$extends`, a `$ref` value). The CSS orders theme and context as two cascade layers.
-  Nesting is supported for a Brand section or a theme section inside a page; nothing
-  nests inside a Brand section (ADR 0018); such a section draws its own ink and ground.
+- The source: the DTCG decisions, `contrast.json` and the constraints, each with its schema
+  where it is ours, and the neutral rule's file, by hand; the neutral primitives, the CSS,
+  the resolved views, the matrix of pairs and the provenance are generated from them, read
+  by a resolver that follows the DTCG Resolver and refuses by name what it does not support
+  (`$extends`, a `$ref` value). A Brand or theme section may sit in a page, nothing inside a
+  Brand section (ADR 0018); each draws its own ink and ground, and so does the page.
 - Fonts: whole families, in `fonts/`, from the tag of each project: Barlow 1.408, whose
   figures line up as those of 1.422 do not, Inter 4.1, Literata 3.103 and JetBrains Mono
   2.304 (the user decided, ADR 0033). A test refuses every other font in the repository.
@@ -267,8 +267,7 @@ neutrals and the line "Colour has one job" are not confirmed, and no work rests 
 | Typography `516:255` | No source, a template: never open it (the user decided, ADR 0029). |
 | UI Kit `516:499` | Its type specimens are no source either and are not opened (ADR 0029). Color Card `577:1009` documents a specimen. Page metadata showed no product controls. |
 
-The file returned no local variables. Its local styles and external libraries remain
-unverified.
+The file returned no local variables; its local styles and external libraries are unverified.
 
 ## Open points
 
@@ -281,11 +280,12 @@ unverified.
 - The space research in progress takes its unit from line heights of the rejected type:
   it waits for the foundations of the type, whose route counts in lines of 28 px.
 - The level references marked missing are found before the first crit of their medium.
-- Choose how the generated Figma Variables reach the file, and the check that catches
-  drift (ADR 0008).
-- No output resolves the tokens with an empty input, which gives light with evidence and
-  loses the preference of the system: the increment of the CSS tests the order of ADR
-  0025.
+- Choose how the generated Figma Variables reach the file, and what catches drift (ADR 0008).
+- Left of the outputs: the JSON, pull request 2 of their design, with finding 8 of its review
+  (`.ai-docs/reports/designs/2026-12-23-css-and-json-outputs.md`).
+- In dark, native controls stay under the target until the components (ADR 0038): the edge of
+  an empty field, a box, a radio button and a track at Lc 36 (34 in light), a disabled button
+  at 20. The components also give `.filled` a form in forced colours.
 - The signed renders of the direction use Barlow 1.422. With 1.408 a title is 1.7% longer
   and "7.34 s" 3.9%: at 390 px the large result misses its room by 0.2 px and falls from
   139 to 99 px. The foundations of the type decide on it, with the narrow view (ADR 0032).

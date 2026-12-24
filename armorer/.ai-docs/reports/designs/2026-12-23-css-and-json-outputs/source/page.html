@@ -1,0 +1,24 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+<head><meta charset="utf-8"><title>One page, two style sheets</title>
+<link rel="stylesheet" id="sheet">
+<style>
+body{margin:0;padding:24px;font:18px/28px system-ui;box-sizing:border-box;height:360px;overflow:hidden}
+p{margin:0 0 16px} form{display:grid;gap:12px;justify-items:start}
+input,select,button,textarea{font:inherit}
+textarea{width:240px;height:64px;overflow-y:scroll}
+section{padding:12px 24px;margin:0 -24px}
+</style></head>
+<body><p>Median boot time, 21 runs.</p>
+<form><input value="A native field"><select><option>A native list</select><textarea>A native
+text area
+that scrolls
+down</textarea><label><input type="checkbox"> A native box</label></form>
+<script>
+const q=new URLSearchParams(location.search);document.getElementById('sheet').href=q.get('sheet');if(q.get('theme'))document.documentElement.dataset.theme=q.get('theme');
+</script></body></html>

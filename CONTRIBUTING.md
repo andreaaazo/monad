@@ -27,7 +27,9 @@ From a fresh clone to a merged pull request.
 ## Setup
 
 You need Linux on x86_64, Git, [mise](https://mise.jdx.dev/getting-started.html) and
-[Nix](https://nixos.org/download). The rest is pinned in the repository.
+[Nix](https://nixos.org/download). The rest is pinned in the repository. The browser that
+tests the style sheet of Armorer also takes libraries from the system, such as `libnss3`,
+`libgbm1` and `libasound2`: a desktop has them.
 
 ```bash
 git clone git@github.com:andreaaazo/monad.git
@@ -313,10 +315,10 @@ but the gates and the alerts needs a row here, or `task check` fails.
 
 | CI job | Run | Usual fix |
 | --- | --- | --- |
-| Checks, in the CI workflow | `task check` | `task fmt` for formatting, `task docs` for `monados/docs/options.md` or a map, `task generate` in `armorer/` for its generated tokens, `task annotate` for a license, `git add` for an untracked file |
+| Checks, in the CI workflow | `task check` | `task fmt` for formatting, `task docs` for `monados/docs/options.md` or a map, `task generate` in `armorer/` for its generated files, `task annotate` for a license, `git add` for an untracked file |
 | Commits, in the CI workflow | `task lint:commits`, and `PR_TITLE='<title>' task lint:title` | `git commit --amend`, or `git rebase --interactive origin/main` for an older commit, then `git push --force-with-lease`. A title is edited on GitHub |
 | Lockfiles, in the CI workflow | `task lock:check` | `task lock`, then commit the lockfiles |
-| Test, in the CI workflow | `task test:unit` | fix the code, or the test when the behaviour changed on purpose |
+| Test, in the CI workflow | `task test:unit` | fix the code, or the test when the behaviour changed on purpose. `chrome-headless-shell` not found: `task bootstrap`; "shared libraries": install the one it names |
 | List the slices, in the CI workflow | `task test:slice -- --list --since origin/main` in `monados/` | the flake does not evaluate: `task check` says where. "at commit": the error above says what `main` lacks |
 | VM (slices), in the CI workflow | `task test:slice -- <slice>` in `monados/`, with the slice in the name of the job | the message names what the slice lost |
 | List the slices, in the monadOS workflow | `task test:slice -- --list` in `monados/` | the flake does not evaluate: `task check` says where |

@@ -1,0 +1,74 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>The roles in use, with one style sheet or the other</title>
+    <link rel="stylesheet" id="sheet" />
+    <style>
+      body { margin: 0; padding: 24px; font: 18px/28px system-ui; }
+      h1, p { margin: 0; font: inherit; }
+      h1 { color: var(--color-text-display); font: 500 30px/36px system-ui; }
+      hr { margin: 16px 0; border: 0; border-top: 1px solid var(--color-border-structure); }
+      section { margin: 16px -24px 0; padding: 16px 24px; }
+      label { display: grid; gap: 4px; margin-top: 12px; }
+      input, button { box-sizing: border-box; width: 100%; height: 40px; padding: 0 12px; font: inherit; }
+      .quiet { color: var(--color-text-secondary); }
+      .roles { border: 1px solid var(--color-border-control); background: var(--color-surface-raised); color: var(--color-text-primary); }
+      .roles::placeholder { color: var(--color-text-placeholder); opacity: 1; }
+      .bars { display: grid; gap: 4px; margin-top: 12px; padding: 12px; background: var(--color-surface-raised); }
+      .bars i { height: 12px; }
+      .node { display: inline-block; width: 12px; height: 12px; margin-left: 8px; border: 2px solid var(--color-mark-ring); border-radius: 50%; background: var(--color-mark-node); }
+      .states { display: flex; gap: 16px; margin-top: 12px; }
+      button { margin-top: 12px; border: 0; background: var(--color-action-primary); color: var(--color-text-inverse); }
+    </style>
+    <style id="product"></style>
+  </head>
+  <body>
+    <h1>Boot time<span class="node"></span></h1>
+    <p class="quiet">Median of 21 runs, in seconds.</p>
+    <hr />
+    <div class="bars">
+      <i style="width: 90%; background: var(--color-data-series-1)"></i>
+      <i style="width: 75%; background: var(--color-data-series-2)"></i>
+      <i style="width: 60%; background: var(--color-data-series-3)"></i>
+      <i style="width: 45%; background: var(--color-data-series-4)"></i>
+    </div>
+    <p class="states">
+      <span style="color: var(--color-state-error)">Failed</span>
+      <span style="color: var(--color-state-warning)">Slower</span>
+      <span style="color: var(--color-state-success)">Passed</span>
+    </p>
+    <label>A native field, empty<input placeholder="Find a run" /></label>
+    <label>The same from the roles<input class="roles" placeholder="Find a run" /></label>
+    <button>Compare the runs</button>
+    <template>
+      <section>
+        <p></p>
+        <p class="quiet">Median of 21 runs, in seconds.</p>
+        <label>A native field, empty<input placeholder="Find a run" /></label>
+        <label>The same from the roles<input class="roles" placeholder="Find a run" /></label>
+      </section>
+    </template>
+    <script>
+      const asked = new URLSearchParams(location.search);
+      document.querySelector("#sheet").href = asked.get("sheet");
+      document.querySelector("#product").textContent = asked.get("rule");
+      for (const name of ["theme", "context"]) {
+        if (asked.has(name)) document.documentElement.dataset[name] = asked.get(name);
+      }
+      if (asked.has("sections")) document.body.replaceChildren(...[...document.body.children].slice(0, 3), document.querySelector("template"));
+      for (const chosen of asked.getAll("sections")) {
+        const [name, value] = chosen.split("-");
+        const part = document.querySelector("template").content.cloneNode(true);
+        part.querySelector("section").dataset[name] = value;
+        part.querySelector("p").textContent = `A section, ${name} ${value}`;
+        document.body.append(part);
+      }
+    </script>
+  </body>
+</html>

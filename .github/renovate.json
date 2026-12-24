@@ -1,6 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "automerge": true,
+  "customDatasources": {
+    "chrome-for-testing": {
+      "defaultRegistryUrlTemplate": "https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json",
+      "transformTemplates": [
+        "{\"releases\": [{\"version\": channels.Stable.version}]}"
+      ]
+    }
+  },
   "customManagers": [
     {
       "customType": "regex",
@@ -39,6 +47,18 @@
       ],
       "packageNameTemplate": "molybdenumsoftware/statix",
       "versioningTemplate": "exact"
+    },
+    {
+      "customType": "regex",
+      "datasourceTemplate": "custom.chrome-for-testing",
+      "depNameTemplate": "chrome-headless-shell",
+      "managerFilePatterns": [
+        "/^armorer/mise\\.toml$/"
+      ],
+      "matchStrings": [
+        "\\[tools\\.\"http:chrome-headless-shell\"\\]\\r?\\nversion = \"(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+)\""
+      ],
+      "versioningTemplate": "loose"
     }
   ],
   "enabledManagers": [
@@ -132,6 +152,15 @@
       "matchPackageNames": [
         "*"
       ]
+    },
+    {
+      "description": "Update the browser of the tests apart, so that one that fails holds back no other tool. Its list has no dates, so with a release age the update would never come.",
+      "groupName": "test browser",
+      "groupSlug": "test-browser",
+      "matchDatasources": [
+        "custom.chrome-for-testing"
+      ],
+      "minimumReleaseAge": null
     },
     {
       "description": "Group the action updates apart from the tools, since they change the CI itself.",

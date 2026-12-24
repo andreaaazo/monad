@@ -1,0 +1,35 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Andrea Zorzi
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * SPDX-FileComment: The rules of README.md as they were at commit 9364f9b.
+ */
+
+a {
+  color: var(--color-text-primary);
+}
+
+:root ::selection {
+  background-color: var(--color-surface-highlight);
+  color: var(--color-text-inverse);
+}
+
+input,
+progress {
+  accent-color: var(--color-action-primary);
+}
+
+button:disabled {
+  color: var(--color-text-disabled);
+}
+
+.field:enabled {
+  border: 1px solid var(--color-border-control);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+
+.field::placeholder {
+  color: var(--color-text-placeholder);
+  opacity: 1;
+}

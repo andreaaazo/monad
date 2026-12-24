@@ -17,7 +17,7 @@ tasks:
         vars:
           MODULE: "{{.TASKFILE_DIR}}"
       - task: generate:check
-    desc: Check formatting, lint and the generated tokens
+    desc: Check formatting, lint and the generated files
   default:
     cmds:
       - task --list --sort alphanumeric
@@ -37,11 +37,11 @@ tasks:
   generate:
     cmds:
       - "{{.SCRIPTS}}/generate"
-    desc: Write the neutral tokens from their rule and the steps the roles name
+    desc: Write the neutral tokens and the style sheet from their sources
   generate:check:
     cmds:
       - "{{.SCRIPTS}}/generate --check"
-    desc: Check the generated tokens without changing them
+    desc: Check the generated files without changing them
   lint:
     cmds:
       - task: go:lint

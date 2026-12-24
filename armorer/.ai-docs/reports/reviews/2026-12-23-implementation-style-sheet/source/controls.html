@@ -1,0 +1,52 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Links and native controls, in a page with a section of each kind</title>
+    <link rel="stylesheet" id="sheet" />
+    <style id="advice"></style>
+    <style>
+      body { margin: 0; font: 18px/28px system-ui; }
+      section { padding: 12px 24px; }
+      p { margin: 0 0 8px; }
+      label { display: flex; gap: 12px; align-items: center; margin: 0 0 8px; }
+      label > span { width: 110px; flex: none; }
+      input, button { font: inherit; }
+      .field { box-sizing: border-box; width: 208px; }
+      progress, input[type="range"] { width: 208px; }
+    </style>
+  </head>
+  <body>
+    <template>
+      <section>
+        <p>The run of <a href="#never-seen">12 December</a> was slower, see <a href="">the log</a>.</p>
+        <label><span>Empty</span><input class="field" placeholder="Find a run" /></label>
+        <label><span>Filled</span><input class="field" value="boot-2026-12-12" /></label>
+        <label><span>Disabled</span><input class="field" value="boot-2026-12-12" disabled /></label>
+        <label><span>Marks</span><input type="checkbox" checked /><input type="checkbox" /><input type="radio" checked /><input type="radio" /></label>
+        <label><span>Range</span><input type="range" /></label>
+        <label><span>Progress</span><progress value="0.6"></progress></label>
+        <p><button>Compare</button> <button disabled>Compare</button> <span class="selected">Selected</span></p>
+      </section>
+    </template>
+    <script>"use strict";
+      const asked = new URLSearchParams(location.search);
+      document.querySelector("#sheet").href = asked.get("sheet");
+      document.querySelector("#advice").textContent = asked.get("advice");
+      for (const name of ["theme", "context"]) if (asked.has(name)) document.documentElement.dataset[name] = asked.get(name);
+      for (const chosen of asked.getAll("section")) {
+        const [name, value] = chosen.split("-");
+        const part = document.querySelector("template").content.cloneNode(true);
+        if (value) part.querySelector("section").dataset[name] = value;
+        document.body.append(part);
+      }
+      const words = document.querySelectorAll(".selected");
+      getSelection().selectAllChildren(words[Number(asked.get("selected"))]);
+    </script>
+  </body>
+</html>

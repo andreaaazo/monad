@@ -15,6 +15,10 @@ contexts, and writes a file of colors.
 - `Load(dir, name)` reads everything and refuses every fault of a file. `Resolve(input)`
   merges the sets, then the chosen contexts, in the order of the document, and only then
   follows the aliases: a context that changes a primitive changes each role that names it.
+- `Permutations()` resolves every choice of contexts, for what writes them all. "Permutation"
+  is the word of the DTCG Resolver. The first modifier changes slowest, and the contexts come
+  sorted, so the order is that of the document, never of a map. It is the one list of the
+  views: a new context reaches each output by itself.
 - `Load` opens the folder with `os.Root`, so a link that leaves it is refused by the
   system, on a real folder in a test. `loadFrom` takes any `fs.FS`, for the fixtures in
   memory; it is not `load`, a name the lint refuses beside `Load`.
