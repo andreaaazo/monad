@@ -37,7 +37,7 @@ func TestLoadNamesTokenFaultsInOrder(t *testing.T) {
 	t.Parallel()
 
 	const (
-		unsupported = `"a":{"$type":"duration","$value":1}`
+		unsupported = `"a":{"$type":"number","$value":1}`
 		structure   = `"b":{"$type":"color","$value":"blue"}`
 		outOfRange  = `"0":{"$type":"color","$value":{"colorSpace":"oklch","components":[2,0,0]}}`
 	)
@@ -52,7 +52,7 @@ func TestLoadNamesTokenFaultsInOrder(t *testing.T) {
 	checkRefusal(
 		t,
 		err,
-		&Error{Kind: Unsupported, File: "base.json", Path: "a", Detail: "duration"},
+		&Error{Kind: Unsupported, File: "base.json", Path: "a", Detail: "number"},
 	)
 }
 
@@ -287,8 +287,8 @@ func memberCases() []refusalCase {
 		},
 		{
 			name:    "type of a group outside the subset",
-			content: `{"times":{"$type":"duration"}}`,
-			want:    Error{Kind: Unsupported, Path: "times", Detail: "duration"},
+			content: `{"ratios":{"$type":"number"}}`,
+			want:    Error{Kind: Unsupported, Path: "ratios", Detail: "number"},
 		},
 	}
 }

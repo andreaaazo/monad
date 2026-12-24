@@ -13,13 +13,19 @@ import (
 )
 
 const (
+	curveNumbers  = 4
 	maximumWeight = 1000
 
-	memberFontSize      = "fontSize"
-	memberLetterSpacing = "letterSpacing"
-	memberLineHeight    = "lineHeight"
-	memberNumber        = "value"
-	memberUnit          = "unit"
+	memberDelay          = "delay"
+	memberFontSize       = "fontSize"
+	memberLetterSpacing  = "letterSpacing"
+	memberLineHeight     = "lineHeight"
+	memberNumber         = "value"
+	memberTimingFunction = "timingFunction"
+	memberUnit           = "unit"
+
+	unitMillisecond = "ms"
+	unitSecond      = "s"
 )
 
 type (
@@ -57,31 +63,53 @@ func (reader *tokenReader) readAlias(spot place, kind, text string) string {
 	return ""
 }
 
-func (reader *tokenReader) readDimension(path string, value jsontext.Value) Dimension {
-	members := reader.readMembers(path, value, memberNumber, memberUnit)
-	dimension := Dimension{}
+func (reader *tokenReader) readCubicBezier(spot place, value jsontext.Value) CubicBezier {
+	numbers := make([]jsontext.Value, 0, curveNumbers)
 
-	if number, found := members[memberNumber]; found {
-		dimension.Value = reader.readNumber(place{owner: path, member: memberNumber}, number)
+	fault := decode(value, &numbers)
+	if fault != nil {
+		reader.faults.add(fault.Kind, spot.owner, spot.member)
+
+		return CubicBezier{}
 	}
 
-	unit, found := members[memberUnit]
-	spot := place{owner: path, member: memberUnit}
-	text, isText := readString(unit)
+	if len(numbers) != curveNumbers {
+		reader.faults.add(InvalidValue, spot.path(), strconv.Itoa(len(numbers))+" numbers")
+
+		return CubicBezier{}
+	}
+
+	curve := CubicBezier{
+		X1: reader.readNumber(spot, numbers[0]),
+		Y1: reader.readNumber(spot, numbers[1]),
+		X2: reader.readNumber(spot, numbers[2]),
+		Y2: reader.readNumber(spot, numbers[3]),
+	}
 
 	switch {
-	case !found:
-	case isReference(unit):
-		reader.faults.add(Unsupported, spot.path(), memberReference)
-	case !isText:
-		reader.faults.add(MemberType, spot.owner, spot.member)
-	case !slices.Contains([]Unit{Pixel, Rem}, Unit(text)):
-		reader.faults.add(InvalidValue, spot.path(), text)
+	case curve.X1 < 0, curve.X1 > 1:
+		reader.faults.add(Range, spot.path(), "x1 "+string(numbers[0]))
+	case curve.X2 < 0, curve.X2 > 1:
+		reader.faults.add(Range, spot.path(), "x2 "+string(numbers[2]))
 	default:
-		dimension.Unit = Unit(text)
 	}
 
-	return dimension
+	return curve
+}
+
+func (reader *tokenReader) readDimension(path string, value jsontext.Value) Dimension {
+	amount, unit := reader.readMeasure(path, value, string(Pixel), string(Rem))
+
+	return Dimension{Unit: Unit(unit), Value: amount}
+}
+
+func (reader *tokenReader) readDuration(path string, value jsontext.Value) Duration {
+	amount, unit := reader.readMeasure(path, value, unitMillisecond, unitSecond)
+	if unit == unitSecond {
+		reader.faults.add(Unsupported, joinPath(path, memberUnit), unit)
+	}
+
+	return Duration(amount)
 }
 
 func (reader *tokenReader) readFontFamily(spot place, value jsontext.Value) FontFamily {
@@ -126,6 +154,56 @@ func (reader *tokenReader) readFontWeight(spot place, value jsontext.Value) Font
 	}
 
 	return FontWeight(weight)
+}
+
+func (reader *tokenReader) readKind(spot place, kind string, value jsontext.Value) reading {
+	switch kind {
+	case typeColor:
+		return reading{value: reader.readColor(spot.path(), value)}
+	case typeCubicBezier:
+		return reading{value: reader.readCubicBezier(spot, value)}
+	case typeDimension:
+		return reading{value: reader.readDimension(spot.path(), value)}
+	case typeDuration:
+		return reading{value: reader.readDuration(spot.path(), value)}
+	case typeFontFamily:
+		return reading{value: reader.readFontFamily(spot, value)}
+	case typeFontWeight:
+		return reading{value: reader.readFontWeight(spot, value)}
+	case typeNumber:
+		return reading{value: number(reader.readNumber(spot, value))}
+	default:
+		return reading{}
+	}
+}
+
+func (reader *tokenReader) readMeasure(
+	path string,
+	value jsontext.Value,
+	units ...string,
+) (amount float64, unit string) {
+	members := reader.readMembers(path, value, memberNumber, memberUnit)
+
+	if written, found := members[memberNumber]; found {
+		amount = reader.readNumber(place{owner: path, member: memberNumber}, written)
+	}
+
+	written, found := members[memberUnit]
+	spot := place{owner: path, member: memberUnit}
+	unit, isText := readString(written)
+
+	switch {
+	case !found:
+	case isReference(written):
+		reader.faults.add(Unsupported, spot.path(), memberReference)
+	case !isText:
+		reader.faults.add(MemberType, spot.owner, spot.member)
+	case !slices.Contains(units, unit):
+		reader.faults.add(InvalidValue, spot.path(), unit)
+	default:
+	}
+
+	return amount, unit
 }
 
 func (reader *tokenReader) readMembers(
@@ -178,6 +256,34 @@ func (reader *tokenReader) readNumber(spot place, value jsontext.Value) float64 
 	return number
 }
 
+func (reader *tokenReader) readParts(declared *declaredToken, value jsontext.Value) {
+	declared.aliases = make(map[string]string)
+	path := declared.token.Path
+
+	if isReference(value) {
+		reader.faults.add(Unsupported, path, memberReference)
+
+		return
+	}
+
+	kinds := partKinds()[declared.kind]
+	members := reader.readMembers(path, value, sortedKeys(kinds)...)
+
+	for _, name := range sortedKeys(kinds) {
+		member, found := members[name]
+		if !found {
+			continue
+		}
+
+		read := reader.readValue(place{owner: path, member: name}, kinds[name], member)
+		if read.alias != "" {
+			declared.aliases[name] = read.alias
+		}
+
+		declared.token.setPart(name, read.value)
+	}
+}
+
 func (reader *tokenReader) readStrokeStyle(path string, value jsontext.Value) StrokeStyle {
 	text, isText := readString(value)
 
@@ -212,53 +318,15 @@ func (reader *tokenReader) readToken(node tokenNode) declaredToken {
 	case !found:
 	case node.kind == typeStrokeStyle && !isAlias:
 		declared.token.Value = reader.readStrokeStyle(node.path, value)
-	case node.kind == typeTypography && value.Kind() == jsontext.KindBeginObject:
-		declared.token.Value, declared.aliases = reader.readTypography(node.path, value)
+	case partKinds()[node.kind] != nil && value.Kind() == jsontext.KindBeginObject:
+		declared.token.Value = wholeValues()[node.kind]
+		reader.readParts(&declared, value)
 	default:
 		read := reader.readValue(place{owner: node.path, member: memberValue}, node.kind, value)
 		declared.token.Value, declared.token.Alias = read.value, read.alias
 	}
 
 	return declared
-}
-
-func (reader *tokenReader) readTypography(
-	path string,
-	value jsontext.Value,
-) (style Typography, aliases map[string]string) {
-	aliases = make(map[string]string)
-
-	if isReference(value) {
-		reader.faults.add(Unsupported, path, memberReference)
-
-		return style, aliases
-	}
-
-	members := reader.readMembers(path, value, sortedKeys(typographyKinds())...)
-
-	for _, name := range sortedKeys(typographyKinds()) {
-		spot := place{owner: path, member: name}
-
-		member, found := members[name]
-		if !found {
-			continue
-		}
-
-		if name == memberLineHeight && member.Kind() != jsontext.KindString {
-			style.LineHeight = reader.readNumber(spot, member)
-
-			continue
-		}
-
-		read := reader.readValue(spot, typographyKinds()[name], member)
-		if read.alias != "" {
-			aliases[name] = read.alias
-		}
-
-		setPart(&style, name, read.value)
-	}
-
-	return style, aliases
 }
 
 func (reader *tokenReader) readValue(spot place, kind string, value jsontext.Value) reading {
@@ -271,15 +339,8 @@ func (reader *tokenReader) readValue(spot place, kind string, value jsontext.Val
 		reader.faults.add(Unsupported, spot.path(), memberReference)
 	case value.Kind() != valueKinds()[kind]:
 		reader.faults.add(MemberType, spot.owner, spot.member)
-	case kind == typeColor:
-		return reading{value: reader.readColor(spot.path(), value)}
-	case kind == typeDimension:
-		return reading{value: reader.readDimension(spot.path(), value)}
-	case kind == typeFontFamily:
-		return reading{value: reader.readFontFamily(spot, value)}
-	case kind == typeFontWeight:
-		return reading{value: reader.readFontWeight(spot, value)}
 	default:
+		return reader.readKind(spot, kind, value)
 	}
 
 	return reading{}
@@ -304,44 +365,36 @@ func isReference(value jsontext.Value) bool {
 	return fault == nil && found
 }
 
-func setPart(style *Typography, member string, value Value) bool {
-	taken := false
-
-	switch member {
-	case typeFontFamily:
-		style.FontFamily, taken = value.(FontFamily)
-	case memberFontSize:
-		style.FontSize, taken = value.(Dimension)
-	case typeFontWeight:
-		style.FontWeight, taken = value.(FontWeight)
-	case memberLetterSpacing:
-		style.LetterSpacing, taken = value.(Dimension)
-	default:
+func partKinds() map[string]map[string]string {
+	return map[string]map[string]string{
+		typeTransition: {
+			memberDelay:          typeDuration,
+			typeDuration:         typeDuration,
+			memberTimingFunction: typeCubicBezier,
+		},
+		typeTypography: {
+			typeFontFamily:      typeFontFamily,
+			memberFontSize:      typeDimension,
+			typeFontWeight:      typeFontWeight,
+			memberLetterSpacing: typeDimension,
+			memberLineHeight:    typeNumber,
+		},
 	}
-
-	return taken
 }
 
 func strokeStyles() []StrokeStyle {
 	return []StrokeStyle{Solid, Dashed, Dotted, Double, Groove, Ridge, Outset, Inset}
 }
 
-func typographyKinds() map[string]string {
-	return map[string]string{
-		typeFontFamily:      typeFontFamily,
-		memberFontSize:      typeDimension,
-		typeFontWeight:      typeFontWeight,
-		memberLetterSpacing: typeDimension,
-		memberLineHeight:    typeNumber,
-	}
-}
-
 func valueKinds() map[string]jsontext.Kind {
 	return map[string]jsontext.Kind{
-		typeColor:      jsontext.KindBeginObject,
-		typeDimension:  jsontext.KindBeginObject,
-		typeFontFamily: jsontext.KindBeginArray,
-		typeFontWeight: jsontext.KindNumber,
+		typeColor:       jsontext.KindBeginObject,
+		typeCubicBezier: jsontext.KindBeginArray,
+		typeDimension:   jsontext.KindBeginObject,
+		typeDuration:    jsontext.KindBeginObject,
+		typeFontFamily:  jsontext.KindBeginArray,
+		typeFontWeight:  jsontext.KindNumber,
+		typeNumber:      jsontext.KindNumber,
 	}
 }
 
@@ -351,4 +404,8 @@ func weightWords() []string {
 		"medium", "semi-bold", "demi-bold", "bold", "extra-bold", "ultra-bold", "black", "heavy",
 		"extra-black", "ultra-black",
 	}
+}
+
+func wholeValues() map[string]Value {
+	return map[string]Value{typeTransition: Transition{}, typeTypography: Typography{}}
 }

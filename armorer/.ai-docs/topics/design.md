@@ -216,8 +216,8 @@ folder named as the report; so do those with icons not yet licensed, a system's 
 - The source: the DTCG decisions, `contrast.json` and the constraints, each with its schema where
   it is ours, and the neutral rule's file, by hand; the neutral primitives, the CSS, the resolved
   views, the matrix of pairs and the provenance are generated from them, read by a resolver that
-  follows the DTCG Resolver, takes colours and the four types of the text, and refuses by name
-  what it does not support (`$extends`, a `$ref` value). A Brand or theme section may sit in a
+  follows the DTCG Resolver, takes the types that `.ai-docs/code/internal/dtcg.md` lists, and
+  refuses by name the rest (`$extends`, a `$ref` value). A Brand or theme section may sit in a
   page, nothing inside a Brand section (ADR 0018); each draws its own ink and ground, and so
   does the page.
 - Fonts: whole families, in `fonts/`, from the tag of each project: Barlow 1.408, whose figures

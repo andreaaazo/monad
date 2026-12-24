@@ -1,0 +1,1063 @@
+--- a/armorer/internal/dtcg/read.go
++++ b/armorer/internal/dtcg/read.go
+@@ -15,0 +16 @@ const (
++	curveNumbers  = 4
+@@ -18,5 +19,10 @@ const (
+-	memberFontSize      = "fontSize"
+-	memberLetterSpacing = "letterSpacing"
+-	memberLineHeight    = "lineHeight"
+-	memberNumber        = "value"
+-	memberUnit          = "unit"
++	memberDelay          = "delay"
++	memberFontSize       = "fontSize"
++	memberLetterSpacing  = "letterSpacing"
++	memberLineHeight     = "lineHeight"
++	memberNumber         = "value"
++	memberTimingFunction = "timingFunction"
++	memberUnit           = "unit"
++
++	unitMillisecond = "ms"
++	unitSecond      = "s"
+@@ -60,3 +66,2 @@ func (reader *tokenReader) readAlias(spot place, kind, text string) string {
+-func (reader *tokenReader) readDimension(path string, value jsontext.Value) Dimension {
+-	members := reader.readMembers(path, value, memberNumber, memberUnit)
+-	dimension := Dimension{}
++func (reader *tokenReader) readCubicBezier(spot place, value jsontext.Value) CubicBezier {
++	numbers := make([]jsontext.Value, 0, curveNumbers)
+@@ -64,2 +69,5 @@ func (reader *tokenReader) readDimension(path string, value jsontext.Value) Dime
+-	if number, found := members[memberNumber]; found {
+-		dimension.Value = reader.readNumber(place{owner: path, member: memberNumber}, number)
++	fault := decode(value, &numbers)
++	if fault != nil {
++		reader.faults.add(fault.Kind, spot.owner, spot.member)
++
++		return CubicBezier{}
+@@ -68,3 +76,12 @@ func (reader *tokenReader) readDimension(path string, value jsontext.Value) Dime
+-	unit, found := members[memberUnit]
+-	spot := place{owner: path, member: memberUnit}
+-	text, isText := readString(unit)
++	if len(numbers) != curveNumbers {
++		reader.faults.add(InvalidValue, spot.path(), strconv.Itoa(len(numbers))+" numbers")
++
++		return CubicBezier{}
++	}
++
++	curve := CubicBezier{
++		X1: reader.readNumber(spot, numbers[0]),
++		Y1: reader.readNumber(spot, numbers[1]),
++		X2: reader.readNumber(spot, numbers[2]),
++		Y2: reader.readNumber(spot, numbers[3]),
++	}
+@@ -73,7 +90,4 @@ func (reader *tokenReader) readDimension(path string, value jsontext.Value) Dime
+-	case !found:
+-	case isReference(unit):
+-		reader.faults.add(Unsupported, spot.path(), memberReference)
+-	case !isText:
+-		reader.faults.add(MemberType, spot.owner, spot.member)
+-	case !slices.Contains([]Unit{Pixel, Rem}, Unit(text)):
+-		reader.faults.add(InvalidValue, spot.path(), text)
++	case curve.X1 < 0, curve.X1 > 1:
++		reader.faults.add(Range, spot.path(), "x1 "+string(numbers[0]))
++	case curve.X2 < 0, curve.X2 > 1:
++		reader.faults.add(Range, spot.path(), "x2 "+string(numbers[2]))
+@@ -81 +94,0 @@ func (reader *tokenReader) readDimension(path string, value jsontext.Value) Dime
+-		dimension.Unit = Unit(text)
+@@ -84 +97,16 @@ func (reader *tokenReader) readDimension(path string, value jsontext.Value) Dime
+-	return dimension
++	return curve
++}
++
++func (reader *tokenReader) readDimension(path string, value jsontext.Value) Dimension {
++	amount, unit := reader.readMeasure(path, value, string(Pixel), string(Rem))
++
++	return Dimension{Unit: Unit(unit), Value: amount}
++}
++
++func (reader *tokenReader) readDuration(path string, value jsontext.Value) Duration {
++	amount, unit := reader.readMeasure(path, value, unitMillisecond, unitSecond)
++	if unit == unitSecond {
++		reader.faults.add(Unsupported, joinPath(path, memberUnit), unit)
++	}
++
++	return Duration(amount)
+@@ -130,0 +159,50 @@ func (reader *tokenReader) readFontWeight(spot place, value jsontext.Value) Font
++func (reader *tokenReader) readKind(spot place, kind string, value jsontext.Value) reading {
++	switch kind {
++	case typeColor:
++		return reading{value: reader.readColor(spot.path(), value)}
++	case typeCubicBezier:
++		return reading{value: reader.readCubicBezier(spot, value)}
++	case typeDimension:
++		return reading{value: reader.readDimension(spot.path(), value)}
++	case typeDuration:
++		return reading{value: reader.readDuration(spot.path(), value)}
++	case typeFontFamily:
++		return reading{value: reader.readFontFamily(spot, value)}
++	case typeFontWeight:
++		return reading{value: reader.readFontWeight(spot, value)}
++	case typeNumber:
++		return reading{value: number(reader.readNumber(spot, value))}
++	default:
++		return reading{}
++	}
++}
++
++func (reader *tokenReader) readMeasure(
++	path string,
++	value jsontext.Value,
++	units ...string,
++) (amount float64, unit string) {
++	members := reader.readMembers(path, value, memberNumber, memberUnit)
++
++	if written, found := members[memberNumber]; found {
++		amount = reader.readNumber(place{owner: path, member: memberNumber}, written)
++	}
++
++	written, found := members[memberUnit]
++	spot := place{owner: path, member: memberUnit}
++	unit, isText := readString(written)
++
++	switch {
++	case !found:
++	case isReference(written):
++		reader.faults.add(Unsupported, spot.path(), memberReference)
++	case !isText:
++		reader.faults.add(MemberType, spot.owner, spot.member)
++	case !slices.Contains(units, unit):
++		reader.faults.add(InvalidValue, spot.path(), unit)
++	default:
++	}
++
++	return amount, unit
++}
++
+@@ -180,0 +259,28 @@ func (reader *tokenReader) readNumber(spot place, value jsontext.Value) float64
++func (reader *tokenReader) readParts(declared *declaredToken, value jsontext.Value) {
++	declared.aliases = make(map[string]string)
++	path := declared.token.Path
++
++	if isReference(value) {
++		reader.faults.add(Unsupported, path, memberReference)
++
++		return
++	}
++
++	kinds := partKinds()[declared.kind]
++	members := reader.readMembers(path, value, sortedKeys(kinds)...)
++
++	for _, name := range sortedKeys(kinds) {
++		member, found := members[name]
++		if !found {
++			continue
++		}
++
++		read := reader.readValue(place{owner: path, member: name}, kinds[name], member)
++		if read.alias != "" {
++			declared.aliases[name] = read.alias
++		}
++
++		declared.token.setPart(name, read.value)
++	}
++}
++
+@@ -215,2 +321,3 @@ func (reader *tokenReader) readToken(node tokenNode) declaredToken {
+-	case node.kind == typeTypography && value.Kind() == jsontext.KindBeginObject:
+-		declared.token.Value, declared.aliases = reader.readTypography(node.path, value)
++	case partKinds()[node.kind] != nil && value.Kind() == jsontext.KindBeginObject:
++		declared.token.Value = wholeValues()[node.kind]
++		reader.readParts(&declared, value)
+@@ -225,39 +331,0 @@ func (reader *tokenReader) readToken(node tokenNode) declaredToken {
+-func (reader *tokenReader) readTypography(
+-	path string,
+-	value jsontext.Value,
+-) (style Typography, aliases map[string]string) {
+-	aliases = make(map[string]string)
+-
+-	if isReference(value) {
+-		reader.faults.add(Unsupported, path, memberReference)
+-
+-		return style, aliases
+-	}
+-
+-	members := reader.readMembers(path, value, sortedKeys(typographyKinds())...)
+-
+-	for _, name := range sortedKeys(typographyKinds()) {
+-		spot := place{owner: path, member: name}
+-
+-		member, found := members[name]
+-		if !found {
+-			continue
+-		}
+-
+-		if name == memberLineHeight && member.Kind() != jsontext.KindString {
+-			style.LineHeight = reader.readNumber(spot, member)
+-
+-			continue
+-		}
+-
+-		read := reader.readValue(spot, typographyKinds()[name], member)
+-		if read.alias != "" {
+-			aliases[name] = read.alias
+-		}
+-
+-		setPart(&style, name, read.value)
+-	}
+-
+-	return style, aliases
+-}
+-
+@@ -274,8 +341,0 @@ func (reader *tokenReader) readValue(spot place, kind string, value jsontext.Val
+-	case kind == typeColor:
+-		return reading{value: reader.readColor(spot.path(), value)}
+-	case kind == typeDimension:
+-		return reading{value: reader.readDimension(spot.path(), value)}
+-	case kind == typeFontFamily:
+-		return reading{value: reader.readFontFamily(spot, value)}
+-	case kind == typeFontWeight:
+-		return reading{value: reader.readFontWeight(spot, value)}
+@@ -282,0 +343 @@ func (reader *tokenReader) readValue(spot place, kind string, value jsontext.Val
++		return reader.readKind(spot, kind, value)
+@@ -307,13 +368,14 @@ func isReference(value jsontext.Value) bool {
+-func setPart(style *Typography, member string, value Value) bool {
+-	taken := false
+-
+-	switch member {
+-	case typeFontFamily:
+-		style.FontFamily, taken = value.(FontFamily)
+-	case memberFontSize:
+-		style.FontSize, taken = value.(Dimension)
+-	case typeFontWeight:
+-		style.FontWeight, taken = value.(FontWeight)
+-	case memberLetterSpacing:
+-		style.LetterSpacing, taken = value.(Dimension)
+-	default:
++func partKinds() map[string]map[string]string {
++	return map[string]map[string]string{
++		typeTransition: {
++			memberDelay:          typeDuration,
++			typeDuration:         typeDuration,
++			memberTimingFunction: typeCubicBezier,
++		},
++		typeTypography: {
++			typeFontFamily:      typeFontFamily,
++			memberFontSize:      typeDimension,
++			typeFontWeight:      typeFontWeight,
++			memberLetterSpacing: typeDimension,
++			memberLineHeight:    typeNumber,
++		},
+@@ -321,2 +382,0 @@ func setPart(style *Typography, member string, value Value) bool {
+-
+-	return taken
+@@ -329,10 +388,0 @@ func strokeStyles() []StrokeStyle {
+-func typographyKinds() map[string]string {
+-	return map[string]string{
+-		typeFontFamily:      typeFontFamily,
+-		memberFontSize:      typeDimension,
+-		typeFontWeight:      typeFontWeight,
+-		memberLetterSpacing: typeDimension,
+-		memberLineHeight:    typeNumber,
+-	}
+-}
+-
+@@ -341,4 +391,7 @@ func valueKinds() map[string]jsontext.Kind {
+-		typeColor:      jsontext.KindBeginObject,
+-		typeDimension:  jsontext.KindBeginObject,
+-		typeFontFamily: jsontext.KindBeginArray,
+-		typeFontWeight: jsontext.KindNumber,
++		typeColor:       jsontext.KindBeginObject,
++		typeCubicBezier: jsontext.KindBeginArray,
++		typeDimension:   jsontext.KindBeginObject,
++		typeDuration:    jsontext.KindBeginObject,
++		typeFontFamily:  jsontext.KindBeginArray,
++		typeFontWeight:  jsontext.KindNumber,
++		typeNumber:      jsontext.KindNumber,
+@@ -354,0 +408,4 @@ func weightWords() []string {
++
++func wholeValues() map[string]Value {
++	return map[string]Value{typeTransition: Transition{}, typeTypography: Typography{}}
++}
+--- a/armorer/internal/dtcg/read_test.go
++++ b/armorer/internal/dtcg/read_test.go
+@@ -661 +661,2 @@ func styleCases() []refusalCase {
+-	missing := make([]refusalCase, 0, len(typographyKinds()))
++	names := []string{"fontFamily", "fontSize", "fontWeight", "letterSpacing", "lineHeight"}
++	missing := make([]refusalCase, 0, len(names))
+@@ -663 +664 @@ func styleCases() []refusalCase {
+-	for _, member := range sortedKeys(typographyKinds()) {
++	for _, member := range names {
+--- a/armorer/internal/dtcg/resolve.go
++++ b/armorer/internal/dtcg/resolve.go
+@@ -24,5 +23,0 @@ func fill(merged map[string]declaredToken, named *declaredToken) error {
+-	style, isStyle := named.token.Value.(Typography)
+-	if !isStyle {
+-		return nil
+-	}
+-
+@@ -41 +36 @@ func fill(merged map[string]declaredToken, named *declaredToken) error {
+-		if !setPart(&style, member, part.token.Value) {
++		if !named.token.setPart(member, part.token.Value) {
+@@ -46,2 +40,0 @@ func fill(merged map[string]declaredToken, named *declaredToken) error {
+-	named.token.Value = style
+-
+--- a/armorer/internal/dtcg/testdata/dtcg-2025.10.expected.json
++++ b/armorer/internal/dtcg/testdata/dtcg-2025.10.expected.json
+@@ -100,2 +100 @@
+-    "feature": "cubicBezier",
+-    "kind": "Unsupported"
++    "kind": "Range"
+@@ -104,2 +103 @@
+-    "feature": "cubicBezier",
+-    "kind": "Unsupported"
++    "kind": "MemberType"
+@@ -108,2 +106 @@
+-    "feature": "cubicBezier",
+-    "kind": "Unsupported"
++    "kind": "InvalidValue"
+@@ -112,2 +109 @@
+-    "feature": "cubicBezier",
+-    "kind": "Unsupported"
++    "kind": "Range"
+@@ -128,2 +124 @@
+-    "feature": "duration",
+-    "kind": "Unsupported"
++    "kind": "MissingMember"
+@@ -132,2 +127 @@
+-    "feature": "duration",
+-    "kind": "Unsupported"
++    "kind": "MissingMember"
+@@ -136,2 +130 @@
+-    "feature": "duration",
+-    "kind": "Unsupported"
++    "kind": "InvalidValue"
+@@ -247,2 +240 @@
+-    "feature": "cubicBezier",
+-    "kind": "Unsupported"
++    "kind": "MemberType"
+@@ -254,2 +246 @@
+-    "feature": "duration",
+-    "kind": "Unsupported"
++    "kind": "MemberType"
+@@ -432,2 +423 @@
+-    "feature": "transition",
+-    "kind": "Unsupported"
++    "kind": "MissingMember"
+@@ -436,2 +426 @@
+-    "feature": "transition",
+-    "kind": "Unsupported"
++    "kind": "MissingMember"
+@@ -440,2 +429 @@
+-    "feature": "transition",
+-    "kind": "Unsupported"
++    "kind": "MissingMember"
+@@ -544,2 +532 @@
+-    "feature": "cubicBezier",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -548,2 +535 @@
+-    "feature": "cubicBezier",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -567 +553 @@
+-    "feature": "duration",
++    "feature": "s",
+@@ -571,2 +557 @@
+-    "feature": "duration",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -575 +560 @@
+-    "feature": "duration",
++    "feature": "s",
+@@ -579,2 +564 @@
+-    "feature": "duration",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -794,2 +778 @@
+-    "feature": "transition",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+@@ -798,2 +781 @@
+-    "feature": "transition",
+-    "kind": "Unsupported"
++    "kind": "Accepted"
+--- a/armorer/internal/dtcg/tokens.go
++++ b/armorer/internal/dtcg/tokens.go
+@@ -27,0 +28 @@ const (
++	typeCubicBezier = "cubicBezier"
+@@ -28,0 +30 @@ const (
++	typeDuration    = "duration"
+@@ -32,0 +35 @@ const (
++	typeTransition  = "transition"
+@@ -261 +264,2 @@ func readTypes() []string {
+-		typeColor, typeDimension, typeFontFamily, typeFontWeight, typeStrokeStyle, typeTypography,
++		typeColor, typeCubicBezier, typeDimension, typeDuration, typeFontFamily, typeFontWeight,
++		typeStrokeStyle, typeTransition, typeTypography,
+@@ -277,2 +281,2 @@ func tokenTypes() []string {
+-		"border", typeColor, "cubicBezier", typeDimension, "duration", typeFontFamily,
+-		typeFontWeight, "gradient", typeNumber, "shadow", typeStrokeStyle, "transition",
++		"border", typeColor, typeCubicBezier, typeDimension, typeDuration, typeFontFamily,
++		typeFontWeight, "gradient", typeNumber, "shadow", typeStrokeStyle, typeTransition,
+--- a/armorer/internal/dtcg/tokens_test.go
++++ b/armorer/internal/dtcg/tokens_test.go
+@@ -40 +40 @@ func TestLoadNamesTokenFaultsInOrder(t *testing.T) {
+-		unsupported = `"a":{"$type":"duration","$value":1}`
++		unsupported = `"a":{"$type":"number","$value":1}`
+@@ -55 +55 @@ func TestLoadNamesTokenFaultsInOrder(t *testing.T) {
+-		&Error{Kind: Unsupported, File: "base.json", Path: "a", Detail: "duration"},
++		&Error{Kind: Unsupported, File: "base.json", Path: "a", Detail: "number"},
+@@ -290,2 +290,2 @@ func memberCases() []refusalCase {
+-			content: `{"times":{"$type":"duration"}}`,
+-			want:    Error{Kind: Unsupported, Path: "times", Detail: "duration"},
++			content: `{"ratios":{"$type":"number"}}`,
++			want:    Error{Kind: Unsupported, Path: "ratios", Detail: "number"},
+--- /dev/null
++++ b/armorer/internal/dtcg/transition_test.go
+@@ -0,0 +1,551 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:funlen,goconst,godoclint,maintidx // Tables of fixtures are the specification.
++package dtcg
++
++import (
++	"maps"
++	"reflect"
++	"slices"
++	"strings"
++	"testing"
++)
++
++const (
++	curveValue = `[0.68,-0.55,0.265,1.55]`
++	delayValue = `{"value":260,"unit":"ms"}`
++	timeValue  = `{"value":1560,"unit":"ms"}`
++)
++
++func TestResolveReadsEachTypeOfATransition(t *testing.T) {
++	t.Parallel()
++
++	for _, testCase := range []struct {
++		want  Value
++		name  string
++		kind  string
++		value string
++	}{
++		{
++			name: "curve that goes over its ends", kind: "cubicBezier", value: curveValue,
++			want: CubicBezier{X1: 0.68, Y1: -0.55, X2: 0.265, Y2: 1.55},
++		},
++		{
++			name: "curve with the least and the most x", kind: "cubicBezier", value: `[0,-7,1,9]`,
++			want: CubicBezier{X1: 0, Y1: -7, X2: 1, Y2: 9},
++		},
++		{
++			name: "curve with the most and the least x", kind: "cubicBezier", value: `[1,0,0,1]`,
++			want: CubicBezier{X1: 1, Y1: 0, X2: 0, Y2: 1},
++		},
++		{name: "time", kind: "duration", value: timeValue, want: Duration(1560)},
++		{
++			name: "part of a time", kind: "duration", value: `{"value":0.5,"unit":"ms"}`,
++			want: Duration(0.5),
++		},
++		{
++			name: "no time", kind: "duration", value: `{"value":0,"unit":"ms"}`,
++			want: Duration(0),
++		},
++		{
++			name: "time under 0", kind: "duration", value: `{"value":-80,"unit":"ms"}`,
++			want: Duration(-80),
++		},
++		{
++			name: "transition", kind: "transition", value: transitionWith(nil),
++			want: wholeTransition(),
++		},
++	} {
++		t.Run(testCase.name, func(t *testing.T) {
++			t.Parallel()
++
++			files := oneFile(oneOf(testCase.kind, testCase.value))
++			checkTokens(t, files, nil, []Token{{Path: "one", Value: testCase.want}})
++		})
++	}
++}
++
++func TestResolveFillsTheNamedPartsOfATransition(t *testing.T) {
++	t.Parallel()
++
++	content := `{` + timeTokens() + `,"change":` + tokenOf("transition", transitionWith(
++		map[string]string{
++			"delay": `"{wait}"`, "duration": `"{time.first}"`, "timingFunction": `"{curve}"`,
++		},
++	)) + `,"mark":` + tokenOf("transition", `"{change}"`) + `,"role":{"$value":"{mark}"}}`
++
++	checkTokens(t, oneFile(content), nil, []Token{
++		{Path: "change", Value: wholeTransition()},
++		{Path: "curve", Value: CubicBezier{X1: 0.68, Y1: -0.55, X2: 0.265, Y2: 1.55}},
++		{Path: "mark", Alias: "change", Value: wholeTransition()},
++		{Path: "role", Alias: "mark", Value: wholeTransition()},
++		{Path: "time.first", Alias: "time.own", Value: Duration(1560)},
++		{Path: "time.own", Value: Duration(1560)},
++		{Path: "wait", Value: Duration(260)},
++	})
++}
++
++func TestResolveFillsThePartsOfATransitionAfterTheMerge(t *testing.T) {
++	t.Parallel()
++
++	change := tokenOf("transition", transitionWith(map[string]string{"duration": `"{time}"`}))
++	files := themed(
++		`{"change":`+change+`,"time":`+tokenOf("duration", timeValue)+`}`,
++		`{"time":`+tokenOf("duration", `{"value":0,"unit":"ms"}`)+`}`,
++	)
++
++	still := wholeTransition()
++	still.Duration = 0
++
++	checkTokens(t, files, Input{"theme": "light"}, []Token{
++		{Path: "change", Value: wholeTransition()},
++		{Path: "time", Value: Duration(1560)},
++	})
++	checkTokens(t, files, Input{"theme": "dark"}, []Token{
++		{Path: "change", Value: still},
++		{Path: "time", Value: Duration(0)},
++	})
++}
++
++func TestResolveRefusesAnotherTypeInATransition(t *testing.T) {
++	t.Parallel()
++
++	for _, testCase := range []struct {
++		name    string
++		content string
++		want    Error
++	}{
++		{
++			name: "time that names a size",
++			content: `"a":` + tokenOf("duration", `"{size}"`) + `,"size":` +
++				tokenOf("dimension", sizeValue),
++			want: Error{Kind: TypeMismatch, Path: "a", Detail: "size is a dimension"},
++		},
++		{
++			name:    "size that names a time",
++			content: `"a":` + tokenOf("dimension", `"{wait}"`),
++			want:    Error{Kind: TypeMismatch, Path: "a", Detail: "wait is a duration"},
++		},
++		{
++			name:    "curve that names a time",
++			content: `"a":` + tokenOf("cubicBezier", `"{wait}"`),
++			want:    Error{Kind: TypeMismatch, Path: "a", Detail: "wait is a duration"},
++		},
++		{
++			name:    "time that names a curve",
++			content: `"a":` + tokenOf("duration", `"{curve}"`),
++			want:    Error{Kind: TypeMismatch, Path: "a", Detail: "curve is a cubicBezier"},
++		},
++		{
++			name:    "transition that names a curve",
++			content: `"a":` + tokenOf("transition", `"{curve}"`),
++			want:    Error{Kind: TypeMismatch, Path: "a", Detail: "curve is a cubicBezier"},
++		},
++		{
++			name: "time that names a transition",
++			content: `"a":` + tokenOf("duration", `"{change}"`) + `,"change":` +
++				tokenOf("transition", transitionWith(nil)),
++			want: Error{Kind: TypeMismatch, Path: "a", Detail: "change is a transition"},
++		},
++		{
++			name: "transition that names a style",
++			content: `"a":` + tokenOf("transition", `"{text}"`) + `,"text":` +
++				tokenOf("typography", styleWith(nil)),
++			want: Error{Kind: TypeMismatch, Path: "a", Detail: "text is a typography"},
++		},
++		{
++			name:    "type of the group",
++			content: `"times":{"$type":"duration","one":{"$value":"{curve}"}}`,
++			want: Error{
++				Kind: TypeMismatch, Path: "times.one", Detail: "curve is a cubicBezier",
++			},
++		},
++		{
++			name:    "wait that is a curve",
++			content: transitionNaming("delay", "curve"),
++			want: Error{
++				Kind: TypeMismatch, Path: "change.delay", Detail: "curve is a cubicBezier",
++			},
++		},
++		{
++			name:    "time that is a curve",
++			content: transitionNaming("duration", "curve"),
++			want: Error{
++				Kind: TypeMismatch, Path: "change.duration", Detail: "curve is a cubicBezier",
++			},
++		},
++		{
++			name:    "curve that is a time",
++			content: transitionNaming("timingFunction", "time.own"),
++			want: Error{
++				Kind: TypeMismatch, Path: "change.timingFunction",
++				Detail: "time.own is a duration",
++			},
++		},
++		{
++			name:    "part that names a transition",
++			content: transitionNaming("delay", "change"),
++			want: Error{
++				Kind: TypeMismatch, Path: "change.delay", Detail: "change is a transition",
++			},
++		},
++		{
++			name:    "part with no target",
++			content: transitionNaming("timingFunction", "absent"),
++			want: Error{
++				Kind: MissingTarget, Path: "change.timingFunction", Detail: "absent",
++			},
++		},
++		{
++			name: "part of a style that names a time",
++			content: `"text":` + tokenOf(
++				"typography", styleWith(map[string]string{"fontSize": `"{wait}"`}),
++			),
++			want: Error{
++				Kind: TypeMismatch, Path: "text.fontSize", Detail: "wait is a duration",
++			},
++		},
++	} {
++		t.Run(testCase.name, func(t *testing.T) {
++			t.Parallel()
++
++			testCase.want.File = "base.json"
++
++			files := oneFile(`{` + timeTokens() + `,` + testCase.content + `}`)
++			checkResolveRefusal(t, files, nil, &testCase.want)
++		})
++	}
++}
++
++func TestLoadRefusesEachPartOfATransitionByItsFault(t *testing.T) {
++	t.Parallel()
++
++	for _, testCase := range slices.Concat(curveCases(), timeCases(), transitionCases()) {
++		t.Run(testCase.name, func(t *testing.T) {
++			t.Parallel()
++
++			_, err := loadFrom(oneFile(testCase.content).open(), documentName)
++
++			want := testCase.want
++			want.File = "base.json"
++			checkRefusal(t, err, &want)
++		})
++	}
++}
++
++func TestDeclaredGivesNoValueToATransitionThatNamesATokenInAPart(t *testing.T) {
++	t.Parallel()
++
++	files := themed(
++		`{"named":`+
++			tokenOf("transition", transitionWith(map[string]string{"delay": `"{absent}"`}))+
++			`,"whole":`+tokenOf("transition", transitionWith(nil))+`}`,
++		`{}`,
++	)
++
++	got, err := Declared(writeFolder(t, files), documentName, "dark.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	want := []Token{{Path: "named"}, {Path: "whole", Value: wholeTransition()}}
++	if !reflect.DeepEqual(got, want) {
++		t.Errorf("got %+v, want %+v", got, want)
++	}
++}
++
++func curveCases() []refusalCase {
++	curve := func(value string) string { return oneOf("cubicBezier", value) }
++
++	return []refusalCase{
++		{
++			name: "first x under 0", content: curve(`[-0.001,0,1,1]`),
++			want: Error{Kind: Range, Path: "one", Detail: "x1 -0.001"},
++		},
++		{
++			name: "first x over 1", content: curve(`[1.001,0,1,1]`),
++			want: Error{Kind: Range, Path: "one", Detail: "x1 1.001"},
++		},
++		{
++			name: "second x under 0", content: curve(`[0,0,-0.001,1]`),
++			want: Error{Kind: Range, Path: "one", Detail: "x2 -0.001"},
++		},
++		{
++			name: "second x over 1", content: curve(`[0,0,1.001,1]`),
++			want: Error{Kind: Range, Path: "one", Detail: "x2 1.001"},
++		},
++		{
++			name: "first y no float holds", content: curve(`[0,1e999,1,1]`),
++			want: Error{Kind: Range, Path: "one", Detail: "1e999"},
++		},
++		{
++			name: "second y no float holds", content: curve(`[0,0,1,-1e999]`),
++			want: Error{Kind: Range, Path: "one", Detail: "-1e999"},
++		},
++		{
++			name: "curve with three numbers", content: curve(`[0,0,1]`),
++			want: Error{Kind: InvalidValue, Path: "one", Detail: "3 numbers"},
++		},
++		{
++			name: "curve with five numbers", content: curve(`[0,0,1,1,1]`),
++			want: Error{Kind: InvalidValue, Path: "one", Detail: "5 numbers"},
++		},
++		{
++			name: "curve with no numbers", content: curve(`[]`),
++			want: Error{Kind: InvalidValue, Path: "one", Detail: "0 numbers"},
++		},
++		{
++			name: "number of a curve as a text", content: curve(`[0,0,1,"1"]`),
++			want: Error{Kind: MemberType, Path: "one", Detail: "$value"},
++		},
++		{
++			name: "number of a curve that names a token", content: curve(`["{two}",0,1,1]`),
++			want: Error{Kind: MemberType, Path: "one", Detail: "$value"},
++		},
++		{
++			name: "number of a curve as null", content: curve(`[0,null,1,1]`),
++			want: Error{Kind: MemberType, Path: "one", Detail: "$value"},
++		},
++		{
++			name:    "number of a curve that points into the file",
++			content: curve(`[0,0,{"$ref":"#/two"},1]`),
++			want:    Error{Kind: Unsupported, Path: "one", Detail: "$ref"},
++		},
++		{
++			name: "curve as a word of a style sheet", content: curve(`"ease-out"`),
++			want: Error{Kind: InvalidAlias, Path: "one", Detail: "ease-out"},
++		},
++		{
++			name: "curve as an object", content: curve(`{"x1":0,"y1":0,"x2":1,"y2":1}`),
++			want: Error{Kind: MemberType, Path: "one", Detail: "$value"},
++		},
++		{
++			name: "curve that points into the file", content: curve(`{"$ref":"#/two"}`),
++			want: Error{Kind: Unsupported, Path: "one", Detail: "$ref"},
++		},
++	}
++}
++
++func timeCases() []refusalCase {
++	timeOf := func(value string) string { return oneOf("duration", value) }
++
++	return []refusalCase{
++		{
++			name: "time in seconds", content: timeOf(`{"value":1.5,"unit":"s"}`),
++			want: Error{Kind: Unsupported, Path: "one.unit", Detail: "s"},
++		},
++		{
++			name: "time in minutes", content: timeOf(`{"value":1,"unit":"min"}`),
++			want: Error{Kind: InvalidValue, Path: "one.unit", Detail: "min"},
++		},
++		{
++			name: "time in capitals", content: timeOf(`{"value":1,"unit":"MS"}`),
++			want: Error{Kind: InvalidValue, Path: "one.unit", Detail: "MS"},
++		},
++		{
++			name: "time in the unit of a size", content: timeOf(`{"value":1,"unit":"px"}`),
++			want: Error{Kind: InvalidValue, Path: "one.unit", Detail: "px"},
++		},
++		{
++			name:    "size in the unit of a time",
++			content: oneOf("dimension", `{"value":1,"unit":"ms"}`),
++			want:    Error{Kind: InvalidValue, Path: "one.unit", Detail: "ms"},
++		},
++		{
++			name: "time as a number", content: timeOf(`240`),
++			want: Error{Kind: MemberType, Path: "one", Detail: "$value"},
++		},
++		{
++			name: "time as a text", content: timeOf(`"240ms"`),
++			want: Error{Kind: InvalidAlias, Path: "one", Detail: "240ms"},
++		},
++		{
++			name: "time with no members", content: timeOf(`{}`),
++			want: Error{Kind: MissingMember, Path: "one", Detail: "value"},
++		},
++		{
++			name: "time with no value", content: timeOf(`{"unit":"ms"}`),
++			want: Error{Kind: MissingMember, Path: "one", Detail: "value"},
++		},
++		{
++			name: "time with no unit", content: timeOf(`{"value":0}`),
++			want: Error{Kind: MissingMember, Path: "one", Detail: "unit"},
++		},
++		{
++			name:    "time with one more member",
++			content: timeOf(`{"value":1,"unit":"ms","delay":0}`),
++			want:    Error{Kind: UnknownMember, Path: "one", Detail: "delay"},
++		},
++		{
++			name: "value of a time as null", content: timeOf(`{"value":null,"unit":"ms"}`),
++			want: Error{Kind: MemberType, Path: "one", Detail: "value"},
++		},
++		{
++			name: "unit of a time as null", content: timeOf(`{"value":1,"unit":null}`),
++			want: Error{Kind: MemberType, Path: "one", Detail: "unit"},
++		},
++		{
++			name:    "value of a time that names a token",
++			content: timeOf(`{"value":"{two}","unit":"ms"}`),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "value"},
++		},
++		{
++			name:    "value of a time no float holds",
++			content: timeOf(`{"value":1e999,"unit":"ms"}`),
++			want:    Error{Kind: Range, Path: "one.value", Detail: "1e999"},
++		},
++		{
++			name: "time that points into the file", content: timeOf(`{"$ref":"#/two"}`),
++			want: Error{Kind: Unsupported, Path: "one", Detail: "$ref"},
++		},
++	}
++}
++
++func transitionCases() []refusalCase {
++	changed := func(member, value string) string {
++		return oneOf("transition", transitionWith(map[string]string{member: value}))
++	}
++
++	return []refusalCase{
++		{
++			name: "transition with no wait", content: changed("delay", ""),
++			want: Error{Kind: MissingMember, Path: "one", Detail: "delay"},
++		},
++		{
++			name: "transition with no time", content: changed("duration", ""),
++			want: Error{Kind: MissingMember, Path: "one", Detail: "duration"},
++		},
++		{
++			name: "transition with no curve", content: changed("timingFunction", ""),
++			want: Error{Kind: MissingMember, Path: "one", Detail: "timingFunction"},
++		},
++		{
++			name: "transition with no members", content: oneOf("transition", `{}`),
++			want: Error{Kind: MissingMember, Path: "one", Detail: "delay"},
++		},
++		{
++			name: "transition with one more member", content: changed("property", `"opacity"`),
++			want: Error{Kind: UnknownMember, Path: "one", Detail: "property"},
++		},
++		{
++			name: "transition as a text", content: oneOf("transition", `"two"`),
++			want: Error{Kind: InvalidAlias, Path: "one", Detail: "two"},
++		},
++		{
++			name: "transition as a list", content: oneOf("transition", `[]`),
++			want: Error{Kind: MemberType, Path: "one", Detail: "$value"},
++		},
++		{
++			name:    "transition that points into the file",
++			content: oneOf("transition", `{"$ref":"#/two"}`),
++			want:    Error{Kind: Unsupported, Path: "one", Detail: "$ref"},
++		},
++		{
++			name: "wait as null", content: changed("delay", `null`),
++			want: Error{Kind: MemberType, Path: "one", Detail: "delay"},
++		},
++		{
++			name: "wait in seconds", content: changed("delay", `{"value":0,"unit":"s"}`),
++			want: Error{Kind: Unsupported, Path: "one.delay.unit", Detail: "s"},
++		},
++		{
++			name: "time of a transition as null", content: changed("duration", `null`),
++			want: Error{Kind: MemberType, Path: "one", Detail: "duration"},
++		},
++		{
++			name: "time of a transition as a number", content: changed("duration", `240`),
++			want: Error{Kind: MemberType, Path: "one", Detail: "duration"},
++		},
++		{
++			name:    "time of a transition with no unit",
++			content: changed("duration", `{"value":240}`),
++			want:    Error{Kind: MissingMember, Path: "one.duration", Detail: "unit"},
++		},
++		{
++			name: "time of a transition as a text", content: changed("duration", `"240ms"`),
++			want: Error{Kind: InvalidAlias, Path: "one.duration", Detail: "240ms"},
++		},
++		{
++			name:    "time of a transition that points into the file",
++			content: changed("duration", `{"$ref":"#/two"}`),
++			want:    Error{Kind: Unsupported, Path: "one.duration", Detail: "$ref"},
++		},
++		{
++			name: "curve of a transition as null", content: changed("timingFunction", `null`),
++			want: Error{Kind: MemberType, Path: "one", Detail: "timingFunction"},
++		},
++		{
++			name:    "curve of a transition with three numbers",
++			content: changed("timingFunction", `[0,0,1]`),
++			want: Error{
++				Kind: InvalidValue, Path: "one.timingFunction", Detail: "3 numbers",
++			},
++		},
++		{
++			name:    "curve of a transition with its first x under 0",
++			content: changed("timingFunction", `[-0.5,0,1,1]`),
++			want:    Error{Kind: Range, Path: "one.timingFunction", Detail: "x1 -0.5"},
++		},
++		{
++			name:    "curve of a transition with its second x over 1",
++			content: changed("timingFunction", `[0,0,1.5,1]`),
++			want:    Error{Kind: Range, Path: "one.timingFunction", Detail: "x2 1.5"},
++		},
++		{
++			name:    "curve of a transition with a text in it",
++			content: changed("timingFunction", `[0,0,"1",1]`),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "timingFunction"},
++		},
++		{
++			name:    "curve of a transition with a null in it",
++			content: changed("timingFunction", `[0,0,null,1]`),
++			want:    Error{Kind: MemberType, Path: "one", Detail: "timingFunction"},
++		},
++		{
++			name:    "curve of a transition as a word of a style sheet",
++			content: changed("timingFunction", `"linear"`),
++			want: Error{
++				Kind: InvalidAlias, Path: "one.timingFunction", Detail: "linear",
++			},
++		},
++	}
++}
++
++func timeTokens() string {
++	return `"curve":` + tokenOf("cubicBezier", curveValue) +
++		`,"time":{"$type":"duration","first":{"$value":"{time.own}"},"own":{"$value":` +
++		timeValue + `}},"wait":` + tokenOf("duration", delayValue)
++}
++
++func transitionNaming(member, target string) string {
++	return `"change":` + tokenOf(
++		"transition", transitionWith(map[string]string{member: `"{` + target + `}"`}),
++	)
++}
++
++func transitionWith(changed map[string]string) string {
++	members := map[string]string{
++		"delay": delayValue, "duration": timeValue, "timingFunction": curveValue,
++	}
++	maps.Copy(members, changed)
++
++	written := make([]string, 0, len(members))
++
++	for _, name := range sortedKeys(members) {
++		if members[name] != "" {
++			written = append(written, `"`+name+`":`+members[name])
++		}
++	}
++
++	return `{` + strings.Join(written, `,`) + `}`
++}
++
++func wholeTransition() Transition {
++	return Transition{
++		Delay:          260,
++		Duration:       1560,
++		TimingFunction: CubicBezier{X1: 0.68, Y1: -0.55, X2: 0.265, Y2: 1.55},
++	}
++}
+--- a/armorer/internal/dtcg/value.go
++++ b/armorer/internal/dtcg/value.go
+@@ -28,2 +28,2 @@ const (
+-// Value is the value of a token: a Color, a Dimension, a FontFamily, a FontWeight, a
+-// StrokeStyle or a Typography. It is nil when it is not known.
++// Value is the value of a token: a Color, a CubicBezier, a Dimension, a Duration, a FontFamily,
++// a FontWeight, a StrokeStyle, a Transition or a Typography. It is nil when it is not known.
+@@ -39,0 +40,9 @@ type (
++	// CubicBezier is how a change is spread over its time: the curve from 0, 0 to 1, 1 that these
++	// two points draw. X1 and X2 are from 0 to 1.
++	CubicBezier struct {
++		X1 float64
++		Y1 float64
++		X2 float64
++		Y2 float64
++	}
++
+@@ -45,0 +55,3 @@ type (
++	// Duration is a time in milliseconds.
++	Duration float64
++
+@@ -54,0 +67,7 @@ type (
++	// Transition is how a change happens: it waits for Delay, then lasts for Duration.
++	Transition struct {
++		TimingFunction CubicBezier
++		Delay          Duration
++		Duration       Duration
++	}
++
+@@ -65,0 +85,2 @@ type (
++
++	number float64
+@@ -69,0 +91,2 @@ func (Color) kind() string { return typeColor }
++func (CubicBezier) kind() string { return typeCubicBezier }
++
+@@ -71,0 +95,2 @@ func (Dimension) kind() string { return typeDimension }
++func (Duration) kind() string { return typeDuration }
++
+@@ -77,0 +103,2 @@ func (StrokeStyle) kind() string { return typeStrokeStyle }
++func (Transition) kind() string { return typeTransition }
++
+@@ -79,0 +107,2 @@ func (Typography) kind() string { return typeTypography }
++func (number) kind() string { return typeNumber }
++
+@@ -94,0 +124,53 @@ func (token *Token) clone() Token {
++
++func (token *Token) setPart(member string, part Value) bool {
++	taken := false
++
++	if change, isChange := token.Value.(Transition); isChange {
++		taken = setTransitionPart(&change, member, part)
++		token.Value = change
++	}
++
++	if style, isStyle := token.Value.(Typography); isStyle {
++		taken = setTypographyPart(&style, member, part)
++		token.Value = style
++	}
++
++	return taken
++}
++
++func setTransitionPart(change *Transition, member string, part Value) bool {
++	taken := false
++
++	switch member {
++	case memberDelay:
++		change.Delay, taken = part.(Duration)
++	case typeDuration:
++		change.Duration, taken = part.(Duration)
++	case memberTimingFunction:
++		change.TimingFunction, taken = part.(CubicBezier)
++	default:
++	}
++
++	return taken
++}
++
++func setTypographyPart(style *Typography, member string, part Value) bool {
++	taken := false
++
++	switch member {
++	case typeFontFamily:
++		style.FontFamily, taken = part.(FontFamily)
++	case memberFontSize:
++		style.FontSize, taken = part.(Dimension)
++	case typeFontWeight:
++		style.FontWeight, taken = part.(FontWeight)
++	case memberLetterSpacing:
++		style.LetterSpacing, taken = part.(Dimension)
++	case memberLineHeight:
++		height, isNumber := part.(number)
++		style.LineHeight, taken = float64(height), isNumber
++	default:
++	}
++
++	return taken
++}

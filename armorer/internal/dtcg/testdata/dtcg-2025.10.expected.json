@@ -97,20 +97,16 @@
     "kind": "InvalidValue"
   },
   "format/negative/cubicBezier/cubicBezier-negative-x.json": {
-    "feature": "cubicBezier",
-    "kind": "Unsupported"
+    "kind": "Range"
   },
   "format/negative/cubicBezier/cubicBezier-string-value.json": {
-    "feature": "cubicBezier",
-    "kind": "Unsupported"
+    "kind": "MemberType"
   },
   "format/negative/cubicBezier/cubicBezier-wrong-length.json": {
-    "feature": "cubicBezier",
-    "kind": "Unsupported"
+    "kind": "InvalidValue"
   },
   "format/negative/cubicBezier/cubicBezier-x-out-of-range.json": {
-    "feature": "cubicBezier",
-    "kind": "Unsupported"
+    "kind": "Range"
   },
   "format/negative/dimensions/dimension-missing-unit.json": {
     "kind": "MissingMember"
@@ -125,16 +121,13 @@
     "kind": "InvalidValue"
   },
   "format/negative/durations/duration-missing-unit.json": {
-    "feature": "duration",
-    "kind": "Unsupported"
+    "kind": "MissingMember"
   },
   "format/negative/durations/duration-missing-value.json": {
-    "feature": "duration",
-    "kind": "Unsupported"
+    "kind": "MissingMember"
   },
   "format/negative/durations/duration-wrong-unit.json": {
-    "feature": "duration",
-    "kind": "Unsupported"
+    "kind": "InvalidValue"
   },
   "format/negative/fontFamily/fontFamily-array-with-number.json": {
     "kind": "MemberType"
@@ -244,15 +237,13 @@
     "kind": "Unsupported"
   },
   "format/negative/references/cubicBezier-curly-brace-in-subvalue.json": {
-    "feature": "cubicBezier",
-    "kind": "Unsupported"
+    "kind": "MemberType"
   },
   "format/negative/references/dimension-curly-brace-in-subvalue.json": {
     "kind": "MemberType"
   },
   "format/negative/references/duration-curly-brace-in-subvalue.json": {
-    "feature": "duration",
-    "kind": "Unsupported"
+    "kind": "MemberType"
   },
   "format/negative/references/gradient-ref-to-non-gradient-stop.json": {
     "feature": "gradient",
@@ -429,16 +420,13 @@
     "kind": "InvalidName"
   },
   "format/negative/transitions/transition-missing-delay.json": {
-    "feature": "transition",
-    "kind": "Unsupported"
+    "kind": "MissingMember"
   },
   "format/negative/transitions/transition-missing-duration.json": {
-    "feature": "transition",
-    "kind": "Unsupported"
+    "kind": "MissingMember"
   },
   "format/negative/transitions/transition-missing-timingFunction.json": {
-    "feature": "transition",
-    "kind": "Unsupported"
+    "kind": "MissingMember"
   },
   "format/negative/typography/typography-composite-dimension-wrong-type.json": {
     "kind": "MemberType"
@@ -541,12 +529,10 @@
     "kind": "Unsupported"
   },
   "format/positive/cubicBezier/basic.json": {
-    "feature": "cubicBezier",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/cubicBezier/extreme-values.json": {
-    "feature": "cubicBezier",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/dimensions/extreme-dimension-values.json": {
     "kind": "Accepted"
@@ -564,20 +550,18 @@
     "kind": "Accepted"
   },
   "format/positive/durations/fractional-seconds.json": {
-    "feature": "duration",
+    "feature": "s",
     "kind": "Unsupported"
   },
   "format/positive/durations/milliseconds.json": {
-    "feature": "duration",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/durations/seconds.json": {
-    "feature": "duration",
+    "feature": "s",
     "kind": "Unsupported"
   },
   "format/positive/durations/zero-ms.json": {
-    "feature": "duration",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/fontFamily/family-array.json": {
     "kind": "Accepted"
@@ -791,12 +775,10 @@
     "kind": "Accepted"
   },
   "format/positive/transitions/transition-basic.json": {
-    "feature": "transition",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/transitions/transition-with-delay.json": {
-    "feature": "transition",
-    "kind": "Unsupported"
+    "kind": "Accepted"
   },
   "format/positive/typography/typography-basic.json": {
     "feature": "fontFamily as a text",
