@@ -133,12 +133,11 @@ level (the user decided); no form is copied.
 
 - **To build,** one increment at a time (the user decided the order). The first is built:
   `internal/dtcg` reads a line, `strokeStyle`, beside the lengths and the extensions of a token
-  (`.ai-docs/code/internal/dtcg.md`), so the signed files load. The modifier `medium` is built,
-  but for `narrow` (ADR 0053). What a new group must bring is in `.ai-docs/code/tokens.md`, "A
-  group or a medium more". The second is built too: the style sheet takes a length, a line and a
-  narrow window (`.ai-docs/code/internal/css.md`, "A value that is no colour"). The third brings the
-  tokens. The trial of the third round no longer holds where it differs from what is built (ADR
-  0121):
+  (`.ai-docs/code/internal/dtcg.md`), so the signed files load. The modifier `medium` is built
+  (ADRs 0053 and 0122). What a new group must bring is in `.ai-docs/code/tokens.md`, "A group or a
+  medium more". The second is built too: the style sheet takes a length, a line and a narrow window
+  (`.ai-docs/code/internal/css.md`, "A value that is no colour"). The third brings the tokens. The
+  trial of the third round no longer holds where it differs from what is built (ADR 0121):
   - no layer `armorer.medium`: the values stand in `armorer.context`;
   - a narrow window is `@media screen and (width < 75rem)`: with no `screen` it reaches A4 too;
   - what a context changes, `page.names`, is written again on each section with a context. In the

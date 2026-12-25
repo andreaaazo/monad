@@ -1,0 +1,152 @@
+diff --git a/armorer/tokens/contrast.json b/armorer/tokens/contrast.json
+index 3be2f6c..9251f0b 100644
+--- a/armorer/tokens/contrast.json
++++ b/armorer/tokens/contrast.json
+@@ -99,7 +99,7 @@
+       "size": 18,
+       "token": "color.text.inverse",
+       "use": "text",
+-      "weight": 600,
++      "weight": 500,
+       "why": "Labels on an ink fill or a destructive fill."
+     },
+     {
+@@ -131,7 +131,19 @@
+       "token": "color.state.error",
+       "use": "text",
+       "weight": 600,
+-      "why": "The error word."
++      "why": "The error word inside a text."
++    },
++    {
++      "on": [
++        "color.surface.page",
++        "color.surface.raised",
++        "color.surface.pressed"
++      ],
++      "size": 18,
++      "token": "color.state.error",
++      "use": "text",
++      "weight": 500,
++      "why": "The error word as a label."
+     },
+     {
+       "on": [
+@@ -153,7 +165,19 @@
+       "token": "color.state.warning",
+       "use": "text",
+       "weight": 600,
+-      "why": "The warning word."
++      "why": "The warning word inside a text."
++    },
++    {
++      "on": [
++        "color.surface.page",
++        "color.surface.raised",
++        "color.surface.pressed"
++      ],
++      "size": 18,
++      "token": "color.state.warning",
++      "use": "text",
++      "weight": 500,
++      "why": "The warning word as a label."
+     },
+     {
+       "on": [
+@@ -175,7 +199,19 @@
+       "token": "color.state.success",
+       "use": "text",
+       "weight": 600,
+-      "why": "The success word."
++      "why": "The success word inside a text."
++    },
++    {
++      "on": [
++        "color.surface.page",
++        "color.surface.raised",
++        "color.surface.pressed"
++      ],
++      "size": 18,
++      "token": "color.state.success",
++      "use": "text",
++      "weight": 500,
++      "why": "The success word as a label."
+     },
+     {
+       "on": [
+@@ -197,7 +233,19 @@
+       "token": "color.state.info",
+       "use": "text",
+       "weight": 600,
+-      "why": "The info word."
++      "why": "The info word inside a text."
++    },
++    {
++      "on": [
++        "color.surface.page",
++        "color.surface.raised",
++        "color.surface.pressed"
++      ],
++      "size": 18,
++      "token": "color.state.info",
++      "use": "text",
++      "weight": 500,
++      "why": "The info word as a label."
+     },
+     {
+       "on": [
+diff --git a/armorer/tokens/contrast_test.go b/armorer/tokens/contrast_test.go
+index 5ad1e6f..1d9780e 100644
+--- a/armorer/tokens/contrast_test.go
++++ b/armorer/tokens/contrast_test.go
+@@ -477,34 +477,46 @@ func signedPairs() []signedPair {
+ 		{"text.disabled", "surface.pressed", shape, 0, 0, 45, 64, -61.4, -61.4},
+ 		{"text.placeholder", "surface.page", spot, 18, 400, 55, 69.8, -61, -61.7},
+ 		{"text.placeholder", "surface.raised", spot, 18, 400, 55, 75.7, -59.7, -59.7},
+-		{"text.inverse", "action.primary.$root", text, 18, 600, 60, -104.7, 95, 95},
+-		{"text.inverse", "action.primary.hover", text, 18, 600, 60, -101.1, 85.6, 85.6},
+-		{"text.inverse", "action.primary.pressed", text, 18, 600, 60, -95.3, 78.3, 78.3},
+-		{"text.inverse", "action.destructive.pressed", text, 18, 600, 60, -92.1, 73.8, 73.8},
++		{"text.inverse", "action.primary.$root", text, 18, 500, 70, -104.7, 95, 95},
++		{"text.inverse", "action.primary.hover", text, 18, 500, 70, -101.1, 85.6, 85.6},
++		{"text.inverse", "action.primary.pressed", text, 18, 500, 70, -95.3, 78.3, 78.3},
++		{"text.inverse", "action.destructive.pressed", text, 18, 500, 70, -92.1, 73.8, 73.8},
+ 		{"text.inverse", "action.primary.$root", shape, 0, 0, 45, -104.7, 95, 95},
+ 		{"text.inverse", "action.destructive.pressed", shape, 0, 0, 45, -92.1, 73.8, 73.8},
+ 		{"text.inverse", "surface.highlight", body, 18, 400, 75, -104.7, 95, 95},
+ 		{"state.error", "surface.page", text, 18, 600, 60, 76.6, -73.1, -73.8},
+ 		{"state.error", "surface.raised", text, 18, 600, 60, 82.5, -71.8, -71.8},
+ 		{"state.error", "surface.pressed", text, 18, 600, 60, 70.8, -73.5, -73.5},
++		{"state.error", "surface.page", text, 18, 500, 70, 76.6, -73.1, -73.8},
++		{"state.error", "surface.raised", text, 18, 500, 70, 82.5, -71.8, -71.8},
++		{"state.error", "surface.pressed", text, 18, 500, 70, 70.8, -73.5, -73.5},
+ 		{"state.error", "surface.page", shape, 0, 0, 45, 76.6, -73.1, -73.8},
+ 		{"state.error", "surface.raised", shape, 0, 0, 45, 82.5, -71.8, -71.8},
+ 		{"state.error", "surface.pressed", shape, 0, 0, 45, 70.8, -73.5, -73.5},
+ 		{"state.warning", "surface.page", text, 18, 600, 60, 77.9, -74, -74.7},
+ 		{"state.warning", "surface.raised", text, 18, 600, 60, 83.8, -72.7, -72.7},
+ 		{"state.warning", "surface.pressed", text, 18, 600, 60, 72, -74.4, -74.4},
++		{"state.warning", "surface.page", text, 18, 500, 70, 77.9, -74, -74.7},
++		{"state.warning", "surface.raised", text, 18, 500, 70, 83.8, -72.7, -72.7},
++		{"state.warning", "surface.pressed", text, 18, 500, 70, 72, -74.4, -74.4},
+ 		{"state.warning", "surface.page", shape, 0, 0, 45, 77.9, -74, -74.7},
+ 		{"state.warning", "surface.raised", shape, 0, 0, 45, 83.8, -72.7, -72.7},
+ 		{"state.warning", "surface.pressed", shape, 0, 0, 45, 72, -74.4, -74.4},
+ 		{"state.success", "surface.page", text, 18, 600, 60, 77, -75.4, -76.1},
+ 		{"state.success", "surface.raised", text, 18, 600, 60, 82.9, -74.1, -74.1},
+ 		{"state.success", "surface.pressed", text, 18, 600, 60, 71.2, -75.8, -75.8},
++		{"state.success", "surface.page", text, 18, 500, 70, 77, -75.4, -76.1},
++		{"state.success", "surface.raised", text, 18, 500, 70, 82.9, -74.1, -74.1},
++		{"state.success", "surface.pressed", text, 18, 500, 70, 71.2, -75.8, -75.8},
+ 		{"state.success", "surface.page", shape, 0, 0, 45, 77, -75.4, -76.1},
+ 		{"state.success", "surface.raised", shape, 0, 0, 45, 82.9, -74.1, -74.1},
+ 		{"state.success", "surface.pressed", shape, 0, 0, 45, 71.2, -75.8, -75.8},
+ 		{"state.info", "surface.page", text, 18, 600, 60, 96.8, -96, -96.7},
+ 		{"state.info", "surface.raised", text, 18, 600, 60, 102.8, -94.7, -94.7},
+ 		{"state.info", "surface.pressed", text, 18, 600, 60, 91, -96.4, -96.4},
++		{"state.info", "surface.page", text, 18, 500, 70, 96.8, -96, -96.7},
++		{"state.info", "surface.raised", text, 18, 500, 70, 102.8, -94.7, -94.7},
++		{"state.info", "surface.pressed", text, 18, 500, 70, 91, -96.4, -96.4},
+ 		{"state.info", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
+ 		{"state.info", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
+ 		{"state.info", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},

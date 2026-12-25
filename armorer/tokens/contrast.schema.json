@@ -89,6 +89,7 @@
                   "description": "What the view is read on.",
                   "enum": [
                     "cover",
+                    "narrow",
                     "sheet",
                     "slide",
                     "wide"

@@ -152,7 +152,9 @@ func TestModifiersAreTheSignedOnes(t *testing.T) {
 	want := []dtcg.Modifier{
 		{Name: "theme", Default: "light", Contexts: []string{"dark", "light"}},
 		{Name: "context", Default: "evidence", Contexts: []string{"brand", "evidence", "product"}},
-		{Name: "medium", Default: "wide", Contexts: []string{"cover", "sheet", "slide", "wide"}},
+		{Name: "medium", Default: "wide", Contexts: []string{
+			"cover", "narrow", "sheet", "slide", "wide",
+		}},
 	}
 	if got := load(t).Modifiers(); !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
@@ -237,11 +239,11 @@ func TestChromaticNamesSayHueAndLightness(t *testing.T) {
 	}
 }
 
-func TestCanvasesKeepTheColorsOfTheScreen(t *testing.T) {
+func TestEachScreenKeepsTheColorsOfAWideWindow(t *testing.T) {
 	t.Parallel()
 
 	for _, shown := range views() {
-		if shown.medium != "cover" && shown.medium != "slide" {
+		if shown.medium == "sheet" {
 			continue
 		}
 
@@ -427,6 +429,33 @@ func TestChangelogSpeaksOfNamesThatStand(t *testing.T) {
 
 	if !slices.Equal(got, want) {
 		t.Errorf("names that do not stand: got %q, want %q", got, want)
+	}
+}
+
+func TestChangelogSaysWhereANarrowWindowStarts(t *testing.T) {
+	t.Parallel()
+
+	want := []string{
+		"Added: The choice `medium`: `wide`, a window of 75 rem or more; `narrow`, a window " +
+			"under 75 rem;",
+		"Changed: `wide`, of the choice `medium`, is a window of 75 rem or more: it was every " +
+			"window. Under that, take `narrow` in the views.",
+	}
+	got := make([]string, 0, len(want))
+
+	for section := range strings.SplitSeq(changelog(t), "\n#") {
+		heading, entries, _ := strings.Cut(section, "\n")
+
+		for entry := range strings.SplitSeq(entries, "\n- ") {
+			entry = strings.Join(strings.Fields(entry), " ")
+			if strings.Contains(entry, "`narrow`") && strings.Contains(entry, " rem") {
+				got = append(got, strings.Trim(heading, "# ")+": "+entry)
+			}
+		}
+	}
+
+	if !slices.EqualFunc(got, want, strings.HasPrefix) {
+		t.Errorf("the changelog says %q, want %q", got, want)
 	}
 }
 
@@ -1080,9 +1109,9 @@ func undescribed(tokens []dtcg.Token) map[string]dtcg.Token {
 }
 
 func views() []view {
-	shown := make([]view, 0, 24)
+	shown := make([]view, 0, 30)
 
-	for _, medium := range []string{"wide", "sheet", "slide", "cover"} {
+	for _, medium := range []string{"wide", "narrow", "sheet", "slide", "cover"} {
 		for _, theme := range []string{"light", "dark"} {
 			for _, context := range []string{"evidence", "product", "brand"} {
 				shown = append(shown, view{theme: theme, context: context, medium: medium})

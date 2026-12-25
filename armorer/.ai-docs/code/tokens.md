@@ -35,11 +35,14 @@ says how the tests hold them; those of the changelog are here, in "The changelog
   `/sistema-progetta`.
 - Evidence and Product name no file: they take the theme as it is. So their list is empty in
   the document, and Brand brings the dark file itself, whatever the theme.
-- **`medium` is what the view is read on** (ADR 0053): `wide`, a window, which names no file;
-  `sheet`, a page of A4 or a web page that is printed; `slide` and `cover`, a canvas each, in the
-  colours of a window. It comes last in the order: before `context`, Brand would bring its own
-  states back over it, and the generator refuses that. `narrow` comes with the first
-  work that needs it ("The lines of each work"); the generator refuses it until then.
+- **`medium` is what the view is read on** (ADR 0053): `wide`, a window of 75 rem or more, and
+  `narrow`, one under that, which name no file; `sheet`, a page of A4 or a web page that is printed;
+  `slide` and `cover`, a canvas each, in the colours of a window. It comes last in the order: before
+  `context`, Brand would bring its own states back over it, and the generator refuses that.
+- **`narrow` has no value of its own yet** (ADR 0122): its views have the colours of `wide`, and the
+  first length that it changes stops the style sheet, which has no width for it until the space
+  brings `window.wide`. The 75 rem stand in words, in the document, the schema of the views,
+  `README.md` and the changelog: tests hold them, and no token does yet.
 - **A medium is one file at most, `medium/<medium>.tokens.json`** (ADR 0078), with the groups of
   every work in it. A name written twice in one file is refused; of two files of one medium the
   format takes the last, and says nothing. From 1.0.0 a renamed medium is the exception: for one
@@ -148,24 +151,36 @@ the space and of the data, each laid over this folder.
   colour"), and each file has its own list, in `isLeftOut` of `cmd/generate/main.go`. A branch where
   `isLeftOut` takes no file does not have the writer yet: there one list serves both files.
 - The drafts of the works are in `source/` of
-  `.ai-docs/reports/reviews/2026-12-24-design-values-in-the-style-sheet.md`. Over the writer as it
-  is built: `type.diff`, `space.diff` and `data.diff` (tried again on it, each alone). On a branch
-  without it: `type-before-values.diff`.
+  `.ai-docs/reports/reviews/2026-12-24-design-values-in-the-style-sheet.md`: `space.diff` and
+  `data.diff`, made before `narrow` was there. Over it each stops on one piece (tried, each alone):
+  - **`space.diff`, on the literal of `css.Sheet`** in `cmd/generate/main.go`. That line holds
+    `Narrow: narrowName` already: add `Width: "window.wide"` beside it by hand. The rest applies.
+  - **`data.diff`, on the case "a medium with no form"** of `cmd/generate/main_test.go`. The case
+    has the name `poster` already: skip the piece. Skip also the line that applies and is wrong
+    now, `narrow` in the list of `isUndrawn`: a narrow window is drawn, and with its views dropped
+    the generator stops on "on narrow: no context "evidence"". The rest applies.
+- **The drafts of the type are `pairs.diff`, then `styles.diff`,** in `source/` of
+  `.ai-docs/reports/reviews/2026-12-25-design-type-tokens.md`: two increments, in this order. They
+  take the place of `type.diff` and `type-before-values.diff` of the review above, and of the two
+  drafts of the design of the type tokens.
 - **`motion.diff` and `motion-before-values.diff` are superseded** by the draft of the design of the
   motion tokens, increment 3: with no default for `motion` in the document, their guard panics
-  instead of refusing it by name (reproduced).
+  instead of refusing it by name (reproduced). Made before `narrow` was there, that draft stops
+  over it on five pieces (tried): `CHANGELOG.md`, the names at the top of `cmd/generate/main.go`,
+  the document, and two of `tokens/tokens_test.go`, the choices and the list of the views. Lay them
+  by hand and keep `narrow`: that list as the draft has it drops it, and says 48 views for 60.
 
 | Work | The style sheet leaves out | The views leave out | Beside the words |
 | --- | --- | --- | --- |
-| The type, 2 | `"type."` | `"type."` | `narrow`, below |
+| The type, 2 | `"type."` | `"type."` | nothing |
 | The motion, 3 | `"motion."` | `"motion."` | `leaveOutChoice`, called for `motion` in `deriveSheet` and in `deriveViews`: it keeps the views of `motion: full`, takes the choice out of `input`, and stops by name when a dropped view holds something else, or when `motion` has no default. `motion` stands last in the document, after `medium`, and stays out of `contrast.schema.json`: ADR 0125, which comes with the design of the motion tokens |
-| The space, 3 | `"window.seam"`, `"window.stack"` | `"edge."`, `"page."`, `"space."`, `"target."`, `"window."` | in `css.Sheet`: `Narrow: "narrow"` and `Width: "window.wide"`; `narrow` leaves `isUndrawn`, if it is there |
-| The data, 2 | nothing | `"data."`, `"mark."` | `narrow`, below; on a canvas and on paper, `"mark.tie"` in the place of `"mark."`; in `internal/css`, a dash in a name, with two paths of one property refused, for `data.run-small` |
+| The space, 3 | `"window.seam"`, `"window.stack"` | `"edge."`, `"page."`, `"space."`, `"target."`, `"window."` | in `css.Sheet`: `Width: "window.wide"`, beside the `Narrow` that is there |
+| The data, 2 | nothing | `"data."`, `"mark."` | on a canvas and on paper, `"mark.tie"` in the place of `"mark."`; in `internal/css`, a dash in a name, with two paths of one property refused, for `data.run-small` |
 
-- **`narrow` comes with the first of the type, the space and the data:** the signed files of all
-  three name it. The type and the data also put it in `isUndrawn`, beside `coverName` and
-  `slideName`: only the space gives the style sheet its rule. The views take it at once, with the
-  colours of `wide`: "The schema" of `.ai-docs/code/internal/views.md` says what it asks.
+- **`narrow` is there for all** (ADR 0122): the signed files of the type, the space and the data
+  name it. Only the space gives the style sheet its rule, and brings the test that ties the 75 rem
+  of the words to `window.wide`. A narrow window with no width is then a case that nobody has: its
+  lines in `internal/css` and their tests can go.
 - **The type and the motion do not need the writer.** On a branch without it, their word goes in the
   one list, as `strings.HasPrefix(path, "type.") ||`, wrapped as the linter asks. Where such a
   branch meets the writer, take `cmd/generate` as the writer has it and lay the draft made for it
@@ -180,28 +195,31 @@ the space and of the data, each laid over this folder.
 ### The tests that stop
 
 Each work changes them in its own pull request; the second to ship finds those of a shared row
-done. Tried with the signed tokens and the lines above, at `8ddaa9cf` and then over the writer as it
-is built, with the same counts, each test alone: together, the panic of
-`TestReadersOfTheViewsAreToldEachChoice` hides those after it. 17 stop for the type, 19 for the
-space, 21 for the data, 12 for the motion, and two more once its first is fixed. So run them all
+done. Tried with the signed tokens and the lines above, over `narrow` as it is built, each test
+alone: together, the panic of `TestReadersOfTheViewsAreToldEachChoice` hides those after it. For
+the type, 1 stops with the weights of the pairs and 9 with the styles, three of them of
+`internal/contrast`; its drafts mend them all. 10 stop for the space, and 12 for the data, two of
+them of `internal/css`. For the motion, 12 stopped before `narrow` was there, and two more once its
+first was fixed; its own draft, laid by hand where it stops, mends all but one. So run them all
 again after each fix, and never make a test read less to turn it green.
 
 | Who | The tests | What changes in them |
 | --- | --- | --- |
 | each of the four | `TestTokensAreTheSignedOnes`, `TestRoleNamesFollowTheGrammar`, `TestChangelogNamesTheRoles`, `TestEachFileHoldsItsOwnKind`, `TestEachFileTypesItsGroups` | the signed rows, the names, the changelog, the files and their types |
-| the first of the type, the space and the data, for `narrow` | `TestModifiersAreTheSignedOnes`, `TestTheViewsOfTheTestsAreEveryChoice`, `TestEveryViewOfTheDocumentIsRead`, `TestChangelogNamesTheChoices`, `TestContrastSchemaNamesTheChoicesOfTheDocument`, `TestViewsSchemaTakesTheFile`, `TestViewsSchemaTakesItsEdges`, `TestViewsSchemaTakesTheChoicesOfTheDocumentAlone`, `TestReadersOfTheViewsAreToldEachChoice` | the choice, in the literals, the two schemas, the changelog and `README.md` |
-| the same | `TestRunRefusesFaultsAndWritesNothing`, "a medium with no form" | its sample is called `narrow`: it takes a name that no document has. The case stays |
-| the same, for `$extensions` | `TestOfficialSchemasTakeAnUnknownFlagOnlyBesideAReference` | it skips what `$extensions` holds |
+| the first of the type, the space and the data, for `$extensions` | `TestOfficialSchemasTakeAnUnknownFlagOnlyBesideAReference` | it skips what `$extensions` holds |
+| the first of the space and the data after the type | `TestExtensionsSchemaDescribesEveryMember` | its list gains `media` and its items, `/media/*`: each enters `extensions.schema.json` with its words (tried) |
+| the second of the motion and the space | `TestRunLeavesOutTheMotionAndItsChoice` | its sample folder gains what the other brought (it stops with the three works together; the fix was not tried) |
 | the type, the data | `TestTokensAreDescribedAndInsideSRGB` | nothing: the tokens gain the descriptions they lack, the families and the weights, and the values of the sheet |
 | the space, the data | `TestSheetHoldsTheRolesAlone` | the signed properties, in a list of their own, and never `window.*`. `propertyNames()` stays the colours: `TestBrandWritesEveryRoleButTheOneTheReadmeNames` wants each of its names in Brand (tried), and the browser test a colour for each |
 | the space | `TestSheetSetsNothingElse` | the rule of the narrow window |
-| the space | `TestRunRefusesFaultsAndWritesNothing`, the five cases of a measure that some media alone have; `TestRunReportsOutputItCannotWrite` | the sample folder gains `narrow` and `window.wide`. Then each message that names the first view says `narrow`, in seven other cases and in `TestRunNamesTheFaultOfToken` (tried) |
+| the space | `TestRunRefusesFaultsAndWritesNothing`, the two cases of a size that a narrow window changes; `TestRunReportsOutputItCannotWrite` | the sample folder gains `window.wide`, and the two cases are no fault any more: the sheet has a rule for them (tried) |
 | the data | `TestMeasuresMeanTheSameOnEachCanvas` | nothing: `mark.node` gains its description on a sheet |
 | the data | `TestRunRefusesFaultsAndWritesNothing`, "a mark in a window of another name" and "a mark in a window among the views" | the first takes `mark.tie`, which stays off paper; the second goes, since the views leave out every mark (both tried). The case of a group with almost that name stays |
 | the data | `TestWriteRefusesWhatTheSheetCannotSay`, "a path with a dash" and "a first part with a dash"; `TestWriteRefusesAValueWithNoForm`, "a value with a name the sheet cannot hold" | another sign, as `_`; `ErrName` names the dash; a new case gives one property to `a.b-c` and `a.b.c` |
 | the motion | `TestModifiersAreTheSignedOnes`, `TestChangelogNamesTheChoices` | the choice `motion` |
 | the motion | `TestContrastSchemaNamesTheChoicesOfTheDocument` | it compares with the document without `motion`, and every other choice still fails it |
-| the motion | `TestEveryViewOfTheDocumentIsRead`; then `TestViewsHoldTheSignedColorsOfTheRolesAlone` and `TestCanvasesKeepTheColorsOfTheScreen`, which stop once it is fixed | the tests read both values of `motion`, 48 views; the JSON is looked up without it, and a canvas is compared with the window of the same `motion` |
+| the motion | `TestEveryViewOfTheDocumentIsRead`; then `TestViewsHoldTheSignedColorsOfTheRolesAlone` and `TestEachScreenKeepsTheColorsOfAWideWindow`, which stop once it is fixed | the tests read both values of `motion`, 60 views; the JSON is looked up without it, and a canvas is compared with the window of the same `motion` |
+| the motion | `TestRunRefusesFaultsAndWritesNothing`, four cases of its own draft | the first view that they name is of `narrow`, no longer of `sheet`: one word each (tried) |
 | the motion | `TestViewsAreEveryChoiceOfTheDocument`, `TestViewsSchemaTakesTheChoicesOfTheDocumentAlone`, `TestReadersOfTheViewsAreToldEachChoice` | they compare with the document without `motion`, named once, and every other choice still fails them |
 
 The first of the space and the data also brings a test of the lists of media: the signed list of

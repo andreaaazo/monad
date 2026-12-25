@@ -117,7 +117,7 @@ Signed, in `source/tokens/` of `.ai-docs/reports/systems/2026-12-24-type-foundat
 - Names: `type.<role>`, and `type.claim.2`, `.3`, `.4` (the user decided, ADR 0097). Families
   and weights are primitives; no primitive holds a size, or it would be used with no role.
 - The modifier `medium`, after `context`: `wide`, the default, from 75 rem, `narrow`, `sheet`,
-  `slide` and `cover`. All but `narrow` are built (ADR 0053), and each medium is one file
+  `slide` and `cover`. All are built (ADRs 0053 and 0122), and each medium is one file at most
   (ADR 0078): the names, the order and the paths are the same here, and these tokens go into the
   files that exist, beside the measures of a canvas.
 - What the format lacks (ink, figures, trim, ligatures, balance) stands in `$extensions`, under
@@ -141,13 +141,19 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 
 ## Open points
 
-- **To build,** in five increments, by the report of 2026-12-24. The first, the reader, is
-  built (`.ai-docs/code/internal/dtcg.md`). Then the tokens, with the schema of our key in
-  `$extensions` and a test that each family is known and no size is 0 or less; the style sheet;
-  the check of the pages; the resolved views.
+- **To build,** in five increments, by the report of 2026-12-24. The first, the reader, is built
+  (`.ai-docs/code/internal/dtcg.md`). The second, the tokens, is designed
+  (`.ai-docs/reports/designs/2026-12-24-type-tokens.md`), reviewed, and ships in three: `narrow`,
+  which is built, the weights of the pairs, then the styles. After it the style sheet; the check
+  of the pages; the resolved views.
+- **The yes of the user is due before 1.0.0** on three one-way doors, answered so far by the
+  manager session on the user's delegation: the names `type.*`, the five members of `$extensions`
+  (`ink`, `figures`, `ligatures`, `trim`, `wrap`), and `narrow`. The user also confirms that
+  `type.label` may take `color.text.disabled`, one ink more than their ADR 0102 lists (ADR 0124).
+  Before 1.0.0 the schema of those members also needs a version of its own.
 - **The tokens can enter alone:** the second increment names `type.` among what both generated files
-  leave out, and the third takes it out of the style sheet (ADR 0120). The exact lines, `narrow`
-  too: `.ai-docs/code/tokens.md`, "The lines of each work".
+  leave out, and the third takes it out of the style sheet (ADR 0120). The exact lines:
+  `.ai-docs/code/tokens.md`, "The lines of each work".
 - **The third increment waits for the tokens of the space:** a claim changes in a narrow window,
   whose width is `window.wide` (tried: without it the style sheet stops). A style is several
   declarations, and its ink, trim, figures and wrap are in `$extensions`: it brings a form of its
@@ -160,7 +166,15 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
     em to none (the user decided on 2026-12-24);
   - a cover has one role more, `type.claim.unclear` (ADR 0076), in `medium/cover.tokens.json`. Its
     signed file names no `$schema`, which a test asks of each file;
-  - on A4 a heading stands on the line of 25 px, not 24, as the space asks.
+  - on A4 a heading stands on the line of 25 px, not 24, as the space asks;
+  - the words of the claims, of `type.label` and of `type.strong`, and the 36 px of the two inks of
+    a text: the signed ones were false in some media. Before and after are in the design, Choice 7.
+- **The text of an empty field, `color.text.placeholder`, has no style** (ADR 0124).
+  `/sistema-progetta` decides which one it takes, and whether it prints: at 16 px on a sheet it
+  misses its Lc, 69.8 for 70 in light and 59.7 for 70 in Brand. On a screen, at 18 px, it holds
+  its Lc, and 4.5:1 of WCAG 2.2 too: 4.94 at the least, on the light page.
+- **Text over 36 px goes over the most of Lc 90 while it is selected,** 95.0 in dark and 104.7 in
+  light: accepted (ADR 0124).
 - The insight of the brief of the language is assumed: no hiring manager or technical lead was
   asked how they read. Its task test waits for the user, as every study with people.
 - The insight of the brief of the foundations is assumed too: whoever makes a page would make a

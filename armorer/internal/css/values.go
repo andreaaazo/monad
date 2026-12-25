@@ -47,6 +47,11 @@ func (sheet *Sheet) blocks(held media) ([]block, error) {
 			continue
 		}
 
+		if medium == sheet.Narrow && sheet.Width == "" {
+			return nil, fmt.Errorf("on %s: %s is not as on %s, and no width gives it a rule: %w",
+				medium, changed[0], sheet.Screen, ErrViews)
+		}
+
 		query := ""
 
 		switch medium {
@@ -153,7 +158,7 @@ func (sheet *Sheet) rules(held media, medium string, changed []string) []rule {
 }
 
 func (sheet *Sheet) takeWidth(held media) (string, error) {
-	if sheet.Narrow == "" {
+	if sheet.Narrow == "" || sheet.Width == "" {
 		return "", nil
 	}
 

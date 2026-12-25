@@ -331,9 +331,10 @@ func TestReadersOfTheTokensAreToldTheThemeOfASheet(t *testing.T) {
 	decodeFile(t, "armorer.resolver.json", file)
 
 	for name, want := range map[string]string{
-		"medium": "What the view is read on: wide, a window; sheet, a page of A4 or a web page " +
-			"that is printed, where every state takes the ink of the text; slide or cover, a " +
-			"canvas of one size, in the colors of a window. " +
+		"medium": "What the view is read on: wide, a window of 75 rem or more; narrow, a window " +
+			"under 75 rem; sheet, a page of A4 or a web page that is printed, where every state " +
+			"takes the ink of the text; slide or cover, a canvas of one size, in a window of any " +
+			"width, in the colors of a wide one. " +
 			"On a sheet, always light: Brand has one look in both themes.",
 		"theme": "The appearance: the choice of the reader, then the preference of the system, " +
 			"then light, a technical fallback only. On a sheet, always light.",
@@ -355,9 +356,12 @@ func TestReadersOfTheViewsAreToldEachChoice(t *testing.T) {
 		want := map[string]string{
 			"context: brand evidence product": "Take " + usual +
 				", unless the work is a product or carries the brand.",
-			"medium: cover sheet slide wide": "Take " + usual +
-				", unless it is a page that is printed or a page of A4, its PDF too: " +
-				"then take sheet. A slide takes slide and a cover takes cover, their PDF too.",
+			"medium: cover narrow sheet slide wide": "A slide takes slide and a cover takes " +
+				"cover, their PDF too, in a window of any width. A page that is printed or a " +
+				"page of A4, its PDF too, takes sheet. For the rest take " + usual +
+				", unless the window is under 75 rem, 75 times the size of the text of the " +
+				"browser or of the system, which is 1200 CSS pixels where that size is 16: " +
+				"then take narrow.",
 			"theme: dark light": "Take the choice of the reader, then the preference of the " +
 				"system, then " + usual + ". On a sheet, always light. For a slide or a " +
 				"cover that a program writes to a file, as a PDF or an image, the choice of who " +
@@ -404,8 +408,9 @@ func TestReadmeTellsAProgramWhatTheFileCannot(t *testing.T) {
 		"Its `views` are a list. ",
 		"Each view is one choice of theme, context and medium, the `input`, and holds every role " +
 			"for it in `tokens`. ",
-		"The error on a dark page of a product is `color.state.error` in the view whose `input` " +
-			"is `{\"context\": \"product\", \"medium\": \"wide\", \"theme\": \"dark\"}`, " +
+		"The error on a dark page of a product, in a wide window, is `color.state.error` in the " +
+			"view whose `input` is " +
+			"`{\"context\": \"product\", \"medium\": \"wide\", \"theme\": \"dark\"}`, " +
 			"`#EABFB9`. ",
 		"Find a view by its whole `input`, never by its place in the list. ",
 		"Two views that are equal today may differ tomorrow. ",

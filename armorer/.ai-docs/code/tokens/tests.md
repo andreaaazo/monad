@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The tests of tokens
 
 A part of `.ai-docs/code/tokens.md`: how the decisions of `tokens/` are held, and what is left
-to a review. A *view* is one choice of theme, context and medium: there are 24.
+to a review. A *view* is one choice of theme, context and medium: there are 30.
 
 ## The tests
 
@@ -54,8 +54,9 @@ to a review. A *view* is one choice of theme, context and medium: there are 24.
     its own would take that one, and where the values are equal nothing else would tell;
   - a medium names one file at most, by its own name;
   - a measure has the same words on each canvas;
-  - a slide and a cover have the colours of a window (ADR 0054): the generator leaves both out
-    whole, so a colour that only they change would be dropped unseen.
+  - a narrow window, a slide and a cover have the colours of a wide window (ADRs 0054 and 0122). The
+    generator leaves the last two out whole, so a colour that only they change would be dropped
+    unseen; one that only a narrow window changes stops the style sheet too.
 - The defaults are a literal (ADR 0025). `evidence` is held by that literal alone: it resolves as
   `product` does today.
 - Every `.tokens.json` in the folder is a source that the document names, and the other way round.
@@ -78,7 +79,7 @@ to a review. A *view* is one choice of theme, context and medium: there are 24.
 - `neutral_test.go` derives the neutrals from the files, without the generated one, and compares
   them with the same table.
 - **`contrast_test.go` holds the 95 signed rows,** each with its use, size, weight, least contrast
-  and Lc in light, in dark and in Brand, and compares them whole with every view: 2232
+  and Lc in light, in dark and in Brand, and compares them whole with every view: 2790
   measures, 93 in each, since two rows are of light alone and two of dark and Brand. On a sheet a
   state has the Lc of the ink of the text on the same ground, and a ground with no row of that ink
   is said by its name. The Lc are those the user signed; the least ones were worked out apart, from
@@ -199,7 +200,8 @@ to a review. A *view* is one choice of theme, context and medium: there are 24.
     colour of a product prints as it was set, and wants `light-dark()`, both true in the browser
     test; what a part sets, its `color`, its ink and its four states, and for which medium; that the
     lines of a PDF go in the document of the slides alone, and are copied again when one changes.
-    And what `CHANGELOG.md` says of `medium`;
+    And what `CHANGELOG.md` says of `medium`, but for where `narrow` starts: a test reads the only
+    two entries that say it, the start of each, and its heading;
   - the presence of a description on a group and on the document itself;
   - a measure written in words, as "half the chroma": a test refuses only digits and `%`;
   - a colour word missing from the list of the test of the names.
