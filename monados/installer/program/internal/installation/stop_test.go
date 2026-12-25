@@ -10,12 +10,14 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/firmware"
+	"github.com/andreaaazo/monad/monados/installer/program/internal/terminal"
 )
 
 const (
@@ -147,12 +149,13 @@ func TestInstallSaysWhyItTouchedNoDisk(t *testing.T) {
 	t.Parallel()
 
 	for told, change := range map[string]func(tried *attempt){
-		"ask before erasing: stopped": func(tried *attempt) { tried.human.word = "y" },
+		`ask before erasing: stopped. To choose other disks, remove this file:
+  WORKING/monados/hosts/trial/host.nix`: func(tried *attempt) { tried.human.word = "y" },
 		"check the USB stick: the USB stick is damaged: write the ISO again, on another stick:" +
 			" the program failed": func(tried *attempt) { tried.fake.failing = "nix store" },
 		`check the room on the disk: the main disk is too small: Fast, 1024 GiB, nvme.
 This host needs 1025 GiB for its system, /boot and the swap file, which takes twice
-the RAM with hibernation. To choose again, remove this file:
+the RAM with hibernation. To choose other disks, remove this file:
   WORKING/monados/hosts/trial/host.nix`: func(tried *attempt) {
 			tried.fake.answers["nix eval"] = strings.Replace(
 				tried.fake.answers["nix eval"], "1048575", "1048576", 1,
@@ -182,32 +185,57 @@ func TestInstallNamesEveryDiskThatItErases(t *testing.T) {
 	t.Parallel()
 
 	tried := install(t, func(tried *attempt) {
-		system, isMap := tried.paths.System.(fstest.MapFS)
-		if !isMap {
-			t.Error("the system of the trial is not a map")
-		}
-		system["dev/disk/by-id/wwn-2"] = &fstest.MapFile{
-			Data: []byte("../../sda"), Mode: fs.ModeSymlink,
-		}
-		tried.fake.answers["lsblk"] = `{"blockdevices": [
-			{"name": "nvme0n1", "type": "disk", "tran": "nvme", "size": 1099511627776,
-				"model": "Fast"},
-			{"name": "sda", "type": "disk", "rota": true, "size": 2199023255552,
-				"model": "Large"}]}`
+		tried.addOldDisk("DEVLINKS=/dev/disk/by-id/scsi-2")
 		tried.fake.answers["nix eval"] = strings.Replace(
-			tried.fake.answers["nix eval"], `["/dev/disk/by-id/nvme-eui.1"`,
-			`["/dev/disk/by-id/nvme-eui.1","/dev/disk/by-id/wwn-2"`, 1,
+			tried.fake.answers["nix eval"], `["/dev/disk/by-id/nvme-Fast_1"`,
+			`["/dev/disk/by-id/nvme-Fast_1","/dev/disk/by-id/scsi-2"`, 1,
 		)
 	})
 	asked := `
 Everything on these disks will be lost:
-  Fast, 1024 GiB, nvme
-    /dev/disk/by-id/nvme-eui.1
-  Large, 2048 GiB, hdd
-    /dev/disk/by-id/wwn-2
+  Fast, 1024 GiB, nvme, holds partitions
+    /dev/disk/by-id/nvme-Fast_1
+  Large, 2048 GiB, hdd, holds partitions of a monadOS
+    /dev/disk/by-id/scsi-2
 Type erase to go on, anything else to stop: `
 	if tried.failure != nil || !slices.Contains(tried.human.said, asked) {
 		t.Errorf("Install() = %v, after %q, want %q", tried.failure, tried.human.said, asked)
+	}
+}
+
+func TestInstallErasesNoTwinOfADiskThatIsUnplugged(t *testing.T) {
+	t.Parallel()
+
+	for typed, told := range map[string]string{
+		"\n":           "Number: type one of the numbers",
+		"1\nno\n":      "Everything on these disks will be lost",
+		"\n2\n1\nno\n": "Everything on these disks will be lost",
+	} {
+		fake, _, paths := trial(t)
+		write(t, filepath.Join(paths.Working+".iso", hostNix), "the host")
+		fake.answers[readNix+"the host"] = `{"role": {"workstation": {"disks": {"main":
+			{"device": "/dev/disk/by-id/nvme-Fast_GONE"}}}}, "stateVersion": "27.05"}`
+
+		var shown strings.Builder
+		started := installer(fake, nil, paths)
+		started.image.Schema.Fields["role"] = withADisk()
+		started.person = terminal.New(strings.NewReader(typed), &shown, nil)
+		failure := fmt.Sprint(started.Install(t.Context(), "trial"))
+		if slices.Contains(fake.ran, "/format") || !strings.HasSuffix(failure, leftUntouched) {
+			t.Errorf("after %q, Install() = %q, and ran %q", typed, failure, fake.ran)
+		}
+
+		unseen := slices.DeleteFunc(
+			[]string{
+				told,
+				"nvme-Fast_GONE for itself alone",
+				"1) Fast, 1024 GiB, nvme, nvme-Fast_1",
+			},
+			func(want string) bool { return strings.Contains(shown.String(), want) },
+		)
+		if len(unseen) > 0 {
+			t.Errorf("after %q, Install() shows %q, without %q", typed, shown.String(), unseen)
+		}
 	}
 }
 

@@ -10,8 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 The ISO that installs every host without a network (`installer/iso/`), the Go program it
 runs (`installer/program/`), the test that installs from it (`installer/vm-test/`), and the
-steps (`installer/README.md`). It erases disks: a critical part
-(`claude_docs/overview.md`).
+steps (`installer/README.md`).
 
 ## Files of the ISO
 
@@ -34,14 +33,13 @@ steps (`installer/README.md`). It erases disks: a critical part
 
 ## The ISO
 
-- One ISO holds the system of a reference machine, and installs every host (the user
-  decided).
+- One ISO holds the system of a reference machine, a workstation with most of what a host
+  can have, and installs every host (the user decided).
 - Rejected by the user: an ISO that downloads the system; a second, small one. Rejected
   too: a copy of each host; `image.repart`, not built on Ubuntu; `zstd`, too large.
 - `task iso:build` reads the flake through `git+file://`: no untracked file is in the ISO.
 - `xz` with a dictionary of the whole block and the x86 filter, and only some firmware,
   were for a 2 GiB release (ADR 0066); a faster one is not measured.
-- `reference.nix` is a workstation with most of what a host can have.
 - `zram-generator` is listed for a host without swap file.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
 - `offline.nix` puts in the ISO the system and the format script of the reference, the
@@ -190,20 +188,20 @@ How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
 - None: it asks everything, the role first, but the two tables, keyboards (the user
   decided) and SSH keys, left empty (a test). Complete: untouched. Something
   missing: it asks only that, and rewrites the file whole, with its license.
-- Valid but wrong for this machine, which evaluation cannot see: a `/dev/disk/by-id/…`
-  missing here, or a disk already chosen, is asked again; a `type` or `battery` that does
-  not match is written once the person agrees.
+- Valid but wrong here: a name of no disk, or of one already chosen, is asked again; a
+  `type` or `battery` that does not match is written once the person agrees.
 - It never asks what it can tell: `type`, `battery`, and the `stateVersion` of
   a new host, the release of the ISO. One already there is kept.
 
 How it reads the machine:
 
-- The type of a disk, from `lsblk`: transport `nvme` is `nvme`, another rotating one is
-  `hdd`, the rest is `ssd`. The stick of the ISO is not listed.
+- The type of a disk, from `lsblk`: transport `nvme` is `nvme`, another rotating one
+  `hdd`, the rest `ssd`. The stick is not listed.
 - The battery: a `Battery` in `/sys/class/power_supply` whose `scope` is not `Device`.
-- Always `/dev/disk/by-id/…`, the link to the whole disk: first `nvme-eui.…`,
-  `nvme-uuid.…` or `wwn-…`, which tell no serial, since `host.nix` is public; never
-  `nvme-nvme.…`, built from the serial (pinned source).
+- A disk is a name in `/dev/disk/by-id` that no other disk here claims (`udevadm info`),
+  the serial's first: `ata-`, `nvme-`, `mmc-` (ADR 0109). The menu shows it, what the
+  disk holds, and the disks left out. Never the maker's number or `lvm-pv-uuid-`,
+  which the format erases.
 
 The installer is optional: without it, write `host.nix`, run nixos-facter
 through the filter (`claude_docs/code/hosts.md`), load the layout of the keyboard and
@@ -217,8 +215,7 @@ write the hash of the password, the key and the boot's keys by hand, `keys/` at 
 - Not tested: a real machine or stick. For a black screen: "Options", "No modesetting".
 - Two machines stop at the build, and need a network and a build by hand: a guest of
   VirtualBox, and the laptop nixpkgs lists for its camera (`8086:9A19:17AA:508B`).
-- Privacy: a disk with none of those links has only names with its serial, which `host.nix`
-  would publish: the list marks it; what to write is undecided.
+- An old monadOS disk added later has the same labels: either may open (inferred).
 - The `mkForce` of `services.getty.helpLine` overrides nothing.
 - `nixos-install` hides an activation that fails (pinned source, `nixos-enter.sh`).
 - The `//nolint:gosec` of `keepLog`, there for G703, hides G306 too (trial);

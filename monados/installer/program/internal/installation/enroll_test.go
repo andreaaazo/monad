@@ -300,6 +300,18 @@ func TestInstallSaysThatTheSystemIsThereWhenAKeyIsNotEnrolled(t *testing.T) {
 	}
 }
 
+func (tried *attempt) addOldDisk(links string) {
+	tried.fake.answers["lsblk"] = strings.TrimSuffix(tried.fake.answers["lsblk"], "]}") + `,
+		{"name": "sda", "type": "disk", "rota": true, "size": 2199023255552,
+			"model": "Large", "children": [
+				{"name": "sda1", "type": "part", "partn": 1, "partlabel": "disk-main-ESP"},
+				{"name": "sda2", "type": "part", "partn": 2, "partlabel": "Windows"},
+				{"name": "sda3", "type": "part", "partn": 3, "partlabel": "disk-main-system"}
+			]}]}`
+	tried.fake.answers["udevadm info --query=property --property=DEVLINKS,ID_SERIAL_SHORT"+
+		" --name=/dev/sda"] = links
+}
+
 func (tried *attempt) checkBackup(t *testing.T, number string) {
 	t.Helper()
 

@@ -187,6 +187,44 @@ in
     expectedError.msg = "main.device' is not of type `path of a whole disk";
   };
 
+  testRefusesTheNumberOfTheMaker = {
+    expr =
+      map
+        (
+          name:
+          (builtins.tryEval
+            (devices { host = disks { main.device = "/dev/disk/by-id/${name}"; }; })
+            .main.device
+          ).success
+        )
+        [
+          "nvme-eui.0025385b21404321"
+          "nvme-uuid.0d5c1ef1-8f0f-4e2b-9d3c-5a3c0f4b2a11"
+          "wwn-0x5000c500a1b2c3d4"
+          "nvme-euidisk_S1"
+          "ata-wwn-disk_S1"
+          "scsi-35000c500a1b2c3d4"
+        ];
+    expected = [
+      false
+      false
+      false
+      true
+      true
+      true
+    ];
+  };
+
+  testRefusesTheNumberOfTheMakerOnAServer = {
+    expr = refused {
+      disks = [
+        (nvme "eui.a")
+        (nvme "b")
+      ];
+    };
+    expectedError.msg = "device' is not of type `path of a whole disk";
+  };
+
   testRefusesOneDiskForBoth = {
     expr = devices {
       host = disks {

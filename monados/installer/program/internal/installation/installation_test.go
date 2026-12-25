@@ -330,13 +330,13 @@ func TestInstallTouchesNoDiskWhenSomethingIsWrong(t *testing.T) {
 		},
 		"the disk is not there": func(fake *programs, _ *person) {
 			fake.answers["nix eval"] = strings.ReplaceAll(
-				fake.answers["nix eval"], "nvme-eui.1", "nvme-gone",
+				fake.answers["nix eval"], "nvme-Fast_1", "nvme-gone",
 			)
 		},
 		"one of the disks is not there": func(fake *programs, _ *person) {
 			fake.answers["nix eval"] = strings.Replace(
-				fake.answers["nix eval"], `["/dev/disk/by-id/nvme-eui.1"`,
-				`["/dev/disk/by-id/nvme-eui.1","/dev/disk/by-id/nvme-gone"`, 1,
+				fake.answers["nix eval"], `["/dev/disk/by-id/nvme-Fast_1"`,
+				`["/dev/disk/by-id/nvme-Fast_1","/dev/disk/by-id/nvme-gone"`, 1,
 			)
 		},
 	} {
@@ -1102,9 +1102,6 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 	target := filepath.Join(folder, "mnt")
 	paths := Paths{
 		System: fstest.MapFS{
-			"dev/disk/by-id/nvme-eui.1": &fstest.MapFile{
-				Data: []byte("../../nvme0n1"), Mode: fs.ModeSymlink,
-			},
 			"proc/self/mountinfo": &fstest.MapFile{Data: []byte(
 				"22 1 0:21 / " + target + " rw - btrfs /dev/mapper/main rw\n" +
 					"23 22 0:21 /@persist " + filepath.Join(target, "persist") +
@@ -1121,14 +1118,14 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 	keys := "/persist/keys/sbctl"
 	//nolint:gosec // It is the name of a file, and not a password.
 	decided, encodeErr := json.Marshal(plan{
-		Disks:       []string{"/dev/disk/by-id/nvme-eui.1"},
+		Disks:       []string{"/dev/disk/by-id/nvme-Fast_1"},
 		Format:      "/format.drv",
 		Group:       os.Getgid(),
 		Key:         "/persist/keys/age.txt",
 		KeyMap:      "/keymap",
 		Keys:        &keys,
 		Log:         "/persist/installer.log",
-		MainDisk:    "/dev/disk/by-id/nvme-eui.1",
+		MainDisk:    "/dev/disk/by-id/nvme-Fast_1",
 		Name:        "alice",
 		Origin:      "https://github.com/alice/monad.git",
 		Password:    "/persist/passwords/alice",
@@ -1144,7 +1141,9 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 
 	return &programs{answers: map[string]string{
 		"lsblk": `{"blockdevices": [{"name": "nvme0n1", "type": "disk", "tran": "nvme",
-			"size": 1099511627776, "model": "Fast", "mountpoints": [null]}]}`,
+			"size": 1099511627776, "model": "Fast", "mountpoints": [null], "children": [
+				{"name": "nvme0n1p1", "type": "part", "partn": 1, "partlabel": "disk-main-ESP"}
+			]}]}`,
 		"age-keygen -y": "age1pq1trial\n",
 		"mkpasswd":      "$y$hash\n",
 		"nix build --no-link --print-out-paths /format.drv^out": "/format\n",
@@ -1153,7 +1152,21 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		"nix path-info": `{"info": {"system": {"closureSize": 1048576}}}`,
 		"nixos-facter":  report,
 		"nix store":     "",
+		"udevadm info --query=property --property=DEVLINKS,ID_SERIAL_SHORT" +
+			" --name=/dev/nvme0n1": "DEVLINKS=/dev/disk/by-id/nvme-Fast_1" +
+			" /dev/disk/by-id/nvme-Fast_1_1\nID_SERIAL_SHORT=1\n",
 	}}, &person{word: eraseWord}, paths
+}
+
+func withADisk() *schema.Field {
+	field := &schema.Field{Kind: schema.Text}
+	for _, name := range []string{"device", "main", "disks"} {
+		field = &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{name: field}}
+	}
+
+	return &schema.Field{
+		Kind: schema.Variant, Fields: map[string]*schema.Field{"workstation": field},
+	}
 }
 
 func write(t *testing.T, name, content string) {

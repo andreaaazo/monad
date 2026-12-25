@@ -87,7 +87,7 @@ lib.mapAttrs (_: machine) {
     cards = [ oldNvidia ];
     features = [ ];
     settings.disks.bulk = {
-      device = "/dev/disk/by-id/wwn-old-bulk";
+      device = "/dev/disk/by-id/ata-Old_bulk";
       holds = [ "data" ];
       type = "hdd";
     };
