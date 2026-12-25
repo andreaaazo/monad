@@ -12,7 +12,7 @@ defaults:
 jobs:
   alert:
     if: >-
-      ${{ failure() && !cancelled() }}
+      ${{ !cancelled() && (success() || failure()) }}
     name: Alert
     needs:
       - choose
@@ -20,7 +20,7 @@ jobs:
     permissions:
       actions: read  # zizmor: ignore[undocumented-permissions] # Reads which jobs of the run failed.
       contents: read
-      issues: write  # zizmor: ignore[undocumented-permissions] # Opens or comments the issue that says the workflow is red.
+      issues: write  # zizmor: ignore[undocumented-permissions] # Opens, comments or closes the issue that says the workflow is red.
     runs-on: ubuntu-26.04
     steps:
       - name: Check out the repository
@@ -34,9 +34,10 @@ jobs:
           nix: false
       - env:
           GH_TOKEN: ${{ github.token }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
         name: >-
-          Open an issue that says the workflow is red, or comment on the open
-          one
+          Open or comment the issue that says the workflow is red, or close it
+          once green
         run: scripts/ci/alert
     timeout-minutes: 10
   choose:
@@ -80,7 +81,7 @@ jobs:
           modules: false
       - id: app
         name: Create a token for monad-release
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           permission-contents: write

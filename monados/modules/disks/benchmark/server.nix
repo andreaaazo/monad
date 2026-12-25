@@ -115,16 +115,6 @@ let
 
   sized = size: content: { inherit size content; };
 
-  raid = level: content: {
-    type = "mdadm";
-    inherit level content;
-  };
-
-  member = name: {
-    type = "mdraid";
-    inherit name;
-  };
-
   luks = name: content: {
     inherit (quick) type extraFormatArgs;
     inherit name content;
@@ -162,7 +152,10 @@ let
       partitions =
         name:
         lib.optionalAttrs (lib.elem name mirrored) {
-          mirror = sized "${toString size}M" (member "mirror");
+          mirror = sized "${toString size}M" {
+            type = "mdraid";
+            name = "mirror";
+          };
         }
         // lib.optionalAttrs (lib.elem name spread) {
           spread = sized "100%" (
@@ -174,7 +167,11 @@ let
       disk = lib.genAttrs (lib.unique (mirrored ++ spread)) (
         name: whole name (partitions name)
       );
-      mdadm.mirror = raid 1 (luks "mirror" mirror);
+      mdadm.mirror = {
+        type = "mdadm";
+        level = 1;
+        content = luks "mirror" mirror;
+      };
     };
 
   plainPair = copied nvmes systemSize (btrfs [ ] {
@@ -185,48 +182,6 @@ let
   plainMixed = copied [ nvme partner ] (
     systemSize + partnerSize
   ) programsAndFast hdds "large";
-
-  parity =
-    let
-      inherit (mixed.disko.devices.disk.disk-3.content.partitions.data) content;
-      inherit (content.content.subvolumes."@large") mountpoint mountOptions;
-      partition = name: "${device name}-part1";
-    in
-    plain {
-      disk = lib.genAttrs hdds (
-        name:
-        whole name {
-          data = sized "3G" (
-            member "parity"
-            // {
-              device = "/dev/mapper/parity-${name}";
-              preCreateHook = ''
-                integritysetup format --batch-mode --sector-size 4096 ${partition name}
-                integritysetup open ${partition name} parity-${name}
-              '';
-            }
-          );
-        }
-      );
-      mdadm.parity =
-        raid 5 (
-          luks "parity" {
-            type = "btrfs";
-            extraArgs = [ "--csum xxhash" ];
-            subvolumes."@large" = { inherit mountpoint mountOptions; };
-          }
-          // {
-            inherit (content) extraFormatArgs;
-          }
-        )
-        // {
-          extraArgs = [
-            "--assume-clean"
-            "--bitmap=none"
-            "--consistency-policy=ppl"
-          ];
-        };
-    };
 
   settings =
     server:
@@ -253,8 +208,8 @@ let
       mounts = lib.mapAttrs (_: mount: mount.options) server.fileSystems;
     };
 
-  table = title: writes: settings: before: after: {
-    inherit title writes settings;
+  table = title: settings: before: after: {
+    inherit title settings;
     columns = [
       "one.fast"
       before
@@ -384,9 +339,9 @@ in
           };
         }
         [
-          (table "One NVMe" 2 (settings alone) "one.fast" "alone.fast")
-          (table "Two NVMe, the system" 2 (settings pair) "plain.system" "pair.system")
-          (table "Two NVMe, the fast data" 1 (settings pair) "plain.fast" "pair.fast")
+          (table "One NVMe" (settings alone) "one.fast" "alone.fast")
+          (table "Two NVMe, the system" (settings pair) "plain.system" "pair.system")
+          (table "Two NVMe, the fast data" (settings pair) "plain.fast" "pair.fast")
         ]
       )
     ];
@@ -405,18 +360,14 @@ in
               fast = true;
               large = false;
             };
-            parity = layout "RAID5" parity { large = false; };
           }
           [
-            (table "One NVMe and its partner, an HDD" 2 (settings mixed) "plain.fast"
+            (table "One NVMe and its partner, an HDD" (settings mixed) "plain.fast"
               "mixed.fast"
             )
-            (table "Three HDDs, the large data" 1 (settings mixed) "plain.large"
+            (table "Three HDDs, the large data" (settings mixed) "plain.large"
               "mixed.large"
             )
-            (table "Three HDDs, the large data on RAID5" null {
-              md = parity.disko.devices.mdadm.parity.extraArgs;
-            } "mixed.large" "parity.large")
           ]
         )
       ];

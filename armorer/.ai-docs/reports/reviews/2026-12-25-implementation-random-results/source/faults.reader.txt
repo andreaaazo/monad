@@ -1,0 +1,552 @@
+reader, start 1: 414 faults
+internal/result/read.go:21: without const (: does not build
+internal/result/read.go:26: without longest    = 40: does not build
+internal/result/read.go:40: without err := refused(content): does not build
+internal/result/read.go:54: without result.checkChoices, result.checkWords, result.Rule.check, r: FuzzEveryWordIsTrue (69), FuzzSchemaAndReaderAgree (2999)
+internal/result/read.go:68: without var size float64: does not build
+internal/result/read.go:76: without closest, farthest, longest,: MISSED
+internal/result/read.go:92: without err := number.UnmarshalJSON(content): does not build
+internal/result/read.go:107: without return number != nil && number.Sign() == 0: does not build
+internal/result/read.go:122: without all = append(all, placed{Thing: thing, field: at(memberSerie: does not build
+internal/result/read.go:134: without case !slices.Contains([]string{"", less, more}, result.Bette: MISSED
+internal/result/read.go:139: without return nil: does not build
+internal/result/read.go:154: without names := make([][]text, 0, len(things)): does not build
+internal/result/read.go:167: without fmt.Sprintf("write %d, one for each run of the first", len(t: does not build
+internal/result/read.go:182: without return nil: does not build
+internal/result/read.go:187: without case rule.Least.none():: FuzzSchemaAndReaderAgree (30)
+internal/result/read.go:192: without return nil: does not build
+internal/result/read.go:209: without case len(held) != 1:: does not build
+internal/result/read.go:214: without return refuse(ErrCount, thing.field+"/"+memberRuns, "0", "wr: does not build
+internal/result/read.go:228: without held = append(held, memberMissing): FuzzSchemaAndReaderAgree (190)
+internal/result/read.go:242: without {field: thing.field + "/" + memberSaid, words: thing.Said},: FuzzSchemaAndReaderAgree (32)
+internal/result/read.go:260: without return unreadable(err): MISSED
+internal/result/read.go:277: without case token.Kind() == '"' && !oneLine.MatchString(token.Strin: FuzzSchemaAndReaderAgree (271)
+internal/result/read.go:284: without return refuse(ErrEmpty, placeOf(decoder.StackPointer()), tok: does not build
+internal/result/read.go:297: without err = json.Unmarshal(members[memberKind], &kind): FuzzSchemaAndReaderAgree (3558)
+internal/result/read.go:314: without return refuse(: does not build
+internal/result/read.go:323: without return nil: does not build
+internal/result/read.go:343: without owner, taken := owners[lowered]: does not build
+internal/result/read.go:357: without field, found := "", "": does not build
+internal/result/read.go:375: without return refuse(fmt.Errorf("%w: %w", ErrRead, err), field, fou: does not build
+internal/result/read.go:23: 12 is 13: MISSED
+internal/result/read.go:26: 40 is 41: MISSED
+internal/result/read.go:28: 3 is 2: FuzzSchemaAndReaderAgree (702)
+internal/result/read.go:49: if err != nil: true: FuzzSchemaAndReaderAgree (3558)
+internal/result/read.go:71: && is ||: FuzzSchemaAndReaderAgree (2923)
+internal/result/read.go:71: "eE" with zz: MISSED
+internal/result/read.go:73: || is &&: MISSED
+internal/result/read.go:81: if !read: false: MISSED
+internal/result/read.go:93: if err != nil || !number.IsInt(): false: MISSED
+internal/result/read.go:94: ErrNumber is ErrRead: MISSED
+internal/result/read.go:107: 0 is 1: FuzzSchemaAndReaderAgree (1632)
+internal/result/read.go:115: 0 is 1: FuzzSchemaAndReaderAgree (1)
+internal/result/read.go:132: > is >=: FuzzSchemaAndReaderAgree (62)
+internal/result/read.go:134: more is less: FuzzSchemaAndReaderAgree (1147)
+internal/result/read.go:137: ErrChoice is ErrRead: MISSED
+internal/result/read.go:149: if len(things) < form.fewest || len(things) > form.most: false: MISSED
+internal/result/read.go:151: "write %d at least, %d at most" with zz: MISSED
+internal/result/read.go:158: != is ==: FuzzSchemaAndReaderAgree (78)
+internal/result/read.go:165: 0 is 1: FuzzSchemaAndReaderAgree (26)
+internal/result/read.go:166: ErrCount is ErrRead: MISSED
+internal/result/read.go:166: 1 is 0: MISSED
+internal/result/read.go:178: "write a number above zero, or leave it out" with zz: MISSED
+internal/result/read.go:184: ErrAbsent is ErrRead: MISSED
+internal/result/read.go:186: "0" with zz: MISSED
+internal/result/read.go:189: case !*rule.Apart && rule.Percent == nil && rule.Least == nil: false: FuzzSchemaAndReaderAgree (80)
+internal/result/read.go:189: == is !=: FuzzSchemaAndReaderAgree (109)
+internal/result/read.go:197: == is !=: FuzzSchemaAndReaderAgree (3558)
+internal/result/read.go:202: != is ==: MISSED
+internal/result/read.go:209: 1 is 2: FuzzSchemaAndReaderAgree (3558)
+internal/result/read.go:211: 0 is 1: FuzzSchemaAndReaderAgree (2)
+internal/result/read.go:212: 0 is -1: does not build
+internal/result/read.go:213: && is ||: FuzzSchemaAndReaderAgree (3558)
+internal/result/read.go:214: "write at least one run" with zz: MISSED
+internal/result/read.go:223: != is ==: FuzzSchemaAndReaderAgree (3558)
+internal/result/read.go:231: if thing.Runs != nil: true: FuzzSchemaAndReaderAgree (820)
+internal/result/read.go:247: "/" with zz: MISSED
+internal/result/read.go:259: != is ==: FuzzSchemaAndReaderAgree (3558)
+internal/result/read.go:276: case token.Kind() == 'n' && !gaps.MatchString(string(decoder.Stac: false: MISSED
+internal/result/read.go:277: == is !=: FuzzSchemaAndReaderAgree (271)
+internal/result/read.go:284: ErrEmpty is ErrRead: MISSED
+internal/result/read.go:300: if err != nil || !known: true: FuzzSchemaAndReaderAgree (3558)
+internal/result/read.go:302: "write one of these: %s" with zz: MISSED
+internal/result/read.go:313: if !slices.Contains(form.asks, name) && !slices.Contains(form.t: false: FuzzSchemaAndReaderAgree (20)
+internal/result/read.go:315: ErrMember is ErrRead: MISSED
+internal/result/read.go:344: if lowered != "" && taken && owner != thing: false: FuzzSchemaAndReaderAgree (52)
+internal/result/read.go:344: != is ==: FuzzSchemaAndReaderAgree (101)
+internal/result/read.go:363: if is: false: MISSED
+internal/result/read.go:371: if errors.Is(err, json.ErrUnknownName): true: MISSED
+internal/result/read.go:23: - is +, at 376: FuzzSchemaAndReaderAgree (2804)
+internal/result/read.go:71: < is >, at 1413: FuzzSchemaAndReaderAgree (2804)
+internal/result/read.go:107: 0 is oneMore, at 2346: FuzzSchemaAndReaderAgree (1632)
+internal/result/read.go:132: mostDigits is 5, at 3008: MISSED
+internal/result/read.go:149: > is <, at 3647: FuzzSchemaAndReaderAgree (1901)
+internal/result/read.go:167: 0 is oneMore, at 4220: MISSED
+internal/result/read.go:186: + is -, at 4660: does not build
+internal/result/read.go:189: Least is Percent, at 4828: FuzzSchemaAndReaderAgree (29)
+internal/result/read.go:212: + is -, at 5429: does not build
+internal/result/read.go:214: + is -, at 5590: does not build
+internal/result/read.go:240: + is -, at 6021: does not build
+internal/result/read.go:242: + is -, at 6147: does not build
+internal/result/read.go:39: []func([]byte) error{refuseEmpty, refuse read to all but its first: FuzzSchemaAndReaderAgree (271)
+internal/result/read.go:120: result.Series read to its first two: FuzzEveryWordIsTrue (1), FuzzSchemaAndReaderAgree (19)
+internal/result/read.go:306: form.asks read to its first item: FuzzEveryWordIsTrue (1), FuzzSchemaAndReaderAgree (48)
+internal/result/read.go:312: slices.Sorted(maps.Keys(members)) read to all but its first: MISSED
+internal/result/read.go:339: things read to its first two: FuzzSchemaAndReaderAgree (9)
+internal/result/read.go:145: Trend and Answers too: MISSED
+internal/result/read.go:165: Pairs and Outcomes too: FuzzSchemaAndReaderAgree (1)
+internal/result/words.go:20: without less  = "less": does not build
+internal/result/words.go:27: without nowhere   = -1: does not build
+internal/result/words.go:34: without extreme   = `best|highest|lowest|worst`: does not build
+internal/result/words.go:41: without clock = `(ns|[µμ]s|us|ms|s|min|h|d|(nano|micro|milli)?second: does not build
+internal/result/words.go:47: without inWord  = "\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-: does not build
+internal/result/words.go:53: without "\U0001d173-\U0001d17a\U000e0000-\U000e0fff": does not build
+internal/result/words.go:60: without byHand       = regexp.MustCompile(edge + outside + `|` + ext: does not build
+internal/result/words.go:65: without gaps         = regexp.MustCompile(`^/series/\d+/runs/\d+$`): does not build
+internal/result/words.go:70: without rates        = regexp.MustCompile(`(/|^per | per )` + clock): does not build
+internal/result/words.go:75: without wordThenUnit = regexp.MustCompile("^" + rest + `\{word\}` + : does not build
+internal/result/words.go:93: without Holds   string `json:"holds"`: does not build
+internal/result/words.go:102: without Verb       string   `json:"verb"`: does not build
+internal/result/words.go:110: without words string: does not build
+internal/result/words.go:119: without case forms.Short == "":: MISSED
+internal/result/words.go:132: without {field: field + "/long", words: forms.Long}, {field: field +: FuzzSchemaAndReaderAgree (241)
+internal/result/words.go:142: without case noun.Many == "":: MISSED
+internal/result/words.go:155: without {field: memberEach + "/one", words: noun.One},: MISSED
+internal/result/words.go:166: without return err: MISSED
+internal/result/words.go:183: without where = "the measure, a name, a condition or a mark": MISSED
+internal/result/words.go:199: without "the data fills nothing here: write it with no bracket and n: does not build
+internal/result/words.go:211: without "no unit yet"): does not build
+internal/result/words.go:216: without return nil: does not build
+internal/result/words.go:229: without result.checkUnit(),: FuzzEveryWordIsTrue (34), FuzzSchemaAndReaderAgree (134)
+internal/result/words.go:234: without refuseTyped(claimed, append(result.told(), result.Words.phra: FuzzSchemaAndReaderAgree (349)
+internal/result/words.go:249: without texts = append(texts, text{field: memberTitle + "/holds", wo: MISSED
+internal/result/words.go:260: without found := nature.words.FindStringSubmatch(one.words): does not build
+internal/result/words.go:271: without return nil: does not build
+internal/result/words.go:282: without return plain + "one thing is compared with nothing": does not build
+internal/result/words.go:294: without nouns = append(nouns, thing.names()...): FuzzSchemaAndReaderAgree (27)
+internal/result/words.go:311: without told = append(told, result.Conditions[index].texts(at(member: does not build
+internal/result/words.go:329: without return nil: FuzzSchemaAndReaderAgree (1)
+internal/result/words.go:341: without return nil: FuzzSchemaAndReaderAgree (2)
+internal/result/words.go:357: without pairs := bothWays.FindAllStringSubmatch(title.Holds, -1): does not build
+internal/result/words.go:368: without around := bothWays.ReplaceAllString(title.Holds, " ; "): does not build
+internal/result/words.go:381: without return nil: FuzzSchemaAndReaderAgree (44)
+internal/result/words.go:395: without case times.MatchString(result.Unit):: does not build
+internal/result/words.go:403: without case more:: does not build
+internal/result/words.go:410: without return pairs: does not build
+internal/result/words.go:429: without err := words.When.check(memberWords + "/when"): does not build
+internal/result/words.go:440: without allowed := directions(unit): does not build
+internal/result/words.go:449: without return cmp.Or(words.checkForms(), words.checkUnit(unit)): does not build
+internal/result/words.go:472: without return refuse(ErrPlace, phrase.field, phrase.words,: does not build
+internal/result/words.go:486: without phrases := words.phrases(): does not build
+internal/result/words.go:493: without case rate(unit):: FuzzSchemaAndReaderAgree (5)
+internal/result/words.go:503: without "write {unit} after {word} in difference, or the unit in it : does not build
+internal/result/words.go:518: without {field: memberWords + "/whole", words: words.Whole},: FuzzSchemaAndReaderAgree (173)
+internal/result/words.go:538: without return strings.Join(strings.Fields(strings.ToLower(text)), ": does not build
+internal/result/words.go:557: without found := strings.Index(text[start:], form): does not build
+internal/result/words.go:567: without return place: FuzzSchemaAndReaderAgree (42)
+internal/result/words.go:590: without return refuse(ErrTyped, one.field, figure,: does not build
+internal/result/words.go:607: without return nil: does not build
+internal/result/words.go:21: "more" with zz: FuzzSchemaAndReaderAgree (1147)
+internal/result/words.go:24: '?' always there of "per ?cent(age|s)?|p: FuzzEveryWordIsTrue (8), FuzzSchemaAndReaderAgree (24)
+internal/result/words.go:24: edgeEnd is ")( |$)": MISSED
+internal/result/words.go:29: "[]{}" with zz: MISSED
+internal/result/words.go:32: '|than' out of `|than`: FuzzSchemaAndReaderAgree (139)
+internal/result/words.go:33: 'every|' out of `|half|all|every|mos: FuzzSchemaAndReaderAgree (113)
+internal/result/words.go:34: 'highest|' out of `best|highest|lowest: FuzzSchemaAndReaderAgree (2)
+internal/result/words.go:35: 'wait|' out of `time|wait|delay|lat: FuzzSchemaAndReaderAgree (37)
+internal/result/words.go:35: 'minutes|' out of `time|wait|delay|lat: FuzzSchemaAndReaderAgree (21)
+internal/result/words.go:36: 'less|' out of `more|less|fewer|bet: FuzzSchemaAndReaderAgree (8)
+internal/result/words.go:36: 'fastest|' out of `more|less|fewer|bet: FuzzSchemaAndReaderAgree (4)
+internal/result/words.go:36: '|' out of `more|less|fewer|bet: FuzzSchemaAndReaderAgree (15)
+internal/result/words.go:37: 'triple|' out of `greater|twice|doubl: FuzzSchemaAndReaderAgree (9)
+internal/result/words.go:37: 'beats|' out of `greater|twice|doubl: FuzzSchemaAndReaderAgree (5)
+internal/result/words.go:39: 'speed|' out of `speed|rate|throughp: FuzzSchemaAndReaderAgree (40)
+internal/result/words.go:41: `(ns|[µμ]s|us|ms|s|min|h|d|(nano|micro|milli)?seconds?|minut with zz: MISSED
+internal/result/words.go:41: '?' always there of `(ns|[µμ]s|us|ms|s|m: MISSED
+internal/result/words.go:42: `months?|years?)$` with zz: FuzzSchemaAndReaderAgree (1915)
+internal/result/words.go:44: edge is "(^| )((?i)": does not build
+internal/result/words.go:45: ")([^" with zz: MISSED
+internal/result/words.go:46: "\u2010\u2011-" with zz: stops the program
+internal/result/words.go:47: "\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u21 with zz: MISSED
+internal/result/words.go:47: \u1e00-\u1fff out: MISSED
+internal/result/words.go:49: \u2000-\u200a out: MISSED
+internal/result/words.go:50: \u0000-\u001f out: MISSED
+internal/result/words.go:50: \u115f out: MISSED
+internal/result/words.go:51: \u180b-\u180f out: MISSED
+internal/result/words.go:51: \u3099 out: FuzzSchemaAndReaderAgree (36)
+internal/result/words.go:52: \ufeff out: MISSED
+internal/result/words.go:53: "\U0001d173-\U0001d17a\U000e0000-\U000e0fff" with zz: MISSED
+internal/result/words.go:55: `[^\[\]{}]*` with zz: FuzzSchemaAndReaderAgree (1000)
+internal/result/words.go:60: '|' out of `|`: MISSED
+internal/result/words.go:61: edge is "(^| )((?i)": MISSED
+internal/result/words.go:63: edge is "(^| )((?i)": MISSED
+internal/result/words.go:66: "%.|.%|％|" with zz: FuzzEveryWordIsTrue (13), FuzzSchemaAndReaderAgree (56)
+internal/result/words.go:67: ofSpeed is ofTime: does not build
+internal/result/words.go:68: edgeEnd is ")( |$)": MISSED
+internal/result/words.go:70: rates is times: does not build
+internal/result/words.go:71: "%|％|" with zz: MISSED
+internal/result/words.go:72: "^" with zz: FuzzSchemaAndReaderAgree (1200)
+internal/result/words.go:74: "^" with zz: FuzzSchemaAndReaderAgree (1000)
+internal/result/words.go:75: `\{word\}` with zz: FuzzSchemaAndReaderAgree (1000)
+internal/result/words.go:117: case forms.Long == "": false: MISSED
+internal/result/words.go:119: == is !=: FuzzSchemaAndReaderAgree (2472)
+internal/result/words.go:127: == is !=: FuzzSchemaAndReaderAgree (1)
+internal/result/words.go:140: case noun.One == "": false: MISSED
+internal/result/words.go:142: == is !=: FuzzSchemaAndReaderAgree (2928)
+internal/result/words.go:150: == is !=: FuzzSchemaAndReaderAgree (1)
+internal/result/words.go:165: if err != nil: true: MISSED
+internal/result/words.go:182: == is !=: MISSED
+internal/result/words.go:193: "/unclear" with zz: MISSED
+internal/result/words.go:208: case inShares.MatchString(result.Unit): false: FuzzEveryWordIsTrue (34), FuzzSchemaAndReaderAgree (116)
+internal/result/words.go:212: == is !=: FuzzSchemaAndReaderAgree (3576)
+internal/result/words.go:234: claimed is compared: FuzzSchemaAndReaderAgree (120)
+internal/result/words.go:237: && is ||: FuzzSchemaAndReaderAgree (1)
+internal/result/words.go:249: "/holds" with zz: MISSED
+internal/result/words.go:258: ofSpeed is ofTime: FuzzSchemaAndReaderAgree (1314)
+internal/result/words.go:261: || is &&: FuzzSchemaAndReaderAgree (1)
+internal/result/words.go:266: " in " with zz: MISSED
+internal/result/words.go:279: == is !=: FuzzSchemaAndReaderAgree (14)
+internal/result/words.go:281: && is ||: FuzzSchemaAndReaderAgree (41)
+internal/result/words.go:295: "/" with zz: MISSED
+internal/result/words.go:323: if result.Title == nil || result.Kind != Trend || result.Claims: false: FuzzSchemaAndReaderAgree (2)
+internal/result/words.go:323: || is &&: FuzzSchemaAndReaderAgree (1)
+internal/result/words.go:328: == is !=: FuzzSchemaAndReaderAgree (2)
+internal/result/words.go:333: ": it goes with claims whose most is true, where the first s with zz: MISSED
+internal/result/words.go:345: if last != nil: false: FuzzSchemaAndReaderAgree (5)
+internal/result/words.go:346: 2 is 3: MISSED
+internal/result/words.go:353: if instead != "": false: FuzzSchemaAndReaderAgree (40)
+internal/result/words.go:357: 1 is 0: FuzzSchemaAndReaderAgree (44)
+internal/result/words.go:358: 0 is -1: MISSED
+internal/result/words.go:363: > is >=: FuzzSchemaAndReaderAgree (1)
+internal/result/words.go:364: 1 is 0: MISSED
+internal/result/words.go:371: if typed != nil: false: FuzzSchemaAndReaderAgree (2)
+internal/result/words.go:372: 2 is 1: MISSED
+internal/result/words.go:376: "bracket the two words alone, with no brace" with zz: MISSED
+internal/result/words.go:380: 1 is 2: FuzzSchemaAndReaderAgree (44)
+internal/result/words.go:380: 2 is 3: FuzzSchemaAndReaderAgree (1)
+internal/result/words.go:384: 1 is 2: MISSED
+internal/result/words.go:385: 2 is 1: MISSED
+internal/result/words.go:392: '|less' out of "more|less": FuzzSchemaAndReaderAgree (5)
+internal/result/words.go:392: 'higher|' out of "higher|lower": FuzzSchemaAndReaderAgree (6)
+internal/result/words.go:392: "grew|shrank" with zz: FuzzSchemaAndReaderAgree (10)
+internal/result/words.go:396: "longer|shorter" with zz: FuzzSchemaAndReaderAgree (2)
+internal/result/words.go:396: '|sooner' out of "later|sooner": MISSED
+internal/result/words.go:396: 'slower|' out of "slower|faster": MISSED
+internal/result/words.go:398: 'faster|' out of "faster|slower": FuzzSchemaAndReaderAgree (2)
+internal/result/words.go:404: '|worse' out of "better|worse": MISSED
+internal/result/words.go:414: if title == nil: false: FuzzSchemaAndReaderAgree (1)
+internal/result/words.go:425: if words.Verb == "": false: MISSED
+internal/result/words.go:429: "/when" with zz: MISSED
+internal/result/words.go:434: if !slices.Contains([]string{"it is", "there are", "there is"},: true: FuzzSchemaAndReaderAgree (1000)
+internal/result/words.go:435: ErrChoice is ErrRead: MISSED
+internal/result/words.go:439: '|' out of "|": FuzzSchemaAndReaderAgree (1000)
+internal/result/words.go:442: != is ==: FuzzSchemaAndReaderAgree (1000)
+internal/result/words.go:444: ErrChoice is ErrRead: MISSED
+internal/result/words.go:454: "write {word} in it once, and no other place" with zz: MISSED
+internal/result/words.go:455: 0 is -1: FuzzSchemaAndReaderAgree (958)
+internal/result/words.go:459: ! left out: FuzzSchemaAndReaderAgree (1000)
+internal/result/words.go:471: 0 is 1: MISSED
+internal/result/words.go:473: "write {unit} after {word}: a difference of two shares is in with zz: MISSED
+internal/result/words.go:477: 2 is 3: MISSED
+internal/result/words.go:489: case unit == percent: false: FuzzSchemaAndReaderAgree (10)
+internal/result/words.go:494: 1 is 0: FuzzSchemaAndReaderAgree (14)
+internal/result/words.go:498: "μ" with zz: MISSED
+internal/result/words.go:501: if standing(alike.Replace(phrase.words), alike.Replace(unit)) =: true: FuzzSchemaAndReaderAgree (42)
+internal/result/words.go:511: if words == nil: true: FuzzSchemaAndReaderAgree (32)
+internal/result/words.go:528: "less|more with low|high" with zz: FuzzSchemaAndReaderAgree (326)
+internal/result/words.go:528: 'fewer|' out of "fewer|more with low: FuzzSchemaAndReaderAgree (300)
+internal/result/words.go:529: rates is times: FuzzSchemaAndReaderAgree (288)
+internal/result/words.go:533: "less|more with short|long" with zz: FuzzSchemaAndReaderAgree (229)
+internal/result/words.go:533: 'fewer|' out of "fewer|more with sho: FuzzSchemaAndReaderAgree (3)
+internal/result/words.go:542: || is &&: MISSED
+internal/result/words.go:556: 0 is -1: FuzzSchemaAndReaderAgree (1)
+internal/result/words.go:566: if !joins(before) && !joins(after): true: FuzzSchemaAndReaderAgree (62)
+internal/result/words.go:570: 1 is 0: never ends
+internal/result/words.go:588: 1 is 0: MISSED
+internal/result/words.go:591: ", or write it in " with zz: MISSED
+internal/result/words.go:602: ErrTyped is ErrRead: MISSED
+internal/result/words.go:24: + is -, at 378: does not build
+internal/result/words.go:36: + is -, at 756: does not build
+internal/result/words.go:45: + is -, at 1071: does not build
+internal/result/words.go:54: + is -, at 1566: does not build
+internal/result/words.go:60: + is -, at 1743: does not build
+internal/result/words.go:62: + is -, at 1878: does not build
+internal/result/words.go:67: + is -, at 2180: does not build
+internal/result/words.go:69: + is -, at 2307: does not build
+internal/result/words.go:70: + is -, at 2400: does not build
+internal/result/words.go:74: + is -, at 2609: does not build
+internal/result/words.go:75: + is -, at 2689: does not build
+internal/result/words.go:82: Short is Claim, at 2899: does not build
+internal/result/words.go:119: Short is Claim, at 3790: does not build
+internal/result/words.go:141: + is -, at 4222: does not build
+internal/result/words.go:210: + is -, at 6097: does not build
+internal/result/words.go:265: 2 is oneMore, at 7704: MISSED
+internal/result/words.go:280: + is -, at 8143: does not build
+internal/result/words.go:295: Missing is Holds, at 8673: does not build
+internal/result/words.go:332: 2 is oneMore, at 9581: MISSED
+internal/result/words.go:349: Holds is TooLittle, at 9978: does not build
+internal/result/words.go:357: Holds is Missing, at 10173: does not build
+internal/result/words.go:363: > is <, at 10349: FuzzSchemaAndReaderAgree (1)
+internal/result/words.go:372: + is -, at 10663: does not build
+internal/result/words.go:380: + is -, at 10941: does not build
+internal/result/words.go:385: + is -, at 11083: does not build
+internal/result/words.go:386: + is -, at 11156: does not build
+internal/result/words.go:420: + is -, at 12092: does not build
+internal/result/words.go:439: + is -, at 12585: does not build
+internal/result/words.go:446: + is -, at 12904: does not build
+internal/result/words.go:489: percent is points, at 14103: FuzzSchemaAndReaderAgree (10)
+internal/result/words.go:517: + is -, at 14781: does not build
+internal/result/words.go:548: <= is >=, at 15829: FuzzSchemaAndReaderAgree (5)
+internal/result/words.go:556: 0 is oneMore, at 15961: MISSED
+internal/result/words.go:588: - is +, at 16665: MISSED
+internal/result/words.go:170: result.Conditions read to its first item: MISSED
+internal/result/words.go:174: result.all() read to all but its first: MISSED
+internal/result/words.go:196: texts read to its first two: MISSED
+internal/result/words.go:252: texts read to its first item: FuzzSchemaAndReaderAgree (258)
+internal/result/words.go:253: []struct read to all but its first: does not build
+internal/result/words.go:298: result.Marks read to its first two: MISSED
+internal/result/words.go:453: words.phrases() read to its first item: MISSED
+internal/result/words.go:470: words.phrases() read to all but its first: FuzzSchemaAndReaderAgree (7)
+internal/result/words.go:581: own read to its first two: MISSED
+internal/result/words.go:587: texts read to its first item: MISSED
+internal/result/words.go:588: figures.FindAllString(one.words, -1) read to all but its first: MISSED
+internal/result/words.go:182: Trend and Outcomes too: MISSED
+internal/result/words.go:279: Trend and Pairs too: MISSED
+internal/result/trend.go:18: without leastAtEnds = 3: does not build
+internal/result/trend.go:28: without Ends   *Number  `json:"ends"`: does not build
+internal/result/trend.go:41: without Name string    `json:"name"`: does not build
+internal/result/trend.go:51: without case claims.Ends == nil:: does not build
+internal/result/trend.go:56: without digits, _ := claims.Ends.FloatPrec(): does not build
+internal/result/trend.go:62: without "name 1 at least, "+strconv.Itoa(mostClaims)+" at most"): does not build
+internal/result/trend.go:76: without values := 0: does not build
+internal/result/trend.go:93: without {name: memberPhrase, there: result.Phrase != ""},: FuzzSchemaAndReaderAgree (2)
+internal/result/trend.go:104: without "write true: a claim holds only where no value of one end pa: does not build
+internal/result/trend.go:118: without return nil: FuzzSchemaAndReaderAgree (155)
+internal/result/trend.go:132: without field := at(memberClaims+"/"+memberSeries, index): does not build
+internal/result/trend.go:139: without return refuse(ErrNames, field, name, "name each series once": MISSED
+internal/result/trend.go:154: without claim := slices.Index(claims.Series, name): does not build
+internal/result/trend.go:164: without return refuse(ErrCount, memberClaims+"/ends", claims.Ends.Ra: does not build
+internal/result/trend.go:169: without default:: FuzzSchemaAndReaderAgree (49)
+internal/result/trend.go:182: without return nil: FuzzSchemaAndReaderAgree (3129)
+internal/result/trend.go:199: without return refuse(ErrCount, series.field+"/"+memberRuns, strconv: does not build
+internal/result/trend.go:17: 2 is 3: MISSED
+internal/result/trend.go:20: "true" with zz: MISSED
+internal/result/trend.go:48: "/ends" with zz: MISSED
+internal/result/trend.go:53: case claims.Series == nil: false: MISSED
+internal/result/trend.go:55: || is &&: MISSED
+internal/result/trend.go:58: ErrCount is ErrRead: MISSED
+internal/result/trend.go:60: 0 is 1: FuzzSchemaAndReaderAgree (162)
+internal/result/trend.go:62: "name 1 at least, " with zz: MISSED
+internal/result/trend.go:76: 0 is -1: FuzzSchemaAndReaderAgree (64)
+internal/result/trend.go:95: != is ==: FuzzSchemaAndReaderAgree (274)
+internal/result/trend.go:98: ", or leave the claims out" with zz: MISSED
+internal/result/trend.go:103: "/" with zz: MISSED
+internal/result/trend.go:107: && is ||: FuzzSchemaAndReaderAgree (117)
+internal/result/trend.go:109: ": one series is compared with no other" with zz: MISSED
+internal/result/trend.go:122: if err != nil: true: FuzzEveryWordIsTrue (1), FuzzSchemaAndReaderAgree (118)
+internal/result/trend.go:135: case !slices.Contains(names, name): false: FuzzEveryWordIsTrue (1), FuzzSchemaAndReaderAgree (11)
+internal/result/trend.go:139: ErrNames is ErrRead: MISSED
+internal/result/trend.go:157: && is ||: FuzzSchemaAndReaderAgree (65)
+internal/result/trend.go:157: 0 is -1: FuzzSchemaAndReaderAgree (90)
+internal/result/trend.go:160: 0 is 1: MISSED
+internal/result/trend.go:165: "write " with zz: MISSED
+internal/result/trend.go:167: ErrCount is ErrRead: MISSED
+internal/result/trend.go:171: ", or the claims: it has too few values for two ends, and th with zz: MISSED
+internal/result/trend.go:186: if marks < fewestMarks: false: MISSED
+internal/result/trend.go:192: if result.Marks[index].Full == "": false: MISSED
+internal/result/trend.go:198: if len(series.Runs) != marks: false: FuzzSchemaAndReaderAgree (74)
+internal/result/trend.go:200: "write " with zz: MISSED
+internal/result/trend.go:19: + is -, at 347: does not build
+internal/result/trend.go:55: < is <=, at 1345: FuzzSchemaAndReaderAgree (197)
+internal/result/trend.go:60: 0 is oneMore, at 1549: FuzzSchemaAndReaderAgree (162)
+internal/result/trend.go:70: + is -, at 1829: does not build
+internal/result/trend.go:103: + is -, at 2562: does not build
+internal/result/trend.go:132: + is -, at 3253: does not build
+internal/result/trend.go:157: 0 is oneMore, at 4016: FuzzSchemaAndReaderAgree (39)
+internal/result/trend.go:158: >= is <=, at 4097: MISSED
+internal/result/trend.go:165: + is -, at 4296: does not build
+internal/result/trend.go:166: < is <=, at 4383: MISSED
+internal/result/trend.go:168: + is -, at 4461: does not build
+internal/result/trend.go:186: < is <=, at 4957: MISSED
+internal/result/trend.go:193: + is -, at 5215: does not build
+internal/result/trend.go:78: series.Runs read to its first item: FuzzSchemaAndReaderAgree (274)
+internal/result/trend.go:89: []struct read to all but its first: does not build
+internal/result/trend.go:131: claims.Series read to its first two: FuzzEveryWordIsTrue (1), FuzzSchemaAndReaderAgree (1)
+internal/result/trend.go:191: result.Marks read to its first item: MISSED
+internal/result/trend.go:197: result.all() read to all but its first: FuzzSchemaAndReaderAgree (30)
+internal/result/contract.go:31: without memberBetter     = "better": does not build
+internal/result/contract.go:36: without memberFull       = "full": does not build
+internal/result/contract.go:41: without memberMissing    = "missing": does not build
+internal/result/contract.go:46: without memberRuns       = "runs": does not build
+internal/result/contract.go:51: without memberStatistic  = "statistic": does not build
+internal/result/contract.go:58: without const (: does not build
+internal/result/contract.go:71: without Claims     *Claims  `json:"claims"`: does not build
+internal/result/contract.go:76: without Words      *Words   `json:"words"`: does not build
+internal/result/contract.go:81: without Phrase     string   `json:"phrase"`: does not build
+internal/result/contract.go:86: without Marks      []Mark   `json:"marks"`: does not build
+internal/result/contract.go:96: without Percent *Number `json:"percent"`: does not build
+internal/result/contract.go:105: without Short   string    `json:"short"`: does not build
+internal/result/contract.go:117: without takes  []string: does not build
+internal/result/contract.go:127: without takes:  []string{memberBetter},: FuzzSchemaAndReaderAgree (412)
+internal/result/contract.go:136: without holds:  []string{memberRuns},: FuzzSchemaAndReaderAgree (426)
+internal/result/contract.go:145: without holds:  []string{memberRuns},: FuzzSchemaAndReaderAgree (415)
+internal/result/contract.go:156: without holds:  []string{memberRuns, memberMissing},: FuzzSchemaAndReaderAgree (1658)
+internal/result/contract.go:166: without memberSource, memberStatistic, memberTitle,: FuzzSchemaAndReaderAgree (277)
+internal/result/contract.go:30: "basis" with zz: FuzzSchemaAndReaderAgree (197)
+internal/result/contract.go:35: "each" with zz: FuzzSchemaAndReaderAgree (2928)
+internal/result/contract.go:40: "measure" with zz: FuzzSchemaAndReaderAgree (3558)
+internal/result/contract.go:45: "rule" with zz: FuzzSchemaAndReaderAgree (1932)
+internal/result/contract.go:50: "source" with zz: MISSED
+internal/result/contract.go:55: "words" with zz: FuzzSchemaAndReaderAgree (1000)
+internal/result/contract.go:137: 1 is 2: FuzzSchemaAndReaderAgree (426)
+internal/result/contract.go:146: 2 is 1: MISSED
+internal/result/contract.go:169: 1 is 2: FuzzSchemaAndReaderAgree (89)
+internal/result/contract.go:96: Percent is Least, at 2722: does not build
+internal/result/contract.go:146: 2 is oneMore, at 4219: FuzzSchemaAndReaderAgree (415)
+internal/result/refusal.go:19: without ErrEmpty   = errors.New("result: a null, or a text with no w: does not build
+internal/result/refusal.go:24: without ErrPlace   = errors.New("result: a text without the place th: does not build
+internal/result/refusal.go:31: without const (: does not build
+internal/result/refusal.go:41: without Found   string: does not build
+internal/result/refusal.go:58: without return refusal.Cause: does not build
+internal/result/refusal.go:18: "result: too few or too many" with zz: MISSED
+internal/result/refusal.go:23: "result: a number that is negative, or that cannot be writte with zz: MISSED
+internal/result/refusal.go:28: "result: a claim of a series that is not there" with zz: MISSED
+internal/result/refusal.go:47: == is !=: MISSED
+internal/result/refusal.go:62: + is -, at 1958: does not build
+5 faults: no points
+5 faults: not too little
+
+what random results miss, on every test of the two packages:
+internal/result/read.go:76: without closest, farthest, longest,: TestReaderRefusesByName
+internal/result/read.go:134: without case !slices.Contains([]string{"", less, more}, result.Bette: TestEachTextRefusesTheWordsThatTheDataSays, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/read.go:260: without return unreadable(err): never ends
+ok  	github.com/andreaaazo/monad/armorer/internal/result	0.087s
+FAIL
+
+internal/result/read.go:23: 12 is 13: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/read.go:26: 40 is 41: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/read.go:71: "eE" with zz: MISSED
+internal/result/read.go:73: || is &&: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/read.go:81: if !read: false: MISSED
+internal/result/read.go:93: if err != nil || !number.IsInt(): false: TestEachTextRefusesTheWordsThatTheDataSays, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/read.go:94: ErrNumber is ErrRead: TestReaderRefusesByName
+internal/result/read.go:137: ErrChoice is ErrRead: TestReaderRefusesByName
+internal/result/read.go:149: if len(things) < form.fewest || len(things) > form.most: false: TestReaderRefusesByName
+internal/result/read.go:151: "write %d at least, %d at most" with zz: MISSED
+internal/result/read.go:166: ErrCount is ErrRead: TestReaderRefusesByName
+internal/result/read.go:166: 1 is 0: TestReaderRefusesByName
+internal/result/read.go:178: "write a number above zero, or leave it out" with zz: MISSED
+internal/result/read.go:184: ErrAbsent is ErrRead: TestReaderRefusesByName
+internal/result/read.go:186: "0" with zz: TestReaderRefusesByName
+internal/result/read.go:202: != is ==: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/read.go:214: "write at least one run" with zz: MISSED
+internal/result/read.go:247: "/" with zz: TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult
+internal/result/read.go:276: case token.Kind() == 'n' && !gaps.MatchString(string(decoder.Stac: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/read.go:284: ErrEmpty is ErrRead: TestReaderRefusesByName
+internal/result/read.go:302: "write one of these: %s" with zz: MISSED
+internal/result/read.go:315: ErrMember is ErrRead: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore
+internal/result/read.go:363: if is: false: TestReaderRefusesWhatIsNoResult
+internal/result/read.go:371: if errors.Is(err, json.ErrUnknownName): true: TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult
+internal/result/read.go:132: mostDigits is 5, at 3008: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/read.go:167: 0 is oneMore, at 4220: TestReaderRefusesByName
+internal/result/read.go:312: slices.Sorted(maps.Keys(members)) read to all but its first: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/read.go:145: Trend and Answers too: TestReaderRefusesByName
+internal/result/words.go:119: without case forms.Short == "":: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:142: without case noun.Many == "":: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:155: without {field: memberEach + "/one", words: noun.One},: TestEachTextRefusesTheWordsThatTheDataSays, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:166: without return err: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:183: without where = "the measure, a name, a condition or a mark": TestReaderRefusesByName
+internal/result/words.go:249: without texts = append(texts, text{field: memberTitle + "/holds", wo: TestEachTextRefusesTheWordsThatTheDataSays, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:24: edgeEnd is ")( |$)": TestALetterBesideAWordJoinsIt, TestEachTextRefusesTheWordsThatTheDataSays, TestReaderRefusesByName
+internal/result/words.go:29: "[]{}" with zz: TestALetterBesideAWordJoinsIt, TestEachTextRefusesTheWordsThatTheDataSays, TestReadingSaysWhatIsListed, TestReadmeListsThePairsThatATitleTakes, TestSchemaAndReaderAgreeOnEveryBrokenMember, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:41: `(ns|[µμ]s|us|ms|s|min|h|d|(nano|micro|milli)?seconds?|minut with zz: TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:41: '?' always there of `(ns|[µμ]s|us|ms|s|m: TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:45: ")([^" with zz: MISSED
+internal/result/words.go:47: "\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u21 with zz: MISSED
+internal/result/words.go:47: \u1e00-\u1fff out: TestALetterBesideAWordJoinsIt, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:49: \u2000-\u200a out: TestTextRefusesEachCharacterThatNobodySees
+internal/result/words.go:50: \u0000-\u001f out: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestTextRefusesEachCharacterThatNobodySees
+internal/result/words.go:50: \u115f out: TestTextRefusesEachCharacterThatNobodySees
+internal/result/words.go:51: \u180b-\u180f out: TestTextRefusesEachCharacterThatNobodySees
+internal/result/words.go:52: \ufeff out: TestTextRefusesEachCharacterThatNobodySees
+internal/result/words.go:53: "\U0001d173-\U0001d17a\U000e0000-\U000e0fff" with zz: TestALetterBesideAWordJoinsIt, TestEachTextRefusesTheWordsThatTheDataSays, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadingSaysWhatIsListed, TestReadmeListsThePairsThatATitleTakes, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:60: '|' out of `|`: TestALetterBesideAWordJoinsIt, TestEachTextRefusesTheWordsThatTheDataSays, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:61: edge is "(^| )((?i)": TestALetterBesideAWordJoinsIt, TestEachTextRefusesTheWordsThatTheDataSays, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:63: edge is "(^| )((?i)": TestALetterBesideAWordJoinsIt, TestEachTextRefusesTheWordsThatTheDataSays
+internal/result/words.go:68: edgeEnd is ")( |$)": TestALetterBesideAWordJoinsIt, TestEachTextRefusesTheWordsThatTheDataSays
+internal/result/words.go:71: "%|％|" with zz: TestALetterBesideAWordJoinsIt, TestEachTextRefusesTheWordsThatTheDataSays, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:117: case forms.Long == "": false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:140: case noun.One == "": false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:165: if err != nil: true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:182: == is !=: TestReaderRefusesByName
+internal/result/words.go:193: "/unclear" with zz: TestReaderRefusesByName
+internal/result/words.go:249: "/holds" with zz: TestReaderRefusesByName
+internal/result/words.go:266: " in " with zz: TestReaderRefusesByName
+internal/result/words.go:295: "/" with zz: TestReaderRefusesByName
+internal/result/words.go:333: ": it goes with claims whose most is true, where the first s with zz: MISSED
+internal/result/words.go:346: 2 is 3: TestReaderRefusesByName
+internal/result/words.go:358: 0 is -1: TestReaderRefusesByName
+internal/result/words.go:364: 1 is 0: MISSED
+internal/result/words.go:372: 2 is 1: TestReaderRefusesByName
+internal/result/words.go:376: "bracket the two words alone, with no brace" with zz: MISSED
+internal/result/words.go:384: 1 is 2: TestReaderRefusesByName
+internal/result/words.go:385: 2 is 1: TestReaderRefusesByName
+internal/result/words.go:396: '|sooner' out of "later|sooner": FuzzSchemaAndReaderAgree, TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes
+internal/result/words.go:396: 'slower|' out of "slower|faster": TestReaderJudgesEachExample, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:404: '|worse' out of "better|worse": FuzzSchemaAndReaderAgree, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:425: if words.Verb == "": false: TestReaderRefusesByName
+internal/result/words.go:429: "/when" with zz: TestReaderRefusesByName
+internal/result/words.go:435: ErrChoice is ErrRead: TestReaderRefusesByName
+internal/result/words.go:444: ErrChoice is ErrRead: TestReaderRefusesByName
+internal/result/words.go:454: "write {word} in it once, and no other place" with zz: MISSED
+internal/result/words.go:471: 0 is 1: TestReaderRefusesByName
+internal/result/words.go:473: "write {unit} after {word}: a difference of two shares is in with zz: MISSED
+internal/result/words.go:477: 2 is 3: TestReaderRefusesByName
+internal/result/words.go:498: "μ" with zz: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:542: || is &&: TestReaderRefusesByName
+internal/result/words.go:588: 1 is 0: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:591: ", or write it in " with zz: MISSED
+internal/result/words.go:602: ErrTyped is ErrRead: TestReaderRefusesByName
+internal/result/words.go:265: 2 is oneMore, at 7704: TestReaderRefusesByName
+internal/result/words.go:332: 2 is oneMore, at 9581: TestReaderRefusesByName
+internal/result/words.go:556: 0 is oneMore, at 15961: TestReaderRefusesByName
+internal/result/words.go:588: - is +, at 16665: MISSED
+internal/result/words.go:170: result.Conditions read to its first item: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:174: result.all() read to all but its first: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:196: texts read to its first two: TestEachTextRefusesTheWordsThatTheDataSays, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:298: result.Marks read to its first two: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:453: words.phrases() read to its first item: TestEachTextRefusesTheWordsThatTheDataSays, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:581: own read to its first two: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:587: texts read to its first item: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:588: figures.FindAllString(one.words, -1) read to all but its first: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:182: Trend and Outcomes too: TestReaderRefusesByName
+internal/result/words.go:279: Trend and Pairs too: MISSED
+internal/result/trend.go:139: without return refuse(ErrNames, field, name, "name each series once": TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:17: 2 is 3: TestReaderRefusesByName, TestReadingSaysWhatIsListed
+internal/result/trend.go:20: "true" with zz: TestReaderRefusesByName, TestReadingSaysWhatIsListed
+internal/result/trend.go:48: "/ends" with zz: TestReaderRefusesByName
+internal/result/trend.go:53: case claims.Series == nil: false: TestReaderRefusesByName
+internal/result/trend.go:55: || is &&: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/trend.go:58: ErrCount is ErrRead: TestReaderRefusesByName
+internal/result/trend.go:62: "name 1 at least, " with zz: TestReaderRefusesByName
+internal/result/trend.go:98: ", or leave the claims out" with zz: MISSED
+internal/result/trend.go:103: "/" with zz: TestReaderRefusesByName
+internal/result/trend.go:109: ": one series is compared with no other" with zz: MISSED
+internal/result/trend.go:139: ErrNames is ErrRead: TestReaderRefusesByName
+internal/result/trend.go:160: 0 is 1: TestReaderRefusesByName
+internal/result/trend.go:165: "write " with zz: TestReaderRefusesByName
+internal/result/trend.go:167: ErrCount is ErrRead: TestReaderRefusesByName
+internal/result/trend.go:171: ", or the claims: it has too few values for two ends, and th with zz: MISSED
+internal/result/trend.go:186: if marks < fewestMarks: false: TestReaderRefusesByName
+internal/result/trend.go:192: if result.Marks[index].Full == "": false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/trend.go:200: "write " with zz: TestReaderRefusesByName
+internal/result/trend.go:158: >= is <=, at 4097: TestReaderRefusesByName
+internal/result/trend.go:166: < is <=, at 4383: TestReaderRefusesByName
+internal/result/trend.go:186: < is <=, at 4957: TestReadingSaysWhatIsListed
+internal/result/trend.go:191: result.Marks read to its first item: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/contract.go:50: "source" with zz: TestALetterBesideAWordJoinsIt, TestEachTextRefusesTheWordsThatTheDataSays, TestReaderJudgesEachExample, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadingSaysWhatIsListed, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/contract.go:146: 2 is 1: TestReaderRefusesByName
+internal/result/refusal.go:18: "result: too few or too many" with zz: MISSED
+internal/result/refusal.go:23: "result: a number that is negative, or that cannot be writte with zz: MISSED
+internal/result/refusal.go:28: "result: a claim of a series that is not there" with zz: MISSED
+internal/result/refusal.go:47: == is !=: TestReadingSaysWhatIsListed, TestRefusalSaysWhatWhereAndWhatToWrite
