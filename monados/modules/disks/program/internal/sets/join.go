@@ -33,6 +33,7 @@ const (
 	sector   = 512
 	sgdisk   = "sgdisk"
 	start    = "start"
+	tee      = "tee"
 )
 
 var (
@@ -53,8 +54,10 @@ type Host struct {
 	Namer Namer
 	Ask   Asker
 	Claim func(device string) error
+	Now   func() time.Time
 	Read  Runner
 	Run   Runner
+	Say   func(message ...any)
 }
 
 // RefusalError says why a disk cannot enter, before anything is written on it.
@@ -67,6 +70,7 @@ type part struct {
 	metadata string
 	mount    string
 	reached  string
+	scrub    scrub
 	peers    []member
 	spares   []member
 	slower   bool
@@ -298,7 +302,7 @@ func (host *Host) mark(ctx context.Context, machine *server, held *part, entry s
 	if !held.slower || strings.Contains(machine.value(entry, role), "write_mostly") {
 		return nil
 	}
-	_, markErr := host.Run(ctx, "writemostly", "tee", "/"+path.Join(entry, role))
+	_, markErr := host.Run(ctx, "writemostly", tee, "/"+path.Join(entry, role))
 
 	return markErr
 }
@@ -358,7 +362,7 @@ func (layout *Layout) parts(owner *disk) []*part {
 				parts = append(parts, &part{
 					member: held, array: set.Array, metadata: set.Metadata,
 					mount: layout.Mounts[name], reached: private + name,
-					peers: set.Members, spares: set.Spares,
+					scrub: set.Scrub, peers: set.Members, spares: set.Spares,
 					slower: owner.WriteMostly, spare: place >= len(set.Members),
 				})
 			}
@@ -524,7 +528,7 @@ func (machine *server) unspread(held *part) []string {
 	}
 	faults := slices.Concat(
 		machine.closed(held.mount), machine.kinds(folder),
-		machine.devices(folder, held.mount, held.peers),
+		machine.devices(folder, held.mount, held.scrub.Unit, held.peers),
 		machine.members(machine.within(folder, held.peers), "", nil),
 	)
 	if work := machine.value(folder, exclusive); work != unplaced {
