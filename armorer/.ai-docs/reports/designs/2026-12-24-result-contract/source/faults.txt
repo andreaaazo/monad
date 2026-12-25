@@ -1,0 +1,125 @@
+The table of words and the copied entries
+
+as it is: NOTHING FAILS
+a new measure: TestPublished
+a new table: TestPublished
+a new column: TestPublished
+a measure renamed: TestPublished
+a measure with no runs: TestPublished
+an entry with no results: TestPublished
+no words of a measure: TestPublished
+words of no measure: TestPublished
+the two words swapped: TestPublished, TestRegisterFollowsItsSchema
+no conditions of a table: TestPublished
+a table with an empty list: TestRegisterFollowsItsSchema
+a system left out: TestPublished
+the mean: TestPublished
+a rule of 5: TestPublished
+a rule of 11: TestPublished
+runs that may mix: TestPublished
+a condition that is false: NOTHING FAILS
+a word that is false: NOTHING FAILS
+
+The code
+
+read.go: 'size < closest' -> 'size < 1e-300': TestReadRefuses
+read.go: 'size >= farthest' -> 'size >= 1e200': TestReadRefuses
+read.go: 'len(content) > longest' -> 'len(content) > 400': TestReadRefuses
+read.go: 'leastAtEnds = 3' -> 'leastAtEnds = 2': TestReadRefuses
+read.go: 'mostSeries  = 4' -> 'mostSeries  = 5': TestReadRefuses
+read.go: 'mostThings  = 3' -> 'mostThings  = 4': TestReadRefuses
+read.go: 'mostDigits  = 4' -> 'mostDigits  = 5': TestAgree, TestReadRefuses
+read.go: 'case rule.Percent != nil && rule.Percent.Sign() == 0:' -> 'case false:': TestAgree, TestReadRefuses
+read.go: 'case rule.Least != nil && rule.Least.Sign() == 0:' -> 'case false:': TestAgree, TestReadRefuses
+read.go: 'case !*rule.Apart && rule.Percent == nil && rule.Least == nil:' -> 'case false:': TestAgree, TestReadRefuses
+read.go: 'if result.Kind == Pairs && len(things[0].Runs) != len(things[1].Runs) {' -> 'if false {': TestReadRefuses
+read.go: 'strings.ToLower(things[index].Name), strings' -> 'things[index].Name, strings': TestReadRefuses
+read.go: '|| slices.Contains(shorts, short)' -> '': TestReadRefuses
+read.go: 'case len(series.Runs) != len(result.Marks):' -> 'case false:': TestAgree, TestReadRefuses
+read.go: 'case slices.Contains(names, strings.ToLower(series.Name)):' -> 'case false:': TestReadRefuses
+read.go: 'told := []string{result.Phrase, result.Basis}' -> 'told := []string{result.Phrase}': TestReadRefuses
+read.go: 'told = append(told, condition.Long, condition.Short)' -> 'told = append(told, condition.Long)': TestReadRefuses
+read.go: 'told = append(told, words.When.Long, words.When.Short)' -> '': TestReadRefuses
+read.go: '&& result.Words.Words[0] == "slower" && result.Better != more' -> '&& false': TestEachMemberLeftOut, TestReadRefuses
+read.go: 'case strings.Contains(thing.Name+thing.Said+thing.Short, "`"):' -> 'case false:': TestReadRefuses
+read.go: '{"fewer", more}, ' -> '': TestPieces, TestPublished
+read.go: '{"short", "long"}, ' -> '': TestAgree, TestPublished
+read.go: 'json.RejectUnknownMembers(true)' -> 'json.RejectUnknownMembers(false)': TestAgree, TestReadRefuses
+read.go: 'if !words.unitFilled() && !words.counts(unit) {' -> 'if false {': TestReadRefuses
+read.go: "absent := token.Kind() == 'n' && !gap(place)" -> 'absent := false': TestAgree
+read.go: ' && !strings.ContainsAny(text, "\\n\\r")' -> '': TestReadRefuses
+read.go: 'text == strings.TrimSpace(text) && ' -> '': TestAgree, TestReadRefuses
+read.go: 'kind != Things && thing.Missing != "":' -> 'false:': TestReadRefuses
+read.go: 'case filled != 1:' -> 'case filled == 0:': TestReadRefuses
+judge.go: 'longUnit  = 6' -> 'longUnit  = 5': TestVerdicts
+judge.go: 'longUnit  = 6' -> 'longUnit  = 8': TestVerdicts
+judge.go: 'fewest    = 3' -> 'fewest    = 2': TestGroupsOfOutcomes
+judge.go: 'case len(first.Runs) == 1 || len(second.Runs) == 1:' -> 'case len(first.Runs) == 1:': TestLead, TestSentences, TestVerdicts
+judge.go: 'case *result.Rule.Apart && !apart(first.Runs, second.Runs):' -> 'case !apart(first.Runs, second.Runs):': TestVerdicts
+judge.go: 'verdict.change.Cmp(verdict.needs) < 0:' -> 'verdict.change.Cmp(verdict.needs) <= 0:': TestExactlyTenPercentHoldsAtEveryScale, TestVerdicts
+judge.go: 'case way.Sign() == 0 || ' -> 'case ': TestVerdicts
+judge.go: 'if share.Cmp(verdict.needs) >= 0 {' -> 'if share.Cmp(verdict.needs) > 0 {': TestSentences
+judge.go: '[]Why{Holds, Mixed, TooLittle, OneRun, Missing}' -> '[]Why{Mixed, Holds, TooLittle, OneRun, Missing}': TestLead, TestSentences
+judge.go: '[]Why{Holds, Mixed, TooLittle, OneRun, Missing}' -> '[]Why{Holds, TooLittle, Mixed, OneRun, Missing}': TestLead
+judge.go: '\t\treading.digits++\n\t}\n\n\tfor reading' -> '\t}\n\n\tfor reading': TestLevels, TestPieces, TestSentences, TestVerdicts
+judge.go: 'reading.digits < mostTried && slices' -> 'false && slices': TestLevels
+judge.go: 'widest.Cmp(between(low[0], low[len(low)-1])) <= 0 ||' -> '': TestGroupsOfOutcomes
+judge.go: 'widest.Cmp(between(high[0], high[len(high)-1])) <= 0' -> 'false': TestGroupsOfOutcomes
+judge.go: 'between(first[index], second[index])' -> 'between(second[index], first[index])': TestSentences
+number.go: '.Cmp(slices.MinFunc(second, (*big.Rat).Cmp)) < 0' -> '.Cmp(slices.MinFunc(second, (*big.Rat).Cmp)) <= 0': TestPieces, TestPublished, TestVerdicts
+number.go: '.Cmp(slices.MinFunc(first, (*big.Rat).Cmp)) < 0' -> '.Cmp(slices.MinFunc(first, (*big.Rat).Cmp)) <= 0': TestLead, TestPieces, TestPublished, TestVerdicts
+number.go: 'twoShown  = 2' -> 'twoShown  = 3': TestLevels, TestPublished
+number.go: 'if statistic == mean {' -> 'if false {': TestLevels
+number.go: 'if len(ordered)%2 == 1 {' -> 'if true {': TestLevels, TestPieces, TestSentences, TestVerdicts
+claim.go: '.Cmp(big.NewRat(hundred, 1)) < 0 {' -> '.Cmp(big.NewRat(hundred, 1)) <= 0 {': TestPieces, TestPublished, TestSentences, TestVerdicts
+claim.go: 'rounded(verdict.part, share).Cmp' -> 'verdict.part.Cmp': TestPieces, TestPublished, TestSentences, TestVerdicts
+claim.go: 'if unit != percent && verdict.part != nil {' -> 'if verdict.part != nil {': TestVerdicts
+claim.go: 'if gap.Sign() == 0 {' -> 'if false {': TestVerdicts
+claim.go: 'reached := under != nil && number.Cmp(under) < 0 && short.Cmp(under) >= 0' -> 'reached := false': TestVerdicts
+claim.go: 'hidden := short.Sign() == 0 && number.Sign() != 0' -> 'hidden := false': TestVerdicts
+claim.go: '\t\tverdict.unit = points\n' -> '\t\tverdict.unit = percent\n': TestVerdicts
+claim.go: 'verdict.left = verdict.unit' -> '_ = 0': TestSentences
+page.go: 'len(reading.Groups) > 2 && slices' -> 'slices': TestPieces, TestSentences
+page.go: 'if alone && len(result.Conditions) != 0 {' -> 'if false {': TestPieces, TestSentences
+page.go: 'word := "$2"' -> 'word := "$1"': TestTitles
+page.go: 'if result.Basis != "" {\n\t\trest' -> 'if false {\n\t\trest': TestSentences
+page.go: 'case len(first.Runs) != 1:\n\t\tonly' -> 'case false:\n\t\tonly': TestSentences
+page.go: 'if first == second {\n\t\treturn taken' -> 'if true {\n\t\treturn taken': TestSentences
+page.go: 'return "lowest first"' -> 'return ""': TestPieces, TestSentences
+canvas.go: 'case reading.Verdicts[0].Why == OneRun, reading' -> 'case reading': TestPieces
+canvas.go: 'len(reading.Groups) != 2:' -> 'false:': TestPieces
+canvas.go: 'case result.Words == nil:' -> 'case false:': TestPieces
+canvas.go: 'if said.verdict.Sign == noPlus {' -> 'if said.verdict.Sign != noPlus {': TestPieces, TestPublished
+canvas.go: 'open = "if "' -> 'open = ""': TestPieces
+canvas.go: 'mostRows = 4' -> 'mostRows = 5': TestPieces
+canvas.go: '"No " + result.Each.One' -> '"One " + result.Each.One': TestPieces, TestPublished
+canvas.go: 'zero = unit' -> '_ = 0': TestPieces
+canvas.go: 'pair = said.value(&said.Groups[1]) + " with both"' -> '_ = 0': TestPieces
+canvas.go: 'if first != second {\n\t\tof' -> 'if false {\n\t\tof': TestPieces
+canvas.go: 'if len(said.Groups[0].Runs) == len(said.Groups[1].Runs) {' -> 'if true {': TestPieces
+canvas.go: 'if rate(result.Unit) {' -> 'if false {': TestPieces
+canvas.go: 'said.more = "fewer"' -> '_ = 0': TestPieces
+read.go: 'if !slices.Contains(own, figure) {' -> 'if !slices.Contains(own, figure) && false {': TestReadRefuses
+read.go: 'if typed := comparing().FindString(text); typed != "" {' -> 'if typed := comparing().FindString(text); typed == "zz" {': TestReadRefuses
+read.go: 'if mark.Full == "" {' -> 'if mark.Full == "zz" {': TestAgree, TestReadRefuses
+canvas.go: 'if reflect.DeepEqual(&forms[index], piece) {' -> 'if reflect.DeepEqual(forms[index].Claim, piece.Claim) {': TestFalsePieces
+canvas.go: 'if reflect.DeepEqual(&forms[index], piece) {' -> 'if reflect.DeepEqual(forms[index].Proof, piece.Proof) && reflect.DeepEqual(forms[index].Claim, piece.Claim) && reflect.DeepEqual(forms[index].Label, piece.Label) {': TestFalsePieces
+read.go: 'if !slices.Contains([]string{"it is", "there are", "there is"}, words.Verb) {' -> 'if words.Verb == "zz" {': TestReadRefuses
+read.go: 'case rule.Apart == nil:' -> 'case false:': TestAgree
+read.go: 'return refuse(ErrPlace, title.Holds)' -> 'return nil': TestAgree, TestReadRefuses
+read.go: 'case rule.Percent != nil && rule.Percent.Sign() == 0:' -> 'case rule.Percent != nil:': TestAgree, TestEachMemberLeftOut, TestExactlyTenPercentHoldsAtEveryScale, TestFalsePieces, TestLead, TestLevels, TestPieces, TestPublished, TestReadRefuses, TestSentences, TestTitles, TestVerdicts
+
+The schema
+
+189 rules taken out one at a time, 180 seen. No test fails without:
+
+nothing
+definitions/answers/type
+definitions/outcomes/type
+definitions/pairs/type
+definitions/thing/type
+definitions/things/type
+definitions/trend/type
+properties/kind/enum
+required
+type

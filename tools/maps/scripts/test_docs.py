@@ -1,0 +1,437 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[3]
+READ = (
+    ".github",
+    "CONTRIBUTING.md",
+    "monados/scripts/bench",
+    "tools/maps",
+    ":(glob)**/.mise/locks/**",
+    ":(glob)**/Taskfile.yml",
+    ":(glob)**/mise.lock",
+    ":(glob)**/mise.toml",
+)
+CONFIG = "commits.json"
+PRINT_CONFIG = f'#!/usr/bin/env bash\nexec cat -- "${{2}}/{CONFIG}"\n'
+RULE = re.compile(r'test\.Assert (?:\(printf )?"((?:[^"\\]|\\.)*)"')
+GONE = object()
+
+Edits = dict[str, object] | object
+Tree = dict | list
+FAILED = "${{ failure() }}"
+WITH_A_KEY = {"KEY": "${{ secrets.KEY }}"}
+RELOCK = "packageRules.postUpgradeTasks.postUpgradeTasks"
+
+BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
+    ".git/index": ((GONE, "git tracks no mise.toml at the root"),),
+    ".github/actions/setup/action.yml": (
+        ({"runs.steps.if.if": GONE}, "runs whatever its input modules"),
+        ({"runs.steps.if": GONE}, "has no step that runs a task"),
+    ),
+    ".github/release.yml": (
+        ({"changelog.exclude.labels": ["feat"]}, "more than authors"),
+        ({"changelog.categories.0.labels": []}, "has no label"),
+        (
+            {"changelog.categories.exclude.exclude": GONE},
+            "requests of Renovate",
+        ),
+        ({"changelog.categories.0.exclude": {}}, "more than labels and title"),
+        ({"changelog.categories.0": GONE}, "one for each type of commitlint"),
+        (
+            {
+                "changelog.categories.0": GONE,
+                "changelog.categories.+": {"labels": ["feat"], "title": "New"},
+            },
+            "is not the one of *",
+        ),
+    ),
+    ".github/renovate.json": (
+        ({"semanticCommitType": "update"}, "Renovate writes the type update"),
+        ({"packageRules.+": {"postUpgradeTasks": {}}}, "2 rules of"),
+        ({"packageRules.postUpgradeTasks.enabled": True}, "another matcher"),
+        ({"packageRules.postUpgradeTasks.matchFileNames.+": "!a"}, "with a !"),
+        (
+            {f"{RELOCK}.installTools": {}},
+            "with mise in the last",
+        ),
+        (
+            {"packageRules.postUpgradeTasks.matchFileNames.monados": GONE},
+            "does not relock after an update of monados/mise.toml",
+        ),
+        (
+            {f"{RELOCK}.fileFilters.0": GONE},
+            "does not commit armorer/mise.lock",
+        ),
+        (
+            {f"{RELOCK}.fileFilters.-1": GONE},
+            "does not commit tools/checks/.mise/locks/**",
+        ),
+        (
+            {f"{RELOCK}.commands.0": GONE},
+            "do not relock the root and every module",
+        ),
+    ),
+    ".github/settings.json": (({"labels": []}, "GitHub has no label build"),),
+    ".github/workflows/ci.yml": (
+        ({"permissions": GONE}, "ci.yml sets no permissions"),
+        ({"permissions.contents": "write"}, "asks contents: write at its top"),
+        ({"permissions": "write-all"}, "asks write-all at its top"),
+        ({"defaults.run.shell": "bash {0}"}, "with bash alone"),
+        ({"defaults": GONE}, "with bash alone"),
+        ({"concurrency": GONE}, "sets no concurrency"),
+        ({"env": WITH_A_KEY}, "check of ci.yml writes or holds a key"),
+        ({"jobs.check.name": GONE}, "the job check of ci.yml has no name"),
+        ({"jobs.check.name": "Lint"}, "the job Lint of ci.yml has no row"),
+        ({"jobs.check.timeout-minutes": GONE}, "has no timeout-minutes"),
+        ({"jobs.check.runs-on": "ubuntu-latest"}, "runs on ubuntu-latest"),
+        ({"jobs.check.environment": "x"}, "check of ci.yml writes or holds"),
+        (
+            {"jobs.check.env": WITH_A_KEY},
+            "check of ci.yml writes or holds",
+        ),
+        ({"jobs.check.permissions": "write-all"}, "check of ci.yml writes or"),
+        ({"jobs.alert.cache-mode": GONE}, "alert of ci.yml writes or holds"),
+        ({"jobs.check.continue-on-error": True}, "[continue-on-error]"),
+        ({"jobs.check.defaults": {}}, "it has [defaults]"),
+        ({"jobs.check.if": "false"}, "it has [job if]"),
+        ({"jobs.check.steps.2.continue-on-error": True}, "[continue-on-error]"),
+        ({"jobs.check.steps.2.if": "false"}, "it has [if]"),
+        ({"jobs.check.steps.2.shell": "true {0}"}, "it has [shell]"),
+        ({"jobs.lock.steps.0.with.ref": "main"}, "it has [ref]"),
+        ({"jobs.lock.steps.0.with.repository": "a/b"}, "it has [repository]"),
+        ({"jobs.test.steps.2.run": "task test:unit || true"}, "it has [||]"),
+        (
+            {"jobs.alert.continue-on-error": True},
+            "has [continue-on-error, ref]",
+        ),
+        ({"jobs.commits.steps.if.if": GONE}, "it has [], and may have [if]"),
+        ({"jobs.gate.needs.test": GONE}, "the gate of ci.yml needs"),
+        ({"jobs.gate.if": "${{ success() }}"}, "the gate of ci.yml can be"),
+        ({"jobs.gate.if": GONE}, "the gate of ci.yml can be skipped"),
+        ({"jobs.gate.continue-on-error": True}, "the gate of ci.yml can be"),
+        ({"jobs.gate.steps.0.run": "exit 0"}, "the gate of ci.yml can be"),
+        ({"jobs.gate.steps.0.if": FAILED}, "the gate of ci.yml can be"),
+        ({"jobs.gate.steps.+": {"run": "true"}}, "the gate of ci.yml can be"),
+        ({"jobs.alert.if": FAILED}, "the alert of ci.yml can stay silent"),
+        ({"jobs.alert.needs.+": "check"}, "the alert of ci.yml needs"),
+        (
+            {"jobs.alert.concurrency.queue": GONE},
+            "alert of ci.yml runs at once",
+        ),
+        (
+            {"jobs.commits.steps.run.run": "true"},
+            "the job commits of ci.yml is",
+        ),
+        (
+            {"jobs.list": GONE, "jobs.gate.needs.list": GONE},
+            "ci.yml has no jobs list and slices",
+        ),
+        ({"jobs.list.steps.0.with.fetch-depth": 1}, "the job list of ci.yml"),
+        ({"jobs.slices.strategy.fail-fast": True}, "the job slices of ci.yml"),
+        ({"jobs.slices.steps.2.run": "true"}, "step 3 of the job slices"),
+    ),
+    ".github/workflows/labels.yml": (
+        (GONE, "no workflow labels.yml"),
+        ({"env": {"A": "b"}}, "sets more at its top"),
+        ({"permissions.issues": "read"}, "does not only read at its top"),
+        ({"on.push.branches.+": "x"}, "does not run after each push to main"),
+        ({"concurrency.queue": GONE}, "labels.yml can drop a run"),
+        ({"jobs.label.env": WITH_A_KEY}, "labels.yml names a secret"),
+        (
+            {"jobs.label": GONE, "jobs.alert.needs": []},
+            "does more than label the merged",
+        ),
+        ({"jobs.label.env": {"A": "b"}}, "label of labels.yml can take a key"),
+        (
+            {"jobs.label.permissions.issues": "write"},
+            "exactly what adds a label",
+        ),
+        ({"jobs.label.steps.run.run": "true"}, "runs more than its checkout"),
+    ),
+    ".github/workflows/monados-benchmarks.yml": (
+        (
+            {"jobs.new": {"name": "New", "continue-on-error": True}},
+            "the job new of monados-benchmarks.yml can hide",
+        ),
+        ({"jobs.measure.name": "Run"}, "the job Benchmark (…) / Run of"),
+        ({"jobs.measure.outputs.entry": "true"}, "the job measure of"),
+        ({"jobs.propose.needs": GONE}, "the job propose of"),
+        ({"jobs.propose.if": "needs.a"}, "reads needs in its own if"),
+        ({"jobs.propose.steps.0.if": GONE}, "does not test the entry"),
+        ({"jobs.propose": GONE}, "name the job propose of monados-benchmarks"),
+    ),
+    ".github/workflows/monados-release-token.yml": (
+        (GONE, "no workflow monados-release-token.yml"),
+        ({"on.push.paths.0": GONE}, "after each merge that changes"),
+        (
+            {"jobs.take": GONE, "jobs.alert.needs": []},
+            "does more than take the token",
+        ),
+        ({"jobs.take.env": {"A": "b"}}, "token.yml can be skipped or hide"),
+        ({"jobs.take.environment": "x"}, "does not ask GitHub what"),
+    ),
+    ".github/workflows/monados-release.yml": (
+        ({"on.push": {"branches": ["main"]}}, "more than its schedule"),
+        ({"jobs.publish.if": "false"}, "can be skipped when Choose found"),
+        ({"jobs.publish.steps.0.with.ref": "main"}, "or publish another one"),
+    ),
+    ".github/workflows/monados.yml": (
+        (
+            {"jobs.gate": GONE, "jobs.alert": GONE, "on.push": GONE},
+            "monados.yml has no job: gate",
+        ),
+        ({"cache-mode": GONE}, "monados.yml can read the cache"),
+        ({"jobs.hosts.cache-mode": "none"}, "sets a cache-mode of its own"),
+        (
+            {"jobs.hosts.continue-on-error": True},
+            "hosts of monados.yml can hide",
+        ),
+        ({"jobs.alert.if": "${{ cancelled() }}"}, "alert of monados.yml can"),
+        ({"jobs.gate.steps.0.run": "exit 0"}, "the gate of monados.yml can be"),
+        (
+            {"jobs.slices": GONE, "jobs.gate.needs.slices": GONE},
+            "monados.yml has no jobs list and slices",
+        ),
+        ({"jobs.list.outputs": {}}, "does not hand on every test"),
+        ({"jobs.slices.strategy.fail-fast": True}, "slices of monados.yml can"),
+        ({"jobs.iso": GONE, "jobs.gate.needs.iso": GONE}, "has no job iso"),
+        ({"jobs.iso.env": {"A": "b"}}, "the job iso of monados.yml can be"),
+        (
+            {"jobs.benchmark.strategy.matrix.benchmark.0": GONE},
+            "the benchmarks of the matrix",
+        ),
+    ),
+    ".github/workflows/renovate.yml": (
+        ({"on.schedule.0.cron": "*/5 * * * *"}, "the map cannot say when"),
+        ({"on.workflow_dispatch": GONE}, "does not start after each push"),
+        ({"concurrency.queue": GONE}, "renovate.yml can drop the run"),
+        ({"jobs.renovate.if": "true"}, "only when monad-deps made it"),
+        ({"jobs.renovate.env": {"A": "b"}}, "renovate of renovate.yml can be"),
+        (
+            {"jobs.renovate.steps.1.if": "false"},
+            "renovate of renovate.yml can hide",
+        ),
+        (
+            {"jobs.renovate.steps.-1.env.RENOVATE_ALLOWED_COMMANDS": "[]"},
+            "Renovate may not run",
+        ),
+    ),
+    ".github/workflows/settings.yml": (
+        ({"jobs.alert": GONE}, "settings.yml runs on main or on a schedule"),
+        (
+            {"jobs.alert.if": "${{ always() }}"},
+            "alert of settings.yml can stay",
+        ),
+        (
+            {"jobs.alert.permissions.issues": "read"},
+            "does not ask exactly what",
+        ),
+        ({"jobs.alert.steps.run.run": "true"}, "does not run scripts/ci/alert"),
+        (
+            {"jobs.alert.steps.1.with.modules": True},
+            "alert of settings.yml inst",
+        ),
+        ({"jobs.check.steps.1.with.modules": True}, "of every module in it"),
+    ),
+    "CONTRIBUTING.md": (
+        ({"<!-- map: ci -->": ""}, "has no place for the map: ci"),
+        ({"## When a Check Fails": "## Red"}, "has no section When a Check"),
+        ({"| Benchmark (boot) /": "| Boot /"}, "the table of failures"),
+    ),
+    "Taskfile.yml": (
+        ({"includes.armorer": GONE}, "no include of Taskfile.yml"),
+        (
+            {"tasks.check.ignore_error": True},
+            "Taskfile.yml has an ignore_error",
+        ),
+        ({"tasks.lint.cmds": []}, "no task of Taskfile.yml calls armorer:lint"),
+    ),
+    CONFIG: (
+        ({"rules.type-enum": GONE}, "has no rule type-enum"),
+        ({"rules.type-enum.2": []}, "lists no type"),
+    ),
+    "mise.toml": (
+        ({'"armorer",': ""}, "does not list armorer"),
+        ({'"armorer",': '"armorer", "gone",'}, "where git tracks no mise.toml"),
+    ),
+    "monados/Taskfile.yml": (
+        ({"tasks.bench:new": {}}, "the benchmarks of the tasks bench:<name>"),
+        ({"tasks.bench.cmds.0": GONE}, "the benchmarks of the task bench of"),
+    ),
+}
+
+
+def program(name: str) -> str:
+    found = shutil.which(name)
+    if found is None:
+        message = f"{name} not found in PATH"
+        raise FileNotFoundError(message)
+    return found
+
+
+def place(data: Tree, key: str) -> str | int:
+    if isinstance(data, dict):
+        return key
+    if key.removeprefix("-").isdigit():
+        return int(key)
+    return next(i for i, item in enumerate(data) if key in item)
+
+
+def edit(data: Tree, path: str, value: object) -> None:
+    *way, last = path.split(".")
+    for key in way:
+        data = data[place(data, key)]
+    if last == "+":
+        data.append(value)
+    elif value is GONE:
+        del data[place(data, last)]
+    else:
+        data[place(data, last)] = value
+
+
+class Docs(unittest.TestCase):
+    env: dict[str, str]
+    commitlint: Path
+    repo: Path
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        folder = TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        cls.repo = Path(folder.name) / "repo"
+        cls.commitlint = Path(folder.name) / "commitlint"
+        cls.env = {
+            **{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
+            "GIT_CONFIG_GLOBAL": "/dev/null",
+            "GIT_CONFIG_SYSTEM": "/dev/null",
+            "MISE_TRUSTED_CONFIG_PATHS": f"{ROOT}:{folder.name}",
+        }
+        tracked = cls.run_in(ROOT, "git", "ls-files", "--", *READ)
+        for name in tracked.splitlines():
+            (cls.repo / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / name, cls.repo / name)
+        cls.run_in(cls.repo, "git", "init", "--quiet")
+        cls.run_in(cls.repo, "git", "add", ".")
+        cls.write_as_json()
+        cls.write_commitlint()
+
+    @classmethod
+    def run_in(cls, folder: Path, name: str, *arguments: str) -> str:
+        return subprocess.run(
+            [program(name), *arguments],
+            check=True,
+            cwd=folder,
+            env=cls.env,
+            stdout=subprocess.PIPE,
+            text=True,
+        ).stdout
+
+    @classmethod
+    def write_as_json(cls) -> None:
+        module = str(ROOT / "tools/maps")
+        gomplate = cls.run_in(ROOT, "mise", "-C", module, "which", "gomplate")
+        for name in BREACHES:
+            if name.endswith(".yml"):
+                file = cls.repo / name
+                text = cls.run_in(
+                    cls.repo,
+                    gomplate.strip(),
+                    "--context",
+                    f".={file}",
+                    "--in",
+                    "{{ data.ToJSON . }}",
+                )
+                file.write_text(text)
+
+    @classmethod
+    def write_commitlint(cls) -> None:
+        release = json.loads((cls.repo / ".github/release.yml").read_text())
+        labels = {
+            label
+            for category in release["changelog"]["categories"]
+            for label in category["labels"]
+        }
+        types = sorted(labels - {"*", "dependencies"})
+        config = {"rules": {"type-enum": [2, "always", types]}}
+        (cls.repo / CONFIG).write_text(json.dumps(config))
+        cls.commitlint.write_text(PRINT_CONFIG)
+        cls.commitlint.chmod(0o700)
+
+    def docs(self) -> tuple[int, str]:
+        done = subprocess.run(
+            [
+                self.repo / "tools/maps/scripts/docs",
+                "--check",
+                "--commitlint",
+                self.commitlint,
+            ],
+            capture_output=True,
+            check=False,
+            env=self.env,
+            text=True,
+        )
+        return done.returncode, done.stderr.replace(r"\"", '"')
+
+    def broken(self, name: str, edits: Edits) -> tuple[int, str]:
+        file = self.repo / name
+        before = file.read_bytes()
+        if not isinstance(edits, dict):
+            file.unlink()
+        elif file.suffix in {".md", ".toml"}:
+            text = before.decode()
+            for old, new in edits.items():
+                self.assertEqual(text.count(old), 1, old)
+                text = text.replace(old, new)
+            file.write_text(text)
+        else:
+            data = json.loads(before)
+            for path, value in edits.items():
+                edit(data, path, value)
+            file.write_text(json.dumps(data))
+        try:
+            return self.docs()
+        finally:
+            file.write_bytes(before)
+
+    def test_the_files_of_today_pass(self) -> None:
+        status, said = self.docs()
+        self.assertEqual(status, 0, said)
+
+    def test_a_job_that_runs_another_task_leaves_the_map(self) -> None:
+        status, said = self.broken(
+            ".github/workflows/ci.yml", {"jobs.check.steps.2.run": "true"}
+        )
+        self.assertEqual(status, 1)
+        self.assertIn("are not in line: run task docs", said)
+
+    def test_each_rule_refuses_what_breaks_it(self) -> None:
+        refusals = []
+        for name, breaches in BREACHES.items():
+            for edits, rule in breaches:
+                with self.subTest(file=name, rule=rule):
+                    status, said = self.broken(name, edits)
+                    refusals.append(said)
+                    self.assertIn(rule, said)
+                    self.assertEqual(status, 65)
+        templates = "".join(
+            path.read_text()
+            for path in sorted((ROOT / "tools/maps/templates").iterdir())
+        )
+        rules = RULE.findall(templates)
+        self.assertEqual(len(rules), templates.count("test.Assert"))
+        for rule in rules:
+            words = re.escape(json.loads(f'"{rule}"'))
+            said = re.compile(re.sub(r"%[ds]", ".*", words))
+            with self.subTest("a rule that nothing here breaks", rule=rule):
+                self.assertTrue(any(map(said.search, refusals)))

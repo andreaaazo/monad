@@ -104,3 +104,4 @@ this is the history of the project.
 | [0095](0095-the-start-of-a-server-is-all-ours.md) | 2026-12-25 | `modules/boot` | On a server the project writes the whole start on every disk, with no menu of NixOS; to be confirmed by the user |
 | [0096](0096-the-version-before-brings-itself-back.md) | 2026-12-25 | `modules/boot` | A process of the version before, started before the system, brings it back when nobody confirms the new one |
 | [0097](0097-the-room-for-bios-is-the-gap.md) | 2026-12-25 | `modules/disks`, `modules/boot` | The room for BIOS on the disks of a server is the gap before their first partition, so the format stays |
+| [0106](0106-a-script-whose-fault-shows-nowhere-has-a-test-that-breaks-it.md) | 2026-12-25 | `scripts`, `ci` | A script whose fault leaves every job green has a test that makes the fault, and each rule of `../tools/maps` a fault it refuses; no job hides a red from its gate; it wins on one line of 0050 |

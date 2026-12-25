@@ -1,0 +1,450 @@
+contract.go:11: "math/big" with zz: fails
+contract.go:17: "things" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:20: memberApart is memberMeasure: does not build
+contract.go:20: "apart" with zz: TestReaderRefusesByName
+contract.go:21: "basis" with zz: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:22: "better" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:23: "conditions" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:24: "digits" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:25: "each" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:26: "kind" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:27: "least" with zz: TestReaderRefusesByName
+contract.go:28: "measure" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:29: "name" with zz: TestReaderRefusesByName
+contract.go:30: "percent" with zz: TestReaderRefusesByName
+contract.go:31: "phrase" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:32: "rule" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:33: "said" with zz: TestReaderRefusesByName
+contract.go:34: "short" with zz: TestReaderRefusesByName
+contract.go:35: "statistic" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:36: "unit" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:40: mean is median: does not build
+contract.go:40: "mean" with zz: TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+contract.go:41: median is mean: does not build
+contract.go:41: "median" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+contract.go:95: memberKind left out of a list: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:95: memberKind is memberMeasure: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:95: memberMeasure left out of a list: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:95: memberMeasure is memberUnit: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:95: memberUnit left out of a list: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:95: memberUnit is memberMeasure: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:95: memberEach left out of a list: TestReaderRefusesByName, TestReaderTakesEachValueThatTheSchemaLists, panics
+contract.go:95: memberEach is memberMeasure: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, panics
+contract.go:95: memberStatistic left out of a list: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:95: memberStatistic is memberMeasure: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:96: memberConditions left out of a list: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:96: memberConditions is memberMeasure: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:96: memberRule left out of a list: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, panics
+contract.go:96: memberRule is memberMeasure: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, panics
+contract.go:98: memberBasis left out of a list: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:98: memberBasis is memberMeasure: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:98: memberBetter left out of a list: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:98: memberBetter is memberMeasure: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:98: memberDigits left out of a list: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:98: memberDigits is memberMeasure: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+contract.go:98: memberPhrase is memberMeasure: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:22: "`" with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:23: 1e-12 is 1e-11: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:23: 1e-12 is 1e-13: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:24: 1e15 is 1e+16: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:24: 1e15 is 1e+14: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:25: "write a whole number from 0 to 4" with zz: MISSED
+read.go:26: 40 is 41: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:26: 40 is 39: TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:27: 4 is 5: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:27: 4 is 3: TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:28: 3 is 4: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:28: 3 is 2: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore
+read.go:39: refuseEmpty is not run: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:39: refuseMembers is not run: TestReaderRefusesByName, panics
+read.go:41: if err != nil: false: TestReaderRefusesByName, panics
+read.go:41: if err != nil: true: TestReaderKeepsEachNumberAsItIsWritten, panics
+read.go:41: != is ==: TestReaderKeepsEachNumberAsItIsWritten, panics
+read.go:48: true is false: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:49: if err != nil: false: TestReaderRefusesByName, panics
+read.go:49: if err != nil: true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:49: != is ==: TestReaderKeepsEachNumberAsItIsWritten, TestRefusalSaysWhatWhereAndWhatToWrite, panics
+read.go:54: result.checkChoices is not run: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:54: result.checkWords is not run: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:54: result.Rule.check is not run: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:54: result.checkThings is not run: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:57: if err != nil: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:57: if err != nil: true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:57: != is ==: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:70: < is <=: TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:70: < is >: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:70: && is ||: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:70: != is ==: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:70: 0 is 1: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:70: 0 is -1: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:70: || is &&: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:70: "eE" with zz: MISSED
+read.go:72: if err != nil || small || size >= farthest || len(content) > lo: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:72: if err != nil || small || size >= farthest || len(content) > lo: true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:72: != is ==: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:72: || is &&: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:72: || is &&: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:72: >= is >: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:72: || is &&: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:72: > is >=: TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:72: > is <: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:73: ErrNumber is ErrRead: TestReaderRefusesByName
+read.go:74: "write a number from %g to under %g, in at most %d character with zz: MISSED
+read.go:80: if !read: false: MISSED
+read.go:80: if !read: true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:80: ! is left out: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:81: ErrNumber is ErrRead: MISSED
+read.go:81: "write a decimal number" with zz: MISSED
+read.go:92: if err != nil || !number.IsInt(): false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:92: if err != nil || !number.IsInt(): true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:92: != is ==: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:92: || is &&: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:92: ! is left out: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:93: ErrNumber is ErrRead: TestReaderRefusesByName
+read.go:102: != is ==: TestRefusalSaysWhatWhereAndWhatToWrite, panics
+read.go:102: && is ||: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, panics
+read.go:102: == is !=: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:102: 0 is 1: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:102: 0 is -1: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:106: 0 is 1: TestReaderKeepsEachNumberAsItIsWritten, panics
+read.go:106: 0 is -1: does not build
+read.go:118: case digits != nil && *digits > mostDigits: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:118: != is ==: TestReaderRefusesByName, panics
+read.go:118: && is ||: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, panics
+read.go:118: > is >=: TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:118: > is <: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:119: ErrChoice is ErrRead: TestReaderRefusesByName
+read.go:119: memberDigits is memberMeasure: TestReaderRefusesByName
+read.go:120: case !slices.Contains([]string{"", less, more}, result.Better): false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:120: ! is left out: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:120: less is more: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:120: more is less: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:121: ErrChoice is ErrRead: TestReaderRefusesByName
+read.go:121: memberBetter is memberMeasure: TestReaderRefusesByName
+read.go:121: "write less or more" with zz: MISSED
+read.go:122: case !slices.Contains([]string{"", mean, median}, result.Statisti: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:122: ! is left out: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:122: mean is median: TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:122: median is mean: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:123: ErrChoice is ErrRead: TestReaderRefusesByName
+read.go:123: memberStatistic is memberMeasure: TestReaderRefusesByName
+read.go:123: "write mean or median" with zz: MISSED
+read.go:131: if len(things) == 0 || len(things) > mostThings: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:131: if len(things) == 0 || len(things) > mostThings: true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:131: == is !=: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:131: 0 is 1: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:131: 0 is -1: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:131: || is &&: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:131: > is >=: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore
+read.go:131: > is <: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:132: ErrCount is ErrRead: TestReaderRefusesByName
+read.go:132: "write from 1 to 3" with zz: MISSED
+read.go:135: 0 is 1: MISSED
+read.go:135: 0 is -1: does not build
+read.go:139: if err != nil: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:139: if err != nil: true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:139: != is ==: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:150: "%s: %w" with zz: TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:154: "write a number above zero, or leave it out" with zz: MISSED
+read.go:157: case rule.Apart == nil: false: TestReaderRefusesByName, panics
+read.go:157: == is !=: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, panics
+read.go:158: ErrAbsent is ErrRead: TestReaderRefusesByName
+read.go:158: memberRule is memberMeasure: TestReaderRefusesByName
+read.go:158: "/" with zz: TestReaderRefusesByName
+read.go:159: case rule.Percent.none(): false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:160: ErrRule is ErrRead: TestReaderRefusesByName
+read.go:160: memberRule is memberMeasure: TestReaderRefusesByName
+read.go:160: "/" with zz: TestReaderRefusesByName
+read.go:160: "0" with zz: TestReaderRefusesByName
+read.go:161: case rule.Least.none(): false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:162: ErrRule is ErrRead: TestReaderRefusesByName
+read.go:162: memberRule is memberMeasure: TestReaderRefusesByName
+read.go:162: "/" with zz: TestReaderRefusesByName
+read.go:162: "0" with zz: TestReaderRefusesByName
+read.go:163: case !*rule.Apart && rule.Percent == nil && rule.Least == nil: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:163: ! is left out: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:163: && is ||: TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:163: == is !=: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:163: && is ||: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:163: == is !=: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:164: ErrRule is ErrRead: TestReaderRefusesByName
+read.go:164: memberRule is memberMeasure: TestReaderRefusesByName
+read.go:164: "ask for runs apart, a percent or a least" with zz: MISSED
+read.go:171: if thing.Name == "": false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:171: if thing.Name == "": true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:171: == is !=: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:172: ErrAbsent is ErrRead: TestReaderRefusesByName
+read.go:172: "/" with zz: TestReaderRefusesByName
+read.go:176: if err != nil: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:176: if err != nil: true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:176: != is ==: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:180: if (thing.Runs != nil) == (thing.Missing != "") || thing.Runs !: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:180: if (thing.Runs != nil) == (thing.Missing != "") || thing.Runs !: true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:180: != is ==: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:180: == is !=: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:180: != is ==: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:180: || is &&: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:180: != is ==: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:180: && is ||: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:180: == is !=: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:180: 0 is 1: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:180: 0 is -1: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:181: ErrCount is ErrRead: TestReaderRefusesByName
+read.go:182: "write one of runs and missing, and at least one run" with zz: MISSED
+read.go:190: "/" with zz: TestReaderRefusesByName
+read.go:191: "/" with zz: TestReaderRefusesByName
+read.go:192: "/" with zz: TestReaderRefusesByName
+read.go:197: "/" with zz: TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult
+read.go:205: if errors.Is(err, io.EOF): false: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:205: if errors.Is(err, io.EOF): true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:209: if err != nil: false: never ends
+read.go:209: if err != nil: true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:209: != is ==: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:214: if err != nil: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:214: if err != nil: true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:214: != is ==: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:223: "write a value, or leave the member out" with zz: MISSED
+read.go:226: case token.Kind() == 'n': false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:226: == is !=: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:226: 'n' is 'z': TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:227: case token.Kind() == '"' && !oneLine.MatchString(token.String()): false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:227: == is !=: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:227: '"' is 'z': TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:227: && is ||: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:227: ! is left out: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:228: "write words on one line, with no space at the ends, no char with zz: MISSED
+read.go:229: "each letter with its accent as one character" with zz: MISSED
+read.go:234: ErrEmpty is ErrRead: TestReaderRefusesByName
+read.go:238: members is memberMeasure: does not build
+read.go:241: if err != nil: false: TestReaderRefusesWhatIsNoResult
+read.go:241: if err != nil: true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:241: != is ==: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:247: members is memberMeasure: does not build
+read.go:250: if err != nil || !known: false: TestReaderRefusesByName
+read.go:250: if err != nil || !known: true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:250: != is ==: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:250: || is &&: TestReaderRefusesByName
+read.go:250: ! is left out: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:251: ErrKind is ErrRead: TestReaderRefusesByName
+read.go:251: memberKind is memberMeasure: TestReaderRefusesByName
+read.go:252: "write things" with zz: MISSED
+read.go:256: if !there: false: TestRefusalSaysWhatWhereAndWhatToWrite, panics
+read.go:256: if !there: true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:256: ! is left out: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:257: ErrAbsent is ErrRead: TestReaderRefusesByName
+read.go:261: members is memberMeasure: does not build
+read.go:262: if !slices.Contains(form.asks, name) && !slices.Contains(form.t: false: MISSED
+read.go:262: if !slices.Contains(form.asks, name) && !slices.Contains(form.t: true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:262: ! is left out: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:262: && is ||: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:262: ! is left out: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:264: ErrMember is ErrRead: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore
+read.go:277: if strings.Contains(name.words, backquote): false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:277: if strings.Contains(name.words, backquote): true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:278: ErrTyped is ErrRead: TestReaderRefusesByName
+read.go:278: ", and set code to true" with zz: MISSED
+read.go:293: if lowered != "" && taken && owner != thing: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:293: if lowered != "" && taken && owner != thing: true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:293: != is ==: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:293: && is ||: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:293: && is ||: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+read.go:293: != is ==: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+read.go:294: ErrNames is ErrRead: TestReaderRefusesByName
+read.go:295: "write a name that no other has, long, short or said" with zz: MISSED
+read.go:306: field left out of a list: does not build
+read.go:308: if is: false: TestReaderRefusesByName
+read.go:308: if is: true: TestReaderRefusesWhatIsNoResult, panics
+read.go:309: field left out of a list: does not build
+read.go:312: if is: false: TestReaderRefusesWhatIsNoResult
+read.go:312: if is: true: TestReaderRefusesByName, panics
+read.go:316: if is: false: TestReaderRefusesByName
+read.go:316: if is: true: TestReaderRefusesByName, panics
+read.go:320: if errors.Is(err, json.ErrUnknownName): false: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore
+read.go:320: if errors.Is(err, json.ErrUnknownName): true: TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult
+read.go:321: ErrMember is ErrRead: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore
+read.go:324: "%w: %w" with zz: MISSED
+read.go:324: ErrRead is ErrNames: TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult
+read.go:325: "write one JSON object, with the types of the schema" with zz: MISSED
+refusal.go:16: ErrAbsent is ErrRead: does not build
+refusal.go:16: "result: a member that the contract asks for is absent" with zz: MISSED
+refusal.go:17: "result: a value the contract does not know" with zz: MISSED
+refusal.go:18: "result: too few or too many" with zz: MISSED
+refusal.go:19: "result: a null, or a text with no word on one line" with zz: MISSED
+refusal.go:20: "result: no kind of the contract" with zz: MISSED
+refusal.go:21: "result: a member that this kind does not have" with zz: MISSED
+refusal.go:22: "result: two things have one name" with zz: MISSED
+refusal.go:23: "result: a number that is negative, or that cannot be writte with zz: MISSED
+refusal.go:24: "result: not readable" with zz: MISSED
+refusal.go:25: "result: a rule that asks nothing" with zz: MISSED
+refusal.go:26: "result: typed by hand, and the data says it" with zz: MISSED
+refusal.go:30: "add it" with zz: MISSED
+refusal.go:31: "leave it out" with zz: MISSED
+refusal.go:45: if refusal.Found == "": false: TestRefusalSaysWhatWhereAndWhatToWrite
+refusal.go:45: if refusal.Found == "": true: TestRefusalSaysWhatWhereAndWhatToWrite
+refusal.go:45: == is !=: TestRefusalSaysWhatWhereAndWhatToWrite
+refusal.go:46: "%v: %s: %s" with zz: TestRefusalSaysWhatWhereAndWhatToWrite
+refusal.go:50: "%v: %s has %q: %s" with zz: TestRefusalSaysWhatWhereAndWhatToWrite
+refusal.go:60: "/" with zz: TestReaderRefusesByName
+refusal.go:64: "/" with zz: TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult
+words.go:16: less is more: does not build
+words.go:16: "less" with zz: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:17: more is less: does not build
+words.go:17: "more" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:19: comparing is outside: does not build
+words.go:19: `|than` with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:20: counting is "": does not build
+words.go:20: `|half|all|every|most` with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:20: half out of `|half|all|every|most`: TestEachTextRefusesTheWordsThatTheDataSays
+words.go:20: all out of `|half|all|every|most`: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:20: every out of `|half|all|every|most`: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:20: most out of `|half|all|every|most`: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:21: `more|less|fewer|better|worse|faster|fastest|slower|slowest| with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:21: more out of `more|less|fewer|better|: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAndReaderAgreeOnEveryBrokenMember
+words.go:21: less out of `more|less|fewer|better|: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAndReaderAgreeOnEveryBrokenMember
+words.go:21: fewer out of `more|less|fewer|better|: TestEachTextRefusesTheWordsThatTheDataSays
+words.go:21: better out of `more|less|fewer|better|: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:21: worse out of `more|less|fewer|better|: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:21: faster out of `more|less|fewer|better|: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:21: fastest out of `more|less|fewer|better|: TestEachTextRefusesTheWordsThatTheDataSays
+words.go:21: slower out of `more|less|fewer|better|: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:21: slowest out of `more|less|fewer|better|: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:21: higher out of `more|less|fewer|better|: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:21: lower out of `more|less|fewer|better|: TestEachTextRefusesTheWordsThatTheDataSays
+words.go:22: `greater|twice|double|triple|win|wins|winner|beat|beats|lose with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:22: greater out of `greater|twice|double|tr: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:22: twice out of `greater|twice|double|tr: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAndReaderAgreeOnEveryBrokenMember
+words.go:22: double out of `greater|twice|double|tr: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:22: triple out of `greater|twice|double|tr: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:22: win out of `greater|twice|double|tr: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:22: wins out of `greater|twice|double|tr: TestEachTextRefusesTheWordsThatTheDataSays
+words.go:22: winner out of `greater|twice|double|tr: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:22: beat out of `greater|twice|double|tr: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:22: beats out of `greater|twice|double|tr: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:22: lose out of `greater|twice|double|tr: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:22: loses out of `greater|twice|double|tr: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:22: loser out of `greater|twice|double|tr: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:24: "(^|[^" with zz: MISSED
+words.go:24: inWord is "\\w-": TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:24: "])((?i)" with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:25: ")([^" with zz: MISSED
+words.go:25: inWord is "\\w-": TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:25: "]|$)" with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:26: inWord is "\\w-": does not build
+words.go:26: "\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u20 with zz: MISSED
+words.go:26: '\\u00c0-\\u00d6' out: TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:26: '\\u00d8-\\u00f6' out: TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:26: '\\u00f8-\\u052f' out: TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:26: '\\u1e00-\\u1fff' out: TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:26: '\\u2010' out: TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:26: '\\u2011' out: TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:26: '\\u2126-\\u212b' out: TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:28: spaces is "": does not build
+words.go:28: " \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000" with zz: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:28: ' ' out: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:28: '\\u00a0' out: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:28: '\\u1680' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:28: '\\u2000-\\u200a' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:28: '\\u202f' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:28: '\\u205f' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:28: '\\u3000' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:29: unseen is "": does not build
+words.go:29: "\u0000-\u001f\u007f-\u009f\u00ad\u0300-\u036f\u061c\u115f\u with zz: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:29: '\\u0000-\\u001f' out: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:29: '\\u007f-\\u009f' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:29: '\\u00ad' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:29: '\\u0300-\\u036f' out: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:29: '\\u061c' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:29: '\\u115f' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:29: '\\u1160' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:29: '\\u17b4' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:29: '\\u17b5' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:30: "\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u2800\ with zz: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:30: '\\u180b-\\u180f' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:30: '\\u200b-\\u200f' out: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:30: '\\u2028-\\u202e' out: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:30: '\\u2060-\\u206f' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:30: '\\u2800' out: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:30: '\\u3099' out: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:30: '\\u309a' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:30: '\\u3164' out: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:31: "\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\U0001bca0-\U0001bca3 with zz: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:31: '\\ufe00-\\ufe0f' out: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:31: '\\ufeff' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:31: '\\uffa0' out: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:31: '\\ufff0-\\ufffb' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:31: '\\U0001bca0-\\U0001bca3' out: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:31: '\\U0001d159' out: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:32: "\U0001d173-\U0001d17a\U000e0000-\U000e0fff" with zz: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:32: '\\U0001d173-\\U0001d17a' out: TestTextRefusesEachCharacterThatNobodySees
+words.go:32: '\\U000e0000-\\U000e0fff' out: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:33: "[^" with zz: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:33: unseen is "": TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:33: spaces is "": TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:33: "]" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:37: claimed is compared: does not build
+words.go:37: comparing is outside: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:37: counting is "": TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:38: compared is claimed: does not build
+words.go:38: comparing is outside: TestEachTextRefusesTheWordsThatTheDataSays
+words.go:39: "%.|.%|％|" with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:39: "per ?cent(age|s)?|pct" with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:40: "^" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:40: "([^" with zz: TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:40: unseen is "": TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:40: "]*" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:40: ")?$" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:63: case forms.Long == "": false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:63: == is !=: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:64: ErrAbsent is ErrRead: TestReaderRefusesByName
+words.go:64: "/long" with zz: TestReaderRefusesByName
+words.go:65: case forms.Short == "": false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:65: == is !=: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+words.go:66: ErrAbsent is ErrRead: TestReaderRefusesByName
+words.go:66: "/short" with zz: TestReaderRefusesByName
+words.go:74: "/long" with zz: TestReaderRefusesByName
+words.go:74: "/short" with zz: TestReaderRefusesByName
+words.go:80: case noun.One == "": false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:80: == is !=: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:81: ErrAbsent is ErrRead: TestReaderRefusesByName
+words.go:81: memberEach is memberMeasure: TestReaderRefusesByName
+words.go:81: "/one" with zz: TestReaderRefusesByName
+words.go:82: case noun.Many == "": false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:82: == is !=: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:83: ErrAbsent is ErrRead: TestReaderRefusesByName
+words.go:83: memberEach is memberMeasure: TestReaderRefusesByName
+words.go:83: "/many" with zz: TestReaderRefusesByName
+words.go:91: case inShares.MatchString(result.Unit): false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:92: ErrChoice is ErrRead: TestReaderRefusesByName
+words.go:92: memberUnit is memberMeasure: TestReaderRefusesByName
+words.go:93: "write % for a share, and what it is a share of in the measu with zz: MISSED
+words.go:94: "no unit yet" with zz: MISSED
+words.go:95: case strings.IndexFunc(result.Unit, unicode.IsDigit) == 0: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:95: == is !=: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:95: 0 is 1: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:95: 0 is -1: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:96: ErrChoice is ErrRead: TestReaderRefusesByName
+words.go:96: memberUnit is memberMeasure: TestReaderRefusesByName
+words.go:97: "write a unit that starts with no figure, since a value stan with zz: MISSED
+words.go:107: memberConditions is memberMeasure: TestReaderRefusesByName
+words.go:112: result.checkUnit is not run: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:113: claimed is compared: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:114: compared is claimed: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAndReaderAgreeOnEveryBrokenMember
+words.go:122: "/one" with zz: TestReaderRefusesByName
+words.go:123: "/many" with zz: TestReaderRefusesByName
+words.go:128: "/missing" with zz: TestReaderRefusesByName
+words.go:135: 0 is 1: MISSED
+words.go:135: 0 is -1: does not build
+words.go:135: 2 is 3: MISSED
+words.go:135: 2 is 1: MISSED
+words.go:135: 2 is 3: MISSED
+words.go:135: 2 is 1: MISSED
+words.go:140: memberConditions is memberMeasure: TestReaderRefusesByName
+words.go:148: strings.ToLower is not called: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:148: " " with zz: MISSED
+words.go:153: if found != nil: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+words.go:153: if found != nil: true: TestReaderKeepsEachNumberAsItIsWritten, panics
+words.go:153: != is ==: TestReaderRefusesByName, panics
+words.go:154: ErrTyped is ErrRead: TestReaderRefusesByName
+words.go:154: 2 is 3: TestReaderRefusesByName
+words.go:154: 2 is 1: TestReaderRefusesByName
+words.go:155: "say what was measured, with no word that compares or counts with zz: MISSED

@@ -109,11 +109,11 @@ in `claude_docs/topics/release.md`.
 
 ## In CI
 
-- The six run after every merge, all at once, never by hand, and are part of the green
-  that `stable` needs (the user decided): a result depends on the kernel and the packages
+- The six run in each run of monadOS, at once, never by hand, and are part of the green
+  `stable` needs (the user decided): a result depends on the kernel and the packages
   as much as on the slice. One with no entry yet stays green when it fails (ADR 0092).
-- Rejected: only those of the changed slices: a dependency can change too (the user
-  decided).
+- Rejected: only those of the slices that changed, which misses an update of a dependency
+  (the user decided).
 - Measure adds its run to the history of the latest `main`, not of the commit it measured.
   An entry gets a pull request of its own, which merges by itself: a worse result is seen
   after its merge (`claude_docs/topics/release.md`).
