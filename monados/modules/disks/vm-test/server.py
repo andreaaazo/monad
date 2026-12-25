@@ -714,7 +714,9 @@ def grow(machine: QemuMachine, recovery: str) -> None:
     )
     machine.crash()
     boot(machine)
-    machine.succeed("dmesg | grep 'balance: resume'")
+    machine.wait_until_succeeds(
+        "dmesg | grep 'balance: resume -d'", timeout=WAIT
+    )
     unhealthy(machine, "its metadata is raid1, not raid1c3: run monad-disks")
     machine.wait_until_succeeds(f"monad-disks join {disk}", timeout=WAIT)
     healthy(machine)
