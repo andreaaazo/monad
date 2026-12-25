@@ -1,0 +1,10 @@
+test,verdict,why
+graphics.testStartsTheDriverOfAmdCardsWithAbmOffOnEveryMachine,rewrite,"32 machines of a product to five, with each card of ADR 0016: the eight faults on ABM turn it red too"
+graphics.testStartsTheDriverOfAmdCardsWithAbmOffOnAMachineLikeVader,merge,it is the fifth machine of the test before
+persistence.testRefusesADirectoryInEtc,merge,/etc bound: caught by testRefusesAFileInEtc; the directories not looked at: by testRefusesAPathUnderItsRoot
+disks.testLetsTheScriptsOfTheRepositoryRun,merge,noexec on /persist/monad: caught by testMountsTheSubvolumesOfTheSystemWithTheirOptions
+boot.testKeepsTheKeysUnderThePersistenceRoot,merge,the keys moved: caught by testGivesSbctlTheKeysOfTheMachine and two tests of the ISO
+monad-yamlfmt.TestReportFailureReturnsFailureWhenWriterFails,remove,"it cannot fail: both branches of reportFailure return the same status, and one is dead code"
+graphics.testLeavesTheNvidiaCardToItsDriver,rewrite,"ten machines, for which the slice sets nothing, are built whole: 19.8 s"
+scalarlayout.TestStyleVisitorNoOpCallbacks,rewrite,it catches none of the faults: assert the layout it leaves alone
+scalarlayout.TestRenderedDocumentHelpers,rewrite,it catches none of the faults: it calls private helpers
