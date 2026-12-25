@@ -5,6 +5,8 @@
 { config, lib, ... }:
 let
   cfg = config.monad.users;
+
+  file = "${config.monad.persistence.root}/passwords/${cfg.name}";
 in
 {
   config = lib.mkIf cfg.enable {
@@ -15,6 +17,11 @@ in
       }
     ];
 
+    system.preSwitchChecks.users = import ./password.nix {
+      inherit (cfg) name;
+      inherit file lib;
+    };
+
     users = {
       mutableUsers = false;
       users = {
@@ -23,7 +30,7 @@ in
           isNormalUser = true;
           uid = 1000;
           extraGroups = [ "wheel" ];
-          hashedPasswordFile = "${config.monad.persistence.root}/passwords/${cfg.name}";
+          hashedPasswordFile = file;
         };
       };
     };

@@ -43,9 +43,10 @@ this page holds its ISO, and its own steps in its notes.
 A person lives once in `people/<name>/`, for all their machines, and `<name>` is their login
 name. For their next machine build a new ISO: an older one asks who they are again. To
 change the name before the first install, run `git mv people/<old> people/<new>` in
-`monados/`, and write the new one as `user` in each of their `hosts/<host>/host.nix`. On an
-installed machine nobody could then log in: start its older version from the boot menu, and
-put the old name back in both places. Only a new install takes the new name.
+`monados/`, and write the new one as `user` in each of their `hosts/<host>/host.nix`. An
+installed machine refuses to switch to a new name, with which nobody could log in: put the
+old one back in both places. A version that `nh os boot` made still gets into the boot menu:
+if it starts, restart into an older one. Only a new install takes the new name.
 
 The machines of a fork update from its branch `stable`, which it may lack and which nothing
 there moves. Turn on its workflows once, in its tab "Actions"; then, when CI and monadOS are
