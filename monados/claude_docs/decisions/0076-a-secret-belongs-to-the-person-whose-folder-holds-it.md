@@ -18,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - ADR 0071 put each `*.sops.json` in the folder of a host, beside a copy of the `owner.pub`
   of its person, and accepted a copy for each machine.
 - ADR 0075 gives each person a folder. No `owner.pub` and no real secret exist yet.
-- Condition of the delegated choice: no new host reads a secret.
+- Condition of that choice: no new host reads a secret.
 
 ## Drivers
 
@@ -65,10 +65,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Critique
 
-- Strongest objection: the first draft took the file from the person of the host, so each new
-  host was a reader. Accepted: the host chooses.
+- Strongest objection: the first draft made each new host of a person a reader, then no test
+  saw it. Accepted: the host chooses; two hosts test it.
 
 ## Consequences
 
 - A secret of one machine lies with the person who owns it.
-- Removing a host loses no file.
+- A removed host loses no file.

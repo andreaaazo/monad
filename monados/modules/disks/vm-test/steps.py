@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 
 DISK = "empty0.qcow2"
 TYPED = "trial"
+CIPHER = "xchacha12,aes-adiantum-plain64"
 
 KEPT = "/persist/kept"
 LOST = ("/lost", "/home/lost", "/var/lib/lost")
@@ -60,6 +61,7 @@ def main(
 ) -> None:
     install(installer, machine, script, passphrase)
     start(machine)
+    machine.succeed(f"cryptsetup status system | grep --fixed-strings {CIPHER}")
     machine.succeed(f"touch {KEPT} {' '.join(LOST)}")
 
     restart(machine)

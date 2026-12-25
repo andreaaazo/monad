@@ -1,0 +1,55 @@
+Before the fixes
+
+none: no test fails
+a time alone of -50 ms, with its row: no test fails
+a time alone of 5000 ms, with its row: no test fails
+a time alone of 200 ms, with its row (allowed): no test fails
+still: arrive and leave of 200 ms, with their rows: no test fails
+moving: arrive and leave of 0 ms, with their rows: no test fails
+the test: the limit under zero cut: no test fails
+the test: the limit at the top moved: no test fails
+the test: the limit of the wait cut: no test fails
+the test: a slower leave taken: no test fails
+the test: even gaps taken: no test fails
+the test: any curve taken: no test fails
+the test: no token found with no type: no test fails
+the guard reads no alias: no test fails
+the guard reads no words: no test fails
+README: less motion takes full: no test fails
+README: every context has the values of Product: no test fails
+README: a slide moves: no test fails
+README: Evidence moves: no test fails
+README: a name written wrong: no test fails
+README: a name cut: no test fails
+resolver: reduced takes the moving dose: no test fails
+resolver: the order told wrong: no test fails
+CHANGELOG: with none made, reduced: no test fails
+CHANGELOG: the sheet holds them: no test fails
+
+With the fixes
+
+none: no test fails
+a time alone of -50 ms, with its row: TestMotionsStartAtOnceAndEndInTime
+a time alone of 5000 ms, with its row: TestMotionsStartAtOnceAndEndInTime
+a time alone of 200 ms, with its row (allowed): no test fails
+still: arrive and leave of 200 ms, with their rows: TestStillMotionsAreCutsAndAShortFadeStays
+moving: arrive and leave of 0 ms, with their rows: TestStillMotionsAreCutsAndAShortFadeStays
+the test: the limit under zero cut: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+the test: the limit at the top moved: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+the test: the limit of the wait cut: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+the test: a slower leave taken: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+the test: even gaps taken: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+the test: any curve taken: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+the test: no token found with no type: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+the guard reads no alias: TestRunRefusesFaultsAndWritesNothing
+the guard reads no words: TestRunRefusesFaultsAndWritesNothing
+README: less motion takes full: TestReadersAreToldWhoMoves
+README: every context has the values of Product: TestReadersAreToldWhoMoves
+README: a slide moves: TestReadersAreToldWhoMoves
+README: Evidence moves: TestReadersAreToldWhoMoves
+README: a name written wrong: TestReadersAreToldWhoMoves, TestReadmeNamesEachMotion
+README: a name cut: TestReadersAreToldWhoMoves, TestReadmeNamesEachMotion
+resolver: reduced takes the moving dose: TestReadersOfTheTokensAreToldTheThemeOfASheet
+resolver: the order told wrong: no test fails
+CHANGELOG: with none made, reduced: no test fails
+CHANGELOG: the sheet holds them: no test fails

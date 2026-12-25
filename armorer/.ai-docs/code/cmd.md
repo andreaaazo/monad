@@ -16,7 +16,7 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   roles resolved in every view. It writes no file: `scripts/generate` writes it, or compares
   it, so a failed run never leaves a half-written one.
 - **It only wires,** and it is the one place of the code that knows the names of our files: the
-  rule, the resolver document, the generated files, the three modifiers, for the style sheet its
+  rule, the resolver document, the generated files, the four modifiers, for the style sheet its
   layer, the media that are a narrow window and paper, its ground and its ink, and for the views
   the address of their schema. `internal/dtcg` reads and writes tokens, `internal/ramp` derives,
   `internal/css` writes the style sheet, `internal/views` the views (principle 12).
@@ -33,6 +33,7 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   cover has is dropped unseen from the style sheet, and `TestEachFileHoldsItsOwnKind` of `tokens/`
   refuses it. Each later work crosses its own word out. Left out are:
   - the primitives, which no product reads;
+  - the motion, `motion.*`, until each file has a form for a time (ADR 0120);
   - the measures, `layout.*` and `mark.*`, on a sheet, a slide and a cover: they are of a page
     composed whole, every web page that prints would get them, and the views have no form for them
     yet. This is provisional: `tokens` in the views is made to hold them. On those three alone:
@@ -43,11 +44,24 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
 - **A narrow window goes to the style sheet with no width** (ADR 0122), so `internal/css` refuses by
   name a value that it changes. It sees only what the sheet holds: a group left out here may differ
   in a narrow window, and nothing says so.
+- **`leaveOutChoice` takes the choice `motion` out with its tokens,** or each colour would be written
+  twice (ADR 0120). It keeps the views of the default, takes `motion` out of their `input`, then asks
+  that each view, those of less motion too, has among the kept ones a view of the same input and the
+  same tokens. If one has not, the command stops and names it: a colour that only less motion changes
+  would vanish. With no default nothing is kept, and it says that.
+  `TestRunRefusesLessMotionThatChangesMore` plants each of these.
+  - It compares the tokens whole, alias and words too: the style sheet reads the alias for paper, and
+    two words for one name are a fault.
+  - Each file calls it for itself, as each has its own list: the style sheet will take the reduced
+    views back before the JSON does. The word `motion.` and the call leave together. For the style
+    sheet either one alone stops the command. For the views the word alone does; with the call alone
+    taken out the file is written, with 60 views and `motion` in each, and the tests stop it: they
+    compare the views with the document, and the schema of the file is closed (tried).
 - Dropping all that is no colour was shorter, and refused: a new kind of token would vanish.
 - It reads the default context and the default medium, the screen, from the document, never
   from a copy here: evidence and product have the same colours today, so a wrong copy would give
   the same file.
-- The views are every choice of the document, with no filter: a slide and a cover too.
+- The views are every choice of the document but `motion`: a slide and a cover too.
 - It prints nothing on a failure, and names the step that failed with its cause. `go run`
   turns every failure into exit 1, so the command has no other status.
 - `run` takes the arguments and the output, so its tests need no process. One test runs

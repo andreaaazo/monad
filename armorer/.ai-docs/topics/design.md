@@ -193,7 +193,8 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   user decided, ADR 0008, superseded by ADR 0024 on the source).
 - Outputs: two (the user decided, ADR 0038): the CSS of the roles, whose theme `color-scheme`
   chooses (`.ai-docs/code/internal/css.md`), and the JSON of the views, a list of every
-  choice, each with its `input` (`.ai-docs/code/internal/views.md`; ADRs 0053 and 0117).
+  choice but `motion`, each with its `input` (`.ai-docs/code/internal/views.md`; ADRs 0053, 0117 and
+  0120).
 - Engine (the user decided, ADR 0024): decisions are authored by hand in DTCG (the five anchors,
   the chromatic steps, the role pins per theme, context and medium, the resolver document, the
   contrast rules, the constraints), with the neutral rule's parameters in a file of their own; what a
@@ -211,7 +212,9 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   label>`, `primitive.neutral.<L × 100>` and `primitive.chromatic.<H rounded>.<L × 100>`. A name
   never holds a hue word, a size in pixels or a product (the user decided, ADR 0009, ADR 0013).
   The measures of a canvas are `layout.<part>`, with a side when it has two, and `mark.<part>`
-  (the user decided, ADR 0065); their names hold no medium.
+  (the user decided, ADR 0065); their names hold no medium. A motion is `motion.<event>`, and the
+  parts of its lines `motion.line.<part>`, with a number from the nearest (the user decided, ADR
+  0059); its names hold no context and no choice.
 - The source: the DTCG decisions, `contrast.json` and the constraints, each with its schema where
   it is ours, and the neutral rule's file, by hand; the neutral primitives, the CSS, the resolved
   views, the matrix of pairs and the provenance are generated from them, read by a resolver that
@@ -238,9 +241,9 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   `/sistema-progetta` judges it and the owner signs; `/progetta` and `/implementa` build it;
   `/consegna` ships it with its changelog. A need never becomes a local value.
 - The token files are in `tokens/` (`.ai-docs/code/tokens.md`), read and resolved by the Go module
-  (ADR 0023, `.ai-docs/code/internal/dtcg.md`): the colours and the measures of a canvas, with the
-  pairs and what each must have, `contrast.json`, and the gaps between roles, `constraints.json`.
-  Not there yet: the provenance.
+  (ADR 0023, `.ai-docs/code/internal/dtcg.md`): the colours, the measures of a canvas and the motion
+  of a change, with the pairs and what each must have, `contrast.json`, and the gaps between roles,
+  `constraints.json`. Not there yet: the provenance.
 
 ## Existing material
 

@@ -464,8 +464,8 @@ func TestInstallKeepsTheSecretsAndTheirOwner(t *testing.T) {
 	t.Parallel()
 
 	kept := map[string]string{
-		"monados/hosts/trial/owner.pub":      "age1pq1owner\n",
-		"monados/hosts/trial/wifi.sops.json": "{}\n",
+		"monados/people/alice/owner.pub":      "age1pq1owner\n",
+		"monados/people/alice/wifi.sops.json": "{}\n",
 	}
 	fake, human, paths := trial(t)
 	write(t, filepath.Join(paths.Working+".iso", hostKey), "age1pq1old\n")

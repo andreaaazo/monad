@@ -158,6 +158,19 @@
           }
         }
       }
+    },
+    "curve": {
+      "$description": "How a change is spread over its time.",
+      "$type": "cubicBezier",
+      "arrive": {
+        "$description": "Fast at once, then slowing: an answer is seen in its first frame, and settles.",
+        "$value": [
+          0.2,
+          0.7,
+          0.2,
+          1
+        ]
+      }
     }
   }
 }
