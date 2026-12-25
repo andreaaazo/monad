@@ -37,7 +37,7 @@ tasks:
   generate:
     cmds:
       - "{{.SCRIPTS}}/generate"
-    desc: Write the neutral tokens, the style sheet and the resolved views
+    desc: Write the neutral and chromatic tokens, the style sheet and the views
   generate:check:
     cmds:
       - "{{.SCRIPTS}}/generate --check"

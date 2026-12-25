@@ -36,6 +36,7 @@ readonly EX_CONFIG=78
 
 readonly -a GENERATED_FILES=(
   generated/neutral.tokens.json
+  generated/chromatic.tokens.json
   generated/armorer.css
   generated/armorer.views.json
 )
@@ -73,9 +74,9 @@ usage() {
 Usage: ${PROGRAM_NAME} [-h | --help] [--check]
 
 Write the files of tokens/generated/, each from its sources in tokens/: the
-neutral steps that the roles name, then the style sheet and the resolved
-views, which read them. When one cannot be derived, that file and the next
-ones stay as they are.
+neutral steps that the roles name, the chromatic families, then the style
+sheet and the resolved views, which read them. When one cannot be derived,
+that file and the next ones stay as they are.
 
 Options:
   --check     Change nothing: show how the first file out of line would differ.

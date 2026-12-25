@@ -8,16 +8,30 @@ let
     lib.filter (lib.hasPrefix "benchmark-") (lib.attrNames packages)
   );
 
+  slices = lib.filter (slice: builtins.pathExists ../modules/${slice}/benchmark) (
+    lib.attrNames (builtins.readDir ../modules)
+  );
+
   named =
     suffix: folder:
-    map (lib.removeSuffix suffix) (lib.attrNames (builtins.readDir folder));
+    lib.sort lib.lessThan (
+      map (lib.removeSuffix suffix) (lib.attrNames (builtins.readDir folder))
+    );
 in
 {
   testEverySliceWithABenchmarkFolderIsInTheFlake = {
-    expr = lib.filter (slice: builtins.pathExists ../modules/${slice}/benchmark) (
-      lib.attrNames (builtins.readDir ../modules)
-    );
-    expected = benchmarks;
+    expr = lib.subtractLists benchmarks slices;
+    expected = [ ];
+  };
+
+  testOnlyTheDisksHaveASecondBenchmark = {
+    expr = lib.subtractLists slices benchmarks;
+    expected = [ "disks-server" ];
+  };
+
+  testEveryBenchmarkRunsItsOwnMachines = {
+    expr = map (name: packages."benchmark-${name}".name) benchmarks;
+    expected = map (name: "nixos-test-driver-${name}") benchmarks;
   };
 
   testEveryBenchmarkHasItsScript = {

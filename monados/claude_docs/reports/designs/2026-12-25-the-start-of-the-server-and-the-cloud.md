@@ -238,7 +238,9 @@ The VM tests run in CI alone.
 | `update-remote` | VM | S7 by nh between two machines, the server with 2 threads and 4 GiB; S13: every file listed, no source of the repo in the store |
 | `update-cloud` | VM | C9, C13: the uptime never falls; an update after a way back; C17: 2 GB, our programs compiled with no cache while the owner logs in, none killed for memory; the morning after, both rows |
 
-- Once, in the pull request of 1: the `drvPath` of `vader` is the one before.
+- Once, in the pull request of 1: `nix-diff` of `vader` shows only the signing program
+  (decided by the manager session, delegated by the user, 2026-12-25: one program signs
+  for every machine).
 
 ## Plan
 

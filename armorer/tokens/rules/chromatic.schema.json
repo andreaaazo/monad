@@ -1,0 +1,121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "The rule that derives the chromatic families, in OKLCH. Every family has the same steps, beside those that a role names. In each, chroma runs straight up from the dark end to a peak, then straight down to the light end.",
+  "properties": {
+    "$schema": {
+      "const": "./chromatic.schema.json",
+      "description": "This schema, which editors read."
+    },
+    "families": {
+      "description": "The families, one for each hue.",
+      "items": {
+        "additionalProperties": false,
+        "description": "One hue, the same in each of its steps, which take the name of its whole degrees.",
+        "properties": {
+          "description": {
+            "description": "The hue in a word, and what is true of it whoever takes a step, never a measure nor a role: it ends the description of each step.",
+            "pattern": "^[A-Z][^0-9%]*\\.$",
+            "type": "string"
+          },
+          "hue": {
+            "description": "The hue, in degrees. A file that forgets it reads 0, so 0 is refused.",
+            "exclusiveMaximum": 359.5,
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "peak": {
+            "additionalProperties": false,
+            "description": "The step of the family with the most chroma, more than either end.",
+            "properties": {
+              "chroma": {
+                "description": "The chroma of the peak.",
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "lightness": {
+                "description": "The lightness of the peak, between those of the two ends.",
+                "exclusiveMaximum": 1,
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "chroma",
+              "lightness"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "description",
+          "hue",
+          "peak"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "from": {
+      "description": "The path of the primitive token at the dark end: its lightness and its chroma.",
+      "pattern": "^primitive(\\.[a-z0-9]+)+$",
+      "type": "string"
+    },
+    "group": {
+      "description": "The path of the group that holds the families.",
+      "pattern": "^primitive(\\.[a-z0-9]+)+$",
+      "type": "string"
+    },
+    "round": {
+      "additionalProperties": false,
+      "description": "What the chroma and the hue of each step are whole multiples of: a whole part of 1, from a billionth to a tenth.",
+      "properties": {
+        "chroma": {
+          "description": "The multiple of chroma.",
+          "maximum": 0.1,
+          "minimum": 0.000000001,
+          "type": "number"
+        },
+        "hue": {
+          "description": "The multiple of hue, in degrees.",
+          "maximum": 0.1,
+          "minimum": 0.000000001,
+          "type": "number"
+        }
+      },
+      "required": [
+        "chroma",
+        "hue"
+      ],
+      "type": "object"
+    },
+    "steps": {
+      "description": "The steps of every family, each its lightness in hundredths. A role that names another step of a family adds it.",
+      "items": {
+        "description": "A lightness in hundredths.",
+        "maximum": 99,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "to": {
+      "description": "The path of the primitive token at the light end: its lightness and its chroma.",
+      "pattern": "^primitive(\\.[a-z0-9]+)+$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "$schema",
+    "families",
+    "from",
+    "group",
+    "round",
+    "steps",
+    "to"
+  ],
+  "type": "object"
+}

@@ -7,8 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The tests of tokens
 
 A part of `.ai-docs/code/tokens.md`: how the decisions of `tokens/` are held. What is left to a
-review is in `.ai-docs/code/tokens/unheld.md`. A *view* is one choice of theme, context, medium and
-motion: there are 60.
+review is in `.ai-docs/code/tokens/unheld.md`. The families of colour have a part
+of their own: `.ai-docs/code/tokens/rules.md`, "The tests of the families". A *view* is one choice of
+theme, context, medium and motion: there are 60.
 
 ## The tests
 
@@ -19,9 +20,9 @@ motion: there are 60.
   *moving*, and not one for each context: Evidence and less motion are one dose by construction (ADR
   0060). The table is signed too: whoever edits a value and its row together changes the form, and
   no test can tell.
-- **Two witnesses for the neutrals:** the check of the generated file holds the steps, and the table
-  holds the ends too. The steps are rounded, so a last digit of Paper White can change with no step
-  moving. The two together say that the rule gives the signed steps, so no test derives them again.
+- **Two witnesses for the steps, neutral and chromatic:** the check of the generated files, and the
+  table, which holds the ends too: the steps are rounded, so a last digit of Paper White can change
+  with no step moving. Together they say that the rules give the signed steps: no test derives them.
 - What the table cannot tell, since it changes with a new role, has a test of its own:
   - a brand colour serves only the roles its card names. The test compares colours, not aliases, so
     a role that reaches the violet through another role is found too;
@@ -34,8 +35,7 @@ motion: there are 60.
   - a chromatic name says the rounded hue and the exact lightness;
   - what a description promises of two tokens: the ring of the node is the page in dark and in
     Brand, and the ink in light; the fill at rest, hovered and pressed comes nearer the page in
-    order; one series is quieter than the ink; the raised surface is lighter than the page; a
-    chromatic step is quieter than Signal Violet, and the structure line has the hue of Flux Blue.
+    order; one series is quieter than the ink; the raised surface is lighter than the page.
     The order of the four series is in `constraints.json`. The one of the fill stays here: its
     constraint says how far the states are, and swapped they would pass it;
   - a role, a measure or a motion that a description names exists, so a rename finds the words that
@@ -183,10 +183,10 @@ motion: there are 60.
   and each other medium those of a window, since no state is in a gap. A row and its value changed
   together pass here too.
 - **`schema_test.go` checks a file of ours against the schema we wrote for it, the same way for the
-  rule of the neutrals, the pairs, the constraints and the resolved views:** the file passes, each
-  edge passes, each fault is refused, and the schema describes each member. One test asks for the
-  file and then for its edges, which start from it: it stops on the error of the file. Every fault
-  changes one member of the real file, and stops the test when it changes nothing.
+  rule of the neutrals, the one of the families, the pairs, the constraints and the resolved views:**
+  the file passes, each edge passes, each fault is refused, and the schema describes each member. One
+  test asks for the file and then for its edges, which start from it: it stops on the error of the
+  file. Every fault changes one member of the real file, and stops the test when it changes nothing.
 - `sheet_test.go` reads the style sheet as text: its properties are the 32 roles and the 13 lengths
   and no other, never a `--window-*`, the order of its layers, and `light` before `dark`. No browser
   shows that last one, since a browser always has a preference. It holds each `--color-` name in

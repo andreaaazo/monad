@@ -40,7 +40,7 @@ func TestDeclaredReadsFilesFromTheFolderOfTheDocument(t *testing.T) {
 		files["colors/"+name] = &fstest.MapFile{Data: []byte(content)}
 	}
 
-	got, err := declaredIn(files, "colors/"+documentName, "colors/made.json")
+	got, err := declaredIn(files, "colors/"+documentName, []string{"colors/made.json"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,6 +66,30 @@ func TestDeclaredReadsFileNamedTwiceOnce(t *testing.T) {
 
 	if len(got) != 4 {
 		t.Errorf("got %+v, want 4 tokens", got)
+	}
+}
+
+func TestDeclaredOpensNoneOfTheFilesLeftOut(t *testing.T) {
+	t.Parallel()
+
+	files := withMadeFile()
+	files["dark.json"] = `{`
+	dir := writeFolder(t, files)
+
+	got, err := Declared(dir, documentName, "made.json", "dark.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(got) != 2 {
+		t.Errorf("got %+v, want 2 tokens", got)
+	}
+
+	for _, except := range [][]string{{"made.json", "other.json"}, {"other.json", "made.json"}} {
+		_, err = Declared(dir, documentName, except...)
+		checkRefusal(t, err, &Error{
+			Kind: InvalidReference, File: documentName, Detail: "other.json",
+		})
 	}
 }
 
