@@ -34,7 +34,11 @@ readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
 
+readonly APP=github-actions
 readonly LABEL=red
+readonly PULL_REQUEST_PATTERN=' is red on pull request #([1-9][0-9]*)$'
+
+left_open=false
 
 on_error() {
   local -r status=${1}
@@ -57,8 +61,16 @@ ${LABEL}: one issue for each workflow and branch or pull request, opened at the
 first red and commented at each one after, while it is open. Both name the jobs
 of the run that failed, or say that GitHub did not list them: a job whose failure
 turns nothing red, such as Propose the result, is named too. The issue links to
-the table of failures of CONTRIBUTING.md. Close it once the workflow is green
-again.
+the table of failures of CONTRIBUTING.md.
+
+A green run closes the issue of its workflow and branch or pull request, with a
+comment that names the run, unless the issue names a later run, whose red still
+stands. Each run, red or green, also closes the issues of the pull requests that
+are merged or closed. It touches only the issues that ${APP} opened.
+
+RESULTS holds the results of the jobs that the alert needs, with a space between
+them: the run is green when each is success, neither green nor red when the others
+are skipped, and red otherwise.
 
 It reads the run from the variables that GitHub Actions sets (GITHUB_WORKFLOW,
 GITHUB_REF, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_SERVER_URL), and needs
@@ -69,8 +81,9 @@ the machine.
 Options:
   -h, --help  Show this help and exit.
 
-Exit status is 69 when GitHub refuses the issue or the comment, and 78 when a
-variable is missing.
+Exit status is 69 when GitHub does not answer, or refuses to open, comment or
+close an issue, and 78 when a variable is missing. An issue that it could not
+close stops no other: each is named, with the command that closes it by hand.
 EOF
 }
 
@@ -103,17 +116,105 @@ parse_arguments() {
   done
 }
 
+report_red() {
+  local -r number=${1}
+  local -r title=${2}
+
+  local failed_jobs
+  failed_jobs=$("${gh_bin}" api --method GET --paginate \
+    "repos/${repository}/actions/runs/${run_id}/jobs?per_page=100" \
+    --jq '.jobs[] | select(.conclusion | IN(null, "success", "skipped", "neutral") | not) | .name') \
+    || failed_jobs=''
+  if [[ -n ${failed_jobs} ]]; then
+    failed_jobs="Failed jobs: ${failed_jobs//$'\n'/, }."
+  else
+    failed_jobs='GitHub did not list its failed jobs.'
+    printf '%s: warning: GitHub did not list the failed jobs of: %s\n' "${PROGRAM_NAME}" "${run}" >&2
+  fi
+  readonly failed_jobs
+
+  if [[ -n ${number} ]]; then
+    "${gh_bin}" issue comment "${number}" --repo "${repository}" \
+      --body "Red again: ${run}. ${failed_jobs}" \
+      || die "${EX_UNAVAILABLE}" "GitHub refused the comment on issue ${number} of: ${repository}"
+    return
+  fi
+
+  local -r failures=${server}/${repository}/blob/main/CONTRIBUTING.md#when-a-check-fails
+
+  "${gh_bin}" issue create --repo "${repository}" --title "${title}" \
+    --label "${LABEL}" \
+    --body "${workflow} failed on ${place}: ${run}. ${failed_jobs} What to do for each job: ${failures}. This issue closes by itself once ${workflow} is green again on ${place}; until then, each red adds a comment." \
+    || die "${EX_UNAVAILABLE}" "GitHub refused the issue, or the label ${LABEL} does not exist in: ${repository}"
+}
+
+leave_open() {
+  local -r number=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s, so issue %s stays open until a later run closes it; by hand: gh issue close %s --repo %s\n' \
+    "${PROGRAM_NAME}" "${message}" "${number}" "${number}" "${repository}" >&2
+  left_open=true
+}
+
+close_issue() {
+  local -r number=${1}
+  local -r comment=${2}
+
+  "${gh_bin}" issue close "${number}" --repo "${repository}" --comment "${comment}" \
+    || leave_open "${number}" 'GitHub refused to close it'
+}
+
+report_green() {
+  local -r number=${1}
+
+  local last_red
+  if ! last_red=$("${gh_bin}" issue view "${number}" --repo "${repository}" --json body,comments \
+    --jq "[.body, (.comments[] | select(.author.login == \"${APP}\") | .body)
+      | scan(\"/actions/runs/([0-9]+)\")[0] | tonumber] | max // 0"); then
+    leave_open "${number}" 'GitHub does not show its last red run'
+    return
+  fi
+  readonly last_red
+
+  if ((last_red > run_id)); then
+    printf '%s: issue %s stays open: run %s is red, and later than this one\n' \
+      "${PROGRAM_NAME}" "${number}" "${last_red}"
+    return
+  fi
+
+  close_issue "${number}" "Green again: ${run}."
+}
+
+close_ended_pull_requests() {
+  local -r issues=${1}
+
+  local number title pull_request end
+  while IFS=$'\t' read -r number title; do
+    [[ ${title} =~ ${PULL_REQUEST_PATTERN} ]] || continue
+    pull_request=${BASH_REMATCH[1]}
+
+    if ! end=$("${gh_bin}" api --method GET "repos/${repository}/issues/${pull_request}" \
+      --jq 'if .state == "open" then "" elif .pull_request.merged_at then "merged" else "closed" end'); then
+      leave_open "${number}" "GitHub does not show pull request ${pull_request}"
+    elif [[ -n ${end} ]]; then
+      close_issue "${number}" "Pull request #${pull_request} is ${end}."
+    fi
+  done <<<"${issues}"
+}
+
 main() {
   parse_arguments "$@"
 
   local variable
-  for variable in GH_TOKEN GITHUB_REF GITHUB_REPOSITORY GITHUB_RUN_ID GITHUB_SERVER_URL GITHUB_WORKFLOW; do
+  for variable in GH_TOKEN GITHUB_REF GITHUB_REPOSITORY GITHUB_RUN_ID GITHUB_SERVER_URL GITHUB_WORKFLOW RESULTS; do
     [[ -n ${!variable:-} ]] \
       || die "${EX_CONFIG}" "${variable} is missing: only a run of GitHub Actions raises an alert"
   done
 
   local -r ref=${GITHUB_REF:-}
   local -r repository=${GITHUB_REPOSITORY:-}
+  local -r results=${RESULTS:-}
   local -r run_id=${GITHUB_RUN_ID:-}
   local -r server=${GITHUB_SERVER_URL:-}
   local -r workflow=${GITHUB_WORKFLOW:-}
@@ -153,25 +254,12 @@ main() {
 
   local -r title="${workflow} is red on ${place}"
   local -r run=${server}/${repository}/actions/runs/${run_id}
-  local -r failures=${server}/${repository}/blob/main/CONTRIBUTING.md#when-a-check-fails
-
-  local failed_jobs
-  failed_jobs=$("${gh_bin}" api --method GET --paginate \
-    "repos/${repository}/actions/runs/${run_id}/jobs?per_page=100" \
-    --jq '.jobs[] | select(.conclusion | IN(null, "success", "skipped", "neutral") | not) | .name') \
-    || failed_jobs=''
-  if [[ -n ${failed_jobs} ]]; then
-    failed_jobs="Failed jobs: ${failed_jobs//$'\n'/, }."
-  else
-    failed_jobs='GitHub did not list its failed jobs.'
-    printf '%s: warning: GitHub did not list the failed jobs of: %s\n' "${PROGRAM_NAME}" "${run}" >&2
-  fi
-  readonly failed_jobs
 
   local issues
-  issues=$("${gh_bin}" issue list --repo "${repository}" --label "${LABEL}" \
-    --state open --limit 100 --json number,title --jq '.[] | "\(.number)\t\(.title)"') \
-    || die "${EX_UNAVAILABLE}" "GitHub does not list the open issues of: ${repository}"
+  issues=$("${gh_bin}" api --method GET --paginate \
+    "repos/${repository}/issues?creator=${APP}%5Bbot%5D&labels=${LABEL}&state=open&per_page=100" \
+    --jq '.[] | select(.pull_request | not) | "\(.number)\t\(.title)"') \
+    || die "${EX_UNAVAILABLE}" "GitHub does not list the open issues, so none was opened or closed; to see them: gh issue list --label ${LABEL} --repo ${repository}"
   readonly issues
 
   local number='' candidate candidate_title
@@ -183,15 +271,18 @@ main() {
   done <<<"${issues}"
   readonly number
 
-  if [[ -n ${number} ]]; then
-    "${gh_bin}" issue comment "${number}" --repo "${repository}" \
-      --body "Red again: ${run}. ${failed_jobs}" \
-      || die "${EX_UNAVAILABLE}" "GitHub refused the comment on issue ${number} of: ${repository}"
-  else
-    "${gh_bin}" issue create --repo "${repository}" --title "${title}" \
-      --label "${LABEL}" \
-      --body "${workflow} failed on ${place}: ${run}. ${failed_jobs} What to do for each job: ${failures}. Close this issue once it is green again; until then, each red adds a comment." \
-      || die "${EX_UNAVAILABLE}" "GitHub refused the issue, or the label ${LABEL} does not exist in: ${repository}"
+  if [[ ${results} =~ ^success(\ success)*$ ]]; then
+    if [[ -n ${number} ]]; then
+      report_green "${number}"
+    fi
+  elif [[ ! ${results} =~ ^(success|skipped)(\ (success|skipped))*$ ]]; then
+    report_red "${number}" "${title}"
+  fi
+
+  close_ended_pull_requests "${issues}"
+
+  if [[ ${left_open} == true ]]; then
+    exit "${EX_UNAVAILABLE}"
   fi
 }
 

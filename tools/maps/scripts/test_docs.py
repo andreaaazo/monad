@@ -131,10 +131,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
                 "tee <(task test:unit)",
             )
         ),
-        (
-            {"jobs.alert.continue-on-error": True},
-            "has [continue-on-error, ref]",
-        ),
+        ({"jobs.alert.continue-on-error": GONE}, "it has [ref], and may"),
         ({"jobs.commits.steps.if.if": GONE}, "it has [], and may have [if]"),
         ({"jobs.gate.needs.test": GONE}, "the gate of ci.yml needs"),
         ({"jobs.gate.if": "${{ success() }}"}, "the gate of ci.yml can be"),
@@ -217,7 +214,16 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
     ),
     ".github/workflows/monados.yml": (
         (
-            {"jobs.gate": GONE, "jobs.alert": GONE, "on.push": GONE},
+            {
+                "jobs.gate": GONE,
+                "jobs.alert.needs": [
+                    "benchmark",
+                    "hosts",
+                    "iso",
+                    "list",
+                    "slices",
+                ],
+            },
             "monados.yml has no job: gate",
         ),
         ({"cache-mode": GONE}, "monados.yml can read the cache"),
@@ -227,6 +233,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             "hosts of monados.yml can hide",
         ),
         ({"jobs.alert.if": "${{ cancelled() }}"}, "alert of monados.yml can"),
+        ({"jobs.alert.continue-on-error": False}, "turns a green run red"),
         ({"jobs.gate.steps.0.run": "exit 0"}, "the gate of monados.yml can be"),
         (
             {"jobs.slices": GONE, "jobs.gate.needs.slices": GONE},
@@ -267,6 +274,8 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             "does not ask exactly what",
         ),
         ({"jobs.alert.steps.run.run": "true"}, "does not run scripts/ci/alert"),
+        ({"jobs.alert.steps.run.env.RESULTS": GONE}, "with the results of the"),
+        ({"jobs.alert.continue-on-error": True}, "it has [continue-on-error]"),
         (
             {"jobs.alert.steps.1.with.modules": True},
             "alert of settings.yml inst",
