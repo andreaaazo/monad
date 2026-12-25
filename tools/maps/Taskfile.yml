@@ -38,6 +38,10 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/outdated"
     desc: List the pinned tools that have a newer release
+  test:
+    cmds:
+      - "{{.SCRIPTS}}/test"
+    desc: Check that docs refuses what each of its rules forbids
 vars:
   COMMITLINT: "{{.TASKFILE_DIR}}/../commits/scripts/lint"
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"

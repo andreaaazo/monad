@@ -74,11 +74,12 @@ failures of CONTRIBUTING.md, against monados/scripts/bench/. Then check that eac
 mise.toml that Git tracks, but the one of the root, has its folder in the config_roots
 of the root mise.toml, which lists no other, its Taskfile.yml in the includes of the
 root one, and each task whose name the root has too, but default and verify, called by
-a task of the root; and that Renovate relocks the root and each of config_roots after
-an update of its tools: the one rule of .github/renovate.json with postUpgradeTasks,
-with no matcher but matchFileNames and no ! in it, matches its mise.toml, commits its
-mise.lock and its .mise/locks, installs mise, and runs its mise lock --bump, after the
-install of uv where .mise/locks has a tool of PyPI, with no other command or setting;
+a task of the root; that no Taskfile of these has an ignore_error; and that Renovate
+relocks the root and each of config_roots after an update of its tools: the one rule of
+.github/renovate.json with postUpgradeTasks, with no matcher but matchFileNames and no
+! in it, matches its mise.toml, commits its mise.lock and its .mise/locks, installs
+mise, and runs its mise lock --bump, after the install of uv where .mise/locks has a
+tool of PyPI, with no other command or setting;
 and RENOVATE_ALLOWED_COMMANDS, in the step of .github/workflows/renovate.yml that runs
 Renovate, allows each. Then check that the types of the commit messages, those of the
 rule type-enum of the configuration that PROGRAM --print-config prints, each have a
@@ -87,14 +88,19 @@ and, last, one for *, each category with that one label and its title alone, but
 category of each type that Renovate writes, which also leaves out dependencies; that
 the release notes exclude only authors; and that each type has a label in
 .github/settings.json. Then check that every workflow keeps the rules of CI:
-permissions read only at its top, a shell and a concurrency; for each job a name, a
-timeout and an image of Ubuntu named by its version, and a row in the table of failures
-of CONTRIBUTING.md, but for the gate and the alert; a gate that needs every other job
-but the alert; an alert in each workflow that runs on main or on a schedule, which runs
-scripts/ci/alert with the tools of the root only, an input that the setup action
-honours, and with the permissions to read actions and contents and to write issues
-alone; the job slices of monados.yml, one for each test that task test:slice -- --list
-prints in the job list, with none left out; the same two jobs in ci.yml, with the steps
+permissions read only at its top, bash as its shell and a concurrency; for each job a
+name, a timeout and an image of Ubuntu named by its version, and a row in the table of
+failures of CONTRIBUTING.md, but for the gate and the alert; a gate that needs every
+other job but the alert, always runs, and fails unless each succeeded; no other job
+with what can hide a red or make it green on other code: a continue-on-error, defaults,
+an if but the guard of main, a shell, a checkout with a ref or a repository, or a || in
+what a step runs, save the exceptions that workflows.tmpl lists, each with its reason;
+an alert in each workflow that runs on main or on a schedule, which runs when a job it
+needs failed, in ci.yml only for a push or a bot, and runs scripts/ci/alert with the
+tools of the root only, an input that the setup action honours, and with the
+permissions to read actions and contents and to write issues alone; the job slices of
+monados.yml, one for each test that task test:slice -- --list prints in the job list,
+with none left out; the same two jobs in ci.yml, with the steps
 of those of monados.yml, run only for a test that the pull request changes; the job iso
 of monados.yml, which installs a host from the ISO and does no more; a release that
 starts only on its schedule or by hand, and the workflow that takes its token, and does
