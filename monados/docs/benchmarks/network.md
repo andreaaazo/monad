@@ -18,11 +18,11 @@ queues 1000 packets.
 
 | Measure | NixOS default | monados |
 | --- | --- | --- |
-| Name looked up after 20 s of silence, median | 32 ms | 76 ms |
-| Name looked up right after another, median | 23 ms | 23 ms |
-| Clock one hour ahead, right after, median | 0.31 s | 5.26 s |
+| Name looked up after 20 s of silence, median | 34 ms | 76 ms |
+| Name looked up right after another, median | 22 ms | 22 ms |
+| Clock one hour ahead, right after, median | 0.31 s | 5.22 s |
 | False clock on the network refused | no | yes |
-| Upload to a far server, median | 97 Mbit/s | 371 Mbit/s |
+| Upload to a far server, median | 135 Mbit/s | 371 Mbit/s |
 
 ## Wi-Fi
 
@@ -30,19 +30,19 @@ queues 1000 packets.
 
 | Measure | NixOS default | `saving` | `fast` |
 | --- | --- | --- | --- |
-| Wait of a packet, median | 53 ms | 48 ms | 0.22 ms |
-| Wait of a packet, 95 of 100 under | 99 ms | 96 ms | 0.25 ms |
-| Wait of a packet during an upload on the slow line, median | 10 ms | 38 ms | 39 ms |
-| Upload on the lossy line | 7.58 Mbit/s | 91 Mbit/s | 83 Mbit/s |
-| From connecting to an address, median | 130 ms | 134 ms | 125 ms |
+| Wait of a packet, median | 52 ms | 50 ms | 0.17 ms |
+| Wait of a packet, 95 of 100 under | 99 ms | 97 ms | 0.21 ms |
+| Wait of a packet during an upload on the slow line, median | 405 ms | 38 ms | 37 ms |
+| Upload on the lossy line | 8.76 Mbit/s | 92 Mbit/s | 92 Mbit/s |
+| From connecting to an address, median | 120 ms | 125 ms | 130 ms |
 
 ### Losing the network
 
 | Measure | NixOS default | `saving` | `fast` |
 | --- | --- | --- | --- |
-| Network away for a minute, found again after | 27 s | 29 s | 27 s |
+| Network away for a minute, found again after | 27 s | 28 s | 27 s |
 | Lost network found again, worst case | 307 s | 307 s | 67 s |
-| Silence while moving to another access point, median | 233 ms | 242 ms | 145 ms |
+| Silence while moving to another access point, median | 237 ms | 236 ms | 242 ms |
 
 ### Privacy
 
@@ -65,6 +65,14 @@ An entry is added when a setting or the list of the measures changes, or when a
 result that does not depend on the speed of the machine moves by at least 10%.
 The other results are compared only with those of the same processor, through
 their difference from the default of the same run, shown in brackets.
+
+### 2026-12-25, `964dca4540a2`
+
+Measured on `AMD EPYC 9V74 80-Core Processor` and not on `AMD EPYC 9V45 96-Core Processor`: the speeds are not compared.
+
+| Measure | Where | Before | After | |
+| --- | --- | --- | --- | --- |
+| Speed: Wait of a packet during an upload on the slow line, median | NixOS default | 10 ms | 405 ms | worse |
 
 ### 2026-12-25, `933f2e1ed7b0`
 
