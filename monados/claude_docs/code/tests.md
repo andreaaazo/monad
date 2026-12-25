@@ -39,8 +39,8 @@ What the unit tests share, the levels and where each runs.
 
 - `scripts/test/unit` runs the Python tests of the benchmarks, `scripts/history/`,
   `scripts/secrets/`, `scripts/release/` and `../scripts/ci/`, builds `installer` and
-  `monad-disks`, with their Go tests, `test-seal`, `test-secrets-key`, `test-ssh-key`,
-  `test-users-password`, and runs nix-unit on `lib.tests`.
+  `monad-disks`, their Go tests, `test-seal`, `test-secrets-key`, `test-ssh-key`,
+  `test-users-password`, and nix-unit on `lib.tests`.
 - The test of `scripts/secrets/` types into its own terminal, on a flake of two hosts and
   two people (ADR 0050).
 - Those of `scripts/release/` and `../scripts/ci/` give `gh` a false GitHub.
