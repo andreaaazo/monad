@@ -162,9 +162,103 @@
           "better"
         ]
       }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "thing"
+            ]
+          },
+          {
+            "properties": {
+              "things": {
+                "maxItems": 1
+              }
+            },
+            "required": [
+              "things"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "title": {
+            "not": {
+              "required": [
+                "holds"
+              ]
+            }
+          }
+        }
+      }
     }
   ],
   "definitions": {
+    "answered": {
+      "additionalProperties": false,
+      "description": "A thing with a yes or a no.",
+      "properties": {
+        "answer": {
+          "description": "Yes is true.",
+          "type": "boolean"
+        },
+        "code": {
+          "$ref": "#/definitions/code"
+        },
+        "name": {
+          "$ref": "#/definitions/name"
+        },
+        "said": {
+          "$ref": "#/definitions/said"
+        },
+        "short": {
+          "$ref": "#/definitions/short"
+        }
+      },
+      "required": [
+        "name",
+        "answer"
+      ],
+      "type": "object"
+    },
+    "answers": {
+      "additionalProperties": false,
+      "description": "A yes or a no for each thing. It is a row of the results table, never a drawing. Where a yes is the good answer, better is more; where a no is, less.",
+      "properties": {
+        "better": {
+          "$ref": "#/definitions/better"
+        },
+        "conditions": {
+          "$ref": "#/definitions/conditions"
+        },
+        "kind": {
+          "const": "answers",
+          "description": "What the result holds."
+        },
+        "measure": {
+          "$ref": "#/definitions/measure"
+        },
+        "things": {
+          "description": "One to three things, each with its answer.",
+          "items": {
+            "$ref": "#/definitions/answered"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "measure",
+        "conditions",
+        "things"
+      ],
+      "type": "object"
+    },
     "basis": {
       "allOf": [
         {
@@ -187,6 +281,10 @@
     "claims": {
       "description": "A word that compares, or one of half, all, every and most, which the data says and nobody types. It counts whole: a letter, a figure or a hyphen beside it makes another word.",
       "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Tt][Hh][Aa][Nn]|[Hh][Aa][Ll][Ff]|[Aa][Ll][Ll]|[Ee][Vv][Ee][Rr][Yy]|[Mm][Oo][Ss][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
+    },
+    "code": {
+      "description": "The name is a value one types.",
+      "type": "boolean"
     },
     "conditions": {
       "description": "What must be true for the result to be true. Empty only when nothing limits it.",
@@ -302,6 +400,156 @@
       },
       "type": "string"
     },
+    "measured": {
+      "additionalProperties": false,
+      "description": "A thing with its runs.",
+      "properties": {
+        "code": {
+          "$ref": "#/definitions/code"
+        },
+        "name": {
+          "$ref": "#/definitions/name"
+        },
+        "runs": {
+          "$ref": "#/definitions/runs"
+        },
+        "said": {
+          "$ref": "#/definitions/said"
+        },
+        "short": {
+          "$ref": "#/definitions/short"
+        }
+      },
+      "required": [
+        "name",
+        "runs"
+      ],
+      "type": "object"
+    },
+    "name": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/line"
+        }
+      ],
+      "description": "As it stands at its line. No word that compares. No name of a thing, long, short or said, is a name of another.",
+      "not": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/judges"
+          },
+          {
+            "$ref": "#/definitions/quoted"
+          }
+        ]
+      },
+      "type": "string"
+    },
+    "outcomes": {
+      "additionalProperties": false,
+      "description": "One thing whose runs fall in two groups. The cut is computed: the widest empty stretch, which must be wider than each group.",
+      "properties": {
+        "basis": {
+          "$ref": "#/definitions/basis"
+        },
+        "better": {
+          "$ref": "#/definitions/better"
+        },
+        "conditions": {
+          "$ref": "#/definitions/conditions"
+        },
+        "digits": {
+          "$ref": "#/definitions/digits"
+        },
+        "each": {
+          "$ref": "#/definitions/each"
+        },
+        "kind": {
+          "const": "outcomes",
+          "description": "What the result holds."
+        },
+        "measure": {
+          "$ref": "#/definitions/measure"
+        },
+        "phrase": {
+          "$ref": "#/definitions/phrase"
+        },
+        "thing": {
+          "$ref": "#/definitions/measured"
+        },
+        "title": {
+          "$ref": "#/definitions/title"
+        },
+        "unit": {
+          "$ref": "#/definitions/unit"
+        }
+      },
+      "required": [
+        "kind",
+        "measure",
+        "unit",
+        "each",
+        "conditions",
+        "thing"
+      ],
+      "type": "object"
+    },
+    "pairs": {
+      "additionalProperties": false,
+      "description": "Two things measured together, one run of each at a time: each pair is its difference, the second less the first.",
+      "properties": {
+        "basis": {
+          "$ref": "#/definitions/basis"
+        },
+        "better": {
+          "$ref": "#/definitions/better"
+        },
+        "conditions": {
+          "$ref": "#/definitions/conditions"
+        },
+        "digits": {
+          "$ref": "#/definitions/digits"
+        },
+        "each": {
+          "$ref": "#/definitions/each"
+        },
+        "kind": {
+          "const": "pairs",
+          "description": "What the result holds."
+        },
+        "measure": {
+          "$ref": "#/definitions/measure"
+        },
+        "phrase": {
+          "$ref": "#/definitions/phrase"
+        },
+        "statistic": {
+          "$ref": "#/definitions/statistic"
+        },
+        "things": {
+          "description": "Two things, whose runs were made two by two, in the same order: as many of one as of the other.",
+          "items": {
+            "$ref": "#/definitions/measured"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "unit": {
+          "$ref": "#/definitions/unit"
+        }
+      },
+      "required": [
+        "kind",
+        "measure",
+        "unit",
+        "each",
+        "statistic",
+        "conditions",
+        "things"
+      ],
+      "type": "object"
+    },
     "phrase": {
       "allOf": [
         {
@@ -384,9 +632,55 @@
       "exclusiveMaximum": 1000000000000000.0,
       "type": "number"
     },
+    "runs": {
+      "description": "In the order they were measured.",
+      "items": {
+        "$ref": "#/definitions/run"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "said": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/line"
+        }
+      ],
+      "description": "As a sentence says it, with its article. No word that compares. Left out, it is the name.",
+      "not": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/judges"
+          },
+          {
+            "$ref": "#/definitions/quoted"
+          }
+        ]
+      },
+      "type": "string"
+    },
     "shares": {
       "description": "A sign or a word that says a share, which the reading writes.",
       "pattern": "%|\uff05|(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Pp][Ee][Rr] ?[Cc][Ee][Nn][Tt]([Aa][Gg][Ee]|[Ss])?|[Pp][Cc][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
+    },
+    "short": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/line"
+        }
+      ],
+      "description": "As a cover and a sentence of a canvas say it. No word that compares. Left out, it is the name.",
+      "not": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/judges"
+          },
+          {
+            "$ref": "#/definitions/quoted"
+          }
+        ]
+      },
+      "type": "string"
     },
     "speeds": {
       "description": "A word of speed, for the unit of a rate alone.",
@@ -416,8 +710,7 @@
       ],
       "properties": {
         "code": {
-          "description": "The name is a value one types.",
-          "type": "boolean"
+          "$ref": "#/definitions/code"
         },
         "missing": {
           "allOf": [
@@ -432,69 +725,16 @@
           "type": "string"
         },
         "name": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/line"
-            }
-          ],
-          "description": "As it stands at its line. No word that compares. No name of a thing, long, short or said, is a name of another.",
-          "not": {
-            "anyOf": [
-              {
-                "$ref": "#/definitions/judges"
-              },
-              {
-                "$ref": "#/definitions/quoted"
-              }
-            ]
-          },
-          "type": "string"
+          "$ref": "#/definitions/name"
         },
         "runs": {
-          "description": "In the order they were measured.",
-          "items": {
-            "$ref": "#/definitions/run"
-          },
-          "minItems": 1,
-          "type": "array"
+          "$ref": "#/definitions/runs"
         },
         "said": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/line"
-            }
-          ],
-          "description": "As a sentence says it, with its article. No word that compares. Left out, it is the name.",
-          "not": {
-            "anyOf": [
-              {
-                "$ref": "#/definitions/judges"
-              },
-              {
-                "$ref": "#/definitions/quoted"
-              }
-            ]
-          },
-          "type": "string"
+          "$ref": "#/definitions/said"
         },
         "short": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/line"
-            }
-          ],
-          "description": "As a cover and a sentence of a canvas say it. No word that compares. Left out, it is the name.",
-          "not": {
-            "anyOf": [
-              {
-                "$ref": "#/definitions/judges"
-              },
-              {
-                "$ref": "#/definitions/quoted"
-              }
-            ]
-          },
-          "type": "string"
+          "$ref": "#/definitions/short"
         }
       },
       "required": [
@@ -605,7 +845,7 @@
     },
     "title": {
       "additionalProperties": false,
-      "description": "The title of the result. [more|less] is chosen by the data; the unclear one is used when the difference does not hold. A value one types stands between two backquotes. It is prose: no check reads whether it is true.",
+      "description": "The title of the result. [more|less] is chosen by the data; the unclear one is used when the difference does not hold, and is the only one of an outcome, or of one thing alone, which is compared with nothing. A value one types stands between two backquotes. It is prose: no check reads whether it is true.",
       "properties": {
         "holds": {
           "allOf": [
@@ -799,13 +1039,25 @@
   "oneOf": [
     {
       "$ref": "#/definitions/things"
+    },
+    {
+      "$ref": "#/definitions/outcomes"
+    },
+    {
+      "$ref": "#/definitions/pairs"
+    },
+    {
+      "$ref": "#/definitions/answers"
     }
   ],
   "properties": {
     "kind": {
       "description": "What the result holds.",
       "enum": [
-        "things"
+        "things",
+        "outcomes",
+        "pairs",
+        "answers"
       ]
     }
   },

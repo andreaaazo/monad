@@ -30,9 +30,9 @@
 {"name": "no name", "of": "read", "at": "/things/1/name", "want": "absent"}
 {"name": "no runs and no reason", "of": "read", "at": "/things/1/runs", "want": "count", "field": "/things/1"}
 {"name": "runs, and a reason why there are none", "of": "read", "at": "/things/1/missing", "want": "count", "to": "it stopped", "field": "/things/1"}
-{"name": "an empty list of runs", "of": "read", "at": "/things/1/runs", "want": "count", "to": [], "field": "/things/1"}
+{"name": "an empty list of runs", "of": "read", "at": "/things/1/runs", "want": "count", "to": []}
 {"name": "an empty list of things", "of": "read", "at": "/things", "want": "count", "to": []}
-{"name": "four things", "of": "read", "at": "/things", "want": "count", "to": [{"name": "a", "runs": [1]}, {"name": "b", "runs": [1]}, {"name": "c", "runs": [1]}, {"name": "d", "runs": [1]}]}
+{"name": "four things", "of": "read", "at": "/things", "want": "count", "to": [{"name": "a", "runs": [1]}, {"name": "b", "runs": [1]}, {"name": "c", "runs": [1]}, {"name": "d", "runs": [1]}], "says": "write 1 at least, 3 at most"}
 {"name": "one name twice", "of": "read", "at": "/things/1/name", "want": "names", "to": "Disko default", "alone": true}
 {"name": "one short name twice", "of": "read", "at": "/things/1/short", "want": "names", "to": "Disko", "alone": true}
 {"name": "one name twice in a sentence", "of": "read", "at": "/things/1/said", "want": "names", "to": "The disko default", "alone": true}
@@ -288,3 +288,87 @@
 {"name": "a bracket that opens between the word and its unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} [{unit} to read a file"}
 {"name": "a bracket that closes between the word and its unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word}] {unit} to read a file"}
 {"name": "a unit joined to the place of the word", "of": "clock", "at": "/words/whole", "want": "place", "to": "{word}s to set a clock", "alone": true, "says": "write {unit} after {word} in difference, or", "with": {"/words/difference": "{word} s to set a clock", "/words/percent": "{word} s to set a clock"}}
+{"name": "a kind that is not there", "of": "login", "at": "/kind", "want": "kind", "to": "answer", "says": "answers outcomes pairs things"}
+{"name": "no thing", "of": "moves", "at": "/thing", "want": "absent"}
+{"name": "a member of another kind", "of": "login", "at": "/unit", "want": "member", "to": "ms"}
+{"name": "an answer among runs", "of": "read", "at": "/things/1", "want": "member", "to": {"name": "monados", "answer": true}, "field": "/things/1/answer"}
+{"name": "runs among answers", "of": "login", "at": "/things/1", "want": "member", "to": {"name": "saving", "runs": [1]}, "field": "/things/1/runs", "says": "alone: answer"}
+{"name": "a reason among answers", "of": "login", "at": "/things/1", "want": "member", "to": {"name": "saving", "missing": "it stopped"}, "field": "/things/1/missing"}
+{"name": "a reason in a pair", "of": "pairs", "at": "/things/1", "want": "member", "to": {"name": "fast", "missing": "it stopped"}, "field": "/things/1/missing"}
+{"name": "a pair of three", "of": "pairs", "at": "/things", "want": "count", "to": [{"name": "a", "runs": [1, 2]}, {"name": "b", "runs": [1, 2]}, {"name": "c", "runs": [1, 2]}]}
+{"name": "a pair of one", "of": "pairs", "at": "/things", "want": "count", "to": [{"name": "a", "runs": [1, 2]}]}
+{"name": "a pair with a run less", "of": "pairs", "at": "/things/1/runs", "want": "count", "to": [142.6, 255], "alone": true, "says": "write 3,"}
+{"name": "a comparison in the name of an outcome", "of": "moves", "at": "/thing/name", "want": "typed", "to": "fastest"}
+{"name": "a unit that is a share of something", "of": "pairs", "at": "/unit", "want": "choice", "to": "% of the processor"}
+{"name": "a unit that is a share in letters", "of": "pairs", "at": "/unit", "want": "choice", "to": "percent"}
+{"name": "a unit that is a share in two words", "of": "pairs", "at": "/unit", "want": "choice", "to": "per cent"}
+{"name": "a unit that is a share under its own name", "of": "pairs", "at": "/unit", "want": "choice", "to": "Percentage"}
+{"name": "a backquote in the name of login", "of": "login", "at": "/things/0/name", "want": "typed", "to": "z`z"}
+{"name": "a backquote in the said of login", "of": "login", "at": "/things/0/said", "want": "typed", "to": "z`z"}
+{"name": "a backquote in the short of login", "of": "login", "at": "/things/0/short", "want": "typed", "to": "z`z"}
+{"name": "a backquote in the name of pairs", "of": "pairs", "at": "/things/0/name", "want": "typed", "to": "z`z"}
+{"name": "a backquote in the said of pairs", "of": "pairs", "at": "/things/0/said", "want": "typed", "to": "z`z"}
+{"name": "a backquote in the short of pairs", "of": "pairs", "at": "/things/0/short", "want": "typed", "to": "z`z"}
+{"name": "a backquote in the name of moves", "of": "moves", "at": "/thing/name", "want": "typed", "to": "z`z"}
+{"name": "a backquote in the said of moves", "of": "moves", "at": "/thing/said", "want": "typed", "to": "z`z"}
+{"name": "a backquote in the short of moves", "of": "moves", "at": "/thing/short", "want": "typed", "to": "z`z"}
+{"name": "answers of four things", "of": "login", "at": "/things", "want": "count", "to": [{"name": "a", "answer": true}, {"name": "b", "answer": true}, {"name": "c", "answer": true}, {"name": "d", "answer": true}]}
+{"name": "no answer at all", "of": "login", "at": "/things", "want": "count", "to": [], "says": "write 1 at least, 3 at most"}
+{"name": "an outcome with no run", "of": "moves", "at": "/thing/runs", "want": "count", "to": []}
+{"name": "a unit that is a share cut short", "of": "pairs", "at": "/unit", "want": "choice", "to": "pct"}
+{"name": "a unit that is a share in a wide sign", "of": "pairs", "at": "/unit", "want": "choice", "to": "％"}
+{"name": "no member that a thing of an outcome has", "of": "moves", "at": "/thing/runs", "want": "count", "field": "/thing"}
+{"name": "a reason in an outcome", "of": "moves", "at": "/thing", "want": "member", "to": {"name": "fast", "missing": "it stopped"}, "field": "/thing/missing"}
+{"name": "an answer in an outcome", "of": "moves", "at": "/thing", "want": "member", "to": {"name": "fast", "answer": true}, "field": "/thing/answer", "says": "alone: runs"}
+{"name": "an answer in a pair", "of": "pairs", "at": "/things/0", "want": "member", "to": {"name": "NixOS", "answer": false}, "field": "/things/0/answer", "says": "alone: runs"}
+{"name": "a no among runs", "of": "card", "at": "/things/1", "want": "member", "to": {"name": "slow", "answer": false}, "field": "/things/1/answer", "says": "alone: runs, missing"}
+{"name": "an answer, and runs beside it", "of": "login", "at": "/things/0/runs", "want": "count", "to": [1], "field": "/things/0"}
+{"name": "runs of an outcome, and an answer beside them", "of": "moves", "at": "/thing/answer", "want": "count", "to": false, "field": "/thing"}
+{"name": "runs of a pair, and a reason beside them", "of": "pairs", "at": "/things/0/missing", "want": "count", "to": "it stopped", "field": "/things/0"}
+{"name": "a thing with no answer", "of": "login", "at": "/things/2/answer", "want": "count", "field": "/things/2"}
+{"name": "a pair with no run", "of": "pairs", "at": "/things/0/runs", "want": "count", "to": [], "says": "write at least one"}
+{"name": "a pair with a run more", "of": "pairs", "at": "/things/1/runs", "want": "count", "to": [142.6, 255, 145.8, 150], "alone": true, "says": "write 3,"}
+{"name": "a pair of nothing", "of": "pairs", "at": "/things", "want": "count", "to": [], "says": "write 2 at least, 2 at most"}
+{"name": "one name twice in a pair", "of": "pairs", "at": "/things/1/name", "want": "names", "to": "nixos", "alone": true}
+{"name": "one name twice among answers", "of": "login", "at": "/things/2/name", "want": "names", "to": "Saving", "alone": true}
+{"name": "a unit of an outcome that is a share of something", "of": "moves", "at": "/unit", "want": "choice", "to": "% of the time"}
+{"name": "a rule of answers", "of": "login", "at": "/rule", "want": "member", "to": {"apart": true}}
+{"name": "a phrase of answers", "of": "login", "at": "/phrase", "want": "member", "to": "at the login"}
+{"name": "things of an outcome", "of": "moves", "at": "/things", "want": "member", "to": [{"name": "fast", "runs": [1]}]}
+{"name": "a statistic of an outcome", "of": "moves", "at": "/statistic", "want": "member", "to": "median"}
+{"name": "a rule of an outcome", "of": "moves", "at": "/rule", "want": "member", "to": {"apart": true}}
+{"name": "a title of pairs", "of": "pairs", "at": "/title", "want": "member", "to": {"unclear": "It is as it was"}}
+{"name": "a rule of pairs", "of": "pairs", "at": "/rule", "want": "member", "to": {"apart": true}}
+{"name": "the thing of an outcome among things", "of": "read", "at": "/thing", "want": "member", "to": {"name": "fast", "runs": [1]}}
+{"name": "a basis of answers", "of": "login", "at": "/basis", "want": "member", "to": "the median of 3 logins"}
+{"name": "the digits of answers", "of": "login", "at": "/digits", "want": "member", "to": 1}
+{"name": "the runs of answers, called by a name", "of": "login", "at": "/each", "want": "member", "to": {"many": "logins", "one": "login"}}
+{"name": "a statistic of answers", "of": "login", "at": "/statistic", "want": "member", "to": "mean"}
+{"name": "the thing of an outcome among answers", "of": "login", "at": "/thing", "want": "member", "to": {"name": "fast", "runs": [1]}}
+{"name": "a title of answers", "of": "login", "at": "/title", "want": "member", "to": {"unclear": "The server is ready at the login"}}
+{"name": "the words of answers", "of": "login", "at": "/words", "want": "member", "to": {"difference": "{word} {unit} of silence", "percent": "{word} silence", "verb": "there is", "ways": ["low", "high"], "whole": "{word} ms of silence", "words": ["less", "more"]}}
+{"name": "the words of an outcome", "of": "moves", "at": "/words", "want": "member", "to": {"difference": "{word} {unit} of silence", "percent": "{word} silence", "verb": "there is", "ways": ["low", "high"], "whole": "{word} ms of silence", "words": ["less", "more"]}}
+{"name": "the words of pairs", "of": "pairs", "at": "/words", "want": "member", "to": {"difference": "{word} {unit} of silence", "percent": "{word} silence", "verb": "there is", "ways": ["low", "high"], "whole": "{word} ms of silence", "words": ["less", "more"]}}
+{"name": "the thing of an outcome among pairs", "of": "pairs", "at": "/thing", "want": "member", "to": {"name": "fast", "runs": [1]}}
+{"name": "answers under the kind of things", "of": "login", "at": "/kind", "want": "absent", "to": "things", "field": "/unit"}
+{"name": "an outcome under the kind of pairs", "of": "moves", "at": "/kind", "want": "absent", "to": "pairs", "field": "/statistic"}
+{"name": "pairs under the kind of things", "of": "pairs", "at": "/kind", "want": "absent", "to": "things", "field": "/rule"}
+{"name": "things under the kind of pairs", "of": "read", "at": "/kind", "want": "member", "to": "pairs", "field": "/rule"}
+{"name": "a figure in the phrase of pairs", "of": "pairs", "at": "/phrase", "want": "typed", "to": "in 9 moves", "alone": true}
+{"name": "a figure in the phrase of an outcome", "of": "moves", "at": "/phrase", "want": "typed", "to": "in 9 moves", "alone": true}
+{"name": "a figure in the phrase of things that no canvas says", "of": "card", "at": "/phrase", "want": "typed", "to": "in 9 waits", "alone": true}
+{"name": "a figure in the title of an outcome", "of": "moves", "at": "/title/unclear", "want": "typed", "to": "The network goes silent for 140 or 260 ms", "alone": true}
+{"name": "the name of the first answer on the third", "of": "login", "at": "/things/2/name", "want": "names", "to": "NixOS default", "alone": true}
+{"name": "the name of the first on the third", "of": "card", "at": "/things/2/name", "want": "names", "to": "nixos", "alone": true}
+{"name": "digits past the most, of an outcome", "of": "moves", "at": "/digits", "want": "choice", "to": 5}
+{"name": "digits past the most, of pairs", "of": "pairs", "at": "/digits", "want": "choice", "to": 5}
+{"name": "a statistic of pairs that the contract does not know", "of": "pairs", "at": "/statistic", "want": "choice", "to": "mode"}
+{"name": "a way of an outcome that the contract does not know", "of": "moves", "at": "/better", "want": "choice", "to": "fewer"}
+{"name": "a way of answers that the contract does not know", "of": "login", "at": "/better", "want": "choice", "to": "true"}
+{"name": "a way of pairs that the contract does not know", "of": "pairs", "at": "/better", "want": "choice", "to": "lower"}
+{"name": "a title that compares, of an outcome", "of": "moves", "at": "/title", "want": "member", "to": {"holds": "With `fast`, the silence [grew|shrank]"}, "field": "/title/holds", "says": "write unclear in its place, with no bracket"}
+{"name": "a title that compares beside one that is not clear, of an outcome", "of": "moves", "at": "/title/holds", "want": "member", "to": "With `fast`, the silence [grew|shrank]"}
+{"name": "a title that compares, of one thing", "of": "read", "at": "/things", "want": "member", "with": {"/title": {"holds": "monados reads a file [faster|slower]"}}, "to": [{"name": "monados", "runs": [1291]}], "field": "/title/holds", "says": "write unclear in its place, with no bracket"}
+{"name": "runs, and an answer beside them", "of": "card", "at": "/things/1/answer", "want": "count", "to": true, "field": "/things/1", "says": "alone: runs, missing"}
+{"name": "an answer, and a reason beside it", "of": "login", "at": "/things/0/missing", "want": "count", "to": "it stopped", "field": "/things/0", "says": "alone: answer"}
+{"name": "a title that compares, moved where nothing fills it", "of": "moves", "at": "/title", "want": "place", "to": {"unclear": "With `fast`, the silence [grew|shrank]"}, "field": "/title/unclear", "says": "with no bracket"}

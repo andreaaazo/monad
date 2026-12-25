@@ -8,9 +8,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 The contract of a result: what a comparison, a trend, a row of a table and a canvas are given,
 as a schema, with the cases it takes and refuses (ADRs 0110, 0116 and 0118). It arrives in
-parts, by what a result can say. Today it holds a result of things, with its words and its
-title. Its reader is `internal/result/` (`.ai-docs/code/internal/result.md`), which no program
-calls yet.
+parts, by what a result can say. Today it holds four kinds of the five, `things`, `outcomes`,
+`pairs` and `answers`, with their words and titles; a trend comes next. Its reader is
+`internal/result/` (`.ai-docs/code/internal/result.md`), which no program calls yet.
 
 Words used here: a *thing* is what is measured, as a system or a setting. A *run* is one
 execution of a measurement. A *text* is a member that a person types in words. A *phrase* is a
@@ -63,12 +63,18 @@ title, `[more|less]`, of which the data chooses one.
 - **A title compares once, in its pair.** Its `not` finds a comparing word anywhere but right
   after a bracket or a bar. "Than" may follow the pair: "[more|less] than". Extremes, as "best",
   stand in no title, since a pair of three things says nothing of the third.
+- **One thing is compared with nothing,** so an outcome and a result of one thing have the title
+  `unclear` alone: a title that `holds` would never be said. One whose other things are `missing`
+  keeps both, since who writes the title does not know yet how the measurement ends.
 - **The places of a phrase:** `{word}` once, `{unit}` in `difference` alone, and no other brace or
   bracket. A text that a sentence takes as it is has none (`filled`), nor has `unclear`: a pair
   moved there from `holds` would be printed with its brackets.
   With `%` as the unit, `difference` has its `{unit}`, which the reading fills with points, and
   none of the three holds `shares`. `when` is no phrase: it is a condition, and follows its rules.
 - **A rule on `words` is written once for its three phrases,** with `patternProperties`.
+- **What a thing is called is written once,** in `name`, `short`, `said` and `code`, and so are
+  its `runs`: the three records of a thing point there. `thing` has runs or a reason, `measured`
+  has runs, `answered` has an answer.
 - **`kind` stands twice,** at the top and in the record of its kind. The one at the top gives an
   editor its list. The top has no `additionalProperties`: each kind closes its own record.
 - **A result cannot name its schema:** the record is closed, `$schema` too. A person maps the
@@ -113,9 +119,17 @@ what it proves is that edit alone.
 - `alone` marks what draft-07 cannot say: two names that are one, a number of more than 40
   characters, a zero written with an exponent, digits a hair over a whole number, a unit that
   starts with a figure of another script, a word with the long s of old print, ſ, which Go takes
-  for an s, and the two rules between members: a figure of a phrase or of a title that nobody
-  measured, and a phrase that leaves its unit out. `apartRules` of `agree_test.go` names those two,
-  and one that nothing needs fails.
+  for an s, and the three rules between members: a figure of a phrase or of a title that nobody
+  measured, a phrase that leaves its unit out, and a pair with more runs of one thing than of the
+  other. `apartRules` of `agree_test.go` names those three, and one that nothing needs fails.
+- **To add a kind:** its record in the schema, in `oneOf` and in the list of `kind`; its shape in
+  `contract.go`; an example, and its texts in `TestEachTextRefusesTheWordsThatTheDataSays`; in
+  `refused.jsonl`, one case for each member of another kind, for each member that its things do not
+  hold, for a figure in its phrase and in its title, and for its `kind` changed to another. The value
+  of such a member is one that its own kind takes, and the rest of the thing is whole: else the case
+  is refused for another reason, and the schema can let the member in unseen. A rule
+  that the schema and the reader both lose for that kind is seen by those alone. Then the number in
+  `TestSchemaTakesAnExampleOfEachKindAndNothingMore`, `README.md` and the changelog.
 
 ## What no test holds
 
@@ -124,7 +138,10 @@ a step narrower and wider, and one value, member or bound more
 (`.ai-docs/reports/reviews/2026-12-25-implementation-result-contract/source/faults.py`). So were
 the words and the titles, with the reader beside them, 1,131 faults more
 (`.ai-docs/reports/reviews/2026-12-25-implementation-result-words/source/faults.py`, which takes
-the difference from a commit). These pass every test:
+the difference from a commit), and the three kinds after `things`, in one place and in the schema
+and the reader together
+(`.ai-docs/reports/reviews/2026-12-25-implementation-result-kinds/source/faults.py`). These pass
+every test:
 
 - **The words of a title and of a description.** `TestEveryPartOfTheContractIsDescribed` holds
   that each stands, and the review reads what it says. So for the section "A result as data"
@@ -135,21 +152,25 @@ the difference from a commit). These pass every test:
 - **Which record a member stands in.** `TestExamplesHoldEachMemberOfTheContract` compares the last
   name alone: `short` of a condition stands for `short` of a thing.
 - **What repeats another rule:** `type` beside a `not`, which already refuses every value that is
-  no text; `kind` at the top, and in the `required` of its record; the bracket after a word, in the
-  `not` of a title, where the end of the pattern finds it too.
+  no text, and in the record of a kind, since the top has it; `kind` at the top, and in the
+  `required` of its record; the bracket after a word, in the `not` of a title, where the end of
+  the pattern finds it too.
+- **That the rule of one thing asks for `things`,** in the schema: today a kind with a title has
+  `thing` or `things`. The trend, which has neither, will need it.
 
 ## The lines of each piece
 
-The contract comes in ten pull requests
-(`.ai-docs/reports/designs/2026-12-24-result-contract-2.md`, "Plan"). A reader with an empty
-context found what their drafts leave out, each planted again. Who writes a piece takes its line,
-and then the line goes. The draft of 4 that stands on this piece is in
-`.ai-docs/reports/reviews/2026-12-25-implementation-result-words/source/`; the other six are in
-the design.
+The contract comes in eleven pull requests: the ten of
+`.ai-docs/reports/designs/2026-12-24-result-contract-2.md`, "Plan", whose fourth was cut in two,
+the three kinds and then the trend, 4b. A reader with an empty context found what their drafts
+leave out, each planted again. Who writes a piece takes its line, and then the line goes. The
+draft of 4b that stands on this piece is in
+`.ai-docs/reports/reviews/2026-12-25-result-words-and-kinds/source/`; the other six are in the
+design.
 
 | With | It takes |
 | --- | --- |
-| 4, the kinds | in the reader, what lets pass a result with no `rule` and one with no `each`, which no kind needed before: its draft has it. The five kinds after `kind` in `README.md` and in the changelog. The description of `most` says "refused when another changes more", and nothing in the ten refuses it: it says so only once the verdict of a trend does |
+| 4b, the trend | the fifth kind after `kind` in `README.md` and in the changelog, whose numbers change with it. The description of `most` says "refused when another changes more", and nothing in the eleven refuses it: it says so only once the verdict of a trend does. Its texts in `TestEachTextRefusesTheWordsThatTheDataSays`: there its draft fails, since a mark takes a word that compares and `README.md` says that no text does; a source is a citation, and may. A null among its runs, which every other place refuses |
 | 5, the verdicts | two rows of `verdicts.jsonl` with the levels of a pair: turned round, they pass every test until 7. One row for a trend, which the verdict refuses by name. The comment of the package adds that it judges |
 | 7, the sentence | the constants `slower` and `fewer`, which their first caller brings. `count()` for the pairs alone: its other branches and `even()` come with 8, their first caller. The comment of the package adds that it writes |
 | 6, 8 | what waits for the next one is named in the text of the pull request: the texts that `given` does not read yet, and `Piece.Zero` |
