@@ -1,0 +1,10 @@
+light step 24: Lc 95.2, two hues apart by typical 0.025, deuteranopia 0.002, protanopia 0.020, tritanopia 0.009, no colour 0.003
+light step 31: Lc 90.9, two hues apart by typical 0.034, deuteranopia 0.002, protanopia 0.025, tritanopia 0.012, no colour 0.005
+light step 38: Lc 84.4, two hues apart by typical 0.042, deuteranopia 0.004, protanopia 0.032, tritanopia 0.014, no colour 0.006
+light step 45: Lc 77.0, two hues apart by typical 0.055, deuteranopia 0.007, protanopia 0.042, tritanopia 0.013, no colour 0.004
+light step 52: Lc 68.3, two hues apart by typical 0.063, deuteranopia 0.008, protanopia 0.048, tritanopia 0.016, no colour 0.007
+dark  step 74: Lc 53.2, two hues apart by typical 0.055, deuteranopia 0.005, protanopia 0.045, tritanopia 0.019, no colour 0.004
+dark  step 79: Lc 62.3, two hues apart by typical 0.042, deuteranopia 0.005, protanopia 0.033, tritanopia 0.014, no colour 0.003
+dark  step 84: Lc 71.7, two hues apart by typical 0.034, deuteranopia 0.003, protanopia 0.027, tritanopia 0.012, no colour 0.002
+dark  step 89: Lc 81.5, two hues apart by typical 0.025, deuteranopia 0.003, protanopia 0.021, tritanopia 0.009, no colour 0.002
+dark  step 94: Lc 92.2, two hues apart by typical 0.015, deuteranopia 0.001, protanopia 0.011, tritanopia 0.006, no colour 0.002

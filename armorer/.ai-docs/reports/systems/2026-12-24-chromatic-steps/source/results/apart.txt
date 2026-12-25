@@ -1,0 +1,8 @@
+light A, today         typical 0.080  deuteranopia 0.080  protanopia 0.080  tritanopia 0.080  no colour 0.080
+light C, one lightness typical 0.095  deuteranopia 0.010  protanopia 0.041  tritanopia 0.101  no colour 0.010
+light C, spread        typical 0.136  deuteranopia 0.091  protanopia 0.108  tritanopia 0.127  no colour 0.013
+dark  A, today         typical 0.049  deuteranopia 0.048  protanopia 0.048  tritanopia 0.049  no colour 0.048
+dark  C, one lightness typical 0.073  deuteranopia 0.007  protanopia 0.049  tritanopia 0.038  no colour 0.006
+dark  C, spread        typical 0.110  deuteranopia 0.078  protanopia 0.110  tritanopia 0.100  no colour 0.019
+light C, best of all   typical 0.117  deuteranopia 0.110  protanopia 0.114  tritanopia 0.105  no colour 0.107 ('274.20', '27.47', '150.30', '80.65')
+dark  C, best of all   typical 0.088  deuteranopia 0.077  protanopia 0.073  tritanopia 0.059  no colour 0.034 ('274.72', '27.84', '150.74', '80.92')

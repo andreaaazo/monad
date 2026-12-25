@@ -69,10 +69,11 @@ here, in "The changelog".
 ## The neutral rule
 
 - `rules/neutral.json` says how the neutrals are derived: their two ends, by the paths of two
-  primitives; the group that holds them; the peak of chroma; the decimals each step keeps.
+  primitives; the group that holds them; the peak of chroma; what the chroma and the hue of
+  each step are whole multiples of, 0.0001 and 0.01.
 - `rules/neutral.schema.json` checks the file alone, and its descriptions document each member. It
   is draft-07, as the official schemas of DTCG: editors support it whole. What depends on the two
-  ends is checked by `internal/ramp`.
+  ends, and that each round goes a whole number of times into 1, is checked by `internal/ramp`.
 - The rule names its group, so that the code names none (principle 12), and holds no list of steps:
   a role that names a step is what makes it (`.ai-docs/code/internal/ramp.md`).
 - Paths have no braces: braces are an alias of DTCG, and this file is ours.

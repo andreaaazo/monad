@@ -1,0 +1,10 @@
+299.74: the rule asks C 0.160, sRGB holds 0.156
+299.84: the rule asks C 0.100, sRGB holds 0.092
+299.92: the rule asks C 0.050, sRGB holds 0.045
+OKLab distance, step by step, at one lightness:
+59 from 80    20 0.009  30 0.015  38 0.018  56 0.029  65 0.033  74 0.031  84 0.018  92 0.009
+59 from 27    20 0.019  30 0.033  47 0.056  56 0.071  65 0.055  74 0.043  84 0.026  92 0.014
+27 from 80    20 0.028  30 0.048  56 0.100  65 0.088  74 0.074  84 0.045  92 0.022
+299 from 274  20 0.019  30 0.040  38 0.052  47 0.068  56 0.081  65 0.105  84 0.064  92 0.027
+Resonance Ember from 80.65: 0.037
+Resonance Ember from 27.65: 0.057
