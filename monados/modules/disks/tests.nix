@@ -1240,6 +1240,88 @@ in
         ];
   };
 
+  testChecksEachMirrorOfAServerEachMonth = {
+    expr =
+      map
+        (
+          built:
+          lib.filter (lib.hasPrefix "monad-disks-") built.config.systemd.targets.timers.wants
+        )
+        [
+          alone
+          (server { })
+          (server { fastStack = "md"; })
+          partnered
+        ];
+    expected = [
+      [ ]
+      [ "monad-disks-md-check@md_system.timer" ]
+      [
+        "monad-disks-md-check@md_system.timer"
+        "monad-disks-md-check@md_fast.timer"
+      ]
+      [
+        "monad-disks-md-check@md_system.timer"
+        "monad-disks-md-check@md_fast.timer"
+      ]
+    ];
+  };
+
+  testChecksAMirrorWithNoMoreThanItNeeds = {
+    expr =
+      map
+        (
+          kind:
+          lib.filter (line: !lib.hasPrefix "Environment=" line) (
+            script (server { }).config.systemd.units."monad-disks-md-check@.${kind}".text
+          )
+        )
+        [
+          "service"
+          "timer"
+        ];
+    expected = map script [
+      ''
+        [Unit]
+        Description=Read both copies of each block of %i
+        [Service]
+        X-RestartIfChanged=false
+        CapabilityBoundingSet=CAP_SYS_ADMIN
+        ExecStart=monad-disks check-array %i
+        KillMode=mixed
+        LockPersonality=true
+        MemoryDenyWriteExecute=true
+        NoNewPrivileges=true
+        PrivateDevices=true
+        PrivateNetwork=true
+        PrivateTmp=true
+        ProtectClock=true
+        ProtectControlGroups=true
+        ProtectHome=true
+        ProtectHostname=true
+        ProtectKernelLogs=true
+        ProtectKernelModules=true
+        ProtectSystem=strict
+        RestrictAddressFamilies=none
+        RestrictNamespaces=true
+        RestrictRealtime=true
+        RestrictSUIDSGID=true
+        StateDirectory=monad-disks
+        SystemCallArchitectures=native
+        SystemCallFilter=@system-service
+        Type=oneshot
+      ''
+      ''
+        [Unit]
+        Description=Read both copies of each block of %i each month
+        [Timer]
+        AccuracySec=1d
+        OnCalendar=monthly
+        Persistent=true
+      ''
+    ];
+  };
+
   testFormatsNothingTwiceOnAServer = {
     expr =
       let
@@ -1695,6 +1777,10 @@ in
       partnerSize = 2600;
       sets = {
         fast = {
+          check = {
+            unit = "monad-disks-md-check@md_fast.service";
+            result = "/var/lib/monad-disks/md_fast.json";
+          };
           scrub = {
             unit = "btrfs-scrub@persist-fast.service";
             result = "/var/lib/monad-disks/fast.json";
@@ -1717,6 +1803,10 @@ in
           ];
         };
         system = {
+          check = {
+            unit = "monad-disks-md-check@md_system.service";
+            result = "/var/lib/monad-disks/md_system.json";
+          };
           scrub = {
             unit = "btrfs-scrub@-.service";
             result = "/var/lib/monad-disks/system.json";

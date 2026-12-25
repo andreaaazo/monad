@@ -72,10 +72,13 @@ const (
 func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 	t.Parallel()
 
-	mirrors := []string{
+	newCopies := slices.Concat(
+		unchecked("md_fast"), []string{enterFast}, unchecked("md_system"), []string{enterRoot},
+	)
+	mirrors := append([]string{
 		signatures, tryFast, trySystem, dropFast, shutFast, dropSystem, shutRoot, partitions,
-		"make e", enterFast, enterRoot,
-	}
+		"make e",
+	}, newCopies...)
 	checks := []string{signatures, trySystem, askKey, keyOpens, reach, tryFast}
 	formats := append([]string{partitions, "make e", addKey, enterRest}, begins()[1:]...)
 	copies := []string{copyLarge, emptied, mirrored, leave, reread}
@@ -96,10 +99,9 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 			*spared(),
 		},
 		"the fast data that a reboot left closed": {
-			[]string{
+			slices.Concat([]string{
 				signatures, tryFast, trySystem, runFast, tryFast, partitions, "make e",
-				enterFast, enterRoot, startFast,
-			}, *closed("1024000"),
+			}, newCopies, []string{startFast}), *closed("1024000"),
 		},
 		"a disk of a btrfs, and a spare": {append(running, dropOld), *volume(nil)},
 		"a btrfs that a reboot left unmounted": {
@@ -140,6 +142,10 @@ func TestReplaceOfAFullDiskEmptiesNoOtherChunk(t *testing.T) {
 	undated.fails, undated.how = dropDate, syscall.ENOSPC
 	joins(t, undated, 70, "monad-disks: no space left on device\n",
 		[]string{reach, stopScrub, dropDate, leave})
+	scrubbing := volume(files)
+	scrubbing.fails, scrubbing.how = copyLarge, syscall.EINPROGRESS
+	joins(t, scrubbing, 70, "monad-disks: operation now in progress: run btrfs scrub cancel "+
+		"/persist/large, then run the replace again\n", append(slices.Clone(copies), leave))
 
 	for place, line := range copies {
 		if place < slices.Index(copies, emptied) || line == listed {
@@ -552,7 +558,12 @@ func TestReplaceRefusesASet(t *testing.T) {
 		"md_system misses no disk\n": mirror(map[string]string{
 			system + "degraded": "0", "sys/class/block/dm-0/dm/name": "",
 		}),
-		"md_system is at work: check\n": mirror(map[string]string{system + "sync_action": "check"}),
+		"md_system is at work: repair\n": mirror(map[string]string{
+			system + "sync_action": "repair",
+		}),
+		"md_system" + beingRead + "system\n": mirror(map[string]string{
+			system + "sync_action": "check",
+		}),
 		"integrity-system-0 is faulty\n": mirror(opened(map[string]string{
 			"sys/class/block/dm-0/dm/name": "", "sys/class/block/dm-4/dm/name": "",
 			"sys/class/block/dm-8/dm/name": "integrity-system-0",
