@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Implementation of the styles of the text, 2026-12-25
 
 - Skill: /implementa
-- Commit: `73debb8f` of the default branch with the tokens of the space and the shape on it, and this change over both, in the worktree `.claude/worktrees/type-tokens`. The critics read it on `5ec5192e`, increment 2 before its merge, and no critic read the merge with the space: "The merge with the space" says what it changed, and the faults were seeded again on it.
+- Commit: `412d52b8` of the default branch, the tokens of the space and the shape, with this change on it in the worktree `.claude/worktrees/type-tokens`. The critics read it on `5ec5192e`, increment 2 before its merge, and no critic read the merge with the space: "The merge with the space" says what it changed, and the faults were seeded again on it.
 - Answers: increment 3 of `.ai-docs/reports/designs/2026-12-24-type-tokens.md`, and findings 3, 5, 6, 7, 10 and 11 of its review, `.ai-docs/reports/reviews/2026-12-25-design-type-tokens.md`, "ready with fixes".
 
 Words used here: a *style* is one token with the face, the weight, the size, the line and the spacing of a text. A *view* is one choice of theme, context, medium and motion. *Lc* is the contrast of APCA: each size and weight has a least and, over 36 px, a most. A *fault* is a small change made on purpose, to see whether a test fails; one that no test sees *survives*.
@@ -23,7 +23,7 @@ Words used here: a *style* is one token with the face, the weight, the size, the
 | # | Point | Files | Proof |
 | --- | --- | --- | --- |
 | 1 | Done. The styles, one file for a wide window and a whole token wherever a medium or a context changes one | `tokens/type.tokens.json`, `tokens/context/`, `tokens/medium/`, `tokens/primitive.tokens.json`, `tokens/armorer.resolver.json` | every member of every style changed alone: a test fails for each ("Mutation trial") |
-| 2 | Done. What the format has no member for, in `$extensions`, closed by a schema of ours | `tokens/extensions.schema.json` | the four tests of `extensions_test.go`, each with its fault |
+| 2 | Done. What the format has no member for, in `$extensions`, closed by a schema of ours | `tokens/extensions.schema.json` | the tests of `extensions_test.go`, each with its fault |
 | 3 | Done, findings 3 and 5. Each style is measured at its own size and weight, in every ink it may take, on every ground, in the 60 views | `tokens/type_test.go`, `internal/contrast/least.go`, which gains the row of 16 px | `TestTextHasTheContrastOfItsSize`: one miss, expected at 73.8. `TestTextStaysLegibleWhileItIsSelected` |
 | 4 | Done, finding 6. `type.label` may take `color.text.disabled` | the words of `type.label` in four files | `TestDescriptionsNameEachInkOfTheirStyle`, `TestEachInkOfATextHasAStyle` |
 | 5 | Done. The weights of the styles and those of the pairs cannot part | `tokens/type_test.go`, `contrast_test.go` | `TestPairsHaveTheWeightsOfTheStyles`; the label at another weight fails it |
@@ -68,8 +68,10 @@ A subagent, in its own copy, with the faults of the author unread. **Six faults,
 
 Faults seeded here by `source/faults.py`, on the final tree:
 
-- **Words**, each name, number and chosen word of what is told to a reader: 180 caught of 228. The 48 left are 31 in `README.md`, 15 in `CHANGELOG.md` and the 40 px of `type.claim.unclear`, up and down. Each is a word that says how much, which or not, or a right name put in the place of another; `.ai-docs/code/tokens/unheld.md` names them.
-- **Code**, the generator, the row of 16 px, the resolver document and the schema: 67 caught of 67.
+- **Words**, each name, number and chosen word of what is told to a reader: 187 caught of 233. The 46 left are 31 in `README.md`, 13 in `CHANGELOG.md` and the 40 px of `type.claim.unclear`, up and down. Each is a word that says how much, which or not, or a right name put in the place of another; `.ai-docs/code/tokens/unheld.md` names them.
+- **Code**, the generator, the row of 16 px, the resolver document and the schema: 75 caught of 75.
+- **The line of the text**, moved on one side alone together with its signed rows, in `type.*` or in `space.*`: 8 caught of 8, and three of them by `TestDistancesAreCountedInLinesOfTheText` alone.
+- **The next two ran whole before the merge with the space, and in part again on it:** a quarter of the rules, 103 caught of 109, the 6 left all of the pairs; and a tenth of the members, 139 caught of 139.
 - **Rules**, a value that is wrong together with its signed row: 405 caught of 428. Of the 23 left, 18 change a rule of the pairs, and `TestPairsAreTheSignedOnes`, which the script leaves out, catches each of them alone. The other 5 are a value moved inside its limits: `type.claim.unclear` at 111 and at 113 px, and the line of a label in three media. The doc of the tests names both.
 - **Members**, each member of each style alone, up, down and taken away: 1385 caught of 1385.
 - Each command ran under a cap of 4 GB and 120 seconds, written in the script; none reached it.
@@ -90,9 +92,8 @@ None: nothing listens, runs or trusts more than before.
 
 ## Checks
 
-- The fast checks and the unit tests, the browser test among them: green on the final tree.
+- `task --dir .. verify`, which is the fast checks, the commits, the locks and the unit tests of every module, the browser test among them: green on the merge with the space. After it only this report and `.ai-docs/code/tokens/unheld.md` changed.
 - The title `feat(armorer): add the styles of the text`: accepted by `task lint:title`.
-- Only CI shows: the tests of every module of the repository together.
 
 ## Verified
 

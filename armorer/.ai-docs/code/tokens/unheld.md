@@ -55,9 +55,9 @@ sentence of its own turned round: `TestReadmeTellsAProgramWhatTheFileCannot`,
     have a larger title in which window;
   - of the limits told there, which text, which fill, which theme and which advice each number goes
     with. A test holds each number;
-  - of `CHANGELOG.md`, beside the names of the styles and of the members: `medium`, the cover that alone
-    has `type.claim.unclear`, how many faces and weights the primitives have, and in the line on the
-    inks which role says what: the placeholder for the disabled one passes;
+  - of `CHANGELOG.md`, beside the names of the styles and of the members: `medium`, `$extensions`, another
+    file that exists in the place of the schema, the cover that alone has `type.claim.unclear`, and how
+    many faces and weights the primitives have. In the line on the inks, which role says what;
   - what the words of a style say it is for, those of our schema on each member, as `tabular` and
     `proportional` swapped, and the 40 px of `type.claim.unclear`, which the composition gives;
   - a value moved with its row inside its limits, as the 112 px of that claim to 113, or the line of a
