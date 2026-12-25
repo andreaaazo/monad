@@ -135,6 +135,7 @@ subjects collide between kinds of report. The skill names it, never starts it (A
   - a join cut before `--grow`, where an older spare takes the slot;
   - a design whose question waives an ADR without naming it;
   - a file of the home made by a program the ISO lacks;
-  - a fake kernel that writes its files at the instant the program reads them.
-- The session of #79 (2026-12-18) skipped `/revisiona` and `/consegna`; the user refused a
+  - a fake kernel that writes files as the program reads them;
+  - a replace refused under a scrub.
+- #79 (2026-12-18) skipped `/revisiona` and `/consegna`; the user refused a
   sharper line of `CLAUDE.md`: propose it on recurrence.
