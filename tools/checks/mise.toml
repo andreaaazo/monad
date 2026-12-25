@@ -28,3 +28,11 @@ golangci-lint = "2.16.0"
 "pypi:clang-tidy" = "23.1.7"
 actionlint = "1.7.12"
 "pypi:zizmor" = "1.33.1"
+
+[tools."http:mise-schema"]
+version = "2026.12.12"
+url = "https://raw.githubusercontent.com/jdx/mise/v{{ version }}/schema/mise.json"
+
+[tools."http:ruff-schema"]
+version = "0.17.8"
+url = "https://raw.githubusercontent.com/astral-sh/ruff/{{ version }}/ruff.schema.json"
