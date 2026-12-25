@@ -9,13 +9,13 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+	"slices"
 )
 
 // The refusals of a result that cannot be judged.
 var (
-	ErrDigits  = errors.New("result: digits that hide what was measured")
-	ErrGroups  = errors.New("result: runs that do not fall in two groups")
-	ErrVerdict = errors.New("result: no verdict yet for this kind")
+	ErrDigits = errors.New("result: digits that hide what was measured")
+	ErrGroups = errors.New("result: runs that do not fall in two groups")
 )
 
 // Why is what a difference was found to be, by the rule of its study.
@@ -38,15 +38,18 @@ const (
 )
 
 // Group is what one line of runs holds, with the level that stands for it. The runs of a pair are
-// its differences, the second thing less the first, and Thing is the second.
+// its differences, the second thing less the first, and Thing is the second. A trend has two groups
+// for each series that it claims, its first values and its last.
 type Group struct {
 	Level *big.Rat
 	Runs  []*big.Rat
 	Thing Thing
 }
 
-// Reading is a result with its verdicts, each of the next group against the first one. Lead is the
-// place of the verdict that a sentence speaks of, or -1 when nothing is compared.
+// Reading is a result with its verdicts: of each later group against the first one, and in a trend
+// of the end of each series claimed against its start. Lead is the place of the verdict that a
+// sentence speaks of, or -1 when nothing is compared. The title of a trend speaks of its first one
+// instead.
 type Reading struct {
 	Result   *Result
 	Groups   []Group
@@ -55,8 +58,8 @@ type Reading struct {
 	digits   int
 }
 
-// Verdict is the difference of one thing from the first. Claim is how a piece says it, and Short
-// how a table does.
+// Verdict is the difference of one thing from the first, or of the last values of a series from its
+// first ones. Claim is how a piece says it, and Short how a table does.
 type Verdict struct {
 	asks    *big.Rat
 	change  *big.Rat
@@ -72,20 +75,21 @@ type Verdict struct {
 	byShare bool
 }
 
-// Judge gives the levels of a result and one verdict for each thing after the first.
+// Judge gives the levels of a result, and one verdict for each thing after the first or for each
+// series that a trend claims.
 func (result *Result) Judge() (*Reading, error) {
 	groups, err := result.groups()
 	if err != nil {
 		return nil, result.named(err)
 	}
 
-	reading := &Reading{Result: result, Groups: groups, Lead: noVerdict}
+	reading := &Reading{
+		Result: result, Groups: groups, Verdicts: result.compared(groups), Lead: noVerdict,
+	}
 
-	if result.Kind == Things {
-		for index := range groups[1:] {
-			verdict := result.compare(&groups[0], &groups[index+1])
-			reading.Verdicts = append(reading.Verdicts, verdict)
-		}
+	err = result.checkLargest(reading.Verdicts)
+	if err != nil {
+		return nil, result.named(err)
 	}
 
 	reading.setDigits()
@@ -143,6 +147,26 @@ func (result *Result) compare(first, second *Group) Verdict {
 	return verdict
 }
 
+// Compared judges each thing after the first against it, and in a trend the last values of each
+// series claimed against its first ones.
+func (result *Result) compared(groups []Group) []Verdict {
+	verdicts := make([]Verdict, 0, len(groups))
+
+	if result.Kind == Things {
+		for index := range groups[1:] {
+			verdicts = append(verdicts, result.compare(&groups[0], &groups[index+1]))
+		}
+	}
+
+	if result.Kind == Trend {
+		for ends := range slices.Chunk(groups, bothEnds) {
+			verdicts = append(verdicts, result.compare(&ends[0], &ends[1]))
+		}
+	}
+
+	return verdicts
+}
+
 // Differences gives, for each pair of runs, the second thing less the first.
 func (result *Result) differences() []*big.Rat {
 	first, second := exact(result.Things[0].Runs), exact(result.Things[1].Runs)
@@ -179,7 +203,7 @@ func (result *Result) groups() ([]Group, error) {
 
 		return groups, nil
 	case Trend:
-		return nil, about(ErrVerdict, string(result.Kind))
+		return result.claimed(), nil
 	default:
 		return nil, about(ErrKind, string(result.Kind))
 	}

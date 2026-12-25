@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"maps"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -50,6 +51,11 @@ func (one *row) content(t *testing.T, bases map[string]members) []byte {
 
 	if one.Runs != "" {
 		whole["things"] = thingsOf(strings.Split(one.Runs, "|"))
+	}
+
+	if whole["kind"] == "trend" && one.Runs != "" {
+		whole["series"], whole["marks"] = whole["things"], marksOf(one.Runs)
+		delete(whole, "things")
 	}
 
 	for name, value := range one.More {
@@ -101,11 +107,23 @@ func TestReadingSaysWhatIsListed(t *testing.T) {
 	}
 }
 
+// MarksOf gives a mark for each value of the first series.
+func marksOf(runs string) []members {
+	values := strings.Split(strings.Split(runs, "|")[0], ",")
+	marks := make([]members, 0, len(values))
+
+	for index := range values {
+		marks = append(marks, members{"full": strconv.Itoa(index + 1)})
+	}
+
+	return marks
+}
+
 func thingsOf(groups []string) []members {
 	things := make([]members, 0, len(groups))
 
 	for index, runs := range groups {
-		thing := members{"name": []string{"one", "two", "three"}[index]}
+		thing := members{"name": []string{"one", "two", "three", "four"}[index]}
 		if runs == "" {
 			thing["missing"] = "it crashed"
 		} else {
@@ -270,7 +288,7 @@ func sayVerdicts(reading *Reading, said map[string]any) {
 		))
 	}
 
-	said["names"], said["signs"] = names, signs
+	said["digits"], said["names"], said["signs"] = reading.digits, names, signs
 
 	said["lead"], said["levels"], said["verdicts"] = reading.Lead, levels, verdicts
 }

@@ -35,7 +35,9 @@ func between(first, second *big.Rat) *big.Rat {
 func exact(numbers []*Number) []*big.Rat {
 	runs := make([]*big.Rat, 0, len(numbers))
 	for _, number := range numbers {
-		runs = append(runs, &number.Rat)
+		if number.measured() {
+			runs = append(runs, &number.Rat)
+		}
 	}
 
 	return runs

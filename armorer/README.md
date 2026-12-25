@@ -442,10 +442,12 @@ JSON Schema, draft-07, and the description of each member says what to write the
     mark, or null where it is missing. `claims` names the series that change from one end to the
     other, one to three of them, and says in `ends` how many values stand at each end: three at
     least, and at most half of the values of each series named. `most` says that the first one named
-    changes most of all: then there are two series at least, each with as many values. A trend that
-    claims has a `phrase`, a `statistic` and a `rule` whose `apart` is true, since a change holds
-    only where no value of one end passes one of the other. With no `claims` these three do nothing.
-    `source` cites where the values come from, when they are not of the study.
+    changes most of all, in the unit and in percent, or in the unit alone against one that starts
+    from none. Then there are two series at least, each with as many values. Where no series does
+    both, leave it out. A trend that claims has a `phrase`, a `statistic` and a `rule` whose `apart`
+    is true, since a change holds only where no value of one end passes one of the other. With no
+    `claims` these three do nothing. `source` cites where the values come from, when they are not of
+    the study.
   - `answers`: a yes or a no for each of one to three things, with no unit and no runs. Where a
     yes is the good answer, `better` is `more`; where a no is, `less`.
 - Write what was measured, never how it ended: the runs say it. No text takes a word that
@@ -508,17 +510,16 @@ JSON Schema, draft-07, and the description of each member says what to write the
   difference that who subtracts the two levels does not find, one on the other side of what the
   `rule` asks, or two groups of an outcome that touch. A mean that never ends may need it, as of
   three runs. The refusal says how many to write.
-- The schema does not see that two things have the same name, that the two of a pair do not have as
-  many runs, that a series has more or fewer values than there are marks, that a claim names a
-  series that is not there or asks its ends more values than it has, that the runs of an outcome do
-  not fall in two groups, that `digits` hide what was measured, that a phrase or a title holds a
-  figure that nobody measured, that a phrase leaves its unit out, that a number has more than 40
-  characters, that a title names the wrong thing or turns its two words round, nor that a condition
-  is false. Nor does it see two rare spellings: a unit that starts with a figure of another script,
-  and a word that compares written with the long s of old print, ſ.
-- Two things of a trend are checked by nobody yet: that its marks stand in order and, where `most`
-  is true, that the first one claimed changes most. A trend is read, and never shown until the
-  second is checked.
+- The schema does not see that two things have the same name, that the two of a pair do not have
+  as many runs, that a series has more or fewer values than there are marks, that a claim names a
+  series that is not there or asks its ends more values than it has, that another series changes
+  as much as the one said to change most, that the runs of an outcome do not fall in two groups,
+  that `digits` hide what was measured, that a phrase or a title holds a figure that nobody
+  measured, that a phrase leaves its unit out, that a number has more than 40 characters, that a
+  title names the wrong thing or turns its two words round, nor that a condition is false. Nor does
+  it see two rare spellings: a unit that starts with a figure of another script, and a word that
+  compares written with the long s of old print, ſ.
+- That the marks of a trend stand in order is checked by nobody: read them.
 - Its patterns are read by whole characters of Unicode. In JavaScript that is the flag `u`, which
   the JSON service of VS Code and Ajv 8 set by themselves. Ajv 6 does not, and refuses the schema.
   So does Ajv 8 with `strict: true`, which asks for a type beside each rule.

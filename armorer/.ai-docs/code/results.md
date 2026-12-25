@@ -184,16 +184,14 @@ pass every test:
 ## The lines of each piece
 
 The contract comes in twelve pull requests: the ten of
-`.ai-docs/reports/designs/2026-12-24-result-contract-2.md`, "Plan", whose fourth was cut in two,
-the three kinds and then the trend (4b), and 5b, the verdict of a trend, whose first draft, 70
-lines, is `.ai-docs/reports/reviews/2026-12-25-result-trend/source/5b-trend-verdict.diff`. A reader with an empty context found what their drafts leave
-out, each planted again. Who writes a piece takes its line, and then the line goes. The six drafts
-that are left are in the design.
+`.ai-docs/reports/designs/2026-12-24-result-contract-2.md`, "Plan", whose fourth was cut in two, the
+three kinds and then the trend (4b), and 5b, the verdict of a trend. A reader with an empty context
+found what their drafts leave out, each planted again. Who writes a piece takes its line, and then
+the line goes. The six drafts that are left are in the design.
 
 | With | It takes |
 | --- | --- |
-| 5b, the verdict of a trend | about 200 lines, right after 5. In place of the refusal of 5: the level of each end of each series claimed, by its first and its last `ends` values, a null left out, and its verdict, by the rule. With `most`, a refusal where another series changes as much as the first, in the unit or in percent. The title speaks of the first series claimed: where that one does not hold, the title is `unclear`, though the next holds, and the node stands on the next. The signed reading takes the title of the next too, and says of September what March did. With no claims there is no verdict, and maybe no `rule` to read: the title is `unclear`. Its cases: the signed `ice`, `thin` and `drift`; `ice` with March first, refused; `thin` with March first and no `most`, where March misses the 10% and September holds; the signed trends that claim nothing. The words and the drawing of a trend stay with the increment 7 of the foundations |
-| 7, the sentence | its hunk of `answersOf` in `says_test.go` by hand: a refusal answers with its `line` too. the constants `slower` and `fewer`, which their first caller brings, and so what the verdict has and nobody read: `figure()`, `amount()`, `pointed()`, and `by` and `left` of a `Verdict`, what the rule asks and the unit that left the claim. `noPlus` is `plus` now, in 8 and 9 too. `count()` for the pairs alone: its other branches and `even()` come with 8, their first caller. The comment of the package adds that it writes. After 5b a trend has its verdict, and no draft from here on names one: it is refused by name, with a case, or it would be told as two things |
+| 7, the sentence | its hunk of `answersOf` in `says_test.go` by hand: a refusal answers with its `line` too. the constants `slower` and `fewer`, which their first caller brings, and so what the verdict has and nobody read: `figure()`, `amount()`, `pointed()`, and `by` and `left` of a `Verdict`, what the rule asks and the unit that left the claim. `noPlus` is `plus` now, in 8 and 9 too. `count()` for the pairs alone: its other branches and `even()` come with 8, their first caller. The comment of the package adds that it writes. A trend has its verdict, and no draft from here on names one: it is refused by name, with a case, or it would be told as two things, and the foot of one that claims nothing would find no group and stop the program. Its words and its drawing stay with the increment 7 of the foundations, which takes the title of `Verdicts[0]` and puts the node on `Lead` |
 | 6, 8 | what waits for the next one is named in the text of the pull request: the texts that `given` does not read yet, and `Piece.Zero`. 8 refuses a trend by name, as 7 |
 | 9, the canvases | `number` and `share` of a `Verdict`, the claim with no sign and whether it is a share. A trend is refused by name, as in 7. The constant `wordPlace` and `holds()`, a word looked for in any case, which their first caller brings. Five of its signed answers, the rows 4, 33, 40, 41 and 44, copy the words of a refusal that changed since: "write {unit} after {word} in difference, or the unit in it as a word". One more, a cover that is refused for its decimals, says "digits that do not write the difference that holds", which is "digits that hide what was measured" now |
 | 10, the published results | the register of monados in the rows of `results/` in `CLAUDE.md`, `AGENTS.md` and the overview. A refusal says the measure only once the types are read, so who calls the reader adds which result of the file it was. Its test reads the results where they are, so `internal/result/testdata/published.jsonl`, a photo of them, goes |
@@ -201,11 +199,10 @@ that are left are in the design.
 
 ## Open points
 
-- **That the first series claimed changes most is checked by nobody:** a trend that says it falsely,
-  with `most`, is read. It cannot be shown: from piece 5 on, all that is written or drawn passes
-  through the verdict, which refuses a trend by name. The verdict of a trend, piece 5b, refuses the
-  false one, as the signed reading does. That its marks stand in order no check can say, since they
-  are words: a person reads them.
+- **That the first series claimed changes most is seen by the verdict alone:** a trend that says it
+  falsely, with `most`, is read, and `Judge()` refuses it. All that is written or drawn passes
+  through there. That its marks stand in order no check can say, since they are words: a person
+  reads them.
 - **No member says that a trend leaves zero,** which `.ai-docs/topics/design/data.md` lets it do in
   words: `README.md` and the schema say "from zero", as the signed drawings do. The drawing of a
   trend adds one or drops the exception.

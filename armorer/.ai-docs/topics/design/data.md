@@ -125,10 +125,11 @@ user decided on 2026-12-24, ADR 0104).
 - Two systems of Monad are judged by runs apart and 10% alone: the `least` of its history is
   between two dates (ADR 0119). So the signed state "clock", drawn "Not clear", is a loss
   that holds: 5.14 s against 0.31.
-- One reading gives the verdict of each later thing against the first (`holds`, `too
-  little`, `mixed`, `one run`, `missing`), the claim, every word, and what a piece must say.
-  A piece without a name, a condition or what was measured is refused, and the reading
-  writes the whole sentence of every canvas: nobody types one (the user decided, ADR 0114).
+- One reading gives the verdict of each later thing against the first, or of the end of each series
+  claimed against its start (`holds`, `too little`, `mixed`, `one run`, `missing`), the claim, every
+  word, and what a piece must say. A piece without a name, a condition or what was measured is
+  refused, and the reading writes the whole sentence of every canvas: nobody types one (the user
+  decided, ADR 0114).
 - A cover says the order of its runs at its zero, "0, lowest first", where a run on the
   zero leaves the room (the user decided, ADR 0114).
 - A level is the median or the mean. When no run holds it, it has a thin line of its own: on a

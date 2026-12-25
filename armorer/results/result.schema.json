@@ -301,7 +301,7 @@
           "type": "integer"
         },
         "most": {
-          "description": "The first of them is said to change most, of all the series, which are two at least. Only then does the title that holds say most. No check reads yet whether it is true.",
+          "description": "The first of them is said to change most, in the unit and in percent, of all the series, which are two at least. Only then does the title that holds say most.",
           "type": "boolean"
         },
         "series": {
