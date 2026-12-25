@@ -49,9 +49,8 @@ var (
 	errPadLineComments = errors.New(
 		"configuration: rules.pad_line_comments must be at least one",
 	)
-	errScalarLayoutConflict = errors.New(
-		"configuration: rules.scan_folded_as_literal must be false " +
-			"when rules.scalar_layout is true",
+	errScanFoldedAsLiteral = errors.New(
+		"configuration: rules.scan_folded_as_literal must be true",
 	)
 	errTrimTrailingWhitespace = errors.New(
 		"configuration: rules.trim_trailing_whitespace must be true",
@@ -70,16 +69,7 @@ func (configuration *Config) Validate() error {
 		validateVersion(configuration.Version),
 		validateYAMLFmtRules(&configuration.Rules.YAMLFmt),
 		validateCustomRules(&configuration.Rules.Custom),
-		validateCrossRules(&configuration.Rules),
 	)
-}
-
-func validateCrossRules(rules *RulesConfig) error {
-	if rules.Custom.ScalarLayout && rules.YAMLFmt.ScanFoldedAsLiteral {
-		return fmt.Errorf("validate cross-rule constraints: %w", errScalarLayoutConflict)
-	}
-
-	return nil
 }
 
 func validateCustomRules(rules *CustomRulesConfig) error {
@@ -140,6 +130,10 @@ func validateYAMLFmtOutput(rules *YAMLFmtRulesConfig) error {
 
 	if !rules.EOFNewline {
 		violations = append(violations, errEOFNewline)
+	}
+
+	if !rules.ScanFoldedAsLiteral {
+		violations = append(violations, errScanFoldedAsLiteral)
 	}
 
 	if !rules.TrimTrailingWhitespace {

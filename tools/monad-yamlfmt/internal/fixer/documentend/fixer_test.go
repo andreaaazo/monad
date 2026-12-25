@@ -6,12 +6,15 @@
 package documentend
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"reflect"
 	"strings"
 	"testing"
 )
+
+var errTestComparison = errors.New("comparison failure")
 
 func TestApplyAddsAndNormalizesDocumentEndMarkers(t *testing.T) {
 	t.Parallel()
@@ -37,7 +40,7 @@ func TestApplyAddsAndNormalizesDocumentEndMarkers(t *testing.T) {
 		},
 	}
 
-	fixer := New()
+	fixer := newFixer(t)
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
@@ -93,7 +96,7 @@ func TestApplyRejectsInvalidStreams(t *testing.T) {
 			if testCase.canceled {
 				ctx = canceledContext()
 			}
-			_, applyErr := New().Apply(ctx, testCase.source)
+			_, applyErr := newFixer(t).Apply(ctx, testCase.source)
 			if !errors.Is(applyErr, testCase.target) {
 				t.Errorf("Apply() error = %v, want target %v", applyErr, testCase.target)
 			}
@@ -110,6 +113,73 @@ func TestStreamEditorReportsCancellationDuringProcessing(t *testing.T) {
 	processErr := editor.process(ctx, []string{"---"})
 	if !errors.Is(processErr, context.Canceled) {
 		t.Errorf("process() error = %v", processErr)
+	}
+}
+
+func TestNewRejectsNilComparison(t *testing.T) {
+	t.Parallel()
+
+	if _, creationErr := New(nil); !errors.Is(creationErr, errNilComparison) {
+		t.Errorf("New(nil) error = %v", creationErr)
+	}
+}
+
+func TestApplyKeepsTheBlankLinesThatAreData(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		name   string
+		source string
+		want   string
+	}{
+		{name: "last document", source: "---\n|+\n  kept\n\n", want: "---\n|+\n  kept\n\n...\n"},
+		{name: "end marker", source: "---\n|+\n  kept\n\n...\n", want: "---\n|+\n  kept\n\n...\n"},
+		{
+			name:   "next document",
+			source: "---\n|+\n  kept\n\n---\nb\n\n",
+			want:   "---\n|+\n  kept\n\n...\n---\nb\n...\n",
+		},
+		{
+			name:   "directive",
+			source: "---\n|+\n  kept\n\n%YAML 1.2\n---\nb\n",
+			want:   "---\n|+\n  kept\n\n...\n%YAML 1.2\n---\nb\n...\n",
+		},
+	}
+	for _, testCase := range testCases {
+		result, applyErr := newFixer(t).Apply(t.Context(), []byte(testCase.source))
+		if applyErr != nil {
+			t.Fatalf("Apply() %s error = %v", testCase.name, applyErr)
+		}
+		if string(result) != testCase.want {
+			t.Errorf("Apply() %s = %q, want %q", testCase.name, result, testCase.want)
+		}
+	}
+}
+
+func TestApplyReportsFailedComparisons(t *testing.T) {
+	t.Parallel()
+
+	fixer, creationErr := New(func(context.Context, []byte, []byte) (bool, error) {
+		return false, errTestComparison
+	})
+	if creationErr != nil {
+		t.Fatalf("New() error = %v", creationErr)
+	}
+	testCases := []struct {
+		source string
+		want   string
+	}{
+		{source: "---\na\n\n", want: "close last document"},
+		{source: "---\na\n\n...\n", want: "close document at its end marker"},
+		{source: "---\na\n\n---\nb\n", want: "close document before the next"},
+		{source: "---\na\n\n%YAML 1.2\n---\nb\n", want: "close document before directive"},
+	}
+	for _, testCase := range testCases {
+		_, applyErr := fixer.Apply(t.Context(), []byte(testCase.source))
+		if !errors.Is(applyErr, errTestComparison) ||
+			!strings.Contains(applyErr.Error(), testCase.want) {
+			t.Errorf("Apply(%q) error = %v, want %q", testCase.source, applyErr, testCase.want)
+		}
 	}
 }
 
@@ -139,8 +209,8 @@ func TestStreamHelpersPreserveExpectedLayout(t *testing.T) {
 	if got := trimTrailingBlankLines(lines); !reflect.DeepEqual(got, []string{"one"}) {
 		t.Errorf("trimTrailingBlankLines() = %#v", got)
 	}
-	if got := appendDocumentEnd(lines); !reflect.DeepEqual(got, []string{"one", "..."}) {
-		t.Errorf("appendDocumentEnd() = %#v", got)
+	if got := joinLines([]string{"one", "two"}); string(got) != "one\ntwo\n" {
+		t.Errorf("joinLines() = %q", got)
 	}
 	if got := splitLines([]byte("one\ntwo\n")); !reflect.DeepEqual(got, []string{"one", "two"}) {
 		t.Errorf("splitLines() = %#v", got)
@@ -151,7 +221,7 @@ func TestProcessLineWrapsStateErrors(t *testing.T) {
 	t.Parallel()
 
 	editor := streamEditor{}
-	processErr := editor.processLine("... # end", 12)
+	processErr := editor.processLine(t.Context(), "... # end", 12)
 	if !errors.Is(processErr, errUnexpectedEnd) ||
 		!strings.Contains(processErr.Error(), "line 12") {
 		t.Errorf("processLine() error = %v", processErr)
@@ -163,4 +233,17 @@ func canceledContext() context.Context {
 	cancel()
 
 	return ctx
+}
+
+func newFixer(t *testing.T) Fixer {
+	t.Helper()
+
+	fixer, creationErr := New(func(_ context.Context, before, _ []byte) (bool, error) {
+		return !bytes.HasSuffix(bytes.TrimRight(before, "\n"), []byte("  kept")), nil
+	})
+	if creationErr != nil {
+		t.Fatalf("New() error = %v", creationErr)
+	}
+
+	return fixer
 }

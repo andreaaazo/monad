@@ -66,17 +66,27 @@ func NewSemantic() Semantic {
 	return Semantic{}
 }
 
-// Verify compares semantic content while ignoring comments and presentation.
-func (Semantic) Verify(ctx context.Context, before, after []byte) error {
+// Same reports whether two streams hold the same data, whatever their comments and presentation.
+func (Semantic) Same(ctx context.Context, before, after []byte) (bool, error) {
 	beforeDocuments, beforeErr := decodeDocuments(ctx, before)
 	if beforeErr != nil {
-		return fmt.Errorf("semantic verification: decode source: %w", beforeErr)
+		return false, fmt.Errorf("semantic verification: decode source: %w", beforeErr)
 	}
 	afterDocuments, afterErr := decodeDocuments(ctx, after)
 	if afterErr != nil {
-		return fmt.Errorf("semantic verification: decode result: %w", afterErr)
+		return false, fmt.Errorf("semantic verification: decode result: %w", afterErr)
 	}
-	if !reflect.DeepEqual(beforeDocuments, afterDocuments) {
+
+	return reflect.DeepEqual(beforeDocuments, afterDocuments), nil
+}
+
+// Verify rejects a result that does not hold the data of its source.
+func (semantic Semantic) Verify(ctx context.Context, before, after []byte) error {
+	same, compareErr := semantic.Same(ctx, before, after)
+	if compareErr != nil {
+		return fmt.Errorf("compare YAML data: %w", compareErr)
+	}
+	if !same {
 		return errSemanticChange
 	}
 
