@@ -20,8 +20,8 @@
 {"name": "a run that is null", "of": "read", "at": "/things/1/runs/0", "want": "empty", "to": null}
 {"name": "a statistic that is not there", "of": "read", "at": "/statistic", "want": "choice", "to": "middle"}
 {"name": "a direction of the better that is not there", "of": "read", "at": "/better", "want": "choice", "to": "higher"}
-{"name": "digits past the most", "of": "read", "at": "/digits", "want": "choice", "to": 5}
-{"name": "digits under none", "of": "read", "at": "/digits", "want": "number", "to": -1}
+{"name": "digits past the most", "of": "read", "at": "/digits", "want": "choice", "says": "write a whole number from 0 to 4", "to": 5}
+{"name": "digits under none", "of": "read", "at": "/digits", "want": "number", "says": "write a whole number from 0 to 4", "to": -1}
 {"name": "no apart", "of": "read", "at": "/rule/apart", "want": "absent"}
 {"name": "a rule that asks nothing", "of": "read", "at": "/rule", "want": "rule", "to": {"apart": false}}
 {"name": "a rule of no per cent", "of": "read", "at": "/rule/percent", "want": "rule", "to": 0}
@@ -36,8 +36,8 @@
 {"name": "one short name twice", "of": "read", "at": "/things/1/short", "want": "names", "to": "Disko", "alone": true}
 {"name": "one name twice in a sentence", "of": "read", "at": "/things/1/said", "want": "names", "to": "The disko default", "alone": true}
 {"name": "a run under zero", "of": "read", "at": "/things/0/runs/0", "want": "number", "to": -1}
-{"name": "a least under 1e-12", "of": "clock", "at": "/rule/least", "want": "number", "to": 9.9e-13}
-{"name": "a share under 1e-12", "of": "clock", "at": "/rule/percent", "want": "number", "to": 9.9e-13}
+{"name": "a least under 1e-12", "of": "clock", "at": "/rule/least", "want": "number", "says": "write a number from 1e-12 to under 1e+15", "to": 9.9e-13}
+{"name": "a share under 1e-12", "of": "clock", "at": "/rule/percent", "want": "number", "says": "write a number from 1e-12 to under 1e+15", "to": 9.9e-13}
 {"name": "a share in letters for the unit", "of": "clock", "at": "/unit", "want": "choice", "to": "percent"}
 {"name": "a share in two words for the unit", "of": "clock", "at": "/unit", "want": "choice", "to": "Per Cent"}
 {"name": "a share in the plural for the unit", "of": "clock", "at": "/unit", "want": "choice", "to": "percents"}
@@ -49,6 +49,14 @@
 {"name": "a share after something for the unit", "of": "clock", "at": "/unit", "want": "choice", "to": "load %"}
 {"name": "a reason, and runs beside it", "of": "memory", "at": "/things/0/runs", "want": "count", "field": "/things/0", "to": [1]}
 {"name": "a schema that the result names", "of": "read", "at": "/$schema", "want": "member", "to": "result.schema.json"}
+{"name": "a kind that no list has", "of": "read", "at": "/kind", "want": "kind", "to": "zz"}
+{"name": "a kind that is a number", "of": "read", "at": "/kind", "want": "kind", "to": 1}
+{"name": "digits that are whole only once rounded", "of": "read", "at": "/digits", "want": "number", "to": 2.00000000000000000001, "alone": true}
+{"name": "a zero with a capital exponent", "of": "read", "at": "/things/0/runs/0", "want": "number", "to": 0E5, "alone": true}
+{"name": "a run that rounds to 1e15", "of": "read", "at": "/things/0/runs/0", "want": "number", "to": 999999999999999.99999}
+{"name": "the name of the second on the third", "of": "card", "at": "/things/2/name", "want": "names", "to": "Fast", "alone": true}
+{"name": "a member with its name misspelled", "of": "read", "at": "/measure", "want": "absent", "with": {"/mesure": "Large file, read"}}
+{"name": "a unit that starts with a figure of another script", "of": "memory", "at": "/unit", "want": "choice", "to": "٣ s", "alone": true}
 {"name": "a run from 1e15", "of": "read", "at": "/things/0/runs/0", "want": "number", "to": 1e15}
 {"name": "a run under 1e-12", "of": "read", "at": "/things/0/runs/0", "want": "number", "to": 9.9e-13}
 {"name": "a run that fills the memory", "of": "read", "at": "/things/0/runs/0", "want": "number", "to": 1e400000}
@@ -78,8 +86,9 @@
 {"name": "a comparison with a word that no list has", "of": "read", "at": "/conditions/0/long", "want": "typed", "to": "quicker than NixOS"}
 {"name": "a short name that is the name of the other", "of": "read", "at": "/things/0/short", "want": "names", "to": "Monados", "alone": true, "field": "/things/1/name"}
 {"name": "a said name that is the name of the other", "of": "read", "at": "/things/0/said", "want": "names", "to": "monados", "alone": true, "field": "/things/1/name"}
-{"name": "digits that are no whole number", "of": "read", "at": "/digits", "want": "number", "to": 1.5}
+{"name": "digits that are no whole number", "of": "read", "at": "/digits", "want": "number", "says": "write a whole number from 0 to 4", "to": 1.5}
 {"name": "a comparison in capitals", "of": "read", "at": "/measure", "want": "typed", "to": "FASTER reads of a large file"}
+{"name": "a comparison with the long s of old print", "of": "read", "at": "/things/1/name", "want": "typed", "to": "faſter", "alone": true}
 {"name": "a condition where a sign of times stands before a word that counts", "of": "read", "at": "/conditions/0/long", "want": "typed", "to": "2×all"}
 {"name": "a condition where a sign of times stands after a word that counts", "of": "read", "at": "/conditions/0/long", "want": "typed", "to": "all×2"}
 {"name": "a name where a sign of times stands before a word that compares", "of": "read", "at": "/things/1/name", "want": "typed", "to": "2×faster"}
@@ -115,3 +124,4 @@
 {"name": "a mark of voice apart from its letter", "of": "read", "at": "/things/1/name", "want": "empty", "to": "が"}
 {"name": "a note with no head", "of": "read", "at": "/things/1/name", "want": "empty", "to": "𝅙"}
 {"name": "a mark of shorthand in a name", "of": "read", "at": "/things/1/name", "want": "empty", "to": "mona𛲠dos"}
+{"name": "a member whose name holds the mark of a place", "of": "read", "at": "/a~1b", "want": "member", "field": "/a~01b", "to": 1}

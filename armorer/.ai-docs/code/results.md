@@ -8,8 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 The contract of a result: what a comparison, a trend, a row of a table and a canvas are given,
 as a schema, with the cases it takes and refuses (ADRs 0110, 0116 and 0118). It arrives in
-parts, by what a result can say. Today it holds the shape of a result of things. Nothing reads
-it yet but its tests.
+parts, by what a result can say. Today it holds the shape of a result of things. Its reader is
+`internal/result/` (`.ai-docs/code/internal/result.md`), which no program calls yet.
 
 Words used here: a *thing* is what is measured, as a system or a setting. A *run* is one
 execution of a measurement. A *text* is a member that a person types in words.
@@ -21,6 +21,7 @@ execution of a measurement. A *text* is a member that a person types in words.
 | `result.schema.json` | the contract, written by hand |
 | `schema_test.go` | holds the schema to its examples and to its cases, and has the helpers that edit a result |
 | `text_test.go` | tries each word and each character that a text refuses, a value of another type at each place, and that the examples hold every member and the docs every kind |
+| `agree_test.go`, `refusal_test.go` | hold the reader to the same examples and cases, and to the schema |
 | `testdata/examples.json` | whole results, which the schema takes |
 | `testdata/refused.jsonl` | results that leave the contract |
 | `testdata/taken.jsonl` | results that only look as if they did |
@@ -74,10 +75,10 @@ what it proves is that edit alone.
   `TestEachTextRefusesTheWordsThatTheDataSays`.
 - The `least` of the example `clock` is made up: no study of monados sets one between two systems,
   and its 5 s are a limit between two dates (ADR 0119).
-- **`want`, `field` and `says` are read by no test yet:** they are for the reader, which comes
-  next, and a wrong one is found only there. `with` and `says` have no case before the words.
+- `says` is a part of what the refusal tells to write.
 - `alone` marks what draft-07 cannot say: two names that are one, a number of more than 40
-  characters, a zero written with an exponent.
+  characters, a zero written with an exponent, a unit that starts with a figure of another script,
+  a word with the long s of old print, ſ, which Go takes for an s.
 
 ## What no test holds
 
@@ -89,27 +90,26 @@ pass every test:
 - **The words of a title and of a description.** `TestEveryPartOfTheContractIsDescribed` holds
   that each stands, and the review reads what it says. So for the section "A result as data" of
   `README.md` and the entry of the changelog, but for the kinds they name and the two lists of
-  words. That a program needs the flag `u` is one of those sentences: no test runs JavaScript.
+  words. The numbers they repeat are words too: three things, 40 characters, 1e-12 and 1e15. That
+  a program needs the flag `u` is one of those sentences: no test runs JavaScript.
 - **Which record a member stands in.** `TestExamplesHoldEachMemberOfTheContract` compares the last
   name alone: `short` of a condition stands for `short` of a thing.
 - **What repeats another rule:** `type` beside a `not`, which already refuses every value that is
   no text; `kind` at the top, and in the `required` of its record.
-- **A value more in the list of `better` or of `statistic`.** The reader holds both, and comes
-  next.
-- **A case whose edit is refused for another reason than its name says.** The reader names the
-  reason, so it is seen there.
 
 ## The lines of each piece
 
 The contract comes in ten pull requests
 (`.ai-docs/reports/designs/2026-12-24-result-contract-2.md`, "Plan"). A reader with an empty
 context found what their drafts leave out, each planted again. Who writes a piece takes its line,
-and then the line goes:
+and then the line goes. The drafts of 3 and 4 that stand on the reader of today are in
+`.ai-docs/reports/reviews/2026-12-25-result-contract/source/`; the other six of the design apply
+over them as they are.
 
 | With | It takes |
 | --- | --- |
-| 3, the words | a line of the changelog for `title`, `words` and the phrases it refuses; the limit of `README.md` on a figure in a phrase goes. `TestEachTextRefusesTheWordsThatTheDataSays` leaves out `/title`, whose words have lists of their own |
-| 4, the kinds | the five kinds after `kind` in `README.md` and in the changelog. The description of `most` says "refused when another changes more", and nothing in the ten refuses it: it says so only once the verdict of a trend does |
+| 3, the words | a line of the changelog for `title`, `words` and the phrases it refuses; the limit of `README.md` on a figure in a phrase goes. `TestEachTextRefusesTheWordsThatTheDataSays` leaves out `/title`, whose words have lists of their own, and `README.md` says so; `wrote`, of `agree_test.go`, takes the words that a refusal joins with a comma, as "slower, faster" |
+| 4, the kinds | in the reader, what lets pass a result with no `rule` and one with no `each`, which no kind needed before: its draft has it. The five kinds after `kind` in `README.md` and in the changelog. The description of `most` says "refused when another changes more", and nothing in the ten refuses it: it says so only once the verdict of a trend does |
 | 5, the verdicts | two rows of `verdicts.jsonl` with the levels of a pair: turned round, they pass every test until 7. One row for a trend, which the verdict refuses by name. The comment of the package adds that it judges |
 | 7, the sentence | `count()` for the pairs alone: its other branches and `even()` come with 8, their first caller. The comment of the package adds that it writes |
 | 6, 8 | what waits for the next one is named in the text of the pull request: the texts that `given` does not read yet, and `Piece.Zero` |
