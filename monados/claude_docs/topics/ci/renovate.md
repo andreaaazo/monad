@@ -39,25 +39,26 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
 ## What it proposes
 
 - `config:best-practices`, with the managers `github-actions`, `gomod`, `mise`, `nix`
-  and four of its own (`customManagers`): the version and sha256 of mise in
+  and five of its own (`customManagers`): the version and sha256 of mise in
   `../scripts/ci/install-mise`, the version of Biome in the `$schema` of its
-  configuration, and two that the manager `mise` leaves alone: the commit of the fork of
-  statix in `../tools/checks/mise.toml`, and the browser that tests the style sheet of
-  Armorer in `../armorer/mise.toml`. Its versions come from a list that Google publishes
-  (`customDatasources`), the Stable one of Chrome for Testing.
+  configuration, those of mise and Ruff in `../tools/checks/config/toml/tombi.toml`, and two
+  that the manager `mise` leaves alone: the commit of the fork of statix in
+  `../tools/checks/mise.toml`, and the browser that tests the style sheet of Armorer in
+  `../armorer/mise.toml`. Its versions come from a list of Google (`customDatasources`),
+  Stable of Chrome for Testing.
 - It waits 7 days before a new version of a tool or an action. The lock file
-  maintenance of the flakes waits for nothing and runs at every run: `nixos-unstable` is
-  already tested. The `mise.lock` files need none: every tool update relocks them.
-- That browser waits for nothing either: an exception to invariant 3 of ADR 0023 (the user
+  maintenance of the flakes runs at every run: `nixos-unstable` is already
+  tested. The `mise.lock` files need none: every tool update relocks them.
+- That browser has no wait either: an exception to invariant 3 of ADR 0023 (the user
   decided on 2026-12-23). Its list has no dates, so with a release age its update stays
   pending for ever (tried with 44.257.9).
 - `prHourlyLimit` is 0: its default, 2 an hour, counts the lock file maintenance too, and
   held `flake.lock` back. `prConcurrentLimit`, 10 by default, stays as the brake; the
   groups keep the branches to five or six.
 - Four groups: every tool in one pull request, majors included; that browser apart, so
-  that one that fails holds back no other tool; the actions apart, since
-  they change CI itself; `renovate.yml` apart, since CI lints that file on the pull request
-  but Renovate runs from it only on `main`, at once, so one that breaks is reverted.
+  that its red holds back no other tool; the actions apart, since they change CI
+  itself; `renovate.yml` apart, since CI lints that file on the pull request but Renovate
+  runs from it only on `main`, at once, so one that breaks is reverted.
 - It leaves the `go` line of a `go.mod` alone, its default: Go is
   pinned once, by mise, and the `go` line says the language, `go 1.27`; bumped, it can ask
   a newer Go than mise pins.

@@ -67,9 +67,9 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] [--check]
 
-Bring this module's mise.lock in line with its mise.toml, and its
-flake.lock in line with its flake.nix: lock new inputs and drop removed
-ones. Pinned versions and locked inputs never move: update moves the inputs.
+Bring this module's mise lock, mise.lock and the dependency locks in
+.mise/locks, in line with its mise.toml, and its flake.lock in line with
+its flake.nix. Pinned versions never change.
 
 Options:
   --check     Change nothing: show how a new lock would differ.
@@ -131,11 +131,15 @@ copy_lock() {
   local -r module_dir=${1}
   local -r copy_dir=${2}
 
-  mkdir -- "${copy_dir}"
+  mkdir -p -- "${copy_dir}/.mise/locks"
   cp -- "${module_dir}/mise.toml" "${copy_dir}/mise.toml"
 
   if [[ -f ${module_dir}/mise.lock ]]; then
     cp -- "${module_dir}/mise.lock" "${copy_dir}/mise.lock"
+  fi
+
+  if [[ -d ${module_dir}/.mise/locks ]]; then
+    cp -R -- "${module_dir}/.mise/locks/." "${copy_dir}/.mise/locks"
   fi
 
   if [[ -f ${module_dir}/flake.lock ]]; then
