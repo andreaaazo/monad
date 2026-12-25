@@ -545,7 +545,7 @@ func TestReplaceRefusesADisk(t *testing.T) {
 	undeclared, unnamed := mirror(nil), volume(map[string]string{
 		"sys/class/block/dm-6/dm/name": "large-1",
 	})
-	undeclared.layout = declared
+	undeclared.layout, undeclared.old = declared, "/disk/b"
 	unnamed.gone = append(unnamed.gone, "sys/class/block/dm-7")
 	unsized := volume(nil)
 	unsized.gone = append(unsized.gone, btrfs+"devinfo/2")
@@ -662,6 +662,8 @@ func TestReplaceRefusesALegLeftOut(t *testing.T) {
 		strings.Replace(leftOut, "system-4", "system-2", 1))
 	copied.fails = readRest
 	refuses(t, copied, 65, unreadLeg)
+	copied.old = "/disk/b"
+	refuses(t, copied, 65, "/disk/b is still declared: declare /disk/e in its place, and deploy\n")
 }
 
 func TestReplaceRefusesABtrfsThatMissesTwoDisks(t *testing.T) {

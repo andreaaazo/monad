@@ -67,7 +67,8 @@ Options:
   --server    Measure the disks of a server instead, against disko with the same
               copies and against one disk, into disks-server.md and
               disks-server.jsonl. It takes about 30 minutes and 12 GiB. A loss
-              that nobody accepted, or past its limit, is out of it.
+              that nobody accepted, or past its limit, is out of it, once it is
+              measured twice more: up to 82 minutes.
   --run FILE  Write the run to FILE too, for task history:add.
   -h, --help  Show this help and exit.
 
