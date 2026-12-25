@@ -65,7 +65,10 @@ let
 
   host = key: files: {
     config.monad = {
-      host.recipient = stored "key.pub" "${key}\n";
+      host = {
+        recipient = stored "key.pub" "${key}\n";
+        role.workstation.user = "alice";
+      };
       secrets = {
         enable = true;
         values = lib.listToAttrs (
@@ -82,16 +85,16 @@ let
 
   neighbour = stored "owner.pub" "age1pq1neighbour\n";
 
-  folder = owner: files: { inherit files owner; };
+  person = owner: files: { inherit files owner; };
 
   plan =
     changes:
     import ./plan.nix (
       {
-        files = lib.concatMap (folder: folder.files) (
-          lib.attrValues (changes.folders or { })
+        files = lib.concatMap (person: person.files) (
+          lib.attrValues (changes.people or { })
         );
-        folders = { };
+        people = { };
         hosts = { };
         inherit lib;
         root = builtins.storeDir;
@@ -134,12 +137,12 @@ in
             unread
             ./vm-test/trial.sops.json
           ];
-          folders = {
-            alpha = folder owner [
+          people = {
+            alpha = person owner [
               exact
               oneOff
             ];
-            beta = folder neighbour [
+            beta = person neighbour [
               shared
               unread
             ];
@@ -211,7 +214,7 @@ in
         recipient = stored "key.pub" "${key}\n";
       in
       lib.attrValues (plan {
-        folders.example = folder owner [ secret ];
+        people.example = person owner [ secret ];
         hosts.example = machine {
           settings = lib.recursiveUpdate (reading recipient secret) {
             monad.host.recipient = lib.mkForce recipient;
@@ -236,7 +239,7 @@ in
         secret = sealed "values" [ "age1pq1owner" ];
       in
       plan {
-        folders.alpha = folder owner [ secret ];
+        people.alpha = person owner [ secret ];
         hosts.alpha = lib.recursiveUpdate (host "age1pq1alpha" [ secret ]) {
           config.monad.secrets.enable = false;
         };
@@ -246,37 +249,76 @@ in
 
   testPlansNothingWithoutAFileNorAnOwner = {
     expr = plan {
-      folders.alpha = folder ./absent/owner.pub [ ];
+      people.alpha = person ./absent/owner.pub [ ];
       hosts.alpha = host "age1pq1alpha" [ ];
     };
     expected = { };
   };
 
-  testTakesOneOwnerForTwoHosts = {
-    expr = plan {
-      folders = {
-        alpha = folder owner [ (sealed "values" [ "age1pq1owner" ]) ];
-        beta = folder owner [ ];
+  testGivesASecretOnlyToTheHostOfThePersonThatReadsIt = {
+    expr =
+      let
+        closed = sealed "closed" [
+          "age1pq1home"
+          "age1pq1owner"
+        ];
+        opened = sealed "opened" [
+          "age1pq1cloud"
+          "age1pq1home"
+          "age1pq1owner"
+        ];
+        changes = plan {
+          people.alice = person owner [
+            closed
+            opened
+          ];
+          hosts = {
+            cloud = host "age1pq1cloud" [ ];
+            home = host "age1pq1home" [
+              closed
+              opened
+            ];
+          };
+        };
+      in
+      {
+        closed = changes.${baseNameOf closed} or null;
+        opened = { inherit (changes.${baseNameOf opened}) add remove; };
+      };
+    expected = {
+      closed = null;
+      opened = {
+        add = { };
+        remove = [ "age1pq1cloud" ];
       };
     };
-    expected = { };
   };
 
-  testRefusesAFileBesideNoOwner =
-    refusal
-      "/beta/owner.pub is not in Git: run git add on it, or, when it does not exist, copy the one of another host of yours, or make the key of the owner with task secrets:owner -- beta COPY COPY"
+  testRefusesOneKeyForTwoPeople =
+    refusal "one key is given to person alpha and person beta"
       {
-        folders = {
-          alpha = folder owner [ ];
-          beta = folder ./absent/beta/owner.pub [ (sealed "values" [ "age1pq1owner" ]) ];
+        people = {
+          alpha = person owner [ (sealed "values" [ "age1pq1owner" ]) ];
+          beta = person owner [ ];
         };
       };
 
-  testRefusesAFileInTheFolderOfNoHost =
-    refusal "values.sops.json is in the folder of no host"
+  testRefusesAFileBesideNoOwner =
+    refusal
+      "/beta/owner.pub is not in Git: run git add on it, or, when it does not exist, make the key of this person with task secrets:owner -- beta COPY COPY"
+      {
+        people = {
+          alpha = person owner [ ];
+          beta = person ./absent/beta/owner.pub [ (sealed "values" [ "age1pq1owner" ]) ];
+        };
+      };
+
+  testRefusesAFileInTheFolderOfNoPerson =
+    refusal
+      "values.sops.json is in the folder of no person, so no owner.pub says who owns it: move it into the folder of its owner, in people/"
       {
         files = [ (sealed "values" [ "age1pq1owner" ]) ];
-        folders.alpha = folder owner [ ];
+        people.alpha = person owner [ ];
       };
 
   testRefusesAHostWithoutItsKey = refusal "no key.pub in the folder of alpha" {
@@ -299,12 +341,9 @@ in
       };
 
   testRefusesTheKeyOfTheOwnerInAHost =
-    refusal "one key is given to host alpha and the owner of beta and gamma"
+    refusal "one key is given to host alpha and person beta"
       {
-        folders = {
-          beta = folder owner [ ];
-          gamma = folder owner [ ];
-        };
+        people.beta = person owner [ ];
         hosts.alpha = host "age1pq1owner" [ ];
       };
 
@@ -319,7 +358,7 @@ in
   testRefusesAClassicKeyBesideTheOwnerInAFile =
     refusal "lists a key that is not a post-quantum age key"
       {
-        folders.alpha = folder owner [
+        people.alpha = person owner [
           (sealed "values" [
             "age1pq1owner"
             "age1classic"
@@ -330,7 +369,7 @@ in
   testRefusesTwoKeysInOneReaderOfAFile =
     refusal "lists a key that is not a post-quantum age key"
       {
-        folders.alpha = folder owner [
+        people.alpha = person owner [
           (sealed "values" [ "age1pq1owner,age1pq1other" ])
         ];
       };
@@ -338,7 +377,7 @@ in
   testRefusesAValueInClearBesideAnEncryptedOne =
     refusal "holds a value that sops did not encrypt"
       {
-        folders.alpha = folder owner [
+        people.alpha = person owner [
           (stored "values.sops.json" (
             builtins.toJSON {
               shut = encrypted;
@@ -354,15 +393,15 @@ in
       { hosts.alpha = host (lib.trim (builtins.readFile ./vm-test/key.pub)) [ ]; };
 
   testRefusesAnOwnerThatIsNotPostQuantum =
-    refusal "the key of the owner of alpha is not a post-quantum age key"
-      { folders.alpha = folder (stored "owner.pub" "age1pqowner\n") [ ]; };
+    refusal "the key of person alpha is not a post-quantum age key"
+      { people.alpha = person (stored "owner.pub" "age1pqowner\n") [ ]; };
 
   testRefusesAFileOutsideTheRepo = refusal "is not a [*].sops.json file" {
     hosts.alpha = host "age1pq1alpha" [ (sealed "values" [ "age1pq1owner" ]) ];
   };
 
   testRefusesAKeyListedTwice = refusal "lists a key twice" {
-    folders.alpha = folder owner [
+    people.alpha = person owner [
       (sealed "values" [
         "age1pq1owner"
         "age1pq1owner"
@@ -373,7 +412,7 @@ in
   testRefusesTheKeyOfTheVmTestInAFileNoHostReads =
     refusal "lists the key of the VM test"
       {
-        folders.alpha = folder owner [
+        people.alpha = person owner [
           (sealed "values" [
             "age1pq1owner"
             (lib.trim (builtins.readFile ./vm-test/key.pub))
