@@ -47,7 +47,9 @@ let
 
   notAKey = "sshKeys.laptop' is not of type|monad.ssh.keys.laptop' is not of type";
 
-  inherit ((machine (server { inherit desk laptop; } { })).config)
+  whole = machine (server { inherit desk laptop; } { });
+
+  inherit (whole.config)
     services
     system
     systemd
@@ -169,6 +171,7 @@ in
     expr = system.preSwitchChecks.ssh;
     expected = import ./key.nix {
       inherit lib;
+      inherit (whole) pkgs;
       file = "/persist/keys/ssh_host_ed25519_key";
       openssh = services.openssh.package;
     };

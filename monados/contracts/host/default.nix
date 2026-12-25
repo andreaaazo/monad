@@ -33,6 +33,11 @@ in
           type = lib.types.uniq lib.types.path;
           description = "Path of `facter.json`, the nixos-facter report of the host.";
         };
+        placeholder = lib.mkOption {
+          type = lib.types.bool;
+          default = false;
+          description = "Whether the data of this host are invented, to be evaluated and started in a virtual machine only: the installer refuses it. Remove it once every value is the one of a real machine.";
+        };
         recipient = lib.mkOption {
           type = lib.types.uniq (
             lib.types.nullOr lib.types.path // { emptyValue = { }; }

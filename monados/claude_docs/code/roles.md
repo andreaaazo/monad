@@ -79,6 +79,6 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 ## Open points
 
 - No server host can exist yet: its role has no disks and no boot (ADR 0039), and the
-  installer makes no folder for its person. Once it holds a list of disks, the ISO stops evaluating:
-  `installer/program/schema.nix` knows no list of groups (trial).
+  installer makes no folder for its person, nor installs one (`notYet` of
+  `installer/program/schema.nix`).
 - On a server the hardware report alone turns on Mesa, Bluetooth and `fprintd` (trial).

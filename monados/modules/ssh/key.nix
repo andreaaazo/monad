@@ -6,8 +6,12 @@
   file,
   lib,
   openssh,
+  pkgs,
 }:
 let
+  users = pkgs.writeText "users" "root:x:0:0::/:";
+  groups = pkgs.writeText "groups" "root:x:0:";
+
   refusal = ''
     monad-ssh: error: no key of this machine in ${file}: SSH needs an Ed25519 key with no passphrase that only root owns and reads, or nobody enters from another machine after this switch.
     If the file is there, give it to root alone, and switch again:
@@ -19,9 +23,15 @@ let
   '';
 in
 ''
+  readKey() {
+    LD_PRELOAD=''${LD_PRELOAD-}:${pkgs.nss_wrapper}/lib/libnss_wrapper.so \
+      NSS_WRAPPER_PASSWD=${users} NSS_WRAPPER_GROUP=${groups} \
+      ${lib.getExe' openssh "ssh-keygen"} -y -P "" -f ${lib.escapeShellArg file} 2>/dev/null
+  }
+
   if ! [[
     -O ${lib.escapeShellArg file}
-    && $(${lib.getExe' openssh "ssh-keygen"} -y -P "" -f ${lib.escapeShellArg file} 2>/dev/null) == 'ssh-ed25519 '*
+    && $(readKey) == 'ssh-ed25519 '*
   ]]; then
     printf '%s' ${lib.escapeShellArg refusal} >&2
     exit 1

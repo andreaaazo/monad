@@ -1016,6 +1016,30 @@ string
 
 
 
+## monad\.host\.placeholder
+
+
+
+Whether the data of this host are invented, to be evaluated and started in a virtual machine only: the installer refuses it\. Remove it once every value is the one of a real machine\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [contracts/host](../contracts/host)
+
+
+
 ## monad\.host\.recipient
 
 
@@ -2113,8 +2137,6 @@ attribute set of (submodule)
 
 ## monad\.secrets\.values\.\<name>\.file
 
-
-
 The file of the repo, encrypted with sops as JSON, that holds the value under its name\. It lies in the folder of a person in ` people/ `, whose ` owner.pub ` says who owns it\.
 
 
@@ -2128,6 +2150,8 @@ absolute path
 
 
 ## monad\.secrets\.values\.\<name>\.path
+
+
 
 Where the value is, readable by ` user ` alone, once this machine decrypts it\. A service that reads it starts only when it exists, with ` ConditionPathExists= ` and ` After=sops-install-secrets.service `\.
 
