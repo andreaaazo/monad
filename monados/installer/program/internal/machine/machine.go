@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -23,23 +24,31 @@ import (
 const Links = "/dev/disk/by-id"
 
 const (
-	gibibyte = 1 << 30
-	medium   = "/iso"
-	nvme     = "nvme"
-	private  = 3
+	devices   = "/dev/"
+	gibibyte  = 1 << 30
+	medium    = "/iso"
+	mmcPrefix = "mmc-"
+	nvme      = "nvme"
+	wholeDisk = "disk"
 )
 
-// Disk is a disk the system can be installed on.
+// Disk is a disk of the machine. Its links are the names that no other disk here has,
+// or the one of the kernel, which a restart can change, when it has none.
 type Disk struct {
-	Model string
-	Type  string
-	Links []string
-	Size  uint64
+	Model   string
+	Type    string
+	Links   []string
+	Size    uint64
+	Monados bool
+	Parted  bool
+	Serial  bool
 }
 
-// Facts is what the installer knows of the machine.
+// Facts is what the installer knows of the machine: the disks it can install on, and
+// those it cannot because no name is theirs alone.
 type Facts struct {
 	Disks   []Disk
+	Unnamed []Disk
 	Battery bool
 }
 
@@ -49,6 +58,7 @@ type Reader interface {
 }
 
 type device struct {
+	Label       *string   `json:"partlabel"`
 	Model       *string   `json:"model"`
 	Transport   *string   `json:"tran"`
 	Name        string    `json:"name"`
@@ -59,6 +69,11 @@ type device struct {
 	Rotational  bool      `json:"rota"`
 }
 
+type identity struct {
+	links  []string
+	serial bool
+}
+
 // Read reads the machine whose files are under root.
 func Read(ctx context.Context, programs Reader, root fs.FS) (*Facts, error) {
 	battery, batteryErr := hasBattery(root)
@@ -66,12 +81,12 @@ func Read(ctx context.Context, programs Reader, root fs.FS) (*Facts, error) {
 		return nil, fmt.Errorf("look for a battery: %w", batteryErr)
 	}
 
-	disks, disksErr := readDisks(ctx, programs, root)
-	if disksErr != nil {
+	facts := &Facts{Battery: battery}
+	if disksErr := readDisks(ctx, programs, facts); disksErr != nil {
 		return nil, fmt.Errorf("look for the disks: %w", disksErr)
 	}
 
-	return &Facts{Battery: battery, Disks: disks}, nil
+	return facts, nil
 }
 
 // Find returns the disk with this name.
@@ -86,20 +101,56 @@ func (facts *Facts) Find(link string) (Disk, bool) {
 	return facts.Disks[position], true
 }
 
-// Link is the name to write in a host file, which is public: one that does not
-// tell the serial number, when the disk has it.
-func (disk Disk) Link() string {
-	return disk.Links[0]
+// Contents says what the disk holds already, so that a person knows it from an equal one.
+func (disk Disk) Contents() string {
+	switch {
+	case disk.Monados:
+		return ", holds partitions of a monadOS"
+	case disk.Parted:
+		return ", holds partitions"
+	default:
+		return ""
+	}
 }
 
-// Public says whether the name of the disk tells nothing of it.
-func (disk Disk) Public() bool {
-	return rank(path.Base(disk.Link())) < private
+// Link is the name to write in a host file: one with the serial number of the disk,
+// which no equal disk has, when there is one.
+func (disk Disk) Link() string {
+	return disk.Links[0]
 }
 
 // String describes the disk to the person.
 func (disk Disk) String() string {
 	return fmt.Sprintf("%s, %d GiB, %s", disk.Model, disk.Size/gibibyte, disk.Type)
+}
+
+func (facts *Facts) add(candidate *device, identities map[string]identity) {
+	links := ownLinks(candidate.Name, identities)
+	isNamed := len(links) > 0
+	if !isNamed {
+		links = []string{devices + candidate.Name}
+	}
+	disk := Disk{
+		Links:  links,
+		Model:  "disk without a model",
+		Parted: len(candidate.Children) > 0,
+		Serial: tellsSerial(links[0], identities[candidate.Name].serial),
+		Size:   candidate.Size,
+		Type:   kindOf(candidate),
+	}
+	if candidate.Model != nil {
+		disk.Model = strings.TrimSpace(*candidate.Model)
+	}
+
+	disk.Monados = slices.ContainsFunc(candidate.Children, isOurs)
+
+	switch {
+	case !isTarget(candidate):
+	case isNamed:
+		facts.Disks = append(facts.Disks, disk)
+	default:
+		facts.Unnamed = append(facts.Unnamed, disk)
+	}
 }
 
 func hasBattery(root fs.FS) (bool, error) {
@@ -128,14 +179,65 @@ func hasBattery(root fs.FS) (bool, error) {
 	return false, nil
 }
 
+func identify(
+	ctx context.Context,
+	programs Reader,
+	listed []*device,
+) (map[string]identity, error) {
+	identities := make(map[string]identity, len(listed))
+	for _, candidate := range listed {
+		if candidate.Type != wholeDisk {
+			continue
+		}
+
+		printed, runErr := programs.Read(
+			ctx, "", "udevadm", "info", "--query=property",
+			"--property=DEVLINKS,ID_SERIAL_SHORT", "--name="+devices+candidate.Name,
+		)
+		if runErr != nil {
+			return nil, fmt.Errorf("ask for the names of %s: %w", candidate.Name, runErr)
+		}
+
+		var found identity
+		for line := range strings.Lines(string(printed)) {
+			property, value, _ := strings.Cut(strings.TrimSpace(line), "=")
+			switch property {
+			case "DEVLINKS":
+				found.links = strings.Fields(value)
+			case "ID_SERIAL_SHORT":
+				found.serial = true
+			default:
+			}
+		}
+		identities[candidate.Name] = found
+	}
+
+	return identities, nil
+}
+
+func isLasting(link string) bool {
+	name, isName := strings.CutPrefix(link, Links+"/")
+
+	return isName && !slices.ContainsFunc(
+		[]string{"lvm-pv-uuid-", "nvme-eui.", "nvme-nvme.", "nvme-uuid.", "wwn-"},
+		func(prefix string) bool { return strings.HasPrefix(name, prefix) },
+	)
+}
+
 func isMedium(candidate *device) bool {
 	return slices.ContainsFunc(candidate.Mountpoints, func(mountpoint *string) bool {
 		return mountpoint != nil && *mountpoint == medium
 	}) || slices.ContainsFunc(candidate.Children, isMedium)
 }
 
+func isOurs(child *device) bool {
+	return child.Label != nil &&
+		regexp.MustCompile(`^(disk-main-system|disk-bulk-bulk|system-\d+)$`).
+			MatchString(*child.Label)
+}
+
 func isTarget(candidate *device) bool {
-	return candidate.Type == "disk" && candidate.Size > 0 && !isMedium(candidate)
+	return candidate.Type == wholeDisk && candidate.Size >= gibibyte && !isMedium(candidate)
 }
 
 func kindOf(candidate *device) string {
@@ -149,90 +251,72 @@ func kindOf(candidate *device) string {
 	}
 }
 
-func rank(name string) int {
-	for position, prefix := range []string{"nvme-eui.", "nvme-uuid.", "wwn-"} {
-		if strings.HasPrefix(name, prefix) {
-			return position
+func ownLinks(disk string, identities map[string]identity) []string {
+	own := slices.DeleteFunc(slices.Clone(identities[disk].links), func(link string) bool {
+		if !isLasting(link) {
+			return true
 		}
-	}
+		for other, claimed := range identities {
+			if other != disk && slices.Contains(claimed.links, link) {
+				return true
+			}
+		}
 
-	return private
+		return false
+	})
+	slices.SortFunc(own, func(left, right string) int {
+		return cmp.Or(
+			cmp.Compare(rank(left), rank(right)),
+			cmp.Compare(len(right), len(left)),
+		)
+	})
+
+	return own
 }
 
-func readDisks(ctx context.Context, programs Reader, root fs.FS) ([]Disk, error) {
+func rank(link string) int {
+	prefixes := serialPrefixes()
+	position := slices.IndexFunc(prefixes, func(prefix string) bool {
+		return strings.HasPrefix(path.Base(link), prefix)
+	})
+	if position < 0 {
+		return len(prefixes)
+	}
+
+	return position
+}
+
+func readDisks(ctx context.Context, programs Reader, facts *Facts) error {
 	printed, runErr := programs.Read(
 		ctx, "", "lsblk", "--json", "--bytes", "--tree",
-		"--output", "NAME,TYPE,TRAN,ROTA,SIZE,MODEL,MOUNTPOINTS",
+		"--output", "NAME,TYPE,TRAN,ROTA,SIZE,MODEL,MOUNTPOINTS,PARTLABEL",
 	)
 	if runErr != nil {
-		return nil, fmt.Errorf("list the disks: %w", runErr)
+		return fmt.Errorf("list the disks: %w", runErr)
 	}
 
 	var listed struct {
 		Devices []*device `json:"blockdevices"`
 	}
 	if decodeErr := json.Unmarshal(printed, &listed); decodeErr != nil {
-		return nil, fmt.Errorf("read the list of the disks: %w", decodeErr)
+		return fmt.Errorf("read the list of the disks: %w", decodeErr)
 	}
 
-	links, linksErr := readLinks(root)
-	if linksErr != nil {
-		return nil, fmt.Errorf("name the disks: %w", linksErr)
+	identities, identifyErr := identify(ctx, programs, listed.Devices)
+	if identifyErr != nil {
+		return fmt.Errorf("name the disks: %w", identifyErr)
 	}
 
-	disks := make([]Disk, 0, len(listed.Devices))
 	for _, candidate := range listed.Devices {
-		names := links[candidate.Name]
-		if len(names) == 0 || !isTarget(candidate) {
-			continue
-		}
-
-		model := "disk without a model"
-		if candidate.Model != nil {
-			model = strings.TrimSpace(*candidate.Model)
-		}
-
-		disks = append(disks, Disk{
-			Links: names,
-			Model: model,
-			Size:  candidate.Size,
-			Type:  kindOf(candidate),
-		})
+		facts.add(candidate, identities)
 	}
 
-	return disks, nil
+	return nil
 }
 
-func readLinks(root fs.FS) (map[string][]string, error) {
-	names, listErr := fs.ReadDir(root, strings.TrimPrefix(Links, "/"))
-	if listErr != nil {
-		return nil, fmt.Errorf("list the names of the disks: %w", listErr)
-	}
+func serialPrefixes() []string { return []string{"ata-", "nvme-"} }
 
-	links := make(map[string][]string)
-	for _, entry := range names {
-		name := entry.Name()
-		if strings.HasPrefix(name, "nvme-nvme.") {
-			continue
-		}
-
-		target, linkErr := fs.ReadLink(root, path.Join(strings.TrimPrefix(Links, "/"), name))
-		if linkErr != nil {
-			return nil, fmt.Errorf("read the name of a disk: %w", linkErr)
-		}
-
-		kernelName := path.Base(target)
-		links[kernelName] = append(links[kernelName], path.Join(Links, name))
-	}
-
-	for _, found := range links {
-		slices.SortFunc(found, func(left, right string) int {
-			return cmp.Or(
-				cmp.Compare(rank(path.Base(left)), rank(path.Base(right))),
-				cmp.Compare(left, right),
-			)
-		})
-	}
-
-	return links, nil
+func tellsSerial(link string, hasSerial bool) bool {
+	return strings.HasPrefix(path.Base(link), mmcPrefix) ||
+		hasSerial && rank(link) < len(serialPrefixes())
 }

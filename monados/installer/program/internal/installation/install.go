@@ -14,6 +14,8 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+
+	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
 )
 
 const (
@@ -57,14 +59,16 @@ which the first boot erases`
 
 const tooSmallFormat = `%w: %s.
 This host needs %d GiB for its system, /boot and the swap file, which takes twice
-the RAM with hibernation. To choose again, remove this file:
+the RAM with hibernation. %s`
+
+const chooseAgainFormat = `To choose other disks, remove this file:
   %s`
 
 var (
 	errDamaged = errors.New(
 		"the USB stick is damaged: write the ISO again, on another stick",
 	)
-	errNoDisk     = errors.New("this machine has no disk")
+	errNoDisk     = errors.New("no disk of this machine has, for itself alone, the name")
 	errNotMounted = errors.New("nothing is mounted at")
 	errTooSmall   = errors.New("the main disk is too small")
 )
@@ -107,6 +111,12 @@ func (todo *job) build(ctx context.Context) error {
 	return nil
 }
 
+func (todo *job) chooseAgain() string {
+	return fmt.Sprintf(
+		chooseAgainFormat, filepath.Join(todo.paths.Working, hostsFolder, todo.host, hostFile),
+	)
+}
+
 func (todo *job) checkMounted(context.Context) error {
 	root := filepath.Join(todo.paths.Target, todo.plan.Persistence)
 
@@ -124,9 +134,9 @@ func (todo *job) checkMounted(context.Context) error {
 }
 
 func (todo *job) checkRoom(ctx context.Context) error {
-	disk, found := todo.facts.Find(todo.plan.MainDisk)
-	if !found {
-		return fmt.Errorf(aboutFormat, errNoDisk, todo.plan.MainDisk)
+	disk, findErr := todo.find(todo.plan.MainDisk)
+	if findErr != nil {
+		return findErr
 	}
 
 	size, measureErr := todo.measure(ctx, todo.system)
@@ -140,8 +150,7 @@ func (todo *job) checkRoom(ctx context.Context) error {
 	}
 
 	return fmt.Errorf(
-		tooSmallFormat, errTooSmall, disk, (needed+gibibyte-1)/gibibyte,
-		filepath.Join(todo.paths.Working, hostsFolder, todo.host, hostFile),
+		tooSmallFormat, errTooSmall, disk, (needed+gibibyte-1)/gibibyte, todo.chooseAgain(),
 	)
 }
 
@@ -167,11 +176,11 @@ func (todo *job) checkStick(ctx context.Context) error {
 func (todo *job) confirm(ctx context.Context) error {
 	lines := make([]string, 0, len(todo.plan.Disks))
 	for _, link := range todo.plan.Disks {
-		disk, found := todo.facts.Find(link)
-		if !found {
-			return fmt.Errorf(aboutFormat, errNoDisk, link)
+		disk, findErr := todo.find(link)
+		if findErr != nil {
+			return findErr
 		}
-		lines = append(lines, "  "+disk.String()+"\n    "+link+"\n")
+		lines = append(lines, "  "+disk.String()+disk.Contents()+"\n    "+link+"\n")
 	}
 
 	answer, askErr := todo.person.Text(
@@ -184,7 +193,7 @@ func (todo *job) confirm(ctx context.Context) error {
 		return askErr
 	}
 	if answer != eraseWord {
-		return errStopped
+		return fmt.Errorf("%w. %s", errStopped, todo.chooseAgain())
 	}
 
 	return nil
@@ -225,6 +234,15 @@ func (todo *job) eraseDisks(ctx context.Context) error {
 	todo.state = stateError(fmt.Sprintf(erasedFormat, todo.host, todo.paths.Working))
 
 	return todo.programs.Talk(ctx, todo.format)
+}
+
+func (todo *job) find(link string) (machine.Disk, error) {
+	disk, found := todo.facts.Find(link)
+	if !found {
+		return disk, fmt.Errorf(aboutFormat, errNoDisk, link)
+	}
+
+	return disk, nil
 }
 
 func (todo *job) forgetKey(context.Context) error {

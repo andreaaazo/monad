@@ -28,10 +28,12 @@ let
 
   wholeDisk =
     types.addCheck (types.strMatching "/dev/disk/by-id/[^/]+") (
-      device: builtins.match ".*-part[0-9]+" device == null
+      device:
+      builtins.match ".*-part[0-9]+" device == null
+      && builtins.match ".*/(nvme-eui[.]|nvme-uuid[.]|wwn-)[^/]*" device == null
     )
     // {
-      description = "path of a whole disk in /dev/disk/by-id, not of a partition";
+      description = "path of a whole disk in /dev/disk/by-id, not of a partition, and not by the number of its maker (nvme-eui., nvme-uuid., wwn-), which equal disks can share";
     };
 
   diskType = types.enum [
@@ -54,7 +56,7 @@ let
         options = {
           device = lib.mkOption {
             type = wholeDisk;
-            description = "Path of the whole disk in `/dev/disk/by-id`.";
+            description = "Path of the whole disk in `/dev/disk/by-id`, by its name with the model and the serial number, if it has one.";
             example = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7KHNJ0X000000X";
           };
           type = lib.mkOption {
@@ -80,7 +82,7 @@ let
       options = {
         device = lib.mkOption {
           type = wholeDisk;
-          description = "Path of the whole disk in `/dev/disk/by-id`.";
+          description = "Path of the whole disk in `/dev/disk/by-id`, by its name with the model and the serial number, if it has one.";
           example = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7KHNJ0X000000X";
         };
         type = lib.mkOption {

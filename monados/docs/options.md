@@ -376,12 +376,12 @@ null or (submodule)
 
 
 
-Path of the whole disk in ` /dev/disk/by-id `\.
+Path of the whole disk in ` /dev/disk/by-id `, by its name with the model and the serial number, if it has one\.
 
 
 
 *Type:*
-path of a whole disk in /dev/disk/by-id, not of a partition
+path of a whole disk in /dev/disk/by-id, not of a partition, and not by the number of its maker (nvme-eui\., nvme-uuid\., wwn-), which equal disks can share
 
 
 
@@ -493,12 +493,12 @@ submodule
 
 
 
-Path of the whole disk in ` /dev/disk/by-id `\.
+Path of the whole disk in ` /dev/disk/by-id `, by its name with the model and the serial number, if it has one\.
 
 
 
 *Type:*
-path of a whole disk in /dev/disk/by-id, not of a partition
+path of a whole disk in /dev/disk/by-id, not of a partition, and not by the number of its maker (nvme-eui\., nvme-uuid\., wwn-), which equal disks can share
 
 
 
@@ -618,12 +618,12 @@ non-empty (list of (submodule))
 
 
 
-Path of the whole disk in ` /dev/disk/by-id `\.
+Path of the whole disk in ` /dev/disk/by-id `, by its name with the model and the serial number, if it has one\.
 
 
 
 *Type:*
-path of a whole disk in /dev/disk/by-id, not of a partition
+path of a whole disk in /dev/disk/by-id, not of a partition, and not by the number of its maker (nvme-eui\., nvme-uuid\., wwn-), which equal disks can share
 
 
 
@@ -701,7 +701,7 @@ Path of the disk that mirrors a lone ` fast ` disk, for the system and the fast 
 
 
 *Type:*
-null or path of a whole disk in /dev/disk/by-id, not of a partition
+null or path of a whole disk in /dev/disk/by-id, not of a partition, and not by the number of its maker (nvme-eui\., nvme-uuid\., wwn-), which equal disks can share
 
 
 
@@ -1182,12 +1182,12 @@ null or (submodule)
 
 
 
-Path of the whole disk in ` /dev/disk/by-id `\.
+Path of the whole disk in ` /dev/disk/by-id `, by its name with the model and the serial number, if it has one\.
 
 
 
 *Type:*
-path of a whole disk in /dev/disk/by-id, not of a partition
+path of a whole disk in /dev/disk/by-id, not of a partition, and not by the number of its maker (nvme-eui\., nvme-uuid\., wwn-), which equal disks can share
 
 
 
@@ -1259,12 +1259,12 @@ submodule
 
 
 
-Path of the whole disk in ` /dev/disk/by-id `\.
+Path of the whole disk in ` /dev/disk/by-id `, by its name with the model and the serial number, if it has one\.
 
 
 
 *Type:*
-path of a whole disk in /dev/disk/by-id, not of a partition
+path of a whole disk in /dev/disk/by-id, not of a partition, and not by the number of its maker (nvme-eui\., nvme-uuid\., wwn-), which equal disks can share
 
 
 

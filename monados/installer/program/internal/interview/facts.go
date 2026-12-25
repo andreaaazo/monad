@@ -9,6 +9,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"path"
 	"slices"
 	"strings"
 
@@ -26,6 +27,9 @@ const (
 
 	anotherOne = "another one"
 	someoneNew = "someone new"
+
+	serialNotice = "The host file gets the name of the disk, which holds its serial number," +
+		" and the repository is public."
 )
 
 func (interview *Interview) battery(ctx context.Context, asked *question) (any, error) {
@@ -42,7 +46,7 @@ func (interview *Interview) chooseDisk(ctx context.Context, asked *question) (an
 		func(disk machine.Disk) bool { return interview.isTaken(disk) },
 	)
 	if len(free) == 0 {
-		return nil, errNoDisk
+		return nil, fmt.Errorf("%w%s", errNoDisk, interview.leftOut())
 	}
 
 	options := make([]string, 0, len(free))
@@ -50,7 +54,9 @@ func (interview *Interview) chooseDisk(ctx context.Context, asked *question) (an
 		options = append(options, describe(disk))
 	}
 
-	chosen, askErr := interview.person.Choose(ctx, asked.String(), options)
+	chosen, askErr := interview.person.Choose(
+		ctx, asked.String()+serialNotice+interview.leftOut()+"\n", options,
+	)
 	if askErr != nil {
 		return nil, askErr
 	}
@@ -93,7 +99,8 @@ func (interview *Interview) device(ctx context.Context, asked *question) (any, e
 		return link, nil
 	}
 
-	message := "\nThis machine has no disk " + link + "."
+	message := "\nNo disk of this machine has the name " + link + " for itself alone." +
+		"\nIf it is only unplugged, press Ctrl+C, turn this machine off and plug it in."
 	if found {
 		message = "\nThe disk " + link + " is already used."
 	}
@@ -123,6 +130,20 @@ func (interview *Interview) diskType(ctx context.Context, asked *question) (any,
 
 func (interview *Interview) isTaken(disk machine.Disk) bool {
 	return slices.ContainsFunc(disk.Links, func(link string) bool { return interview.taken[link] })
+}
+
+func (interview *Interview) leftOut() string {
+	if len(interview.facts.Unnamed) == 0 {
+		return ""
+	}
+
+	lines := make([]string, 0, len(interview.facts.Unnamed))
+	for _, disk := range interview.facts.Unnamed {
+		lines = append(lines, "\n  "+disk.String()+", "+disk.Link())
+	}
+
+	return "\nLeft out, as no name in " + machine.Links + " is theirs alone:" +
+		strings.Join(lines, "")
 }
 
 func (interview *Interview) offer(
@@ -183,11 +204,13 @@ func (interview *Interview) user(ctx context.Context, asked *question) (any, err
 }
 
 func describe(disk machine.Disk) string {
-	if disk.Public() {
-		return disk.String()
+	shown := disk.String() + ", " + path.Base(disk.Link()) + disk.Contents()
+	if disk.Serial {
+		return shown
 	}
 
-	return disk.String() + " (its only names tell the serial number, and the repository is public)"
+	return shown + " (without the serial number of the disk itself:" +
+		" another one in its place can have this name)"
 }
 
 func inOrder(names []string) []string {

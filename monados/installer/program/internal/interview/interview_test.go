@@ -21,9 +21,9 @@ import (
 )
 
 const (
-	bulkLink  = "/dev/disk/by-id/wwn-2"
-	mainLink  = "/dev/disk/by-id/nvme-eui.1"
-	otherLink = "/dev/disk/by-id/nvme-Other"
+	bulkLink  = "/dev/disk/by-id/scsi-2"
+	mainLink  = "/dev/disk/by-id/nvme-Fast_SERIAL_1"
+	otherLink = "/dev/disk/by-id/nvme-Fast_SERIAL"
 )
 
 var (
@@ -235,8 +235,12 @@ func TestCompleteCorrectsWhatDoesNotMatchTheMachine(t *testing.T) {
 	if askErr != nil || !reflect.DeepEqual(complete, answers()) {
 		t.Fatalf("Complete() = %v, %v", complete, askErr)
 	}
-	if len(human.said) != 1 || !strings.Contains(human.said[0], "nvme-gone") {
-		t.Fatalf("Complete() said %q", human.said)
+	want := []string{
+		"\nNo disk of this machine has the name /dev/disk/by-id/nvme-gone for itself alone." +
+			"\nIf it is only unplugged, press Ctrl+C, turn this machine off and plug it in.",
+	}
+	if !slices.Equal(human.said, want) {
+		t.Fatalf("Complete() said %q, want %q", human.said, want)
 	}
 }
 
@@ -257,26 +261,91 @@ func TestCompleteNeverUsesADiskTwice(t *testing.T) {
 	t.Parallel()
 
 	current := answers()
-	disk(t, current, "bulk")["device"] = mainLink
+	bulk := disk(t, current, "bulk")
+	bulk["device"], bulk["type"] = mainLink, "nvme"
+	disk(t, current, "main")["device"] = otherLink
 	human := &person{answers: map[string]any{
 		"role.workstation.disks.bulk.device": "Fast",
 	}}
 
 	_, askErr := interviewer(t, human).Complete(t.Context(), host(), current)
-	if !errors.Is(askErr, errAsked) {
-		t.Fatalf("Complete() = %v, want the first disk not to be offered", askErr)
+	want := "\nThe disk " + mainLink + " is already used."
+	if !errors.Is(askErr, errAsked) || !slices.Equal(human.said, []string{want}) {
+		t.Fatalf("Complete() = %v, said %q, want %q", askErr, human.said, want)
 	}
 }
 
 func TestCompleteStopsWithoutADisk(t *testing.T) {
 	t.Parallel()
 
-	facts := &machine.Facts{}
-	human := &person{answers: map[string]any{"role": "workstation"}}
+	told := "role: disks: main: device: there is no other disk to install on"
+	for want, unnamed := range map[string][]machine.Disk{
+		told: nil,
+		told + `
+Left out, as no name in /dev/disk/by-id is theirs alone:
+  Twin, 1 GiB, ssd, /dev/sda
+  Plain, 1 GiB, hdd, /dev/vda`: {
+			{Links: []string{"/dev/sda"}, Model: "Twin", Size: 1 << 30, Type: "ssd"},
+			{Links: []string{"/dev/vda"}, Model: "Plain", Size: 1 << 30, Type: "hdd"},
+		},
+	} {
+		facts := &machine.Facts{Unnamed: unnamed}
+		human := &person{answers: map[string]any{"role": "workstation"}}
 
-	_, askErr := New(human, facts, "27.05", nil, Others{}).Complete(t.Context(), host(), nil)
-	if !errors.Is(askErr, errNoDisk) {
-		t.Fatalf("Complete() = %v, want %v", askErr, errNoDisk)
+		_, askErr := New(human, facts, "27.05", nil, Others{}).Complete(t.Context(), host(), nil)
+		if !errors.Is(askErr, errNoDisk) || askErr.Error() != want {
+			t.Errorf("Complete() = %q, want %q", askErr, want)
+		}
+	}
+}
+
+func TestCompleteNeverTakesTheTwinOfADiskThatIsUnplugged(t *testing.T) {
+	t.Parallel()
+
+	human := &person{}
+	asking := interviewer(t, human)
+	asking.facts.Disks[0].Links = []string{"/dev/disk/by-id/nvme-Fast_TWIN_1"}
+	asking.facts.Disks[0].Monados = true
+
+	_, askErr := asking.Complete(t.Context(), host(), answers())
+	offered := []string{"Fast, 0 GiB, nvme, nvme-Fast_TWIN_1, holds partitions of a monadOS"}
+	if !errors.Is(askErr, errAsked) || len(human.said) != 1 ||
+		!strings.Contains(human.said[0], mainLink) || !slices.Equal(human.offered[:1], offered) {
+		t.Errorf("Complete() = %v, said %q, offered %q", askErr, human.said, human.offered)
+	}
+}
+
+func TestCompleteSaysWhatTheNameOfADiskTells(t *testing.T) {
+	t.Parallel()
+
+	current := answers()
+	delete(disk(t, current, "main"), "device")
+	delete(disk(t, current, "bulk"), "device")
+	human := &person{answers: map[string]any{"role.workstation.disks.bulk.device": "Slow"}}
+	asking := interviewer(t, human)
+	asking.facts.Unnamed = []machine.Disk{
+		{Links: []string{"/dev/sda"}, Model: "Twin", Type: "ssd"},
+	}
+
+	_, askErr := asking.Complete(t.Context(), host(), current)
+	if !errors.Is(askErr, errAsked) {
+		t.Fatalf("Complete() = %v, want it to stop at the main disk", askErr)
+	}
+	menu := `
+role.workstation.disks.main.device
+
+The host file gets the name of the disk, which holds its serial number,` +
+		` and the repository is public.
+Left out, as no name in /dev/disk/by-id is theirs alone:
+  Twin, 0 GiB, ssd, /dev/sda
+`
+	offered := []string{
+		"Fast, 0 GiB, nvme, nvme-Fast_SERIAL_1",
+		"Slow, 0 GiB, hdd, scsi-2 (without the serial number of the disk itself:" +
+			" another one in its place can have this name)",
+	}
+	if human.menu != menu || !slices.Equal(human.offered, offered) {
+		t.Errorf("Complete() asked %q %q, want %q %q", human.menu, human.offered, menu, offered)
 	}
 }
 
@@ -620,7 +689,7 @@ func interviewer(t *testing.T, human *person) *Interview {
 	}
 
 	return New(human, &machine.Facts{Disks: []machine.Disk{
-		{Links: []string{mainLink, otherLink}, Model: "Fast", Type: "nvme"},
+		{Links: []string{mainLink, otherLink}, Model: "Fast", Serial: true, Type: "nvme"},
 		{Links: []string{bulkLink}, Model: "Slow", Type: "hdd"},
 	}}, "27.05", map[string]string{"timeZone": zones}, Others{})
 }
