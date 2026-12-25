@@ -489,6 +489,47 @@ in
     };
   };
 
+  testFormatsEachVolumeWithNoArgumentForItsKey = {
+    expr =
+      lib.mapAttrs
+        (
+          _: built:
+          let
+            inherit (built.config.disko) devices;
+          in
+          map (luks: toString luks.extraFormatArgs) (
+            lib.filter (content: content.type or null == "luks") (
+              lib.mapAttrsToList (_: array: array.content) devices.mdadm
+              ++ lib.concatMap (
+                disk: lib.mapAttrsToList (_: held: held.content) disk.content.partitions
+              ) (lib.attrValues devices.disk)
+            )
+          )
+        )
+        {
+          workstation = machine { host = disks { inherit bulk; }; };
+          withoutAes = machine { cpus = [ { features = [ ]; } ]; };
+          server = server { };
+          inherit alone partnered;
+        };
+    expected =
+      lib.mapAttrs
+        (
+          _: volumes: lib.replicate volumes "--sector-size 4096 --luks2-metadata-size 64k"
+        )
+        {
+          workstation = 2;
+          server = 3;
+          alone = 2;
+          partnered = 4;
+        }
+      // {
+        withoutAes = [
+          "--cipher xchacha12,aes-adiantum-plain64 --sector-size 4096 --luks2-metadata-size 64k"
+        ];
+      };
+  };
+
   testRefusesAReportWithoutACpu = {
     expr = (system { cpus = [ ]; }).extraFormatArgs;
     expectedError.msg = "The facter report lists no CPU";
