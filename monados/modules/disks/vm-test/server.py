@@ -24,6 +24,8 @@ WRITES = 200
 SYSTEM = 1536
 DATA = 2500
 SMALL = 512
+FULL = 16
+SHORT = 766
 LOG = ("/persist/r2", f"{FAST}/r2")
 LOGS = (*LOG, f"{LARGE}/r2")
 MIRRORED = {0: "in_sync", 1: "in_sync,write_mostly"}
@@ -337,6 +339,15 @@ def crowd(machine: QemuMachine, dropped: str) -> None:
     )
 
 
+def unallocated(machine: QemuMachine, path: str) -> int:
+    return int(
+        machine.succeed(
+            f"btrfs device usage -b {path}"
+            " | sed -n '/, ID: 2$/,/Unallocated/s/.*Unallocated: *//p'"
+        )
+    ) // (1 << 20)
+
+
 def degrade(machine: QemuMachine) -> None:
     machine.succeed(f"mount -o degraded,subvol=@fast /dev/mapper/fast-1 {FAST}")
 
@@ -361,14 +372,15 @@ def replace(machine: QemuMachine, recovery: str, deployed: str) -> None:
     before = machine.succeed(mounted)
     deploy(machine, deployed)
     crowd(machine, "sed 1,2d")
+    if (room := unallocated(machine, FAST)) >= FULL:
+        message = f"the replace meets no full disk: {room} MiB are free"
+        raise AssertionError(message)
     machine.succeed(
         "udevadm trigger --action=add --subsystem-match=block --settle",
         f"(while echo >> {FAST}/steady && sync {FAST}/steady; do sleep 0.1;"
         " done) >/dev/null 2>&1 &",
     )
-    if "balance start -dusage=0 -musage=0" not in machine.succeed(command):
-        message = "btrfs had room for the replace, which met no full disk"
-        raise AssertionError(message)
+    machine.succeed(command)
     if machine.succeed(mounted) != before:
         message = "the data were unmounted while their disk was replaced"
         raise AssertionError(message)
@@ -382,8 +394,9 @@ def resume(machine: QemuMachine, recovery: str) -> None:
     degrade(machine)
     crowd(machine, "awk 'NR % 2'")
     machine.succeed(f"umount {FAST}")
-    refused(machine, command, "then run the replace again", STOPPED)
+    refused(machine, command, "the btrfs has no room for the copy", STOPPED)
     machine.succeed(
+        "rm $(ls -v /run/monad-disks/fast/@fast/full* | tail -n 2)",
         "btrfs balance start -dusage=90 /run/monad-disks/fast",
         until(
             command,
@@ -419,6 +432,21 @@ def changes(
     ]
 
 
+def crossed(machine: QemuMachine, path: str) -> None:
+    order = machine.succeed(
+        f"btrfs inspect-internal list-chunks --raw {path}"
+        " | awk '$1 == 1 { print $3 }'"
+    ).split()
+    room = unallocated(machine, path)
+    first = ["Metadata/RAID1", "Data/RAID1", "Data/RAID1"]
+    if order[:3] != first or order[-1] != "System/RAID1":
+        message = f"the dead disk does not end with its SYSTEM chunk: {order}"
+        raise AssertionError(message)
+    if room >= SHORT:
+        message = f"the replace has room for three chunks more: {room} MiB"
+        raise AssertionError(message)
+
+
 def reduce(machine: QemuMachine, recovery: str) -> None:
     aside(machine, RENEWED)
     boot(machine, fast=False)
@@ -442,7 +470,31 @@ def reduce(machine: QemuMachine, recovery: str) -> None:
         f" dd if=/dev/urandom of={FAST}/degraded$i bs=1M count=64"
         f" oflag=direct {QUIET} || exit; i=$((i + 1)); done",
     )
-    machine.succeed(f"umount {FAST}", command)
+    machine.succeed(
+        f"umount {FAST}",
+        "mount --mkdir -o degraded,commit=600 /dev/mapper/fast-1 /held",
+    )
+    crossed(machine, "/held")
+    machine.succeed(command)
+    healthy(machine)
+    written(machine)
+    spread(machine, command)
+
+
+def spread(machine: QemuMachine, command: str) -> None:
+    machine.succeed(
+        "umount /held",
+        "systemctl restart persist-fast.mount",
+        f"btrfs balance start --force -sconvert=single {FAST}",
+    )
+    crowd(machine, "tail -n 1")
+    refused(machine, command, "2 GiB unallocated on each disk", STOPPED)
+    unhealthy(machine, "its system has one copy")
+    machine.succeed(
+        f"rm {FAST}/full* {FAST}/r3",
+        f"btrfs balance start -dusage=90 {FAST}",
+        command,
+    )
     healthy(machine)
     written(machine)
 
@@ -491,6 +543,7 @@ def replaced(
     written(renewed)
     healthy(renewed)
     renewed.wait_until_succeeds("mountpoint -q /boot/esp-0", timeout=WAIT)
+    renewed.succeed(f"btrfs balance start --force -s {FAST}")
     renewed.shutdown()
     moved.rename(renewed.state_dir / STICK)
 
