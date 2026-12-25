@@ -41,8 +41,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - That of `scripts/secrets/` types into its own terminal (ADR 0050).
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
   not Nix's daemon, dead proxies.
-- Three unit tests read a pinned source, TLP's, sbctl's and nixos-facter's, never a module
-  (the user decided, ADR 0017; the last, ADR 0107).
+- Four unit tests read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
+  (the user decided, ADR 0017, 0107).
 - A refusal is tested by its message.
 - A test covers a rule of ours, not what NixOS does, nor a setting word for word unless it
   is a decision of the owner that breaks in silence (the user decided).
@@ -78,8 +78,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     port beyond the loopback, with the desktop too;
   - the person: login, keyboard layout, fonts, Hyprland, kitty,
     PipeWire with a sound card, no failed unit;
-  - the AMD driver holds `abmlevel` at 0 (ADR 0016), with no new CI job
-    (the user decided);
+  - the AMD driver holds `abmlevel` at 0 (ADR 0016);
   - after a reboot: `/` and the home empty again, the persistent files and
     `machine-id` kept.
 - Only a workstation passes the steps of person and driver.
@@ -88,5 +87,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- Only after the merge: what only a build sees, as a wrong time zone, by `test:host`,
-  earlier not decided; a build tool the ISO lacks, by `test:iso` (the user decided).
+- Only after the merge: what a build sees, as a wrong time zone, by `test:host`;
+  a build tool the ISO lacks, by `test:iso` (the user decided).
+- Read once, perhaps too early: `mdadm --re-add`, spares in `expect`, `answers`,
+  `sound-server`.

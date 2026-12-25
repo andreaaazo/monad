@@ -34,8 +34,8 @@ const (
 	closeLarge  = "dmsetup remove --retry large-4"
 	closeSystem = "dmsetup remove --retry integrity-system-4"
 	convert     = "btrfs balance start -mconvert=raid1c3,soft /persist/large"
-	disks       = `{"stick": "5d4b", "disks": [{"device": "/disk/e", "table": "--new=2",
-		"format": ["make e"]}], "systemSize"`
+	disks       = `{"stick": "5d4b", "disks": [{"start": "/boot/esp-0"}, {"device": "/disk/e",
+		"table": "--new=2", "start": "/boot/esp-4", "format": ["make e"]}], "systemSize"`
 	growFast   = "mdadm --grow /dev/md_fast --raid-devices=3"
 	growSystem = "mdadm --grow /dev/md_system --raid-devices=3"
 	largest    = "Partition size: 256000 sectors (1000.0 MiB)\n"
@@ -45,6 +45,8 @@ const (
 	newFast    = "sys/block/md_fast/md/dev-dm-9/"
 	newSystem  = "sys/block/md_system/md/dev-dm-8/"
 	newLarge   = btrfs + "devices/dm-9"
+	mountE     = "systemctl start /boot/esp-4"
+	reload     = "systemctl daemon-reload"
 	partitions = "sgdisk --new=2 /disk/e"
 	mark       = "\xfc\x4e\x2b\xa9"
 	leftOut    = "integrity-system-4 was left out of md_system, and may hold writes that it " +
@@ -56,6 +58,9 @@ const (
 	tryFast    = "sgdisk --pretend --new=2 --info=3 /disk/e"
 	trySystem  = "sgdisk --pretend --new=2 --info=2 /disk/e"
 	unready    = "monad-disks: no disk can join now:\n  "
+	toFinish   = "\nthis run has ended its copies, but the start partition of the new disk is " +
+		"not mounted: run sudo systemctl daemon-reload && sudo " + mountE + "\n" +
+		"Keep any disk it replaces until monad-disks status exits 0\n"
 )
 
 var errStep = errors.New("a step failed")
@@ -576,6 +581,7 @@ func gives(t *testing.T, gifts map[string]*gift) {
 
 			done := map[string]string{"join": joined, "replace": renewed}[test.trial.words()[0]]
 			joins(t, &test.trial, 0, "/disk/e"+done, test.want)
+			test.want = append(test.want, reload, mountE)
 			for place, line := range test.want {
 				if slices.Index(test.want, line) == place {
 					stops(t, test, place)
@@ -588,6 +594,9 @@ func gives(t *testing.T, gifts map[string]*gift) {
 func joins(t *testing.T, test *trial, want int, text string, lines []string) {
 	t.Helper()
 
+	if strings.HasPrefix(text, "/disk/e") || strings.Contains(text, oneCopy) {
+		lines = slices.Concat(lines, []string{reload, mountE})
+	}
 	code, said, seen := attempt(t, test)
 	if code != want || said != text || !slices.Equal(seen, lines) {
 		t.Errorf("run() = %d, %q, %q, want %d, %q, %q", code, said, seen, want, text, lines)
@@ -715,11 +724,14 @@ func stops(t *testing.T, test *gift, place int) {
 	failing := test.trial
 	failing.fails = test.want[place]
 	code, text, seen := attempt(t, &failing)
-	after := []string{failing.fails, leave}
+	said, least, after := errStep.Error(), 65, []string{failing.fails, leave}
+	if place >= len(test.want)-2 {
+		said, least = said+toFinish, 70
+	}
 	if failing.fails == leave {
 		after = test.want[place:]
 	}
-	if code < 65 || !strings.Contains(text, errStep.Error()) || len(seen) <= place ||
+	if code < least || !strings.Contains(text, said) || len(seen) <= place ||
 		!slices.Equal(seen[:place+1], test.want[:place+1]) ||
 		slices.ContainsFunc(seen[place+1:], func(line string) bool {
 			return failing.fails == reach || !slices.Contains(after, line)

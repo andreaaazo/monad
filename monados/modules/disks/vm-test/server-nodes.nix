@@ -110,7 +110,18 @@ in
         fileSystems =
           mount "@root" { neededForBoot = true; }
           // mount "@persist" { neededForBoot = true; }
-          // lib.concatMapAttrs (set: _: mount "@${set}" { }) config.monad.disks.data;
+          // lib.concatMapAttrs (set: _: mount "@${set}" { }) config.monad.disks.data
+          // lib.mapAttrs' (
+            _: disk:
+            let
+              inherit (disk.content.partitions) esp;
+            in
+            lib.nameValuePair esp.content.mountpoint {
+              inherit (esp) device;
+              fsType = "vfat";
+              options = esp.content.mountOptions ++ [ "x-systemd.device-timeout=10s" ];
+            }
+          ) devices.disk;
         useDefaultFilesystems = false;
       };
     };
