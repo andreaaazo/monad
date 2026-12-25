@@ -88,7 +88,8 @@ released yet.
   layer `armorer.paper`. One more shows a product how to set a `--page-names` of its own.
 - The shape of a measured result, `results/result.schema.json`, for who writes one. It has one
   `kind`, `things`: one to three things with their runs, the unit, the conditions and the rule
-  of the study. Nothing in Armorer draws a result yet.
+  of the study. `title` and `words` hold what a slide, a sheet and a cover say of it, and the
+  unit decides which words may compare. Nothing in Armorer draws a result yet.
 - The primitives under the roles, which no product reads: the brand colours, the four faces
   and their three weights, and the neutral and chromatic steps, derived from Void Black and Paper
   White by a rule each. A neutral step is named by its lightness, a chromatic one by its hue and

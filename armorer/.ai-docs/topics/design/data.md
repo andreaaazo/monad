@@ -13,8 +13,8 @@ and the six real cases every crit is judged on, from the route the user chose on
 2026-12-24 (ADR 0104), and from the foundations, signed the same day in their third round
 (ADRs 0105 to 0116), `.ai-docs/reports/systems/2026-12-24-data-foundations-3.md`, which
 answers the 23 findings of their second and last crit. Of it two parts are
-built: the colour of the step, whose role is in `tokens/`, and the shape of a result of things,
-in `results/` (`.ai-docs/code/results.md`).
+built: the colour of the step, whose role is in `tokens/`, and the contract of a result of
+things, with its words and its title, in `results/` (`.ai-docs/code/results.md`).
 
 ## Idea
 

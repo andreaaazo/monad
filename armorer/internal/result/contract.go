@@ -33,7 +33,9 @@ const (
 	memberSaid       = "said"
 	memberShort      = "short"
 	memberStatistic  = "statistic"
+	memberTitle      = "title"
 	memberUnit       = "unit"
+	memberWords      = "words"
 )
 
 const (
@@ -51,6 +53,8 @@ type Result struct {
 	Digits     *Whole  `json:"digits"`
 	Each       *Noun   `json:"each"`
 	Rule       *Rule   `json:"rule"`
+	Title      *Title  `json:"title"`
+	Words      *Words  `json:"words"`
 	Basis      string  `json:"basis"`
 	Better     string  `json:"better"`
 	Kind       Kind    `json:"kind"`
@@ -95,7 +99,9 @@ func shapes() map[Kind]shape {
 				memberKind, memberMeasure, memberUnit, memberEach, memberStatistic,
 				memberConditions, memberRule, string(Things),
 			},
-			takes: []string{memberBasis, memberBetter, memberDigits, memberPhrase},
+			takes: []string{
+				memberBasis, memberBetter, memberDigits, memberPhrase, memberTitle, memberWords,
+			},
 		},
 	}
 }

@@ -72,6 +72,10 @@
         ]
       }
     ],
+    "title": {
+      "holds": "After a silence, the card of `fast` answers [later|at once]",
+      "unclear": "The card takes as long to answer, or nearly"
+    },
     "unit": "ms"
   },
   "clock": {
@@ -115,7 +119,28 @@
         ]
       }
     ],
-    "unit": "s"
+    "title": {
+      "holds": "monados sets a clock one hour ahead right [slower|faster]"
+    },
+    "unit": "s",
+    "words": {
+      "difference": "{word} {unit} to set a clock",
+      "percent": "{word} time to set a clock",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": {
+        "long": "with a clock one hour ahead",
+        "short": "1 hour ahead"
+      },
+      "whole": "{word} time to set the clock right",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
   },
   "memory": {
     "basis": "the median of 3",
@@ -152,7 +177,29 @@
         ]
       }
     ],
-    "unit": "µs"
+    "title": {
+      "holds": "With monados, the tail of swapped reads [grew|shrank]",
+      "unclear": "Reads of swapped memory, measured only once"
+    },
+    "unit": "µs",
+    "words": {
+      "difference": "{word} {unit} to read swapped memory",
+      "percent": "{word} to read swapped memory",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": {
+        "long": "with data that shrinks to a third",
+        "short": "a third"
+      },
+      "whole": "{word} to read memory that was swapped",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
   },
   "read": {
     "better": "more",
@@ -198,6 +245,20 @@
         ]
       }
     ],
-    "unit": "MiB/s"
+    "unit": "MiB/s",
+    "words": {
+      "difference": "{word} {unit} to read a file",
+      "percent": "{word} to read a file",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "whole": "{word} to read a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
   }
 }

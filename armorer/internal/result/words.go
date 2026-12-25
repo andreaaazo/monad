@@ -8,22 +8,43 @@ package result
 import (
 	"cmp"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 const (
-	less = "less"
-	more = "more"
+	comma = ", "
+	less  = "less"
+	more  = "more"
+
+	percent = "%"
+	perCent = edge + "per ?cent(age|s)?|pct" + edgeEnd
+
+	bothWords = 2
+	nowhere   = -1
+
+	filling   = "[]{}"
+	unitPlace = "{unit}"
 
 	comparing = outside + `|than`
 	counting  = `|half|all|every|most`
+	extreme   = `best|highest|lowest|worst`
+	lasting   = `time|wait|delay|latency|duration|seconds|minutes|hours`
 	outside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +
 		`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`
 
+	speeds = `speed|rate|throughput|bandwidth|pace`
+
+	clock = `(ns|[µμ]s|us|ms|s|min|h|d|(nano|micro|milli)?seconds?|minutes?|hours?|days?|weeks?|` +
+		`months?|years?)$`
+
 	edge    = "(^|[^" + inWord + "])((?i)"
 	edgeEnd = ")([^" + inWord + "]|$)"
-	inWord  = "\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-"
+	hyphens = "\u2010\u2011-"
+	inWord  = "\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2126-\u212b" + hyphens
 
 	spaces = " \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000"
 	unseen = "\u0000-\u001f\u007f-\u009f\u00ad\u0300-\u036f\u061c\u115f\u1160\u17b4\u17b5" +
@@ -31,13 +52,25 @@ const (
 		"\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\U0001bca0-\U0001bca3\U0001d159" +
 		"\U0001d173-\U0001d17a\U000e0000-\U000e0fff"
 	seen = "[^" + unseen + spaces + "]"
+	rest = `[^\[\]{}]*`
 )
 
 var (
-	claimed  = regexp.MustCompile(edge + comparing + counting + edgeEnd)
-	compared = regexp.MustCompile(edge + comparing + edgeEnd)
-	inShares = regexp.MustCompile("%.|.%|％|" + edge + "per ?cent(age|s)?|pct" + edgeEnd)
-	oneLine  = regexp.MustCompile("^" + seen + "([^" + unseen + "]*" + seen + ")?$")
+	bothWays     = regexp.MustCompile(`\[([^\[|\]]+)\|([^\[|\]]+)\]`)
+	byHand       = regexp.MustCompile(edge + outside + `|` + extreme + edgeEnd)
+	claimed      = regexp.MustCompile(edge + comparing + counting + edgeEnd)
+	compared     = regexp.MustCompile(edge + comparing + edgeEnd)
+	extremes     = regexp.MustCompile(edge + extreme + edgeEnd)
+	figures      = regexp.MustCompile(`\p{Nd}+([.,]\p{Nd}+)*`)
+	inShares     = regexp.MustCompile("%.|.%|％|" + perCent)
+	ofSpeed      = regexp.MustCompile(edge + speeds + edgeEnd)
+	ofTime       = regexp.MustCompile(edge + lasting + edgeEnd)
+	oneLine      = regexp.MustCompile("^" + seen + "([^" + unseen + "]*" + seen + ")?$")
+	rates        = regexp.MustCompile(`(/|^per | per )` + clock)
+	shares       = regexp.MustCompile("%|％|" + perCent)
+	times        = regexp.MustCompile("^" + clock)
+	wordAlone    = regexp.MustCompile("^" + rest + `\{word\}` + rest + "$")
+	wordThenUnit = regexp.MustCompile("^" + rest + `\{word\}` + rest + `(\{unit\}` + rest + ")?$")
 )
 
 // Forms holds the two forms of a phrase: the long one ends a sentence, the short one stands on a
@@ -53,6 +86,23 @@ type Noun struct {
 	One  string `json:"one"`
 }
 
+// Title is the title of a result, one for each way it can end.
+type Title struct {
+	Holds   string `json:"holds"`
+	Unclear string `json:"unclear"`
+}
+
+// Words holds the parts of the sentences of a canvas.
+type Words struct {
+	When       *Forms   `json:"when"`
+	Difference string   `json:"difference"`
+	Percent    string   `json:"percent"`
+	Verb       string   `json:"verb"`
+	Whole      string   `json:"whole"`
+	Ways       []string `json:"ways"`
+	Words      []string `json:"words"`
+}
+
 type text struct {
 	field string
 	words string
@@ -60,6 +110,8 @@ type text struct {
 
 func (forms *Forms) check(field string) error {
 	switch {
+	case forms == nil:
+		return nil
 	case forms.Long == "":
 		return refuse(ErrAbsent, field+"/long", "", addIt)
 	case forms.Short == "":
@@ -70,6 +122,10 @@ func (forms *Forms) check(field string) error {
 }
 
 func (forms *Forms) texts(field string) []text {
+	if forms == nil {
+		return nil
+	}
+
 	return []text{
 		{field: field + "/long", words: forms.Long}, {field: field + "/short", words: forms.Short},
 	}
@@ -84,6 +140,44 @@ func (noun *Noun) check() error {
 	default:
 		return nil
 	}
+}
+
+func (result *Result) checkFigures() error {
+	phrases := append(result.Words.phrases(), text{field: memberPhrase, words: result.Phrase})
+	measured := []text{{words: result.Measure}, {words: result.Unit}}
+
+	err := refuseFigures(phrases, measured, "the measure")
+	if err != nil {
+		return err
+	}
+
+	named := measured
+	for index := range result.Conditions {
+		named = append(named, result.Conditions[index].texts(memberConditions)...)
+	}
+
+	for _, thing := range result.all() {
+		named = append(named, thing.names()...)
+	}
+
+	return refuseFigures(result.Title.texts(), named, "the measure, a name or a condition")
+}
+
+// CheckPlaces wants no place in a text that nothing fills: it would be printed as it is.
+func (result *Result) checkPlaces() error {
+	texts := result.told()
+	if result.Title != nil {
+		texts = append(texts, text{field: memberTitle + "/unclear", words: result.Title.Unclear})
+	}
+
+	for _, one := range texts {
+		if strings.ContainsAny(one.words, filling) {
+			return refuse(ErrPlace, one.field, one.words,
+				"the data fills nothing here: write it with no bracket and no brace")
+		}
+	}
+
+	return nil
 }
 
 func (result *Result) checkUnit() error {
@@ -107,12 +201,50 @@ func (result *Result) checkWords() error {
 		err = cmp.Or(err, result.Conditions[index].check(at(memberConditions, index)))
 	}
 
-	return cmp.Or(
+	err = cmp.Or(
 		err,
 		result.checkUnit(),
-		refuseTyped(claimed, result.told()),
+		result.checkPlaces(),
+		result.checkTitle(),
+		result.checkFigures(),
+		refuseTyped(claimed, append(result.told(), result.Words.phrases()...)),
 		refuseTyped(compared, result.nouns()),
 	)
+	if err == nil && result.Words != nil {
+		err = result.Words.check(result.Unit)
+	}
+
+	return cmp.Or(err, result.checkNature())
+}
+
+// CheckNature wants a word of time only of a time, and one of speed only of a rate: where the one
+// falls the other rises.
+func (result *Result) checkNature() error {
+	texts := append(result.Words.phrases(), text{field: memberPhrase, words: result.Phrase})
+	if result.Title != nil {
+		texts = append(texts, text{field: memberTitle + "/holds", words: result.Title.Holds})
+	}
+
+	for _, one := range texts {
+		for _, nature := range []struct {
+			units, words *regexp.Regexp
+			kind         string
+		}{
+			{units: times, words: ofTime, kind: "time"},
+			{units: rates, words: ofSpeed, kind: "rate"},
+		} {
+			found := nature.words.FindStringSubmatch(one.words)
+			if found == nil || nature.units.MatchString(result.Unit) {
+				continue
+			}
+
+			return refuse(ErrChoice, one.field, found[2],
+				"say what was measured without it: the contract knows no "+nature.kind+" in "+
+					result.Unit)
+		}
+	}
+
+	return nil
 }
 
 func (result *Result) nouns() []text {
@@ -132,20 +264,278 @@ func (result *Result) nouns() []text {
 }
 
 func (result *Result) told() []text {
-	told := make([]text, 0, 2+2*len(result.Conditions))
-	told = append(told, text{field: memberPhrase, words: result.Phrase},
-		text{field: memberBasis, words: result.Basis})
+	told := []text{
+		{field: memberPhrase, words: result.Phrase}, {field: memberBasis, words: result.Basis},
+	}
 
 	for index := range result.Conditions {
 		told = append(told, result.Conditions[index].texts(at(memberConditions, index))...)
 	}
 
-	return told
+	if result.Words == nil {
+		return told
+	}
+
+	return append(told, result.Words.When.texts(memberWords+"/when")...)
+}
+
+func (result *Result) checkTitle() error {
+	const field = memberTitle + "/holds"
+
+	title := result.Title
+	if title == nil {
+		return nil
+	}
+
+	last := extremes.FindStringSubmatch(title.Unclear)
+	if last != nil {
+		return refuse(ErrTyped, memberTitle+"/unclear", last[2], leaveItOut)
+	}
+
+	if title.Holds == "" {
+		return nil
+	}
+
+	pairs := bothWays.FindAllStringSubmatch(title.Holds, -1)
+	if len(pairs) == 0 {
+		return refuse(ErrPlace, field, title.Holds,
+			"write the two words as [word|other], the one for the higher value first")
+	}
+
+	if len(pairs) > 1 {
+		return refuse(ErrPlace, field, pairs[1][0],
+			"compare once: a second comparison is another title, or a sentence in the text")
+	}
+
+	around := bothWays.ReplaceAllString(title.Holds, " ; ")
+
+	typed := byHand.FindStringSubmatch(around)
+	if typed != nil {
+		return refuse(ErrTyped, field, typed[2], leaveItOut+": the two words alone compare")
+	}
+
+	if strings.ContainsAny(around, filling) {
+		return refuse(ErrPlace, field, title.Holds, "bracket the two words alone, with no brace")
+	}
+
+	pair, turned := pairs[0], result.turned()
+	if slices.Contains(turned, strings.Map(small, pair[1]+"|"+pair[2])) {
+		return nil
+	}
+
+	return refuse(ErrChoice, field, pair[0], strconv.Quote(pair[1])+
+		" would be said of a higher "+result.Measure+", and "+strconv.Quote(pair[2])+
+		" of a lower: write, of "+result.Unit+", one of "+strings.Join(turned, comma))
+}
+
+// Turned gives the pairs that a title may choose from, the word of the higher value first. The unit
+// says what a higher value is: a longer time, a faster rate, or no more than a higher value.
+func (result *Result) turned() []string {
+	pairs := []string{"more|less", "more|fewer", "higher|lower", "larger|smaller", "grew|shrank"}
+
+	switch {
+	case times.MatchString(result.Unit):
+		pairs = append(pairs, "longer|shorter", "later|sooner", "later|at once", "slower|faster")
+	case rates.MatchString(result.Unit):
+		pairs = append(pairs, "faster|slower")
+	default:
+	}
+
+	switch result.Better {
+	case more:
+		pairs = append(pairs, "better|worse")
+	case less:
+		pairs = append(pairs, "worse|better")
+	default:
+	}
+
+	return pairs
+}
+
+func (title *Title) texts() []text {
+	if title == nil {
+		return nil
+	}
+
+	return []text{
+		{field: memberTitle + "/holds", words: title.Holds},
+		{field: memberTitle + "/unclear", words: title.Unclear},
+	}
+}
+
+func (words *Words) check(unit string) error {
+	if words.Verb == "" {
+		return refuse(ErrAbsent, memberWords+"/verb", "", addIt)
+	}
+
+	err := words.When.check(memberWords + "/when")
+	if err != nil {
+		return err
+	}
+
+	if !slices.Contains([]string{"it is", "there are", "there is"}, words.Verb) {
+		return refuse(ErrChoice, memberWords+"/verb", words.Verb,
+			"write it is, there are or there is")
+	}
+
+	told := strings.Join(words.Words, "|") + " with " + strings.Join(words.Ways, "|")
+	allowed := directions(unit)
+
+	if len(words.Words) != bothWords || len(words.Ways) != bothWords ||
+		!slices.Contains(allowed, told) {
+		return refuse(ErrChoice, memberWords+"/"+memberWords,
+			strings.Join(slices.Concat(words.Words, words.Ways), comma),
+			"write, of "+unit+", one of "+strings.Join(allowed, comma))
+	}
+
+	return cmp.Or(words.checkForms(), words.checkUnit(unit))
+}
+
+func (words *Words) checkForms() error {
+	for index, phrase := range words.phrases() {
+		form, asks := wordAlone, "write {word} in it once, and no other place"
+		if index == 0 {
+			form, asks = wordThenUnit, "write {word} in it once, then at most one {unit}"
+		}
+
+		if !form.MatchString(phrase.words) {
+			return refuse(ErrPlace, phrase.field, phrase.words, asks)
+		}
+	}
+
+	return nil
+}
+
+// CheckShares wants the place of the unit, which the reading fills with points: a difference of two
+// shares is no share.
+func (words *Words) checkShares() error {
+	for index, phrase := range words.phrases() {
+		if index == 0 && !words.unitFilled() {
+			return refuse(ErrPlace, phrase.field, phrase.words,
+				"write {unit} after {word}: a difference of two shares is in points")
+		}
+
+		if found := shares.FindStringSubmatch(phrase.words); found != nil {
+			return refuse(ErrTyped, phrase.field, cmp.Or(found[2], found[0]),
+				"say what it is a share of, with no sign and no per cent")
+		}
+	}
+
+	return nil
+}
+
+func (words *Words) checkUnit(unit string) error {
+	phrases := words.phrases()
+
+	switch {
+	case unit == percent:
+		return words.checkShares()
+	case words.unitFilled():
+		return nil
+	case rate(unit):
+		phrases = phrases[len(phrases)-1:]
+	default:
+	}
+
+	alike := strings.NewReplacer("'", "x", "’", "x", "μ", "µ", "{word}", "x")
+
+	for _, phrase := range phrases {
+		if standing(alike.Replace(phrase.words), alike.Replace(unit)) == nowhere {
+			return refuse(ErrPlace, phrase.field, phrase.words,
+				"write {unit} after {word} in difference, or the unit in it as a word: "+unit)
+		}
+	}
+
+	return nil
+}
+
+func (words *Words) phrases() []text {
+	if words == nil {
+		return nil
+	}
+
+	return []text{
+		{field: memberWords + "/difference", words: words.Difference},
+		{field: memberWords + "/" + memberPercent, words: words.Percent},
+		{field: memberWords + "/whole", words: words.Whole},
+	}
+}
+
+func (words *Words) unitFilled() bool {
+	return strings.Contains(words.Difference, unitPlace)
+}
+
+// Directions gives the two words that a unit may be compared with, each pair with its two ways.
+func directions(unit string) []string {
+	pairs := []string{"less|more with low|high", "fewer|more with low|high"}
+	if rates.MatchString(unit) {
+		return append(pairs, "slower|faster with slow|fast")
+	}
+
+	return append(pairs, "less|more with short|long", "fewer|more with short|long")
 }
 
 // Folded gives a text as it is compared: in small letters, with one plain space for any others.
 func folded(text string) string {
 	return strings.Join(strings.Fields(strings.ToLower(text)), " ")
+}
+
+func joins(letter rune) bool {
+	return unicode.IsLetter(letter) || unicode.IsNumber(letter) ||
+		strings.ContainsRune(hyphens, letter)
+}
+
+// Small gives a letter from A to Z in small, and no other: the schema knows those alone.
+func small(letter rune) rune {
+	if 'A' <= letter && letter <= 'Z' {
+		return letter - 'A' + 'a'
+	}
+
+	return letter
+}
+
+func standing(text, form string) int {
+	for start := 0; ; {
+		found := strings.Index(text[start:], form)
+		if found == nowhere {
+			return nowhere
+		}
+
+		place := start + found
+		before, _ := utf8.DecodeLastRuneInString(text[:place])
+		after, _ := utf8.DecodeRuneInString(text[place+len(form):])
+
+		if !joins(before) && !joins(after) {
+			return place
+		}
+
+		start = place + 1
+	}
+}
+
+func rate(unit string) bool {
+	return strings.HasPrefix(unit, "per ")
+}
+
+func refuseFigures(texts, own []text, where string) error {
+	held := make(map[string]bool)
+
+	for _, one := range own {
+		for _, figure := range figures.FindAllString(one.words, -1) {
+			held[figure] = true
+		}
+	}
+
+	for _, one := range texts {
+		for _, figure := range figures.FindAllString(one.words, -1) {
+			if !held[figure] {
+				return refuse(ErrTyped, one.field, figure,
+					leaveItOut+", or write it in "+where+" too")
+			}
+		}
+	}
+
+	return nil
 }
 
 func refuseTyped(words *regexp.Regexp, texts []text) error {
