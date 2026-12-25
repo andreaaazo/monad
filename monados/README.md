@@ -47,6 +47,7 @@ Fast,Extreme,Minimal,Up-to-date,New,Essential,Indispensable,Private,Protected,Se
 
 ###### Tailored Build
 
+- For a workstation only: a server names no processor.
 - Target Architecture: Specific `gcc.arch` and `gcc.tune` for CPU (e.g.,
   `alderlake`).
 - Global Optimization: Use `impureUseNativeOptimizations` to force
@@ -100,8 +101,9 @@ Fast,Extreme,Minimal,Up-to-date,New,Essential,Indispensable,Private,Protected,Se
   physical disk.
 - Mount Options (Extreme NVMe): Add `noatime`, `nodiratime`, and `discard=async`
   to `fileSystems."/"` to preserve SSD lifespan and minimize I/O overhead.
-- Volatile Logs: Configure journald with `Storage=volatile` to keep logs
-  exclusively in RAM.
+  In the cloud, no `discard`: a copy of the disk would tell which space is free.
+- Volatile Logs: on a workstation, configure journald with `Storage=volatile` to
+  keep logs exclusively in RAM.
 
 ###### Server disks
 
@@ -118,6 +120,9 @@ Fast,Extreme,Minimal,Up-to-date,New,Essential,Indispensable,Private,Protected,Se
 - Back alone after a power cut, from any of its disks.
 - An update that shuts the owner out undoes itself.
 - Nothing it does not use, and a service adds without changing the base.
+- Any x86_64 machine by UEFI with 2 threads, 4 GB of memory and 40 GB of disk or
+  more: the role names none of its parts, and one that changes does not stop it.
+- All of its hardware under load, next to nothing at rest, each measured.
 
 ###### Cloud
 
