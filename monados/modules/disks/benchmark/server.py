@@ -11,6 +11,7 @@ from history import Measure, Run
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
+    from pathlib import Path
 
     from test_driver.driver import Driver
     from test_driver.machine import BaseMachine, QemuMachine
@@ -53,6 +54,8 @@ TWICE = f"the journal writes each block twice, and {REPAIR}"
 REQUESTS = "a simulated HDD pays for each request, a real one for each seek"
 CHECKSUMS = "longer checksums are read once: with time the loss goes"
 NOISE = "a reading varies this much, and no setting of ours explains it"
+PROCESSOR = "what a cipher and a checksum cost changes with the processor"
+XEON = "three simulated HDDs cost more CPU on a Xeon, ours most: cause unknown"
 
 LIMITS = [
     ("One NVMe", "programs written", 0.45, f"{HALF}, and {JOIN}"),
@@ -74,6 +77,7 @@ LIMITS = [
     ("Two NVMe, the system", "latency", 0.4, REPAIR),
     ("Two NVMe, the system", SYNCED, 0.3, REPAIR),
     ("Two NVMe, the fast data", "large read", 0.25, NOISE),
+    ("Two NVMe, the fast data", "read cpu", 0.61, PROCESSOR),
     (
         "One NVMe and its partner, an HDD",
         "programs written",
@@ -87,6 +91,8 @@ LIMITS = [
     ("One NVMe and its partner, an HDD", "random read", 0.55, REPAIR),
     ("One NVMe and its partner, an HDD", "latency", 0.35, REPAIR),
     ("Three HDDs, the large data", "large write", 0.25, REQUESTS),
+    ("Three HDDs, the large data", "write cpu", 0.61, XEON),
+    ("Three HDDs, the large data", "read cpu", 0.61, PROCESSOR),
     ("Three HDDs, the large data", "random read", 0.55, CHECKSUMS),
 ]
 
@@ -348,6 +354,18 @@ def server_page(
     )
 
 
+def processors(run: Run, directory: Path) -> str:
+    here = f"measured on {run.processor}"
+    kept = directory / "disks-server.jsonl"
+    entries = kept.read_text(encoding="utf-8").splitlines()
+    if not entries:
+        return f"{here}, with no result kept"
+    last = history.read(entries[-1]).processor
+    if last == run.processor:
+        return f"{here}, as the result kept"
+    return f"{here}, and the result kept on {last}"
+
+
 def measure_server(driver: Driver, machines: Sequence[QemuMachine]) -> None:
     results: history.Results = {}
     settings: dict[str, Any] = {}
@@ -365,11 +383,13 @@ def measure_server(driver: Driver, machines: Sequence[QemuMachine]) -> None:
             results[title] = measures_of(table, data["layouts"], runs)
             settings[title] = {**table["settings"], "held": data["held"]}
             lost += losses(table, results[title])
+    run = Run(versions=versions, settings=settings, results=results)
+    where = processors(run, driver.out_dir)
     history.record(
         driver.out_dir,
         "disks-server",
         server_page(results, [loss for loss, _ in lost], versions, held),
-        Run(versions=versions, settings=settings, results=results),
+        run,
     )
     if past := [loss for loss, is_past in lost if is_past]:
-        raise AssertionError("; ".join(past))
+        raise AssertionError("; ".join([*past, where]))

@@ -5,6 +5,7 @@
 import importlib
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -211,6 +212,76 @@ class Limits(unittest.TestCase):
         )
 
 
+def judged(
+    key: str,
+    plain: float,
+    ours: float,
+    title: str = "Three HDDs, the large data",
+) -> list[bool]:
+    runs = {
+        f"{name}.fast": [{key: value}] * 3
+        for name, value in (
+            ("one", plain),
+            ("plain", plain),
+            ("ours", ours),
+        )
+    }
+    named = {**table(), "title": title}
+    found = server.measures_of(named, LAYOUTS, runs)
+    return [past for _, past in server.losses(named, found)]
+
+
+class Judged(unittest.TestCase):
+    def test_the_cpu_may_lose_up_to_its_limit(self) -> None:
+        for key, title in (
+            ("read cpu", "Two NVMe, the fast data"),
+            ("read cpu", "Three HDDs, the large data"),
+            ("write cpu", "Three HDDs, the large data"),
+        ):
+            for ours, past in ((1.63, False), (1.65, True)):
+                with self.subTest(key=key, title=title, ours=ours):
+                    self.assertEqual(judged(key, 1.0, ours, title), [past])
+
+    def test_the_loss_of_the_xeon_of_run_51820856693_is_accepted(self) -> None:
+        self.assertEqual(judged("write cpu", 7.40, 9.12), [False])
+
+    def test_a_worse_one_and_one_nobody_accepted_stay_past(self) -> None:
+        self.assertEqual(judged("write cpu", 7.40, 12.3), [True])
+        self.assertEqual(judged("random write", 123.0, 100.0), [True])
+
+    def test_a_loss_past_names_the_processor_and_the_one_kept(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            kept = Path(folder) / "disks-server.jsonl"
+            run = history.Run(
+                date="",
+                commit="",
+                processor="new",
+                versions={},
+                settings={},
+                results={},
+            )
+            kept.write_text("", encoding="utf-8")
+            self.assertEqual(
+                server.processors(run, Path(folder)),
+                "measured on new, with no result kept",
+            )
+            for last, said in (
+                ("new", "measured on new, as the result kept"),
+                ("old", "measured on new, and the result kept on old"),
+            ):
+                other = history.Run(
+                    date="",
+                    commit="",
+                    processor=last,
+                    versions={},
+                    settings={},
+                    results={},
+                )
+                with kept.open("a", encoding="utf-8") as file:
+                    file.write(history.written(other))
+                self.assertEqual(server.processors(run, Path(folder)), said)
+
+
 def stopped(step: Callable[..., None], *given: object) -> str:
     try:
         step(*given)
@@ -363,7 +434,7 @@ class Page(unittest.TestCase):
         )
         started = [
             {
-                "versions": {},
+                "versions": {"NixOS": "1"},
                 "layouts": LAYOUTS,
                 "tables": tables,
                 "held": {disk: SPEED},
@@ -377,18 +448,38 @@ class Page(unittest.TestCase):
             mock.patch.object(server, "start", side_effect=started),
             mock.patch.object(server, "run_layouts", return_value=runs) as ran,
             mock.patch.object(server, "Run") as run,
+            mock.patch.object(
+                server, "processors", return_value="here"
+            ) as processors,
             mock.patch.object(history, "record") as record,
         ):
+            steps = mock.Mock()
+            steps.attach_mock(processors, "processors")
+            steps.attach_mock(record, "record")
             said = stopped(
-                server.measure_server, mock.Mock(), [mock.Mock(), mock.Mock()]
+                server.measure_server, steps, [mock.Mock(), mock.Mock()]
             )
-        record.assert_called_once()
+        self.assertEqual(
+            steps.mock_calls,
+            [
+                mock.call.processors(run.return_value, steps.out_dir),
+                mock.call.record(
+                    steps.out_dir, "disks-server", mock.ANY, run.return_value
+                ),
+            ],
+        )
+        self.assertTrue(said.endswith("; here"))
         for title in titles:
             self.assertIn(f"- {title}: 4 KiB read", record.call_args.args[2])
             self.assertEqual(f"{title}: 4 KiB read" in said, title != "Second")
         self.assertIn(HELD_AT, record.call_args.args[2])
         self.assertEqual(
             [list(call.args[2]) for call in ran.call_args_list], [["a"], ["b"]]
+        )
+        self.assertEqual(run.call_args.kwargs["versions"], {"NixOS": "1"})
+        found = server.measures_of(first, LAYOUTS, runs)
+        self.assertEqual(
+            run.call_args.kwargs["results"], dict.fromkeys(titles, found)
         )
         self.assertEqual(
             {
@@ -416,6 +507,7 @@ class Page(unittest.TestCase):
             mock.patch.object(server, "start", return_value=started),
             mock.patch.object(server, "run_layouts", return_value=runs),
             mock.patch.object(server, "Run"),
+            mock.patch.object(server, "processors", return_value="here"),
             mock.patch.object(history, "record"),
         ):
             self.assertEqual(
