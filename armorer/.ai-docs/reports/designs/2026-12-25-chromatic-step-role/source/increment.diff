@@ -1,0 +1,53 @@
+diff --git a/armorer/CHANGELOG.md b/armorer/CHANGELOG.md
+index 2810242..1c2bff1 100644
+--- a/armorer/CHANGELOG.md
++++ b/armorer/CHANGELOG.md
+@@ -65,0 +66,4 @@ released yet.
++- `color.action.destructive.pressed` says how its states are told. Inside a confirmation the fill
++  is the same at rest, under the pointer and pressed; lines inside its edge, in the ink of its
++  words, tell the state: one under the pointer, two while pressed, there and elsewhere. A
++  destructive action at rest no longer takes the icon of the error. Its values are the same.
+diff --git a/armorer/tokens/theme/dark.tokens.json b/armorer/tokens/theme/dark.tokens.json
+index 2ec94d1..305fa4d 100644
+--- a/armorer/tokens/theme/dark.tokens.json
++++ b/armorer/tokens/theme/dark.tokens.json
+@@ -8 +8 @@
+-          "$description": "The only destructive fill: while pressed, or inside its confirmation; at rest a destructive action is ink with an error edge and icon.",
++          "$description": "The only destructive fill: while pressed, or inside its confirmation, where it is the same at rest, under the pointer and pressed. Lines inside its edge, in the ink of its words, tell the state: one under the pointer, two while pressed. Elsewhere a destructive action at rest is ink with an error edge.",
+diff --git a/armorer/tokens/theme/light.tokens.json b/armorer/tokens/theme/light.tokens.json
+index 2ffaa3f..1ebc049 100644
+--- a/armorer/tokens/theme/light.tokens.json
++++ b/armorer/tokens/theme/light.tokens.json
+@@ -8 +8 @@
+-          "$description": "The only destructive fill: while pressed, or inside its confirmation; at rest a destructive action is ink with an error edge and icon.",
++          "$description": "The only destructive fill: while pressed, or inside its confirmation, where it is the same at rest, under the pointer and pressed. Lines inside its edge, in the ink of its words, tell the state: one under the pointer, two while pressed. Elsewhere a destructive action at rest is ink with an error edge.",
+diff --git a/armorer/tokens/tokens_test.go b/armorer/tokens/tokens_test.go
+index dc53825..fd8f430 100644
+--- a/armorer/tokens/tokens_test.go
++++ b/armorer/tokens/tokens_test.go
+@@ -542,0 +543,18 @@ func TestChromaticStepsKeepToTheBrand(t *testing.T) {
++func TestEachColorStepHasARole(t *testing.T) {
++	t.Parallel()
++
++	taken := make(map[string]bool)
++
++	for _, shown := range views() {
++		for _, token := range resolve(t, shown.input()) {
++			taken[token.Alias] = taken[token.Alias] || isRole(token.Path)
++		}
++	}
++
++	for _, token := range resolve(t, nil) {
++		if isColorStep(token.Path, token.Value) && !taken[token.Path] {
++			t.Errorf("no role takes %s", token.Path)
++		}
++	}
++}
++
+@@ -822,0 +841,6 @@ func isChromaticName(name string, color dtcg.Color) bool {
++func isColorStep(path string, value dtcg.Value) bool {
++	_, isColor := value.(dtcg.Color)
++
++	return isColor && !isRole(path) && !strings.HasPrefix(path, "primitive.brand.")
++}
++

@@ -1,0 +1,401 @@
+[
+  {
+    "full": true,
+    "h": 540,
+    "name": "options-light",
+    "page": "out/options-light.html",
+    "theme": "light",
+    "w": 1390,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "series-light",
+    "page": "out/ice-series.html",
+    "theme": "light",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "category-light",
+    "page": "out/ice-category.html",
+    "theme": "light",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "unmarked-light",
+    "page": "out/ice-unmarked.html",
+    "theme": "light",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "unnamed-light",
+    "page": "out/ice-unnamed.html",
+    "theme": "light",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "deuteranopia-light",
+    "page": "out/sight-deuteranopia-category-light.html",
+    "theme": "light",
+    "vision": "deuteranopia",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "protanopia-light",
+    "page": "out/sight-protanopia-category-light.html",
+    "theme": "light",
+    "vision": "protanopia",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "tritanopia-light",
+    "page": "out/sight-tritanopia-category-light.html",
+    "theme": "light",
+    "vision": "tritanopia",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "no-colour-light",
+    "page": "out/sight-no-colour-category-light.html",
+    "theme": "light",
+    "vision": "achromatopsia",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "greys-light",
+    "page": "out/sight-no-colour-series-light.html",
+    "theme": "light",
+    "vision": "achromatopsia",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "states-light",
+    "page": "out/ice-states.html",
+    "theme": "light",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "states-tritanopia-light",
+    "page": "out/ice-states-tritanopia.html",
+    "theme": "light",
+    "vision": "tritanopia",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "states-deuteranopia-light",
+    "page": "out/ice-states-deuteranopia.html",
+    "theme": "light",
+    "vision": "deuteranopia",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 420,
+    "name": "artwork-light",
+    "page": "out/artwork-light.html",
+    "theme": "light",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "forced": "light",
+    "h": 600,
+    "name": "forced-light",
+    "page": "out/ice-category.html",
+    "theme": "light",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "full": true,
+    "h": 540,
+    "name": "wait-light",
+    "page": "out/wait.html",
+    "theme": "light",
+    "w": 816,
+    "wait": 300
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "peers-1440-light",
+    "page": "out/peers.html",
+    "theme": "light",
+    "w": 1440,
+    "wait": 300
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "peers-390-light",
+    "page": "out/peers.html",
+    "theme": "light",
+    "w": 390,
+    "wait": 300
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "peers-320-light",
+    "page": "out/peers.html",
+    "theme": "light",
+    "w": 320,
+    "wait": 300
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "peers-390-2x-light",
+    "page": "out/peers.html",
+    "s": 2,
+    "theme": "light",
+    "w": 390,
+    "wait": 300
+  },
+  {
+    "full": true,
+    "h": 540,
+    "name": "options-dark",
+    "page": "out/options-dark.html",
+    "theme": "dark",
+    "w": 1390,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "series-dark",
+    "page": "out/ice-series.html",
+    "theme": "dark",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "category-dark",
+    "page": "out/ice-category.html",
+    "theme": "dark",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "unmarked-dark",
+    "page": "out/ice-unmarked.html",
+    "theme": "dark",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "unnamed-dark",
+    "page": "out/ice-unnamed.html",
+    "theme": "dark",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "deuteranopia-dark",
+    "page": "out/sight-deuteranopia-category-dark.html",
+    "theme": "dark",
+    "vision": "deuteranopia",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "protanopia-dark",
+    "page": "out/sight-protanopia-category-dark.html",
+    "theme": "dark",
+    "vision": "protanopia",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "tritanopia-dark",
+    "page": "out/sight-tritanopia-category-dark.html",
+    "theme": "dark",
+    "vision": "tritanopia",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "no-colour-dark",
+    "page": "out/sight-no-colour-category-dark.html",
+    "theme": "dark",
+    "vision": "achromatopsia",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "greys-dark",
+    "page": "out/sight-no-colour-series-dark.html",
+    "theme": "dark",
+    "vision": "achromatopsia",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "states-dark",
+    "page": "out/ice-states.html",
+    "theme": "dark",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "states-tritanopia-dark",
+    "page": "out/ice-states-tritanopia.html",
+    "theme": "dark",
+    "vision": "tritanopia",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "states-deuteranopia-dark",
+    "page": "out/ice-states-deuteranopia.html",
+    "theme": "dark",
+    "vision": "deuteranopia",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 420,
+    "name": "artwork-dark",
+    "page": "out/artwork-dark.html",
+    "theme": "dark",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "forced": "dark",
+    "h": 600,
+    "name": "forced-dark",
+    "page": "out/ice-category.html",
+    "theme": "dark",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "full": true,
+    "h": 540,
+    "name": "wait-dark",
+    "page": "out/wait.html",
+    "theme": "dark",
+    "w": 816,
+    "wait": 300
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "peers-1440-dark",
+    "page": "out/peers.html",
+    "theme": "dark",
+    "w": 1440,
+    "wait": 300
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "peers-390-dark",
+    "page": "out/peers.html",
+    "theme": "dark",
+    "w": 390,
+    "wait": 300
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "peers-320-dark",
+    "page": "out/peers.html",
+    "theme": "dark",
+    "w": 320,
+    "wait": 300
+  },
+  {
+    "full": true,
+    "h": 900,
+    "name": "peers-390-2x-dark",
+    "page": "out/peers.html",
+    "s": 2,
+    "theme": "dark",
+    "w": 390,
+    "wait": 300
+  },
+  {
+    "forced": "light",
+    "h": 600,
+    "name": "forced-other",
+    "page": "out/ice-category.html",
+    "theme": "dark",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "brand",
+    "page": "out/ice-brand.html",
+    "theme": "dark",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 64,
+    "name": "strip-same-light",
+    "page": "out/strip-same.html",
+    "theme": "light",
+    "w": 1440,
+    "wait": 300
+  },
+  {
+    "h": 64,
+    "name": "strip-wrong-light",
+    "page": "out/strip-wrong.html",
+    "theme": "light",
+    "w": 1440,
+    "wait": 300
+  },
+  {
+    "h": 64,
+    "name": "strip-same-dark",
+    "page": "out/strip-same.html",
+    "theme": "dark",
+    "w": 1440,
+    "wait": 300
+  },
+  {
+    "h": 64,
+    "name": "strip-wrong-dark",
+    "page": "out/strip-wrong.html",
+    "theme": "dark",
+    "w": 1440,
+    "wait": 300
+  }
+]

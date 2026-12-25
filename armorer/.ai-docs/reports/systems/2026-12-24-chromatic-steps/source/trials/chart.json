@@ -1,0 +1,106 @@
+[
+  {
+    "h": 480,
+    "name": "now-light-typical",
+    "page": "out/ice-now.html",
+    "theme": "light",
+    "w": 740,
+    "wait": 300
+  },
+  {
+    "h": 480,
+    "name": "now-light-deuteranopia",
+    "page": "out/ice-now.html",
+    "theme": "light",
+    "vision": "deuteranopia",
+    "w": 740,
+    "wait": 300
+  },
+  {
+    "h": 480,
+    "name": "now-light-achromatopsia",
+    "page": "out/ice-now.html",
+    "theme": "light",
+    "vision": "achromatopsia",
+    "w": 740,
+    "wait": 300
+  },
+  {
+    "h": 480,
+    "name": "now-dark-typical",
+    "page": "out/ice-now.html",
+    "theme": "dark",
+    "w": 740,
+    "wait": 300
+  },
+  {
+    "h": 480,
+    "name": "now-dark-deuteranopia",
+    "page": "out/ice-now.html",
+    "theme": "dark",
+    "vision": "deuteranopia",
+    "w": 740,
+    "wait": 300
+  },
+  {
+    "h": 480,
+    "name": "now-dark-achromatopsia",
+    "page": "out/ice-now.html",
+    "theme": "dark",
+    "vision": "achromatopsia",
+    "w": 740,
+    "wait": 300
+  },
+  {
+    "h": 480,
+    "name": "hues-light-typical",
+    "page": "out/ice-hues-light.html",
+    "theme": "light",
+    "w": 740,
+    "wait": 300
+  },
+  {
+    "h": 480,
+    "name": "hues-light-deuteranopia",
+    "page": "out/ice-hues-light.html",
+    "theme": "light",
+    "vision": "deuteranopia",
+    "w": 740,
+    "wait": 300
+  },
+  {
+    "h": 480,
+    "name": "hues-light-achromatopsia",
+    "page": "out/ice-hues-light.html",
+    "theme": "light",
+    "vision": "achromatopsia",
+    "w": 740,
+    "wait": 300
+  },
+  {
+    "h": 480,
+    "name": "hues-dark-typical",
+    "page": "out/ice-hues-dark.html",
+    "theme": "dark",
+    "w": 740,
+    "wait": 300
+  },
+  {
+    "h": 480,
+    "name": "hues-dark-deuteranopia",
+    "page": "out/ice-hues-dark.html",
+    "theme": "dark",
+    "vision": "deuteranopia",
+    "w": 740,
+    "wait": 300
+  },
+  {
+    "h": 480,
+    "name": "hues-dark-achromatopsia",
+    "page": "out/ice-hues-dark.html",
+    "theme": "dark",
+    "vision": "achromatopsia",
+    "w": 740,
+    "wait": 300
+  }
+]

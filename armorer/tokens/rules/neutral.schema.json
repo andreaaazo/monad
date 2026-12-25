@@ -41,19 +41,19 @@
     },
     "round": {
       "additionalProperties": false,
-      "description": "How many decimals each step keeps.",
+      "description": "What each step is a whole multiple of: a whole part of 1, from a billionth to a tenth.",
       "properties": {
         "chroma": {
-          "description": "The decimals of chroma.",
-          "maximum": 9,
-          "minimum": 1,
-          "type": "integer"
+          "description": "The multiple of chroma.",
+          "maximum": 0.1,
+          "minimum": 0.000000001,
+          "type": "number"
         },
         "hue": {
-          "description": "The decimals of hue, in degrees.",
-          "maximum": 9,
-          "minimum": 1,
-          "type": "integer"
+          "description": "The multiple of hue, in degrees.",
+          "maximum": 0.1,
+          "minimum": 0.000000001,
+          "type": "number"
         }
       },
       "required": [
