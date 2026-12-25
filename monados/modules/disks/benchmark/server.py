@@ -65,6 +65,7 @@ LIMITS = [
     ("One NVMe", "write cpu", 0.3, JOIN),
     ("One NVMe", "read cpu", 0.75, JOIN),
     ("One NVMe", "random read", 0.75, JOIN),
+    ("One NVMe", "random write", 0.75, JOIN),
     ("One NVMe", "latency", 0.4, JOIN),
     ("One NVMe", SYNCED, 0.75, JOIN),
     ("Two NVMe, the system", "programs written", 0.65, f"{HALF}, and {REPAIR}"),

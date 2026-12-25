@@ -46,8 +46,9 @@ What we keep of plain NixOS there (under 1, we lose): EPYC 7763 1.32, 1.16, 1.01
 - Trigger: a Xeon. Cause: 2.
 - Refuted: #353 slowing the disks, since the Xeon lost before; chance, as the Xeons are the lowest two of
   eight (1 in 28).
-- On the Xeon an HDD for an NVMe in the mirror adds 1.1 s to plain NixOS, 2.5 to us; on an EPYC, −0.8 to
-  +0.9. Why, and what our third copy of the metadata adds, is unknown.
+- Corrected by the repair's review: one HDD costs no more CPU on the Xeon (2.66, 2.77 s; EPYC
+  2.47 to 5.16). Three do: plain NixOS 7.40, 7.73 (5.00 to 7.09), ours 9.12, 8.75 (3.77 to 7.04). Why is
+  unknown.
 - The skill: `/implementa`. Proposed, in "Write and prove": "A list that a rule sets, as limits, comes
   from running the rule on every case: each one left out is named, with its reason." Awaits the user.
 
@@ -77,7 +78,7 @@ Drivers: 1, no loss hidden; 2, no chance red; 3, small.
 
 Actions (yes: the manager session, for the user):
 
-1. `/implementa`: `trial.patch`, beside `runs.csv`; the reason of the write row names the Xeon.
+1. `/implementa`: `trial.patch`, by `runs.csv`; the write row's reason names three HDDs on a Xeon.
 2. `/implementa`:
    - 2a, next: random writes on one NVMe at 0.75, by ADR 0119, for the user: 2 to 13% lost in 8 runs of 8,
      5 the median: more rounds cure nothing. A unit test computes each row from its runs, and
@@ -161,7 +162,7 @@ Four more minor ones are left out.
 | 1 | Accepted: the model is in the risks, with why it overstates, and `chance.csv` has each cell | run again: 52% after action 1, 41% after 2a; at 62%, one red or none in 8 has a chance of 0.6% | `held:` `claude_docs/README.md`, "or it is called a hope" |
 | 2 | Accepted: action 2a has the check, and the row of the most exposed cell | `trial.patch` has three rows and no check | `held:` `.claude/skills/sre-indaga/SKILL.md`, "ask why the tests did not catch it" |
 | 3 | Accepted: step 2 says that ADR 0113 never says which cells get a row | `margins.py`: two rows of the 28 never lost 10% | `held:` `.claude/skills/sre-indaga/SKILL.md`, "how sure it is" |
-| 4 | Accepted: another control replaces it, the mirror with an HDD or without, whose LUKS, md and btrfs options are the same; the memory still differs. The repair took the new reason | `runs.csv`, CPU to write: plain +1.15 and +1.10 s on the Xeon, ours +2.60 and +2.52; `autodefrag` and `raid1c3` are in the settings of the three HDDs | `bar:` below |
+| 4 | Accepted: another control replaces it, the mirror with an HDD or without, whose LUKS, md and btrfs options are the same; the memory still differs. The repair took the new reason, too wide: it said any HDD, and only three cost more ("Root cause") | `runs.csv`, CPU to write: plain +1.15 and +1.10 s on the Xeon, ours +2.60 and +2.52; `autodefrag` and `raid1c3` are in the settings of the three HDDs | `bar:` below |
 | 5 | Accepted: action 3 keeps `run.json`, red too | `scripts/bench/disks` stops on a red before it writes the file of `--run` | `work:` how this workflow ends |
 | 6 | Accepted: the fact is back in `disks.md` | the diff | `work:` a line cut for its budget |
 | 7 | Accepted: "1 of 2", and the confirmation asks for the loss on the page | `replay.py`: `351ce23e` is green with the limits of today | `held:` `.claude/skills/sre-indaga/SKILL.md`, "how sure it is" |

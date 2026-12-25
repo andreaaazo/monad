@@ -215,8 +215,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - `task bench:disks-server`, 30 minutes: the server. An HDD is throttled
   only while measured, and each LUKS has one quick key, on no machine (unit test):
   `mkForce` drops the recovery one, always argon2. QEMU skips flushes: synced writes alone
-  choose nothing. It fails on programs not compressed, or a loss not in `LIMITS` (ADR 0113;
-  three CPU rows at +64%, not its rule) or past them, naming the processor.
+  choose nothing. It fails on programs not compressed, or a loss not in `LIMITS` or past
+  them, naming the processor; `runs.csv` holds each measure (unit test; ADRs 0113, 0119).
 
 ## Rejected
 
