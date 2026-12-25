@@ -85,7 +85,7 @@ several commands, in order.
 | the unit tests | `task --dir .. test:unit` | the unit tests of the monorepo, with no virtual machine |
 | the verify | `task --dir .. verify`, then `PR_TITLE='type(scope): subject' task --dir .. lint:title` | what CI runs on a pull request, but the tests of the slices it changes: checks, commit messages, locks, unit tests, then the title |
 | the docs | `task --dir .. docs` | rewrites `docs/options.md` and the maps of `../CONTRIBUTING.md` |
-| the long tests | `task test`, then `task bench` | the tests in virtual machines of slices, hosts and ISO, then the five benchmarks: CI runs them after each merge, a changed slice's before too |
+| the long tests | `task test`, then `task bench` | the tests in virtual machines of slices, hosts and ISO, then the six benchmarks: CI runs them after each merge, a changed slice's before too |
 
 Each command runs from `monados/`; `--dir ..` runs a task of the root.
 

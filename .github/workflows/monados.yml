@@ -48,6 +48,7 @@ jobs:
           - audio
           - boot
           - disks
+          - disks-server
           - memory
           - network
     uses: ./.github/workflows/monados-benchmarks.yml

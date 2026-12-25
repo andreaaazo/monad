@@ -119,6 +119,7 @@ flowchart LR
         monados_bench --> monados_bench_audio["bench:audio"]
         monados_bench --> monados_bench_boot["bench:boot"]
         monados_bench --> monados_bench_disks["bench:disks"]
+        monados_bench --> monados_bench_disks_server["bench:disks-server"]
         monados_bench --> monados_bench_memory["bench:memory"]
         monados_bench --> monados_bench_network["bench:network"]
         monados_check["check"]
@@ -329,6 +330,7 @@ but the gates and the alerts needs a row here, or `task check` fails.
 | Benchmark (audio) / Measure, in the monadOS workflow | `task bench:audio` in `monados/` | the message names the setting of `monados/modules/audio/` that lost its effect |
 | Benchmark (boot) / Measure, in the monadOS workflow | `task bench:boot` in `monados/` | `monados/modules/boot/splash.nix` no longer brings the passphrase forward |
 | Benchmark (disks) / Measure, in the monadOS workflow | `task bench:disks` in `monados/` | the message names what `monados/modules/disks/layout.nix` lost |
+| Benchmark (disks-server) / Measure, in the monadOS workflow | `task bench:disks-server` in `monados/` | a step failed, never a slow disk: its page only lists what is lost. Until it has an entry in its history its job stays green, and the error is on the run |
 | Benchmark (memory) / Measure, in the monadOS workflow | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost, or a process killed beside the program: that run does not belong on that machine. "Does not say so": find the kill in the kernel log. `TimeoutError`: the kernel log above names who killed the shell of the driver |
 | Benchmark (network) / Measure, in the monadOS workflow | `task bench:network` in `monados/` | the message names the setting of `monados/modules/network/` that lost its effect |
 | Benchmark (…) / Propose the result, in the monadOS workflow | its log | only the benchmark page lacks the result; monadOS should stay green (not verified). "Still open": press "Update branch"; when it is red or in conflict, "A Result That Cannot Merge", below |

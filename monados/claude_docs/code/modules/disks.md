@@ -37,7 +37,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `config.fileSystems`, not in `disko.devices`, so both layouts carry them.
 - `home.nix` sets `neededForBoot` on `@home`: impermanence creates the directories of a
   home in the initrd; without it systemd makes them readable by every account (trial).
-- `report.nix` and `keys.nix` are functions: `nofail` would hide a copy that drifts.
 - No option of the slice has a default (the user decided). `declared` in `options.nix`
   drops `emptyValue` and wraps `substSubModules`, or a missing list or `nullOr` would be
   read as `[ ]` or `null` in silence.
@@ -75,7 +74,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `reset-root`, in the initrd, creates an empty subvolume and swaps it with `@root` (`mv
   --exchange`), so there is always a root; the old one is `@previous` until the next boot.
 - It runs after `local-fs-pre.target`, so after a resume, which it would corrupt.
-- Without `RemainAfterExit` it ran again, and the system stayed on `@previous`.
+- Without `RemainAfterExit` it ran again: `@previous` stayed the system.
 - `wantedBy`, not `requiredBy`: with no space for metadata the old root starts, not the
   emergency mode, which a locked `root` cannot enter.
 - One old root only (the user decided): `sudo mount --mkdir -o
@@ -136,7 +135,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - `mdadm.conf`: `CREATE names=yes`, for `md_system` and `md_fast`; `PROGRAM` is `logger`
   by its store path, as mdmonitor uses `execl`.
 - Integrity opens in the initrd from `/etc/integritytab`, `allow-discards` on an SSD, by
-  `dm_integrity` and systemd's `systemd-integritysetup` with its generator.
+  `systemd-integritysetup` and its generator.
 - A disk missing, `md_system` starts reduced after 30 s; the data stay unmounted (ADR
   0035): `md_fast`'s timer is masked in both stages, and btrfs does not mount reduced.
 - The mask is not enough: a disk that died running is faulty in the others' superblock, so
@@ -208,7 +207,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 ## Benchmark
 
 - `task bench:disks`, about 30 minutes, formats each disk with the disko script of
-  `layout.nix`, without `enrollRecovery`, against disko with LUKS and btrfs and no options.
+  `layout.nix`, without `enrollRecovery`, against LUKS and btrfs by disko, no options.
 
   | Measure | Setting |
   | --- | --- |
@@ -217,12 +216,16 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   | written by reading | `noatime` |
   | VM image after random writes | no copy-on-write on `@vms` |
   | game save after random writes, on the HDD | `autodefrag` |
-  | large file and CPU per GiB | the cipher, the sectors of 4096 bytes, the queues, `xxhash` |
+  | large file and CPU per GiB | the cipher, its sectors and queues, `xxhash` |
 
-- The NVMe is `null_blk` in memory, so the cipher is the limit; two udev rules name it.
-  QEMU's `throttling` holds the SATA SSD and the HDD; the CPU without AES is `qemu64`.
-- Each layout runs three times, in turns; a difference counts from 10%, the three runs all
-  better or all worse.
+- The NVMe is in memory (`null_blk`), so the cipher is the limit; QEMU throttles the SATA
+  SSD and the HDD; `qemu64` has no AES.
+- `task bench:disks-server`, about 50 minutes (estimated): the server, against disko with
+  copies and one disk; its page lists the losses. QEMU skips flushes: synced writes alone
+  choose nothing. RAID5 is a candidate: `ppl` closes its write hole (`md.4`), with
+  `--bitmap=none`, as disko answers `y`.
+- Each layout runs three times, in turns; a difference counts from 10%, all three runs
+  better or worse.
 
 ## Rejected
 
@@ -241,19 +244,17 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 
 ## Open points
 
-- Adiantum, the empty `/` and hibernation are tested in VMs only. Through
-  `HibernateLocation` systemd waits at most 2 minutes for the device; whether that time
-  includes the LUKS prompt is not verified.
+- Adiantum, the empty `/` and hibernation are tested in VMs only. systemd waits 2 minutes at
+  most for the device of `HibernateLocation`; not verified: whether the LUKS prompt counts.
 - Linux 7.0 drops `crypto-nhpoly1305` (`crypto/Makefile`): on that update no initrd builds, and
   CI stops it, until `initrd.nix` drops it.
 - No VM boots an AES `ssd`: the benchmark opens one, a unit test holds its queues.
 - In a VM the watchdog (`iTCO_wdt`) restarts the machine within 20 seconds of a resume:
   check a real one; `task run` cannot hibernate.
-- Not measured: `@models`, the swap file, the second disk's unlock, an HDD as system disk,
-  wear, battery, Adiantum with the queues of AES.
-- The slice of a program points it to `@models` or `@vms` (`OLLAMA_MODELS`,
-  `HF_HOME`, the pool of libvirt).
-- No VM stick is USB: unit tests hold `usb_storage`, `uas`.
+- Not measured: a server on SATA SSDs, on HDDs alone, on three fast disks or without AES,
+  `@models`, the swap file, the second disk's unlock, an HDD as system disk, wear,
+  battery, Adiantum with the queues of AES.
+- No VM stick is USB. Slices point programs to `@models`, `@vms`.
 - Increment D is half done: nothing reads the second leg of md.
 - For the rest of increment C:
   - `join` makes no large set of two `none`.
@@ -270,9 +271,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   - mdadm refuses, once formatted, a disk smaller by less than its integrity takes.
 - A `partnerSize` too small stops the format after the wipe. With a system disk dead,
   `mount` from an ISO stops.
-- After a restart of the ISO `format` stops, but `mount` puts a wrong key in
-  `/persist/keys`, the bulk disk's too; the passphrase opens them.
+- After a restart of the ISO `format` stops, but `mount` puts wrong keys in
+  `/persist/keys`; the passphrase opens them.
 - The installer of the ISO formats no server yet (ADR 0039); it will need
   `boot.swraid`, or `mdadm --create` waits for `/dev/md/<name>`. GRUB on every ESP will
   meet the dead one at the deploy before `replace`.
-- Later: TPM.

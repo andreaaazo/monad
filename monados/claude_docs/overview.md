@@ -75,7 +75,7 @@ its facts.
   and the tests in virtual machines of the slices it changes; `Gate` is green when all of
   them are.
 - After each merge, monadOS (`../.github/workflows/monados.yml`) runs `test:slice`,
-  `test:host`, `test:iso` and the five benchmarks; a merge that changes only the results
+  `test:host`, `test:iso` and the six benchmarks; a merge that changes only the results
   of the benchmarks starts no run.
 - On Sunday at 20:17 and Monday at 08:17, time of Europe/Zurich, or by hand, monadOS
   Release (`../.github/workflows/monados-release.yml`) publishes the last commit green in

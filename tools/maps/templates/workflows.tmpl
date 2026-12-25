@@ -229,26 +229,38 @@ steps:
     with:
       kvm: true
       modules: false
-  - run: task "bench:${BENCHMARK}" -- --run "${RUNNER_TEMP}/run.json"
+  - id: first
+    run: >-
+      if [[ ! -s "benchmarks/results/${BENCHMARK}.jsonl" ]]; then
+      echo "run=true" >>"${GITHUB_OUTPUT}"; fi
     working-directory: monados
-  - uses: actions/checkout
+  - continue-on-error: ${{ steps.first.outputs.run == 'true' }}
+    id: run
+    run: task "bench:${BENCHMARK}" -- --run "${RUNNER_TEMP}/run.json"
+    working-directory: monados
+  - if: steps.run.outcome == 'success'
+    uses: actions/checkout
     with:
       path: latest
       persist-credentials: false
       ref: main
-  - run: >-
+  - if: steps.run.outcome == 'success'
+    run: >-
       task history:add -- --to ../latest/monados "${BENCHMARK}"
       "${RUNNER_TEMP}/run.json" "docs/benchmarks/${BENCHMARK}.md"
     working-directory: monados
   - id: history
+    if: steps.run.outcome == 'success'
     run: >-
       ../scripts/ci/changed "monados/benchmarks/results/${BENCHMARK}.jsonl"
       >>"${GITHUB_OUTPUT}"
     working-directory: latest
-  - run: >-
+  - if: steps.run.outcome == 'success'
+    run: >-
       cat "latest/monados/docs/benchmarks/${BENCHMARK}.md"
       >>"${GITHUB_STEP_SUMMARY}"
-  - uses: actions/upload-artifact
+  - if: steps.run.outcome == 'success'
+    uses: actions/upload-artifact
     with:
       if-no-files-found: error
       name: ${{ inputs.benchmark }}
