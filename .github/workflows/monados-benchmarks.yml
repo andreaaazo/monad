@@ -33,8 +33,13 @@ jobs:
       - continue-on-error: ${{ steps.first.outputs.run == 'true' }}
         id: run
         name: Run the benchmark
-        run: task "bench:${BENCHMARK}" -- --run "${RUNNER_TEMP}/run.json"
+        run: >-
+          task "bench:${BENCHMARK}" -- --run "${RUNNER_TEMP}/run.json" 2>&1 |
+          tee "${RUNNER_TEMP}/run.log"
         working-directory: monados
+      - if: steps.run.outcome == 'failure'
+        name: Say that it was not measured
+        run: scripts/ci/missed-measure "${BENCHMARK}" "${RUNNER_TEMP}/run.log"
       - if: steps.run.outcome == 'success'
         name: Check out the latest main beside it
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
