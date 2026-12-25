@@ -2,13 +2,16 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import csv
 import importlib
+import math
 import re
+import statistics
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NamedTuple
 from unittest import mock
 
 if TYPE_CHECKING:
@@ -29,6 +32,9 @@ RUN: dict[str, float] = dict.fromkeys(server.ALL_MEASURES, 100.0)
 OURS: dict[str, float] = {**RUN, "programs space": 50.0}
 SPEED = {"bytes": 209715200, "operations": 120}
 HELD_AT = "\nHDD is held at 200 MiB/s and 120 operations per second.\n"
+MACHINES = (
+    Path(server.__file__).with_name("server.nix").read_text(encoding="utf-8")
+)
 
 
 def table(*columns: str) -> dict[str, Any]:
@@ -193,15 +199,10 @@ class Limits(unittest.TestCase):
                 self.assertTrue(gain)
 
     def test_each_limit_is_of_a_table_of_the_machines(self) -> None:
-        machines = (
-            Path(server.__file__)
-            .with_name("server.nix")
-            .read_text(encoding="utf-8")
-        )
         for title in {title for title, *_ in server.LIMITS}:
-            self.assertIn(f'(table "{title}" ', machines)
+            self.assertIn(f'(table "{title}" ', MACHINES)
         self.assertEqual(
-            sorted(re.findall(r'"(\w+\.\w+)"\s*\)', machines)),
+            sorted(re.findall(r'"(\w+\.\w+)"\s*\)', MACHINES)),
             [
                 "alone.fast",
                 "mixed.fast",
@@ -210,6 +211,165 @@ class Limits(unittest.TestCase):
                 "pair.system",
             ],
         )
+
+
+RUNS = Path(server.__file__).with_name("runs.csv")
+DECIDED = {
+    ("Two NVMe, the fast data", "read cpu"): 0.61,
+    ("Three HDDs, the large data", "write cpu"): 0.61,
+    ("Three HDDs, the large data", "read cpu"): 0.61,
+}
+FORGOTTEN = (
+    "a measure has no line in runs.csv: add it with its runs, "
+    "or with none and 'none: no run yet'"
+)
+
+
+def fio(
+    _machine: object, _filename: str, *options: str
+) -> tuple[dict[str, Any], float]:
+    iops = 2 if "--rw=randwrite" in " ".join(options) else 1
+    waits = {"percentile": {"50.000000": 1}}
+    return {"bw": 1, "iops": iops, "clat_ns": waits}, 1.0
+
+
+def measured_in(area: str, *, programs: bool) -> dict[str, float]:
+    machine = mock.Mock()
+    machine.succeed.return_value = "1"
+    with (
+        mock.patch.object(measures, "fio", side_effect=fio),
+        mock.patch.object(measures, "timed", return_value=(1.0, 1.0)),
+    ):
+        return server.measure_area(machine, area, programs=programs)
+
+
+def measured() -> set[tuple[str, str]]:
+    cells = set()
+    for node in MACHINES.split("(measured ")[1:]:
+        areas = dict(re.findall(r'(\w+) = layout "[^"]+" .*?\{([^}]*)\}', node))
+        for title, *columns in re.findall(
+            r'\(table "([^"]+)" \(settings \w+\)\s+"([\w.]+)"\s+"([\w.]+)"',
+            node,
+        ):
+            found = [
+                measured_in(area, programs=f"{area} = true;" in areas[layout])
+                for layout, area in (
+                    column.split(".") for column in ("one.fast", *columns)
+                )
+            ]
+            cells |= {
+                (title, key) for key in set.intersection(*map(set, found))
+            }
+    return cells
+
+
+def shares(row: dict[str, str]) -> dict[str, float]:
+    more = server.ALL_MEASURES[row["measure"]][2] == "more"
+    found = {}
+    for name, value in row.items():
+        run = name.removesuffix(" plain")
+        if run != name and value:
+            plain, ours = float(value), float(row[f"{run} monados"])
+            found[run] = ours / plain if more else plain / ours
+    return found
+
+
+def loses(runs: dict[str, float]) -> bool:
+    processors = {run.partition(" ")[2] for run in runs}
+    return statistics.median(runs.values()) < 1 or any(
+        statistics.median(
+            share for run, share in runs.items() if run.endswith(processor)
+        )
+        <= 1 / 1.1
+        for processor in processors
+    )
+
+
+def limit_of(runs: Sequence[float]) -> float:
+    worst, best = min(runs), max(runs)
+    return max(0.25, math.floor((worst - (best - worst)) * 20) / 20)
+
+
+def limit_from(
+    origin: str, cell: tuple[str, str], runs: Sequence[float]
+) -> float | None:
+    if not runs:
+        return {"none: no run yet": None}[origin]
+    return {
+        "the first five runs": limit_of(runs[:5]),
+        "all eight runs": limit_of(runs),
+        "a decision": DECIDED.get(cell),
+        "its smallest gain": None,
+        "none: no loss at the median, nor 10% on a processor": None,
+    }[origin]
+
+
+class WhereEachLimitComesFrom(unittest.TestCase):
+    def setUp(self) -> None:
+        with RUNS.open(encoding="utf-8", newline="") as file:
+            self.rows = {
+                (row["table"], row["measure"]): row
+                for row in csv.DictReader(file)
+            }
+        self.limits = {(t, key): limit for t, key, limit, _ in server.LIMITS}
+
+    def test_each_measure_of_each_table_has_its_line(self) -> None:
+        cells = measured()
+        self.assertEqual(cells - set(self.rows), set(), FORGOTTEN)
+        self.assertEqual(set(self.rows) - cells, set())
+        self.assertEqual(set(self.limits) - cells, set())
+        self.assertEqual(len(self.limits), len(server.LIMITS))
+        self.assertEqual(
+            {title for title, _ in cells},
+            set(re.findall(r'\(table\s+"([^"]+)"', MACHINES)),
+        )
+
+    def test_each_measure_is_the_one_its_label_says(self) -> None:
+        labels = {label for label, *_ in server.ALL_MEASURES.values()}
+        self.assertEqual(len(labels), len(server.ALL_MEASURES))
+        found = measured_in("fast", programs=False)
+        self.assertEqual((found["random read"], found["random write"]), (1, 2))
+
+    def test_each_limit_is_the_one_its_origin_gives(self) -> None:
+        for cell, row in self.rows.items():
+            with self.subTest(cell=cell):
+                runs = list(shares(row).values())
+                limit = self.limits.get(cell)
+                self.assertIn(len(runs), {0, 8})
+                self.assertEqual(
+                    limit, limit_from(row["limit from"], cell, runs)
+                )
+                self.assertGreaterEqual(min(runs, default=1), limit or 0)
+
+    def test_an_origin_reads_only_its_runs(self) -> None:
+        cell = ("One NVMe", "random read")
+        runs = [1.0] * 5 + [0.8] * 3
+        for origin, given, limit in (
+            ("the first five runs", runs, 1.0),
+            ("all eight runs", runs, 0.6),
+            ("a decision", runs, None),
+            ("none: no run yet", [], None),
+        ):
+            with self.subTest(origin=origin):
+                self.assertEqual(limit_from(origin, cell, given), limit)
+
+    def test_a_measure_with_no_limit_does_not_lose(self) -> None:
+        for cell in set(self.rows) - set(self.limits):
+            row = self.rows[cell]
+            with self.subTest(cell=cell):
+                runs = shares(row)
+                self.assertFalse(runs and loses(runs))
+                self.assertEqual(
+                    row["limit from"] == "its smallest gain",
+                    cell[1] in server.SMALLEST_GAINS,
+                )
+
+    def test_a_loss_on_one_processor_alone_is_a_loss(self) -> None:
+        for last, lost in ((0.9, True), (0.92, False)):
+            runs = {"1 A": 1.2, "2 A": 1.2, "3 A": 1.2, "4 B": last}
+            with self.subTest(last=last):
+                self.assertEqual(loses(runs), lost)
+        self.assertTrue(loses({"1 A": 0.99}))
 
 
 def judged(
@@ -280,6 +440,210 @@ class Judged(unittest.TestCase):
                 with kept.open("a", encoding="utf-8") as file:
                     file.write(history.written(other))
                 self.assertEqual(server.processors(run, Path(folder)), said)
+
+
+class Taken(NamedTuple):
+    order: list[str]
+    samples: dict[str, list[float]]
+    listed: list[tuple[str, bool]]
+    against: str
+    logged: list[str]
+
+
+def measured_again(
+    title: str, key: str, speeds: dict[str, list[float]]
+) -> Taken:
+    order: list[str] = []
+
+    def format_and_measure(
+        _machine: object, layout: dict[str, Any], held: dict[str, Any]
+    ) -> dict[str, dict[str, float]]:
+        name = layout["script"]
+        order.append(name)
+        speed = speeds[name][order.count(name) - 1]
+        return {"fast": {key: speed}} if held == {"a": SPEED} else {}
+
+    tables = [
+        {"title": title, "columns": ["one.fast", "plain.fast", "ours.fast"]},
+        {
+            "title": "One NVMe",
+            "columns": ["one.fast", "one.fast", "alone.fast"],
+        },
+    ]
+    names = {**LAYOUTS, "alone": {"name": "monados"}}
+    data = {
+        "layouts": {
+            name: {**layout, "script": name, "areas": {"fast": False}}
+            for name, layout in names.items()
+        },
+        "tables": tables,
+        "held": {"a": SPEED},
+    }
+    machine = mock.Mock()
+    with mock.patch.object(
+        server, "format_and_measure", side_effect=format_and_measure
+    ):
+        runs = server.measure_layouts(machine, data)
+    found = server.measures_of(tables[0], names, runs)
+    (measure,) = found.values()
+    return Taken(
+        order,
+        {name: [run[key] for run in rounds] for name, rounds in runs.items()},
+        server.losses(tables[0], found),
+        server.against_plain(measure),
+        [call.args[0] for call in machine.log.call_args_list],
+    )
+
+
+def three_times(*shares: float) -> list[float]:
+    return [100 * share for share in shares for _ in range(3)]
+
+
+def kept_in_turn(key: str, *shares: float) -> list[tuple[str, bool]]:
+    less = server.ALL_MEASURES[key][2] == "less"
+    ours = [1 / share for share in shares] if less else shares
+    speeds = dict.fromkeys(("one", "plain", "alone"), three_times(1, 1, 1))
+    speeds["ours"] = three_times(*ours)
+    return measured_again("Two NVMe", key, speeds).listed
+
+
+BUYS_SPACE = [("Two NVMe", "random write", 0.75, "it buys space")]
+WRITES = "Two NVMe: 4 KiB random writes, "
+
+
+class MeasuredAgain(unittest.TestCase):
+    def test_a_loss_must_come_back_once_in_two_more_measures(self) -> None:
+        for key in ("random write", "large read", "write cpu", "latency"):
+            for shares, past in (
+                ((0.8, 1, 1), []),
+                ((0.8, 1.3, 1), []),
+                ((0.8, 1, 0.8), [True]),
+                ((0.8, 0.8, 1), [True]),
+                ((0.8, 0.8, 0.8), [True]),
+            ):
+                with self.subTest(key=key, shares=shares):
+                    listed = kept_in_turn(key, *shares)
+                    self.assertEqual([is_past for _, is_past in listed], past)
+
+    def test_a_loss_past_its_limit_is_judged_on_the_median_of_three(
+        self,
+    ) -> None:
+        past = "past its limit, 75% of the speed of plain NixOS: "
+        with mock.patch.object(server, "LIMITS", BUYS_SPACE):
+            for shares, said, is_past in (
+                ((0.7, 0.8, 0.85), "-20% (of -30%, -20%, -15%): ", False),
+                ((0.7, 1, 0.8), "-20% (of -30%, not clear, -20%): ", False),
+                (
+                    (0.7, 0.74, 1),
+                    f"-26% (of -30%, -26%, not clear): {past}",
+                    True,
+                ),
+            ):
+                with self.subTest(shares=shares):
+                    loss = said.replace("-", MINUS)
+                    self.assertEqual(
+                        kept_in_turn("random write", *shares),
+                        [(f"{WRITES}{loss}it buys space", is_past)],
+                    )
+
+    def test_a_red_then_two_green_measures_pass_and_keep_every_sample(
+        self,
+    ) -> None:
+        after = {
+            "plain": [3443.0, 3348.0, 3275.0, 3377.0, 3409.0, 3448.0],
+            "ours": [3449.0, 2664.0, 3454.0, 3369.0, 3477.0, 3393.0],
+        }
+        speeds = {
+            "one": [3563.0] * 3,
+            "alone": [3379.0] * 3,
+            "plain": [3325.0] * 3 + after["plain"],
+            "ours": [2680.0] * 3 + after["ours"],
+        }
+        title = "Two NVMe, the fast data"
+        loss = f"4 KiB random writes, {MINUS}19%: nobody accepted it"
+        self.assertEqual(
+            measured_again(title, "random write", speeds),
+            Taken(
+                order=["one", "plain", "ours", "alone"] * 3
+                + ["plain", "ours"] * 6,
+                samples={f"{name}.fast": run for name, run in speeds.items()},
+                listed=[],
+                against=f"not clear (of {MINUS}19%, not clear, not clear)",
+                logged=[f"measured twice more: {title}: {loss}"],
+            ),
+        )
+
+    def test_both_layouts_of_a_later_table_are_measured_again(self) -> None:
+        areas = ("fast", "large")
+        slow = {**OURS, "large read": 60.0, "random write": 60.0}
+
+        def taken(
+            _machine: object, layouts: dict[str, Any], _held: object
+        ) -> dict[str, list[dict[str, float]]]:
+            return {
+                f"{name}.{area}": [
+                    slow if (name, area) == ("ours", "large") else OURS
+                ]
+                * 3
+                for name in layouts
+                for area in areas
+            }
+
+        data = {
+            "layouts": {
+                name: {"name": name, "areas": dict.fromkeys(areas, False)}
+                for name in LAYOUTS
+            },
+            "tables": [
+                {"title": a, "columns": ["one.fast", f"plain.{a}", f"ours.{a}"]}
+                for a in areas
+            ],
+            "held": {},
+        }
+        limits = [("large", "large read", 0.5, "it buys space")]
+        with (
+            mock.patch.object(server, "LIMITS", limits),
+            mock.patch.object(server, "SMALLEST_GAINS", {}),
+            mock.patch.object(server, "run_layouts", side_effect=taken) as ran,
+        ):
+            runs = server.measure_layouts(mock.Mock(), data)
+        self.assertEqual(
+            {column: len(rounds) for column, rounds in runs.items()},
+            {
+                "one.fast": 3,
+                "one.large": 3,
+                "plain.fast": 9,
+                "plain.large": 9,
+                "ours.fast": 9,
+                "ours.large": 9,
+            },
+        )
+        self.assertEqual(
+            [list(call.args[1]) for call in ran.call_args_list],
+            [["one", "plain", "ours"], ["plain", "ours"], ["plain", "ours"]],
+        )
+
+    def test_an_accepted_loss_is_measured_once_by_the_median_of_its_rounds(
+        self,
+    ) -> None:
+        speeds = {
+            "one": three_times(1),
+            "plain": [100.0, 110.0, 95.0],
+            "ours": [80.0, 60.0, 90.0],
+            "alone": three_times(1),
+        }
+        with mock.patch.object(server, "LIMITS", BUYS_SPACE):
+            taken = measured_again("Two NVMe", "random write", speeds)
+        self.assertEqual(
+            taken,
+            Taken(
+                order=["one", "plain", "ours", "alone"] * 3,
+                samples={f"{name}.fast": run for name, run in speeds.items()},
+                listed=[(f"{WRITES}{MINUS}20%: it buys space", False)],
+                against=f"{MINUS}20%",
+                logged=[],
+            ),
+        )
 
 
 def stopped(step: Callable[..., None], *given: object) -> str:
@@ -409,6 +773,11 @@ class Page(unittest.TestCase):
             page_of(tuple(runs), runs),
         )
 
+    def test_a_gain_is_shown(self) -> None:
+        speeds = {"one": 100.0, "plain": 100.0, "ours": 200.0}
+        runs = {f"{n}.fast": [{"large read": v}] * 3 for n, v in speeds.items()}
+        self.assertIn("| +100% | 200% |", page_of(tuple(runs), runs))
+
     def test_a_measure_that_a_layout_lacks_is_left_out(self) -> None:
         runs = {"one.fast": [RUN] * 3, "ours.fast": [{"large read": 1.0}] * 3}
         page = page_of(("one.fast", "ours.fast"), runs)
@@ -446,7 +815,9 @@ class Page(unittest.TestCase):
                 server, "LIMITS", [("Second", "latency", 0.5, "it is worth it")]
             ),
             mock.patch.object(server, "start", side_effect=started),
-            mock.patch.object(server, "run_layouts", return_value=runs) as ran,
+            mock.patch.object(
+                server, "measure_layouts", return_value=runs
+            ) as measured,
             mock.patch.object(server, "Run") as run,
             mock.patch.object(
                 server, "processors", return_value="here"
@@ -474,7 +845,8 @@ class Page(unittest.TestCase):
             self.assertEqual(f"{title}: 4 KiB read" in said, title != "Second")
         self.assertIn(HELD_AT, record.call_args.args[2])
         self.assertEqual(
-            [list(call.args[2]) for call in ran.call_args_list], [["a"], ["b"]]
+            [list(call.args[1]["held"]) for call in measured.call_args_list],
+            [["a"], ["b"]],
         )
         self.assertEqual(run.call_args.kwargs["versions"], {"NixOS": "1"})
         found = server.measures_of(first, LAYOUTS, runs)
@@ -505,7 +877,13 @@ class Page(unittest.TestCase):
                 [("Two NVMe", "latency", 0.5, "it is worth it")],
             ),
             mock.patch.object(server, "start", return_value=started),
-            mock.patch.object(server, "run_layouts", return_value=runs),
+            mock.patch.object(
+                server,
+                "measure_layouts",
+                side_effect=lambda machine, _: (
+                    machine.shutdown.assert_not_called() or runs
+                ),
+            ),
             mock.patch.object(server, "Run"),
             mock.patch.object(server, "processors", return_value="here"),
             mock.patch.object(history, "record"),

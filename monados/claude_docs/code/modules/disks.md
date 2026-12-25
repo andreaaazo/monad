@@ -202,21 +202,21 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 
 ## Benchmark
 
-- `task bench:disks`, about 30 minutes, formats each disk by `layout.nix`, without
+- `task bench:disks`, 30 minutes, formats each disk by `layout.nix`, without
   `enrollRecovery`. It measures:
   - space, writes and reads of the programs: `compress=zstd:1`;
   - game: no compression on `@gaming`, the sectors and the queues of LUKS;
   - written by reading: `noatime`;
   - VM image after random writes: no copy-on-write on `@vms`;
   - game save after random writes, HDD: `autodefrag`;
-  - large file, read three times for the median, and CPU per GiB: the cipher, its sectors
+  - large file, the median of three reads, CPU per GiB: the cipher, its sectors
     and queues, `xxhash`.
 - The NVMe is `null_blk`, so the cipher is the limit; `qemu64` has no AES.
-- `task bench:disks-server`, 30 minutes: the server. An HDD is throttled
+- `task bench:disks-server`, 30-82 minutes: the server. An HDD is throttled
   only while measured, and each LUKS has one quick key, on no machine (unit test):
   `mkForce` drops the recovery one, always argon2. QEMU skips flushes: synced writes alone
-  choose nothing. It fails on programs not compressed, or a loss not in `LIMITS` (ADR 0113;
-  three CPU rows at +64%, not its rule) or past them, naming the processor.
+  choose nothing. It fails on programs not compressed, or a loss off or past `LIMITS` twice in
+  three measures; `runs.csv` holds each cell (unit test; ADRs 0113, 0119, 0121).
 
 ## Rejected
 
@@ -252,11 +252,11 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - No VM boots an AES `ssd`: the benchmark opens one, a unit test holds its queues.
 - In a VM the watchdog (`iTCO_wdt`) restarts within 20 seconds of a resume: check a real
   one; `task run` cannot hibernate.
-- Not measured: a server on SATA SSDs, on HDDs alone, on three fast disks or without AES,
-  `@models`, the swap file, the second disk's unlock, an HDD as system disk, wear,
-  battery, Adiantum with the queues of AES.
-- Three HDDs get about 18% more requests than plain (trial): cause unknown.
-- No real disk is measured: ADR 0113 has the first server's command.
+- Not measured: a real disk (ADR 0113), a server on SATA SSDs, on HDDs alone, on three
+  fast disks or without AES, `@models`, the swap file, the second disk's unlock, an HDD as
+  system disk, wear, battery, Adiantum with the queues of AES.
+- Cause unknown: three HDDs get 18% more requests than plain (trial); random writes on two
+  NVMe fall at times, 3450 to 2660.
 - `LIMITS` passes +65% CPU in four rows, to 233 (one NVMe: Xeon 96). Ten runs set it; a red
   is in its log only.
 - No VM stick is USB. Slices point programs to `@models`, `@vms`.
