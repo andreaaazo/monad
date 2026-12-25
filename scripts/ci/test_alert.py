@@ -19,15 +19,8 @@ JOBS = f"/repos/{NAME}/actions/runs/5/jobs?per_page=100"
 SITE = f"https://github.com/{NAME}"
 RUN = f"{SITE}/actions/runs/5"
 TABLE = f"{SITE}/blob/main/CONTRIBUTING.md#when-a-check-fails"
-ENDS = (
-    "failure",
-    "timed_out",
-    "cancelled",
-    "success",
-    "skipped",
-    "neutral",
-    None,
-)
+RED = ("failure", "timed_out", "cancelled")
+ENDS = (*RED, "success", "skipped", "neutral", None)
 FAILED = "Failed jobs: failure, timed_out, cancelled."
 LABELS = ("ci", "red")
 UNLISTED = "GitHub did not list its failed jobs."
@@ -153,9 +146,7 @@ class AlertTest(unittest.TestCase):
         self.assertEqual(ended.returncode, status, ended.stderr)
         return ended.stderr
 
-    def test_the_first_red_opens_an_issue_and_each_later_one_comments_it(
-        self,
-    ) -> None:
+    def test_the_first_red_opens_an_issue_each_later_comments_it(self) -> None:
         for _ in range(3):
             self.ends(0)
         again = ("addComment", "ISSUE 7", f"Red again: {RUN}. {FAILED}")

@@ -35,6 +35,7 @@ BUILDS = (
 )
 PARTS = {*SUITES, *MODULES, *BUILDS, "nix-unit"}
 FLAGS = "--extra-experimental-features nix-command flakes"
+INPUTS = f"nix {FLAGS} flake prefetch-inputs --no-update-lock-file"
 BUILD = f"nix {FLAGS} build --no-link --no-update-lock-file --print-build-logs"
 PROGRAM = """#!/usr/bin/env bash
 part=${{0##*/}}
@@ -45,6 +46,7 @@ if [[ ${{part}} == nix ]]; then
     exit
   fi
   part=${{part##*#}}
+  [[ $* != *' flake prefetch-inputs '* ]] || part=inputs
 elif [[ ${{part}} == test ]]; then
   part=${{1#'{work}/repo/'}}
 fi
@@ -138,7 +140,10 @@ class Unit(unittest.TestCase):
             if line.startswith("unit: error: ")
         }
         self.assertEqual(named, red)
-        return sorted((self.work / "ran").read_text().split())
+        self.said = ended.stderr
+        first, *parts = (self.work / "ran").read_text().split()
+        self.assertEqual(first, "inputs")
+        return sorted(parts)
 
     def test_every_part_runs_once(self) -> None:
         self.assertEqual(self.ends(0, set()), sorted(PARTS))
@@ -146,6 +151,7 @@ class Unit(unittest.TestCase):
         self.assertEqual(
             (self.work / "asked").read_text().splitlines(),
             [
+                f"{INPUTS} {flake}",
                 *(f"test {self.repo}/{module}" for module in MODULES),
                 *(f"{BUILD} {flake}#{build}" for build in BUILDS),
                 f"nix-unit {FLAGS} --flake {flake}#lib.tests",
@@ -179,6 +185,10 @@ class Unit(unittest.TestCase):
             with self.subTest(red=red):
                 (self.work / "ran").unlink(missing_ok=True)
                 self.assertEqual(self.ends(1, red), sorted(PARTS))
+
+    def test_no_part_runs_when_the_inputs_do_not_come(self) -> None:
+        self.assertEqual(self.ends(69, {"inputs"}), [])
+        self.assertIn("no test ran: the network failed, or", self.said)
 
     def test_all_reds_are_named(self) -> None:
         self.assertEqual(self.ends(1, PARTS), sorted(PARTS))

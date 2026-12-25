@@ -171,10 +171,8 @@ class SettingsTest(unittest.TestCase):
 
     def test_each_setting_that_changed_is_shown(self) -> None:
         owner, app = marked(self.recorded), marked(self.only_reads())
-        for has, run in (
-            (owner, self.check(has=owner)),
-            (app, self.as_app(**app)),
-        ):
+        runs = ((owner, self.check(has=owner)), (app, self.as_app(**app)))
+        for has, run in runs:
             said = self.ends(1, run)
             self.assertIn('+  "vulnerability_alerts": false', said)
             has["vulnerability_alerts"] = False

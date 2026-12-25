@@ -87,13 +87,15 @@ with no password or with no key of the machine for SSH is refused, and that the
 key of the owner is made, encrypts the secrets for their readers and is
 recovered, what monad-disks says of the disks of a server and does to join or to
 replace one, which commit is released, how long CI waits for a result to merge,
-and what both write on GitHub, a false one, what the benchmark of the disks of a
-server counts as lost, and that each script whose fault shows nowhere refuses what
-it must. No machine is built.
+and what both write on GitHub, a false one, and what the benchmark of the disks
+of a server counts as lost, and that each script whose fault shows nowhere refuses
+what it must. No machine is built.
 
 It finds every test_*.py of the repository, but those kept with a report, and
 those of tools/maps, of the check of TOML and of what the linters refuse, which
-their own tasks run, and gives them no network. It finds each Go module of monados
+their own tasks run. It downloads the inputs of the flake first, or stops there,
+then shuts the network to these tests: only the daemon of Nix still brings what is
+pinned by its hash. It finds each Go module of monados
 too, and runs its tests in a random order, with the Go that mise pins. A part that
 fails stops no other: each one is named at the end.
 
@@ -103,7 +105,7 @@ on a new file first.
 Options:
   -h, --help  Show this help and exit.
 
-Exit status is 1 when a test fails.
+Exit status is 1 when a test fails, and 69 when the inputs do not come.
 EOF
 }
 
@@ -177,6 +179,9 @@ main() {
   readonly python
 
   local -r flake="git+file://${root_dir}?dir=${module_dir##*/}&shallow=1"
+
+  "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" flake prefetch-inputs --no-update-lock-file "${flake}" \
+    || die "${EX_UNAVAILABLE}" "inputs: they did not come and no test ran: the network failed, or flake.lock is out of line; nix says which above"
 
   local git_bin
   git_bin=$(type -P git) \

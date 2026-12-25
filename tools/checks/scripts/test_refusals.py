@@ -198,9 +198,7 @@ class RefusalsTest(unittest.TestCase):
         )
         return ended.returncode, ended.stdout + ended.stderr
 
-    def test_each_check_takes_a_good_file_and_refuses_each_bad_one(
-        self,
-    ) -> None:
+    def test_each_check_takes_good_files_and_refuses_bad_ones(self) -> None:
         cases = [
             (row, word, files)
             for row in ROWS
