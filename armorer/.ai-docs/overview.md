@@ -41,7 +41,7 @@ nothing is published.
 | `internal/dtcg/` | reads the tokens, resolves them for one theme, context, medium and motion, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
 | `internal/css/` | writes the style sheet: the roles, for every theme and context, and the values that are no colour, on a screen, in a narrow window and on paper | `.ai-docs/code/internal/css.md` |
 | `internal/views/` | writes the roles resolved in JSON, one view for each theme, context and medium, in OKLCH and in HEX | `.ai-docs/code/internal/views.md` |
-| `internal/result/` | reads a result, and refuses by name each part that leaves its contract | `.ai-docs/code/internal/result.md` |
+| `internal/result/` | reads a result, refuses by name each part that leaves its contract, and judges its differences by the rule of its study | `.ai-docs/code/internal/result.md` |
 | `internal/oklch/` | tells whether sRGB can show a color, and gives its bytes and its HEX | `.ai-docs/code/internal/oklch.md` |
 | `internal/contrast/` | measures the contrast of a color on its ground, from the bytes `oklch` gives, and holds the pairs a file names to what their use needs, and the gaps between tokens to what another file asks | `.ai-docs/code/internal/contrast.md` |
 | `internal/ramp/` | gives the color of each step of a ramp, by a rule, and a token for each step the others name; for a palette, for each step its rule lists too | `.ai-docs/code/internal/ramp.md` |

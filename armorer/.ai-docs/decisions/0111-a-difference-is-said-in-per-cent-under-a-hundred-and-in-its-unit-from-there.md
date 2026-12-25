@@ -38,7 +38,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A unit longer than six letters leaves the claim and opens its sentence. A share is said in points.
 - A difference that rounds to what the rule asks and does not reach it is written with one decimal more: "+9.9%".
 - Why it wins: on drivers 1 and 2. It loses four covers on 3, refused by name; accepted.
-- Details: `.ai-docs/topics/design/data.md`, "The contract".
+- Details: `.ai-docs/topics/design/data.md`, "The contract"; its test: `.ai-docs/code/internal/result.md`, "How the verdict is held".
 
 ## Rejected
 

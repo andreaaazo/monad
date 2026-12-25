@@ -40,7 +40,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Numbers are compared as the decimals of the data, so exactly 10% holds.
 - On a cover the statistic and the number of runs may give way, never the condition nor a name.
 - Why it wins: on all three drivers. It costs a longer description for each result.
-- Details: `.ai-docs/topics/design/data.md`, "The contract".
+- Details: `.ai-docs/topics/design/data.md`, "The contract"; its test: `.ai-docs/code/internal/result.md`, "How the verdict is held".
 
 ## Rejected
 
