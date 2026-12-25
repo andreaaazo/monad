@@ -19,9 +19,20 @@ tables-out-of-order = "error"
 enabled = true
 strict = true
 
+[schema.catalog]
+paths = ["tombi://www.schemastore.org/api/json/catalog.json"]
+
 [schema.format.rules]
 array-values-order = { enabled = true }
 table-keys-order = { enabled = true }
 
 [schema.lint.rules]
 deprecated = "error"
+
+[[schemas]]
+path = "https://raw.githubusercontent.com/jdx/mise/v2026.12.11/schema/mise.json"
+include = [".mise.toml", "mise.toml"]
+
+[[schemas]]
+path = "https://raw.githubusercontent.com/astral-sh/ruff/0.17.8/ruff.schema.json"
+include = [".ruff.toml", "ruff.toml"]

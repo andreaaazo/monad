@@ -74,7 +74,9 @@ failures of CONTRIBUTING.md, against monados/scripts/bench/. Then check that eac
 mise.toml that Git tracks, but the one of the root, has its folder in the config_roots
 of the root mise.toml, which lists no other, its Taskfile.yml in the includes of the
 root one, and each task whose name the root has too, but default and verify, called by
-a task of the root; that no Taskfile has an ignore_error; and that Renovate
+a task of the root; that the scripts bootstrap, lock and outdated of each of those
+folders are, byte for byte, those of tools/checks when it has a flake.nix, or else of
+tools/maps; that no Taskfile has an ignore_error; and that Renovate
 relocks the root and each of config_roots after an update of its tools: the one rule of
 .github/renovate.json with postUpgradeTasks, with no matcher but matchFileNames and no
 ! in it, matches its mise.toml, commits its mise.lock and its .mise/locks, installs
@@ -131,8 +133,9 @@ Options:
   -h, --help             Show this help and exit.
 
 Exit status: 0 when the maps are drawn, 65 when they cannot be, the benchmarks or
-the types differ, a module is left out or a workflow breaks a rule, 69 when PROGRAM
-or git fails. With --check: 0 when they are in line, 1 when they are not.
+the types differ, a module is left out, a copy of a script differs or a workflow breaks
+a rule, 69 when PROGRAM or git fails. With --check: 0 when they are in line, 1 when they
+are not.
 EOF
 }
 

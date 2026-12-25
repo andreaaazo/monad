@@ -198,7 +198,10 @@ tasks:
   toml:check:
     cmds:
       - "{{.SCRIPTS}}/toml/check ."
-    desc: Check TOML formatting and lint
+      - >-
+          "$(mise -C "{{.SCRIPTS}}" which python3)" -I -B -m unittest discover
+          --start-directory "{{.SCRIPTS}}/toml"
+    desc: Check TOML formatting and lint, and that a wrong file is refused
     dir: "{{.ROOT_DIR}}"
   toml:fmt:
     cmds:

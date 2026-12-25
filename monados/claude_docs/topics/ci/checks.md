@@ -34,7 +34,6 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   `GOTOOLCHAIN=local` keeps Go from downloading another.
 - `scripts/go/lint` gives each a wrong value, and fails on one that gets in. Others
   check `GOTOOLCHAIN` alone.
-- A newer golangci-lint finds what the one before missed, in the tests too (trial).
 - nolintlint, with `allow-unused: false`, fails a `//nolint` that the pinned linter does
   not need: a directive for a newer linter goes in the change of its update, and a fix
   that passes both versions can go first.
@@ -88,13 +87,13 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - Biome formats JSON with sorted keys, but skips every `facter.json` and `.mise/locks`:
   it would become a second owner of a generated file, as of the tokens in
   `../armorer/tokens/generated/`. It skips every `*.sops.json` too: sorted keys would break
-  the MAC of sops. And it skips the test suite and the official schemas of the design tokens,
-  each in a `testdata/dtcg-2025.10/` of `../armorer/`, whose bytes are those of their authors:
-  a test compares their digests.
+  the MAC of sops. And the suite and schemas of the design tokens, in each
+  `testdata/dtcg-2025.10/` of `../armorer/`: a test compares their digests.
 - monad-yamlfmt formats YAML (`claude_docs/topics/ci/monad-yamlfmt.md`) and yamllint
   checks it.
-- Tombi formats and lints TOML, and validates each file against its SchemaStore schema: a
-  schema it cannot fetch fails.
+- Tombi formats and lints TOML, and validates each `mise.toml` and `ruff.toml` by the
+  schema of its tool at the pinned version (ADR 0110): neither fetched nor cached, it exits
+  69. The others, but `tombi.toml`, are checked for syntax alone.
 
 ## GitHub Actions
 
@@ -132,8 +131,10 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   rules of `claude_docs/topics/ci.md`. A failure exits 65 and says what to add.
 - The root `config_roots` and `Taskfile.yml` hold each module git tracks. A root task, of
   any name, calls each task it shares with the root, but `default` and `verify`.
+- `bootstrap`, `lock` and `outdated` of a module are, byte for byte, those of
+  `../tools/checks/` when it has a `flake.nix`, or else of `../tools/maps/` (ADR 0111).
 - The types are the `type-enum` that `--print-config` of `../tools/commits/scripts/lint`
-  prints, which the Taskfile of `../tools/maps/` passes as `--commitlint`.
+  prints.
 - Each type has a label in `../.github/settings.json` and a category of
   `../.github/release.yml` with that one label, beside one for `dependencies` and, last,
   one for `*`; its `exclude` names only authors.
@@ -146,7 +147,6 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   commitlint, and no check compares them.
 - The C++ checks of `../tools/checks/` serve no module, against principle 10.
 - zizmor's audit `self-repository` is off, unexplained.
-- The TOML schemas are fetched unpinned, against principle 5.
 - `CGO_ENABLED` reaches Go; no file uses cgo.
 - `_.path`, in `mise.local.toml` or, outside the lint, mise's global file, gives another
   `go`.

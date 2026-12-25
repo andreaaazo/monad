@@ -28,8 +28,9 @@ and the browser that mise pins here (`mise.toml`, `mise.lock`).
   tokens are not documentation. The root has no `generate`: it has only names that every
   module can share, and its `check` already runs the comparison here.
 - There is no `build`: the one program, `cmd/generate`, is run by `go run`.
-- `bootstrap`, `lock` and `outdated` are those of `../tools/monad-yamlfmt/scripts/`, byte
-  for byte: each module keeps its own, so that it can be read and moved alone.
+- `bootstrap`, `lock` and `outdated` are those of `../tools/maps/scripts/`, byte for byte,
+  or the root `task check` fails: each module keeps its own, so that it can be read and
+  moved alone.
 - `test:unit` runs `../tools/checks/scripts/go/test`, shared with monad-yamlfmt: its own test
   makes a nested package red, since a script that skips a test says nothing (2026-12-25).
 - `scripts/generate` has the shape of `../monados/scripts/docs`. It derives each file into a
@@ -105,7 +106,6 @@ no window (ADR 0039).
   on `main` with a full cache gives it, beside the 13 to 26 s above.
 - The browser runs in CI since 2026-12-24. The package `tokens`, which starts it, takes 2.5 s
   there, the median of 28 runs, and 6.2 s at most.
-- No check compares the four copied scripts with their originals.
 - No test runs `scripts/generate`, as no script here: its paths were tried by hand on
   2026-12-23. A Go test reads its list, and a stale file fails another
   (`.ai-docs/code/cmd.md`), so a check that never fails would hide nothing. In CI its check

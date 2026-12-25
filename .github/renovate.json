@@ -35,6 +35,17 @@
       "versioningTemplate": "semver"
     },
     {
+      "customType": "regex",
+      "datasourceTemplate": "github-releases",
+      "managerFilePatterns": [
+        "/^tools/checks/config/toml/tombi\\.toml$/"
+      ],
+      "matchStrings": [
+        "\"https://raw\\.githubusercontent\\.com/(?<depName>[^/\"]+/[^/\"]+)/(?<currentValue>v?[0-9]+\\.[0-9]+\\.[0-9]+)/"
+      ],
+      "versioningTemplate": "semver"
+    },
+    {
       "currentValueTemplate": "master",
       "customType": "regex",
       "datasourceTemplate": "github-digest",

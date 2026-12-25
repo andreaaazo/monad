@@ -172,8 +172,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   breaks a rule of `templates/workflows.tmpl`: the rules of this doc and of its parts,
   which its usage text lists.
 - `scripts/test_docs.py` there, in `task test:unit`, breaks one thing at a time in a
-  scratch copy and wants the message of its rule. A rule that nothing breaks fails: a new
-  one comes with its fault (ADR 0106).
+  scratch copy and wants the message of its rule. A rule that nothing breaks fails
+  (ADR 0106).
 - A job writes or holds a key when it has an environment, a permission `write`, or a
   secret named in the job or in the `env` of its workflow.
 - Each job of monadOS keeps the same rules; ISO, Measure, Propose, Commits and the jobs of
@@ -202,9 +202,12 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   `../scripts/settings`, and the nixpkgs of monados, for `release:publish`. Choose and
   `../scripts/ci/auto-merge` take the `gh` of the runner, which moves with the image.
 - The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.
-- `../scripts/ci/alert`, `label`, `raise-open-files` and
-  `renovate-constraints`, `lint --title` and `type` of `../tools/commits/scripts/`, and
-  `go/lint` of `../tools/checks/scripts/` have no test.
+- With no test: `../scripts/settings`, `../scripts/ci/alert`, `install-mise`, `label`,
+  `raise-open-files`, `renovate-constraints`, `lint --title`, `type` of
+  `../tools/commits/scripts/`, `go/lint`, `licensing/lint`, each `check` of
+  `../tools/checks/scripts/` but TOML's.
+  Next: `/devops-implementa
+  claude_docs/reports/devops/2026-12-25-schemas-copies-untested-scripts-and-the-long-run.md 1`.
 - No check holds that a key that can move `stable` cannot write workflows
   (`claude_docs/topics/release.md`): `permission-workflows` asked with the key of
   `monad-release` would pass, and no file has the permissions of the Apps.
