@@ -33,6 +33,7 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   work crosses its own word out. Left out are:
   - the primitives, which no product reads;
   - the motion, `motion.*`, until each file has a form for a time (ADR 0120);
+  - the styles of the text, `type.*`, until each file has a form for a style;
   - from the style sheet, `window.seam` and `window.stack`: a query reads no custom property, so
     `README.md` gives their numbers. `window.wide` is not left out: `css.Sheet` takes it as the width
     of a narrow window, and writes no property for it. A width more is published until it enters

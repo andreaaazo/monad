@@ -55,8 +55,15 @@ released yet.
   - the least size of what answers a click or a touch: `target.least`;
   - the widths at which a page changes its form: `window.wide`, `window.seam`, `window.stack`.
     The style sheet has no property for them, and the views hold none of the space and the shape.
-- The member `media` in the `$extensions` of a token, for the media that its value is for. The shape
-  is in `tokens/extensions.schema.json`.
+- The styles of the text, one for each thing a text is, with its face, weight, size, line and
+  spacing: `type.name`, `type.title`, `type.heading`, `type.claim.2`, `type.claim.3`,
+  `type.claim.4`, `type.voice`, `type.proof`, `type.body`, `type.strong`, `type.label`,
+  `type.data` and `type.code`, each with a value for each `medium`, and `type.claim.unclear`, on
+  a cover alone. The number of a claim is the lines of its proof. Product and Brand have a larger
+  title in a wide window. The style sheet and the views do not hold the styles yet.
+- The member `media` in the `$extensions` of a token, for the media that its value is for, and five
+  for a style: `figures`, `ink`, `ligatures`, `trim` and `wrap`. The shape is in
+  `tokens/extensions.schema.json`.
 - The motion of a change, still in evidence and with less motion, and moving in product and in
   brand. The style sheet and the views do not hold it yet, nor the choice of less motion:
   - how a change is spread over time, each a time in milliseconds, a wait and a curve:
@@ -83,9 +90,9 @@ released yet.
   `kind`, `things`: one to three things with their runs, the unit, the conditions and the rule
   of the study. Nothing in Armorer draws a result yet.
 - The primitives under the roles, which no product reads: the brand colours, the chromatic
-  steps, and the neutral steps, derived from Void Black and Paper White by a rule. The
-  descriptions of the first two say the intent, never a measure; a neutral step is named by
-  its place between the two ends.
+  steps, the four faces and their three weights, and the neutral steps, derived from Void Black
+  and Paper White by a rule. A neutral step is named by its place between the two ends; the
+  descriptions of the others say the intent, never a measure.
 
 ### Changed
 
@@ -99,3 +106,6 @@ released yet.
   take `narrow` in the views. The two have the same colours. In the style sheet `--page-margin`,
   `--page-names` and `--page-measure` change with the window by themselves; a page that reads none
   of them draws as before.
+- `color.text.primary` and `color.text.display` say that the 36 px between them are the size as it
+  is seen: a slide on a window of 1280 px, a cover on a phone. `color.text.disabled` says how
+  light a disabled label may be: weight 500 or heavier. Their values are the same.

@@ -85,10 +85,11 @@ func inTable(size, weight int) float64 {
 
 // table gives the least contrast of a text by its size, in CSS pixels, and by its weight, from
 // 100 to 900, and 0 where no contrast is enough. It is ARC's table by font size of 22 May 2022,
-// from 18 pixels up, read on 23 December 2026:
+// from 16 pixels up, read on 24 December 2026:
 // https://readtech.org/ARC/tests/visual-readability-contrast/
 func table() []tableRow {
 	return []tableRow{
+		{16, [...]float64{0, 0, 0, 90, 75, 70, 60, 60, 0}},
 		{18, [...]float64{0, 0, 100, 75, 70, 60, 55, 55, 55}},
 		{21, [...]float64{0, 0, 90, 70, 60, 55, 50, 50, 50}},
 		{24, [...]float64{0, 0, 75, 60, 55, 50, 45, 45, 45}},

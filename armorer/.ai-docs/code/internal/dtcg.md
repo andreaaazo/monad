@@ -138,8 +138,9 @@ how a line is drawn, and the three of a motion.
   `MemberType`.
 - **A family as a text is valid, and left out on purpose:** our files never use it, and with
   the braces forgotten `"primitive.family.inter"` would become a font. In a list the same slip
-  is read as a font, since a list holds names as they are written; `[""]` is one too. The test
-  of the known families, which comes with the tokens of the type, stops both.
+  is read as a font, since a list holds names as they are written; `[""]` is one too.
+  `TestFacesAreTheOnesOfTheProject`, in `tokens/`, stops both in a primitive, and
+  `TestStylesAliasTheirFaceAndTheirWeight` in a style.
 - Nothing is refused for taste: a size or a time under 0 is read, and the two y of a curve are
   any number. A style sheet drops a declaration whose duration is under 0, so a test of the
   tokens refuses one (`.ai-docs/code/tokens/tests.md`, "The motion"). A number that no

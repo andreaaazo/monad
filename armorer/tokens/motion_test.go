@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -181,6 +182,19 @@ func TestLinesTravelInTheMovingDoseAlone(t *testing.T) {
 				t.Errorf("line %d in %+v goes from %v to %v",
 					line+1, shown, start[line], rest[line])
 			}
+		}
+	}
+}
+
+func TestTheFarthestLineStartsOneLineOfTheTextAway(t *testing.T) {
+	t.Parallel()
+
+	for _, medium := range []string{"narrow", "wide"} {
+		shown := view{"light", "product", medium, "full"}
+		far := linesOf(t, motionsOf(t, shown), "start")[2]
+
+		if line := stylesOf(t, shown)["type.body"].line; math.Abs(far-line) > 0.01 {
+			t.Errorf("the farthest line starts at %v, a line of the text is %v", far, line)
 		}
 	}
 }

@@ -188,8 +188,6 @@ The one that is missing was looked for before the routes were drawn, and not fou
   list of Product, then `moving`; Brand names `still` with the signature of its own. Four tests stop
   (tried): the signed table, which gains a third column, the grammar, the changelog, and
   `TestMotionsStartAtOnceAndEndInTime`, which takes the signature as its one exception.
-- `motion.line.start.3` promises one line of the text, 28 px, and no test ties it to `type.body` until
-  the tokens of the type are there: `.ai-docs/code/tokens.md`, "The lines of each work".
 - `motion` goes last in the resolver document, after `medium` (ADR 0125): less motion holds even
   on a medium with a motion of its own. The user has yet to confirm it before 1.0.0, with the
   names `motion.*` and the choice `motion`, `full` or `reduced`, which close then.
