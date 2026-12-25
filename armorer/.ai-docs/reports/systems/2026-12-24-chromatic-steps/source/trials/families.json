@@ -1,0 +1,20 @@
+[
+  {
+    "full": true,
+    "h": 900,
+    "name": "families",
+    "page": "out/families.html",
+    "theme": "light",
+    "w": 1390,
+    "wait": 300
+  },
+  {
+    "full": true,
+    "h": 700,
+    "name": "brand",
+    "page": "out/brand.html",
+    "theme": "light",
+    "w": 1390,
+    "wait": 300
+  }
+]

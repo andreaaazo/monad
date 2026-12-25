@@ -1,0 +1,41 @@
+light A, Delete: words, in every state                   n99 on 27.42   Lc  -92.1 least 70 holds
+dark  A, Delete: words, in every state                   n19 on 27.84   Lc   73.8 least 70 holds
+light C, Delete: words under the pointer                 n99 on 27.47   Lc  -87.2 least 70 holds
+light C, Delete: words pressed                           n99 on 27.56   Lc  -77.0 least 70 holds
+dark  C, Delete: words under the pointer                 n19 on 27.88   Lc   81.1 least 70 holds
+dark  C, Delete: words pressed                           n19 on 27.92   Lc   89.1 least 70 holds
+dark  a pressed fill nearer the page                     n19 on 27.74   Lc   56.4 least 70 FAILS
+light A, error: words on the page                      27.47 on n96     Lc   76.6 least 70 holds
+light C, error: the same words on a tint               27.47 on 27.92   Lc   68.4 least 70 FAILS
+light C, error: words with a step of their own         27.42 on 27.92   Lc   73.7 least 70 holds
+dark  A, error: words on the page                      27.84 on n19     Lc  -73.1 least 70 holds
+dark  C, error: the same words on a tint               27.84 on 27.30   Lc  -69.3 least 70 FAILS
+dark  C, error: words with a step of their own         27.92 on 27.30   Lc  -85.8 least 70 holds
+light A, warning: words on the page                    80.45 on n96     Lc   77.9 least 70 holds
+light C, warning: the same words on a tint             80.45 on 80.92   Lc   69.9 least 70 FAILS
+light C, warning: words with a step of their own       80.38 on 80.92   Lc   77.5 least 70 holds
+dark  A, warning: words on the page                    80.84 on n19     Lc  -74.0 least 70 holds
+dark  C, warning: the same words on a tint             80.84 on 80.30   Lc  -70.1 least 70 holds
+dark  C, warning: words with a step of their own       80.84 on 80.30   Lc  -70.1 least 70 holds
+light A, success: words on the page                   150.45 on n96     Lc   77.0 least 70 holds
+light C, success: the same words on a tint            150.45 on 150.92  Lc   70.2 least 70 holds
+light C, success: words with a step of their own      150.45 on 150.92  Lc   70.2 least 70 holds
+dark  A, success: words on the page                   150.84 on n19     Lc  -75.4 least 70 holds
+dark  C, success: the same words on a tint            150.84 on 150.30  Lc  -71.2 least 70 holds
+dark  C, success: words with a step of their own      150.84 on 150.30  Lc  -71.2 least 70 holds
+light A, series 1                                        n41 on n96     Lc   82.3 least 45 holds
+light A, series 2                                        n50 on n96     Lc   72.1 least 45 holds
+light A, series 3                                        n58 on n96     Lc   61.7 least 45 holds
+light A, series 4                                        n66 on n96     Lc   50.2 least 45 holds
+light C, series 1                                     274.56 on n96     Lc   64.7 least 45 holds
+light C, series 2                                      27.56 on n96     Lc   65.9 least 45 holds
+light C, series 3                                     150.38 on n96     Lc   84.6 least 45 holds
+light C, series 4                                      80.65 on n96     Lc   51.9 least 45 holds
+dark  A, series 1                                        n86 on n19     Lc  -77.9 least 45 holds
+dark  A, series 2                                        n81 on n19     Lc  -68.0 least 45 holds
+dark  A, series 3                                        n76 on n19     Lc  -59.3 least 45 holds
+dark  A, series 4                                        n70 on n19     Lc  -49.1 least 45 holds
+dark  C, series 1                                     274.72 on n19     Lc  -52.3 least 45 holds
+dark  C, series 2                                      27.84 on n19     Lc  -73.1 least 45 holds
+dark  C, series 3                                     150.92 on n19     Lc  -91.0 least 45 holds
+dark  C, series 4                                      80.74 on n19     Lc  -55.6 least 45 holds

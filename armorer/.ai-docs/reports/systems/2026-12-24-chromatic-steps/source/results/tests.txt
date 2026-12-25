@@ -1,0 +1,16 @@
+# An unused red with its two rows, the tests of today
+ok  	github.com/andreaaazo/monad/armorer/tokens
+# The same, with the new test
+--- FAIL: TestEachChromaticStepHasARole
+    tokens_test.go:558: no role takes primitive.chromatic.27.60
+FAIL
+FAIL	github.com/andreaaazo/monad/armorer/tokens
+FAIL
+# The tokens of today, with the new test
+ok  	github.com/andreaaazo/monad/armorer/tokens
+# A role moved, its step left behind, the new test alone
+--- FAIL: TestEachChromaticStepHasARole
+    tokens_test.go:558: no role takes primitive.chromatic.27.42
+FAIL
+FAIL	github.com/andreaaazo/monad/armorer/tokens
+FAIL

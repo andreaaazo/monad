@@ -1,0 +1,19 @@
+[
+  {
+    "h": 600,
+    "name": "brand",
+    "page": "out/ice-brand.html",
+    "theme": "dark",
+    "w": 748,
+    "wait": 300
+  },
+  {
+    "h": 600,
+    "name": "paper",
+    "page": "out/ice-paper.html",
+    "pdf": true,
+    "theme": "dark",
+    "w": 748,
+    "wait": 300
+  }
+]

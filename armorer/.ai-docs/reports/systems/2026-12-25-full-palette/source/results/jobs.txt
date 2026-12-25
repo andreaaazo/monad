@@ -1,0 +1,70 @@
+Code, on the page and the raised surface: 90 for words at weight 400, 70 at weight 500
+  light step 31 110 91.4 195 90.9 245 91.5 340 91.9
+  light step 38 110 85.0 195 84.4 245 85.1 340 85.8
+  light step 45 110 77.7 195 77.0 245 77.6 340 78.6
+  light step 52 110 69.1 195 68.3 245 69.3 340 70.5
+  dark  step 79 110 63.8 195 64.4 245 63.8 340 62.3
+  dark  step 84 110 73.0 195 73.4 245 73.0 340 71.7
+  dark  step 89 110 82.8 195 83.0 245 82.5 340 81.5
+  dark  step 94 110 92.8 195 93.3 245 92.7 340 92.2
+Grounds: the body ink on them (90), the ground against the page (45 to carry a meaning alone), today's word of the state (70)
+  light 27.89: ink 82.9, against the page 11.6 , 27.47 on it 62.6
+  light 80.89: ink 83.4, against the page 11.1 , 80.45 on it 64.4
+  light 150.89: ink 84.6, against the page 9.9 , 150.45 on it 64.7
+  light 195.89: ink 84.0, against the page 10.5
+  light 340.89: ink 82.5, against the page 12.0
+  light 27.94: ink 92.3, against the page 0.0 , 27.47 on it 72.0
+  light 80.94: ink 92.8, against the page 0.0 , 80.45 on it 73.9
+  light 150.94: ink 93.4, against the page 0.0 , 150.45 on it 73.6
+  light 195.94: ink 93.4, against the page 0.0
+  light 340.94: ink 92.4, against the page 0.0
+  dark  27.24: ink 94.7, against the page 0.0 , 27.84 on it 71.8
+  dark  80.24: ink 94.7, against the page 0.0 , 80.84 on it 72.6
+  dark  150.24: ink 94.5, against the page 0.0 , 150.84 on it 73.9
+  dark  195.24: ink 94.5, against the page 0.0
+  dark  340.24: ink 94.8, against the page 0.0
+  dark  27.31: ink 91.8, against the page 0.0 , 27.84 on it 68.9
+  dark  80.31: ink 91.6, against the page 0.0 , 80.84 on it 69.5
+  dark  150.31: ink 91.1, against the page 0.0 , 150.84 on it 70.5
+  dark  195.31: ink 91.0, against the page 0.0
+  dark  340.31: ink 91.8, against the page 0.0
+Two grounds of one lightness, for added and removed: the least distance over the kinds of vision
+  light 150.94 and 27.94 typical 0.039 deuteranopia 0.000 protanopia 0.017 tritanopia 0.045 no colour 0.006
+  light 195.94 and 340.94 typical 0.031 deuteranopia 0.001 protanopia 0.014 tritanopia 0.036 no colour 0.005
+  dark  150.24 and 27.24 typical 0.071 deuteranopia 0.009 protanopia 0.030 tritanopia 0.085 no colour 0.009
+  dark  195.24 and 340.24 typical 0.056 deuteranopia 0.002 protanopia 0.023 tritanopia 0.068 no colour 0.007
+  dark  150.31 and 27.31 typical 0.093 deuteranopia 0.012 protanopia 0.041 tritanopia 0.111 no colour 0.014
+  dark  195.31 and 340.31 typical 0.077 deuteranopia 0.002 protanopia 0.033 tritanopia 0.090 no colour 0.012
+Heat map: one hue, and the least distance between two neighbours over every kind of vision; the better of the two inks on each cell
+  245 light neighbours 0.094, ink on cell 94:93 84:75 74:58 64:64 52:80 38:95 24:104
+  245 dark  neighbours 0.094, ink on cell 24:104 38:95 52:80 64:64 74:58 84:75 94:93
+  195 light neighbours 0.091, ink on cell 94:93 84:75 74:59 64:63 52:79 38:94 24:103
+  195 dark  neighbours 0.091, ink on cell 24:103 38:94 52:79 64:63 74:59 84:75 94:93
+  274 light neighbours 0.098, ink on cell 94:93 84:74 74:57 64:65 52:81 38:95 24:104
+  274 dark  neighbours 0.098, ink on cell 24:104 38:95 52:81 64:65 74:57 84:74 94:93
+light 24: as a shape  95.2 to  95.6, body ink on it   0.0 | job 75
+light 31: as a shape  90.9 to  91.9, body ink on it   0.0 | job 75
+light 38: as a shape  84.4 to  85.8, body ink on it   8.9 | job 75
+light 45: as a shape  77.0 to  78.8, body ink on it  16.0 | job 75
+light 52: as a shape  68.3 to  70.7, body ink on it  24.1 | job 60
+light 59: as a shape  58.6 to  61.9, body ink on it  32.9 | job 45
+light 64: as a shape  51.3 to  54.8, body ink on it  40.0 | job 45
+light 69: as a shape  43.3 to  47.1, body ink on it  47.7 | job none
+light 74: as a shape  35.3 to  39.0, body ink on it  55.8 | job none
+light 79: as a shape  27.6 to  30.4, body ink on it  64.3 | job none
+light 84: as a shape  18.9 to  21.2, body ink on it  73.4 | job none
+light 89: as a shape   9.9 to  12.0, body ink on it  82.5 | job none
+light 94: as a shape   0.0 to   0.0, body ink on it  92.3 | job ground
+dark  24: as a shape   0.0 to   0.0, body ink on it  94.5 | job ground
+dark  31: as a shape   0.0 to   0.0, body ink on it  91.0 | job ground
+dark  38: as a shape   0.0 to   8.0, body ink on it  85.4 | job none
+dark  45: as a shape  13.3 to  15.1, body ink on it  78.6 | job none
+dark  52: as a shape  21.1 to  23.4, body ink on it  70.4 | job none
+dark  59: as a shape  29.7 to  33.1, body ink on it  60.9 | job none
+dark  64: as a shape  36.9 to  40.5, body ink on it  53.5 | job none
+dark  69: as a shape  44.7 to  48.6, body ink on it  45.2 | job 45 MISSED by 27, 340
+dark  74: as a shape  53.1 to  56.9, body ink on it  36.9 | job 45
+dark  79: as a shape  62.0 to  65.0, body ink on it  28.6 | job 60
+dark  84: as a shape  71.7 to  74.1, body ink on it  19.2 | job 70
+dark  89: as a shape  81.5 to  83.7, body ink on it   9.2 | job 75
+dark  94: as a shape  92.1 to  93.3, body ink on it   0.0 | job 75

@@ -1,0 +1,1256 @@
+[
+  {
+    "h": 300,
+    "name": "_lines-light",
+    "page": "out/delete-lines.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "lines-light-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "lines-light-focus-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "lines-light-focus-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "h": 300,
+    "name": "_lines-light-b",
+    "page": "out/delete-lines.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "lines-light-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "lines-light-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "lines-light-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "act": "document.querySelector('#gone').disabled=true;1",
+    "h": 300,
+    "name": "_lines-light-c",
+    "page": "out/delete-lines.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "lines-light-disabled",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "h": 300,
+    "name": "_lines-dark",
+    "page": "out/delete-lines.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "lines-dark-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "lines-dark-focus-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "lines-dark-focus-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "h": 300,
+    "name": "_lines-dark-b",
+    "page": "out/delete-lines.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "lines-dark-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "lines-dark-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "lines-dark-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "act": "document.querySelector('#gone').disabled=true;1",
+    "h": 300,
+    "name": "_lines-dark-c",
+    "page": "out/delete-lines.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "lines-dark-disabled",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "forced": true,
+    "h": 300,
+    "name": "_lines-forced",
+    "page": "out/delete-lines.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "lines-forced-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "lines-forced-focus-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "lines-forced-focus-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "forced": true,
+    "h": 300,
+    "name": "_lines-forced-b",
+    "page": "out/delete-lines.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "lines-forced-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "lines-forced-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "lines-forced-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "act": "document.querySelector('#gone').disabled=true;1",
+    "forced": true,
+    "h": 300,
+    "name": "_lines-forced-c",
+    "page": "out/delete-lines.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "lines-forced-disabled",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "forced": true,
+    "h": 300,
+    "name": "_lines-forced-dark",
+    "page": "out/delete-lines.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "lines-forced-dark-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "lines-forced-dark-focus-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "lines-forced-dark-focus-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "forced": true,
+    "h": 300,
+    "name": "_lines-forced-dark-b",
+    "page": "out/delete-lines.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "lines-forced-dark-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "lines-forced-dark-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "lines-forced-dark-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "act": "document.querySelector('#gone').disabled=true;1",
+    "forced": true,
+    "h": 300,
+    "name": "_lines-forced-dark-c",
+    "page": "out/delete-lines.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "lines-forced-dark-disabled",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "h": 300,
+    "name": "_reds-light",
+    "page": "out/delete-reds.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "reds-light-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "reds-light-focus-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "reds-light-focus-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "h": 300,
+    "name": "_reds-light-b",
+    "page": "out/delete-reds.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "reds-light-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "reds-light-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "reds-light-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "act": "document.querySelector('#gone').disabled=true;1",
+    "h": 300,
+    "name": "_reds-light-c",
+    "page": "out/delete-reds.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "reds-light-disabled",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "h": 300,
+    "name": "_reds-dark",
+    "page": "out/delete-reds.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "reds-dark-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "reds-dark-focus-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "reds-dark-focus-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "h": 300,
+    "name": "_reds-dark-b",
+    "page": "out/delete-reds.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "reds-dark-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "reds-dark-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "reds-dark-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "act": "document.querySelector('#gone').disabled=true;1",
+    "h": 300,
+    "name": "_reds-dark-c",
+    "page": "out/delete-reds.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "reds-dark-disabled",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "forced": true,
+    "h": 300,
+    "name": "_reds-forced",
+    "page": "out/delete-reds.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "reds-forced-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "reds-forced-focus-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "reds-forced-focus-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "forced": true,
+    "h": 300,
+    "name": "_reds-forced-b",
+    "page": "out/delete-reds.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "reds-forced-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "reds-forced-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "reds-forced-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "act": "document.querySelector('#gone').disabled=true;1",
+    "forced": true,
+    "h": 300,
+    "name": "_reds-forced-c",
+    "page": "out/delete-reds.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "reds-forced-disabled",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "forced": true,
+    "h": 300,
+    "name": "_reds-forced-dark",
+    "page": "out/delete-reds.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "reds-forced-dark-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "reds-forced-dark-focus-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "reds-forced-dark-focus-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "forced": true,
+    "h": 300,
+    "name": "_reds-forced-dark-b",
+    "page": "out/delete-reds.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "reds-forced-dark-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "reds-forced-dark-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "reds-forced-dark-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "act": "document.querySelector('#gone').disabled=true;1",
+    "forced": true,
+    "h": 300,
+    "name": "_reds-forced-dark-c",
+    "page": "out/delete-reds.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "reds-forced-dark-disabled",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "h": 300,
+    "name": "_fault-light",
+    "page": "out/delete-fault.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "fault-light-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "fault-light-focus-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "fault-light-focus-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "h": 300,
+    "name": "_fault-light-b",
+    "page": "out/delete-fault.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "fault-light-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "fault-light-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "fault-light-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "act": "document.querySelector('#gone').disabled=true;1",
+    "h": 300,
+    "name": "_fault-light-c",
+    "page": "out/delete-fault.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "fault-light-disabled",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "h": 300,
+    "name": "_fault-dark",
+    "page": "out/delete-fault.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "fault-dark-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "fault-dark-focus-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "fault-dark-focus-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "h": 300,
+    "name": "_fault-dark-b",
+    "page": "out/delete-fault.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "fault-dark-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "fault-dark-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "fault-dark-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "act": "document.querySelector('#gone').disabled=true;1",
+    "h": 300,
+    "name": "_fault-dark-c",
+    "page": "out/delete-fault.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "fault-dark-disabled",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "forced": true,
+    "h": 300,
+    "name": "_fault-forced",
+    "page": "out/delete-fault.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "fault-forced-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "fault-forced-focus-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "fault-forced-focus-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "forced": true,
+    "h": 300,
+    "name": "_fault-forced-b",
+    "page": "out/delete-fault.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "fault-forced-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "fault-forced-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "fault-forced-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "act": "document.querySelector('#gone').disabled=true;1",
+    "forced": true,
+    "h": 300,
+    "name": "_fault-forced-c",
+    "page": "out/delete-fault.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "fault-forced-disabled",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "light",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "forced": true,
+    "h": 300,
+    "name": "_fault-forced-dark",
+    "page": "out/delete-fault.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "fault-forced-dark-focus",
+        "steps": [
+          {
+            "key": "Tab"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "fault-forced-dark-focus-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "fault-forced-dark-focus-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "forced": true,
+    "h": 300,
+    "name": "_fault-forced-dark-b",
+    "page": "out/delete-fault.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "fault-forced-dark-rest",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "fault-forced-dark-hover",
+        "steps": [
+          {
+            "hover": "#gone"
+          }
+        ]
+      },
+      {
+        "clip": "#acts",
+        "name": "fault-forced-dark-pressed",
+        "steps": [
+          {
+            "press": "#gone"
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  },
+  {
+    "act": "document.querySelector('#gone').disabled=true;1",
+    "forced": true,
+    "h": 300,
+    "name": "_fault-forced-dark-c",
+    "page": "out/delete-fault.html",
+    "series": [
+      {
+        "clip": "#acts",
+        "name": "fault-forced-dark-disabled",
+        "steps": [
+          {
+            "leave": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "shot": false,
+    "theme": "dark",
+    "w": 620,
+    "wait": 300
+  }
+]

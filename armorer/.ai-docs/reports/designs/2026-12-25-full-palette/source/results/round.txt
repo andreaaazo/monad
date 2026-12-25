@@ -1,0 +1,8 @@
+27.42: signed 0.09, three decimals 0.088, multiple of 0.005 0.09
+27.47: signed 0.1, three decimals 0.101, multiple of 0.005 0.1
+27.84: signed 0.05, three decimals 0.05, multiple of 0.005 0.05
+80.45: signed 0.06, three decimals 0.059, multiple of 0.005 0.06
+80.84: signed 0.05, three decimals 0.052, multiple of 0.005 0.05
+150.45: signed 0.07, three decimals 0.07, multiple of 0.005 0.07
+150.84: signed 0.065, three decimals 0.065, multiple of 0.005 0.065
+273.81.72: signed 0.05, three decimals 0.052, multiple of 0.005 0.05

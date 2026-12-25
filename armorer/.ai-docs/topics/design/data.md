@@ -190,7 +190,8 @@ Each takes a result, and nothing else.
 - Each mark is at Lc 45 or more as it is drawn, so no mark fades: the dark series falls
   under it at 90% opacity, the light one at 50% (`apca-w3` 0.1.9). Runs that would cover
   each other stand side by side; series that would, each in its own small chart, on one
-  scale.
+  scale. A chart that must hold two to four equal series together may give each a hue, beside its
+  marker and its name (ADR 0131): no component does today, and the roles wait for one.
 - A chart says the same in grey. It has a short text with the claim, the unit and the
   number of runs, and its data as a table, on the page or one step away.
 - At 320 px a table is laid out again, never scrolled sideways.

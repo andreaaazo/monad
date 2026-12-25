@@ -1,0 +1,34 @@
+[
+  {
+    "h": 560,
+    "name": "now-light",
+    "page": "out/use-now.html",
+    "theme": "light",
+    "w": 700,
+    "wait": 300
+  },
+  {
+    "h": 560,
+    "name": "now-dark",
+    "page": "out/use-now.html",
+    "theme": "dark",
+    "w": 700,
+    "wait": 300
+  },
+  {
+    "h": 560,
+    "name": "more-light",
+    "page": "out/use-more-light.html",
+    "theme": "light",
+    "w": 700,
+    "wait": 300
+  },
+  {
+    "h": 560,
+    "name": "more-dark",
+    "page": "out/use-more-dark.html",
+    "theme": "dark",
+    "w": 700,
+    "wait": 300
+  }
+]

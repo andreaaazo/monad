@@ -69,6 +69,10 @@ no window (ADR 0039).
   tried). A missing one stops it with its name, which the test prints.
 - **When it is missing,** the test names `task bootstrap`. On the machine of a developer mise
   installs it by itself, at the first command run here; only CI turns that off.
+- **In a scratch copy** mise does not trust the `mise.toml` of the new folder, so its shim stops
+  and the test prints the error of mise. Put first in `PATH` the folder that
+  `mise where http:chrome-headless-shell` prints in the real one, and that of Go: the test then
+  runs in the copy too, and no trust is given (tried on 2026-12-25).
 - **How the test runs it:** `--print-to-pdf`, on one page of ours, with a new profile; both go
   into a folder that the test deletes. `--enable-logging=stderr` gives the console of the page,
   where its report is: `--dump-dom` reads the page before the print, so it cannot see it.
