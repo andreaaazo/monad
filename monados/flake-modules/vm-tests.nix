@@ -28,6 +28,7 @@
           boot-server = slice ../modules/boot/vm-test/server.nix;
           disks = slice ../modules/disks/vm-test/machines.nix;
           disks-grown = slice ../modules/disks/vm-test/grown.nix;
+          disks-halves = slice ../modules/disks/vm-test/halves.nix;
           disks-joined = slice ../modules/disks/vm-test/joined.nix;
           disks-partner = slice ../modules/disks/vm-test/partner.nix;
           disks-scrubbed = slice ../modules/disks/vm-test/scrubbed.nix;
