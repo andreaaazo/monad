@@ -17,8 +17,9 @@ calls it yet: the verdict, the sentences and the canvases come after, in this pa
 | --- | --- |
 | `contract.go` | `Result` and its parts, and the shape of each kind: the members it asks for and takes, what its things hold, and how many they are |
 | `read.go` | `Read(content)`, the numbers as they are written, and the checks of the things and of the rule |
+| `trend.go` | what only a trend has: its marks, a value of each series for each, what it claims, and values enough for it |
 | `words.go` | what a text may not hold: the words that compare or count, and the characters that nobody sees; what a title and the words of a canvas hold, by the unit |
-| `refusal.go` | `RefusalError` and the name of each refusal, `ErrAbsent` to `ErrTyped` |
+| `refusal.go` | `RefusalError` and the name of each refusal, `ErrAbsent` to `ErrUnnamed` |
 
 ## How it works
 
@@ -26,8 +27,12 @@ calls it yet: the verdict, the sentences and the canvases come after, in this pa
   members that it asks for and takes; the types; then the choices, the words, the rule and the
   things. The first refusal ends it, so a person mends one thing at a time.
 - **A kind is a row of data,** in `shapes()`, and the checks read it: a new kind adds a row and no
-  branch. Only the rule of the pairs, as many runs of each thing, is a check of its own. Where a
-  kind has no `each` or no `rule`, as the answers, their checks and their texts are of nothing.
+  branch. The rule of the pairs, as many runs of each thing, and what only a trend has are checks
+  of their own. Where a kind has no `each` or no `rule`, as the answers, their checks and their
+  texts are of nothing.
+- **A series is read as a thing:** `all()` gives it as one, so each rule of the things holds for it
+  with no copy, their names, their number, their one value at least, and the figures that a title
+  may type. A null is taken only as a value of a series (`gaps`), and is nil there.
 - **A thing holds one of what its kind lets it hold:** none, or two at once, is refused as a
   count, at the thing; one of another kind, as a member, at its own place. `all()` gives the things
   of every kind, and that of an outcome, which stands alone in `thing`.
@@ -61,11 +66,13 @@ calls it yet: the verdict, the sentences and the canvases come after, in this pa
   found in "monados's"; the place of the word holds no unit. The two signs of micro, U+00B5 and
   U+03BC, look the same and are one there.
 - **A figure is read whole:** "99.100" and "1,000" are one each, in the digits of any script. A
-  phrase may type a figure of the measure or of the unit; a title, one of a name or of a condition
-  too.
+  phrase may type a figure of the measure or of the unit; a title, one of a name, of a condition or
+  of a mark too.
 - **It sees what the schema cannot:** a figure that nobody measured, in a phrase or in a title; a
   phrase without its unit; two things with one name, long, short or said, whatever the case and the
-  spaces; more than 40 characters; a zero with an exponent; digits a hair over a whole number; a
+  spaces; a pair with more runs of one thing, and a series with more or fewer values than the marks;
+  a claim of a series that is not there, or of more values at an end than half of those of a series;
+  more than 40 characters; a zero with an exponent; digits or `ends` a hair over a whole number; a
   unit that starts with a figure of another script; a word with the long s of old print, ſ, which
   `(?i)` of Go takes for an s.
 - **The words are written twice,** here and in the schema, which has no switch for the case and
@@ -81,7 +88,7 @@ calls it yet: the verdict, the sentences and the canvases come after, in this pa
 - `TestReaderRefusesByName`: each case of `refused.jsonl` is refused under its name and no other,
   at its place. A name with no case fails.
 - `TestSchemaAndReaderAgreeOnEveryBrokenMember`: each member of each example takes each value of
-  `brokenValues`, one at a time, most of them wrong. The two refuse the same ones, but for the three
+  `brokenValues`, one at a time, most of them wrong. The two refuse the same ones, but for the six
   rules of `apartRules`, which the schema cannot write; the reader always by name.
 - `TestReaderTakesEachValueThatTheSchemaLists`: a value added to a closed list of the schema.
 - `TestReaderKeepsEachNumberAsItIsWritten`: the one test that looks at what `Read` gives back.
@@ -95,8 +102,9 @@ Each value, condition and message was changed alone, 450 faults made from the co
 the lines of the title and of the words, with their schema
 (`.ai-docs/reports/reviews/2026-12-25-implementation-result-words/source/faults.py`), and those of
 the three kinds after `things`, some with the schema changed the same way
-(`.ai-docs/reports/reviews/2026-12-25-implementation-result-kinds/source/faults.py`). These pass
-every test:
+(`.ai-docs/reports/reviews/2026-12-25-implementation-result-kinds/source/faults.py`), and those of
+the trend, each loop cut short too
+(`.ai-docs/reports/reviews/2026-12-25-result-trend/source/faults.py`). These pass every test:
 
 - **The words of a refusal and of its name.** `TestRefusalSaysWhatWhereAndWhatToWrite` holds that
   a line gives the four parts, and the review reads them. The limits of a number come from the
@@ -114,7 +122,8 @@ every test:
 - **That `kind` is asked for:** without it there is no kind to ask for anything.
 - **The order of the checks,** but for a member absent before one unknown: no other case has two
   faults.
-- **What changes nothing:** a letter more among those that join a word or mark an exponent, the
+- **What changes nothing:** a claimed name compared in any case, since the names of the series are
+  told apart in any case already; a letter more among those that join a word or mark an exponent, the
   space that both names of a pair get, the room that a list is given before it is filled, what
   stands in place of a pair, of `{word}` or of an apostrophe as long as it joins or parts as they
   do, the step of the search of a unit, but for one that starts with a sign, and the empty

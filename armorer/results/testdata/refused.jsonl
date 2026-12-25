@@ -288,7 +288,7 @@
 {"name": "a bracket that opens between the word and its unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} [{unit} to read a file"}
 {"name": "a bracket that closes between the word and its unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word}] {unit} to read a file"}
 {"name": "a unit joined to the place of the word", "of": "clock", "at": "/words/whole", "want": "place", "to": "{word}s to set a clock", "alone": true, "says": "write {unit} after {word} in difference, or", "with": {"/words/difference": "{word} s to set a clock", "/words/percent": "{word} s to set a clock"}}
-{"name": "a kind that is not there", "of": "login", "at": "/kind", "want": "kind", "to": "answer", "says": "answers outcomes pairs things"}
+{"name": "a kind that is not there", "of": "login", "at": "/kind", "want": "kind", "to": "answer", "says": "answers outcomes pairs things trend"}
 {"name": "no thing", "of": "moves", "at": "/thing", "want": "absent"}
 {"name": "a member of another kind", "of": "login", "at": "/unit", "want": "member", "to": "ms"}
 {"name": "an answer among runs", "of": "read", "at": "/things/1", "want": "member", "to": {"name": "monados", "answer": true}, "field": "/things/1/answer"}
@@ -357,7 +357,7 @@
 {"name": "a figure in the phrase of pairs", "of": "pairs", "at": "/phrase", "want": "typed", "to": "in 9 moves", "alone": true}
 {"name": "a figure in the phrase of an outcome", "of": "moves", "at": "/phrase", "want": "typed", "to": "in 9 moves", "alone": true}
 {"name": "a figure in the phrase of things that no canvas says", "of": "card", "at": "/phrase", "want": "typed", "to": "in 9 waits", "alone": true}
-{"name": "a figure in the title of an outcome", "of": "moves", "at": "/title/unclear", "want": "typed", "to": "The network goes silent for 140 or 260 ms", "alone": true}
+{"name": "a figure in the title of an outcome", "of": "moves", "at": "/title/unclear", "want": "typed", "to": "The network goes silent for 140 or 260 ms", "alone": true, "says": "the measure, a name or a condition too"}
 {"name": "the name of the first answer on the third", "of": "login", "at": "/things/2/name", "want": "names", "to": "NixOS default", "alone": true}
 {"name": "the name of the first on the third", "of": "card", "at": "/things/2/name", "want": "names", "to": "nixos", "alone": true}
 {"name": "digits past the most, of an outcome", "of": "moves", "at": "/digits", "want": "choice", "to": 5}
@@ -372,3 +372,105 @@
 {"name": "runs, and an answer beside them", "of": "card", "at": "/things/1/answer", "want": "count", "to": true, "field": "/things/1", "says": "alone: runs, missing"}
 {"name": "an answer, and a reason beside it", "of": "login", "at": "/things/0/missing", "want": "count", "to": "it stopped", "field": "/things/0", "says": "alone: answer"}
 {"name": "a title that compares, moved where nothing fills it", "of": "moves", "at": "/title", "want": "place", "to": {"unclear": "With `fast`, the silence [grew|shrank]"}, "field": "/title/unclear", "says": "with no bracket"}
+{"name": "no marks", "of": "ice", "at": "/marks", "want": "absent"}
+{"name": "no series", "of": "ice", "at": "/series", "want": "absent"}
+{"name": "a comparison in the full form of a mark", "of": "ice", "at": "/marks/1/full", "want": "typed", "to": "the higher 1984"}
+{"name": "a comparison in the short form of a mark", "of": "ice", "at": "/marks/0/mark", "want": "typed", "to": "the higher 1984"}
+{"name": "a comparison in the name of a series", "of": "ice", "at": "/series/3/name", "want": "typed", "to": "Lower December"}
+{"name": "a comparison in what a series is called", "of": "ice", "at": "/series/3/said", "want": "typed", "to": "in the lower December"}
+{"name": "a backquote in the name of a series", "of": "ice", "at": "/series/3/name", "want": "typed", "to": "mon`ados", "says": "set code to true"}
+{"name": "a backquote in what a series is called", "of": "ice", "at": "/series/3/said", "want": "typed", "to": "mon`ados"}
+{"name": "one mark", "of": "ice", "at": "/marks", "want": "count", "to": [{"full": "1984"}], "says": "write 2 at least"}
+{"name": "a mark with no full form", "of": "ice", "at": "/marks/0/full", "want": "absent"}
+{"name": "no series at all", "of": "ice", "at": "/series", "want": "count", "to": [], "says": "write 1 at least, 4 at most"}
+{"name": "five series", "of": "ice", "at": "/series", "want": "count", "to": [{"name": "a", "runs": [1, 1, 1, 1, 1, 1, 1, 1]}, {"name": "b", "runs": [1, 1, 1, 1, 1, 1, 1, 1]}, {"name": "c", "runs": [1, 1, 1, 1, 1, 1, 1, 1]}, {"name": "d", "runs": [1, 1, 1, 1, 1, 1, 1, 1]}, {"name": "e", "runs": [1, 1, 1, 1, 1, 1, 1, 1]}], "says": "write 1 at least, 4 at most"}
+{"name": "a series with no name", "of": "ice", "at": "/series/3/name", "want": "absent"}
+{"name": "a series with no runs", "of": "ice", "at": "/series/3/runs", "want": "count", "field": "/series/3", "says": "alone: runs"}
+{"name": "a series with an empty list of runs", "of": "ice", "at": "/series/3/runs", "want": "count", "to": [], "says": "write at least one run"}
+{"name": "a series with no value at any mark", "of": "ice", "at": "/series/3/runs", "want": "count", "field": "/series/3/runs", "to": [null, null, null, null, null, null, null, null], "says": "write at least one run"}
+{"name": "a series with a value less", "of": "ice", "at": "/series/3/runs", "want": "count", "to": [13.22, null, 13.35, 13.4, 13.29, 13.14, 13.09], "alone": true, "says": "write 8, one for each mark, and null"}
+{"name": "a series with a value more", "of": "ice", "at": "/series/3/runs", "want": "count", "to": [13.22, null, 13.35, 13.4, 13.29, 13.14, 13.09, 1, 2], "alone": true, "says": "write 8, one for each mark, and null"}
+{"name": "a short form of a series", "of": "ice", "at": "/series/1/short", "want": "member", "to": "Jun"}
+{"name": "a reason in a series", "of": "ice", "at": "/series/1/missing", "want": "member", "to": "it stopped"}
+{"name": "an answer in a series", "of": "ice", "at": "/series/1/answer", "want": "member", "to": true}
+{"name": "a null in place of the runs of a series", "of": "ice", "at": "/series/1/runs", "want": "empty", "to": null}
+{"name": "a null in place of a series", "of": "ice", "at": "/series/1", "want": "empty", "to": null}
+{"name": "a null in place of a mark", "of": "ice", "at": "/marks/1", "want": "empty", "to": null}
+{"name": "a null among the names of a claim", "of": "ice", "at": "/claims/series/0", "want": "empty", "to": null}
+{"name": "one name of a series twice", "of": "ice", "at": "/series/3/name", "want": "names", "to": "june", "alone": true}
+{"name": "one name of a series twice in a sentence", "of": "ice", "at": "/series/3/said", "want": "names", "to": "In June", "alone": true}
+{"name": "a series said as the name of another", "of": "ice", "at": "/series/3/said", "want": "names", "to": "June", "alone": true}
+{"name": "a claim of a series that is not there", "of": "ice", "at": "/claims/series", "want": "unnamed", "to": ["July"], "alone": true, "field": "/claims/series/0", "says": "write one of these: March, June, September, December"}
+{"name": "a claim of a series that is not there, after one that is", "of": "ice", "at": "/claims/series/1", "want": "unnamed", "to": "in March", "alone": true}
+{"name": "a claim of one series twice", "of": "ice", "at": "/claims/series/1", "want": "names", "to": "September", "says": "name each series once"}
+{"name": "a claim of no series", "of": "ice", "at": "/claims/series", "want": "count", "to": [], "says": "name 1 at least, 3 at most"}
+{"name": "a claim of four series", "of": "ice", "at": "/claims/series", "want": "count", "to": ["March", "June", "September", "December"], "says": "name 1 at least, 3 at most"}
+{"name": "a claim that names no list of series", "of": "ice", "at": "/claims/series", "want": "absent"}
+{"name": "a claim on two values", "of": "ice", "at": "/claims/ends", "want": "count", "to": 2, "says": "write a whole number, 3 or more"}
+{"name": "a claim on three values and a half", "of": "ice", "at": "/claims/ends", "want": "count", "to": 3.5, "says": "write a whole number, 3 or more"}
+{"name": "a claim that says no number of values", "of": "ice", "at": "/claims/ends", "want": "absent"}
+{"name": "a claim with no phrase", "of": "ice", "at": "/phrase", "want": "absent", "says": "or leave the claims out"}
+{"name": "a claim with no rule", "of": "ice", "at": "/rule", "want": "absent", "says": "or leave the claims out"}
+{"name": "a claim with no statistic", "of": "ice", "at": "/statistic", "want": "absent", "says": "or leave the claims out"}
+{"name": "a title that compares, of a trend that claims nothing", "of": "ice", "at": "/claims", "want": "member", "with": {"/title/holds": "Arctic sea ice [grew|shrank] in September"}, "field": "/title/holds", "says": "add claims, or write unclear in its place, with no bracket"}
+{"name": "a figure in the phrase of a trend", "of": "ice", "at": "/phrase", "want": "typed", "to": "in 9 months", "alone": true}
+{"name": "a figure in the title of a trend", "of": "ice", "at": "/title/unclear", "want": "typed", "to": "Since 1983, no change is clear", "alone": true, "says": "a condition or a mark"}
+{"name": "digits past the most, of a trend", "of": "ice", "at": "/digits", "want": "choice", "to": 5}
+{"name": "a statistic of a trend that the contract does not know", "of": "ice", "at": "/statistic", "want": "choice", "to": "mode"}
+{"name": "a way of a trend that the contract does not know", "of": "ice", "at": "/better", "want": "choice", "to": "lower"}
+{"name": "a unit of a trend that is a share of something", "of": "ice", "at": "/unit", "want": "choice", "to": "% of the sea"}
+{"name": "a rule of a trend that asks nothing", "of": "ice", "at": "/rule", "want": "rule", "to": {"apart": false}}
+{"name": "a trend under the kind of things", "of": "ice", "at": "/kind", "want": "absent", "to": "things", "field": "/things"}
+{"name": "things under the kind of a trend", "of": "read", "at": "/kind", "want": "absent", "to": "trend", "field": "/marks"}
+{"name": "the words of a trend", "of": "ice", "at": "/words", "want": "member", "to": {"difference": "{word} {unit} of ice", "percent": "{word} ice", "verb": "there is", "ways": ["low", "high"], "whole": "{word} million km² of ice", "words": ["less", "more"]}}
+{"name": "the things of a trend", "of": "ice", "at": "/things", "want": "member", "to": [{"name": "July", "runs": [1]}]}
+{"name": "the thing of an outcome in a trend", "of": "ice", "at": "/thing", "want": "member", "to": {"name": "July", "runs": [1]}}
+{"name": "the claims of a trend in things", "of": "read", "at": "/claims", "want": "member", "to": {"ends": 3, "series": ["March"]}}
+{"name": "the marks of a trend in things", "of": "read", "at": "/marks", "want": "member", "to": [{"full": "1984"}, {"full": "1985"}]}
+{"name": "the series of a trend in things", "of": "read", "at": "/series", "want": "member", "to": [{"name": "March", "runs": [1, 2]}]}
+{"name": "the source of a trend in things", "of": "read", "at": "/source", "want": "member", "to": "the National Snow and Ice Data Center"}
+{"name": "the claims of a trend in an outcome", "of": "moves", "at": "/claims", "want": "member", "to": {"ends": 3, "series": ["March"]}}
+{"name": "the marks of a trend in an outcome", "of": "moves", "at": "/marks", "want": "member", "to": [{"full": "1984"}, {"full": "1985"}]}
+{"name": "the series of a trend in an outcome", "of": "moves", "at": "/series", "want": "member", "to": [{"name": "March", "runs": [1, 2]}]}
+{"name": "the source of a trend in an outcome", "of": "moves", "at": "/source", "want": "member", "to": "the National Snow and Ice Data Center"}
+{"name": "the claims of a trend in pairs", "of": "pairs", "at": "/claims", "want": "member", "to": {"ends": 3, "series": ["March"]}}
+{"name": "the marks of a trend in pairs", "of": "pairs", "at": "/marks", "want": "member", "to": [{"full": "1984"}, {"full": "1985"}]}
+{"name": "the series of a trend in pairs", "of": "pairs", "at": "/series", "want": "member", "to": [{"name": "March", "runs": [1, 2]}]}
+{"name": "the source of a trend in pairs", "of": "pairs", "at": "/source", "want": "member", "to": "the National Snow and Ice Data Center"}
+{"name": "the claims of a trend in answers", "of": "login", "at": "/claims", "want": "member", "to": {"ends": 3, "series": ["March"]}}
+{"name": "the marks of a trend in answers", "of": "login", "at": "/marks", "want": "member", "to": [{"full": "1984"}, {"full": "1985"}]}
+{"name": "the series of a trend in answers", "of": "login", "at": "/series", "want": "member", "to": [{"name": "March", "runs": [1, 2]}]}
+{"name": "the source of a trend in answers", "of": "login", "at": "/source", "want": "member", "to": "the National Snow and Ice Data Center"}
+{"name": "a title of a trend that calls more ice better, where less is", "of": "ice", "at": "/title/holds", "want": "choice", "to": "The Arctic sea ice is [better|worse] in September", "says": "worse|better"}
+{"name": "every series with a value less than the marks", "of": "ice", "at": "/series", "want": "count", "with": {"/claims/most": false, "/claims/series": ["March"], "/title/holds": "Arctic sea ice [grew|shrank] in March"}, "to": [{"name": "March", "runs": [1, 2, 3, 4, 5, 6, 7]}], "field": "/series/0/runs", "alone": true, "says": "write 8, one for each mark"}
+{"name": "a figure of a mark in the phrase of a trend", "of": "ice", "at": "/phrase", "want": "typed", "to": "in the extent of the ice since 1981", "alone": true}
+{"name": "a figure of the name of a series in the phrase", "of": "ice", "at": "/phrase", "want": "typed", "with": {"/series/1/name": "Day 244"}, "to": "in the extent of the ice on day 244", "alone": true}
+{"name": "a run of an outcome that is null", "of": "moves", "at": "/thing/runs/0", "want": "empty", "to": null}
+{"name": "a run of a pair that is null", "of": "pairs", "at": "/things/0/runs/0", "want": "empty", "to": null}
+{"name": "an answer that is null", "of": "login", "at": "/things/0/answer", "want": "empty", "to": null}
+{"name": "a comparison in the last mark", "of": "ice", "at": "/marks/7/full", "want": "typed", "to": "the faster 2023"}
+{"name": "a last mark with no full form", "of": "ice", "at": "/marks/7", "want": "absent", "to": {"mark": "’23"}, "field": "/marks/7/full"}
+{"name": "a third claim, of a series that is not there", "of": "ice", "at": "/claims/series", "want": "unnamed", "to": ["March", "June", "July"], "field": "/claims/series/2", "alone": true}
+{"name": "a claim of one series twice, with another between", "of": "ice", "at": "/claims/series", "want": "names", "to": ["March", "June", "March"], "field": "/claims/series/2"}
+{"name": "a claim of a series in other letters", "of": "ice", "at": "/claims/series/1", "want": "unnamed", "to": "march", "alone": true}
+{"name": "a claim that names a yes", "of": "ice", "at": "/claims/series/1", "want": "read", "to": true}
+{"name": "a second series with fewer values than marks", "of": "ice", "at": "/series/1/runs", "want": "count", "to": [1, 2], "alone": true, "says": "write 8, one for each mark"}
+{"name": "a figure of the source in the title of a trend", "of": "ice", "at": "/title/unclear", "want": "typed", "to": "Since 2025, no change is clear", "alone": true}
+{"name": "a figure of the basis in the title of a trend", "of": "ice", "at": "/title/unclear", "want": "typed", "with": {"/basis": "the mean of 28 days"}, "to": "In 28 days, no change is clear", "alone": true}
+{"name": "a claim on a hair over three values", "of": "ice", "at": "/claims/ends", "want": "count", "to": 3.0000000000000000001, "alone": true, "says": "write a whole number, 3 or more"}
+{"name": "a claim on more than half of the values of its series", "of": "ice", "at": "/claims/ends", "want": "count", "with": {"/claims/most": false, "/title/holds": "Arctic sea ice [grew|shrank] in September"}, "to": 5, "alone": true, "says": "write 4 at most, half of the values of March, or name another series"}
+{"name": "a claim on more than half of the values of a series that it is compared with", "of": "ice", "at": "/claims/ends", "want": "count", "to": 4, "alone": true, "says": "write 3 at most, half of the values of December, or leave most out"}
+{"name": "a claim of a series with five values", "of": "ice", "at": "/series/2/runs", "want": "count", "with": {"/claims/most": false, "/title/holds": "Arctic sea ice [grew|shrank] in September"}, "to": [6.4, 6.12, null, 5.5, null, null, 4.82, 4.38], "field": "/claims/series/0", "alone": true, "says": "leave it out, or the claims"}
+{"name": "a second claim, of a series with five values", "of": "ice", "at": "/series/0/runs", "want": "count", "to": [15.63, 15.81, null, 15.4, null, null, 14.29, 14.43], "field": "/claims/series/1", "alone": true, "says": "leave it out, or the claims"}
+{"name": "a series that changes most, beside one with five values", "of": "ice", "at": "/series/1/runs", "want": "count", "to": [12.43, 11.87, null, 11.78, null, null, 10.76, 10.99], "field": "/claims/most", "alone": true, "says": "leave it out: June has too few values"}
+{"name": "a title that says most, where the claim does not", "of": "ice", "at": "/claims/most", "want": "typed", "to": false, "field": "/title/holds", "says": "leave it out"}
+{"name": "a title that says most, where the claim is silent", "of": "ice", "at": "/claims/most", "want": "typed", "field": "/title/holds", "says": "leave it out"}
+{"name": "a claim whose two ends may mix", "of": "ice", "at": "/rule/apart", "want": "choice", "with": {"/rule/least": 0.5}, "to": false, "says": "write true"}
+{"name": "a claim whose rule says nothing of runs apart", "of": "ice", "at": "/rule", "want": "absent", "to": {"least": 0.5}, "field": "/rule/apart"}
+{"name": "a third condition with no short form", "of": "read", "at": "/conditions", "want": "absent", "to": [{"long": "on a cold disk", "short": "cold disk"}, {"long": "with no network", "short": "no network"}, {"long": "in a virtual machine"}], "field": "/conditions/2/short"}
+{"name": "a third condition with a word that counts", "of": "read", "at": "/conditions", "want": "typed", "to": [{"long": "on a cold disk", "short": "cold disk"}, {"long": "with no network", "short": "no network"}, {"long": "on all cores", "short": "8 cores"}], "field": "/conditions/2/long"}
+{"name": "one series alone that changes most", "of": "ice", "at": "/series", "want": "member", "with": {"/claims/series": ["March"], "/title/holds": "Arctic sea ice [grew|shrank] most in March"}, "to": [{"name": "March", "runs": [1, 2, 3, 4, 5, 6, 7, 8]}], "field": "/claims/most", "says": "one series is compared with no other"}
+{"name": "a claim of most that is a word", "of": "ice", "at": "/claims/most", "want": "read", "with": {"/title/holds": "Arctic sea ice [grew|shrank] in September"}, "to": "yes"}
+{"name": "a title that starts with most, where the claim does not say it", "of": "ice", "at": "/title/holds", "want": "typed", "with": {"/claims/most": false}, "to": "Most of the Arctic sea ice [grew|shrank]", "says": "leave it out"}
+{"name": "a trend of no series, that claims nothing", "of": "ice", "at": "/claims", "want": "count", "with": {"/series": [], "/title": {"unclear": "The Arctic sea ice, month by month"}}, "field": "/series", "says": "write 1 at least, 4 at most"}
+{"name": "a claim on more than half of the values of the first series that it names", "of": "ice", "at": "/claims/ends", "want": "count", "with": {"/series/2/runs": [6.4, 6.12, 5.5, null, 5.0, 4.56, 4.82, 4.38], "/claims/most": false, "/title/holds": "Arctic sea ice [grew|shrank] in September"}, "to": 4, "alone": true, "says": "write 3 at most, half of the values of September, or name another series"}

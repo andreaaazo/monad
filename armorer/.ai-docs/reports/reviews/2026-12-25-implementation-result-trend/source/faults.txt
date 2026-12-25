@@ -1,0 +1,615 @@
+allOf/4/if/anyOf/2: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+allOf/4/if/anyOf/2/not: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/4/if/anyOf/2/not/required: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+allOf/4/if/anyOf/2/not/required/0: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+allOf/4/if/anyOf/2/properties: taken out: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReadmeListsThePairsThatATitleTakes, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+allOf/4/if/anyOf/2/properties/kind: taken out: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReadmeListsThePairsThatATitleTakes, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+allOf/4/if/anyOf/2/properties/kind/const: taken out: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReadmeListsThePairsThatATitleTakes, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+allOf/4/if/anyOf/2/properties/kind/const: zz: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/claimed: taken out: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReadmeListsThePairsThatATitleTakes, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+definitions/claimed/additionalProperties: taken out: TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/claimed/additionalProperties: true: TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/claimed/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/claimed/description: other words: MISSED
+definitions/claimed/properties: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/claimed/properties/ends: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/claimed/properties/ends/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/claimed/properties/ends/description: other words: MISSED
+definitions/claimed/properties/ends/exclusiveMaximum: taken out: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/claimed/properties/ends/minimum: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/claimed/properties/ends/type: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/claimed/properties/most: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/claimed/properties/most/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/claimed/properties/most/description: other words: MISSED
+definitions/claimed/properties/most/type: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/claimed/properties/series: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/claimed/properties/series/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/claimed/properties/series/description: other words: MISSED
+definitions/claimed/properties/series/items: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/claimed/properties/series/items/allOf: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/claimed/properties/series/items/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/claimed/properties/series/items/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/claimed/properties/series/items/type: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/claimed/properties/series/maxItems: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/claimed/properties/series/minItems: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/claimed/properties/series/type: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/claimed/properties/series/uniqueItems: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/claimed/properties/series/uniqueItems: false: TestSchemaRefusesWhatLeavesTheContract
+definitions/claimed/required: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/claimed/required/0: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/claimed/required/1: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/claimed/type: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/mark: taken out: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReadmeListsThePairsThatATitleTakes, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+definitions/mark/additionalProperties: taken out: TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/mark/additionalProperties: true: TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/mark/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/mark/description: other words: MISSED
+definitions/mark/properties: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/mark/properties/full: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/mark/properties/full/allOf: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/mark/properties/full/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/mark/properties/full/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/mark/properties/full/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/mark/properties/full/description: other words: MISSED
+definitions/mark/properties/full/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/mark/properties/full/not/ref: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/mark/properties/full/not/ref: is claims: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/mark/properties/full/type: taken out: MISSED
+definitions/mark/properties/mark: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/mark/properties/mark/allOf: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/mark/properties/mark/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/mark/properties/mark/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/mark/properties/mark/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/mark/properties/mark/description: other words: MISSED
+definitions/mark/properties/mark/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/mark/properties/mark/not/ref: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/mark/properties/mark/not/ref: is claims: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/mark/properties/mark/type: taken out: MISSED
+definitions/mark/required: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/mark/required/0: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/mark/type: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/properties/least/description: other words: MISSED
+definitions/series: taken out: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReadmeListsThePairsThatATitleTakes, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+definitions/series/additionalProperties: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/series/additionalProperties: true: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/series/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/series/description: other words: MISSED
+definitions/series/properties: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/series/properties/code: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/series/properties/code/ref: taken out: TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType
+definitions/series/properties/name: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/series/properties/name/ref: taken out: TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/series/properties/runs: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/series/properties/runs/contains: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/series/properties/runs/contains/type: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/series/properties/runs/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/series/properties/runs/description: other words: MISSED
+definitions/series/properties/runs/items: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/series/properties/runs/items/anyOf: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/series/properties/runs/items/anyOf/0: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/series/properties/runs/items/anyOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/series/properties/runs/items/anyOf/1: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/series/properties/runs/items/anyOf/1/type: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/series/properties/runs/type: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/series/properties/said: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/series/properties/said/allOf: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/series/properties/said/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/series/properties/said/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/series/properties/said/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/series/properties/said/description: other words: MISSED
+definitions/series/required: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/series/required/0: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/series/required/1: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/series/type: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/title/description: other words: MISSED
+definitions/trend: taken out: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReadmeListsThePairsThatATitleTakes, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+definitions/trend/additionalProperties: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/trend/additionalProperties: true: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/trend/dependencies: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/trend/dependencies/claims: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/trend/dependencies/claims/0: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/trend/dependencies/claims/1: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/trend/dependencies/claims/2: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/trend/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/trend/description: other words: MISSED
+definitions/trend/properties: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/basis: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/basis/ref: taken out: TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType
+definitions/trend/properties/better: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/better/ref: taken out: TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/trend/properties/claims: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/claims/ref: taken out: TestEveryPartOfTheContractIsDescribed, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/trend/properties/conditions: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/conditions/ref: taken out: TestEveryPartOfTheContractIsDescribed, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/trend/properties/digits: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/digits/ref: taken out: TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/trend/properties/each: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/each/ref: taken out: TestEveryPartOfTheContractIsDescribed, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/trend/properties/kind: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/kind/const: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/trend/properties/kind/const: zz: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/kind/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/trend/properties/kind/description: other words: MISSED
+definitions/trend/properties/marks: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/marks/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/trend/properties/marks/description: other words: MISSED
+definitions/trend/properties/marks/items: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/trend/properties/marks/items/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/trend/properties/marks/minItems: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/trend/properties/marks/type: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/trend/properties/measure: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/measure/ref: taken out: TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType
+definitions/trend/properties/phrase: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/phrase/ref: taken out: TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType
+definitions/trend/properties/rule: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/rule/ref: taken out: TestEveryPartOfTheContractIsDescribed, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/trend/properties/series: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/series/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/trend/properties/series/description: other words: MISSED
+definitions/trend/properties/series/items: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/trend/properties/series/items/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/trend/properties/series/maxItems: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/trend/properties/series/minItems: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/trend/properties/series/type: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/trend/properties/source: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/source/allOf: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/trend/properties/source/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/trend/properties/source/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/trend/properties/source/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/trend/properties/source/description: other words: MISSED
+definitions/trend/properties/source/type: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/trend/properties/statistic: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/statistic/ref: taken out: TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/trend/properties/title: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/title/ref: taken out: TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/trend/properties/unit: taken out: TestContractTakesEverySignedTitle, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/trend/properties/unit/ref: taken out: TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/trend/required: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/trend/required/0: taken out: MISSED
+definitions/trend/required/1: taken out: TestSchemaAsksEachMemberThatIsNotFree
+definitions/trend/required/2: taken out: TestSchemaAsksEachMemberThatIsNotFree
+definitions/trend/required/3: taken out: TestSchemaAsksEachMemberThatIsNotFree
+definitions/trend/required/4: taken out: TestSchemaAsksEachMemberThatIsNotFree
+definitions/trend/required/5: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/trend/required/6: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/trend/type: taken out: MISSED
+oneOf/4: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+oneOf/4/ref: taken out: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReadmeListsThePairsThatATitleTakes, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+properties/kind/enum: one more value: TestDocsNameEachKindOfAResult
+properties/kind/enum/3: zz: TestContractTakesEverySignedTitle, TestDocsNameEachKindOfAResult, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+properties/kind/enum/4: taken out: TestDocsNameEachKindOfAResult, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+properties/kind/enum/4: zz: TestDocsNameEachKindOfAResult, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+internal/result/contract.go:32: without memberClaims     = "claims": does not build
+internal/result/contract.go:36: without memberFull       = "full": does not build
+internal/result/contract.go:39: without memberMarks      = "marks": does not build
+internal/result/contract.go:48: without memberSeries     = "series": does not build
+internal/result/contract.go:50: without memberSource     = "source": does not build
+internal/result/contract.go:70: without Digits     *Whole   `json:"digits"`: does not build
+internal/result/contract.go:71: without Claims     *Claims  `json:"claims"`: does not build
+internal/result/contract.go:72: without Each       *Noun    `json:"each"`: does not build
+internal/result/contract.go:73: without Rule       *Rule    `json:"rule"`: does not build
+internal/result/contract.go:74: without Thing      *Thing   `json:"thing"`: does not build
+internal/result/contract.go:75: without Title      *Title   `json:"title"`: does not build
+internal/result/contract.go:76: without Words      *Words   `json:"words"`: does not build
+internal/result/contract.go:77: without Basis      string   `json:"basis"`: does not build
+internal/result/contract.go:78: without Better     string   `json:"better"`: does not build
+internal/result/contract.go:79: without Kind       Kind     `json:"kind"`: does not build
+internal/result/contract.go:80: without Measure    string   `json:"measure"`: does not build
+internal/result/contract.go:81: without Phrase     string   `json:"phrase"`: does not build
+internal/result/contract.go:82: without Source     string   `json:"source"`: TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/contract.go:83: without Statistic  string   `json:"statistic"`: does not build
+internal/result/contract.go:84: without Unit       string   `json:"unit"`: does not build
+internal/result/contract.go:85: without Conditions []Forms  `json:"conditions"`: does not build
+internal/result/contract.go:86: without Marks      []Mark   `json:"marks"`: does not build
+internal/result/contract.go:87: without Series     []Series `json:"series"`: does not build
+internal/result/contract.go:88: without Things     []Thing  `json:"things"`: does not build
+internal/result/contract.go:161: without memberKind, memberMeasure, memberUnit, memberEach, memberCon: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/contract.go:162: without memberSeries,: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/contract.go:165: without memberBasis, memberBetter, memberClaims, memberDigits, membe: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/contract.go:166: without memberSource, memberStatistic, memberTitle,: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/contract.go:168: without holds:  []string{memberRuns},: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/contract.go:169: without fewest: 1, most: mostSeries,: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/contract.go:32: "claims" with zz: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/contract.go:36: "full" with zz: TestReaderRefusesByName
+internal/result/contract.go:39: "marks" with zz: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/contract.go:48: "series" with zz: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/contract.go:50: "source" with zz: TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/contract.go:169: 1 is 2: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/contract.go:169: 1 is 0: TestReaderRefusesByName
+internal/result/read.go:55: without result.checkTrend,: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/read.go:103: without return number != nil: does not build
+internal/result/read.go:115: without all := make([]placed, 0, len(result.Things)+len(result.Serie: does not build
+internal/result/read.go:121: without thing := &Thing{Name: one.Name, Said: one.Said, Runs: one.Ru: does not build
+internal/result/read.go:122: without all = append(all, placed{Thing: thing, field: at(memberSerie: does not build
+internal/result/read.go:144: without things, form, where := result.all(), shapes()[result.Kind], : does not build
+internal/result/read.go:146: without where = memberSeries: TestReaderRefusesByName
+internal/result/read.go:150: without return refuse(ErrCount, where, strconv.Itoa(len(things)),: does not build
+internal/result/read.go:213: without case held[0] == memberRuns && !slices.ContainsFunc(thing.Run: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/read.go:276: without case token.Kind() == 'n' && !gaps.MatchString(string(decoder: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/read.go:103: != is ==: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/read.go:115: 0 is 1: TestReaderKeepsAGapAsNoValue, panics
+internal/result/read.go:115: 0 is -1: does not build
+internal/result/read.go:145: if result.Kind == Trend: false: TestReaderRefusesByName
+internal/result/read.go:145: if result.Kind == Trend: true: TestReaderRefusesByName
+internal/result/read.go:145: == is !=: TestReaderRefusesByName
+internal/result/read.go:150: ErrCount is ErrRead: TestReaderRefusesByName
+internal/result/read.go:213: case held[0] == memberRuns && !slices.ContainsFunc(thing.Runs, (*: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/read.go:213: 0 is 1: TestReaderKeepsAGapAsNoValue, panics
+internal/result/read.go:213: 0 is -1: does not build
+internal/result/read.go:213: == is !=: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestRefusalSaysWhatWhereAndWhatToWrite, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/read.go:213: && is ||: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/read.go:213: ! left out: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestRefusalSaysWhatWhereAndWhatToWrite, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/read.go:276: case token.Kind() == 'n' && !gaps.MatchString(string(decoder.Stac: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/read.go:276: == is !=: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestRefusalSaysWhatWhereAndWhatToWrite, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/read.go:276: && is ||: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestRefusalSaysWhatWhereAndWhatToWrite, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/read.go:276: ! left out: TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/refusal.go:16: without ErrAbsent  = errors.New("result: a member that the contract : does not build
+internal/result/refusal.go:17: without ErrChoice  = errors.New("result: a value the contract does n: does not build
+internal/result/refusal.go:18: without ErrCount   = errors.New("result: too few or too many"): does not build
+internal/result/refusal.go:19: without ErrEmpty   = errors.New("result: a null, or a text with no w: does not build
+internal/result/refusal.go:20: without ErrKind    = errors.New("result: no kind of the contract"): does not build
+internal/result/refusal.go:21: without ErrMember  = errors.New("result: a member that this kind doe: does not build
+internal/result/refusal.go:22: without ErrNames   = errors.New("result: two things have one name"): does not build
+internal/result/refusal.go:23: without ErrNumber  = errors.New("result: a number that is negative, : does not build
+internal/result/refusal.go:24: without ErrPlace   = errors.New("result: a text without the place th: does not build
+internal/result/refusal.go:25: without ErrRead    = errors.New("result: not readable"): does not build
+internal/result/refusal.go:26: without ErrRule    = errors.New("result: a rule that asks nothing"): does not build
+internal/result/refusal.go:27: without ErrTyped   = errors.New("result: typed by hand, and the data: does not build
+internal/result/refusal.go:28: without ErrUnnamed = errors.New("result: a claim of a series that is: does not build
+internal/result/refusal.go:16: "result: a member that the contract asks for is absent" with zz: MISSED
+internal/result/refusal.go:17: "result: a value the contract does not know" with zz: MISSED
+internal/result/refusal.go:18: "result: too few or too many" with zz: MISSED
+internal/result/refusal.go:19: "result: a null, or a text with no word on one line" with zz: MISSED
+internal/result/refusal.go:20: "result: no kind of the contract" with zz: MISSED
+internal/result/refusal.go:21: "result: a member that this kind does not have" with zz: MISSED
+internal/result/refusal.go:22: "result: two things have one name" with zz: MISSED
+internal/result/refusal.go:23: "result: a number that is negative, or that cannot be writte with zz: MISSED
+internal/result/refusal.go:24: "result: a text without the place that the data fills" with zz: MISSED
+internal/result/refusal.go:25: "result: not readable" with zz: MISSED
+internal/result/refusal.go:26: "result: a rule that asks nothing" with zz: MISSED
+internal/result/refusal.go:27: "result: typed by hand, and the data says it" with zz: MISSED
+internal/result/refusal.go:28: "result: a claim of a series that is not there" with zz: MISSED
+internal/result/trend.go:15: without const (: does not build
+internal/result/trend.go:16: without fewestMarks = 2: does not build
+internal/result/trend.go:17: without leastAtEnds = 3: does not build
+internal/result/trend.go:18: without mostClaims  = 3: does not build
+internal/result/trend.go:19: without mostSeries  = 4: does not build
+internal/result/trend.go:25: without Ends   *Number  `json:"ends"`: does not build
+internal/result/trend.go:26: without Series []string `json:"series"`: does not build
+internal/result/trend.go:27: without Most   bool     `json:"most"`: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:32: without Full string `json:"full"`: does not build
+internal/result/trend.go:33: without Mark string `json:"mark"`: does not build
+internal/result/trend.go:38: without Name string    `json:"name"`: does not build
+internal/result/trend.go:39: without Said string    `json:"said"`: does not build
+internal/result/trend.go:40: without Runs []*Number `json:"runs"`: does not build
+internal/result/trend.go:41: without Code bool      `json:"code"`: does not build
+internal/result/trend.go:45: without const ends, series = memberClaims + "/ends", memberClaims + : does not build
+internal/result/trend.go:48: without case claims.Ends == nil:: does not build
+internal/result/trend.go:49: without return refuse(ErrAbsent, ends, "", addIt): does not build
+internal/result/trend.go:50: without case claims.Series == nil:: TestReaderRefusesByName
+internal/result/trend.go:51: without return refuse(ErrAbsent, series, "", addIt): does not build
+internal/result/trend.go:52: without case !claims.Ends.IsInt() || claims.Ends.Cmp(big.NewRat(leas: does not build
+internal/result/trend.go:53: without size, _ := claims.Ends.Float64(): does not build
+internal/result/trend.go:55: without return refuse(ErrCount, ends, strconv.FormatFloat(size, 'f',: does not build
+internal/result/trend.go:56: without "write a whole number, "+strconv.Itoa(leastAtEnds)+" or more: does not build
+internal/result/trend.go:57: without case len(claims.Series) == 0 || len(claims.Series) > mostCla: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:58: without return refuse(ErrCount, series, strconv.Itoa(len(claims.Seri: does not build
+internal/result/trend.go:59: without "name 1 at least, "+strconv.Itoa(mostClaims)+" at most"): does not build
+internal/result/trend.go:60: without default:: does not build
+internal/result/trend.go:61: without return nil: does not build
+internal/result/trend.go:67: without {field: field + "/" + memberFull, words: mark.Full},: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:68: without {field: field + "/mark", words: mark.Mark},: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:73: without claims := result.Claims: does not build
+internal/result/trend.go:75: without return nil: TestContractTakesEverySignedTitle, panics
+internal/result/trend.go:79: without name  string: does not build
+internal/result/trend.go:80: without there bool: does not build
+internal/result/trend.go:82: without {name: memberPhrase, there: result.Phrase != ""},: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:83: without {name: memberRule, there: result.Rule != nil},: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:84: without {name: memberStatistic, there: result.Statistic != ""},: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:87: without return refuse(ErrAbsent, asked.name, "", addIt+", or leave t: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:91: without err := claims.check(): does not build
+internal/result/trend.go:93: without return err: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:96: without names := make([]string, 0, len(result.Series)): does not build
+internal/result/trend.go:98: without names = append(names, result.Series[index].Name): does not build
+internal/result/trend.go:102: without field := at(memberClaims+"/"+memberSeries, index): does not build
+internal/result/trend.go:105: without case !slices.Contains(names, name):: does not build
+internal/result/trend.go:106: without return refuse(ErrUnnamed, field, name,: does not build
+internal/result/trend.go:107: without "write one of these: "+strings.Join(names, comma)): does not build
+internal/result/trend.go:108: without case slices.Contains(claims.Series[:index], name):: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:109: without return refuse(ErrNames, field, name, "name each series once": TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:110: without default:: MISSED
+internal/result/trend.go:114: without return nil: does not build
+internal/result/trend.go:120: without return nil: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReaderKeepsEachNumberAsItIsWritten, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/trend.go:123: without marks := len(result.Marks): does not build
+internal/result/trend.go:125: without return refuse(ErrCount, memberMarks, strconv.Itoa(marks),: does not build
+internal/result/trend.go:126: without "write "+strconv.Itoa(fewestMarks)+" at least"): does not build
+internal/result/trend.go:131: without return refuse(ErrAbsent, at(memberMarks, index)+"/"+memberFu: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:137: without return refuse(ErrCount, series.field+"/"+memberRuns, strconv: does not build
+internal/result/trend.go:138: without "write "+strconv.Itoa(marks)+", one for each mark, and null : does not build
+internal/result/trend.go:142: without return result.checkClaims(): does not build
+internal/result/trend.go:16: 2 is 3: TestReaderRefusesByName
+internal/result/trend.go:16: 2 is 1: TestReaderRefusesByName
+internal/result/trend.go:17: 3 is 4: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/trend.go:17: 3 is 2: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:18: 3 is 4: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:18: 3 is 2: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/trend.go:19: 4 is 5: TestReaderRefusesByName
+internal/result/trend.go:19: 4 is 3: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/trend.go:45: "/ends" with zz: TestReaderRefusesByName
+internal/result/trend.go:45: "/" with zz: TestReaderRefusesByName
+internal/result/trend.go:48: case claims.Ends == nil: false: TestReaderRefusesByName, panics
+internal/result/trend.go:48: == is !=: TestReaderRefusesByName, panics
+internal/result/trend.go:49: ErrAbsent is ErrRead: TestReaderRefusesByName
+internal/result/trend.go:50: case claims.Series == nil: false: TestReaderRefusesByName
+internal/result/trend.go:50: == is !=: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/trend.go:51: ErrAbsent is ErrRead: TestReaderRefusesByName
+internal/result/trend.go:52: case !claims.Ends.IsInt() || claims.Ends.Cmp(big.NewRat(leastAtEn: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:52: ! left out: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:52: || is &&: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:52: 1 is 2: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:52: 1 is 0: TestReaderKeepsAGapAsNoValue
+internal/result/trend.go:52: 0 is 1: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/trend.go:52: 0 is -1: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:55: ErrCount is ErrRead: TestReaderRefusesByName
+internal/result/trend.go:55: 1 is 2: MISSED
+internal/result/trend.go:55: 1 is 0: TestReaderRefusesByName
+internal/result/trend.go:55: 64 is 65: TestReaderRefusesByName
+internal/result/trend.go:55: 64 is 63: TestReaderRefusesByName
+internal/result/trend.go:56: "write a whole number, " with zz: TestReaderRefusesByName
+internal/result/trend.go:56: " or more" with zz: MISSED
+internal/result/trend.go:57: case len(claims.Series) == 0 || len(claims.Series) > mostClaims: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:57: == is !=: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:57: 0 is 1: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:57: 0 is -1: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:57: || is &&: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:57: > is >=: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/trend.go:58: ErrCount is ErrRead: TestReaderRefusesByName
+internal/result/trend.go:59: "name 1 at least, " with zz: TestReaderRefusesByName
+internal/result/trend.go:59: " at most" with zz: MISSED
+internal/result/trend.go:67: "/" with zz: TestReaderRefusesByName
+internal/result/trend.go:68: "/mark" with zz: TestReaderRefusesByName
+internal/result/trend.go:74: if claims == nil: false: TestContractTakesEverySignedTitle, panics
+internal/result/trend.go:74: if claims == nil: true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:74: == is !=: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, panics
+internal/result/trend.go:82: != is ==: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:83: != is ==: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:84: != is ==: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:86: if !asked.there: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:86: if !asked.there: true: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/trend.go:86: ! left out: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/trend.go:87: ErrAbsent is ErrRead: TestReaderRefusesByName
+internal/result/trend.go:87: ", or leave the claims out" with zz: MISSED
+internal/result/trend.go:92: if err != nil: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:92: if err != nil: true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:92: != is ==: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:96: 0 is 1: TestReaderRefusesByName
+internal/result/trend.go:96: 0 is -1: does not build
+internal/result/trend.go:102: "/" with zz: TestReaderRefusesByName
+internal/result/trend.go:105: case !slices.Contains(names, name): false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:105: ! left out: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:106: ErrUnnamed is ErrRead: TestReaderRefusesByName
+internal/result/trend.go:107: "write one of these: " with zz: TestReaderRefusesByName
+internal/result/trend.go:108: case slices.Contains(claims.Series[:index], name): false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:109: ErrNames is ErrRead: TestReaderRefusesByName
+internal/result/trend.go:109: "name each series once" with zz: MISSED
+internal/result/trend.go:119: if result.Kind != Trend: false: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReaderKeepsEachNumberAsItIsWritten, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/trend.go:119: if result.Kind != Trend: true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:119: != is ==: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestRefusalSaysWhatWhereAndWhatToWrite, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/trend.go:124: if marks < fewestMarks: false: TestReaderRefusesByName
+internal/result/trend.go:124: if marks < fewestMarks: true: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/trend.go:125: ErrCount is ErrRead: TestReaderRefusesByName
+internal/result/trend.go:126: "write " with zz: TestReaderRefusesByName
+internal/result/trend.go:126: " at least" with zz: MISSED
+internal/result/trend.go:130: if result.Marks[index].Full == "": false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:130: if result.Marks[index].Full == "": true: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/trend.go:130: == is !=: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/trend.go:131: ErrAbsent is ErrRead: TestReaderRefusesByName
+internal/result/trend.go:131: "/" with zz: TestReaderRefusesByName
+internal/result/trend.go:136: if len(series.Runs) != marks: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:136: if len(series.Runs) != marks: true: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/trend.go:136: != is ==: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/trend.go:137: ErrCount is ErrRead: TestReaderRefusesByName
+internal/result/trend.go:137: "/" with zz: TestReaderRefusesByName
+internal/result/trend.go:138: "write " with zz: TestReaderRefusesByName
+internal/result/trend.go:138: ", one for each mark, and null where there is none" with zz: MISSED
+internal/result/words.go:65: without gaps         = regexp.MustCompile(`^/series/\d+/runs/\d+$`): does not build
+internal/result/words.go:168: without named, where := measured, "the measure, a name or a conditio: does not build
+internal/result/words.go:178: without named = append(named, result.Marks[index].texts(memberMarks): does not build
+internal/result/words.go:182: without where = "the measure, a name, a condition or a mark": TestReaderRefusesByName
+internal/result/words.go:185: without return refuseFigures(result.Title.texts(), named, where): does not build
+internal/result/words.go:274: without const plain = "write unclear in its place, with no bracket: : does not build
+internal/result/words.go:277: without case result.Kind == Trend && result.Claims == nil:: does not build
+internal/result/words.go:278: without return "add claims, or " + plain + "a trend compares only wh: does not build
+internal/result/words.go:279: without case result.Kind != Trend && len(result.all()) == 1:: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:280: without return plain + "one thing is compared with nothing": does not build
+internal/result/words.go:281: without default:: does not build
+internal/result/words.go:282: without return "": does not build
+internal/result/words.go:297: without nouns = append(nouns, result.Marks[index].texts(at(memberMar: does not build
+internal/result/words.go:337: without return refuse(ErrMember, field, title.Holds, instead): TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:65: `^/series/\d+/runs/\d+$` with zz: TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:168: "the measure, a name or a condition" with zz: MISSED
+internal/result/words.go:181: if result.Kind == Trend: false: TestReaderRefusesByName
+internal/result/words.go:181: if result.Kind == Trend: true: TestReaderRefusesByName
+internal/result/words.go:181: == is !=: TestReaderRefusesByName
+internal/result/words.go:182: "the measure, a name, a condition or a mark" with zz: MISSED
+internal/result/words.go:274: "write unclear in its place, with no bracket: " with zz: MISSED
+internal/result/words.go:277: case result.Kind == Trend && result.Claims == nil: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:277: == is !=: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestRefusalSaysWhatWhereAndWhatToWrite, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:277: && is ||: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:277: == is !=: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:278: "add claims, or " with zz: TestReaderRefusesByName
+internal/result/words.go:278: "a trend compares only what its claims name" with zz: MISSED
+internal/result/words.go:279: case result.Kind != Trend && len(result.all()) == 1: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:279: != is ==: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:279: && is ||: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:279: == is !=: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestRefusalSaysWhatWhereAndWhatToWrite, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:279: 1 is 2: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestRefusalSaysWhatWhereAndWhatToWrite, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:279: 1 is 0: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:280: "one thing is compared with nothing" with zz: MISSED
+internal/result/words.go:336: if instead != "": false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:336: if instead != "": true: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:336: != is ==: TestALetterBesideAWordJoinsIt, TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadmeListsThePairsThatATitleTakes, TestRefusalSaysWhatWhereAndWhatToWrite, TestTextRefusesEachCharacterThatNobodySees, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:337: ErrMember is ErrRead: TestReaderRefusesByName
+reader, trend: asks without memberKind: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+reader, trend: asks without memberMeasure: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+reader, trend: asks without memberUnit: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+reader, trend: asks without memberEach: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+reader, trend: asks without memberConditions: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+reader, trend: asks without memberMarks: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+reader, trend: asks without memberSeries: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+reader, trend: takes without memberBasis: TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+reader, trend: takes without memberBetter: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+reader, trend: takes without memberClaims: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+reader, trend: takes without memberDigits: TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+reader, trend: takes without memberPhrase: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+reader, trend: takes without memberRule: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+reader, trend: takes without memberSource: TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+reader, trend: takes without memberStatistic: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+reader, trend: takes without memberTitle: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+reader, trend: holds without memberRuns: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+both, things: takes claims too: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, things: takes marks too: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, things: takes series too: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, things: takes source too: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, outcomes: takes claims too: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, outcomes: takes marks too: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, outcomes: takes series too: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, outcomes: takes source too: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, pairs: takes claims too: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, pairs: takes marks too: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, pairs: takes series too: TestReaderRefusesByName, TestSchemaRefusesWhatLeavesTheContract
+both, pairs: takes source too: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, answers: takes claims too: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, answers: takes marks too: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, answers: takes series too: TestReaderRefusesByName, TestSchemaRefusesWhatLeavesTheContract
+both, answers: takes source too: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, trend: no longer takes basis: TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+both, trend: no longer takes better: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+both, trend: no longer asks for conditions: TestSchemaAsksEachMemberThatIsNotFree
+both, trend: no longer takes digits: TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+both, trend: no longer asks for each: TestSchemaAsksEachMemberThatIsNotFree
+both, trend: no longer asks for kind: MISSED
+both, trend: no longer asks for measure: TestSchemaAsksEachMemberThatIsNotFree
+both, trend: no longer takes phrase: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+both, trend: no longer takes rule: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+both, trend: no longer takes statistic: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+both, trend: takes things too: TestReaderRefusesByName
+both, trend: no longer takes title: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+both, trend: no longer asks for unit: TestSchemaAsksEachMemberThatIsNotFree
+both, trend: takes words too: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, trend: takes thing too: TestReaderRefusesByName
+both, trend: no longer takes claims: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+both, trend: no longer asks for marks: TestReaderRefusesByName, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+both, trend: no longer asks for series: TestReaderRefusesByName, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+both, trend: no longer takes source: TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+both, trend/properties/series: minItems 0: TestReaderRefusesByName, TestSchemaRefusesWhatLeavesTheContract
+both, trend/properties/series: minItems 2: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+both, trend/properties/series: maxItems 3: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+both, trend/properties/series: maxItems 5: TestReaderRefusesByName, TestSchemaRefusesWhatLeavesTheContract
+both, trend/properties/marks: minItems 1: TestReaderRefusesByName, TestSchemaRefusesWhatLeavesTheContract
+both, trend/properties/marks: minItems 3: TestReaderRefusesByName
+both, claimed/properties/series: minItems 0: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, claimed/properties/series: minItems 2: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+both, claimed/properties/series: maxItems 2: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestSchemaTakesWhatOnlyLooksLikeARefusal
+both, claimed/properties/series: maxItems 4: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, claimed/properties/ends: minimum 2: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, claimed/properties/ends: minimum 4: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+both, a claim asks for no phrase: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+both, a claim asks for no rule: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+both, a claim asks for no statistic: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+both, a claim with no ends: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+both, a claim with no series: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+both, ends with a fraction: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, a series claimed twice: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, a series of nulls alone: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, a mark with no full form: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+both, a mark asks for its short form: TestContractTakesEverySignedTitle, TestReaderKeepsAGapAsNoValue, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+both, full of a mark may compare: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, mark of a mark may compare: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, the source may not compare: TestReaderTakesWhatOnlyLooksLikeARefusal, TestSchemaTakesWhatOnlyLooksLikeARefusal
+both, a null among the runs of a thing: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, a series has short too: TestEveryPartOfTheContractIsDescribed, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, a series has missing too: TestEveryPartOfTheContractIsDescribed, TestReaderRefusesByName, TestSchemaRefusesWhatLeavesTheContract
+both, a series has answer too: TestEveryPartOfTheContractIsDescribed, TestReaderRefusesByName, TestSchemaRefusesWhatLeavesTheContract
+trial, M1, as many values as the first series: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+trial, M2, a gap at the first ten marks alone: TestReaderTakesWhatOnlyLooksLikeARefusal
+trial, M3, a trend has no least: TestReaderTakesWhatOnlyLooksLikeARefusal, TestSchemaTakesWhatOnlyLooksLikeARefusal
+trial, M4, an outcome has gaps: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+trial, M5, a gap is a zero: TestReaderKeepsAGapAsNoValue
+trial, M6, a phrase types the figure of a mark: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+both, things: free of words that compare: TestALetterBesideAWordJoinsIt, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, things: free of words that compare or count: TestALetterBesideAWordJoinsIt, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, things: free of brackets and braces: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, things: free of backquotes: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, things: free of the unit: TestEveryPartOfTheContractIsDescribed, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, things: free of the values of a list: TestEveryPartOfTheContractIsDescribed, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+both, things: free of a rule that asks something: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, things: free of time and speed: TestALetterBesideAWordJoinsIt, TestReaderRefusesByName, TestReadmeListsThePairsThatATitleTakes, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract, TestTitleKnowsATimeAndARateByTheUnit
+both, things: free of better and worse: TestReaderRefusesByName, TestReadmeListsThePairsThatATitleTakes, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, things: free of a title that compares nothing: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, things: free of the words of a title: TestALetterBesideAWordJoinsIt, TestEveryPartOfTheContractIsDescribed, TestReaderRefusesByName, TestReadmeListsThePairsThatATitleTakes, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract, TestTitleKnowsATimeAndARateByTheUnit
+both, things: free of the figures: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+both, things: free of one name twice: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+both, outcomes: free of words that compare: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, outcomes: free of words that compare or count: TestEachTextRefusesTheWordsThatTheDataSays
+both, outcomes: free of brackets and braces: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, outcomes: free of backquotes: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, outcomes: free of the unit: TestEveryPartOfTheContractIsDescribed, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, outcomes: free of the values of a list: TestEveryPartOfTheContractIsDescribed, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+both, outcomes: free of a rule that asks something: MISSED
+both, outcomes: free of time and speed: TestEachTextRefusesTheWordsThatTheDataSays
+both, outcomes: free of better and worse: MISSED
+both, outcomes: free of a title that compares nothing: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, outcomes: free of the words of a title: TestEveryPartOfTheContractIsDescribed, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, outcomes: free of the figures: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+both, outcomes: free of one name twice: MISSED
+both, pairs: free of words that compare: TestEachTextRefusesTheWordsThatTheDataSays
+both, pairs: free of words that compare or count: TestEachTextRefusesTheWordsThatTheDataSays
+both, pairs: free of brackets and braces: TestEachTextRefusesTheWordsThatTheDataSays
+both, pairs: free of backquotes: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, pairs: free of the unit: TestEveryPartOfTheContractIsDescribed, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, pairs: free of the values of a list: TestEveryPartOfTheContractIsDescribed, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+both, pairs: free of a rule that asks something: MISSED
+both, pairs: free of time and speed: TestEachTextRefusesTheWordsThatTheDataSays
+both, pairs: free of better and worse: MISSED
+both, pairs: free of a title that compares nothing: MISSED
+both, pairs: free of the words of a title: MISSED
+both, pairs: free of the figures: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+both, pairs: free of one name twice: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+both, answers: free of words that compare: TestEachTextRefusesTheWordsThatTheDataSays
+both, answers: free of words that compare or count: TestEachTextRefusesTheWordsThatTheDataSays
+both, answers: free of brackets and braces: TestEachTextRefusesTheWordsThatTheDataSays
+both, answers: free of backquotes: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, answers: free of the unit: MISSED
+both, answers: free of the values of a list: TestEveryPartOfTheContractIsDescribed, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+both, answers: free of a rule that asks something: MISSED
+both, answers: free of time and speed: MISSED
+both, answers: free of better and worse: MISSED
+both, answers: free of a title that compares nothing: MISSED
+both, answers: free of the words of a title: MISSED
+both, answers: free of the figures: MISSED
+both, answers: free of one name twice: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+both, trend: free of words that compare: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, trend: free of words that compare or count: TestEachTextRefusesTheWordsThatTheDataSays
+both, trend: free of brackets and braces: TestEachTextRefusesTheWordsThatTheDataSays
+both, trend: free of backquotes: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, trend: free of the unit: TestEveryPartOfTheContractIsDescribed, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, trend: free of the values of a list: TestEveryPartOfTheContractIsDescribed, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+both, trend: free of a rule that asks something: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, trend: free of time and speed: TestEachTextRefusesTheWordsThatTheDataSays
+both, trend: free of better and worse: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaRefusesWhatLeavesTheContract
+both, trend: free of a title that compares nothing: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+both, trend: free of the words of a title: TestEveryPartOfTheContractIsDescribed, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+both, trend: free of the figures: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+both, trend: free of one name twice: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+604 faults, then 10 pairs
+definitions/claimed/properties/ends/exclusiveMaximum: taken out + internal/result/trend.go:110: without default:: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/claimed/properties/ends/exclusiveMaximum: taken out + internal/result/trend.go:55: 1 is 2: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/claimed/properties/ends/exclusiveMaximum: taken out + internal/result/words.go:181: if result.Kind == Trend: true: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/claimed/properties/ends/exclusiveMaximum: taken out + both, outcomes: free of one name twice: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/claimed/properties/ends/exclusiveMaximum: taken out + both, answers: free of the figures: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/mark/properties/mark/not/ref: is claims + internal/result/trend.go:110: without default:: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/mark/properties/mark/not/ref: is claims + internal/result/trend.go:55: 1 is 2: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/mark/properties/mark/not/ref: is claims + internal/result/words.go:181: if result.Kind == Trend: true: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/mark/properties/mark/not/ref: is claims + both, outcomes: free of one name twice: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/mark/properties/mark/not/ref: is claims + both, answers: free of the figures: TestSchemaAndReaderAgreeOnEveryBrokenMember

@@ -32,8 +32,8 @@ const (
 	timeWords = "nanosecond, microsecond, millisecond, second, minute, hour, day, week, month, year"
 )
 
-// Spot is the place of a text in an example, and the unit that it is tried with.
-type spot struct{ of, unit, place string }
+// Spot is a text of an example, tried with a unit and, when it names one, without another member.
+type spot struct{ of, unit, place, without string }
 
 // TestEachTextRefusesTheWordsThatTheDataSays tries each word in each text of the example memory,
 // and the first of each list in the texts of the other kinds, which can lose a rule of their own.
@@ -43,6 +43,10 @@ func TestEachTextRefusesTheWordsThatTheDataSays(t *testing.T) {
 	schema := readContract(t)
 
 	for name, want := range map[string]string{
+		"ice": "/basis /conditions/0/long /conditions/0/short /each/many /each/one " +
+			"/marks/0/full /marks/0/mark /marks/1/full /marks/1/mark /measure /phrase " +
+			"/series/0/said /series/1/name /series/1/said /series/2/said /series/3/name " +
+			"/series/3/said /source /title/holds /title/unclear /unit",
 		"login": "/conditions/0/long /conditions/0/short /measure " +
 			"/things/0/name /things/0/said /things/0/short /things/1/name /things/2/name",
 		"memory": "/basis /conditions/0/long /conditions/0/short /each/many /each/one /measure " +
@@ -81,14 +85,21 @@ func TestALetterBesideAWordJoinsIt(t *testing.T) {
 
 	schema := readContract(t)
 
-	for _, one := range []struct{ place, unit, start, word string }{
-		{"/measure", "µs", "", "more"},
-		{"/phrase", "µs", "", "all"},
-		{"/phrase", "MiB/s", "", "time"},
-		{"/phrase", "µs", "", "speed"},
-		{"/title/holds", "µs", "[grew|shrank] ", "best"},
-		{"/title/unclear", "µs", "", "best"},
-		{"/words/difference", "%", "{word} {unit} ", "percent"},
+	for _, one := range []struct {
+		start, word string
+		at          spot
+	}{
+		{"", "more", spot{of: "memory", unit: "µs", place: "/measure"}},
+		{"", "all", spot{of: "memory", unit: "µs", place: "/phrase"}},
+		{"", "time", spot{of: "memory", unit: "MiB/s", place: "/phrase"}},
+		{"", "speed", spot{of: "memory", unit: "µs", place: "/phrase"}},
+		{"[grew|shrank] ", "best", spot{of: "memory", unit: "µs", place: "/title/holds"}},
+		{"", "best", spot{of: "memory", unit: "µs", place: "/title/unclear"}},
+		{"{word} {unit} ", "percent", spot{of: "memory", unit: "%", place: "/words/difference"}},
+		{
+			"[grew|shrank] ", "Most",
+			spot{of: "ice", unit: "µs", place: "/title/holds", without: "/claims/most"},
+		},
 	} {
 		texts := make(map[string]bool)
 		for _, letter := range joining + parting {
@@ -97,7 +108,7 @@ func TestALetterBesideAWordJoinsIt(t *testing.T) {
 			texts[one.start+one.word+string(letter)+"z"] = parts
 		}
 
-		spot{of: "memory", unit: one.unit, place: one.place}.wants(t, schema, texts)
+		one.at.wants(t, schema, texts)
 	}
 }
 
@@ -300,6 +311,10 @@ func (here spot) laid(t *testing.T, text string) []byte {
 		whole["phrase"], whole["unit"] = "zz", here.unit
 	}
 
+	if here.without != "" {
+		edited(t, whole, strings.Split(here.without, "/")[1:], nil)
+	}
+
 	return encoded(t, edited(t, whole, strings.Split(here.place, "/")[1:], text))
 }
 
@@ -311,8 +326,8 @@ func (here spot) tries(t *testing.T, schema contractSchema, start string) {
 	const inPhrases = `phrase|title/holds|words/(difference|percent|whole)`
 
 	for _, list := range []struct{ words, unit, refusing string }{
-		{strings.TrimSuffix(comparing, ", than"), "µs", `[^t]|thing|title/holds`},
-		{"than", "µs", `[^t]|thing`},
+		{strings.TrimSuffix(comparing, ", than"), "µs", `[^st]|series|thing|title/holds`},
+		{"than", "µs", `[^st]|series|thing`},
 		{counting, "µs", `phrase|basis|conditions|words`},
 		{extreme, "µs", `title`},
 		{lasting, "MiB/s", inPhrases},
