@@ -55,10 +55,12 @@ in
       {
         external = off.boot.loader.external.enable;
         timeout = off.boot.loader.timeout == 30;
+        versions = off.monad.boot.versions == 2;
       };
     expected = {
       external = false;
       timeout = false;
+      versions = false;
     };
   };
 
@@ -168,6 +170,12 @@ in
       };
     };
     expectedError.msg = "monad.boot signs GRUB's files in /efi, where NixOS does not write them";
+  };
+
+  testRefusesAnotherNumberOfVersions = {
+    expr =
+      (machine { settings.monad.boot.versions = 9; }).config.monad.boot.versions;
+    expectedError.msg = "monad.boot.versions' is read-only";
   };
 
   testRefusesToMoveTheKeys = {

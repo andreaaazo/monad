@@ -27,9 +27,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Once a week `nh clean all` empties the store: it keeps the versions of the last 14
   days, those the menu of GRUB shows and the selected one, and drops the `result` and
   direnv links older than 14 days.
-- The number of versions is `boot.loader.grub.configurationLimit`, so the menu never
-  lists a deleted one. Another boot loader leaves it at 100, so an assertion asks for
-  GRUB, not for the boot slice, which could change its boot loader.
+- The number of versions is `monad.boot.versions`, 3, or 2 on a server, so the menu never
+  lists a deleted one; what a disk of a server holds beside those is a root of the store.
+  An assertion refuses another boot loader, whose versions it cannot know (null).
 - A test covers the number given to nh; the whole string ran in a VM, since nothing reads
   it before the timer fires (trial).
 - A collection missed with the machine off runs at the next boot: the timer is

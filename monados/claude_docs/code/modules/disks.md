@@ -98,7 +98,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - `set` pins the data of a disk: `fast`, of one kind; `large`, two or more; `none`. A lone
   fast disk needs a `partner` of another kind, faster too: a server grows with no
   reformat.
-- Disk `<n>`: `esp-<n>`, 4 GiB at `/boot/esp-<n>`, `nofail`; `system-<n>`, `systemSize`;
+- Disk `<n>`: `esp-<n>`, 4 GiB, `nofail`, at `/boot/esp-<n>` (`startPartitions`); `system-<n>`, `systemSize`;
   `data-<n>`, the rest; on the partner also `partner-<n>`, `partnerSize`, fourth, so the
   numbers stay when it leaves.
 - Every partition is `<device>-part<k>`, not its label (the user decided, ADR 0049).
@@ -256,7 +256,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - Data loss: two halves of `md_system` that ran apart join at the boot, or by `--re-add`,
   in silence: files of both break, and `status` says whole (`Incremental.c:536`; trial).
 - `join` names a scrub with a disk missing, and keeps its old date. No `dd` mends a
-  page bad on both copies. A check stopped before its save is lost.
+  page bad on both. A check stopped before its save is lost.
 - For the rest of increment C:
   - `join` makes no large set of two `none`.
   - Only the initrd opens integrity: a later member, as an HDD, stays out, named by

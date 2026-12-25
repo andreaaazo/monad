@@ -236,6 +236,11 @@ in
       readOnly = true;
       description = "Mount point of each data set of a server, for the `RequiresMountsFor` of the services that use it: a set whose disk is missing stays unmounted.";
     };
+    startPartitions = lib.mkOption {
+      type = types.nonEmptyListOf types.path;
+      readOnly = true;
+      description = "Mount point of the EFI system partition of each disk of a server, in the order of its disks, for `monad.boot.server.partitions`. Each is the first partition of its disk.";
+    };
     hibernation = lib.mkOption {
       type = types.bool;
       description = "Whether to add a swap file twice as large as the RAM, to hibernate to. The system also swaps to it when the RAM is full.";

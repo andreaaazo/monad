@@ -49,6 +49,8 @@ let
 
   mountPoint = set: "${persist}/${set}";
 
+  startPartition = disk: "/boot/esp-${disk.n}";
+
   program = pkgs.callPackage ./program { };
 
   results = "monad-disks";
@@ -510,7 +512,10 @@ in
     lib.mkIf (config.monad.disks.enable && options.monad.disks.server.isDefined)
       {
         monad = {
-          disks.data = mounts;
+          disks = {
+            data = mounts;
+            startPartitions = map startPartition disks;
+          };
           persistence.directories = [
             "/var/lib/btrfs"
             "/var/lib/${results}"
@@ -546,7 +551,7 @@ in
                           "-F"
                           "32"
                         ];
-                        mountpoint = "/boot/esp-${disk.n}";
+                        mountpoint = startPartition disk;
                         mountOptions = espOptions ++ [ "nofail" ];
                       };
                     };

@@ -239,6 +239,27 @@ non-empty (list of absolute path not in the Nix store)
 
 
 
+## monad\.boot\.versions
+
+
+
+How many versions each disk that starts the machine holds, for what cleans the store\. Null when another boot loader starts it\.
+
+
+
+*Type:*
+null or (positive integer, meaning >0) *(read only)*
+
+
+
+*Default:*
+2 on a server, ` boot.loader.grub.configurationLimit ` with the GRUB of NixOS, else null
+
+*Declared by:*
+ - [modules/boot/options\.nix](../modules/boot/options.nix)
+
+
+
 ## monad\.desktop\.enable
 
 
@@ -737,6 +758,22 @@ Size of the member of the system on each disk, in MiB\. The rest of the disk, af
 
 *Type:*
 positive integer, meaning >0
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.disks\.startPartitions
+
+
+
+Mount point of the EFI system partition of each disk of a server, in the order of its disks, for ` monad.boot.server.partitions `\. Each is the first partition of its disk\.
+
+
+
+*Type:*
+non-empty (list of absolute path) *(read only)*
 
 *Declared by:*
  - [modules/disks/options\.nix](../modules/disks/options.nix)
@@ -2092,8 +2129,6 @@ absolute path
 
 ## monad\.secrets\.values\.\<name>\.path
 
-
-
 Where the value is, readable by ` user ` alone, once this machine decrypts it\. A service that reads it starts only when it exists, with ` ConditionPathExists= ` and ` After=sops-install-secrets.service `\.
 
 
@@ -2131,6 +2166,8 @@ string
 
 
 ## monad\.ssh\.enable
+
+
 
 Whether to enable the way in from another machine: SSH on port 22, for the person of ` monad.users ` alone and by key alone\.
 

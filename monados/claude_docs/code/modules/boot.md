@@ -28,8 +28,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - GRUB, UEFI only, and Plymouth after the choice (the user decided): it covers the rest,
   the passphrase's prompt included (trial).
-- `configurationLimit = 3` (the user decided), which the Nix slice reads to never delete
-  a generation of the menu (`claude_docs/code/modules/nix.md`).
+- `configurationLimit = 3` (the user decided), read by the Nix slice as
+  `monad.boot.versions` (`claude_docs/code/modules/nix.md`).
 - The kernels go to the ESP, since GRUB cannot read the encrypted disk: 48 MiB
   per generation for vader (measured).
 - `timeout = 2`: the menu was the boot's longest wait (trial).
