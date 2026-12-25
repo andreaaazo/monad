@@ -63,7 +63,7 @@ its facts.
   `modules/persistence/` (what survives the root emptied at boot), `modules/boot/`,
   `modules/users/` (the accounts and their privileges), `modules/network/` (the firewall
   and DNS), `modules/nix/` (where a machine updates from), `modules/secrets/` (the key of each
-  machine), `contracts/host/`, `core/` (on every machine), the disks in `hosts/`,
+  machine), `modules/ssh/` (who enters from another machine), `contracts/host/`, `core/` (on every machine), the disks in `hosts/`,
   the inputs of `flake.nix` (Renovate moves their lock),
   `installer/` (it erases a disk), `scripts/release/` and `../.github/`. They set the
   full level of `claude_docs/critique.md`.
