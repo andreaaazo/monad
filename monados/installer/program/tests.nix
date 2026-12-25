@@ -45,6 +45,7 @@ in
     expected = [
       "git"
       "keyboards"
+      "sshKeys"
     ];
   };
 
@@ -73,14 +74,17 @@ in
     };
   };
 
-  testLeavesOnlyTheKeyboardsUnasked = {
+  testLeavesTheKeyboardsAndTheKeysUnasked = {
     expr = {
       host = tables [ ] (asked options.monad.host.type);
       person = tables [ ] person;
     };
     expected = {
       host = [ ];
-      person = [ "keyboards" ];
+      person = [
+        "keyboards"
+        "sshKeys"
+      ];
     };
   };
 
