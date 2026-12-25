@@ -56,7 +56,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Tests in virtual machines
 
-- Three jobs of monadOS (the user decided): `test:slice`, one slice, a job per test, in
+- Three jobs (the user decided): `test:slice`, one slice, a job per test, in
   `modules/<slice>/vm-test/`; `test:host`, every host, in `core/vm-test/`;
   `test:iso`, the installation, in `installer/vm-test/`.
 - Each has `machines.nix` and `steps.py`; a slice adds its line to
@@ -64,21 +64,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `test:iso` is in `flake-modules/installer.nix`.
 - They run outside the Nix build, which may lack `/dev/kvm`, with a `globalTimeout` under
   the job's, to keep the log.
-- The driver reads the serial console by line: a prompt with no newline shows only when
-  another line ends it. Wait, with a timeout, for the line logged before it, for systemd
-  `Starting password query on /dev/ttyS0`: input after it is kept.
+- The driver reads the console by line: a prompt without newline shows late. Wait, with a
+  timeout, for the line before it, for systemd `Starting password query on /dev/ttyS0`:
+  later input stays.
 - The driver sets `-e` and `pipefail`: a background loop ends at a failure;
-  `! a | grep b` passes when `a` fails.
+  `! a | grep b` passes when `a` fails. A program left behind prints to `>&2`, or the
+  step hangs. systemd refuses a sixth start in 10 seconds.
 - A shutdown soon after a first boot loses the `machine-id`: wait for
   `systemd-machine-id-commit.service`. A switch soon after the last session of a person
   fails: `linger` keeps theirs.
 - After `mkfs`, `mount` names the type: udev learns it late (util-linux #4527).
-- `test:host` starts the machine of `task run`, types the passphrase, logs in, checks:
+- `test:host` starts the machine of `task run`, unlocks, logs in, checks:
   - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall loaded, no
     port beyond the loopback, with the desktop too;
-  - the person: the login, the keyboard layout, the fonts, Hyprland, kitty,
+  - the person: login, keyboard layout, fonts, Hyprland, kitty,
     PipeWire with a sound card, no failed unit;
-  - the driver of AMD cards holds `abmlevel` at 0 (ADR 0016), with no new CI job
+  - the AMD driver holds `abmlevel` at 0 (ADR 0016), with no new CI job
     (the user decided);
   - after a reboot: `/` and the home empty again, the persistent files kept, the same
     `machine-id`.
