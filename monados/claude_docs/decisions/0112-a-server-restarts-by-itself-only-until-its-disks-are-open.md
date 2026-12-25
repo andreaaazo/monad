@@ -21,8 +21,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Drivers
 
-1. Resilient, a design characteristic: no loop that opens two halves again and again, since md writes
-   over one of them in 3 starts of 6 (trial).
+1. Resilient, a design characteristic: no loop that opens two halves again and again. Before ADR 0108
+   md wrote over one of them in 3 starts of 6 (trial).
 2. A server with no person near comes back from a fault that passes.
 3. Essential (principle 10).
 
@@ -71,4 +71,4 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Consequences
 
 - Before the unlock it restarts with no limit: nothing is open, and the menu gives the other version.
-- Each start lets md join two halves, until `modules/disks` keeps them apart.
+- ADR 0108 keeps two halves apart at those starts, but for a rare case with three disks or more.

@@ -125,6 +125,8 @@ let
 
   opened = set: disk: "/dev/mapper/${integrity set disk}";
 
+  every = set: lib.concatMapStringsSep " " (opened set) members.${set};
+
   reopen = set: disk: ''
     [ -e ${opened set disk} ] || ${open set disk}
   '';
@@ -185,9 +187,7 @@ let
           disk: "mdadm --examine ${opened set disk}"
         ) members.${set}
       }; } > /dev/null 2>&1; then
-        mdadm --assemble /dev/md/${set} ${
-          lib.concatMapStringsSep " " (opened set) members.${set}
-        }
+        mdadm --assemble /dev/md/${set} ${every set}
       fi
     '';
     postCreateHook =
@@ -600,6 +600,7 @@ in
 
         boot = {
           swraid.mdadmConf = ''
+            AUTO -all
             CREATE names=yes
             PROGRAM ${lib.getExe' pkgs.util-linux "logger"}
           '';
@@ -630,17 +631,31 @@ in
                 '') members.${set}
               ) ([ "system" ] ++ lib.optional md "fast");
 
-              units = lib.optionalAttrs md {
-                "mdadm-last-resort@md_fast.timer".enable = false;
+              services.monad-arrays = {
+                description = "Start each array from the disks that ran together";
+                wantedBy = [ "initrd.target" ];
+                before = [ "initrd.target" ];
+                unitConfig.DefaultDependencies = false;
+                enableStrictShellChecks = true;
+                serviceConfig = {
+                  Type = "oneshot";
+                  RemainAfterExit = true;
+                };
+                script = ''
+                  udevadm wait --timeout=30 ${
+                    lib.concatMapStringsSep " " every (lib.attrNames members)
+                  } || true
+                  ${lib.concatMapStringsSep " ||\n  " (
+                    legs: "mdadm --assemble --run --name=system /dev/md/system ${legs}"
+                  ) (lib.unique ([ (every "system") ] ++ map (opened "system") members.system))}
+                  ${lib.optionalString md "mdadm --assemble --name=fast /dev/md/fast ${every "fast"}"}
+                '';
               };
             };
           };
         };
 
         systemd = {
-          units = lib.optionalAttrs md {
-            "mdadm-last-resort@md_fast.timer".enable = false;
-          };
           services =
             lib.listToAttrs (map unlock (lib.optionals (!md) fast ++ large))
             // {
@@ -690,7 +705,7 @@ in
                   slots=(/sys/block/md_fast/md/rd*)
                   read -r expected < /sys/block/md_fast/md/raid_disks
                   if ((''${#slots[@]} != expected)); then
-                    echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the missing one is added again, with mdadm --re-add, or replaced." >&2
+                    echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the missing one is back or replaced. Before mdadm --re-add, read Array State in mdadm --examine /dev/mapper/integrity-fast-*: when each disk marks the other with a dot, both were written apart, and --re-add erases what the added one holds." >&2
                     exit 1
                   fi
                 '';

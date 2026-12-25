@@ -75,8 +75,9 @@ What `monad.boot.server` changes in `claude_docs/code/modules/boot.md`, by ADR 0
 ## Open points
 
 - Two disks that each ran without the other: no serial says which version is newer.
-  - With both, the half whose disk opens first wins; in 3 starts of 6 md then wrote over the
-    other, and `monad-disks status` says nothing (trial).
+  - With both, one half of the system starts, always the same, maybe not the newer; the other
+    stays as it was (`claude_docs/code/modules/disks/halves.md`). `monad-disks status` never
+    says that both wrote (trial).
   - To do: start with the disk to keep alone. Do not add the other: after `mdadm --re-add`
     some files did not read (trial).
 - After the unlock no fault restarts the server: increment 4 counts the restarts, tested by

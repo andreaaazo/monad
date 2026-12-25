@@ -138,7 +138,7 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 	}[words[0]]
 	changeErr := enter()
 	if refusal := sets.RefusalError(""); errors.As(changeErr, &refusal) {
-		return prefix + refusal.Error() + "\n", exitRefused
+		return prefix + changeErr.Error() + "\n", exitRefused
 	}
 	if changeErr != nil && !errors.Is(changeErr, sets.ErrOneCopy) {
 		return prefix + changeErr.Error() + "\n", exitSoftware

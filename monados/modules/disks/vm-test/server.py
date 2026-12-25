@@ -21,6 +21,7 @@ KEY = "/persist/keys/fast.key"
 FAST = "/persist/fast"
 LARGE = "/persist/large"
 WRITES = 200
+STARTS = 6
 SYSTEM = 1536
 DATA = 2500
 SMALL = 512
@@ -338,8 +339,9 @@ def come_back(machine: QemuMachine) -> None:
     )
     machine.shutdown()
     boot(machine)
+    expect(machine, "system", {0: "in_sync"})
     machine.succeed(
-        "mdadm /dev/md/system --re-add /dev/mapper/integrity-system-1 || true"
+        "mdadm /dev/md/system --re-add /dev/mapper/integrity-system-1"
     )
     mend(machine, "b: fast-1")
     written(machine)
@@ -671,8 +673,8 @@ def joined(
     healthy(machine)
     machine.shutdown()
 
-    aside(machine, FIRST)
-    aside(machine, RENEWED)
+    for image in (FIRST, RENEWED):
+        (machine.state_dir / image).unlink()
     boot(machine, fast=False)
     machine.sleep(duration=TIMER)
     machine.succeed(
@@ -688,6 +690,10 @@ def joined(
         "md_system misses 1 of its 2 disks",
         "virtio-a: integrity-system-0 is not open",
     )
+    machine.succeed(f"{replacing('z', 'a', 'none')} || test $? -eq 1")
+    for array in ("system", "fast"):
+        whole(machine, array)
+    machine.succeed(f"grep -qx kept {FAST}/joined")
 
 
 def header(machine: QemuMachine, serial: str) -> str:
@@ -804,7 +810,8 @@ def delay_spare(machine: QemuMachine) -> None:
     )
     unhealthy(machine, f"virtio-d: {name} is not open")
     machine.succeed(f"integritysetup open {partition('d', 2)} {name}")
-    healthy(machine)
+    unhealthy(machine, f"virtio-d: {name} is not in its array")
+    refused(machine, joining("d", "none"), f"{name} was left out of md_system")
 
 
 def promote(machine: QemuMachine) -> None:
@@ -1083,3 +1090,73 @@ def scrubbed(
     copy(installer, machine)
     boot_whole(machine)
     replace_during_a_scrub(machine, recovery)
+
+
+def run_apart(
+    machine: QemuMachine, serial: str, without: str, *, writes: int
+) -> None:
+    moved = aside(machine, without)
+    boot(machine, fast=False)
+    machine.succeed(
+        f"for i in $(seq {writes}); do echo $i >> /persist/{serial}; sync;"
+        " sleep 0.4; done",
+        f"sha256sum /persist/formatted /persist/{serial} > /persist/sums",
+        "sync",
+    )
+    machine.fail("grep -q '^md_fast' /proc/mdstat")
+    machine.shutdown()
+    moved.replace(machine.state_dir / without)
+
+
+def runs(machine: QemuMachine, serial: str) -> None:
+    expect(machine, "system", {"ab".index(serial): "in_sync"})
+    machine.succeed(
+        f"grep -q ' /persist/{serial}$' /persist/sums",
+        "sha256sum --check --status /persist/sums",
+    )
+
+
+def halved(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    scripts: tuple[str, str],
+    stick: str,
+) -> None:
+    install(installer, machine, scripts, stick)
+
+    run_apart(machine, "b", FIRST, writes=25)
+    boot(machine)
+    runs(machine, "b")
+    machine.shutdown()
+
+    run_apart(machine, "a", PULLED, writes=1)
+    left = set()
+    for _ in range(STARTS):
+        boot(machine)
+        runs(machine, "b")
+        machine.succeed(
+            "test $(mdadm --examine --export /dev/mapper/integrity-system-0"
+            " | sed -n 's/^MD_UPDATE_TIME=//p')"
+            " -lt $(sed -n 's/^btime //p' /proc/stat)",
+        )
+        left.add(machine.succeed("sha256sum /dev/mapper/integrity-system-0"))
+        machine.shutdown()
+    if len(left) != 1:
+        message = "a start wrote on the half that it left out"
+        raise AssertionError(message)
+
+    (machine.state_dir / PULLED).unlink()
+    boot(machine, fast=False)
+    runs(machine, "a")
+    partitions(machine, "b", system=SMALL)
+    machine.succeed(
+        *member("b", 2, "integrity-system-1"),
+        *member("b", 3, "integrity-fast-1"),
+        "mdadm --create /dev/md/other --run --name=system --homehost=any"
+        " --level=1 --raid-devices=2 --assume-clean"
+        " /dev/mapper/integrity-system-1 missing",
+        "mdadm --stop /dev/md/other",
+    )
+    machine.shutdown()
+    boot(machine, fast=False)
+    runs(machine, "a")

@@ -59,7 +59,7 @@ const (
 	single     = btrfs + "allocation/system/single/total"
 	soon       = ": right after a start, try again in a minute"
 	startFast  = "systemctl start /persist/fast"
-	runFast    = "mdadm --run /dev/md_fast"
+	runFast    = "mdadm --assemble --run --name=fast /dev/md/fast /dev/mapper/integrity-fast-1"
 	startLarge = "systemctl start /persist/large"
 	stopScrub  = "systemctl stop " + largeScrub
 	swapSpare  = "mdadm /dev/md_system --replace /dev/mapper/integrity-system-2 --with " +
@@ -427,6 +427,24 @@ func TestReplaceGoesOnWhileASpareGivesItsPlaceBack(t *testing.T) {
 		) {
 			t.Errorf("run() = %q after %q, want the spare back at the end", text, seen)
 		}
+
+		long := volume(map[string]string{system + "dev-dm-3/state": "faulty"})
+		long.layout = strings.Replace(long.layout, `}], "systemSize"`,
+			`}, {"device": "/disk/d"}], "systemSize"`, 1)
+		long.fails = third
+		code, text, seen := attempt(t, long)
+		back := slices.Index(seen, third)
+		if code != 70 || back < 0 || slices.Index(seen, copyLarge) < back {
+			t.Errorf("run() = %d, %q after %q, want the long copy last, and made", code, text, seen)
+		}
+
+		lost, slaves := volume(entered(map[string]string{
+			btrfs + "exclusive_operation": "device replace", newLarge: "",
+		})), "sys/class/block/dm-3/slaves"
+		lost.layout, lost.gone, lost.leaves = long.layout, append(lost.gone, slaves+"/"), time.Hour
+		lost.effects[reach][slaves] = "a file"
+		joins(t, lost, 70, "monad-disks: read the kernel: lstat "+slaves+"/sdd2: not a directory\n",
+			[]string{reach, leave})
 	})
 }
 
@@ -435,6 +453,9 @@ func TestReplaceSaysWhatIsNotWhole(t *testing.T) {
 
 	shut, bad := mirror(map[string]string{"sys/class/block/dm-2/dm/name": ""}), mirror(nil)
 	bad.effects[enterRoot][newSystem+"bad_blocks"] = "8 16"
+	apart := mirror(nil)
+	apart.gone = append(apart.gone, system+"dev-dm-2/")
+	delete(apart.changed, system+"dev-dm-2/state")
 	beside := volume(map[string]string{
 		system + "dev-dm-0/slot": "none", system + "dev-dm-3/state": "in_sync",
 		system + "dev-dm-3/slot": "0",
@@ -444,6 +465,7 @@ func TestReplaceSaysWhatIsNotWhole(t *testing.T) {
 		last  string
 	}{
 		"/disk/c: integrity-system-2 is not open":                        {shut, enterRoot},
+		"/disk/c: integrity-system-2 is not in its array":                {apart, enterRoot},
 		"/disk/e: integrity-system-0 has blocks that it could not write": {bad, enterRoot},
 		"/disk/a: integrity-system-0 is a spare, not a copy\n  /disk/d: the spare " +
 			"integrity-system-3 is in use": {beside, dropOld},
@@ -547,9 +569,23 @@ func TestReplaceRefusesADisk(t *testing.T) {
 func TestReplaceMeasuresAnArrayOnceItRuns(t *testing.T) {
 	t.Parallel()
 
-	joins(t, closed("1024001"), 65, "monad-disks: /disk/e is too small: /disk/e-part3 would hold "+
-		"1000 MiB, and the smallest of md_fast holds 1000 MiB\n",
-		[]string{signatures, tryFast, trySystem, runFast, tryFast})
+	short := "monad-disks: /disk/e is too small: /disk/e-part3 would hold 1000 MiB, and the " +
+		"smallest of md_fast holds 1000 MiB\n"
+	pulled := closed("1024001")
+	delete(pulled.changed, "sys/class/block/dm-4/dm/name")
+	for _, test := range []*trial{closed("1024001"), pulled} {
+		joins(t, test, 65, short, []string{signatures, tryFast, trySystem, runFast, tryFast})
+	}
+
+	three, runBoth := closed("1024001"), runFast+" /dev/mapper/integrity-fast-2"
+	three.layout = strings.Replace(three.layout, `"/disk/b-part4"}`, `"/disk/b-part4"},
+		{"name": "integrity-fast-2", "disk": "/disk/c", "partition": "/disk/c-part4"}`, 1)
+	maps.Copy(three.changed, map[string]string{
+		"sys/class/block/dm-10/dm/name": "integrity-fast-2", "disk/c-part4": "->../dev/sdc4",
+		"sys/class/block/dm-10/slaves/sdc4": "", "sys/class/block/sdc4/size": "4096000",
+	})
+	three.effects[runBoth] = three.effects[runFast]
+	joins(t, three, 65, short, []string{signatures, tryFast, trySystem, runBoth, tryFast})
 }
 
 func TestReplaceRefusesASet(t *testing.T) {
@@ -564,7 +600,7 @@ func TestReplaceRefusesASet(t *testing.T) {
 			system + "degraded": "0", "sys/class/block/dm-0/dm/name": "",
 		}),
 		"md_system is at work: repair\n": mirror(map[string]string{
-			system + "sync_action": "repair",
+			system + "sync_action": "repair", "sys/class/block/dm-1/dm/name": "",
 		}),
 		"md_system" + beingRead + "system\n": mirror(map[string]string{
 			system + "sync_action": "check",
@@ -595,17 +631,24 @@ func TestReplaceRefusesASet(t *testing.T) {
 	early.layout = strings.Replace(early.layout, `"/disk/e-part3"}`, `"/disk/e-part3"},
 		{"name": "large-3", "disk": "/disk/d", "partition": "/disk/d-part3"}`, 1)
 	refuses(t, early, 65, "no disk can be replaced now:\n  large-3 is not open"+soon+"\n")
-	stopped := mirror(nil)
+	stopped := mirror(map[string]string{"sys/class/block/dm-5/dm/name": ""})
 	stopped.gone = append(stopped.gone, fast)
 	refuses(t, stopped, 65, "no disk can be replaced now:\n  md_fast does not run, and none of "+
 		"its disks is open"+soon+"\n")
+	copied := volume(entered(map[string]string{newLarge: ""}))
+	delete(copied.changed, newSystem+"state")
+	delete(copied.changed, newSystem+"slot")
+	copied.changed["dev/mapper/integrity-system-2"] = leg(mark)
+	refuses(t, copied, 65, "no disk can be replaced now:\n  "+
+		strings.Replace(leftOut, "system-4", "system-2", 1))
 	healthy := volume(map[string]string{
 		"sys/class/block/dm-7/slaves/sdg3": "", "sys/class/block/sdg3/size": "1",
 		"sys/class/block/dm-7/dm/name": "home",
 	})
 	refuses(t, healthy, 65, "/persist/large misses no disk\n")
 	maps.Copy(healthy.changed, entered(map[string]string{"sys/class/block/dm-7/dm/name": "home"}))
-	joins(t, healthy, 65, "monad-disks: /persist/large misses no disk\n", []string{reach, leave})
+	healthy.fails = leave
+	refuses(t, healthy, 65, "/persist/large misses no disk\na step failed\n")
 }
 
 func TestReplaceRefusesABtrfsThatMissesTwoDisks(t *testing.T) {
@@ -645,13 +688,15 @@ func chunks(kinds ...string) string {
 
 func closed(size string) *trial {
 	test := mirror(map[string]string{
-		fast + "degraded": "", fast + "sync_action": "", fast + "component_size": "2048000",
 		"proc/self/mountinfo":          mounted("/", "/persist/large"),
 		"sys/class/block/dm-0/dm/name": "", "sys/class/block/dm-4/dm/name": "",
 	})
+	test.gone = append(test.gone, fast)
 	test.effects[startFast] = map[string]string{"proc/self/mountinfo": whole()}
 	test.effects[runFast] = map[string]string{
-		fast + "degraded": "1", fast + "sync_action": "idle", fast + "component_size": size,
+		fast + "degraded": "1", fast + "raid_disks": "2", fast + "sync_action": "idle",
+		fast + "component_size": size, fast + "dev-dm-5/slot": "1",
+		fast + "dev-dm-5/state": "in_sync,write_mostly",
 	}
 
 	return test

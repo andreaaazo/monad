@@ -91,7 +91,11 @@ func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device stri
 	return errors.Join(copyErr, leaveErr, run.single)
 }
 
-func (run *renewal) begin(ctx context.Context, held *part, dead string) error {
+func (run *renewal) begin(ctx context.Context, held *part) error {
+	dead, _, goneErr := run.machine.gone(held)
+	if goneErr != nil {
+		return goneErr
+	}
 	if forgetErr := run.forget(ctx, run.machine, held.scrub); forgetErr != nil {
 		return forgetErr
 	}
@@ -120,7 +124,23 @@ func (run *renewal) copy(ctx context.Context) error {
 		return reachErr
 	}
 	run.machine = look(run.Files, run.Namer)
-	for _, step := range []func(context.Context, *part) error{run.seat, run.settle} {
+	if seatErr := run.every(ctx, run.seat, run.settle); seatErr != nil {
+		return seatErr
+	}
+	restErr := run.rest(ctx)
+	if run.machine.failure != nil {
+		return errors.Join(restErr, run.machine.failure)
+	}
+
+	return errors.Join(restErr, run.every(ctx, run.fill))
+}
+
+func (run *renewal) empty(ctx context.Context, held *part) error {
+	return run.balance(ctx, held.reached, []string{"-dusage=0", "-musage=0"})
+}
+
+func (run *renewal) every(ctx context.Context, steps ...func(context.Context, *part) error) error {
+	for _, step := range steps {
 		for _, each := range run.parts {
 			if stepErr := step(ctx, each); stepErr != nil {
 				return stepErr
@@ -128,14 +148,13 @@ func (run *renewal) copy(ctx context.Context) error {
 		}
 	}
 
-	return run.rest(ctx)
-}
-
-func (run *renewal) empty(ctx context.Context, held *part) error {
-	return run.balance(ctx, held.reached, []string{"-dusage=0", "-musage=0"})
+	return run.machine.failure
 }
 
 func (run *renewal) fill(ctx context.Context, held *part) error {
+	if held.array != "" {
+		return nil
+	}
 	folder, resumed := run.machine.mountedAs(held.peers), []string{balancing, replacing}
 	if work := run.machine.value(folder, exclusive); slices.Contains(resumed, work) {
 		run.Say("replace waits for the ", work, " of ", held.mount, ", which can take hours")
@@ -149,11 +168,7 @@ func (run *renewal) fill(ctx context.Context, held *part) error {
 		return run.machine.failure
 	}
 	if !run.machine.holds(held) {
-		id, _, goneErr := run.machine.gone(held)
-		if goneErr != nil {
-			return goneErr
-		}
-		if startErr := run.begin(ctx, held, id); startErr != nil {
+		if startErr := run.begin(ctx, held); startErr != nil {
 			return startErr
 		}
 	}
@@ -288,7 +303,8 @@ func (run *renewal) renew(ctx context.Context, held *part) (fresh bool, mountErr
 
 func (run *renewal) rest(ctx context.Context) error {
 	for _, spare := range run.layout.spares() {
-		if run.machine.carrier(spare.member) != "" {
+		if run.machine.carrier(spare.member) != "" ||
+			!run.machine.exists(run.machine.entry(spare.array, spare.Name)) {
 			continue
 		}
 		if addErr := run.add(ctx, run.machine, spare); addErr != nil {
@@ -296,7 +312,7 @@ func (run *renewal) rest(ctx context.Context) error {
 		}
 	}
 
-	return run.machine.failure
+	return nil
 }
 
 func (run *renewal) seat(ctx context.Context, held *part) error {
@@ -327,7 +343,7 @@ func (run *renewal) seat(ctx context.Context, held *part) error {
 
 func (run *renewal) settle(ctx context.Context, held *part) error {
 	if held.array == "" {
-		return run.fill(ctx, held)
+		return nil
 	}
 	entry := run.machine.entry(held.array, held.Name)
 
@@ -372,7 +388,14 @@ func (run *renewal) wake(ctx context.Context, each *part) error {
 	if run.machine.value(path.Join(arrays, each.array, "md"), degraded) != "" {
 		return run.machine.failure
 	}
-	if _, runErr := run.Run(ctx, "", mdadm, "--run", "/dev/"+each.array); runErr != nil {
+	name := strings.TrimPrefix(each.array, "md_")
+	command := []string{mdadm, "--assemble", "--run", "--name=" + name, "/dev/md/" + name}
+	for _, peer := range each.peers {
+		if run.machine.carrier(peer) == "" {
+			command = append(command, mapped+peer.Name)
+		}
+	}
+	if _, runErr := run.Run(ctx, "", command...); runErr != nil {
 		return runErr
 	}
 
@@ -514,7 +537,7 @@ func (machine *server) unrenewed(held *part) []string {
 
 func (machine *server) unvacant(held *part) []string {
 	folder := path.Join(arrays, held.array, "md")
-	if !machine.exists(folder) {
+	if !machine.exists(folder) && machine.survivor(held) == (member{}) {
 		return []string{held.array + " does not run, and none of its disks is open" + soon}
 	}
 	switch work := machine.value(folder, syncAction); work {

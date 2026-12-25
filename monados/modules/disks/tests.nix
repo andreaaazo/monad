@@ -969,52 +969,69 @@ in
   };
 
   testNamesTheArraysAndRunsLoggerOnTheirEvents = {
-    expr = map (
-      line:
-      builtins.match "(CREATE names=yes|PROGRAM /nix/store/[^/ ]+/bin/logger|)" line
-      != null
-    ) (lib.splitString "\n" (server { }).config.boot.swraid.mdadmConf);
-    expected = [
-      true
-      true
-      true
+    expr = map (serverMachine: script serverMachine.config.boot.swraid.mdadmConf) [
+      (server { })
+      alone
+    ];
+    expected = lib.replicate 2 [
+      "AUTO -all"
+      "CREATE names=yes"
+      "PROGRAM logger"
     ];
   };
 
-  testStartsOnlyTheSystemWithADiskMissing = {
+  testStartsTheSystemFromTheDisksThatRanTogether = {
     expr =
       map
         (
           serverMachine:
           let
-            inherit (serverMachine) config;
-            masked =
-              units:
-              lib.attrNames (
-                lib.filterAttrs (
-                  name: unit: lib.hasPrefix "mdadm-last-resort@" name && !unit.enable
-                ) units
-              );
+            unit = serverMachine.config.boot.initrd.systemd.services.monad-arrays;
           in
           {
-            initrd = masked config.boot.initrd.systemd.units;
-            system = masked config.systemd.units;
+            script = script unit.script;
+            inherit (unit) wantedBy before;
+            inherit (unit.unitConfig) DefaultDependencies;
+            inherit (unit.serviceConfig) Type RemainAfterExit;
           }
         )
         [
           (server { })
+          partnered
           alone
         ];
-    expected = [
-      {
-        initrd = [ ];
-        system = [ ];
-      }
-      {
-        initrd = [ "mdadm-last-resort@md_fast.timer" ];
-        system = [ "mdadm-last-resort@md_fast.timer" ];
-      }
-    ];
+    expected =
+      map
+        (text: {
+          script = script text;
+          wantedBy = [ "initrd.target" ];
+          before = [ "initrd.target" ];
+          DefaultDependencies = false;
+          Type = "oneshot";
+          RemainAfterExit = true;
+        })
+        [
+          ''
+            udevadm wait --timeout=30 /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1 || true
+            mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1 ||
+              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-0 ||
+              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-1
+          ''
+          ''
+            udevadm wait --timeout=30 /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1 /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1 /dev/mapper/integrity-system-2 /dev/mapper/integrity-system-3 || true
+            mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1 /dev/mapper/integrity-system-2 /dev/mapper/integrity-system-3 ||
+              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-0 ||
+              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-1 ||
+              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-2 ||
+              mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-3
+            mdadm --assemble --name=fast /dev/md/fast /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1
+          ''
+          ''
+            udevadm wait --timeout=30 /dev/mapper/integrity-fast-0 /dev/mapper/integrity-system-0 || true
+            mdadm --assemble --run --name=system /dev/md/system /dev/mapper/integrity-system-0
+            mdadm --assemble --name=fast /dev/md/fast /dev/mapper/integrity-fast-0
+          ''
+        ];
   };
 
   testOpensEveryIntegrityInTheInitrd = {
@@ -2073,7 +2090,7 @@ in
         slots=(/sys/block/md_fast/md/rd*)
         read -r expected < /sys/block/md_fast/md/raid_disks
         if ((''${#slots[@]} != expected)); then
-          echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the missing one is added again, with mdadm --re-add, or replaced." >&2
+          echo "md_fast holds ''${#slots[@]} of its $expected disks: its data stay closed until the missing one is back or replaced. Before mdadm --re-add, read Array State in mdadm --examine /dev/mapper/integrity-fast-*: when each disk marks the other with a dot, both were written apart, and --re-add erases what the added one holds." >&2
           exit 1
         fi
       '';
