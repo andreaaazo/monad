@@ -1,0 +1,227 @@
+n,package,test,at,lines,size,reaches,scope,cases,seconds,proves,faults,alone,verdict,reason
+1,cmd/generate,TestRunNeverReadsTheFileItMakes,cmd/generate/main_test.go:63,33,medium,disk,integration,4,0.00,run never reads the file it makes,200,0,keep,no other test sees all of K116 K216 M1143
+2,cmd/generate,TestRunRefusesFaultsAndWritesNothing,cmd/generate/main_test.go:97,180,medium,disk,integration,25,0.00,run refuses faults and writes nothing,312,8,keep,only it sees M0025 M0026 M0029
+3,cmd/generate,TestRunNamesTheFaultOfToken,cmd/generate/main_test.go:278,42,medium,disk,integration,3,0.00,run names the fault of token,224,1,keep,only it sees M0034
+4,cmd/generate,TestRunTakesOneFolderAndOneFileItMakes,cmd/generate/main_test.go:321,16,medium,disk,integration,0,0.00,run takes one folder and one file it makes,6,1,keep,only it sees K161
+5,cmd/generate,TestRunReportsOutputItCannotWrite,cmd/generate/main_test.go:338,10,medium,disk,integration,0,0.00,run reports output it cannot write,279,1,keep,only it sees M0019
+6,cmd/generate,TestMainFailsWhenRunFails,cmd/generate/main_test.go:349,31,medium,program,integration,0,0.01,main fails when run fails,6,5,keep,only it sees K030 K156 M0005
+7,cmd/generate,TestGeneratedFilesAreInLine,cmd/generate/main_test.go:381,21,medium,disk,integration,0,0.03,generated files are in line,382,4,keep,only it sees M0045 M0046 M0047
+8,cmd/generate,TestScriptWritesEveryGeneratedFileInOrder,cmd/generate/main_test.go:403,29,medium,disk,integration,0,0.00,script writes every generated file in order,1,1,keep,only it sees T01
+9,fonts,TestEachFileIsTheOneRecorded,fonts/fonts_test.go:49,8,medium,disk,decision,0,0.01,each file is the one recorded,2,1,keep,only it sees F01
+10,fonts,TestEachChangedFileIsFound,fonts/fonts_test.go:58,36,medium,disk,unit,0,0.00,each changed file is found,1,1,keep,only it sees Y01
+11,fonts,TestEachFamilyHasItsLicense,fonts/fonts_test.go:95,15,medium,disk,decision,0,0.00,each family has its license,2,1,keep,only it sees Q01
+12,fonts,TestEachLicenseFaultIsFound,fonts/fonts_test.go:111,51,small,memory,unit,0,0.00,each license fault is found,1,1,keep,only it sees Y02
+13,fonts,TestFilesOfOneNameStayApart,fonts/fonts_test.go:163,23,small,memory,unit,0,0.00,files of one name stay apart,1,1,keep,only it sees Y03
+14,fonts,TestTheRepositoryHoldsNoOtherFont,fonts/fonts_test.go:187,8,medium,program,decision,0,0.55,the repository holds no other font,1,1,keep,only it sees F03
+15,fonts,TestEachStrayIsFound,fonts/fonts_test.go:196,49,medium,program,unit,0,0.02,each stray is found,2,0,keep,no other test sees all of Y04 Y06
+16,fonts,TestGitSeesNothingOfTheMachine,fonts/fonts_test.go:246,28,medium,program,unit,0,0.01,git sees nothing of the machine,2,1,keep,only it sees Y05
+17,fonts,TestFontsAreKnownByTheirContent,fonts/fonts_test.go:275,53,small,memory,unit,0,0.00,fonts are known by their content,2,1,keep,only it sees Q02
+18,fonts,TestSchemaTakesTheList,fonts/fonts_test.go:329,8,medium,disk,contract,0,0.00,schema takes the list,1,0,merge,"into the test that the schema takes its edges, which takes the file as it is first: E05"
+19,fonts,TestSchemaTakesItsEdges,fonts/fonts_test.go:338,25,medium,disk,contract,7,0.00,schema takes its edges,1,0,keep,once the merges are done only it sees E05
+20,fonts,TestSchemaRefusesEachFault,fonts/fonts_test.go:364,143,medium,disk,contract,69,0.00,schema refuses each fault,1,1,keep,only it sees S05
+21,fonts,TestSchemaDescribesEveryMember,fonts/fonts_test.go:508,30,medium,disk,contract,0,0.00,schema describes every member,1,1,keep,only it sees Y07
+22,internal/contrast,TestLcGivesTheValuesOfTheCards,internal/contrast/contrast_test.go:15,22,small,memory,unit,0,0.00,lc gives the values of the cards,25,0,keep,no other test sees all of M0067 M0077 Q03
+23,internal/contrast,TestLcIsZeroUnderTheLimitOfTheSource,internal/contrast/contrast_test.go:38,20,small,memory,unit,0,0.00,lc is zero under the limit of the source,28,1,keep,only it sees M0065
+24,internal/contrast,TestLcComparesTheLuminanceAndNotTheGreen,internal/contrast/contrast_test.go:59,9,small,memory,unit,0,0.00,lc compares the luminance and not the green,18,1,keep,only it sees Q04
+25,internal/contrast,TestLcIsNotRounded,internal/contrast/contrast_test.go:69,10,small,memory,unit,0,0.00,lc is not rounded,25,0,keep,"its faults are all seen by internal/contrast.TestMeasureGivesEachGap internal/contrast.TestMeasureJudgesTheContrastUnrounded too; it stays: it is the smallest test of this rule, and its failure names the function"
+26,internal/contrast,TestTableIsTheOneOfThePage,internal/contrast/least_test.go:16,45,small,memory,unit,0,0.00,table is the one of the page,117,87,keep,only it sees K031 K048 K052
+27,internal/contrast,TestTextTakesTheRulesOfTheLevel,internal/contrast/least_test.go:62,38,small,memory,unit,0,0.00,text takes the rules of the level,43,9,keep,only it sees K120 M0087 M0089
+28,internal/contrast,TestWhatIsNoTextTakesTheContrastOfTheFile,internal/contrast/least_test.go:101,8,small,memory,unit,0,0.00,what is no text takes the contrast of the file,2,0,keep,"its faults are all seen by internal/contrast.TestMeasureGivesEachPairOnEachGround too; it stays: it is the smallest test of this rule, and its failure names the function"
+29,internal/contrast,TestTextThatNoContrastMakesFitIsRefused,internal/contrast/least_test.go:110,25,small,memory,unit,0,0.00,text that no contrast makes fit is refused,13,0,keep,no other test sees all of M0099 M0137
+30,internal/contrast,TestReadConstraintsGivesEveryMember,internal/contrast/orders_test.go:20,36,small,memory,unit,0,0.00,read constraints gives every member,9,0,keep,no other test sees all of M0289 Q07
+31,internal/contrast,TestReadConstraintsRefusesWhatWouldLetGapsPass,internal/contrast/orders_test.go:57,111,small,memory,unit,17,0.00,read constraints refuses what would let gaps pass,22,13,keep,only it sees K042 K076 K158
+32,internal/contrast,TestReadConstraintsRefusesWhatIsNoFileOfConstraints,internal/contrast/orders_test.go:169,25,small,memory,unit,0,0.00,read constraints refuses what is no file of constraints,2,1,keep,only it sees M0292
+33,internal/contrast,TestMeasureGivesEachGap,internal/contrast/orders_test.go:195,46,small,memory,unit,0,0.00,measure gives each gap,115,2,keep,only it sees M0319 M0332
+34,internal/contrast,TestMeasureRefusesEachFaultOfAConstraintByName,internal/contrast/orders_test.go:242,128,small,memory,unit,19,0.00,measure refuses each fault of a constraint by name,76,8,keep,only it sees K001 K071 K232
+35,internal/contrast,TestGapHoldsFromItsLeast,internal/contrast/orders_test.go:371,11,small,memory,unit,0,0.00,gap holds from its least,2,2,keep,only it sees M0296 M0297
+36,internal/contrast,TestReadPairsGivesEveryMember,internal/contrast/pairs_test.go:20,46,small,memory,unit,0,0.00,read pairs gives every member,14,1,keep,only it sees M0376
+37,internal/contrast,TestReadPairsRefusesWhatWouldLetPairsPass,internal/contrast/pairs_test.go:67,55,small,memory,unit,18,0.00,read pairs refuses what would let pairs pass,23,9,keep,only it sees K054 M0351 M0353
+38,internal/contrast,TestReadPairsRefusesWhatIsNoFileOfPairs,internal/contrast/pairs_test.go:123,24,small,memory,unit,0,0.00,read pairs refuses what is no file of pairs,2,1,keep,only it sees M0349
+39,internal/contrast,TestMeasureGivesEachPairOnEachGround,internal/contrast/pairs_test.go:148,41,small,memory,unit,0,0.00,measure gives each pair on each ground,101,0,keep,no other test sees all of M0088 M0363
+40,internal/contrast,TestMeasureJudgesTheContrastUnrounded,internal/contrast/pairs_test.go:190,19,small,memory,unit,0,0.00,measure judges the contrast unrounded,87,0,keep,no other test sees all of M0360 M0068
+41,internal/contrast,TestMeasureTakesTheRulesOfTheInput,internal/contrast/pairs_test.go:210,35,small,memory,unit,5,0.00,measure takes the rules of the input,65,3,keep,only it sees M0370 M0371 M0386
+42,internal/contrast,TestMeasureRefusesAnInputThatLeavesOutAChoice,internal/contrast/pairs_test.go:246,25,small,memory,unit,0,0.00,measure refuses an input that leaves out a choice,58,2,keep,only it sees M0369 M0388
+43,internal/contrast,TestMeasureRefusesEachFaultByName,internal/contrast/pairs_test.go:272,80,small,memory,unit,11,0.00,measure refuses each fault by name,72,4,keep,only it sees K118 K140 K251
+44,internal/contrast,TestPairHoldsFromItsLeastToItsMost,internal/contrast/pairs_test.go:353,14,small,memory,unit,0,0.00,pair holds from its least to its most,3,2,keep,only it sees M0361 M0362
+45,internal/css,TestWriteGivesTheWholeSheet,internal/css/css_test.go:92,12,small,memory,unit,0,0.00,write gives the whole sheet,74,0,keep,"its faults are all seen by internal/css.TestWriteDoesNotDependOnTheOrderOfTheViews internal/css.TestWriteTakesOneColorThatEachThemeNamesByAnotherToken too; it stays: it is the smallest test of this rule, and its failure names the function"
+46,internal/css,TestWriteDoesNotDependOnTheOrderOfTheViews,internal/css/css_test.go:105,17,small,memory,unit,0,0.04,write does not depend on the order of the views,70,0,keep,no other test sees all of M0529 Q08 K201
+47,internal/css,TestWriteTakesOneColorThatEachThemeNamesByAnotherToken,internal/css/css_test.go:123,17,small,memory,unit,0,0.00,write takes one color that each theme names by another token,71,1,keep,only it sees Q09
+48,internal/css,TestWriteRefusesWhatTheSheetCannotSay,internal/css/css_test.go:141,242,small,memory,unit,35,0.00,write refuses what the sheet cannot say,105,27,keep,only it sees K007 K021 K028
+49,internal/css,TestWriteRefusesADefaultMediumThatIsNoScreen,internal/css/css_test.go:384,20,small,memory,unit,0,0.00,write refuses a default medium that is no screen,14,0,keep,no other test sees all of M0453 Q51
+50,internal/css,TestWriteGivesTheValuesOfEachMedium,internal/css/values_test.go:138,10,small,memory,unit,0,0.01,write gives the values of each medium,100,0,keep,no other test sees all of M0562 M0558
+51,internal/css,TestWriteGivesOneValueToEveryContextThatAgrees,internal/css/values_test.go:149,10,small,memory,unit,0,0.00,write gives one value to every context that agrees,93,0,keep,no other test sees all of K203 M0534
+52,internal/css,TestWriteGivesPaperAfterANarrowWindowThatChangesNothing,internal/css/values_test.go:160,10,small,memory,unit,0,0.00,write gives paper after a narrow window that changes nothing,97,0,keep,no other test sees all of K203 M0573
+53,internal/css,TestWriteGivesAValueThatOneContextChangesInOneMedium,internal/css/values_test.go:171,29,small,memory,unit,0,0.01,write gives a value that one context changes in one medium,99,0,keep,no other test sees all of M0562 Q11
+54,internal/css,TestWriteKeepsAValueThatOneViewAloneChanges,internal/css/values_test.go:201,29,small,memory,unit,144,0.03,write keeps a value that one view alone changes,42,1,keep,only it sees Q56
+55,internal/css,TestWriteRefusesAValueWithNoForm,internal/css/values_test.go:231,158,small,memory,unit,18,0.00,write refuses a value with no form,81,3,keep,only it sees M0550 M0588 M0589
+56,internal/css,TestWriteRefusesAFaultInEachView,internal/css/values_test.go:390,31,small,memory,unit,0,0.22,write refuses a fault in each view,66,1,keep,only it sees Q12
+57,internal/css,TestWriteRefusesAColorOfItsOwnInEachNarrowView,internal/css/values_test.go:422,9,small,memory,unit,0,0.03,write refuses a color of its own in each narrow view,43,1,keep,only it sees Q13
+58,internal/dtcg,TestDeclaredGivesEachFileAsItIs,internal/dtcg/declared_test.go:16,18,medium,disk,unit,0,0.00,declared gives each file as it is,119,0,keep,no other test sees all of M0867 M0873 M1043
+59,internal/dtcg,TestDeclaredReadsFilesFromTheFolderOfTheDocument,internal/dtcg/declared_test.go:35,17,small,memory,unit,0,0.00,declared reads files from the folder of the document,105,1,keep,only it sees Q58
+60,internal/dtcg,TestDeclaredReadsFileNamedTwiceOnce,internal/dtcg/declared_test.go:53,18,medium,disk,unit,0,0.00,declared reads file named twice once,107,1,keep,only it sees K145
+61,internal/dtcg,TestDeclaredRefusesFaults,internal/dtcg/declared_test.go:72,54,medium,disk,unit,5,0.00,declared refuses faults,107,2,keep,only it sees M0866 M0872
+62,internal/dtcg,TestLoadRefusesDocumentByItsFault,internal/dtcg/document_test.go:17,23,small,memory,unit,72,0.00,load refuses document by its fault,95,22,keep,only it sees K014 K088 K199
+63,internal/dtcg,TestLoadNamesStructureBeforeWhatIsUnsupported,internal/dtcg/document_test.go:41,15,small,memory,unit,0,0.00,load names structure before what is unsupported,27,1,keep,only it sees Q59
+64,internal/dtcg,TestLoadNamesWhatIsUnsupportedBeforeTheFiles,internal/dtcg/document_test.go:57,11,small,memory,unit,0,0.00,load names what is unsupported before the files,38,2,keep,only it sees M0676 M0678
+65,internal/dtcg,TestLoadIgnoresDefinitions,internal/dtcg/document_test.go:69,26,small,memory,unit,0,0.00,load ignores definitions,99,0,keep,no other test sees all of M0718 M0622
+66,internal/dtcg,TestLoadRefusesAbsentFile,internal/dtcg/document_test.go:96,18,small,memory,unit,0,0.00,load refuses absent file,56,2,keep,only it sees M0842 M0854
+67,internal/dtcg,TestLoadReadsFilesFromTheFolderOfTheDocument,internal/dtcg/document_test.go:115,34,small,memory,unit,0,0.00,load reads files from the folder of the document,100,0,keep,no other test sees all of M1077 M1127
+68,internal/dtcg,TestPermutationsResolveEveryChoiceInOrder,internal/dtcg/permutations_test.go:13,25,small,memory,unit,0,0.01,permutations resolve every choice in order,115,0,keep,no other test sees all of M0881 M0624
+69,internal/dtcg,TestPermutationsOfNoModifierAreOne,internal/dtcg/permutations_test.go:39,18,small,memory,unit,0,0.00,permutations of no modifier are one,102,0,keep,no other test sees all of M0881 K218
+70,internal/dtcg,TestPermutationsRefuseChoiceThatDoesNotResolve,internal/dtcg/permutations_test.go:58,19,small,memory,unit,0,0.00,permutations refuse choice that does not resolve,113,0,keep,no other test sees all of M1025 M0882 M0624
+71,internal/dtcg,TestPermutationsNameTheChoiceThatLacksToken,internal/dtcg/permutations_test.go:78,22,small,memory,unit,0,0.00,permutations name the choice that lacks token,119,0,keep,no other test sees all of M0823 M1025 M0806
+72,internal/dtcg,TestPermutationsNameEveryChoiceOfTheRefusal,internal/dtcg/permutations_test.go:101,33,small,memory,unit,0,0.00,permutations name every choice of the refusal,118,0,keep,no other test sees all of M0823 M1025 M0741
+73,internal/dtcg,TestResolveReadsEachType,internal/dtcg/read_test.go:24,40,small,memory,unit,10,0.00,resolve reads each type,116,0,keep,no other test sees all of K041 Q64
+74,internal/dtcg,TestResolveGivesTheLineThatAnotherNames,internal/dtcg/read_test.go:65,14,small,memory,unit,0,0.00,resolve gives the line that another names,97,0,keep,no other test sees all of M0983 M1018
+75,internal/dtcg,TestResolveFillsTheNamedPartsOfAStyle,internal/dtcg/read_test.go:80,24,small,memory,unit,0,0.00,resolve fills the named parts of a style,121,0,keep,no other test sees all of M0932 M1094 M1011
+76,internal/dtcg,TestResolveFillsThePartsAfterTheMerge,internal/dtcg/read_test.go:105,21,small,memory,unit,0,0.00,resolve fills the parts after the merge,119,0,keep,no other test sees all of M0932 M1011 M1095 M0806
+77,internal/dtcg,TestLoadRefusesEachValueByItsFault,internal/dtcg/read_test.go:127,17,small,memory,unit,68,0.00,load refuses each value by its fault,133,8,keep,only it sees K008 M0925 M0928
+78,internal/dtcg,TestLoadNamesEachWeightWordOfTheFormat,internal/dtcg/read_test.go:145,12,small,memory,unit,0,0.00,load names each weight word of the format,94,11,keep,only it sees K109 M0992 M0993
+79,internal/dtcg,TestResolveGivesValuesOfItsOwn,internal/dtcg/read_test.go:158,32,small,memory,unit,0,0.00,resolve gives values of its own,123,0,keep,no other test sees all of Q64 M0932 M0622
+80,internal/dtcg,TestResolveRefusesAnotherType,internal/dtcg/read_test.go:191,114,small,memory,unit,15,0.00,resolve refuses another type,123,0,keep,no other test sees all of M1010 M1020 M0984
+81,internal/dtcg,TestResolveNamesTheFileThatHoldsTheFaultOfAPart,internal/dtcg/read_test.go:306,39,small,memory,unit,3,0.00,resolve names the file that holds the fault of a part,113,0,keep,no other test sees all of M1010 M0742
+82,internal/dtcg,TestResolveKeepsTheExtensionsOfEachToken,internal/dtcg/read_test.go:346,22,small,memory,unit,0,0.00,resolve keeps the extensions of each token,120,0,keep,no other test sees all of Q65 M0806
+83,internal/dtcg,TestResolveKeepsTheExtensionsOfAStyle,internal/dtcg/read_test.go:369,21,small,memory,unit,0,0.00,resolve keeps the extensions of a style,117,0,keep,no other test sees all of Q65 M0932
+84,internal/dtcg,TestDeclaredGivesNoValueToAStyleThatNamesATokenInAPart,internal/dtcg/read_test.go:391,19,medium,disk,unit,0,0.00,declared gives no value to a style that names a token in a part,115,0,keep,no other test sees all of K044 M0932
+85,internal/dtcg,TestResolveMergesGroupsOfTwoFiles,internal/dtcg/resolve_test.go:21,14,small,memory,unit,0,0.00,resolve merges groups of two files,107,0,keep,no other test sees all of M0742 M1036 M1023
+86,internal/dtcg,TestLoadRefusesTokenThatTwoFilesOfTheSetsDeclare,internal/dtcg/resolve_test.go:36,11,small,memory,unit,0,0.00,load refuses token that two files of the sets declare,95,2,keep,only it sees M0845 M0859
+87,internal/dtcg,TestLoadRefusesTypeThatOnlyAnotherFileDeclares,internal/dtcg/resolve_test.go:48,12,small,memory,unit,0,0.00,load refuses type that only another file declares,78,0,keep,no other test sees all of M1042 M0742
+88,internal/dtcg,TestResolveReplacesWholeTokenInContext,internal/dtcg/resolve_test.go:61,17,small,memory,unit,0,0.00,resolve replaces whole token in context,114,1,keep,only it sees Q67
+89,internal/dtcg,TestResolveFollowsAliasesAfterTheMerge,internal/dtcg/resolve_test.go:79,14,small,memory,unit,0,0.00,resolve follows aliases after the merge,121,0,keep,no other test sees all of M0806 M1018 M1023 Q63
+90,internal/dtcg,TestResolveLaysLastFileOfContextOnTop,internal/dtcg/resolve_test.go:94,18,small,memory,unit,0,0.00,resolve lays last file of context on top,109,0,keep,no other test sees all of Q66 M0806
+91,internal/dtcg,TestResolveRefusesTokenThatIsAlsoGroup,internal/dtcg/resolve_test.go:113,43,small,memory,unit,3,0.00,resolve refuses token that is also group,99,1,keep,only it sees M0800
+92,internal/dtcg,TestResolveRefusesAliasWithNoTarget,internal/dtcg/resolve_test.go:157,26,small,memory,unit,0,0.00,resolve refuses alias with no target,99,0,keep,no other test sees all of M0742 M1025 M1052
+93,internal/dtcg,TestResolveRefusesCycle,internal/dtcg/resolve_test.go:184,22,small,memory,unit,0,0.00,resolve refuses cycle,81,0,keep,no other test sees all of M0742 M1025 Q63
+94,internal/dtcg,TestChooseSharesNothingBetweenTwoInputs,internal/dtcg/resolve_test.go:207,26,small,memory,unit,0,0.00,choose shares nothing between two inputs,96,1,keep,only it sees Q57
+95,internal/dtcg,TestResolveChecksInput,internal/dtcg/resolve_test.go:234,34,small,memory,unit,4,0.00,resolve checks input,98,4,keep,only it sees K250 M0798 M0807
+96,internal/dtcg,TestResolveTakesDeclaredDefault,internal/dtcg/resolve_test.go:269,8,small,memory,unit,0,0.00,resolve takes declared default,107,0,keep,no other test sees all of Q61 Q68 M0624
+97,internal/dtcg,TestResolveAppliesModifiersInOrder,internal/dtcg/resolve_test.go:278,8,small,memory,unit,0,0.00,resolve applies modifiers in order,110,0,keep,no other test sees all of Q61 M0624 Q62
+98,internal/dtcg,TestResolveGivesTheSameTokensTwice,internal/dtcg/resolve_test.go:287,25,small,memory,unit,0,0.00,resolve gives the same tokens twice,114,0,keep,no other test sees all of Q64 M0624
+99,internal/dtcg,TestModifiersFollowTheOrderAndHoldTheirOwnContexts,internal/dtcg/resolve_test.go:313,23,small,memory,unit,0,0.00,modifiers follow the order and hold their own contexts,100,0,keep,no other test sees all of Q60 M0624
+100,internal/dtcg,TestLoadFollowsLinkInsideTheFolder,internal/dtcg/resolve_test.go:337,27,medium,disk,unit,0,0.00,load follows link inside the folder,94,0,keep,no other test sees all of M0819 M0622 K218
+101,internal/dtcg,TestLoadRefusesLinkOutOfTheFolder,internal/dtcg/resolve_test.go:365,28,medium,disk,unit,0,0.01,load refuses link out of the folder,46,0,keep,no other test sees all of M0849 K218 M0795
+102,internal/dtcg,TestLoadRefusesAbsentFolder,internal/dtcg/resolve_test.go:394,6,medium,disk,unit,0,0.00,load refuses absent folder,3,0,keep,no other test sees all of M0815 M0794
+103,internal/dtcg,TestSuiteFixturesEndAsExpected,internal/dtcg/suite_test.go:43,16,medium,disk,unit,250,0.01,suite fixtures end as expected,257,20,keep,only it sees K215 M0649 M0650
+104,internal/dtcg,TestSuiteHasOneRowPerFixture,internal/dtcg/suite_test.go:60,22,medium,disk,unit,0,0.00,suite has one row per fixture,2,1,keep,only it sees Q14
+105,internal/dtcg,TestSuiteIsTheOnePublished,internal/dtcg/suite_test.go:83,39,medium,disk,unit,0,0.01,suite is the one published,1,1,keep,only it sees Z02
+106,internal/dtcg,TestLoadRefusesTokenFileByItsFault,internal/dtcg/tokens_test.go:14,21,small,memory,unit,68,0.00,load refuses token file by its fault,160,21,keep,only it sees K117 K135 K138
+107,internal/dtcg,TestLoadNamesTokenFaultsInOrder,internal/dtcg/tokens_test.go:36,22,small,memory,unit,0,0.00,load names token faults in order,92,0,keep,no other test sees all of K234 K017
+108,internal/dtcg,TestLoadReadsTokens,internal/dtcg/tokens_test.go:59,35,small,memory,unit,0,0.00,load reads tokens,116,1,keep,only it sees M0626
+109,internal/dtcg,TestErrorTellsWhereAndWhy,internal/dtcg/tokens_test.go:95,21,small,memory,unit,0,0.00,error tells where and why,48,0,keep,no other test sees all of M0823 M0669
+110,internal/dtcg,TestResolveReadsEachTypeOfATransition,internal/dtcg/transition_test.go:22,47,small,memory,unit,8,0.00,resolve reads each type of a transition,109,2,keep,only it sees M0909 M0914
+111,internal/dtcg,TestResolveFillsTheNamedPartsOfATransition,internal/dtcg/transition_test.go:70,19,small,memory,unit,0,0.00,resolve fills the named parts of a transition,125,0,keep,no other test sees all of M0904 M1092 M0915 M1011
+112,internal/dtcg,TestResolveFillsThePartsOfATransitionAfterTheMerge,internal/dtcg/transition_test.go:90,21,small,memory,unit,0,0.00,resolve fills the parts of a transition after the merge,128,0,keep,no other test sees all of M0904 K006 M0915 M1011 M0960
+113,internal/dtcg,TestResolveRefusesAnotherTypeInATransition,internal/dtcg/transition_test.go:112,109,small,memory,unit,14,0.00,resolve refuses another type in a transition,125,0,keep,no other test sees all of M1010 M1020 M1092
+114,internal/dtcg,TestLoadRefusesEachPartOfATransitionByItsFault,internal/dtcg/transition_test.go:222,15,small,memory,unit,55,0.00,load refuses each part of a transition by its fault,129,5,keep,only it sees K197 M0898 M0913
+115,internal/dtcg,TestDeclaredGivesNoValueToATransitionThatNamesATokenInAPart,internal/dtcg/transition_test.go:238,20,medium,disk,unit,0,0.00,declared gives no value to a transition that names a token in a part,118,0,keep,no other test sees all of K044 M0904
+116,internal/dtcg,TestWriteGivesTheWholeFile,internal/dtcg/write_test.go:15,54,small,memory,unit,0,0.00,write gives the whole file,64,0,keep,no other test sees all of M1143 M1148 K003 M0637
+117,internal/dtcg,TestWriteTakesTokensOfSeveralGroupsAndOfNone,internal/dtcg/write_test.go:70,24,small,memory,unit,0,0.00,write takes tokens of several groups and of none,64,0,keep,no other test sees all of M1143 M1148 M0622 M0631
+118,internal/dtcg,TestWriteRefusesWhatTheFileWouldNotHold,internal/dtcg/write_test.go:95,79,small,memory,unit,10,0.00,write refuses what the file would not hold,76,5,keep,only it sees K224 M1135 M1149
+119,internal/oklch,TestLinearSRGBGivesTheValuesOfTheStandard,internal/oklch/oklch_test.go:17,46,small,memory,unit,5,0.00,linear SRGB gives the values of the standard,62,2,keep,only it sees M1221 M1223
+120,internal/oklch,TestInSRGBAtTheEdgeOfTheGamut,internal/oklch/oklch_test.go:64,46,small,memory,unit,8,0.00,in SRGB at the edge of the gamut,62,0,keep,no other test sees all of K193 M1212
+121,internal/oklch,TestToRGBRoundsEachChannelOnce,internal/oklch/oklch_test.go:111,18,small,memory,unit,0,0.00,to RGB rounds each channel once,67,0,keep,no other test sees all of M1153 M1212
+122,internal/oklch,TestToRGBNeverClips,internal/oklch/oklch_test.go:130,13,small,memory,unit,0,0.00,to RGB never clips,21,1,keep,only it sees Q15
+123,internal/oklch,TestHexWritesTwoCapitalDigitsForEachChannel,internal/oklch/oklch_test.go:144,11,small,memory,unit,0,0.00,hex writes two capital digits for each channel,3,0,keep,"its faults are all seen by internal/views.TestWriteDoesNotDependOnTheOrderOfTheTokens internal/views.TestWriteGivesTheWholeFile too; it stays: it is the smallest test of this rule, and its failure names the function"
+124,internal/oklch,TestEncodeGivesTheValuesOfTheStandard,internal/oklch/oklch_test.go:156,11,small,memory,unit,0,0.00,encode gives the values of the standard,10,1,keep,only it sees K009
+125,internal/ramp,TestGenerateGivesEachNamedStepOnce,internal/ramp/generate_test.go:16,22,small,memory,unit,0,0.00,generate gives each named step once,56,0,keep,no other test sees all of M1264 M1289 K257
+126,internal/ramp,TestGenerateOrdersStepsByNumber,internal/ramp/generate_test.go:39,13,small,memory,unit,0,0.00,generate orders steps by number,47,0,keep,no other test sees all of M1264 K257 M1192
+127,internal/ramp,TestGenerateRefusesWhatItCannotDerive,internal/ramp/generate_test.go:53,44,small,memory,unit,13,0.00,generate refuses what it cannot derive,35,5,keep,only it sees K256 M1236 M1241
+128,internal/ramp,TestNewRefusesRuleThatDoesNotFitItsEnds,internal/ramp/ramp_test.go:21,32,small,memory,unit,9,0.00,new refuses rule that does not fit its ends,15,4,keep,only it sees K260 M1265 M1266
+129,internal/ramp,TestNewRefusesPeakAsVividAsTheDarkEnd,internal/ramp/ramp_test.go:54,16,small,memory,unit,0,0.00,new refuses peak as vivid as the dark end,8,1,keep,only it sees Q17
+130,internal/ramp,TestNewRefusesSwappedEnds,internal/ramp/ramp_test.go:71,6,small,memory,unit,0,0.00,new refuses swapped ends,5,1,keep,only it sees Q18
+131,internal/ramp,TestNewTakesRuleAtTheEdges,internal/ramp/ramp_test.go:78,30,small,memory,unit,5,0.00,new takes rule at the edges,5,1,keep,only it sees M1271
+132,internal/ramp,TestAtRunsStraightToThePeakAndDown,internal/ramp/ramp_test.go:109,28,small,memory,unit,5,0.00,at runs straight to the peak and down,39,0,keep,no other test sees all of M1281 M1282
+133,internal/ramp,TestAtRefusesStepPastTheEnds,internal/ramp/ramp_test.go:138,10,small,memory,unit,0,0.00,at refuses step past the ends,9,1,keep,only it sees Q52
+134,internal/ramp,TestRefusalsNameTheFault,internal/ramp/ramp_test.go:149,34,small,memory,unit,0,0.00,refusals name the fault,45,0,keep,no other test sees all of K178 K222
+135,internal/ramp,TestAtRefusesColorOutsideSRGB,internal/ramp/ramp_test.go:184,11,small,memory,unit,0,0.00,at refuses color outside SRGB,38,0,keep,no other test sees all of K178 M1281
+136,internal/ramp,TestAtRoundsHalfAwayFromZero,internal/ramp/ramp_test.go:196,13,small,memory,unit,0,0.00,at rounds half away from zero,38,1,keep,only it sees Q20
+137,internal/ramp,TestBetweenRoundsOnce,internal/ramp/ramp_test.go:210,8,small,memory,unit,0,0.00,between rounds once,5,1,keep,only it sees Q21
+138,internal/ramp,TestReadGivesEveryMember,internal/ramp/rule_test.go:14,27,small,memory,unit,0,0.00,read gives every member,5,1,keep,only it sees Q22
+139,internal/ramp,TestReadRefusesRuleWithoutPaths,internal/ramp/rule_test.go:42,27,small,memory,unit,9,0.00,read refuses rule without paths,8,1,keep,only it sees Q23
+140,internal/ramp,TestReadRefusesWhatIsNotRule,internal/ramp/rule_test.go:70,29,small,memory,unit,6,0.00,read refuses what is not rule,2,1,keep,only it sees Q24
+141,internal/views,TestWriteGivesTheWholeFile,internal/views/views_test.go:97,12,small,memory,unit,0,0.00,write gives the whole file,78,0,keep,"its faults are all seen by internal/views.TestWriteDoesNotDependOnTheOrderOfTheTokens too; it stays: it is the smallest test of this rule, and its failure names the function"
+142,internal/views,TestWriteDoesNotDependOnTheOrderOfTheTokens,internal/views/views_test.go:110,17,small,memory,unit,0,0.00,write does not depend on the order of the tokens,77,1,keep,only it sees Q25
+143,internal/views,TestWriteRefusesWhatTheFileCannotSay,internal/views/views_test.go:128,57,small,memory,unit,4,0.00,write refuses what the file cannot say,61,1,keep,only it sees M1306
+144,internal/views,TestWriteRefusesTextThatIsNotUTF8,internal/views/views_test.go:186,15,small,memory,unit,0,0.00,write refuses text that is not UTF8,45,1,keep,only it sees K195
+145,tokens,TestBrowserGivesTheSignedColorsInEveryCombination,tokens/browser_test.go:68,31,medium,browser,end to end,4,0.00,browser gives the signed colors in every combination,15,1,keep,only it sees B03
+146,tokens,TestBrowserKeepsTheRulesOfTheReadmeInForcedColors,tokens/browser_test.go:100,27,medium,browser,end to end,0,0.77,browser keeps the rules of the readme in forced colors,13,1,keep,only it sees R06
+147,tokens,TestGapsAreTheSignedOnes,tokens/constraints_test.go:23,18,medium,disk,decision,24,0.00,gaps are the signed ones,59,1,keep,only it sees P05
+148,tokens,TestGapsHold,tokens/constraints_test.go:42,9,medium,disk,decision,0,0.15,gaps hold,46,0,keep,no other test sees all of Q26 Q07 E30
+149,tokens,TestConstraintsSchemaTakesTheConstraints,tokens/constraints_test.go:52,5,medium,disk,contract,0,0.00,constraints schema takes the constraints,1,0,merge,"into the test that the schema takes its edges, which takes the file as it is first: E02"
+150,tokens,TestConstraintsSchemaTakesItsEdges,tokens/constraints_test.go:58,26,medium,disk,contract,6,0.00,constraints schema takes its edges,2,1,keep,only it sees Q28
+151,tokens,TestConstraintsSchemaRefusesEachFault,tokens/constraints_test.go:85,51,medium,disk,contract,29,0.00,constraints schema refuses each fault,1,1,keep,only it sees S03
+152,tokens,TestConstraintsSchemaRefusesEachFaultOfAGroup,tokens/constraints_test.go:137,51,medium,disk,contract,48,0.00,constraints schema refuses each fault of a group,1,1,keep,only it sees Y08
+153,tokens,TestConstraintsSchemaDescribesEveryMember,tokens/constraints_test.go:189,9,medium,disk,contract,0,0.00,constraints schema describes every member,1,1,keep,only it sees Y09
+154,tokens,TestPairsAreTheSignedOnes,tokens/contrast_test.go:35,21,medium,disk,decision,24,0.00,pairs are the signed ones,83,1,keep,only it sees P02
+155,tokens,TestPairsHold,tokens/contrast_test.go:57,9,medium,disk,decision,0,0.15,pairs hold,56,0,keep,no other test sees all of Q27 E30
+156,tokens,TestEveryRoleHasPair,tokens/contrast_test.go:67,20,medium,disk,decision,0,0.23,every role has pair,52,0,keep,no other test sees all of E28 M0374
+157,tokens,TestSeededFaultsAreRefused,tokens/contrast_test.go:88,101,medium,disk,decision,9,0.00,seeded faults are refused,73,0,keep,no other test sees all of P01 P06
+158,tokens,TestContrastSchemaTakesTheRules,tokens/contrast_test.go:190,5,medium,disk,contract,0,0.00,contrast schema takes the rules,1,0,merge,"into the test that the schema takes its edges, which takes the file as it is first: E01"
+159,tokens,TestContrastSchemaTakesItsEdges,tokens/contrast_test.go:196,24,medium,disk,contract,8,0.00,contrast schema takes its edges,2,1,keep,only it sees Q29
+160,tokens,TestContrastSchemaRefusesEachFault,tokens/contrast_test.go:221,82,medium,disk,contract,61,0.00,contrast schema refuses each fault,3,1,keep,only it sees S01
+161,tokens,TestContrastSchemaDescribesEveryMember,tokens/contrast_test.go:304,10,medium,disk,contract,0,0.00,contrast schema describes every member,1,1,keep,only it sees E26
+162,tokens,TestContrastSchemaNamesTheChoicesOfTheDocument,tokens/contrast_test.go:315,22,medium,disk,contract,0,0.01,contrast schema names the choices of the document,26,0,keep,no other test sees all of Q30 C02
+163,tokens,TestNeutralRuleGivesTheSignedSteps,tokens/neutral_test.go:17,32,medium,disk,decision,0,0.00,neutral rule gives the signed steps,41,0,remove,"TestGeneratedFilesAreInLine and TestTokensAreTheSignedOnes together say the same: D17, E10, E11"
+164,tokens,TestNeutralSchemaTakesTheRule,tokens/neutral_test.go:50,5,medium,disk,contract,0,0.00,neutral schema takes the rule,1,0,merge,"into the test that the schema takes its edges, which takes the file as it is first: E03"
+165,tokens,TestNeutralSchemaTakesItsEdges,tokens/neutral_test.go:56,22,medium,disk,contract,5,0.00,neutral schema takes its edges,2,1,keep,only it sees Q31
+166,tokens,TestNeutralSchemaRefusesEachFault,tokens/neutral_test.go:79,67,medium,disk,contract,47,0.00,neutral schema refuses each fault,1,1,keep,only it sees S04
+167,tokens,TestNeutralSchemaDescribesEveryMember,tokens/neutral_test.go:147,8,medium,disk,contract,0,0.00,neutral schema describes every member,1,1,keep,only it sees Y10
+168,tokens,TestOfficialSchemasAreTheOnesPublished,tokens/schemas_test.go:22,30,medium,disk,contract,0,0.00,official schemas are the ones published,2,1,keep,only it sees Q32
+169,tokens,TestOfficialSchemasTakeTheEdgeAndRefuseEachFault,tokens/schemas_test.go:53,32,medium,disk,contract,0,0.17,official schemas take the edge and refuse each fault,4,1,keep,only it sees Q33
+170,tokens,TestOfficialSchemasTakeAnUnknownFlagOnlyBesideAReference,tokens/schemas_test.go:86,20,medium,disk,contract,9,0.00,official schemas take an unknown flag only beside a reference,3,0,keep,no other test sees all of E27 Q34
+171,tokens,TestOfficialSchemasTakeEachFile,tokens/schemas_test.go:107,16,medium,disk,contract,9,0.00,official schemas take each file,3,0,keep,no other test sees all of E27 Q35
+172,tokens,TestReadmeNamesPropertiesOfTheSheet,tokens/sheet_test.go:19,14,medium,disk,decision,0,0.00,readme names properties of the sheet,2,1,keep,only it sees E18
+173,tokens,TestSheetSetsNothingElse,tokens/sheet_test.go:34,24,medium,disk,decision,0,0.00,sheet sets nothing else,1,1,keep,only it sees E12
+174,tokens,TestSheetHoldsTheRolesAlone,tokens/sheet_test.go:59,16,medium,disk,decision,0,0.00,sheet holds the roles alone,2,1,keep,only it sees E13
+175,tokens,TestBrandWritesEveryRoleButTheOneTheReadmeNames,tokens/sheet_test.go:76,19,medium,disk,decision,0,0.00,brand writes every role but the one the readme names,6,1,keep,only it sees E19
+176,tokens,TestPaperInksTheRolesTheReadmeNames,tokens/sheet_test.go:96,24,medium,disk,decision,0,0.00,paper inks the roles the readme names,1,1,keep,only it sees E20
+177,tokens,TestReadmeGivesAPartTheInkOfTheSheet,tokens/sheet_test.go:121,10,medium,disk,decision,0,0.00,readme gives a part the ink of the sheet,3,0,keep,no other test sees all of Q53 E21
+178,tokens,TestReadmeRulesHoldUnderTheseConditionsAlone,tokens/sheet_test.go:132,13,medium,disk,decision,0,0.00,readme rules hold under these conditions alone,2,1,rewrite,"it lists the selectors with a state too: R08, X04"
+179,tokens,TestSheetOrdersItsLayersAndPrefersLight,tokens/sheet_test.go:146,12,medium,disk,decision,0,0.00,sheet orders its layers and prefers light,3,1,keep,only it sees E15
+180,tokens,TestTokensAreTheSignedOnes,tokens/tokens_test.go:36,21,medium,disk,decision,24,0.00,tokens are the signed ones,43,0,keep,no other test sees all of G03 D13
+181,tokens,TestEveryViewOfTheDocumentIsRead,tokens/tokens_test.go:58,19,medium,disk,decision,0,0.01,every view of the document is read,29,0,merge,"into TestTheViewsOfTheTestsAreEveryChoice, once it compares whole inputs: C01, C02, C04, C05"
+182,tokens,TestTokensAreDescribedAndInsideSRGB,tokens/tokens_test.go:78,12,medium,disk,decision,0,0.13,tokens are described and inside SRGB,36,1,keep,only it sees W03
+183,tokens,TestBrandColorsServeOnlyTheRolesTheirCardsName,tokens/tokens_test.go:91,31,medium,disk,decision,0,0.10,brand colors serve only the roles their cards name,35,0,keep,no other test sees all of Q54 Q38
+184,tokens,TestTheViewsOfTheTestsAreEveryChoice,tokens/tokens_test.go:123,25,medium,disk,decision,0,0.01,the views of the tests are every choice,33,0,rewrite,"it compares whole inputs, so a new choice is seen: C01"
+185,tokens,TestModifiersAreTheSignedOnes,tokens/tokens_test.go:149,17,medium,disk,decision,0,0.01,modifiers are the signed ones,34,0,keep,no other test sees all of C06 C07
+186,tokens,TestSetsAndModifiersAreDescribed,tokens/tokens_test.go:167,25,medium,disk,decision,0,0.00,sets and modifiers are described,1,1,keep,only it sees W05
+187,tokens,TestDocumentNamesEveryTokenFile,tokens/tokens_test.go:193,20,medium,disk,decision,0,0.00,document names every token file,1,1,keep,only it sees W07
+188,tokens,TestChromaticNamesSayHueAndLightness,tokens/tokens_test.go:214,25,medium,disk,decision,0,0.01,chromatic names say hue and lightness,26,0,keep,no other test sees all of Q39 Q68
+189,tokens,TestCanvasesKeepTheColorsOfTheScreen,tokens/tokens_test.go:240,19,medium,disk,decision,0,0.11,canvases keep the colors of the screen,26,1,keep,only it sees Q40
+190,tokens,TestMeasuresOfEachCanvasAddUp,tokens/tokens_test.go:260,29,medium,disk,decision,0,0.01,measures of each canvas add up,33,1,keep,only it sees D06
+191,tokens,TestMeasuresMeanTheSameOnEachCanvas,tokens/tokens_test.go:290,18,medium,disk,decision,0,0.01,measures mean the same on each canvas,27,1,keep,only it sees W06
+192,tokens,TestCanvasesKeepTheirShape,tokens/tokens_test.go:309,14,small,memory,decision,0,0.00,canvases keep their shape,2,2,keep,"only it sees D07 D08; it reads the signed table alone, and is the only one to see D07 and D08"
+193,tokens,TestRoleNamesFollowTheGrammar,tokens/tokens_test.go:324,33,medium,disk,decision,0,0.14,role names follow the grammar,28,1,keep,only it sees Q41
+194,tokens,TestRolesMeanTheSameInBothThemes,tokens/tokens_test.go:358,25,medium,disk,decision,0,0.01,roles mean the same in both themes,26,1,keep,only it sees W01
+195,tokens,TestPrimitivesWrittenByHandCarryNoMeasure,tokens/tokens_test.go:384,9,medium,disk,decision,0,0.00,primitives written by hand carry no measure,1,1,keep,only it sees W04
+196,tokens,TestChangelogNamesTheRoles,tokens/tokens_test.go:394,18,medium,disk,decision,0,0.08,changelog names the roles,35,2,keep,only it sees W11 W12
+197,tokens,TestChangelogSpeaksOfNamesThatStand,tokens/tokens_test.go:413,19,medium,disk,decision,0,0.00,changelog speaks of names that stand,2,1,keep,only it sees E22
+198,tokens,TestChangelogNamesTheChoices,tokens/tokens_test.go:433,17,medium,disk,decision,0,0.01,changelog names the choices,26,1,keep,only it sees W13
+199,tokens,TestNewestReleaseSaysWhichChoicesStand,tokens/tokens_test.go:451,13,medium,disk,unit,0,0.00,newest release says which choices stand,2,1,keep,only it sees E24
+200,tokens,TestNewestReleaseSaysWhichNamesStand,tokens/tokens_test.go:465,15,medium,disk,unit,0,0.00,newest release says which names stand,2,0,keep,no other test sees all of E23 Q42
+201,tokens,TestRingIsTheGroundOnDarkAndInkOnPaper,tokens/tokens_test.go:481,16,medium,disk,decision,0,0.13,ring is the ground on dark and ink on paper,34,1,keep,only it sees Q43
+202,tokens,TestRolesKeepTheOrderTheirDescriptionsSay,tokens/tokens_test.go:498,25,medium,disk,decision,0,0.13,roles keep the order their descriptions say,34,0,keep,no other test sees all of Q44 E30
+203,tokens,TestChromaticStepsKeepToTheBrand,tokens/tokens_test.go:524,18,medium,disk,decision,0,0.01,chromatic steps keep to the brand,31,0,keep,no other test sees all of Q69 Q68
+204,tokens,TestDescriptionsNameRolesThatExist,tokens/tokens_test.go:543,19,medium,disk,decision,0,0.15,descriptions name roles that exist,27,1,keep,only it sees W02
+205,tokens,TestEachFileHoldsItsOwnKind,tokens/tokens_test.go:563,21,medium,disk,decision,0,0.00,each file holds its own kind,4,0,keep,no other test sees all of Q45 X03 Q55
+206,tokens,TestEachFileTypesItsGroups,tokens/tokens_test.go:585,15,medium,disk,decision,0,0.00,each file types its groups,1,1,keep,only it sees W09
+207,tokens,TestEachMediumIsOneFile,tokens/tokens_test.go:601,24,medium,disk,decision,0,0.00,each medium is one file,2,1,keep,only it sees D14
+208,tokens,TestEachCanvasWritesItsOwnMeasures,tokens/tokens_test.go:626,13,medium,disk,decision,0,0.00,each canvas writes its own measures,3,0,keep,"no other test sees all of D12 D13 X03; others catch D12, D13 and X03 today; ADR 0078 leans on it once every medium reads a common file"
+209,tokens,TestViewsAreEveryChoiceOfTheDocument,tokens/views_test.go:36,19,medium,disk,decision,0,0.01,views are every choice of the document,35,0,keep,no other test sees all of X01 X02
+210,tokens,TestViewsHoldTheSignedColorsOfTheRolesAlone,tokens/views_test.go:56,22,medium,disk,decision,24,0.00,views hold the signed colors of the roles alone,15,0,keep,no other test sees all of G02 Q46
+211,tokens,TestViewsSayThatTheyAreGenerated,tokens/views_test.go:79,9,medium,disk,decision,0,0.00,views say that they are generated,1,1,keep,only it sees E07
+212,tokens,TestSignedColorsHaveTheirSignedHex,tokens/views_test.go:89,18,small,memory,decision,0,0.00,signed colors have their signed hex,17,0,keep,no other test sees all of Q46 K142
+213,tokens,TestViewsSchemaTakesTheFile,tokens/views_test.go:108,5,medium,disk,contract,0,0.02,views schema takes the file,5,0,merge,"into the test that the schema takes its edges, which takes the file as it is first: E04, E06, E09, X02"
+214,tokens,TestViewsSchemaTakesItsEdges,tokens/views_test.go:114,23,medium,disk,contract,5,0.00,views schema takes its edges,5,0,keep,no other test sees all of E06 X02
+215,tokens,TestViewsSchemaRefusesEachFault,tokens/views_test.go:138,97,medium,disk,contract,56,0.00,views schema refuses each fault,2,1,keep,only it sees Q47
+216,tokens,TestViewsSchemaDescribesEveryMember,tokens/views_test.go:236,12,medium,disk,contract,0,0.00,views schema describes every member,2,0,keep,no other test sees all of Y11 Q48
+217,tokens,TestViewsNameTheirSchema,tokens/views_test.go:249,10,medium,disk,contract,0,0.01,views name their schema,2,1,keep,only it sees Q49
+218,tokens,TestViewsSchemaSaysWhatAColorHolds,tokens/views_test.go:260,22,medium,disk,contract,0,0.00,views schema says what a color holds,2,1,keep,only it sees Y12
+219,tokens,TestViewsSchemaSaysHowAViewIsFound,tokens/views_test.go:283,39,medium,disk,contract,0,0.00,views schema says how a view is found,1,1,keep,"only it sees R03; keep, and write no other like it: a copy of words, red at a harmless rewording; R03, H02"
+220,tokens,TestReadersOfTheTokensAreToldTheThemeOfASheet,tokens/views_test.go:323,23,medium,disk,decision,0,0.00,readers of the tokens are told the theme of a sheet,1,1,keep,"only it sees R04; keep, and write no other like it: a copy of words, red at a harmless rewording; R04, H03"
+221,tokens,TestReadersOfTheViewsAreToldEachChoice,tokens/views_test.go:347,29,medium,disk,decision,0,0.01,readers of the views are told each choice,31,1,rewrite,"a choice that the schema does not name is a failure, not a panic that hides others: C01"
+222,tokens,TestViewsSchemaTakesTheChoicesOfTheDocumentAlone,tokens/views_test.go:377,20,medium,disk,contract,0,0.00,views schema takes the choices of the document alone,26,0,keep,no other test sees all of S02 C02
+223,tokens,TestReadmeTellsAProgramWhatTheFileCannot,tokens/views_test.go:398,54,medium,disk,decision,0,0.00,readme tells a program what the file cannot,3,1,keep,"only it sees R01; keep, and write no other like it: a copy of words, red at a harmless rewording; R01, H01"
+224,tokens,TestReadmeOfPaperSaysWhatTheViewsSendTo,tokens/views_test.go:453,16,medium,disk,decision,0,0.00,readme of paper says what the views send to,1,1,keep,"only it sees R05; keep, and write no other like it: a copy of words, red at a harmless rewording; R05, H04"
+225,tokens,TestReadmeLooksUpAColorThatTheViewsHold,tokens/views_test.go:470,21,medium,disk,decision,0,0.00,readme looks up a color that the views hold,4,0,keep,no other test sees all of R02 D16
+226,tokens,TestReadmeOfTheViewsLinksToWhatIsThere,tokens/views_test.go:492,15,medium,disk,decision,0,0.00,readme of the views links to what is there,2,1,rewrite,"it reads every link of README.md: E17, X06"
