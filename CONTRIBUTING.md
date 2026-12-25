@@ -151,9 +151,9 @@ A change reaches the machines through three workflows:
 1. **CI**: every pull request, about 4 minutes, or about 15 when it changes a slice with
    tests in virtual machines, or nixpkgs: it then runs those tests. Only its `Gate` can
    block a merge.
-2. **monadOS**: after a merge, about 45 minutes. In virtual machines it tests the slices,
-   the hosts and an installation from the ISO, and runs the benchmarks. Nothing is
-   published unless `monadOS Gate` is green.
+2. **monadOS**: after a merge, about 45 minutes, up to 85 when `disks-server` measures a
+   loss again. In virtual machines it tests the slices, the hosts and an installation from
+   the ISO, and runs the benchmarks. Nothing is published unless `monadOS Gate` is green.
 3. **monadOS Release**: a few minutes, no test. It publishes the last commit of `main`
    green in CI and monadOS, with no file, and moves `stable` there. It runs again on
    Monday, for a skipped Sunday or a commit green since.

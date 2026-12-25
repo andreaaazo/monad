@@ -61,7 +61,7 @@ in `claude_docs/topics/release.md`.
 - What the Python needs is in `/etc/benchmark.json` of each machine, from the evaluated
   configuration.
 - A rule that needs no machine has its unit tests beside it, in `test_<file>.py`, which
-  `test:unit` finds (principle 4); the test adds `benchmarks/` to its path, since
+  `test:unit` finds; the test adds `benchmarks/` to its path, since
   `python -I` reads no `PYTHONPATH`.
 - The driver checks the script with ty and Ruff only when it is built, after the merge
   (pinned source, `driver.nix`): `task check` misses a method that does not exist.
@@ -85,7 +85,7 @@ in `claude_docs/topics/release.md`.
 
 ## The history
 
-- JSON Lines, one line for each entry, only ever added at the end (the user decided):
+- JSON Lines, one line for each entry, only added at the end (the user decided):
   biome formats `*.json`. Rejected: `github-action-benchmark`, whose numbers live on a
   branch without their settings.
 - An entry is added only when something happened (the user decided): a setting changed,
@@ -97,7 +97,7 @@ in `claude_docs/topics/release.md`.
 - The other results never open an entry: they are compared with the default of the same
   run, and only with a run on the same processor (trial).
 - The limits of `lost_effects` in each `measures.py` fail the run; in `server.py`,
-  a loss off `LIMITS` too (ADR 0113).
+  a loss off `LIMITS` too (ADR 0113), twice in three (ADR 0121).
 - Settings and kernel changed together both show, not which one moved a result.
 - `history:add` adds a run that opens an entry against the last one, and draws the page.
 - `history:check`, in Commits, is red when an entry goes, changes or moves, not when one is

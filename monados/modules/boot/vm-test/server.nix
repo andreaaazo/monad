@@ -83,17 +83,6 @@ in
       virtualisation = {
         bootPartition = null;
         efi.keepVariables = false;
-        fileSystems = lib.mapAttrs' (
-          _: disk:
-          let
-            inherit (disk.content.partitions) esp;
-          in
-          lib.nameValuePair esp.content.mountpoint {
-            inherit (esp) device;
-            fsType = "vfat";
-            options = esp.content.mountOptions ++ [ "x-systemd.device-timeout=10s" ];
-          }
-        ) config.disko.devices.disk;
         installBootLoader = false;
         mountHostNixStore = true;
         useBootLoader = true;
@@ -101,32 +90,12 @@ in
     };
   };
 
-  testScript =
-    { nodes, ... }:
-    let
+  testScript = { nodes, ... }: ''
+    ${import ./server-script.nix {
+      inherit hostPkgs lib;
       inherit (nodes) monados;
-    in
-    ''
-      ${builtins.readFile ./steps.py}
-      servers(
-          installer,
-          monados,
-          Server(
-              target="${monados.monad.boot.keys}",
-              template="${monados.virtualisation.efi.variables}",
-              script="${monados.system.build.diskoScript}",
-              stick="${servers.stick}",
-              partitions=("${lib.concatStringsSep "\", \"" monados.monad.boot.server.partitions}"),
-              editenv="${hostPkgs.grub2_efi}/bin/grub-editenv",
-              efibootmgr="${hostPkgs.efibootmgr}/bin/efibootmgr",
-              nh="${lib.getExe monados.programs.nh.package}",
-              closure="${
-                hostPkgs.closureInfo { rootPaths = monados.system.build.toplevel; }
-              }",
-              first="${monados.system.build.toplevel}",
-              second="${monados.specialisation.second.configuration.system.build.toplevel}",
-              wait=${toString monados.specialisation.second.configuration.monad.boot.server.menu},
-          ),
-      )
-    '';
+      inherit (servers) stick;
+    }}
+    servers(installer, monados, server)
+  '';
 }
