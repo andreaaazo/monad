@@ -122,7 +122,7 @@ jobs:
           steps.proposal.outputs.pull-request-operation) }}
         name: Merge it once CI passes, and wait until it is merged
         run: scripts/ci/auto-merge "${PR_NUMBER}"
-    timeout-minutes: 10
+    timeout-minutes: 30
 name: monadOS Benchmarks
 "on":
   workflow_call:

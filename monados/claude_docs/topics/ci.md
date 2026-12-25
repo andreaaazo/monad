@@ -191,14 +191,14 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   `../scripts/settings`, and the nixpkgs of monados, for `release:publish`. Choose and
   `../scripts/ci/auto-merge` take the `gh` of the runner, which moves with the image.
 - The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.
-- `../scripts/ci/alert`, `auto-merge`, `changed`, `label`, `raise-open-files` and
+- `../scripts/ci/alert`, `changed`, `label`, `raise-open-files` and
   `renovate-constraints`, `lint --title` and `type` of `../tools/commits/scripts/`, and
   `go/lint` of `../tools/checks/scripts/` have no test: none fails when one is reverted.
 - A test of a Bash script with stubs would be a new level of test, a decision with its ADR
   (principle 13, `claude_docs/code/tests.md`), which the user left to a later
   `/qa-analizza` (2026-12-19).
-- Two would fail in silence: a `changed` that always printed `changed=false` would propose
-  no result, and `auto-merge` runs in Propose the result, which is `continue-on-error`.
+- One would fail in silence: a `changed` that always printed `changed=false` would propose
+  no result.
 - The rules of `tools/maps` have no test of their own: a rule relaxed or dropped still
   passes `task check`. A test with workflows or lists broken on purpose, a new
   level of test, is a work of its own, by `/qa-analizza` (the user decided, 2026-12-22).

@@ -34,7 +34,7 @@ readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
 
-readonly WAIT_SECONDS=480
+readonly WAIT_SECONDS=1500
 readonly POLL_SECONDS=10
 
 number=''
