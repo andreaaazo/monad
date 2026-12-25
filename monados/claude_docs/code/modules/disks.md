@@ -165,8 +165,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
     does not open the system.
   - On btrfs: LUKS, the passphrase, `device add`, then two balances, the data first: with
     no room it stops, the metadata untouched, until some is freed (trial).
-  - A canceled balance exits 0 (`cmds/balance.c`), so `join` wants its `Done`. The kernel
-    resumes one cut by the power.
+  - A canceled balance exits 0 (`cmds/balance.c`), so `join` wants its `Done`. A mount
+    resumes a cut one without waiting.
   - Cut halfway, it leaves devices open, `integritysetup`'s temporary one too (trial).
     The next join closes them, then asks for a `wipefs`, the partitions first: under a new
     table an old superblock comes back, and udev starts its array (trial).
