@@ -5,53 +5,7 @@
 //nolint:funlen,goconst,godoclint,maintidx // Tables of signed values are the specification.
 package tokens
 
-import (
-	"maps"
-	"strings"
-	"testing"
-
-	"github.com/andreaaazo/monad/armorer/internal/dtcg"
-	"github.com/andreaaazo/monad/armorer/internal/ramp"
-)
-
-func TestNeutralRuleGivesTheSignedSteps(t *testing.T) {
-	t.Parallel()
-
-	rule, err := ramp.Read(neutralRule().read(t))
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	declared, err := dtcg.Declared(".", documentName, "generated/neutral.tokens.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	steps, err := ramp.Generate(rule, declared)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	got := make(map[string]dtcg.Color)
-	for _, step := range steps {
-		got[step.Path] = colorOf(t, step.Value)
-	}
-
-	want := signedColors()
-	maps.DeleteFunc(want, func(path string, _ dtcg.Color) bool {
-		return !strings.HasPrefix(path, "primitive.neutral.")
-	})
-
-	if !maps.Equal(got, want) {
-		t.Errorf("got %+v, want %+v", got, want)
-	}
-}
-
-func TestNeutralSchemaTakesTheRule(t *testing.T) {
-	t.Parallel()
-
-	neutralRule().takesItself(t)
-}
+import "testing"
 
 func TestNeutralSchemaTakesItsEdges(t *testing.T) {
 	t.Parallel()

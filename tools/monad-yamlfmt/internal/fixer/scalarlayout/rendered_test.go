@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -36,6 +37,16 @@ func TestRenderedFixerRewritesSupportedFoldedSections(t *testing.T) {
 			name:   "mapping in sequence",
 			source: "- message: > # note\n    one two three four\n",
 			want:   "- message: > # note\n    one two\n    three\n    four\n",
+		},
+		{
+			name:   "folded header inside a literal",
+			source: "text: |\n  key: >-\n    one two three four\n",
+			want:   "text: |\n  key: >-\n    one two three four\n",
+		},
+		{
+			name:   "second document",
+			source: "---\na: one\n---\nmessage: >-\n  one two three four\n",
+			want:   "---\na: one\n---\nmessage: >-\n  one two\n  three four\n",
 		},
 		{
 			name:   "no trailing newline",
@@ -100,12 +111,21 @@ func TestRenderedFixerRejectsInvalidInput(t *testing.T) {
 	}
 }
 
+func TestRenderedFixerReportsMalformedYAML(t *testing.T) {
+	t.Parallel()
+
+	_, applyErr := NewRendered(80, 2).Apply(t.Context(), []byte("key: ["))
+	if applyErr == nil || !strings.Contains(applyErr.Error(), "find folded scalars") {
+		t.Errorf("Apply() error = %v", applyErr)
+	}
+}
+
 func TestRewriteLinesReportsMidStreamCancellation(t *testing.T) {
 	t.Parallel()
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	_, rewriteErr := NewRendered(80, 2).rewriteLines(ctx, []string{"value"})
+	_, rewriteErr := NewRendered(80, 2).rewriteLines(ctx, []string{"value"}, nil)
 	if !errors.Is(rewriteErr, context.Canceled) {
 		t.Errorf("rewriteLines() error = %v", rewriteErr)
 	}

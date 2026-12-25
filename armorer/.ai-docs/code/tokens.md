@@ -226,11 +226,12 @@ the space and of the data, each laid over this folder.
 
 Each work changes them in its own pull request; the second to ship finds those of a shared row
 done. Tried with the signed tokens and the lines above, over `narrow` as it is built and before the
-motion entered, each test alone: together, the panic of `TestReadersOfTheViewsAreToldEachChoice`
-hides those after it. For the type, 1 stops with the weights of the pairs and 9 with the styles,
-three of them of `internal/contrast`; its drafts mend them all. 10 stop for the space, and 12 for the
-data, two of them of `internal/css`. One of each, the test of the types of a group, is gone since. So
-run them all again after each fix, and never make a test read less to turn it green.
+motion entered, each test alone, since a panic hid those after it. That panic is gone:
+`TestReadersOfTheViewsAreToldEachChoice` names the choice that the schema lacks. For the type, 1
+stops with the weights of the pairs and 9 with the styles, three of them of `internal/contrast`; its
+drafts mend them all. 10 stop for the space, and 12 for the data, two of them of `internal/css`. One
+of each, the test of the types of a group, is gone since. So run them all again after each fix, and
+never make a test read less to turn it green.
 
 | Who | The tests | What changes in them |
 | --- | --- | --- |

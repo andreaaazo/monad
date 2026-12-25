@@ -1087,6 +1087,58 @@ in
     '';
   };
 
+  testScrubsEachBtrfsOfAServerAndKeepsTheResult = {
+    expr =
+      map
+        (
+          built:
+          let
+            inherit (built) config;
+            scrub = config.systemd.services."btrfs-scrub@";
+          in
+          {
+            inherit (config.services.btrfs.autoScrub) enable fileSystems;
+            inherit (scrub) restartIfChanged;
+            inherit (scrub.serviceConfig) StateDirectory;
+            after = script scrub.serviceConfig.ExecStopPost;
+            kept = lib.intersectLists [
+              "/var/lib/btrfs"
+              "/var/lib/monad-disks"
+            ] config.monad.persistence.directories;
+            inherit ((layoutOf built).sets.fast.scrub) result;
+          }
+        )
+        [
+          (server { })
+          partnered
+        ];
+    expected =
+      map
+        (large: {
+          enable = true;
+          fileSystems = [
+            "/"
+            "/persist/fast"
+          ]
+          ++ large;
+          restartIfChanged = false;
+          StateDirectory = [
+            "btrfs"
+            "monad-disks"
+          ];
+          after = [ "monad-disks record-scrub %f \${EXIT_STATUS}" ];
+          kept = [
+            "/var/lib/btrfs"
+            "/var/lib/monad-disks"
+          ];
+          result = "/var/lib/monad-disks/fast.json";
+        })
+        [
+          [ ]
+          [ "/persist/large" ]
+        ];
+  };
+
   testFormatsNothingTwiceOnAServer = {
     expr =
       let
@@ -1200,10 +1252,18 @@ in
       mounts.fast = "/persist/fast";
       sets = {
         fast = {
+          scrub = {
+            unit = "btrfs-scrub@persist-fast.service";
+            result = "/var/lib/monad-disks/fast.json";
+          };
           array = "md_fast";
           members = [ "integrity-fast-0" ];
         };
         system = {
+          scrub = {
+            unit = "btrfs-scrub@-.service";
+            result = "/var/lib/monad-disks/system.json";
+          };
           array = "md_system";
           members = [ "integrity-system-0" ];
           spares = [ ];
@@ -1534,6 +1594,10 @@ in
       partnerSize = 2600;
       sets = {
         fast = {
+          scrub = {
+            unit = "btrfs-scrub@persist-fast.service";
+            result = "/var/lib/monad-disks/fast.json";
+          };
           array = "md_fast";
           members = [
             "integrity-fast-0"
@@ -1541,6 +1605,10 @@ in
           ];
         };
         large = {
+          scrub = {
+            unit = "btrfs-scrub@persist-large.service";
+            result = "/var/lib/monad-disks/large.json";
+          };
           metadata = "raid1";
           members = [
             "large-1"
@@ -1548,6 +1616,10 @@ in
           ];
         };
         system = {
+          scrub = {
+            unit = "btrfs-scrub@-.service";
+            result = "/var/lib/monad-disks/system.json";
+          };
           array = "md_system";
           members = [
             "integrity-system-0"
