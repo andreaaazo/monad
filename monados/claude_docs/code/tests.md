@@ -10,11 +10,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | What it holds |
 | --- | --- |
-| `default.nix` | what builds a machine, or one of each role, and the list of `tests.nix`, by hand |
+| `default.nix` | what builds a machine, or one per role; the list of `tests.nix`, by hand |
 | `host.nix`, `person.nix` | the example host, a workstation, and `alice` |
-| `slices.nix` | a slice that is off sets nothing outside `monad` |
+| `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slice tests a commit changes (`claude_docs/topics/ci/slices.md`) |
-| `machine.nix` | where `machine` writes the kind of machine, read through nixpkgs |
+| `machine.nix` | where `machine` writes its kind, read through nixpkgs |
+| `nodes.nix` | no test or benchmark adds documentation outputs |
 
 - A part's tests live in its folder: `tests.nix`, `*-test.nix`, `*_test.go` or
   `test_*.py`.
@@ -41,7 +42,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
   not Nix's daemon, dead proxies.
 - Four unit tests read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
-  (the user decided, ADR 0017; the last, ADR 0107).
+  (the user decided, ADR 0017, 0107).
 - A refusal is tested by its message.
 - A test covers a rule of ours, not what NixOS does, nor a setting word for word unless it
   is a decision of the owner that breaks in silence (the user decided).
@@ -55,7 +56,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Tests in virtual machines
 
-- Three jobs (the user decided): `test:slice`, one slice, a job per test, in
+- Three jobs (the user decided): `test:slice`, a job per test, in
   `modules/<slice>/vm-test/`; `test:host`, every host, in `core/vm-test/`;
   `test:iso`, the installation, in `installer/vm-test/`.
 - Each has `machines.nix` and `steps.py`; a slice adds its line to
@@ -78,9 +79,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - the person: login, keyboard layout, fonts, Hyprland, kitty,
     PipeWire with a sound card, no failed unit;
   - the AMD driver holds `abmlevel` at 0 (ADR 0016);
-  - after a reboot: `/` and the home empty again, the persistent files kept, the same
-    `machine-id`.
-- Any role but workstation fails the steps of person and driver.
+  - after a reboot: `/` and the home empty again, the persistent files and
+    `machine-id` kept.
+- Only a workstation passes the steps of person and driver.
 - It types in US layout: QEMU sends key positions.
 - A VM has no Wi-Fi, Bluetooth or real card; QEMU cannot unplug its Q35's disks.
 
