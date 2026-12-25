@@ -7,7 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Changelog
 
 Every change to a name, a value or a meaning of the tokens of Armorer, to the shape of the
-files that a product reads, and to the CSS rules that its `README.md` gives a product to copy.
+files that a product reads or writes, and to the CSS rules that its `README.md` gives a product
+to copy.
 The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). No version is
 released yet.
 
@@ -67,6 +68,9 @@ released yet.
   controls, the classes `.field`, `.button` and `.filled`; in forced colours, a highlight, a bar
   and a node; and, on paper, the ground and the states of a part with an ink of its own, in the
   layer `armorer.paper`.
+- The shape of a measured result, `results/result.schema.json`, for who writes one. It has one
+  `kind`, `things`: one to three things with their runs, the unit, the conditions and the rule
+  of the study. Nothing in Armorer draws a result yet.
 - The primitives under the roles, which no product reads: the brand colours, the chromatic
   steps, and the neutral steps, derived from Void Black and Paper White by a rule. The
   descriptions of the first two say the intent, never a measure; a neutral step is named by
@@ -76,6 +80,10 @@ released yet.
 
 - `color.border.structure` is no longer for Evidence alone: it also draws the lines that stay
   beside an open answer or round a dialog. Its values are the same.
+- `color.state.error`, `color.state.warning`, `color.state.success` and `color.state.info` now say how
+  light their words may be: weight 500 or heavier. `color.text.inverse` says the same of a label on a
+  fill, while highlighted text keeps its own weight. At 400 and 18 pixels some of these words miss
+  their contrast. The values are the same.
 - `wide`, of the choice `medium`, is a window of 75 rem or more: it was every window. Under that,
   take `narrow` in the views. Today the two have the same colours, so a page that links the style
   sheet changes nothing.

@@ -1,0 +1,1586 @@
+diff --git a/armorer/internal/result/contract.go b/armorer/internal/result/contract.go
+index f5840df5..de8f0242 100644
+--- a/armorer/internal/result/contract.go
++++ b/armorer/internal/result/contract.go
+@@ -33,7 +33,9 @@ const (
+ 	memberSaid       = "said"
+ 	memberShort      = "short"
+ 	memberStatistic  = "statistic"
++	memberTitle      = "title"
+ 	memberUnit       = "unit"
++	memberWords      = "words"
+ )
+ 
+ const (
+@@ -51,6 +53,8 @@ type Result struct {
+ 	Digits     *Whole  `json:"digits"`
+ 	Each       *Noun   `json:"each"`
+ 	Rule       *Rule   `json:"rule"`
++	Title      *Title  `json:"title"`
++	Words      *Words  `json:"words"`
+ 	Basis      string  `json:"basis"`
+ 	Better     string  `json:"better"`
+ 	Kind       Kind    `json:"kind"`
+@@ -95,7 +99,9 @@ func shapes() map[Kind]shape {
+ 				memberKind, memberMeasure, memberUnit, memberEach, memberStatistic,
+ 				memberConditions, memberRule, string(Things),
+ 			},
+-			takes: []string{memberBasis, memberBetter, memberDigits, memberPhrase},
++			takes: []string{
++				memberBasis, memberBetter, memberDigits, memberPhrase, memberTitle, memberWords,
++			},
+ 		},
+ 	}
+ }
+diff --git a/armorer/internal/result/refusal.go b/armorer/internal/result/refusal.go
+index 39a17b87..bb124473 100644
+--- a/armorer/internal/result/refusal.go
++++ b/armorer/internal/result/refusal.go
+@@ -21,6 +21,7 @@ var (
+ 	ErrMember = errors.New("result: a member that this kind does not have")
+ 	ErrNames  = errors.New("result: two things have one name")
+ 	ErrNumber = errors.New("result: a number that is negative, or that cannot be written")
++	ErrPlace  = errors.New("result: a text without the place that the data fills")
+ 	ErrRead   = errors.New("result: not readable")
+ 	ErrRule   = errors.New("result: a rule that asks nothing")
+ 	ErrTyped  = errors.New("result: typed by hand, and the data says it")
+diff --git a/armorer/internal/result/words.go b/armorer/internal/result/words.go
+index cbcfb300..c21a2680 100644
+--- a/armorer/internal/result/words.go
++++ b/armorer/internal/result/words.go
+@@ -8,19 +8,40 @@ package result
+ import (
+ 	"cmp"
+ 	"regexp"
++	"slices"
++	"strconv"
+ 	"strings"
+ 	"unicode"
++	"unicode/utf8"
+ )
+ 
+ const (
+-	less = "less"
+-	more = "more"
++	comma  = ", "
++	fewer  = "fewer"
++	less   = "less"
++	more   = "more"
++	slow   = "slow"
++	slower = "slower"
++
++	percent = "%"
++
++	nowhere = -1
++
++	unitPlace = "{unit}"
++	wordPlace = "{word}"
+ 
+ 	comparing = outside + `|than`
+ 	counting  = `|half|all|every|most`
++	extreme   = `best|highest|lowest|worst`
++	lasting   = `time|wait|delay|latency|duration|seconds|minutes|hours`
+ 	outside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +
+ 		`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`
+ 
++	speeds = `speed|rate|throughput|bandwidth|pace`
++
++	clock = `(ns|[µμ]s|us|ms|s|min|h|d|(nano|micro|milli)?seconds?|minutes?|hours?|days?|weeks?|` +
++		`months?|years?)$`
++
+ 	edge    = "(^|[^" + inWord + "])((?i)"
+ 	edgeEnd = ")([^" + inWord + "]|$)"
+ 	inWord  = "\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-"
+@@ -34,10 +55,22 @@ const (
+ )
+ 
+ var (
+-	claimed  = regexp.MustCompile(edge + comparing + counting + edgeEnd)
+-	compared = regexp.MustCompile(edge + comparing + edgeEnd)
+-	inShares = regexp.MustCompile("%.|.%|％|" + edge + "per ?cent(age|s)?|pct" + edgeEnd)
+-	oneLine  = regexp.MustCompile("^" + seen + "([^" + unseen + "]*" + seen + ")?$")
++	apostrophes  = regexp.MustCompile(`['’]`)
++	bothWays     = regexp.MustCompile(`\[([^\[|\]]+)\|([^\[|\]]+)\]`)
++	byHand       = regexp.MustCompile(edge + outside + `|` + extreme + edgeEnd)
++	claimed      = regexp.MustCompile(edge + comparing + counting + edgeEnd)
++	compared     = regexp.MustCompile(edge + comparing + edgeEnd)
++	extremes     = regexp.MustCompile(edge + extreme + edgeEnd)
++	figures      = regexp.MustCompile(`\d+`)
++	inShares     = regexp.MustCompile("%.|.%|％|" + edge + "per ?cent(age|s)?|pct" + edgeEnd)
++	ofSpeed      = regexp.MustCompile(edge + speeds + edgeEnd)
++	ofTime       = regexp.MustCompile(edge + lasting + edgeEnd)
++	oneLine      = regexp.MustCompile("^" + seen + "([^" + unseen + "]*" + seen + ")?$")
++	rates        = regexp.MustCompile(`(/|^per | per )` + clock)
++	shares       = regexp.MustCompile(`(?i)%|％|\b(per ?cent(age|s)?|pct)\b`)
++	times        = regexp.MustCompile("^" + clock)
++	wordAlone    = regexp.MustCompile(`^[^{}]*\{word\}[^{}]*$`)
++	wordThenUnit = regexp.MustCompile(`^[^{}]*\{word\}[^{}]*(\{unit\}[^{}]*)?$`)
+ )
+ 
+ // Forms holds the two forms of a phrase: the long one ends a sentence, the short one stands on a
+@@ -53,6 +86,23 @@ type Noun struct {
+ 	One  string `json:"one"`
+ }
+ 
++// Title is the title of a result, one for each way it can end.
++type Title struct {
++	Holds   string `json:"holds"`
++	Unclear string `json:"unclear"`
++}
++
++// Words holds the parts of the sentences of a canvas.
++type Words struct {
++	When       *Forms   `json:"when"`
++	Difference string   `json:"difference"`
++	Percent    string   `json:"percent"`
++	Verb       string   `json:"verb"`
++	Whole      string   `json:"whole"`
++	Ways       []string `json:"ways"`
++	Words      []string `json:"words"`
++}
++
+ type text struct {
+ 	field string
+ 	words string
+@@ -60,6 +110,8 @@ type text struct {
+ 
+ func (forms *Forms) check(field string) error {
+ 	switch {
++	case forms == nil:
++		return nil
+ 	case forms.Long == "":
+ 		return refuse(ErrAbsent, field+"/long", "", addIt)
+ 	case forms.Short == "":
+@@ -70,6 +122,10 @@ func (forms *Forms) check(field string) error {
+ }
+ 
+ func (forms *Forms) texts(field string) []text {
++	if forms == nil {
++		return nil
++	}
++
+ 	return []text{
+ 		{field: field + "/long", words: forms.Long}, {field: field + "/short", words: forms.Short},
+ 	}
+@@ -86,6 +142,27 @@ func (noun *Noun) check() error {
+ 	}
+ }
+ 
++func (result *Result) checkFigures() error {
++	phrases := append(result.Words.phrases(), text{field: memberPhrase, words: result.Phrase})
++	measured := []text{{field: memberMeasure, words: result.Measure}}
++
++	err := refuseFigures(phrases, measured, "the measure")
++	if err != nil {
++		return err
++	}
++
++	named := measured
++	for index := range result.Conditions {
++		named = append(named, result.Conditions[index].texts(memberConditions)...)
++	}
++
++	for _, thing := range result.all() {
++		named = append(named, thing.names()...)
++	}
++
++	return refuseFigures(result.Title.texts(), named, "the measure, a name or a condition")
++}
++
+ func (result *Result) checkUnit() error {
+ 	switch {
+ 	case inShares.MatchString(result.Unit):
+@@ -100,6 +177,24 @@ func (result *Result) checkUnit() error {
+ 	}
+ }
+ 
++// CheckWays wants slower and faster of a rate alone, and no rate that is short or long.
++func (result *Result) checkWays() error {
++	words := result.Words
++	isRate, told := rates.MatchString(result.Unit), words.Words[0]+comma+words.Ways[0]
++
++	switch {
++	case isRate && words.Ways[0] == memberShort:
++		return refuse(ErrChoice, memberWords+"/ways", told,
++			"write low and high, or slow and fast, of a rate as "+result.Unit)
++	case !isRate && words.Words[0] == slower:
++		return refuse(ErrChoice, memberWords+"/"+memberWords, told,
++			"write less and more, or fewer and more: only a rate is slower or faster, and "+
++				result.Unit+" is none")
++	default:
++		return nil
++	}
++}
++
+ func (result *Result) checkWords() error {
+ 	err := result.Each.check()
+ 
+@@ -107,12 +202,58 @@ func (result *Result) checkWords() error {
+ 		err = cmp.Or(err, result.Conditions[index].check(at(memberConditions, index)))
+ 	}
+ 
+-	return cmp.Or(
++	words := result.Words
++
++	err = cmp.Or(
+ 		err,
+ 		result.checkUnit(),
++		result.checkTitle(),
++		result.checkFigures(),
+ 		refuseTyped(claimed, result.told()),
+ 		refuseTyped(compared, result.nouns()),
+ 	)
++	if err == nil && words != nil {
++		err = words.check(result.Unit)
++	}
++
++	err = cmp.Or(err, result.checkNature())
++	if err != nil || words == nil {
++		return err
++	}
++
++	return result.checkWays()
++}
++
++// CheckNature wants a word of time only of a time, and a word of speed only of a rate: the one
++// falls
++// where the other rises.
++func (result *Result) checkNature() error {
++	texts := append(result.Words.phrases(), text{field: memberPhrase, words: result.Phrase})
++	if result.Title != nil {
++		texts = append(texts, text{field: memberTitle + "/holds", words: result.Title.Holds})
++	}
++
++	for _, one := range texts {
++		for _, nature := range []struct {
++			units, words *regexp.Regexp
++			kind         string
++		}{
++			{units: times, words: ofTime, kind: "time"},
++			{units: rates, words: ofSpeed, kind: "rate"},
++		} {
++			found := nature.words.FindStringSubmatch(one.words)
++			if found == nil || nature.units.MatchString(result.Unit) ||
++				holds(result.Unit, found[2]) {
++				continue
++			}
++
++			return refuse(ErrChoice, one.field, found[2],
++				"say what was measured without it: the contract knows no "+nature.kind+" in "+
++					result.Unit)
++		}
++	}
++
++	return nil
+ }
+ 
+ func (result *Result) nouns() []text {
+@@ -132,15 +273,220 @@ func (result *Result) nouns() []text {
+ }
+ 
+ func (result *Result) told() []text {
+-	told := make([]text, 0, 2+2*len(result.Conditions))
+-	told = append(told, text{field: memberPhrase, words: result.Phrase},
+-		text{field: memberBasis, words: result.Basis})
++	told := []text{
++		{field: memberPhrase, words: result.Phrase}, {field: memberBasis, words: result.Basis},
++	}
+ 
+ 	for index := range result.Conditions {
+ 		told = append(told, result.Conditions[index].texts(at(memberConditions, index))...)
+ 	}
+ 
+-	return told
++	if result.Words == nil {
++		return told
++	}
++
++	told = append(told, result.Words.When.texts(memberWords+"/when")...)
++
++	return append(told, result.Words.phrases()...)
++}
++
++func (result *Result) checkTitle() error {
++	const field = memberTitle + "/holds"
++
++	title := result.Title
++	if title == nil {
++		return nil
++	}
++
++	last := extremes.FindStringSubmatch(title.Unclear)
++	if last != nil {
++		return refuse(ErrTyped, memberTitle+"/unclear", last[2], leaveItOut)
++	}
++
++	if title.Holds == "" {
++		return nil
++	}
++
++	pairs := bothWays.FindAllStringSubmatch(title.Holds, -1)
++	if len(pairs) == 0 {
++		return refuse(ErrPlace, field, title.Holds,
++			"write the two words as [word|other], the one for the higher value first")
++	}
++
++	if len(pairs) > 1 {
++		return refuse(ErrPlace, field, pairs[1][0],
++			"compare once: a second comparison is another title, or a sentence in the text")
++	}
++
++	around := bothWays.ReplaceAllString(title.Holds, " ; ")
++
++	typed := byHand.FindStringSubmatch(around)
++	if typed != nil {
++		return refuse(ErrTyped, field, typed[2], "write it in the two words, or leave it out")
++	}
++
++	if strings.ContainsAny(around, "[]") {
++		return refuse(ErrPlace, field, title.Holds, "write a bracket only around the two words")
++	}
++
++	pair, turned := pairs[0], result.turned()
++	if slices.Contains(turned, strings.ToLower(pair[1]+"|"+pair[2])) {
++		return nil
++	}
++
++	return refuse(ErrChoice, field, pair[0], strconv.Quote(pair[1])+
++		" would be said of a higher "+result.Measure+", and "+strconv.Quote(pair[2])+
++		" of a lower: write one of "+strings.Join(turned, comma))
++}
++
++// Turned gives the pairs that a title may choose from, the word of the higher value first. The unit
++// says what a higher value is: a longer time, a faster rate, or no more than a higher value.
++func (result *Result) turned() []string {
++	pairs := []string{"more|less", "more|fewer", "higher|lower", "larger|smaller", "grew|shrank"}
++
++	switch {
++	case times.MatchString(result.Unit):
++		pairs = append(pairs, "longer|shorter", "later|sooner", "later|at once", "slower|faster")
++	case rates.MatchString(result.Unit):
++		pairs = append(pairs, "faster|slower")
++	default:
++	}
++
++	switch result.Better {
++	case more:
++		pairs = append(pairs, "better|worse")
++	case less:
++		pairs = append(pairs, "worse|better")
++	default:
++	}
++
++	return pairs
++}
++
++func (title *Title) texts() []text {
++	if title == nil {
++		return nil
++	}
++
++	return []text{
++		{field: memberTitle + "/holds", words: title.Holds},
++		{field: memberTitle + "/unclear", words: title.Unclear},
++	}
++}
++
++func (words *Words) check(unit string) error {
++	if words.Verb == "" {
++		return refuse(ErrAbsent, memberWords+"/verb", "", addIt)
++	}
++
++	err := words.When.check(memberWords + "/when")
++	if err != nil {
++		return err
++	}
++
++	if !slices.Contains([]string{"it is", "there are", "there is"}, words.Verb) {
++		return refuse(ErrChoice, memberWords+"/verb", words.Verb,
++			"write it is, there are or there is")
++	}
++
++	if !slices.ContainsFunc(directions(), func(pair direction) bool {
++		return slices.Equal(pair.words, words.Words) && slices.Equal(pair.ways, words.Ways)
++	}) {
++		return refuse(ErrChoice, memberWords+"/"+memberWords,
++			strings.Join(slices.Concat(words.Words, words.Ways), comma),
++			"write less or fewer and more with low and high or short and long, "+
++				"or slower and faster with slow and fast")
++	}
++
++	return cmp.Or(words.checkForms(), words.checkUnit(unit))
++}
++
++func (words *Words) checkForms() error {
++	for index, phrase := range words.phrases() {
++		form, asks := wordAlone, "write {word} in it once, and no other place"
++		if index == 0 {
++			form, asks = wordThenUnit, "write {word} in it once, then at most one {unit}"
++		}
++
++		if !form.MatchString(phrase.words) {
++			return refuse(ErrPlace, phrase.field, phrase.words, asks)
++		}
++	}
++
++	return nil
++}
++
++// CheckShares wants the place of the unit, which the reading fills with points: a difference of two
++// shares is no share.
++func (words *Words) checkShares() error {
++	for index, phrase := range words.phrases() {
++		if index == 0 && !words.unitFilled() {
++			return refuse(ErrPlace, phrase.field, phrase.words,
++				"write {unit} after {word}: a difference of two shares is in points")
++		}
++
++		if found := shares.FindString(phrase.words); found != "" {
++			return refuse(ErrTyped, phrase.field, found, "say what it is a share of, with no sign")
++		}
++	}
++
++	return nil
++}
++
++func (words *Words) checkUnit(unit string) error {
++	phrases := words.phrases()
++
++	switch {
++	case unit == percent:
++		return words.checkShares()
++	case words.unitFilled():
++		return nil
++	case rate(unit):
++		phrases = phrases[len(phrases)-1:]
++	default:
++	}
++
++	for _, phrase := range phrases {
++		if !holds(apostrophes.ReplaceAllString(phrase.words, "x"), unit) {
++			return refuse(ErrPlace, phrase.field, phrase.words,
++				"write the unit in it as a word: "+unit)
++		}
++	}
++
++	return nil
++}
++
++func (words *Words) phrases() []text {
++	if words == nil {
++		return nil
++	}
++
++	return []text{
++		{field: memberWords + "/difference", words: words.Difference},
++		{field: memberWords + "/" + memberPercent, words: words.Percent},
++		{field: memberWords + "/whole", words: words.Whole},
++	}
++}
++
++func (words *Words) unitFilled() bool {
++	return strings.Contains(words.Difference, unitPlace)
++}
++
++type direction struct {
++	words []string
++	ways  []string
++}
++
++func directions() []direction {
++	low, short := []string{"low", "high"}, []string{"short", "long"}
++
++	return []direction{
++		{words: []string{less, more}, ways: low},
++		{words: []string{less, more}, ways: short},
++		{words: []string{fewer, more}, ways: low},
++		{words: []string{fewer, more}, ways: short},
++		{words: []string{slower, "faster"}, ways: []string{slow, "fast"}},
++	}
+ }
+ 
+ // Folded gives a text as it is compared: in small letters, with one plain space for any others.
+@@ -148,6 +494,57 @@ func folded(text string) string {
+ 	return strings.Join(strings.Fields(strings.ToLower(text)), " ")
+ }
+ 
++func holds(text, form string) bool {
++	return standing(strings.ToLower(text), strings.ToLower(form)) != nowhere
++}
++
++func joins(letter rune) bool {
++	return unicode.IsLetter(letter) || unicode.IsNumber(letter)
++}
++
++func standing(text, form string) int {
++	for start := 0; ; {
++		found := strings.Index(text[start:], form)
++		if found == nowhere {
++			return nowhere
++		}
++
++		place := start + found
++		before, _ := utf8.DecodeLastRuneInString(text[:place])
++		after, _ := utf8.DecodeRuneInString(text[place+len(form):])
++
++		if !joins(before) && !joins(after) {
++			return place
++		}
++
++		start = place + 1
++	}
++}
++
++func rate(unit string) bool {
++	return strings.HasPrefix(unit, "per ")
++}
++
++func refuseFigures(texts, own []text, where string) error {
++	measured := make([]string, 0, len(own))
++	for _, one := range own {
++		measured = append(measured, one.words)
++	}
++
++	held := figures.FindAllString(strings.Join(measured, " "), -1)
++
++	for _, one := range texts {
++		for _, figure := range figures.FindAllString(one.words, -1) {
++			if !slices.Contains(held, figure) {
++				return refuse(ErrTyped, one.field, figure,
++					leaveItOut+", or write it in "+where+" too")
++			}
++		}
++	}
++
++	return nil
++}
++
+ func refuseTyped(words *regexp.Regexp, texts []text) error {
+ 	for _, one := range texts {
+ 		if found := words.FindStringSubmatch(one.words); found != nil {
+diff --git a/armorer/results/agree_test.go b/armorer/results/agree_test.go
+index e407004f..5ab1a1af 100644
+--- a/armorer/results/agree_test.go
++++ b/armorer/results/agree_test.go
+@@ -11,8 +11,10 @@ import (
+ 	"encoding/json/v2"
+ 	"errors"
+ 	"maps"
++	"regexp"
+ 	"slices"
+ 	"strings"
++	"sync"
+ 	"testing"
+ 
+ 	"github.com/andreaaazo/monad/armorer/internal/result"
+@@ -20,6 +22,8 @@ import (
+ 
+ type agreement struct {
+ 	schema contractSchema
++	apart  map[string]*regexp.Regexp
++	used   *sync.Map
+ 	names  []error
+ }
+ 
+@@ -66,9 +70,19 @@ func (held *agreement) check(t *testing.T, name string, content []byte) {
+ 		t.Errorf("%s: refused by no name: %v", name, byReader)
+ 	}
+ 
+-	if (bySchema == nil) != (byReader == nil) {
+-		t.Errorf("only one refuses %s: the schema says %v, the reader %v", name, bySchema, byReader)
++	if (bySchema == nil) == (byReader == nil) {
++		return
++	}
++
++	for rule, pattern := range held.apart {
++		if byReader != nil && pattern.MatchString(name) {
++			held.used.Store(rule, true)
++
++			return
++		}
+ 	}
++
++	t.Errorf("only one refuses %s: the schema says %v, the reader %v", name, bySchema, byReader)
+ }
+ 
+ func TestReaderRefusesByName(t *testing.T) {
+@@ -164,19 +178,54 @@ func TestReaderTakesWhatOnlyLooksLikeARefusal(t *testing.T) {
+ 	}
+ }
+ 
++func TestReaderTakesEverySignedTitle(t *testing.T) {
++	t.Parallel()
++
++	for title, whole := range titled(t) {
++		_, err := result.Read(whole)
++		if err != nil {
++			t.Errorf("%s: %v", title, err)
++		}
++	}
++}
++
+ func TestSchemaAndReaderAgreeOnEveryBrokenMember(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	held := agreement{
+-		schema: readContract(t), names: slices.Collect(maps.Values(refusalNames())),
++		schema: readContract(t), used: new(sync.Map), apart: apartRules(),
++		names: slices.Collect(maps.Values(refusalNames())),
+ 	}
+ 
+-	for name, whole := range examples(t) {
+-		t.Run(name, func(t *testing.T) {
+-			t.Parallel()
++	t.Run("examples", func(t *testing.T) {
++		t.Parallel()
+ 
+-			held.breaks(t, name, encoded(t, whole))
+-		})
++		for name, whole := range examples(t) {
++			t.Run(name, func(t *testing.T) {
++				t.Parallel()
++
++				held.breaks(t, name, encoded(t, whole))
++			})
++		}
++	})
++
++	t.Cleanup(func() {
++		for rule := range held.apart {
++			if _, used := held.used.Load(rule); !used {
++				t.Errorf("nothing tried needs the two to differ on %q", rule)
++			}
++		}
++	})
++}
++
++func apartRules() map[string]*regexp.Regexp {
++	return map[string]*regexp.Regexp{
++		"a phrase holds the unit": regexp.MustCompile(
++			`^(clock|read)/words/(difference fits|percent.*|whole.*)$`,
++		),
++		"the measure holds each figure": regexp.MustCompile(
++			`^memory/measure (text|counted|joined|quoted|fits.*)$`,
++		),
+ 	}
+ }
+ 
+@@ -189,11 +238,15 @@ func brokenValues() map[string]any {
+ 		"no list": make([]any, 0), "one": []any{"zz"}, "five of them": []any{1, 1, 1, 1, 1},
+ 		"object": members{}, "member": members{"zz": "zz"},
+ 		"compared": "Twice the zz", "counted": "in every zz", "quoted": "z`z",
+-		"edge": " zz", "end": "zz ",
++		"edge": " it is [grew|shrank] {word} {unit}", "end": "it is [grew|shrank] {word} ",
++		"fits": "it is [grew|shrank] {word}", "fits the unit": "it is [grew|shrank] {word} {unit}",
+ 		"huge": number("1e15"), "under huge": number("999999999999999"),
+ 		"tiny": number("9.9e-13"), "over tiny": number("1e-12"),
+ 		"less": "less", "more": "more",
++		"fewer, more": []any{"fewer", "more"}, "less, more": []any{"less", "more"},
+ 		"unseen": "zz\u200bzz", "joined": "more-zz",
++		"slower, faster": []any{"slower", "faster"}, "slow, fast": []any{"slow", "fast"},
++		"low, high": []any{"low", "high"}, "short, long": []any{"short", "long"},
+ 	}
+ }
+ 
+@@ -201,7 +254,7 @@ func refusalNames() map[string]error {
+ 	return map[string]error{
+ 		"absent": result.ErrAbsent, "choice": result.ErrChoice, "count": result.ErrCount,
+ 		"empty": result.ErrEmpty, "kind": result.ErrKind, "member": result.ErrMember,
+-		"names": result.ErrNames, "number": result.ErrNumber,
++		"names": result.ErrNames, "number": result.ErrNumber, "place": result.ErrPlace,
+ 		"read": result.ErrRead, "rule": result.ErrRule, "typed": result.ErrTyped,
+ 	}
+ }
+diff --git a/armorer/results/result.schema.json b/armorer/results/result.schema.json
+index e650847b..056c3409 100644
+--- a/armorer/results/result.schema.json
++++ b/armorer/results/result.schema.json
+@@ -1,5 +1,187 @@
+ {
+   "$schema": "http://json-schema.org/draft-07/schema#",
++  "allOf": [
++    {
++      "else": {
++        "properties": {
++          "phrase": {
++            "not": {
++              "$ref": "#/definitions/lasting"
++            }
++          },
++          "title": {
++            "properties": {
++              "holds": {
++                "not": {
++                  "anyOf": [
++                    {
++                      "$ref": "#/definitions/lasting"
++                    },
++                    {
++                      "pattern": "\\[([Ll][Oo][Nn][Gg][Ee][Rr]\\|[Ss][Hh][Oo][Rr][Tt][Ee][Rr]|[Ll][Aa][Tt][Ee][Rr]\\|[Ss][Oo][Oo][Nn][Ee][Rr]|[Ll][Aa][Tt][Ee][Rr]\\|[Aa][Tt] [Oo][Nn][Cc][Ee]|[Ss][Ll][Oo][Ww][Ee][Rr]\\|[Ff][Aa][Ss][Tt][Ee][Rr])\\]"
++                    }
++                  ]
++                }
++              }
++            }
++          },
++          "words": {
++            "properties": {
++              "difference": {
++                "not": {
++                  "$ref": "#/definitions/lasting"
++                }
++              },
++              "percent": {
++                "not": {
++                  "$ref": "#/definitions/lasting"
++                }
++              },
++              "whole": {
++                "not": {
++                  "$ref": "#/definitions/lasting"
++                }
++              }
++            }
++          }
++        }
++      },
++      "if": {
++        "properties": {
++          "unit": {
++            "$ref": "#/definitions/time"
++          }
++        }
++      }
++    },
++    {
++      "else": {
++        "properties": {
++          "phrase": {
++            "not": {
++              "$ref": "#/definitions/speeds"
++            }
++          },
++          "title": {
++            "properties": {
++              "holds": {
++                "not": {
++                  "anyOf": [
++                    {
++                      "$ref": "#/definitions/speeds"
++                    },
++                    {
++                      "pattern": "\\[([Ff][Aa][Ss][Tt][Ee][Rr]\\|[Ss][Ll][Oo][Ww][Ee][Rr])\\]"
++                    }
++                  ]
++                }
++              }
++            }
++          },
++          "words": {
++            "properties": {
++              "difference": {
++                "not": {
++                  "$ref": "#/definitions/speeds"
++                }
++              },
++              "percent": {
++                "not": {
++                  "$ref": "#/definitions/speeds"
++                }
++              },
++              "whole": {
++                "not": {
++                  "$ref": "#/definitions/speeds"
++                }
++              },
++              "words": {
++                "not": {
++                  "const": [
++                    "slower",
++                    "faster"
++                  ]
++                }
++              }
++            }
++          }
++        }
++      },
++      "if": {
++        "properties": {
++          "unit": {
++            "$ref": "#/definitions/rate"
++          }
++        }
++      },
++      "then": {
++        "properties": {
++          "words": {
++            "properties": {
++              "ways": {
++                "not": {
++                  "const": [
++                    "short",
++                    "long"
++                  ]
++                }
++              }
++            }
++          }
++        }
++      }
++    },
++    {
++      "else": {
++        "properties": {
++          "title": {
++            "properties": {
++              "holds": {
++                "not": {
++                  "pattern": "\\[[Bb][Ee][Tt][Tt][Ee][Rr]\\|[Ww][Oo][Rr][Ss][Ee]\\]"
++                }
++              }
++            }
++          }
++        }
++      },
++      "if": {
++        "properties": {
++          "better": {
++            "const": "more"
++          }
++        },
++        "required": [
++          "better"
++        ]
++      }
++    },
++    {
++      "else": {
++        "properties": {
++          "title": {
++            "properties": {
++              "holds": {
++                "not": {
++                  "pattern": "\\[[Ww][Oo][Rr][Ss][Ee]\\|[Bb][Ee][Tt][Tt][Ee][Rr]\\]"
++                }
++              }
++            }
++          }
++        }
++      },
++      "if": {
++        "properties": {
++          "better": {
++            "const": "less"
++          }
++        },
++        "required": [
++          "better"
++        ]
++      }
++    }
++  ],
+   "definitions": {
+     "basis": {
+       "allOf": [
+@@ -107,6 +289,10 @@
+       "description": "A word that compares, which the data says and nobody types. It counts whole, as the words that count do.",
+       "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Tt][Hh][Aa][Nn])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
+     },
++    "lasting": {
++      "description": "A word of time, for a unit of time alone.",
++      "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Tt][Ii][Mm][Ee]|[Ww][Aa][Ii][Tt]|[Dd][Ee][Ll][Aa][Yy]|[Ll][Aa][Tt][Ee][Nn][Cc][Yy]|[Dd][Uu][Rr][Aa][Tt][Ii][Oo][Nn]|[Ss][Ee][Cc][Oo][Nn][Dd][Ss]|[Mm][Ii][Nn][Uu][Tt][Ee][Ss]|[Hh][Oo][Uu][Rr][Ss])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
++    },
+     "line": {
+       "description": "A text on one line, with no space at its ends, no character that nobody sees, and each letter with its accent as one character. The pattern is read by whole characters of Unicode: in JavaScript, with the flag u.",
+       "pattern": "^[^\u0000-\u001f\u007f-\u009f\u00ad\u0300-\u036f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u2800\u3099\u309a\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\ud82f\udca0-\ud82f\udca3\ud834\udd59\ud834\udd73-\ud834\udd7a\udb40\udc00-\udb43\udfff \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]([^\u0000-\u001f\u007f-\u009f\u00ad\u0300-\u036f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u2800\u3099\u309a\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\ud82f\udca0-\ud82f\udca3\ud834\udd59\ud834\udd73-\ud834\udd7a\udb40\udc00-\udb43\udfff]*[^\u0000-\u001f\u007f-\u009f\u00ad\u0300-\u036f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u2800\u3099\u309a\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\ud82f\udca0-\ud82f\udca3\ud834\udd59\ud834\udd73-\ud834\udd7a\udb40\udc00-\udb43\udfff \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000])?$"
+@@ -139,6 +325,10 @@
+       "description": "A backquote, which marks a typed name in the sentences.",
+       "pattern": "`"
+     },
++    "rate": {
++      "description": "A unit of a rate, as MiB/s or per second. A higher value is faster.",
++      "pattern": "(/|^per | per )(ns|[\u00b5\u03bc]s|us|ms|s|min|h|d|(nano|micro|milli)?seconds?|minutes?|hours?|days?|weeks?|months?|years?)$"
++    },
+     "rule": {
+       "additionalProperties": false,
+       "anyOf": [
+@@ -197,6 +387,10 @@
+       "exclusiveMaximum": 1000000000000000.0,
+       "type": "number"
+     },
++    "speeds": {
++      "description": "A word of speed, for the unit of a rate alone.",
++      "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Ss][Pp][Ee][Ee][Dd]|[Rr][Aa][Tt][Ee]|[Tt][Hh][Rr][Oo][Uu][Gg][Hh][Pp][Uu][Tt]|[Bb][Aa][Nn][Dd][Ww][Ii][Dd][Tt][Hh]|[Pp][Aa][Cc][Ee])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
++    },
+     "statistic": {
+       "description": "What the study compares: a level stands on it, and the claim is computed from it.",
+       "enum": [
+@@ -310,6 +504,16 @@
+     "things": {
+       "additionalProperties": false,
+       "description": "One to three things measured in the same way. The first is what the others are compared with.",
++      "if": {
++        "properties": {
++          "unit": {
++            "const": "%"
++          }
++        },
++        "required": [
++          "unit"
++        ]
++      },
+       "properties": {
+         "basis": {
+           "$ref": "#/definitions/basis"
+@@ -351,8 +555,14 @@
+           "minItems": 1,
+           "type": "array"
+         },
++        "title": {
++          "$ref": "#/definitions/title"
++        },
+         "unit": {
+           "$ref": "#/definitions/unit"
++        },
++        "words": {
++          "$ref": "#/definitions/words"
+         }
+       },
+       "required": [
+@@ -365,6 +575,68 @@
+         "rule",
+         "things"
+       ],
++      "then": {
++        "properties": {
++          "words": {
++            "properties": {
++              "difference": {
++                "not": {
++                  "pattern": "%|\uff05|(^|[^\\w])([Pp][Ee][Rr] ?[Cc][Ee][Nn][Tt]([Aa][Gg][Ee]|[Ss])?|[Pp][Cc][Tt])([^\\w]|$)"
++                },
++                "pattern": "\\{unit\\}"
++              },
++              "percent": {
++                "not": {
++                  "pattern": "%|\uff05|(^|[^\\w])([Pp][Ee][Rr] ?[Cc][Ee][Nn][Tt]([Aa][Gg][Ee]|[Ss])?|[Pp][Cc][Tt])([^\\w]|$)"
++                }
++              },
++              "whole": {
++                "not": {
++                  "pattern": "%|\uff05|(^|[^\\w])([Pp][Ee][Rr] ?[Cc][Ee][Nn][Tt]([Aa][Gg][Ee]|[Ss])?|[Pp][Cc][Tt])([^\\w]|$)"
++                }
++              }
++            }
++          }
++        }
++      },
++      "type": "object"
++    },
++    "time": {
++      "description": "A unit of time. A higher value takes longer.",
++      "pattern": "^(ns|[\u00b5\u03bc]s|us|ms|s|min|h|d|(nano|micro|milli)?seconds?|minutes?|hours?|days?|weeks?|months?|years?)$"
++    },
++    "title": {
++      "additionalProperties": false,
++      "description": "The title of the result. [more|less] is chosen by the data; the unclear one is used when the difference does not hold. A value one types stands between two backquotes. It is prose: no check reads whether it is true.",
++      "properties": {
++        "holds": {
++          "allOf": [
++            {
++              "pattern": "^[^\\[\\]]*(\\[([Mm][Oo][Rr][Ee]\\|[Ll][Ee][Ss][Ss]|[Mm][Oo][Rr][Ee]\\|[Ff][Ee][Ww][Ee][Rr]|[Hh][Ii][Gg][Hh][Ee][Rr]\\|[Ll][Oo][Ww][Ee][Rr]|[Ll][Aa][Rr][Gg][Ee][Rr]\\|[Ss][Mm][Aa][Ll][Ll][Ee][Rr]|[Gg][Rr][Ee][Ww]\\|[Ss][Hh][Rr][Aa][Nn][Kk]|[Ll][Oo][Nn][Gg][Ee][Rr]\\|[Ss][Hh][Oo][Rr][Tt][Ee][Rr]|[Ll][Aa][Tt][Ee][Rr]\\|[Ss][Oo][Oo][Nn][Ee][Rr]|[Ll][Aa][Tt][Ee][Rr]\\|[Aa][Tt] [Oo][Nn][Cc][Ee]|[Ss][Ll][Oo][Ww][Ee][Rr]\\|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Rr]\\|[Ss][Ll][Oo][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]\\|[Ww][Oo][Rr][Ss][Ee]|[Ww][Oo][Rr][Ss][Ee]\\|[Bb][Ee][Tt][Tt][Ee][Rr])\\][^\\[\\]]*)$"
++            },
++            {
++              "$ref": "#/definitions/line"
++            }
++          ],
++          "description": "When the difference holds: the one [word|other] in it is chosen by the way of the difference, the word for the higher value first. The two are more and less, more and fewer, higher and lower, larger and smaller, or grew and shrank. Of a time they are also longer and shorter, later and sooner, later and at once, or slower and faster; of a rate, faster and slower; and where better says which way is good, better and worse, the one of the higher value first. No word that compares stands outside the two, but for than, and no other bracket. Before the two words it names only the thing that the difference is of, and after them only the first thing.",
++          "not": {
++            "pattern": "(^|\\])([^\\[]*[^\\w\\[-])?([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Bb][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Ss][Tt]|[Ll][Oo][Ww][Ee][Ss][Tt]|[Ww][Oo][Rr][Ss][Tt])([^\\w\\[-][^\\[]*)?(\\[|$)"
++          },
++          "type": "string"
++        },
++        "unclear": {
++          "allOf": [
++            {
++              "$ref": "#/definitions/line"
++            }
++          ],
++          "description": "When it does not hold. It names no best, highest, lowest or worst.",
++          "not": {
++            "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Bb][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Ss][Tt]|[Ll][Oo][Ww][Ee][Ss][Tt]|[Ww][Oo][Rr][Ss][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
++          },
++          "type": "string"
++        }
++      },
+       "type": "object"
+     },
+     "unit": {
+@@ -388,6 +660,169 @@
+         ]
+       },
+       "type": "string"
++    },
++    "words": {
++      "additionalProperties": false,
++      "description": "What was measured, as a slide, a sheet and a cover say it. The reading puts the word of the direction in place of {word}, and the unit in place of {unit}. Where the difference has no {unit}, each phrase holds the unit as a word, but for a unit that starts with per. Where the unit is %, the difference has its {unit}, which the reading fills with points, and no phrase says a share. No figure that the measure does not hold.",
++      "else": {
++        "properties": {
++          "ways": {
++            "enum": [
++              [
++                "low",
++                "high"
++              ],
++              [
++                "short",
++                "long"
++              ]
++            ]
++          }
++        }
++      },
++      "if": {
++        "properties": {
++          "words": {
++            "enum": [
++              [
++                "slower",
++                "faster"
++              ]
++            ]
++          }
++        }
++      },
++      "properties": {
++        "difference": {
++          "allOf": [
++            {
++              "pattern": "^[^{}]*\\{word\\}[^{}]*(\\{unit\\}[^{}]*)?$"
++            },
++            {
++              "$ref": "#/definitions/line"
++            }
++          ],
++          "description": "On a cover, after a difference in the unit: {word} {unit} to read a file.",
++          "not": {
++            "$ref": "#/definitions/claims"
++          },
++          "type": "string"
++        },
++        "percent": {
++          "allOf": [
++            {
++              "pattern": "^[^{}]*\\{word\\}[^{}]*$"
++            },
++            {
++              "$ref": "#/definitions/line"
++            }
++          ],
++          "description": "On a cover, after a difference in per cent: {word} to read a file.",
++          "not": {
++            "$ref": "#/definitions/claims"
++          },
++          "type": "string"
++        },
++        "verb": {
++          "description": "How an unclear result opens its sentence: it is, there is, there are.",
++          "enum": [
++            "it is",
++            "there are",
++            "there is"
++          ]
++        },
++        "ways": {
++          "description": "The two ways, as a reason says them: slow and fast. Short and long are no ways of a rate."
++        },
++        "when": {
++          "additionalProperties": false,
++          "description": "What the phrases leave out of the measure.",
++          "properties": {
++            "long": {
++              "allOf": [
++                {
++                  "$ref": "#/definitions/line"
++                }
++              ],
++              "description": "As it ends a sentence.",
++              "not": {
++                "$ref": "#/definitions/claims"
++              },
++              "type": "string"
++            },
++            "short": {
++              "allOf": [
++                {
++                  "$ref": "#/definitions/line"
++                }
++              ],
++              "description": "As it stands on a cover.",
++              "not": {
++                "$ref": "#/definitions/claims"
++              },
++              "type": "string"
++            }
++          },
++          "required": [
++            "long",
++            "short"
++          ],
++          "type": "object"
++        },
++        "whole": {
++          "allOf": [
++            {
++              "pattern": "^[^{}]*\\{word\\}[^{}]*$"
++            },
++            {
++              "$ref": "#/definitions/line"
++            }
++          ],
++          "description": "On a slide and on a sheet: {word} to read a large file.",
++          "not": {
++            "$ref": "#/definitions/claims"
++          },
++          "type": "string"
++        },
++        "words": {
++          "description": "The two words of the direction, the lower value first. Slower and faster only of a rate.",
++          "enum": [
++            [
++              "less",
++              "more"
++            ],
++            [
++              "fewer",
++              "more"
++            ],
++            [
++              "slower",
++              "faster"
++            ]
++          ]
++        }
++      },
++      "required": [
++        "difference",
++        "percent",
++        "whole",
++        "words",
++        "ways",
++        "verb"
++      ],
++      "then": {
++        "properties": {
++          "ways": {
++            "enum": [
++              [
++                "slow",
++                "fast"
++              ]
++            ]
++          }
++        }
++      },
++      "type": "object"
+     }
+   },
+   "description": "What a comparison, a trend, a row of the results table and a canvas are given. Everything they say is computed from it.",
+diff --git a/armorer/results/schema_test.go b/armorer/results/schema_test.go
+index 76afb1ea..090b58fb 100644
+--- a/armorer/results/schema_test.go
++++ b/armorer/results/schema_test.go
+@@ -23,8 +23,9 @@ import (
+ )
+ 
+ const (
+-	contract = "result.schema.json"
+-	dialect  = "http://json-schema.org/draft-07/schema#"
++	contract     = "result.schema.json"
++	dialect      = "http://json-schema.org/draft-07/schema#"
++	signedTitles = 8
+ )
+ 
+ var endsInPlace = regexp.MustCompile(`/\d+$`)
+@@ -111,8 +112,8 @@ func TestSchemaAsksEachMemberThatIsNotFree(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	free := regexp.MustCompile(
+-		`/(basis|code|digits|least|said)$|` +
+-			`/rule/percent$|/things/\d/short$|^[^/]+/(better|phrase)$`,
++		`/(basis|code|digits|holds|least|said|title|unclear|when)$|` +
++			`/rule/percent$|/things/\d/short$|^[^/]+/(better|phrase|words)$`,
+ 	)
+ 	schema := readContract(t)
+ 
+@@ -163,6 +164,19 @@ func TestSchemaTakesWhatOnlyLooksLikeARefusal(t *testing.T) {
+ 	}
+ }
+ 
++func TestSchemaTakesEverySignedTitle(t *testing.T) {
++	t.Parallel()
++
++	schema := readContract(t)
++
++	for title, whole := range titled(t) {
++		err := schema.refuses(whole)
++		if err != nil {
++			t.Errorf("%s: %v", title, err)
++		}
++	}
++}
++
+ func TestSchemaTakesAnExampleOfEachKindAndNothingMore(t *testing.T) {
+ 	t.Parallel()
+ 
+@@ -424,3 +438,30 @@ func withMore(t *testing.T, name string) map[string][]byte {
+ 
+ 	return all
+ }
++
++// Titled gives each title that was signed with the pages, in the result that it was signed for. The
++// count is written here, so that one that goes missing is seen.
++func titled(t *testing.T) map[string][]byte {
++	t.Helper()
++
++	all := make(map[string][]byte)
++
++	for line := range bytes.Lines(readFile(t, "testdata/titles.jsonl")) {
++		var whole struct {
++			Title jsontext.Value `json:"title"`
++		}
++
++		err := json.Unmarshal(line, &whole)
++		if err != nil {
++			t.Fatalf("%s: %v", line, err)
++		}
++
++		all[string(whole.Title)] = line
++	}
++
++	if len(all) != signedTitles {
++		t.Fatalf("%d signed titles, want %d", len(all), signedTitles)
++	}
++
++	return all
++}
+diff --git a/armorer/results/testdata/examples.json b/armorer/results/testdata/examples.json
+index e4d9dc4d..a87182ba 100644
+--- a/armorer/results/testdata/examples.json
++++ b/armorer/results/testdata/examples.json
+@@ -72,6 +72,10 @@
+         ]
+       }
+     ],
++    "title": {
++      "holds": "After a silence, the card of `fast` answers [later|at once]",
++      "unclear": "The card takes as long to answer, or nearly"
++    },
+     "unit": "ms"
+   },
+   "clock": {
+@@ -115,7 +119,28 @@
+         ]
+       }
+     ],
+-    "unit": "s"
++    "title": {
++      "holds": "monados sets a clock one hour ahead right [slower|faster]"
++    },
++    "unit": "s",
++    "words": {
++      "difference": "{word} {unit} to set a clock",
++      "percent": "{word} time to set a clock",
++      "verb": "there is",
++      "ways": [
++        "short",
++        "long"
++      ],
++      "when": {
++        "long": "with a clock one hour ahead",
++        "short": "1 hour ahead"
++      },
++      "whole": "{word} time to set the clock right",
++      "words": [
++        "less",
++        "more"
++      ]
++    }
+   },
+   "memory": {
+     "basis": "the median of 3",
+@@ -152,6 +177,9 @@
+         ]
+       }
+     ],
++    "title": {
++      "unclear": "Reads of swapped memory, measured only once"
++    },
+     "unit": "µs"
+   },
+   "read": {
+@@ -198,6 +226,20 @@
+         ]
+       }
+     ],
+-    "unit": "MiB/s"
++    "unit": "MiB/s",
++    "words": {
++      "difference": "{word} {unit} to read a file",
++      "percent": "{word} to read a file",
++      "verb": "it is",
++      "ways": [
++        "slow",
++        "fast"
++      ],
++      "whole": "{word} to read a large file",
++      "words": [
++        "slower",
++        "faster"
++      ]
++    }
+   }
+ }
+diff --git a/armorer/results/testdata/refused.jsonl b/armorer/results/testdata/refused.jsonl
+index c5395dc2..e7ad5a61 100644
+--- a/armorer/results/testdata/refused.jsonl
++++ b/armorer/results/testdata/refused.jsonl
+@@ -17,6 +17,7 @@
+ {"name": "a space at the end", "of": "read", "at": "/unit", "want": "empty", "to": "MiB/s "}
+ {"name": "a space at the start", "of": "read", "at": "/unit", "want": "empty", "to": " MiB/s"}
+ {"name": "two lines", "of": "read", "at": "/unit", "want": "empty", "to": "MiB\ns"}
++{"name": "a text that is empty", "of": "read", "at": "/words/whole", "want": "empty", "to": ""}
+ {"name": "a run that is null", "of": "read", "at": "/things/1/runs/0", "want": "empty", "to": null}
+ {"name": "a statistic that is not there", "of": "read", "at": "/statistic", "want": "choice", "to": "middle"}
+ {"name": "a direction of the better that is not there", "of": "read", "at": "/better", "want": "choice", "to": "higher"}
+@@ -75,9 +76,41 @@
+ {"name": "a comparison in the basis", "of": "read", "at": "/basis", "want": "typed", "to": "the most of 3 moves"}
+ {"name": "a comparison in a condition", "of": "read", "at": "/conditions/0/long", "want": "typed", "to": "on every desktop"}
+ {"name": "a comparison in a short condition", "of": "read", "at": "/conditions/0/short", "want": "typed", "to": "all desktops"}
++{"name": "a comparison in a test", "of": "read", "at": "/words/when", "want": "typed", "to": {"long": "after every write", "short": "after writes"}, "field": "/words/when/long"}
++{"name": "a comparison in a short test", "of": "read", "at": "/words/when", "want": "typed", "to": {"long": "after a write", "short": "half full"}, "field": "/words/when/short"}
++{"name": "a comparison in a phrase in the unit", "of": "read", "at": "/words/difference", "want": "typed", "to": "{word} {unit} to read a file, twice as good"}
++{"name": "a comparison in a phrase in per cent", "of": "read", "at": "/words/percent", "want": "typed", "to": "{word} to read a file than ever, a winner"}
++{"name": "a comparison in a phrase of a slide", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} to read a large file, and Better"}
++{"name": "a figure in the phrase", "of": "read", "at": "/phrase", "want": "typed", "to": "in the speed to read 9 files", "alone": true}
++{"name": "a figure in a phrase of the unit", "of": "read", "at": "/words/difference", "want": "typed", "to": "{word} {unit}, by 90%, to read a file", "alone": true}
++{"name": "a figure in a phrase of per cent", "of": "read", "at": "/words/percent", "want": "typed", "to": "{word}, by 90%, to read a file", "alone": true}
++{"name": "a figure in a phrase of a slide", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word}, by 90%, to read a large file", "alone": true}
+ {"name": "a backquote in a name", "of": "read", "at": "/things/1/name", "want": "typed", "to": "mon`ados"}
+ {"name": "a backquote in what a sentence says", "of": "read", "at": "/things/1/said", "want": "typed", "to": "mon`ados"}
+ {"name": "a backquote in a short name", "of": "read", "at": "/things/1/short", "want": "typed", "to": "mon`ados"}
++{"name": "a title with no place", "of": "read", "at": "/title", "want": "place", "to": {"holds": "it is one way"}, "field": "/title/holds"}
++{"name": "no verb", "of": "read", "at": "/words/verb", "want": "absent"}
++{"name": "a verb that denies", "of": "read", "at": "/words/verb", "want": "choice", "to": "it is not"}
++{"name": "a test with no long form", "of": "read", "at": "/words/when", "want": "absent", "to": {"short": "after writes"}, "field": "/words/when/long"}
++{"name": "a test with no short form", "of": "read", "at": "/words/when", "want": "absent", "to": {"long": "after a write"}, "field": "/words/when/short"}
++{"name": "no words", "of": "read", "at": "/words/words", "want": "choice"}
++{"name": "no ways", "of": "read", "at": "/words/ways", "want": "choice", "field": "/words/words"}
++{"name": "words the other way round", "of": "read", "at": "/words/words", "want": "choice", "to": ["faster", "slower"]}
++{"name": "ways the other way round", "of": "read", "at": "/words/ways", "want": "choice", "to": ["fast", "slow"], "field": "/words/words"}
++{"name": "slow where less is said", "of": "read", "at": "/words/words", "want": "choice", "to": ["less", "more"]}
++{"name": "long where slower is said", "of": "read", "at": "/words/ways", "want": "choice", "to": ["short", "long"], "field": "/words/words"}
++{"name": "slow where less time is said", "of": "clock", "at": "/words/ways", "want": "choice", "to": ["slow", "fast"], "field": "/words/words"}
++{"name": "no phrase in the unit", "of": "read", "at": "/words/difference", "want": "place"}
++{"name": "no phrase in per cent", "of": "read", "at": "/words/percent", "want": "place"}
++{"name": "no phrase of a slide", "of": "read", "at": "/words/whole", "want": "place"}
++{"name": "no word in the unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{unit} to read a file"}
++{"name": "no word in per cent", "of": "read", "at": "/words/percent", "want": "place", "to": "to read a file"}
++{"name": "no word on a slide", "of": "read", "at": "/words/whole", "want": "place", "to": "to read a large file"}
++{"name": "a place that is not there, in the unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} MiB/s {unt} to read a file"}
++{"name": "a place that is not there, on a slide", "of": "read", "at": "/words/whole", "want": "place", "to": "{word} {unt} to read a large file"}
++{"name": "the word twice", "of": "read", "at": "/words/whole", "want": "place", "to": "{word} {word} to read a large file"}
++{"name": "the unit in per cent", "of": "read", "at": "/words/percent", "want": "place", "to": "{word} {unit} to read a file"}
++{"name": "a phrase in the unit that leaves the unit out", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} to read a file", "alone": true}
+ {"name": "a character that nobody sees, alone", "of": "read", "at": "/things/1/name", "want": "empty", "to": "​"}
+ {"name": "a character that turns the text, inside", "of": "read", "at": "/things/1/name", "want": "empty", "to": "mon‮ados"}
+ {"name": "a space that does not break, at the end", "of": "read", "at": "/measure", "want": "empty", "to": "Large file, read "}
+@@ -86,6 +119,11 @@
+ {"name": "a comparison with a word that no list has", "of": "read", "at": "/conditions/0/long", "want": "typed", "to": "quicker than NixOS"}
+ {"name": "a short name that is the name of the other", "of": "read", "at": "/things/0/short", "want": "names", "to": "Monados", "alone": true, "field": "/things/1/name"}
+ {"name": "a said name that is the name of the other", "of": "read", "at": "/things/0/said", "want": "names", "to": "monados", "alone": true, "field": "/things/1/name"}
++{"name": "a title with the lower value first", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads [less|more] in a second"}, "field": "/title/holds"}
++{"name": "a title with the higher value last", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados takes [some|higher] values"}, "field": "/title/holds"}
++{"name": "a title with the bad word where the good value stands", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads a file [slower|faster]"}, "field": "/title/holds"}
++{"name": "a title with the good word where the bad value stands", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados sets the clock [faster|slower]"}, "field": "/title/holds"}
++{"name": "a unit that stands only inside a word", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} to read a file of MiB/size", "alone": true}
+ {"name": "digits that are no whole number", "of": "read", "at": "/digits", "want": "number", "says": "write a whole number from 0 to 4", "to": 1.5}
+ {"name": "a comparison in capitals", "of": "read", "at": "/measure", "want": "typed", "to": "FASTER reads of a large file"}
+ {"name": "a comparison with the long s of old print", "of": "read", "at": "/things/1/name", "want": "typed", "to": "faſter", "alone": true}
+@@ -97,9 +135,36 @@
+ {"name": "a unit where a sign of times stands after a word that says a share", "of": "read", "at": "/unit", "want": "choice", "to": "pct×2"}
+ {"name": "than, in a name", "of": "read", "at": "/things/1/name", "want": "typed", "to": "Better Than Adventure"}
+ {"name": "a unit that starts with a figure", "of": "read", "at": "/unit", "want": "choice", "to": "100 MiB/s"}
++{"name": "a rate that a slide leaves out", "of": "read", "at": "/unit", "want": "place", "field": "/words/whole", "to": "per second", "with": {"/words/difference": "{word} reads", "/words/percent": "{word} reads", "/words/whole": "{word} reads of a file"}, "alone": true}
++{"name": "a title that compares outside its two words", "of": "read", "at": "/title", "want": "typed", "field": "/title/holds", "to": {"holds": "monados wins, and reads a file [faster|slower]"}}
++{"name": "a title with a figure that nobody measured", "of": "read", "at": "/title", "want": "typed", "field": "/title/holds", "to": {"holds": "monados reads 9 files [faster|slower]"}, "alone": true}
++{"name": "a title with a figure, when it is not clear", "of": "read", "at": "/title", "want": "typed", "field": "/title/unclear", "to": {"unclear": "Within 10% or so"}, "alone": true}
++{"name": "a title with a part of a figure of the measure", "of": "memory", "at": "/title", "want": "typed", "field": "/title/unclear", "to": {"unclear": "10 reads that shrink"}, "alone": true}
++{"name": "a title that says best outside its two words", "of": "read", "at": "/title", "want": "typed", "field": "/title/holds", "to": {"holds": "monados is best, and reads a file [faster|slower]"}}
++{"name": "a title that says the lowest, when it is not clear", "of": "read", "at": "/title", "want": "typed", "field": "/title/unclear", "to": {"unclear": "The Lowest wait, or nearly"}}
++{"name": "a title with the lowest for the higher value", "of": "read", "at": "/title", "want": "choice", "field": "/title/holds", "to": {"holds": "monados has the [lowest|highest] speed"}}
++{"name": "a title with the highest for the lower value", "of": "read", "at": "/title", "want": "choice", "field": "/title/holds", "to": {"holds": "monados has the [top|highest] speed"}}
++{"name": "a title with the worst where the good value stands", "of": "read", "at": "/title", "want": "choice", "field": "/title/holds", "to": {"holds": "monados has the [worst|best] speed"}}
+ {"name": "better sideways", "of": "clock", "at": "/better", "want": "choice", "to": "sideways"}
+ {"name": "a least of 1e15", "of": "clock", "at": "/rule/least", "want": "number", "to": 1000000000000000}
+ {"name": "a share of 1e15", "of": "clock", "at": "/rule/percent", "want": "number", "to": 1000000000000000}
++{"name": "other words for the ways", "of": "clock", "at": "/words/words", "want": "choice", "to": ["less", "longer"]}
++{"name": "a title with shorter for the higher value", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados takes a [shorter|longer] time"}, "field": "/title/holds", "says": "\"shorter\" would be said of a higher Clock one hour ahead, right after, median, and \"longer\" of a lower: write one of more|less, more|fewer, higher|lower, larger|smaller, grew|shrank, longer|shorter, later|sooner, later|at once, slower|faster"}
++{"name": "a title with smaller for the higher value", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads a [smaller|larger] file"}, "field": "/title/holds"}
++{"name": "a title with lower for the higher value", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados has a [lower|higher] speed"}, "field": "/title/holds"}
++{"name": "a title with fewer for the higher value", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads [fewer|more] files"}, "field": "/title/holds"}
++{"name": "a title with shrank for the higher value", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "The speed of monados [shrank|grew]"}, "field": "/title/holds"}
++{"name": "a title with the best by the data", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados has the [best|worst] speed"}, "field": "/title/holds"}
++{"name": "a title with the fastest by the data", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados is the [fastest|slowest]"}, "field": "/title/holds"}
++{"name": "a title with the highest by the data", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados has the [highest|lowest] speed"}, "field": "/title/holds"}
++{"name": "a title with words that a hyphen joins", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads [more-used|less-used] files"}, "field": "/title/holds"}
++{"name": "a title with twice in its two words", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads [twice|half] the files"}, "field": "/title/holds"}
++{"name": "a title with two words that nobody knows", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads a file [so|thus]"}, "field": "/title/holds"}
++{"name": "a title with later and sooner, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados ends a read [later|sooner]"}, "field": "/title/holds"}
++{"name": "a title with worse for the good value", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados has a [worse|better] speed"}, "field": "/title/holds"}
++{"name": "a title with sooner for the bad value", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados sets the clock [sooner|later]"}, "field": "/title/holds"}
++{"name": "a title with a bracket of its own", "of": "read", "at": "/title", "want": "place", "to": {"holds": "monados [beta] reads a file [faster|slower]"}, "field": "/title/holds"}
++{"name": "a title that nests its two words", "of": "read", "at": "/title", "want": "place", "to": {"holds": "monados [reads a file [faster|slower]"}, "field": "/title/holds"}
+ {"name": "one name twice, with two spaces", "of": "read", "at": "/things/1/name", "want": "names", "to": "disko  default", "alone": true}
+ {"name": "one name twice, with a space that does not break", "of": "read", "at": "/things/1/name", "want": "names", "to": "disko default", "alone": true}
+ {"name": "a name with a filler that shows nothing", "of": "read", "at": "/things/1/name", "want": "empty", "to": "ㅤ"}
+@@ -109,6 +174,11 @@
+ {"name": "a name with a tag that nobody sees", "of": "read", "at": "/things/1/name", "want": "empty", "to": "monados󠁁"}
+ {"name": "a name with an accent that stands alone", "of": "read", "at": "/things/1/name", "want": "empty", "to": "Più"}
+ {"name": "a name with a half filler", "of": "read", "at": "/things/1/name", "want": "empty", "to": "monaﾠdos"}
++{"name": "a difference of shares with no place for its points", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} load of a file", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
++{"name": "a difference of shares that types the sign", "of": "read", "at": "/words/difference", "want": "typed", "to": "{word} {unit} of the % to read", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
++{"name": "a phrase of shares that types the sign", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} % of the file", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
++{"name": "a phrase of shares that types per cent", "of": "read", "at": "/words/percent", "want": "typed", "to": "{word} Per Cent of the file", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
++{"name": "a unit that is only the end of a possessive", "of": "clock", "at": "/words/whole", "want": "place", "to": "{word} time to set the clock's hand", "alone": true, "with": {"/words/difference": "{word} s to set a clock", "/words/percent": "{word} s to set a clock"}}
+ {"name": "a name that says worse", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the worse one"}
+ {"name": "a name that says slower", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the slower one"}
+ {"name": "a name that says higher", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the higher one"}
+@@ -121,7 +191,55 @@
+ {"name": "a name that says lose", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the lose one"}
+ {"name": "a name that says loses", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the loses one"}
+ {"name": "a name that says winner", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the winner one"}
++{"name": "a title that says the highest, when it is not clear", "of": "read", "at": "/title", "want": "typed", "to": {"unclear": "The highest wait, or nearly"}, "field": "/title/unclear"}
++{"name": "a title that says the worst, when it is not clear", "of": "read", "at": "/title", "want": "typed", "to": {"unclear": "The worst wait, or nearly"}, "field": "/title/unclear"}
++{"name": "a title with longer, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados has a [longer|shorter] read"}, "field": "/title/holds"}
++{"name": "a title with shorter, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados has a [shorter|longer] read"}, "field": "/title/holds"}
++{"name": "a title with later and at once, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados ends a read [later|at once]"}, "field": "/title/holds"}
++{"name": "a title with at once and later, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados ends a read [at once|later]"}, "field": "/title/holds"}
++{"name": "a title with sooner and later, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados ends a read [sooner|later]"}, "field": "/title/holds"}
++{"name": "a title with at once for the higher value", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados sets the clock [at once|later]"}, "field": "/title/holds"}
++{"name": "a time where more is good, and sooner", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "The battery of monados runs out [sooner|later]"}, "with": {"/better": "more"}, "field": "/title/holds"}
++{"name": "a time where more is good, and faster", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "The battery of monados drains [faster|slower]"}, "with": {"/better": "more"}, "field": "/title/holds"}
++{"name": "a title with better for the higher value, where less is good", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados has the [better|worse] clock"}, "field": "/title/holds"}
++{"name": "a title with worse, where neither is better", "of": "clock", "at": "/better", "want": "choice", "with": {"/title": {"holds": "monados has the [worse|better] clock"}}, "field": "/title/holds"}
++{"name": "a title with faster, of a unit that is no rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados cuts a file [faster|slower]"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}, "field": "/title/holds"}
++{"name": "a title with slower, of a unit that is no time", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados cuts a file [slower|faster]"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}, "field": "/title/holds"}
++{"name": "a title with longer, of a unit that is no time", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados has a [longer|shorter] cut"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}, "field": "/title/holds"}
++{"name": "a title with later, of a unit that is no time", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados ends a cut [later|sooner]"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}, "field": "/title/holds"}
++{"name": "a word of time in a title, of a unit that is no time", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados takes [more|less] time"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}, "field": "/title/holds"}
++{"name": "a word of speed in a title, of a unit that is no rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados has a [higher|lower] speed"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}, "field": "/title/holds", "says": "the contract knows no rate in frames"}
++{"name": "a capital Wait in a title, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "The Wait of monados [grew|shrank]"}, "field": "/title/holds"}
++{"name": "a word of time in the phrase of a rate", "of": "read", "at": "/phrase", "want": "choice", "to": "in the time to read a large file"}
++{"name": "a word of time in the difference of a rate", "of": "read", "at": "/words/difference", "want": "choice", "to": "{word} {unit} of the time to read"}
++{"name": "a word of time in the short phrase of a rate", "of": "read", "at": "/words/percent", "want": "choice", "to": "{word} time to read a file"}
++{"name": "a word of time in the whole phrase of a rate", "of": "read", "at": "/words/whole", "want": "choice", "to": "{word} time to read a large file"}
++{"name": "a word of speed in the phrase of a time", "of": "clock", "at": "/phrase", "want": "choice", "to": "in the speed to set the clock"}
++{"name": "a word of speed in the difference of a time", "of": "clock", "at": "/words/difference", "want": "choice", "to": "{word} {unit} at that speed"}
++{"name": "a word of speed in the short phrase of a time", "of": "clock", "at": "/words/percent", "want": "choice", "to": "{word} speed to set a clock"}
++{"name": "a word of speed in the whole phrase of a time", "of": "clock", "at": "/words/whole", "want": "choice", "to": "{word} speed to set the clock"}
++{"name": "short and long, of a rate", "of": "read", "at": "/words/ways", "want": "choice", "to": ["short", "long"], "with": {"/words/words": ["less", "more"]}}
++{"name": "slower and faster, of a time", "of": "clock", "at": "/words/words", "want": "choice", "to": ["slower", "faster"], "with": {"/words/ways": ["slow", "fast"]}}
++{"name": "slower and faster, of a unit that is no rate", "of": "read", "at": "/unit", "want": "choice", "to": "%", "with": {"/phrase": "in the load of a file"}, "field": "/words/words"}
++{"name": "a phrase of shares that cuts per cent short", "of": "read", "at": "/words/percent", "want": "typed", "to": "{word} pct of the file", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
++{"name": "a phrase that says more", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} to read more of a file"}
++{"name": "a phrase that says less", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} to read less of a file"}
++{"name": "a phrase that says fewer", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} to read fewer files"}
+ {"name": "a mark of voice apart from its letter", "of": "read", "at": "/things/1/name", "want": "empty", "to": "が"}
+ {"name": "a note with no head", "of": "read", "at": "/things/1/name", "want": "empty", "to": "𝅙"}
+ {"name": "a mark of shorthand in a name", "of": "read", "at": "/things/1/name", "want": "empty", "to": "mona𛲠dos"}
++{"name": "a title that says wait, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads with [more|less] wait"}, "field": "/title/holds"}
++{"name": "a title that says delay, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads with [more|less] delay"}, "field": "/title/holds"}
++{"name": "a title that says latency, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads with [more|less] latency"}, "field": "/title/holds"}
++{"name": "a title that says duration, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads with [more|less] duration"}, "field": "/title/holds"}
++{"name": "a title that says seconds, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads with [more|less] seconds"}, "field": "/title/holds"}
++{"name": "a title that says minutes, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads with [more|less] minutes"}, "field": "/title/holds"}
++{"name": "a title that says hours, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads with [more|less] hours"}, "field": "/title/holds"}
++{"name": "a title that says rate, of a time", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados has a [higher|lower] rate"}, "field": "/title/holds"}
++{"name": "a title that says throughput, of a time", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados has a [higher|lower] throughput"}, "field": "/title/holds"}
++{"name": "a title that says bandwidth, of a time", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados has a [higher|lower] bandwidth"}, "field": "/title/holds"}
++{"name": "a title that says pace, of a time", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados has a [higher|lower] pace"}, "field": "/title/holds"}
++{"name": "a title with better, where neither is better", "of": "clock", "at": "/better", "want": "choice", "with": {"/title": {"holds": "monados has the [better|worse] clock"}}, "field": "/title/holds"}
++{"name": "a title with two pairs of words", "of": "read", "at": "/title", "want": "place", "to": {"holds": "monados reads [more|less] in a second, and is [faster|slower]"}, "field": "/title/holds", "says": "compare once: a second comparison is another title, or a sentence in the text"}
++{"name": "a title that says the same of both things", "of": "read", "at": "/title", "want": "place", "to": {"holds": "monados reads a file [faster|slower], and disko default [faster|slower]"}, "field": "/title/holds", "says": "compare once"}
+ {"name": "a member whose name holds the mark of a place", "of": "read", "at": "/a~1b", "want": "member", "field": "/a~01b", "to": 1}
+diff --git a/armorer/results/testdata/taken.jsonl b/armorer/results/testdata/taken.jsonl
+index d0d2dd53..5af29cde 100644
+--- a/armorer/results/testdata/taken.jsonl
++++ b/armorer/results/testdata/taken.jsonl
+@@ -42,14 +42,43 @@
+ {"name": "a reason that holds a word that compares", "of": "memory", "at": "/things/0/missing", "to": "it closed the window"}
+ {"name": "a run that holds a word that counts", "of": "read", "at": "/each/many", "to": "halfpipes"}
+ {"name": "a basis with a figure", "of": "read", "at": "/basis", "to": "the median of 100 packets"}
++{"name": "a title with later and sooner", "of": "clock", "at": "/title", "to": {"holds": "monados has the clock right [later|sooner]"}}
++{"name": "a title with the words of the way", "of": "read", "at": "/title", "to": {"holds": "monados reads [more|less] in a second"}}
+ {"name": "digits written with a point", "of": "read", "at": "/digits", "to": 2.0}
+ {"name": "a name that holds than", "of": "read", "at": "/things/1/name", "to": "Thandor"}
++{"name": "a title with the figure of a name", "of": "read", "at": "/title", "to": {"holds": "Fedora 43 reads a file [faster|slower]"}, "with": {"/things/1/name": "Fedora 43"}}
++{"name": "a title with a figure inside a name", "of": "read", "at": "/title", "to": {"holds": "With LUKS2, a file is read [faster|slower]"}, "with": {"/things/1/name": "LUKS2"}}
++{"name": "a title with the figure of a condition", "of": "read", "at": "/title", "to": {"holds": "With 4 GiB, monados reads a file [faster|slower]"}, "with": {"/conditions/0/short": "4 GiB"}}
++{"name": "a title with the figures of the measure", "of": "memory", "at": "/title", "to": {"unclear": "99 reads of 100, measured only once"}}
++{"name": "a title that compares with than", "of": "read", "at": "/title", "to": {"holds": "monados reads a file [faster|slower] than the disko default"}}
++{"name": "a title that holds a word that compares", "of": "read", "at": "/title", "to": {"unclear": "Lessons of a winery take as long, or nearly"}}
+ {"name": "a measure of the worst case", "of": "read", "at": "/measure", "to": "Lost network found again, worst case"}
+ {"name": "a condition of the highest load", "of": "read", "at": "/conditions/0/long", "to": "at the highest load"}
++{"name": "a title with a word that holds best", "of": "read", "at": "/title", "to": {"unclear": "Reads of the Budapest archive take as long"}}
++{"name": "a title that says neither is clearly faster", "of": "read", "at": "/title", "to": {"unclear": "Reading a large file, neither is clearly faster"}}
+ {"name": "a mean of the runs", "of": "read", "at": "/statistic", "to": "mean"}
++{"name": "the verb of what is counted", "of": "clock", "at": "/words/verb", "to": "there are"}
++{"name": "a title with more and fewer", "of": "read", "at": "/title", "to": {"holds": "monados reads [more|fewer] files"}}
++{"name": "a title with higher and lower", "of": "read", "at": "/title", "to": {"holds": "monados has a [higher|lower] speed"}}
++{"name": "a title with longer and shorter", "of": "clock", "at": "/title", "to": {"holds": "monados takes a [longer|shorter] time"}}
++{"name": "a title with larger and smaller", "of": "read", "at": "/title", "to": {"holds": "monados reads a [larger|smaller] file"}}
++{"name": "a title with grew and shrank", "of": "read", "at": "/title", "to": {"holds": "The speed of monados [grew|shrank]"}}
++{"name": "a title with better and worse", "of": "read", "at": "/title", "to": {"holds": "monados has a [better|worse] speed"}}
++{"name": "a title with later and at once", "of": "clock", "at": "/title", "to": {"holds": "monados has the clock right [later|at once]"}}
++{"name": "a title with a capital at its start", "of": "clock", "at": "/title", "to": {"holds": "[More|Less] time goes by with monados"}}
++{"name": "a share, with the place of its points", "of": "read", "at": "/unit", "to": "%", "with": {"/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
++{"name": "a phrase with a share of the measure", "of": "read", "at": "/words/whole", "to": "{word} to end a % of the file"}
++{"name": "a time where more is good, and later", "of": "clock", "at": "/title", "to": {"holds": "The battery of monados runs out [later|sooner]"}, "with": {"/better": "more"}}
++{"name": "a time where more is good, and slower", "of": "clock", "at": "/title", "to": {"holds": "The battery of monados drains [slower|faster]"}, "with": {"/better": "more"}}
+ {"name": "a time in hours", "of": "clock", "at": "/unit", "to": "hours"}
+ {"name": "a time in microseconds, with the Greek letter", "of": "clock", "at": "/unit", "to": "μs"}
+ {"name": "a time where neither is better", "of": "clock", "at": "/better"}
+ {"name": "a rate where less is better", "of": "read", "at": "/better", "to": "less"}
+ {"name": "a rate where neither is better", "of": "read", "at": "/better"}
+ {"name": "a rate in words", "of": "read", "at": "/unit", "to": "requests per second"}
++{"name": "a rate in a title, by the hour", "of": "read", "at": "/title", "to": {"holds": "monados writes [faster|slower]"}, "with": {"/unit": "GiB/h"}}
++{"name": "a unit that says neither time nor rate", "of": "read", "at": "/title", "to": {"holds": "monados cuts a file in [more|fewer] frames"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
++{"name": "a unit that says neither, and better", "of": "read", "at": "/title", "to": {"holds": "monados has the [better|worse] cut"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
++{"name": "a title that holds a word of time", "of": "read", "at": "/title", "to": {"holds": "Sometimes monados reads a file [faster|slower], with no timeout"}}
++{"name": "a title that a hyphen keeps from time", "of": "read", "at": "/title", "to": {"holds": "monados reads a real-time file [faster|slower]"}}
++{"name": "a title of a time that holds a word of speed", "of": "clock", "at": "/title", "to": {"holds": "monados sets the clock of the Speedway [slower|faster]"}}
+diff --git a/armorer/results/testdata/titles.jsonl b/armorer/results/testdata/titles.jsonl
+new file mode 100644
+index 00000000..104a9a99
+--- /dev/null
++++ b/armorer/results/testdata/titles.jsonl
+@@ -0,0 +1,8 @@
++{"kind": "things", "measure": "Programs, written", "unit": "MiB/s", "conditions": [{"long": "on the simulated NVMe of a desktop", "short": "desktop"}, {"long": "in a virtual machine", "short": "VM"}], "each": {"many": "runs", "one": "run"}, "title": {"holds": "On a simulated NVMe, monados writes the programs [faster|slower]"}, "phrase": "in the speed to write the programs", "better": "more", "statistic": "median", "rule": {"apart": true, "percent": 10}, "things": [{"name": "disko default", "runs": [483.5, 539.9, 563.8]}, {"name": "monados", "runs": [358.4, 345.9, 356.8]}]}
++{"kind": "things", "measure": "Data that shrinks to a third, 99 reads of 100 under", "unit": "µs", "conditions": [{"long": "in a virtual machine", "short": "VM"}], "each": {"many": "runs", "one": "run"}, "title": {"unclear": "Reads of swapped memory, measured only once"}, "phrase": "99 reads of 100 end within", "better": "less", "statistic": "median", "rule": {"apart": true, "percent": 10}, "things": [{"name": "NixOS default", "missing": "the program was killed"}, {"name": "monados", "runs": [101.9]}]}
++{"kind": "things", "measure": "Large file, written", "unit": "MiB/s", "conditions": [{"long": "on the simulated NVMe of a desktop", "short": "desktop"}, {"long": "in a virtual machine", "short": "VM"}], "each": {"many": "runs", "one": "run"}, "title": {"unclear": "Writing a large file, neither is clearly faster"}, "phrase": "in the speed to write a large file", "better": "more", "statistic": "median", "rule": {"apart": true, "percent": 10}, "things": [{"name": "disko default", "runs": [579.5, 550.2, 608.1]}, {"name": "monados", "runs": [334.4, 643.6, 560.2]}]}
++{"kind": "things", "measure": "Share of the largest chroma that sRGB shows", "unit": "%", "conditions": [], "each": {"many": "values", "one": "value"}, "title": {"unclear": "Signal Violet is as vivid as sRGB allows"}, "phrase": "of the largest chroma that sRGB shows at its lightness and hue", "statistic": "median", "rule": {"apart": true, "percent": 10}, "things": [{"name": "Signal Violet", "runs": [100]}, {"name": "Resonance Ember", "runs": [60]}, {"name": "Flux Blue", "runs": [35]}]}
++{"kind": "things", "measure": "4 KiB read, median wait", "unit": "µs", "conditions": [{"long": "on a simulated SATA SSD", "short": "SATA"}, {"long": "in a virtual machine", "short": "VM"}], "each": {"many": "runs", "one": "run"}, "title": {"unclear": "Small reads of a simulated SSD come apart, by less than the rule asks"}, "phrase": "in the median wait of a read of 4 KiB", "better": "less", "statistic": "median", "rule": {"apart": true, "percent": 10}, "things": [{"name": "disko default", "runs": [214.0, 212.0, 214.0]}, {"name": "monados", "runs": [199.7, 197.6, 199.7]}]}
++{"kind": "things", "measure": "Name looked up right after another, median", "unit": "ms", "conditions": [{"long": "in a virtual machine", "short": "VM"}], "each": {"many": "runs", "one": "run"}, "title": {"unclear": "A name looked up right after another takes as long, or nearly"}, "phrase": "in the wait for a name looked up right after another", "better": "less", "statistic": "median", "rule": {"apart": true, "least": 20, "percent": 10}, "things": [{"name": "NixOS default", "runs": [31.06, 21.89, 21.83, 21.87, 21.77, 21.66, 23.73, 21.91, 21.83, 21.95]}, {"name": "monados", "runs": [31.49, 21.9, 22.0, 21.91, 21.96, 22.01, 21.91, 21.96, 21.86, 21.93]}]}
++{"kind": "things", "measure": "Wait for the card after a silence, median", "unit": "ms", "conditions": [{"long": "with a simulated sound card", "short": "simulated card"}], "each": {"many": "runs", "one": "run"}, "title": {"holds": "After a silence, the card of `fast` answers [later|at once]"}, "phrase": "in the wait for the sound card after a silence", "better": "less", "statistic": "median", "rule": {"apart": true, "percent": 10}, "things": [{"name": "NixOS default", "runs": [78.7, 85.3, 65.8, 60.1, 60.4, 63.5, 60.5, 64.0, 74.7, 60.0]}, {"name": "fast", "code": true, "runs": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"name": "saving", "code": true, "runs": [58.8, 76.9, 56.4, 63.9, 68.0, 67.0, 53.4, 57.0, 65.3, 58.0]}]}
++{"kind": "things", "measure": "Large file, read", "unit": "MiB/s", "conditions": [{"long": "with a simulated NVMe and no AES", "short": "no AES"}, {"long": "in a virtual machine", "short": "VM"}], "each": {"many": "runs", "one": "run"}, "title": {"holds": "Without AES in the processor, monados reads a large file [faster|slower]"}, "phrase": "in the speed to read a large file", "better": "more", "statistic": "median", "rule": {"apart": true, "percent": 10}, "things": [{"name": "disko default", "runs": [391.9, 394.6, 395.2]}, {"name": "monados", "runs": [1225.0, 1364.0, 1291.0]}]}
+diff --git a/armorer/results/testdata/titles.jsonl.license b/armorer/results/testdata/titles.jsonl.license
+new file mode 100644
+index 00000000..3f2dca04
+--- /dev/null
++++ b/armorer/results/testdata/titles.jsonl.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later

@@ -28,7 +28,7 @@ What the unit tests share, the levels and where each runs.
 | static | what a linter or parser refuses, a generated file out of line | the root `task check` | the PC, CI |
 | evaluation | an error, a failed assertion, a warning | `flake:check`, in `check` | the PC, CI |
 | unit | a rule of ours | `test:unit` | the PC, CI |
-| virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): after each merge, a changed slice before |
+| virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): after a merge, a changed slice before |
 
 - The static checks: `../tools/checks` (`claude_docs/topics/ci/checks.md`), `docs:check`
   and `secrets:check`. `flake:check` evaluates every host, the ISO, the
@@ -39,8 +39,8 @@ What the unit tests share, the levels and where each runs.
 
 - `scripts/test/unit` runs the Python tests of the benchmarks, `scripts/history/`,
   `scripts/secrets/`, `scripts/release/` and `../scripts/ci/`, builds `installer` and
-  `monad-disks`, with their Go tests, `test-seal` and `test-secrets-key`, and runs nix-unit
-  on `lib.tests`.
+  `monad-disks`, with their Go tests, `test-seal`, `test-secrets-key` and
+  `test-users-password`, and runs nix-unit on `lib.tests`.
 - The test of `scripts/secrets/` types into its own terminal, on a flake of two hosts and
   two people (ADR 0050).
 - Those of `scripts/release/` and `../scripts/ci/` give the pinned `gh` a false GitHub.

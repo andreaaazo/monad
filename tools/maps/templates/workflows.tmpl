@@ -60,6 +60,51 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-   $have := coll.Merge (dict "steps" $steps) (coll.Omit "name" "runs-on" "steps" "timeout-minutes" $job) | data.ToJSON }}
 {{-   test.Assert (printf "the job %s of %s is not the one that keeps each entry of the histories of the benchmarks: undo what changed in it, or change it in tools/maps/templates/workflows.tmpl too. Only its name, image, timeout, versions and the body of its pull request are free" $name $file) (eq $have (data.YAML (index . 2) | data.ToJSON)) }}
 {{- end }}
+{{- define "hides" }}
+{{-   $job := . }}
+{{-   $hides := coll.Slice }}
+{{-   range coll.Slice "continue-on-error" "defaults" }}{{ if has $job . }}{{ $hides = $hides | coll.Append . }}{{ end }}{{ end }}
+{{-   if has $job "if" }}{{ if ne (index $job "if") "github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main'" }}{{ $hides = $hides | coll.Append "job if" }}{{ end }}{{ end }}
+{{-   if has $job "steps" }}
+{{-     range $step := $job.steps }}
+{{-       range coll.Slice "continue-on-error" "if" "shell" }}{{ if has $step . }}{{ $hides = $hides | coll.Append . }}{{ end }}{{ end }}
+{{-       if has $step "with" }}{{ range coll.Slice "ref" "repository" }}{{ if has $step.with . }}{{ $hides = $hides | coll.Append . }}{{ end }}{{ end }}{{ end }}
+{{-       if has $step "run" }}{{ if strings.Contains "||" $step.run }}{{ $hides = $hides | coll.Append "||" }}{{ end }}{{ end }}
+{{-     end }}
+{{-   end }}
+{{-   join (coll.Uniq $hides | coll.Sort) ", " }}
+{{- end }}
+{{- $excepted := data.YAML `
+alert of ci.yml:
+  because: no script of a pull request may run with its token
+  hides: ref
+commits of ci.yml:
+  because: only a pull request has a title to lint
+  hides: if
+measure of monados-benchmarks.yml:
+  because: it adds its run to the history of the latest main
+  hides: ref
+propose of monados-benchmarks.yml:
+  because: a result that cannot be proposed does not hold stable
+  hides: continue-on-error, if, job if, ref
+publish of monados-release.yml:
+  because: it publishes the commit that Choose found, when there is one
+  hides: job if, ref
+renovate of renovate.yml:
+  because: a push that monad-deps did not make starts no update
+  hides: job if
+slices of ci.yml:
+  because: a test that the pull request does not change does not run
+  hides: if
+` }}
+{{- $gate := data.YAML `
+if: ${{ always() }}
+steps:
+  - if: >-
+      ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') ||
+      contains(needs.*.result, 'skipped') }}
+    run: exit 1
+` }}
 {{- $monados := ds "workflows" "monados.yml" }}
 {{- $proving := coll.Slice "monados.yml" }}
 {{- range $monados.jobs }}
@@ -67,6 +112,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- end }}
 {{- $failures := regexp.Find `(?s)\n## When a Check Fails\n.*?\n## ` (file.Read "CONTRIBUTING.md") }}
 {{- test.Assert "CONTRIBUTING.md has no section When a Check Fails, followed by another section" (ne $failures "") }}
+{{- $named := coll.Slice }}
 {{- range $file := ds "workflows" }}
 {{-   $workflow := ds "workflows" $file }}
 {{-   $on := index $workflow "on" }}
@@ -79,7 +125,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-   else }}
 {{-     test.Assert (printf "%s asks %s at its top: ask each permission in the job that needs it" $file $workflow.permissions) (ne $workflow.permissions "write-all") }}
 {{-   end }}
-{{-   test.Assert (printf "%s sets no shell for its run steps: add defaults.run.shell" $file) (and (has $workflow "defaults") (has $workflow.defaults "run") (has $workflow.defaults.run "shell")) }}
+{{-   test.Assert (printf "%s does not run its steps with bash alone, which stops at the first failure: make its defaults run.shell: bash, and nothing else" $file) (and (has $workflow "defaults") (eq (index $workflow "defaults" | data.ToJSON) `{"run":{"shell":"bash"}}`)) }}
 {{-   if not $called }}
 {{-     test.Assert (printf "%s sets no concurrency: add it" $file) (has $workflow "concurrency") }}
 {{-   end }}
@@ -91,6 +137,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-   range $name, $job := $workflow.jobs }}
 {{-     test.Assert (printf "the job %s of %s has no name: add one" $name $file) (has $job "name") }}
 {{-     test.Assert (printf "the job %s of %s sets a cache-mode of its own: drop it, so that the none at the top holds in every job whose green moves stable" $name $file) (not (and $proves (has $job "cache-mode"))) }}
+{{-     $key := printf "%s of %s" $name $file }}
+{{-     $named = $named | coll.Append $key }}
+{{-     if ne $name "gate" }}
+{{-       $may := dict "because" "it is no exception" "hides" "" }}
+{{-       if has $excepted $key }}{{ $may = index $excepted $key }}{{ end }}
+{{-       $read := $job }}
+{{-       if eq $name "alert" }}{{ $read = coll.Omit "if" $job }}{{ end }}
+{{-       $hides := tmpl.Exec "hides" $read }}
+{{-       test.Assert (printf "the job %s can hide a red, or be green on other code: it has [%s], and may have [%s] because %s. Take away the rest, or change the exceptions of tools/maps/templates/workflows.tmpl, with the reason" $key $hides $may.hides $may.because) (eq $hides $may.hides) }}
+{{-     end }}
 {{-     if not (has (coll.Slice "alert" "gate") $name) }}
 {{-       $others = $others | coll.Append $name }}
 {{-       if and (not $called) (has $job "uses") }}
@@ -122,6 +178,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-   end }}
 {{-   if has $workflow.jobs "gate" }}
 {{-     template "needs" (coll.Slice (printf "the gate of %s" $file) (coll.Flatten (coll.Slice $workflow.jobs.gate.needs)) $others) }}
+{{-     $steps := coll.Slice }}
+{{-     range $workflow.jobs.gate.steps }}{{ $steps = $steps | coll.Append (coll.Omit "name" .) }}{{ end }}
+{{-     test.Assert (printf "the gate of %s can be skipped, or be green when a job it needs is not: give it if, name, needs, runs-on, steps and timeout-minutes, nothing else, with if: ${{ always() }} and the one step of $gate in tools/maps/templates/workflows.tmpl" $file) (eq (coll.Merge (dict "steps" $steps) (coll.Omit "name" "needs" "runs-on" "timeout-minutes" $workflow.jobs.gate) | data.ToJSON) (data.ToJSON $gate)) }}
 {{-   end }}
 {{-   if or (has $on "push") (has $on "schedule") }}
 {{-     test.Assert (printf "%s runs on main or on a schedule, and has no job alert: add one, as in renovate.yml" $file) (has $workflow.jobs "alert") }}
@@ -131,6 +190,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-     $watched := $others }}
 {{-     if has $workflow.jobs "gate" }}{{ $watched = coll.Slice "gate" }}{{ end }}
 {{-     template "needs" (coll.Slice (printf "the alert of %s" $file) (coll.Flatten (coll.Slice $workflow.jobs.alert.needs)) $watched) }}
+{{-     $red := "${{ failure() && !cancelled() }}" }}
+{{-     if has $on "pull_request" }}{{ $red = "${{ failure() && !cancelled() && (github.event_name == 'push' || github.event.pull_request.user.type == 'Bot') }}" }}{{ end }}
+{{-     test.Assert (printf "the alert of %s can stay silent on a red, or speak on a green: make its if %s" $file $red) (eq (conv.ToString (index $workflow.jobs.alert "if")) $red) }}
 {{-     $alerts := false }}
 {{-     $setups := 0 }}
 {{-     $rootOnly := true }}
@@ -143,6 +205,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-     test.Assert (printf "the alert of %s does not run scripts/ci/alert in a step with no if: run it, as in renovate.yml" $file) $alerts }}
 {{-     test.Assert (printf "the alert of %s installs the tools of every module: set modules: false on each step that uses the setup, and use it at least once, so it does not fail where the red it reports failed" $file) (and $rootOnly (gt $setups 0)) }}
 {{-   end }}
+{{- end }}
+{{- range $key, $_ := $excepted }}
+{{-   test.Assert (printf "the exceptions of tools/maps/templates/workflows.tmpl name the job %s, which no workflow has: take it out" $key) (has $named $key) }}
 {{- end }}
 {{- test.Assert "monados.yml has no jobs list and slices: add them back, or no test of a slice runs in a virtual machine" (and (has $monados.jobs "list") (has $monados.jobs "slices")) }}
 {{- $slices := $monados.jobs.slices }}
@@ -168,12 +233,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- $take := $probe.jobs.take }}
 {{- $publish := $release.jobs.publish }}
 {{- test.Assert "the job take of monados-release-token.yml can be skipped or hide its red: give it environment, if, name, runs-on, steps and timeout-minutes, nothing else, and the if of the job choose of monados-release.yml" (and (eq (coll.Sort (coll.Keys $take) | data.ToJSON) `["environment","if","name","runs-on","steps","timeout-minutes"]`) (eq (conv.ToString $take.if) (conv.ToString (index $release.jobs.choose "if")))) }}
+{{- test.Assert "the job publish of monados-release.yml can be skipped when Choose found a commit, or publish another one: make its if needs.choose.outputs.commit != '', and the ref of its first step ${{ needs.choose.outputs.commit }}" (and (eq (conv.ToString $publish.if) "needs.choose.outputs.commit != ''") (eq (conv.ToString (index $publish.steps 0 "with" "ref")) "${{ needs.choose.outputs.commit }}")) }}
 {{- $wanted := tmpl.Exec "token" $publish.steps }}
 {{- test.Assert "the job take of monados-release-token.yml does not ask GitHub what the job publish of monados-release.yml asks: give it the environment of publish and one step, the one that creates its token, whole but for its id" (and (ne $wanted "") (eq (len $take.steps) 1) (eq (tmpl.Exec "token" $take.steps) $wanted) (eq (data.ToJSON $take.environment) (index $publish "environment" | data.ToJSON))) }}
 {{- test.Assert "no workflow labels.yml labels each merged pull request with its type: add it back, or the release notes lose their categories" (has (ds "workflows") "labels.yml") }}
 {{- $labeller := ds "workflows" "labels.yml" }}
 {{- test.Assert "labels.yml sets more at its top than its cache-mode, concurrency, defaults, jobs, name, on and permissions: an env or a default there reaches the step that holds the token, so drop it" (eq (coll.Sort (coll.Keys $labeller) | data.ToJSON) `["cache-mode","concurrency","defaults","jobs","name","on","permissions"]`) }}
-{{- test.Assert "labels.yml does not only read at its top, or sets more defaults than the shell: make its permissions contents: read, and its defaults run.shell: bash alone" (and (eq (index $labeller "permissions" | data.ToJSON) `{"contents":"read"}`) (eq (index $labeller "defaults" | data.ToJSON) `{"run":{"shell":"bash"}}`)) }}
+{{- test.Assert "labels.yml does not only read at its top: make its permissions contents: read" (eq (index $labeller "permissions" | data.ToJSON) `{"contents":"read"}`) }}
 {{- test.Assert "labels.yml does not run after each push to main, and only then: make its on one push, with main alone in branches, so that no pull request runs it with a token that writes" (eq (index $labeller "on" | data.ToJSON) `{"push":{"branches":["main"]}}`) }}
 {{- test.Assert "labels.yml can drop a run that waits, or run two at once: make its concurrency the group ${{ github.workflow }}, with cancel-in-progress: false and queue: max, and nothing else" (eq (index $labeller "concurrency" | data.ToJSON) `{"cancel-in-progress":false,"group":"${{ github.workflow }}","queue":"max"}`) }}
 {{- test.Assert "labels.yml names a secret: its job label writes with the GITHUB_TOKEN alone, so take the secret away" (not (regexp.Match `(?i)secrets` (data.ToJSON $labeller))) }}
@@ -190,9 +256,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- $own := "github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main' && (github.event_name != 'push' || github.event.sender.login == 'monad-deps[bot]')" }}
 {{- test.Assert (printf "the job renovate of renovate.yml does not run for a push only when monad-deps made it: make its if %s" $own) (eq (conv.ToString (index $updater.jobs.renovate "if")) $own) }}
 {{- test.Assert "the job renovate of renovate.yml can be skipped or hide its red: give it environment, if, name, runs-on, steps and timeout-minutes, nothing else" (eq (coll.Sort (coll.Keys $updater.jobs.renovate) | data.ToJSON) `["environment","if","name","runs-on","steps","timeout-minutes"]`) }}
-{{- range $updater.jobs.renovate.steps }}
-{{-   test.Assert (printf "the step %s of the job renovate of renovate.yml can be skipped or hide its red: take its if and its continue-on-error away" .name) (not (or (has . "if") (has . "continue-on-error"))) }}
-{{- end }}
 {{- $propose := (ds "workflows" "monados-benchmarks.yml").jobs.propose }}
 {{- test.Assert "the job propose of monados-benchmarks.yml reads needs in its own if: test the entry in the if of each of its steps, so that the job runs and monadOS Gate never sees it skipped" (not (strings.Contains "needs" (strings.ToLower (conv.ToString (index $propose "if"))))) }}
 {{- range $propose.steps }}

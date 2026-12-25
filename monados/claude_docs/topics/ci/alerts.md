@@ -10,8 +10,8 @@ How a red workflow reaches the owner. A part of `claude_docs/topics/ci.md`.
 
 ## The job alert
 
-- Every workflow that runs on `main` or on a schedule ends with a job `alert`, which runs
-  when a job it needs failed and the run was not cancelled.
+- Each workflow that runs on `main` or a schedule has a job `alert`, for when one it
+  needs failed and the run was not cancelled; `tools/maps` compares its `if`.
 - In CI it runs only on a push to `main` or on a pull request whose author is a bot
   (`user.type == 'Bot'`): a person sees the red of their own pull request.
 - Why: GitHub notifies only who started a run, or who created or last changed a schedule

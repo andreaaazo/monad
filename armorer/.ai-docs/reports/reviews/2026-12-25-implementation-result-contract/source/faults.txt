@@ -1,0 +1,542 @@
+schema: taken out: TestDocsNameEachKindOfAResult, TestEachTextRefusesTheWordsThatTheDataSays, TestEveryPartOfTheContractIsDescribed, TestExamplesHoldEachMemberOfTheContract, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/basis: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/basis/allOf: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/basis/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/basis/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/basis/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/basis/description: other words: MISSED
+definitions/basis/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/basis/not/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/basis/not/ref: its neighbour: TestSchemaRefusesWhatLeavesTheContract
+definitions/basis/type: taken out: MISSED
+definitions/better: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/better/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/better/description: other words: MISSED
+definitions/better/enum: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/better/enum: one more value: MISSED
+definitions/better/enum/0: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/better/enum/0: zz: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/better/enum/1: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/better/enum/1: zz: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/claims: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/claims/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/claims/description: other words: MISSED
+definitions/claims/pattern: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/claims/pattern: more: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: less: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: fewer: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: better: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/claims/pattern: worse: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: faster: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: fastest: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: slower: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: slowest: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: higher: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: lower: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: greater: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: twice: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: double: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: triple: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: win: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: wins: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: winner: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: beat: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: beats: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: lose: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: loses: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: loser: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: than: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/claims/pattern: half: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: all: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/claims/pattern: every: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/claims/pattern: most: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/claims/pattern: '\\w' of set 1: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/claims/pattern: '-' of set 1: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: '\\w' of set 2: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/claims/pattern: '-' of set 2: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: (^|[^\w-]) 1 a space alone: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/claims/pattern: ([^\w-]|$) 1 a space alone: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/conditions: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/conditions: one at least: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/conditions/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/conditions/description: other words: MISSED
+definitions/conditions/items: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/conditions/items/additionalProperties: taken out: TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/conditions/items/additionalProperties: true: TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/conditions/items/properties: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/conditions/items/properties: one more member: TestExamplesHoldEachMemberOfTheContract
+definitions/conditions/items/properties/long: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/conditions/items/properties/long/allOf: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/conditions/items/properties/long/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/conditions/items/properties/long/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/conditions/items/properties/long/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/conditions/items/properties/long/description: other words: MISSED
+definitions/conditions/items/properties/long/not: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/conditions/items/properties/long/not/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/conditions/items/properties/long/not/ref: its neighbour: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/conditions/items/properties/long/type: taken out: MISSED
+definitions/conditions/items/properties/short: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/conditions/items/properties/short/allOf: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/conditions/items/properties/short/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/conditions/items/properties/short/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/conditions/items/properties/short/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/conditions/items/properties/short/description: other words: MISSED
+definitions/conditions/items/properties/short/not: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/conditions/items/properties/short/not/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/conditions/items/properties/short/not/ref: its neighbour: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/conditions/items/properties/short/type: taken out: MISSED
+definitions/conditions/items/required: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/conditions/items/required/0: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/conditions/items/required/1: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/conditions/items/type: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesAValueOfAnotherType
+definitions/conditions/type: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesAValueOfAnotherType
+definitions/digits: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/digits/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/digits/description: other words: MISSED
+definitions/digits/maximum: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/digits/maximum: 3: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/digits/maximum: 5: TestSchemaRefusesWhatLeavesTheContract
+definitions/digits/minimum: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/digits/minimum: -1: TestSchemaRefusesWhatLeavesTheContract
+definitions/digits/minimum: 1: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/digits/type: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/each: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/each/additionalProperties: taken out: TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/each/additionalProperties: true: TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/each/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/each/description: other words: MISSED
+definitions/each/properties: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/each/properties: one more member: TestExamplesHoldEachMemberOfTheContract
+definitions/each/properties/many: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/each/properties/many/allOf: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/each/properties/many/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/each/properties/many/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/each/properties/many/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/each/properties/many/description: other words: MISSED
+definitions/each/properties/many/not: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/each/properties/many/not/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/each/properties/many/not/ref: its neighbour: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/each/properties/many/type: taken out: MISSED
+definitions/each/properties/one: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/each/properties/one/allOf: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/each/properties/one/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/each/properties/one/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/each/properties/one/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/each/properties/one/description: other words: MISSED
+definitions/each/properties/one/not: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/each/properties/one/not/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/each/properties/one/not/ref: its neighbour: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/each/properties/one/type: taken out: MISSED
+definitions/each/required: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/each/required/0: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/each/required/1: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/each/type: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesAValueOfAnotherType
+definitions/judges: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/judges/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/judges/description: other words: MISSED
+definitions/judges/pattern: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/judges/pattern: more: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/judges/pattern: less: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/judges/pattern: fewer: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/judges/pattern: better: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/judges/pattern: worse: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/judges/pattern: faster: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/judges/pattern: fastest: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/judges/pattern: slower: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/judges/pattern: slowest: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/judges/pattern: higher: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/judges/pattern: lower: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/judges/pattern: greater: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/judges/pattern: twice: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/judges/pattern: double: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/judges/pattern: triple: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/judges/pattern: win: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/judges/pattern: wins: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/judges/pattern: winner: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/judges/pattern: beat: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/judges/pattern: beats: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/judges/pattern: lose: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/judges/pattern: loses: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/judges/pattern: loser: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/judges/pattern: than: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/judges/pattern: '\\w' of set 1: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/judges/pattern: '-' of set 1: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/judges/pattern: '\\w' of set 2: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/judges/pattern: '-' of set 2: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/judges/pattern: (^|[^\w-]) 1 a space alone: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/judges/pattern: ([^\w-]|$) 1 a space alone: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/line: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/line/description: other words: MISSED
+definitions/line/pattern: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\x00-\x1f' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\x7f-\x9f' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\xad' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u0300-\u036f' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u061c' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u115f' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u1160' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u17b4' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u17b5' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u180b-\u180f' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u200b-\u200f' of set 1: TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u2028-\u202e' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u2060-\u206f' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u2800' of set 1: TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u3099' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u309a' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u3164' of set 1: TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\ufe00-\ufe0f' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\ufeff' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\uffa0' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\ufff0-\ufff8' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\U0001bca0-\U0001bca3' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\U0001d159' of set 1: TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\U0001d173-\U0001d17a' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\U000e0000-\U000e0fff' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: ' ' of set 1: TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\xa0' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u1680' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u2000-\u200a' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u202f' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u205f' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u3000' of set 1: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\x00-\x1f' of set 2: TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\x7f-\x9f' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\xad' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u0300-\u036f' of set 2: TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u061c' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u115f' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u1160' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u17b4' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u17b5' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u180b-\u180f' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u200b-\u200f' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u2028-\u202e' of set 2: TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u2060-\u206f' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u2800' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u3099' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u309a' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u3164' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\ufe00-\ufe0f' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\ufeff' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\uffa0' of set 2: TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\ufff0-\ufff8' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\U0001bca0-\U0001bca3' of set 2: TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\U0001d159' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\U0001d173-\U0001d17a' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\U000e0000-\U000e0fff' of set 2: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\x00-\x1f' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\x7f-\x9f' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\xad' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u0300-\u036f' of set 3: TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u061c' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u115f' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u1160' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u17b4' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u17b5' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u180b-\u180f' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u200b-\u200f' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u2028-\u202e' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u2060-\u206f' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u2800' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u3099' of set 3: TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u309a' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u3164' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\ufe00-\ufe0f' of set 3: TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\ufeff' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\uffa0' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\ufff0-\ufff8' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\U0001bca0-\U0001bca3' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\U0001d159' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\U0001d173-\U0001d17a' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\U000e0000-\U000e0fff' of set 3: TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: ' ' of set 3: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\xa0' of set 3: TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u1680' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u2000-\u200a' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u202f' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u205f' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: '\u3000' of set 3: TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: no start: TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/line/pattern: no end: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestTextRefusesEachCharacterThatNobodySees
+definitions/measure: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/measure/allOf: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/measure/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/measure/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/measure/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/measure/description: other words: MISSED
+definitions/measure/not: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/measure/not/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/measure/not/ref: its neighbour: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/measure/type: taken out: MISSED
+definitions/phrase: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/phrase/allOf: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/phrase/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/phrase/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/phrase/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/phrase/description: other words: MISSED
+definitions/phrase/not: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/phrase/not/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/phrase/not/ref: its neighbour: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/phrase/type: taken out: MISSED
+definitions/quoted: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/quoted/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/quoted/description: other words: MISSED
+definitions/quoted/pattern: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/rule: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/rule/additionalProperties: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/rule/additionalProperties: true: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/rule/anyOf: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/anyOf/0: taken out: TestSchemaAsksEachMemberThatIsNotFree
+definitions/rule/anyOf/0/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/anyOf/0/properties: one more member: MISSED
+definitions/rule/anyOf/0/properties/apart: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/anyOf/0/properties/apart/const: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/anyOf/0/properties/apart/const: false: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/anyOf/1: taken out: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rule/anyOf/1/required: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/anyOf/1/required/0: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/anyOf/2: taken out: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rule/anyOf/2/required: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/anyOf/2/required/0: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/rule/description: other words: MISSED
+definitions/rule/properties: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/rule/properties: one more member: TestExamplesHoldEachMemberOfTheContract
+definitions/rule/properties/apart: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/rule/properties/apart/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/rule/properties/apart/description: other words: MISSED
+definitions/rule/properties/apart/type: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesAValueOfAnotherType
+definitions/rule/properties/least: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rule/properties/least/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/rule/properties/least/description: other words: MISSED
+definitions/rule/properties/least/exclusiveMaximum: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/properties/least/exclusiveMaximum: 1e+14: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rule/properties/least/exclusiveMaximum: 1e+16: TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/properties/least/minimum: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/properties/least/minimum: 1e-13: TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/properties/least/minimum: 1e-11: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rule/properties/least/type: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/rule/properties/percent: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/rule/properties/percent/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/rule/properties/percent/description: other words: MISSED
+definitions/rule/properties/percent/exclusiveMaximum: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/properties/percent/exclusiveMaximum: 1e+14: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rule/properties/percent/exclusiveMaximum: 1e+16: TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/properties/percent/minimum: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/properties/percent/minimum: 1e-13: TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/properties/percent/minimum: 1e-11: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rule/properties/percent/type: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesAValueOfAnotherType
+definitions/rule/required: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/required/0: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/rule/type: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesAValueOfAnotherType
+definitions/run: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/run/anyOf: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/run/anyOf/0: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/run/anyOf/0/const: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/run/anyOf/0/const: -1: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/run/anyOf/0/const: 1: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/run/anyOf/1: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/run/anyOf/1/minimum: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/run/anyOf/1/minimum: 1e-13: TestSchemaRefusesWhatLeavesTheContract
+definitions/run/anyOf/1/minimum: 1e-11: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/run/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/run/description: other words: MISSED
+definitions/run/exclusiveMaximum: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/run/exclusiveMaximum: 1e+14: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/run/exclusiveMaximum: 1e+16: TestSchemaRefusesWhatLeavesTheContract
+definitions/run/type: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/statistic: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/statistic/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/statistic/description: other words: MISSED
+definitions/statistic/enum: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/statistic/enum: one more value: MISSED
+definitions/statistic/enum/0: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/statistic/enum/0: zz: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/statistic/enum/1: taken out: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/statistic/enum/1: zz: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/thing: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/additionalProperties: taken out: TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/thing/additionalProperties: true: TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/thing/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/thing/description: other words: MISSED
+definitions/thing/oneOf: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/oneOf/0: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/oneOf/0/required: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/oneOf/0/required/0: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/oneOf/1: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/oneOf/1/required: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/oneOf/1/required/0: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties: one more member: TestExamplesHoldEachMemberOfTheContract
+definitions/thing/properties/code: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/thing/properties/code/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/thing/properties/code/description: other words: MISSED
+definitions/thing/properties/code/type: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/thing/properties/missing: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/missing/allOf: taken out: TestSchemaRefusesAValueOfAnotherType, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/missing/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/missing/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/missing/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/thing/properties/missing/description: other words: MISSED
+definitions/thing/properties/missing/not: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/missing/not/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/missing/not/ref: its neighbour: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/thing/properties/missing/type: taken out: MISSED
+definitions/thing/properties/name: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/name/allOf: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/name/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/name/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/name/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/thing/properties/name/description: other words: MISSED
+definitions/thing/properties/name/not: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/name/not/anyOf: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/name/not/anyOf/0: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/name/not/anyOf/0/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/name/not/anyOf/0/ref: its neighbour: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/thing/properties/name/not/anyOf/1: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/name/not/anyOf/1/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/name/not/anyOf/1/ref: its neighbour: TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/name/type: taken out: MISSED
+definitions/thing/properties/runs: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/runs/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/thing/properties/runs/description: other words: MISSED
+definitions/thing/properties/runs/items: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/runs/items/ref: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/runs/minItems: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/runs/minItems: 0: TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/runs/minItems: 2: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/runs/type: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesAValueOfAnotherType
+definitions/thing/properties/said: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/said/allOf: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/thing/properties/said/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/thing/properties/said/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/thing/properties/said/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/thing/properties/said/description: other words: MISSED
+definitions/thing/properties/said/not: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/said/not/anyOf: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/said/not/anyOf/0: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/said/not/anyOf/0/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/said/not/anyOf/0/ref: its neighbour: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/thing/properties/said/not/anyOf/1: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/said/not/anyOf/1/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/said/not/anyOf/1/ref: its neighbour: TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/said/type: taken out: MISSED
+definitions/thing/properties/short: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/short/allOf: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/thing/properties/short/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/thing/properties/short/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType
+definitions/thing/properties/short/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/thing/properties/short/description: other words: MISSED
+definitions/thing/properties/short/not: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/short/not/anyOf: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/short/not/anyOf/0: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/short/not/anyOf/0/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/short/not/anyOf/0/ref: its neighbour: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/thing/properties/short/not/anyOf/1: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/short/not/anyOf/1/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/thing/properties/short/not/anyOf/1/ref: its neighbour: TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/properties/short/type: taken out: MISSED
+definitions/thing/required: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/required/0: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/thing/type: taken out: MISSED
+definitions/things: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/things/additionalProperties: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/things/additionalProperties: true: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/things/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/things/description: other words: MISSED
+definitions/things/properties: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/things/properties: one more member: TestExamplesHoldEachMemberOfTheContract
+definitions/things/properties/basis: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/things/properties/basis/ref: taken out: TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/things/properties/better: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/things/properties/better/ref: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/things/properties/conditions: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/things/properties/conditions/ref: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestEveryPartOfTheContractIsDescribed, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/things/properties/digits: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/things/properties/digits/ref: taken out: TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/things/properties/each: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/things/properties/each/ref: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestEveryPartOfTheContractIsDescribed, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/things/properties/kind: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/things/properties/kind/const: taken out: MISSED
+definitions/things/properties/kind/const: zz: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/things/properties/kind/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/things/properties/kind/description: other words: MISSED
+definitions/things/properties/measure: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/things/properties/measure/ref: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/things/properties/phrase: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/things/properties/phrase/ref: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/things/properties/rule: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/things/properties/rule/ref: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestEveryPartOfTheContractIsDescribed, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/things/properties/statistic: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/things/properties/statistic/ref: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/things/properties/things: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/things/properties/things/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/things/properties/things/description: other words: MISSED
+definitions/things/properties/things/items: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestTextRefusesEachCharacterThatNobodySees
+definitions/things/properties/things/items/ref: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestTextRefusesEachCharacterThatNobodySees
+definitions/things/properties/things/maxItems: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/things/properties/things/maxItems: 2: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/things/properties/things/maxItems: 4: TestSchemaRefusesWhatLeavesTheContract
+definitions/things/properties/things/minItems: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/things/properties/things/minItems: 0: TestSchemaRefusesWhatLeavesTheContract
+definitions/things/properties/things/minItems: 2: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/things/properties/things/type: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/things/properties/unit: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/things/properties/unit/ref: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestEveryPartOfTheContractIsDescribed, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/things/required: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/things/required/0: taken out: MISSED
+definitions/things/required/1: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/things/required/2: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/things/required/3: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/things/required/4: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/things/required/5: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/things/required/6: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/things/required/7: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract
+definitions/things/type: taken out: MISSED
+definitions/unit: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/unit/allOf: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/unit/allOf/0: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/unit/allOf/0/ref: taken out: TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract
+definitions/unit/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/unit/description: other words: MISSED
+definitions/unit/not: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/unit/not/anyOf: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/unit/not/anyOf/0: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaRefusesWhatLeavesTheContract
+definitions/unit/not/anyOf/0/ref: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/unit/not/anyOf/0/ref: its neighbour: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/unit/not/anyOf/1: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/unit/not/anyOf/1/pattern: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/unit/not/anyOf/1/pattern: no start: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/unit/not/anyOf/2: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/unit/not/anyOf/2/pattern: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+definitions/unit/not/anyOf/2/pattern: age: TestSchemaRefusesWhatLeavesTheContract
+definitions/unit/not/anyOf/2/pattern: s: TestSchemaRefusesWhatLeavesTheContract
+definitions/unit/not/anyOf/2/pattern: pct: TestSchemaRefusesWhatLeavesTheContract
+definitions/unit/not/anyOf/2/pattern: '\\w' of set 1: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/unit/not/anyOf/2/pattern: '-' of set 1: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/unit/not/anyOf/2/pattern: '\\w' of set 2: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/unit/not/anyOf/2/pattern: '-' of set 2: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/unit/not/anyOf/2/pattern: (^|[^\w-]) 1 a space alone: TestSchemaRefusesWhatLeavesTheContract
+definitions/unit/not/anyOf/2/pattern: ([^\w-]|$) 1 a space alone: TestSchemaRefusesWhatLeavesTheContract
+definitions/unit/type: taken out: MISSED
+description: taken out: TestEveryPartOfTheContractIsDescribed
+description: other words: MISSED
+oneOf: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestTextRefusesEachCharacterThatNobodySees
+oneOf/0: taken out: TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+oneOf/0/ref: taken out: TestEachTextRefusesTheWordsThatTheDataSays, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesAValueOfAnotherType, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestTextRefusesEachCharacterThatNobodySees
+properties: taken out: TestDocsNameEachKindOfAResult
+properties/kind: taken out: TestDocsNameEachKindOfAResult
+properties/kind/description: taken out: TestEveryPartOfTheContractIsDescribed
+properties/kind/description: other words: MISSED
+properties/kind/enum: taken out: TestDocsNameEachKindOfAResult
+properties/kind/enum: one more value: TestDocsNameEachKindOfAResult
+properties/kind/enum/0: taken out: TestDocsNameEachKindOfAResult, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+properties/kind/enum/0: zz: TestDocsNameEachKindOfAResult, TestSchemaAsksEachMemberThatIsNotFree, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, TestTextRefusesEachCharacterThatNobodySees
+required: taken out: MISSED
+required/0: taken out: MISSED
+title: taken out: MISSED
+title: other words: MISSED
+type: taken out: MISSED

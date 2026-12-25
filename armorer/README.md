@@ -13,7 +13,8 @@ interaction.
 The first reference is the existing identity in *Personal Brand → Main* in Figma.
 The colours of Armorer, the measures of its slides, covers and A4 pages, and the motion of a
 change are design tokens, in [`tokens/`](tokens/), with a style sheet and a JSON file of the
-colours generated from them. There is no published package and no component library yet.
+colours generated from them. The shape of a measured result, which a chart will draw, is in
+[`results/`](results/). There is no published package and no component library yet.
 
 ## Design characteristics
 
@@ -304,6 +305,33 @@ may differ tomorrow.
 - The shape of the file is in
   [`tokens/armorer.views.schema.json`](tokens/armorer.views.schema.json). It may still
   change, with its line in the [changelog](CHANGELOG.md).
+
+## A result as data
+
+[`results/result.schema.json`](results/result.schema.json) is the shape of a measured result:
+what was measured, its unit, every run of each thing, the conditions, and the rule that says
+when a difference holds. A chart, a table, a slide and a cover will take it. It is JSON Schema,
+draft-07, and the description of each member says what to write there.
+
+- A result has one `kind` today, `things`: one to three things measured in the same way. The
+  first is the one that the others are compared with.
+- Write what was measured, never how it ended: the runs say it. No text takes a word that
+  compares: more, less, fewer, better, worse, faster, fastest, slower, slowest, higher, lower,
+  greater, twice, double, triple, win, wins, winner, beat, beats, lose, loses, loser, than. A
+  label says "under 10 ms", not "less than 10 ms".
+- A condition, the phrase and the basis take no word that counts either: half, all, every, most.
+  Write "on 8 of 8 cores", not "on all cores".
+- A word counts whole: `faster-whisper` is a name.
+- Give every run, in the order they were measured. A thing that has none says why in `missing`.
+- A share has the unit `%`. What it is a share of stands in `measure`.
+- The schema does not see that two things have the same name, that a phrase holds a figure, that
+  a number has more than 40 characters, nor that a condition is false.
+- Its patterns are read by whole characters of Unicode. In JavaScript that is the flag `u`, which
+  the JSON service of VS Code and Ajv 8 set by themselves. Ajv 6 does not, and refuses the schema.
+- It takes no member that it does not name, not even `$schema`: say in the settings of your
+  editor which files follow it.
+- Nothing in Armorer draws a result yet. The shape may still change, with its line in the
+  [changelog](CHANGELOG.md).
 
 ## Proposed first trial
 
