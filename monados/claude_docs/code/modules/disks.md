@@ -45,15 +45,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   user decided).
 - A check that `disko --flake` must see is a type or an `apply`, never a NixOS assertion
   (the user decided): it builds no toplevel (`cli.nix`).
-- Each kind of `holds` has a subvolume, on the bulk disk `nofail`:
-
-  | Kind | Subvolume | Compressed | Copy-on-write |
-  | --- | --- | --- | --- |
-  | `ai` | `@models` | on an `ssd` only | yes |
-  | `data` | `@data` | never | yes |
-  | `gaming` | `@gaming` | never | yes |
-  | `vms` | `@vms` | never | no |
-
+- Each kind of `holds` has a subvolume, on the bulk disk `nofail`: `ai` `@models`,
+  compressed on an `ssd` only; `data` `@data`, `gaming` `@gaming` and `vms` `@vms`, never
+  compressed, the last with no copy-on-write.
 - Work is always in `@home`, at `/persist/home`. The subvolumes of `system.nix` and
   `@swap` are compressed with `zstd:1` (benchmark).
 - `compress=` holds for the whole file system, so a kind not to compress gets `btrfs
@@ -114,6 +108,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - disko makes a btrfs set on its last disk, all open, and mounts the first.
 - Reads avoid a partner or a spare slower than the fast disks (write-mostly); writes wait
   for the partner.
+- A power cut can lose the last seconds of data not synced, as on plain NixOS; a
+  real disk's cache is not tried.
 - disko has no dm-integrity type, so a workaround (principle 8): each member's hook
   formats and opens it, and its `device` names it.
 - disko creates an array with every member active, so another: it lists the fast disks,
@@ -206,41 +202,46 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 
 ## Benchmark
 
-- `task bench:disks`, about 30 minutes, formats each disk by `layout.nix`,
-  without `enrollRecovery`.
-
-  | Measure | Setting |
-  | --- | --- |
-  | space, writes and reads of the programs | `compress=zstd:1` |
-  | game | no compression on `@gaming`, the sectors and the queues of LUKS |
-  | written by reading | `noatime` |
-  | VM image after random writes | no copy-on-write on `@vms` |
-  | game save after random writes, HDD | `autodefrag` |
-  | large file and CPU per GiB | the cipher, its sectors and queues, `xxhash` |
-
+- `task bench:disks`, about 30 minutes, formats each disk by `layout.nix`, without
+  `enrollRecovery`. It measures:
+  - space, writes and reads of the programs: `compress=zstd:1`;
+  - game: no compression on `@gaming`, the sectors and the queues of LUKS;
+  - written by reading: `noatime`;
+  - VM image after random writes: no copy-on-write on `@vms`;
+  - game save after random writes, HDD: `autodefrag`;
+  - large file, read three times for the median, and CPU per GiB: the cipher, its sectors
+    and queues, `xxhash`.
 - The NVMe is `null_blk`, so the cipher is the limit; `qemu64` has no AES.
-- `task bench:disks-server`, about 40 minutes (estimated): the server. An HDD is throttled
+- `task bench:disks-server`, about 30 minutes (estimated): the server. An HDD is throttled
   only while measured, and each LUKS has one quick key, on no machine (unit test):
   `mkForce` drops the recovery one, always argon2. QEMU skips flushes: synced writes alone
-  choose nothing. RAID5 is a candidate: `ppl` closes its write hole (`md.4`), with
-  `--bitmap=none`, as disko answers `y`.
+  choose nothing. It fails on a loss past `LIMITS` or not in them, and on programs not
+  compressed (ADR 0113).
 
 ## Rejected
 
-| Option | Why not |
-| --- | --- |
-| The Adiantum modules in `boot.initrd.kernelModules` | the generic `nhpoly1305` comes first, and the faster never load |
-| `compress-force`; models compressed on NVMe or HDD | it recompresses games and models, with more CPU; slower (benchmark) |
-| `--perf-high_priority`; single metadata | a higher latency (benchmark); the spare copy of the metadata lost |
-| `zstd:3` on HDD, `zstd:-3` without AES | no less space than `zstd:1`, or more CPU (benchmark) |
-| `battery` from the chassis type of the report | the chassis is a guess (the user decided) |
-| A swap file as large as the RAM; `resume=` with `noresume` | no hibernation with the RAM full, worse with zswap (the user decided) |
-| `/` or `/tmp` in RAM; only the home on the disk | a large file fills it; two ways to do one thing (the user decided) |
-| An empty snapshot; emptying `/` at the shutdown | more to keep; a power cut skips it (the user decided) |
-| `systemd.volatile`, an overlay, a partition with a random key, ZFS or bcachefs for `/` | in RAM; a fixed size; not in the kernel (the user decided) |
-| The old roots for 30 days | caches and downloads pile up (the user decided) |
-| `mdcheck` of mdadm | it marks an array checked when cut too (4.6) |
-| The state btrfs keeps | text only, still `finished` when the next cannot start (`cmds/scrub.c`, 7.3) |
+- The Adiantum modules in `boot.initrd.kernelModules`: the generic `nhpoly1305` comes
+  first, and the faster never load
+- `compress-force`; models compressed on NVMe or HDD: it recompresses games and models,
+  with more CPU; slower (benchmark)
+- `--perf-high_priority`; single metadata: a higher latency (benchmark); the spare copy
+  of the metadata lost
+- `zstd:3` on HDD, `zstd:-3` without AES: no less space than `zstd:1`, or more CPU
+  (benchmark)
+- RAID5 for the large data: the fast one is not safe, the safe one slow (ADR 0113)
+- `battery` from the chassis type of the report: a guess (the user decided)
+- A swap file as large as the RAM; `resume=` with `noresume`: no hibernation with the
+  RAM full, worse with zswap (the user decided)
+- `/` or `/tmp` in RAM; only the home on the disk: a large file fills it; two ways to do
+  one thing (the user decided)
+- An empty snapshot; emptying `/` at the shutdown: more to keep; a power cut skips it
+  (the user decided)
+- `systemd.volatile`, an overlay, a partition with a random key, ZFS or bcachefs for
+  `/`: in RAM; a fixed size; not in the kernel (the user decided)
+- The old roots for 30 days: caches and downloads pile up (the user decided)
+- `mdcheck` of mdadm: it marks an array checked when cut too (4.6)
+- The state btrfs keeps: text only, still `finished` when the next cannot start
+  (`cmds/scrub.c`, 7.3)
 
 ## Open points
 
@@ -254,6 +255,9 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - Not measured: a server on SATA SSDs, on HDDs alone, on three fast disks or without AES,
   `@models`, the swap file, the second disk's unlock, an HDD as system disk, wear,
   battery, Adiantum with the queues of AES.
+- Three HDDs get about 18% more requests than from plain NixOS (trial): cause unknown.
+- No real disk is measured: ADR 0113 has the first server's command.
+- After ten runs on main, tighten `LIMITS`: a red one is in its log only.
 - No VM stick is USB. Slices point programs to `@models`, `@vms`.
 - Disks that ran apart: `disks/halves.md`.
 - `wipefs` hides a read error: a disk with no leg open, whose reads fail, looks blank to
