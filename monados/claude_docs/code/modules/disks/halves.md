@@ -37,7 +37,7 @@ of its rule is in `source/`. Its first increment is here: with two disks, nothin
   "is not in its array".
 - `--add-spare` writes over a leg with no check (`Manage.c:884`). So `replace` adds back only a
   spare that is still in the array, and `join` and `replace` refuse a disk whose leg is open, out,
-  and has a superblock or does not read. `wipefs` hides a read error: they read the leg.
+  and has a superblock or does not read (`unread.md`).
 
 ## An old disk, by hand
 

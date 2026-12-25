@@ -1377,6 +1377,83 @@ in
     ];
   };
 
+  testReadsEachPlaceBeforeItFormatsIt =
+    let
+      below =
+        place:
+        lib.optionals (place != null) (
+          [ place ]
+          ++ below (place.content or null)
+          ++ lib.concatMap (part: below part.content) (
+            lib.attrValues (place.partitions or { })
+          )
+        );
+
+      formatted =
+        { config, ... }:
+        lib.filter
+          (
+            place:
+            lib.elem place.type [
+              "btrfs"
+              "disk"
+              "filesystem"
+              "luks"
+            ]
+          )
+          (
+            lib.concatMap below (
+              lib.concatMap lib.attrValues [
+                config.disko.devices.disk
+                config.disko.devices.mdadm
+              ]
+            )
+          );
+
+      first = place: lib.head (script place.preCreateHook ++ [ "" ]);
+    in
+    {
+      expr =
+        lib.mapAttrs
+          (_: built: {
+            places = lib.length (formatted built);
+            others = lib.unique (
+              lib.remove ''monad-disk-readable "$device"'' (map first (formatted built))
+            );
+          })
+          {
+            workstation = machine { host = disks { inherit bulk; }; };
+            inherit alone partnered tiered;
+          };
+      expected = {
+        workstation = {
+          places = 7;
+          others = [
+            "monad-disk-readable /dev/disk/by-id/nvme-example /dev/disk/by-id/ata-example"
+          ];
+        };
+        alone = {
+          places = 6;
+          others = [ "monad-disk-readable /dev/disk/by-id/nvme-a" ];
+        };
+        partnered = {
+          places = 15;
+          others = [
+            "monad-disk-readable /dev/disk/by-id/nvme-a /dev/disk/by-id/ata-b /dev/disk/by-id/ata-c /dev/disk/by-id/ata-d"
+            "monad-disk-readable /dev/mapper/large-1 /dev/mapper/large-2"
+          ];
+        };
+        tiered = {
+          places = 19;
+          others = [
+            "monad-disk-readable /dev/disk/by-id/nvme-a /dev/disk/by-id/nvme-b /dev/disk/by-id/ata-c /dev/disk/by-id/ata-d /dev/disk/by-id/ata-e"
+            "monad-disk-readable /dev/mapper/fast-0 /dev/mapper/fast-1"
+            "monad-disk-readable /dev/mapper/large-2 /dev/mapper/large-3 /dev/mapper/large-4"
+          ];
+        };
+      };
+    };
+
   testFormatsNothingTwiceOnAServer = {
     expr =
       let
@@ -1401,11 +1478,12 @@ in
       in
       lib.mapAttrs (_: script) {
         member = ''
+          monad-disk-readable /dev/disk/by-id/nvme-b-part2
           signature=$(head -c 7 /dev/disk/by-id/nvme-b-part2)
           if [ "$signature" = integrt ]; then
             [ -e /dev/mapper/integrity-system-1 ] || integritysetup open --allow-discards /dev/disk/by-id/nvme-b-part2 integrity-system-1
             mdadm --examine /dev/mapper/integrity-system-1 > /dev/null || {
-              echo "/dev/disk/by-id/nvme-b-part2: a format cut halfway, or a block that does not read. Destroy the layout to format it again." >&2
+              echo "/dev/disk/by-id/nvme-b-part2: a format cut halfway, or blocks that do not read, so it was not formatted. If it may hold data, check its cable and its port, then try again. To give up all that every disk holds, destroy the layout and format it again." >&2
               exit 1
             }
           else
@@ -1414,20 +1492,27 @@ in
           fi
         '';
         array = ''
-          if [ ! -e /dev/md/system ] && { mdadm --examine /dev/mapper/integrity-system-0 || mdadm --examine /dev/mapper/integrity-system-1; } > /dev/null 2>&1; then
-            mdadm --assemble /dev/md/system /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1
+          if [ ! -e /dev/md/system ]; then
+            monad-disk-readable /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1
+            if { mdadm --examine /dev/mapper/integrity-system-0 || mdadm --examine /dev/mapper/integrity-system-1; } > /dev/null 2>&1; then
+              mdadm --assemble /dev/md/system /dev/mapper/integrity-system-0 /dev/mapper/integrity-system-1
+            fi
           fi
         '';
         remount = ''
           [ -e /dev/mapper/integrity-system-0 ] || integritysetup open --allow-discards /dev/disk/by-id/nvme-a-part2 integrity-system-0
           [ -e /dev/mapper/integrity-system-1 ] || integritysetup open --allow-discards /dev/disk/by-id/nvme-b-part2 integrity-system-1
         '';
-        inherit recovery;
+        recovery = ''
+          monad-disk-readable "$device"
+          ${recovery}
+        '';
         shown = ''
           (set +x && echo "Recovery passphrase of every disk of this server, kept apart from the stick: $(cat /tmp/recovery)")
           [ -n "''${IN_DISKO_TEST+x}" ] || read -r -p "Press Enter once the recovery passphrase is kept safe."
         '';
         data = ''
+          monad-disk-readable "$device"
           [ -e /tmp/fast.key ] || (umask 077 && dd if=/dev/urandom of=/tmp/fast.key bs=64 count=1 status=none)
           ${recovery}
         '';
@@ -1948,11 +2033,12 @@ in
     expected =
       let
         format = part: name: ''
+          monad-disk-readable ${part}
           signature=$(head -c 7 ${part})
           if [ "$signature" = integrt ]; then
             [ -e /dev/mapper/${name} ] || integritysetup open ${part} ${name}
             mdadm --examine /dev/mapper/${name} > /dev/null || {
-              echo "${part}: a format cut halfway, or a block that does not read. Destroy the layout to format it again." >&2
+              echo "${part}: a format cut halfway, or blocks that do not read, so it was not formatted. If it may hold data, check its cable and its port, then try again. To give up all that every disk holds, destroy the layout and format it again." >&2
               exit 1
             }
           else
@@ -1961,6 +2047,7 @@ in
           fi
         '';
         spare = n: ''
+          monad-disk-readable /dev/mapper/integrity-system-${n}
           mdadm --examine /dev/mapper/integrity-system-${n} > /dev/null 2>&1 || mdadm /dev/md/system --add-spare /dev/mapper/integrity-system-${n}
           member=/sys/class/block/$(basename "$(realpath /dev/md/system)")/md/dev-$(basename "$(realpath /dev/mapper/integrity-system-${n})")
           echo writemostly > "$member/state"
@@ -1974,8 +2061,11 @@ in
         '';
         spare = format "/dev/disk/by-id/ata-d-part2" "integrity-system-3";
         array = ''
-          if [ ! -e /dev/md/fast ] && { mdadm --examine /dev/mapper/integrity-fast-0 || mdadm --examine /dev/mapper/integrity-fast-1; } > /dev/null 2>&1; then
-            mdadm --assemble /dev/md/fast /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1
+          if [ ! -e /dev/md/fast ]; then
+            monad-disk-readable /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1
+            if { mdadm --examine /dev/mapper/integrity-fast-0 || mdadm --examine /dev/mapper/integrity-fast-1; } > /dev/null 2>&1; then
+              mdadm --assemble /dev/md/fast /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1
+            fi
           fi
         '';
         remount = ''
@@ -1983,6 +2073,7 @@ in
           [ -e /dev/mapper/integrity-fast-1 ] || integritysetup open /dev/disk/by-id/ata-b-part4 integrity-fast-1
         '';
         mirrored = ''
+          monad-disk-readable /dev/mapper/integrity-fast-1
           mdadm --examine /dev/mapper/integrity-fast-1 > /dev/null 2>&1 || mdadm /dev/md/fast --add-spare /dev/mapper/integrity-fast-1
           member=/sys/class/block/$(basename "$(realpath /dev/md/fast)")/md/dev-$(basename "$(realpath /dev/mapper/integrity-fast-1)")
           echo writemostly > "$member/state"
@@ -2133,7 +2224,7 @@ in
               (content three "disk-2").extraArgs
             ];
         hooks = lib.mapAttrs (_: script) {
-          key = lib.head (lib.splitString "\n" (data "disk-2").preCreateHook);
+          key = lib.elemAt (lib.splitString "\n" (data "disk-2").preCreateHook) 1;
           installed = (data "disk-2").content.postMountHook;
           inherit unlock;
         };

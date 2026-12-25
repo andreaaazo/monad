@@ -5,6 +5,7 @@
 {
   btrfs-progs,
   buildGoModule,
+  callPackage,
   coreutils,
   cryptsetup,
   dosfstools,
@@ -26,6 +27,7 @@ buildGoModule {
     wrapProgram $out/bin/monad-disks --set PATH ${
       lib.makeBinPath [
         btrfs-progs
+        (callPackage ../readable.nix { })
         coreutils
         cryptsetup
         dosfstools

@@ -65,6 +65,9 @@ func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device stri
 		return refuse("%s is still in this server: replace takes the place of a disk that is "+
 			"dead and taken out", dead)
 	}
+	if unread := host.strays(ctx, machine, parts); unread != nil {
+		return unread
+	}
 	taken, refusal := machine.admits(parts, "no disk can be replaced now", machine.unfilled)
 	if refusal != nil {
 		return refusal
