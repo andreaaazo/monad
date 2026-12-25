@@ -84,10 +84,11 @@ type gift struct {
 func TestJoinGivesTheDiskToEachSet(t *testing.T) {
 	t.Parallel()
 
-	mirrors := []string{
+	newFastCopy := []string{addFast, markFast, growFast}
+	newSystemCopy := append(unchecked("md_system"), addSystem, markSystem, growSystem)
+	mirrors := slices.Concat([]string{
 		signatures, tryFast, trySystem, partitions, "make e",
-		addFast, markFast, growFast, addSystem, markSystem, growSystem,
-	}
+	}, unchecked("md_fast"), newFastCopy, newSystemCopy)
 	gives(t, map[string]*gift{
 		"a copy of the system and of the fast data": {mirrors, trial{layout: copied()}},
 		"a spare of the system": {
@@ -107,7 +108,7 @@ func TestJoinGivesTheDiskToEachSet(t *testing.T) {
 			})},
 		},
 		"the sets that a join cut halfway left out": {
-			[]string{takeFast, addFast, markFast, growFast, addSystem, markSystem, growSystem},
+			slices.Concat(unchecked("md_fast"), []string{takeFast}, newFastCopy, newSystemCopy),
 			trial{layout: copied(), changed: opened(map[string]string{
 				newFast + "state": "spare,write_mostly", newFast + "slot": "none",
 			})},
@@ -185,7 +186,8 @@ func TestJoinRefusesASet(t *testing.T) {
 	t.Parallel()
 
 	for want, test := range map[string]trial{
-		"no disk can join now:\n  md_fast is being checked\n  md_system is being checked\n": {
+		"no disk can join now:\n  md_fast" + beingRead + "fast\n  md_system" + beingRead +
+			"system\n": {
 			changed: opened(map[string]string{
 				newFast + "state": "spare", newFast + "slot": "none", fast + "sync_action": "check",
 				system + "sync_action": "check",
@@ -274,7 +276,8 @@ func TestJoinRefusesABtrfs(t *testing.T) {
 func TestJoinSaysWhenTheDiskStaysASpare(t *testing.T) {
 	t.Parallel()
 
-	added := []string{signatures, tryFast, trySystem, partitions, "make e", addFast, markFast}
+	added := slices.Concat([]string{signatures, tryFast, trySystem, partitions, "make e"},
+		unchecked("md_fast"), []string{addFast, markFast})
 	synctest.Test(t, func(t *testing.T) {
 		joins(
 			t,
@@ -414,14 +417,20 @@ func TestAReadSaysNothingUnlessItFails(t *testing.T) {
 	}
 }
 
-func TestCommandsTellAFullDisk(t *testing.T) {
+func TestCommandsTellAFullDiskAndAScrub(t *testing.T) {
 	t.Parallel()
 
-	for exit, want := range map[string]error{"0": nil, "1": syscall.ENOSPC} {
-		full := "echo 'ERROR: x: No space left on device' >&2; exit " + exit
-		_, runErr := command(&strings.Builder{})(t.Context(), "", "sh", "-c", full)
-		if !errors.Is(runErr, want) {
-			t.Errorf("command() = %v after exit %s, want %v", runErr, exit, want)
+	for text, reason := range map[string]error{
+		"ERROR: x: No space left on device": syscall.ENOSPC,
+		"ERROR: ioctl(DEV_REPLACE_START) on '/x' returns error: scrub is in progress": syscall.
+			EINPROGRESS,
+	} {
+		for exit, want := range map[string]error{"0": nil, "1": reason} {
+			says := `echo "$0" >&2; exit ` + exit
+			_, runErr := command(&strings.Builder{})(t.Context(), "", "sh", "-c", says, text)
+			if !errors.Is(runErr, want) {
+				t.Errorf("command() = %v after exit %s, want %v", runErr, exit, want)
+			}
 		}
 	}
 }

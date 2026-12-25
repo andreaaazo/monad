@@ -22,6 +22,7 @@ const (
 	rescrub  = ": run sudo systemctl start --no-block "
 	results  = "var/lib/monad-disks/"
 	scrubbed = `{"full":"2026-12-01T12:00:00Z"}`
+	whyCut   = ", and when it is cut again read why with sudo journalctl --unit "
 
 	fastScrub   = "btrfs-scrub@persist-fast.service"
 	largeScrub  = "btrfs-scrub@persist-large.service"
@@ -51,11 +52,13 @@ func TestStatusSaysWhenEachSetWasScrubbed(t *testing.T) {
 		},
 		"cut after a full one": {
 			`{"full": "2026-12-01T12:00:00Z", "cut": "2026-12-24T12:00:00Z"}`,
-			read + ", and the one of 2026-12-24 was cut" + rescrub + largeScrub, 3,
+			read + ", and the one of 2026-12-24 was cut" + rescrub + largeScrub + whyCut +
+				largeScrub, 3,
 		},
 		"cut at first": {
 			`{"cut": "2026-12-24T12:00:00Z"}`,
-			never + ", and the one of 2026-12-24 was cut" + rescrub + largeScrub, 3,
+			never + ", and the one of 2026-12-24 was cut" + rescrub + largeScrub + whyCut +
+				largeScrub, 3,
 		},
 		"never, or in a result that a power cut emptied": {"", never + rescrub + largeScrub, 3},
 	} {
@@ -63,8 +66,8 @@ func TestStatusSaysWhenEachSetWasScrubbed(t *testing.T) {
 			t.Parallel()
 
 			says(t, server(t, map[string]string{results + "large.json": test.large}), test.code,
-				"fast: whole\n  "+read+" by "+fastScrub+"\nlarge: whole\n  "+test.want+
-					"\nsystem: whole\n  "+read+" by "+systemScrub+"\n")
+				"fast: whole\n  "+read+" by "+fastScrub+fastRead+"large: whole\n  "+test.want+
+					"\nsystem: whole\n  "+read+" by "+systemScrub+systemRead)
 		})
 	}
 }
@@ -74,15 +77,14 @@ func TestStatusSaysThatASetLostBlocks(t *testing.T) {
 
 	const never = "no full scrub of its disks yet" + rescrub
 	files := map[string]string{
-		results + "large.json":      `{"full": "2026-12-01T12:00:00Z", "lost": true}`,
-		btrfs + "devinfo/2/missing": "1",
+		results + "large.json": `{"full": "2026-12-01T12:00:00Z", "lost": true}`,
 	}
 	says(t, server(t, files, results+"fast.json", results+"system.json"), 1,
-		"fast: whole\n  "+never+fastScrub+"\nlarge: not whole\n  device 2 is gone\n  a "+
+		"fast: whole\n  "+never+fastScrub+fastRead+"large: not whole\n  a "+
 			"full scrub met blocks that no copy repairs: restore the files that sudo journalctl "+
 			"--grep=BTRFS names, then scrub it again with sudo systemctl start --no-block "+
 			largeScrub+"\n  last full scrub 2026-12-01 by "+largeScrub+"\nsystem: whole\n  "+
-			never+systemScrub+"\n")
+			never+systemScrub+systemRead)
 	files[results+"fast.json"] = folder
 	says(t, server(t, files), 70,
 		"monad-disks: read the kernel: read "+results+"fast.json: is a directory\n")
@@ -216,5 +218,6 @@ func writes(result, file string) []string {
 }
 
 func unscrubbed(text string) string {
-	return regexp.MustCompile(` {2}last full scrub 2026-12-01 by \S+\n`).ReplaceAllString(text, "")
+	return regexp.MustCompile(` {2}last full (scrub|check) 2026-12-01 by \S+\n`).
+		ReplaceAllString(text, "")
 }
