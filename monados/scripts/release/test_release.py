@@ -205,6 +205,7 @@ class ReleaseTest(unittest.TestCase):
                     os.environ["PATH"],
                 )
             ),
+            "XDG_CONFIG_HOME": "/dev/null",
         }
         self.git("init", "--quiet", "--initial-branch=main")
         self.git("remote", "add", "origin", f"https://github.com/{NAME}")

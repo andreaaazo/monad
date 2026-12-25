@@ -1,0 +1,72 @@
+{
+  "fields": {
+    "choice": {
+      "description": "The choice.",
+      "kind": "choice",
+      "values": [
+        "one",
+        "two"
+      ]
+    },
+    "group": {
+      "description": "The group.",
+      "fields": {
+        "inside": {
+          "description": "",
+          "kind": "text",
+          "pattern": ""
+        }
+      },
+      "kind": "group"
+    },
+    "list": {
+      "description": "The list.",
+      "kind": "list",
+      "required": false,
+      "values": [
+        "one",
+        "two"
+      ]
+    },
+    "optional": {
+      "description": "The optional.",
+      "kind": "text",
+      "optional": true,
+      "pattern": ""
+    },
+    "required": {
+      "description": "The required.",
+      "kind": "list",
+      "required": true,
+      "values": [
+        "one",
+        "two"
+      ]
+    },
+    "switch": {
+      "description": "The switch.",
+      "kind": "switch"
+    },
+    "table": {
+      "description": "The table.",
+      "kind": "table"
+    },
+    "text": {
+      "description": "The text.",
+      "kind": "text",
+      "pattern": "[a-z]+"
+    },
+    "variant": {
+      "description": "The variant.",
+      "fields": {
+        "one": {
+          "description": "",
+          "fields": {},
+          "kind": "group"
+        }
+      },
+      "kind": "variant"
+    }
+  },
+  "kind": "group"
+}
