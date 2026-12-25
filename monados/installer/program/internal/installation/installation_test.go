@@ -12,6 +12,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"os"
+	"path"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -677,6 +678,107 @@ func TestPrepareAsksForThePersonOfANewHost(t *testing.T) {
 	}
 }
 
+func TestPrepareOffersTheRepositoriesOfTheOtherHostsOfThePerson(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	for name, answered := range map[string]string{
+		"attic":  `{"role": {"workstation": {"repository": "bob/monad", "user": "bob"}}}`,
+		"closet": `{"role": {"server": {"repository": "alice/server", "user": "alice"}}}`,
+		"desk":   `{"role": {"workstation": {"repository": "alice/monad", "user": "alice"}}}`,
+		"lab":    `{"role": {"workstation": {"repository": "alice/older", "user": "alice"}}}`,
+		"trial":  `{"role": {"workstation": {"user": "alice"}}}`,
+	} {
+		write(t, filepath.Join(paths.Working+".iso", hostsFolder, name, hostFile), "of "+name)
+		fake.answers[readNix+"of "+name] = answered
+	}
+	write(t, filepath.Join(paths.Working+".iso", hostsFolder, "empty", "facter.json"), "{}")
+	write(t, filepath.Join(paths.Working+".iso", aliceNix), "the person")
+	fake.answers[readNix+"the person"] = `{"git": {"author": "Alice Rossi"}, "keyboards": {}}`
+	last := 2
+	human.picks = &last
+	prepareErr := tied(fake, human, paths).Prepare(t.Context(), "trial")
+	if prepareErr != nil {
+		t.Fatal(prepareErr)
+	}
+
+	want := []string{
+		"another one", "alice/monad, used by desk", "alice/older, used by lab",
+	}
+	if !slices.Equal(human.offered, want) {
+		t.Errorf("Prepare() offered %q, want %q", human.offered, want)
+	}
+	if !slices.ContainsFunc(fake.ran, func(run string) bool {
+		return strings.Contains(run, `--argstr host `+
+			`{"role":{"workstation":{"repository":"alice/older","user":"alice"}}} `)
+	}) {
+		t.Errorf("Prepare() did not write the repository that was chosen: %q", fake.ran)
+	}
+}
+
+func TestPrepareStopsAtAnotherHostItCannotRead(t *testing.T) {
+	t.Parallel()
+
+	other := path.Join(hostsFolder, "desk", hostFile)
+	for name, unreadable := range map[string]string{
+		"it is not Nix":  other,
+		"it is a folder": path.Join(other, "folder"),
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			fake, human, paths := trial(t)
+			write(t, filepath.Join(paths.Working+".iso", hostNix), "the host")
+			write(t, filepath.Join(paths.Working+".iso", unreadable), "broken")
+			fake.answers[readNix+"the host"] = `{"role": {"workstation": {"user": "alice"}}}`
+			prepareErr := tied(fake, human, paths).Prepare(t.Context(), "trial")
+			if prepareErr == nil || !strings.Contains(prepareErr.Error(), other) {
+				t.Errorf("Prepare() = %v, want it to name %s", prepareErr, other)
+			}
+			if said := strings.Join(human.said, "\n"); strings.Contains(said, "Answer: ") {
+				t.Errorf("Prepare() asked something: %q", said)
+			}
+		})
+	}
+}
+
+func TestTheOtherHostsAreNotOfferedWhenTheirFolderCannotBeRead(t *testing.T) {
+	t.Parallel()
+
+	folder := t.TempDir()
+	write(t, filepath.Join(folder, hostsFolder), "not a folder")
+	repository, openErr := os.OpenRoot(folder)
+	if openErr != nil {
+		t.Fatal(openErr)
+	}
+	t.Cleanup(func() {
+		if closeErr := repository.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+
+	hosts, listErr := (&job{repository: repository}).hostsOf(t.Context(), "alice")
+	if listErr == nil {
+		t.Errorf("hostsOf() = %v, want it to stop at %s", hosts, hostsFolder)
+	}
+}
+
+func TestPrepareReadsNoOtherHostWhenNothingIsMissing(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	write(t, filepath.Join(paths.Working+".iso", hostNix), "the host")
+	write(t, filepath.Join(paths.Working+".iso", hostsFolder, "desk", hostFile), "broken")
+	write(t, filepath.Join(paths.Working+".iso", aliceNix), "the person")
+	fake.answers[readNix+"the host"] = `{"role": {"workstation": ` +
+		`{"repository": "alice/monad", "user": "alice"}}}`
+	fake.answers[readNix+"the person"] = `{"git": {"author": "Alice Rossi"}, "keyboards": {}}`
+	prepareErr := tied(fake, human, paths).Prepare(t.Context(), "trial")
+	if prepareErr != nil {
+		t.Errorf("Prepare() = %v, want it to leave the other host alone", prepareErr)
+	}
+}
+
 func TestPrepareRefusesANameThatItsFolderLacks(t *testing.T) {
 	t.Parallel()
 
@@ -934,6 +1036,14 @@ func read(t *testing.T, name string) string {
 	}
 
 	return string(content)
+}
+
+func tied(fake *programs, human *person, paths Paths) *Installation {
+	started := workstations(fake, human, paths)
+	asked := started.image.Schema.Fields["role"].Fields["workstation"]
+	asked.Fields["repository"] = &schema.Field{Kind: schema.Text}
+
+	return started
 }
 
 func trial(t *testing.T) (*programs, *person, Paths) {

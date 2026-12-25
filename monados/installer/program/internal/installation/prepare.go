@@ -32,6 +32,7 @@ const (
 	publicFile   = 0o644
 	publicFolder = 0o755
 	redactFile   = "monados/contracts/host/redact.nix"
+	userSetting  = "user"
 )
 
 //go:embed nix/plan.nix
@@ -69,13 +70,14 @@ func (todo *job) complete(
 		return nil, readErr
 	}
 
-	people, listErr := todo.listPeople()
+	people, listErr := todo.listFolders(peopleFolder)
 	if listErr != nil {
 		return nil, listErr
 	}
 
 	asking := interview.New(
-		todo.person, todo.facts, todo.image.Release, todo.image.Folders, people,
+		todo.person, todo.facts, todo.image.Release, todo.image.Folders,
+		interview.Others{Hosts: todo.hostsOf, People: people},
 	)
 	complete, askErr := asking.Complete(ctx, asked, current)
 	if askErr != nil {
@@ -105,7 +107,7 @@ func (todo *job) completeHost(ctx context.Context) error {
 	host, completeErr := todo.complete(
 		ctx, path.Join(hostsFolder, todo.host, hostFile), todo.image.Schema,
 	)
-	todo.user = userOf(host)
+	todo.user = settingOf(host, userSetting)
 
 	return completeErr
 }
@@ -170,30 +172,64 @@ func (todo *job) formatAnswers(ctx context.Context, answers map[string]any) (str
 	return string(formatted), nil
 }
 
-func (todo *job) listPeople() ([]string, error) {
-	entries, listErr := fs.ReadDir(todo.repository.FS(), peopleFolder)
+func (todo *job) hostsOf(ctx context.Context, user string) ([]interview.Host, error) {
+	names, listErr := todo.listFolders(hostsFolder)
+	if listErr != nil {
+		return nil, listErr
+	}
+
+	hosts := make([]interview.Host, 0, len(names))
+	for _, name := range names {
+		host, _, readErr := todo.readFile(ctx, path.Join(hostsFolder, name, hostFile))
+		if errors.Is(readErr, fs.ErrNotExist) {
+			continue
+		}
+		if readErr != nil {
+			return nil, readErr
+		}
+
+		repository := settingOf(host, "repository")
+		if repository != "" && settingOf(host, userSetting) == user {
+			hosts = append(hosts, interview.Host{Name: name, Repository: repository})
+		}
+	}
+
+	return hosts, nil
+}
+
+func (todo *job) listFolders(parent string) ([]string, error) {
+	entries, listErr := fs.ReadDir(todo.repository.FS(), parent)
 	if listErr != nil && !errors.Is(listErr, fs.ErrNotExist) {
 		return nil, listErr
 	}
 
-	people := make([]string, 0, len(entries))
+	folders := make([]string, 0, len(entries))
 	for _, entry := range entries {
 		if entry.IsDir() {
-			people = append(people, entry.Name())
+			folders = append(folders, entry.Name())
 		}
 	}
 
-	return people, nil
+	return folders, nil
 }
 
 func (todo *job) readAnswers(
 	ctx context.Context,
 	name string,
 ) (current map[string]any, written string, err error) {
-	content, readErr := todo.repository.ReadFile(name)
-	if errors.Is(readErr, fs.ErrNotExist) {
+	current, written, err = todo.readFile(ctx, name)
+	if errors.Is(err, fs.ErrNotExist) {
 		return nil, "", todo.person.Say("\n" + name + " is new.")
 	}
+
+	return current, written, err
+}
+
+func (todo *job) readFile(
+	ctx context.Context,
+	name string,
+) (current map[string]any, written string, err error) {
+	content, readErr := todo.repository.ReadFile(name)
 	if readErr != nil {
 		return nil, "", readErr
 	}
@@ -275,9 +311,9 @@ func (todo *job) saveReport(report []byte) error {
 	)
 }
 
-func userOf(host map[string]any) string {
+func settingOf(host map[string]any, setting string) string {
 	var found any = host
-	for _, name := range []string{"role", "workstation", "user"} {
+	for _, name := range []string{"role", "workstation", setting} {
 		group, isGroup := found.(map[string]any)
 		if !isGroup {
 			return ""
@@ -285,8 +321,8 @@ func userOf(host map[string]any) string {
 		found = group[name]
 	}
 
-	if user, isText := found.(string); isText {
-		return user
+	if text, isText := found.(string); isText {
+		return text
 	}
 
 	return ""

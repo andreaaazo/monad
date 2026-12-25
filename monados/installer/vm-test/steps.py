@@ -31,6 +31,9 @@ QUESTION = dt.timedelta(minutes=2)
 ROLE = r"role\.workstation"
 ANSWERS = (
     ("Exactly one", "2"),
+    (rf"{ROLE}\.user", "1"),
+    (rf"{ROLE}\.user", PERSON),
+    (rf"{ROLE}\.repository", "rossi/hosts"),
     (rf"{ROLE}\.audio", "1"),
     (rf"{ROLE}\.bluetooth", "1"),
     (rf"{ROLE}\.desktop", "1"),
@@ -41,9 +44,6 @@ ANSWERS = (
     (rf"{ROLE}\.disks\.bulk\.holds", "2"),
     (rf"{ROLE}\.hibernation", "y"),
     (rf"{ROLE}\.keyboard\.layout", "zz\nch"),
-    (rf"{ROLE}\.repository", "rossi/hosts"),
-    (rf"{ROLE}\.user", "1"),
-    (rf"{ROLE}\.user", PERSON),
     (rf"{ROLE}\.wifi", "2"),
     ("timeZone", "Europe/Zurigo\nEurope/Zurich"),
     (r"git\.author", "Alice Rossi"),

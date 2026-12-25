@@ -39,8 +39,7 @@ type Field struct {
 // Kind says how a field is asked.
 type Kind string
 
-// Names lists the fields inside this one in the order they are asked: those
-// that may be left out come last.
+// Names lists the fields inside this one: those that may be left out come last.
 func (field *Field) Names() []string {
 	return slices.SortedFunc(maps.Keys(field.Fields), func(left, right string) int {
 		return cmp.Or(
