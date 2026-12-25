@@ -6,6 +6,7 @@
   example,
   lib,
   machine,
+  onEachRole,
   workstation,
   ...
 }:
@@ -136,5 +137,41 @@ in
   testLeavesTheWifiToItsDefaultsWhenSaving = {
     expr = tuning "saving";
     expected = { };
+  };
+
+  testOpensNoPortButTheOneOfSshOnAServer = {
+    expr = onEachRole (config: {
+      inherit (config.networking.firewall)
+        allowedTCPPortRanges
+        allowedTCPPorts
+        allowedUDPPortRanges
+        allowedUDPPorts
+        checkReversePath
+        enable
+        extraInputRules
+        interfaces
+        trustedInterfaces
+        ;
+    });
+    expected =
+      let
+        closed = {
+          allowedTCPPortRanges = [ ];
+          allowedTCPPorts = [ ];
+          allowedUDPPortRanges = [ ];
+          allowedUDPPorts = [ ];
+          checkReversePath = "loose";
+          enable = true;
+          extraInputRules = "";
+          interfaces = { };
+          trustedInterfaces = [ "lo" ];
+        };
+      in
+      {
+        server = closed // {
+          allowedTCPPorts = [ 22 ];
+        };
+        workstation = closed;
+      };
   };
 }

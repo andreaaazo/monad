@@ -89,13 +89,23 @@ released yet.
 - The shape of a measured result, `results/result.schema.json`, for who writes one. It has one
   `kind`, `things`: one to three things with their runs, the unit, the conditions and the rule
   of the study. Nothing in Armorer draws a result yet.
-- The primitives under the roles, which no product reads: the brand colours, the chromatic
-  steps, the four faces and their three weights, and the neutral steps, derived from Void Black
-  and Paper White by a rule. A neutral step is named by its place between the two ends; the
-  descriptions of the others say the intent, never a measure.
+- The primitives under the roles, which no product reads: the brand colours, the four faces
+  and their three weights, and the neutral and chromatic steps, derived from Void Black and Paper
+  White by a rule each. A neutral step is named by its lightness, a chromatic one by its hue and
+  its lightness. The descriptions of the brand colours, of the faces and of the weights say the
+  intent, never a measure.
+- Ten families of colour among those primitives, where there were eight steps of four hues: red,
+  copper, amber, olive, green, teal, azure, slate, violet and rose, each in the same thirteen steps
+  from dark to light. The eight steps keep their names and their values: five are among those
+  thirteen, and three stand between two of them, two of red and one of slate. No role takes a new
+  step yet, so no page changes.
 
 ### Changed
 
+- `color.action.destructive.pressed` says how its states are told. Inside a confirmation the fill
+  is the same at rest, under the pointer and pressed; lines inside its edge, in the ink of its
+  words, tell the state: one under the pointer, two while pressed, there and elsewhere. A
+  destructive action at rest no longer takes the icon of the error. Its values are the same.
 - `color.border.structure` is no longer for Evidence alone: it also draws the lines that stay
   beside an open answer or round a dialog. Its values are the same.
 - `color.state.error`, `color.state.warning`, `color.state.success` and `color.state.info` now say how

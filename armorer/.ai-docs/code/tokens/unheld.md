@@ -29,6 +29,7 @@ sentence of its own turned round: `TestReadmeTellsAProgramWhatTheFileCannot`,
   - which of two roles of one colour a rule names, as the ink of a disabled control and of a
     placeholder: the test compares colours;
   - a colour word missing from the list of the test of the names;
+  - the word of a family: `.ai-docs/code/tokens/rules.md`, "The tests of the families";
   - the words of the two roles of Brand, of the four of a sheet, of the sets and of the primitives.
 - **The measures:** what their words say, as those of the node and of the ring swapped on every canvas;
   and what `README.md` says of them: where the node and the line stand, and the two sums.

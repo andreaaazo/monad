@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | What it holds |
 | --- | --- |
-| `default.nix` | what builds a machine from the example host, and the list of `tests.nix`, by hand |
+| `default.nix` | what builds a machine, or one of each role, and the list of `tests.nix`, by hand |
 | `host.nix`, `person.nix` | the example host, a workstation, and `alice`, who uses it |
 | `slices.nix` | a slice that is off sets nothing outside `monad` |
 | `changed.nix` | which slice tests a commit changes (`claude_docs/topics/ci/slices.md`) |
@@ -74,7 +74,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `linger` keeps theirs.
 - After `mkfs`, `mount` names the type: udev learns it late (util-linux #4527).
 - `test:host` starts the machine of `task run`, types the passphrase, logs in, checks:
-  - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall on, no TCP
+  - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall loaded, no
     port beyond the loopback;
   - the person: the login, the keyboard layout, the fonts, Hyprland, kitty,
     PipeWire with a sound card, no failed unit;

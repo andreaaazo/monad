@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `tcp.nix` | `bbr` and the send buffer |
 | `time.nix` | chrony, its state, and the servers it takes the time from |
 | `wifi.nix` | iwd, its state, the privacy and the speed of the Wi-Fi |
-| `tests.nix` | the unit tests |
+| `tests.nix` | unit tests, every opening of the firewall among them |
 
 ## How it works
 
@@ -28,7 +28,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   will be a slice of its own.
 - Addresses: systemd-networkd owns the addresses and the routes of the cable and the
   Wi-Fi; NetworkManager is about 80 MiB more. Its state is in `/var/lib/systemd`, which
-  the persistence slice keeps; `networking.useDHCP` stays on.
+  persistence keeps; `networking.useDHCP` stays on.
 - `hardware.facter.detected.dhcp.enable = false`: facter writes one network per card of
   the report (`40-<name>`), which wins over the general rules of NixOS, so a card listed
   as `wlan0` would skip `Anonymize` and the metric that puts the cable first.
@@ -38,14 +38,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The passwords of the networks are in `/var/lib/iwd`, kept through
   `monad.persistence.directories`.
 - `AddressRandomization = "network"`: the MAC is derived from the name of the network
-  and the real address (`iwd.config(5)`), so it is hidden, and the same at every
-  connection to one network.
+  and the real address (`iwd.config(5)`), so it is hidden, and the same at each
+  connection to it.
 - `Anonymize` (RFC 7844) keeps the host name out of the DHCP requests;
   `systemd.network(5)` wants it only with a random MAC, so it is set for the Wi-Fi and
   not for the cable.
 - `Anonymize` acts on DHCPv4 only: `SendHostname = false` and `DUIDType = "link-layer"`
   keep the host name out of DHCPv6, and give each network another DUID.
-- The cable does not send the host name either, over DHCPv4 and DHCPv6 (trial).
+- The cable does not send the host name either (trial).
 - `wifi = "fast"` sets two things, which `saving` leaves to their default:
   `PowerSaveDisable = "*"`, so the card never sleeps, and
   `MaximumPeriodicScanInterval = 60`, against 300.

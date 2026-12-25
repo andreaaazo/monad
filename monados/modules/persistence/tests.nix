@@ -6,6 +6,7 @@
   evaluate,
   lib,
   machine,
+  onEachRole,
   ...
 }:
 let
@@ -71,6 +72,26 @@ in
   testRefusesMutableUsers = {
     expr = evaluate { settings.users.mutableUsers = lib.mkForce true; };
     expectedError.msg = "create their lock files";
+  };
+
+  testKeepsNothingOfACrashedProgram = {
+    expr = onEachRole (config: {
+      inherit (config.systemd.coredump) enable;
+      inherit (config.systemd.coredump.settings) Coredump;
+      pattern = config.boot.kernel.sysctl."kernel.core_pattern" or null;
+    });
+    expected =
+      let
+        nothing = {
+          Coredump.Storage = "none";
+          enable = true;
+          pattern = null;
+        };
+      in
+      {
+        server = nothing;
+        workstation = nothing;
+      };
   };
 
   testRefusesADirectoryOutsideTheHome = {

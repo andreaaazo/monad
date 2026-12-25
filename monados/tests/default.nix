@@ -92,6 +92,21 @@ let
     workstation =
       changes: lib.recursiveUpdate example { role.workstation = changes; };
 
+    onEachRole =
+      see:
+      lib.mapAttrs (_: changes: see (machine changes).config) {
+        server = {
+          host = example // {
+            role.server.user = "alice";
+          };
+          settings.fileSystems."/persist" = {
+            device = "/dev/disk/by-id/example";
+            fsType = "ext4";
+          };
+        };
+        workstation = { };
+      };
+
     evaluate = changes: (machine changes).config.system.build.toplevel.type;
 
     withoutThePerson = {

@@ -132,6 +132,9 @@
         },
         {
           "$ref": "generated/neutral.tokens.json"
+        },
+        {
+          "$ref": "generated/chromatic.tokens.json"
         }
       ]
     },
