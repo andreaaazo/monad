@@ -5,6 +5,7 @@
 {
   config,
   lib,
+  options,
   pkgs,
   ...
 }:
@@ -15,14 +16,21 @@ let
   seal = import ./seal.nix {
     inherit esp lib pkgs;
     inherit (cfg) keys;
-    entry = config.boot.loader.efi.canTouchEfiVariables;
+    dispatcher = "boot.cfg";
+    steps = [
+      "files"
+      "commit"
+      "slot"
+      "image"
+    ]
+    ++ lib.optional config.boot.loader.efi.canTouchEfiVariables "entry";
     inherit (config.boot.loader) timeout;
   };
 
   menus = map (boot: boot.path) config.boot.loader.grub.mirroredBoots;
 in
 {
-  config = lib.mkIf cfg.enable {
+  config = lib.mkIf (cfg.enable && !options.monad.boot.server.isDefined) {
     assertions = [
       {
         assertion = config.fileSystems ? ${esp};
@@ -32,29 +40,10 @@ in
         assertion = menus == [ esp ];
         message = "monad.boot signs GRUB's files in ${esp}, where NixOS does not write them (${lib.concatStringsSep ", " menus}): set boot.loader.efi.efiSysMountPoint to the one folder NixOS writes in.";
       }
-      {
-        assertion = config.monad.persistence.enable;
-        message = "monad.boot keeps its keys under monad.persistence.root: enable monad.persistence.";
-      }
-      {
-        assertion = config.boot.initrd.secrets == { };
-        message = "monad.boot refuses boot.initrd.secrets: a fallback slot starts the initrd of bootspec, which holds none.";
-      }
     ];
-
-    environment = {
-      etc."sbctl/sbctl.conf".text = builtins.toJSON {
-        bundles_db = "${cfg.keys}/bundles.json";
-        files_db = "${cfg.keys}/files.json";
-        guid = "${cfg.keys}/GUID";
-        keydir = "${cfg.keys}/keys";
-      };
-      systemPackages = [ pkgs.sbctl ];
-    };
 
     boot.loader = {
       timeout = 2;
-      efi.canTouchEfiVariables = true;
       grub = {
         enable = true;
         device = "nodev";

@@ -133,12 +133,25 @@ func (forms *Forms) texts(field string) []text {
 
 func (noun *Noun) check() error {
 	switch {
+	case noun == nil:
+		return nil
 	case noun.One == "":
 		return refuse(ErrAbsent, memberEach+"/one", "", addIt)
 	case noun.Many == "":
 		return refuse(ErrAbsent, memberEach+"/many", "", addIt)
 	default:
 		return nil
+	}
+}
+
+func (noun *Noun) texts() []text {
+	if noun == nil {
+		return nil
+	}
+
+	return []text{
+		{field: memberEach + "/one", words: noun.One},
+		{field: memberEach + "/many", words: noun.Many},
 	}
 }
 
@@ -248,16 +261,13 @@ func (result *Result) checkNature() error {
 }
 
 func (result *Result) nouns() []text {
-	nouns := []text{
-		{field: memberMeasure, words: result.Measure},
-		{field: memberUnit, words: result.Unit},
-		{field: memberEach + "/one", words: result.Each.One},
-		{field: memberEach + "/many", words: result.Each.Many},
-	}
+	nouns := append([]text{
+		{field: memberMeasure, words: result.Measure}, {field: memberUnit, words: result.Unit},
+	}, result.Each.texts()...)
 
 	for _, thing := range result.all() {
 		nouns = append(nouns, thing.names()...)
-		nouns = append(nouns, text{field: thing.field + "/missing", words: thing.Missing})
+		nouns = append(nouns, text{field: thing.field + "/" + memberMissing, words: thing.Missing})
 	}
 
 	return nouns
@@ -294,6 +304,11 @@ func (result *Result) checkTitle() error {
 
 	if title.Holds == "" {
 		return nil
+	}
+
+	if len(result.all()) == 1 {
+		return refuse(ErrMember, field, title.Holds,
+			"write unclear in its place, with no bracket: one thing is compared with nothing")
 	}
 
 	pairs := bothWays.FindAllStringSubmatch(title.Holds, -1)

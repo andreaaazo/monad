@@ -14,7 +14,6 @@ readonly EX_USAGE=64
 readonly EX_DATAERR=65
 readonly EX_SOFTWARE=70
 readonly PROGRAM_NAME=monad-boot-seal
-readonly order=(files commit slot image entry)
 
 on_error() {
   local -r status=${1}
@@ -29,8 +28,9 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [--steps] [--esp DIR] [--keys DIR] [--store DIR]
-                       [--bootspec FILE] [STEP...]
+Usage: ${PROGRAM_NAME} [-h | --help] [--steps] [--slots] [--esp DIR] [--keys DIR]
+                       [--store DIR] [--bootspec FILE] [--serial N] [--label NAME]
+                       [STEP...]
 
 Sign what GRUB reads on the ESP, so that at every moment one signed set starts:
   files    sbctl signs each kernel of kernels/ again from its store path, every
@@ -39,26 +39,31 @@ Sign what GRUB reads on the ESP, so that at every moment one signed set starts:
   commit   checks the signatures of every file that files signs, then GnuPG
            signs grub/grub.cfg, last
   slot     a slot that is not whole, else the one of the lower serial, takes the
-           version of --bootspec, the boot.json of the menu's first entry, signed
+           version of --bootspec, the boot.json of the one that starts first, signed
            whole with the next serial; one that holds it whole only takes the
            next serial
   image    GRUB's image, signed, at EFI/monados and at the removable path, and
            the dispatcher monados/boot.cfg, when their content or a key changed
            or one of them on the ESP is not as written
-  entry    the firmware's entry "monadOS" on the ESP's partition, made when
-           missing; only when NixOS may touch the EFI variables
-With no STEP, every step in this order; at its end, every process of GnuPG stops.
+  entry    the firmware's entry on the ESP's partition, made when missing
+With no STEP, those of this machine: ${MONAD_STEPS[*]}.
+At its end, every process of GnuPG stops.
 commit, slot and image read what they check or wrote back from the disk: GRUB
 before it replaces the old one; a menu or a slot that reads wrong loses its
 signature, so that another set starts.
 
 Options:
   -h, --help       Show this help and exit.
-  --steps          Print the order of the steps and exit.
+  --steps          Print the steps of this machine, in order, and exit.
+  --slots          Print the name, the serial and the version of each signed slot
+                   and exit.
   --esp DIR        The ESP; default: ${MONAD_ESP}.
   --keys DIR       The keys; default: ${MONAD_KEYS}.
   --store DIR      The store kernels/ comes from; default: /nix/store.
   --bootspec FILE  The boot.json that slot copies.
+  --serial N       The serial that slot gives; default: one more than the highest
+                   of the ESP.
+  --label NAME     The name of the firmware's entry; default: monadOS.
 
 Exit status: 0 when every step passed, 1 when the ESP holds a file that is not
 from the store, the menu names an unsigned one or the ESP has no PARTUUID, 64
@@ -79,6 +84,9 @@ esp=${MONAD_ESP}
 keys=${MONAD_KEYS}
 store=/nix/store
 bootspec=
+serial=0
+label=monadOS
+slots=false
 steps=()
 
 while (($# > 0)); do
@@ -88,8 +96,12 @@ while (($# > 0)); do
       exit 0
       ;;
     --steps)
-      printf '%s\n' "${order[@]}"
+      printf '%s\n' "${MONAD_STEPS[@]}"
       exit 0
+      ;;
+    --slots)
+      slots=true
+      shift
       ;;
     --esp)
       (($# >= 2)) || die "${EX_USAGE}" "--esp needs a directory"
@@ -111,6 +123,16 @@ while (($# > 0)); do
       bootspec=${2}
       shift 2
       ;;
+    --serial)
+      [[ ${2:-} =~ ^[1-9][0-9]*$ ]] || die "${EX_USAGE}" "--serial needs a positive number"
+      serial=${2}
+      shift 2
+      ;;
+    --label)
+      (($# >= 2)) || die "${EX_USAGE}" "--label needs a name"
+      label=${2}
+      shift 2
+      ;;
     files | commit | slot | image | entry)
       steps+=("${1}")
       shift
@@ -122,7 +144,7 @@ while (($# > 0)); do
   esac
 done
 
-readonly esp keys store bootspec
+readonly esp keys store bootspec serial label slots
 readonly gnupg=${keys}/gnupg
 work=$(mktemp --directory)
 readonly work
@@ -275,31 +297,48 @@ slot_whole() {
   signed_pe "${folder}/kernel"
 }
 
-slot_holds() {
-  local -r folder=${esp}/monados/${1} toplevel=${2}
-  local held
-  slot_whole "${1}" || return 1
-  held=$(grub-editenv "${folder}/parameters" list) || return 1
-  [[ ${held} == *"toplevel=${toplevel}"* ]]
-}
-
-slot_serial() {
-  local -r folder=${esp}/monados/${1} pattern=$'(^|\n)serial=([0-9]+)(\n|$)'
+slot_field() {
+  local -r folder=${esp}/monados/${1} pattern=$'(^|\n)'${2}$'=([^\n]*)(\n|$)'
   local held
   if ! signed_gpg "${folder}/grub.cfg" || ! signed_gpg "${folder}/parameters"; then
-    printf '0'
     return 0
   fi
   held=$(grub-editenv "${folder}/parameters" list) || held=
   if [[ ${held} =~ ${pattern} ]]; then
     printf '%s' "${BASH_REMATCH[2]}"
-  else
-    printf '0'
   fi
+}
+
+slot_holds() {
+  local held
+  slot_whole "${1}" || return 1
+  held=$(slot_field "${1}" toplevel)
+  [[ ${held} == "${2}" ]]
+}
+
+slot_serial() {
+  local held
+  held=$(slot_field "${1}" serial)
+  printf '%s' "${held:-0}"
+}
+
+print_slots() {
+  local slot held toplevel
+  for slot in a b; do
+    held=$(slot_serial "${slot}")
+    toplevel=$(slot_field "${slot}" toplevel)
+    if ((held > 0)); then
+      printf '%s %s %s\n' "${slot}" "${held}" "${toplevel}"
+    fi
+  done
 }
 
 next_serial() {
   local serial_a serial_b
+  if ((serial > 0)); then
+    printf '%s' "${serial}"
+    return 0
+  fi
   serial_a=$(slot_serial a)
   serial_b=$(slot_serial b)
   printf '%s' "$(((serial_a > serial_b ? serial_a : serial_b) + 1))"
@@ -324,18 +363,20 @@ renewed_slot() {
 
 put_first() {
   local -r slot=${1} folder=${esp}/monados/${1}
-  local other mine theirs serial
+  local other mine theirs next
   other=a
   if [[ ${slot} == a ]]; then
     other=b
   fi
   mine=$(slot_serial "${slot}")
   theirs=$(slot_serial "${other}")
-  ((mine > theirs)) && return 0
-  serial=$(next_serial)
+  next=$(next_serial)
+  if ((mine > theirs && (serial == 0 || mine == serial))); then
+    return 0
+  fi
   rm --force -- "${folder}/parameters.new" "${folder}/parameters.new.sig"
   cp -- "${folder}/parameters" "${folder}/parameters.new"
-  grub-editenv "${folder}/parameters.new" set "serial=${serial}"
+  grub-editenv "${folder}/parameters.new" set "serial=${next}"
   sign_gpg "${folder}/parameters.new"
   replace "${folder}/parameters"
   mv --force -- "${folder}/parameters.new.sig" "${folder}/parameters.sig"
@@ -344,7 +385,7 @@ put_first() {
 }
 
 step_slot() {
-  local toplevel kernel initrd init options slot serial folder file
+  local toplevel kernel initrd init options slot next folder file
   [[ -n ${bootspec} ]] || die "${EX_USAGE}" "slot needs --bootspec"
   toplevel=$(bootspec_field toplevel) || exit
   kernel=$(bootspec_field kernel) || exit
@@ -358,7 +399,7 @@ step_slot() {
     fi
   done
   slot=$(renewed_slot)
-  serial=$(next_serial)
+  next=$(next_serial)
   folder=${esp}/monados/${slot}
   rm --force -- "${folder}/grub.cfg.sig"
   sync --file-system -- "${esp}"
@@ -369,7 +410,7 @@ step_slot() {
   cp -- "${initrd}" "${folder}/initrd"
   grub-editenv "${folder}/parameters" create
   grub-editenv "${folder}/parameters" set "parameters=init=${init} ${options}" \
-    "serial=${serial}" "timeout=${MONAD_TIMEOUT}" "toplevel=${toplevel}"
+    "serial=${next}" "timeout=${MONAD_TIMEOUT}" "toplevel=${toplevel}"
   cp -- "${MONAD_GRUB_FILES}/slot.cfg" "${folder}/grub.cfg"
   for file in kernel initrd parameters; do
     sign_gpg "${folder}/${file}"
@@ -387,13 +428,14 @@ image_whole() {
 
 step_image() {
   local -r stamp=${esp}/EFI/monados/inputs image=${work}/grubx64.efi
+  local -r dispatcher=${MONAD_GRUB_FILES}/${MONAD_DISPATCHER}
   local inputs held='' signed file
   # shellcheck disable=SC2086 # MONAD_GRUB_MODULES is a list of module names, split on purpose.
   grub-mkimage --format=x86_64-efi --output="${image}" --prefix=/grub \
     --config="${MONAD_GRUB_FILES}/early.cfg" --pubkey="${keys}/grub.pub" \
     --disable-shim-lock ${MONAD_GRUB_MODULES} \
     || die "${EX_SOFTWARE}" "grub-mkimage could not build GRUB's image"
-  inputs=$(digest "${image}" "${MONAD_GRUB_FILES}/boot.cfg" "${keys}/keys/db/db.pem")
+  inputs=$(digest "${image}" "${dispatcher}" "${keys}/keys/db/db.pem")
   if [[ -f ${stamp} ]]; then
     held=$(<"${stamp}")
   fi
@@ -403,7 +445,7 @@ step_image() {
   mkdir --parents -- "${esp}/monados" "${esp}/EFI/monados" "${esp}/EFI/BOOT"
   rm --force -- "${stamp}"
   sync --file-system -- "${esp}"
-  cp -- "${MONAD_GRUB_FILES}/boot.cfg" "${esp}/monados/boot.cfg.new"
+  cp -- "${dispatcher}" "${esp}/monados/boot.cfg.new"
   sign_gpg "${esp}/monados/boot.cfg.new"
   sync --file-system -- "${esp}"
   reads_signed "${esp}/monados/boot.cfg.new" \
@@ -442,7 +484,7 @@ step_entry() {
   [[ -n ${disk} ]] || die "${EX_SOFTWARE}" "lsblk finds no disk under ${source}"
   [[ -n ${part} ]] || die "${EX_SOFTWARE}" "lsblk finds no partition number for ${source}"
   entries=$(efibootmgr) || die "${EX_SOFTWARE}" "efibootmgr cannot read the firmware's entries"
-  ours=$(grep --extended-regexp '^Boot[0-9A-F]{4}[* ] monadOS([[:space:]]|$)' <<<"${entries}") \
+  ours=$(grep --extended-regexp "^Boot[0-9A-F]{4}[* ] ${label}([[:space:]]|$)" <<<"${entries}") \
     || (($? == 1)) || die "${EX_SOFTWARE}" "grep could not read the firmware's entries"
   while IFS= read -r line; do
     [[ -n ${line} ]] || continue
@@ -454,16 +496,18 @@ step_entry() {
     fi
   done <<<"${ours}"
   [[ ${held} == true ]] && return 0
-  efibootmgr --create --disk "/dev/${disk// /}" --part "${part// /}" --label monadOS \
+  efibootmgr --create --disk "/dev/${disk// /}" --part "${part// /}" --label "${label}" \
     --loader '\EFI\monados\grubx64.efi' >/dev/null \
-    || die "${EX_SOFTWARE}" "efibootmgr could not make the entry monadOS on /dev/${disk}"
+    || die "${EX_SOFTWARE}" "efibootmgr could not make the entry ${label} on /dev/${disk}"
 }
 
+if [[ ${slots} == true ]]; then
+  print_slots
+  exit 0
+fi
+
 if ((${#steps[@]} == 0)); then
-  steps=(files commit slot image)
-  if [[ ${MONAD_ENTRY} == true ]]; then
-    steps+=(entry)
-  fi
+  steps=("${MONAD_STEPS[@]}")
 fi
 
 for step in "${steps[@]}"; do

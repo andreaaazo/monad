@@ -94,3 +94,18 @@
 {"name": "a unit that starts with per, and is no rate", "of": "read", "at": "/unit", "to": "per file", "with": {"/phrase": "in the calls of a read", "/words/difference": "{word} calls", "/words/percent": "{word} calls", "/words/whole": "{word} calls per file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
 {"name": "a unit with an apostrophe, typed in each phrase", "of": "memory", "at": "/unit", "to": "points d'accès", "with": {"/words/difference": "{word} points d'accès", "/words/percent": "{word} points d’accès", "/words/whole": "{word} points d'accès in sight"}}
 {"name": "a unit in seconds of a count, left to its place", "of": "memory", "at": "/unit", "to": "seconds per file"}
+{"name": "a unit that holds a word that compares", "of": "pairs", "at": "/unit", "to": "losses"}
+{"name": "a unit that a hyphen joins", "of": "pairs", "at": "/unit", "to": "less-hours"}
+{"name": "a unit with a share inside a word", "of": "pairs", "at": "/unit", "to": "percentiles"}
+{"name": "a unit with a figure inside", "of": "pairs", "at": "/unit", "to": "CO2"}
+{"name": "a unit with an exponent", "of": "pairs", "at": "/unit", "to": "km²"}
+{"name": "a pair of one run each", "of": "pairs", "at": "/things", "to": [{"name": "a", "runs": [1]}, {"name": "b", "runs": [2]}]}
+{"name": "one answer", "of": "login", "at": "/things", "to": [{"name": "a", "answer": false}]}
+{"name": "an outcome of one run", "of": "moves", "at": "/thing/runs", "to": [1]}
+{"name": "the digits of pairs", "of": "pairs", "at": "/digits", "to": 1}
+{"name": "a name with a word that counts", "of": "read", "at": "/things/1/name", "to": "all cores"}
+{"name": "a short name with a word that counts", "of": "read", "at": "/things/1/short", "to": "every core"}
+{"name": "a said name with a word that counts", "of": "read", "at": "/things/1/said", "to": "half the cores"}
+{"name": "a title with a figure of the name of an outcome", "of": "moves", "at": "/title/unclear", "with": {"/thing/name": "wifi 7"}, "to": "With wifi 7, the network goes silent for one of two times"}
+{"name": "a title of an outcome that does not compare", "of": "moves", "at": "/title", "to": {"unclear": "With `fast`, the silence"}}
+{"name": "a title of one thing that does not compare", "of": "read", "at": "/things", "with": {"/title": {"unclear": "monados reads a file"}}, "to": [{"name": "monados", "runs": [1291]}]}
