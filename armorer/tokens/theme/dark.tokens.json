@@ -94,19 +94,19 @@
     },
     "state": {
       "error": {
-        "$description": "Error ink: its icon, its word and its edge.",
+        "$description": "Error ink: its icon, its edge and its word; the word at weight 500 or heavier.",
         "$value": "{primitive.chromatic.27.84}"
       },
       "info": {
-        "$description": "Information is ink: its icon and its word.",
+        "$description": "Information is ink: its icon and its word; the word at weight 500 or heavier.",
         "$value": "{primitive.neutral.95}"
       },
       "success": {
-        "$description": "Success ink: its icon and its word.",
+        "$description": "Success ink: its icon and its word; the word at weight 500 or heavier.",
         "$value": "{primitive.chromatic.150.84}"
       },
       "warning": {
-        "$description": "Warning ink: its icon and its word.",
+        "$description": "Warning ink: its icon and its word; the word at weight 500 or heavier.",
         "$value": "{primitive.chromatic.80.84}"
       }
     },
@@ -138,7 +138,7 @@
         "$value": "{primitive.neutral.90}"
       },
       "inverse": {
-        "$description": "Labels on an ink fill or on a state fill.",
+        "$description": "Labels on an ink fill or on a state fill, at weight 500 or heavier; highlighted text, at its own weight.",
         "$value": "{primitive.neutral.19}"
       },
       "placeholder": {
