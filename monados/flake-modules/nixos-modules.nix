@@ -15,6 +15,7 @@
     default.imports = [
       config.flake.nixosModules.slices
       ../contracts/host
+      ../contracts/person
       ../core
       ../roles
     ];

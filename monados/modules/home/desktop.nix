@@ -32,7 +32,7 @@ in
         ]
         ++ map (name: {
           assertion = builtins.match "[^A-Z ,\n]+" name != null;
-          message = "monad.home.keyboards, the list of the host: Hyprland never gives a keyboard the name \"${name}\": it has no capital letter, and a hyphen for each space and comma. Copy the name that hyprctl devices lists.";
+          message = "monad.home.keyboards, the list of the person: Hyprland never gives a keyboard the name \"${name}\": it has no capital letter, and a hyphen for each space and comma. Copy the name that hyprctl devices lists.";
         }) (lib.attrNames cfg.keyboards);
 
         home-manager.users.${users.name} =

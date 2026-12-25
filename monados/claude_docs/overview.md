@@ -14,12 +14,13 @@ its facts.
 
 1. A host is data, in `hosts/<name>/`: `host.nix` holds its choices (the role and its
    settings, `stateVersion`, `timeZone`), `facter.json` its hardware, written by
-   nixos-facter and filtered by `contracts/host/redact.nix`. Details:
-   `claude_docs/code/hosts.md`.
+   nixos-facter and filtered by `contracts/host/redact.nix`. A person is data too, once for
+   all their machines, in `people/<name>/`, which their hosts name. Details:
+   `claude_docs/code/hosts.md`, `claude_docs/code/people.md`.
 2. `flake-modules/hosts.nix` builds `nixosConfigurations.<name>` for every folder of
    `hosts/`, from `nixosModules.default` of `flake-modules/nixos-modules.nix` (the slices
    with disko, home-manager, impermanence and sops-nix, the contract, `core/` and `roles/`), with
-   the data of the host as `monad.host`. Details: `claude_docs/code/flake-modules.md`.
+   the data of the host as `monad.host` and of the people as `monad.people`. Details: `claude_docs/code/flake-modules.md`.
 3. The contract, `contracts/host/`, types `monad.host` as a submodule and reads it whole
    with `deepSeq`, so a wrong value fails at evaluation. Details:
    `claude_docs/code/contracts.md`.
@@ -32,7 +33,7 @@ its facts.
    through its options. Details: `claude_docs/code/modules.md`, then
    `claude_docs/code/modules/<slice>.md`.
 7. The installer builds one offline ISO with the whole repo; `installer install <host>`
-   writes `facter.json`, asks only what `host.nix` lacks, then formats with disko and
+   writes `facter.json`, asks only what `host.nix` and `person.nix` lack, then formats with disko and
    installs; `installer enroll <host>` adds the keys of its boot to the firmware later.
    Details: `claude_docs/code/installer.md`.
 
@@ -44,7 +45,7 @@ its facts.
 | `modules/` | the contract, its own options, NixOS, `pkgs` | roles, hosts, the internals of other slices |
 | `roles/` | the contract, the options of the modules, to set them and reuse their types | NixOS options directly, hosts |
 | `core/` | the contract, NixOS, `pkgs` | roles, the internals of slices |
-| `hosts/` | the fields of the contract, as data | anything else |
+| `hosts/`, `people/` | the fields of the contract, as data | anything else |
 | `flake-modules/` | every layer, to wire them | logic |
 | `installer/`, `docs/` | the schema, NixOS, and for the ISO a reference machine | the behaviour of a machine |
 

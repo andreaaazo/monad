@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # roles
 
-What a machine is for, exactly one per host: each file of `roles/` adds a variant to
+What a machine is for, exactly one per host: each role of `roles/` adds a variant to
 `monad.host.role`, and turns the slices on with its settings.
 
 ## Files
@@ -15,6 +15,7 @@ What a machine is for, exactly one per host: each file of `roles/` adds a varian
 | --- | --- |
 | `default.nix` | the list of the roles, by hand |
 | `workstation.nix` | the workstation: its settings, and the slices it turns on |
+| `people.nix` | no role: what the roles read of a person (`claude_docs/code/people.md`) |
 | `server.nix` | the server, with no setting and no slice yet |
 | `tests.nix` | its unit tests (`claude_docs/code/tests.md`) |
 
@@ -43,23 +44,23 @@ What a machine is for, exactly one per host: each file of `roles/` adds a varian
 - Each setting of the workstation goes to one option of one slice, as it is, so the role
   takes the type and the description of that option, `inherit (options.monad.disks.main)
   type description;`: the type is written once, in the slice that uses it. nixpkgs does
-  the same: `openntpd.nix` takes the description of `services.ntp.servers` (line 34,
-  pinned nixpkgs). Rejected: the disks slice reading the role, and a second copy of the
+  the same: `openntpd.nix` takes the description of `services.ntp.servers` (pinned
+  nixpkgs). Rejected: the disks slice reading the role, and a second copy of the
   type of a disk in the role.
 - The workstation turns on audio, bluetooth, boot, desktop, disks, firmware, graphics,
   home, keyboard, memory, network, nix, persistence, power, secrets and users, passes
-  `battery` to the disks, the graphics and the power, `git` and the keyboards to the home,
-  `repository` to Nix, and the `recipient` of the host to the secrets. Which slices use the options of
-  others is in `claude_docs/code/modules.md`.
+  `battery` to the disks, the graphics and the power, `git` and `keyboards` of the person
+  `user` to the home, `repository` to Nix, and the `recipient` of the host to the secrets.
+  Which slices use the options of others is in `claude_docs/code/modules.md`.
 - A group in the role is of options, not a submodule: a missing disk then fails
   with its full path, "The option `monad.host.role.workstation.disks.main' was accessed
   but has no value defined" (a test checks the same for `battery`).
 - A setting that shapes the disks, as `hibernation` or `holds`, is read when disko
   formats; changing it later does not change the disk. The description of the workstation
-  says which ones (every setting but `audio`, `bluetooth`, `desktop`, `git`, `keyboard`,
-  `repository`, `user` and `wifi`), and they stay in `host.nix` with every other choice.
-- `keyboard.byName` alone gives a keyboard its own layout, and every workstation states it,
-  even empty (the user decided, ADR 0070).
+  says which ones (every setting but `audio`, `bluetooth`, `desktop`, `keyboard`, `repository`,
+  `user` and `wifi`), and they stay in `host.nix` with every other choice.
+- `keyboards` of the person alone gives a keyboard its own layout, stated even when empty
+  (the user decided, ADR 0070).
 - `repository` is here and not in the contract: its type is the one of the Nix slice, which
   no server turns on yet.
 - `keyboard` is a group, as `disks` (the user decided).

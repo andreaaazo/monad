@@ -24,20 +24,21 @@
           type = "nvme";
         };
       };
-      git = {
-        author = "Reference";
-        email = "reference@example.org";
-      };
       hibernation = true;
-      keyboard = {
-        byName = { };
-        layout = "us";
-      };
+      keyboard.layout = "us";
       repository = "reference/monad";
       user = "reference";
       wifi = "fast";
     };
     stateVersion = lib.trivial.release;
     timeZone = "UTC";
+  };
+
+  monad.people.reference = {
+    git = {
+      author = "Reference";
+      email = "reference@example.org";
+    };
+    keyboards = { };
   };
 }

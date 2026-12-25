@@ -123,6 +123,15 @@ in
     ];
   };
 
+  testAsksForThePersonApartFromTheHost = {
+    expr = map (lib.concatStringsSep ".") (pathsOf [ ] written.person);
+    expected = [
+      "git.author"
+      "git.email"
+      "keyboards"
+    ];
+  };
+
   testSaysOnWhichLayoutItTypes = {
     expr = written.keyMap;
     expected = "us";

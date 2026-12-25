@@ -45,6 +45,7 @@ in
         timeZone = "${pkgs.tzdata}/share/zoneinfo";
       };
       nixpkgs = toString pkgs.path;
+      person = schema reference.options.monad.people.type.nestedTypes.elemType;
       release = lib.trivial.release;
       schema = schema reference.options.monad.host.type;
     };

@@ -3,13 +3,19 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  alice,
   evaluate,
   lib,
   workstation,
   ...
 }:
 let
-  named = user: evaluate { host = workstation { inherit user; }; };
+  named =
+    user:
+    evaluate {
+      host = workstation { inherit user; };
+      settings.monad.people.${user} = alice;
+    };
 in
 {
   testAcceptsANameOf31Characters = {

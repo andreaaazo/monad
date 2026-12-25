@@ -26,9 +26,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## How it works
 
 - How the programs of the person are set is in `modules/home/`; who they are, their
-  keyboards included, is in the host (the user decided, ADR 0069); the other slices are the
-  machine. The workstation turns on `enable`, and passes `git` and `keyboard.byName`.
-  `keyboards` has no empty value, so a host without its list fails.
+  keyboards included, is in `people/` (the user decided, ADR 0075); the other slices are the
+  machine. The workstation turns on `enable`, and passes `git` and `keyboards` of its person.
+  `keyboards` has no empty value, so a person without the list fails.
 - Each topic is one more file, a NixOS module that sets
   `home-manager.users.${users.name}`. It reads the options `monad.*`, and of NixOS only
   the value it needs, never `osConfig`, which opens every option of the system.
@@ -136,5 +136,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   what a disk holds, a piece of hardware, or two choices those hosts do not combine.
 - Nor one set by the server role, empty today: its first slice adds a server to those
   hosts.
-- No host lists a keyboard yet: every one has the layout of the machine.
+- No person lists a keyboard yet: every one has the layout of the machine.
 - Not tested: real hardware, and a reboot into an older version from the menu of GRUB.

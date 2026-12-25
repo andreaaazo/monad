@@ -4,6 +4,7 @@
 
 {
   imports = [
+    ./people.nix
     ./server.nix
     ./workstation.nix
   ];

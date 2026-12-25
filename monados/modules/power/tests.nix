@@ -99,7 +99,7 @@ let
         };
       };
       keyboard.layout = "ch";
-      user = "vader";
+      user = "alice";
     };
     stateVersion = "27.05";
     timeZone = "Europe/Zurich";

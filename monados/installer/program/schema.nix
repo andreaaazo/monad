@@ -4,8 +4,6 @@
 
 { lib }:
 let
-  pattern = "string matching the pattern ";
-
   group =
     options:
     lib.mapAttrs (_: field) (
@@ -62,9 +60,7 @@ let
     else if type.name == "str" || lib.hasPrefix "strMatching" type.name then
       {
         kind = "text";
-        pattern = lib.optionalString (lib.hasPrefix pattern type.description) (
-          lib.removePrefix pattern type.description
-        );
+        pattern = type.functor.payload.pattern or "";
       }
     else
       throw "The installer does not know how to ask for ${type.description}: add it to installer/program/schema.nix.";

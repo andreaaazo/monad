@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -29,10 +30,12 @@ var errAsked = errors.New("nothing should be asked")
 type person struct {
 	answers map[string]any
 	asked   []string
+	offered []string
 	said    []string
 }
 
 func (human *person) Choose(_ context.Context, question string, options []string) (int, error) {
+	human.offered = options
 	answer, askErr := human.answer(question)
 	if askErr != nil {
 		return 0, askErr
@@ -102,6 +105,11 @@ func (human *person) answer(question string) (any, error) {
 	answer, known := human.answers[path]
 	if !known {
 		return nil, errAsked
+	}
+	if queue, isQueue := answer.([]string); isQueue && len(queue) > 0 {
+		human.answers[path] = queue[1:]
+
+		return queue[0], nil
 	}
 
 	return answer, nil
@@ -223,7 +231,7 @@ func TestCompleteStopsWithoutADisk(t *testing.T) {
 	facts := &machine.Facts{}
 	human := &person{answers: map[string]any{"role": "workstation"}}
 
-	_, askErr := New(human, facts, "27.05", nil).Complete(t.Context(), host(), nil)
+	_, askErr := New(human, facts, "27.05", nil, nil).Complete(t.Context(), host(), nil)
 	if !errors.Is(askErr, errNoDisk) {
 		t.Fatalf("Complete() = %v, want %v", askErr, errNoDisk)
 	}
@@ -245,6 +253,74 @@ func TestCompleteRefusesATextThatCannotBe(t *testing.T) {
 		if !errors.Is(askErr, want) {
 			t.Errorf("Complete() with %q = %v, want %v", zone, askErr, want)
 		}
+	}
+}
+
+func TestCompleteAsksForThePersonOfTheHost(t *testing.T) {
+	t.Parallel()
+
+	offered := []string{"someone new", "alice", "bob"}
+	for name, trial := range map[string]struct {
+		current map[string]any
+		user    string
+		answers []string
+		people  []string
+		offered []string
+	}{
+		"the host names them": {
+			current: map[string]any{"user": "carol"}, people: offered[1:], user: "carol",
+		},
+		"nobody is there": {answers: []string{"alice"}, user: "alice"},
+		"they are there": {
+			answers: []string{"alice"}, people: offered[1:], offered: offered, user: "alice",
+		},
+		"they are new": {
+			answers: []string{"someone new", "carol"}, people: offered[1:], offered: offered,
+			user: "carol",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			human := &person{answers: map[string]any{"user": trial.answers}}
+			asking := New(human, &machine.Facts{}, "27.05", nil, trial.people)
+			complete, askErr := asking.Complete(t.Context(), user(), trial.current)
+			if askErr != nil || complete["user"] != trial.user {
+				t.Errorf("Complete() = %v, %v, want %q", complete, askErr, trial.user)
+			}
+			if !slices.Equal(human.offered, trial.offered) {
+				t.Errorf("Complete() offered %q, want %q", human.offered, trial.offered)
+			}
+		})
+	}
+}
+
+func TestCompleteRefusesANewPersonWhoCannotBe(t *testing.T) {
+	t.Parallel()
+
+	for name, want := range map[string]error{"bob": errTaken, "Carol": errPattern} {
+		human := &person{answers: map[string]any{"user": []string{"someone new", name}}}
+		asking := New(human, &machine.Facts{}, "27.05", nil, []string{"alice", "bob"})
+
+		_, askErr := asking.Complete(t.Context(), user(), nil)
+		if !errors.Is(askErr, want) {
+			t.Errorf("Complete() with %q = %v, want %v", name, askErr, want)
+		}
+	}
+}
+
+func TestCompleteTakesTheNameOfAPersonAsAnotherText(t *testing.T) {
+	t.Parallel()
+
+	author := &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
+		"author": {Kind: schema.Text},
+	}}
+	human := &person{answers: map[string]any{"author": []string{"alice"}}}
+	asking := New(human, &machine.Facts{}, "27.05", nil, []string{"alice"})
+
+	complete, askErr := asking.Complete(t.Context(), author, nil)
+	if askErr != nil || complete["author"] != "alice" {
+		t.Errorf("Complete() = %v, %v, want the author alice", complete, askErr)
 	}
 }
 
@@ -329,7 +405,13 @@ func interviewer(t *testing.T, human *person) *Interview {
 	return New(human, &machine.Facts{Disks: []machine.Disk{
 		{Links: []string{mainLink, otherLink}, Model: "Fast", Type: "nvme"},
 		{Links: []string{bulkLink}, Model: "Slow", Type: "hdd"},
-	}}, "27.05", map[string]string{"timeZone": zones})
+	}}, "27.05", map[string]string{"timeZone": zones}, nil)
+}
+
+func user() *schema.Field {
+	return &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
+		"user": {Kind: schema.Text, Pattern: "[a-z]+"},
+	}}
 }
 
 func workstation(t *testing.T, current map[string]any) map[string]any {

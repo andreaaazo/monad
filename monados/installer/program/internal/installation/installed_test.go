@@ -17,6 +17,7 @@ import (
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/firmware/firmwaretest"
+	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
 
 type owned struct {
@@ -160,6 +161,29 @@ func TestEnrollReadsWhatTheISOWrites(t *testing.T) {
 			Mounts: []Mount{{Device: "/dev/opened", Options: "subvol=@nix", Path: "/nix"}},
 		},
 		KeyMap: "us", MicrosoftKEK: "/kek.der",
+	}
+	if !reflect.DeepEqual(image, want) {
+		t.Errorf("Decode() = %+v, want %+v", image, want)
+	}
+}
+
+func TestPrepareReadsTheQuestionsThatTheISOWrites(t *testing.T) {
+	t.Parallel()
+
+	image, decodeErr := Decode([]byte(`{
+		"person": {"kind": "group", "fields": {"keyboards": {"kind": "table"}}},
+		"schema": {"kind": "group", "fields": {"timeZone": {"kind": "text", "pattern": "UTC"}}}
+	}`))
+	if decodeErr != nil {
+		t.Fatal(decodeErr)
+	}
+	want := &Image{
+		Person: &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
+			"keyboards": {Kind: schema.Table},
+		}},
+		Schema: &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
+			"timeZone": {Kind: schema.Text, Pattern: "UTC"},
+		}},
 	}
 	if !reflect.DeepEqual(image, want) {
 		t.Errorf("Decode() = %+v, want %+v", image, want)

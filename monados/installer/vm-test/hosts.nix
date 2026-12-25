@@ -50,7 +50,11 @@ let
           unknown = others;
         };
       };
-      host = lib.recursiveUpdate example { role.workstation = settings; };
+      host = lib.recursiveUpdate example {
+        role.workstation = settings // {
+          user = "tester";
+        };
+      };
     };
 in
 lib.mapAttrs (_: machine) {

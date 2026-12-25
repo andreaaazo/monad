@@ -15,7 +15,7 @@ hardware in `facter.json`, its public key in `key.pub`, the secrets of its perso
 | Kind | Examples | Decided by | Lives in |
 | --- | --- | --- | --- |
 | facts of the hardware | the CPU has AES, the RAM, the drivers, the disks present | the machine | `facter.json` |
-| every choice | the role and its settings (for a workstation: the disks, hibernation, battery, who the person is, their keyboards, the repository), `stateVersion`, `timeZone` | the user, or the installer for them | `host.nix` |
+| every choice | the role and its settings (for a workstation: the disks, hibernation, battery, its layout, who uses it, the repository), `stateVersion`, `timeZone` | the user, or the installer for them | `host.nix` |
 
 - One file of choices per host, and no `install.json` (the user decided): a second file
   would split the choices. How many disks to install on is a choice too: the hardware
@@ -31,8 +31,8 @@ hardware in `facter.json`, its public key in `key.pub`, the secrets of its perso
 
 - It is plain data: the value of `monad.host`, not a NixOS module (the user decided), so
   a host sets only the fields of the contract; as a module it could set any NixOS option.
-- The data of the person are here, not in the modules: others fork the one repo and add
-  their folder (the user decided, ADR 0069).
+- The person is in `people/` (`claude_docs/code/people.md`): others fork the one repo and
+  add their folders (the user decided, ADRs 0069, 0075).
 - `name` and `facter` are not in it: they follow from the folder
   (`claude_docs/code/flake-modules.md`).
 - A program never patches its text (principle 12): the installer rewrites it whole from
@@ -85,7 +85,7 @@ hardware in `facter.json`, its public key in `key.pub`, the secrets of its perso
   `monad.host` namespace is evaluated before the real one exists.
 - Its `host.nix` holds fictitious data: a main disk `nvme-vader-main` and a bulk disk
   `ata-vader-bulk` under `/dev/disk/by-id/`, which match no real disk, hibernation, no
-  battery, the user `vader`; the author, the email and the repository are the owner's.
+  battery, the user `vader`; the repository is the owner's.
 - Its `key.pub` is a key thrown away.
 - Its `facter.json` is a real report (format `version` 1) of a throwaway QEMU VM with a
   `qemu64` CPU with AES, 16 GiB of RAM and no disk, so it holds only virtual hardware,

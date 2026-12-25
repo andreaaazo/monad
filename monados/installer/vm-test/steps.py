@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 GIB = 1 << 30
 DISKS = ("main", "bulk")
 HOST = "trial"
-PERSON = "alice"
+PERSON = "tester"
 SERIAL_LOGIN = "io.systemd.credential:getty.ttys.serial=ttyS0"
 TYPED = "nixos"
 WWN = "0x5254000000000002"
@@ -39,14 +39,15 @@ ANSWERS = (
     (rf"{ROLE}\.disks\.bulk", "y"),
     (rf"{ROLE}\.disks\.bulk\.device", "1"),
     (rf"{ROLE}\.disks\.bulk\.holds", "2"),
-    (rf"{ROLE}\.git\.author", "Alice Rossi"),
-    (rf"{ROLE}\.git\.email", "alice@example.org"),
     (rf"{ROLE}\.hibernation", "y"),
     (rf"{ROLE}\.keyboard\.layout", "zz\nch"),
     (rf"{ROLE}\.repository", "rossi/hosts"),
+    (rf"{ROLE}\.user", "1"),
     (rf"{ROLE}\.user", PERSON),
     (rf"{ROLE}\.wifi", "2"),
     ("timeZone", "Europe/Zurigo\nEurope/Zurich"),
+    (r"git\.author", "Alice Rossi"),
+    (r"git\.email", "alice@example.org"),
 )
 
 EFIVARS = "/sys/firmware/efi/efivars"
@@ -73,6 +74,7 @@ CHECKS = {
     "repository": "stat --format '%U %a' /persist/monad",
     "revision": "git -C /persist/monad config get monad.revision",
     "origin": "git -C /persist/monad remote get-url origin",
+    "email": "git config get user.email",
     "system": "grep --count workstation /persist/monad/monados/hosts/*/host.nix"
     " | grep trial",
     "log": "stat --format '%U %a' /persist/installer.log",
@@ -228,7 +230,8 @@ def build_others(machine: QemuMachine) -> None:
 def format_disks(machine: QemuMachine) -> None:
     machine.send_console(f"installer install {HOST}\n")
     machine.wait_for_console_text("the same hardware as before", QUESTION)
-    machine.wait_for_console_text("is complete, and right", QUESTION)
+    machine.wait_for_console_text(r"host\.nix is complete", QUESTION)
+    machine.wait_for_console_text(r"person\.nix is complete", QUESTION)
     machine.wait_for_console_text("The firmware is in Setup Mode", QUESTION)
     answer(machine, "will be lost", "erase", BUILD)
     answer(machine, f"Password of {PERSON}", TYPED)
@@ -317,6 +320,7 @@ def check(machine: QemuMachine, revision: str) -> None:
         "repository": f"{PERSON} 700",
         "revision": revision,
         "origin": "https://github.com/rossi/hosts.git",
+        "email": "alice@example.org",
         "system": f"/persist/monad/monados/hosts/{HOST}/host.nix:1",
         "log": "root 600",
         "bound": "bound",

@@ -12,12 +12,16 @@ let
 
   host = (asked options.monad.host.type).fields;
 
+  person = asked options.monad.people.type.nestedTypes.elemType;
+
   inherit (host.role.fields.workstation.fields)
     disks
-    git
     hibernation
     repository
+    user
     ;
+
+  inherit (person.fields) git;
 
   tables =
     path: field:
@@ -36,10 +40,18 @@ in
     ];
   };
 
-  testAsksWhoWritesTheCommitsAndWhereTheHostsAre = {
+  testAsksAPersonOnlyWhoTheyAre = {
+    expr = lib.attrNames person.fields;
+    expected = [
+      "git"
+      "keyboards"
+    ];
+  };
+
+  testAsksWhoThePersonIsAndWhereTheHostsAre = {
     expr = lib.mapAttrs (_: field: removeAttrs field [ "description" ]) {
       inherit (git.fields) author email;
-      inherit repository;
+      inherit repository user;
     };
     expected = {
       author = {
@@ -54,12 +66,22 @@ in
         kind = "text";
         pattern = "[A-Za-z0-9-]+/[A-Za-z0-9_-]+";
       };
+      user = {
+        kind = "text";
+        pattern = "[a-z_][a-z0-9_-]{0,30}";
+      };
     };
   };
 
   testLeavesOnlyTheKeyboardsUnasked = {
-    expr = tables [ ] (asked options.monad.host.type);
-    expected = [ "role.workstation.keyboard.byName" ];
+    expr = {
+      host = tables [ ] (asked options.monad.host.type);
+      person = tables [ ] person;
+    };
+    expected = {
+      host = [ ];
+      person = [ "keyboards" ];
+    };
   };
 
   testLetsThePersonLeaveOutTheSecondDisk = {

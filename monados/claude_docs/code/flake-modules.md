@@ -31,8 +31,8 @@ of the flake, and hold no logic.
   - `nixosModules.slices`: the NixOS modules of disko, home-manager, impermanence and
     sops-nix, and `../modules`. It is what a slice needs to be built without a host, as the
     benchmarks and `test:slice` do;
-  - `nixosModules.default`: `slices`, `../contracts/host`, `../core` and `../roles`. It
-    is what every machine is made of.
+  - `nixosModules.default`: `slices`, `../contracts/host`, `../contracts/person`, `../core`
+    and `../roles`. It is what every machine is made of.
 - disko, home-manager, impermanence and sops-nix are frameworks, so the composition root wires
   them, and `inputs` never reaches a module: passed through `specialArgs`, it would let
   any slice reach any input (the user decided).
@@ -41,11 +41,12 @@ of the flake, and hold no logic.
 
 ## The hosts
 
-- `hosts.nix` finds the hosts by folder: every directory of `hosts/` is one, so a new host
-  is one folder and no line here. It is a discovery by folder, and its point (principle
+- `hosts.nix` finds the hosts and the people by folder: every directory of `hosts/` and
+  `people/` is one, with no line here. It is a discovery by folder, and its point (principle
   6); the other is `secrets.nix`, every `*.sops.json` of monados, so a file no host reads
   is checked too, and those of each host's folder, beside its `owner.pub`.
-- `mkHost` builds each from `nixosModules.default` and two data modules. The first is
+- `mkHost` builds each from `nixosModules.default`, every person
+  (`claude_docs/code/people.md`) and two data modules. The first is
   the value of `hosts/<name>/host.nix` as `monad.host`, with `_file` set to that path,
   so an error points at the host file. The second, with `_file = hosts.nix`, sets
   `monad.host.name` (the folder), `monad.host.facter` (the path of `facter.json`) and
@@ -57,12 +58,10 @@ of the flake, and hold no logic.
   or `null`, so `nixos-version --json` says which commit a machine runs, `-dirty` for
   changes not committed. Every commit of the monorepo makes another version of every
   machine, even when nothing else changed. Through `path:` there is no commit, and it is
-  `null` (both read on 2026-12-18: `null` through `path:`, `<commit>-dirty` through
-  `git+file:`), so `task run` does not install again at every commit.
+  `null` (`<commit>-dirty` through `git+file:`), so `task run` does not install again at every commit.
 - `checks.<system>.<name>` lists every host as its toplevel. `nix flake check` alone asks
   each `nixosConfigurations` only for the `type` of its toplevel, which checks the
-  assertions and not the warnings (`checkAssertWarn config.assertions [ ]`, line 174 of
-  `nixos/modules/system/activation/top-level.nix` of the pinned nixpkgs); a check output
+  assertions and not the warnings (`checkAssertWarn config.assertions [ ]`, `top-level.nix` of the pinned nixpkgs); a check output
   evaluates the derivation, whose `buildCommand` checks the warnings too (line 64), and
   an error deeper in the configuration.
 
