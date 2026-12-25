@@ -1,0 +1,70 @@
+Carbon, light: 14 colours; the first eight at hue [295, 247, 195, 1, 22, 26, 148, 263]
+  error [26]: within 15 degrees 2, first at place 5; within 20 degrees 2, first at place 5
+  warning [51, 90, 95, 295]: within 15 degrees 4, first at place 1; within 20 degrees 4, first at place 1
+  success [148, 154]: within 15 degrees 1, first at place 7; within 20 degrees 1, first at place 7
+  information [263]: within 15 degrees 2, first at place 8; within 20 degrees 3, first at place 2
+Carbon, dark: 14 colours; the first eight at hue [295, 242, 191, 355, 22, 17, 150, 261]
+  error [18, 22]: within 15 degrees 1, first at place 5; within 20 degrees 2, first at place 5
+  warning [51, 90, 298]: within 15 degrees 4, first at place 1; within 20 degrees 4, first at place 1
+  success [149]: within 15 degrees 1, first at place 7; within 20 degrees 1, first at place 7
+  information [261]: within 15 degrees 1, first at place 8; within 20 degrees 2, first at place 2
+Fluent 2, light: 40 colours; the first eight at hue [271, 353, 198, 302, 142, 246, 42, 130]
+  error [13, 17, 25, 26]: within 15 degrees 0; within 20 degrees 6, first at place 2
+  warning [43, 44, 51, 52]: within 15 degrees 4, first at place 7; within 20 degrees 4, first at place 7
+  success [143, 144, 145]: within 15 degrees 8, first at place 5; within 20 degrees 8, first at place 5
+  information []: within 15 degrees 0; within 20 degrees 0
+Fluent 2, dark: 40 colours; the first eight at hue [271, 353, 198, 302, 142, 246, 42, 130]
+  error [13, 17, 20, 23, 25, 26]: within 15 degrees 0; within 20 degrees 3, first at place 2
+  warning [43, 44, 47, 49, 51, 52]: within 15 degrees 4, first at place 7; within 20 degrees 4, first at place 7
+  success [143, 144, 145]: within 15 degrees 7, first at place 5; within 20 degrees 8, first at place 5
+  information []: within 15 degrees 0; within 20 degrees 0
+Atlassian, light: 8 colours; the first eight at hue [259, 129, 311, 59, 259, 312, 224, 52]
+  error [23, 24, 28, 29]: within 15 degrees 0; within 20 degrees 0
+  warning [51, 52, 54, 59, 73, 89]: within 15 degrees 2, first at place 4; within 20 degrees 2, first at place 4
+  success [125, 126, 127, 128, 129, 130]: within 15 degrees 1, first at place 2; within 20 degrees 1, first at place 2
+  information [258, 259, 260]: within 15 degrees 2, first at place 1; within 20 degrees 2, first at place 1
+Atlassian, dark: 8 colours; the first eight at hue [259, 128, 312, 73, 259, 312, 224, 51]
+  error [23, 24, 26, 27, 28, 29]: within 15 degrees 0; within 20 degrees 0
+  warning [52, 54, 59, 64, 73, 89]: within 15 degrees 2, first at place 4; within 20 degrees 2, first at place 4
+  success [126, 127, 128, 129]: within 15 degrees 1, first at place 2; within 20 degrees 1, first at place 2
+  information [258, 259, 260]: within 15 degrees 2, first at place 1; within 20 degrees 2, first at place 1
+Polaris, light: 12 colours; the first eight at hue [236, 286, 267, 340, 195, 307, 293, 236]
+  error [6, 7, 9, 12, 16, 20, 21, 22, 24]: within 15 degrees 0; within 20 degrees 0
+  warning [70, 72, 75, 81, 82, 84, 85, 87, 96, 98, 99, 100, 101, 102, 103, 104]: within 15 degrees 0; within 20 degrees 0
+  success [149, 150, 168, 174, 179, 182, 184]: within 15 degrees 2, first at place 5; within 20 degrees 2, first at place 5
+  information [237, 238, 239, 241, 243, 245, 246]: within 15 degrees 2, first at place 1; within 20 degrees 3, first at place 1
+Polaris, dark: 14 colours; the first eight at hue [219, 259, 290, 308, 335, 50, 107, 219]
+  error [6, 7, 9, 12, 16, 20, 21, 22, 24]: within 15 degrees 0; within 20 degrees 0
+  warning [70, 72, 75, 81, 82, 84, 85, 87, 96, 98, 99, 100, 101, 102, 103, 104]: within 15 degrees 2, first at place 7; within 20 degrees 3, first at place 7
+  success [149, 150, 168, 174, 179, 182, 184]: within 15 degrees 0; within 20 degrees 0
+  information [237, 238, 239, 241, 243, 245, 246]: within 15 degrees 2, first at place 2; within 20 degrees 4, first at place 1
+Spectrum 2, light: 20 colours; the first eight at hue [283, 8, 49, 266, 305, 345, 174, 322]
+  error [30, 31]: within 15 degrees 2, first at place 11; within 20 degrees 4, first at place 3
+  warning [46, 52, 79]: within 15 degrees 3, first at place 3; within 20 degrees 5, first at place 3
+  success [155, 157, 159]: within 15 degrees 1, first at place 9; within 20 degrees 4, first at place 7
+  information [266, 267]: within 15 degrees 2, first at place 4; within 20 degrees 3, first at place 1
+Spectrum 2, dark: 20 colours; the first eight at hue [279, 8, 44, 267, 306, 348, 177, 322]
+  error [28, 29, 30, 31]: within 15 degrees 4, first at place 3; within 20 degrees 4, first at place 3
+  warning [44, 48]: within 15 degrees 3, first at place 3; within 20 degrees 4, first at place 3
+  success [155, 156, 157, 170]: within 15 degrees 3, first at place 7; within 20 degrees 4, first at place 7
+  information [266, 267]: within 15 degrees 3, first at place 1; within 20 degrees 3, first at place 1
+GitLab, light: 5 colours; the first eight at hue [271, 42, 222, 131, 359]
+  error [12, 14, 16, 17]: within 15 degrees 1, first at place 5; within 20 degrees 1, first at place 5
+  warning [39, 77, 84, 85]: within 15 degrees 1, first at place 2; within 20 degrees 1, first at place 2
+  success [161, 168, 180, 181, 183]: within 15 degrees 0; within 20 degrees 0
+  information [248, 249, 253, 255, 257]: within 15 degrees 1, first at place 1; within 20 degrees 1, first at place 1
+GitLab, dark: 5 colours; the first eight at hue [271, 42, 222, 131, 359]
+  error [12, 15, 16, 17]: within 15 degrees 1, first at place 5; within 20 degrees 1, first at place 5
+  warning [39, 53, 77]: within 15 degrees 1, first at place 2; within 20 degrees 1, first at place 2
+  success [168, 173, 181, 183, 184]: within 15 degrees 0; within 20 degrees 0
+  information [248, 249, 255, 262, 275]: within 15 degrees 1, first at place 1; within 20 degrees 1, first at place 1
+Cloudscape, light: 50 colours; the first eight at hue [267, 5, 183, 298, 47, 267, 6, 183]
+  error [29]: within 15 degrees 0; within 20 degrees 10, first at place 5
+  warning [76, 99]: within 15 degrees 0; within 20 degrees 0
+  success [148]: within 15 degrees 0; within 20 degrees 0
+  information [257, 258]: within 15 degrees 10, first at place 1; within 20 degrees 10, first at place 1
+Cloudscape, dark: 50 colours; the first eight at hue [267, 1, 179, 299, 46, 270, 360, 179]
+  error [22, 27, 29]: within 15 degrees 0; within 20 degrees 5, first at place 5
+  warning [88, 94, 99]: within 15 degrees 0; within 20 degrees 0
+  success [144, 148]: within 15 degrees 0; within 20 degrees 0
+  information [234, 242, 254, 257]: within 15 degrees 7, first at place 1; within 20 degrees 9, first at place 1
