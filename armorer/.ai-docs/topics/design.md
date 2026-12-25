@@ -197,15 +197,14 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   choice but `motion`, each with its `input` (`.ai-docs/code/internal/views.md`; ADRs 0053, 0117 and
   0120).
 - Engine (the user decided, ADR 0024): decisions are authored by hand in DTCG (the five anchors,
-  the chromatic steps, the role pins per theme, context and medium, the resolver document, the
-  contrast rules, the constraints), with the neutral rule's parameters in a file of their own; what a
-  signed rule derives is generated, the neutral primitives for the steps the roles reference, into
-  a committed DTCG file kept in line by a check. Its stages do not mix: decisions, generation,
-  resolution, validation, export. Roles stay authored: order, distinct states and every pair on
-  every ground are checks that fail, never corrections. Provenance is a generated file of each
-  token's kind, source, rule and measured properties; no hand-written description carries a
-  measure. Generation from seeds and roles from targets are deferred, each with its trigger. The
-  chromatic steps will come from a rule too, in whole families (ADR 0130): decided, not built yet.
+  the role pins per theme, context and medium, the resolver document, the contrast rules, the
+  constraints), with the parameters of each rule in a file of their own; what a signed rule derives
+  is generated, the neutral steps the roles reference and the ten whole families of colour (ADR
+  0130), each into a committed DTCG file kept in line by a check. Its stages do not mix: decisions,
+  generation, resolution, validation, export. Roles stay authored: order, distinct states and every
+  pair on every ground are checks that fail, never corrections. Provenance is a generated file of
+  each token's kind, source, rule and measured properties; no hand-written description carries a
+  measure. Generation from seeds and roles from targets are deferred, each with its trigger.
 - Grammar of names: `color.<category>.<role>[.<variant>][.<state>]`, with the categories surface,
   text, border, mark, focus, action, state and data. A variant may be the ordinal of a set; each
   state is its own token; a role that exists in one state only is written with that state; the
@@ -213,15 +212,15 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   label>`, `primitive.neutral.<L × 100>` and `primitive.chromatic.<H rounded>.<L × 100>`. A name
   never holds a hue word, a size in pixels or a product (the user decided, ADR 0009, ADR 0013).
   The measures of a canvas are `layout.<part>`, with a side when it has two, and `mark.<part>`
-  (the user decided, ADR 0065); their names hold no medium. A motion is `motion.<event>`, and the
-  parts of its lines `motion.line.<part>`, with a number from the nearest (the user decided, ADR
-  0059); its names hold no context and no choice.
+  (the user decided, ADR 0065), those of a result `data.<part>.<measure>` (ADR 0105); none names a
+  medium. A motion is `motion.<event>`, and the parts of its lines `motion.line.<part>`, with a number
+  from the nearest (the user decided, ADR 0059); its names hold no context and no choice.
 - The source: the DTCG decisions, `contrast.json` and the constraints, each with its schema where
-  it is ours, and the neutral rule's file, by hand; the neutral primitives, the CSS, the resolved
-  views, the matrix of pairs and the provenance are generated from them, read by a resolver that
-  follows the DTCG Resolver, takes the types that `.ai-docs/code/internal/dtcg.md` lists, and
-  refuses by name the rest (`$extends`, a `$ref` value). A Brand or theme section may sit in a
-  page, nothing inside a Brand section (ADR 0018); each, and the page, draws its ink and ground.
+  it is ours, and the files of the two rules, by hand; the neutral and the chromatic steps, the CSS,
+  the resolved views, the matrix of pairs and the provenance are generated from them, read by a
+  resolver that follows the DTCG Resolver, takes the types that `.ai-docs/code/internal/dtcg.md`
+  lists, and refuses by name the rest (`$extends`, a `$ref` value). A Brand or theme section may sit
+  in a page, nothing inside a Brand section (ADR 0018); each, and the page, draws its ink and ground.
 - Fonts: whole families, in `fonts/`, from the tag of each project: Barlow 1.408, whose figures
   line up as those of 1.422 do not, Inter 4.1, Literata 3.103 and JetBrains Mono 2.304 (the user
   decided, ADR 0033). A test refuses every other font in the repository. Only a family whose
@@ -241,9 +240,9 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   `/sistema-progetta` judges it and the owner signs; `/progetta` and `/implementa` build it;
   `/consegna` ships it with its changelog. A need never becomes a local value.
 - The token files are in `tokens/` (`.ai-docs/code/tokens.md`), read and resolved by the Go module
-  (ADR 0023, `.ai-docs/code/internal/dtcg.md`): the colours, the measures of a canvas and the motion
-  of a change, with the pairs and what each must have, `contrast.json`, and the gaps between roles,
-  `constraints.json`. Not there yet: the provenance.
+  (ADR 0023, `.ai-docs/code/internal/dtcg.md`): the colours, the space, the measures of a canvas and
+  of a result, the motion of a change, the pairs and what each must have, `contrast.json`, and the
+  gaps between roles, `constraints.json`. Not there yet: the provenance.
 
 ## Existing material
 

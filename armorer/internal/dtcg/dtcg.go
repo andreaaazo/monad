@@ -53,8 +53,8 @@ type modifier struct {
 // Declared returns the tokens of each file that the resolver document name names, all inside
 // dir, as the file writes them, by the name of the file and then by path: a path that two files
 // declare comes twice, and a token that names another, whole or in a part, has no value. It
-// never opens the file except, which the document must name too.
-func Declared(dir, name, except string) ([]Token, error) {
+// never opens a file of except, which the document must name too.
+func Declared(dir, name string, except ...string) ([]Token, error) {
 	var tokens []Token
 
 	err := within(dir, name, func(files fs.FS) error {

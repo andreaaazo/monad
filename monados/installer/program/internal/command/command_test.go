@@ -6,6 +6,7 @@
 package command
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -74,6 +75,16 @@ func TestTalkKeepsNoSecret(t *testing.T) {
 	}
 	if kept := journal(); strings.Contains(kept, secret) || !strings.Contains(kept, shell) {
 		t.Errorf(keptFormat, kept)
+	}
+}
+
+func TestTalkSaysThatTheProgramFailed(t *testing.T) {
+	t.Parallel()
+
+	runner, screen, _ := trial(t)
+	talkErr := runner.Talk(t.Context(), shell, "-c", "exit 3")
+	if fmt.Sprint(talkErr) != "sh failed: exit status 3" || screen.String() != "" {
+		t.Errorf("Talk() = %v, after %q", talkErr, screen)
 	}
 }
 

@@ -1,0 +1,1131 @@
+allOf: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/phrase: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/phrase/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/phrase/not/ref: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/0/else/properties/phrase/not/ref: is speeds: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/0/else/properties/title: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/title/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/title/properties/holds: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/title/properties/holds/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/title/properties/holds/not/anyOf: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/0/else/properties/title/properties/holds/not/anyOf/0: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/title/properties/holds/not/anyOf/0/ref: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/0/else/properties/title/properties/holds/not/anyOf/0/ref: is speeds: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/0/else/properties/title/properties/holds/not/anyOf/1: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/title/properties/holds/not/anyOf/1/pattern: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/0/else/properties/title/properties/holds/not/anyOf/1/pattern: 'longer\\|shorter|' out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/title/properties/holds/not/anyOf/1/pattern: 'later\\|sooner|' out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/title/properties/holds/not/anyOf/1/pattern: 'later\\|at once|' out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/title/properties/holds/not/anyOf/1/pattern: '|slower\\|faster' out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/words: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/words/patternProperties: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/words/patternProperties/^(difference|percent|whole): taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/words/patternProperties/^(difference|percent|whole)/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/else/properties/words/patternProperties/^(difference|percent|whole)/not/ref: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/0/else/properties/words/patternProperties/^(difference|percent|whole)/not/ref: is speeds: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/if: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/if/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/if/properties/unit: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/if/properties/unit/ref: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/0/if/properties/unit/ref: is rate: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/1: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/phrase: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/phrase/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/phrase/not/ref: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/1/else/properties/phrase/not/ref: is lasting: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/1/else/properties/title: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/title/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/title/properties/holds: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/title/properties/holds/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/title/properties/holds/not/anyOf: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/1/else/properties/title/properties/holds/not/anyOf/0: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/title/properties/holds/not/anyOf/0/ref: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/1/else/properties/title/properties/holds/not/anyOf/0/ref: is lasting: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/1/else/properties/title/properties/holds/not/anyOf/1: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/title/properties/holds/not/anyOf/1/pattern: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/1/else/properties/words: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/words/patternProperties: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/words/patternProperties/^(difference|percent|whole): taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/words/patternProperties/^(difference|percent|whole)/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/words/patternProperties/^(difference|percent|whole)/not/ref: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/1/else/properties/words/patternProperties/^(difference|percent|whole)/not/ref: is lasting: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/1/else/properties/words/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/words/properties/words: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/words/properties/words/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/words/properties/words/not/const: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/1/else/properties/words/properties/words/not/const: zz: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/words/properties/words/not/const/0: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/else/properties/words/properties/words/not/const/1: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/if: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/if/properties: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/1/if/properties/unit: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/1/if/properties/unit/ref: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/1/if/properties/unit/ref: is time: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/1/then: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/then/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/then/properties/words: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/then/properties/words/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/then/properties/words/properties/ways: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/then/properties/words/properties/ways/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/then/properties/words/properties/ways/not/const: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/1/then/properties/words/properties/ways/not/const: zz: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/then/properties/words/properties/ways/not/const/0: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/1/then/properties/words/properties/ways/not/const/1: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/2: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/2/else: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/2/else/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/2/else/properties/title: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/2/else/properties/title/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/2/else/properties/title/properties/holds: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/2/else/properties/title/properties/holds/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/2/else/properties/title/properties/holds/not/pattern: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/2/if: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/2/if/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/2/if/properties/better: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/2/if/properties/better/const: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/2/if/properties/better/const: zz: TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/2/if/required: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/2/if/required/0: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/3: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/3/else: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/3/else/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/3/else/properties/title: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/3/else/properties/title/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/3/else/properties/title/properties/holds: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/3/else/properties/title/properties/holds/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/3/else/properties/title/properties/holds/not/pattern: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+allOf/3/if: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/3/if/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/3/if/properties/better: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/3/if/properties/better/const: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/3/if/properties/better/const: zz: TestReadmeListsThePairsThatATitleTakes
+allOf/3/if/required: taken out: TestSchemaRefusesWhatLeavesTheContract
+allOf/3/if/required/0: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/lasting: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/lasting/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/lasting/description: other words: MISSED
+definitions/lasting/pattern: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/lasting/pattern: '^|' out: TestALetterBesideAWordJoinsIt
+definitions/lasting/pattern: '|[^\\w\xc0-\xd6\xd8-\xf6\xf8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u out: TestSchemaRefusesWhatLeavesTheContract
+definitions/lasting/pattern: 'time|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/lasting/pattern: 'wait|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/lasting/pattern: 'delay|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/lasting/pattern: 'latency|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/lasting/pattern: 'duration|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/lasting/pattern: 'seconds|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/lasting/pattern: 'minutes|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/lasting/pattern: '|hours' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/lasting/pattern: '[^\\w\xc0-\xd6\xd8-\xf6\xf8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u2 out: TestSchemaRefusesWhatLeavesTheContract
+definitions/lasting/pattern: '|$' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/lasting/pattern: '\\w' of set 1: TestALetterBesideAWordJoinsIt
+definitions/lasting/pattern: '\xc0-\xd6' of set 1: TestALetterBesideAWordJoinsIt
+definitions/lasting/pattern: '\xd8-\xf6' of set 1: TestALetterBesideAWordJoinsIt
+definitions/lasting/pattern: '\xf8-\u052f' of set 1: TestALetterBesideAWordJoinsIt
+definitions/lasting/pattern: '\u1e00-\u1fff' of set 1: TestALetterBesideAWordJoinsIt
+definitions/lasting/pattern: '\u2010' of set 1: TestALetterBesideAWordJoinsIt
+definitions/lasting/pattern: '\u2011' of set 1: TestALetterBesideAWordJoinsIt
+definitions/lasting/pattern: '\u2126-\u212b' of set 1: TestALetterBesideAWordJoinsIt
+definitions/lasting/pattern: '-' of set 1: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/lasting/pattern: '\\w' of set 2: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/lasting/pattern: '\xc0-\xd6' of set 2: TestALetterBesideAWordJoinsIt
+definitions/lasting/pattern: '\xd8-\xf6' of set 2: TestALetterBesideAWordJoinsIt
+definitions/lasting/pattern: '\xf8-\u052f' of set 2: TestALetterBesideAWordJoinsIt
+definitions/lasting/pattern: '\u1e00-\u1fff' of set 2: TestALetterBesideAWordJoinsIt
+definitions/lasting/pattern: '\u2010' of set 2: TestALetterBesideAWordJoinsIt
+definitions/lasting/pattern: '\u2011' of set 2: TestALetterBesideAWordJoinsIt
+definitions/lasting/pattern: '\u2126-\u212b' of set 2: TestALetterBesideAWordJoinsIt
+definitions/lasting/pattern: '-' of set 2: TestALetterBesideAWordJoinsIt
+definitions/rate: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rate/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/rate/description: other words: MISSED
+definitions/rate/pattern: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rate/pattern: '?' always there: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rate/pattern: '?' always there: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rate/pattern: '?' always there: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rate/pattern: '?' always there: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rate/pattern: '?' always there: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rate/pattern: '?' always there: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rate/pattern: '?' always there: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rate/pattern: '?' always there: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rate/pattern: '/|' out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rate/pattern: '^per |' out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rate/pattern: '| per ' out: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rate/pattern: 'nano|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/rate/pattern: 'micro|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/rate/pattern: '|milli' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/rate/pattern: 'ns|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/rate/pattern: '[\xb5\u03bc]s|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/rate/pattern: 'us|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/rate/pattern: 'ms|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/rate/pattern: 's|' out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rate/pattern: 'min|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/rate/pattern: 'h|' out: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rate/pattern: 'd|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/rate/pattern: '(nano|micro|milli)?seconds?|' out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/rate/pattern: 'minutes?|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/rate/pattern: 'hours?|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/rate/pattern: 'days?|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/rate/pattern: 'weeks?|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/rate/pattern: 'months?|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/rate/pattern: '|years?' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/rate/pattern: no end: TestTitleKnowsATimeAndARateByTheUnit
+definitions/shares: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/shares/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/shares/description: other words: MISSED
+definitions/shares/pattern: taken out: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/shares/pattern: '?' always there: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '?' always there: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '^|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/shares/pattern: '|[^\\w\xc0-\xd6\xd8-\xf6\xf8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u out: TestSchemaRefusesWhatLeavesTheContract
+definitions/shares/pattern: 'age|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/shares/pattern: '|s' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/shares/pattern: 'per ?cent(age|s)?|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/shares/pattern: '|pct' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/shares/pattern: '[^\\w\xc0-\xd6\xd8-\xf6\xf8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u2 out: TestSchemaRefusesWhatLeavesTheContract
+definitions/shares/pattern: '|$' out: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '%|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/shares/pattern: '\uff05|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/shares/pattern: '|(^|[^\\w\xc0-\xd6\xd8-\xf6\xf8-\u052f\u1e00-\u1fff\u2010\u2011\u2126 out: TestSchemaRefusesWhatLeavesTheContract
+definitions/shares/pattern: '\\w' of set 1: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '\xc0-\xd6' of set 1: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '\xd8-\xf6' of set 1: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '\xf8-\u052f' of set 1: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '\u1e00-\u1fff' of set 1: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '\u2010' of set 1: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '\u2011' of set 1: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '\u2126-\u212b' of set 1: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '-' of set 1: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '\\w' of set 2: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '\xc0-\xd6' of set 2: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '\xd8-\xf6' of set 2: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '\xf8-\u052f' of set 2: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '\u1e00-\u1fff' of set 2: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '\u2010' of set 2: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '\u2011' of set 2: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '\u2126-\u212b' of set 2: TestALetterBesideAWordJoinsIt
+definitions/shares/pattern: '-' of set 2: TestALetterBesideAWordJoinsIt
+definitions/speeds: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/speeds/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/speeds/description: other words: MISSED
+definitions/speeds/pattern: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/speeds/pattern: '^|' out: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '|[^\\w\xc0-\xd6\xd8-\xf6\xf8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u out: TestSchemaRefusesWhatLeavesTheContract
+definitions/speeds/pattern: 'speed|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/speeds/pattern: 'rate|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/speeds/pattern: 'throughput|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/speeds/pattern: 'bandwidth|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/speeds/pattern: '|pace' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/speeds/pattern: '[^\\w\xc0-\xd6\xd8-\xf6\xf8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u2 out: TestSchemaRefusesWhatLeavesTheContract
+definitions/speeds/pattern: '|$' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/speeds/pattern: '\\w' of set 1: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '\xc0-\xd6' of set 1: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '\xd8-\xf6' of set 1: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '\xf8-\u052f' of set 1: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '\u1e00-\u1fff' of set 1: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '\u2010' of set 1: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '\u2011' of set 1: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '\u2126-\u212b' of set 1: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '-' of set 1: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '\\w' of set 2: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/speeds/pattern: '\xc0-\xd6' of set 2: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '\xd8-\xf6' of set 2: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '\xf8-\u052f' of set 2: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '\u1e00-\u1fff' of set 2: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '\u2010' of set 2: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '\u2011' of set 2: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '\u2126-\u212b' of set 2: TestALetterBesideAWordJoinsIt
+definitions/speeds/pattern: '-' of set 2: TestALetterBesideAWordJoinsIt
+definitions/things/if: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/things/if/properties: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/things/if/properties/unit: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/things/if/properties/unit/const: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/things/if/properties/unit/const: zz: TestSchemaRefusesWhatLeavesTheContract
+definitions/things/properties/title: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/things/properties/title/ref: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/things/properties/words: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/things/properties/words/ref: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/things/then: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/things/then/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/things/then/properties/words: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/things/then/properties/words/patternProperties: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/things/then/properties/words/patternProperties/^(difference|percent|whole): taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/things/then/properties/words/patternProperties/^(difference|percent|whole)/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/things/then/properties/words/patternProperties/^(difference|percent|whole)/not/ref: taken out: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/things/then/properties/words/patternProperties/^(difference|percent|whole)/not/ref: is speeds: TestSchemaRefusesWhatLeavesTheContract
+definitions/things/then/properties/words/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/things/then/properties/words/properties/difference: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/things/then/properties/words/properties/difference/pattern: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/time: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/time/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/time/description: other words: MISSED
+definitions/time/pattern: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/time/pattern: '?' always there: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: '?' always there: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: '?' always there: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: '?' always there: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: '?' always there: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: '?' always there: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: '?' always there: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: '?' always there: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: 'nano|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: 'micro|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: '|milli' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: 'ns|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: '[\xb5\u03bc]s|' out: TestContractTakesEverySignedTitle, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/time/pattern: 'us|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: 'ms|' out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/time/pattern: 's|' out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/time/pattern: 'min|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: 'h|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: 'd|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: '(nano|micro|milli)?seconds?|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: 'minutes?|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: 'hours?|' out: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/time/pattern: 'days?|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: 'weeks?|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: 'months?|' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: '|years?' out: TestTitleKnowsATimeAndARateByTheUnit
+definitions/time/pattern: no start: TestSchemaRefusesWhatLeavesTheContract
+definitions/time/pattern: no end: TestTitleKnowsATimeAndARateByTheUnit
+definitions/title: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/additionalProperties: taken out: TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/title/additionalProperties: true: TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/title/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/title/description: other words: MISSED
+definitions/title/properties: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/holds: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/holds/allOf: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/holds/allOf/0: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/holds/allOf/0/pattern: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/holds/allOf/0/pattern: 'more\\|less|' out: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/holds/allOf/0/pattern: 'more\\|fewer|' out: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/holds/allOf/0/pattern: 'higher\\|lower|' out: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/holds/allOf/0/pattern: 'larger\\|smaller|' out: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/holds/allOf/0/pattern: 'grew\\|shrank|' out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/holds/allOf/0/pattern: 'longer\\|shorter|' out: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/holds/allOf/0/pattern: 'later\\|sooner|' out: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/holds/allOf/0/pattern: 'later\\|at once|' out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/holds/allOf/0/pattern: 'slower\\|faster|' out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/holds/allOf/0/pattern: 'faster\\|slower|' out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/holds/allOf/0/pattern: 'better\\|worse|' out: TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/holds/allOf/0/pattern: '|worse\\|better' out: TestReadmeListsThePairsThatATitleTakes
+definitions/title/properties/holds/allOf/0/pattern: '\\[' of set 1: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/holds/allOf/0/pattern: '\\]' of set 1: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/holds/allOf/0/pattern: '\\[' of set 2: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/holds/allOf/0/pattern: '\\]' of set 2: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/holds/allOf/0/pattern: no start: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/holds/allOf/0/pattern: no end: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/holds/allOf/1: taken out: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/title/properties/holds/allOf/1/ref: taken out: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/title/properties/holds/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/title/properties/holds/description: other words: MISSED
+definitions/title/properties/holds/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/holds/not/pattern: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/holds/not/pattern: '?' always there: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: '?' always there: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: '^|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/holds/not/pattern: '|\\]' out: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: 'more|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'less|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'fewer|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'better|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'worse|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'faster|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'fastest|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'slower|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'slowest|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'higher|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'lower|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'greater|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'twice|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'double|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'triple|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'win|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'wins|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/holds/not/pattern: 'winner|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'beat|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'beats|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'lose|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'loses|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'loser|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'best|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/holds/not/pattern: 'highest|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: 'lowest|' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: '|worst' out: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/title/properties/holds/not/pattern: '\\[|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/holds/not/pattern: '|$' out: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\\[' of set 1: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/holds/not/pattern: '\\[' of set 2: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/holds/not/pattern: '\\w' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\xc0-\xd6' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\xd8-\xf6' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\xf8-\u052f' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\u1e00-\u1fff' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\u2010' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\u2011' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\u2126-\u212b' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '-' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\\[' of set 3: MISSED
+definitions/title/properties/holds/not/pattern: '\\w' of set 3: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\xc0-\xd6' of set 3: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\xd8-\xf6' of set 3: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\xf8-\u052f' of set 3: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\u1e00-\u1fff' of set 3: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\u2010' of set 3: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\u2011' of set 3: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\u2126-\u212b' of set 3: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '-' of set 3: TestALetterBesideAWordJoinsIt
+definitions/title/properties/holds/not/pattern: '\\[' of set 4: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal, no pattern
+definitions/title/properties/holds/type: taken out: MISSED
+definitions/title/properties/unclear: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/unclear/allOf: taken out: TestSchemaAndReaderAgreeOnEveryBrokenMember, TestSchemaRefusesAValueOfAnotherType
+definitions/title/properties/unclear/allOf/0: taken out: TestSchemaAndReaderAgreeOnEveryBrokenMember, TestSchemaRefusesAValueOfAnotherType
+definitions/title/properties/unclear/allOf/0/ref: taken out: TestSchemaAndReaderAgreeOnEveryBrokenMember, TestSchemaRefusesAValueOfAnotherType
+definitions/title/properties/unclear/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/title/properties/unclear/description: other words: MISSED
+definitions/title/properties/unclear/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/unclear/not/pattern: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/title/properties/unclear/not/pattern: '^|' out: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '|[^\\w\xc0-\xd6\xd8-\xf6\xf8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u out: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/unclear/not/pattern: 'best|' out: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: 'highest|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/unclear/not/pattern: 'lowest|' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/unclear/not/pattern: '|worst' out: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/unclear/not/pattern: '[^\\w\xc0-\xd6\xd8-\xf6\xf8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u2 out: TestSchemaRefusesWhatLeavesTheContract
+definitions/title/properties/unclear/not/pattern: '|$' out: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '\\w' of set 1: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '\xc0-\xd6' of set 1: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '\xd8-\xf6' of set 1: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '\xf8-\u052f' of set 1: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '\u1e00-\u1fff' of set 1: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '\u2010' of set 1: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '\u2011' of set 1: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '\u2126-\u212b' of set 1: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '-' of set 1: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '\\w' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '\xc0-\xd6' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '\xd8-\xf6' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '\xf8-\u052f' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '\u1e00-\u1fff' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '\u2010' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '\u2011' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '\u2126-\u212b' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/not/pattern: '-' of set 2: TestALetterBesideAWordJoinsIt
+definitions/title/properties/unclear/type: taken out: MISSED
+definitions/title/type: taken out: TestSchemaAndReaderAgreeOnEveryBrokenMember, TestSchemaRefusesAValueOfAnotherType
+definitions/words: taken out: TestContractTakesEverySignedTitle, TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/additionalProperties: taken out: TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/words/additionalProperties: true: TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/words/anyOf: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/anyOf/0: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/anyOf/0/properties/ways: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/anyOf/0/properties/ways/enum: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/anyOf/0/properties/ways/enum: one more value: TestReaderTakesEachValueThatTheSchemaLists
+definitions/words/anyOf/0/properties/ways/enum/0: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/ways/enum/0: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/ways/enum/0/0: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/ways/enum/0/0: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/ways/enum/0/1: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/ways/enum/0/1: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/ways/enum/1: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/ways/enum/1: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/ways/enum/1/0: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/ways/enum/1/0: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/ways/enum/1/1: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/ways/enum/1/1: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/words: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/anyOf/0/properties/words/enum: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/anyOf/0/properties/words/enum: one more value: TestReaderTakesEachValueThatTheSchemaLists
+definitions/words/anyOf/0/properties/words/enum/0: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/words/enum/0: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/words/enum/0/0: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/words/enum/0/0: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/words/enum/0/1: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/words/enum/0/1: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/words/enum/1: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/words/enum/1: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/words/enum/1/0: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/words/enum/1/0: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/words/enum/1/1: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/0/properties/words/enum/1/1: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/1: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/1/properties: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/anyOf/1/properties/ways: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/anyOf/1/properties/ways/const: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/anyOf/1/properties/ways/const: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/1/properties/ways/const/0: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/1/properties/ways/const/1: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/1/properties/words: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/anyOf/1/properties/words/const: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/anyOf/1/properties/words/const: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/1/properties/words/const/0: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/anyOf/1/properties/words/const/1: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/words/description: other words: MISSED
+definitions/words/properties: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/difference: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/difference/allOf: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/difference/allOf/0: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/difference/allOf/0/pattern: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/difference/allOf/0/pattern: '?' always there: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/difference/allOf/0/pattern: '{' of set 1: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/difference/allOf/0/pattern: '}' of set 1: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/difference/allOf/0/pattern: '{' of set 2: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/difference/allOf/0/pattern: '}' of set 2: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/difference/allOf/0/pattern: '{' of set 3: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/difference/allOf/0/pattern: '}' of set 3: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/difference/allOf/0/pattern: no start: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/difference/allOf/0/pattern: no end: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/difference/allOf/1: taken out: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/words/properties/difference/allOf/1/ref: taken out: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/words/properties/difference/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/words/properties/difference/description: other words: MISSED
+definitions/words/properties/difference/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/difference/not/ref: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/difference/not/ref: is judges: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/words/properties/difference/type: taken out: MISSED
+definitions/words/properties/percent: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/percent/allOf: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/percent/allOf/0: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/percent/allOf/0/pattern: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/percent/allOf/0/pattern: '{' of set 1: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/percent/allOf/0/pattern: '}' of set 1: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/percent/allOf/0/pattern: '{' of set 2: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/percent/allOf/0/pattern: '}' of set 2: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/percent/allOf/0/pattern: no start: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/percent/allOf/0/pattern: no end: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/percent/allOf/1: taken out: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/words/properties/percent/allOf/1/ref: taken out: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/words/properties/percent/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/words/properties/percent/description: other words: MISSED
+definitions/words/properties/percent/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/percent/not/ref: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/percent/not/ref: is judges: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/words/properties/percent/type: taken out: MISSED
+definitions/words/properties/verb: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/verb/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/words/properties/verb/description: other words: MISSED
+definitions/words/properties/verb/enum: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/verb/enum: one more value: TestReaderTakesEachValueThatTheSchemaLists
+definitions/words/properties/verb/enum/0: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/verb/enum/0: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/verb/enum/1: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/verb/enum/1: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/verb/enum/2: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/verb/enum/2: zz: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/ways: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/ways/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/words/properties/ways/description: other words: MISSED
+definitions/words/properties/when: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/when/allOf: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/words/properties/when/allOf/0: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/words/properties/when/allOf/0/ref: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore
+definitions/words/properties/when/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/words/properties/when/description: other words: MISSED
+definitions/words/properties/whole: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/whole/allOf: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/whole/allOf/0: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/whole/allOf/0/pattern: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/whole/allOf/0/pattern: '{' of set 1: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/whole/allOf/0/pattern: '}' of set 1: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/whole/allOf/0/pattern: '{' of set 2: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/whole/allOf/0/pattern: '}' of set 2: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/whole/allOf/0/pattern: no start: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/whole/allOf/0/pattern: no end: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/whole/allOf/1: taken out: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/words/properties/whole/allOf/1/ref: taken out: TestSchemaAndReaderAgreeOnEveryBrokenMember
+definitions/words/properties/whole/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/words/properties/whole/description: other words: MISSED
+definitions/words/properties/whole/not: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/properties/whole/not/ref: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/whole/not/ref: is judges: TestEachTextRefusesTheWordsThatTheDataSays
+definitions/words/properties/whole/type: taken out: MISSED
+definitions/words/properties/words: taken out: TestSchemaRefusesWhatLeavesTheContract, TestSchemaTakesAnExampleOfEachKindAndNothingMore, TestSchemaTakesWhatOnlyLooksLikeARefusal
+definitions/words/properties/words/description: taken out: TestEveryPartOfTheContractIsDescribed
+definitions/words/properties/words/description: other words: MISSED
+definitions/words/required: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/required/0: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/required/1: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/required/2: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/required/3: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/required/4: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/required/5: taken out: TestSchemaRefusesWhatLeavesTheContract
+definitions/words/type: taken out: TestSchemaAndReaderAgreeOnEveryBrokenMember, TestSchemaRefusesAValueOfAnotherType
+internal/result/contract.go:56: without Title      *Title  `json:"title"`: does not build
+internal/result/contract.go:57: without Words      *Words  `json:"words"`: does not build
+internal/result/contract.go:103: without memberBasis, memberBetter, memberDigits, memberPhrase, membe: TestContractTakesEverySignedTitle, TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/refusal.go:24: without ErrPlace  = errors.New("result: a text without the place tha: does not build
+internal/result/refusal.go:24: "result: a text without the place that the data fills" with zz: MISSED
+internal/result/words.go:19: without comma = ", ": does not build
+internal/result/words.go:20: without less  = "less": does not build
+internal/result/words.go:21: without more  = "more": does not build
+internal/result/words.go:23: without percent = "%": does not build
+internal/result/words.go:24: without perCent = edge + "per ?cent(age|s)?|pct" + edgeEnd: does not build
+internal/result/words.go:26: without bothWords = 2: does not build
+internal/result/words.go:27: without nowhere   = -1: does not build
+internal/result/words.go:29: without unitPlace = "{unit}": does not build
+internal/result/words.go:33: without extreme   = `best|highest|lowest|worst`: does not build
+internal/result/words.go:34: without lasting   = `time|wait|delay|latency|duration|seconds|minute: does not build
+internal/result/words.go:38: without speeds = `speed|rate|throughput|bandwidth|pace`: does not build
+internal/result/words.go:40: without clock = `(ns|[µμ]s|us|ms|s|min|h|d|(nano|micro|milli)?second: does not build
+internal/result/words.go:41: without `months?|years?)$`: does not build
+internal/result/words.go:45: without hyphens = "\u2010\u2011-": does not build
+internal/result/words.go:46: without inWord  = "\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-: does not build
+internal/result/words.go:57: without apostrophes  = regexp.MustCompile(`['’]`): does not build
+internal/result/words.go:58: without bothWays     = regexp.MustCompile(`\[([^\[|\]]+)\|([^\[|\]]+: does not build
+internal/result/words.go:59: without byHand       = regexp.MustCompile(edge + outside + `|` + ext: does not build
+internal/result/words.go:60: without claimed      = regexp.MustCompile(edge + comparing + countin: does not build
+internal/result/words.go:61: without compared     = regexp.MustCompile(edge + comparing + edgeEnd: does not build
+internal/result/words.go:62: without extremes     = regexp.MustCompile(edge + extreme + edgeEnd): does not build
+internal/result/words.go:63: without figures      = regexp.MustCompile(`\p{Nd}+([.,]\p{Nd}+)*`): does not build
+internal/result/words.go:64: without inShares     = regexp.MustCompile("%.|.%|％|" + perCent): does not build
+internal/result/words.go:65: without ofSpeed      = regexp.MustCompile(edge + speeds + edgeEnd): does not build
+internal/result/words.go:66: without ofTime       = regexp.MustCompile(edge + lasting + edgeEnd): does not build
+internal/result/words.go:67: without oneLine      = regexp.MustCompile("^" + seen + "([^" + unsee: does not build
+internal/result/words.go:68: without rates        = regexp.MustCompile(`(/|^per | per )` + clock): does not build
+internal/result/words.go:69: without shares       = regexp.MustCompile("%|％|" + perCent): does not build
+internal/result/words.go:70: without times        = regexp.MustCompile("^" + clock): does not build
+internal/result/words.go:71: without wordAlone    = regexp.MustCompile(`^[^{}]*\{word\}[^{}]*$`): does not build
+internal/result/words.go:72: without wordThenUnit = regexp.MustCompile(`^[^{}]*\{word\}[^{}]*(\{u: does not build
+internal/result/words.go:90: without Holds   string `json:"holds"`: does not build
+internal/result/words.go:91: without Unclear string `json:"unclear"`: does not build
+internal/result/words.go:96: without When       *Forms   `json:"when"`: does not build
+internal/result/words.go:97: without Difference string   `json:"difference"`: does not build
+internal/result/words.go:98: without Percent    string   `json:"percent"`: does not build
+internal/result/words.go:99: without Verb       string   `json:"verb"`: does not build
+internal/result/words.go:100: without Whole      string   `json:"whole"`: does not build
+internal/result/words.go:101: without Ways       []string `json:"ways"`: does not build
+internal/result/words.go:102: without Words      []string `json:"words"`: does not build
+internal/result/words.go:112: without case forms == nil:: does not build
+internal/result/words.go:113: without return nil: does not build
+internal/result/words.go:125: without return nil: TestReaderRefusesByName, panics
+internal/result/words.go:145: without phrases := append(result.Words.phrases(), text{field: member: does not build
+internal/result/words.go:146: without measured := []text{{field: memberMeasure, words: result.Meas: does not build
+internal/result/words.go:148: without err := refuseFigures(phrases, measured, "the measure"): does not build
+internal/result/words.go:150: without return err: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:153: without named := measured: does not build
+internal/result/words.go:155: without named = append(named, result.Conditions[index].texts(memberC: does not build
+internal/result/words.go:159: without named = append(named, thing.names()...): does not build
+internal/result/words.go:162: without return refuseFigures(result.Title.texts(), named, "the measu: does not build
+internal/result/words.go:186: without err = cmp.Or(: does not build
+internal/result/words.go:189: without result.checkTitle(),: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:190: without result.checkFigures(),: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:195: without err = result.Words.check(result.Unit): TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:198: without return cmp.Or(err, result.checkNature()): does not build
+internal/result/words.go:204: without texts := append(result.Words.phrases(), text{field: memberPh: does not build
+internal/result/words.go:206: without texts = append(texts, text{field: memberTitle + "/holds", wo: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:211: without units, words *regexp.Regexp: does not build
+internal/result/words.go:212: without kind         string: does not build
+internal/result/words.go:214: without {units: times, words: ofTime, kind: "time"},: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:215: without {units: rates, words: ofSpeed, kind: "rate"},: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:217: without found := nature.words.FindStringSubmatch(one.words): does not build
+internal/result/words.go:219: without continue: TestReaderTakesEachValueThatTheSchemaLists, panics
+internal/result/words.go:222: without return refuse(ErrChoice, one.field, found[2],: does not build
+internal/result/words.go:223: without "say what was measured without it: the contract knows no "+n: TestReaderRefusesByName
+internal/result/words.go:224: without result.Unit): does not build
+internal/result/words.go:228: without return nil: does not build
+internal/result/words.go:249: without {field: memberPhrase, words: result.Phrase}, {field: memberB: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:257: without return told: TestContractTakesEverySignedTitle, panics
+internal/result/words.go:260: without told = append(told, result.Words.When.texts(memberWords+"/wh: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:262: without return append(told, result.Words.phrases()...): does not build
+internal/result/words.go:266: without const field = memberTitle + "/holds": does not build
+internal/result/words.go:268: without title := result.Title: does not build
+internal/result/words.go:270: without return nil: TestReaderRefusesByName, panics
+internal/result/words.go:273: without last := extremes.FindStringSubmatch(title.Unclear): does not build
+internal/result/words.go:275: without return refuse(ErrTyped, memberTitle+"/unclear", last[2], lea: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:279: without return nil: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:282: without pairs := bothWays.FindAllStringSubmatch(title.Holds, -1): does not build
+internal/result/words.go:284: without return refuse(ErrPlace, field, title.Holds,: does not build
+internal/result/words.go:285: without "write the two words as [word|other], the one for the higher: does not build
+internal/result/words.go:289: without return refuse(ErrPlace, field, pairs[1][0],: does not build
+internal/result/words.go:290: without "compare once: a second comparison is another title, or a se: does not build
+internal/result/words.go:293: without around := bothWays.ReplaceAllString(title.Holds, " ; "): does not build
+internal/result/words.go:295: without typed := byHand.FindStringSubmatch(around): does not build
+internal/result/words.go:297: without return refuse(ErrTyped, field, typed[2], leaveItOut+": the t: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:301: without return refuse(ErrPlace, field, title.Holds, "write a bracket: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:304: without pair, turned := pairs[0], result.turned(): does not build
+internal/result/words.go:306: without return nil: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:309: without return refuse(ErrChoice, field, pair[0], strconv.Quote(pair[: does not build
+internal/result/words.go:310: without " would be said of a higher "+result.Measure+", and "+strcon: TestReaderRefusesByName
+internal/result/words.go:311: without " of a lower: write one of "+strings.Join(turned, comma)): does not build
+internal/result/words.go:317: without pairs := []string{"more|less", "more|fewer", "higher|lower",: does not build
+internal/result/words.go:320: without case times.MatchString(result.Unit):: does not build
+internal/result/words.go:321: without pairs = append(pairs, "longer|shorter", "later|sooner", "lat: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:322: without case rates.MatchString(result.Unit):: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:323: without pairs = append(pairs, "faster|slower"): TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:324: without default:: MISSED
+internal/result/words.go:328: without case more:: does not build
+internal/result/words.go:329: without pairs = append(pairs, "better|worse"): TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:330: without case less:: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:331: without pairs = append(pairs, "worse|better"): TestReadmeListsThePairsThatATitleTakes
+internal/result/words.go:332: without default:: MISSED
+internal/result/words.go:335: without return pairs: does not build
+internal/result/words.go:340: without return nil: TestReaderRefusesByName, panics
+internal/result/words.go:344: without {field: memberTitle + "/holds", words: title.Holds},: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:345: without {field: memberTitle + "/unclear", words: title.Unclear},: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:351: without return refuse(ErrAbsent, memberWords+"/verb", "", addIt): TestReaderRefusesByName
+internal/result/words.go:354: without err := words.When.check(memberWords + "/when"): does not build
+internal/result/words.go:356: without return err: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:360: without return refuse(ErrChoice, memberWords+"/verb", words.Verb,: does not build
+internal/result/words.go:361: without "write it is, there are or there is"): does not build
+internal/result/words.go:364: without told := strings.Join(words.Words, "|") + " with " + strings.: does not build
+internal/result/words.go:365: without allowed := directions(unit): does not build
+internal/result/words.go:367: without if len(words.Words) != bothWords || len(words.Ways) != bothW: does not build
+internal/result/words.go:369: without return refuse(ErrChoice, memberWords+"/"+memberWords,: does not build
+internal/result/words.go:370: without strings.Join(slices.Concat(words.Words, words.Ways), comma),: does not build
+internal/result/words.go:371: without "write, of "+unit+", one of "+strings.Join(allowed, comma)): does not build
+internal/result/words.go:374: without return cmp.Or(words.checkForms(), words.checkUnit(unit)): does not build
+internal/result/words.go:379: without form, asks := wordAlone, "write {word} in it once, and no ot: does not build
+internal/result/words.go:381: without form, asks = wordThenUnit, "write {word} in it once, then at: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:385: without return refuse(ErrPlace, phrase.field, phrase.words, asks): does not build
+internal/result/words.go:389: without return nil: does not build
+internal/result/words.go:397: without return refuse(ErrPlace, phrase.field, phrase.words,: does not build
+internal/result/words.go:398: without "write {unit} after {word}: a difference of two shares is in: does not build
+internal/result/words.go:402: without return refuse(ErrTyped, phrase.field, cmp.Or(found[2], found: does not build
+internal/result/words.go:403: without "say what it is a share of, with no sign and no per cent"): does not build
+internal/result/words.go:407: without return nil: does not build
+internal/result/words.go:411: without phrases := words.phrases(): does not build
+internal/result/words.go:414: without case unit == percent:: does not build
+internal/result/words.go:415: without return words.checkShares(): TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:416: without case words.unitFilled():: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:417: without return nil: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:418: without case rate(unit):: TestReaderRefusesByName
+internal/result/words.go:419: without phrases = phrases[len(phrases)-1:]: TestReaderRefusesByName
+internal/result/words.go:420: without default:: MISSED
+internal/result/words.go:425: without return refuse(ErrPlace, phrase.field, phrase.words,: does not build
+internal/result/words.go:426: without "write the unit in it as a word: "+unit): does not build
+internal/result/words.go:430: without return nil: does not build
+internal/result/words.go:435: without return nil: TestReaderRefusesByName, panics
+internal/result/words.go:439: without {field: memberWords + "/difference", words: words.Difference: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:440: without {field: memberWords + "/" + memberPercent, words: words.Perc: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:441: without {field: memberWords + "/whole", words: words.Whole},: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:446: without return strings.Contains(words.Difference, unitPlace): does not build
+internal/result/words.go:451: without pairs := []string{"less|more with low|high", "fewer|more wit: does not build
+internal/result/words.go:453: without return append(pairs, "slower|faster with slow|fast"): TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:456: without return append(pairs, "less|more with short|long", "fewer|mor: does not build
+internal/result/words.go:465: without return unicode.IsLetter(letter) || unicode.IsNumber(letter) : does not build
+internal/result/words.go:466: without strings.ContainsRune(hyphens, letter): does not build
+internal/result/words.go:471: without found := strings.Index(text[start:], form): does not build
+internal/result/words.go:473: without return nowhere: TestReaderRefusesByName, panics
+internal/result/words.go:476: without place := start + found: does not build
+internal/result/words.go:477: without before, _ := utf8.DecodeLastRuneInString(text[:place]): does not build
+internal/result/words.go:478: without after, _ := utf8.DecodeRuneInString(text[place+len(form):]): does not build
+internal/result/words.go:481: without return place: TestReaderRefusesByName
+internal/result/words.go:484: without start = place + 1: never ends
+internal/result/words.go:489: without return strings.HasPrefix(unit, "per "): does not build
+internal/result/words.go:493: without measured := make([]string, 0, len(own)): does not build
+internal/result/words.go:495: without measured = append(measured, one.words): does not build
+internal/result/words.go:498: without held := figures.FindAllString(strings.Join(measured, " "), -: does not build
+internal/result/words.go:503: without return refuse(ErrTyped, one.field, figure,: does not build
+internal/result/words.go:504: without leaveItOut+", or write it in "+where+" too"): does not build
+internal/result/words.go:509: without return nil: does not build
+internal/result/words.go:19: ", " with zz: TestReaderRefusesByName
+internal/result/words.go:20: less is more: does not build
+internal/result/words.go:20: "less" with zz: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:21: more is less: does not build
+internal/result/words.go:21: "more" with zz: TestContractTakesEverySignedTitle, TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:23: "%" with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:24: edge is "(^| )((?i)": TestReaderRefusesByName
+internal/result/words.go:24: "per ?cent(age|s)?|pct" with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:24: '?' always there of "per ?cent(age|s)?|p: TestReaderRefusesByName
+internal/result/words.go:24: '?' always there of "per ?cent(age|s)?|p: TestReaderRefusesByName
+internal/result/words.go:24: 'age|' out of "per ?cent(age|s)?|p: TestReaderRefusesByName
+internal/result/words.go:24: '|s' out of "per ?cent(age|s)?|p: TestReaderRefusesByName
+internal/result/words.go:24: 'per ?cent(age|s)?|' out of "per ?cent(age|s)?|p: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:24: '|pct' out of "per ?cent(age|s)?|p: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:24: edgeEnd is ")( |$)": TestReaderRefusesByName
+internal/result/words.go:26: 2 is 3: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:26: 2 is 1: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:27: 1 is 2: TestReaderRefusesByName, panics
+internal/result/words.go:27: 1 is 0: TestReaderRefusesByName, panics
+internal/result/words.go:29: "{unit}" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:33: extreme is counting: does not build
+internal/result/words.go:33: `best|highest|lowest|worst` with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:33: 'best|' out of `best|highest|lowest: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:33: 'highest|' out of `best|highest|lowest: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:33: 'lowest|' out of `best|highest|lowest: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:33: '|worst' out of `best|highest|lowest: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:34: `time|wait|delay|latency|duration|seconds|minutes|hours` with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:34: 'time|' out of `time|wait|delay|lat: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:34: 'wait|' out of `time|wait|delay|lat: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:34: 'delay|' out of `time|wait|delay|lat: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:34: 'latency|' out of `time|wait|delay|lat: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:34: 'duration|' out of `time|wait|delay|lat: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:34: 'seconds|' out of `time|wait|delay|lat: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:34: 'minutes|' out of `time|wait|delay|lat: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:34: '|hours' out of `time|wait|delay|lat: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:38: `speed|rate|throughput|bandwidth|pace` with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:38: 'speed|' out of `speed|rate|throughp: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:38: 'rate|' out of `speed|rate|throughp: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:38: 'throughput|' out of `speed|rate|throughp: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:38: 'bandwidth|' out of `speed|rate|throughp: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:38: '|pace' out of `speed|rate|throughp: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:40: `(ns|[µμ]s|us|ms|s|min|h|d|(nano|micro|milli)?seconds?|minut with zz: TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:40: '?' always there of `(ns|[µμ]s|us|ms|s|m: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:40: '?' always there of `(ns|[µμ]s|us|ms|s|m: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:40: '?' always there of `(ns|[µμ]s|us|ms|s|m: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:40: '?' always there of `(ns|[µμ]s|us|ms|s|m: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:40: '?' always there of `(ns|[µμ]s|us|ms|s|m: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:40: '?' always there of `(ns|[µμ]s|us|ms|s|m: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:40: 'nano|' out of `(ns|[µμ]s|us|ms|s|m: TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:40: 'micro|' out of `(ns|[µμ]s|us|ms|s|m: TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:40: '|milli' out of `(ns|[µμ]s|us|ms|s|m: TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:41: `months?|years?)$` with zz: TestContractTakesEverySignedTitle, TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:41: '?' always there of `months?|years?)$`: TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:41: '?' always there of `months?|years?)$`: TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:41: 'months?|' out of `months?|years?)$`: TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:41: '|years?)$' out of `months?|years?)$`: no pattern
+internal/result/words.go:45: "\u2010\u2011-" with zz: no pattern
+internal/result/words.go:45: \u2010 out: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:45: \u2011 out: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:45: - out: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:46: inWord is "\\w-": does not build
+internal/result/words.go:46: "\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u21 with zz: MISSED
+internal/result/words.go:46: \\w out: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:46: \u00c0-\u00d6 out: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:46: \u00d8-\u00f6 out: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:46: \u00f8-\u052f out: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:46: \u1e00-\u1fff out: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:46: \u2126-\u212b out: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:57: `['’]` with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:58: `\[([^\[|\]]+)\|([^\[|\]]+)\]` with zz: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:59: edge is "(^| )((?i)": TestALetterBesideAWordJoinsIt
+internal/result/words.go:59: outside is comparing: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:59: `|` with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:59: '|' out of `|`: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:59: '|' out of `|`: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:59: extreme is counting: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:59: edgeEnd is ")( |$)": TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:60: claimed is compared: does not build
+internal/result/words.go:60: edge is "(^| )((?i)": TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:60: edgeEnd is ")( |$)": TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:61: compared is claimed: does not build
+internal/result/words.go:61: edge is "(^| )((?i)": TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:61: edgeEnd is ")( |$)": TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:62: edge is "(^| )((?i)": TestALetterBesideAWordJoinsIt
+internal/result/words.go:62: extreme is counting: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:62: edgeEnd is ")( |$)": TestALetterBesideAWordJoinsIt
+internal/result/words.go:63: `\p{Nd}+([.,]\p{Nd}+)*` with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:64: "%.|.%|％|" with zz: TestReaderRefusesByName
+internal/result/words.go:64: '%.|' out of "%.|.%|％|": TestReaderRefusesByName
+internal/result/words.go:64: '.%|' out of "%.|.%|％|": TestReaderRefusesByName
+internal/result/words.go:64: '\uff05|' out of "%.|.%|％|": TestReaderRefusesByName
+internal/result/words.go:64: '|' out of "%.|.%|％|": TestReaderRefusesByName
+internal/result/words.go:65: ofSpeed is ofTime: does not build
+internal/result/words.go:65: edge is "(^| )((?i)": TestALetterBesideAWordJoinsIt
+internal/result/words.go:65: edgeEnd is ")( |$)": TestALetterBesideAWordJoinsIt
+internal/result/words.go:66: ofTime is ofSpeed: does not build
+internal/result/words.go:66: edge is "(^| )((?i)": TestALetterBesideAWordJoinsIt
+internal/result/words.go:66: edgeEnd is ")( |$)": TestALetterBesideAWordJoinsIt
+internal/result/words.go:67: "^" with zz: TestContractTakesEverySignedTitle, TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:67: "([^" with zz: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:67: "]*" with zz: TestContractTakesEverySignedTitle, TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:67: ")?$" with zz: TestContractTakesEverySignedTitle, TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderRefusesWhatIsNoResult, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:68: rates is times: does not build
+internal/result/words.go:68: `(/|^per | per )` with zz: TestContractTakesEverySignedTitle, TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:68: '/|' out of `(/|^per | per )`: TestContractTakesEverySignedTitle, TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:68: '^per |' out of `(/|^per | per )`: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:68: '| per ' out of `(/|^per | per )`: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:69: "%|％|" with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:69: '%|' out of "%|％|": TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:69: '\uff05|' out of "%|％|": TestEachTextRefusesTheWordsThatTheDataSays
+internal/result/words.go:69: '|' out of "%|％|": TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:70: times is rates: does not build
+internal/result/words.go:70: "^" with zz: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:71: wordAlone is wordThenUnit: does not build
+internal/result/words.go:71: `^[^{}]*\{word\}[^{}]*$` with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:72: wordThenUnit is wordAlone: does not build
+internal/result/words.go:72: `^[^{}]*\{word\}[^{}]*(\{unit\}[^{}]*)?$` with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:112: case forms == nil: false: TestReaderRefusesByName, panics
+internal/result/words.go:112: == is !=: TestReaderRefusesByName, panics
+internal/result/words.go:124: if forms == nil: false: TestReaderRefusesByName, panics
+internal/result/words.go:124: if forms == nil: true: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:124: == is !=: TestReaderRefusesByName, panics
+internal/result/words.go:148: "the measure" with zz: MISSED
+internal/result/words.go:149: if err != nil: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:149: if err != nil: true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:149: != is ==: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:162: "the measure, a name or a condition" with zz: MISSED
+internal/result/words.go:194: if err == nil && result.Words != nil: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:194: if err == nil && result.Words != nil: true: TestContractTakesEverySignedTitle, panics
+internal/result/words.go:194: == is !=: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:194: && is ||: TestContractTakesEverySignedTitle, panics
+internal/result/words.go:194: != is ==: TestReaderRefusesByName, panics
+internal/result/words.go:205: if result.Title != nil: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:205: if result.Title != nil: true: TestReaderRefusesByName, panics
+internal/result/words.go:205: != is ==: TestReaderRefusesByName, panics
+internal/result/words.go:206: "/holds" with zz: TestReaderRefusesByName
+internal/result/words.go:214: times is rates: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:214: ofTime is ofSpeed: TestContractTakesEverySignedTitle, TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:214: "time" with zz: MISSED
+internal/result/words.go:215: rates is times: TestContractTakesEverySignedTitle, TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:215: ofSpeed is ofTime: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:215: "rate" with zz: TestReaderRefusesByName
+internal/result/words.go:218: if found == nil || nature.units.MatchString(result.Unit): false: TestReaderRefusesByName, panics
+internal/result/words.go:218: if found == nil || nature.units.MatchString(result.Unit): true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:218: == is !=: TestReaderRefusesByName, panics
+internal/result/words.go:218: || is &&: TestReaderRefusesByName, panics
+internal/result/words.go:222: ErrChoice is ErrRead: TestReaderRefusesByName
+internal/result/words.go:222: 2 is 3: TestReaderRefusesByName
+internal/result/words.go:222: 2 is 1: TestReaderRefusesByName
+internal/result/words.go:223: "say what was measured without it: the contract knows no " with zz: TestReaderRefusesByName
+internal/result/words.go:223: " in " with zz: TestReaderRefusesByName
+internal/result/words.go:256: if result.Words == nil: false: TestContractTakesEverySignedTitle, panics
+internal/result/words.go:256: if result.Words == nil: true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:256: == is !=: TestReaderRefusesByName, panics
+internal/result/words.go:260: "/when" with zz: TestReaderRefusesByName
+internal/result/words.go:266: "/holds" with zz: TestReaderRefusesByName
+internal/result/words.go:269: if title == nil: false: TestReaderRefusesByName, panics
+internal/result/words.go:269: if title == nil: true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:269: == is !=: TestReaderRefusesByName, panics
+internal/result/words.go:274: if last != nil: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:274: if last != nil: true: TestReaderTakesEachValueThatTheSchemaLists, panics
+internal/result/words.go:274: != is ==: TestReaderTakesEachValueThatTheSchemaLists, panics
+internal/result/words.go:275: ErrTyped is ErrRead: TestReaderRefusesByName
+internal/result/words.go:275: "/unclear" with zz: TestReaderRefusesByName
+internal/result/words.go:275: 2 is 3: TestReaderRefusesByName
+internal/result/words.go:275: 2 is 1: TestReaderRefusesByName
+internal/result/words.go:278: if title.Holds == "": false: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:278: if title.Holds == "": true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:278: == is !=: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:282: 1 is 2: MISSED
+internal/result/words.go:282: 1 is 0: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:283: if len(pairs) == 0: false: TestReaderRefusesByName, panics
+internal/result/words.go:283: if len(pairs) == 0: true: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:283: == is !=: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachValueThatTheSchemaLists, panics
+internal/result/words.go:283: 0 is 1: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachValueThatTheSchemaLists, panics
+internal/result/words.go:283: 0 is -1: TestReaderRefusesByName, panics
+internal/result/words.go:284: ErrPlace is ErrRead: TestReaderRefusesByName
+internal/result/words.go:285: "write the two words as [word|other], the one for the higher with zz: MISSED
+internal/result/words.go:288: if len(pairs) > 1: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:288: if len(pairs) > 1: true: TestReaderRefusesByName, panics
+internal/result/words.go:288: > is >=: TestReaderTakesEachValueThatTheSchemaLists, panics
+internal/result/words.go:288: 1 is 2: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:288: 1 is 0: TestReaderTakesEachValueThatTheSchemaLists, panics
+internal/result/words.go:289: ErrPlace is ErrRead: TestReaderRefusesByName
+internal/result/words.go:289: 1 is 2: TestReaderRefusesByName, panics
+internal/result/words.go:289: 1 is 0: MISSED
+internal/result/words.go:289: 0 is 1: MISSED
+internal/result/words.go:289: 0 is -1: does not build
+internal/result/words.go:290: "compare once: a second comparison is another title, or a se with zz: MISSED
+internal/result/words.go:293: " ; " with zz: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:296: if typed != nil: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:296: if typed != nil: true: TestReaderTakesEachValueThatTheSchemaLists, panics
+internal/result/words.go:296: != is ==: TestReaderTakesEachValueThatTheSchemaLists, panics
+internal/result/words.go:297: ErrTyped is ErrRead: TestReaderRefusesByName
+internal/result/words.go:297: 2 is 3: TestReaderRefusesByName
+internal/result/words.go:297: 2 is 1: TestReaderRefusesByName
+internal/result/words.go:297: ": the two words alone compare" with zz: MISSED
+internal/result/words.go:300: if strings.ContainsAny(around, "[]"): false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:300: if strings.ContainsAny(around, "[]"): true: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:300: "[]" with zz: TestALetterBesideAWordJoinsIt, TestReadmeListsThePairsThatATitleTakes, TestTitleKnowsATimeAndARateByTheUnit
+internal/result/words.go:301: ErrPlace is ErrRead: TestReaderRefusesByName
+internal/result/words.go:301: "write a bracket only around the two words" with zz: MISSED
+internal/result/words.go:304: 0 is 1: TestReaderTakesEachValueThatTheSchemaLists, panics
+internal/result/words.go:304: 0 is -1: does not build
+internal/result/words.go:305: if slices.Contains(turned, strings.ToLower(pair[1]+"|"+pair[2]): false: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:305: if slices.Contains(turned, strings.ToLower(pair[1]+"|"+pair[2]): true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:305: 1 is 2: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:305: 1 is 0: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:305: "|" with zz: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:305: '|' out of "|": TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:305: '|' out of "|": TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:305: 2 is 3: TestReaderTakesEachValueThatTheSchemaLists, panics
+internal/result/words.go:305: 2 is 1: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:309: ErrChoice is ErrRead: TestReaderRefusesByName
+internal/result/words.go:309: 0 is 1: MISSED
+internal/result/words.go:309: 0 is -1: does not build
+internal/result/words.go:309: 1 is 2: TestReaderRefusesByName
+internal/result/words.go:309: 1 is 0: TestReaderRefusesByName
+internal/result/words.go:310: " would be said of a higher " with zz: TestReaderRefusesByName
+internal/result/words.go:310: ", and " with zz: TestReaderRefusesByName
+internal/result/words.go:310: 2 is 3: TestReaderRefusesByName, panics
+internal/result/words.go:310: 2 is 1: TestReaderRefusesByName
+internal/result/words.go:311: " of a lower: write one of " with zz: TestReaderRefusesByName
+internal/result/words.go:317: "more|less" with zz: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:317: 'more|' out of "more|less": TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:317: '|less' out of "more|less": TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:317: "more|fewer" with zz: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:317: 'more|' out of "more|fewer": TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:317: '|fewer' out of "more|fewer": TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:317: "higher|lower" with zz: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:317: 'higher|' out of "higher|lower": TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:317: '|lower' out of "higher|lower": TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:317: "larger|smaller" with zz: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:317: 'larger|' out of "larger|smaller": TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:317: '|smaller' out of "larger|smaller": TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:317: "grew|shrank" with zz: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:317: 'grew|' out of "grew|shrank": TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:317: '|shrank' out of "grew|shrank": TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:320: case times.MatchString(result.Unit): false: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:320: times is rates: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:321: "longer|shorter" with zz: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:321: 'longer|' out of "longer|shorter": TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:321: '|shorter' out of "longer|shorter": TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:321: "later|sooner" with zz: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:321: 'later|' out of "later|sooner": TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:321: '|sooner' out of "later|sooner": TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:321: "later|at once" with zz: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:321: 'later|' out of "later|at once": TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:321: '|at once' out of "later|at once": TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:321: "slower|faster" with zz: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:321: 'slower|' out of "slower|faster": TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:321: '|faster' out of "slower|faster": TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:322: case rates.MatchString(result.Unit): false: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:322: rates is times: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:323: "faster|slower" with zz: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:323: 'faster|' out of "faster|slower": TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:323: '|slower' out of "faster|slower": TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:328: more is less: does not build
+internal/result/words.go:329: "better|worse" with zz: TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:329: 'better|' out of "better|worse": TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:329: '|worse' out of "better|worse": TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:330: less is more: does not build
+internal/result/words.go:331: "worse|better" with zz: TestReadmeListsThePairsThatATitleTakes
+internal/result/words.go:331: 'worse|' out of "worse|better": TestReadmeListsThePairsThatATitleTakes
+internal/result/words.go:331: '|better' out of "worse|better": TestReadmeListsThePairsThatATitleTakes
+internal/result/words.go:339: if title == nil: false: TestReaderRefusesByName, panics
+internal/result/words.go:339: if title == nil: true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:339: == is !=: TestReaderRefusesByName, panics
+internal/result/words.go:344: "/holds" with zz: TestReaderRefusesByName
+internal/result/words.go:345: "/unclear" with zz: TestReaderRefusesByName
+internal/result/words.go:350: if words.Verb == "": false: TestReaderRefusesByName
+internal/result/words.go:350: if words.Verb == "": true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:350: == is !=: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:351: ErrAbsent is ErrRead: TestReaderRefusesByName
+internal/result/words.go:351: "/verb" with zz: TestReaderRefusesByName
+internal/result/words.go:354: "/when" with zz: TestReaderRefusesByName
+internal/result/words.go:355: if err != nil: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:355: if err != nil: true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:355: != is ==: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:359: if !slices.Contains([]string{"it is", "there are", "there is"},: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:359: if !slices.Contains([]string{"it is", "there are", "there is"},: true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:359: ! left out: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:359: "it is" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:359: "there are" with zz: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:359: "there is" with zz: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:360: ErrChoice is ErrRead: TestReaderRefusesByName
+internal/result/words.go:360: "/verb" with zz: TestReaderRefusesByName
+internal/result/words.go:361: "write it is, there are or there is" with zz: MISSED
+internal/result/words.go:364: "|" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:364: '|' out of "|": TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:364: '|' out of "|": TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:364: " with " with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:364: "|" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:364: '|' out of "|": TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:364: '|' out of "|": TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:367: != is ==: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:367: || is &&: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:367: != is ==: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:367: || is &&: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:368: ! left out: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:369: ErrChoice is ErrRead: TestReaderRefusesByName
+internal/result/words.go:369: "/" with zz: TestReaderRefusesByName
+internal/result/words.go:371: "write, of " with zz: MISSED
+internal/result/words.go:371: ", one of " with zz: MISSED
+internal/result/words.go:379: wordAlone is wordThenUnit: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:379: "write {word} in it once, and no other place" with zz: MISSED
+internal/result/words.go:380: if index == 0: false: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:380: if index == 0: true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:380: == is !=: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:380: 0 is 1: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:380: 0 is -1: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:381: wordThenUnit is wordAlone: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:381: "write {word} in it once, then at most one {unit}" with zz: MISSED
+internal/result/words.go:384: if !form.MatchString(phrase.words): false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:384: if !form.MatchString(phrase.words): true: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:384: ! left out: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:385: ErrPlace is ErrRead: TestReaderRefusesByName
+internal/result/words.go:396: if index == 0 && !words.unitFilled(): false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:396: if index == 0 && !words.unitFilled(): true: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:396: == is !=: TestReaderRefusesByName
+internal/result/words.go:396: 0 is 1: TestReaderRefusesByName
+internal/result/words.go:396: 0 is -1: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:396: && is ||: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:396: ! left out: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:397: ErrPlace is ErrRead: TestReaderRefusesByName
+internal/result/words.go:398: "write {unit} after {word}: a difference of two shares is in with zz: MISSED
+internal/result/words.go:401: if found != nil: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:401: if found != nil: true: TestReaderTakesWhatOnlyLooksLikeARefusal, panics
+internal/result/words.go:401: != is ==: TestReaderTakesWhatOnlyLooksLikeARefusal, panics
+internal/result/words.go:402: ErrTyped is ErrRead: TestReaderRefusesByName
+internal/result/words.go:402: 2 is 3: TestReaderRefusesByName
+internal/result/words.go:402: 2 is 1: TestReaderRefusesByName
+internal/result/words.go:402: 0 is 1: TestReaderRefusesByName
+internal/result/words.go:402: 0 is -1: does not build
+internal/result/words.go:403: "say what it is a share of, with no sign and no per cent" with zz: MISSED
+internal/result/words.go:414: case unit == percent: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:414: == is !=: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:416: case words.unitFilled(): false: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:418: case rate(unit): false: TestReaderRefusesByName
+internal/result/words.go:419: 1 is 2: TestReaderRefusesByName
+internal/result/words.go:419: 1 is 0: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:424: if standing(apostrophes.ReplaceAllString(phrase.words, "x"), un: false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:424: if standing(apostrophes.ReplaceAllString(phrase.words, "x"), un: true: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:424: "x" with zz: MISSED
+internal/result/words.go:424: == is !=: TestReaderRefusesByName, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:425: ErrPlace is ErrRead: TestReaderRefusesByName
+internal/result/words.go:426: "write the unit in it as a word: " with zz: MISSED
+internal/result/words.go:434: if words == nil: false: TestContractTakesEverySignedTitle, panics
+internal/result/words.go:434: if words == nil: true: TestReaderRefusesByName, panics
+internal/result/words.go:434: == is !=: TestContractTakesEverySignedTitle, panics
+internal/result/words.go:439: "/difference" with zz: TestReaderRefusesByName
+internal/result/words.go:440: "/" with zz: TestReaderRefusesByName
+internal/result/words.go:441: "/whole" with zz: TestReaderRefusesByName
+internal/result/words.go:451: "less|more with low|high" with zz: TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:451: 'less|' out of "less|more with low|: TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:451: 'more with low|' out of "less|more with low|: TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:451: '|high' out of "less|more with low|: TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:451: "fewer|more with low|high" with zz: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:451: 'fewer|' out of "fewer|more with low: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:451: 'more with low|' out of "fewer|more with low: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:451: '|high' out of "fewer|more with low: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:452: if rates.MatchString(unit): false: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:452: if rates.MatchString(unit): true: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:452: rates is times: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:453: "slower|faster with slow|fast" with zz: TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:453: 'slower|' out of "slower|faster with : TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:453: 'faster with slow|' out of "slower|faster with : TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:453: '|fast' out of "slower|faster with : TestReaderKeepsEachNumberAsItIsWritten, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:456: "less|more with short|long" with zz: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:456: 'less|' out of "less|more with shor: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:456: 'more with short|' out of "less|more with shor: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:456: '|long' out of "less|more with shor: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEachValueThatTheSchemaLists, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:456: "fewer|more with short|long" with zz: TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:456: 'fewer|' out of "fewer|more with sho: TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:456: 'more with short|' out of "fewer|more with sho: TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:456: '|long' out of "fewer|more with sho: TestSchemaAndReaderAgreeOnEveryBrokenMember
+internal/result/words.go:465: || is &&: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:465: || is &&: TestReaderRefusesByName
+internal/result/words.go:470: 0 is 1: TestReaderRefusesByName, panics
+internal/result/words.go:470: 0 is -1: TestReaderRefusesByName, panics
+internal/result/words.go:472: if found == nowhere: false: TestReaderRefusesByName, panics
+internal/result/words.go:472: if found == nowhere: true: TestReaderRefusesByName
+internal/result/words.go:472: == is !=: TestReaderRefusesByName, panics
+internal/result/words.go:480: if !joins(before) && !joins(after): false: TestReaderRefusesByName
+internal/result/words.go:480: if !joins(before) && !joins(after): true: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:480: ! left out: TestReaderRefusesByName
+internal/result/words.go:480: && is ||: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:480: ! left out: TestReaderRefusesByName
+internal/result/words.go:484: 1 is 2: TestRefusalSaysWhatWhereAndWhatToWrite, panics
+internal/result/words.go:484: 1 is 0: never ends
+internal/result/words.go:489: "per " with zz: TestReaderRefusesByName
+internal/result/words.go:493: 0 is 1: MISSED
+internal/result/words.go:493: 0 is -1: does not build
+internal/result/words.go:498: " " with zz: MISSED
+internal/result/words.go:498: 1 is 2: MISSED
+internal/result/words.go:498: 1 is 0: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:501: 1 is 2: MISSED
+internal/result/words.go:501: 1 is 0: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:502: if !slices.Contains(held, figure): false: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:502: if !slices.Contains(held, figure): true: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal
+internal/result/words.go:502: ! left out: TestContractTakesEverySignedTitle, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesWhatOnlyLooksLikeARefusal, TestRefusalSaysWhatWhereAndWhatToWrite
+internal/result/words.go:503: ErrTyped is ErrRead: TestReaderRefusesByName
+internal/result/words.go:504: ", or write it in " with zz: MISSED
+internal/result/words.go:504: " too" with zz: MISSED

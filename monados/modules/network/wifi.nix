@@ -7,7 +7,7 @@ let
   cfg = config.monad.network;
 in
 {
-  config = lib.mkIf cfg.enable {
+  config = lib.mkIf (cfg.enable && cfg.clients == "anywhere") {
     monad.persistence.directories = [ "/var/lib/iwd" ];
 
     networking.wireless.iwd = {

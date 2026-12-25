@@ -1,5 +1,169 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
+  "allOf": [
+    {
+      "else": {
+        "properties": {
+          "phrase": {
+            "not": {
+              "$ref": "#/definitions/lasting"
+            }
+          },
+          "title": {
+            "properties": {
+              "holds": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/lasting"
+                    },
+                    {
+                      "pattern": "\\[([Ll][Oo][Nn][Gg][Ee][Rr]\\|[Ss][Hh][Oo][Rr][Tt][Ee][Rr]|[Ll][Aa][Tt][Ee][Rr]\\|[Ss][Oo][Oo][Nn][Ee][Rr]|[Ll][Aa][Tt][Ee][Rr]\\|[Aa][Tt] [Oo][Nn][Cc][Ee]|[Ss][Ll][Oo][Ww][Ee][Rr]\\|[Ff][Aa][Ss][Tt][Ee][Rr])\\]"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "words": {
+            "patternProperties": {
+              "^(difference|percent|whole)$": {
+                "not": {
+                  "$ref": "#/definitions/lasting"
+                }
+              }
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "unit": {
+            "$ref": "#/definitions/time"
+          }
+        }
+      }
+    },
+    {
+      "else": {
+        "properties": {
+          "phrase": {
+            "not": {
+              "$ref": "#/definitions/speeds"
+            }
+          },
+          "title": {
+            "properties": {
+              "holds": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/speeds"
+                    },
+                    {
+                      "pattern": "\\[([Ff][Aa][Ss][Tt][Ee][Rr]\\|[Ss][Ll][Oo][Ww][Ee][Rr])\\]"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "words": {
+            "patternProperties": {
+              "^(difference|percent|whole)$": {
+                "not": {
+                  "$ref": "#/definitions/speeds"
+                }
+              }
+            },
+            "properties": {
+              "words": {
+                "not": {
+                  "const": [
+                    "slower",
+                    "faster"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "unit": {
+            "$ref": "#/definitions/rate"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "words": {
+            "properties": {
+              "ways": {
+                "not": {
+                  "const": [
+                    "short",
+                    "long"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "else": {
+        "properties": {
+          "title": {
+            "properties": {
+              "holds": {
+                "not": {
+                  "pattern": "\\[[Bb][Ee][Tt][Tt][Ee][Rr]\\|[Ww][Oo][Rr][Ss][Ee]\\]"
+                }
+              }
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "better": {
+            "const": "more"
+          }
+        },
+        "required": [
+          "better"
+        ]
+      }
+    },
+    {
+      "else": {
+        "properties": {
+          "title": {
+            "properties": {
+              "holds": {
+                "not": {
+                  "pattern": "\\[[Ww][Oo][Rr][Ss][Ee]\\|[Bb][Ee][Tt][Tt][Ee][Rr]\\]"
+                }
+              }
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "better": {
+            "const": "less"
+          }
+        },
+        "required": [
+          "better"
+        ]
+      }
+    }
+  ],
   "definitions": {
     "basis": {
       "allOf": [
@@ -7,9 +171,9 @@
           "$ref": "#/definitions/line"
         }
       ],
-      "description": "What one value is made of, when it is not a run: the median of 3 moves, whose runs were not kept. No word that compares or counts.",
+      "description": "What one value is made of, when it is not a run: the median of 3 moves, whose runs were not kept. No word that compares or counts, no bracket and no brace.",
       "not": {
-        "$ref": "#/definitions/claims"
+        "$ref": "#/definitions/filled"
       },
       "type": "string"
     },
@@ -35,9 +199,9 @@
                 "$ref": "#/definitions/line"
               }
             ],
-            "description": "As it ends a sentence. No word that compares or counts: on 8 of 8 cores, not on all cores.",
+            "description": "As it ends a sentence. No word that compares or counts, no bracket and no brace: on 8 of 8 cores, not on all cores.",
             "not": {
-              "$ref": "#/definitions/claims"
+              "$ref": "#/definitions/filled"
             },
             "type": "string"
           },
@@ -47,9 +211,9 @@
                 "$ref": "#/definitions/line"
               }
             ],
-            "description": "As it stands on a cover. No word that compares or counts.",
+            "description": "As it stands on a cover. No word that compares or counts, no bracket and no brace.",
             "not": {
-              "$ref": "#/definitions/claims"
+              "$ref": "#/definitions/filled"
             },
             "type": "string"
           }
@@ -103,9 +267,24 @@
       ],
       "type": "object"
     },
+    "filled": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/claims"
+        },
+        {
+          "$ref": "#/definitions/places"
+        }
+      ],
+      "description": "What the data fills, in a text that a sentence takes as it is."
+    },
     "judges": {
       "description": "A word that compares, which the data says and nobody types. It counts whole, as the words that count do.",
       "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Tt][Hh][Aa][Nn])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
+    },
+    "lasting": {
+      "description": "A word of time, for a unit of time alone.",
+      "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Tt][Ii][Mm][Ee]|[Ww][Aa][Ii][Tt]|[Dd][Ee][Ll][Aa][Yy]|[Ll][Aa][Tt][Ee][Nn][Cc][Yy]|[Dd][Uu][Rr][Aa][Tt][Ii][Oo][Nn]|[Ss][Ee][Cc][Oo][Nn][Dd][Ss]|[Mm][Ii][Nn][Uu][Tt][Ee][Ss]|[Hh][Oo][Uu][Rr][Ss])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
     },
     "line": {
       "description": "A text on one line, with no space at its ends, no character that nobody sees, and each letter with its accent as one character. The pattern is read by whole characters of Unicode: in JavaScript, with the flag u.",
@@ -129,15 +308,23 @@
           "$ref": "#/definitions/line"
         }
       ],
-      "description": "What was measured, as it follows the claim in a sentence of a page. No figure that the measure does not hold, and no word that compares or counts.",
+      "description": "What was measured, as it follows the claim in a sentence of a page. No figure that neither the measure nor the unit holds, no word that compares or counts, no bracket and no brace. A word of time stands in it only where the unit is a time, and one of speed only where it is a rate.",
       "not": {
-        "$ref": "#/definitions/claims"
+        "$ref": "#/definitions/filled"
       },
       "type": "string"
+    },
+    "places": {
+      "description": "A bracket or a brace, which marks what the data fills.",
+      "pattern": "[\\[\\]{}]"
     },
     "quoted": {
       "description": "A backquote, which marks a typed name in the sentences.",
       "pattern": "`"
+    },
+    "rate": {
+      "description": "A unit of a rate, as MiB/s or per second. A higher value is faster.",
+      "pattern": "(/|^per | per )(ns|[\u00b5\u03bc]s|us|ms|s|min|h|d|(nano|micro|milli)?seconds?|minutes?|hours?|days?|weeks?|months?|years?)$"
     },
     "rule": {
       "additionalProperties": false,
@@ -196,6 +383,14 @@
       "description": "A number from 0, of at most 40 characters: 0 itself, with no exponent, or from 1e-12 to under 1e15.",
       "exclusiveMaximum": 1000000000000000.0,
       "type": "number"
+    },
+    "shares": {
+      "description": "A sign or a word that says a share, which the reading writes.",
+      "pattern": "%|\uff05|(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Pp][Ee][Rr] ?[Cc][Ee][Nn][Tt]([Aa][Gg][Ee]|[Ss])?|[Pp][Cc][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
+    },
+    "speeds": {
+      "description": "A word of speed, for the unit of a rate alone.",
+      "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Ss][Pp][Ee][Ee][Dd]|[Rr][Aa][Tt][Ee]|[Tt][Hh][Rr][Oo][Uu][Gg][Hh][Pp][Uu][Tt]|[Bb][Aa][Nn][Dd][Ww][Ii][Dd][Tt][Hh]|[Pp][Aa][Cc][Ee])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
     },
     "statistic": {
       "description": "What the study compares: a level stands on it, and the claim is computed from it.",
@@ -310,6 +505,13 @@
     "things": {
       "additionalProperties": false,
       "description": "One to three things measured in the same way. The first is what the others are compared with.",
+      "if": {
+        "properties": {
+          "unit": {
+            "const": "%"
+          }
+        }
+      },
       "properties": {
         "basis": {
           "$ref": "#/definitions/basis"
@@ -351,8 +553,14 @@
           "minItems": 1,
           "type": "array"
         },
+        "title": {
+          "$ref": "#/definitions/title"
+        },
         "unit": {
           "$ref": "#/definitions/unit"
+        },
+        "words": {
+          "$ref": "#/definitions/words"
         }
       },
       "required": [
@@ -365,6 +573,75 @@
         "rule",
         "things"
       ],
+      "then": {
+        "properties": {
+          "words": {
+            "allOf": [
+              {
+                "patternProperties": {
+                  "^(difference|percent|whole)$": {
+                    "not": {
+                      "$ref": "#/definitions/shares"
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "difference": {
+                    "pattern": "\\{unit\\}"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "type": "object"
+    },
+    "time": {
+      "description": "A unit of time. A higher value takes longer.",
+      "pattern": "^(ns|[\u00b5\u03bc]s|us|ms|s|min|h|d|(nano|micro|milli)?seconds?|minutes?|hours?|days?|weeks?|months?|years?)$"
+    },
+    "title": {
+      "additionalProperties": false,
+      "description": "The title of the result. [more|less] is chosen by the data; the unclear one is used when the difference does not hold. A value one types stands between two backquotes. It is prose: no check reads whether it is true.",
+      "properties": {
+        "holds": {
+          "allOf": [
+            {
+              "pattern": "^[^\\[\\]{}]*(\\[([Mm][Oo][Rr][Ee]\\|[Ll][Ee][Ss][Ss]|[Mm][Oo][Rr][Ee]\\|[Ff][Ee][Ww][Ee][Rr]|[Hh][Ii][Gg][Hh][Ee][Rr]\\|[Ll][Oo][Ww][Ee][Rr]|[Ll][Aa][Rr][Gg][Ee][Rr]\\|[Ss][Mm][Aa][Ll][Ll][Ee][Rr]|[Gg][Rr][Ee][Ww]\\|[Ss][Hh][Rr][Aa][Nn][Kk]|[Ll][Oo][Nn][Gg][Ee][Rr]\\|[Ss][Hh][Oo][Rr][Tt][Ee][Rr]|[Ll][Aa][Tt][Ee][Rr]\\|[Ss][Oo][Oo][Nn][Ee][Rr]|[Ll][Aa][Tt][Ee][Rr]\\|[Aa][Tt] [Oo][Nn][Cc][Ee]|[Ss][Ll][Oo][Ww][Ee][Rr]\\|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Rr]\\|[Ss][Ll][Oo][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]\\|[Ww][Oo][Rr][Ss][Ee]|[Ww][Oo][Rr][Ss][Ee]\\|[Bb][Ee][Tt][Tt][Ee][Rr])\\][^\\[\\]{}]*)$"
+            },
+            {
+              "$ref": "#/definitions/line"
+            }
+          ],
+          "description": "When the difference holds: the one [word|other] in it is chosen by the way of the difference, the word for the higher value first. The two are more and less, more and fewer, higher and lower, larger and smaller, or grew and shrank. Of a time they are also longer and shorter, later and sooner, later and at once, or slower and faster; of a rate, faster and slower; and where better says which way is good, better and worse, the one of the higher value first. None of the words that a measure refuses because they compare stands outside the two, but for than, and no other bracket or brace does. A word of time stands in it only where the unit is a time, and one of speed only where it is a rate. Before the two words it names only the thing that the difference is of, and after them only the first thing.",
+          "not": {
+            "pattern": "(^|\\])([^\\[]*[^\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])?([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Bb][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Ss][Tt]|[Ll][Oo][Ww][Ee][Ss][Tt]|[Ww][Oo][Rr][Ss][Tt])([^\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-][^\\[]*)?(\\[|$)"
+          },
+          "type": "string"
+        },
+        "unclear": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/line"
+            }
+          ],
+          "description": "When it does not hold. It names no best, highest, lowest or worst, and holds no bracket and no brace: nothing fills it.",
+          "not": {
+            "anyOf": [
+              {
+                "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Bb][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Ss][Tt]|[Ll][Oo][Ww][Ee][Ss][Tt]|[Ww][Oo][Rr][Ss][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
+              },
+              {
+                "$ref": "#/definitions/places"
+              }
+            ]
+          },
+          "type": "string"
+        }
+      },
       "type": "object"
     },
     "unit": {
@@ -388,6 +665,134 @@
         ]
       },
       "type": "string"
+    },
+    "words": {
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "properties": {
+            "ways": {
+              "enum": [
+                [
+                  "low",
+                  "high"
+                ],
+                [
+                  "short",
+                  "long"
+                ]
+              ]
+            },
+            "words": {
+              "enum": [
+                [
+                  "less",
+                  "more"
+                ],
+                [
+                  "fewer",
+                  "more"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "ways": {
+              "const": [
+                "slow",
+                "fast"
+              ]
+            },
+            "words": {
+              "const": [
+                "slower",
+                "faster"
+              ]
+            }
+          }
+        }
+      ],
+      "description": "What was measured, as a slide, a sheet and a cover say it. The reading puts the word of the direction in place of {word}, and the unit in place of {unit}. Where the difference has no {unit}, each of the three phrases holds the unit as a word, in its own letters; of a unit that starts with per, the whole one alone does. Where the unit is %, the difference has its {unit}, which the reading fills with points, and none of the three says a share. They type no figure that neither the measure nor the unit holds, no word that compares or counts and no bracket. A word of time stands in them only where the unit is a time, and one of speed only where it is a rate.",
+      "properties": {
+        "difference": {
+          "allOf": [
+            {
+              "pattern": "^[^\\[\\]{}]*\\{word\\}[^\\[\\]{}]*(\\{unit\\}[^\\[\\]{}]*)?$"
+            },
+            {
+              "$ref": "#/definitions/line"
+            }
+          ],
+          "description": "On a cover, after a difference in the unit: {word} {unit} to read a file.",
+          "not": {
+            "$ref": "#/definitions/claims"
+          },
+          "type": "string"
+        },
+        "percent": {
+          "allOf": [
+            {
+              "pattern": "^[^\\[\\]{}]*\\{word\\}[^\\[\\]{}]*$"
+            },
+            {
+              "$ref": "#/definitions/line"
+            }
+          ],
+          "description": "On a cover, after a difference in per cent: {word} to read a file.",
+          "not": {
+            "$ref": "#/definitions/claims"
+          },
+          "type": "string"
+        },
+        "verb": {
+          "description": "How an unclear result opens its sentence: it is, there is, there are.",
+          "enum": [
+            "it is",
+            "there are",
+            "there is"
+          ]
+        },
+        "ways": {
+          "description": "The two ways, as a reason says them: slow and fast. Short and long are no ways of a rate."
+        },
+        "when": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/conditions/items"
+            }
+          ],
+          "description": "What the phrases leave out of the measure, in the two forms of a condition."
+        },
+        "whole": {
+          "allOf": [
+            {
+              "pattern": "^[^\\[\\]{}]*\\{word\\}[^\\[\\]{}]*$"
+            },
+            {
+              "$ref": "#/definitions/line"
+            }
+          ],
+          "description": "On a slide and on a sheet: {word} to read a large file.",
+          "not": {
+            "$ref": "#/definitions/claims"
+          },
+          "type": "string"
+        },
+        "words": {
+          "description": "The two words of the direction, the lower value first. Slower and faster only of a rate."
+        }
+      },
+      "required": [
+        "difference",
+        "percent",
+        "whole",
+        "words",
+        "ways",
+        "verb"
+      ],
+      "type": "object"
     }
   },
   "description": "What a comparison, a trend, a row of the results table and a canvas are given. Everything they say is computed from it.",

@@ -1,5 +1,49 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "data": {
+    "$type": "dimension",
+    "run": {
+      "gap": {
+        "$description": "What parts one run from the next: a third of the line of a run.",
+        "$value": {
+          "unit": "px",
+          "value": 6
+        }
+      },
+      "thickness": {
+        "$description": "The line of one run: a third of the text thick.",
+        "$value": {
+          "unit": "px",
+          "value": 18
+        }
+      }
+    },
+    "run-small": {
+      "gap": {
+        "$description": "What parts one small run from the next.",
+        "$value": {
+          "unit": "px",
+          "value": 3
+        }
+      },
+      "thickness": {
+        "$description": "The line of a run where runs are many: under half the line of a chart, or ten runs would be dots on a phone.",
+        "$value": {
+          "unit": "px",
+          "value": 8
+        }
+      }
+    },
+    "scale": {
+      "thickness": {
+        "$description": "The line of zero and those of a grid.",
+        "$value": {
+          "unit": "px",
+          "value": 3
+        }
+      }
+    }
+  },
   "layout": {
     "$type": "dimension",
     "canvas": {
@@ -36,7 +80,7 @@
   "mark": {
     "$type": "dimension",
     "node": {
-      "$description": "The node that closes a claim that holds, its ring included.",
+      "$description": "The node where a result holds, its ring included.",
       "$value": {
         "unit": "px",
         "value": 36

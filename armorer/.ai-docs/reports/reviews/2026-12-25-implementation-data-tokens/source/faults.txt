@@ -1,0 +1,508 @@
+# none
+none	survived
+
+1 runs, 1 with every test green
+# token
+token: data.tokens.json data.group.gap: -0.0625	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: data.tokens.json data.group.gap: +0.0625	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: data.tokens.json data.group.gap: px	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: data.tokens.json data.group.gap: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: data.tokens.json data.group.gap: absent	generate stops: generate: error: write the style sheet: on sheet: brand: --data-group-gap, not in both this view and evidence on wide: uneven views
+token: data.tokens.json data.group.gap: media without wide	TestTokensAreTheSignedOnes
+token: data.tokens.json data.group.gap: media without narrow	TestTokensAreTheSignedOnes
+token: data.tokens.json data.group.gap: media without sheet	TestTokensAreTheSignedOnes
+token: data.tokens.json data.group.gap: media with slide	TestTokensAreTheSignedOnes
+token: data.tokens.json data.group.gap: media in another order	TestTokensAreTheSignedOnes
+token: data.tokens.json data.group.gap: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: data.tokens.json data.group.gap: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: data.tokens.json data.group.gap: no media	TestTokensAreTheSignedOnes
+token: data.tokens.json data.plot.height: -0.0625	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: data.tokens.json data.plot.height: +0.0625	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: data.tokens.json data.plot.height: px	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: data.tokens.json data.plot.height: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: data.tokens.json data.plot.height: absent	generate stops: generate: error: write the style sheet: on sheet: brand: --data-plot-height, not in both this view and evidence on wide: uneven views
+token: data.tokens.json data.plot.height: media without wide	TestTokensAreTheSignedOnes
+token: data.tokens.json data.plot.height: media without narrow	TestTokensAreTheSignedOnes
+token: data.tokens.json data.plot.height: media without sheet	TestTokensAreTheSignedOnes
+token: data.tokens.json data.plot.height: media with slide	TestTokensAreTheSignedOnes
+token: data.tokens.json data.plot.height: media in another order	TestTokensAreTheSignedOnes
+token: data.tokens.json data.plot.height: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: data.tokens.json data.plot.height: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: data.tokens.json data.plot.height: no media	TestTokensAreTheSignedOnes
+token: data.tokens.json data.row.height: -0.0625	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: data.tokens.json data.row.height: +0.0625	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: data.tokens.json data.row.height: px	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: data.tokens.json data.row.height: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: data.tokens.json data.row.height: absent	generate stops: generate: error: write the style sheet: on sheet: brand: --data-row-height, not in both this view and evidence on wide: uneven views
+token: data.tokens.json data.row.height: media without wide	TestTokensAreTheSignedOnes
+token: data.tokens.json data.row.height: media without narrow	TestTokensAreTheSignedOnes
+token: data.tokens.json data.row.height: media without sheet	TestTokensAreTheSignedOnes
+token: data.tokens.json data.row.height: media with slide	TestTokensAreTheSignedOnes
+token: data.tokens.json data.row.height: media in another order	TestTokensAreTheSignedOnes
+token: data.tokens.json data.row.height: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: data.tokens.json data.row.height: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: data.tokens.json data.row.height: no media	TestTokensAreTheSignedOnes
+token: data.tokens.json data.run.gap: -0.0625	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: data.tokens.json data.run.gap: +0.0625	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: data.tokens.json data.run.gap: px	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: data.tokens.json data.run.gap: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: data.tokens.json data.run.gap: absent	generate stops: generate: error: write the style sheet: on sheet: brand: --data-run-gap, not in both this view and evidence on wide: uneven views
+token: data.tokens.json data.run.gap: a list	TestTokensAreTheSignedOnes
+token: data.tokens.json data.run.thickness: -0.0625	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText TestTokensAreTheSignedOnes
+token: data.tokens.json data.run.thickness: +0.0625	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText TestTokensAreTheSignedOnes
+token: data.tokens.json data.run.thickness: px	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText TestTokensAreTheSignedOnes
+token: data.tokens.json data.run.thickness: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: data.tokens.json data.run.thickness: absent	generate stops: generate: error: write the style sheet: on sheet: brand: --data-run-thickness, not in both this view and evidence on wide: uneven views
+token: data.tokens.json data.run.thickness: a list	TestTokensAreTheSignedOnes
+token: data.tokens.json data.run-small.gap: -0.0625	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: data.tokens.json data.run-small.gap: +0.0625	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: data.tokens.json data.run-small.gap: px	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: data.tokens.json data.run-small.gap: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: data.tokens.json data.run-small.gap: absent	generate stops: generate: error: write the style sheet: on sheet: brand: --data-run-small-gap, not in both this view and evidence on wide: uneven views
+token: data.tokens.json data.run-small.gap: a list	TestTokensAreTheSignedOnes
+token: data.tokens.json data.run-small.thickness: -0.0625	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: data.tokens.json data.run-small.thickness: +0.0625	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: data.tokens.json data.run-small.thickness: px	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: data.tokens.json data.run-small.thickness: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: data.tokens.json data.run-small.thickness: absent	generate stops: generate: error: write the style sheet: on sheet: brand: --data-run-small-thickness, not in both this view and evidence on wide: uneven views
+token: data.tokens.json data.run-small.thickness: a list	TestTokensAreTheSignedOnes
+token: data.tokens.json data.scale.thickness: -0.5	TestTokensAreTheSignedOnes
+token: data.tokens.json data.scale.thickness: +0.5	TestTokensAreTheSignedOnes
+token: data.tokens.json data.scale.thickness: rem	TestTokensAreTheSignedOnes
+token: data.tokens.json data.scale.thickness: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: data.tokens.json data.scale.thickness: absent	generate stops: generate: error: write the style sheet: on sheet: brand: --data-scale-thickness, not in both this view and evidence on wide: uneven views
+token: data.tokens.json data.scale.thickness: a list	TestTokensAreTheSignedOnes
+token: data.tokens.json data.step.thickness: -0.0625	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: data.tokens.json data.step.thickness: +0.0625	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: data.tokens.json data.step.thickness: px	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: data.tokens.json data.step.thickness: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: data.tokens.json data.step.thickness: absent	generate stops: generate: error: write the style sheet: on sheet: brand: --data-step-thickness, not in both this view and evidence on wide: uneven views
+token: data.tokens.json data.step.thickness: media without wide	TestTokensAreTheSignedOnes
+token: data.tokens.json data.step.thickness: media without narrow	TestTokensAreTheSignedOnes
+token: data.tokens.json data.step.thickness: media without sheet	TestTokensAreTheSignedOnes
+token: data.tokens.json data.step.thickness: media with slide	TestTokensAreTheSignedOnes
+token: data.tokens.json data.step.thickness: media in another order	TestTokensAreTheSignedOnes
+token: data.tokens.json data.step.thickness: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: data.tokens.json data.step.thickness: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: data.tokens.json data.step.thickness: no media	TestTokensAreTheSignedOnes
+token: mark.tokens.json mark.node: -0.0625	TestTokensAreTheSignedOnes
+token: mark.tokens.json mark.node: +0.0625	TestTokensAreTheSignedOnes
+token: mark.tokens.json mark.node: px	TestTokensAreTheSignedOnes
+token: mark.tokens.json mark.node: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: mark.tokens.json mark.node: absent	generate stops: generate: error: write the style sheet: on sheet: brand: --mark-node, not in both this view and evidence on wide: uneven views
+token: mark.tokens.json mark.node: a list	TestTokensAreTheSignedOnes
+token: mark.tokens.json mark.ring: -0.5	TestTokensAreTheSignedOnes
+token: mark.tokens.json mark.ring: +0.5	TestTokensAreTheSignedOnes
+token: mark.tokens.json mark.ring: rem	TestTokensAreTheSignedOnes
+token: mark.tokens.json mark.ring: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: mark.tokens.json mark.ring: absent	generate stops: generate: error: write the style sheet: on sheet: brand: --mark-ring, not in both this view and evidence on wide: uneven views
+token: mark.tokens.json mark.ring: a list	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.group.gap: -0.5	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.group.gap: +0.5	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.group.gap: rem	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.group.gap: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json data.group.gap: absent	TestEachCanvasWritesItsOwnMeasures TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.group.gap: media without wide	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.group.gap: media without narrow	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.group.gap: media without sheet	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.group.gap: media with slide	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.group.gap: media in another order	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.group.gap: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.group.gap: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.group.gap: no media	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.plot.height: -0.5	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.plot.height: +0.5	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.plot.height: rem	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.plot.height: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json data.plot.height: absent	TestEachCanvasWritesItsOwnMeasures TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.plot.height: media without wide	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.plot.height: media without narrow	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.plot.height: media without sheet	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.plot.height: media with slide	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.plot.height: media in another order	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.plot.height: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.plot.height: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.plot.height: no media	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.row.height: -0.5	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.row.height: +0.5	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.row.height: rem	TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.row.height: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json data.row.height: absent	TestEachCanvasWritesItsOwnMeasures TestHeightsOfAResultAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.row.height: media without wide	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.row.height: media without narrow	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.row.height: media without sheet	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.row.height: media with slide	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.row.height: media in another order	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.row.height: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.row.height: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.row.height: no media	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run.gap: -0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run.gap: +0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run.gap: rem	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run.gap: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json data.run.gap: absent	TestEachCanvasWritesItsOwnMeasures TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run.gap: a list	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run.thickness: -0.5	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run.thickness: +0.5	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run.thickness: rem	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run.thickness: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json data.run.thickness: absent	TestEachCanvasWritesItsOwnMeasures TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run.thickness: a list	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run-small.gap: -0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run-small.gap: +0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run-small.gap: rem	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run-small.gap: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json data.run-small.gap: absent	TestEachCanvasWritesItsOwnMeasures TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run-small.gap: a list	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run-small.thickness: -0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run-small.thickness: +0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run-small.thickness: rem	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run-small.thickness: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json data.run-small.thickness: absent	TestEachCanvasWritesItsOwnMeasures TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.run-small.thickness: a list	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.scale.thickness: -0.5	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.scale.thickness: +0.5	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.scale.thickness: rem	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.scale.thickness: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json data.scale.thickness: absent	TestEachCanvasWritesItsOwnMeasures
+token: medium/sheet.tokens.json data.scale.thickness: a list	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.step.thickness: -0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.step.thickness: +0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.step.thickness: rem	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.step.thickness: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json data.step.thickness: absent	TestEachCanvasWritesItsOwnMeasures TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.step.thickness: media without wide	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.step.thickness: media without narrow	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.step.thickness: media without sheet	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.step.thickness: media with slide	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.step.thickness: media in another order	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.step.thickness: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.step.thickness: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json data.step.thickness: no media	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json mark.node: -0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json mark.node: +0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json mark.node: rem	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json mark.node: no words	TestMeasuresMeanTheSameOnEachCanvas TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json mark.node: absent	TestEachCanvasWritesItsOwnMeasures TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json mark.node: a list	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json mark.ring: -0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json mark.ring: +0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json mark.ring: rem	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json mark.ring: no words	TestMeasuresMeanTheSameOnEachCanvas TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json mark.ring: absent	TestEachCanvasWritesItsOwnMeasures
+token: medium/sheet.tokens.json mark.ring: a list	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json mark.tie: -0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json mark.tie: +0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json mark.tie: rem	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json mark.tie: no words	TestMeasuresMeanTheSameOnEachCanvas TestTokensAreDescribedAndInsideSRGB
+token: medium/sheet.tokens.json mark.tie: absent	TestEachCanvasWritesItsOwnMeasures TestMeasuresMeanTheSameOnEachCanvas TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json mark.tie: a list	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run.gap: -0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run.gap: +0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run.gap: rem	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run.gap: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/slide.tokens.json data.run.gap: absent	TestEachCanvasWritesItsOwnMeasures TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run.gap: a list	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run.thickness: -0.5	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run.thickness: +0.5	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run.thickness: rem	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run.thickness: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/slide.tokens.json data.run.thickness: absent	TestEachCanvasWritesItsOwnMeasures TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run.thickness: a list	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run-small.gap: -0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run-small.gap: +0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run-small.gap: rem	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run-small.gap: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/slide.tokens.json data.run-small.gap: absent	TestEachCanvasWritesItsOwnMeasures TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run-small.gap: a list	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run-small.thickness: -0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run-small.thickness: +0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run-small.thickness: rem	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run-small.thickness: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/slide.tokens.json data.run-small.thickness: absent	TestEachCanvasWritesItsOwnMeasures TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.run-small.thickness: a list	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.scale.thickness: -0.5	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.scale.thickness: +0.5	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.scale.thickness: rem	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.scale.thickness: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/slide.tokens.json data.scale.thickness: absent	TestEachCanvasWritesItsOwnMeasures TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json data.scale.thickness: a list	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json mark.node: -0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json mark.node: +0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json mark.node: rem	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json mark.node: no words	TestMeasuresMeanTheSameOnEachCanvas TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/slide.tokens.json mark.node: absent	TestEachCanvasWritesItsOwnMeasures TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json mark.node: a list	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json mark.ring: -0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json mark.ring: +0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json mark.ring: rem	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json mark.ring: no words	TestMeasuresMeanTheSameOnEachCanvas TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/slide.tokens.json mark.ring: absent	TestEachCanvasWritesItsOwnMeasures TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json mark.ring: a list	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json mark.tie: -0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json mark.tie: +0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json mark.tie: rem	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json mark.tie: no words	TestMeasuresMeanTheSameOnEachCanvas TestTokensAreDescribedAndInsideSRGB
+token: medium/slide.tokens.json mark.tie: absent	TestEachCanvasWritesItsOwnMeasures TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json mark.tie: a list	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run.gap: -0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run.gap: +0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run.gap: rem	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run.gap: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/cover.tokens.json data.run.gap: absent	TestEachCanvasWritesItsOwnMeasures TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run.gap: a list	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run.thickness: -0.5	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run.thickness: +0.5	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run.thickness: rem	TestASmallRunOnACoverIsUnderHalfARun TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run.thickness: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/cover.tokens.json data.run.thickness: absent	TestEachCanvasWritesItsOwnMeasures TestASmallRunOnACoverIsUnderHalfARun TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run.thickness: a list	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run-small.gap: -0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run-small.gap: +0.5	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run-small.gap: rem	TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run-small.gap: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/cover.tokens.json data.run-small.gap: absent	TestEachCanvasWritesItsOwnMeasures TestMarksOfAResultAreThirdsOfARun TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run-small.gap: a list	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run-small.thickness: -0.5	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run-small.thickness: +0.5	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run-small.thickness: rem	TestASmallRunOnACoverIsUnderHalfARun TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run-small.thickness: no words	TestTokensAreDescribedAndInsideSRGB
+token: medium/cover.tokens.json data.run-small.thickness: absent	TestEachCanvasWritesItsOwnMeasures TestLengthsMeanTheSameInEachView TestASmallRunOnACoverIsUnderHalfARun TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.run-small.thickness: a list	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.scale.thickness: -0.5	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.scale.thickness: +0.5	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.scale.thickness: rem	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.scale.thickness: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/cover.tokens.json data.scale.thickness: absent	TestEachCanvasWritesItsOwnMeasures TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json data.scale.thickness: a list	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json mark.node: -0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json mark.node: +0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json mark.node: rem	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json mark.node: no words	TestMeasuresMeanTheSameOnEachCanvas TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/cover.tokens.json mark.node: absent	TestEachCanvasWritesItsOwnMeasures TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json mark.node: a list	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json mark.ring: -0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json mark.ring: +0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json mark.ring: rem	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json mark.ring: no words	TestMeasuresMeanTheSameOnEachCanvas TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/cover.tokens.json mark.ring: absent	TestEachCanvasWritesItsOwnMeasures TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json mark.ring: a list	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json mark.tie: -0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json mark.tie: +0.5	TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json mark.tie: rem	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json mark.tie: no words	TestMeasuresMeanTheSameOnEachCanvas TestTokensAreDescribedAndInsideSRGB
+token: medium/cover.tokens.json mark.tie: absent	TestEachCanvasWritesItsOwnMeasures TestMeasuresOfEachCanvasAddUp TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json mark.tie: a list	TestTokensAreTheSignedOnes
+
+290 runs, 0 with every test green
+# pair
+pair: data.tokens.json data.group.gap 2.75rem, with its row	TestHeightsOfAResultAreCountedInLines
+pair: data.tokens.json data.plot.height 16rem, with its row	TestHeightsOfAResultAreCountedInLines
+pair: data.tokens.json data.row.height 2.5rem, with its row	TestHeightsOfAResultAreCountedInLines
+pair: data.tokens.json data.run.gap 0.1rem, with its row	TestMarksOfAResultAreThirdsOfARun
+pair: data.tokens.json data.run.thickness 0.4rem, with its row	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText
+pair: data.tokens.json data.run-small.thickness 0.2rem, with its row	TestMarksOfAResultAreThirdsOfARun
+pair: data.tokens.json data.step.thickness 0.1rem, with its row	TestMarksOfAResultAreThirdsOfARun
+pair: medium/sheet.tokens.json data.group.gap 38px, with its row	TestHeightsOfAResultAreCountedInLines
+pair: medium/sheet.tokens.json data.plot.height 201px, with its row	TestHeightsOfAResultAreCountedInLines
+pair: medium/sheet.tokens.json data.row.height 37px, with its row	TestHeightsOfAResultAreCountedInLines
+pair: medium/sheet.tokens.json data.run.gap 1.78px, with its row	TestMarksOfAResultAreThirdsOfARun
+pair: medium/sheet.tokens.json data.run.thickness 5px, with its row	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText
+pair: medium/sheet.tokens.json data.run.thickness 5.334px, with its row	TestARunIsAThirdOfTheText
+pair: medium/sheet.tokens.json data.run-small.thickness 3.5px, with its row	TestMarksOfAResultAreThirdsOfARun
+pair: medium/sheet.tokens.json data.step.thickness 2px, with its row	TestMarksOfAResultAreThirdsOfARun
+pair: medium/slide.tokens.json data.run.gap 3px, with its row	TestMarksOfAResultAreThirdsOfARun
+pair: medium/slide.tokens.json data.run.thickness 11px, with its row	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText
+pair: medium/slide.tokens.json data.run.thickness 13px, with its row	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText
+pair: medium/slide.tokens.json data.run-small.thickness 6px, with its row	TestMarksOfAResultAreThirdsOfARun
+pair: medium/cover.tokens.json data.run.gap 5px, with its row	TestMarksOfAResultAreThirdsOfARun
+pair: medium/cover.tokens.json data.run.thickness 17px, with its row	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText
+pair: medium/cover.tokens.json data.run.thickness 19px, with its row	TestMarksOfAResultAreThirdsOfARun TestARunIsAThirdOfTheText
+pair: medium/cover.tokens.json data.run-small.thickness 9px, with its row	TestASmallRunOnACoverIsUnderHalfARun
+pair: data.tokens.json data.scale.thickness 2px, with its row	TestTokensAreTheSignedOnes
+pair: data.tokens.json data.run-small.gap 0.125rem, with its row	TestMarksOfAResultAreThirdsOfARun
+pair: mark.tokens.json mark.node 1.25rem, with its row	survived
+pair: mark.tokens.json mark.ring 3px, with its row	survived
+
+27 runs, 2 with every test green
+# sheet
+sheet: line 120: --data-group-gap: 2.625rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 120: --data-group-gap: 2.625rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 121: --data-plot-height: 14rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 121: --data-plot-height: 14rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 122: --data-row-height: 2.625rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 122: --data-row-height: 2.625rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 123: --data-run-gap: 0.125rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 123: --data-run-gap: 0.125rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 124: --data-run-small-gap: 0.0625rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 124: --data-run-small-gap: 0.0625rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 125: --data-run-small-thickness: 0.25rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 125: --data-run-small-thickness: 0.25rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 126: --data-run-thickness: 0.375rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 126: --data-run-thickness: 0.375rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 127: --data-scale-thickness: 1px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 127: --data-scale-thickness: 1px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 128: --data-step-thickness: 0.125rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 128: --data-step-thickness: 0.125rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 133: --mark-node: 1.125rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 133: --mark-node: 1.125rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 134: --mark-ring: 2px; absent	TestBrowserKeepsTheRulesOfTheReadmeInForcedColors TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 134: --mark-ring: 2px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 168: --data-group-gap: 37.5px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 168: --data-group-gap: 37.5px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 169: --data-plot-height: 200px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 169: --data-plot-height: 200px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 170: --data-row-height: 37.5px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 170: --data-row-height: 37.5px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 171: --data-run-gap: 1.778px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 171: --data-run-gap: 1.778px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 172: --data-run-small-gap: 1px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 172: --data-run-small-gap: 1px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 173: --data-run-small-thickness: 3.556px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 173: --data-run-small-thickness: 3.556px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 174: --data-run-thickness: 5.333px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 174: --data-run-thickness: 5.333px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 175: --data-step-thickness: 1.778px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 175: --data-step-thickness: 1.778px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 176: --mark-node: 12px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 176: --mark-node: 12px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+
+40 runs, 0 with every test green
+# code
+code: none	survived
+code: views, data. to nothing	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, data. to "data",	TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, data. to "data.a",	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, mark. to nothing	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, mark. to "mark",	TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, mark. to "mark.a",	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: a canvas leaves out "mark."	TestGeneratedFilesAreInLine TestRunRefusesFaultsAndWritesNothing
+code: a canvas leaves out "mark.tier"	TestGeneratedFilesAreInLine TestRunRefusesFaultsAndWritesNothing
+code: a canvas leaves out "mark.node"	TestGeneratedFilesAreInLine TestRunRefusesFaultsAndWritesNothing
+code: a canvas leaves out "marks."	TestGeneratedFilesAreInLine TestRunRefusesFaultsAndWritesNothing
+code: a canvas leaves out "mark.ti"	TestRunRefusesFaultsAndWritesNothing
+code: a canvas keeps its tie	TestGeneratedFilesAreInLine TestRunRefusesFaultsAndWritesNothing
+code: a canvas keeps its layout	TestGeneratedFilesAreInLine TestRunRefusesFaultsAndWritesNothing
+code: names `^[a-z0-9]+([.][a-z0-9]+)*$`	TestGeneratedFilesAreInLine
+code: names `^[a-z0-9]+([-][a-z0-9]+)*$`	TestGeneratedFilesAreInLine TestRunReportsOutputItCannotWrite TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunRefusesFaultsAndWritesNothing TestWriteGivesTheWholeSheet TestWriteRefusesANarrowWindowWithNoWidth TestWriteKeepsTheLengthOfAWidthWithNoNarrowWindow TestWriteRefusesAColorOfItsOwnInEachNarrowView TestWriteRefusesAFaultInEachView TestWriteKeepsAValueThatOneViewAloneChanges TestWriteGivesAValueThatOneContextChangesInOneMedium TestWriteGivesPaperAfterANarrowWindowThatChangesNothing TestWriteGivesOneValueToEveryContextThatAgrees TestWriteGivesTheValuesOfEachMedium TestWriteTakesOneColorThatEachThemeNamesByAnotherToken TestWriteDoesNotDependOnTheOrderOfTheViews TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: names `^[a-z0-9]+([._-][a-z0-9]+)*$`	TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: names `^[a-z0-9]+([.-]+[a-z0-9]+)*$`	TestWriteRefusesWhatTheSheetCannotSay
+code: names `^[a-z0-9]+([.-][a-z0-9]*)*$`	TestWriteRefusesWhatTheSheetCannotSay
+code: names `^[a-z0-9.-]+$`	TestWriteRefusesWhatTheSheetCannotSay
+code: names `^[a-z0-9]*([.-][a-z0-9]+)*$`	TestWriteRefusesWhatTheSheetCannotSay
+code: names `^[a-z0-9]+([.-][a-z0-9]+)*`	TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: names `[a-z0-9]+([.-][a-z0-9]+)*$`	TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: names `^[a-z]+([.-][a-z]+)*$`	TestGeneratedFilesAreInLine
+code: names `^[a-zA-Z0-9]+([.-][a-zA-Z0-9]+)*$`	TestWriteRefusesWhatTheSheetCannotSay
+code: names `^[a-z0-9]+([.-][a-z0-9]+)?$`	TestGeneratedFilesAreInLine TestRunReportsOutputItCannotWrite TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunRefusesFaultsAndWritesNothing TestWriteGivesTheWholeSheet TestWriteRefusesANarrowWindowWithNoWidth TestWriteKeepsTheLengthOfAWidthWithNoNarrowWindow TestWriteRefusesAColorOfItsOwnInEachNarrowView TestWriteRefusesAFaultInEachView TestWriteGivesAValueThatOneContextChangesInOneMedium TestWriteGivesPaperAfterANarrowWindowThatChangesNothing TestWriteGivesOneValueToEveryContextThatAgrees TestWriteGivesTheValuesOfEachMedium TestWriteTakesOneColorThatEachThemeNamesByAnotherToken TestWriteDoesNotDependOnTheOrderOfTheViews TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: two paths, if isTaken	TestGeneratedFilesAreInLine TestRunReportsOutputItCannotWrite TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunRefusesFaultsAndWritesNothing TestWriteGivesTheWholeSheet TestWriteRefusesANarrowWindowWithNoWidth TestWriteKeepsTheLengthOfAWidthWithNoNarrowWindow TestWriteRefusesAColorOfItsOwnInEachNarrowView TestWriteRefusesAFaultInEachView TestWriteGivesAValueThatOneContextChangesInOneMedium TestWriteGivesPaperAfterANarrowWindowThatChangesNothing TestWriteGivesOneValueToEveryContextThatAgrees TestWriteGivesTheValuesOfEachMedium TestWriteTakesOneColorThatEachThemeNamesByAnotherToken TestWriteDoesNotDependOnTheOrderOfTheViews TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: two paths, if isTaken && false	TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: two paths, if isTaken || other != token.Path	TestGeneratedFilesAreInLine TestRunReportsOutputItCannotWrite TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunRefusesFaultsAndWritesNothing TestWriteGivesTheWholeSheet TestWriteRefusesANarrowWindowWithNoWidth TestWriteKeepsTheLengthOfAWidthWithNoNarrowWindow TestWriteRefusesAColorOfItsOwnInEachNarrowView TestWriteRefusesAFaultInEachView TestWriteGivesAValueThatOneContextChangesInOneMedium TestWriteGivesPaperAfterANarrowWindowThatChangesNothing TestWriteGivesOneValueToEveryContextThatAgrees TestWriteGivesTheValuesOfEachMedium TestWriteTakesOneColorThatEachThemeNamesByAnotherToken TestWriteDoesNotDependOnTheOrderOfTheViews TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: two paths, if !isTaken && other != token.Path	TestGeneratedFilesAreInLine TestRunReportsOutputItCannotWrite TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunRefusesFaultsAndWritesNothing TestWriteGivesTheWholeSheet TestWriteRefusesANarrowWindowWithNoWidth TestWriteKeepsTheLengthOfAWidthWithNoNarrowWindow TestWriteRefusesAColorOfItsOwnInEachNarrowView TestWriteRefusesAFaultInEachView TestWriteGivesAValueThatOneContextChangesInOneMedium TestWriteGivesPaperAfterANarrowWindowThatChangesNothing TestWriteGivesOneValueToEveryContextThatAgrees TestWriteGivesTheValuesOfEachMedium TestWriteTakesOneColorThatEachThemeNamesByAnotherToken TestWriteDoesNotDependOnTheOrderOfTheViews TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: the paths of one view alone	TestWriteRefusesWhatTheSheetCannotSay
+code: no path is kept	TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: the paths of a Color alone	TestWriteRefusesAValueWithNoForm
+code: the paths of a Color left out	TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: the paths of a StrokeStyle alone	TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: the paths of a StrokeStyle left out	TestWriteRefusesAValueWithNoForm
+code: the fault is named late	TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: the two paths the other way	TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: two paths are a name	TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: says and dots	TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: says one property	TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+code: says %s and %s: %[4]w	TestWriteRefusesAValueWithNoForm TestWriteRefusesWhatTheSheetCannotSay
+
+42 runs, 1 with every test green
+# document
+document: the data after the medium	generate stops: generate: error: load the tokens: dtcg: Unsupported in armorer.resolver.json at /resolutionOrder/6: set after a modifier
+document: no words of the set	TestSetsAndModifiersAreDescribed
+
+2 runs, 0 with every test green
+# file
+file: data.tokens.json not named	generate stops: generate: error: write the style sheet: on sheet: brand: --data-group-gap, not in both this view and evidence on wide: uneven views
+file: mark.tokens.json not named	generate stops: generate: error: write the style sheet: on sheet: brand: --mark-node, not in both this view and evidence on wide: uneven views
+
+2 runs, 0 with every test green
+# words
+words: README.md: `mark.*` 1 gone	survived
+words: README.md: `mark.*` 1 misspelt	TestReadmeNamesTokensThatAreThere
+words: README.md: `mark.node` 1 gone	TestTheMarksOfAWindowAreNamed
+words: README.md: `mark.node` 1 misspelt	TestReadmeNamesTokensThatAreThere TestTheMarksOfAWindowAreNamed
+words: README.md: `mark.ring` 1 gone	TestTheMarksOfAWindowAreNamed
+words: README.md: `mark.ring` 1 misspelt	TestReadmeNamesTokensThatAreThere TestTheMarksOfAWindowAreNamed
+words: README.md: `data.run.*` 1 gone	TestReadmeNamesEachGroupOfTheLengths
+words: README.md: `data.run.*` 1 misspelt	TestReadmeNamesEachGroupOfTheLengths TestReadmeNamesTokensThatAreThere
+words: README.md: `data.run-small.*` 1 gone	TestReadmeNamesEachGroupOfTheLengths
+words: README.md: `data.run-small.*` 1 misspelt	TestReadmeNamesEachGroupOfTheLengths TestReadmeNamesTokensThatAreThere
+words: README.md: `data.scale.thickness` 1 gone	TestReadmeNamesEachGroupOfTheLengths
+words: README.md: `data.scale.thickness` 1 misspelt	TestReadmeNamesEachGroupOfTheLengths TestReadmeNamesTokensThatAreThere
+words: README.md: `data.step.thickness` 1 gone	TestReadmeNamesEachGroupOfTheLengths TestTheMeasuresOfAResultOnAPageAloneAreNamed
+words: README.md: `data.step.thickness` 1 misspelt	TestReadmeNamesEachGroupOfTheLengths TestReadmeNamesTokensThatAreThere TestTheMeasuresOfAResultOnAPageAloneAreNamed
+words: README.md: `data.plot.height` 1 gone	TestReadmeNamesEachGroupOfTheLengths TestTheMeasuresOfAResultOnAPageAloneAreNamed
+words: README.md: `data.plot.height` 1 misspelt	TestReadmeNamesEachGroupOfTheLengths TestReadmeNamesTokensThatAreThere TestTheMeasuresOfAResultOnAPageAloneAreNamed
+words: README.md: `data.row.height` 1 gone	TestReadmeNamesEachGroupOfTheLengths TestTheMeasuresOfAResultOnAPageAloneAreNamed
+words: README.md: `data.row.height` 1 misspelt	TestReadmeNamesEachGroupOfTheLengths TestReadmeNamesTokensThatAreThere TestTheMeasuresOfAResultOnAPageAloneAreNamed
+words: README.md: `data.group.gap` 1 gone	TestReadmeNamesEachGroupOfTheLengths TestTheMeasuresOfAResultOnAPageAloneAreNamed
+words: README.md: `data.group.gap` 1 misspelt	TestReadmeNamesEachGroupOfTheLengths TestReadmeNamesTokensThatAreThere TestTheMeasuresOfAResultOnAPageAloneAreNamed
+words: README.md: `--data-run-thickness` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-run-thickness` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-run-gap` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-run-gap` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-run-small-thickness` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-run-small-thickness` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-run-small-gap` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-run-small-gap` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-scale-thickness` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-scale-thickness` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-step-thickness` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-step-thickness` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-plot-height` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-plot-height` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-row-height` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-row-height` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-group-gap` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--data-group-gap` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--mark-node` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--mark-node` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--mark-ring` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--mark-ring` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: CHANGELOG.md: `mark.node` 1 gone	TestTheMarksOfAWindowAreNamed
+words: CHANGELOG.md: `mark.node` 1 misspelt	TestChangelogNamesTheRoles TestTheMarksOfAWindowAreNamed
+words: CHANGELOG.md: `mark.ring` 1 gone	TestTheMarksOfAWindowAreNamed
+words: CHANGELOG.md: `mark.ring` 1 misspelt	TestChangelogNamesTheRoles TestTheMarksOfAWindowAreNamed
+words: CHANGELOG.md: `mark.node` 2 gone	survived
+words: CHANGELOG.md: `mark.node` 2 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `mark.ring` 2 gone	survived
+words: CHANGELOG.md: `mark.ring` 2 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `mark.tie` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `mark.tie` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `data.run.thickness` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `data.run.thickness` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `data.run.gap` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `data.run.gap` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `data.run-small.thickness` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `data.run-small.thickness` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `data.run-small.gap` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `data.run-small.gap` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `data.scale.thickness` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `data.scale.thickness` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `data.step.thickness` 1 gone	TestChangelogNamesTheRoles TestTheMeasuresOfAResultOnAPageAloneAreNamed
+words: CHANGELOG.md: `data.step.thickness` 1 misspelt	TestChangelogNamesTheRoles TestTheMeasuresOfAResultOnAPageAloneAreNamed
+words: CHANGELOG.md: `data.plot.height` 1 gone	TestChangelogNamesTheRoles TestTheMeasuresOfAResultOnAPageAloneAreNamed
+words: CHANGELOG.md: `data.plot.height` 1 misspelt	TestChangelogNamesTheRoles TestTheMeasuresOfAResultOnAPageAloneAreNamed
+words: CHANGELOG.md: `data.row.height` 1 gone	TestChangelogNamesTheRoles TestTheMeasuresOfAResultOnAPageAloneAreNamed
+words: CHANGELOG.md: `data.row.height` 1 misspelt	TestChangelogNamesTheRoles TestTheMeasuresOfAResultOnAPageAloneAreNamed
+words: CHANGELOG.md: `data.group.gap` 1 gone	TestChangelogNamesTheRoles TestTheMeasuresOfAResultOnAPageAloneAreNamed
+words: CHANGELOG.md: `data.group.gap` 1 misspelt	TestChangelogNamesTheRoles TestTheMeasuresOfAResultOnAPageAloneAreNamed
+words: README.md: the data for `wide` and `sheet`	TestTheMediaOfAPageAreNamed
+words: README.md: the data for `slide` and `cover`	TestTheMediaOfAPageAreNamed
+words: CHANGELOG.md: the data for `wide` and `sheet`	TestTheMediaOfAPageAreNamed
+words: CHANGELOG.md: the data for `slide` and `cover`	TestTheMediaOfAPageAreNamed
+words: README.md: a window has the tie	TestTheMarksOfAWindowAreNamed
+words: CHANGELOG.md: a window has the tie	TestTheMarksOfAWindowAreNamed
+words: README.md: a link to another file	TestReadmeLinksToThePathsThatItShows
+words: README.md: a context changes a row	TestReadmeNamesTheLengthThatAContextChanges
+words: README.md: a context changes each	survived
+words: README.md: the plot in every medium	TestReadmeNamesEachGroupOfTheLengths TestTheMeasuresOfAResultOnAPageAloneAreNamed
+
+80 runs, 4 with every test green

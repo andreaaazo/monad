@@ -12,10 +12,11 @@ interaction.
 
 The first reference is the existing identity in *Personal Brand → Main* in Figma.
 The colours of Armorer, the styles of its text, its distances and edges, the measures of its
-slides, covers and A4 pages, and the motion of a change are design tokens, in
-[`tokens/`](tokens/). A style sheet of the colours, the distances and the edges, and a JSON file
-of the colours, are generated from them. The shape of a measured result, which a chart will draw,
-is in [`results/`](results/). There is no published package and no component library yet.
+slides, covers and A4 pages, those of a drawn result, and the motion of a change are design
+tokens, in [`tokens/`](tokens/). A style sheet of the colours, the distances, the edges and the
+measures of a drawn result, and a JSON file of the colours, are generated from them. The shape
+of a measured result, which a chart will draw, is in [`results/`](results/). There is no
+published package and no component library yet.
 
 ## Design characteristics
 
@@ -44,9 +45,17 @@ default appearance for Product is open.
   and the column of the claim; `mark.*` the violet node with its ring, the ring alone, and the
   line from the claim to the levels it names. Compute the rest: the proof starts three nodes after
   the column of the claim; the node, and the line down from it, stand in the middle of that
-  space; and between the two levels the line is four times as wide. A window has no measures, and
-  the style sheet does not hold them yet. A web page whose text flows does not
-  take `layout.margin` when it prints: it is the margin of a page composed whole.
+  space; and between the two levels the line is four times as wide. In a window there are
+  `mark.node` and `mark.ring` alone, and the style sheet holds no other of these. A web page whose
+  text flows does not take `layout.margin` when it prints: it is the margin of a page composed
+  whole.
+- The measures of a drawn result are data there too, in
+  [`tokens/data.tokens.json`](tokens/data.tokens.json). `data.run.*` is the line of one run and the
+  space to the next, `data.run-small.*` the same where runs are many, `data.scale.thickness` the
+  line of zero and those of a grid. The rest is for `wide`, `narrow` and `sheet` alone:
+  `data.step.thickness`, `data.plot.height`, `data.row.height` and `data.group.gap`. A slide, a
+  cover and a page of A4 composed whole take these from their composition: there the step is the
+  line four times as wide.
 - The space and the shape are data there too, in
   [`tokens/space.tokens.json`](tokens/space.tokens.json). `space.*` holds the four distances
   between two things, counted in blank lines of the text of each medium; `page.*` where the text
@@ -227,7 +236,7 @@ bar its ink, a node its edge, and a disabled control the grey of the system:
   }
 
   .node {
-    border: 2px solid CanvasText;
+    border: var(--mark-ring) solid CanvasText;
     background-color: Highlight;
   }
 }
@@ -348,6 +357,36 @@ With no attribute the context is evidence: there set the value on `:root`, insid
 `--page-names` on `:root` does not reach a section with a context, which has its own. Any other of
 these values reaches the sections inside too, whatever their context.
 
+## The measures of a result in a web page
+
+The same file gives the measures of a chart and of a table of results:
+
+| Properties | What they are for |
+| --- | --- |
+| `--data-run-thickness`, `--data-run-gap` | The line of one run, and the space to the next. |
+| `--data-run-small-thickness`, `--data-run-small-gap` | The same where runs are many, or in a row of a table. |
+| `--data-scale-thickness` | The line of zero, and those of a grid. |
+| `--data-step-thickness` | The line that joins two levels where the difference holds, and the short one that stops at what the rule asks. |
+| `--data-plot-height`, `--data-row-height` | From zero to the highest run, in a drawing and in a row of a table. The first grows where the words of a result do not fit. |
+| `--data-group-gap` | The space between two groups of runs, with the step in its middle. |
+| `--mark-node`, `--mark-ring` | The node where a result holds, its ring included, and the width of that ring. |
+
+- What each is for is in its description, in
+  [`tokens/data.tokens.json`](tokens/data.tokens.json) and
+  [`tokens/mark.tokens.json`](tokens/mark.tokens.json).
+- The ring is inside the node: draw it as a border, with `box-sizing: border-box`, or the node
+  comes out two rings wider.
+- A run takes `--color-data-series`, the step `--color-data-step`, the line of zero and a grid
+  `--color-border-structure`, the node `--color-mark-node` and its ring `--color-mark-ring`.
+- Draw the step, the line of zero and a grid as borders. Where the reader forces the colours of the
+  system, a border takes its ink and a ground is gone. A run takes the rule of `.bar` there, and the
+  node that of `.node`: [In forced colours](#in-forced-colours).
+- A narrow window keeps the values of a wide one. Paper has its own, and the properties take them by
+  themselves. No context changes one.
+- A slide and a cover have values of their own, in [`tokens/medium/`](tokens/medium/), and the file
+  does not hold them yet: a slide in a web page takes those of a window, and its PDF those of A4.
+- Nothing in Armorer draws a result yet: these are the measures alone.
+
 ## Colours outside a web page
 
 [`tokens/generated/armorer.views.json`](tokens/generated/armorer.views.json) gives the same
@@ -396,16 +435,55 @@ draft-07, and the description of each member says what to write there.
 - Write what was measured, never how it ended: the runs say it. No text takes a word that
   compares: more, less, fewer, better, worse, faster, fastest, slower, slowest, higher, lower,
   greater, twice, double, triple, win, wins, winner, beat, beats, lose, loses, loser, than. A
-  label says "under 10 ms", not "less than 10 ms".
-- A condition, the phrase and the basis take no word that counts either: half, all, every, most.
-  Write "on 8 of 8 cores", not "on all cores".
+  label says "under 10 ms", not "less than 10 ms". A title has a rule of its own, below.
+- A condition, the phrase, the basis and `words` take no word that counts either: half, all,
+  every, most. Write "on 8 of 8 cores", not "on all cores".
 - A word counts whole: `faster-whisper` is a name.
+- The unit says what a higher value is. It is a time when it is one of these signs: ns, us, µs,
+  ms, s, min, h, d. Or one of these words, alone or in the plural: nanosecond, microsecond,
+  millisecond, second, minute, hour, day, week, month, year. It is a rate when it is over or per
+  one of them, as `MiB/s` or `per second`. Any other unit is neither. A time per time, as
+  `min per month`, counts as a rate, though a higher one is not faster: write it as a share, in %.
+- `phrase`, the three phrases of `words` and the title that holds say these only of a time: time,
+  wait, delay, latency, duration, seconds, minutes, hours. And these only of a rate: speed, rate,
+  throughput, bandwidth, pace.
+- `title` may be left out, and so may each of its two. `unclear` is for a difference that does not
+  hold. `holds` compares once, with two words in brackets, as `[faster|slower]`: the one of a
+  higher value stands first, and the data chooses. Outside the brackets it takes none of the
+  words that compare, but than. Neither title says one of these: best, highest, lowest, worst.
+  Before the two words name only the thing that is compared with the first, after them only the
+  first. Read the title with each of the two words: "monados saves [more|less] time" says the
+  contrary of the runs. The two words are:
+
+  | The unit | The two words |
+  | --- | --- |
+  | any | more and less, more and fewer, higher and lower, larger and smaller, grew and shrank |
+  | a time | longer and shorter, later and sooner, later and at once, slower and faster |
+  | a rate | faster and slower |
+
+  Where `better` is `more`, they may also be better and worse; where it is `less`, worse and
+  better.
+- `words` holds the phrases of a slide, a sheet and a cover. The data puts its word in place of
+  `{word}`, once in each, and the unit in place of `{unit}`, which only `difference` may have,
+  after its `{word}`. Without it, each of the three phrases says the unit, in its own letters; of
+  a unit that starts with per, `whole` alone does. The words that the data chooses from are less
+  and more or fewer and more, with low and high or, unless the unit is a rate, short and long. Of
+  a rate they may also be slower and faster, with slow and fast. Of a share, `difference` has its
+  `{unit}`, and none of the three has a % or one of these: percent, per cent, percents,
+  percentage, pct, ％. `when` may be left out, and is written as a condition is.
+- A bracket or a brace marks what the data fills. `holds` and the three phrases of `words` have
+  their own alone; `unclear`, `phrase`, a condition, `when` and the basis have none.
+- Type no figure that the result does not hold: in `phrase` and in the three phrases of `words`,
+  only one of the measure or of the unit; in a title, also one of a name or of a condition.
 - Give every run, in the order they were measured. A thing that has none says why in `missing`.
 - A share has the unit `%`. What it is a share of stands in `measure`.
-- The schema does not see that two things have the same name, that a phrase holds a figure, that
-  a number has more than 40 characters, nor that a condition is false.
+- The schema does not see that two things have the same name, that a phrase or a title holds a
+  figure that nobody measured, that a phrase leaves its unit out, that a number has more than 40
+  characters, that a title names the wrong thing or turns its two words round, nor that a
+  condition is false.
 - Its patterns are read by whole characters of Unicode. In JavaScript that is the flag `u`, which
   the JSON service of VS Code and Ajv 8 set by themselves. Ajv 6 does not, and refuses the schema.
+  So does Ajv 8 with `strict: true`, which asks for a type beside each rule.
 - It takes no member that it does not name, not even `$schema`: say in the settings of your
   editor which files follow it.
 - Nothing in Armorer draws a result yet. The shape may still change, with its line in the

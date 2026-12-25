@@ -68,7 +68,12 @@ func TestReaderKeepsEachNumberAsItIsWritten(t *testing.T) {
 func TestReaderTakesEachValueThatTheSchemaLists(t *testing.T) {
 	t.Parallel()
 
-	for member, part := range readSchema(t, contract).Definitions {
+	parts := readSchema(t, contract).Definitions
+	parts["words/verb"] = parts["words"].Properties["verb"]
+	parts["words/words"] = parts["words"].AnyOf[0].Properties["words"]
+	parts["words/ways"] = parts["words"].AnyOf[0].Properties["ways"]
+
+	for member, part := range parts {
 		for _, value := range part.Enum {
 			whole := edited(t, example(t, "clock"), strings.Split(member, "/"), value)
 

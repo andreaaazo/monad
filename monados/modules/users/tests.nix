@@ -7,6 +7,7 @@
   evaluate,
   lib,
   machine,
+  onEachRole,
   workstation,
   ...
 }:
@@ -45,6 +46,119 @@ in
       name = "bob";
       inherit lib;
     };
+  };
+
+  testLocksRoot = {
+    expr = onEachRole (config: config.users.users.root.hashedPassword);
+    expected = {
+      server = "!";
+      workstation = "!";
+    };
+  };
+
+  testMakesRootOfThePersonAloneWithTheirPassword = {
+    expr = onEachRole (config: {
+      groups = lib.attrNames (
+        lib.filterAttrs (_: group: lib.elem "alice" group.members) config.users.groups
+      );
+      nix = config.nix.settings.trusted-users;
+      noPassword = lib.filter (
+        rule: lib.any (command: lib.elem "NOPASSWD" command.options) rule.commands
+      ) config.security.sudo-rs.extraRules;
+      wheel = config.users.groups.wheel.members;
+    });
+    expected =
+      let
+        thePerson = {
+          groups = [ "wheel" ];
+          nix = [ "root" ];
+          noPassword = [ ];
+          wheel = [ "alice" ];
+        };
+      in
+      {
+        server = thePerson;
+        workstation = thePerson;
+      };
+  };
+
+  testGivesPrivilegesToTheseProgramsAlone = {
+    expr = onEachRole (
+      config:
+      lib.mapAttrs (_: program: {
+        inherit (program)
+          capabilities
+          group
+          owner
+          permissions
+          setgid
+          setuid
+          ;
+      }) (lib.filterAttrs (_: program: program.enable) config.security.wrappers)
+    );
+    expected =
+      let
+        asRoot = {
+          capabilities = "";
+          group = "root";
+          owner = "root";
+          permissions = "u+rx,g+x,o+x";
+          setgid = false;
+          setuid = true;
+        };
+        ofWheel = asRoot // {
+          group = "wheel";
+          permissions = "u+rx,g+x";
+        };
+        withOne =
+          capability:
+          asRoot
+          // {
+            capabilities = "${capability}+ep";
+            setuid = false;
+          };
+        everywhere = {
+          mount = asRoot;
+          newgidmap = withOne "cap_setgid";
+          newuidmap = withOne "cap_setuid";
+          sudo = ofWheel;
+          sudoedit = ofWheel;
+          umount = asRoot;
+          unix_chkpwd = asRoot;
+        };
+      in
+      {
+        server = everywhere;
+        workstation = everywhere // {
+          fusermount3 = asRoot;
+        };
+      };
+  };
+
+  testLetsNobodyInWithoutAPassword = {
+    expr = onEachRole (config: {
+      emptyPassword = lib.attrNames (
+        lib.filterAttrs (
+          _: service:
+          service.enable
+          && lib.any (line: lib.hasPrefix "auth" line && lib.hasInfix "nullok" line) (
+            lib.splitString "\n" service.text
+          )
+        ) config.security.pam.services
+      );
+      inherit (config.services.getty) autologinUser;
+    });
+    expected =
+      let
+        nobody = {
+          autologinUser = null;
+          emptyPassword = [ ];
+        };
+      in
+      {
+        server = nobody;
+        workstation = nobody;
+      };
   };
 
   testNeedsPersistence = {

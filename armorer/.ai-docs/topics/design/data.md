@@ -12,9 +12,9 @@ the user signed on 2026-12-23 (ADR 0103),
 and the six real cases every crit is judged on, from the route the user chose on
 2026-12-24 (ADR 0104), and from the foundations, signed the same day in their third round
 (ADRs 0105 to 0116), `.ai-docs/reports/systems/2026-12-24-data-foundations-3.md`, which
-answers the 23 findings of their second and last crit. Of it two parts are
-built: the colour of the step, whose role is in `tokens/`, and the shape of a result of things,
-in `results/` (`.ai-docs/code/results.md`).
+answers the 23 findings of their second and last crit. Of it three parts are
+built: the colour of the step and the measures, in `tokens/`, and the contract of a result of
+things, with its words and its title, in `results/` (`.ai-docs/code/results.md`).
 
 ## Idea
 
@@ -75,14 +75,9 @@ user decided on 2026-12-24, ADR 0104).
   with `mark.ring`. Those of a page list their media, `wide`, `narrow` and `sheet`, and are
   an error on a slide or a cover (ADR 0113). The colours are `color.data.series.$root`,
   `color.data.step`, `color.border.structure` and the node; on the page the step stays at
-  least Lc 14 stronger than its runs. The colours are in `tokens/`. The files of the measures
-  are in `source/src/tokens/` of the report, one for each medium (ADR 0078), until their increment.
-  The style sheet takes a length and a line; what they add to it, the dash of `data.run-small` too,
-  is in `.ai-docs/code/tokens.md`, "The lines of each work" (ADR 0120).
-  Their lists name `narrow`, which is built (ADR 0122).
-  Laid over the tokens as built, they agree: a sheet keeps one node, of 12 px, and each canvas
-  its own. A value that a medium changes needs its description there again: what else
-  they must bring is in `.ai-docs/code/tokens.md`, "A group or a medium more".
+  least Lc 14 stronger than its runs. All are in `tokens/`, one file for each medium (ADR 0078), and
+  the style sheet holds them for a window and for paper: `.ai-docs/code/tokens.md`, "The result".
+  The error on a slide or a cover comes with the increment of the canvases (ADR 0132, "Open points").
 - The words of `color.data.step` keep two marks to a web page: the short step, which a canvas
   does not draw (ADR 0106), and the line of a level, which a canvas draws in structure. Where
   ADR 0105 says less, the words of the token are the ones to follow.
@@ -225,6 +220,15 @@ it carries the citation in its foot; some trials of the reports do not.
 
 ## Open points
 
+- **For the increment of the canvases:** on a slide and on a cover the four measures of a page have the
+  value of a window, 14 rem for the plot, and nothing refuses them. A search that finds no token does
+  not see it: whoever draws there reads the list `media` of the token, and stops by name when it names
+  `wide`, the mark of a page that flows. So does a page of A4 composed whole, though the list holds its
+  medium, `sheet`. The rule, what to take in their place and the tests to write: ADR 0132.
+- **For the user, before 1.0.0:** the words of `mark.node` and `mark.ring`. The data and the canvases had
+  signed two texts for each; now one stands on every medium (the session
+  `manager-sessioni-claude` decided on 2026-12-25, delegated by the user). Old and new, side by side:
+  `.ai-docs/reports/reviews/2026-12-25-implementation-data-tokens.md`.
 - The user confirms the contract of a result before 1.0.0: its names, kinds, closed values and
   limits, decided so far by a session on the user's delegation (ADR 0118). No check asks for it.
 - A title that says how it is when nothing holds (`unclear`) is prose: no check reads whether it
@@ -246,8 +250,9 @@ it carries the citation in its foot; some trials of the reports do not.
 - Under forced colours a step drawn as a border takes the ink of the system. A canvas fills
   it, and the browser leaves a `fill` as it is: in a chosen dark or in Brand, on a light
   palette, the step is near white on white (computed in the pinned browser, 2026-12-24). As a
-  ground it is lost too. The increment of the canvases gives it an ink of the system, or says
-  that a canvas is only ever an image.
+  ground it is lost too, and so is the line of zero: `README.md` tells a product to draw both as
+  borders. The increment of the canvases gives them an ink of the system, or says that a canvas is
+  only ever an image.
 - On a run the step has only Lc 12.4 in light. It is accepted because weight, place and
   direction tell the two apart, and no doc that a product reads says so: the increment of the
   comparison writes it, with the first rule that draws the step.

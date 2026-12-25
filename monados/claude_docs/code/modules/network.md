@@ -16,35 +16,35 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `addresses.nix` | systemd-networkd and DHCP |
 | `dns.nix` | systemd-resolved and Quad9 |
 | `firewall.nix` | nftables |
+| `clients.nix` | who gets an answer: `claude_docs/code/modules/network/clients.md` |
 | `tcp.nix` | `bbr` and the send buffer |
 | `time.nix` | chrony, its state, and the servers it takes the time from |
 | `wifi.nix` | iwd, its state, the privacy and the speed of the Wi-Fi |
-| `tests.nix` | the unit tests of both modes of the Wi-Fi |
+| `tests.nix` | unit tests, every opening of the firewall among them |
 
 ## How it works
 
-- `monad.network.enable`, turned on by the workstation, which passes its setting `wifi`.
-  A slice, not `core/`: a server may want another network.
+- `monad.network.enable`, turned on by both roles. A slice and not part of `core/`.
 - Addresses: systemd-networkd owns the addresses and the routes of the cable and the
   Wi-Fi; NetworkManager is about 80 MiB more. Its state is in `/var/lib/systemd`, which
-  the persistence slice keeps; `networking.useDHCP` stays on.
+  persistence keeps; `networking.useDHCP` stays on.
 - `hardware.facter.detected.dhcp.enable = false`: facter writes one network per card of
   the report (`40-<name>`), which wins over the general rules of NixOS, so a card listed
   as `wlan0` would skip `Anonymize` and the metric that puts the cable first.
 - Wi-Fi: iwd. `wheel` controls it through D-Bus (`iwctl`), without `sudo` or polkit
   (pinned source, `iwd-dbus.conf`); without a Wi-Fi card the service stays idle, so there
-  is no option for it.
+  is no option for it. It is off where only the wire answers, as on a server (`clients.md`).
 - The passwords of the networks are in `/var/lib/iwd`, kept through
   `monad.persistence.directories`.
 - `AddressRandomization = "network"`: the MAC is derived from the name of the network
-  and the real address (`iwd.config(5)`), so it is hidden, and the same at every
-  connection to one network.
+  and the real address (`iwd.config(5)`), so it is hidden, and the same at each
+  connection to it.
 - `Anonymize` (RFC 7844) keeps the host name out of the DHCP requests;
   `systemd.network(5)` wants it only with a random MAC, so it is set for the Wi-Fi and
   not for the cable.
 - `Anonymize` acts on DHCPv4 only: `SendHostname = false` and `DUIDType = "link-layer"`
   keep the host name out of DHCPv6, and give each network another DUID.
-- The cable does not send the host name either, over DHCPv4 and DHCPv6 (trial).
+- The cable does not send the host name either (trial).
 - `wifi = "fast"` sets two things, which `saving` leaves to their default:
   `PowerSaveDisable = "*"`, so the card never sleeps, and
   `MaximumPeriodicScanInterval = 60`, against 300.
@@ -123,8 +123,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   three.
 - Those guard no setting: an address, a silence and a name, at twice the worst of 95 runs.
   Read them again when a green run passes 262, 450 or 150 ms.
-- An upload opens no entry: one that slows from 75 to 50 Mbit/s, or from 350 to 250, shows
-  only if the next has the same processor, one in eight.
+- An upload opens no entry: a slower one within its limit shows only if the next has the
+  same processor, one in eight.
 - A silence opens one from 150 ms: `fast` alternates 143 and 250, by whether the restarted
   access point refuses it.
 - A lost ping, where 10 of 40 may be lost during an upload, a machine that does not
