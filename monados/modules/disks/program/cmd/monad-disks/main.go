@@ -34,6 +34,7 @@ const (
 	exitUsage    = 64
 	exitWhole    = 0
 
+	checkName    = "check-array"
 	joined       = " is in its sets. monad-disks status shows what is still being copied.\n"
 	joinName     = "join"
 	joinWords    = 2
@@ -43,12 +44,14 @@ const (
 	replaced     = " took the place of the disk it replaces.\n"
 	replaceName  = "replace"
 	replaceWords = 3
+	scrubbing    = "scrub is in progress"
 	unread       = "A btrfs skips what it cannot read: keep the old disk until monad-disks " +
 		"status exits 0.\n"
 
 	usage = `Usage: monad-disks status
        monad-disks join <disk>
        monad-disks replace <old> <new>
+       monad-disks check-array <array>
        monad-disks record-scrub <mount point> <exit status>
 
 status says whether each set of the disks of this server is whole: the system, the
@@ -56,8 +59,9 @@ fast data and the large data. Under a set that is not, it names each disk and wh
 wrong with it. It needs no privilege. What a disk missed while its btrfs was mounted
 without it shows only once a read or a scrub meets it.
 
-Under each set it says when the monthly scrub of its btrfs last read every block. On md, a
-scrub reads one copy of each block, and no check reads the other yet.
+Under each set it says when the monthly scrub of its btrfs last read every block, and, on
+md, when the monthly check last read both copies of each. Where they differed, a bad copy was
+written again from the good one. Two good copies stay as they are, as in free space.
 
 join formats a blank disk, declared at the end of the list and deployed before, and adds
 it to its sets, which stay in use. It needs root. It writes whole each partition that md
@@ -79,14 +83,14 @@ the session: run it again, and it goes on. At its end it reads the sets as statu
 btrfs with no room for the copy stops it. One with no room for two copies of all it holds
 keeps the new disk and gives the data back, but ends in error. Both say how to make room.
 
-record-scrub is for the unit of the monthly scrub, which a person starts instead, by the
-name that status gives.
+check-array and record-scrub are for the units of the monthly check and scrub, which a
+person starts instead, by the name that status gives.
 
 Exit status: 0 when every set is whole and was read in the last 35 days, or the disk is in
-its sets; 1 when a set is not whole; 3 when every set is whole, and a scrub is missing, cut
-or old; 64 for wrong arguments; 65 when the disk or the set is refused; 70 when the kernel
-cannot be read or a step fails; 77 without root; 78 when this machine declares no server
-disks.
+its sets; 1 when a set is not whole; 3 when every set is whole, and a scrub or a check is
+missing, cut or old; 64 for wrong arguments; 65 when the disk or the set is refused; 70 when
+the kernel cannot be read or a step fails; 77 without root; 78 when this machine declares no
+server disks.
 `
 )
 
@@ -123,6 +127,7 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 	}
 	device := words[len(words)-1]
 	enter := map[string]func() error{
+		checkName:   func() error { return host.CheckArray(ctx, layout, device) },
 		joinName:    func() error { return host.Join(ctx, layout, device) },
 		recordName:  func() error { return host.RecordScrub(ctx, layout, words[1], device) },
 		replaceName: func() error { return host.Replace(ctx, layout, words[1], device) },
@@ -134,7 +139,7 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 	if changeErr != nil && !errors.Is(changeErr, sets.ErrOneCopy) {
 		return prefix + changeErr.Error() + "\n", exitSoftware
 	}
-	if words[0] == recordName {
+	if words[0] == checkName || words[0] == recordName {
 		return "", exitWhole
 	}
 	if words[0] == joinName {
@@ -167,8 +172,12 @@ func command(output io.Writer) sets.Runner {
 		printed, runErr := execute(
 			ctx, strings.NewReader(given), io.MultiWriter(output, said), words,
 		)
-		if runErr != nil && strings.Contains(said.String(), noSpace) {
-			runErr = fmt.Errorf("%w: %w", runErr, syscall.ENOSPC)
+		for text, reason := range map[string]error{
+			noSpace: syscall.ENOSPC, scrubbing: syscall.EINPROGRESS,
+		} {
+			if runErr != nil && strings.Contains(said.String(), text) {
+				runErr = fmt.Errorf("%w: %w", runErr, reason)
+			}
 		}
 
 		return printed, runErr
@@ -207,7 +216,8 @@ func quiet(output io.Writer) sets.Runner {
 
 func run(ctx context.Context, words []string, host *sets.Host, user int) (text string, code int) {
 	takes := map[string]int{
-		joinName: joinWords, recordName: replaceWords, replaceName: replaceWords,
+		checkName: joinWords, joinName: joinWords, recordName: replaceWords,
+		replaceName: replaceWords,
 	}
 	switch {
 	case slices.Equal(words, []string{"--help"}):
@@ -241,7 +251,7 @@ func status(host *sets.Host) (text string, code int) {
 		} else if code == exitWhole && !set.Fresh {
 			code = exitStale
 		}
-		said := slices.Concat([]string{verdict}, set.Faults, []string{set.Scrub})
+		said := slices.Concat([]string{verdict}, set.Faults, set.Reads)
 		lines = append(lines, strings.Join(said, "\n  ")+"\n")
 	}
 

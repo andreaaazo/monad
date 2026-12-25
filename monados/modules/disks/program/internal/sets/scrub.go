@@ -23,15 +23,16 @@ const (
 
 var errCut = errors.New("the scrub was cut before it read every block")
 
-type scrub struct {
+type job struct {
 	Result string `json:"result"`
 	Unit   string `json:"unit"`
 }
 
 type result struct {
-	Full time.Time `json:"full,omitzero"`
-	Cut  time.Time `json:"cut,omitzero"`
-	Lost bool      `json:"lost,omitzero"`
+	Full       time.Time `json:"full,omitzero"`
+	Cut        time.Time `json:"cut,omitzero"`
+	Mismatches int       `json:"mismatches,omitzero"`
+	Lost       bool      `json:"lost,omitzero"`
 }
 
 // RecordScrub keeps when the scrub of the btrfs at mount read every block, or that it was
@@ -48,59 +49,69 @@ func (host *Host) RecordScrub(ctx context.Context, layout *Layout, mount, ended 
 		read = read && machine.present(set.Members)
 	}
 	if !read || machine.failure != nil {
-		kept := machine.result(set.Scrub)
-		kept.Cut = host.Now().UTC()
-
-		return errors.Join(errCut, machine.failure, host.keep(ctx, set.Scrub, kept))
+		return host.cut(ctx, machine, set.Scrub, errors.Join(errCut, machine.failure))
 	}
 
 	return host.keep(ctx, set.Scrub, &result{
-		Full: host.Now().UTC(), Cut: time.Time{}, Lost: ended == unhealed,
+		Full: host.Now().UTC(), Cut: time.Time{}, Mismatches: 0, Lost: ended == unhealed,
 	})
 }
 
-func (host *Host) forget(ctx context.Context, machine *server, job scrub) error {
-	if _, stopErr := host.Run(ctx, "", systemctl, "stop", job.Unit); stopErr != nil {
-		return stopErr
-	}
-	kept := machine.result(job)
-	kept.Full, kept.Cut = time.Time{}, time.Time{}
+func (host *Host) cut(ctx context.Context, machine *server, held job, reason error) error {
+	kept := machine.result(held)
+	kept.Cut = host.Now().UTC()
 
-	return errors.Join(machine.failure, host.keep(ctx, job, kept))
+	return errors.Join(reason, host.keep(ctx, held, kept))
 }
 
-func (host *Host) keep(ctx context.Context, job scrub, kept *result) error {
+func (host *Host) forget(ctx context.Context, machine *server, held job) error {
+	if _, stopErr := host.Run(ctx, "", systemctl, "stop", held.Unit); stopErr != nil {
+		return stopErr
+	}
+	kept := machine.result(held)
+	kept.Full, kept.Cut = time.Time{}, time.Time{}
+
+	return errors.Join(machine.failure, host.keep(ctx, held, kept))
+}
+
+func (host *Host) keep(ctx context.Context, held job, kept *result) error {
 	content, encodeErr := json.Marshal(kept)
 	if encodeErr != nil {
 		return fmt.Errorf("encode the result: %w", encodeErr)
 	}
-	draft := job.Result + ".new"
+	draft := held.Result + ".new"
 	if _, writeErr := host.Run(ctx, string(content), tee, draft); writeErr != nil {
 		return writeErr
 	}
 
 	return host.each(ctx, [][]string{
-		{"mv", draft, job.Result}, {"sync", "--file-system", job.Result},
+		{"mv", draft, held.Result}, {"sync", "--file-system", held.Result},
 	})
 }
 
-func (kept *result) says(unit string, now time.Time) (line string, fresh bool) {
-	line = "no full scrub of its disks yet"
+func (kept *result) says(kind, unit string, now time.Time) (line, step string) {
+	line = "no full " + kind + " of its disks yet"
 	if !kept.Full.IsZero() {
-		line = "last full scrub " + kept.Full.Format(time.DateOnly)
+		line = "last full " + kind + " " + kept.Full.Format(time.DateOnly)
 	}
+	step = ": run sudo systemctl start --no-block " + unit
 	age := now.Sub(kept.Full)
 	switch {
 	case !kept.Cut.IsZero():
 		line += ", and the one of " + kept.Cut.Format(time.DateOnly) + " was cut"
+		step += ", and when it is cut again read why with sudo journalctl --unit " + unit
 	case kept.Full.IsZero():
 	case age < 0 || age > freshness*day:
 		line += fmt.Sprintf(", not in the last %d days", freshness)
+	case kept.Mismatches > 0:
+		return fmt.Sprintf(
+			"%s by %s, which met %d sectors that differed", line, unit, kept.Mismatches,
+		), ""
 	default:
-		return line + " by " + unit, true
+		return line + " by " + unit, ""
 	}
 
-	return line + ": run sudo systemctl start --no-block " + unit, false
+	return line, step
 }
 
 func (layout *Layout) mountedAt(mount string) *declared {
@@ -123,30 +134,57 @@ func (layout *Layout) mount(name string) string {
 	return layout.Mounts[name]
 }
 
-func (machine *server) scrubbed(
-	set *declared, now time.Time,
-) (line string, lost []string, fresh bool) {
-	kept, unit := machine.result(set.Scrub), set.Scrub.Unit
-	if kept.Lost {
-		lost = []string{"a full scrub met blocks that no copy repairs: restore the " +
-			"files that sudo journalctl --grep=BTRFS names, then scrub it again with sudo " +
-			"systemctl start --no-block " + unit}
+func (machine *server) complete(set *declared) bool {
+	if set.Array == "" {
+		return machine.present(set.Members)
 	}
-	line, fresh = kept.says(unit, now)
 
-	return line, lost, fresh
+	return !machine.lacks(set.Members)
+}
+
+func (machine *server) lacks(members []member) bool {
+	return slices.ContainsFunc(
+		members,
+		func(held member) bool { return machine.carrier(held) != "" },
+	)
 }
 
 func (machine *server) present(members []member) bool {
 	folder := machine.mountedAs(members)
 
 	return folder != "" && len(machine.within(folder, members)) == len(members) &&
-		!slices.ContainsFunc(members, func(held member) bool { return machine.carrier(held) != "" })
+		!machine.lacks(members)
 }
 
-func (machine *server) result(job scrub) *result {
+func (machine *server) reads(set *declared, found *Set, now time.Time) {
+	whole := len(found.Faults) == 0
+	if machine.result(set.Scrub).Lost {
+		lost := "a full scrub met blocks that no copy repairs: restore the files that sudo " +
+			"journalctl --grep=BTRFS names"
+		if machine.complete(set) {
+			lost += ", then scrub it again with sudo systemctl start --no-block " + set.Scrub.Unit
+		}
+		found.Faults = append(found.Faults, lost)
+	}
+	for place, held := range []job{set.Scrub, set.Check} {
+		if held.Unit == "" {
+			continue
+		}
+		kind := []string{"scrub", checking}[place]
+		line, step := machine.result(held).says(kind, held.Unit, now)
+		if step != "" {
+			found.Fresh = false
+		}
+		if whole {
+			line += step
+		}
+		found.Reads = append(found.Reads, line)
+	}
+}
+
+func (machine *server) result(held job) *result {
 	kept := &result{}
-	if json.Unmarshal([]byte(machine.value("", job.Result[1:])), kept) != nil {
+	if json.Unmarshal([]byte(machine.value("", held.Result[1:])), kept) != nil {
 		return &result{}
 	}
 

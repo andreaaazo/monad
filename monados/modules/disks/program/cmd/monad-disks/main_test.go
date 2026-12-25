@@ -32,7 +32,9 @@ const (
 
 const declared = `{"systemSize": 512,
 	"mounts": {"fast": "/persist/fast", "large": "/persist/large"}, "sets": {
-		"fast": {"scrub": {"unit": "btrfs-scrub@persist-fast.service",
+		"fast": {"check": {"unit": "monad-disks-md-check@md_fast.service",
+			"result": "/var/lib/monad-disks/md_fast.json"},
+			"scrub": {"unit": "btrfs-scrub@persist-fast.service",
 			"result": "/var/lib/monad-disks/fast.json"}, "array": "md_fast", "members": [
 			{"name": "integrity-fast-0", "disk": "/disk/a", "partition": "/disk/a-part3"},
 			{"name": "integrity-fast-1", "disk": "/disk/b", "partition": "/disk/b-part4"}]},
@@ -40,7 +42,9 @@ const declared = `{"systemSize": 512,
 			"result": "/var/lib/monad-disks/large.json"}, "metadata": "raid1", "members": [
 			{"name": "large-1", "disk": "/disk/b", "partition": "/disk/b-part3"},
 			{"name": "large-2", "disk": "/disk/c", "partition": "/disk/c-part3"}]},
-		"system": {"scrub": {"unit": "btrfs-scrub@-.service",
+		"system": {"check": {"unit": "monad-disks-md-check@md_system.service",
+			"result": "/var/lib/monad-disks/md_system.json"},
+			"scrub": {"unit": "btrfs-scrub@-.service",
 			"result": "/var/lib/monad-disks/system.json"}, "array": "md_system", "members": [
 			{"name": "integrity-system-0", "disk": "/disk/a", "partition": "/disk/a-part2"},
 			{"name": "integrity-system-1", "disk": "/disk/b", "partition": "/disk/b-part2"}
@@ -322,8 +326,8 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		btrfs + "allocation/system/raid1":     folder,
 		btrfs + "exclusive_operation":         "none",
 	}
-	for _, set := range []string{"fast", "large", "system"} {
-		files[results+set+".json"] = scrubbed
+	for _, name := range []string{"fast", "large", "md_fast", "md_system", "system"} {
+		files[results+name+".json"] = scrubbed
 	}
 	for device, held := range []string{
 		"integrity-system-0 sda2", "integrity-system-1 sdb2", "integrity-system-2 sdc2",

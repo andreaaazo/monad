@@ -182,6 +182,15 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ),
         ({"jobs.measure.name": "Run"}, "the job Benchmark (…) / Run of"),
         ({"jobs.measure.outputs.entry": "true"}, "the job measure of"),
+        (
+            {"jobs.measure.steps.4.if": "steps.run.conclusion == 'failure'"},
+            "says that a benchmark with no entry failed",
+        ),
+        ({"jobs.measure.steps.4": GONE}, "or it can miss it"),
+        (
+            {"jobs.measure.steps.3.run": 'a | tee "${RUNNER_TEMP}/run.log"'},
+            "does not keep its whole log",
+        ),
         ({"jobs.propose.needs": GONE}, "the job propose of"),
         ({"jobs.propose.if": "needs.a"}, "reads needs in its own if"),
         ({"jobs.propose.steps.0.if": GONE}, "does not test the entry"),
@@ -338,6 +347,7 @@ class Docs(unittest.TestCase):
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
             "MISE_TRUSTED_CONFIG_PATHS": f"{ROOT}:{folder.name}",
+            "XDG_CONFIG_HOME": "/dev/null",
         }
         tracked = cls.run_in(ROOT, "git", "ls-files", "--", *READ)
         for name in tracked.splitlines():
