@@ -5,7 +5,7 @@
     "action": {
       "destructive": {
         "pressed": {
-          "$description": "The only destructive fill: while pressed, or inside its confirmation; at rest a destructive action is ink with an error edge and icon.",
+          "$description": "The only destructive fill: while pressed, or inside its confirmation, where it is the same at rest, under the pointer and pressed. Lines inside its edge, in the ink of its words, tell the state: one under the pointer, two while pressed. Elsewhere a destructive action at rest is ink with an error edge.",
           "$value": "{primitive.chromatic.27.84}"
         }
       },

@@ -7,19 +7,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # tokens
 
 The decisions of the system, as data, with the tests that hold them: the colours in DTCG
-2025.10 (ADR 0023), the rule that derives the neutrals (ADR 0024), the pairs of colours with
+2025.10 (ADR 0023), the rules that derive their steps (ADRs 0024 and 0130), the pairs of colours with
 the contrast each must have (ADRs 0024 and 0034), the gaps the roles keep between them
 (ADR 0024), the measures of a canvas (ADR 0065), the space and the shape (ADRs 0083 to 0092), the
 motion of a change (ADRs 0059 and 0060), and the styles of the text (ADRs 0093 and 0123). Its parts:
-`.ai-docs/code/tokens/tests.md` says how the tests hold them, and `.ai-docs/code/tokens/unheld.md`
-what no test holds. The tests of the changelog are here, in "The changelog".
+`.ai-docs/code/tokens/rules.md` has the two rules of the steps, `.ai-docs/code/tokens/tests.md` how
+the tests hold it all, and `.ai-docs/code/tokens/unheld.md` what no test holds. The tests of the
+changelog are here, in "The changelog".
 
 ## The files
 
 | File | What it holds | Written |
 | --- | --- | --- |
 | `armorer.resolver.json` | which files make the tokens, and the choices: `theme`, then `context`, then `medium`, then `motion` | by hand |
-| `primitive.tokens.json` | the brand colours, the chromatic steps, the curve of a motion, the four faces and their three weights | by hand |
+| `primitive.tokens.json` | the brand colours, the curve of a motion, the four faces and their three weights | by hand |
 | `type.tokens.json` | the styles of the text, for a wide window | by hand |
 | `theme/light.tokens.json`, `theme/dark.tokens.json` | the roles, each an alias of a primitive | by hand |
 | `context/brand.tokens.json` | the two roles that Brand changes, over dark, and its larger title in a wide window | by hand |
@@ -32,9 +33,11 @@ what no test holds. The tests of the changelog are here, in "The changelog".
 | `motion/constant.tokens.json` | what no dose changes: the short fade, and of the lines the width, the rest and the space they keep | by hand |
 | `motion/still.tokens.json`, `motion/moving.tokens.json` | the two doses: how a change comes and goes, and where its lines start | by hand |
 | `rules/neutral.json`, `rules/neutral.schema.json` | the rule of the neutrals, and its schema | by hand |
+| `rules/chromatic.json`, `rules/chromatic.schema.json` | the rule of the ten families of colour, and its schema | by hand |
 | `contrast.json`, `contrast.schema.json` | which role sits on which ground, for which use, and its schema | by hand |
 | `constraints.json`, `constraints.schema.json` | which roles grow fainter in order, which stay apart, and by how much, and its schema | by hand |
 | `generated/neutral.tokens.json` | the neutral steps that the roles name | by `task generate` |
+| `generated/chromatic.tokens.json` | the 133 steps of the ten families, with a role or without | by `task generate` |
 | `generated/armorer.css` | the roles, the distances, the edges and the place of the text as custom properties, for a web page (`.ai-docs/code/internal/css.md`) | by `task generate` |
 | `generated/armorer.views.json`, `armorer.views.schema.json` | the roles resolved, a list with one view for each choice, and their shape (`.ai-docs/code/internal/views.md`) | by `task generate`; the schema by hand |
 | `testdata/browser/` | the page of the browser test, and its script | by hand |
@@ -61,9 +64,9 @@ what no test holds. The tests of the changelog are here, in "The changelog".
   paper a chosen dark takes the light scheme (ADR 0040), and a program is told the same: on a sheet,
   always light (ADR 0117). They are signed, measured and written as the rest, since each choice has
   its view; nobody is to take them.
-- **The generated neutrals are the second source of the set `primitive`,** not a set of its own: a
-  set of its own would add an entry to the order and change no colour, since a token that two files
-  of the sets declare is refused either way.
+- **The generated neutrals and families are two more sources of the set `primitive`,** not sets of
+  their own: a set would add an entry to the order and change no colour, since a token that two
+  files of the sets declare is refused either way.
 - JSON holds no comment: each file written by hand has its licence in a `.license` file beside it,
   the generated ones and the official schemas in `../REUSE.toml`.
 - Biome formats the files written by hand. It skips `generated/`, whose one owner is the command
@@ -71,21 +74,6 @@ what no test holds. The tests of the changelog are here, in "The changelog".
   the name of the one of the test suite (`.ai-docs/code/internal/dtcg.md`), so one pattern of the
   JSON scripts skips both. The pattern starts from the root of the monorepo: given this folder
   alone, the formatter rewrites the official schemas, and the test of their digests fails.
-
-## The neutral rule
-
-- `rules/neutral.json` says how the neutrals are derived: their two ends, by the paths of two
-  primitives; the group that holds them; the peak of chroma; what the chroma and the hue of
-  each step are whole multiples of, 0.0001 and 0.01.
-- `rules/neutral.schema.json` checks the file alone, and its descriptions document each member. It
-  is draft-07, as the official schemas of DTCG: editors support it whole. What depends on the two
-  ends, and that each round goes a whole number of times into 1, is checked by `internal/ramp`.
-- The rule names its group, so that the code names none (principle 12), and holds no list of steps:
-  a role that names a step is what makes it (`.ai-docs/code/internal/ramp.md`).
-- Paths have no braces: braces are an alias of DTCG, and this file is ours.
-- The hue has no setting: it always runs straight, so there is nothing to choose.
-- **A role that names a new step** makes `task generate:check` and the tests fail until `task
-  generate` runs. Then the step takes its row in the table of the tests.
 
 ## The pairs
 
@@ -261,6 +249,8 @@ The signed table holds the media of each token: the data gives its four those of
   a later increment (ADR 0024). A role keeps its requirements, as Lc 45 or 36 px.
 - A primitive does not name the roles that use it: that would be false as soon as one moves (the
   user decided on 2026-12-23).
+- A family of colour says its hue in a word, and what is true of it whoever takes a step: the brand
+  colour that has that hue, or that it is for artwork.
 
 ## The changelog
 
