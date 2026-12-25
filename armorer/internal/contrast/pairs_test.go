@@ -136,7 +136,7 @@ func TestReadPairsRefusesWhatIsNoFileOfPairs(t *testing.T) {
 
 	for _, content := range []string{
 		`{"nontext":45,"pairs":[]}`,
-		`{"nontext":45,"rules":[{"fg":"a","on":["b"],"use":"nontext"}]}`,
+		`{"nontext":45,"rules":[{"on":["b"],"size":18,"token":"a","use":"text","Weight":500}]}`,
 	} {
 		_, err := ReadPairs([]byte(content))
 		if !errors.Is(err, json.ErrUnknownName) {
@@ -336,6 +336,15 @@ func TestMeasureRefusesEachFaultByName(t *testing.T) {
 				{Token: "ink", On: []string{"sheet"}, Use: Nontext, Why: "An icon."},
 			},
 		},
+		{
+			want: ErrRepeated, name: "rule written again after others",
+			text: `contrast: pair measured twice: "ink"`,
+			rules: []Rule{
+				{Token: "ink", On: []string{"sheet"}, Use: Nontext},
+				{Token: "sheet", On: []string{"ink", "night"}, Use: Nontext},
+				{Token: "ink", On: []string{"sheet"}, Use: Nontext},
+			},
+		},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
@@ -354,7 +363,7 @@ func TestPairHoldsFromItsLeastToItsMost(t *testing.T) {
 	t.Parallel()
 
 	for lightness, want := range map[float64]bool{
-		0: false, 44.99: false, 45: true, 90: true, 90.01: false,
+		0: false, 44.999: false, 45: true, 90: true, 90.001: false,
 	} {
 		for _, sign := range []float64{1, -1} {
 			pair := &Pair{Lc: sign * lightness, Least: 45, Most: 90}

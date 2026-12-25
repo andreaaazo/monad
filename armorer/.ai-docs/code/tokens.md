@@ -82,11 +82,16 @@ here, in "The changelog".
 
 ## The pairs
 
-- `contrast.json` holds the 39 signed rules: a role, its grounds, its use and, for a text, its
+- `contrast.json` holds the 43 signed rules: a role, its grounds, its use and, for a text, its
   smallest size and lightest weight. `internal/contrast` measures them, and says how much contrast
   each use needs (`.ai-docs/code/internal/contrast.md`).
-- **18 px is the only size for now.** The schema starts there, so the first smaller size must bring
-  its row of the table and its test. The sizes of ADR 0031 come with the foundations of the type.
+- **The inverse and the states have the weights of the styles that take them** (ADR 0124): the
+  inverse on a fill 500, as a label, and each state twice, 500 as a label and 600 as a strong word
+  inside a text. Their descriptions say the lightest, and a test holds them to this file. **No test
+  ties a weight here to the one of a style** until the styles enter, below.
+- **The tightest is the error on `pressed` in light, 70.8 for 70:** its lightness holds to 0.475.
+- **No text is under 18 px here,** and the schema starts there. The 16 px of a sheet never enter this
+  file: a test that comes with the styles measures each at its own size (ADR 0124).
 - `when` names the inputs a rule is for, by the names of the resolver document. Two rules have it:
   in light the ink ring is the edge of the node, in dark and in Brand the ring is the ground and the
   core is what shows (the user decided). Any other pair holds in every view.
@@ -186,18 +191,22 @@ the space and of the data, each laid over this folder.
     its `narrow` never in `isUndrawn`: a narrow window is drawn, and with its views dropped the
     generator stops on "on narrow: no context "evidence"". It stops on the case "a medium with no
     form" of `main_test.go` too, which has the name `poster` already: skip it. The rest applies.
-- **The drafts of the type are `pairs.diff`, then `styles.diff`,** in `source/` of
-  `.ai-docs/reports/reviews/2026-12-25-design-type-tokens.md`: two increments, in this order. They
-  take the place of `type.diff` and `type-before-values.diff` of the review above, and of the two
-  drafts of the design of the type tokens. Over the motion the first applies whole; the second stops
-  on 14 pieces of four files (tried). In each both sides stay, but for these:
+- **The draft of the type is `styles.diff`,** in `source/` of
+  `.ai-docs/reports/reviews/2026-12-25-design-type-tokens.md`, and no older one holds. It stops on 16
+  pieces of six files, `README.md` and the changelog among them (tried). Both sides stay, but here:
+  - `namesIn` reads the names in a description now: it gains `type`, and
+    `TestNamesOfEachGroupAreReadInDescriptions` one name of it. **No test sees it forgotten** (tried);
   - `TestEachFileTypesItsGroups` is gone, with the row that the type gave it;
   - Product names the file of the type and `motion/moving.tokens.json`, in either order;
   - `TestEachFileHoldsItsOwnKind` then passes the limit of the linter, 11 for 10: its `switch` becomes
     a map from the folder to its kinds.
-- **The styles of the type bring one test with them:** `motion.line.start.3` promises one line of the
-  text, and `type.body` is 28.0008 px high. It is `source/line-of-the-text.diff` of
-  `.ai-docs/reports/reviews/2026-12-24-design-motion-tokens.md`.
+- **The styles of the type bring two tests more than their draft has, and change one:**
+  - `motion.line.start.3` promises one line of the text, and `type.body` is 28.0008 px high:
+    `source/line-of-the-text.diff` of `.ai-docs/reports/reviews/2026-12-24-design-motion-tokens.md`;
+  - `contrast.json` gives the inverse on a fill and the states the weights of `type.label` and
+    `type.strong`: a file left behind passes today (tried);
+  - on a sheet the draft leaves out each fill hovered or pressed. ADR 0126 measures them all, and
+    expects one miss, the label of `color.action.destructive.pressed` at 73.8.
 
 | Work | The style sheet leaves out | The views leave out | Beside the words |
 | --- | --- | --- | --- |
@@ -225,13 +234,10 @@ the space and of the data, each laid over this folder.
 ### The tests that stop
 
 Each work changes them in its own pull request; the second to ship finds those of a shared row
-done. Tried with the signed tokens and the lines above, over `narrow` as it is built and before the
-motion entered, each test alone, since a panic hid those after it. That panic is gone:
-`TestReadersOfTheViewsAreToldEachChoice` names the choice that the schema lacks. For the type, 1
-stops with the weights of the pairs and 9 with the styles, three of them of `internal/contrast`; its
-drafts mend them all. 10 stop for the space, and 12 for the data, two of them of `internal/css`. One
-of each, the test of the types of a group, is gone since. So run them all again after each fix, and
-never make a test read less to turn it green.
+done. Tried before the motion, each test alone, since a panic hid those after it. That panic is gone:
+`TestReadersOfTheViewsAreToldEachChoice` names the choice that the schema lacks. 9 stop for the
+styles, whose draft mends them, 10 for the space and 12 for the data, less one of each that is gone
+since. Run them all again after each fix, and never make a test read less to turn it green.
 
 | Who | The tests | What changes in them |
 | --- | --- | --- |
