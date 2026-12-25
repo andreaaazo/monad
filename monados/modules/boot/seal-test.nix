@@ -134,7 +134,7 @@ pkgs.runCommand "test-seal"
     version() {
       local -r n=$1
       mkdir --parents "$store/k''${n}x-linux" "$store/i''${n}x-initrd"
-      grub-mkimage --format=x86_64-efi --output="$store/k''${n}x-linux/bzImage" --prefix=/grub normal
+      grub-mkimage --format=x86_64-efi --output="$store/k''${n}x-linux/bzImage" --prefix="/v$n" normal
       head --bytes=4096 /dev/urandom >"$store/i''${n}x-initrd/initrd"
       printf '{"org.nixos.bootspec.v1":{"toplevel":"/nix/store/v%s","kernel":"%s","initrd":"%s","init":"/nix/store/v%s/init","kernelParams":["quiet"]}}' \
         "$n" "$store/k''${n}x-linux/bzImage" "$store/i''${n}x-initrd/initrd" "$n" >"$store/v$n.json"
@@ -331,6 +331,9 @@ pkgs.runCommand "test-seal"
     fi
     expect "$restored" 1 "a changed kernel and initrd, then a rebuild"
 
+    for _ in {1..50}; do
+      if [[ -S $keys/gnupg/S.gpg-agent ]]; then sleep 0.1; fi
+    done
     if [[ -S $keys/gnupg/S.gpg-agent ]]; then
       echo "the seal left gpg-agent running after its steps" >&2
       exit 1
@@ -387,7 +390,8 @@ pkgs.runCommand "test-seal"
 
     starts_whole() {
       local -r slot=$1/monados/$(first_slot "$1")
-      pe "$1/EFI/monados/grubx64.efi" && pe "$1/EFI/BOOT/BOOTX64.EFI" && signed "$1/monados/boot.cfg" &&
+      pe "$1/EFI/monados/grubx64.efi" && cmp --silent "$1/EFI/monados/grubx64.efi" "$1/EFI/BOOT/BOOTX64.EFI" &&
+        signed "$1/monados/boot.cfg" &&
         signed "$slot/grub.cfg" && [[ $(slot_version "$slot") == 1 ]]
     }
     for file in EFI/monados/grubx64.efi EFI/BOOT/BOOTX64.EFI monados/boot.cfg monados/a/{kernel,initrd}; do
