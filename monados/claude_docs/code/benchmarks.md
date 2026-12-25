@@ -111,8 +111,8 @@ in `claude_docs/topics/release.md`.
 
 ## In CI
 
-- The five run in each run of monadOS, all at once, never by hand, and are part of the green
-  that `stable` needs (the user decided): a result depends on the kernel and the packages
+- The five run in each run of monadOS, at once, never by hand, and are part of the green
+  `stable` needs (the user decided): a result depends on the kernel and the packages
   as much as on the slice.
 - Rejected: only those of the slices that changed, which misses an update of a dependency
   (the user decided).
@@ -126,5 +126,5 @@ in `claude_docs/topics/release.md`.
 
 ## Open points
 
-- `network` proposed 45 results in 82 runs, three `fixed` ones moving by chance:
-  `/perf-analizza network`.
+- `network` proposed 45 results in 82 runs, and no bad move fails it: proposals 3, 4
+  of `claude_docs/reports/performance/2026-12-25-network.md`.

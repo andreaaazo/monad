@@ -85,6 +85,16 @@ class Opening(unittest.TestCase):
         last = run(lost=wait(307, 60))
         self.assertFalse(history.opens(last, run(lost=wait(307, 69))))
 
+    def test_a_change_of_exactly_the_limit_is_clear(self) -> None:
+        for before, after in ((1.0, 0.9), (0.7, 0.63), (0.7, 0.77)):
+            with self.subTest(before=before, after=after):
+                self.assertTrue(history.clear([before], [after]))
+        self.assertTrue(history.clear([60.1], [70.1], 10))
+
+    def test_a_change_just_under_the_limit_is_not_clear(self) -> None:
+        self.assertFalse(history.clear([1.0], [0.9001]))
+        self.assertFalse(history.clear([60.1], [70.0999], 10))
+
     def test_a_result_that_leaves_zero_opens_an_entry(self) -> None:
         last = run(lost=wait(307, 0))
         self.assertTrue(history.opens(last, run(lost=wait(307, 20))))
@@ -159,6 +169,17 @@ class Describing(unittest.TestCase):
             " | 60 MiB/s (+20%) | worse |",
             text,
         )
+
+    def test_only_a_fall_to_zero_loses_a_hundred_percent(self) -> None:
+        for before, after, change in (
+            (6.76, 0.0, "\N{MINUS SIGN}100%"),
+            (86778, 2, "\N{MINUS SIGN}99%"),
+            (1000, 4, "\N{MINUS SIGN}99%"),
+            (1000, 16, "\N{MINUS SIGN}98%"),
+            (100, 300, "+200%"),
+        ):
+            with self.subTest(before=before, after=after):
+                self.assertEqual(history.percent(before, after), change)
 
     def test_yes_and_no(self) -> None:
         hidden = Measure(
@@ -267,6 +288,10 @@ class Adding(unittest.TestCase):
     def test_a_run_like_the_last_entry_of_main_opens_nothing(self) -> None:
         self.main_has(67, 37)
         self.assertEqual(self.add(38), [67, 37])
+
+    def test_a_run_that_moved_by_exactly_the_limit_opens_one(self) -> None:
+        self.main_has(60.1)
+        self.assertEqual(self.add(70.1), [60.1, 70.1])
 
     def test_a_run_like_an_older_entry_opens_one(self) -> None:
         self.main_has(67, 37)

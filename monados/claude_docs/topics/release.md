@@ -204,7 +204,10 @@ Three speeds, so each new test has its place (the user decided):
 
 ## Open points
 
-- Not yet seen on GitHub: a Measure that adds to the latest `main`, and its branch.
+- `auto-merge` waits 8 minutes; CI of these pull requests took 5.8 at the median on
+  2026-12-24, 7 at most, and 2.3 on 2026-12-14. Raise it to 15 and the job to 20, unless
+  proposal 3 of `claude_docs/reports/performance/2026-12-25-network.md` made the entries
+  rare.
 - A run started before this change proposes on `benchmarks/<name>`, with no commit: red
   against the entries put back, it is added by those same steps.
 - Not yet seen on GitHub: the split of VM (slices), and its jobs beside the others of a
