@@ -19,6 +19,7 @@ type Scenario = dict[str, Any]
 type Runs = dict[tuple[str, str], list[dict[str, float]]]
 
 ROUNDS = 3
+READINGS = 3
 MEBIBYTE = 1048576
 RANDOM = "--bs=4k --direct=1 --time_based --runtime=4"
 
@@ -166,9 +167,10 @@ def measure_game(
 def measure_large_file(machine: BaseMachine, games: str) -> dict[str, float]:
     large = f"{games}/large"
     write, write_cpu = fio(machine, large, "--rw=write --bs=1M --end_fsync=1")
-    reading, read_cpu = fio(
-        machine, large, "--rw=read --bs=1M --iodepth=16 --invalidate=1"
-    )
+    readings = [
+        fio(machine, large, "--rw=read --bs=1M --iodepth=16 --invalidate=1")
+        for _ in range(READINGS)
+    ]
     random_read, _ = fio(machine, large, RANDOM, "--rw=randread --iodepth=32")
     random_write, _ = fio(machine, large, RANDOM, "--rw=randwrite --iodepth=32")
     single_read, _ = fio(machine, large, RANDOM, "--rw=randread --iodepth=1")
@@ -176,8 +178,8 @@ def measure_large_file(machine: BaseMachine, games: str) -> dict[str, float]:
     return {
         "write cpu": write_cpu,
         "large write": write["bw"] / 1024,
-        "read cpu": read_cpu,
-        "large read": reading["bw"] / 1024,
+        "read cpu": statistics.median(cpu for _, cpu in readings),
+        "large read": statistics.median(r["bw"] for r, _ in readings) / 1024,
         "random read": random_read["iops"],
         "random write": random_write["iops"],
         "latency": single_read["clat_ns"]["percentile"]["50.000000"] / 1000,

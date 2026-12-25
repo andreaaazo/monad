@@ -96,8 +96,8 @@ in `claude_docs/topics/release.md`.
   10%, or by `least`. One that starts or stops being `fixed` is compared by its new rule.
 - The other results never open an entry: they are compared with the default of the same
   run, and only with a run on the same processor (trial).
-- The limits of `lost_effects` in each `measures.py` fail the run;
-  `disks-server` lists what is lost instead, for now.
+- The limits of `lost_effects` in each `measures.py` fail the run; in `server.py`,
+  a loss off `LIMITS` too (ADR 0113).
 - Settings and kernel changed together both show, not which one moved a result.
 - `history:add` adds a run that opens an entry against the last one, and draws the page.
 - `history:check`, in Commits, is red when an entry goes, changes or moves, not when one is
