@@ -210,6 +210,12 @@ def main(
         log_in(machine, person)
         wrong = compare(machine, PROTECTED | RUNNING | FONTS | home)
         wrong += open_desktop(machine, person)
+        wrong += [
+            f"with the desktop, {difference}"
+            for difference in compare(
+                machine, {"open-ports": PROTECTED["open-ports"]}
+            )
+        ]
         wrong += compare(machine, DRIVER | marks)
         identity = read(machine, "machine-id", "cat /etc/machine-id")
 

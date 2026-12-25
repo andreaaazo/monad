@@ -6,16 +6,15 @@
 let
   cfg = config.monad.nix;
 
-  inherit (config.boot.loader) grub;
+  inherit (config.monad.boot) versions;
 
   retention = "14d";
-  versions = toString grub.configurationLimit;
 in
 {
   config = lib.mkIf cfg.enable {
     assertions = [
       {
-        assertion = grub.enable;
+        assertion = versions != null;
         message = "monad.nix keeps as many versions as the menu of GRUB shows: use GRUB.";
       }
     ];
@@ -24,7 +23,7 @@ in
 
     programs.nh.clean = {
       enable = true;
-      extraArgs = "--keep ${versions} --keep-since ${retention}";
+      extraArgs = "--keep ${toString versions} --keep-since ${retention}";
     };
   };
 }

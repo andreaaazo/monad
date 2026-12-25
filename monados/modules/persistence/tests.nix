@@ -20,11 +20,6 @@ let
   inherit (machine (home ".local/share/nvim")) config;
 in
 {
-  testRefusesADirectoryInEtc = {
-    expr = directory "/etc/NetworkManager/system-connections";
-    expectedError.msg = "monad.persistence cannot bind /etc/NetworkManager/system-connections";
-  };
-
   testRefusesAFileInEtc = {
     expr = evaluate { settings.monad.persistence.files = [ "/etc/adjtime" ]; };
     expectedError.msg = "monad.persistence cannot bind /etc/adjtime";

@@ -19,8 +19,41 @@
     expected = true;
   };
 
+  testKeepsTheTwoVersionsOfAServer = {
+    expr =
+      lib.hasInfix "--keep 2 "
+        (machine {
+          settings.monad.boot.server = {
+            menu = 2;
+            partitions = [ "/boot" ];
+          };
+        }).config.programs.nh.clean.extraArgs;
+    expected = true;
+  };
+
+  testTakesTheMenuOfAServer = {
+    expr = evaluate {
+      settings = {
+        fileSystems."/boot".device = lib.mkForce "/dev/disk/by-id/nvme-example-part1";
+        monad.boot.server = {
+          menu = 2;
+          partitions = [ "/boot" ];
+        };
+      };
+    };
+    expected = "derivation";
+  };
+
   testRefusesAnotherBootLoader = {
-    expr = evaluate { settings.boot.loader.grub.enable = lib.mkForce false; };
+    expr = evaluate {
+      settings.boot.loader = {
+        grub.enable = lib.mkForce false;
+        external = {
+          enable = true;
+          installHook = "/another";
+        };
+      };
+    };
     expectedError.msg = "monad.nix keeps as many versions as the menu of GRUB shows: use GRUB";
   };
 

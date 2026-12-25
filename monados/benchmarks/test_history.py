@@ -181,6 +181,29 @@ class Describing(unittest.TestCase):
             with self.subTest(before=before, after=after):
                 self.assertEqual(history.percent(before, after), change)
 
+    def test_a_result_no_longer_fixed_is_compared_by_its_ratio(self) -> None:
+        now = speed([100], [200])
+        last = run(copy=replace(now, fixed=True, least=100))
+        self.assertFalse(history.opens(last, run(copy=now)))
+        self.assertEqual(
+            history.results_changes(last, run(copy=now)),
+            ["No result moved clearly.", ""],
+        )
+        self.assertIn(
+            "| Network: copy | fast | 200 MiB/s (+100%)"
+            " | 120 MiB/s (+50%) | worse |",
+            history.results_changes(last, run(copy=speed([80], [120]))),
+        )
+
+    def test_a_result_that_becomes_fixed_is_compared_by_its_value(self) -> None:
+        now = replace(speed([50], [100]), fixed=True)
+        self.assertIn(
+            "| Network: copy | fast | 200 MiB/s | 100 MiB/s | worse |",
+            history.results_changes(
+                run(copy=speed([100], [200])), run(copy=now)
+            ),
+        )
+
     def test_yes_and_no(self) -> None:
         hidden = Measure(
             unit="", better="more", fixed=True, samples={"fast": [False]}

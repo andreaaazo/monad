@@ -18,10 +18,14 @@ ESP = "/boot"
 KEYS = "keys"
 ENROLLED = "/root/enrolled.fd"
 ARCHIVE = "/root/keys.tar"
+STICK = "/dev/disk/by-id/virtio-stick"
+ROOTS = "/nix/var/nix/gcroots/monad-boot"
+GAP = 2048
 SBCTL = "/root/sbctl.conf"
 SECURE_BOOT = (
     "/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c"
 )
+COUNTDOWN = re.compile(r"automatically in (\d+)s")
 ENTRY = re.compile(r"Boot[0-9A-F]{4}[* ] monadOS(\s|$)")
 GRUB_ERROR = re.compile(r"error: [\w/.-]+\.c:[^\n]*")
 INSMOD = re.compile(r"^\s*insmod\s+(\S+)", re.MULTILINE)
@@ -33,9 +37,15 @@ PROFILE = "/nix/var/nix/profiles/system"
 
 
 @dataclass(frozen=True)
-class Boot:
+class Versions:
     target: str
     template: str
+    first: str
+    second: str
+
+
+@dataclass(frozen=True)
+class Boot(Versions):
     seal: str
     modules: str
     efibootmgr: str
@@ -43,11 +53,20 @@ class Boot:
     older: str
     first_menu: str
     second_menu: str
-    first: str
-    second: str
 
 
-def make_keys(installer: QemuMachine, boot: Boot) -> Path:
+@dataclass(frozen=True)
+class Server(Versions):
+    script: str
+    stick: str
+    partitions: tuple[str, ...]
+    efibootmgr: str
+    nh: str
+    closure: str
+    wait: int
+
+
+def make_keys(installer: QemuMachine, boot: Versions) -> Path:
     keys = boot.target
     guid = f"$(cat {keys}/GUID)"
     installer.succeed(
@@ -117,7 +136,7 @@ def start(machine: QemuMachine) -> None:
     machine.wait_for_unit("multi-user.target")
 
 
-def started(machine: QemuMachine, boot: Boot) -> tuple[str, bool]:
+def started(machine: QemuMachine, boot: Versions) -> tuple[str, bool]:
     words = machine.succeed("cat /proc/cmdline").split()
     if not words or not words[0].startswith("BOOT_IMAGE="):
         message = f"GRUB did not start this kernel: {words}"
@@ -131,7 +150,7 @@ def started(machine: QemuMachine, boot: Boot) -> tuple[str, bool]:
 
 
 def expect(
-    machine: QemuMachine, boot: Boot, wanted: tuple[str, bool], case: str
+    machine: QemuMachine, boot: Versions, wanted: tuple[str, bool], case: str
 ) -> None:
     got = started(machine, boot)
     if got != wanted:
@@ -308,3 +327,140 @@ def main(installer: QemuMachine, monados: QemuMachine, boot: Boot) -> None:
         ("off", Path(boot.template)),
     ):
         run(monados, boot, mode, variables, keys)
+
+
+def install_server(installer: QemuMachine, server: Server) -> Path:
+    installer.start()
+    installer.wait_for_unit("multi-user.target")
+    installer.succeed(
+        f"sgdisk --new=1:0:+1M --partition-guid=1:{server.stick} {STICK}",
+        "udevadm settle",
+        f"dd if=/dev/urandom of={STICK}-part1 bs=1M count=1 status=none",
+        f"IN_DISKO_TEST=1 {server.script}",
+        "mkdir --parents /boot /persist",
+        "mount --rbind /mnt/boot /boot",
+        "mount --bind /mnt/persist /persist",
+    )
+    for partition in server.partitions:
+        starts = installer.succeed(
+            f"disk=$(lsblk --noheadings --output PKNAME"
+            f" $(findmnt --noheadings --output SOURCE {partition}));"
+            " cat /sys/block/$disk/$disk*/start"
+        ).split()
+        if min(map(int, starts)) != GAP:
+            message = f"the disk of {partition} has partitions at {starts}"
+            raise AssertionError(message)
+    keys = make_keys(installer, server)
+    installer.succeed(
+        f"{server.first}/bin/switch-to-configuration boot", "sync"
+    )
+    installer.shutdown()
+    return keys
+
+
+def keep(source: Path, target: Path) -> None:
+    target.mkdir(exist_ok=True)
+    for image in source.glob("empty*.qcow2"):
+        shutil.copyfile(image, target / image.name)
+
+
+def entries(machine: QemuMachine, server: Server, *wanted: str) -> None:
+    said = machine.succeed(server.efibootmgr)
+    found = sorted(
+        re.findall(r"^Boot.{4}[* ] (monadOS \d+)", said, re.MULTILINE)
+    )
+    if found != [f"monadOS {n}" for n in wanted]:
+        message = f"the firmware holds the entries {found}, not {wanted}"
+        raise AssertionError(message)
+
+
+def mounted(machine: QemuMachine, *partitions: str) -> None:
+    for partition in partitions:
+        machine.wait_until_succeeds(
+            f"findmnt --types vfat --mountpoint {partition}", timeout=60
+        )
+
+
+def update_with_a_dead_disk(machine: QemuMachine, server: Server) -> None:
+    machine.succeed(
+        f"{server.first}/bin/switch-to-configuration boot",
+        "echo 1 > /sys/block/$(basename $(realpath"
+        " /dev/disk/by-id/virtio-a))/device/../remove",
+    )
+    said = machine.succeed(
+        f"{server.second}/bin/switch-to-configuration boot 2>&1"
+    )
+    if "disk 0 is left out: /dev/" not in said or "disk 1 is left" in said:
+        message = f"the update names no disk, or the wrong one: {said}"
+        raise AssertionError(message)
+    entries(machine, server, "1")
+    machine.succeed(
+        f"nix-store --load-db <{server.closure}/registration",
+        f"{server.nh} clean all --no-gc --keep 1",
+        "nix-store --gc --print-roots >/tmp/live",
+        f"grep --fixed-strings '\"{ROOTS}/1-b\" -> {server.second}' /tmp/live",
+        f"grep --fixed-strings '\"{ROOTS}/0-a\" -> {server.first}' /tmp/live",
+        "sync",
+    )
+
+
+def start_from_each_disk(
+    machine: QemuMachine, server: Server, kept: Path
+) -> None:
+    for disk in DISKS:
+        keep(kept, machine.state_dir)
+        (machine.state_dir / disk).unlink()
+        start(machine)
+        expect(machine, server, ("first", True), f"a blank disk for {disk}")
+        machine.crash()
+
+
+def start_past_an_old_disk(
+    machine: QemuMachine, server: Server, kept: Path
+) -> None:
+    newest = server.partitions[1]
+    keep(kept, machine.state_dir)
+    start(machine)
+    mounted(machine, *server.partitions)
+    update_with_a_dead_disk(machine, server)
+    machine.crash()
+    old = machine.state_dir / DISKS[0]
+    old.rename(aside := machine.state_dir / "old.qcow2")
+    start(machine)
+    expect(machine, server, ("second", True), "updated with a dead disk")
+    waits = COUNTDOWN.findall(machine.get_console_log())
+    if max(map(int, waits)) != server.wait:
+        message = f"the menu waits {waits} s, not those of the newest version"
+        raise AssertionError(message)
+    mounted(machine, newest)
+    machine.succeed(f"mv {newest}/EFI {newest}/off")
+    machine.shutdown()
+
+    aside.replace(old)
+    start(machine)
+    expect(machine, server, ("second", True), "started by the old disk")
+    mounted(machine, newest)
+    machine.succeed(f"echo X >>{newest}/monados/b/initrd")
+    machine.shutdown()
+    start(machine)
+    expect(machine, server, ("first", True), "the newest copy damaged")
+    machine.shutdown()
+
+
+def servers(
+    installer: QemuMachine, machine: QemuMachine, server: Server
+) -> None:
+    keys = install_server(installer, server)
+    keep(installer.state_dir, machine.state_dir)
+    shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
+    start(machine)
+    secure_boot(machine, "on")
+    expect(machine, server, ("first", True), "a server just installed")
+    mounted(machine, *server.partitions)
+    machine.succeed(f"{server.first}/bin/switch-to-configuration boot")
+    entries(machine, server, "0", "1")
+    machine.shutdown()
+    kept = machine.state_dir / "kept"
+    keep(machine.state_dir, kept)
+    start_from_each_disk(machine, server, kept)
+    start_past_an_old_disk(machine, server, kept)

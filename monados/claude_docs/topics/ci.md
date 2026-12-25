@@ -30,8 +30,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - CI runs the tasks of the root `task verify` in four jobs: Checks, Commits, Lockfiles and
   Test. Commits has the whole history, so it also runs `history:check` against the commit
   before (ADR 0073); and `task lint:title`, which needs the title.
-- A pull request runs CI again when its title or its body is edited (`edited`), so a title
-  fixed there is linted again.
+- An edit of the title or body of a pull request runs CI again, so a title fixed there is
+  linted.
 - A new push to a pull request cancels the CI of the one before. On `main` each commit
   has its own group, which nothing cancels (the user decided): the ruleset of `stable`
   wants `Gate` green on the commit released.
@@ -42,7 +42,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   `alert`, run `always()`, and fail unless each one succeeded.
 - No other job may hide a red, or be green on other code: `tools/maps` refuses a
   `continue-on-error`, `defaults`, an `if` but the guard of `main`, a `shell`, a `ref` or
-  `repository` and a `||`. Each exception names what its job has, and why, or fails.
+  `repository`, and a `run` of more than one command but a pipe: a `|| true`, a `set +e` or
+  an `echo $(…)` hides a failure (trial). No Taskfile may have an `ignore_error`.
+  Each exception names what its job has, and why, or fails.
 - Only the gate catches a skipped job: a ruleset counts it as passed
   (`skipped-job-status-checks-passing.md` of `github/docs`).
 - A gate is no check of the pull request until the jobs it needs end: a merge right after
@@ -113,8 +115,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   workflows.
 - Two exceptions write with the `GITHUB_TOKEN`: each `alert`
   (`claude_docs/topics/ci/alerts.md`) and Label, below.
-- Label only adds a label and runs only after a merge into `main`, and so needs no key to
-  keep (the user decided, ADR 0021).
+- Label only adds one, after a merge into `main`: it needs no key (the user decided, ADR
+  0021).
 - Any code in a job can read its key: a runner of GitHub has passwordless `sudo`
   (`github-hosted-runners.md` and `secure-use.md` of `github/docs`). So each job that
   writes or holds a key passes `modules: false`.
@@ -180,16 +182,19 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   alert must not fail where the red it reports failed.
 - In the setup, each step that runs `task` and each save of the cache must be guarded by
   `inputs.modules == 'true'`.
-- Guarded is a test of text: the `if` is the test alone or followed by ` &&`, with no
-  `||`. gomplate parses no expression, so another spelling of the same test fails.
+- Guarded is a test of text, since gomplate parses no expression: the `if` is the test
+  alone or followed by ` &&`, with no `||`.
 
 ## Open points
 
-- The title of a merged pull request can change until Label runs: its author, or anyone
-  who can triage, can make the job add any label that exists. It only moves the pull
-  request in the notes. Not fixed.
-- A `run` that hides its failure in another way than `||`, as `; true`, passes, and so does
-  an `ignore_error` in `../tools/checks/Taskfile.go.yml`.
+- The parts of `scripts/test/unit` at once wait for a measure: from 2027-01-04, the median
+  of the job Test over a week of green CI on `main`, from
+  `gh api repos/{owner}/{repo}/actions/runs/<run>/jobs` (395 to 500 s on 2026-12-25). Over
+  330 s: `/implementa claude_docs/reports/quality/2026-12-25-all.md 5`, part E, which stays
+  if Test runs ten times with no red by chance.
+- Until Label runs, the author of a merged pull request, or who can triage, can change its
+  title, and so its label: it only moves in the notes. Not fixed.
+- A `run` can still hide its failure by a flag, or in a script of ours.
 - The pull requests merged before Labels carry no label. The owner can label each:
   `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit>
   ../scripts/ci/label`.
@@ -197,17 +202,13 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   `../scripts/settings`, and the nixpkgs of monados, for `release:publish`. Choose and
   `../scripts/ci/auto-merge` take the `gh` of the runner, which moves with the image.
 - The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.
-- `../scripts/ci/alert`, `changed`, `label`, `raise-open-files` and
+- `../scripts/ci/alert`, `label`, `raise-open-files` and
   `renovate-constraints`, `lint --title` and `type` of `../tools/commits/scripts/`, and
-  `go/lint` of `../tools/checks/scripts/` have no test: none fails when one is reverted.
-- One would fail in silence, and owes one (ADR 0106): a `changed` that always printed
-  `changed=false`.
+  `go/lint` of `../tools/checks/scripts/` have no test.
 - No check holds that a key that can move `stable` cannot write workflows
-  (`claude_docs/topics/release.md`): a job that asked `permission-workflows` with the key
-  of `monad-release` would pass, and the permissions of the Apps are in no file.
-- The rule of `modules: false` reads only the setup: a job beside a key that runs
-  `task bootstrap` or `mise install` in a `run:` step passes `task check`; each audit
-  reads them.
-- zizmor alone, without actionlint, could do: ShellCheck reads the shell, and mise marked
-  actionlint deprecated. Not proposed; weighed again when actionlint needs a third ignore
-  (`claude_docs/topics/ci/checks.md`), or on 2027-06-30.
+  (`claude_docs/topics/release.md`): `permission-workflows` asked with the key of
+  `monad-release` would pass, and no file has the permissions of the Apps.
+- The rule of `modules: false` reads only the setup: a `task bootstrap` or `mise install`
+  in a step beside a key passes; each audit reads them.
+- zizmor and ShellCheck could do without actionlint, which mise marked deprecated: weighed
+  again at its third ignore (`claude_docs/topics/ci/checks.md`), or on 2027-06-30.

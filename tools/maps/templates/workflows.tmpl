@@ -69,7 +69,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-     range $step := $job.steps }}
 {{-       range coll.Slice "continue-on-error" "if" "shell" }}{{ if has $step . }}{{ $hides = $hides | coll.Append . }}{{ end }}{{ end }}
 {{-       if has $step "with" }}{{ range coll.Slice "ref" "repository" }}{{ if has $step.with . }}{{ $hides = $hides | coll.Append . }}{{ end }}{{ end }}{{ end }}
-{{-       if has $step "run" }}{{ if strings.Contains "||" $step.run }}{{ $hides = $hides | coll.Append "||" }}{{ end }}{{ end }}
+{{-       if has $step "run" }}{{ if regexp.Match "[;&\n`!]|\\|\\||[$<>]\\(|\\+[eo]|\\bcoproc\\b|\\s-[a-z]*c\\s|--dry" (strings.TrimSpace $step.run) }}{{ $hides = $hides | coll.Append "more than one command in a run" }}{{ end }}{{ end }}
 {{-     end }}
 {{-   end }}
 {{-   join (coll.Uniq $hides | coll.Sort) ", " }}
@@ -83,7 +83,7 @@ commits of ci.yml:
   hides: if
 measure of monados-benchmarks.yml:
   because: a first run has no limits yet, and each run goes to the history of the latest main
-  hides: continue-on-error, if, ref
+  hides: continue-on-error, if, more than one command in a run, ref
 propose of monados-benchmarks.yml:
   because: a result that cannot be proposed does not hold stable
   hides: continue-on-error, if, job if, ref
