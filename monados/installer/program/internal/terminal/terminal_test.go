@@ -13,6 +13,27 @@ import (
 	"testing"
 )
 
+const forever = 100
+
+var errBroken = errors.New("the terminal is broken")
+
+type failing struct {
+	turn int
+}
+
+func (broken *failing) Write(content []byte) (int, error) {
+	return len(content), broken.next()
+}
+
+func (broken *failing) next() error {
+	broken.turn--
+	if broken.turn == 0 || broken.turn < -forever {
+		return errBroken
+	}
+
+	return nil
+}
+
 func TestChooseAsksAgainUntilTheNumberExists(t *testing.T) {
 	t.Parallel()
 
@@ -62,9 +83,38 @@ func TestReadStopsWhenThePersonInterrupts(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 
-	_, askErr := New(never, io.Discard, silent).Confirm(ctx, "Sure")
+	_, askErr := New(never, &failing{turn: forever}, silent).Confirm(ctx, "Sure")
 	if !errors.Is(askErr, context.Canceled) {
 		t.Fatalf("Confirm() = %v, want %v", askErr, context.Canceled)
+	}
+}
+
+func TestTextTakesTheFirstAnswerThatIsNotRefused(t *testing.T) {
+	t.Parallel()
+
+	person := New(strings.NewReader("0\n one \ntwo\n"), io.Discard, silent)
+	if text, askErr := person.Text(t.Context(), "Name", notZero); askErr != nil || text != "one" {
+		t.Errorf("Text() = %q, %v; want one", text, askErr)
+	}
+}
+
+func TestAQuestionIsNotAskedAgainOnceTheTerminalCloses(t *testing.T) {
+	t.Parallel()
+
+	for _, typed := range []string{"", "0\n", "1", "yes"} {
+		closed := func() *Terminal {
+			return New(strings.NewReader(typed), &failing{turn: forever}, silent)
+		}
+		options, asked := []string{"first"}, make([]error, 4)
+		_, asked[0] = closed().Choose(t.Context(), "Which one", options)
+		_, asked[1] = closed().ChooseSome(t.Context(), "Which", options, 0)
+		_, asked[2] = closed().Confirm(t.Context(), "Sure")
+		_, asked[3] = closed().Text(t.Context(), "Name", notZero)
+		for position, askErr := range asked {
+			if !errors.Is(askErr, io.EOF) {
+				t.Errorf("after %q, the question %d gives %v", typed, position, askErr)
+			}
+		}
 	}
 }
 
@@ -94,6 +144,60 @@ func TestSecretIsTypedTwiceAndHidden(t *testing.T) {
 			t.Fatalf("the terminal was shown and hidden as %v", modes)
 		}
 	}
+}
+
+func TestASecretThatIsNotTypedWholeIsNone(t *testing.T) {
+	t.Parallel()
+
+	typed := []string{"right\n", "wrong\n", "right\n", "right"}
+	for lines := range len(typed) + 1 {
+		input := strings.NewReader(strings.Join(typed[:lines], ""))
+		person := New(input, &failing{turn: forever}, silent)
+		secret, askErr := person.Secret(t.Context(), "Password")
+		if !errors.Is(askErr, io.EOF) || secret != "" {
+			t.Errorf("after %d lines, Secret() = %q, %v; want none", lines, secret, askErr)
+		}
+	}
+}
+
+func TestASecretIsNoneWhenTheTerminalFails(t *testing.T) {
+	t.Parallel()
+
+	for turn := 1; ; turn++ {
+		broken := &failing{turn: turn}
+		input := strings.NewReader("right\nwrong\n" + strings.Repeat("right\n", 2))
+		secret, askErr := New(input, broken, func(context.Context, bool) error {
+			return broken.next()
+		}).Secret(t.Context(), "Password")
+		if broken.turn > 0 {
+			if askErr != nil || secret != "right" || turn == 1 {
+				t.Errorf("Secret() = %q, %v; want right", secret, askErr)
+			}
+
+			return
+		}
+		if !errors.Is(askErr, errBroken) || secret != "" {
+			t.Errorf("with the failure %d, Secret() = %q, %v; want none", turn, secret, askErr)
+		}
+	}
+}
+
+func TestAnAnswerThatCannotBeRefusedIsNotTaken(t *testing.T) {
+	t.Parallel()
+
+	person := New(strings.NewReader("no\nyes\n"), &failing{turn: 2}, silent)
+	_, askErr := person.Text(t.Context(), "Which", func(string) error { return errEmpty })
+	if !errors.Is(askErr, errBroken) {
+		t.Errorf("Text() = %v, want %v", askErr, errBroken)
+	}
+}
+
+func notZero(answer string) error {
+	if answer == "0" {
+		return errEmpty
+	}
+
+	return nil
 }
 
 func silent(context.Context, bool) error {
