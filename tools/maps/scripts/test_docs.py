@@ -94,6 +94,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"defaults.run.shell": "bash {0}"}, "with bash alone"),
         ({"defaults": GONE}, "with bash alone"),
         ({"concurrency": GONE}, "sets no concurrency"),
+        ({"concurrency.cancel-in-progress": True}, "in [concurrency of the"),
         ({"env": WITH_A_KEY}, "check of ci.yml writes or holds a key"),
         ({"jobs.check.name": GONE}, "the job check of ci.yml has no name"),
         ({"jobs.check.name": "Lint"}, "the job Lint of ci.yml has no row"),
@@ -131,7 +132,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
                 "tee <(task test:unit)",
             )
         ),
-        ({"jobs.alert.continue-on-error": GONE}, "it has [ref], and may"),
+        ({"jobs.alert.continue-on-error": GONE}, "in [continue-on-error]"),
         ({"jobs.commits.steps.if.if": GONE}, "it has [], and may have [if]"),
         ({"jobs.gate.needs.test": GONE}, "the gate of ci.yml needs"),
         ({"jobs.gate.if": "${{ success() }}"}, "the gate of ci.yml can be"),
@@ -140,12 +141,10 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"jobs.gate.steps.0.run": "exit 0"}, "the gate of ci.yml can be"),
         ({"jobs.gate.steps.0.if": FAILED}, "the gate of ci.yml can be"),
         ({"jobs.gate.steps.+": {"run": "true"}}, "the gate of ci.yml can be"),
-        ({"jobs.alert.if": FAILED}, "the alert of ci.yml can stay silent"),
+        ({"jobs.alert.if": FAILED}, "the alert of ci.yml is not the $alert"),
         ({"jobs.alert.needs.+": "check"}, "the alert of ci.yml needs"),
-        (
-            {"jobs.alert.concurrency.queue": GONE},
-            "alert of ci.yml runs at once",
-        ),
+        ({"jobs.alert.concurrency.queue": GONE}, "differs in [concurrency]"),
+        ({"jobs.alert.steps.0.with.ref": GONE}, "differs in [steps]"),
         (
             {"jobs.commits.steps.run.run": "true"},
             "the job commits of ci.yml is",
@@ -160,7 +159,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
     ),
     ".github/workflows/labels.yml": (
         (GONE, "no workflow labels.yml"),
-        ({"env": {"A": "b"}}, "sets more at its top"),
+        ({"run-name": "Labels"}, "sets more at its top"),
         ({"permissions.issues": "read"}, "does not only read at its top"),
         ({"on.push.branches.+": "x"}, "does not run after each push to main"),
         ({"concurrency.queue": GONE}, "labels.yml can drop a run"),
@@ -216,6 +215,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         (
             {
                 "jobs.gate": GONE,
+                "jobs.alert.continue-on-error": GONE,
                 "jobs.alert.needs": [
                     "benchmark",
                     "hosts",
@@ -232,8 +232,8 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             {"jobs.hosts.continue-on-error": True},
             "hosts of monados.yml can hide",
         ),
-        ({"jobs.alert.if": "${{ cancelled() }}"}, "alert of monados.yml can"),
-        ({"jobs.alert.continue-on-error": False}, "turns a green run red"),
+        ({"jobs.alert.if": "${{ cancelled() }}"}, "differs in [if]"),
+        ({"jobs.alert.continue-on-error": False}, "in [continue-on-error]"),
         ({"jobs.gate.steps.0.run": "exit 0"}, "the gate of monados.yml can be"),
         (
             {"jobs.slices": GONE, "jobs.gate.needs.slices": GONE},
@@ -265,21 +265,29 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
     ),
     ".github/workflows/settings.yml": (
         ({"jobs.alert": GONE}, "settings.yml runs on main or on a schedule"),
-        (
-            {"jobs.alert.if": "${{ always() }}"},
-            "alert of settings.yml can stay",
+        *(
+            ({f"jobs.alert.{path}": value}, f"differs in [{key}]")
+            for key, path, value in (
+                ("container", "container", "ubuntu:26.04"),
+                ("continue-on-error", "continue-on-error", True),
+                ("env", "env", {"BASH_ENV": "x"}),
+                ("env", "env", None),
+                ("if", "if", "${{ always() }}"),
+                ("permissions", "permissions.contents", "write"),
+                ("permissions", "permissions.issues", "read"),
+                ("steps", "steps.+", {"run": "true"}),
+                ("steps", "steps.0.uses", "a/checkout@v7"),
+                ("steps", "steps.1.with.body", "x"),
+                ("steps", "steps.run.env.RESULTS", GONE),
+                ("steps", "steps.run.run", "true"),
+                ("strategy", "strategy", {"matrix": {"a": [1, 2]}}),
+                ("timeout-minutes", "timeout-minutes", 0),
+            )
         ),
-        (
-            {"jobs.alert.permissions.issues": "read"},
-            "does not ask exactly what",
-        ),
-        ({"jobs.alert.steps.run.run": "true"}, "does not run scripts/ci/alert"),
-        ({"jobs.alert.steps.run.env.RESULTS": GONE}, "with the results of the"),
-        ({"jobs.alert.continue-on-error": True}, "it has [continue-on-error]"),
-        (
-            {"jobs.alert.steps.1.with.modules": True},
-            "alert of settings.yml inst",
-        ),
+        ({"concurrency.cancel-in-progress": True}, "in [concurrency of the"),
+        ({"concurrency.group": "${{ github.run_id }}"}, "in [concurrency of"),
+        ({"env": {"BASH_ENV": "x"}}, "differs in [env of the workflow]"),
+        ({"jobs.alert.steps.1.with.modules": True}, "of every module in it"),
         ({"jobs.check.steps.1.with.modules": True}, "of every module in it"),
     ),
     "CONTRIBUTING.md": (
@@ -472,6 +480,16 @@ class Docs(unittest.TestCase):
 
     def test_the_files_of_today_pass(self) -> None:
         status, said = self.docs()
+        self.assertEqual(status, 0, said)
+
+    def test_what_the_alert_leaves_free_passes(self) -> None:
+        status, said = self.broken(
+            ".github/workflows/settings.yml",
+            {
+                "jobs.alert.runs-on": "ubuntu-28.04",
+                "jobs.alert.steps.0.uses": f"actions/checkout@{'0' * 40}",
+            },
+        )
         self.assertEqual(status, 0, said)
 
     def test_a_job_that_runs_another_task_leaves_the_map(self) -> None:

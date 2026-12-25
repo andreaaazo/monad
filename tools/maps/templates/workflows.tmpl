@@ -46,18 +46,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- define "checkout" }}
 {{-   if and (strings.HasPrefix "actions/checkout@" (conv.ToString (index . "uses"))) (eq (coll.Omit "name" "uses" . | data.ToJSON) `{"with":{"persist-credentials":false}}`) }}true{{ end }}
 {{- end }}
+{{- define "whole" }}
+{{-   $steps := coll.Slice }}
+{{-   range .steps }}
+{{-     $step := coll.Omit "name" "uses" "with" . }}
+{{-     if has . "uses" }}{{ $step = coll.Merge (dict "uses" (regexp.Replace `@.*$` "" (index . "uses"))) $step }}{{ end }}
+{{-     if has . "with" }}
+{{-       $with := index . "with" }}
+{{-       if strings.HasPrefix "peter-evans/create-pull-request@" (conv.ToString (index . "uses")) }}{{ $with = coll.Omit "body" $with }}{{ end }}
+{{-       $step = coll.Merge (dict "with" $with) $step }}
+{{-     end }}
+{{-     $steps = $steps | coll.Append $step }}
+{{-   end }}
+{{-   coll.Merge (dict "steps" $steps) (coll.Omit "name" "runs-on" "steps" .) | data.ToJSON }}
+{{- end }}
 {{- define "held" }}
 {{-   $file := index . 0 }}
 {{-   $name := index . 1 }}
-{{-   $job := index (ds "workflows" $file).jobs $name }}
-{{-   $steps := coll.Slice }}
-{{-   range $job.steps }}
-{{-     $step := coll.Omit "name" "uses" "with" . }}
-{{-     if has . "uses" }}{{ $step = coll.Merge (dict "uses" (regexp.Replace `@.*$` "" (index . "uses"))) $step }}{{ end }}
-{{-     if has . "with" }}{{ $step = coll.Merge (dict "with" (coll.Omit "body" (index . "with"))) $step }}{{ end }}
-{{-     $steps = $steps | coll.Append $step }}
-{{-   end }}
-{{-   $have := coll.Merge (dict "steps" $steps) (coll.Omit "name" "runs-on" "steps" "timeout-minutes" $job) | data.ToJSON }}
+{{-   $have := tmpl.Exec "whole" (coll.Omit "timeout-minutes" (index (ds "workflows" $file).jobs $name)) }}
 {{-   test.Assert (printf "the job %s of %s is not the one that keeps each entry of the histories of the benchmarks: undo what changed in it, or change it in tools/maps/templates/workflows.tmpl too. Only its name, image, timeout, versions and the body of its pull request are free" $name $file) (eq $have (data.YAML (index . 2) | data.ToJSON)) }}
 {{- end }}
 {{- define "hides" }}
@@ -75,12 +81,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-   join (coll.Uniq $hides | coll.Sort) ", " }}
 {{- end }}
 {{- $excepted := data.YAML `
-alert of ci.yml:
-  because: no script of a pull request may run with its token, and an issue it cannot close does not hold stable
-  hides: continue-on-error, ref
-alert of monados.yml:
-  because: an issue it cannot close does not hold stable
-  hides: continue-on-error
 commits of ci.yml:
   because: only a pull request has a title to lint
   hides: if
@@ -99,6 +99,46 @@ renovate of renovate.yml:
 slices of ci.yml:
   because: a test that the pull request does not change does not run
   hides: if
+` }}
+{{- $alert := data.YAML `
+main: &main
+  if: ${{ !cancelled() && (success() || failure()) }}
+  permissions:
+    actions: read
+    contents: read
+    issues: write
+  steps:
+    - uses: actions/checkout
+      with:
+        persist-credentials: false
+    - &setup
+      uses: ./.github/actions/setup
+      with:
+        modules: false
+        nix: false
+    - &report
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RESULTS: ${{ join(needs.*.result, ' ') }}
+      run: scripts/ci/alert
+  timeout-minutes: 10
+pull_request:
+  <<: *main
+  cache-mode: none
+  concurrency:
+    cancel-in-progress: false
+    group: ${{ github.workflow }}-alert-${{ github.ref }}
+    queue: max
+  if: >-
+    ${{ !cancelled() && (success() || failure()) && (github.event_name ==
+    'push' || github.event.pull_request.user.type == 'Bot') }}
+  steps:
+    - uses: actions/checkout
+      with:
+        persist-credentials: false
+        ref: main
+    - *setup
+    - *report
 ` }}
 {{- $gate := data.YAML `
 if: ${{ always() }}
@@ -142,12 +182,10 @@ steps:
 {{-     test.Assert (printf "the job %s of %s sets a cache-mode of its own: drop it, so that the none at the top holds in every job whose green moves stable" $name $file) (not (and $proves (has $job "cache-mode"))) }}
 {{-     $key := printf "%s of %s" $name $file }}
 {{-     $named = $named | coll.Append $key }}
-{{-     if ne $name "gate" }}
+{{-     if not (has (coll.Slice "alert" "gate") $name) }}
 {{-       $may := dict "because" "it is no exception" "hides" "" }}
 {{-       if has $excepted $key }}{{ $may = index $excepted $key }}{{ end }}
-{{-       $read := $job }}
-{{-       if eq $name "alert" }}{{ $read = coll.Omit "if" $job }}{{ end }}
-{{-       $hides := tmpl.Exec "hides" $read }}
+{{-       $hides := tmpl.Exec "hides" $job }}
 {{-       test.Assert (printf "the job %s can hide a red, or be green on other code: it has [%s], and may have [%s] because %s. Take away the rest, or change the exceptions of tools/maps/templates/workflows.tmpl, with the reason" $key $hides $may.hides $may.because) (eq $hides $may.hides) }}
 {{-     end }}
 {{-     if not (has (coll.Slice "alert" "gate") $name) }}
@@ -170,11 +208,9 @@ steps:
 {{-         $mode := "" }}
 {{-         if has $workflow "cache-mode" }}{{ $mode = index $workflow "cache-mode" }}{{ end }}
 {{-         if has $job "cache-mode" }}{{ $mode = index $job "cache-mode" }}{{ end }}
-{{-         test.Assert (printf "the job %s of %s writes or holds a key, and can read the cache: set cache-mode: none" $name $file) (eq $mode "none") }}
-{{-         if ne $name "alert" }}
-{{-           range $job.steps }}
-{{-             test.Assert (printf "the job %s of %s writes, holds a key or moves stable by its green, and the step %s installs the tools of every module in it: set modules: false on each step that uses the setup, so only the tools of the root run in the job" $name $file (conv.ToString (index . "name"))) (ne (tmpl.Exec "setup" .) "every") }}
-{{-           end }}
+{{-         test.Assert (printf "the job %s of %s writes or holds a key, and can read the cache: set cache-mode: none at the top of the workflow, or in the job when a pull request starts it" $name $file) (eq $mode "none") }}
+{{-         range $job.steps }}
+{{-           test.Assert (printf "the job %s of %s writes, holds a key or moves stable by its green, and the step %s installs the tools of every module in it: set modules: false on each step that uses the setup, so only the tools of the root run in the job" $name $file (conv.ToString (index . "name"))) (ne (tmpl.Exec "setup" .) "every") }}
 {{-         end }}
 {{-       end }}
 {{-     end }}
@@ -189,27 +225,23 @@ steps:
 {{-     test.Assert (printf "%s runs on main or on a schedule, and has no job alert: add one, as in renovate.yml" $file) (has $workflow.jobs "alert") }}
 {{-   end }}
 {{-   if has $workflow.jobs "alert" }}
-{{-     test.Assert (printf "the alert of %s does not ask exactly what names the failed jobs, and opens, comments or closes the issue: give it actions: read, contents: read and issues: write, and no other permission" $file) (eq (index $workflow.jobs.alert "permissions" | data.ToJSON) `{"actions":"read","contents":"read","issues":"write"}`) }}
 {{-     $watched := $others }}
 {{-     if has $workflow.jobs "gate" }}{{ $watched = coll.Slice "gate" }}{{ end }}
 {{-     template "needs" (coll.Slice (printf "the alert of %s" $file) (coll.Flatten (coll.Slice $workflow.jobs.alert.needs)) $watched) }}
-{{-     $ended := "${{ !cancelled() && (success() || failure()) }}" }}
-{{-     if has $on "pull_request" }}{{ $ended = "${{ !cancelled() && (success() || failure()) && (github.event_name == 'push' || github.event.pull_request.user.type == 'Bot') }}" }}{{ end }}
-{{-     test.Assert (printf "the alert of %s can stay silent on a red, leave its issue open on a green, or run when neither ended: make its if %s" $file $ended) (eq (conv.ToString (index $workflow.jobs.alert "if")) $ended) }}
-{{-     if has $workflow.jobs "gate" }}
-{{-       test.Assert (printf "the alert of %s turns a green run red when it cannot close an issue, and so holds stable: make its continue-on-error true, since the gate keeps a red run red" $file) (eq (conv.ToString (index $workflow.jobs.alert "continue-on-error")) "true") }}
+{{-     $start := ternary "pull_request" "main" (has $on "pull_request") }}
+{{-     $want := index $alert $start }}
+{{-     if has $workflow.jobs "gate" }}{{ $want = coll.Merge (dict "continue-on-error" true) $want }}{{ end }}
+{{-     $have := tmpl.Exec "whole" (coll.Omit "needs" $workflow.jobs.alert) | data.JSON }}
+{{-     $differs := coll.Slice }}
+{{-     $line := index $workflow "concurrency" | data.ToJSON }}
+{{-     $reports := regexp.Match `^\{"cancel-in-progress":false,"group":"(\$\{\{ github\.workflow \}\}|[^"$]+)"[,}]` $line }}
+{{-     if eq $start "pull_request" }}{{ $reports = eq $line `{"cancel-in-progress":"${{ github.event_name == 'pull_request' }}","group":"${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}"}` }}{{ end }}
+{{-     if not $reports }}{{ $differs = $differs | coll.Append "concurrency of the workflow" }}{{ end }}
+{{-     if has $workflow "env" }}{{ $differs = $differs | coll.Append "env of the workflow" }}{{ end }}
+{{-     range coll.Keys $have $want | coll.Uniq | coll.Sort }}
+{{-       if or (ne (has $have .) (has $want .)) (ne (index $have . | data.ToJSON) (index $want . | data.ToJSON)) }}{{ $differs = $differs | coll.Append . }}{{ end }}
 {{-     end }}
-{{-     $alerts := false }}
-{{-     $setups := 0 }}
-{{-     $rootOnly := true }}
-{{-     range $workflow.jobs.alert.steps }}
-{{-       if eq (coll.Omit "name" . | data.ToJSON) `{"env":{"GH_TOKEN":"${{ github.token }}","RESULTS":"${{ join(needs.*.result, ' ') }}"},"run":"scripts/ci/alert"}` }}{{ $alerts = true }}{{ end }}
-{{-       $setup := tmpl.Exec "setup" . }}
-{{-       if ne $setup "" }}{{ $setups = add $setups 1 }}{{ end }}
-{{-       if eq $setup "every" }}{{ $rootOnly = false }}{{ end }}
-{{-     end }}
-{{-     test.Assert (printf "the alert of %s does not run scripts/ci/alert with the results of the jobs it needs: give it the step of renovate.yml, with GH_TOKEN and RESULTS in its env, and nothing else" $file) $alerts }}
-{{-     test.Assert (printf "the alert of %s installs the tools of every module: set modules: false on each step that uses the setup, and use it at least once, so it does not fail where the red it reports failed" $file) (and $rootOnly (gt $setups 0)) }}
+{{-     test.Assert (printf "the alert of %s is not the $alert.%s of tools/maps/templates/workflows.tmpl, and differs in [%s]: make it the same, with continue-on-error: true beside a gate, no env at the top of the workflow, and a concurrency there that never cancels a push. Otherwise a red stays silent, an issue stays open or opens twice, a green run turns red and holds stable, or something else runs with a token that writes. Only its name, image and versions are free" $file $start (join $differs ", ")) (eq (len $differs) 0) }}
 {{-   end }}
 {{- end }}
 {{- range $key, $_ := $excepted }}
@@ -402,8 +434,6 @@ steps:
       steps.proposal.outputs.pull-request-operation) }}
     run: scripts/ci/auto-merge "${PR_NUMBER}"
 `) }}
-{{- $alert := (ds "workflows" "ci.yml").jobs.alert }}
-{{- test.Assert "the job alert of ci.yml runs at once for two red pushes, and the root scripts/ci/alert could open two issues for one red: give it a concurrency of its own, with the group ${{ github.workflow }}-alert-${{ github.ref }}, one for the workflow and the ref as the title of its issue, cancel-in-progress: false and queue: max" (and (has $alert "concurrency") (test.IsKind "map" $alert.concurrency) (has $alert.concurrency "cancel-in-progress") (eq (conv.ToString (index $alert.concurrency "cancel-in-progress")) "false") (has $alert.concurrency "queue") (eq (conv.ToString $alert.concurrency.queue) "max") (has $alert.concurrency "group") (eq (conv.ToString $alert.concurrency.group) "${{ github.workflow }}-alert-${{ github.ref }}")) }}
 {{- $tasks := 0 }}
 {{- $saves := 0 }}
 {{- range (ds "setup").runs.steps }}
