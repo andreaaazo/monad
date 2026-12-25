@@ -15,16 +15,18 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 
 - The root `task check` runs the checks of `../tools/checks/` (every language), of
   `../armorer/` and `../tools/monad-yamlfmt/` (their Go code), of `../tools/maps/`
-  (below) and of monados (`claude_docs/code/scripts.md`). The job Checks of CI runs it.
-- `../armorer/` and each module of `../tools/` pin their tools in their own `mise.toml` and
-  `mise.lock`, and have the tasks `bootstrap`, `lock`, `lock:check` and `outdated`.
+  (below) and of monados (`claude_docs/code/scripts.md`).
+- `refusals:check` gives each check a good file, and each of its tools a wrong one it must
+  refuse; a language with no row in `scripts/test_refusals.py` fails. Not in Test, the
+  slower job.
+- Each module has the tasks `bootstrap`, `lock`, `lock:check` and `outdated`, for its own
+  `mise.toml`.
 - A script runs the tool that `mise -C <module> which` names, never one found on the
   machine (principle 6).
 - `../tools/checks/` has one script for each language in `scripts/<language>/` and its
   configuration in `config/<language>/`; Bash is ShellCheck and shfmt.
 - Go is checked by module: monados, armorer and monad-yamlfmt include `Taskfile.go.yml`:
-  golangci-lint and `go mod tidy -diff`. The root `test:unit` runs their tests in a random
-  order.
+  golangci-lint and `go mod tidy -diff`.
 
 ## Go
 
@@ -107,7 +109,7 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 
 - `task lint:commits` lints every commit of the history with commitlint and the rules of
   `../tools/commits/config/commitlint.config.mjs`. Warnings fail, and a shallow clone is
-  refused, so the job Commits checks out the whole history.
+  refused.
 - A header holds 92 characters without the ` (#N)` of a squash commit; its scope is
   required and names a module.
 - `task lint:title` lints the title of a pull request as the header of its squash commit,
@@ -145,7 +147,7 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 
 - The types and the scopes in "Names" of `../CONTRIBUTING.md` are copied by hand from
   commitlint, and no check compares them.
-- The C++ checks of `../tools/checks/` serve no module, against principle 10.
+- The C++ checks of `../tools/checks/` serve no module, against principle 10: no test.
 - zizmor's audit `self-repository` is off, unexplained.
 - `CGO_ENABLED` reaches Go; no file uses cgo.
 - `_.path`, in `mise.local.toml` or, outside the lint, mise's global file, gives another

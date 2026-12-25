@@ -43,6 +43,7 @@ tasks:
       - task: toml:check
       - task: yaml:check
       - task: github:check
+      - task: refusals:check
     desc: Check formatting and lint
   default:
     cmds:
@@ -194,6 +195,14 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/python/lint ."
     desc: Lint Python files with Ruff
+    dir: "{{.ROOT_DIR}}"
+  refusals:check:
+    cmds:
+      - task: yaml:formatter
+      - >-
+          "$(mise -C "{{.SCRIPTS}}" which python3)" -I -B -m unittest discover
+          --start-directory "{{.SCRIPTS}}"
+    desc: Check that every check takes a good file and refuses a wrong one
     dir: "{{.ROOT_DIR}}"
   toml:check:
     cmds:

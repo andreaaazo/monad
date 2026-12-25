@@ -189,11 +189,11 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 - The parts of `scripts/test/unit` at once wait for a measure: from 2027-01-04, the median
   of the job Test over a week of green CI on `main`, from
-  `gh api repos/{owner}/{repo}/actions/runs/<run>/jobs` (395 to 500 s on 2026-12-25). Over
-  330 s: `/implementa claude_docs/reports/quality/2026-12-25-all.md 5`, part E, which stays
-  if Test runs ten times with no red by chance.
+  `gh api repos/{owner}/{repo}/actions/runs/<run>/jobs` (363 to 599 s, median 494, on
+  2026-12-25). Over 330 s: `/implementa claude_docs/reports/quality/2026-12-25-all.md 5`,
+  part E, which stays if Test runs ten times with no red by chance.
 - Until Label runs, the author of a merged pull request, or who can triage, can change its
-  title, and so its label: it only moves in the notes. Not fixed.
+  title, and so its label: it only moves in the notes.
 - A `run` can still hide its failure by a flag, or in a script of ours.
 - The pull requests merged before Labels carry no label. The owner can label each:
   `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit>
@@ -202,16 +202,13 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   `../scripts/settings`, and the nixpkgs of monados, for `release:publish`. Choose and
   `../scripts/ci/auto-merge` take the `gh` of the runner, which moves with the image.
 - The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.
-- With no test: `../scripts/settings`, `../scripts/ci/alert`, `install-mise`, `label`,
-  `raise-open-files`, `renovate-constraints`, `lint --title`, `type` of
-  `../tools/commits/scripts/`, `go/lint`, `licensing/lint`, each `check` of
-  `../tools/checks/scripts/` but TOML's.
-  Next: `/devops-implementa
-  claude_docs/reports/devops/2026-12-25-schemas-copies-untested-scripts-and-the-long-run.md 1`.
+- With no test: `task lint:commits`, whose fault shows nowhere; the strict options of yamllint
+  and Biome, since no rule only warns; `label`, `cache-key`, `raise-open-files` and
+  `renovate-constraints`, harmless or red elsewhere.
 - No check holds that a key that can move `stable` cannot write workflows
   (`claude_docs/topics/release.md`): `permission-workflows` asked with the key of
   `monad-release` would pass, and no file has the permissions of the Apps.
 - The rule of `modules: false` reads only the setup: a `task bootstrap` or `mise install`
-  in a step beside a key passes; each audit reads them.
+  in a step beside a key passes.
 - zizmor and ShellCheck could do without actionlint, which mise marked deprecated: weighed
   again at its third ignore (`claude_docs/topics/ci/checks.md`), or on 2027-06-30.

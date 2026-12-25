@@ -223,7 +223,9 @@ class ReleaseTest(unittest.TestCase):
         (self.work / "config.yml").write_text(
             f"http_unix_socket: {self.work}/socket\n"
         )
-        threading.Thread(target=self.github.serve_forever, daemon=True).start()
+        threading.Thread(
+            target=self.github.serve_forever, args=(0.01,), daemon=True
+        ).start()
         self.addCleanup(self.github.server_close)
         self.addCleanup(self.github.shutdown)
 

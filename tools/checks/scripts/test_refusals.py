@@ -1,0 +1,228 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+import os
+import shutil
+import subprocess
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import NamedTuple
+
+SCRIPTS = Path(__file__).resolve().parent
+YAMLFMT = SCRIPTS.parents[1] / "monad-yamlfmt"
+NO_NETWORK = {"HTTPS_PROXY": "http://127.0.0.1:9", "NO_PROXY": ""}
+HEADER = "# SPDX-FileCopyrightText: 2026 A\n# SPDX-License-Identifier: MIT\n"
+GO = "// Package trial is a trial.\npackage trial\n"
+WORKFLOW = """---
+name: A
+"on": push
+permissions: {{}}
+concurrency:
+  cancel-in-progress: true
+  group: a
+jobs:
+  a:
+    name: A
+    runs-on: ubuntu-26.04
+    steps:
+      - run: {run}
+        name: A
+        shell: bash
+"""
+ACTION = """---
+name: A
+description: A
+runs:
+  using: composite
+  steps:
+    - run: {run}
+      shell: bash
+"""
+FLOW = ".github/workflows/a.yml"
+GO_MISE = (YAMLFMT / "mise.toml").read_text()
+GO_LAX = GO_MISE.replace("aggressive = true", "aggressive = false")
+GO_MOD = "module trial\n\ngo 1.27\n"
+SOUND = WORKFLOW.format(run="echo a")
+STEPS = ".github/actions/b/action.yml"
+ENDS = {"": 0, "GOFLAGS": 78, "activate_aggressive": 78}
+SERVES_NO_MODULE = {"cpp"}
+INJECTED = "echo ${{ github.head_ref }}"
+LOOSE = 'echo "$HOME"'
+
+
+def every(names: str, text: str) -> dict[str, str]:
+    return dict.fromkeys(names.split(), text)
+
+
+def bash(line: str) -> dict[str, str]:
+    named = every("a.sh b.bash", f"# shellcheck shell=bash\n{line}\n")
+    return named | {"no-suffix": f"#!/usr/bin/env bash\n{line}\n"}
+
+
+class Row(NamedTuple):
+    script: str
+    good: dict[str, str]
+    bad: dict[str, dict[str, str]]
+    options: tuple[str, ...] = ()
+
+
+JS = "a.js b.mjs d.jsx e.ts f.mts g.cts h.tsx"
+CJS = '"use strict";\n\n'
+ROWS = (
+    Row(
+        "bash/check",
+        bash("echo a"),
+        {"+echo a": bash("echo  a"), "SC2250": bash(LOOSE)},
+    ),
+    Row(
+        "js/check",
+        every(JS, "export const a = 1;\n")
+        | {"c.cjs": f"{CJS}module.exports = 1;\n"},
+        {
+            "format": every(JS, "export const a=1;\n")
+            | {"c.cjs": f"{CJS}module.exports=1;\n"},
+            "noVar": every(JS, "export var a = 1;\n")
+            | {"c.cjs": f"{CJS}var a = 1;\n\nmodule.exports = a;\n"},
+        },
+    ),
+    Row(
+        "json/check",
+        {"a.json": '{\n  "a": 1\n}\n'},
+        {
+            "format": {"a.json": '{"a":1}\n'},
+            "noDuplicateObjectKeys": {"a.json": '{\n  "a": 1,\n  "a": 2\n}\n'},
+        },
+    ),
+    Row(
+        "nix/check",
+        every("a.nix", "{ a = 1; }\n"),
+        {
+            "not formatted": every("a.nix", "{a=1;}\n"),
+            "Unused": every("a.nix", "a: b: a\n"),
+            "inherit": every("a.nix", "a: { a = a; }\n"),
+            "undefined variable": every("a.nix", "{ a = b; }\n"),
+        },
+    ),
+    Row(
+        "python/check",
+        {"a.py": '"""A."""\n', "b.pyi": "A: int\n"},
+        {
+            "+A": {"a.py": '"""A."""\n\nA = (1)\n', "b.pyi": "A: (int)\n"},
+            "+import os": every("a.py b.pyi", "import sys\nimport os\n"),
+            "unused-import": every("a.py b.pyi", "import os\n"),
+        },
+    ),
+    Row(
+        "yaml/check",
+        every("a.yml b.yaml", "---\na: 1\n...\n"),
+        {
+            "not formatted": every("a.yml b.yaml", "---\n? a\n: 1\n...\n"),
+            "truthy": every("a.yml b.yaml", "---\na: yes\n...\n"),
+        },
+        ("--formatter", str(YAMLFMT / "bin/monad-yamlfmt")),
+    ),
+    Row(
+        "github/check",
+        {STEPS: ACTION.format(run="echo a"), FLOW: SOUND},
+        {
+            "SC2250": {FLOW: WORKFLOW.format(run=LOOSE)},
+            "anonymous-definition": {FLOW: SOUND.replace("name: A\n", "", 1)},
+            "template-injection": {STEPS: ACTION.format(run=INJECTED)},
+        },
+    ),
+    Row(
+        "licensing/lint",
+        {"LICENSES/MIT.txt": "MIT\n", "a.py": HEADER},
+        {"no license identifier": {"a.py": "A = 1\n"}},
+    ),
+    Row(
+        "go/check",
+        {
+            "a.go": GO,
+            "go.mod": GO_MOD,
+            "mise.lock": (YAMLFMT / "mise.lock").read_text(),
+            "mise.toml": GO_MISE,
+        },
+        {
+            "+const A = 1": {"a.go": f"{GO}\n// A is a.\nconst  A = 1\n"},
+            "(unused)": {"a.go": f"{GO}\nconst a = 1\n"},
+            "-require (": {"go.mod": f"{GO_MOD}\nrequire ()\n"},
+            "GOFLAGS": {"mise.toml": GO_MISE.replace("GOFLAGS", "GOOS_")},
+            "activate_aggressive": {"mise.toml": GO_LAX},
+        },
+    ),
+)
+
+
+class RefusalsTest(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.work = Path(folder.name).resolve()
+        self.environment = {
+            name: value
+            for name, value in os.environ.items()
+            if not name.startswith("GIT_")
+        } | {
+            **NO_NETWORK,
+            "GIT_CONFIG_GLOBAL": "/dev/null",
+            "GIT_CONFIG_SYSTEM": "/dev/null",
+            "MISE_TRUSTED_CONFIG_PATHS": f"{SCRIPTS.parents[2]}:{self.work}",
+            "XDG_CONFIG_HOME": "/dev/null",
+        }
+
+    def run_on(
+        self, name: str, row: Row, files: dict[str, str]
+    ) -> tuple[int, str]:
+        repo = self.work / name
+        for path, text in (row.good | files).items():
+            file = repo / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(text)
+        subprocess.run(
+            [str(shutil.which("git")), "init", "--quiet", repo],
+            check=True,
+            env=self.environment,
+        )
+        ended = subprocess.run(
+            [SCRIPTS / row.script, *row.options, "."],
+            capture_output=True,
+            check=False,
+            cwd=repo,
+            env=self.environment,
+            text=True,
+            timeout=300,
+        )
+        return ended.returncode, ended.stdout + ended.stderr
+
+    def test_each_check_takes_a_good_file_and_refuses_each_bad_one(
+        self,
+    ) -> None:
+        cases = [
+            (row, word, files)
+            for row in ROWS
+            for word, files in {"": {}, **row.bad}.items()
+        ]
+        with ThreadPoolExecutor(os.cpu_count()) as pool:
+            runs = [
+                pool.submit(self.run_on, str(at), row, files)
+                for at, (row, _, files) in enumerate(cases)
+            ]
+        for (row, word, files), run in zip(cases, runs, strict=True):
+            with self.subTest(row.script, word=word):
+                status, said = run.result()
+                self.assertEqual(status, ENDS.get(word, 1), said)
+                for expected in (word, *(files if status == 1 else ())):
+                    self.assertIn(expected, said)
+
+    def test_each_language_has_a_row_or_a_test_of_its_own(self) -> None:
+        languages = {
+            script.parent.name
+            for script in SCRIPTS.glob("*/lint")
+            if not (script.parent / "test_check.py").exists()
+        }
+        rows = {row.script.partition("/")[0] for row in ROWS}
+        self.assertEqual(languages, rows | SERVES_NO_MODULE)

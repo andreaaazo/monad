@@ -19,6 +19,7 @@ SUITES = (
 )
 LEFT_OUT = (
     "armorer/.ai-docs/reports/a/source",
+    "tools/checks/scripts",
     "tools/checks/scripts/toml",
     "tools/maps/scripts",
 )
@@ -60,6 +61,8 @@ class Trial(unittest.TestCase):
         with open({ran!r}, "a") as ran:
             print({name!r}, file=ran)
         self.assertNotIn({name!r}, os.environ["RED"].split())
+        self.assertEqual(os.environ["HTTPS_PROXY"], "http://127.0.0.1:9")
+        self.assertEqual(os.environ["NO_PROXY"], "")
 """
 
 
