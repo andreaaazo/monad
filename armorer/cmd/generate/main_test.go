@@ -632,7 +632,7 @@ func colors() folder {
 		}`,
 		"rules/neutral.json": `{
 			"from": "primitive.dark", "group": "primitive.steps", "to": "primitive.light",
-			"peak": {"chroma": 0.02, "lightness": 0.5}, "round": {"chroma": 4, "hue": 2}
+			"peak": {"chroma": 0.02, "lightness": 0.5}, "round": {"chroma": 0.0001, "hue": 0.01}
 		}`,
 		"colors.json": `{"primitive": {
 			"$type": "color",

@@ -1,0 +1,2 @@
+light 100 sets of four, 0 under 0.04; the nearest 0.0597 16 38 60 66
+dark 54 sets of four, 0 under 0.04; the nearest 0.0409 99 95 76 70

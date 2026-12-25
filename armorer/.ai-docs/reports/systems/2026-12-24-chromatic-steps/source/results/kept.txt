@@ -1,0 +1,30 @@
+delete.png         560,152  color.surface.raised              #FDFBFE #FDFBFE same
+delete.png         250,135  color.action.destructive.pressed  #773731 #773731 same
+delete.png         560,224  color.surface.raised              #1E1F26 #1E1F26 same
+delete.png         250,207  color.action.destructive.pressed  #EABFB9 #EABFB9 same
+states-light.png    60,400  color.surface.page                #F3F1F4 #F3F1F4 same
+states-dark.png     60,400  color.surface.page                #121319 #121319 same
+states-light.png   138,424  color.surface.raised              #FDFBFE #FDFBFE same
+states-dark.png    138,424  color.surface.raised              #1E1F26 #1E1F26 same
+series-light.png    60,560  color.surface.page                #F3F1F4 #F3F1F4 same
+series-dark.png     60,560  color.surface.page                #121319 #121319 same
+series-light.png   200,217  color.data.series.1               #4A4954 #4A4954 same
+series-dark.png    200,217  color.data.series.1               #D2D0D5 #D2D0D5 same
+families.png         5,5    color.surface.page                #F3F1F4 #F3F1F4 same
+families.png         5,1300 color.surface.page                #121319 #121319 same
+families.png      1003,104  color.mark.node                   #B184FF #B184FF same
+families.png      1003,1300 color.mark.node                   #B184FF #B184FF same
+families.png      1018,1384 color.border.structure            #9AA3C5 #9AA3C5 same
+families.png       638,356  color.state.error                 #8A423B #8A423B same
+families.png      1200,1552 color.state.error                 #EABFB9 #EABFB9 same
+families.png       608,440  color.state.warning               #67522D #67522D same
+families.png      1200,1636 color.state.warning               #DCC8A6 #DCC8A6 same
+families.png       608,524  color.state.success               #376040 #376040 same
+families.png      1200,1720 color.state.success               #ADD7B5 #ADD7B5 same
+brand.png            5,5    color.surface.page                #F3F1F4 #F3F1F4 same
+brand.png            5,700  color.surface.page                #121319 #121319 same
+brand.png         1003,104  color.mark.node                   #B184FF #B184FF same
+brand.png         1003,550  color.mark.node                   #B184FF #B184FF same
+27 pixels, 0 that differ
+The same images made one per cent brighter, the planted fault:
+27 pixels, 19 that differ

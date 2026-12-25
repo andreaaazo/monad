@@ -1,0 +1,65 @@
+# today, and a red that no role takes, with its rows
+  changed: 4 0 armorer/tokens/primitive.tokens.json; 1 0 armorer/tokens/tokens_test.go; 1 0 armorer/tokens/views_test.go;
+  ok  	github.com/andreaaazo/monad/armorer/tokens
+# the increment
+  changed: nothing
+  ok  	github.com/andreaaazo/monad/armorer/tokens
+# the increment, and the same red
+  changed: 4 0 armorer/tokens/primitive.tokens.json; 1 0 armorer/tokens/tokens_test.go; 1 0 armorer/tokens/views_test.go;
+  --- FAIL: TestEachColorStepHasARole
+  tokens_test.go:556: no role takes primitive.chromatic.27.60
+  FAIL	github.com/andreaaazo/monad/armorer/tokens
+# the increment, and the same red in a group of another name, with its rows
+  changed: 1 0 armorer/tokens/primitive.tokens.json; 1 0 armorer/tokens/tokens_test.go; 1 0 armorer/tokens/views_test.go;
+  --- FAIL: TestEachColorStepHasARole
+  tokens_test.go:556: no role takes primitive.accent.60
+  FAIL	github.com/andreaaazo/monad/armorer/tokens
+# a grey written by hand among the generated steps
+  changed: 1 1 armorer/tokens/generated/neutral.tokens.json;
+  --- FAIL: TestEachColorStepHasARole
+  tokens_test.go:556: no role takes primitive.neutral.55
+  FAIL	github.com/andreaaazo/monad/armorer/tokens
+# a role leaves its step behind
+  changed: 1 1 armorer/tokens/theme/light.tokens.json;
+  --- FAIL: TestEachColorStepHasARole
+  tokens_test.go:556: no role takes primitive.chromatic.27.42
+  FAIL	github.com/andreaaazo/monad/armorer/tokens
+# a primitive alone takes the red
+  changed: 6 0 armorer/tokens/primitive.tokens.json;
+  --- FAIL: TestEachColorStepHasARole
+  tokens_test.go:556: no role takes primitive.chromatic.27.60
+  FAIL	github.com/andreaaazo/monad/armorer/tokens
+# the same, and the test takes any token for a role
+  changed: 6 0 armorer/tokens/primitive.tokens.json; 1 1 armorer/tokens/tokens_test.go;
+  ok  	github.com/andreaaazo/monad/armorer/tokens
+# the test reads one light view alone
+  changed: 1 1 armorer/tokens/tokens_test.go;
+  --- FAIL: TestEachColorStepHasARole
+  tokens_test.go:556: no role takes primitive.chromatic.150.84
+  tokens_test.go:556: no role takes primitive.chromatic.27.84
+  tokens_test.go:556: no role takes primitive.chromatic.274.72
+  tokens_test.go:556: no role takes primitive.chromatic.80.84
+  tokens_test.go:556: no role takes primitive.neutral.16
+# accepted: a role takes the red on a sheet alone
+  changed: 1 1 armorer/tokens/medium/sheet.tokens.json; 4 0 armorer/tokens/primitive.tokens.json;
+  ok  	github.com/andreaaazo/monad/armorer/tokens
+# the words change in dark alone
+  changed: 1 1 armorer/tokens/theme/dark.tokens.json;
+  --- FAIL: TestRolesMeanTheSameInBothThemes
+  tokens_test.go:379: color.action.destructive.pressed is "The only destructive fill: while pressed, or inside its confirmation, where it is the same at rest, under the pointer and pressed. Lines inside its edge,
+  FAIL	github.com/andreaaazo/monad/armorer/tokens
+# the words change in both themes
+  changed: 1 1 armorer/tokens/theme/dark.tokens.json; 1 1 armorer/tokens/theme/light.tokens.json;
+  ok  	github.com/andreaaazo/monad/armorer/tokens
+# the new line of the changelog names no role
+  changed: 1 1 armorer/CHANGELOG.md;
+  --- FAIL: TestChangelogSpeaksOfNamesThatStand
+  tokens_test.go:417: the changelog speaks of ["color.action.destructive.presed"], which do not stand
+  FAIL	github.com/andreaaazo/monad/armorer/tokens
+# the role leaves Added, and the new line still names it
+  changed: 1 1 armorer/CHANGELOG.md;
+  --- FAIL: TestChangelogSpeaksOfNamesThatStand
+  tokens_test.go:417: the changelog speaks of ["color.action.destructive.pressed"], which do not stand
+  --- FAIL: TestChangelogNamesTheRoles
+  tokens_test.go:402: color.action.destructive.pressed has no line in the changelog, or its last one removes it
+  FAIL	github.com/andreaaazo/monad/armorer/tokens

@@ -1,0 +1,12 @@
+light signed: {'vision': 0.08, 'grey': 0.08, 'taken': 0.074}
+dark signed: {'vision': 0.048, 'grey': 0.048, 'taken': 0.045}
+peak 0.62 0.09 any order
+  1.00 (110, 185, 235, 340) | (59, 64, 52, 45) vision 0.081 grey 0.056 taken 0.076 Lc 51.4 | (74, 79, 84, 69) vision 0.052 grey 0.045 taken 0.061 Lc 45.0
+  1.00 (110, 185, 240, 340) | (59, 64, 52, 45) vision 0.083 grey 0.056 taken 0.076 Lc 51.4 | (74, 79, 84, 69) vision 0.054 grey 0.046 taken 0.061 Lc 45.0
+  1.00 (110, 185, 245, 340) | (59, 64, 52, 45) vision 0.083 grey 0.056 taken 0.076 Lc 51.4 | (74, 79, 84, 69) vision 0.054 grey 0.045 taken 0.061 Lc 45.0
+  1.00 (110, 185, 250, 335) | (59, 64, 52, 45) vision 0.081 grey 0.056 taken 0.081 Lc 51.4 | (74, 69, 84, 79) vision 0.050 grey 0.041 taken 0.067 Lc 48.1
+peak 0.62 0.09 the same order of lightness in both themes
+  0.99 (110, 200, 230, 340) | (59, 64, 52, 45) vision 0.079 grey 0.056 taken 0.076 Lc 51.4 | (79, 84, 74, 69) vision 0.054 grey 0.048 taken 0.048 Lc 45.0
+  0.99 (110, 205, 230, 340) | (59, 64, 52, 45) vision 0.079 grey 0.055 taken 0.076 Lc 51.6 | (79, 84, 74, 69) vision 0.054 grey 0.048 taken 0.048 Lc 45.0
+  0.99 (115, 200, 230, 340) | (59, 64, 52, 45) vision 0.079 grey 0.056 taken 0.076 Lc 51.4 | (79, 84, 74, 69) vision 0.054 grey 0.049 taken 0.048 Lc 45.0
+  0.99 (115, 205, 230, 340) | (59, 64, 52, 45) vision 0.079 grey 0.055 taken 0.076 Lc 51.6 | (79, 84, 74, 69) vision 0.054 grey 0.049 taken 0.048 Lc 45.0
