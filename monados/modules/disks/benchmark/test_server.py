@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any
 from unittest import mock
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Callable, Sequence
 
 sys.path.append(str(Path(__file__).resolve().parents[3] / "benchmarks"))
 history = importlib.import_module("history")
@@ -23,6 +23,8 @@ LAYOUTS = {
     "ours": {"name": "monados"},
 }
 RUN: dict[str, float] = dict.fromkeys(server.ALL_MEASURES, 100.0)
+SPEED = {"bytes": 209715200, "operations": 120}
+HELD_AT = "\nHDD is held at 200 MiB/s and 120 operations per second.\n"
 
 
 def table(writes: int | None, *columns: str) -> dict[str, Any]:
@@ -114,13 +116,117 @@ class Losses(unittest.TestCase):
         self.assertEqual(lost(None, ours={"large read": 1.0}), [])
 
 
+def stopped(step: Callable[..., None], *given: object) -> str:
+    try:
+        step(*given)
+    except AssertionError as error:
+        return str(error)
+    return "not stopped"
+
+
+def throttled(disk: str, speed: int, operations: int) -> str:
+    return (
+        f"    I/O throttling:   bps={speed} bps_rd=0 iops={operations}"
+        f" iops_rd=0 group=/machine/peripheral/{disk}/virtio-backend\r\n"
+    )
+
+
+class Held(unittest.TestCase):
+    def test_each_disk_is_free_while_it_is_prepared_and_held_after(
+        self,
+    ) -> None:
+        steps: list[str] = []
+        machine = mock.Mock()
+        machine.succeed.side_effect = lambda *said: steps.extend(said)
+        machine.wait_until_succeeds.side_effect = steps.append
+        machine.send_monitor_command.side_effect = lambda said: (
+            steps.append(said)
+            or "".join(throttled(name, 200, 120) for name in ("a", "b"))
+        )
+        held = {name: {"bytes": 200, "operations": 120} for name in ("a", "b")}
+        with mock.patch.object(
+            server,
+            "measure_area",
+            side_effect=lambda *_, **__: steps.append("measure"),
+        ):
+            server.format_and_measure(
+                machine,
+                {"script": "disko", "areas": {"fast": True, "large": False}},
+                held,
+            )
+        set_to = "block_set_io_throttle"
+        disk_a, disk_b = (
+            f"/machine/peripheral/{name}/virtio-backend" for name in held
+        )
+        self.assertEqual(
+            [step for step in steps if set_to in step or "disko" in step],
+            [
+                f"{set_to} {disk_a} 0 0 0 0 0 0",
+                f"{set_to} {disk_b} 0 0 0 0 0 0",
+                "IN_DISKO_TEST=1 disko < /dev/null 2>&1",
+                f"{set_to} {disk_a} 200 0 0 120 0 0",
+                f"{set_to} {disk_b} 200 0 0 120 0 0",
+            ],
+        )
+        held_at = steps.index(f"{set_to} {disk_b} 200 0 0 120 0 0")
+        self.assertEqual(
+            steps[held_at + 1 : held_at + 5],
+            ["info block", "measure", "info block", "measure"],
+        )
+        copies = next(i for i, s in enumerate(steps) if "degraded" in s)
+        self.assertLess(
+            copies, steps.index(f"{set_to} {disk_a} 200 0 0 120 0 0")
+        )
+
+    def test_each_run_of_a_layout_is_held(self) -> None:
+        held = {"a": {"bytes": 200, "operations": 120}}
+        with mock.patch.object(
+            server, "format_and_measure", return_value={"fast": RUN}
+        ) as measured:
+            server.run_layouts(
+                mock.Mock(), {"one": {"areas": {"fast": True}}}, held
+            )
+        self.assertEqual(
+            [call.args[2] for call in measured.call_args_list], [held] * 3
+        )
+
+    def test_a_speed_that_qemu_refuses_stops_the_measure(self) -> None:
+        machine = mock.Mock()
+        machine.send_monitor_command.return_value = (
+            "block_set_io_throttle a\r\nError: Device 'a' not found\r\n"
+        )
+        self.assertIn(
+            "QEMU refuses", stopped(server.hold, machine, {"a": server.FREE})
+        )
+
+    def test_a_disk_not_held_at_its_speed_stops_the_measure(self) -> None:
+        held = {name: {"bytes": 200, "operations": 120} for name in ("a", "b")}
+        good = throttled("a", 200, 120)
+        for other in (
+            "",
+            throttled("b", 201, 120),
+            throttled("b", 200, 121),
+            throttled("c", 200, 120),
+        ):
+            machine = mock.Mock()
+            machine.send_monitor_command.return_value = good + other
+            self.assertIn(
+                "b is not held", stopped(server.check_held, machine, held)
+            )
+
+
 def page_of(
     columns: Sequence[str],
     runs: dict[str, list[dict[str, float]]],
     losses: Sequence[str] = (),
 ) -> str:
     found = server.measures_of(table(1, *columns), LAYOUTS, runs)
-    page: str = server.server_page({"Two NVMe": found}, losses, {"NixOS": "1"})
+    page: str = server.server_page(
+        {"Two NVMe": found},
+        losses,
+        {"NixOS": "1"},
+        {},
+    )
     return page
 
 
@@ -162,18 +268,34 @@ class Page(unittest.TestCase):
             for title in titles
         )
         started = [
-            {"versions": {}, "layouts": LAYOUTS, "tables": tables}
-            for tables in ([first, second], [third])
+            {
+                "versions": {},
+                "layouts": LAYOUTS,
+                "tables": tables,
+                "held": {disk: SPEED},
+            }
+            for disk, tables in (("a", [first, second]), ("b", [third]))
         ]
         with (
             mock.patch.object(server, "start", side_effect=started),
-            mock.patch.object(server, "run_layouts", return_value=runs),
-            mock.patch.object(server, "Run"),
+            mock.patch.object(server, "run_layouts", return_value=runs) as ran,
+            mock.patch.object(server, "Run") as run,
             mock.patch.object(history, "record") as record,
         ):
             server.measure_server(mock.Mock(), [mock.Mock(), mock.Mock()])
         for title in titles:
             self.assertIn(f"- {title}: 4 KiB read", record.call_args.args[2])
+        self.assertIn(HELD_AT, record.call_args.args[2])
+        self.assertEqual(
+            [list(call.args[2]) for call in ran.call_args_list], [["a"], ["b"]]
+        )
+        self.assertEqual(
+            {
+                title: list(settings["held"])
+                for title, settings in run.call_args.kwargs["settings"].items()
+            },
+            {"First": ["a"], "Second": ["a"], "Third": ["b"]},
+        )
 
     def test_the_losses_are_listed_or_none(self) -> None:
         runs = {"one.fast": [RUN] * 3, "ours.fast": [RUN] * 3}

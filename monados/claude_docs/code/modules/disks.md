@@ -196,7 +196,6 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
     (`scrub.c`, v6.18): keep the old disk until `status` exits 0.
   - First it stops the scrub of each btrfs it copies, or the kernel can refuse the copy
     (`scrub.c:3112`), and drops its date, synced: none read the new disk.
-  - It says when it waits for the kernel.
 - A disk put back waits for a reboot; md takes it, or needs `--re-add` when it opens first
   (trial).
 - VM tests: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
@@ -207,7 +206,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 ## Benchmark
 
 - `task bench:disks`, about 30 minutes, formats each disk with the disko script of
-  `layout.nix`, without `enrollRecovery`, against LUKS and btrfs by disko, no options.
+  `layout.nix`, without `enrollRecovery`, against disko's LUKS and btrfs.
 
   | Measure | Setting |
   | --- | --- |
@@ -220,12 +219,12 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 
 - The NVMe is in memory (`null_blk`), so the cipher is the limit; QEMU throttles the SATA
   SSD and the HDD; `qemu64` has no AES.
-- `task bench:disks-server`, about 50 minutes (estimated): the server, against disko with
-  copies and one disk; its page lists the losses. QEMU skips flushes: synced writes alone
-  choose nothing. RAID5 is a candidate: `ppl` closes its write hole (`md.4`), with
+- `task bench:disks-server`, about 40 minutes (estimated): the server, against disko with
+  copies and one disk; its page lists the losses. To save time an HDD is throttled only
+  while measured, and each LUKS has one quick key: `mkForce` drops the recovery one, always
+  argon2. No machine gets it (unit test). QEMU skips flushes: synced writes alone choose
+  nothing. RAID5 is a candidate: `ppl` closes its write hole (`md.4`), with
   `--bitmap=none`, as disko answers `y`.
-- Each layout runs three times, in turns; a difference counts from 10%, all three runs
-  better or worse.
 
 ## Rejected
 
