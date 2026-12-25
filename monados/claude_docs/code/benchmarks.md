@@ -94,7 +94,7 @@ in `claude_docs/topics/release.md`.
   result moved.
 - A `fixed` result does not depend on speed, as space, fragments, the timers of iwd, yes
   and no; it moved when the samples of two runs do not overlap and the medians differ by
-  10%, or by `least`.
+  10%, or by `least`. One that starts or stops being `fixed` is compared by its new rule.
 - The other results never open an entry: they are compared with the default of the same
   run, and only with a run on the same processor (trial).
 - The limits of `lost_effects` in each `measures.py` are another thing: they fail the run.
@@ -124,5 +124,3 @@ in `claude_docs/topics/release.md`.
 ## Open points
 
 - Five scripts of `scripts/bench/` repeat 195 lines: weigh a shared part.
-- `network` proposed 45 results in 82 runs, and no bad move fails it: proposals 3, 4
-  of `claude_docs/reports/performance/2026-12-25-network.md`.
