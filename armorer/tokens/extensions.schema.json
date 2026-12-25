@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "What a token of Armorer holds in $extensions: what the Design Tokens format 2025.10 has no member for.",
+  "properties": {
+    "io.github.andreaaazo.armorer": {
+      "additionalProperties": false,
+      "description": "The part of Armorer. A member that is not there asks for nothing.",
+      "minProperties": 1,
+      "properties": {
+        "media": {
+          "description": "The media that the value is for, by the names of the resolver document. On any other the token still has a value, and nobody takes it. With no list the token names no limit here: its description, or the one of its group, may say one.",
+          "items": {
+            "description": "A medium that the value is for.",
+            "enum": [
+              "cover",
+              "narrow",
+              "sheet",
+              "slide",
+              "wide"
+            ]
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "io.github.andreaaazo.armorer"
+  ],
+  "type": "object"
+}

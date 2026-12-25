@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 The writer of the style sheet: it takes the tokens of every theme and context, on a screen, in a
 narrow window and on paper, and gives one CSS file (ADR 0038). A *value* here is one that is no
-colour: a length or a line. No token gives it one yet: the space and the data will.
+colour: a length or a line, as the ones of the space.
 
 ## How it works
 
@@ -89,14 +89,14 @@ In `values.go` (ADR 0121).
   a property. It is the token named by `Width`, the same in every view, and becomes no property.
 - With no `Narrow` in `Sheet`, the screen is every window. The length that `Width` names is then
   written as any other, but one of 0 or less is refused all the same.
-- **With `Narrow` and no `Width`, a narrow window changes nothing** (ADR 0122): what is equal to the
-  screen writes nothing, and the first value that differs is refused, since no rule could say where
-  it starts. `cmd/generate` gives it so until the tokens of the space bring the width.
+- **`Narrow` asks for a `Width`:** with none the sheet is refused, even where a narrow window changes
+  nothing, since no rule could say where one starts. `TestWriteRefusesANarrowWindowWithNoWidth` holds
+  it, in the place of the narrow test that ADR 0122 names.
 - **The first fault in this order is the one named:** the choices of a view, and the names; a form
   that is missing, or a value that follows the theme; the contexts, the themes and the colours of
-  each medium; a value that some view lacks; the width, or a narrow window that changes a value
-  with none; a context that follows the theme with colours of its own; paper. Compared before the
-  contexts, the values hid a default one that was missing.
+  each medium; a value that some view lacks; the width; a context that follows the theme with
+  colours of its own; paper. Compared before the contexts, the values hid a default one that was
+  missing.
 - Another type brings a form of its own, unless it is one string for one token: then it is a case
   of `text`. The styles of the type and the times of the motion are not (ADR 0120).
 
@@ -109,8 +109,8 @@ In `values.go` (ADR 0121).
 - `ErrViews`: a modifier more, less or of another name; a theme that is not `light` or `dark`, or
   one missing; no default context; a default medium that is missing, or is the paper itself; a
   medium that the sheet does not draw; a view, a context or a token on one medium only; a view with
-  other tokens than the rest; no ground or no ink; a narrow window with a colour of its own, or
-  with another value and no width; no one width for it.
+  other tokens than the rest; no ground or no ink; a narrow window with a colour of its own; no one
+  width for it.
 - `ErrScheme`: a default theme whose ground and ink are of the other scheme, or as light as
   each other in dark.
 - `ErrFollows`: a context with colours of its own that also change with the theme. It has no
@@ -128,7 +128,7 @@ In `values.go` (ADR 0121).
   the digits past the sixth.
 - `values_test.go` does the same for the values: a literal with what a context, a narrow window and
   paper each change, one with a value that one context changes in one medium alone, one with no
-  narrow window, one with a narrow window that has no width, and the refusals. One length has
+  narrow window, and the refusals. One length has
   digits that rounding would lose, and is so small that another format would give it an exponent.
 - **What is true of each view is tried in each view.** A fault in some chosen views left the others
   free, twice: a check that skipped one passed. So one test plants a fault in each view in turn, and
@@ -168,7 +168,7 @@ In `values.go` (ADR 0121).
   at those copies.
 - An error of the template cannot happen today: no test sees it.
 - A length with no name in the lists of `cmd/generate` is published with no stop, where a type with
-  no form stops: `TestSheetHoldsTheRolesAlone` of `tokens/` alone sees it.
+  no form stops: `TestSheetHoldsTheRolesAndTheLengthsAlone` and the browser test of `tokens/` see it.
 - Highlights: Chromium 159 paints a bare `::selection` in a light or a dark section with the
   scheme of the page, though `getComputedStyle` gives the one of the section, which CSS
   Pseudo-Elements 4 asks for. `README.md` gives `:root ::selection`, which paints right; no
