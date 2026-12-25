@@ -38,6 +38,7 @@ LOST_UNDER_LOAD = 10
 CONNECTIONS = 20
 MOVES = 3
 UPLOAD_SECONDS = 8
+UPLOAD_STARTS = 3
 MINUTE = 60
 ABSENCE_SECONDS = 300
 ALL_BACK_SECONDS = 1200
@@ -348,21 +349,22 @@ def own_address(machine: BaseMachine) -> str:
     return link["addr_info"][0]["local"]
 
 
+def longest_gap(start: str, moving: str, end: str) -> float:
+    replies = re.findall(r"^\[([\d.]+)\] .*time=", moving, re.MULTILINE)
+    moments = [float(moment) for moment in (start, *replies, end)]
+    return max(after - before for before, after in pairwise(moments)) * 1000
+
+
 def longest_silence(machine: BaseMachine) -> float:
-    machine.succeed(
-        "ip netns exec ap "
-        f"ping -D -i 0.02 {own_address(machine)} > /tmp/moving 2>&1 &"
+    address = own_address(machine)
+    start = machine.succeed(
+        "echo $EPOCHREALTIME; "
+        f"ip netns exec ap ping -D -i 0.02 {address} > /tmp/moving 2>&1 &"
     )
     signal(machine, 1, TOO_WEAK)
     machine.wait_until_succeeds(f"iw dev wlan0 link | grep {UPSTAIRS}")
-    machine.succeed("sleep 4; pkill ping")
-    replies = re.findall(
-        r"^\[([\d.]+)\]", machine.succeed("cat /tmp/moving"), re.MULTILINE
-    )
-    return max(
-        (float(after) - float(before)) * 1000
-        for before, after in pairwise(replies)
-    )
+    end = machine.succeed("sleep 4; echo $EPOCHREALTIME; pkill ping")
+    return longest_gap(start, machine.succeed("cat /tmp/moving"), end)
 
 
 def go_back(machine: BaseMachine) -> None:
@@ -422,10 +424,26 @@ def upload(machine: BaseMachine) -> float:
     return report["end"]["sum_received"]["bits_per_second"] / 1e6
 
 
+def start_upload(machine: BaseMachine) -> None:
+    said = ""
+    for _ in range(UPLOAD_STARTS):
+        machine.succeed(
+            f"iperf3 --client {SERVER} --time 14 --forceflush "
+            "> /tmp/upload 2>&1 &"
+        )
+        time.sleep(4)
+        said = machine.succeed("cat /tmp/upload")
+        if re.search(r" 0\.00-1\.\d+ +sec ", said):
+            return
+        if "iperf3: error" not in said:
+            break
+    message = f"{machine.name} never uploaded: {said}"
+    raise AssertionError(message)
+
+
 def loaded_latencies(machine: BaseMachine) -> list[float]:
     line(machine, "delay 10ms rate 20mbit limit 1000")
-    machine.succeed(f"iperf3 --client {SERVER} --time 14 > /tmp/upload 2>&1 &")
-    time.sleep(4)
+    start_upload(machine)
     return ping(
         machine,
         f"ping -i 0.2 {SERVER}",
