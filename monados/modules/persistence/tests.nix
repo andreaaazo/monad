@@ -73,6 +73,11 @@ in
     expectedError.msg = "create their lock files";
   };
 
+  testKeepsNothingOfACrashedProgram = {
+    expr = config.systemd.coredump.settings.Coredump;
+    expected.Storage = "none";
+  };
+
   testRefusesADirectoryOutsideTheHome = {
     expr = evaluate (home "../bob");
     expectedError.msg = "monad.persistence.users.alice.directories.* is not of type";

@@ -30,6 +30,15 @@ def within(seconds: int, condition: str) -> str:
     return f"timeout {seconds} sh -c '{loop}' 2>/dev/null; echo $?"
 
 
+LET_IN = (
+    'iifname "lo" accept',
+    "established : accept, related : accept, new : jump input-allow",
+    "icmpv6 type echo-reply accept",
+    "@temp-ports accept",
+    "icmp type echo-request accept",
+    r"icmpv6 type != \{ nd-redirect, 139 \} accept",
+    r"ip6 daddr fe80::\/64 udp dport 546 accept",
+)
 RUNNING = {
     "system-state": ("systemctl is-system-running --wait", "running"),
     "failed-units": ("systemctl --failed --quiet --plain | wc --lines", "0"),
@@ -43,12 +52,28 @@ PROTECTED = {
         f"{ROOT} touch /etc/trial 2>&1 | grep --count 'Read-only file system'",
         "1",
     ),
-    "firewall": ("systemctl is-active nftables.service", "active"),
+    "firewall": (
+        (
+            f"{ROOT} sh -c 'for chain in input input-allow;"
+            " do nft list chain inet nixos-fw $chain; done' 2>/dev/null"
+            f" | sed --quiet --regexp-extended '/{'|'.join(LET_IN)}/d;"
+            r" s/^\s+//; /policy|accept/p' | paste --serial --delimiters=' '"
+        ),
+        "type filter hook input priority filter; policy drop;",
+    ),
     "open-ports": (
         (
             "ss --listening --numeric --tcp --no-header"
             r" | grep --invert-match --count --extended-regexp"
             r" ' (127\.|\[::1\])'"
+        ),
+        "0",
+    ),
+    "open-udp-ports": (
+        (
+            "ss --listening --numeric --udp --no-header"
+            r" | grep --invert-match --count --extended-regexp"
+            r" ' (127\.|\[::1\])|:(68|546) '"
         ),
         "0",
     ),

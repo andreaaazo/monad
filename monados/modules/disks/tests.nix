@@ -61,6 +61,14 @@ let
         (machine { inherit host; }).config.fileSystems
     );
 
+  bootPartitions =
+    built:
+    lib.mapAttrs (_: fileSystem: fileSystem.options) (
+      lib.filterAttrs (
+        _: fileSystem: fileSystem.fsType == "vfat"
+      ) built.config.fileSystems
+    );
+
   inherit ((machine { }).config.boot.initrd.systemd.services) reset-root;
 
   stick = "5d4b1808-be76-774d-88af-03c4c3a41761";
@@ -369,6 +377,31 @@ in
           }
         )
       ];
+  };
+
+  testLetsRootAloneReadEveryBootPartition = {
+    expr = {
+      workstation = bootPartitions (machine { });
+      server = bootPartitions (server { });
+    };
+    expected =
+      let
+        options = [
+          "fmask=0177"
+          "dmask=0077"
+          "noexec"
+          "nosuid"
+          "nodev"
+          "nosymfollow"
+        ];
+      in
+      {
+        workstation."/boot" = options;
+        server = {
+          "/boot/esp-0" = options ++ [ "nofail" ];
+          "/boot/esp-1" = options ++ [ "nofail" ];
+        };
+      };
   };
 
   testMountsTheDataSubvolumesWithTheirOptions = {

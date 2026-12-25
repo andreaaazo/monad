@@ -71,7 +71,7 @@ What the unit tests share, the levels and where each runs.
   `Starting password query on /dev/ttyS0`: input after it is kept.
 - After `mkfs`, `mount` names the type: udev learns it late (util-linux #4527).
 - `test:host` starts the machine of `task run`, types the passphrase, logs in, and checks:
-  - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall on, no TCP
+  - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall's rules, no
     port beyond the loopback;
   - the person: the login, the keyboard layout, the fonts, Hyprland, kitty,
     PipeWire with a sound card, no failed unit;

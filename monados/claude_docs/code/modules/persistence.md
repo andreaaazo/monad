@@ -17,7 +17,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `etc.nix` | the read-only `/etc`, the assertions on what it needs, and the machine id |
 | `home.nix` | the workaround for the owners of a home, and the refusal of `home.persistence` |
 | `crashes.nix` | the memory of a crashed program, which is not kept |
-| `tests.nix` | the unit tests of each refusal, the assertions of `/etc` and the owners of both sides of a home |
+| `tests.nix` | the unit tests of each refusal, the assertions of `/etc`, crashes, the owners of both sides of a home |
 | `vm-test/` | the owners of the home across the first boot, a reboot and two switches; a file and the machine id kept |
 
 ## How it works

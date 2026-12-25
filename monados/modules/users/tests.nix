@@ -17,6 +17,8 @@ let
       host = workstation { inherit user; };
       settings.monad.people.${user} = alice;
     };
+
+  inherit (machine { }) config;
 in
 {
   testAcceptsANameOf31Characters = {
@@ -45,6 +47,52 @@ in
       name = "bob";
       inherit lib;
     };
+  };
+
+  testLocksRoot = {
+    expr = config.users.users.root.hashedPassword;
+    expected = "!";
+  };
+
+  testLetsOnlyWheelStartSudo = {
+    expr = lib.mapAttrs (_: program: { inherit (program) group permissions; }) {
+      inherit (config.security.wrappers) sudo sudoedit;
+    };
+    expected = {
+      sudo = {
+        group = "wheel";
+        permissions = "u+rx,g+x";
+      };
+      sudoedit = {
+        group = "wheel";
+        permissions = "u+rx,g+x";
+      };
+    };
+  };
+
+  testGivesPrivilegesToTheseProgramsAlone = {
+    expr = lib.attrNames (
+      lib.filterAttrs (_: program: program.enable) config.security.wrappers
+    );
+    expected = [
+      "fusermount3"
+      "mount"
+      "newgidmap"
+      "newuidmap"
+      "sudo"
+      "sudoedit"
+      "umount"
+      "unix_chkpwd"
+    ];
+  };
+
+  testRefusesAnEmptyPasswordInEveryService = {
+    expr = lib.attrNames (
+      lib.filterAttrs (
+        _: service: service.allowNullPassword
+      ) config.security.pam.services
+    );
+    expected = [ ];
   };
 
   testNeedsPersistence = {
