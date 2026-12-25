@@ -11,6 +11,7 @@
         (pkgs.testers.runNixOSTest {
           imports = [ test ];
           _module.args = arguments;
+          defaults.documentation.enable = false;
         }).driver;
 
       slice = driver { inherit (config.flake.nixosModules) slices; };
