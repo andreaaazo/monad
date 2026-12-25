@@ -116,8 +116,9 @@ func (reading *Reading) needsMore() bool {
 		})
 }
 
-// Numbers gives the levels, and the runs that they stand for. The runs of an outcome are its
-// levels, since they are what is written.
+// Numbers gives the levels, and the runs that they stand for: in a trend those of every series,
+// which stand on one scale. The runs are the levels where they are what is written: in an outcome,
+// and in a trend that claims nothing.
 func (reading *Reading) numbers() (levels, runs []*big.Rat) {
 	for index := range reading.Groups {
 		runs = append(runs, reading.Groups[index].Runs...)
@@ -127,7 +128,11 @@ func (reading *Reading) numbers() (levels, runs []*big.Rat) {
 		}
 	}
 
-	if reading.Result.Kind == Outcomes {
+	for _, series := range reading.Result.Series {
+		runs = append(runs, exact(series.Runs)...)
+	}
+
+	if reading.Result.Kind == Outcomes || len(levels) == 0 {
 		levels = runs
 	}
 

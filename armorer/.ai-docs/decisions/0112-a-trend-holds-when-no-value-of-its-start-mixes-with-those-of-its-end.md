@@ -36,7 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Chosen (the user decided). The step goes from the median of the first values to that of the last ones. The study states how many stand at each end, three at least, and the page writes it: ten for the 48 years of the ice. A least difference is asked only where the study sets one, and then the page writes it too.
 - Only the series the claim speaks of are drawn, side by side on one scale.
 - Why it wins: on drivers 1 and 3. It loses a little on 2, since a comparison also asks 10%; accepted, because a value far from ten others is not a run by chance.
-- Details: `.ai-docs/topics/design/data.md`, "Direction".
+- Details: `.ai-docs/topics/design/data.md`, "Direction"; its test: `.ai-docs/code/internal/result.md`, "How the verdict is held".
 
 ## Rejected
 

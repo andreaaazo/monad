@@ -1,0 +1,181 @@
+178 faults
+trial, an end counts the marks, and not the values: TestReadingSaysWhatIsListed
+trial, most is asked only of a change that holds: TestReadingSaysWhatIsListed
+trial, most is asked only of a series that is claimed: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+trial, most is asked only of a series that is not claimed: TestReadingSaysWhatIsListed
+trial, most is asked only of a change the same way: TestReadingSaysWhatIsListed
+trial, the first series stands for the first that is claimed: TestReadingSaysWhatIsListed
+trial, the start holds the end too: TestReadingSaysWhatIsListed
+trial, the values are put in order before the ends are cut: TestReadingSaysWhatIsListed
+trial, the start is judged against the end: TestReadingSaysWhatIsListed
+trial, each end is judged against the first start: TestReadingSaysWhatIsListed
+trial, the first claim leads a trend: TestReadingSaysWhatIsListed
+trial, the decimals of the claimed series alone are read: TestReadingSaysWhatIsListed
+trial, a gap inside an end counts as a value: TestReadingSaysWhatIsListed
+trial, the decimals between the ends are not read: TestReadingSaysWhatIsListed
+trial, the least value of every series stands for the least level: TestReadingSaysWhatIsListed
+trial, a series with no percent is not compared: TestReadingSaysWhatIsListed
+trial, the refusal names the first series of the data: TestReadingSaysWhatIsListed
+trial, of shares most is asked in points alone: TestReadingSaysWhatIsListed
+internal/result/digits.go:144: without runs = append(runs, exact(series.Runs)...): does not build
+internal/result/digits.go:144: runs is levels, at 4110: TestReadingSaysWhatIsListed
+internal/result/digits.go:144: runs is levels, at 4124: TestReadingSaysWhatIsListed
+internal/result/digits.go:143: reading.Result.Series read to its first item: TestReadingSaysWhatIsListed
+internal/result/digits.go:143: reading.Result.Series read to its first two: TestReadingSaysWhatIsListed
+internal/result/digits.go:143: reading.Result.Series read to all but its first: TestReadingSaysWhatIsListed
+internal/result/ends.go:15: without var ErrMost = errors.New("result: a first series that does n: does not build
+internal/result/ends.go:21: without return nil: TestReadingSaysWhatIsListed, panics
+internal/result/ends.go:24: without groups := make([]Group, 0, bothEnds*len(result.Claims.Series: does not build
+internal/result/ends.go:27: without first, last := result.ended(name): does not build
+internal/result/ends.go:28: without groups = append(groups, first, last): does not build
+internal/result/ends.go:31: without return groups: does not build
+internal/result/ends.go:39: without return nil: TestReadingSaysWhatIsListed, panics
+internal/result/ends.go:42: without most := &verdicts[0]: does not build
+internal/result/ends.go:45: without name := result.Series[index].Name: does not build
+internal/result/ends.go:47: without continue: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/ends.go:50: without first, last := result.ended(name): does not build
+internal/result/ends.go:51: without other := result.compare(&first, &last): does not build
+internal/result/ends.go:54: without return refuse(ErrMost, mostClaimed, itsTrue,: does not build
+internal/result/ends.go:55: without leaveItOut+", or claim first the series that changes most, i: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/ends.go:56: without "percent: "+name+" changes as much as "+result.Claims.Series: does not build
+internal/result/ends.go:60: without return nil: does not build
+internal/result/ends.go:66: without series := result.all(): does not build
+internal/result/ends.go:67: without place := slices.IndexFunc(series, func(one placed) bool { re: does not build
+internal/result/ends.go:68: without runs := exact(series[place].Runs): does not build
+internal/result/ends.go:69: without ends := int(result.Claims.Ends.Num().Int64()): does not build
+internal/result/ends.go:71: without return result.group(series[place].Thing, runs[:ends]),: does not build
+internal/result/ends.go:72: without result.group(series[place].Thing, runs[len(runs)-ends:]): does not build
+internal/result/ends.go:78: without return one != nil && other != nil && one.Cmp(other) >= 0: does not build
+internal/result/ends.go:15: "result: a first series that does not change most" with zz: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/ends.go:19: claimed is compared: does not build
+internal/result/ends.go:20: if result.Claims == nil: false: TestReadingSaysWhatIsListed, panics
+internal/result/ends.go:20: if result.Claims == nil: true: TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/ends.go:20: == is !=: TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/ends.go:24: 0 is 1: TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/ends.go:24: 0 is -1: does not build
+internal/result/ends.go:38: if result.Claims == nil || !result.Claims.Most: false: TestReadingSaysWhatIsListed, panics
+internal/result/ends.go:38: if result.Claims == nil || !result.Claims.Most: true: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/ends.go:38: == is !=: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/ends.go:38: || is &&: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/ends.go:38: ! left out: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/ends.go:42: 0 is 1: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/ends.go:42: 0 is -1: does not build
+internal/result/ends.go:46: if name == result.Claims.Series[0]: false: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/ends.go:46: if name == result.Claims.Series[0]: true: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/ends.go:46: == is !=: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/ends.go:46: 0 is 1: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/ends.go:46: 0 is -1: does not build
+internal/result/ends.go:53: if reaches(other.change, most.change) || reaches(other.part, mo: false: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/ends.go:53: if reaches(other.change, most.change) || reaches(other.part, mo: true: TestReadingSaysWhatIsListed
+internal/result/ends.go:53: || is &&: TestReadingSaysWhatIsListed
+internal/result/ends.go:54: ErrMost is ErrRead: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/ends.go:55: ", or claim first the series that changes most, in the unit  with zz: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/ends.go:56: "percent: " with zz: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/ends.go:56: " changes as much as " with zz: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/ends.go:56: 0 is 1: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/ends.go:56: 0 is -1: does not build
+internal/result/ends.go:67: == is !=: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/ends.go:78: != is ==: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/ends.go:78: && is ||: TestReadingSaysWhatIsListed
+internal/result/ends.go:78: != is ==: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/ends.go:78: && is ||: TestReadingSaysWhatIsListed
+internal/result/ends.go:78: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/ends.go:78: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/ends.go:24: 0 is oneMore, at 621: TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/ends.go:27: first is second, at 708: does not build
+internal/result/ends.go:28: first is second, at 768: does not build
+internal/result/ends.go:42: 0 is oneMore, at 1111: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/ends.go:46: 0 is oneMore, at 1221: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/ends.go:50: first is second, at 1245: does not build
+internal/result/ends.go:51: first is second, at 1306: does not build
+internal/result/ends.go:53: change is from, at 1340: TestReadingSaysWhatIsListed
+internal/result/ends.go:53: change is part, at 1340: TestReadingSaysWhatIsListed
+internal/result/ends.go:53: change is from, at 1353: TestReadingSaysWhatIsListed
+internal/result/ends.go:53: change is part, at 1353: TestReadingSaysWhatIsListed
+internal/result/ends.go:53: part is change, at 1378: TestReadingSaysWhatIsListed
+internal/result/ends.go:53: part is change, at 1389: TestReadingSaysWhatIsListed
+internal/result/ends.go:55: + is -, at 1459: does not build
+internal/result/ends.go:55: + is -, at 1528: does not build
+internal/result/ends.go:56: + is -, at 1546: does not build
+internal/result/ends.go:56: + is -, at 1551: does not build
+internal/result/ends.go:56: + is -, at 1574: does not build
+internal/result/ends.go:56: 0 is oneMore, at 1596: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/ends.go:65: first is second, at 1806: MISSED
+internal/result/ends.go:68: runs is levels, at 1938: does not build
+internal/result/ends.go:71: runs is levels, at 2062: does not build
+internal/result/ends.go:72: runs is levels, at 2112: does not build
+internal/result/ends.go:72: runs is levels, at 2121: does not build
+internal/result/ends.go:72: - is +, at 2126: TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/ends.go:78: >= is >, at 2369: TestReadingSaysWhatIsListed
+internal/result/ends.go:78: >= is <=, at 2369: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/ends.go:78: 0 is oneMore, at 2372: TestReadingSaysWhatIsListed
+internal/result/ends.go:26: result.Claims.Series read to its first item: TestReadingSaysWhatIsListed
+internal/result/ends.go:26: result.Claims.Series read to its first two: TestReadingSaysWhatIsListed
+internal/result/ends.go:26: result.Claims.Series read to all but its first: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/ends.go:44: result.Series read to its first item: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/ends.go:44: result.Series read to its first two: TestReadingSaysWhatIsListed
+internal/result/ends.go:44: result.Series read to all but its first: TestReadingSaysWhatIsListed
+internal/result/judge.go:17: without ErrDigits = errors.New("result: digits that do not write the: does not build
+internal/result/judge.go:18: without ErrGroups = errors.New("result: runs that do not fall in two: does not build
+internal/result/judge.go:82: without Result: result, Groups: groups, Verdicts: result.compared(gr: does not build
+internal/result/judge.go:85: without err = result.checkLargest(reading.Verdicts): TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:87: without return nil, result.named(err): TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:148: without verdicts := make([]Verdict, 0, len(groups)): does not build
+internal/result/judge.go:152: without verdicts = append(verdicts, result.compare(&groups[0], &grou: does not build
+internal/result/judge.go:158: without verdicts = append(verdicts, result.compare(&ends[0], &ends[1: does not build
+internal/result/judge.go:162: without return verdicts: does not build
+internal/result/judge.go:201: without return result.claimed(), nil: does not build
+internal/result/judge.go:17: "result: digits that do not write the difference that holds" with zz: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:18: "result: runs that do not fall in two groups" with zz: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:82: compared is claimed: does not build
+internal/result/judge.go:86: if err != nil: false: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:86: if err != nil: true: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:86: != is ==: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:147: compared is claimed: does not build
+internal/result/judge.go:148: 0 is 1: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:148: 0 is -1: does not build
+internal/result/judge.go:150: if result.Kind == Things: false: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:150: if result.Kind == Things: true: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:150: == is !=: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:151: 1 is 2: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:151: 1 is 0: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:152: 0 is 1: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:152: 0 is -1: does not build
+internal/result/judge.go:152: 1 is 2: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:152: 1 is 0: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:156: if result.Kind == Trend: false: TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:156: if result.Kind == Trend: true: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:156: == is !=: TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:158: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/judge.go:158: 0 is -1: does not build
+internal/result/judge.go:158: 1 is 2: TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:158: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/judge.go:201: claimed is compared: does not build
+internal/result/judge.go:82: Groups is Verdicts, at 2106: does not build
+internal/result/judge.go:82: Verdicts is Groups, at 2122: does not build
+internal/result/judge.go:85: Verdicts is Groups, at 2213: does not build
+internal/result/judge.go:148: 0 is oneMore, at 3802: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:152: 0 is oneMore, at 3935: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:152: + is -, at 3952: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:158: 0 is oneMore, at 4098: TestReadingSaysWhatIsListed
+internal/result/judge.go:151: groups[1:] read to its first item: TestReadingSaysWhatIsListed
+internal/result/judge.go:151: groups[1:] read to its first two: MISSED
+internal/result/judge.go:151: groups[1:] read to all but its first: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:157: slices.Chunk(groups, bothEnds) read to its first item: TestReadingSaysWhatIsListed
+internal/result/judge.go:157: slices.Chunk(groups, bothEnds) read to its first two: TestReadingSaysWhatIsListed
+internal/result/judge.go:157: slices.Chunk(groups, bothEnds) read to all but its first: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:150: Things and Answers too: TestReadingSaysWhatIsListed
+internal/result/judge.go:150: Things and Outcomes too: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:150: Things and Pairs too: MISSED
+internal/result/judge.go:150: Things and Trend too: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:156: Trend and Answers too: TestReadingSaysWhatIsListed
+internal/result/judge.go:156: Trend and Outcomes too: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:156: Trend and Pairs too: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:156: Trend and Things too: TestReadingSaysWhatIsListed, panics
+internal/result/number.go:34: without runs = append(runs, &number.Rat): TestExactlyTenPercentHoldsAtEveryScale, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/number.go:33: if number.measured(): false: TestExactlyTenPercentHoldsAtEveryScale, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/number.go:33: if number.measured(): true: TestReadingSaysWhatIsListed, panics
+internal/result/number.go:34: runs is levels, at 851: does not build
+internal/result/number.go:34: runs is levels, at 865: does not build
+then 1 pairs
+internal/result/judge.go:151: groups[1:] read to its first two + internal/result/judge.go:150: Things and Pairs too: MISSED

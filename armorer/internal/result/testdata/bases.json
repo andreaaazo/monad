@@ -200,6 +200,27 @@
       ]
     }
   },
+  "trend": {
+    "claims": {
+      "ends": 3,
+      "series": [
+        "one"
+      ]
+    },
+    "conditions": [],
+    "each": {
+      "many": "years",
+      "one": "year"
+    },
+    "kind": "trend",
+    "measure": "m",
+    "phrase": "in the size",
+    "rule": {
+      "apart": true
+    },
+    "statistic": "median",
+    "unit": "km²"
+  },
   "wait": {
     "better": "less",
     "conditions": [],
