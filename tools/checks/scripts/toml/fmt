@@ -31,12 +31,22 @@ readonly EX_USAGE=64
 readonly EX_NOINPUT=66
 readonly EX_UNAVAILABLE=69
 readonly EX_SOFTWARE=70
+readonly EX_CANTCREAT=73
 readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
 
 check_only=false
 target_dir=''
+work_dir=''
+
+cleanup() {
+  if [[ -n ${work_dir} ]]; then
+    rm -rf -- "${work_dir}"
+  fi
+}
+
+trap cleanup EXIT
 
 on_error() {
   local -r status=${1}
@@ -61,7 +71,7 @@ Options:
   -h, --help  Show this help and exit.
 
 Exit status: 0 on success, 1 when --check finds an unformatted file or a
-file cannot be parsed.
+file cannot be parsed, 69 when a tool or a schema is not installed.
 EOF
 }
 
@@ -155,6 +165,21 @@ select_toml_files() {
   done
 }
 
+link_config() {
+  local -r mise_bin=${1}
+  local -r script_dir=${2}
+  local -r config_dir=${3}
+  local tool installed
+
+  ln -s -- "${config_dir}/tombi.toml" "${work_dir}/tombi.toml"
+
+  for tool in mise-schema ruff-schema; do
+    installed=$("${mise_bin}" -C "${script_dir}" where "http:${tool}") \
+      || die "${EX_UNAVAILABLE}" "http:${tool} is not pinned or not installed, run task bootstrap: ${script_dir}"
+    ln -s -- "${installed}" "${work_dir}/${tool}"
+  done
+}
+
 main() {
   parse_arguments "$@"
   validate_arguments
@@ -204,7 +229,12 @@ main() {
     exit 0
   fi
 
-  cd -- "${config_dir}"
+  work_dir=$(mktemp -d) \
+    || die "${EX_CANTCREAT}" 'cannot create a temporary directory'
+  readonly work_dir
+
+  link_config "${mise_bin}" "${script_dir}" "${config_dir}"
+  cd -- "${work_dir}"
 
   local -a mode_flags=()
   if [[ ${check_only} == true ]]; then
@@ -212,10 +242,11 @@ main() {
   fi
   readonly mode_flags
 
-  exec "${tombi_bin}" format \
+  "${tombi_bin}" format \
     "${mode_flags[@]}" \
     --error-on-warnings \
-    -- "${files[@]}"
+    -- "${files[@]}" \
+    || exit "$?"
 }
 
 main "$@"

@@ -49,14 +49,13 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   experimental feature, so no `|>`, and the three lints of literals fatal. A warning on
   that file rejects it, since Nix only warns about an unknown setting.
 - The parser catches syntax errors, undefined variables and duplicate attributes (trial).
-  A name hidden by `with`, a wrong type and `config = …` inside `lib.mkOption` need
-  evaluation, which `task check` of monados does for every host.
+  A name hidden by `with`, a wrong type and `config = …` in `lib.mkOption` need evaluation:
+  `task check` of monados, for every host.
 
 ## Licenses
 
-- The license of a file is in one of three places (the user decided): an SPDX header
-  inside every file that can hold a comment, `../REUSE.toml`, or a `.license` file next to
-  the rest.
+- A license is in one of three places (the user decided): an SPDX header in every file that
+  can hold a comment, `../REUSE.toml`, or a `.license` file next to the rest.
 - `../REUSE.toml` holds the generated files, which a header would put out of line. A new
   generated file goes there. Rejected: a `.license` file next to each.
 - It holds the test suite and the official schemas of the design tokens too, under the license
@@ -72,17 +71,17 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 
 - Ruff formats and lints the whole repo (`config/python/ruff.toml`); `fmt` sorts the
   imports, then formats.
-- Every rule is on, those in preview too, but five: the formatter, REUSE or the opposite
-  rule does the work of four, and `RUF106` asks for the names of the rules.
+- Every rule is on, in preview too, but five: the formatter, REUSE or the opposite rule
+  does the work of four, and `RUF106` asks for the names of the rules.
 - The rules are written by code: Ruff only warns about a name it does not know, and
   renames rules in a patch release.
-- The preview is off for the format, whose style can change at every patch and would stop
-  the updates of Renovate.
+- The preview is off for the format: its style can change at every patch, and stop
+  Renovate.
 - monados asks for no docstring (`D1`, principle 7), benchmarks and tests are no package
   (`INP001`), tests use `unittest` (`PT009`), those of scripts start programs (`S404`,
   `S603`, `S606`).
-- The paths of `per-file-ignores` start from the current directory, so the scripts move to
-  the root of the repo first.
+- The paths of `per-file-ignores` start from the current directory, so the scripts first
+  move to the root.
 
 ## JSON, YAML and TOML
 
@@ -94,16 +93,16 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - monad-yamlfmt formats YAML (`claude_docs/topics/ci/monad-yamlfmt.md`) and yamllint
   checks it.
 - Tombi formats and lints TOML, and validates each `mise.toml` and `ruff.toml` by the
-  schema of its tool at the pinned version (ADR 0110): neither fetched nor cached, it exits
-  69. The others, but `tombi.toml`, are checked for syntax alone.
+  schema of its tool, which mise installs at the same version (ADR 0122): with one missing,
+  `lint` and `fmt` exit 69. The others, but `tombi.toml`, are checked for syntax alone.
 
 ## GitHub Actions
 
 - actionlint and zizmor run on every workflow and action. actionlint does not know
   `cache-mode`, `queue` or the image `ubuntu-26.04`: `config/github/actionlint.yaml`
   ignores the first two and lists the third as a label.
-- A finding of zizmor that does not apply is ignored on its line, with the reason on the
-  same line (principle 7), as `undocumented-permissions` on each permission `write`.
+- A finding of zizmor that does not apply is ignored on its line, with the reason there
+  (principle 7), as `undocumented-permissions` on each permission `write`.
 
 ## Commit messages
 
@@ -145,12 +144,14 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 
 ## Open points
 
-- The types and the scopes in "Names" of `../CONTRIBUTING.md` are copied by hand from
-  commitlint, and no check compares them.
-- The C++ checks of `../tools/checks/` serve no module, against principle 10: no test.
+- The types and scopes in "Names" of `../CONTRIBUTING.md` are a copy of commitlint's that
+  no check compares.
+- The C++ checks of `../tools/checks/` serve no module (principle 10), untested.
 - zizmor's audit `self-repository` is off, unexplained.
+- Each run still downloads Go modules, Nix and the attestations of npm: no red by
+  2026-12-25.
 - `CGO_ENABLED` reaches Go; no file uses cgo.
 - `_.path`, in `mise.local.toml` or, outside the lint, mise's global file, gives another
   `go`.
-- `../tools/` holds comments that explain (`commitlint.config.mjs`, monad-yamlfmt); no file
-  says whether principle 7 binds it.
+- `../tools/` holds comments that explain (`commitlint.config.mjs`, monad-yamlfmt): whether
+  principle 7 binds it is unsaid.
