@@ -104,7 +104,8 @@ jobs:
           body: >-
             A new entry in the history of `task bench:${{ inputs.benchmark }}`,
             measured on `main` at ${{ github.sha }}. It merges by itself once CI
-            passes. When it stays behind `main`, press "Update branch"; when it
+            passes: never turn its auto-merge off and on by hand, or it waits for
+            a review. When it stays behind `main`, press "Update branch"; when it
             is red or in conflict, "A Result That Cannot Merge" of
             `CONTRIBUTING.md` says what to do.
           branch: benchmarks/${{ inputs.benchmark }}-${{ github.sha }}

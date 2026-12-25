@@ -60,7 +60,8 @@ is merged or closed, at most ${WAIT_SECONDS} seconds. Every ${POLL_SECONDS} seco
 the branch of the pull request with its base: the rules of main want it up to
 date, and the auto-merge of GitHub does not update it. A pull request still
 open at the end gets a warning in the run, not a failure: "Update branch"
-merges it, unless its checks fail or it conflicts with main.
+merges it, unless its checks fail, it conflicts with main, or a person turned
+its auto-merge off and on, which then waits for a review.
 
 It needs GH_TOKEN, with the permission to write contents and pull requests,
 and uses the gh of the machine.
