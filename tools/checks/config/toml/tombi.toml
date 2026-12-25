@@ -30,7 +30,7 @@ table-keys-order = { enabled = true }
 deprecated = "error"
 
 [[schemas]]
-path = "https://raw.githubusercontent.com/jdx/mise/v2026.12.11/schema/mise.json"
+path = "https://raw.githubusercontent.com/jdx/mise/v2026.12.12/schema/mise.json"
 include = [".mise.toml", "mise.toml"]
 
 [[schemas]]
