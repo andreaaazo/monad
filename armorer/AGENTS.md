@@ -106,6 +106,7 @@ of what is seen made from a render (19).
 | `internal/dtcg/` | the reader of the design tokens, and the official test suite it runs |
 | `internal/css/` | the writer of the style sheet |
 | `internal/views/` | the writer of the resolved views, in JSON |
+| `internal/result/` | the reader of a result, which refuses by name what leaves its contract |
 | `internal/oklch/`, `internal/contrast/`, `internal/ramp/` | a color as sRGB shows it, the contrast of two colors, of each pair and each gap a file names, and the generator of a ramp from its rule |
 | `go.mod`, `go.sum`, `mise.toml`, `Taskfile.yml`, `scripts/` | the Go module, its pinned Go and browser, its tasks and the script of each |
 | `.ai-docs/`, `.claude/` | what Claude knows of the project, and its skills |

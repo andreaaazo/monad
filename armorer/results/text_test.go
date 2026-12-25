@@ -13,6 +13,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/andreaaazo/monad/armorer/internal/result"
 )
 
 const (
@@ -157,7 +159,8 @@ func TestSchemaRefusesAValueOfAnotherType(t *testing.T) {
 	}
 }
 
-// WantRefused puts each text at one place of a result, and wants it refused or taken.
+// WantRefused puts each text at one place of a result, and wants it refused, or taken, by the
+// schema and by the reader.
 func wantRefused(t *testing.T, schema contractSchema, place string, texts map[string]bool) {
 	t.Helper()
 
@@ -165,9 +168,13 @@ func wantRefused(t *testing.T, schema contractSchema, place string, texts map[st
 		at := strings.Split(place, "/")[1:]
 		whole := edited(t, example(t, "memory"), strings.Split("phrase", "/"), "zz")
 
-		err := schema.refuses(encoded(t, edited(t, whole, at, text)))
-		if (err != nil) != want {
-			t.Errorf("%+q in %s: %v, want it refused: %t", text, place, err, want)
+		content := encoded(t, edited(t, whole, at, text))
+		bySchema := schema.refuses(content)
+		_, byReader := result.Read(content)
+
+		if (bySchema != nil) != want || (byReader != nil) != want {
+			t.Errorf("%+q in %s: the schema says %v, the reader %v, want it refused: %t",
+				text, place, bySchema, byReader, want)
 		}
 	}
 }
