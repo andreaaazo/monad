@@ -23,7 +23,9 @@ import (
 )
 
 const (
+	dataName      = "data.tokens.json"
 	documentName  = "armorer.resolver.json"
+	markName      = "mark.tokens.json"
 	primitiveName = "primitive.tokens.json"
 	spaceName     = "space.tokens.json"
 )
@@ -318,6 +320,7 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 
 	for _, name := range []string{
 		"color.border.control", "color.border.control.hover", "color.data.series.4",
+		"data.group.gap", "data.run-small.thickness", "data.run.gap",
 		"layout.canvas.width", "layout.margin", "mark.node",
 		"motion.arrive", "motion.line.rest.3", "motion.line.start.1", "motion.line.width",
 		"edge.off", "page.margin", "space.within", "target.least", "window.wide",
@@ -333,6 +336,10 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 		"color.data.series.0", "color.data.series.10", "color.data.series.one",
 		"color.hue.control", "color.border", "color.text.violet", "color.border.control2",
 		"color.surface.raised.selected", "color.state.error.pressed.hover", "colors.border.control",
+		"data", "data.run", "data.run-small", "data.run-large.gap", "data.run-.gap",
+		"data.run.gap.2", "data.run.size", "data.run2.gap", "data.sheet.gap",
+		"data.violet.gap", "datas.run.gap",
+		"data.dark-small.height", "data.sheet-small.gap", "data.violet-small.gap",
 		"layout", "layout.canvas.width.least", "layout.margin.84", "layout.slide", "mark.node2",
 		"layout.brand", "layout.canvas.depth", "layout.dark", "mark.node.width",
 		"color.surface.dark", "color.action.brand",
@@ -570,8 +577,9 @@ func TestNamesOfEachGroupAreReadInDescriptions(t *testing.T) {
 	t.Parallel()
 
 	want := []string{
-		"color.text.link", "edge.gap", "layout.margin", "mark.node", "motion.line.rest.1",
-		"page.margin", "space.next", "target.least", "type.claim.3", "window.wide",
+		"color.text.link", "data.run-small.gap", "edge.gap", "layout.margin", "mark.node",
+		"motion.line.rest.1", "page.margin", "space.next", "target.least", "type.claim.3",
+		"window.wide",
 	}
 
 	got := namesIn("As " + strings.Join(want, ", beside ") + ". The mark.")
@@ -603,8 +611,10 @@ func TestEachFileHoldsItsOwnKind(t *testing.T) {
 
 	kinds := map[string][]string{
 		"context":     {"color", "page", "type"},
+		dataName:      {"data"},
 		"generated":   {"primitive"},
-		"medium":      {"color", "layout", "mark", "page", "space", "type"},
+		"medium":      {"color", "data", "layout", "mark", "page", "space", "type"},
+		markName:      {"mark"},
 		"motion":      {"motion"},
 		primitiveName: {"primitive"},
 		spaceName:     {"edge", "page", "space", "target", "window"},
@@ -664,9 +674,11 @@ func TestEachCanvasWritesItsOwnMeasures(t *testing.T) {
 
 	for medium, measures := range signedMeasures() {
 		written := readFile(t, "medium/"+medium+".tokens.json")
+		shown := view{medium: medium}
+		paths := slices.AppendSeq(slices.Collect(maps.Keys(measures)), maps.Keys(shown.marks()))
 
-		for path := range measures {
-			if !holds(written, strings.Split(path, ".")) {
+		for _, path := range paths {
+			if shown.takes(path) && !holds(written, strings.Split(path, ".")) {
 				t.Errorf("%s is not in the file of the %s", path, medium)
 			}
 		}
@@ -788,7 +800,7 @@ func changelog(t *testing.T) string {
 
 func changelogName() *regexp.Regexp {
 	return regexp.MustCompile(
-		"`((?:choice|color|edge|layout|mark|motion|page|space|target|type|window)\\.[^`]+)`",
+		"`((?:choice|color|data|edge|layout|mark|motion|page|space|target|type|window)\\.[^`]+)`",
 	)
 }
 
@@ -893,11 +905,14 @@ func isRoleName(name string) bool {
 	return regexp.MustCompile(
 		`^(color\.(action|border|data|focus|mark|state|surface|text)`+
 			`\.[a-z]+(\.[1-9])?(\.(hover|pressed))?|`+
+			`data\.[a-z]+(-small)?\.(gap|height|thickness)|`+
 			`layout\.[a-z]+(\.(height|width))?|mark\.[a-z]+|`+
 			`motion\.([a-z]+|line\.(clearance|width|(rest|start)\.[1-3]))|`+
 			`edge\.(active|gap|off|rest)|page\.[a-z]+|space\.(group|next|part|within)|`+
 			`target\.[a-z]+|type\.([a-z]+|claim\.([2-4]|[a-z]+))|window\.(seam|stack|wide))$`,
 	).MatchString(name) && !slices.ContainsFunc(strings.Split(name, "."), func(part string) bool {
+		part = strings.TrimSuffix(part, "-small")
+
 		return slices.Contains(words, part) || slices.ContainsFunc(views(), func(shown view) bool {
 			return name != "window.wide" && slices.Contains(strings.Fields(shown.name()), part)
 		})
@@ -929,7 +944,8 @@ func namedFiles(t *testing.T) []string {
 
 func namesIn(description string) []string {
 	return regexp.MustCompile(
-		`(color|edge|layout|mark|motion|page|space|target|type|window)(\.[a-z0-9]+)+`,
+		`(color|data|edge|layout|mark|motion|page|space|target|type|window)`+
+			`(\.[a-z0-9]+(-[a-z0-9]+)*)+`,
 	).FindAllString(description, -1)
 }
 

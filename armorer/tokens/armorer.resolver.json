@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
-  "description": "The tokens of Armorer: the primitives, what no choice changes, the space and the styles of the text, then the appearance, then the context of the view, then the medium, then the preference for less motion.",
+  "description": "The tokens of Armorer: the primitives, what no choice changes, the space, the styles of the text and the measures of the data, then the appearance, then the context of the view, then the medium, then the preference for less motion.",
   "modifiers": {
     "context": {
       "contexts": {
@@ -103,6 +103,9 @@
       "$ref": "#/sets/type"
     },
     {
+      "$ref": "#/sets/data"
+    },
+    {
       "$ref": "#/modifiers/theme"
     },
     {
@@ -121,6 +124,17 @@
       "sources": [
         {
           "$ref": "motion/constant.tokens.json"
+        }
+      ]
+    },
+    "data": {
+      "description": "What draws a result in a window: its runs, its scale, its step, and the node with its ring.",
+      "sources": [
+        {
+          "$ref": "data.tokens.json"
+        },
+        {
+          "$ref": "mark.tokens.json"
         }
       ]
     },

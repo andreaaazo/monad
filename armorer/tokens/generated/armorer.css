@@ -117,10 +117,21 @@
   }
 
   :root {
+    --data-group-gap: 2.625rem;
+    --data-plot-height: 14rem;
+    --data-row-height: 2.625rem;
+    --data-run-gap: 0.125rem;
+    --data-run-small-gap: 0.0625rem;
+    --data-run-small-thickness: 0.25rem;
+    --data-run-thickness: 0.375rem;
+    --data-scale-thickness: 1px;
+    --data-step-thickness: 0.125rem;
     --edge-active: 2px;
     --edge-gap: 2px;
     --edge-off: dashed;
     --edge-rest: 1px;
+    --mark-node: 1.125rem;
+    --mark-ring: 2px;
     --page-margin: 3.5rem;
     --page-measure: 32rem;
     --page-names: 33rem;
@@ -154,6 +165,15 @@
 
   @media print {
     :root {
+      --data-group-gap: 37.5px;
+      --data-plot-height: 200px;
+      --data-row-height: 37.5px;
+      --data-run-gap: 1.778px;
+      --data-run-small-gap: 1px;
+      --data-run-small-thickness: 3.556px;
+      --data-run-thickness: 5.333px;
+      --data-step-thickness: 1.778px;
+      --mark-node: 12px;
       --page-margin: 48px;
       --page-measure: 395px;
       --page-names: 290px;

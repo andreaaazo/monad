@@ -38,10 +38,12 @@ var (
 	// color follows the theme, or that Width is no length over zero.
 	ErrForm = errors.New("a value with no form in the sheet")
 	// ErrName says that a path or a context has a name the sheet cannot hold.
-	ErrName = errors.New("a name of other than a to z, 0 to 9 and dots")
+	ErrName = errors.New("a name of other than a to z, 0 to 9, and single dots and dashes inside")
 	// ErrPaper says that paper gives a role a color of its own, changes other roles in one view, or
 	// changes none.
 	ErrPaper = errors.New("no form for it on paper")
+	// ErrProperty says that two paths would be one custom property, and the last would win.
+	ErrProperty = errors.New("two paths for one property")
 	// ErrScheme says that a theme is not as light or as dark as its name.
 	ErrScheme = errors.New("ground and ink of the other color scheme")
 	// ErrViews says that the views are not each theme in each context, in each medium the sheet
@@ -245,8 +247,15 @@ func (sheet *Sheet) read(permutations []dtcg.Permutation) (map[string]map[string
 		media[medium] = make(map[string]themes)
 	}
 
+	paths := make(map[string]string)
+
 	for _, permutation := range permutations {
 		err := sheet.place(permutation.Input)
+		if err != nil {
+			return nil, err
+		}
+
+		err = checkProperties(permutation.Tokens, paths)
 		if err != nil {
 			return nil, err
 		}
@@ -349,8 +358,21 @@ func (shown view) names() []string {
 }
 
 func checkName(name string) error {
-	if !regexp.MustCompile(`^[a-z0-9]+(\.[a-z0-9]+)*$`).MatchString(name) {
+	if !regexp.MustCompile(`^[a-z0-9]+([.-][a-z0-9]+)*$`).MatchString(name) {
 		return fmt.Errorf("%s: %w", name, ErrName)
+	}
+
+	return nil
+}
+
+func checkProperties(tokens []dtcg.Token, paths map[string]string) error {
+	for _, token := range tokens {
+		name := property(token.Path)
+		if other, isTaken := paths[name]; isTaken && other != token.Path {
+			return fmt.Errorf("%s and %s give %s: %w", other, token.Path, name, ErrProperty)
+		}
+
+		paths[name] = token.Path
 	}
 
 	return nil

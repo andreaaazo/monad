@@ -92,7 +92,8 @@ func TestLengthsMeanTheSameInEachView(t *testing.T) {
 	for _, shown := range views() {
 		for _, token := range resolve(t, shown.input()) {
 			_, isLength := shown.lengths()[token.Path]
-			isOther := shown.medium == "cover" && token.Path == "space.next"
+			isOther := shown.medium == "cover" &&
+				slices.Contains([]string{"data.run-small.thickness", "space.next"}, token.Path)
 
 			if isLength && (token.Description != words[token.Path]) != isOther {
 				t.Errorf("%s in %+v is %q, in a window %q",
@@ -149,7 +150,7 @@ func TestReadmeNamesEachLengthOfTheSheet(t *testing.T) {
 	for name, text := range map[string]string{
 		"README.md, its table": strings.Join(rows, " "), "README.md, whole": readReadme(t),
 	} {
-		got := regexp.MustCompile(`--(edge|page|space|target|window)-[a-z0-9-]+`).
+		got := regexp.MustCompile(`--(data|edge|mark|page|space|target|window)-[a-z0-9-]+`).
 			FindAllString(text, -1)
 		slices.Sort(got)
 
@@ -224,10 +225,16 @@ func TestTheMediaOfAPageAreNamed(t *testing.T) {
 	} {
 		text = strings.Join(strings.Fields(text), " ")
 		member := regexp.MustCompile("(so in|The member) `[a-z]+`").FindString(text)
-		media := regexp.MustCompile("for (`[a-z]+`(, | and )?)+ alone:").FindString(text)
 
-		if got := names.FindAllString(member+media, -1); !slices.Equal(got, want) {
-			t.Errorf("%s gives page.* the member and the media %q, want %q", name, got, want)
+		lists := regexp.MustCompile("for (`[a-z]+`(, | and )?)+ alone:").FindAllString(text, -1)
+		if len(lists) != 2 {
+			t.Errorf("%s has %d lists of media, want those of page and data", name, len(lists))
+		}
+
+		for _, media := range lists {
+			if got := names.FindAllString(member+media, -1); !slices.Equal(got, want) {
+				t.Errorf("%s gives the member and the media %q, want %q", name, got, want)
+			}
 		}
 	}
 }
@@ -254,14 +261,16 @@ func TestReadmeNamesTokensThatAreThere(t *testing.T) {
 	}
 }
 
-func TestReadmeNamesEachGroupOfTheSpace(t *testing.T) {
+func TestReadmeNamesEachGroupOfTheLengths(t *testing.T) {
 	t.Parallel()
 
 	for path := range (view{medium: "wide"}).lengths() {
 		group, _, _ := strings.Cut(path, ".")
+		part := path[:strings.LastIndex(path, ".")]
 
-		names := regexp.MustCompile("`" + group + `\.\*` + "`|`" + regexp.QuoteMeta(path) + "`")
-		if !names.MatchString(readReadme(t)) {
+		if !slices.ContainsFunc([]string{path, group + ".*", part + ".*"}, func(name string) bool {
+			return strings.Contains(readReadme(t), "`"+name+"`")
+		}) {
 			t.Errorf("README.md names neither %s nor its group", path)
 		}
 	}
@@ -317,15 +326,17 @@ func TestReadmeNamesTheLengthThatAContextChanges(t *testing.T) {
 
 	slices.Sort(changed)
 
-	said := regexp.MustCompile("A context changes `(--[a-z-]+)` alone, in ([a-z]+)\\.").
-		FindStringSubmatch(readmeSection(t, "## Space and shape in a web page"))
-	if said == nil {
-		t.Fatal("README.md does not say which length a context changes")
+	readme := strings.Join(strings.Fields(readReadme(t)), " ")
+	found := regexp.MustCompile("A context changes `(--[a-z-]+)` alone, in ([a-z]+)\\.").
+		FindAllStringSubmatch(readme, -1)
+
+	said := make([]string, 0, len(found))
+	for _, match := range found {
+		said = append(said, match[1]+" in "+match[2])
 	}
 
-	got, want := said[1]+" in "+said[2], strings.Join(slices.Compact(changed), ", ")
-	if got != want {
-		t.Errorf("README.md says that a context changes %s, the tokens change %s", got, want)
+	if want := slices.Compact(changed); !slices.Equal(said, want) {
+		t.Errorf("README.md says that a context changes %q, the tokens change %q", said, want)
 	}
 }
 
@@ -361,6 +372,8 @@ func (shown view) lengths() map[string]string {
 		},
 	}[shown.medium])
 
+	maps.Copy(lengths, shown.marks())
+
 	return lengths
 }
 
@@ -379,7 +392,7 @@ func (shown view) signedSpaces() map[string]dtcg.Token {
 			}
 		}
 
-		if strings.HasPrefix(path, "page.") {
+		if isOfAPage(path) {
 			token.Extensions = jsontext.Value(onAPage)
 		}
 

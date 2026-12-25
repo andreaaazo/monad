@@ -1,0 +1,119 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "data": {
+    "$type": "dimension",
+    "group": {
+      "gap": {
+        "$description": "What parts two groups of runs. The step stands in its middle.",
+        "$extensions": {
+          "io.github.andreaaazo.armorer": {
+            "media": [
+              "wide",
+              "narrow",
+              "sheet"
+            ]
+          }
+        },
+        "$value": {
+          "unit": "rem",
+          "value": 2.625
+        }
+      }
+    },
+    "plot": {
+      "height": {
+        "$description": "From zero to the highest run of a comparison, or to the top of a trend: eight lines of text. It grows line by line, up to three times, when the words of a result do not fit.",
+        "$extensions": {
+          "io.github.andreaaazo.armorer": {
+            "media": [
+              "wide",
+              "narrow",
+              "sheet"
+            ]
+          }
+        },
+        "$value": {
+          "unit": "rem",
+          "value": 14
+        }
+      }
+    },
+    "row": {
+      "height": {
+        "$description": "From zero to the highest run in a row of a table: a line and a half of text.",
+        "$extensions": {
+          "io.github.andreaaazo.armorer": {
+            "media": [
+              "wide",
+              "narrow",
+              "sheet"
+            ]
+          }
+        },
+        "$value": {
+          "unit": "rem",
+          "value": 2.625
+        }
+      }
+    },
+    "run": {
+      "gap": {
+        "$description": "What parts one run from the next: a third of the line of a run.",
+        "$value": {
+          "unit": "rem",
+          "value": 0.125
+        }
+      },
+      "thickness": {
+        "$description": "The line of one run: a third of the text thick.",
+        "$value": {
+          "unit": "rem",
+          "value": 0.375
+        }
+      }
+    },
+    "run-small": {
+      "gap": {
+        "$description": "What parts one small run from the next.",
+        "$value": {
+          "unit": "rem",
+          "value": 0.0625
+        }
+      },
+      "thickness": {
+        "$description": "The line of a run where runs are many, or in a row of a table: two thirds of the line of a chart.",
+        "$value": {
+          "unit": "rem",
+          "value": 0.25
+        }
+      }
+    },
+    "scale": {
+      "thickness": {
+        "$description": "The line of zero and those of a grid.",
+        "$value": {
+          "unit": "px",
+          "value": 1
+        }
+      }
+    },
+    "step": {
+      "thickness": {
+        "$description": "The line that joins two levels when the difference holds, and the short one that stops at what the rule asks. On a canvas it is the step of the composition.",
+        "$extensions": {
+          "io.github.andreaaazo.armorer": {
+            "media": [
+              "wide",
+              "narrow",
+              "sheet"
+            ]
+          }
+        },
+        "$value": {
+          "unit": "rem",
+          "value": 0.125
+        }
+      }
+    }
+  }
+}
