@@ -214,25 +214,62 @@ class Unit(unittest.TestCase):
         whole = f"git+file://{self.repo}?dir=monados&shallow=1#lib.tests"
         self.assertIn(f"nix-unit {FLAGS} --flake {whole}", asked)
 
-    def test_four_parts_run_at_once_and_never_more(self) -> None:
-        at = self.work / "at"
+    def test_one_group_of_nix_tests_is_one_part(self) -> None:
+        self.environment["GROUPS_OF_NIX"] = "audio"
+        self.assertEqual(self.ends(0, set()), sorted(PARTS - {"nix-unit/2"}))
+
+    def test_a_part_that_is_killed_is_red(self) -> None:
+        (self.work / "during").write_text(
+            "[[ $part != installer ]] || kill -KILL $PPID\n"
+        )
+        self.assertEqual(self.ends(1, {"installer"}), sorted(PARTS))
+
+    def test_four_parts_run_at_once_even_when_four_end_together(self) -> None:
+        at, go = self.work / "at", self.work / "go"
+        at.touch()
         (self.work / "during").write_text(
             f"""echo 1 >>'{at}'
-for ((tries = 0; tries < 20; tries++)); do
-  (($(grep --count --line-regexp 1 '{at}') < {AT_ONCE})) || break
-  sleep 0.1
-done
-sleep 0.3
+[[ ! -e '{go}' ]] || sleep 0.5
+until [[ -e '{go}' ]]; do sleep 0.05; done
 echo -1 >>'{at}'
 """
         )
-        self.ends(0, set())
+        running = subprocess.Popen([self.unit], env=self.environment)
+        self.within(20, lambda: len(at.read_text().split()) == AT_ONCE)
+        running.send_signal(signal.SIGSTOP)
+        go.touch()
+        time.sleep(1)
+        running.send_signal(signal.SIGCONT)
+        self.assertEqual(running.wait(timeout=30), 0)
         steps = map(int, at.read_text().split())
         self.assertEqual(max(itertools.accumulate(steps)), AT_ONCE)
 
+    def test_each_part_is_told_as_it_ends(self) -> None:
+        said = self.work / "said"
+        (self.work / "during").write_text(
+            f"""[[ $part == nix-unit/1 ]] || return 0 2>/dev/null || exit 0
+for told in 'unit: test-users-password, ' 'unit: installer failed'; do
+  timeout 20 bash -c "until grep -q '$told' '{said}'; do sleep 0.1; done" \\
+    || exit 1
+done
+"""
+        )
+        with said.open("w") as file:
+            ended = subprocess.run(
+                [self.unit],
+                check=False,
+                env=self.environment | {"RED": "installer"},
+                stderr=file,
+                stdout=file,
+            )
+        self.assertEqual(ended.returncode, 1)
+        named = re.findall(r"unit: error: (\S+): ", said.read_text())
+        self.assertEqual(named, ["installer"])
+
     def test_each_log_is_whole_and_the_first_red_is_the_last(self) -> None:
         (self.work / "during").write_text(
-            f"""for line in 1 2 3; do
+            f"""cat
+for line in 1 2 3; do
   echo "$part says $line" >&"$((line % 2 + 1))"
   sleep 0.05
 done
@@ -245,6 +282,7 @@ while [[ $part == nix-unit/1 && ! -e '{self.work}/first' ]]; do sleep 0.1; done
             [self.unit],
             check=False,
             env=self.environment | {"RED": "installer nix-unit/1"},
+            input="typed says nothing",
             stderr=subprocess.STDOUT,
             stdout=subprocess.PIPE,
             text=True,
@@ -268,16 +306,23 @@ while [[ $part == nix-unit/1 && ! -e '{self.work}/first' ]]; do sleep 0.1; done
         self.assertEqual(last, ["nix-unit/1", "installer"])
 
     def test_what_stops_it_stops_every_part(self) -> None:
-        pids = self.work / "pids"
+        pids, told = self.work / "pids", self.work / "told"
+        immune = "$([[ $part == nix-unit/2 ]] || echo --ignore-signal=TERM)"
         for stop, status, child in (
             (signal.SIGHUP, 129, "sleep 60"),
-            (signal.SIGINT, 130, "env --ignore-signal=TERM sleep 20"),
+            (signal.SIGINT, 130, f"env {immune} sleep 20"),
             (signal.SIGTERM, 143, "sleep 60"),
         ):
             with self.subTest(stop.name):
                 pids.write_text("")
+                told.write_text("")
                 (self.work / "during").write_text(
-                    f"mktemp\n{child} &\necho $$ $! >>'{pids}'\nwait\n"
+                    f"""mktemp
+trap 'sleep 0.5; echo $$ >>{told}; exit' TERM
+{child} &
+echo $$ $! >>'{pids}'
+wait
+"""
                 )
                 running = subprocess.Popen(
                     ["/usr/bin/env", "--default-signal", self.unit],
@@ -286,13 +331,54 @@ while [[ $part == nix-unit/1 && ! -e '{self.work}/first' ]]; do sleep 0.1; done
                 self.within(
                     20, lambda: len(pids.read_text().split()) == 2 * AT_ONCE
                 )
+                began = time.monotonic()
+                running.send_signal(stop)
+                time.sleep(0.3)
                 running.send_signal(stop)
                 self.assertEqual(running.wait(timeout=20), status)
-                for pid in pids.read_text().split():
+                self.assertLess(time.monotonic() - began, 5)
+                every = pids.read_text().split()
+                self.assertEqual(
+                    sorted(told.read_text().split()), sorted(every[::2])
+                )
+                for pid in every:
                     self.within(
                         2, lambda pid=pid: not Path("/proc", pid).exists()
                     )
                 self.assertEqual(list((self.work / "tmp").iterdir()), [])
+
+    def test_what_stops_it_shows_the_reds_and_what_still_ran(self) -> None:
+        at = self.work / "at"
+        at.touch()
+        (self.work / "during").write_text(
+            f"""echo "$part speaks"
+if [[ $part != nix-unit/2 ]]; then
+  echo "$part" >>'{at}'
+  sleep 20
+fi
+"""
+        )
+        running = subprocess.Popen(
+            ["/usr/bin/env", "--default-signal", self.unit],
+            env=self.environment | {"RED": "nix-unit/2"},
+            stderr=subprocess.STDOUT,
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        self.within(20, lambda: len(at.read_text().split()) == AT_ONCE)
+        running.send_signal(signal.SIGTERM)
+        said, _ = running.communicate(timeout=20)
+        named = re.findall(r"^unit: error: (\S+): (.*)$", said, re.MULTILINE)
+        self.assertEqual(
+            sorted(named[:-1]),
+            sorted(
+                (part, "stopped before its end")
+                for part in at.read_text().split()
+            ),
+        )
+        self.assertEqual(named[-1], ("nix-unit/2", "a unit test in Nix failed"))
+        for part, _ in named:
+            self.assertRegex(said, rf"\nunit: {part}, \d+ s\n{part} speaks\n")
 
     def test_a_new_part_runs_with_no_list_to_change(self) -> None:
         self.suite("monados/modules/new")

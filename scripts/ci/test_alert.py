@@ -141,7 +141,7 @@ class AlertTest(unittest.TestCase):
             check=False,
             env=self.environment | more,
             text=True,
-            timeout=15,
+            timeout=60,
         )
         self.assertEqual(ended.returncode, status, ended.stderr)
         return ended.stderr

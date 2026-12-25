@@ -34,14 +34,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `scripts/test/unit` runs each tracked `test_*.py` but a report's, `test_refusals.py`,
   TOML's and those of `../tools/maps/`, builds what `BUILDS` lists, runs nix-unit
-  on `lib.tests`, names each red; Go tests run shuffled.
+  on `lib.tests`, four parts at once (ADR 0114), Go tests shuffled.
 - A test that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
   `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore` (trial).
 - That of `scripts/secrets/` types into its own terminal (ADR 0050).
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
   not Nix's daemon, dead proxies.
 - Three unit tests read a pinned source, TLP's, sbctl's and nixos-facter's, never a module
-  (the user decided, ADR 0017; the last, ADR 0107).
+  (the user decided, ADR 0017, 0107).
 - A refusal is tested by its message.
 - A test covers a rule of ours, not what NixOS does, nor a setting word for word unless it
   is a decision of the owner that breaks in silence (the user decided).

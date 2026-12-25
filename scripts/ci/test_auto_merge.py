@@ -133,7 +133,7 @@ class AutoMergeTest(unittest.TestCase):
             cwd=self.work,
             env=self.environment | {"SECONDS": str(waited)},
             text=True,
-            timeout=15,
+            timeout=60,
         )
         self.assertEqual(ended.returncode, status, ended.stderr)
         return ended

@@ -81,14 +81,14 @@ declare -A running=()
 cleanup() {
   trap '' HUP INT TERM
 
-  local groups group tries
+  local groups group tries=0
   groups=$(jobs -rp)
   for group in ${groups}; do
     kill -TERM -- "-${group}" 2>/dev/null || true
   done
   for group in ${groups}; do
-    for ((tries = 0; tries < 20; tries++)); do
-      kill -0 -- "-${group}" 2>/dev/null || continue 2
+    while kill -0 -- "-${group}" 2>/dev/null && ((tries < 20)); do
+      tries=$((tries + 1))
       sleep 0.1
     done
     kill -KILL -- "-${group}" 2>/dev/null || true
@@ -99,10 +99,41 @@ cleanup() {
   fi
 }
 
+show() {
+  local -r part=${1}
+
+  printf '%s: %s, %d s\n' "${PROGRAM_NAME}" "${parts[part]%%:*}" "${took[part]}"
+  cat -- "${work_dir}/${part}"
+}
+
+show_failed() {
+  local red
+  for red in "${failed[@]}"; do
+    show "${red}"
+  done
+  for red in "${failed[@]}"; do
+    printf '%s: error: %s\n' "${PROGRAM_NAME}" "${parts[red]}" >&2
+  done
+}
+
+stop() {
+  local -r status=${1}
+  trap '' HUP INT TERM
+
+  local part
+  for part in "${running[@]}"; do
+    took[part]=$((SECONDS - began[part]))
+    parts[part]="${parts[part]%%:*}: stopped before its end"
+    failed=("${part}" "${failed[@]}")
+  done
+  show_failed
+  exit "${status}"
+}
+
 trap cleanup EXIT
-trap 'exit 129' HUP
-trap 'exit 130' INT
-trap 'exit 143' TERM
+trap 'stop 129' HUP
+trap 'stop 130' INT
+trap 'stop 143' TERM
 
 usage() {
   cat <<EOF
@@ -133,7 +164,8 @@ too, and runs its tests in a random order, with the Go that mise pins.
 It runs four parts at once, and the tests in Nix are two of them. The log of a
 part comes whole when it ends, with its seconds; those of the parts that failed
 come last, then their names, the first to fail at the very end. A part that fails
-stops no other, and stopping this script stops every part.
+stops no other. Stopping this script stops every part, and shows the logs of
+those that had failed or still ran.
 
 Every test is read as CI reads it: only the files that Git tracks. Run git add
 on a new file first.
@@ -178,13 +210,6 @@ parse_arguments() {
   done
 }
 
-show() {
-  local -r part=${1}
-
-  printf '%s: %s, %d s\n' "${PROGRAM_NAME}" "${parts[part]%%:*}" "${took[part]}"
-  cat -- "${work_dir}/${part}"
-}
-
 collect() {
   wait -n || true
 
@@ -198,6 +223,7 @@ collect() {
       show "${part}"
     else
       failed=("${part}" "${failed[@]}")
+      printf '%s: %s failed, its log comes last\n' "${PROGRAM_NAME}" "${parts[part]%%:*}" >&2
     fi
   done
 }
@@ -337,14 +363,7 @@ main() {
     collect
   done
 
-  local red
-  for red in "${failed[@]}"; do
-    show "${red}"
-  done
-  for red in "${failed[@]}"; do
-    printf '%s: error: %s\n' "${PROGRAM_NAME}" "${parts[red]}" >&2
-  done
-
+  show_failed
   if ((${#failed[@]} > 0)); then
     exit 1
   fi

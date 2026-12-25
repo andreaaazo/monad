@@ -187,11 +187,10 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 ## Open points
 
-- The parts of `scripts/test/unit` at once wait for a measure: from 2027-01-04, the median
-  of the job Test over a week of green CI on `main`, from
-  `gh api repos/{owner}/{repo}/actions/runs/<run>/jobs` (363 to 599 s, median 494, on
-  2026-12-25). Over 330 s: `/implementa claude_docs/reports/quality/2026-12-25-all.md 5`,
-  part E, which stays if Test runs ten times with no red by chance.
+- The parts of `scripts/test/unit` run at once since 2026-12-25 (ADR 0114), not from
+  2027-01-04: every green run was past 330 s (the manager session). It
+  stays if Test runs ten times in its pull request with no red by chance. Over a median of
+  330 s again, the other tasks of the root `test:unit` go at once too.
 - Until Label runs, the author of a merged pull request, or who can triage, can change its
   title, and so its label: it only moves in the notes.
 - A `run` can still hide its failure by a flag, or in a script of ours.
