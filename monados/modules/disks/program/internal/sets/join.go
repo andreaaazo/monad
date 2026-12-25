@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"maps"
 	"math"
@@ -35,6 +36,9 @@ const (
 	sgdisk   = "sgdisk"
 	start    = "start"
 	tee      = "tee"
+
+	signature  = "\xfc\x4e\x2b\xa9"
+	superblock = 4 * kibibyte
 )
 
 var (
@@ -394,7 +398,7 @@ func (machine *server) admits(
 	faults := make([]string, 0, len(parts))
 	for _, held := range parts {
 		taken = taken || machine.holds(held)
-		faults = append(faults, judged(held)...)
+		faults = append(append(faults, judged(held)...), machine.apart(held)...)
 	}
 	for _, held := range parts {
 		if taken && machine.opened[held.Name] == "" {
@@ -406,6 +410,28 @@ func (machine *server) admits(
 	}
 
 	return taken, machine.failure
+}
+
+func (machine *server) apart(held *part) []string {
+	if held.array == "" || machine.carrier(held.member) != "" ||
+		machine.exists(machine.entry(held.array, held.Name)) {
+		return nil
+	}
+	leg, openErr := machine.files.Open(strings.TrimPrefix(mapped, "/") + held.Name)
+	machine.remember(openErr)
+	if openErr != nil {
+		return nil
+	}
+	head := make([]byte, superblock+len(signature))
+	_, readErr := io.ReadFull(leg, head)
+	machine.remember(errors.Join(readErr, leg.Close()))
+	if string(head[superblock:]) != signature {
+		return nil
+	}
+
+	return []string{fmt.Sprintf("%s was left out of %s, and may hold writes that it lacks: "+
+		"restart, and if it stays out compare Array State in mdadm --examine of each disk",
+		held.Name, held.array)}
 }
 
 func (machine *server) awaits(ctx context.Context, array string, done func() bool) error {

@@ -1,0 +1,70 @@
+diff --git a/rule.py b/rule.py
+new file mode 100644
+index 0000000..30284a4
+--- /dev/null
++++ b/rule.py
+@@ -0,0 +1,64 @@
++# the start, by our choice or mdadm's, and the return of a leg, against random histories
++import random, sys
++RULE, DISKS, ACTIVE, TURNS = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
++def assemble(d, named):
++    named = [x for x in named if d[x]["slot"] is not None and d[x]["whole"]]
++    if not named: return None
++    top = max(named, key=lambda x: (d[x]["events"], -x)); best = {}
++    for x in named:
++        if x != top and d[top]["slot"] not in d[x]["slots"]: continue
++        if d[x]["events"] + 1 < d[top]["events"]: continue
++        if d[x]["slot"] not in best or x == top: best[d[x]["slot"]] = x
++    return set(best.values())
++def start(d, present, held):
++    # g: of the disks with the version, the one used last; then g, its legs, and of those the ones written with the newest
++    whole = [x for x in present if d[x]["slot"] is not None and d[x]["whole"]]
++    if RULE == "mdadm" or not whole: return assemble(d, present)
++    for tried in ([x for x in present if x in held], whole):
++        if not tried: continue
++        g = max(tried, key=lambda x: (d[x]["last"], -x)); near =[x for x in whole if x == g or d[x]["n"] in d[g]["view"]]
++        if near: break
++    top = max(near, key=lambda x: (d[x]["events"], x == g))
++    return assemble(d, [x for x in near if all(d[x][f] == d[top][f] for f in ("events", "last", "view"))])
++def returns(d, x, side):
++    return d[x]["slot"] is None or not d[x]["whole"] or any(d[y]["n"] < ACTIVE and d[y]["n"] in d[x]["view"] and d[y]["n"] != d[x]["n"] for y in side)
++def history(rng):
++    d = {x: dict(n=x, slot=x if x < ACTIVE else None, slots=set(range(ACTIVE)), view=set(range(ACTIVE)), writes=set(), whole=x < ACTIVE, events=0, last=0) for x in range(DISKS)}
++    count = clock = starts = 0
++    def put(run, copy, idle, e):
++        for x in run | copy | idle: d[x].update(view={d[y]["n"] for y in run | copy}, slots={d[y]["slot"] for y in run | copy}, events=e, last=clock)
++    for step in range(rng.randint(2, 16)):
++        present = [x for x in d if rng.random() < 0.6]
++        if not present: continue
++        held = set(rng.sample(present, rng.randint(1, len(present))))
++        side = start(d, present, held)
++        if not side: continue
++        starts += 1; want = d[min(side)]["writes"]; clock += 1
++        if any(d[x]["writes"] != want for x in side): return "a side whose disks differ"
++        run, copy, idle = set(side), set(), set(); e = max(d[x]["events"] for x in side) + 2; put(run, copy, idle, e)
++        back = {x for x in present if x not in side and returns(d, x, side)}
++        for x in back:
++            if d[x]["slot"] is not None and d[x]["whole"] and not d[x]["writes"] <= want: return "writes lost"
++        def fill():
++            for x in sorted(idle):
++                free = set(range(ACTIVE)) - {d[y]["slot"] for y in run | copy}
++                if not free: break
++                idle.discard(x); d[x].update(slot=min(free), whole=False); copy.add(x)
++        for x in sorted(back):
++            used = {d[y]["n"] for y in run | copy | idle}; free = set(range(ACTIVE)) - {d[y]["slot"] for y in run | copy}
++            if d[x]["slot"] in free and d[x]["n"] not in used and d[x]["whole"] and rng.random() < 0.6: copy.add(x); d[x].update(whole=False, writes=set())
++            else: d[x].update(n=next(n for n in range(ACTIVE, 99) if n not in used), slot=None, whole=True, writes=set()); idle.add(x); fill()
++        e += 2; put(run, copy, idle, e)
++        for life in range(rng.randint(1, 5)):
++            clock += 1; what = rng.random()
++            if what < 0.5 and copy:
++                for x in copy: d[x].update(whole=True, writes=set(d[min(run)]["writes"]))
++                run |= copy; copy = set(); e += 2; put(run, copy, idle, e)
++            elif what < 0.75 and len(run | copy | idle) > 1:
++                gone = rng.choice(sorted(run | copy | idle))
++                if run - {gone}: run.discard(gone); copy.discard(gone); idle.discard(gone); fill(); e += 3; put(run, copy, idle, e)
++            count += 1; e += rng.randint(0, 30); put(run, copy, idle, e)
++            for x in run: d[x]["writes"] = d[x]["writes"] | {count}
++    return starts
++rng = random.Random(3); ends = [history(rng) for turn in range(TURNS)]; bad = [end for end in ends if isinstance(end, str)]
++print(RULE, "disks", DISKS, "active", ACTIVE, "starts", sum(end for end in ends if end not in bad), "BROKEN", {why: bad.count(why) for why in bad})
