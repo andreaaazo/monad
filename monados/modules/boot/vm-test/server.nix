@@ -58,6 +58,13 @@ in
           alone = false;
         })
         machine
+        {
+          virtualisation.fileSystems."/nix" = {
+            inherit (config.virtualisation.fileSystems."/") device fsType;
+            neededForBoot = true;
+            options = [ "subvol=@nix" ];
+          };
+        }
       ];
 
       monad.boot = {
@@ -110,6 +117,7 @@ in
               script="${monados.system.build.diskoScript}",
               stick="${servers.stick}",
               partitions=("${lib.concatStringsSep "\", \"" monados.monad.boot.server.partitions}"),
+              editenv="${hostPkgs.grub2_efi}/bin/grub-editenv",
               efibootmgr="${hostPkgs.efibootmgr}/bin/efibootmgr",
               nh="${lib.getExe monados.programs.nh.package}",
               closure="${

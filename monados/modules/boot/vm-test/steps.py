@@ -29,6 +29,7 @@ COUNTDOWN = re.compile(r"automatically in (\d+)s")
 ENTRY = re.compile(r"Boot[0-9A-F]{4}[* ] monadOS(\s|$)")
 GRUB_ERROR = re.compile(r"error: [\w/.-]+\.c:[^\n]*")
 INSMOD = re.compile(r"^\s*insmod\s+(\S+)", re.MULTILINE)
+RECOVERY = re.compile(r"Recovery passphrase[^:]*: ([a-z-]+)")
 BIOS_ONLY = frozenset({"vbe"})
 
 SIGNATURE = -1
@@ -60,6 +61,7 @@ class Server(Versions):
     script: str
     stick: str
     partitions: tuple[str, ...]
+    editenv: str
     efibootmgr: str
     nh: str
     closure: str
@@ -329,17 +331,20 @@ def main(installer: QemuMachine, monados: QemuMachine, boot: Boot) -> None:
         run(monados, boot, mode, variables, keys)
 
 
-def install_server(installer: QemuMachine, server: Server) -> Path:
+def install_server(installer: QemuMachine, server: Server) -> tuple[Path, str]:
     installer.start()
     installer.wait_for_unit("multi-user.target")
     installer.succeed(
         f"sgdisk --new=1:0:+1M --partition-guid=1:{server.stick} {STICK}",
         "udevadm settle",
         f"dd if=/dev/urandom of={STICK}-part1 bs=1M count=1 status=none",
-        f"IN_DISKO_TEST=1 {server.script}",
-        "mkdir --parents /boot /persist",
+    )
+    said = installer.succeed(f"IN_DISKO_TEST=1 {server.script}")
+    installer.succeed(
+        f"mkdir --parents /boot /persist {ROOTS} /mnt{ROOTS}",
         "mount --rbind /mnt/boot /boot",
         "mount --bind /mnt/persist /persist",
+        f"mount --bind /mnt{ROOTS} {ROOTS}",
     )
     for partition in server.partitions:
         starts = installer.succeed(
@@ -355,7 +360,7 @@ def install_server(installer: QemuMachine, server: Server) -> Path:
         f"{server.first}/bin/switch-to-configuration boot", "sync"
     )
     installer.shutdown()
-    return keys
+    return keys, RECOVERY.findall(said)[0]
 
 
 def keep(source: Path, target: Path) -> None:
@@ -379,6 +384,46 @@ def mounted(machine: QemuMachine, *partitions: str) -> None:
         machine.wait_until_succeeds(
             f"findmnt --types vfat --mountpoint {partition}", timeout=60
         )
+
+
+def slot_of(server: Server, disk: int, version: str) -> str:
+    return (
+        f"$(for slot in {server.partitions[disk]}/monados/?; do"
+        f" {server.editenv} $slot/parameters list"
+        f" | grep --line-regexp toplevel={version} >&2 && echo $slot;"
+        " done; true)"
+    )
+
+
+def damage(machine: QemuMachine, server: Server, disk: int) -> None:
+    machine.succeed(f"echo X >>{slot_of(server, disk, server.second)}/initrd")
+
+
+def in_line(machine: QemuMachine, server: Server, disk: int) -> None:
+    for n in range(len(server.partitions)):
+        machine.wait_until_succeeds(
+            f"journalctl --boot --quiet --unit monad-boot-align-{n} --grep"
+            " 'Deactivated successfully'",
+            timeout=60,
+        )
+    for version in (server.first, server.second):
+        machine.succeed(
+            f"slot={slot_of(server, disk, version)};"
+            f" test $(readlink {ROOTS}/{disk}-${{slot: -1}}) = {version}"
+        )
+    entries(machine, server, "0", "1")
+
+
+def whole(machine: QemuMachine, disk: int) -> None:
+    state = "/sys/block/md_system/md"
+    machine.succeed(
+        "mdadm /dev/md/system --re-add"
+        f" /dev/mapper/integrity-system-{disk} || true"
+    )
+    machine.wait_until_succeeds(
+        f"grep -qx 0 {state}/degraded && grep -qx idle {state}/sync_action",
+        timeout=120,
+    )
 
 
 def update_with_a_dead_disk(machine: QemuMachine, server: Server) -> None:
@@ -415,7 +460,7 @@ def start_from_each_disk(
         machine.crash()
 
 
-def start_past_an_old_disk(
+def update_without_a_disk(
     machine: QemuMachine, server: Server, kept: Path
 ) -> None:
     newest = server.partitions[1]
@@ -433,24 +478,67 @@ def start_past_an_old_disk(
         message = f"the menu waits {waits} s, not those of the newest version"
         raise AssertionError(message)
     mounted(machine, newest)
-    machine.succeed(f"mv {newest}/EFI {newest}/off")
+    entry = re.findall(
+        r"^Boot(.{4})[* ] monadOS",
+        machine.succeed(server.efibootmgr),
+        re.MULTILINE,
+    )
+    machine.succeed(
+        f"rm {newest}/EFI/BOOT/BOOTX64.EFI",
+        f"{server.efibootmgr} --bootnum {entry[0]} --delete-bootnum",
+    )
     machine.shutdown()
-
     aside.replace(old)
+
+
+def old_disk_back(machine: QemuMachine, server: Server) -> None:
     start(machine)
     expect(machine, server, ("second", True), "started by the old disk")
-    mounted(machine, newest)
-    machine.succeed(f"echo X >>{newest}/monados/b/initrd")
+    whole(machine, 0)
+    in_line(machine, server, 0)
+    machine.shutdown()
+    (machine.state_dir / DISKS[1]).unlink()
+    start(machine)
+    expect(machine, server, ("second", True), "the disk that was old, alone")
+
+
+def blank_disk_back(
+    machine: QemuMachine, server: Server, recovery: str
+) -> None:
+    disk = "/dev/disk/by-id/virtio-"
+    old, blank = server.partitions
+    machine.wait_until_succeeds("test -e /dev/mapper/fast-0", timeout=60)
+    machine.succeed(
+        f"echo {recovery} | script --quiet --return --command"
+        f" 'monad-disks replace {disk}dead {disk}b' /dev/null || test $? -eq 3",
+        f"systemctl start $(systemd-escape --path --suffix=mount {blank})",
+    )
+    in_line(machine, server, 1)
+    machine.succeed(f"rm --recursive {old}/EFI")
+    damage(machine, server, 0)
     machine.shutdown()
     start(machine)
-    expect(machine, server, ("first", True), "the newest copy damaged")
+    expect(machine, server, ("second", True), "started by the blank disk")
+    mounted(machine, old, blank)
+    in_line(machine, server, 0)
+    machine.succeed(
+        f"test -e {old}/EFI/BOOT/BOOTX64.EFI",
+        "cmp"
+        f" {slot_of(server, 0, server.second)}/initrd"
+        f" {slot_of(server, 1, server.second)}/initrd",
+    )
+    for disk in range(len(server.partitions)):
+        damage(machine, server, disk)
+    machine.shutdown()
+    start(machine)
+    expect(machine, server, ("first", True), "each newest copy damaged")
     machine.shutdown()
 
 
 def servers(
     installer: QemuMachine, machine: QemuMachine, server: Server
 ) -> None:
-    keys = install_server(installer, server)
+    keys, recovery = install_server(installer, server)
     keep(installer.state_dir, machine.state_dir)
     shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
     start(machine)
@@ -463,4 +551,6 @@ def servers(
     kept = machine.state_dir / "kept"
     keep(machine.state_dir, kept)
     start_from_each_disk(machine, server, kept)
-    start_past_an_old_disk(machine, server, kept)
+    update_without_a_disk(machine, server, kept)
+    old_disk_back(machine, server)
+    blank_disk_back(machine, server, recovery)
