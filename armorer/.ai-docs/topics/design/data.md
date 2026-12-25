@@ -108,8 +108,12 @@ user decided on 2026-12-24, ADR 0104).
 - A title or a phrase says "time" or "wait" only where the unit is a time, and "speed" only where
   it is a rate.
 - The levels of one comparison have the same decimals: one more than the runs, at most, when
-  who subtracts them would not find the difference that is written. Past that, the result is
-  refused by name.
+  who subtracts them would not find the difference that is written, or would find it on the other
+  side of what the rule asks. Past that, the result is refused by name.
+- Where the levels give a share only with a decimal, whatever decimals they take, it has one: 10,
+  11, 11 against 12, 12, 12, by the mean, is "+12.5%", from 10.67 to 12.00 with the `digits` 2 that
+  the refusal asks for, since who subtracts finds 12 and it rounds to 13. The session that the user
+  delegated added it on 2026-12-25 to what ADR 0111 decided.
 - The image of a README names each thing with its value, says of which one the difference is
   when there are three, and says "not clear, +8%" of a
   difference that does not hold, as a row of the table does. Its foot says the median or the
@@ -130,7 +134,8 @@ user decided on 2026-12-24, ADR 0104).
 - A level is the median or the mean. When no run holds it, it has a thin line of its own: on a
   page in the colour of the step, on a canvas in structure, as every level there.
 - A difference is in per cent while it rounds under 100, from there in its unit, on every
-  medium (the user decided, ADR 0111). A miss never rounds to what the rule asks: "+9.9%".
+  medium (the user decided, ADR 0111). A miss never rounds to what the rule asks, "+9.9%", and
+  what holds never falls under it.
 
 ## Components
 
@@ -233,7 +238,8 @@ it carries the citation in its foot; some trials of the reports do not.
 - The user confirms the contract of a result before 1.0.0: its names, kinds, closed values and
   limits, decided so far by a session on the user's delegation (ADR 0118), and that one thing, and
   a trend with no claims, have no title that compares, nor any "most" in a title that holds with no
-  claim of it, decided the same way on 2026-12-25. No check asks for it.
+  claim of it, decided the same way on 2026-12-25; and the decimal of a share that no whole one
+  gives, "+12.5%". No check asks for it.
 - A title that says how it is when nothing holds (`unclear`) is prose: no check reads whether it
   is true, a word that compares or "most" in it included. A person does.
 - On a slide 32 of 152 values, and on a sheet 88 of 304, stand beside the run they name and

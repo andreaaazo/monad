@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Package result reads a result that follows its contract, and refuses by name each part that
-// leaves it.
+// Package result reads a result that follows its contract, refuses by name each part that leaves
+// it, and judges its differences by the rule of its study.
 //
 //nolint:maintidx // The members of each kind stay in one table.
 package result

@@ -1,0 +1,276 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the specification.
+package result
+
+import (
+	"bytes"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
+	"errors"
+	"fmt"
+	"maps"
+	"os"
+	"strings"
+	"testing"
+)
+
+type (
+	answers = map[string]jsontext.Value
+	members = map[string]any
+	// Row is a result in short, laid over one of the bases, and what the reading says of it.
+	row struct {
+		More members `json:"more"`
+		Says answers `json:"says"`
+		Name string  `json:"name"`
+		Of   string  `json:"of"`
+		Runs string  `json:"runs"`
+	}
+)
+
+const refused = "refused: "
+
+func (one *row) check(t *testing.T, got answers) {
+	t.Helper()
+
+	for field, want := range one.Says {
+		same(t, one.Name+", "+field, got[field], want)
+	}
+}
+
+func (one *row) content(t *testing.T, bases map[string]members) []byte {
+	t.Helper()
+
+	whole := maps.Clone(bases[one.Of])
+	if whole == nil {
+		t.Fatalf("%s: no base %q", one.Name, one.Of)
+	}
+
+	if one.Runs != "" {
+		whole["things"] = thingsOf(strings.Split(one.Runs, "|"))
+	}
+
+	for name, value := range one.More {
+		whole[name] = value
+		if value == nil {
+			delete(whole, name)
+		}
+	}
+
+	return encoded(t, whole)
+}
+
+func TestExactlyTenPercentHoldsAtEveryScale(t *testing.T) {
+	t.Parallel()
+
+	bases := make(map[string]members)
+	decodeFile(t, "bases.json", &bases)
+
+	for number := 1; number <= 1000; number++ {
+		one, ninth := fmt.Sprintf("%d.%02d", number/100, number%100), number*9
+		nine := fmt.Sprintf("%d.%03d", ninth/1000, ninth%1000)
+		held := row{Of: "wait", Runs: one + "," + one + "|" + nine + "," + nine}
+
+		if why := judged(t, held.content(t, bases)).Verdicts[0].Why; why != Holds {
+			t.Fatalf("from %s to %s: %s", one, nine, why)
+		}
+	}
+}
+
+func TestReadingSaysWhatIsListed(t *testing.T) {
+	t.Parallel()
+
+	for _, list := range append(lists(), "drawn", "published") {
+		t.Run(list, func(t *testing.T) {
+			t.Parallel()
+
+			bases, names := make(map[string]members), make(map[string]bool)
+			decodeFile(t, "bases.json", &bases)
+
+			for _, one := range rows[row](t, list+".jsonl") {
+				if len(one.Says) == 0 || names[one.Name] {
+					t.Fatalf("%q asks nothing, or stands twice", one.Name)
+				}
+
+				names[one.Name] = true
+				one.check(t, answersOf(t, one.content(t, bases)))
+			}
+		})
+	}
+}
+
+func thingsOf(groups []string) []members {
+	things := make([]members, 0, len(groups))
+
+	for index, runs := range groups {
+		thing := members{"name": []string{"one", "two", "three"}[index]}
+		if runs == "" {
+			thing["missing"] = "it crashed"
+		} else {
+			thing["runs"] = jsontext.Value("[" + runs + "]")
+		}
+
+		things = append(things, thing)
+	}
+
+	return things
+}
+
+func answersOf(t *testing.T, content []byte) answers {
+	t.Helper()
+
+	said := make(map[string]any)
+
+	read, err := Read(content)
+	if err != nil {
+		t.Fatalf("%s: %v", content, err)
+	}
+
+	reading, err := read.Judge()
+	if err != nil {
+		return answers{"line": encoded(t, err.Error()), "refused": encoded(t, saidOr(nil, err))}
+	}
+
+	sayVerdicts(reading, said)
+
+	got := make(answers)
+	for field, answer := range said {
+		got[field] = encoded(t, answer)
+	}
+
+	return got
+}
+
+func decodeFile(t *testing.T, name string, into any) {
+	t.Helper()
+
+	content, err := os.ReadFile("testdata/" + name) //nolint:gosec // The names are of this test.
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = json.Unmarshal(content, into)
+	if err != nil {
+		t.Fatalf("%s: %v", name, err)
+	}
+}
+
+func encoded(t *testing.T, value any) []byte {
+	t.Helper()
+
+	content, err := json.Marshal(value, json.Deterministic(true))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return content
+}
+
+func judged(t *testing.T, content []byte) *Reading {
+	t.Helper()
+
+	read, err := Read(content)
+	if err != nil {
+		t.Fatalf("%s: %v", content, err)
+	}
+
+	reading, err := read.Judge()
+	if err != nil {
+		t.Fatalf("%s: %v", content, err)
+	}
+
+	return reading
+}
+
+func lists() []string {
+	return []string{"verdicts"}
+}
+
+func rows[kind any](t *testing.T, name string) []kind {
+	t.Helper()
+
+	content, err := os.ReadFile("testdata/" + name) //nolint:gosec // The names are of this test.
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	all := make([]kind, 0)
+
+	for line := range bytes.Lines(content) {
+		var one kind
+
+		err = json.Unmarshal(line, &one, json.RejectUnknownMembers(true))
+		if err != nil {
+			t.Fatalf("%s: %s: %v", name, line, err)
+		}
+
+		all = append(all, one)
+	}
+
+	if len(all) == 0 {
+		t.Fatalf("nothing in %s", name)
+	}
+
+	return all
+}
+
+func same(t *testing.T, name string, got, want jsontext.Value) {
+	t.Helper()
+
+	for _, value := range []*jsontext.Value{&got, &want} {
+		err := value.Canonicalize()
+		if err != nil {
+			t.Errorf("%s: nothing is said, or no JSON: %v", name, err)
+
+			return
+		}
+	}
+
+	if !bytes.Equal(got, want) {
+		t.Errorf("%s:\n got %s\nwant %s", name, got, want)
+	}
+}
+
+func saidOr(value any, err error) any {
+	if err == nil {
+		return value
+	}
+
+	refusal, is := errors.AsType[*RefusalError](err)
+	if is {
+		return refused + strings.TrimPrefix(refusal.Cause.Error(), "result: ") + ": " +
+			refusal.Field + ": " + refusal.Instead
+	}
+
+	start := strings.Index(err.Error(), "result: ") + len("result: ")
+
+	return refused + strings.TrimSuffix(err.Error()[start:], `: "m"`)
+}
+
+func sayVerdicts(reading *Reading, said map[string]any) {
+	levels, names := make([]string, 0, len(reading.Groups)), make([]string, 0, len(reading.Groups))
+	signs := make([]string, 0, len(reading.Verdicts))
+	verdicts := make([]string, 0, len(reading.Verdicts))
+
+	for index := range reading.Groups {
+		names = append(names, reading.Groups[index].Thing.Name)
+
+		if reading.Groups[index].Level != nil {
+			levels = append(levels, reading.written(&reading.Groups[index]))
+		}
+	}
+
+	for index := range reading.Verdicts {
+		verdict := &reading.Verdicts[index]
+		signs = append(signs, verdict.Sign)
+		verdicts = append(verdicts, strings.Join(
+			[]string{string(verdict.Why), verdict.Claim, verdict.Short}, " | ",
+		))
+	}
+
+	said["names"], said["signs"] = names, signs
+
+	said["lead"], said["levels"], said["verdicts"] = reading.Lead, levels, verdicts
+}

@@ -1,0 +1,31 @@
+package result
+
+import (
+	"bytes"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
+	"fmt"
+	"os"
+	"testing"
+)
+
+func TestZZDump(t *testing.T) {
+	content, err := os.ReadFile(os.Getenv("ROWS"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := new(bytes.Buffer)
+	for line := range bytes.Lines(content) {
+		var got answers
+		if _, err := Read(line); err != nil {
+			got = answers{"unread": encoded(t, err.Error())}
+		} else {
+			got = answersOf(t, line)
+		}
+		said, _ := json.Marshal(got, json.Deterministic(true), jsontext.WithIndent(""), jsontext.Multiline(false))
+		fmt.Fprintf(out, "%s\n", said)
+	}
+	if err := os.WriteFile(os.Getenv("OUT"), out.Bytes(), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
