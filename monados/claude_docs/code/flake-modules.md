@@ -22,7 +22,7 @@ of the flake, and hold no logic.
 | `vm-tests.nix` | `packages.<system>.test-slice` and `test-host` |
 | `lib.nix` | the option `flake.lib`: flake-parts merges no output it does not declare |
 | `secrets.nix` | `lib.secrets.plan`, who owns, enters and leaves each secret |
-| `tests.nix` | `lib.tests`, `test-seal`, `test-secrets-key`, `test-ssh-key`, `test-users-password`, `monad-disks`, the unit tests |
+| `tests.nix` | `lib.tests`, `test-seal`, `test-disks-cards`, `test-secrets-key`, `test-ssh-key`, `test-users-password`, `monad-disks`, the unit tests |
 
 ## One list of modules
 
@@ -80,9 +80,11 @@ of the flake, and hold no logic.
 - `vm-tests.nix`: `test-slice` is a folder with the drivers of the tests of the slices, one
   line each; `test-host` a folder with one for every host of `nixosConfigurations`, so a
   new host is tested without a change (`claude_docs/code/tests.md`).
+- `vm-tests.nix` and `benchmarks.nix` turn off the documentation of the packages, not
+  `man-db`: one that does not build would stop the test (`tests/nodes.nix`).
 - `tests.nix` sets `lib.tests` from `tests/`, with `nixosModules.default` and the
   packages of the flake, which `benchmarks/tests.nix` compares with the files of each
-  benchmark. They are under `lib` because `nix flake check` knows that output, and warns
+  benchmark and `tests/nodes.nix` reads. They are under `lib` because `nix flake check` knows that output, and warns
   about an output `tests` ("unknown flake output 'tests'", tried on 2026-12-18 with the
   nix 2.34.3 of the machine).
 

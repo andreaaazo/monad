@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |
 | `crypttab.nix` | the bulk disk in `/etc/crypttab` |
-| `initrd.nix` | the Adiantum modules, loaded on demand |
+| `initrd.nix`, `cards.nix` | the Adiantum modules, loaded on demand; those of disk cards |
 | `root.nix` | `/` emptied at every boot, always |
 | `program/` | `monad-disks`, in Go: `status`, `join`, `replace`, `check-array`, `record-scrub`; in its tests, late changes follow `synctest.Wait` |
 | `tests.nix` | the unit tests |
@@ -128,9 +128,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   disk stops its LUKS, then the mount and the services on it (`transaction.c:1135-1222`).
 - One recovery passphrase, made and printed at install, is added to every LUKS by
   `additionalKeyFiles`: `enrollRecovery` unlocks with the whole stick, which LUKS refuses.
-- `mdadm.conf`: `AUTO -all`, so that `monad-arrays`, in the initrd, starts the arrays, not
-  udev (`disks/halves.md`); `CREATE names=yes`, for `md_system` and `md_fast`; `PROGRAM` is
-  `logger` by its store path, as mdmonitor uses `execl`.
+- `mdadm.conf`: `AUTO -all` (`disks/halves.md`); `CREATE names=yes`, for `md_system` and
+  `md_fast`; `PROGRAM` is `logger` by its store path, as mdmonitor uses `execl`.
 - Integrity opens in the initrd from `/etc/integritytab`, `allow-discards` on an SSD, by
   `systemd-integritysetup` and its generator.
 - A disk missing, `md_system` starts reduced after 30 s; the data stay unmounted (ADR
@@ -168,7 +167,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
     The next join closes them, then asks for a `wipefs`, the partitions first: under a new
     table an old superblock comes back (trial).
   - A member not grown is added again: a reboot changes which spare is newest.
-  - The new ESP mounts at the next boot.
+  - Last, as `replace` does, it reloads systemd (a deploy can be cut) and mounts the new ESP.
 - `sudo monad-disks replace <old> <new>`: a blank disk, declared in the place of a dead one
   and deployed, takes its copies, the data in use. Cut, it goes on.
   - The deploy waits 90 s for the new ESP (trial).
@@ -193,8 +192,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
     `status` exits 0.
   - First it stops the scrub of each btrfs it copies, and drops its date, synced: none read
     the new disk. The kernel refuses in one by hand (`scrub.c:3112`), its cancel named.
-- A disk put back waits for a reboot, then for its owner: `disks/halves.md`, before any
-  `--re-add`.
+- A disk put back: `disks/halves.md`, before any `--re-add`.
 - VM tests: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
   `joined.nix`: a second disk, a spare; `grown.nix`: a third, replaced, each cut;
   `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, a replace; `halves.nix`.
@@ -202,21 +200,21 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 
 ## Benchmark
 
-- `task bench:disks`, about 30 minutes, formats each disk by `layout.nix`, without
+- `task bench:disks`, 30 minutes, formats each disk by `layout.nix`, without
   `enrollRecovery`. It measures:
   - space, writes and reads of the programs: `compress=zstd:1`;
   - game: no compression on `@gaming`, the sectors and the queues of LUKS;
   - written by reading: `noatime`;
   - VM image after random writes: no copy-on-write on `@vms`;
   - game save after random writes, HDD: `autodefrag`;
-  - large file, read three times for the median, and CPU per GiB: the cipher, its sectors
+  - large file, the median of three reads, CPU per GiB: the cipher, its sectors
     and queues, `xxhash`.
 - The NVMe is `null_blk`, so the cipher is the limit; `qemu64` has no AES.
-- `task bench:disks-server`, about 30 minutes (estimated): the server. An HDD is throttled
+- `task bench:disks-server`, 30-82 minutes: the server. An HDD is throttled
   only while measured, and each LUKS has one quick key, on no machine (unit test):
   `mkForce` drops the recovery one, always argon2. QEMU skips flushes: synced writes alone
-  choose nothing. It fails on a loss past `LIMITS` or not in them, and on programs not
-  compressed (ADR 0113).
+  choose nothing. It fails on programs not compressed, or a loss off or past `LIMITS` twice in
+  three measures; `runs.csv` holds each cell (unit test; ADRs 0113, 0119, 0121).
 
 ## Rejected
 
@@ -228,7 +226,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   of the metadata lost
 - `zstd:3` on HDD, `zstd:-3` without AES: no less space than `zstd:1`, or more CPU
   (benchmark)
-- RAID5 for the large data: the fast one is not safe, the safe one slow (ADR 0113)
+- RAID5 for the large data: ADR 0113
 - `battery` from the chassis type of the report: a guess (the user decided)
 - A swap file as large as the RAM; `resume=` with `noresume`: no hibernation with the
   RAM full, worse with zswap (the user decided)
@@ -250,16 +248,17 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - Linux 7.0 drops `crypto-nhpoly1305` (`crypto/Makefile`): on that update no initrd builds, and
   CI stops it, until `initrd.nix` drops it.
 - No VM boots an AES `ssd`: the benchmark opens one, a unit test holds its queues.
-- In a VM the watchdog (`iTCO_wdt`) restarts the machine within 20 seconds of a resume:
-  check a real one; `task run` cannot hibernate.
-- Not measured: a server on SATA SSDs, on HDDs alone, on three fast disks or without AES,
-  `@models`, the swap file, the second disk's unlock, an HDD as system disk, wear,
-  battery, Adiantum with the queues of AES.
-- Three HDDs get about 18% more requests than from plain NixOS (trial): cause unknown.
-- No real disk is measured: ADR 0113 has the first server's command.
-- After ten runs on main, tighten `LIMITS`: a red one is in its log only.
+- In a VM the watchdog (`iTCO_wdt`) restarts within 20 seconds of a resume: check a real
+  one; `task run` cannot hibernate.
+- Not measured: a real disk (ADR 0113), a server on SATA SSDs, on HDDs alone, on three
+  fast disks or without AES, `@models`, the swap file, the second disk's unlock, an HDD as
+  system disk, wear, battery, Adiantum with the queues of AES.
+- Cause unknown: three HDDs get 18% more requests than plain (trial); random writes on two
+  NVMe fall at times, 3450 to 2660.
+- `LIMITS` passes +65% CPU in four rows, to 233 (one NVMe: Xeon 96). Ten runs set it; a red
+  is in its log only.
 - No VM stick is USB. Slices point programs to `@models`, `@vms`.
-- Disks that ran apart: `disks/halves.md`.
+- `status` names no unmounted ESP.
 - `wipefs` hides a read error: a disk with no leg open, whose reads fail, looks blank to
   `join` and `replace`.
 - `join` names a scrub with a disk missing, and keeps its old date. No `dd` mends a
@@ -275,7 +274,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   - mdadm refuses, once formatted, a disk smaller by less than its integrity takes.
 - A `partnerSize` too small stops the format after the wipe. With a system disk dead,
   `mount` from an ISO stops.
-- After a restart of the ISO `format` stops, but `mount` puts wrong keys in
+- After an ISO restart `format` stops, but `mount` puts wrong keys in
   `/persist/keys`; the passphrase opens them.
 - The installer of the ISO formats no server yet (ADR 0039); it will need
   `boot.swraid`, or `mdadm --create` waits for `/dev/md/<name>`. GRUB on every ESP will
