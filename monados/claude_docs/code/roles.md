@@ -43,9 +43,8 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
   it.
 - Each setting of the workstation goes to one option of one slice, as it is, so the role
   takes the type and the description of that option, `inherit (options.monad.disks.main)
-  type description;`: the type is written once, in the slice that uses it. nixpkgs does
-  the same: `openntpd.nix` takes the description of `services.ntp.servers` (pinned
-  nixpkgs). Rejected: the disks slice reading the role, and a second copy of the
+  type description;`: the type is written once, in the slice that uses it, as nixpkgs does
+  in `openntpd.nix`. Rejected: the disks slice reading the role, and a second copy of the
   type of a disk in the role.
 - The workstation turns on audio, bluetooth, boot, desktop, disks, firmware, graphics,
   home, keyboard, memory, network, nix, persistence, power, secrets and users, passes
@@ -76,11 +75,11 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 - Rejected: taking `wifi` and `bluetooth` from `battery`, a fact of the machine where
   these are a choice of the person (the user decided); a third value, since each setting
   of a mode is on or off; a daemon that switches them while the machine runs (the user
-  decided); a third profile of the audio with a low latency, since each program asks for
-  the latency it needs.
+  decided); a low-latency profile of the audio, since each program asks for its own.
 
 ## Open points
 
-- No server host can exist yet: its role stays empty until boot, network and users are
-  adapted to it (ADR 0039). Once it holds a list of disks, the ISO stops evaluating:
+- No server host can exist yet: its role stays empty until boot, network and users
+  fit it (ADR 0039). Once it holds a list of disks, the ISO stops evaluating:
   `installer/program/schema.nix` knows no list of groups (trial).
+- On a server the hardware report alone turns on Mesa, Bluetooth and `fprintd` (trial).
