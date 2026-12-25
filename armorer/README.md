@@ -11,10 +11,11 @@ publications and software through shared decisions about colour, type, layout an
 interaction.
 
 The first reference is the existing identity in *Personal Brand → Main* in Figma.
-The colours of Armorer, the measures of its slides, covers and A4 pages, and the motion of a
-change are design tokens, in [`tokens/`](tokens/), with a style sheet and a JSON file of the
-colours generated from them. The shape of a measured result, which a chart will draw, is in
-[`results/`](results/). There is no published package and no component library yet.
+The colours of Armorer, its distances and edges, the measures of its slides, covers and A4
+pages, and the motion of a change are design tokens, in [`tokens/`](tokens/). A style sheet of
+the colours, the distances and the edges, and a JSON file of the colours, are generated from
+them. The shape of a measured result, which a chart will draw, is in [`results/`](results/).
+There is no published package and no component library yet.
 
 ## Design characteristics
 
@@ -46,6 +47,14 @@ default appearance for Product is open.
   space; and between the two levels the line is four times as wide. A window has no measures, and
   the style sheet does not hold them yet. A web page whose text flows does not
   take `layout.margin` when it prints: it is the margin of a page composed whole.
+- The space and the shape are data there too, in
+  [`tokens/space.tokens.json`](tokens/space.tokens.json). `space.*` holds the four distances
+  between two things, counted in blank lines of the text of each medium; `page.*` where the text
+  stands in a page; `edge.*` the lines of what is pressed, typed in or covers; `target.least` the
+  least size of what answers a click or a touch; and `window.*` the widths at which a page changes
+  its form. `page.*` is for `wide`, `narrow` and `sheet` alone: on a slide or a cover the
+  composition places each part. Its tokens say so in `media`, a member of ours that the format does
+  not have: [`tokens/extensions.schema.json`](tokens/extensions.schema.json) says what it means.
 - The motion of a change is data there too. `motion.arrive` says how the three lines that mark
   a change close on something new, `motion.leave` how they close the gap of something gone,
   and `motion.fade` how a veil, an edge, a mark or a fill that holds no words fades: each is a
@@ -269,6 +278,52 @@ Here `.part` is that part:
   }
 }
 ```
+
+## Space and shape in a web page
+
+The same file gives the distances, the edges and the place of the text. `space.next` is
+`--space-next`:
+
+| Properties | What they are for |
+| --- | --- |
+| `--space-within`, `--space-next`, `--space-group`, `--space-part` | The gap between two things: half a line between the parts of one thing, a line to the next of its kind, two to another group, four to another part of the page. |
+| `--page-margin`, `--page-names`, `--page-measure`, `--page-widest` | The least margin of the text, the column of names and claims, the longest line of what is read, and the widest that the page grows with its margins. |
+| `--edge-rest`, `--edge-active`, `--edge-gap`, `--edge-off` | The width of an edge at rest, that of one that acts or covers, the ground between two lines, and the style of the edge of what does not answer. |
+| `--target-least` | The least height and width of what answers a click or a touch, but for a link in a sentence. |
+
+- A narrow window and paper have values of their own, and the properties take them by themselves. A
+  context changes `--page-names` alone, in product.
+- What each is for, and what it is not for, is in its description, in
+  [`tokens/space.tokens.json`](tokens/space.tokens.json).
+- A page changes its form at three widths. A media query reads no custom property, so the file
+  holds none for them: write the number, and `screen` before it, as in the rule below. With no
+  `screen` a printed page folds, since a sheet of A4 is narrower than the first width. Under
+  56 rem, `window.seam`, names and claims stand over their text, in one column. Under 23 rem,
+  `window.stack`, a value stands over the next one and not beside it. From 75 rem, `window.wide`,
+  the window is no longer narrow.
+- Never change the text size of `html`. The distances would follow it, and the width where a
+  window stops being narrow would not: a media query counts the text size of the browser.
+- On paper the margin goes on the sheet, `@page { margin: 48px; }`, and the page has none of its
+  own. With `--page-margin` inside the margin of the browser, the text has less room than its
+  measure.
+- The file does not hold the distances of a slide and of a cover yet: they are in
+  [`tokens/medium/`](tokens/medium/). A slide in a web page takes those of a window, and its PDF
+  those of A4.
+
+A value of your own goes on the context it is for, inside the query of a wide window:
+
+```css
+@media screen and (width >= 75rem) {
+  [data-context="product"] {
+    --page-names: 25rem;
+  }
+}
+```
+
+Outside that query it would win in a narrow window and on paper too, where the page has less room.
+With no attribute the context is evidence: there set the value on `:root`, inside the same query. A
+`--page-names` on `:root` does not reach a section with a context, which has its own. Any other of
+these values reaches the sections inside too, whatever their context.
 
 ## Colours outside a web page
 

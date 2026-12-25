@@ -47,11 +47,6 @@ func (sheet *Sheet) blocks(held media) ([]block, error) {
 			continue
 		}
 
-		if medium == sheet.Narrow && sheet.Width == "" {
-			return nil, fmt.Errorf("on %s: %s is not as on %s, and no width gives it a rule: %w",
-				medium, changed[0], sheet.Screen, ErrViews)
-		}
-
 		query := ""
 
 		switch medium {
@@ -158,7 +153,7 @@ func (sheet *Sheet) rules(held media, medium string, changed []string) []rule {
 }
 
 func (sheet *Sheet) takeWidth(held media) (string, error) {
-	if sheet.Narrow == "" || sheet.Width == "" {
+	if sheet.Narrow == "" {
 		return "", nil
 	}
 
@@ -169,7 +164,7 @@ func (sheet *Sheet) takeWidth(held media) (string, error) {
 		for _, context := range slices.Sorted(maps.Keys(held[medium])) {
 			shown := held[medium][context]
 			if shown[name] == "" || shown[name] != width {
-				return "", fmt.Errorf("on %s: %s: not one %s for %s: %w",
+				return "", fmt.Errorf("on %s: %s: not one %q for %s: %w",
 					medium, context, sheet.Width, sheet.Narrow, ErrViews)
 			}
 

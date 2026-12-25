@@ -24,16 +24,21 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   is never its own input. The test gives it a file that names one more step: the output stays
   the same.
 - **What the generated files leave out is named here,** in one list for each file, by the start of
-  the path (ADR 0120). The two are equal today: what a work adds to each is in
-  `.ai-docs/code/tokens.md`, "The lines of each work". The rest goes to `internal/css`, which writes
-  a length and a line and refuses by name any other type, and to `internal/views`, which refuses all
-  that is no colour. No test sees the two lists swapped, until a group enters one file alone. A new
-  medium is refused by `internal/css` alone; the views are written with it, and the tests of
-  `tokens/` stop it. A new group of colours is written, and is seen; a group that only a slide or a
-  cover has is dropped unseen from the style sheet, and `TestEachFileHoldsItsOwnKind` of `tokens/`
-  refuses it. Each later work crosses its own word out. Left out are:
+  the path (ADR 0120). What a work adds to each is in `.ai-docs/code/tokens.md`, "The lines of each
+  work". The rest goes to `internal/css`, which writes a length and a line and refuses by name any
+  other type, and to `internal/views`, which refuses all that is no colour. A new medium is refused
+  by `internal/css` alone; the views are written with it, and the tests of `tokens/` stop it. A new
+  group of colours is written, and is seen; a group that only a slide or a cover has is dropped
+  unseen from the style sheet, and `TestEachFileHoldsItsOwnKind` of `tokens/` refuses it. Each later
+  work crosses its own word out. Left out are:
   - the primitives, which no product reads;
   - the motion, `motion.*`, until each file has a form for a time (ADR 0120);
+  - from the style sheet, `window.seam` and `window.stack`: a query reads no custom property, so
+    `README.md` gives their numbers. `window.wide` is not left out: `css.Sheet` takes it as the width
+    of a narrow window, and writes no property for it. A width more is published until it enters
+    the list;
+  - from the views, the space whole, `edge.*`, `page.*`, `space.*`, `target.*` and `window.*`: they
+    have no form for a length yet (ADR 0120);
   - the measures, `layout.*` and `mark.*`, on a sheet, a slide and a cover: they are of a page
     composed whole, every web page that prints would get them, and the views have no form for them
     yet. This is provisional: `tokens` in the views is made to hold them. On those three alone:
@@ -41,9 +46,8 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
     files, not vanish;
   - from the style sheet alone, the views of a slide and of a cover, since it does not draw them
     yet. A colour that only they change would go unseen there, so a test of `tokens/` refuses it.
-- **A narrow window goes to the style sheet with no width** (ADR 0122), so `internal/css` refuses by
-  name a value that it changes. It sees only what the sheet holds: a group left out here may differ
-  in a narrow window, and nothing says so.
+- **A narrow window starts under `window.wide`** (ADR 0121), named here for the style sheet. A group
+  left out here may differ in a narrow window, and nothing says so.
 - **`leaveOutChoice` takes the choice `motion` out with its tokens,** or each colour would be written
   twice (ADR 0120). It keeps the views of the default, takes `motion` out of their `input`, then asks
   that each view, those of less motion too, has among the kept ones a view of the same input and the

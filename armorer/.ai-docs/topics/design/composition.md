@@ -122,8 +122,7 @@ are in the report's `source/B/`; its foundations correct them:
 - The title of an A4 page and its findings stand four lines apart.
 - The runs are the tokens of the data (ADR 0072).
 - The seven measures shipped first and alone (the user decided). `type.claim.unclear` enters
-  with the tokens of the type, and the rest waits for those of the type, the space and the
-  data.
+  with the tokens of the type, and the rest waits for those of the type and the data.
 - The style sheet leaves out a slide, a cover and the measures of a sheet, by name, and the
   resolved views leave out the measures of all three (`.ai-docs/code/cmd.md`): the increment that
   draws the pieces gives them their form.
