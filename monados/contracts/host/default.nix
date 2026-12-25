@@ -7,6 +7,7 @@ let
   inherit (lib.trivial) release;
 
   report = builtins.readFile config.monad.host.facter;
+  filtered = import ./redact.nix { inherit report; };
 in
 {
   options.monad.host = lib.mkOption {
@@ -52,8 +53,9 @@ in
       message = "The data of the host is not valid.";
     }
     {
-      assertion = import ./redact.nix { inherit report; } == builtins.fromJSON report;
-      message = "monad.host.facter tells this machine from another of the same model, by a serial number, a device name or its SMBIOS: filter it with contracts/host/redact.nix.";
+      assertion =
+        filtered.unknown == [ ] && filtered.public == builtins.fromJSON report;
+      message = "monad.host.facter tells this machine from another of the same model, by a serial number, a name or its SMBIOS, or holds a field nobody judged: filter it with contracts/host/redact.nix.";
     }
   ];
 }

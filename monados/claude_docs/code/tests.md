@@ -34,16 +34,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Unit tests
 
 - `scripts/test/unit` runs each tracked `test_*.py` but those of a report and of
-  `../tools/maps/`, builds what `BUILDS` lists by hand, runs nix-unit on `lib.tests`,
-  names every red. The Go tests of monados rerun, in random order.
+  `../tools/maps/`, builds what `BUILDS` lists, runs nix-unit on `lib.tests`, names
+  each red. The Go tests of monados rerun, in random order.
 - A test that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
   `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore` (trial).
 - The test of `scripts/secrets/` types into its own terminal (ADR 0050).
-- Those of `scripts/release/` and `../scripts/ci/` give `gh` a false GitHub.
-- Two unit tests read a pinned source, TLP's and sbctl's, never a module (the user decided,
-  ADR 0017).
+- Those of `scripts/release/` and `../scripts/ci/` fake GitHub.
+- Three unit tests read a pinned source, TLP's, sbctl's and nixos-facter's, never a module
+  (the user decided, ADR 0017; the last, ADR 0107).
 - A refusal is tested by its message.
-- A test covers a rule of ours, never what NixOS does, nor a setting word for word unless it
+- A test covers a rule of ours, not what NixOS does, nor a setting word for word unless it
   is a decision of the owner that breaks in silence (the user decided).
 - Rejected: `lib.runTests`, which checks no message; a saved layout, red at each intended
   change; coverage, which no tool measures for Nix.

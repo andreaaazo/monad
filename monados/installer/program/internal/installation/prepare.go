@@ -263,19 +263,32 @@ func (todo *job) writeReport(ctx context.Context) error {
 		return fmt.Errorf("read the hardware: %w", fullErr)
 	}
 
-	var public json.RawMessage
+	var filtered struct {
+		Public  json.RawMessage `json:"public"`
+		Unknown []string        `json:"unknown"`
+	}
 	filter := expression(string(redact), "--arg-from-stdin", "report")
-	filterErr := todo.readNix(ctx, &public, string(full), filter)
+	filterErr := todo.readNix(ctx, &filtered, string(full), filter)
 	if filterErr != nil {
 		return fmt.Errorf("filter: %w", filterErr)
 	}
 
 	var indented bytes.Buffer
-	if indentErr := json.Indent(&indented, public, "", "  "); indentErr != nil {
+	if indentErr := json.Indent(&indented, filtered.Public, "", "  "); indentErr != nil {
 		return fmt.Errorf("indent: %w", indentErr)
 	}
 
-	return todo.saveReport(append(indented.Bytes(), '\n'))
+	if saveErr := todo.saveReport(append(indented.Bytes(), '\n')); saveErr != nil {
+		return saveErr
+	}
+	if len(filtered.Unknown) == 0 {
+		return nil
+	}
+
+	return todo.person.Say(
+		"Left out of facter.json, because " + redactFile + " does not know them: " +
+			strings.Join(filtered.Unknown, ", ") + ". Judge each there.",
+	)
 }
 
 func (todo *job) saveReport(report []byte) error {
@@ -303,7 +316,9 @@ func (todo *job) saveReport(report []byte) error {
 		return fmt.Errorf("compare with the old report: %w", changesErr)
 	}
 	if len(changed) == 0 {
-		return todo.person.Say("Wrote " + name + ": the same hardware as before.")
+		return todo.person.Say(
+			"Wrote " + name + ": the same hardware as before, by its names and ids.",
+		)
 	}
 
 	return todo.person.Say(
