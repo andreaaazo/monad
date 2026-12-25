@@ -26,7 +26,7 @@ rules:
   line_ending: lf
   max_line_length: 80
   pad_line_comments: 1
-  scan_folded_as_literal: false
+  scan_folded_as_literal: true
   trim_trailing_whitespace: true
   type: basic
 version: 2
@@ -182,12 +182,9 @@ func (configFixture) invalidSchemaCases() []validationCase {
 			mutate: func(value *Config) { value.Rules.Custom.DocumentEnd = false },
 		},
 		{
-			name:   "scalar layout conflict",
-			target: errScalarLayoutConflict,
-			mutate: func(value *Config) {
-				value.Rules.Custom.ScalarLayout = true
-				value.Rules.YAMLFmt.ScanFoldedAsLiteral = true
-			},
+			name:   "folded scalars",
+			target: errScanFoldedAsLiteral,
+			mutate: func(value *Config) { value.Rules.YAMLFmt.ScanFoldedAsLiteral = false },
 		},
 	}
 }
@@ -206,6 +203,7 @@ func (configFixture) valid() *Config {
 				LineEnding:             expectedLineEnding,
 				MaxLineLength:          80,
 				PadLineComments:        1,
+				ScanFoldedAsLiteral:    true,
 				TrimTrailingWhitespace: true,
 				Type:                   expectedType,
 			},

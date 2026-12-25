@@ -30,25 +30,36 @@ var (
 		"document end: directive has no document start",
 	)
 	errLineEndings   = errors.New("document end: expected LF line endings")
+	errNilComparison = errors.New("document end: data comparison is nil")
 	errUnexpectedEnd = errors.New("document end: unexpected document-end marker")
 )
 
+// SameData reports whether two YAML streams hold the same data.
+type SameData func(ctx context.Context, before, after []byte) (bool, error)
+
 // Fixer ensures that every explicit YAML document has an end marker.
-type Fixer struct{}
+type Fixer struct {
+	sameData SameData
+}
 
 type streamEditor struct {
+	sameData      SameData
 	output        []string
 	documentOpen  bool
 	foundDocument bool
 }
 
-// New creates a document-end fixer.
-func New() Fixer {
-	return Fixer{}
+// New creates a document-end fixer that asks sameData which blank lines are data.
+func New(sameData SameData) (Fixer, error) {
+	if sameData == nil {
+		return Fixer{}, errNilComparison
+	}
+
+	return Fixer{sameData: sameData}, nil
 }
 
 // Apply inserts missing end markers without changing comment-only streams.
-func (Fixer) Apply(ctx context.Context, source []byte) ([]byte, error) {
+func (fixer Fixer) Apply(ctx context.Context, source []byte) ([]byte, error) {
 	if validationErr := validateSource(ctx, source); validationErr != nil {
 		return nil, fmt.Errorf("validate document-end input: %w", validationErr)
 	}
@@ -57,12 +68,15 @@ func (Fixer) Apply(ctx context.Context, source []byte) ([]byte, error) {
 	}
 
 	lines := splitLines(source)
-	editor := streamEditor{output: make([]string, 0, len(lines)+1)}
+	editor := streamEditor{
+		output:   make([]string, 0, len(lines)+1),
+		sameData: fixer.sameData,
+	}
 	if editErr := editor.process(ctx, lines); editErr != nil {
 		return nil, fmt.Errorf("apply document-end markers: %w", editErr)
 	}
 
-	result, finishErr := editor.finish(source, lines)
+	result, finishErr := editor.finish(ctx, source, lines)
 	if finishErr != nil {
 		return nil, fmt.Errorf("finish document-end stream: %w", finishErr)
 	}
@@ -73,10 +87,6 @@ func (Fixer) Apply(ctx context.Context, source []byte) ([]byte, error) {
 // Name returns the stable pipeline-stage identifier.
 func (Fixer) Name() string {
 	return "document_end"
-}
-
-func appendDocumentEnd(lines []string) []string {
-	return append(trimTrailingBlankLines(lines), documentEndMarker)
 }
 
 func hasContent(line string) bool {
@@ -102,15 +112,43 @@ func isDirective(line string) bool {
 	return strings.HasPrefix(line, "%")
 }
 
+func joinLines(lines []string) []byte {
+	return []byte(strings.Join(lines, "\n") + "\n")
+}
+
 func splitLines(source []byte) []string {
 	text := strings.TrimSuffix(string(source), "\n")
 
 	return strings.Split(text, "\n")
 }
 
-func (editor *streamEditor) finish(source []byte, lines []string) ([]byte, error) {
-	if editor.documentOpen {
-		editor.output = appendDocumentEnd(editor.output)
+func (editor *streamEditor) closeDocument(ctx context.Context, marker string) error {
+	if !editor.documentOpen {
+		return nil
+	}
+
+	if trimmed := trimTrailingBlankLines(editor.output); len(trimmed) < len(editor.output) {
+		same, compareErr := editor.sameData(ctx, joinLines(editor.output), joinLines(trimmed))
+		if compareErr != nil {
+			return fmt.Errorf("compare trailing blank lines: %w", compareErr)
+		}
+		if same {
+			editor.output = trimmed
+		}
+	}
+	editor.output = append(editor.output, marker)
+	editor.documentOpen = false
+
+	return nil
+}
+
+func (editor *streamEditor) finish(
+	ctx context.Context,
+	source []byte,
+	lines []string,
+) ([]byte, error) {
+	if closeErr := editor.closeDocument(ctx, documentEndMarker); closeErr != nil {
+		return nil, fmt.Errorf("close last document: %w", closeErr)
 	}
 	if !editor.foundDocument {
 		if directiveErr := validateDirectives(lines); directiveErr != nil {
@@ -120,7 +158,7 @@ func (editor *streamEditor) finish(source []byte, lines []string) ([]byte, error
 		return bytes.Clone(source), nil
 	}
 
-	return []byte(strings.Join(editor.output, "\n") + "\n"), nil
+	return joinLines(editor.output), nil
 }
 
 func (editor *streamEditor) onContent(line string, lineNumber int) error {
@@ -132,31 +170,39 @@ func (editor *streamEditor) onContent(line string, lineNumber int) error {
 	return nil
 }
 
-func (editor *streamEditor) onDirective(line string) {
-	if editor.documentOpen {
-		editor.output = appendDocumentEnd(editor.output)
-		editor.documentOpen = false
+func (editor *streamEditor) onDirective(ctx context.Context, line string) error {
+	if closeErr := editor.closeDocument(ctx, documentEndMarker); closeErr != nil {
+		return fmt.Errorf("close document before directive: %w", closeErr)
 	}
 	editor.output = append(editor.output, line)
-}
-
-func (editor *streamEditor) onDocumentEnd(line string, lineNumber int) error {
-	if !editor.documentOpen {
-		return fmt.Errorf(lineErrorFormat, errUnexpectedEnd, lineNumber)
-	}
-	editor.output = append(trimTrailingBlankLines(editor.output), line)
-	editor.documentOpen = false
 
 	return nil
 }
 
-func (editor *streamEditor) onDocumentStart(line string) {
-	if editor.documentOpen {
-		editor.output = appendDocumentEnd(editor.output)
+func (editor *streamEditor) onDocumentEnd(
+	ctx context.Context,
+	line string,
+	lineNumber int,
+) error {
+	if !editor.documentOpen {
+		return fmt.Errorf(lineErrorFormat, errUnexpectedEnd, lineNumber)
+	}
+	if closeErr := editor.closeDocument(ctx, line); closeErr != nil {
+		return fmt.Errorf("close document at its end marker: %w", closeErr)
+	}
+
+	return nil
+}
+
+func (editor *streamEditor) onDocumentStart(ctx context.Context, line string) error {
+	if closeErr := editor.closeDocument(ctx, documentEndMarker); closeErr != nil {
+		return fmt.Errorf("close document before the next: %w", closeErr)
 	}
 	editor.output = append(editor.output, line)
 	editor.documentOpen = true
 	editor.foundDocument = true
+
+	return nil
 }
 
 func (editor *streamEditor) process(ctx context.Context, lines []string) error {
@@ -164,7 +210,7 @@ func (editor *streamEditor) process(ctx context.Context, lines []string) error {
 		if contextErr := ctx.Err(); contextErr != nil {
 			return fmt.Errorf("document-end processing canceled: %w", contextErr)
 		}
-		if lineErr := editor.processLine(line, index+1); lineErr != nil {
+		if lineErr := editor.processLine(ctx, line, index+1); lineErr != nil {
 			return fmt.Errorf("process line: %w", lineErr)
 		}
 	}
@@ -172,20 +218,28 @@ func (editor *streamEditor) process(ctx context.Context, lines []string) error {
 	return nil
 }
 
-func (editor *streamEditor) processLine(line string, lineNumber int) error {
+func (editor *streamEditor) processLine(
+	ctx context.Context,
+	line string,
+	lineNumber int,
+) error {
 	switch {
 	case hasIndicator(line, documentStartMarker):
-		editor.onDocumentStart(line)
+		if startErr := editor.onDocumentStart(ctx, line); startErr != nil {
+			return fmt.Errorf("process document-start marker: %w", startErr)
+		}
 
 		return nil
 	case hasIndicator(line, documentEndMarker):
-		if endErr := editor.onDocumentEnd(line, lineNumber); endErr != nil {
+		if endErr := editor.onDocumentEnd(ctx, line, lineNumber); endErr != nil {
 			return fmt.Errorf("process document-end marker: %w", endErr)
 		}
 
 		return nil
 	case isDirective(line):
-		editor.onDirective(line)
+		if directiveErr := editor.onDirective(ctx, line); directiveErr != nil {
+			return fmt.Errorf("process directive: %w", directiveErr)
+		}
 
 		return nil
 	default:

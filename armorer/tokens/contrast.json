@@ -99,7 +99,7 @@
       "size": 18,
       "token": "color.text.inverse",
       "use": "text",
-      "weight": 600,
+      "weight": 500,
       "why": "Labels on an ink fill or a destructive fill."
     },
     {
@@ -131,7 +131,19 @@
       "token": "color.state.error",
       "use": "text",
       "weight": 600,
-      "why": "The error word."
+      "why": "The error word inside a text."
+    },
+    {
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "size": 18,
+      "token": "color.state.error",
+      "use": "text",
+      "weight": 500,
+      "why": "The error word as a label."
     },
     {
       "on": [
@@ -153,7 +165,19 @@
       "token": "color.state.warning",
       "use": "text",
       "weight": 600,
-      "why": "The warning word."
+      "why": "The warning word inside a text."
+    },
+    {
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "size": 18,
+      "token": "color.state.warning",
+      "use": "text",
+      "weight": 500,
+      "why": "The warning word as a label."
     },
     {
       "on": [
@@ -175,7 +199,19 @@
       "token": "color.state.success",
       "use": "text",
       "weight": 600,
-      "why": "The success word."
+      "why": "The success word inside a text."
+    },
+    {
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "size": 18,
+      "token": "color.state.success",
+      "use": "text",
+      "weight": 500,
+      "why": "The success word as a label."
     },
     {
       "on": [
@@ -197,7 +233,19 @@
       "token": "color.state.info",
       "use": "text",
       "weight": 600,
-      "why": "The info word."
+      "why": "The info word inside a text."
+    },
+    {
+      "on": [
+        "color.surface.page",
+        "color.surface.raised",
+        "color.surface.pressed"
+      ],
+      "size": 18,
+      "token": "color.state.info",
+      "use": "text",
+      "weight": 500,
+      "why": "The info word as a label."
     },
     {
       "on": [

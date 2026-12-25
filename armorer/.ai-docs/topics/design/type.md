@@ -143,13 +143,14 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 
 - **To build,** in five increments, by the report of 2026-12-24. The first, the reader, is built
   (`.ai-docs/code/internal/dtcg.md`). The second, the tokens, is designed
-  (`.ai-docs/reports/designs/2026-12-24-type-tokens.md`), reviewed, and ships in three: `narrow`,
-  which is built, the weights of the pairs, then the styles. After it the style sheet; the check
-  of the pages; the resolved views.
+  (`.ai-docs/reports/designs/2026-12-24-type-tokens.md`), reviewed, and ships in three: `narrow`
+  and the weights of the pairs, which are built, then the styles. After it the style sheet; the
+  check of the pages; the resolved views.
 - **The yes of the user is due before 1.0.0** on three one-way doors, answered so far by the
   manager session on the user's delegation: the names `type.*`, the five members of `$extensions`
   (`ink`, `figures`, `ligatures`, `trim`, `wrap`), and `narrow`. The user also confirms that
-  `type.label` may take `color.text.disabled`, one ink more than their ADR 0102 lists (ADR 0124).
+  `type.label` may take `color.text.disabled`, one ink more than their ADR 0102 lists (ADR 0124): its
+  words then say the weight it is signed at, 500, as those of the other inks do.
   Before 1.0.0 the schema of those members also needs a version of its own.
 - **The tokens can enter alone:** the second increment names `type.` among what both generated files
   leave out, and the third takes it out of the style sheet (ADR 0120). The exact lines:
@@ -175,6 +176,10 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   its Lc, and 4.5:1 of WCAG 2.2 too: 4.94 at the least, on the light page.
 - **Text over 36 px goes over the most of Lc 90 while it is selected,** 95.0 in dark and 104.7 in
   light: accepted (ADR 0124).
+- **The label of a destructive fill misses by 1.2 on a sheet in Brand,** 73.8 for 75 at 16 px, when a
+  page, a web page too, is printed with a confirmation open: accepted by the manager session (ADR
+  0126), and the user confirms it before 1.0.0, since ARC Gold is their target. `README.md` says it,
+  in "On paper", when the styles enter: until then no token gives a label 16 px.
 - The insight of the brief of the language is assumed: no hiring manager or technical lead was
   asked how they read. Its task test waits for the user, as every study with people.
 - The insight of the brief of the foundations is assumed too: whoever makes a page would make a

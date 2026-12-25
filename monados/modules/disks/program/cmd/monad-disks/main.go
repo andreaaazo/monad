@@ -19,6 +19,7 @@ import (
 	"slices"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/sets"
 )
@@ -29,6 +30,7 @@ const (
 	exitNotWhole = 1
 	exitRefused  = 65
 	exitSoftware = 70
+	exitStale    = 3
 	exitUsage    = 64
 	exitWhole    = 0
 
@@ -37,19 +39,25 @@ const (
 	joinWords    = 2
 	prefix       = "monad-disks: "
 	noSpace      = "No space left on device"
+	recordName   = "record-scrub"
 	replaced     = " took the place of the disk it replaces.\n"
+	replaceName  = "replace"
 	replaceWords = 3
-	unread       = "A btrfs skips what it cannot read: keep the old disk until sudo btrfs scrub " +
-		"start -B, on each mount point of such data, finds no error.\n"
+	unread       = "A btrfs skips what it cannot read: keep the old disk until monad-disks " +
+		"status exits 0.\n"
 
 	usage = `Usage: monad-disks status
        monad-disks join <disk>
        monad-disks replace <old> <new>
+       monad-disks record-scrub <mount point> <exit status>
 
 status says whether each set of the disks of this server is whole: the system, the
 fast data and the large data. Under a set that is not, it names each disk and what is
-wrong with it. It reads the kernel only, and needs no privilege. What a disk missed
-while its btrfs was mounted without it shows only once a read or a scrub meets it.
+wrong with it. It needs no privilege. What a disk missed while its btrfs was mounted
+without it shows only once a read or a scrub meets it.
+
+Under each set it says when the monthly scrub of its btrfs last read every block. On md, a
+scrub reads one copy of each block, and no check reads the other yet.
 
 join formats a blank disk, declared at the end of the list and deployed before, and adds
 it to its sets, which stay in use. It needs root. It writes whole each partition that md
@@ -71,9 +79,14 @@ the session: run it again, and it goes on. At its end it reads the sets as statu
 btrfs with no room for the copy stops it. One with no room for two copies of all it holds
 keeps the new disk and gives the data back, but ends in error. Both say how to make room.
 
-Exit status: 0 when every set is whole, or the disk is in its sets; 1 when a set is not
-whole; 64 for wrong arguments; 65 when the disk is refused; 70 when the kernel cannot be
-read or a step fails; 77 without root; 78 when this machine declares no server disks.
+record-scrub is for the unit of the monthly scrub, which a person starts instead, by the
+name that status gives.
+
+Exit status: 0 when every set is whole and was read in the last 35 days, or the disk is in
+its sets; 1 when a set is not whole; 3 when every set is whole, and a scrub is missing, cut
+or old; 64 for wrong arguments; 65 when the disk or the set is refused; 70 when the kernel
+cannot be read or a step fails; 77 without root; 78 when this machine declares no server
+disks.
 `
 )
 
@@ -83,11 +96,12 @@ func main() {
 	)
 	text, code := run(ctx, os.Args[1:], &sets.Host{
 		Files: os.DirFS("/"), Namer: sets.NameDevice, Claim: claim,
-		Ask: ask(os.Stdin, os.Stderr), Read: quiet(os.Stderr), Run: command(os.Stderr),
+		Ask: ask(os.Stdin, os.Stderr), Now: time.Now, Read: quiet(os.Stderr),
+		Run: command(os.Stderr), Say: log.New(os.Stderr, prefix, 0).Print,
 	}, os.Geteuid())
 	stop()
 	output := os.Stdout
-	if code > exitNotWhole {
+	if code > exitStale {
 		output = os.Stderr
 	}
 	if _, writeErr := output.WriteString(text); writeErr != nil {
@@ -108,16 +122,20 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 		return prefix + layoutErr.Error() + "\n", exitConfig
 	}
 	device := words[len(words)-1]
-	enter := func() error { return host.Join(ctx, layout, device) }
-	if words[0] != joinName {
-		enter = func() error { return host.Replace(ctx, layout, words[1], device) }
-	}
+	enter := map[string]func() error{
+		joinName:    func() error { return host.Join(ctx, layout, device) },
+		recordName:  func() error { return host.RecordScrub(ctx, layout, words[1], device) },
+		replaceName: func() error { return host.Replace(ctx, layout, words[1], device) },
+	}[words[0]]
 	changeErr := enter()
 	if refusal := sets.RefusalError(""); errors.As(changeErr, &refusal) {
 		return prefix + refusal.Error() + "\n", exitRefused
 	}
 	if changeErr != nil && !errors.Is(changeErr, sets.ErrOneCopy) {
 		return prefix + changeErr.Error() + "\n", exitSoftware
+	}
+	if words[0] == recordName {
+		return "", exitWhole
 	}
 	if words[0] == joinName {
 		return device + joined, exitWhole
@@ -188,13 +206,15 @@ func quiet(output io.Writer) sets.Runner {
 }
 
 func run(ctx context.Context, words []string, host *sets.Host, user int) (text string, code int) {
+	takes := map[string]int{
+		joinName: joinWords, recordName: replaceWords, replaceName: replaceWords,
+	}
 	switch {
 	case slices.Equal(words, []string{"--help"}):
 		return usage, exitWhole
 	case slices.Equal(words, []string{"status"}):
 		return status(host)
-	case (len(words) != joinWords || words[0] != joinName) &&
-		(len(words) != replaceWords || words[0] != "replace"):
+	case len(words) == 0 || takes[words[0]] != len(words):
 		return usage, exitUsage
 	case user != 0:
 		return prefix + words[0] + " needs root: run it through sudo\n", exitNoRoot
@@ -208,20 +228,21 @@ func status(host *sets.Host) (text string, code int) {
 	if layoutErr != nil {
 		return prefix + layoutErr.Error() + "\n", exitConfig
 	}
-	found, readErr := sets.Read(host.Files, host.Namer, layout)
+	found, readErr := sets.Read(host.Files, host.Namer, layout, host.Now())
 	if readErr != nil {
 		return prefix + readErr.Error() + "\n", exitSoftware
 	}
 
 	lines := make([]string, 0, len(found))
 	for _, set := range found {
-		if len(set.Faults) == 0 {
-			lines = append(lines, set.Name+": whole\n")
-
-			continue
+		verdict := set.Name + ": whole"
+		if len(set.Faults) > 0 {
+			code, verdict = exitNotWhole, set.Name+": not whole"
+		} else if code == exitWhole && !set.Fresh {
+			code = exitStale
 		}
-		code = exitNotWhole
-		lines = append(lines, set.Name+": not whole\n  "+strings.Join(set.Faults, "\n  ")+"\n")
+		said := slices.Concat([]string{verdict}, set.Faults, []string{set.Scrub})
+		lines = append(lines, strings.Join(said, "\n  ")+"\n")
 	}
 
 	return strings.Join(lines, ""), code

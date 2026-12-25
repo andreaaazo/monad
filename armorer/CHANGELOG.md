@@ -80,6 +80,10 @@ released yet.
 
 - `color.border.structure` is no longer for Evidence alone: it also draws the lines that stay
   beside an open answer or round a dialog. Its values are the same.
+- `color.state.error`, `color.state.warning`, `color.state.success` and `color.state.info` now say how
+  light their words may be: weight 500 or heavier. `color.text.inverse` says the same of a label on a
+  fill, while highlighted text keeps its own weight. At 400 and 18 pixels some of these words miss
+  their contrast. The values are the same.
 - `wide`, of the choice `medium`, is a window of 75 rem or more: it was every window. Under that,
   take `narrow` in the views. Today the two have the same colours, so a page that links the style
   sheet changes nothing.

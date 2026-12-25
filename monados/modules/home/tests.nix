@@ -372,10 +372,19 @@ in
   };
 
   testChecksEachLayoutInTheBuild = {
-    expr =
-      map (check: lib.hasInfix "for layout in ch de; do" check.buildCommand)
-        (homeOf { monad.home.keyboards.keychron-k3-keyboard = "de"; }).home.checks;
-    expected = [ true ];
+    expr = map (
+      check:
+      map (text: lib.hasInfix text check.buildCommand) [
+        "for layout in ch de; do"
+        "XKB has no layout $layout: correct it in the keyboards of the person, in people/, or in keyboard.layout of the host."
+      ]
+    ) (homeOf { monad.home.keyboards.keychron-k3-keyboard = "de"; }).home.checks;
+    expected = [
+      [
+        true
+        true
+      ]
+    ];
   };
 
   testSetsNoHyprlandWithoutTheDesktop = {

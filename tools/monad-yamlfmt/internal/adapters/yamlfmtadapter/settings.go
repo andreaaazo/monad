@@ -23,12 +23,10 @@ func settingsFromRules(
 		"indent_root_array":            rules.IndentRootArray,
 		"indentless_arrays":            rules.IndentlessArrays,
 		"line_ending":                  rules.LineEnding,
-		"max_line_length":              rules.MaxLineLength,
 		"pad_line_comments":            rules.PadLineComments,
 		"retain_line_breaks":           rules.RetainLineBreaks,
 		"retain_line_breaks_single":    rules.RetainLineBreaksSingle,
 		"scan_folded_as_literal":       rules.ScanFoldedAsLiteral,
 		"strip_directives":             rules.StripDirectives,
-		"trim_trailing_whitespace":     rules.TrimTrailingWhitespace,
 	}
 }

@@ -32,13 +32,16 @@ const (
 
 const declared = `{"systemSize": 512,
 	"mounts": {"fast": "/persist/fast", "large": "/persist/large"}, "sets": {
-		"fast": {"array": "md_fast", "members": [
+		"fast": {"scrub": {"unit": "btrfs-scrub@persist-fast.service",
+			"result": "/var/lib/monad-disks/fast.json"}, "array": "md_fast", "members": [
 			{"name": "integrity-fast-0", "disk": "/disk/a", "partition": "/disk/a-part3"},
 			{"name": "integrity-fast-1", "disk": "/disk/b", "partition": "/disk/b-part4"}]},
-		"large": {"metadata": "raid1", "members": [
+		"large": {"scrub": {"unit": "btrfs-scrub@persist-large.service",
+			"result": "/var/lib/monad-disks/large.json"}, "metadata": "raid1", "members": [
 			{"name": "large-1", "disk": "/disk/b", "partition": "/disk/b-part3"},
 			{"name": "large-2", "disk": "/disk/c", "partition": "/disk/c-part3"}]},
-		"system": {"array": "md_system", "members": [
+		"system": {"scrub": {"unit": "btrfs-scrub@-.service",
+			"result": "/var/lib/monad-disks/system.json"}, "array": "md_system", "members": [
 			{"name": "integrity-system-0", "disk": "/disk/a", "partition": "/disk/a-part2"},
 			{"name": "integrity-system-1", "disk": "/disk/b", "partition": "/disk/b-part2"}
 		], "spares": [
@@ -186,7 +189,7 @@ system: not whole
 func TestStatusNamesTheDiskOfEachError(t *testing.T) {
 	t.Parallel()
 
-	const mend = " had errors: as root, run btrfs scrub start -B /persist/large && " +
+	const mend = " had errors: as root, run systemctl start --wait " + largeScrub + " && " +
 		"btrfs device stats --reset /persist/large\n"
 	for _, counter := range []string{
 		"write_errs", "read_errs", "flush_errs", "corruption_errs", "generation_errs",
@@ -257,9 +260,9 @@ func TestTheKernelAnswersWithTheWholeSize(t *testing.T) {
 func answers(t *testing.T, arguments string, files fs.FS, code int, want string) {
 	t.Helper()
 
-	host := &sets.Host{Files: files, Namer: named, Ask: nil, Claim: nil, Run: nil}
+	host := &sets.Host{Files: files, Namer: named, Ask: nil, Claim: nil, Now: today, Run: nil}
 	found, status := run(t.Context(), strings.Fields(arguments), host, 1000)
-	if status != code || found != want {
+	if status != code || unscrubbed(found) != want {
 		t.Errorf("run(%s) = %d, %q, want %d, %q", arguments, status, found, code, want)
 	}
 }
@@ -318,6 +321,9 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		btrfs + "allocation/metadata/raid1":   folder,
 		btrfs + "allocation/system/raid1":     folder,
 		btrfs + "exclusive_operation":         "none",
+	}
+	for _, set := range []string{"fast", "large", "system"} {
+		files[results+set+".json"] = scrubbed
 	}
 	for device, held := range []string{
 		"integrity-system-0 sda2", "integrity-system-1 sdb2", "integrity-system-2 sdc2",
