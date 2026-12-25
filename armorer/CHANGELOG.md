@@ -43,7 +43,8 @@ released yet.
 - The choice `motion`: `full`, or `reduced` for a reader who asks the system for less motion. With
   none made, full. In reduced every context takes the still motion of evidence.
 - The measures of a canvas, in pixels, with one value on a slide, one on a cover and one on a
-  sheet, and none in a window. The style sheet and the views do not hold them yet:
+  sheet. In a window there are `mark.node` and `mark.ring` alone. The views hold none of them yet,
+  and the style sheet the node and its ring alone:
   - the canvas: `layout.canvas.width`, `layout.canvas.height`, `layout.margin`, `layout.thing`;
   - what is drawn on it: `mark.node`, `mark.ring`, `mark.tie`.
 - The space and the shape:
@@ -61,6 +62,12 @@ released yet.
   `type.data` and `type.code`, each with a value for each `medium`, and `type.claim.unclear`, on
   a cover alone. The number of a claim is the lines of its proof. Product and Brand have a larger
   title in a wide window. The style sheet and the views do not hold the styles yet.
+- The measures of a drawn result, which the views do not hold yet:
+  - in every medium, the line of a run and the space to the next: `data.run.thickness`,
+    `data.run.gap`; the same where runs are many: `data.run-small.thickness`,
+    `data.run-small.gap`; and the line of zero and of a grid: `data.scale.thickness`;
+  - for `wide`, `narrow` and `sheet` alone: `data.step.thickness`, `data.plot.height`,
+    `data.row.height`, `data.group.gap`.
 - The member `media` in the `$extensions` of a token, for the media that its value is for, and five
   for a style: `figures`, `ink`, `ligatures`, `trim` and `wrap`. The shape is in
   `tokens/extensions.schema.json`.
@@ -73,11 +80,11 @@ released yet.
     `motion.line.rest.1`, `motion.line.rest.2`, `motion.line.rest.3`; their width,
     `motion.line.width`; and the space they keep, `motion.line.clearance`.
 - The style sheet, `tokens/generated/armorer.css`: a custom property for each colour role, each
-  distance, each edge, the least target and the place of the text, the attributes `data-theme` and
-  `data-context`, and the cascade layers `armorer.theme` and `armorer.context`. A page that links
-  it draws its ground and its ink, and native controls follow the theme. The theme, chosen or of
-  the system, holds where the browser imposes a dark one. On paper a chosen dark takes the values
-  of light, and Brand keeps its ground.
+  distance, each edge, the least target, the place of the text, the measures of a drawn result and
+  the node with its ring, the attributes `data-theme` and `data-context`, and the cascade layers
+  `armorer.theme` and `armorer.context`. A page that links it draws its ground and its ink, and
+  native controls follow the theme. The theme, chosen or of the system, holds where the browser
+  imposes a dark one. On paper a chosen dark takes the values of light, and Brand keeps its ground.
 - The views of the roles, `tokens/generated/armorer.views.json`, for a program that reads no
   CSS: under `views`, a list with one view for each choice of theme, context and medium. A view
   has the choice in `input` and each colour role in `tokens`, with its `colorSpace`, its
@@ -87,8 +94,12 @@ released yet.
   and a node; and, on paper, the ground and the states of a part with an ink of its own, in the
   layer `armorer.paper`. One more shows a product how to set a `--page-names` of its own.
 - The shape of a measured result, `results/result.schema.json`, for who writes one. It has one
-  `kind`, `things`: one to three things with their runs, the unit, the conditions and the rule
-  of the study. Nothing in Armorer draws a result yet.
+  `kind` of four, `things`, `outcomes`, `pairs` or `answers`: one to three things with their runs
+  and the rule of the study, one thing whose runs fall in two groups, two things measured two by
+  two, or a yes or a no for each thing. All have their conditions, and all but the answers a unit.
+  Where the kind has them, `title` and `words` hold what a slide, a sheet and a cover say of it,
+  and the unit decides which words may compare. A title that compares asks for two things.
+  Nothing in Armorer draws a result yet.
 - The primitives under the roles, which no product reads: the brand colours, the four faces
   and their three weights, and the neutral and chromatic steps, derived from Void Black and Paper
   White by a rule each. A neutral step is named by its lightness, a chromatic one by its hue and

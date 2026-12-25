@@ -31,6 +31,25 @@ func TestReadmeNamesPropertiesOfTheSheet(t *testing.T) {
 	}
 }
 
+func TestTheTextsNameTheAttributesOfTheSheet(t *testing.T) {
+	t.Parallel()
+
+	const name = "`(data-[a-z-]+)`"
+
+	readme := readReadme(t)
+	want := attributesIn(readSheet(t), `\[(data-[a-z-]+)`)
+
+	for place, got := range map[string][]string{
+		"each release":            attributesIn(changelog(t), name),
+		"README.md, each mention": attributesIn(readme, name),
+		"README.md, in its table": attributesIn(readme, "(?m)^\\| "+name+" \\|"),
+	} {
+		if !slices.Equal(got, want) {
+			t.Errorf("%s names the attributes %q, the sheet has %q", place, got, want)
+		}
+	}
+}
+
 func TestSheetSetsNothingElse(t *testing.T) {
 	t.Parallel()
 
@@ -265,4 +284,17 @@ func readmeRules(t *testing.T) string {
 	}
 
 	return strings.Join(rules, "\n")
+}
+
+func attributesIn(text, form string) []string {
+	found := regexp.MustCompile(form).FindAllStringSubmatch(text, -1)
+
+	names := make([]string, 0, len(found))
+	for _, name := range found {
+		names = append(names, name[1])
+	}
+
+	slices.Sort(names)
+
+	return slices.Compact(names)
 }

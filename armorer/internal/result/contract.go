@@ -13,10 +13,17 @@ import "math/big"
 // Kind is what a result holds.
 type Kind string
 
-// Things is a result of one to three things, measured in the same way.
-const Things Kind = "things"
+// The kinds of a result: a yes or a no for each thing, the runs of one thing in two groups, two
+// things measured two by two, and one to three things measured in the same way.
+const (
+	Answers  Kind = "answers"
+	Outcomes Kind = "outcomes"
+	Pairs    Kind = "pairs"
+	Things   Kind = "things"
+)
 
 const (
+	memberAnswer     = "answer"
 	memberApart      = "apart"
 	memberBasis      = "basis"
 	memberBetter     = "better"
@@ -26,14 +33,19 @@ const (
 	memberKind       = "kind"
 	memberLeast      = "least"
 	memberMeasure    = "measure"
+	memberMissing    = "missing"
 	memberName       = "name"
 	memberPercent    = "percent"
 	memberPhrase     = "phrase"
 	memberRule       = "rule"
+	memberRuns       = "runs"
 	memberSaid       = "said"
 	memberShort      = "short"
 	memberStatistic  = "statistic"
+	memberThing      = "thing"
+	memberTitle      = "title"
 	memberUnit       = "unit"
+	memberWords      = "words"
 )
 
 const (
@@ -51,6 +63,9 @@ type Result struct {
 	Digits     *Whole  `json:"digits"`
 	Each       *Noun   `json:"each"`
 	Rule       *Rule   `json:"rule"`
+	Thing      *Thing  `json:"thing"`
+	Title      *Title  `json:"title"`
+	Words      *Words  `json:"words"`
 	Basis      string  `json:"basis"`
 	Better     string  `json:"better"`
 	Kind       Kind    `json:"kind"`
@@ -70,8 +85,9 @@ type Rule struct {
 	Percent *Number `json:"percent"`
 }
 
-// Thing is what was measured: with its runs, or with the reason why it has none.
+// Thing is what was measured: with its runs, with the reason why it has none, or with an answer.
 type Thing struct {
+	Answer  *bool     `json:"answer"`
 	Missing string    `json:"missing"`
 	Name    string    `json:"name"`
 	Said    string    `json:"said"`
@@ -83,19 +99,51 @@ type Thing struct {
 // Whole is a count, as the data writes it.
 type Whole int64
 
+// Shape is what a kind asks for: its members, those it may have, the one that each of its things
+// holds, and how many things it has.
 type shape struct {
-	asks  []string
-	takes []string
+	asks   []string
+	takes  []string
+	holds  []string
+	fewest int
+	most   int
 }
 
 func shapes() map[Kind]shape {
 	return map[Kind]shape{
+		Answers: {
+			asks:   []string{memberKind, memberMeasure, memberConditions, string(Things)},
+			takes:  []string{memberBetter},
+			holds:  []string{memberAnswer},
+			fewest: 1, most: mostThings,
+		},
+		Outcomes: {
+			asks: []string{
+				memberKind, memberMeasure, memberUnit, memberEach, memberConditions, memberThing,
+			},
+			takes:  []string{memberBasis, memberBetter, memberDigits, memberPhrase, memberTitle},
+			holds:  []string{memberRuns},
+			fewest: 1, most: 1,
+		},
+		Pairs: {
+			asks: []string{
+				memberKind, memberMeasure, memberUnit, memberEach, memberStatistic,
+				memberConditions, string(Things),
+			},
+			takes:  []string{memberBasis, memberBetter, memberDigits, memberPhrase},
+			holds:  []string{memberRuns},
+			fewest: 2, most: 2,
+		},
 		Things: {
 			asks: []string{
 				memberKind, memberMeasure, memberUnit, memberEach, memberStatistic,
 				memberConditions, memberRule, string(Things),
 			},
-			takes: []string{memberBasis, memberBetter, memberDigits, memberPhrase},
+			takes: []string{
+				memberBasis, memberBetter, memberDigits, memberPhrase, memberTitle, memberWords,
+			},
+			holds:  []string{memberRuns, memberMissing},
+			fewest: 1, most: mostThings,
 		},
 	}
 }

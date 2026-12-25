@@ -508,6 +508,22 @@ func TestReadmeLooksUpAColorThatTheViewsHold(t *testing.T) {
 	}
 }
 
+func TestReadmeLinksToThePathsThatItShows(t *testing.T) {
+	t.Parallel()
+
+	found := regexp.MustCompile("\\[`([^`]+)`\\]\\(([^)]+)\\)").
+		FindAllStringSubmatch(readReadme(t), -1)
+	if len(found) == 0 {
+		t.Fatal("README.md links to no path")
+	}
+
+	for _, link := range found {
+		if link[1] != link[2] {
+			t.Errorf("README.md links %s to %s", link[1], link[2])
+		}
+	}
+}
+
 func TestReadmeLinksToWhatIsThere(t *testing.T) {
 	t.Parallel()
 
