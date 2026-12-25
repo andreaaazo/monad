@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ machine, workstation, ... }:
+{
+  machine,
+  onEachRole,
+  workstation,
+  ...
+}:
 let
   tuning =
     wifi:
@@ -23,5 +28,41 @@ in
   testLeavesTheWifiToItsDefaultsWhenSaving = {
     expr = tuning "saving";
     expected = { };
+  };
+
+  testOpensNoPortButTheOneOfSshOnAServer = {
+    expr = onEachRole (config: {
+      inherit (config.networking.firewall)
+        allowedTCPPortRanges
+        allowedTCPPorts
+        allowedUDPPortRanges
+        allowedUDPPorts
+        checkReversePath
+        enable
+        extraInputRules
+        interfaces
+        trustedInterfaces
+        ;
+    });
+    expected =
+      let
+        closed = {
+          allowedTCPPortRanges = [ ];
+          allowedTCPPorts = [ ];
+          allowedUDPPortRanges = [ ];
+          allowedUDPPorts = [ ];
+          checkReversePath = "loose";
+          enable = true;
+          extraInputRules = "";
+          interfaces = { };
+          trustedInterfaces = [ "lo" ];
+        };
+      in
+      {
+        server = closed // {
+          allowedTCPPorts = [ 22 ];
+        };
+        workstation = closed;
+      };
   };
 }
