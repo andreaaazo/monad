@@ -174,7 +174,8 @@ release notes group it by type (`.github/release.yml`); one with no label lands 
 
 When a gate is red on `main` or on the pull request of a bot, or a scheduled workflow
 fails, its **Alert** job opens an issue labelled `red` that names the failed jobs, or
-comments on the open one. Close it once the workflow is green.
+comments on the open one. The next green run there closes it, and so does the end of its
+pull request. A red Alert says which issue it left open, and never holds `stable`.
 
 **Settings** compares the settings on GitHub with
 [`.github/settings.json`](.github/settings.json). Its token only reads, so it skips the
@@ -287,13 +288,13 @@ flowchart TD
     stable --> machines["Your machines<br/>nh os switch --ask"]
     monados_gate -->|"the last green commit"| monados_release_choose
     monados_benchmarks_propose -->|"new result"| pr
-    ci_alert -->|"when the gate is red"| red[("Issue with the label red")]
-    labels_alert -->|"when it fails"| red
-    monados_release_token_alert -->|"when it fails"| red
-    monados_release_alert -->|"when it fails"| red
-    monados_alert -->|"when the gate is red"| red
-    renovate_alert -->|"when it fails"| red
-    settings_alert -->|"when it fails"| red
+    ci_alert -->|"opened when the gate is red, closed when green"| red[("Issue with the label red")]
+    labels_alert -->|"opened when it fails, closed when green"| red
+    monados_release_token_alert -->|"opened when it fails, closed when green"| red
+    monados_release_alert -->|"opened when it fails, closed when green"| red
+    monados_alert -->|"opened when the gate is red, closed when green"| red
+    renovate_alert -->|"opened when it fails, closed when green"| red
+    settings_alert -->|"opened when it fails, closed when green"| red
 ```
 
 <!-- end of map: ci -->

@@ -13,14 +13,14 @@ defaults:
 jobs:
   alert:
     if: >-
-      ${{ failure() && !cancelled() }}
+      ${{ !cancelled() && (success() || failure()) }}
     name: Alert
     needs:
       - renovate
     permissions:
       actions: read  # zizmor: ignore[undocumented-permissions] # Reads which jobs of the run failed.
       contents: read
-      issues: write  # zizmor: ignore[undocumented-permissions] # Opens or comments the issue that says the workflow is red.
+      issues: write  # zizmor: ignore[undocumented-permissions] # Opens, comments or closes the issue that says the workflow is red.
     runs-on: ubuntu-26.04
     steps:
       - name: Check out the repository
@@ -34,9 +34,10 @@ jobs:
           nix: false
       - env:
           GH_TOKEN: ${{ github.token }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
         name: >-
-          Open an issue that says the workflow is red, or comment on the open
-          one
+          Open or comment the issue that says the workflow is red, or close it
+          once green
         run: scripts/ci/alert
     timeout-minutes: 10
   renovate:
