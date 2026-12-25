@@ -19,21 +19,19 @@ is what `monad.boot.server` changes, by ADR 0095.
 | `grub/server.cfg` | the menu, read from every disk at each start |
 | `vm-test/server.nix` | `test:slice`, `boot-server` |
 
-- A "no" to ADR 0095 redoes `menu.nix`, the seal's steps in `mirror.nix` and
-  `grub/server.cfg`, nothing else.
+- A "no" to ADR 0095 redoes `menu.nix`, the steps in `mirror.nix` and `grub/server.cfg`.
 
 ## How it works
 
 - `server.partitions`, set, turns NixOS's menu and Plymouth off; not set, the machine is a
   workstation. A role, none yet, passes it `monad.disks.startPartitions`.
 - `monad.boot.versions` is 2, the slots of a disk, which the Nix slice reads.
-- `boot.loader.external` calls the hook on each switch, and at the installation; a hook
-  that fails fails the switch.
+- The hook runs on each switch and at the installation; when it fails, they fail.
 - The hook computes one serial for every disk: the highest found, plus one, or the same
   when every newest slot already holds this version.
 - Then one seal for each partition, in order: `image`, `entry`, `slot`. The slot makes the
   version start, so it goes last: a disk that fails before it starts what it did. The next
-  disk waits for it, whole or left out.
+  disk waits.
 - A disk not mounted, or whose seal fails, is named with its device, and left out. The
   switch goes on: it fails (70) when no disk took the version, or, with the disks written,
   when a root or an old firmware entry cannot be changed.
@@ -41,8 +39,8 @@ is what `monad.boot.server` changes, by ADR 0095.
   start an old GRUB first. The next switch makes it again. `canTouchEfiVariables` stops
   neither.
 - Each version a slot holds is a root of the store, in
-  `/nix/var/nix/gcroots/monad-boot/<n>-<slot>`: a dead disk keeps its roots, since it may
-  come back; a disk no longer declared loses them.
+  `/nix/var/nix/gcroots/monad-boot/<n>-<slot>`: a dead disk keeps its roots; one no longer
+  declared loses them.
 
 ## The menu
 
@@ -53,8 +51,8 @@ is what `monad.boot.server` changes, by ADR 0095.
 - An entry tries its copy, then every other one by serial, then `exit`, to the firmware's
   next entry: without it GRUB starts the kernel it loaded, with no initrd (trial). GRUB's
   own `fallback` takes numbers and checks no bound (`menu.c`), so the menu does not use it.
-- `loadenv` checks the signature: a slot with damaged parameters is not listed, and a
-  damaged kernel or initrd is refused when it loads (trial, Secure Boot on).
+- A slot with damaged parameters is not listed; a damaged kernel or initrd is refused when
+  it loads (trial, Secure Boot on).
 
 ## Tests
 
@@ -70,17 +68,18 @@ is what `monad.boot.server` changes, by ADR 0095.
 
 ## Open points
 
-- Two disks updated each while the other was out: their serials do not say which is newer,
-  so the older version may start. What copies the newest slots to a disk that returns must
-  settle it first.
-  - Seen: each switch warned that a disk is left out; now `readlink /run/booted-system` is
-    not the last version. Or the start stops in the initrd: md takes one half of the
-    system, whose store may lack that version (inferred, not tried).
-  - To do: if it stops, pick another entry. With each `/boot/esp-<n>` mounted, switch
-    again: every disk takes one higher serial (`test-seal`). Restart.
-- A `boot.cfg` damaged, or with its signature deleted by who writes that disk, falls to
-  slot `a` of the disk that starts, maybe the older. ADR 0048 accepts as much: GRUB's
-  command line is open.
+- Two disks that each ran without the other: no serial says which version is newer. What
+  copies slots to a disk that returns must settle it first.
+  - With both connected, the half of the system whose disk opens first wins, not the newer;
+    in 3 starts of 6 md then wrote over the other, unasked (trial). GRUB may pick a version
+    that half lacks: the start stops (inferred).
+  - Seen: each switch warned that a disk is left out. `monad-disks status` never says that
+    a disk holds writes of its own (trial).
+  - To do: never start with both. Start with the disk to keep alone: its data stay
+    unmounted (trial). Do not add the other: after `mdadm --re-add` some files did not
+    read, and `status` said whole (trial). The first server waits for a procedure.
+- A `boot.cfg` damaged, or unsigned by who writes that disk, falls to its slot `a`, maybe
+  the older. ADR 0048 accepts as much: GRUB's command line is open.
 - A `boot.json` that lacks a field names every disk left out, after the seal's own error.
 - GRUB waits up to 10 seconds for a key after some errors (trial).
 - Not tested: real hardware, more than two disks; in CI, every copy damaged (trial).
