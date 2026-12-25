@@ -129,6 +129,14 @@ func (held decision) refuses(t *testing.T, cases []schemaCase) {
 func (held decision) takes(t *testing.T, cases []schemaCase) {
 	t.Helper()
 
+	whole := make(members)
+	decodeFile(t, held.file, &whole)
+
+	refusal := held.validate(t, whole)
+	if refusal != nil {
+		t.Fatal(refusal)
+	}
+
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
@@ -138,18 +146,6 @@ func (held decision) takes(t *testing.T, cases []schemaCase) {
 				t.Error(err)
 			}
 		})
-	}
-}
-
-func (held decision) takesItself(t *testing.T) {
-	t.Helper()
-
-	whole := make(members)
-	decodeFile(t, held.file, &whole)
-
-	err := held.validate(t, whole)
-	if err != nil {
-		t.Error(err)
 	}
 }
 

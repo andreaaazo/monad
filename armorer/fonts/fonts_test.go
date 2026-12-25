@@ -326,20 +326,16 @@ func TestFontsAreKnownByTheirContent(t *testing.T) {
 	}
 }
 
-func TestSchemaTakesTheList(t *testing.T) {
-	t.Parallel()
-
-	err := resolveSchema(t).Validate(decodeList(t))
-	if err != nil {
-		t.Error(err)
-	}
-}
-
 func TestSchemaTakesItsEdges(t *testing.T) {
 	t.Parallel()
 
 	commit := strings.Repeat("0123456789", 3) + "0abcdef012"
 	digest := strings.Repeat("0123456789abcdef", 4)
+
+	refusal := resolveSchema(t).Validate(decodeList(t))
+	if refusal != nil {
+		t.Fatal(refusal)
+	}
 
 	for _, testCase := range []schemaCase{
 		{name: "every digit of a commit", edit: setBarlow("commit", commit)},

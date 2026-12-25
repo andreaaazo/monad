@@ -55,26 +55,6 @@ func TestTokensAreTheSignedOnes(t *testing.T) {
 	}
 }
 
-func TestEveryViewOfTheDocumentIsRead(t *testing.T) {
-	t.Parallel()
-
-	permutations, err := load(t).Permutations()
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	read := make(map[string]bool)
-	for _, shown := range views() {
-		read[fmt.Sprint(shown.input())] = true
-	}
-
-	for _, permutation := range permutations {
-		if !read[fmt.Sprint(permutation.Input)] {
-			t.Errorf("%v is read by no test", permutation.Input)
-		}
-	}
-}
-
 func TestTokensAreDescribedAndInsideSRGB(t *testing.T) {
 	t.Parallel()
 
@@ -128,21 +108,23 @@ func TestTheViewsOfTheTestsAreEveryChoice(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	want := make(map[view]bool)
+	unread := make(map[string]int)
 	for _, permutation := range permutations {
-		want[view{
-			theme: permutation.Input["theme"], context: permutation.Input["context"],
-			medium: permutation.Input["medium"], motion: permutation.Input["motion"],
-		}] = true
+		unread[fmt.Sprint(permutation.Input)]++
 	}
 
-	got := make(map[view]bool)
 	for _, shown := range views() {
-		got[shown] = true
+		unread[fmt.Sprint(shown.input())]--
 	}
 
-	if !maps.Equal(got, want) {
-		t.Errorf("the tests read %v, the document gives %v", got, want)
+	for input, times := range unread {
+		if times > 0 {
+			t.Errorf("%s is read by no test", input)
+		}
+
+		if times < 0 {
+			t.Errorf("%s is read more times than the document gives it", input)
+		}
 	}
 }
 
