@@ -340,10 +340,8 @@ func (host *Host) measure(
 }
 
 func (host *Host) mount(ctx context.Context, partition string) error {
-	mountErr := host.each(ctx, [][]string{
-		{systemctl, "daemon-reload"}, {systemctl, start, partition},
-	})
-	if mountErr != nil {
+	commands := [][]string{{systemctl, "daemon-reload"}, {systemctl, start, partition}}
+	if mountErr := host.each(ctx, commands); mountErr != nil {
 		return fmt.Errorf("%w\nthis run has ended its copies, but the start partition of the new "+
 			"disk is not mounted: run sudo systemctl daemon-reload && sudo systemctl start %s\n"+
 			"Keep any disk it replaces until monad-disks status exits 0", mountErr, partition)

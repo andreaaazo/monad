@@ -724,14 +724,14 @@ func stops(t *testing.T, test *gift, place int) {
 	failing := test.trial
 	failing.fails = test.want[place]
 	code, text, seen := attempt(t, &failing)
-	said, after := errStep.Error(), []string{failing.fails, leave}
+	said, least, after := errStep.Error(), 65, []string{failing.fails, leave}
 	if place >= len(test.want)-2 {
-		said += toFinish
+		said, least = said+toFinish, 70
 	}
 	if failing.fails == leave {
 		after = test.want[place:]
 	}
-	if code < 65 || !strings.Contains(text, said) || len(seen) <= place ||
+	if code < least || !strings.Contains(text, said) || len(seen) <= place ||
 		!slices.Equal(seen[:place+1], test.want[:place+1]) ||
 		slices.ContainsFunc(seen[place+1:], func(line string) bool {
 			return failing.fails == reach || !slices.Contains(after, line)

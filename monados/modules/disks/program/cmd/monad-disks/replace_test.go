@@ -242,6 +242,10 @@ func TestReplaceSaysWhatKeepsOneCopy(t *testing.T) {
 		reach, stopScrub, dropDate, saveDate, syncDate, emptied, copyLarge, emptied, mirrored,
 		leave, anew, emptied, mirrored, leave, reread, dropOld,
 	})
+	refused.breaks = mountE
+	if _, text, _ := attempt(t, refused); !strings.Contains(text, toFinish+"no space left") {
+		t.Errorf("run() = %q, want both what does not mount and what has one copy", text)
+	}
 
 	packed := volume(entered(map[string]string{
 		single: "1", newLarge: "", "sys/class/block/dm-7/dm/name": "",
