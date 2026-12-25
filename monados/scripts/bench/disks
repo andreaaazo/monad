@@ -36,6 +36,7 @@ readonly PROGRAM_NAME=${0##*/}
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
+benchmark=disks
 run_file=''
 work_dir=''
 
@@ -53,7 +54,7 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [--run FILE]
+Usage: ${PROGRAM_NAME} [-h | --help] [--server] [--run FILE]
 
 Measure the disk layouts of monados against disko without options, in virtual
 machines without a window, and write the result to
@@ -63,6 +64,10 @@ about 30 minutes and needs KVM, 8 GiB of free memory, and room for the simulated
 disks in the temporary directory.
 
 Options:
+  --server    Measure the disks of a server instead, against disko with the same
+              copies and against one disk, into disks-server.md and
+              disks-server.jsonl. It takes about 50 minutes and 12 GiB, and what
+              is lost is listed on the page: it has no limit yet.
   --run FILE  Write the run to FILE too, for task history:add.
   -h, --help  Show this help and exit.
 
@@ -104,6 +109,11 @@ parse_arguments() {
         exit 0
         ;;
 
+      --server)
+        benchmark=disks-server
+        shift
+        ;;
+
       --run)
         (($# > 1)) || usage_error 'missing value for: --run'
         run_file=${2}
@@ -125,7 +135,7 @@ parse_arguments() {
 
 main() {
   parse_arguments "$@"
-  readonly run_file
+  readonly benchmark run_file
 
   local source_path script_dir module_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
@@ -141,8 +151,8 @@ main() {
   [[ -r /dev/kvm && -w /dev/kvm ]] \
     || die "${EX_UNAVAILABLE}" '/dev/kvm is not readable and writable: KVM is off, or this user may not use it'
 
-  [[ -f ${results_dir}/disks.jsonl && -r ${results_dir}/disks.jsonl ]] \
-    || die "${EX_CONFIG}" "readable history not found: ${results_dir}/disks.jsonl"
+  [[ -f ${results_dir}/${benchmark}.jsonl && -r ${results_dir}/${benchmark}.jsonl ]] \
+    || die "${EX_CONFIG}" "readable history not found: ${results_dir}/${benchmark}.jsonl"
 
   local git_bin
   git_bin=$(type -P git) \
@@ -173,15 +183,15 @@ main() {
       --no-link \
       --no-update-lock-file \
       --print-out-paths \
-      "path:${module_dir}#benchmark-disks"
+      "path:${module_dir}#benchmark-${benchmark}"
   )
   readonly driver
 
   work_dir=$(mktemp --directory)
   readonly work_dir
-  local -r report=${work_dir}/disks.md
-  local -r history=${work_dir}/disks.jsonl
-  install -m 0644 -- "${results_dir}/disks.jsonl" "${history}"
+  local -r report=${work_dir}/${benchmark}.md
+  local -r history=${work_dir}/${benchmark}.jsonl
+  install -m 0644 -- "${results_dir}/${benchmark}.jsonl" "${history}"
 
   local run_status=0
   BENCHMARK_COMMIT=${commit} XDG_RUNTIME_DIR=${work_dir} "${driver}/bin/nixos-test-driver" \
@@ -193,14 +203,14 @@ main() {
     if [[ -f ${report} ]]; then
       cat -- "${report}" >&2
     fi
-    die 1 'the disks benchmark failed'
+    die 1 "the ${benchmark} benchmark failed"
   fi
 
   install -m 0644 -- "${report}" "${module_dir}/docs/benchmarks/"
   install -m 0644 -- "${history}" "${results_dir}/"
 
   if [[ -n ${run_file} ]]; then
-    install -m 0644 -- "${work_dir}/disks.run.json" "${run_file}"
+    install -m 0644 -- "${work_dir}/${benchmark}.run.json" "${run_file}"
   fi
 }
 

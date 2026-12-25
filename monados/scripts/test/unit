@@ -63,7 +63,8 @@ with no password or with no key of the machine for SSH is refused, and that the
 key of the owner is made, encrypts the secrets for their readers and is
 recovered, what monad-disks says of the disks of a server and does to join or to
 replace one, which commit is released, how long CI waits for a result to merge,
-and what both write on GitHub, a false one. No machine is built.
+and what both write on GitHub, a false one, and what the benchmark of the disks
+of a server counts as lost. No machine is built.
 
 The tests of the slices and of the installer are read as CI reads them: only
 the files that Git tracks. Run git add on a new file first.
@@ -157,6 +158,10 @@ main() {
   "${python}/bin/python3" -I -B -m unittest discover \
     --start-directory "${module_dir}/modules/network/benchmark" \
     || die 1 'the tests of the network benchmark failed'
+
+  "${python}/bin/python3" -I -B -m unittest discover \
+    --start-directory "${module_dir}/modules/disks/benchmark" \
+    || die 1 'the tests of the benchmark of the disks of a server failed'
 
   "${python}/bin/python3" -I -B -m unittest discover \
     --start-directory "${module_dir}/scripts/history" \
