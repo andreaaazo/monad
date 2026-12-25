@@ -36,7 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Chosen: the list of media, checked against the names of the resolver, so a medium spelt wrong is refused too. `mark.node` is 1.125rem in a window and 12 px on a sheet, `mark.ring` 2 px, the ring inside the node.
 - Why it wins: on driver 2. Files by medium did the same work in this round until the two ways met.
-- Details: `.ai-docs/topics/design/data.md`, "System".
+- Details: `.ai-docs/topics/design/data.md`, "System"; for the line "Confirmation", ADR 0132.
 
 ## Rejected
 

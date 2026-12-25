@@ -72,6 +72,10 @@
         ]
       }
     ],
+    "title": {
+      "holds": "After a silence, the card of `fast` answers [later|at once]",
+      "unclear": "The card takes as long to answer, or nearly"
+    },
     "unit": "ms"
   },
   "clock": {
@@ -115,7 +119,57 @@
         ]
       }
     ],
-    "unit": "s"
+    "title": {
+      "holds": "monados sets a clock one hour ahead right [slower|faster]"
+    },
+    "unit": "s",
+    "words": {
+      "difference": "{word} {unit} to set a clock",
+      "percent": "{word} time to set a clock",
+      "verb": "there is",
+      "ways": [
+        "short",
+        "long"
+      ],
+      "when": {
+        "long": "with a clock one hour ahead",
+        "short": "1 hour ahead"
+      },
+      "whole": "{word} time to set the clock right",
+      "words": [
+        "less",
+        "more"
+      ]
+    }
+  },
+  "login": {
+    "better": "more",
+    "conditions": [
+      {
+        "long": "with a simulated sound card",
+        "short": "simulated card"
+      }
+    ],
+    "kind": "answers",
+    "measure": "Sound server ready at the login",
+    "things": [
+      {
+        "answer": false,
+        "name": "NixOS default",
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "answer": true,
+        "code": true,
+        "name": "saving"
+      },
+      {
+        "answer": true,
+        "code": true,
+        "name": "fast"
+      }
+    ]
   },
   "memory": {
     "basis": "the median of 3",
@@ -152,7 +206,103 @@
         ]
       }
     ],
-    "unit": "µs"
+    "title": {
+      "holds": "With monados, the tail of swapped reads [grew|shrank]",
+      "unclear": "Reads of swapped memory, measured only once"
+    },
+    "unit": "µs",
+    "words": {
+      "difference": "{word} {unit} to read swapped memory",
+      "percent": "{word} to read swapped memory",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": {
+        "long": "with data that shrinks to a third",
+        "short": "a third"
+      },
+      "whole": "{word} to read memory that was swapped",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "moves": {
+    "basis": "the median of 3 moves, whose runs were not kept",
+    "better": "less",
+    "conditions": [
+      {
+        "long": "with simulated radios",
+        "short": "simulated radio"
+      }
+    ],
+    "digits": 1,
+    "each": {
+      "many": "results",
+      "one": "result"
+    },
+    "kind": "outcomes",
+    "measure": "Silence while moving to another access point",
+    "phrase": "while moving to another access point",
+    "thing": {
+      "code": true,
+      "name": "fast",
+      "runs": [
+        138.8,
+        140.7,
+        140.8,
+        260.6,
+        263.3,
+        263.9
+      ]
+    },
+    "title": {
+      "unclear": "With `fast`, the network goes silent for one of two times"
+    },
+    "unit": "ms"
+  },
+  "pairs": {
+    "basis": "the median of 3 moves, whose runs were not kept",
+    "better": "less",
+    "conditions": [
+      {
+        "long": "with simulated radios",
+        "short": "simulated radio"
+      }
+    ],
+    "each": {
+      "many": "results",
+      "one": "result"
+    },
+    "kind": "pairs",
+    "measure": "Silence while moving to another access point",
+    "phrase": "while moving to another access point",
+    "statistic": "median",
+    "things": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          256.4,
+          252.8,
+          242.0
+        ],
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "code": true,
+        "name": "fast",
+        "runs": [
+          142.6,
+          255.0,
+          145.8
+        ]
+      }
+    ],
+    "unit": "ms"
   },
   "read": {
     "better": "more",
@@ -198,6 +348,20 @@
         ]
       }
     ],
-    "unit": "MiB/s"
+    "unit": "MiB/s",
+    "words": {
+      "difference": "{word} {unit} to read a file",
+      "percent": "{word} to read a file",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "whole": "{word} to read a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
   }
 }

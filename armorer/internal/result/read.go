@@ -103,6 +103,10 @@ func (number *Number) none() bool {
 }
 
 func (result *Result) all() []placed {
+	if result.Thing != nil {
+		return []placed{{Thing: result.Thing, field: memberThing}}
+	}
+
 	all := make([]placed, 0, len(result.Things))
 	for index := range result.Things {
 		all = append(all, placed{Thing: &result.Things[index], field: at(string(Things), index)})
@@ -127,20 +131,26 @@ func (result *Result) checkChoices() error {
 }
 
 func (result *Result) checkThings() error {
-	things := result.all()
-	if len(things) == 0 || len(things) > mostThings {
-		return refuse(ErrCount, string(Things), strconv.Itoa(len(things)), "write from 1 to 3")
+	things, form := result.all(), shapes()[result.Kind]
+	if len(things) < form.fewest || len(things) > form.most {
+		return refuse(ErrCount, string(Things), strconv.Itoa(len(things)),
+			fmt.Sprintf("write %d at least, %d at most", form.fewest, form.most))
 	}
 
 	names := make([][]text, 0, len(things))
 
 	for _, thing := range things {
-		err := thing.check()
+		err := thing.check(form.holds)
 		if err != nil {
 			return err
 		}
 
 		names = append(names, thing.names())
+	}
+
+	if result.Kind == Pairs && len(things[0].Runs) != len(things[1].Runs) {
+		return refuse(ErrCount, things[1].field+"/"+memberRuns, strconv.Itoa(len(things[1].Runs)),
+			fmt.Sprintf("write %d, one for each run of the first", len(things[0].Runs)))
 	}
 
 	return refuseShared(names)
@@ -154,6 +164,8 @@ func (rule *Rule) check() error {
 	const above = "write a number above zero, or leave it out"
 
 	switch {
+	case rule == nil:
+		return nil
 	case rule.Apart == nil:
 		return refuse(ErrAbsent, memberRule+"/"+memberApart, "", addIt)
 	case rule.Percent.none():
@@ -167,7 +179,7 @@ func (rule *Rule) check() error {
 	}
 }
 
-func (thing placed) check() error {
+func (thing placed) check(holds []string) error {
 	if thing.Name == "" {
 		return refuse(ErrAbsent, thing.field+"/"+memberName, "", addIt)
 	}
@@ -177,12 +189,36 @@ func (thing placed) check() error {
 		return err
 	}
 
-	if (thing.Runs != nil) == (thing.Missing != "") || thing.Runs != nil && len(thing.Runs) == 0 {
-		return refuse(ErrCount, thing.field, thing.Name,
-			"write one of runs and missing, and at least one run")
+	held, instead := thing.held(), "give it one of these alone: "+strings.Join(holds, ", ")
+
+	switch {
+	case len(held) != 1:
+		return refuse(ErrCount, thing.field, thing.Name, instead)
+	case !slices.Contains(holds, held[0]):
+		return refuse(ErrMember, thing.field+"/"+held[0], thing.Name, instead)
+	case held[0] == memberRuns && len(thing.Runs) == 0:
+		return refuse(ErrCount, thing.field+"/"+memberRuns, "0", "write at least one run")
+	default:
+		return nil
+	}
+}
+
+func (thing placed) held() []string {
+	held := make([]string, 0)
+
+	if thing.Answer != nil {
+		held = append(held, memberAnswer)
 	}
 
-	return nil
+	if thing.Missing != "" {
+		held = append(held, memberMissing)
+	}
+
+	if thing.Runs != nil {
+		held = append(held, memberRuns)
+	}
+
+	return held
 }
 
 func (thing placed) names() []text {
@@ -248,8 +284,9 @@ func refuseMembers(content []byte) error {
 	form, known := shapes()[kind]
 
 	if err != nil || !known {
-		return refuse(ErrKind, memberKind, string(kind),
-			"write things")
+		return refuse(ErrKind, memberKind, string(kind), fmt.Sprintf(
+			"write one of these: %s", slices.Sorted(maps.Keys(shapes())),
+		))
 	}
 
 	for _, name := range form.asks {

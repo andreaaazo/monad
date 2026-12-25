@@ -283,8 +283,28 @@ func TestWriteRefusesAValueWithNoForm(t *testing.T) {
 		},
 		{
 			name: "a value with a name the sheet cannot hold", want: ErrName,
-			says:   "b.gap-small: a name of other than a to z, 0 to 9 and dots",
-			change: repath(4, "b.gap-small"),
+			says:   "b.gap_small: " + misnamed,
+			change: repath(4, "b.gap_small"),
+		},
+		{
+			name: "a color and a value for one property", want: ErrProperty,
+			says:   "a.ink.hover and a-ink.hover give --a-ink-hover: two paths for one property",
+			change: repath(4, "a-ink.hover"),
+		},
+		{
+			name: "a color and a line for one property", want: ErrProperty,
+			says:   "a.ink.hover and a-ink.hover give --a-ink-hover: two paths for one property",
+			change: repath(6, "a-ink.hover"),
+		},
+		{
+			name: "two values for one property", want: ErrProperty,
+			says:   "b.gap and b-gap give --b-gap: two paths for one property",
+			change: repath(5, "b-gap"),
+		},
+		{
+			name: "a line and a value for one property", want: ErrProperty,
+			says:   "b.line and b-line give --b-line: two paths for one property",
+			change: repath(8, "b-line"),
 		},
 		{
 			name: "a value on paper alone", want: ErrViews,
