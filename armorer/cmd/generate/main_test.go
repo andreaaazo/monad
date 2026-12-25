@@ -200,12 +200,22 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 		},
 		{
 			name: "a mark in a window of another name", file: sheetFile, want: css.ErrViews,
-			step: "write the style sheet: on sheet: calm: --mark-node, not in both ",
+			step: "write the style sheet: on sheet: calm: --mark-tie, not in both ",
 			change: func(files folder) {
 				replace("armorer.resolver.json", `"default": "wide",`, `"default": "tall",`)(files)
 				replace("armorer.resolver.json", `"wide": [],`, `"tall": [],`)(files)
-				sized("colors.json", "mark", "node")(files)
+				sized("colors.json", "mark", "tie")(files)
 			},
+		},
+		{
+			name: "almost a tie on paper alone", file: sheetFile, want: css.ErrViews,
+			step:   "write the style sheet: on sheet: calm: --mark-tile, not in both ",
+			change: sized("sheet.json", "mark", "tile"),
+		},
+		{
+			name: "a node on paper alone", file: sheetFile, want: css.ErrViews,
+			step:   "write the style sheet: on sheet: calm: --mark-node, not in both ",
+			change: sized("sheet.json", "mark", "node"),
 		},
 		{
 			name: "a medium with no form", file: sheetFile, want: css.ErrViews,
@@ -284,12 +294,6 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 			change: replace("colors.json", `{"primitive"`,
 				`{"size": {"base": {"$type": "dimension", "$value": {"value": 1, "unit": "rem"}}},
 				"primitive"`),
-		},
-		{
-			name: "a mark in a window among the views", file: viewsFile, want: views.ErrColor,
-			step: "write the views: mark.node in " +
-				"map[context:calm medium:narrow theme:dark] holds ",
-			change: sized("colors.json", "mark", "node"),
 		},
 		{
 			name: "a size on a slide alone", file: viewsFile, want: views.ErrColor,
@@ -463,6 +467,8 @@ func TestRunLeavesOutTheLengthsThatAFileHasNoUseFor(t *testing.T) {
 		"the stack": {
 			sized(narrow, "window", "stack"), sized(narrow, "window", "stac"), sheetFile,
 		},
+		"a datum":   {sized(narrow, "data", "base"), sized(narrow, "datas", "base"), viewsFile},
+		"a mark":    {sized(narrow, "mark", "base"), sized(narrow, "marks", "base"), viewsFile},
 		"an edge":   {sized(narrow, "edge", "base"), sized(narrow, "edges", "base"), viewsFile},
 		"a page":    {sized(narrow, "page", "base"), sized(narrow, "pages", "base"), viewsFile},
 		"a space":   {sized(narrow, "space", "base"), sized(narrow, "spaces", "base"), viewsFile},

@@ -12,8 +12,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | What it holds |
 | --- | --- |
-| `options.nix` | the schema: the switch, `keys`, the assertion of persistence |
+| `options.nix` | the schema |
+| `keys.nix` | the keys |
 | `loader.nix` | GRUB as NixOS writes it, the entries, the hooks of the seal, the assertions |
+| `server.nix`, `menu.nix`, `mirror.*` | `claude_docs/code/modules/boot/server.md` |
 | `seal.nix`, `seal.sh` | the seal, which signs what GRUB reads |
 | `image-modules.nix` | the modules inside our GRUB, read by the seal and the VM test |
 | `grub/` | `early.cfg`, inside our image; `boot.cfg`, which picks a menu; `slot.cfg` |
@@ -24,7 +26,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## How it works
 
-- `monad.boot.enable`, on in the workstation.
 - GRUB, UEFI only, and Plymouth after the choice (the user decided): it covers the rest,
   the passphrase's prompt included (trial).
 - `configurationLimit = 3` (the user decided), which the Nix slice reads to never delete

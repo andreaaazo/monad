@@ -92,11 +92,11 @@ In `values.go` (ADR 0121).
 - **`Narrow` asks for a `Width`:** with none the sheet is refused, even where a narrow window changes
   nothing, since no rule could say where one starts. `TestWriteRefusesANarrowWindowWithNoWidth` holds
   it, in the place of the narrow test that ADR 0122 names.
-- **The first fault in this order is the one named:** the choices of a view, and the names; a form
-  that is missing, or a value that follows the theme; the contexts, the themes and the colours of
-  each medium; a value that some view lacks; the width; a context that follows the theme with
-  colours of its own; paper. Compared before the contexts, the values hid a default one that was
-  missing.
+- **The first fault in this order is the one named:** the choices of a view, two paths for one
+  property, and the names; a form that is missing, or a value that follows the theme; the contexts,
+  the themes and the colours of each medium; a value that some view lacks; the width; a context that
+  follows the theme with colours of its own; paper. Compared before the contexts, the values hid a
+  default one that was missing.
 - Another type brings a form of its own, unless it is one string for one token: then it is a case
   of `text`. The styles of the type and the times of the motion are not (ADR 0120).
 
@@ -118,8 +118,10 @@ In `values.go` (ADR 0121).
 - `ErrPaper`: on paper, a colour of its own or one of what is no role; other roles in one view
   than in the rest; nothing that changes. Nobody has designed these forms: the first change
   that needs one designs it.
-- `ErrName`: a path or a context with anything but small letters, digits and dots. With a
-  dash, two paths could give one property.
+- `ErrName`: a path or a context with anything but small letters and digits, parted by one dot or
+  one dash.
+- `ErrProperty`: two paths for one custom property, as `a.b-c` and `a.b.c`, in one view or in two:
+  the last would win. The message names both.
 
 ## The tests
 
@@ -133,9 +135,6 @@ In `values.go` (ADR 0121).
 - **What is true of each view is tried in each view.** A fault in some chosen views left the others
   free, twice: a check that skipped one passed. So one test plants a fault in each view in turn, and
   one changes a value in each in turn and reads it back in all, as a page and as a section.
-- **No test here sees** two paths that give one property, as the last would win: a name has no dash,
-  so none can. The work that takes a dash refuses them (`.ai-docs/code/tokens.md`, "The lines of
-  each work").
 - Whoever changes the template writes the literal again too, so it stops no fault made on
   purpose. `tokens/sheet_test.go` closes the form of the real file: `.ai-docs/code/tokens/tests.md`.
 - What the colours do on a page is proved beside the tokens, in a browser:

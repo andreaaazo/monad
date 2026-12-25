@@ -13,6 +13,8 @@ import (
 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
 )
 
+const misnamed = "a name of other than a to z, 0 to 9, and single dots and dashes inside"
+
 const written = `/*
  * SPDX-FileCopyrightText: 2026 Andrea Zorzi
  *
@@ -245,23 +247,53 @@ func TestWriteRefusesWhatTheSheetCannotSay(t *testing.T) {
 			},
 		},
 		{
-			name: "a path with a dash", want: ErrName,
-			says:   "a.ink-hover: a name of other than a to z, 0 to 9 and dots",
-			change: repath(2, "a.ink-hover"),
+			name: "a path with a line under", want: ErrName,
+			says:   "a.ink_hover: " + misnamed,
+			change: repath(2, "a.ink_hover"),
 		},
 		{
-			name: "a first part with a dash", want: ErrName,
-			says:   "a-ink: a name of other than a to z, 0 to 9 and dots",
-			change: repath(2, "a-ink"),
+			name: "a first part with a line under", want: ErrName,
+			says:   "a_ink: " + misnamed,
+			change: repath(2, "a_ink"),
+		},
+		{
+			name: "a path that starts with a dash", want: ErrName,
+			says: "-a.ink: " + misnamed, change: repath(2, "-a.ink"),
+		},
+		{
+			name: "a path that ends in a dash", want: ErrName,
+			says: "a.ink-: " + misnamed, change: repath(2, "a.ink-"),
+		},
+		{
+			name: "a part that starts with a dash", want: ErrName,
+			says: "a.-ink: " + misnamed, change: repath(2, "a.-ink"),
+		},
+		{
+			name: "two dashes in a row", want: ErrName,
+			says: "a.ink--hover: " + misnamed, change: repath(2, "a.ink--hover"),
 		},
 		{
 			name: "a path with a capital", want: ErrName,
-			says:   "a.ink.Hover: a name of other than a to z, 0 to 9 and dots",
+			says:   "a.ink.Hover: " + misnamed,
 			change: repath(2, "a.ink.Hover"),
 		},
 		{
+			name: "two colors for one property", want: ErrProperty,
+			says:   "a.ink.hover and a.ink-hover give --a-ink-hover: two paths for one property",
+			change: repath(3, "a.ink-hover"),
+		},
+		{
+			name: "a path of its own in the last view", want: ErrProperty,
+			says: "a.ink.hover and a.ink-hover give --a-ink-hover: two paths for one property",
+			change: func(permutations []dtcg.Permutation) []dtcg.Permutation {
+				permutations[len(permutations)-1].Tokens[2].Path = "a.ink-hover"
+
+				return permutations
+			},
+		},
+		{
 			name: "a context with a quote", want: ErrName,
-			says:   `ca"ve: a name of other than a to z, 0 to 9 and dots`,
+			says:   `ca"ve: ` + misnamed,
 			change: rename(4, dtcg.Input{"mode": "light", "place": `ca"ve`, "surface": "glass"}),
 		},
 		{

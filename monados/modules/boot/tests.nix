@@ -10,8 +10,89 @@
 }:
 let
   inherit ((machine { }).config) boot environment;
+
+  server = changes: {
+    settings = lib.recursiveUpdate {
+      monad.boot.server = {
+        menu = 30;
+        partitions = [ "/boot" ];
+      };
+    } changes;
+  };
 in
 {
+  testStartsAServerWithNothingOfNixOSsMenu = {
+    expr =
+      let
+        inherit ((machine (server { })).config.boot) loader plymouth;
+      in
+      {
+        hook = lib.last (lib.splitString "/" (toString loader.external.installHook));
+        external = loader.external.enable;
+        firmware = loader.efi.canTouchEfiVariables;
+        grub = loader.grub.enable;
+        plymouth = plymouth.enable;
+        inherit (loader) timeout;
+      };
+    expected = {
+      hook = "monad-boot-mirror";
+      external = true;
+      firmware = true;
+      grub = false;
+      plymouth = false;
+      timeout = 30;
+    };
+  };
+
+  testLeavesTheStartOfAServerAloneWhileOff = {
+    expr =
+      let
+        off =
+          (machine (server {
+            monad.boot.enable = lib.mkForce false;
+          })).config;
+      in
+      {
+        external = off.boot.loader.external.enable;
+        timeout = off.boot.loader.timeout == 30;
+      };
+    expected = {
+      external = false;
+      timeout = false;
+    };
+  };
+
+  testRefusesAServerWhoseStartPartitionIsNotMounted = {
+    expr = evaluate (server {
+      monad.boot.server.partitions = [
+        "/boot"
+        "/boot/esp-1"
+      ];
+    });
+    expectedError.msg = "monad.boot writes the start in /boot/esp-1, where no file system is mounted";
+  };
+
+  testRefusesAServerWhoseStartPartitionIsNotTheFirst = {
+    expr = evaluate (server {
+      fileSystems."/boot".device = lib.mkForce "/dev/disk/by-id/nvme-example-part2";
+    });
+    expectedError.msg = "the device of /boot does not end in -part1";
+  };
+
+  testRefusesAServerWithNoStartPartition = {
+    expr = evaluate (server {
+      monad.boot.server.partitions = [ ];
+    });
+    expectedError.msg = "monad.boot.server.partitions' is not of type";
+  };
+
+  testRefusesAServerWithoutPersistence = {
+    expr = evaluate (server {
+      monad.persistence.enable = lib.mkForce false;
+    });
+    expectedError.msg = "monad.boot keeps its keys under monad.persistence.root: enable monad.persistence";
+  };
+
   testRefusesABootPartitionThatIsNotMounted = {
     expr = evaluate {
       settings.boot.loader.efi.efiSysMountPoint = lib.mkForce "/efi";

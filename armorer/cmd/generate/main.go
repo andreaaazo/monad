@@ -204,12 +204,12 @@ func isLeftOut(file, path, medium string) bool {
 		sheetName: {primitivePrefix, motionPrefix, typePrefix, "window.seam", "window.stack"},
 		viewsName: {
 			primitivePrefix, motionPrefix, typePrefix,
-			"edge.", "page.", "space.", "target.", "window.",
+			"data.", "edge.", "mark.", "page.", "space.", "target.", "window.",
 		},
 	}[file]
 
 	if slices.Contains([]string{coverName, paperName, slideName}, medium) {
-		groups = append(groups, "layout.", "mark.")
+		groups = append(groups, "layout.", "mark.tie")
 	}
 
 	return slices.ContainsFunc(groups, func(group string) bool {
