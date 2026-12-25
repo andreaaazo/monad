@@ -21,7 +21,7 @@ Three speeds, so each new test has its place (the user decided):
 | Workflow | When | What it stops when it is red |
 | --- | --- | --- |
 | CI | every pull request, and after every merge | the merge into `main`, and `stable` |
-| monadOS | after every merge | `stable`, which moves only to a commit green in both |
+| monadOS | after a merge; of those during a run, the last | `stable`, which moves only to a commit green in both |
 | monadOS Release | Sunday evening, again Monday morning, and by hand | nothing: it publishes, and `stable` stays where it is |
 
 - One rule says where a test goes: without a virtual machine in CI, with one in monadOS
@@ -39,7 +39,7 @@ Three speeds, so each new test has its place (the user decided):
 
 ## monadOS
 
-- `../.github/workflows/monados.yml` runs after every merge, whatever changed (the user
+- `../.github/workflows/monados.yml` runs after a merge, whatever changed (the user
   decided): no list of what can break a machine to keep right.
 - The one exception is a merge that changes only `docs/benchmarks/` and
   `benchmarks/results/` (the user decided): CI writes those files, and the merge of a

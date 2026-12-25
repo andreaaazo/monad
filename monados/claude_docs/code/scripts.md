@@ -58,11 +58,11 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 
 ## From a task to a script
 
-- The path of a script follows the name of its task: `test:host` is `scripts/test/host`,
-  and `x:check` is `scripts/x --check` when one script writes and checks, as `docs`,
-  `lock` and `secrets/sync`.
-- The test of a script lies beside it, in Python, when the script asks on a terminal,
-  writes what no revert brings back (ADR 0050) or can refuse a merge (ADR 0073).
+- The path of a script follows its task: `test:host` is `scripts/test/host`, and `x:check`
+  is `scripts/x --check` when one script does both, as `docs`, `lock` and `secrets/sync`.
+- A script has a test beside it, in Python, when it asks on a terminal, writes what no
+  revert brings back (ADR 0050), can refuse a merge (ADR 0073) or can fail with every job
+  green (ADR 0106).
 
 ## The template of a script
 
