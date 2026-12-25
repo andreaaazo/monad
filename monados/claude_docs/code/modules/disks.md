@@ -212,11 +212,11 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   - large file, read three times for the median, and CPU per GiB: the cipher, its sectors
     and queues, `xxhash`.
 - The NVMe is `null_blk`, so the cipher is the limit; `qemu64` has no AES.
-- `task bench:disks-server`, about 30 minutes (estimated): the server. An HDD is throttled
+- `task bench:disks-server`, 30 minutes: the server. An HDD is throttled
   only while measured, and each LUKS has one quick key, on no machine (unit test):
   `mkForce` drops the recovery one, always argon2. QEMU skips flushes: synced writes alone
-  choose nothing. It fails on a loss past `LIMITS` or not in them, and on programs not
-  compressed (ADR 0113).
+  choose nothing. It fails on programs not compressed, or a loss not in `LIMITS` (ADR 0113;
+  three CPU rows at +64%, not its rule) or past them, naming the processor.
 
 ## Rejected
 
@@ -228,7 +228,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   of the metadata lost
 - `zstd:3` on HDD, `zstd:-3` without AES: no less space than `zstd:1`, or more CPU
   (benchmark)
-- RAID5 for the large data: the fast one is not safe, the safe one slow (ADR 0113)
+- RAID5 for the large data: ADR 0113
 - `battery` from the chassis type of the report: a guess (the user decided)
 - A swap file as large as the RAM; `resume=` with `noresume`: no hibernation with the
   RAM full, worse with zswap (the user decided)
@@ -250,14 +250,15 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - Linux 7.0 drops `crypto-nhpoly1305` (`crypto/Makefile`): on that update no initrd builds, and
   CI stops it, until `initrd.nix` drops it.
 - No VM boots an AES `ssd`: the benchmark opens one, a unit test holds its queues.
-- In a VM the watchdog (`iTCO_wdt`) restarts the machine within 20 seconds of a resume:
-  check a real one; `task run` cannot hibernate.
+- In a VM the watchdog (`iTCO_wdt`) restarts within 20 seconds of a resume: check a real
+  one; `task run` cannot hibernate.
 - Not measured: a server on SATA SSDs, on HDDs alone, on three fast disks or without AES,
   `@models`, the swap file, the second disk's unlock, an HDD as system disk, wear,
   battery, Adiantum with the queues of AES.
-- Three HDDs get about 18% more requests than from plain NixOS (trial): cause unknown.
+- Three HDDs get about 18% more requests than plain (trial): cause unknown.
 - No real disk is measured: ADR 0113 has the first server's command.
-- After ten runs on main, tighten `LIMITS`: a red one is in its log only.
+- `LIMITS` passes +65% CPU in four rows, to 233 (one NVMe: Xeon 96). Ten runs set it; a red
+  is in its log only.
 - No VM stick is USB. Slices point programs to `@models`, `@vms`.
 - Disks that ran apart: `disks/halves.md`.
 - `wipefs` hides a read error: a disk with no leg open, whose reads fail, looks blank to
@@ -275,7 +276,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   - mdadm refuses, once formatted, a disk smaller by less than its integrity takes.
 - A `partnerSize` too small stops the format after the wipe. With a system disk dead,
   `mount` from an ISO stops.
-- After a restart of the ISO `format` stops, but `mount` puts wrong keys in
+- After an ISO restart `format` stops, but `mount` puts wrong keys in
   `/persist/keys`; the passphrase opens them.
 - The installer of the ISO formats no server yet (ADR 0039); it will need
   `boot.swraid`, or `mdadm --create` waits for `/dev/md/<name>`. GRUB on every ESP will
