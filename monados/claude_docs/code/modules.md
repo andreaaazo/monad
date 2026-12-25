@@ -89,16 +89,16 @@ One layout for all, decided by the user.
 ## How the slices use each other
 
 - Only through the options of another slice, never its files (principle 1). Removing
-  one changes the slices that use it (by `grep`):
+  one changes the slices that use it:
 
   | Slice | Used by |
   | --- | --- |
   | `persistence` | `audio`, `bluetooth`, `boot`, `disks`, `home`, `journal`, `network`, `nix`, `secrets`, `ssh`, `users` |
   | `users` | `audio`, `home`, `nix`, `ssh` |
   | `network` | `ssh` |
-  | `desktop` | `home` |
-  | `keyboard` | `home` |
+  | `desktop`, `keyboard` | `home` |
   | `nix` | `disks` |
+  | `boot` | `nix` |
 
 - A slice asserts only what it breaks without, or does nothing without; the message names the option to turn on (the user decided, ADR 0068).
 - The rest, but a path, it uses while the other slice is on; the description of its option
