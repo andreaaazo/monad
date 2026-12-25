@@ -13,7 +13,8 @@ same tests after the merge: `claude_docs/topics/release.md`, "monadOS".
 - List the slices runs `task test:slice -- --list --since <commit>`: every test of the
   flake with `changed`, true when that commit gives its name another derivation, or none.
   So its slice, its steps or nixpkgs change it, and a doc does not (trial). The rule is
-  `tests/changed.nix`, with its unit test.
+  `tests/changed.nix`, with its unit test; `scripts/test/test_slice.py` holds which commit
+  the script compares, on commits of its own.
 - On a pull request the commit is `HEAD^`, the first parent of the merge commit that GitHub
   checks out, hence `fetch-depth: 2`. Rejected: `pull_request.base.sha`, which can be older
   than that parent (seen on GitHub), so the merges of others would count.
@@ -40,8 +41,6 @@ same tests after the merge: `claude_docs/topics/release.md`, "monadOS".
 - Not yet seen on GitHub: the two jobs, and the 14 minutes a changed slice should take. The
   pull request that adds them changes no slice, so the first one that does shows them; nor
   does a change of `scripts/test/slice` alone run them.
-- Only the rule is tested, not which commit the script compares: the wrong one would run no
-  test before the merge, in silence.
 - No test breaks the last loop of `scripts/test/slice` and `scripts/test/host`, which makes
   a red machine a red job: it needs KVM, which the job Test does not open.
 - A pull request that renames the output `test-slice` fails the list, since `main` lacks the

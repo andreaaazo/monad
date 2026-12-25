@@ -28,18 +28,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | unit | a rule of ours | `test:unit` | the PC, CI |
 | virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): after a merge, a changed slice before |
 
-- The static checks: `../tools/checks` (`claude_docs/topics/ci/checks.md`), `docs:check`
-  and `secrets:check`. `flake:check` aborts on a warning.
+- Static: `claude_docs/topics/ci/checks.md`. `flake:check` aborts on a warning.
 
 ## Unit tests
 
-- `scripts/test/unit` runs each tracked `test_*.py` but a report's, TOML's and those
-  of `../tools/maps/`, builds what `BUILDS` lists, runs nix-unit on `lib.tests`, names each
-  red. The Go tests of monados rerun, in random order.
+- `scripts/test/unit` runs each tracked `test_*.py` but a report's, `test_refusals.py`,
+  TOML's and those of `../tools/maps/`, builds what `BUILDS` lists, runs nix-unit
+  on `lib.tests`, names each red; Go tests run shuffled.
 - A test that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
   `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore` (trial).
-- The test of `scripts/secrets/` types into its own terminal (ADR 0050).
-- Those of `scripts/release/` and `../scripts/ci/` fake GitHub.
+- That of `scripts/secrets/` types into its own terminal (ADR 0050).
+- GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
+  not Nix's daemon, dead proxies.
 - Three unit tests read a pinned source, TLP's, sbctl's and nixos-facter's, never a module
   (the user decided, ADR 0017; the last, ADR 0107).
 - A refusal is tested by its message.
