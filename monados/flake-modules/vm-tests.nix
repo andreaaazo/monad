@@ -29,6 +29,7 @@
           disks-grown = slice ../modules/disks/vm-test/grown.nix;
           disks-joined = slice ../modules/disks/vm-test/joined.nix;
           disks-partner = slice ../modules/disks/vm-test/partner.nix;
+          disks-scrubbed = slice ../modules/disks/vm-test/scrubbed.nix;
           disks-server = slice ../modules/disks/vm-test/server.nix;
           home = slice ../modules/home/vm-test/machines.nix;
           persistence = slice ../modules/persistence/vm-test/machines.nix;

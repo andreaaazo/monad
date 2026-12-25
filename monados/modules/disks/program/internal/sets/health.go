@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package sets reads from the kernel, with no privilege, whether each set of the
-// server is whole, and gives a disk to them.
+// server is whole, gives a disk to them, and keeps when their blocks were read.
 //
 //nolint:maintidx // Each fact is read by one explicit function.
 package sets
@@ -21,6 +21,7 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
 	"unsafe"
 )
 
@@ -63,15 +64,19 @@ type Layout struct {
 	Disks  []disk              `json:"disks"`
 }
 
-// Set is what is wrong with one set: nothing when it is whole.
+// Set is what is wrong with one set, nothing when it is whole, and what its last scrub
+// read: Fresh says that it read every block, and lately.
 type Set struct {
 	Name   string
+	Scrub  string
 	Faults []string
+	Fresh  bool
 }
 
 type declared struct {
 	Array    string   `json:"array"`
 	Metadata string   `json:"metadata"`
+	Scrub    scrub    `json:"scrub"`
 	Members  []member `json:"members"`
 	Spares   []member `json:"spares"`
 }
@@ -150,20 +155,21 @@ func NameDevice(mount, device string) (name string, size int) {
 	return path.Base(name), size
 }
 
-// Read compares each declared set with what the kernel says in files.
-func Read(files fs.FS, namer Namer, layout *Layout) ([]Set, error) {
+// Read compares each declared set with what the kernel says in files, and with the result
+// of its scrub.
+func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error) {
 	machine := look(files, namer)
 	sets := make([]Set, 0, len(layout.Sets))
 	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
-		set, mount := layout.Sets[name], layout.Mounts[name]
-		if name == system {
-			mount = "/"
-		}
+		set, mount := layout.Sets[name], layout.mount(name)
 		faults := machine.array(&set, mount)
 		if set.Array == "" {
 			faults = machine.volume(&set, mount)
 		}
-		sets = append(sets, Set{Name: name, Faults: faults})
+		line, lost, fresh := machine.scrubbed(&set, now)
+		sets = append(sets, Set{
+			Name: name, Scrub: line, Faults: append(faults, lost...), Fresh: fresh,
+		})
 	}
 
 	return sets, machine.failure
@@ -237,7 +243,7 @@ func (machine *server) copyFault(folder, name string) string {
 	}
 }
 
-func (machine *server) devices(folder, mount string, members []member) []string {
+func (machine *server) devices(folder, mount, unit string, members []member) []string {
 	information := path.Join(folder, devInfo)
 	var faults []string
 	for _, entry := range machine.children(information) {
@@ -254,8 +260,8 @@ func (machine *server) devices(folder, mount string, members []member) []string 
 		place := slices.IndexFunc(members, func(held member) bool {
 			return name == held.Name || name == machine.opened[held.Name]
 		})
-		mend := fmt.Sprintf(" had errors: as root, run btrfs scrub start -B %s && "+
-			"btrfs device stats --reset %s", mount, mount)
+		mend := fmt.Sprintf(" had errors: as root, run systemctl start --wait %s && "+
+			"btrfs device stats --reset %s", unit, mount)
 		if place < 0 {
 			faults = append(faults, name+mend)
 		} else if held := members[place]; machine.carrier(held) == "" {
@@ -382,7 +388,7 @@ func (machine *server) volume(set *declared, mount string) []string {
 
 	return slices.Concat(
 		machine.closed(mount), machine.kinds(folder), machine.narrower(folder, set.Metadata),
-		machine.devices(folder, mount, set.Members),
+		machine.devices(folder, mount, set.Scrub.Unit, set.Members),
 		machine.members(set.Members, folder+legs, machine.legFault),
 	)
 }
