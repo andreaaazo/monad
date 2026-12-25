@@ -1075,6 +1075,40 @@ in
     ];
   };
 
+  testNamesTheStartPartitionOfEachDisk = {
+    expr = map (built: built.config.monad.disks.startPartitions) [
+      (server {
+        disks = [
+          (hdd "none" "c")
+          (nvme "a")
+          (nvme "b")
+        ];
+      })
+      alone
+    ];
+    expected = [
+      [
+        "/boot/esp-0"
+        "/boot/esp-1"
+        "/boot/esp-2"
+      ]
+      [ "/boot/esp-0" ]
+    ];
+  };
+
+  testRefusesOtherStartPartitionsOfAServer = {
+    expr =
+      (machine {
+        host = example // {
+          role.server.user = "alice";
+        };
+        settings = lib.recursiveUpdate (serverSettings { }) {
+          monad.disks.startPartitions = [ "/elsewhere" ];
+        };
+      }).config.monad.disks.startPartitions;
+    expectedError.msg = "monad.disks.startPartitions' is read-only";
+  };
+
   testKeepsADeadDiskOfTheDataReadyForSystemd = {
     expr =
       lib.all

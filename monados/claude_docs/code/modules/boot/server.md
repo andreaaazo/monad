@@ -17,22 +17,23 @@ is what `monad.boot.server` changes, by ADR 0095.
 | `menu.nix` | puts our menu in place of NixOS's: the hook |
 | `mirror.nix`, `mirror.sh` | the hook, which runs one seal for each disk, with `server.cfg` as the dispatcher |
 | `grub/server.cfg` | the menu, read from every disk at each start |
+| `vm-test/server.nix` | `test:slice`, `boot-server` |
 
 - A "no" to ADR 0095 redoes `menu.nix`, the seal's steps in `mirror.nix` and
   `grub/server.cfg`, nothing else.
 
 ## How it works
 
-- `server.partitions`, which the role passes, set, turns NixOS's menu and Plymouth off; not
-  set, the machine is a workstation.
-- `boot.loader.external` calls the hook with the version on each switch, and at the
-  installation; a hook that fails fails the switch.
+- `server.partitions`, set, turns NixOS's menu and Plymouth off; not set, the machine is a
+  workstation. A role, none yet, passes it `monad.disks.startPartitions`.
+- `monad.boot.versions` is 2, the slots of a disk, which the Nix slice reads.
+- `boot.loader.external` calls the hook on each switch, and at the installation; a hook
+  that fails fails the switch.
 - The hook computes one serial for every disk: the highest found, plus one, or the same
-  when every newest slot already holds this version. So the serial, not the disk, says
-  which copy is newer.
+  when every newest slot already holds this version.
 - Then one seal for each partition, in order: `image`, `entry`, `slot`. The slot makes the
-  version start, so it goes last: a disk that fails before it starts what it did. A disk is
-  touched only when the one before is whole, or left out.
+  version start, so it goes last: a disk that fails before it starts what it did. The next
+  disk waits for it, whole or left out.
 - A disk not mounted, or whose seal fails, is named with its device, and left out. The
   switch goes on: it fails (70) when no disk took the version, or, with the disks written,
   when a root or an old firmware entry cannot be changed.
@@ -45,11 +46,10 @@ is what `monad.boot.server` changes, by ADR 0095.
 
 ## The menu
 
-- `server.cfg` reads `parameters`, signed, of `(*,gpt1)/monados/?`: every disk GRUB sees,
-  the first partition alone, for speed.
-- It lists the slots by serial, the newest first, whatever disk it runs from: an old disk
-  that starts first still starts the newest version.
-- It waits for the seconds the newest slot holds.
+- `server.cfg` reads `parameters`, signed, of `(*,gpt1)/monados/?`: the first partition
+  alone, for speed.
+- It lists the slots by serial, the newest first, whatever disk it runs from, and waits
+  the seconds the newest holds.
 - An entry tries its copy, then every other one by serial, then `exit`, to the firmware's
   next entry: without it GRUB starts the kernel it loaded, with no initrd (trial). GRUB's
   own `fallback` takes numbers and checks no bound (`menu.c`), so the menu does not use it.
@@ -62,12 +62,14 @@ is what `monad.boot.server` changes, by ADR 0095.
   `efibootmgr`: the same serial on both, a disk out and back, none, one that keeps a wrong
   byte, a full firmware, a cut before six of its files. It models `server.cfg` in Bash, and
   GRUB checks its syntax.
+- `boot-server`, with Secure Boot on: an install on two disks, one of 4096-byte sectors; a
+  start from each alone; an update with one pulled; a start without it, from it once back,
+  and with the newest copy damaged. After nh cleans, the versions of both disks are roots
+  Nix honours; nothing is collected, since the store is the host's.
 - nix-unit: no part of NixOS's menu, the assertions.
 
 ## Open points
 
-- The Nix slice still asks for NixOS's GRUB, and refuses a server; the disks slice does not
-  name its start partitions. The next change joins both, before a role turns this on.
 - Two disks updated each while the other was out: their serials do not say which is newer,
   so the older version may start. What copies the newest slots to a disk that returns must
   settle it first.
@@ -80,7 +82,5 @@ is what `monad.boot.server` changes, by ADR 0095.
   slot `a` of the disk that starts, maybe the older. ADR 0048 accepts as much: GRUB's
   command line is open.
 - A `boot.json` that lacks a field names every disk left out, after the seal's own error.
-- A disk that comes back is written by the next switch, not before.
 - GRUB waits up to 10 seconds for a key after some errors (trial).
-- Not tested by CI: `server.cfg` in GRUB (trial). By nobody: real hardware, more than two
-  disks.
+- Not tested: real hardware, more than two disks; in CI, every copy damaged (trial).

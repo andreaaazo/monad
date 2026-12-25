@@ -2,8 +2,14 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  options,
+  ...
+}:
 let
+  inherit (config.boot.loader) grub;
   inherit (lib) types;
 in
 {
@@ -42,6 +48,19 @@ in
         };
       };
       description = "The start of a server, from any of its disks. Each switch writes the new version, signed, on every disk, beside the one before; a disk that is missing or fails is named, left out, and loses its firmware entry. GRUB lists the versions of every disk, starts the newest, and goes on to the next copy when one does not load. Not set, the machine starts from one partition, with the menu of NixOS.";
+    };
+    versions = lib.mkOption {
+      type = types.nullOr types.ints.positive;
+      readOnly = true;
+      default =
+        if config.monad.boot.enable && options.monad.boot.server.isDefined then
+          2
+        else if grub.enable then
+          grub.configurationLimit
+        else
+          null;
+      defaultText = lib.literalMD "2 on a server, `boot.loader.grub.configurationLimit` with the GRUB of NixOS, else null";
+      description = "How many versions each disk that starts the machine holds, for what cleans the store. Null when another boot loader starts it.";
     };
   };
 }
