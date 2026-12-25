@@ -16,16 +16,17 @@ jobs:
       cancel-in-progress: false
       group: ${{ github.workflow }}-alert-${{ github.ref }}
       queue: max
+    continue-on-error: true
     if: >-
-      ${{ failure() && !cancelled() && (github.event_name == 'push' ||
-      github.event.pull_request.user.type == 'Bot') }}
+      ${{ !cancelled() && (success() || failure()) && (github.event_name ==
+      'push' || github.event.pull_request.user.type == 'Bot') }}
     name: Alert
     needs:
       - gate
     permissions:
       actions: read  # zizmor: ignore[undocumented-permissions] # Reads which jobs of the run failed.
       contents: read
-      issues: write  # zizmor: ignore[undocumented-permissions] # Opens or comments the issue that says the gate is red.
+      issues: write  # zizmor: ignore[undocumented-permissions] # Opens, comments or closes the issue that says the gate is red.
     runs-on: ubuntu-26.04
     steps:
       - name: >-
@@ -41,8 +42,10 @@ jobs:
           nix: false
       - env:
           GH_TOKEN: ${{ github.token }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
         name: >-
-          Open an issue that says the gate is red, or comment on the open one
+          Open or comment the issue that says the gate is red, or close it once
+          green
         run: scripts/ci/alert
     timeout-minutes: 10
   check:
