@@ -13,11 +13,12 @@ machines (the user decided, ADR 0075): no logic (principle 12).
 
 - Of the person: what identifies them, `git` and `keyboards`, in `person.nix`. The rest is
   of the machine, in `hosts/` (`claude_docs/code/hosts.md`).
+- Of the person too: `owner.pub`, which owns each `*.sops.json` of the folder (ADR 0076;
+  `claude_docs/code/modules/secrets.md`). Their hosts say which of them they read.
 - The folder is the login name, and the setting `user` of the workstation names it. A login
   apart, in each host, would be written each time.
 - `keyboards` lists keyboards that go from machine to machine, never the built-in one of a
   laptop: another laptop can give its own the same name (ADR 0070 stays).
-- `owner.pub` and the secrets are still in `hosts/`, until the next increment (ADR 0076).
 
 ## How it works
 

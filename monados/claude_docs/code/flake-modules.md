@@ -44,7 +44,7 @@ of the flake, and hold no logic.
 - `hosts.nix` finds the hosts and the people by folder: every directory of `hosts/` and
   `people/` is one, with no line here. It is a discovery by folder, and its point (principle
   6); the other is `secrets.nix`, every `*.sops.json` of monados, so a file no host reads
-  is checked too, and those of each host's folder, beside its `owner.pub`.
+  is checked too, and those of each person's folder, beside its `owner.pub`.
 - `mkHost` builds each from `nixosModules.default`, every person
   (`claude_docs/code/people.md`) and two data modules. The first is
   the value of `hosts/<name>/host.nix` as `monad.host`, with `_file` set to that path,

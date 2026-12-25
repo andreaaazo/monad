@@ -109,8 +109,8 @@ each claim with its source (15), and the user's yes on a one-way door (17).
 | `core/` | on for every machine: only what every machine needs |
 | `modules/<slice>/` | one slice each, behind `monad.<slice>.enable`, off by default |
 | `roles/` | a role turns slices on and passes them its settings; a host has exactly one |
-| `hosts/<name>/` | the data of one machine: `host.nix`, `facter.json` and `key.pub`, with the `*.sops.json` of its person and their `owner.pub` |
-| `people/<name>/` | the data of one person, once for all their machines: `person.nix`; the name is their login |
+| `hosts/<name>/` | the data of one machine: `host.nix`, `facter.json` and `key.pub` |
+| `people/<name>/` | the data of one person, once for all their machines: `person.nix`, and their `*.sops.json` with their `owner.pub`; the name is their login |
 | `installer/` | the offline ISO in `iso/`, its Go program in `program/`, their test in `vm-test/`, the steps in `README.md` |
 | `docs/` | what a person reads, all generated: `options.md` and the pages of the benchmarks |
 | `benchmarks/` | what the benchmarks share, and their histories in `results/`, written by CI |
