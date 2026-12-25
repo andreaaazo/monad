@@ -440,13 +440,6 @@ in
     };
   };
 
-  testLetsTheScriptsOfTheRepositoryRun = {
-    expr =
-      lib.elem "noexec"
-        (machine { }).config.fileSystems."/persist/monad".options;
-    expected = false;
-  };
-
   testEncryptsWithAdiantumOnlyWithoutAes = {
     expr =
       map

@@ -21,6 +21,8 @@ datasources:
     url: .github/settings.json
   setup:
     url: .github/actions/setup/action.yml
+  taskfiles:
+    url: env:///TASKFILES
   workflows:
     url: .github/workflows/
 inputFiles:

@@ -395,6 +395,10 @@ func (tried *attempt) checkLeft(t *testing.T, stop *fault) {
 	if stop.at != "" && !strings.HasSuffix(fmt.Sprint(tried.failure), left) {
 		t.Errorf("%q failed, and Install() = %q, want %q", stop.at, tried.failure, left)
 	}
+	_, statErr := os.Stat(tried.paths.Target + "/persist/installer.log")
+	if kept := statErr == nil; stop.at != "" && errors.Is(tried.failure, ErrLogKept) != kept {
+		t.Errorf("%q failed, the log is kept: %t, and Install() = %q", stop.at, kept, tried.failure)
+	}
 }
 
 func (tried *attempt) left(stopped string) string {

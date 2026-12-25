@@ -43,9 +43,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   default survives a reboot. The journal still gets the stack trace (trial); to debug
   with `gdb`, set `external` and crash it again.
 - `/etc/machine-id` is bound by a systemd mount in the initrd, from a file under the root
-  that starts as `uninitialized` (release notes of NixOS 26.11).
-- impermanence cannot bind it: its `touch` on the target fails on a read-only `/etc`, and
-  the id changed at every boot.
+  that is `uninitialized` until `systemd-machine-id-commit.service` ends: a reboot before
+  it changes the id (trial).
+- impermanence cannot bind it: its `touch` fails on a read-only `/etc`: the id changed at
+  every boot.
 - `directories` and `files` refuse a path in `/etc`, in `/nix` or under the root: in a
   read-only `/etc` the mount unit fails at boot and the switch exits 4 (trial); `/nix`
   and the root already survive.

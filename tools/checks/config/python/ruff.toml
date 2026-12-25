@@ -33,7 +33,7 @@ strict = true
 "monados/scripts/**/test_*.py" = ["INP001", "PT009", "S404", "S603", "S606"]
 "armorer/**/source/**" = ["ALL"]
 "scripts/ci/test_*.py" = ["D1", "INP001", "PT009", "S404", "S603"]
-"tools/**/scripts/test_*.py" = ["D1", "INP001", "PT009", "S404", "S603"]
+"tools/**/scripts/**/test_*.py" = ["D1", "INP001", "PT009", "S404", "S603"]
 
 [lint.pylint]
 max-branches = 10

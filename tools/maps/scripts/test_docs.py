@@ -18,7 +18,7 @@ READ = (
     "monados/scripts/bench",
     "tools/maps",
     ":(glob)**/.mise/locks/**",
-    ":(glob)**/Taskfile.yml",
+    ":(glob)**/Taskfile*.yml",
     ":(glob)**/mise.lock",
     ":(glob)**/mise.toml",
 )
@@ -110,7 +110,23 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"jobs.check.steps.2.shell": "true {0}"}, "it has [shell]"),
         ({"jobs.lock.steps.0.with.ref": "main"}, "it has [ref]"),
         ({"jobs.lock.steps.0.with.repository": "a/b"}, "it has [repository]"),
-        ({"jobs.test.steps.2.run": "task test:unit || true"}, "it has [||]"),
+        *(
+            ({"jobs.test.steps.2.run": run}, "it has [more than one command")
+            for run in (
+                "! task test:unit",
+                "bash +e scripts/test",
+                "bash -ec 'task test:unit | cat'",
+                "coproc task test:unit",
+                "echo $(task test:unit)",
+                "echo `task test:unit`",
+                "trap 'exit 0' EXIT\ntask test:unit",
+                "task --dry test:unit",
+                "task test:unit &",
+                "task test:unit || true",
+                "task test:unit; true",
+                "tee <(task test:unit)",
+            )
+        ),
         (
             {"jobs.alert.continue-on-error": True},
             "has [continue-on-error, ref]",
@@ -264,6 +280,12 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
     "mise.toml": (
         ({'"armorer",': ""}, "does not list armorer"),
         ({'"armorer",': '"armorer", "gone",'}, "where git tracks no mise.toml"),
+    ),
+    "tools/checks/Taskfile.go.yml": (
+        (
+            {"tasks.check.ignore_error": True},
+            "tools/checks/Taskfile.go.yml has an ignore_error",
+        ),
     ),
     "monados/Taskfile.yml": (
         ({"tasks.bench:new": {}}, "the benchmarks of the tasks bench:<name>"),

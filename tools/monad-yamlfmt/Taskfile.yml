@@ -57,7 +57,9 @@ tasks:
     desc: List the pinned tools that have a newer release
   test:
     cmds:
-      - "{{.SCRIPTS}}/test"
+      - task: go:test
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
     desc: Run the tests
 vars:
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"

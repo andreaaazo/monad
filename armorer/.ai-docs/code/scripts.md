@@ -28,8 +28,10 @@ and the browser that mise pins here (`mise.toml`, `mise.lock`).
   tokens are not documentation. The root has no `generate`: it has only names that every
   module can share, and its `check` already runs the comparison here.
 - There is no `build`: the one program, `cmd/generate`, is run by `go run`.
-- `bootstrap`, `lock`, `outdated` and `test` are those of `../tools/monad-yamlfmt/scripts/`,
-  byte for byte: each module keeps its own, so that it can be read and moved alone.
+- `bootstrap`, `lock` and `outdated` are those of `../tools/monad-yamlfmt/scripts/`, byte
+  for byte: each module keeps its own, so that it can be read and moved alone.
+- `test:unit` runs `../tools/checks/scripts/go/test`, shared with monad-yamlfmt: its own test
+  makes a nested package red, since a script that skips a test says nothing (2026-12-25).
 - `scripts/generate` has the shape of `../monados/scripts/docs`. It derives each file into a
   temporary folder first, so when that fails the file stays as it is. Its check prints the
   difference and the task that settles it. The four files take 0.6 to 1.0 s with a warm cache,

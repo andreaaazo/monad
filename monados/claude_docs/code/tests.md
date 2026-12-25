@@ -35,10 +35,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Unit tests
 
-- `scripts/test/unit` runs the Python tests of the benchmarks, `scripts/history/`,
-  `scripts/secrets/`, `scripts/release/` and `../scripts/ci/`, builds `installer` and
-  `monad-disks`, their Go tests, `test-seal`, `test-secrets-key`, `test-ssh-key`,
-  `test-users-password`, and nix-unit on `lib.tests`.
+- `scripts/test/unit` runs each tracked `test_*.py` but those of a report and of
+  `../tools/maps/`, builds what `BUILDS` lists by hand, runs nix-unit on `lib.tests`,
+  names every red.
 - The test of `scripts/secrets/` types into its own terminal, on a flake of two hosts and
   two people (ADR 0050).
 - Those of `scripts/release/` and `../scripts/ci/` give `gh` a false GitHub.
@@ -53,29 +52,30 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `hosts/` or `people/`.
 - With no `virtualisation` in the report the machine is neither: a real one gives `none`, a
   virtual one `kvm` (the user decided).
-- `evaluate` returns the `type` of the toplevel: the assertions, not a missing setting; `card`, a card as `lspci -n` prints; `withoutThePerson`, settings with nobody.
+- `evaluate` returns the `type` of the toplevel: assertions, not a missing setting; `card`, a card as `lspci -n` prints; `withoutThePerson`, settings with nobody.
 
 ## Tests in virtual machines
 
 - Three jobs of monadOS (the user decided): `test:slice`, one slice, a job per test, in
   `modules/<slice>/vm-test/`; `test:host`, every host, in `core/vm-test/`;
   `test:iso`, the installation, in `installer/vm-test/`.
-- Each has `machines.nix` and `steps.py`; a slice adds its line to `flake-modules/vm-tests.nix`, a host none;
+- Each has `machines.nix` and `steps.py`; a slice adds its line to
+  `flake-modules/vm-tests.nix`, a host none;
   `test:iso` is in `flake-modules/installer.nix`.
 - They run outside the Nix build, which may lack `/dev/kvm`, with a `globalTimeout` under
   the job's, to keep the log.
 - The driver reads the serial console by line: a prompt with no newline shows only when
   another line ends it. Wait, with a timeout, for the line logged before it, for systemd
   `Starting password query on /dev/ttyS0`: input after it is kept.
-- The driver sets `-e` and `pipefail`: a background loop ends at a failure, and
-  `! a | grep b` passes whenever `a` fails.
+- The driver sets `-e` and `pipefail`: a background loop ends at a failure;
+  `! a | grep b` passes when `a` fails.
 - A shutdown soon after a first boot loses the `machine-id`: wait for
-  `systemd-machine-id-commit.service`. A switch soon after the last session of a person fails:
-  `linger` keeps theirs.
+  `systemd-machine-id-commit.service`. A switch soon after the last session of a person
+  fails: `linger` keeps theirs.
 - After `mkfs`, `mount` names the type: udev learns it late (util-linux #4527).
 - `test:host` starts the machine of `task run`, types the passphrase, logs in, checks:
   - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall loaded, no
-    port beyond the loopback;
+    port beyond the loopback, with the desktop too;
   - the person: the login, the keyboard layout, the fonts, Hyprland, kitty,
     PipeWire with a sound card, no failed unit;
   - the driver of AMD cards holds `abmlevel` at 0 (ADR 0016), with no new CI job

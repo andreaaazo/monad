@@ -36,6 +36,14 @@ tasks:
     requires:
       vars:
         - MODULE
+  test:
+    cmds:
+      - "{{.SCRIPTS}}/go/test {{.MODULE}}"
+    desc: Run every test of the Go module in MODULE
+    dir: "{{.ROOT_DIR}}"
+    requires:
+      vars:
+        - MODULE
 vars:
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"
