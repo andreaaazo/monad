@@ -64,14 +64,18 @@ Three speeds, so each new test has its place (the user decided):
 - Propose has a branch for each commit, `benchmarks/<name>-<commit>`: on one for each
   benchmark, the next result would replace one still open. One that cannot merge waits for
   the owner, by `../CONTRIBUTING.md`, "A Result That Cannot Merge".
-- While it waits, the next run is compared without it, and may open no entry: the first run
-  after it merges opens it.
+- While it waits, the next run is compared without it: it may open one in conflict with it,
+  or none, which the first run after it merges opens.
+- So `../scripts/ci/auto-merge` updates it for 25 minutes; then nobody does. The gate and
+  the next run wait too, even for a red one.
+- Rejected: the next run takes up one left open: 60 lines and a token in each Propose, when
+  this leaves none (replayed).
 - When `main` moves again before Propose, `history:check` turns the pull request red.
 - `monadOS Gate` is green only when all the others are (the user decided): one name says
   that a commit can be published (`claude_docs/topics/ci.md`, "The gates"). It stops no
   merge.
 - The six benchmarks are part of the green (the user decided), a new one from its first
-  entry (ADR 0092): the machines get what was measured. One red by chance keeps its commit
+  entry (ADR 0092): machines get what was measured. One red by chance keeps its commit
   back, security fixes included, until "Re-run failed jobs".
 - A run that started always ends, and of the merges that come meanwhile only the last one
   waits (the user decided): stopping a run at each merge could leave no commit green. A
@@ -204,12 +208,8 @@ Three speeds, so each new test has its place (the user decided):
 
 ## Open points
 
-- `auto-merge` waits 8 minutes; CI of these pull requests took 5.8 at the median on
-  2026-12-24, 7 at most, and 2.3 on 2026-12-14. Raise it to 15 and the job to 20, unless
-  proposal 3 of `claude_docs/reports/performance/2026-12-25-network.md` made the entries
-  rare.
-- A run started before this change proposes on `benchmarks/<name>`, with no commit: red
-  against the entries put back, it is added by those same steps.
+- 25 minutes suffice while CI takes 8.5 at most (replayed); "still open" in Propose reopens
+  this.
 - Not yet seen on GitHub: the split of VM (slices), and its jobs beside the others of a
   merge, 20 at once, the limit of the Free plan (ADR 0056).
 - `release:publish` with no file ran only against a false GitHub, in its test: the first

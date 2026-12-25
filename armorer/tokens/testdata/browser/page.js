@@ -48,6 +48,18 @@ const draw = (element) => {
   };
 };
 
+const lengthsOf = (element) =>
+  Object.fromEntries(
+    [
+      ...element.computedStyleMap(),
+    ]
+      .filter(([name]) => name.startsWith("--") && !name.startsWith("--color-"))
+      .map(([name, value]) => [
+        name,
+        String(value),
+      ]),
+  );
+
 const look = (onPage, onSection) => {
   choose(page, onPage);
   choose(section, onSection);
@@ -63,6 +75,7 @@ const look = (onPage, onSection) => {
     colors,
     drawn: draw(nested ?? page),
     field: draw(field),
+    lengths: lengthsOf(section),
     page: onPage,
     paper: getComputedStyle(nested ?? page).printColorAdjust,
     product: product.textContent,

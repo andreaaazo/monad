@@ -92,7 +92,8 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
     tag, in `claude_docs/topics/release.md`.
 - `monad-bench` and `monad-deps` are "Exempt" in the bypass list of `main-branch-review`
   (the user decided), so the auto-merge of GitHub does not wait for the review of the
-  owner; "For pull requests only" counts only when the App merges by itself.
+  owner; "For pull requests only" counts only when the App merges by itself. An auto-merge
+  that a person turns on again waits for that review (#305, inferred).
 - So Renovate no longer runs again when CI ends on its pull requests: of two opened
   together, the second falls behind `main`, and the run that the merge of the first starts
   rebases it (`claude_docs/topics/ci/renovate.md`).
