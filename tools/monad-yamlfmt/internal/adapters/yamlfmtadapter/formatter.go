@@ -11,18 +11,22 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/google/yamlfmt"
 	"github.com/google/yamlfmt/formatters/basic"
+	"github.com/google/yamlfmt/pkg/yaml"
 
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/blockscalar"
 	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/config"
 )
 
 const canceledFormat = "yamlfmt adapter: formatting canceled: %w"
 
 var (
-	errNilOutput = errors.New("yamlfmt adapter: formatter returned nil output")
-	errNilRules  = errors.New("yamlfmt adapter: rules are nil")
+	errNilOutput       = errors.New("yamlfmt adapter: formatter returned nil output")
+	errNilRules        = errors.New("yamlfmt adapter: rules are nil")
+	errUnknownDelegate = errors.New("yamlfmt adapter: formatter is not the basic one")
 )
 
 // Formatter delegates YAML presentation formatting to Google yamlfmt.
@@ -37,10 +41,19 @@ func New(rules *config.YAMLFmtRulesConfig) (*Formatter, error) {
 	}
 
 	factory := &basic.BasicFormatterFactory{}
-	delegate, createErr := factory.NewFormatter(settingsFromRules(rules))
+	created, createErr := factory.NewFormatter(settingsFromRules(rules))
 	if createErr != nil {
 		return nil, fmt.Errorf("create yamlfmt basic formatter: %w", createErr)
 	}
+	delegate, isBasic := created.(*basic.BasicFormatter)
+	if !isBasic {
+		return nil, errUnknownDelegate
+	}
+	delegate.YAMLFeatures = append(delegate.YAMLFeatures, func(document yaml.Node) error {
+		blockscalar.DoubleFirstBreak(&document)
+
+		return nil
+	})
 
 	return &Formatter{delegate: delegate}, nil
 }
@@ -54,7 +67,7 @@ func (formatter *Formatter) Format(
 		return nil, fmt.Errorf(canceledFormat, contextErr)
 	}
 
-	formatted, formatErr := formatter.delegate.Format(source)
+	formatted, formatErr := formatter.delegate.Format(trimTrailingSpaces(source))
 	if formatErr != nil {
 		return nil, fmt.Errorf("yamlfmt adapter: format content: %w", formatErr)
 	}
@@ -66,4 +79,13 @@ func (formatter *Formatter) Format(
 	}
 
 	return formatted, nil
+}
+
+func trimTrailingSpaces(source []byte) []byte {
+	lines := strings.Split(string(source), "\n")
+	for index, line := range lines {
+		lines[index] = strings.TrimRight(strings.TrimSuffix(line, "\r"), " ")
+	}
+
+	return []byte(strings.Join(lines, "\n"))
 }

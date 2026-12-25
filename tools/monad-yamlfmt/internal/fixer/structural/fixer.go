@@ -15,9 +15,14 @@ import (
 	"io"
 
 	"github.com/google/yamlfmt/pkg/yaml"
+
+	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/blockscalar"
 )
 
-const indexedErrorFormat = "%w at index %d"
+const (
+	indexedErrorFormat = "%w at index %d"
+	sequenceIndent     = 2
+)
 
 var (
 	errDuplicateNodeFixer  = errors.New("structural fixer: duplicate node fixer")
@@ -128,6 +133,7 @@ func (fixer *Fixer) decodeDocuments(
 	source []byte,
 ) ([]*yaml.Node, error) {
 	decoder := yaml.NewDecoder(bytes.NewReader(source))
+	decoder.SetScanBlockScalarAsLiteral(true)
 	documents := make([]*yaml.Node, 0, 1)
 
 	for {
@@ -168,8 +174,11 @@ func decodeNextDocument(
 func encodeDocuments(documents []*yaml.Node) ([]byte, error) {
 	var encoded bytes.Buffer
 	encoder := yaml.NewEncoder(&encoded)
+	encoder.SetAssumeBlockAsLiteral(true)
+	encoder.SetIndent(sequenceIndent)
 
 	for index, document := range documents {
+		blockscalar.DoubleFirstBreak(document)
 		encodeErr := encoder.Encode(document)
 		if encodeErr != nil {
 			return nil, errors.Join(

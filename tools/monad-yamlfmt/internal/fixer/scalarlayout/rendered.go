@@ -10,8 +10,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/google/yamlfmt/pkg/yaml"
 )
 
 var (
@@ -56,8 +59,13 @@ func (fixer RenderedFixer) Apply(
 		return make([]byte, 0), nil
 	}
 
+	headers, headersErr := foldedHeaderLines(source)
+	if headersErr != nil {
+		return nil, fmt.Errorf("find folded scalars: %w", headersErr)
+	}
+
 	document := newRenderedDocument(source)
-	lines, rewriteErr := fixer.rewriteLines(ctx, document.lines)
+	lines, rewriteErr := fixer.rewriteLines(ctx, document.lines, headers)
 	if rewriteErr != nil {
 		return nil, fmt.Errorf("rewrite folded scalars: %w", rewriteErr)
 	}
@@ -92,11 +100,19 @@ func (fixer RenderedFixer) rewriteContent(
 func (fixer RenderedFixer) rewriteLines(
 	ctx context.Context,
 	lines []string,
+	headers map[int]bool,
 ) ([]string, error) {
 	output := make([]string, 0, len(lines))
 	for index := 0; index < len(lines); {
 		if contextErr := ctx.Err(); contextErr != nil {
 			return nil, fmt.Errorf("scalar-layout rendering canceled: %w", contextErr)
+		}
+
+		if !headers[index] {
+			output = append(output, lines[index])
+			index++
+
+			continue
 		}
 
 		rewritten, next := fixer.rewriteSection(lines, index)
@@ -165,12 +181,21 @@ func (document renderedDocument) render(lines []string) []byte {
 	return []byte(text)
 }
 
+func collectFoldedHeaders(node *yaml.Node, headers map[int]bool) {
+	if node.Style&yaml.FoldedStyle != 0 {
+		headers[node.Line-1] = true
+	}
+	for _, child := range node.Content {
+		collectFoldedHeaders(child, headers)
+	}
+}
+
 func foldedContentEnd(lines []string, start, headerIndent int) int {
 	end := start
 	for end < len(lines) {
 		line := lines[end]
-		indent, hasTab := leadingIndent(line)
-		if strings.TrimSpace(line) != "" && (hasTab || indent <= headerIndent) {
+		indent, _ := leadingIndent(line)
+		if strings.TrimSpace(line) != "" && indent <= headerIndent {
 			break
 		}
 		end++
@@ -196,6 +221,22 @@ func foldedFragments(content []string, headerIndent int) ([]string, bool) {
 	}
 
 	return fragments, true
+}
+
+func foldedHeaderLines(source []byte) (map[int]bool, error) {
+	decoder := yaml.NewDecoder(bytes.NewReader(source))
+	headers := make(map[int]bool)
+	for {
+		var document yaml.Node
+		decodeErr := decoder.Decode(&document)
+		if errors.Is(decodeErr, io.EOF) {
+			return headers, nil
+		}
+		if decodeErr != nil {
+			return nil, fmt.Errorf("decode rendered YAML: %w", decodeErr)
+		}
+		collectFoldedHeaders(&document, headers)
+	}
 }
 
 func indentLines(lines []string, indent int) []string {

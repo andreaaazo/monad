@@ -118,7 +118,11 @@ func buildStages(
 	}
 
 	if rules.Custom.DocumentEnd {
-		stages = append(stages, documentend.New())
+		documentEnd, documentEndErr := documentend.New(verification.NewSemantic().Same)
+		if documentEndErr != nil {
+			return nil, fmt.Errorf("create document-end stage: %w", documentEndErr)
+		}
+		stages = append(stages, documentEnd)
 	}
 
 	return stages, nil
