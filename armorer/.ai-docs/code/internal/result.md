@@ -181,7 +181,7 @@ program calls it yet: the sentences and the canvases come after, in this package
   in another language, from this page: 1,153 rows of the lists and 9,000 random results near the
   limits, the same words, the same levels and the same refusals
   (`.ai-docs/reports/reviews/2026-12-25-result-verdict/source/oracle.py`). The general test, piece
-  6, reads the claims at random.
+  6b, reads the claims at random.
 
 ## What no test holds
 
