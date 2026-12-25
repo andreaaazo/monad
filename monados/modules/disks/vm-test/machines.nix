@@ -58,6 +58,10 @@ in
 
         disko.devices.disk.main.content.partitions.system.content = {
           enrollRecovery = lib.mkForce false;
+          extraFormatArgs = [
+            "--cipher"
+            "xchacha12,aes-adiantum-plain64"
+          ];
           passwordFile = passphrase;
         };
 
