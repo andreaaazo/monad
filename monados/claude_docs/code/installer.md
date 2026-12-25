@@ -144,9 +144,8 @@ What it does, in order (`internal/installation/installation.go`):
 - It sets `keys/` to 0o700: the format makes it first, 0o755, for `bulk.key`.
 - The copy of the repo is at `/persist/monad`, on a subvolume of its own, `@monad` (the
   user decided): `@persist` is `noexec`, so its scripts would not run there.
-- An error stops it: only the log and the last message follow a key not enrolled, and
-  `enroll` closes the disk. Unit tests fail each program and question in turn, but no write
-  to a full disk.
+- An error stops it: only the log and the last message follow a key not enrolled. Unit
+  tests fail each program and question in turn, but no write to a full disk.
 - It says what the disks hold and what to run (`stateError`). Installed without the whole
   repository, it names first the way that keeps the system. The script of disko first
   closes what was left open.
@@ -174,7 +173,8 @@ How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052
   writes it back (trial).
 - `installer enroll` opens the disk that `/etc/installer.json` names, checks the host by the
   name of its current system, skips a key of its own already there, and closes the disk at
-  every exit. The ISO, as it starts, clears a hibernation (trial).
+  every exit, or says to restart: `cryptsetup` opens no disk twice (trial). The ISO first
+  clears a hibernation (trial).
 - `enroll` cannot load the layout of the host, which is on that disk: it says the stick's,
   `keyMap` of `installer.json`, and names `loadkeys`.
 - Not in Setup Mode, with both keys of this machine, Secure Boot works beside any list.

@@ -60,8 +60,8 @@ in `claude_docs/topics/release.md`.
   and may import `measures.py`. Nix reads the Python as it is and adds the line that calls it.
 - What the Python needs is in `/etc/benchmark.json` of each machine, from the evaluated
   configuration.
-- A rule that needs no machine has its unit tests beside it, in `test_<file>.py`, with a
-  line in `test:unit` (principle 4); the test adds `benchmarks/` to its path, since
+- A rule that needs no machine has its unit tests beside it, in `test_<file>.py`, which
+  `test:unit` finds (principle 4); the test adds `benchmarks/` to its path, since
   `python -I` reads no `PYTHONPATH`.
 - The driver checks the script with ty and Ruff only when it is built, after the merge
   (pinned source, `driver.nix`): `task check` misses a method that does not exist.

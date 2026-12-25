@@ -42,7 +42,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   `alert`, run `always()`, and fail unless each one succeeded.
 - No other job may hide a red, or be green on other code: `tools/maps` refuses a
   `continue-on-error`, `defaults`, an `if` but the guard of `main`, a `shell`, a `ref` or
-  `repository` and a `||`. Each exception names what its job has, and why, or fails.
+  `repository`, and a `run` of more than one command but a pipe: a `|| true`, a `set +e` or
+  an `echo $(…)` hides a failure (trial). No Taskfile may have an `ignore_error`.
+  Each exception names what its job has, and why, or fails.
 - Only the gate catches a skipped job: a ruleset counts it as passed
   (`skipped-job-status-checks-passing.md` of `github/docs`).
 - A gate is no check of the pull request until the jobs it needs end: a merge right after
@@ -188,8 +190,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - The title of a merged pull request can change until Label runs: its author, or anyone
   who can triage, can make the job add any label that exists. It only moves the pull
   request in the notes. Not fixed.
-- A `run` that hides its failure in another way than `||`, as `; true`, passes, and so does
-  an `ignore_error` in `../tools/checks/Taskfile.go.yml`.
+- A `run` can still hide its failure in its one command: a flag, or a script of ours.
 - The pull requests merged before Labels carry no label. The owner can label each:
   `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit>
   ../scripts/ci/label`.
@@ -197,11 +198,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   `../scripts/settings`, and the nixpkgs of monados, for `release:publish`. Choose and
   `../scripts/ci/auto-merge` take the `gh` of the runner, which moves with the image.
 - The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.
-- `../scripts/ci/alert`, `changed`, `label`, `raise-open-files` and
+- `../scripts/ci/alert`, `label`, `raise-open-files` and
   `renovate-constraints`, `lint --title` and `type` of `../tools/commits/scripts/`, and
   `go/lint` of `../tools/checks/scripts/` have no test: none fails when one is reverted.
-- One would fail in silence, and owes one (ADR 0106): a `changed` that always printed
-  `changed=false`.
 - No check holds that a key that can move `stable` cannot write workflows
   (`claude_docs/topics/release.md`): a job that asked `permission-workflows` with the key
   of `monad-release` would pass, and the permissions of the Apps are in no file.

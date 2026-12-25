@@ -1,0 +1,155 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+import os
+import shutil
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+UNIT = Path(__file__).resolve().parent / "unit"
+SUITES = (
+    "monados/benchmarks",
+    "monados/modules/one/benchmark",
+    "scripts/ci",
+    "tools/checks/scripts/go",
+)
+LEFT_OUT = ("armorer/.ai-docs/reports/a/source", "tools/maps/scripts")
+BUILDS = (
+    "installer",
+    "monad-disks",
+    "test-seal",
+    "test-secrets-key",
+    "test-ssh-key",
+    "test-users-password",
+)
+PARTS = {*SUITES, *BUILDS, "nix-unit"}
+FLAGS = "--extra-experimental-features nix-command flakes"
+BUILD = f"nix {FLAGS} build --no-link --no-update-lock-file --print-build-logs"
+PROGRAM = """#!/usr/bin/env bash
+part=${{0##*/}}
+if [[ ${{part}} == nix ]]; then
+  part=${{!#}}
+  if [[ ${{part}} == nixpkgs#* ]]; then
+    echo '{work}/pinned'
+    exit
+  fi
+  part=${{part##*#}}
+fi
+echo "${{part}}" >>'{work}/ran'
+echo "${{0##*/}} $*" >>'{work}/asked'
+[[ " ${{RED}} " != *" ${{part}} "* ]]
+"""
+SUITE = """import os
+import unittest
+
+
+class Trial(unittest.TestCase):
+    def test_trial(self) -> None:
+        with open({ran!r}, "a") as ran:
+            print({name!r}, file=ran)
+        self.assertNotIn({name!r}, os.environ["RED"].split())
+"""
+
+
+class Unit(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.work = Path(folder.name).resolve()
+        self.repo = self.work / "repo"
+        self.unit = self.write("monados/scripts/test/unit", UNIT.read_text())
+        self.write("monados/flake.lock", "{}")
+        for name in (*SUITES, *LEFT_OUT):
+            self.suite(name)
+        self.write("scripts/ci/test_second.py", "")
+        programs = self.work / "pinned/bin"
+        programs.mkdir(parents=True)
+        for name in ("nix", "nix-unit"):
+            program = programs / name
+            program.write_text(PROGRAM.format(work=self.work))
+            program.chmod(0o755)
+        (programs / "python3").write_text(
+            f"#!/usr/bin/env bash\nexec '{sys.executable}' \"$@\"\n"
+        )
+        (programs / "python3").chmod(0o755)
+        self.environment = {
+            name: value
+            for name, value in os.environ.items()
+            if not name.startswith("GIT_")
+        } | {
+            "GIT_CONFIG_GLOBAL": "/dev/null",
+            "GIT_CONFIG_SYSTEM": "/dev/null",
+            "PATH": f"{programs}:{os.environ['PATH']}",
+        }
+        self.git("init", "--quiet")
+        self.git("add", ".")
+
+    def write(self, name: str, text: str) -> Path:
+        file = self.repo / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text)
+        file.chmod(0o755)
+        return file
+
+    def suite(self, name: str) -> None:
+        ran = str(self.work / "ran")
+        self.write(f"{name}/test_trial.py", SUITE.format(name=name, ran=ran))
+
+    def git(self, *arguments: str) -> None:
+        git = shutil.which("git")
+        self.assertIsNotNone(git)
+        subprocess.run(
+            [str(git), "-C", self.repo, *arguments],
+            check=True,
+            env=self.environment,
+        )
+
+    def ends(self, status: int, red: set[str]) -> list[str]:
+        ended = subprocess.run(
+            [self.unit],
+            capture_output=True,
+            check=False,
+            env=self.environment | {"RED": " ".join(red)},
+            text=True,
+        )
+        self.assertEqual(ended.returncode, status, ended.stderr)
+        named = {
+            line.removeprefix("unit: error: ").partition(": ")[0]
+            for line in ended.stderr.splitlines()
+            if line.startswith("unit: error: ")
+        }
+        self.assertEqual(named, red)
+        return sorted((self.work / "ran").read_text().split())
+
+    def test_every_part_runs_once(self) -> None:
+        self.assertEqual(self.ends(0, set()), sorted(PARTS))
+        flake = f"git+file://{self.repo}?dir=monados&shallow=1"
+        self.assertEqual(
+            (self.work / "asked").read_text().splitlines(),
+            [
+                *(f"{BUILD} {flake}#{build}" for build in BUILDS),
+                f"nix-unit {FLAGS} --flake {flake}#lib.tests",
+            ],
+        )
+
+    def test_a_new_suite_runs_with_no_list_to_change(self) -> None:
+        self.suite("monados/modules/new")
+        self.git("add", ".")
+        self.assertIn("monados/modules/new", self.ends(0, set()))
+
+    def test_each_red_is_named_and_stops_no_other_part(self) -> None:
+        for red in ({part} for part in PARTS):
+            with self.subTest(red=red):
+                (self.work / "ran").unlink(missing_ok=True)
+                self.assertEqual(self.ends(1, red), sorted(PARTS))
+
+    def test_all_reds_are_named(self) -> None:
+        self.assertEqual(self.ends(1, PARTS), sorted(PARTS))
+
+
+if __name__ == "__main__":
+    unittest.main()

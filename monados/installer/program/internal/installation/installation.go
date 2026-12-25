@@ -29,7 +29,7 @@ const (
 )
 
 var (
-	// ErrLogKept says that the installation failed late, and that the disk has its log.
+	// ErrLogKept says that the installation failed, and that the disk has its log.
 	ErrLogKept = errors.New("the log is kept on the disk")
 	// ErrHostName refuses the name of a host.
 	ErrHostName = errors.New(
@@ -105,6 +105,7 @@ type Programs interface {
 type job struct {
 	*Installation
 
+	kept       error
 	facts      *machine.Facts
 	firmware   *firmware.Keys
 	plan       *plan
@@ -244,13 +245,13 @@ func (todo *job) follow(ctx context.Context, steps []step) error {
 		}
 		stepErr = fmt.Errorf("%s: %w", next.name, stepErr)
 		if !next.late {
-			return errors.Join(stepErr, late, todo.state)
+			return errors.Join(stepErr, late, todo.kept, todo.state)
 		}
 		todo.log.ErrorContext(ctx, "late", slog.Any(errorKey, stepErr))
 		late = stepErr
 	}
 	if late != nil {
-		return errors.Join(late, ErrLogKept)
+		return errors.Join(late, todo.kept)
 	}
 
 	return nil

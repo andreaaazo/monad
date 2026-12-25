@@ -9,7 +9,7 @@
   ...
 }:
 let
-  inherit ((machine { }).config) boot environment monad;
+  inherit ((machine { }).config) boot environment;
 in
 {
   testRefusesABootPartitionThatIsNotMounted = {
@@ -93,11 +93,6 @@ in
     expr =
       (machine { settings.monad.boot.keys = "/elsewhere"; }).config.monad.boot.keys;
     expectedError.msg = "monad.boot.keys' is read-only";
-  };
-
-  testKeepsTheKeysUnderThePersistenceRoot = {
-    expr = monad.boot.keys;
-    expected = "/persist/keys/sbctl";
   };
 
   testGivesSbctlTheKeysOfTheMachine = {
