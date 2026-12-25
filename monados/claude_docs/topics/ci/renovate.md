@@ -41,11 +41,10 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
 - `config:best-practices`, with the managers `github-actions`, `gomod`, `mise`, `nix`
   and five of its own (`customManagers`): the version and sha256 of mise in
   `../scripts/ci/install-mise`, the version of Biome in the `$schema` of its
-  configuration, those of mise and Ruff in `../tools/checks/config/toml/tombi.toml`, and two
-  that the manager `mise` leaves alone: the commit of the fork of statix in
-  `../tools/checks/mise.toml`, and the browser that tests the style sheet of Armorer in
-  `../armorer/mise.toml`. Its versions come from a list of Google (`customDatasources`),
-  Stable of Chrome for Testing.
+  configuration, and three that the manager `mise` leaves alone: in
+  `../tools/checks/mise.toml` the schemas of mise and Ruff and the commit of the fork of
+  statix, in `../armorer/mise.toml` the browser that tests its style sheet. Its versions
+  come from a list of Google (`customDatasources`), Stable of Chrome for Testing.
 - It waits 7 days before a new version of a tool or an action. The lock file
   maintenance of the flakes runs at every run: `nixos-unstable` is already
   tested. The `mise.lock` files need none: every tool update relocks them.
@@ -73,7 +72,7 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
   owner; the ruleset `main-branch` requires the checks, so Renovate skips its own
   (`ignoreTests`). Each merge puts the others behind `main`, and the run it starts rebases
   them; after any other merge they wait for the next.
-- After a tool update it relocks the root and every module with `mise lock --bump`
+- After a tool or mise moves it relocks the root and every module with `mise lock --bump`
   (`postUpgradeTasks`, allowed by `RENOVATE_ALLOWED_COMMANDS` in the workflow), with the
   `uv` that mise needs for the PyPI tools. `../tools/maps/templates/relock.tmpl` fails on
   the root or a module left out; of the globs it reads only `*` inside a folder and a
@@ -85,8 +84,8 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
 
 ## Open points
 
-- Not yet seen: the pull request of the browser, `renovate/test-browser`, with its relock.
-  A dry run on a scratch repository gave the branch, on 2026-12-23.
+- Not yet seen: the relock in the pull requests of the browser, `renovate/test-browser`, and
+  of the schemas. Dry runs gave both branches, on 2026-12-23 and 25.
 - Not yet seen: the `sender` of an auto-merge. Were it `ghost`, as GitHub allows,
   `gh run list --workflow renovate.yml --event push` would show every run `skipped`.
 - From 17 to 22 December 2026 GitHub started the hourly cron 2.3 to 9.9 hours apart, 5.4

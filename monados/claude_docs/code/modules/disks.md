@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |
 | `crypttab.nix` | the bulk disk in `/etc/crypttab` |
-| `initrd.nix` | the Adiantum modules, loaded on demand |
+| `initrd.nix`, `cards.nix` | the Adiantum modules, loaded on demand; those of disk cards |
 | `root.nix` | `/` emptied at every boot, always |
 | `program/` | `monad-disks`, in Go: `status`, `join`, `replace`, `check-array`, `record-scrub`; in its tests, late changes follow `synctest.Wait` |
 | `tests.nix` | the unit tests |
@@ -128,9 +128,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   disk stops its LUKS, then the mount and the services on it (`transaction.c:1135-1222`).
 - One recovery passphrase, made and printed at install, is added to every LUKS by
   `additionalKeyFiles`: `enrollRecovery` unlocks with the whole stick, which LUKS refuses.
-- `mdadm.conf`: `AUTO -all`, so that `monad-arrays`, in the initrd, starts the arrays, not
-  udev (`disks/halves.md`); `CREATE names=yes`, for `md_system` and `md_fast`; `PROGRAM` is
-  `logger` by its store path, as mdmonitor uses `execl`.
+- `mdadm.conf`: `AUTO -all` (`disks/halves.md`); `CREATE names=yes`, for `md_system` and
+  `md_fast`; `PROGRAM` is `logger` by its store path, as mdmonitor uses `execl`.
 - Integrity opens in the initrd from `/etc/integritytab`, `allow-discards` on an SSD, by
   `systemd-integritysetup` and its generator.
 - A disk missing, `md_system` starts reduced after 30 s; the data stay unmounted (ADR
@@ -168,7 +167,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
     The next join closes them, then asks for a `wipefs`, the partitions first: under a new
     table an old superblock comes back (trial).
   - A member not grown is added again: a reboot changes which spare is newest.
-  - The new ESP mounts at the next boot.
+  - Last, as `replace` does, it reloads systemd (a deploy can be cut) and mounts the new ESP.
 - `sudo monad-disks replace <old> <new>`: a blank disk, declared in the place of a dead one
   and deployed, takes its copies, the data in use. Cut, it goes on.
   - The deploy waits 90 s for the new ESP (trial).
@@ -193,8 +192,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
     `status` exits 0.
   - First it stops the scrub of each btrfs it copies, and drops its date, synced: none read
     the new disk. The kernel refuses in one by hand (`scrub.c:3112`), its cancel named.
-- A disk put back waits for a reboot, then for its owner: `disks/halves.md`, before any
-  `--re-add`.
+- A disk put back: `disks/halves.md`, before any `--re-add`.
 - VM tests: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
   `joined.nix`: a second disk, a spare; `grown.nix`: a third, replaced, each cut;
   `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, a replace; `halves.nix`.
@@ -260,7 +258,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - `LIMITS` passes +65% CPU in four rows, to 233 (one NVMe: Xeon 96). Ten runs set it,
   each kept 90 days.
 - No VM stick is USB. Slices point programs to `@models`, `@vms`.
-- Disks that ran apart: `disks/halves.md`.
+- `status` names no unmounted ESP.
 - `wipefs` hides a read error: a disk with no leg open, whose reads fail, looks blank to
   `join` and `replace`.
 - `join` names a scrub with a disk missing, and keeps its old date. No `dd` mends a

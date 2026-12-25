@@ -19,6 +19,7 @@
   perSystem = { pkgs, ... }: {
     packages = {
       monad-disks = pkgs.callPackage ../modules/disks/program { };
+      test-disks-cards = import ../modules/disks/cards-test.nix { inherit lib pkgs; };
       test-seal = import ../modules/boot/seal-test.nix { inherit lib pkgs; };
       test-secrets-key = import ../modules/secrets/check-test.nix {
         inherit lib pkgs;

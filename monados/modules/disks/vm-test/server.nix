@@ -14,33 +14,19 @@ let
     set = "fast";
   };
 
-  server = first: { config, ... }: {
-    imports = [
-      (servers.server sizes {
-        disks = map nvme [
-          first
-          "b"
-        ];
-        systemSize = 1536;
-        partner = null;
-        partnerSize = null;
-        fastStack = "btrfs";
-        alone = false;
-      })
-    ];
-
-    virtualisation.fileSystems = lib.mapAttrs' (
-      _: disk:
-      let
-        inherit (disk.content.partitions) esp;
-      in
-      lib.nameValuePair esp.content.mountpoint {
-        inherit (esp) device;
-        fsType = "vfat";
-        options = esp.content.mountOptions ++ [ "x-systemd.device-timeout=10s" ];
-      }
-    ) config.disko.devices.disk;
-  };
+  server =
+    first:
+    servers.server sizes {
+      disks = map nvme [
+        first
+        "b"
+      ];
+      systemSize = 1536;
+      partner = null;
+      partnerSize = null;
+      fastStack = "btrfs";
+      alone = false;
+    };
 in
 {
   name = "disks-server";
