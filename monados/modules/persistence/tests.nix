@@ -6,6 +6,7 @@
   evaluate,
   lib,
   machine,
+  onEachRole,
   ...
 }:
 let
@@ -74,16 +75,23 @@ in
   };
 
   testKeepsNothingOfACrashedProgram = {
-    expr = {
+    expr = onEachRole (config: {
       inherit (config.systemd.coredump) enable;
-      inherit (config.systemd.coredump.settings.Coredump) Storage;
+      inherit (config.systemd.coredump.settings) Coredump;
       pattern = config.boot.kernel.sysctl."kernel.core_pattern" or null;
-    };
-    expected = {
-      Storage = "none";
-      enable = true;
-      pattern = null;
-    };
+    });
+    expected =
+      let
+        nothing = {
+          Coredump.Storage = "none";
+          enable = true;
+          pattern = null;
+        };
+      in
+      {
+        server = nothing;
+        workstation = nothing;
+      };
   };
 
   testRefusesADirectoryOutsideTheHome = {

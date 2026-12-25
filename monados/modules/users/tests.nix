@@ -59,6 +59,10 @@ in
 
   testMakesRootOfThePersonAloneWithTheirPassword = {
     expr = onEachRole (config: {
+      groups = lib.attrNames (
+        lib.filterAttrs (_: group: lib.elem "alice" group.members) config.users.groups
+      );
+      nix = config.nix.settings.trusted-users;
       noPassword = lib.filter (
         rule: lib.any (command: lib.elem "NOPASSWD" command.options) rule.commands
       ) config.security.sudo-rs.extraRules;
@@ -67,6 +71,8 @@ in
     expected =
       let
         thePerson = {
+          groups = [ "wheel" ];
+          nix = [ "root" ];
           noPassword = [ ];
           wheel = [ "alice" ];
         };

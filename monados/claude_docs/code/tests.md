@@ -37,12 +37,13 @@ What the unit tests share, the levels and where each runs.
 
 ## Unit tests
 
-- `scripts/test/unit` runs the Python tests of the benchmarks, of `scripts/history/`,
-  `scripts/secrets/` and `scripts/release/`, builds `installer` and `monad-disks`, with
-  their Go tests, `test-seal`, `test-secrets-key`, `test-ssh-key`, `test-users-password`, and runs nix-unit on `lib.tests`.
+- `scripts/test/unit` runs the Python tests of the benchmarks, `scripts/history/`,
+  `scripts/secrets/`, `scripts/release/` and `../scripts/ci/`, builds `installer` and
+  `monad-disks`, their Go tests, `test-seal`, `test-secrets-key`, `test-ssh-key`,
+  `test-users-password`, and nix-unit on `lib.tests`.
 - The test of `scripts/secrets/` types into its own terminal, on a flake of two hosts and
   two people (ADR 0050).
-- `scripts/release/`: its `gh` meets a false GitHub.
+- Those of `scripts/release/` and `../scripts/ci/` give `gh` a false GitHub.
 - Two unit tests read a pinned source, TLP's and sbctl's, never a module (the user decided,
   ADR 0017).
 - A refusal is tested by its message; a new one is seen to fail without its rule.
