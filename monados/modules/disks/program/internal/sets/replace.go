@@ -50,10 +50,10 @@ type renewal struct {
 }
 
 // Replace gives a blank disk that the layout declares the place of a dead one in each
-// of its sets, and ends once it holds their copies and its start partition is mounted.
-// When one of the sets holds the disk already, it goes on with the others. A btrfs with
-// no room for two copies of all it holds is an error at the end, once its data are back
-// in use.
+// of its sets, and ends once it holds their copies. When one of them holds the disk
+// already, it goes on with the others. A btrfs with no room for two copies of all it
+// holds is an error at the end, once its data are back in use.
+// Last, it mounts the start partition of the disk.
 func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device string) error {
 	machine := look(host.Files, host.Namer)
 	held, parts, unfit := machine.owner(layout, device)
@@ -86,6 +86,9 @@ func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device stri
 	}
 	if copyErr == nil {
 		copyErr = run.finish(context.WithoutCancel(ctx))
+	}
+	if copyErr == nil {
+		copyErr = run.mount(context.WithoutCancel(ctx), held.Start)
 	}
 
 	return errors.Join(copyErr, leaveErr, run.single)
@@ -196,7 +199,7 @@ func (run *renewal) finish(ctx context.Context) error {
 		return machine.failure
 	}
 
-	return run.each(ctx, append(commands, []string{systemctl, start, run.held.Start}))
+	return run.each(ctx, commands)
 }
 
 func (run *renewal) fits(ctx context.Context, each *part) error {

@@ -88,8 +88,9 @@ func (reason RefusalError) Error() string {
 	return string(reason)
 }
 
-// Join adds a blank disk that the layout declares to each of its sets, then mounts its
-// start partition. When one of the sets holds the disk already, it goes on with the others.
+// Join adds a blank disk that the layout declares to each of its sets. When one
+// of them holds the disk already, it goes on with the others.
+// Last, it mounts the start partition of the disk.
 func (host *Host) Join(ctx context.Context, layout *Layout, device string) error {
 	machine := look(host.Files, host.Namer)
 	held, parts, unfit := machine.owner(layout, device)
@@ -118,7 +119,7 @@ func (host *Host) Join(ctx context.Context, layout *Layout, device string) error
 		return spreadErr
 	}
 
-	return host.each(ctx, [][]string{{systemctl, start, held.Start}})
+	return host.mount(ctx, held.Start)
 }
 
 func (host *Host) add(ctx context.Context, machine *server, held *part) error {
@@ -228,6 +229,19 @@ func (host *Host) each(ctx context.Context, commands [][]string) error {
 		if _, runErr := host.Run(ctx, "", command...); runErr != nil {
 			return runErr
 		}
+	}
+
+	return nil
+}
+
+func (host *Host) mount(ctx context.Context, partition string) error {
+	mountErr := host.each(ctx, [][]string{
+		{systemctl, "daemon-reload"}, {systemctl, start, partition},
+	})
+	if mountErr != nil {
+		return fmt.Errorf("%w\nthe new disk has its data, or md copies them by itself: only its start "+
+			"partition is not mounted. To finish, run sudo systemctl daemon-reload && "+
+			"sudo systemctl start %s", mountErr, partition)
 	}
 
 	return nil

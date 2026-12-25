@@ -197,7 +197,7 @@ func TestReplaceMovesTheSystemChunkOnlyWhenItComesLast(t *testing.T) {
 			}))
 			moved.prints = map[string]string{listed: test.table}
 			joins(t, moved, 0, "/disk/e"+renewed, slices.Concat(begins(),
-				test.want, []string{copyLarge, emptied, mirrored, leave, reread, newStart}))
+				test.want, []string{copyLarge, emptied, mirrored, leave, reread}))
 		})
 	}
 }
@@ -209,12 +209,12 @@ func TestReplaceMountsAgainForTheSecondCopy(t *testing.T) {
 	short := volume(entered(nil))
 	short.fails, short.times, short.how = mirrored, 1, syscall.ENOSPC
 	joins(t, short, 0, "/disk/e"+renewed,
-		slices.Concat(first, []string{emptied, mirrored, leave, reread, dropOld, newStart}))
+		slices.Concat(first, []string{emptied, mirrored, leave, reread, dropOld}))
 
 	packed := volume(entered(map[string]string{newLarge: "", "sys/class/block/dm-7/dm/name": ""}))
 	packed.fails, packed.times, packed.how = emptied, 1, syscall.ENOSPC
 	joins(t, packed, 0, "/disk/e"+renewed,
-		[]string{reach, emptied, leave, anew, emptied, mirrored, leave, reread, newStart})
+		[]string{reach, emptied, leave, anew, emptied, mirrored, leave, reread})
 
 	for _, test := range []struct {
 		breaks, cut, text string
@@ -229,7 +229,7 @@ func TestReplaceMountsAgainForTheSecondCopy(t *testing.T) {
 		stuck.fails, stuck.times, stuck.how = mirrored, 1, syscall.ENOSPC
 		stuck.breaks, stuck.cut = test.breaks, test.cut
 		joins(t, stuck, 70, "monad-disks: "+test.text+": "+oneCopy+restart+again,
-			append(slices.Clone(test.want), reread, dropOld, newStart))
+			append(slices.Clone(test.want), reread, dropOld))
 	}
 }
 
@@ -240,7 +240,7 @@ func TestReplaceSaysWhatKeepsOneCopy(t *testing.T) {
 	refused.fails, refused.how = mirrored, syscall.ENOSPC
 	joins(t, refused, 70, noRoom+oneCopy+restart+"; refused again, "+makeCopy+again, []string{
 		reach, stopScrub, dropDate, saveDate, syncDate, emptied, copyLarge, emptied, mirrored,
-		leave, anew, emptied, mirrored, leave, reread, dropOld, newStart,
+		leave, anew, emptied, mirrored, leave, reread, dropOld,
 	})
 
 	packed := volume(entered(map[string]string{
@@ -248,7 +248,7 @@ func TestReplaceSaysWhatKeepsOneCopy(t *testing.T) {
 	}))
 	packed.fails, packed.how = emptied, syscall.ENOSPC
 	joins(t, packed, 70, noRoom+oneCopy+restart+"; refused again, "+makeCopy+again,
-		[]string{reach, emptied, leave, anew, emptied, leave, reread, newStart})
+		[]string{reach, emptied, leave, anew, emptied, leave, reread})
 
 	shut := unmounted()
 	shut.fails, shut.how = mirrored, syscall.ENOSPC
@@ -259,13 +259,13 @@ func TestReplaceSaysWhatKeepsOneCopy(t *testing.T) {
 	}
 	_, text, seen := attempt(t, shut)
 	if !strings.HasPrefix(text, noRoom+oneCopy+makeCopy) ||
-		!slices.Equal(seen[len(seen)-4:], []string{leave, reread, startLarge, newStart}) {
+		!slices.Equal(seen[len(seen)-5:], []string{leave, reread, startLarge, reload, newStart}) {
 		t.Errorf("run() = %q after %q, want the data in use at the end", text, seen)
 	}
 	shut.breaks = anew
 	_, text, seen = attempt(t, shut)
 	if !strings.HasPrefix(text, "monad-disks: a step failed: "+oneCopy+restart+"\n") ||
-		!slices.Equal(seen[len(seen)-4:], []string{anew, reread, startLarge, newStart}) {
+		!slices.Equal(seen[len(seen)-5:], []string{anew, reread, startLarge, reload, newStart}) {
 		t.Errorf("run() = %q after %q, want the data in use after no new mount", text, seen)
 	}
 
@@ -292,7 +292,6 @@ func TestReplaceWaitsForWhatTheKernelCopies(t *testing.T) {
 		}
 		joins(t, resumed, 0, "/disk/e"+renewed, []string{
 			reach, fmt.Sprintf(waits, "device replace"), emptied, mirrored, leave, reread,
-			newStart,
 		})
 
 		rebuilt := mirror(nil)
@@ -342,9 +341,7 @@ func TestReplaceWaitsForABalanceThatAPowerCutLeftHalfway(t *testing.T) {
 		}))
 		placed.late, placed.later = time.Hour, moving.later
 		joins(t, placed, 0, "/disk/e"+renewed,
-			[]string{
-				reach, fmt.Sprintf(waits, "balance"), emptied, mirrored, leave, reread, newStart,
-			})
+			[]string{reach, fmt.Sprintf(waits, "balance"), emptied, mirrored, leave, reread})
 	})
 }
 
@@ -412,7 +409,7 @@ func TestReplaceGoesOnWhileASpareGivesItsPlaceBack(t *testing.T) {
 		}
 		joins(t, cut, 0, "/disk/e"+renewed, []string{
 			takeRest, enterRest, markRest,
-			strings.Replace(takeRest, "system-2", "system-3", 1), third, newStart,
+			strings.Replace(takeRest, "system-2", "system-3", 1), third,
 		})
 
 		whole := spared()
@@ -423,7 +420,7 @@ func TestReplaceGoesOnWhileASpareGivesItsPlaceBack(t *testing.T) {
 		}
 		_, text, seen := attempt(t, whole)
 		if text != "/disk/e"+renewed || !slices.Equal(
-			seen[len(seen)-5:], []string{swapSpare, takeRest, enterRest, markRest, newStart},
+			seen[len(seen)-6:], []string{swapSpare, takeRest, enterRest, markRest, reload, newStart},
 		) {
 			t.Errorf("run() = %q after %q, want the spare back at the end", text, seen)
 		}
@@ -474,7 +471,7 @@ func TestReplaceSaysWhatIsNotWhole(t *testing.T) {
 		want := "/disk/e" + replaced + "fast: whole\nlarge: whole\nsystem: not whole\n  " +
 			fault + "\n" + unread
 		if code != 1 || text != want ||
-			!slices.Equal(seen[len(seen)-2:], []string{test.last, newStart}) ||
+			!slices.Equal(seen[len(seen)-3:], []string{test.last, reload, newStart}) ||
 			slices.ContainsFunc(seen, func(line string) bool {
 				return strings.Contains(line, "--with")
 			}) {

@@ -83,9 +83,9 @@ the session: run it again, and it goes on. At its end it reads the sets as statu
 btrfs with no room for the copy stops it. One with no room for two copies of all it holds
 keeps the new disk and gives the data back, but ends in error. Both say how to make room.
 
-join and replace end by mounting the start partition of the new disk, and fail when it does
-not mount. The server starts from that disk alone once its start is written there, which
-waits for md to copy the system.
+join and replace end by mounting the start partition of the new disk. When it does not mount,
+they fail, and say how to finish. The server starts from that disk alone once its start is
+written there, which waits for md to copy the system.
 
 check-array and record-scrub are for the units of the monthly check and scrub, which a
 person starts instead, by the name that status gives.

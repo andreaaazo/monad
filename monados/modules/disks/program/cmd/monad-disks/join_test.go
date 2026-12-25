@@ -46,6 +46,7 @@ const (
 	newSystem  = "sys/block/md_system/md/dev-dm-8/"
 	newLarge   = btrfs + "devices/dm-9"
 	newStart   = "systemctl start /boot/esp-4"
+	reload     = "systemctl daemon-reload"
 	partitions = "sgdisk --new=2 /disk/e"
 	mark       = "\xfc\x4e\x2b\xa9"
 	leftOut    = "integrity-system-4 was left out of md_system, and may hold writes that it " +
@@ -57,6 +58,8 @@ const (
 	tryFast    = "sgdisk --pretend --new=2 --info=3 /disk/e"
 	trySystem  = "sgdisk --pretend --new=2 --info=2 /disk/e"
 	unready    = "monad-disks: no disk can join now:\n  "
+	toFinish   = "\nthe new disk has its data, or md copies them by itself: only its start partition " +
+		"is not mounted. To finish, run sudo systemctl daemon-reload && sudo " + newStart + "\n"
 )
 
 var errStep = errors.New("a step failed")
@@ -575,9 +578,9 @@ func gives(t *testing.T, gifts map[string]*gift) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			test.want = append(test.want, newStart)
 			done := map[string]string{"join": joined, "replace": renewed}[test.trial.words()[0]]
 			joins(t, &test.trial, 0, "/disk/e"+done, test.want)
+			test.want = append(test.want, reload, newStart)
 			for place, line := range test.want {
 				if slices.Index(test.want, line) == place {
 					stops(t, test, place)
@@ -590,6 +593,9 @@ func gives(t *testing.T, gifts map[string]*gift) {
 func joins(t *testing.T, test *trial, want int, text string, lines []string) {
 	t.Helper()
 
+	if strings.HasPrefix(text, "/disk/e") || strings.Contains(text, oneCopy) {
+		lines = slices.Concat(lines, []string{reload, newStart})
+	}
 	code, said, seen := attempt(t, test)
 	if code != want || said != text || !slices.Equal(seen, lines) {
 		t.Errorf("run() = %d, %q, %q, want %d, %q, %q", code, said, seen, want, text, lines)
@@ -717,11 +723,14 @@ func stops(t *testing.T, test *gift, place int) {
 	failing := test.trial
 	failing.fails = test.want[place]
 	code, text, seen := attempt(t, &failing)
-	after := []string{failing.fails, leave}
+	said, after := errStep.Error(), []string{failing.fails, leave}
+	if place >= len(test.want)-2 {
+		said += toFinish
+	}
 	if failing.fails == leave {
 		after = test.want[place:]
 	}
-	if code < 65 || !strings.Contains(text, errStep.Error()) || len(seen) <= place ||
+	if code < 65 || !strings.Contains(text, said) || len(seen) <= place ||
 		!slices.Equal(seen[:place+1], test.want[:place+1]) ||
 		slices.ContainsFunc(seen[place+1:], func(line string) bool {
 			return failing.fails == reach || !slices.Contains(after, line)
