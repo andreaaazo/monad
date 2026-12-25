@@ -6,8 +6,11 @@
 package tokens
 
 import (
+	"cmp"
+	"fmt"
 	"maps"
 	"math"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -160,6 +163,31 @@ func TestSeededFaultsAreRefused(t *testing.T) {
 			color: signed["primitive.neutral.20"],
 			want:  []string{"color.action.primary.$root to color.action.primary.pressed"},
 		},
+		{
+			name:  "an error too pale for a label, not for a strong word",
+			theme: "light",
+			role:  "color.state.error",
+			color: dtcg.Color{Lightness: 0.476, Chroma: 0.1, Hue: 27},
+			want:  []string{"color.state.error on color.surface.pressed"},
+		},
+		{
+			name:  "an error too pale for a strong word too",
+			theme: "light",
+			role:  "color.state.error",
+			color: dtcg.Color{Lightness: 0.56, Chroma: 0.1, Hue: 27},
+			want: []string{
+				"color.state.error on color.surface.pressed",
+				"color.state.error on color.surface.page",
+				"color.state.error on color.surface.pressed",
+			},
+		},
+		{
+			name:  "a destructive fill too dark for its label",
+			theme: "dark",
+			role:  "color.action.destructive.pressed",
+			color: dtcg.Color{Lightness: 0.818, Chroma: 0.05, Hue: 27},
+			want:  []string{"color.text.inverse on color.action.destructive.pressed"},
+		},
 	} {
 		t.Run(seed.name, func(t *testing.T) {
 			t.Parallel()
@@ -184,6 +212,26 @@ func TestSeededFaultsAreRefused(t *testing.T) {
 				t.Errorf("refused %q, want %q", got, seed.want)
 			}
 		})
+	}
+}
+
+func TestDescriptionsSayTheLightestWeightOfTheirText(t *testing.T) {
+	t.Parallel()
+
+	weights := lightestWeights(t)
+	said := regexp.MustCompile(`weight \d+( or heavier)?`)
+
+	for _, shown := range views() {
+		for _, token := range resolve(t, shown.input()) {
+			var want []string
+			if weight := weights[token.Path]; weight > 400 && !shown.takesTheInk(token.Path) {
+				want = []string{fmt.Sprintf("weight %d or heavier", weight)}
+			}
+
+			if got := said.FindAllString(token.Description, -1); !slices.Equal(got, want) {
+				t.Errorf("%s in %+v says %q, want %q", token.Path, shown, got, want)
+			}
+		}
 	}
 }
 
@@ -394,6 +442,29 @@ func contrastRules() decision {
 	}
 }
 
+func lightestWeights(t *testing.T) map[string]int {
+	t.Helper()
+
+	rules, err := contrast.ReadPairs(contrastRules().read(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	lightest := make(map[string]int)
+
+	for _, rule := range rules.Rules {
+		if rule.Use == text && rule.Size == 18 {
+			lightest[rule.Token] = min(rule.Weight, cmp.Or(lightest[rule.Token], rule.Weight))
+		}
+	}
+
+	return lightest
+}
+
+func (shown view) takesTheInk(role string) bool {
+	return shown.medium == "sheet" && strings.HasPrefix(role, "color.state.")
+}
+
 func measure(t *testing.T, input dtcg.Input, tokens []dtcg.Token) []contrast.Pair {
 	t.Helper()
 
@@ -471,34 +542,46 @@ func signedPairs() []signedPair {
 		{"text.disabled", "surface.pressed", shape, 0, 0, 45, 64, -61.4, -61.4},
 		{"text.placeholder", "surface.page", spot, 18, 400, 55, 69.8, -61, -61.7},
 		{"text.placeholder", "surface.raised", spot, 18, 400, 55, 75.7, -59.7, -59.7},
-		{"text.inverse", "action.primary.$root", text, 18, 600, 60, -104.7, 95, 95},
-		{"text.inverse", "action.primary.hover", text, 18, 600, 60, -101.1, 85.6, 85.6},
-		{"text.inverse", "action.primary.pressed", text, 18, 600, 60, -95.3, 78.3, 78.3},
-		{"text.inverse", "action.destructive.pressed", text, 18, 600, 60, -92.1, 73.8, 73.8},
+		{"text.inverse", "action.primary.$root", text, 18, 500, 70, -104.7, 95, 95},
+		{"text.inverse", "action.primary.hover", text, 18, 500, 70, -101.1, 85.6, 85.6},
+		{"text.inverse", "action.primary.pressed", text, 18, 500, 70, -95.3, 78.3, 78.3},
+		{"text.inverse", "action.destructive.pressed", text, 18, 500, 70, -92.1, 73.8, 73.8},
 		{"text.inverse", "action.primary.$root", shape, 0, 0, 45, -104.7, 95, 95},
 		{"text.inverse", "action.destructive.pressed", shape, 0, 0, 45, -92.1, 73.8, 73.8},
 		{"text.inverse", "surface.highlight", body, 18, 400, 75, -104.7, 95, 95},
 		{"state.error", "surface.page", text, 18, 600, 60, 76.6, -73.1, -73.8},
 		{"state.error", "surface.raised", text, 18, 600, 60, 82.5, -71.8, -71.8},
 		{"state.error", "surface.pressed", text, 18, 600, 60, 70.8, -73.5, -73.5},
+		{"state.error", "surface.page", text, 18, 500, 70, 76.6, -73.1, -73.8},
+		{"state.error", "surface.raised", text, 18, 500, 70, 82.5, -71.8, -71.8},
+		{"state.error", "surface.pressed", text, 18, 500, 70, 70.8, -73.5, -73.5},
 		{"state.error", "surface.page", shape, 0, 0, 45, 76.6, -73.1, -73.8},
 		{"state.error", "surface.raised", shape, 0, 0, 45, 82.5, -71.8, -71.8},
 		{"state.error", "surface.pressed", shape, 0, 0, 45, 70.8, -73.5, -73.5},
 		{"state.warning", "surface.page", text, 18, 600, 60, 77.9, -74, -74.7},
 		{"state.warning", "surface.raised", text, 18, 600, 60, 83.8, -72.7, -72.7},
 		{"state.warning", "surface.pressed", text, 18, 600, 60, 72, -74.4, -74.4},
+		{"state.warning", "surface.page", text, 18, 500, 70, 77.9, -74, -74.7},
+		{"state.warning", "surface.raised", text, 18, 500, 70, 83.8, -72.7, -72.7},
+		{"state.warning", "surface.pressed", text, 18, 500, 70, 72, -74.4, -74.4},
 		{"state.warning", "surface.page", shape, 0, 0, 45, 77.9, -74, -74.7},
 		{"state.warning", "surface.raised", shape, 0, 0, 45, 83.8, -72.7, -72.7},
 		{"state.warning", "surface.pressed", shape, 0, 0, 45, 72, -74.4, -74.4},
 		{"state.success", "surface.page", text, 18, 600, 60, 77, -75.4, -76.1},
 		{"state.success", "surface.raised", text, 18, 600, 60, 82.9, -74.1, -74.1},
 		{"state.success", "surface.pressed", text, 18, 600, 60, 71.2, -75.8, -75.8},
+		{"state.success", "surface.page", text, 18, 500, 70, 77, -75.4, -76.1},
+		{"state.success", "surface.raised", text, 18, 500, 70, 82.9, -74.1, -74.1},
+		{"state.success", "surface.pressed", text, 18, 500, 70, 71.2, -75.8, -75.8},
 		{"state.success", "surface.page", shape, 0, 0, 45, 77, -75.4, -76.1},
 		{"state.success", "surface.raised", shape, 0, 0, 45, 82.9, -74.1, -74.1},
 		{"state.success", "surface.pressed", shape, 0, 0, 45, 71.2, -75.8, -75.8},
 		{"state.info", "surface.page", text, 18, 600, 60, 96.8, -96, -96.7},
 		{"state.info", "surface.raised", text, 18, 600, 60, 102.8, -94.7, -94.7},
 		{"state.info", "surface.pressed", text, 18, 600, 60, 91, -96.4, -96.4},
+		{"state.info", "surface.page", text, 18, 500, 70, 96.8, -96, -96.7},
+		{"state.info", "surface.raised", text, 18, 500, 70, 102.8, -94.7, -94.7},
+		{"state.info", "surface.pressed", text, 18, 500, 70, 91, -96.4, -96.4},
 		{"state.info", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
 		{"state.info", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
 		{"state.info", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},

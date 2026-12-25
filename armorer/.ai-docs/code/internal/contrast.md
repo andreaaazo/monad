@@ -113,7 +113,9 @@ it. It names no token, theme or context: the files of Armorer are `tokens/contra
 - **Where the expected values come from:** the ten of the colour cards in Figma, and six
   examples worked out from the document (the user decided). Four are greys at the limit
   under which contrast is 0. Red on black shows that the luminance, and not the green alone,
-  tells the lighter color. `#0E0E0E` on `#919191` is 44.991, which rounding would change.
+  tells the lighter color. `#0E0E0E` on `#919191` is 44.991, which rounding would change. A
+  seventh came later, worked out the same way: green on red, so that red alone does not tell
+  it either.
 - **A new expected value never comes from this code.** It comes from a second calculation,
   written from the document in another language, and the report of the change holds it. The
   program that gave the signed values is not run again (ADR 0034).
