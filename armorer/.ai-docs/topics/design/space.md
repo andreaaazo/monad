@@ -10,8 +10,8 @@ A part of `.ai-docs/topics/design.md`: the language of space and shape, by its s
 `.ai-docs/reports/briefs/2026-12-23-space-and-shape.md` (ADRs 0080 and 0081), its route
 (ADR 0082) and its foundations, third round, which makes the fixes of the second crit:
 `.ai-docs/reports/systems/2026-12-24-space-and-shape-foundations-3.md` (ADRs 0083 to 0092),
-all signed by the user. The tokens are designed and not built: none is in `tokens/` yet.
-They start from the foundations of the type, `.ai-docs/topics/design/type.md` (the user
+all signed by the user. The tokens are built (`.ai-docs/code/tokens.md`, "The space"), and the
+components are not. They start from the foundations of the type, `.ai-docs/topics/design/type.md` (the user
 decided).
 
 ## The language
@@ -55,8 +55,8 @@ foundations correct them: 18 px between paragraphs, and targets of 36 px in the 
 
 ## The tokens
 
-16 tokens (the user decided, ADRs 0083 to 0092), in `source/tokens/` of the report of the
-foundations.
+16 tokens (the user decided, ADRs 0083 to 0092), in `tokens/space.tokens.json`, and in the files of
+Product and of each medium that changes one.
 
 - **Distances:** `space.within`, `.next`, `.group` and `.part` are ½, 1, 2 and 4 lines of the
   text of the medium: 14, 28, 56 and 112 px in a window, from a line of 28; 25 on A4, 56 on
@@ -66,9 +66,9 @@ foundations.
   proof; two results, and two items of a list, `space.next`; a title over its results, and
   two paragraphs in Literata, `space.group`, which asks `space.part` between a title and two
   of them (ADR 0081). The table of 26 rows is `source/src/steps.json` of that report.
-- **The page:** `page.*` places the text in a window or on A4, says so in its `$extensions`,
-  and has no value on a slide or a cover: `.ai-docs/topics/design/composition.md` places
-  those (ADR 0088), and there a cover takes `space.within` between two groups, as a stated
+- **The page:** `page.*` places the text in a window or on A4, and says so in its `$extensions`.
+  It is for no slide and no cover: `.ai-docs/topics/design/composition.md` places those (ADR
+  0088), and there a cover takes `space.within` between two groups, as a stated
   exception (ADR 0077). The top bar of a site stands at the margin, not on the seam (ADR
   0086).
 - **The window:** `window.*` holds the widths where a page changes form, in rem, so that they
@@ -131,30 +131,26 @@ level (the user decided); no form is copied.
 
 ## Open points
 
-- **To build,** one increment at a time (the user decided the order). The first is built:
-  `internal/dtcg` reads a line, `strokeStyle`, beside the lengths and the extensions of a token
-  (`.ai-docs/code/internal/dtcg.md`), so the signed files load. The modifier `medium` is built
-  (ADRs 0053 and 0122). What a new group must bring is in `.ai-docs/code/tokens.md`, "A group or a
-  medium more". The second is built too: the style sheet takes a length, a line and a narrow window
-  (`.ai-docs/code/internal/css.md`, "A value that is no colour"). The third brings the tokens. The
-  trial of the third round no longer holds where it differs from what is built (ADR 0121):
+- **To build,** one increment at a time (the user decided the order). Three are built: the reader, the
+  writer of a length and of a line, and the tokens. The next draw the components. The trial of the
+  third round no longer holds where it differs from what is built (ADR 0121):
   - no layer `armorer.medium`: the values stand in `armorer.context`;
   - a narrow window is `@media screen and (width < 75rem)`: with no `screen` it reaches A4 too;
   - what a context changes, `page.names`, is written again on each section with a context. In the
     trial a section of Evidence inside a page of Product keeps the 20 rem of Product, and not 33;
   - a slide and a cover wait for the increment that draws them (decided by the manager session on
     the user's delegation). In the trial the PDF of a slide takes the distances of A4, 25 px for 56:
-    it was read on a screen alone. Their values enter the tokens with the third increment.
-- The third increment brings the test of the media lists: the generator does not read them, and a
-  medium spelt wrong passes it (tried). It holds the signed list of each token, and the data adds
-  its four.
-- Its `README.md` tells a product how to set a value of its own: on its context, and inside
-  `@media screen and (width >= 75rem)` when it means the wide window. Tried with 25 rem for
-  `--page-names`: only Product in a wide window changes. Set outside that rule, on
+    it was read on a screen alone. Their values are in the tokens.
+- **A product's own value** goes on its context, inside `@media screen and (width >= 75rem)`:
+  `README.md` says so, and the browser test draws its rule. Set outside that query, on
   `:root, [data-context]`, it also beats the narrow window and paper, since a rule with no layer
-  wins: a phone takes 25 rem for 20 and paper 25 rem for 290 px.
-- It says too that a page never changes the text size of `html`: the distances would follow, and
-  the width of the narrow window would not.
+  wins: a phone takes 25 rem for 20 and paper 25 rem for 290 px (tried).
+- **For the user, before 1.0.0:** the words of `README.md` on paper, which nobody signed: the margin
+  goes on the sheet, `@page { margin: 48px; }`, and the page has none. The signed drawing does so, and
+  the text is 395 px wide; with the margin of the browser and `--page-margin` together, 343 (tried).
+- The rules that `README.md` gives a button and a field still write their edges by hand, 1 and 2 px and
+  `dashed`: the values of `edge.*`, but not their names. The first component takes the names, and the
+  signed states too: 2 px under the pointer, and two lines when pressed (ADR 0092).
 - There is no third crit: the one of what is built looks at the menu after a scroll, after a
   resize and at 200%, and at what is pressed.
 - The insight of the brief is assumed: nobody was asked whether air pulls a claim from its

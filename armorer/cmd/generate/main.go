@@ -138,7 +138,7 @@ func deriveSheet(dir string) ([]byte, error) {
 	sheet := css.Sheet{
 		Layer: "armorer", Theme: themeName, Context: contextName, Medium: mediumName,
 		Default: defaultOf(document, contextName), Screen: defaultOf(document, mediumName),
-		Narrow: narrowName, Paper: paperName,
+		Narrow: narrowName, Width: "window.wide", Paper: paperName,
 		Ground: "color.surface.page", Ink: "color.text.primary",
 	}
 
@@ -177,8 +177,10 @@ func isUndrawn(permutation dtcg.Permutation) bool {
 
 func isLeftOut(file, path, medium string) bool {
 	groups := map[string][]string{
-		sheetName: {primitivePrefix, motionPrefix},
-		viewsName: {primitivePrefix, motionPrefix},
+		sheetName: {primitivePrefix, motionPrefix, "window.seam", "window.stack"},
+		viewsName: {
+			primitivePrefix, motionPrefix, "edge.", "page.", "space.", "target.", "window.",
+		},
 	}[file]
 
 	if slices.Contains([]string{coverName, paperName, slideName}, medium) {
