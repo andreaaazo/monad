@@ -49,11 +49,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
-| The miss grows with a colour that changes | the pair is signed at 73.8 in Brand, whatever it must hold | `TestPairsAreTheSignedOnes` today; with the styles, the number expected on a sheet |
+| The miss grows with a colour that changes | the pair is signed at 73.8 in Brand, whatever it must hold | `TestPairsAreTheSignedOnes`; and the number expected on a sheet, with the increment of the styles |
 
 ## Confirmation
 
-- None yet on a sheet: `TestTextHasTheContrastOfItsSize` comes with the styles.
+- On a sheet, `TestTextHasTheContrastOfItsSize`, with the increment of the styles, which brings it: before that no test holds the miss there.
 
 ## Critique
 
@@ -63,7 +63,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Consequences
 
 - No colour changes, and no line of 0124 but that one.
-- The draft of the styles leaves the fills hovered or pressed out by a condition: its increment takes that condition away.
+- The styles enter without the condition that, in their draft, left out the fills hovered or pressed.
 
 ## Revisit when
 
