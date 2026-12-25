@@ -8,8 +8,9 @@ let
 
   sizes = {
     a = 5120;
-    b = 5800;
-    c = 5120;
+    b = 7336;
+    c = 6656;
+    d = 6656;
   };
 
   disk = type: set: serial: {

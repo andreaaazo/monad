@@ -22,6 +22,7 @@ import (
 const (
 	arrays   = "sys/block"
 	btrfs    = "btrfs"
+	checked  = " is being checked: wait, or run sudo mdadm --action=idle /dev/"
 	detach   = "--remove"
 	kibibyte = 1 << 10
 	mapped   = "/dev/mapper/"
@@ -70,7 +71,8 @@ type part struct {
 	metadata string
 	mount    string
 	reached  string
-	scrub    scrub
+	check    job
+	scrub    job
 	peers    []member
 	spares   []member
 	slower   bool
@@ -119,11 +121,17 @@ func (host *Host) add(ctx context.Context, machine *server, held *part) error {
 	} else if (held.spare || machine.placed(entry)) && broken(machine.value(entry, role)) == "" {
 		steps = nil
 	}
-	for _, step := range steps {
-		_, stepErr := host.Run(ctx, "", mdadm, "/dev/"+held.array, step, mapped+held.Name)
-		if stepErr != nil {
-			return stepErr
+	if steps != nil && !held.spare {
+		if forgetErr := host.forget(ctx, machine, held.check); forgetErr != nil {
+			return forgetErr
 		}
+	}
+	commands := make([][]string, 0, len(steps))
+	for _, step := range steps {
+		commands = append(commands, []string{mdadm, "/dev/" + held.array, step, mapped + held.Name})
+	}
+	if stepErr := host.each(ctx, commands); stepErr != nil {
+		return stepErr
 	}
 
 	return host.mark(ctx, machine, held, entry)
@@ -362,7 +370,7 @@ func (layout *Layout) parts(owner *disk) []*part {
 				parts = append(parts, &part{
 					member: held, array: set.Array, metadata: set.Metadata,
 					mount: layout.Mounts[name], reached: private + name,
-					scrub: set.Scrub, peers: set.Members, spares: set.Spares,
+					check: set.Check, scrub: set.Scrub, peers: set.Members, spares: set.Spares,
 					slower: owner.WriteMostly, spare: place >= len(set.Members),
 				})
 			}
@@ -491,7 +499,7 @@ func (machine *server) ungrown(held *part) []string {
 		return faults
 	}
 	if machine.value(folder, syncAction) == checking {
-		faults = append(faults, held.array+" is being checked")
+		faults = append(faults, held.array+checked+held.array)
 	}
 
 	return append(

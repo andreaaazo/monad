@@ -59,26 +59,26 @@ What the unit tests share, the levels and where each runs.
 
 ## Tests in virtual machines
 
-- Three jobs of monadOS (the user decided): `test:slice`, one slice, a job per test, in
+- Three jobs (the user decided): `test:slice`, one slice, a job per test, in
   `modules/<slice>/vm-test/`; `test:host`, every host, in `core/vm-test/`;
   `test:iso`, the installation, in `installer/vm-test/`.
-- What one slice shows stays in `test:slice`. Each has `machines.nix` and
-  `steps.py`; a slice adds its line to `flake-modules/vm-tests.nix`, a host none;
-  `test:iso` is in `flake-modules/installer.nix`.
+- What one slice shows stays in `test:slice`. Each has `machines.nix` and `steps.py`; a
+  slice adds its line to `flake-modules/vm-tests.nix`, a host none.
 - They run outside the Nix build, which may lack `/dev/kvm`, with a `globalTimeout` under
   the job's, to keep the log.
-- The driver reads the serial console by line: a prompt with no newline shows only when
-  another line ends it. Wait, with a timeout, for the line logged before it, for systemd
+- The driver reads the console by line: a prompt with no newline shows once another line
+  ends it. Wait, with a timeout, for the line before it, for systemd
   `Starting password query on /dev/ttyS0`: input after it is kept.
 - The driver sets `-e` and `pipefail`: a background loop ends at a failure, and
-  `! a | grep b` passes whenever `a` fails.
+  `! a | grep b` passes whenever `a` fails. A step waits for a
+  program left behind, unless it prints to `>&2` (trial).
 - After `mkfs`, `mount` names the type: udev learns it late (util-linux #4527).
 - `test:host` starts the machine of `task run`, types the passphrase, logs in, checks:
   - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall on, no TCP
     port beyond the loopback;
-  - the person: the login, the keyboard layout, the fonts, Hyprland, kitty,
+  - the person: login, keyboard layout, fonts, Hyprland, kitty,
     PipeWire with a sound card, no failed unit;
-  - the driver of AMD cards holds `abmlevel` at 0 (ADR 0016), with no new CI job
+  - the AMD driver holds `abmlevel` at 0 (ADR 0016), with no new CI job
     (the user decided);
   - after a reboot: `/` and the home empty again, the persistent files kept, the same
     `machine-id`.

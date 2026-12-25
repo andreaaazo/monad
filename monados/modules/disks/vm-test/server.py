@@ -49,6 +49,10 @@ SCRUBS = {
         (LARGE, "persist-large"),
     )
 }
+CHECKS = {
+    array: f"monad-disks-md-check@md_{array}.service"
+    for array in ("system", "fast")
+}
 RECOVERY = re.compile(r"Recovery passphrase[^:]*: ([a-z-]+)")
 
 
@@ -925,14 +929,54 @@ def start(unit: str) -> str:
 
 
 def never(unit: str) -> str:
+    kind = "check" if unit in CHECKS.values() else "scrub"
     return (
-        "no full scrub of its disks yet:"
+        f"no full {kind} of its disks yet:"
         f" run sudo systemctl start --no-block {unit}"
     )
 
 
 def cut(unit: str) -> str:
     return f" was cut: run sudo systemctl start --no-block {unit}"
+
+
+def count_repairs(machine: QemuMachine) -> None:
+    leg, unit = "integrity-fast-1", CHECKS["fast"]
+    (at,) = changes(
+        machine,
+        ((partition("b", 4), SMALL, 64),),
+        ((f"{FAST}/r3", 128),),
+    )
+    before = mismatches(machine, leg)
+    corrupt(machine, partition("b", 4), at)
+    machine.succeed(start(unit))
+    met = mismatches(machine, leg)
+    if met == before:
+        message = "no check read the corrupted block of the partner"
+        raise AssertionError(message)
+    answers(machine, 0, f"by {unit}, which met ")
+    machine.succeed(start(unit))
+    if mismatches(machine, leg) != met:
+        message = "the check did not write the corrupted block again"
+        raise AssertionError(message)
+
+
+def cut_checks(machine: QemuMachine) -> None:
+    unit, state = CHECKS["fast"], "/sys/block/md_fast/md"
+    for stop in (
+        f"systemctl stop {unit}",
+        "mdadm --action=idle /dev/md_fast",
+    ):
+        machine.succeed(
+            f"echo 10000 > {state}/sync_speed_max",
+            f"systemctl start --no-block {unit}",
+        )
+        machine.wait_until_succeeds(f"grep -qx check {state}/sync_action")
+        machine.succeed(stop, f"grep -qx idle {state}/sync_action")
+        machine.wait_until_succeeds(f"systemctl is-failed {unit}")
+        answers(machine, UNSCRUBBED, cut(unit))
+        machine.succeed(f"echo system > {state}/sync_speed_max", start(unit))
+        answers(machine, 0)
 
 
 def cut_short(machine: QemuMachine) -> None:
@@ -944,7 +988,7 @@ def cut_short(machine: QemuMachine) -> None:
     )
     machine.wait_until_succeeds(f"btrfs scrub status {LARGE} | grep -q running")
     machine.succeed("systemctl stop persist-large.mount")
-    unhealthy(machine, f"not mounted at {LARGE}", cut(unit))
+    unhealthy(machine, f"not mounted at {LARGE}", " was cut\n")
     machine.succeed("systemctl start persist-large.mount")
     answers(machine, UNSCRUBBED, cut(unit))
     machine.succeed(start(unit))
@@ -955,12 +999,13 @@ def miss_a_disk(machine: QemuMachine) -> None:
     unit = SCRUBS[LARGE]
     pull(machine, "c")
     machine.fail(start(unit))
-    unhealthy(machine, "the disk is missing", cut(unit))
+    unhealthy(machine, "the disk is missing", " was cut\n")
     machine.shutdown()
 
     aside(machine, RENEWED)
     boot(machine)
-    unhealthy(machine, f"by {SCRUBS['/']}", f"by {SCRUBS[FAST]}", cut(unit))
+    kept = (SCRUBS["/"], SCRUBS[FAST], *CHECKS.values())
+    unhealthy(machine, *(f"by {each}" for each in kept), " was cut\n")
     machine.wait_until_succeeds("test -e /dev/mapper/large-1", timeout=WAIT)
     machine.succeed(
         f"mount -o degraded,subvol=@large /dev/mapper/large-1 {LARGE}"
@@ -969,7 +1014,33 @@ def miss_a_disk(machine: QemuMachine) -> None:
     machine.succeed(
         f"systemctl show --property=ExecMainStatus {unit} | grep -q =0"
     )
-    unhealthy(machine, cut(unit))
+    unhealthy(machine, " was cut\n")
+
+
+def replace_during_a_scrub(machine: QemuMachine, recovery: str) -> None:
+    unit, command = SCRUBS[LARGE], replacing("c", "d", recovery)
+    machine.succeed(
+        f"dd if=/dev/urandom of={LARGE}/r3 bs=1M count=256 {QUIET}", "sync"
+    )
+    digest = machine.succeed(f"sha256sum {LARGE}/r3")
+    declare(machine, "c", "d")
+    pull(machine, "c")
+    machine.succeed(f"btrfs scrub start --limit 1M {LARGE} >&2")
+    refused(machine, command, f"run btrfs scrub cancel {LARGE},", STOPPED)
+    machine.succeed(
+        f"btrfs scrub cancel {LARGE}",
+        f"systemctl start --no-block {unit}",
+    )
+    machine.wait_until_succeeds(f"btrfs scrub status {LARGE} | grep -q running")
+    machine.succeed(
+        ends_whole(command),
+        f"journalctl --unit {unit} | grep -q 'the scrub was cut'",
+    )
+    healthy(machine)
+    answers(machine, UNSCRUBBED, never(unit))
+    if machine.succeed(f"sha256sum {LARGE}/r3") != digest:
+        message = "the data changed while a disk was replaced during a scrub"
+        raise AssertionError(message)
 
 
 def scrubbed(
@@ -978,8 +1049,8 @@ def scrubbed(
     scripts: tuple[str, str],
     stick: str,
 ) -> None:
-    install(installer, machine, scripts, stick)
-    units = SCRUBS.values()
+    recovery = install(installer, machine, scripts, stick)
+    units = (*SCRUBS.values(), *CHECKS.values())
 
     boot_whole(machine)
     answers(machine, UNSCRUBBED, *(never(unit) for unit in units))
@@ -991,5 +1062,15 @@ def scrubbed(
     boot_whole(machine)
     machine.succeed(*(start(unit) for unit in units))
     answers(machine, 0, *(f"by {unit}" for unit in units))
+    machine.succeed(
+        f"systemd-analyze security --threshold=50 {CHECKS['system']}"
+    )
+    count_repairs(machine)
+    cut_checks(machine)
     cut_short(machine)
     miss_a_disk(machine)
+    machine.shutdown()
+
+    copy(installer, machine)
+    boot_whole(machine)
+    replace_during_a_scrub(machine, recovery)
