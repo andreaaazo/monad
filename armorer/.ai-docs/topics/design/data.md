@@ -13,8 +13,8 @@ and the six real cases every crit is judged on, from the route the user chose on
 2026-12-24 (ADR 0104), and from the foundations, signed the same day in their third round
 (ADRs 0105 to 0116), `.ai-docs/reports/systems/2026-12-24-data-foundations-3.md`, which
 answers the 23 findings of their second and last crit. Of it three parts are
-built: the colour of the step and the measures, in `tokens/`, and the contract of a result, but
-for a trend, in `results/` (`.ai-docs/code/results.md`).
+built: the colour of the step and the measures, in `tokens/`, and the contract of a result, in
+`results/` (`.ai-docs/code/results.md`).
 
 ## Idea
 
@@ -99,12 +99,12 @@ user decided on 2026-12-24, ADR 0104).
 - The words of a direction come from closed lists, and no comparison is typed by hand: not in a
   phrase, a condition, a measure, a name, a unit or `each` (ADR 0118). "Worst case" passes in the
   name of a measure; no title says "best", "worst", "highest" or "lowest".
-- A title compares once, and names the thing that the difference is of before its two words, only the first thing
-  after them, and types no figure of its own. The two words that the data chooses between are a
-  pair of a closed list, the one for the higher value first, and the unit says which: a time is
-  `[longer|shorter]` or `[slower|faster]`, a rate is `[faster|slower]`, and any unit is
+- A title compares once, and types no figure of its own. Of two things, it names the one that the
+  difference is of before its two words, and only the first after them; in a trend it speaks of the
+  first series claimed. The two words that the data chooses between are a pair of a closed list, the
+  one for the higher value first, and the unit says which: a time is `[longer|shorter]` or `[slower|faster]`, a rate is `[faster|slower]`, and any unit is
   `[more|less]` (ADR 0118). An outcome, and a result of one thing, have no title that compares,
-  since nothing is compared there.
+  since nothing is compared there. Nor has a trend with no claims, as in the signed ones.
 - A title or a phrase says "time" or "wait" only where the unit is a time, and "speed" only where
   it is a rate.
 - The levels of one comparison have the same decimals: one more than the runs, at most, when
@@ -231,10 +231,11 @@ it carries the citation in its foot; some trials of the reports do not.
   `manager-sessioni-claude` decided on 2026-12-25, delegated by the user). Old and new, side by side:
   `.ai-docs/reports/reviews/2026-12-25-implementation-data-tokens.md`.
 - The user confirms the contract of a result before 1.0.0: its names, kinds, closed values and
-  limits, decided so far by a session on the user's delegation (ADR 0118), and that one thing has
-  no title that compares, decided the same way on 2026-12-25. No check asks for it.
+  limits, decided so far by a session on the user's delegation (ADR 0118), and that one thing, and
+  a trend with no claims, have no title that compares, nor any "most" in a title that holds with no
+  claim of it, decided the same way on 2026-12-25. No check asks for it.
 - A title that says how it is when nothing holds (`unclear`) is prose: no check reads whether it
-  is true. A person does.
+  is true, a word that compares or "most" in it included. A person does.
 - On a slide 32 of 152 values, and on a sheet 88 of 304, stand beside the run they name and
   not over it, for want of room; on a cover none.
 - The composition of the canvases has no answer yet for a claim as wide as "86,776" on a

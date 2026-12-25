@@ -142,6 +142,129 @@
       ]
     }
   },
+  "ice": {
+    "basis": "one month of each sixth year",
+    "better": "less",
+    "claims": {
+      "ends": 3,
+      "most": true,
+      "series": [
+        "September",
+        "March"
+      ]
+    },
+    "conditions": [
+      {
+        "long": "in the northern hemisphere",
+        "short": "northern hemisphere"
+      }
+    ],
+    "digits": 2,
+    "each": {
+      "many": "years",
+      "one": "year"
+    },
+    "kind": "trend",
+    "marks": [
+      {
+        "full": "1981",
+        "mark": "1981"
+      },
+      {
+        "full": "1987",
+        "mark": "’87"
+      },
+      {
+        "full": "1993"
+      },
+      {
+        "full": "1999"
+      },
+      {
+        "full": "2005"
+      },
+      {
+        "full": "2011"
+      },
+      {
+        "full": "2017"
+      },
+      {
+        "full": "2023"
+      }
+    ],
+    "measure": "Extent of the Arctic sea ice",
+    "phrase": "in the extent of the Arctic sea ice",
+    "rule": {
+      "apart": true
+    },
+    "series": [
+      {
+        "code": false,
+        "name": "March",
+        "runs": [
+          15.63,
+          15.82,
+          15.81,
+          15.4,
+          14.69,
+          14.55,
+          14.29,
+          14.43
+        ],
+        "said": "in March"
+      },
+      {
+        "name": "June",
+        "runs": [
+          12.43,
+          12.49,
+          11.87,
+          11.78,
+          11.16,
+          10.75,
+          10.76,
+          10.99
+        ],
+        "said": "in June"
+      },
+      {
+        "name": "September",
+        "runs": [
+          7.14,
+          7.28,
+          6.4,
+          6.12,
+          5.5,
+          4.56,
+          4.82,
+          4.38
+        ],
+        "said": "in September"
+      },
+      {
+        "name": "December",
+        "runs": [
+          13.34,
+          null,
+          13.32,
+          12.64,
+          12.23,
+          12.15,
+          11.74,
+          11.98
+        ],
+        "said": "in December"
+      }
+    ],
+    "source": "Fetterer, F., Knowles, K., Meier, W. N., Savoie, M., Windnagel, A. K. and Stafford, T. (2025). Sea Ice Index, version 4 (G02135). National Snow and Ice Data Center. Monthly extent, northern hemisphere, read on 24 December 2026.",
+    "statistic": "median",
+    "title": {
+      "holds": "Arctic sea ice [grew|shrank] most in September",
+      "unclear": "The change of the Arctic sea ice in September is not clear"
+    },
+    "unit": "million km²"
+  },
   "login": {
     "better": "more",
     "conditions": [

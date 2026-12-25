@@ -430,18 +430,29 @@ was measured, under which conditions and, by its kind, the unit, every run of ea
 rule that says when a difference holds. A chart, a table, a slide and a cover will take it. It is
 JSON Schema, draft-07, and the description of each member says what to write there.
 
-- A result has one `kind` of four, `things`, `outcomes`, `pairs` or `answers`:
+- A result has one `kind` of five, `things`, `outcomes`, `pairs`, `trend` or `answers`:
   - `things`: one to three things measured in the same way. The first is the one that the others
     are compared with.
   - `outcomes`: one thing, in `thing`, whose runs fall in two groups with nothing between them.
   - `pairs`: two things measured together, one run of each at a time. Each pair of runs is one
     difference, the second thing less the first, so both have as many runs, in the same order.
+  - `trend`: values in the order of time or of load, on one scale from zero. Its `marks`, two at
+    least, say the place of each value: whole in `full`, as "14 December", and short in `mark`, as
+    "14", where an axis shows it. Its `series`, one to four, hold the values in `runs`: one for each
+    mark, or null where it is missing. `claims` names the series that change from one end to the
+    other, one to three of them, and says in `ends` how many values stand at each end: three at
+    least, and at most half of the values of each series named. `most` says that the first one named
+    changes most of all: then there are two series at least, each with as many values. A trend that
+    claims has a `phrase`, a `statistic` and a `rule` whose `apart` is true, since a change holds
+    only where no value of one end passes one of the other. With no `claims` these three do nothing.
+    `source` cites where the values come from, when they are not of the study.
   - `answers`: a yes or a no for each of one to three things, with no unit and no runs. Where a
     yes is the good answer, `better` is `more`; where a no is, `less`.
 - Write what was measured, never how it ended: the runs say it. No text takes a word that
   compares: more, less, fewer, better, worse, faster, fastest, slower, slowest, higher, lower,
   greater, twice, double, triple, win, wins, winner, beat, beats, lose, loses, loser, than. A
-  label says "under 10 ms", not "less than 10 ms". A title has a rule of its own, below.
+  label says "under 10 ms", not "less than 10 ms". Only `source` may, since it is a citation. A
+  title has a rule of its own, below.
 - A condition, the phrase, the basis and `words` take no word that counts either: half, all,
   every, most. Write "on 8 of 8 cores", not "on all cores".
 - A word counts whole: `faster-whisper` is a name.
@@ -452,16 +463,20 @@ JSON Schema, draft-07, and the description of each member says what to write the
   `min per month`, counts as a rate, though a higher one is not faster: write it as a share, in %.
 - `phrase`, the three phrases of `words` and the title that holds say these only of a time: time,
   wait, delay, latency, duration, seconds, minutes, hours. And these only of a rate: speed, rate,
-  throughput, bandwidth, pace.
+  throughput, bandwidth, pace. The place of a value is no way out: of MiB, write "after a day", not
+  "after 24 hours" or "over time".
 - `title`, where the kind has one, may be left out, and so may each of its two. `unclear` is for a
-  difference that does not hold. A result of one thing has it alone, and so has an outcome: one
-  thing is compared with nothing. `holds` compares once, with two words in brackets, as
-  `[faster|slower]`: the one of a higher value stands first, and the data chooses. Outside the
-  brackets it takes none of the words that compare, but than. Neither title says one of these:
-  best, highest, lowest, worst.
-  Before the two words name only the thing that is compared with the first, after them only the
-  first. Read the title with each of the two words: "monados saves [more|less] time" says the
-  contrary of the runs. The two words are:
+  difference that does not hold. Three results have it alone, since nothing is compared there:
+  `things` with one thing, an outcome, and a trend with no `claims`. `holds` compares once, with two
+  words in brackets, as `[faster|slower]`: the one of a higher value stands first, and the data
+  chooses. In a trend they say how the last values of the first series claimed stand to its first
+  ones: claim first the series that the title names, name no mark between the two ends, and say
+  "most" only where `most` is true, not even in a name. `unclear` speaks of that series alone too,
+  since another of those claimed may hold. Outside the brackets `holds` takes none of the words that
+  compare, but than. Neither title says one of these: best, highest, lowest, worst.
+  Where it compares two things, before the two words name only the thing that is compared with the
+  first, after them only the first. Read the title with each of the two words: "monados saves
+  [more|less] time" says the contrary of the runs. The two words are:
 
   | The unit | The two words |
   | --- | --- |
@@ -483,17 +498,21 @@ JSON Schema, draft-07, and the description of each member says what to write the
 - A bracket or a brace marks what the data fills. `holds` and the three phrases of `words` have
   their own alone; `unclear`, `phrase`, a condition, `when` and the basis have none.
 - Type no figure that the result does not hold: in `phrase` and in the three phrases of `words`,
-  only one of the measure or of the unit; in a title, also one of a name or of a condition.
-- Give every run, in the order they were measured. Where the kind is `things`, one that has none
-  says why in `missing`.
+  only one of the measure or of the unit; in a title, also one of a name, of a condition or of a
+  mark.
+- Give every run, in the order they were measured, and in a trend in the order of its marks. Where the kind is `things`, one that has none
+  says why in `missing`. A series has one value at least.
 - A share has the unit `%`. What it is a share of stands in `measure`.
-- The schema does not see that two things have the same name, that the two of a pair do not have
-  as many runs, that the runs of an outcome do not fall in two groups, that a phrase or a title
-  holds a figure that nobody measured, that a phrase leaves its unit out, that a number has more
-  than 40 characters, that a title names the wrong thing or turns its two words round, nor that a
-  condition is false. Nor does it see two rare spellings: a unit
-  that starts with a figure of another script, and a word that compares written with the long s of
-  old print, ſ.
+- The schema does not see that two things have the same name, that the two of a pair do not have as
+  many runs, that a series has more or fewer values than there are marks, that a claim names a
+  series that is not there or asks its ends more values than it has, that the runs of an outcome do not fall in two groups, that a phrase or
+  a title holds a figure that nobody measured, that a phrase leaves its unit out, that a number has
+  more than 40 characters, that a title names the wrong thing or turns its two words round, nor that
+  a condition is false. Nor does it see two rare spellings: a unit that starts with a figure of
+  another script, and a word that compares written with the long s of old print, ſ.
+- Two things of a trend are checked by nobody yet: that its marks stand in order and, where `most`
+  is true, that the first one claimed changes most. A trend is read, and never shown until the
+  second is checked.
 - Its patterns are read by whole characters of Unicode. In JavaScript that is the flag `u`, which
   the JSON service of VS Code and Ajv 8 set by themselves. Ajv 6 does not, and refuses the schema.
   So does Ajv 8 with `strict: true`, which asks for a type beside each rule.

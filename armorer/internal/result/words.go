@@ -62,6 +62,7 @@ var (
 	compared     = regexp.MustCompile(edge + comparing + edgeEnd)
 	extremes     = regexp.MustCompile(edge + extreme + edgeEnd)
 	figures      = regexp.MustCompile(`\p{Nd}+([.,]\p{Nd}+)*`)
+	gaps         = regexp.MustCompile(`^/series/\d+/runs/\d+$`)
 	inShares     = regexp.MustCompile("%.|.%|％|" + perCent)
 	ofSpeed      = regexp.MustCompile(edge + speeds + edgeEnd)
 	ofTime       = regexp.MustCompile(edge + lasting + edgeEnd)
@@ -69,6 +70,7 @@ var (
 	rates        = regexp.MustCompile(`(/|^per | per )` + clock)
 	shares       = regexp.MustCompile("%|％|" + perCent)
 	times        = regexp.MustCompile("^" + clock)
+	utmost       = regexp.MustCompile(edge + "most" + edgeEnd)
 	wordAlone    = regexp.MustCompile("^" + rest + `\{word\}` + rest + "$")
 	wordThenUnit = regexp.MustCompile("^" + rest + `\{word\}` + rest + `(\{unit\}` + rest + ")?$")
 )
@@ -164,7 +166,7 @@ func (result *Result) checkFigures() error {
 		return err
 	}
 
-	named := measured
+	named, where := measured, "the measure, a name or a condition"
 	for index := range result.Conditions {
 		named = append(named, result.Conditions[index].texts(memberConditions)...)
 	}
@@ -173,7 +175,15 @@ func (result *Result) checkFigures() error {
 		named = append(named, thing.names()...)
 	}
 
-	return refuseFigures(result.Title.texts(), named, "the measure, a name or a condition")
+	for index := range result.Marks {
+		named = append(named, result.Marks[index].texts(memberMarks)...)
+	}
+
+	if result.Kind == Trend {
+		where = "the measure, a name, a condition or a mark"
+	}
+
+	return refuseFigures(result.Title.texts(), named, where)
 }
 
 // CheckPlaces wants no place in a text that nothing fills: it would be printed as it is.
@@ -219,6 +229,7 @@ func (result *Result) checkWords() error {
 		result.checkUnit(),
 		result.checkPlaces(),
 		result.checkTitle(),
+		result.checkMost(),
 		result.checkFigures(),
 		refuseTyped(claimed, append(result.told(), result.Words.phrases()...)),
 		refuseTyped(compared, result.nouns()),
@@ -260,6 +271,20 @@ func (result *Result) checkNature() error {
 	return nil
 }
 
+// ComparesNothing gives what to write in place of a title that compares, where nothing is compared.
+func (result *Result) comparesNothing() string {
+	const plain = "write unclear in its place, with no bracket: "
+
+	switch {
+	case result.Kind == Trend && result.Claims == nil:
+		return "add claims, or " + plain + "a trend compares only what its claims name"
+	case result.Kind != Trend && len(result.all()) == 1:
+		return plain + "one thing is compared with nothing"
+	default:
+		return ""
+	}
+}
+
 func (result *Result) nouns() []text {
 	nouns := append([]text{
 		{field: memberMeasure, words: result.Measure}, {field: memberUnit, words: result.Unit},
@@ -268,6 +293,10 @@ func (result *Result) nouns() []text {
 	for _, thing := range result.all() {
 		nouns = append(nouns, thing.names()...)
 		nouns = append(nouns, text{field: thing.field + "/" + memberMissing, words: thing.Missing})
+	}
+
+	for index := range result.Marks {
+		nouns = append(nouns, result.Marks[index].texts(at(memberMarks, index))...)
 	}
 
 	return nouns
@@ -289,6 +318,21 @@ func (result *Result) told() []text {
 	return append(told, result.Words.When.texts(memberWords+"/when")...)
 }
 
+// CheckMost keeps a word of the title for the claim that says it.
+func (result *Result) checkMost() error {
+	if result.Title == nil || result.Kind != Trend || result.Claims != nil && result.Claims.Most {
+		return nil
+	}
+
+	word := utmost.FindStringSubmatch(result.Title.Holds)
+	if word == nil {
+		return nil
+	}
+
+	return refuse(ErrTyped, memberTitle+"/holds", word[2],
+		leaveItOut+": it goes with claims whose most is true, where the first series changes most")
+}
+
 func (result *Result) checkTitle() error {
 	const field = memberTitle + "/holds"
 
@@ -306,9 +350,8 @@ func (result *Result) checkTitle() error {
 		return nil
 	}
 
-	if len(result.all()) == 1 {
-		return refuse(ErrMember, field, title.Holds,
-			"write unclear in its place, with no bracket: one thing is compared with nothing")
+	if instead := result.comparesNothing(); instead != "" {
+		return refuse(ErrMember, field, title.Holds, instead)
 	}
 
 	pairs := bothWays.FindAllStringSubmatch(title.Holds, -1)

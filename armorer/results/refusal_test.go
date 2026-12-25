@@ -65,6 +65,21 @@ func TestReaderKeepsEachNumberAsItIsWritten(t *testing.T) {
 	}
 }
 
+func TestReaderKeepsAGapAsNoValue(t *testing.T) {
+	t.Parallel()
+
+	read, err := result.Read(encoded(t, example(t, "ice")))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for index, run := range read.Series[3].Runs {
+		if gap := run == nil; gap != (read.Marks[index].Full == "1987") {
+			t.Errorf("December %s is read as %v", read.Marks[index].Full, run)
+		}
+	}
+}
+
 func TestReaderTakesEachValueThatTheSchemaLists(t *testing.T) {
 	t.Parallel()
 

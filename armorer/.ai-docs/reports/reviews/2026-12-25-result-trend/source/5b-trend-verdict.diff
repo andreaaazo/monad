@@ -1,0 +1,76 @@
+diff --git a/armorer/internal/result/ends.go b/armorer/internal/result/ends.go
+new file mode 100644
+index 0000000..b040809
+--- /dev/null
++++ b/armorer/internal/result/ends.go
+@@ -0,0 +1,70 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package result
++
++import (
++	"errors"
++	"math/big"
++	"slices"
++)
++
++// ErrMost refuses a claim that the runs do not keep.
++var ErrMost = errors.New("result: a series changes as much as the one that is said to change most")
++
++// Claimed gives the two ends of each series that a trend claims, and what the rule says of them. A
++// trend that claims nothing has neither.
++func (result *Result) claimed() ([]Group, []Verdict, error) {
++	if result.Claims == nil {
++		return nil, nil, nil
++	}
++
++	groups := make([]Group, 0, bothWords*len(result.Claims.Series))
++	verdicts := make([]Verdict, 0, len(result.Claims.Series))
++
++	for _, name := range result.Claims.Series {
++		first, last := result.ended(name)
++		groups = append(groups, first, last)
++		verdicts = append(verdicts, result.compare(&first, &last))
++	}
++
++	return groups, verdicts, result.mostOf(&verdicts[0])
++}
++
++// MostOf refuses a trend where another series changes as much as the first one claimed.
++func (result *Result) mostOf(first *Verdict) error {
++	if !result.Claims.Most {
++		return nil
++	}
++
++	for index := range result.Series {
++		name := result.Series[index].Name
++		if name == result.Claims.Series[0] {
++			continue
++		}
++
++		start, end := result.ended(name)
++
++		other := result.compare(&start, &end)
++		if other.change.Cmp(first.change) >= 0 || other.part != nil && first.part != nil &&
++			other.part.Cmp(first.part) >= 0 {
++			return about(ErrMost, name)
++		}
++	}
++
++	return nil
++}
++
++// Ended gives the values of a series at its two ends, with what stands between left out.
++func (result *Result) ended(name string) (first, last Group) {
++	place := slices.IndexFunc(result.Series, func(one Series) bool { return one.Name == name })
++	series := result.Series[place]
++	runs := exact(slices.DeleteFunc(slices.Clone(series.Runs), func(run *Number) bool {
++		return !run.measured()
++	}))
++	thing := &Thing{Name: series.Name, Said: series.Said, Code: series.Code}
++	ends := new(big.Int).Set(result.Claims.Ends.Num()).Int64()
++
++	return result.group(thing, runs[:ends]), result.group(thing, runs[int64(len(runs))-ends:])
++}

@@ -52,6 +52,7 @@ func Read(content []byte) (*Result, error) {
 
 	for _, check := range []func() error{
 		result.checkChoices, result.checkWords, result.Rule.check, result.checkThings,
+		result.checkTrend,
 	} {
 		err = check()
 		if err != nil {
@@ -98,6 +99,10 @@ func (whole *Whole) UnmarshalJSON(content []byte) error {
 	return nil
 }
 
+func (number *Number) measured() bool {
+	return number != nil
+}
+
 func (number *Number) none() bool {
 	return number != nil && number.Sign() == 0
 }
@@ -107,9 +112,14 @@ func (result *Result) all() []placed {
 		return []placed{{Thing: result.Thing, field: memberThing}}
 	}
 
-	all := make([]placed, 0, len(result.Things))
+	all := make([]placed, 0, len(result.Things)+len(result.Series))
 	for index := range result.Things {
 		all = append(all, placed{Thing: &result.Things[index], field: at(string(Things), index)})
+	}
+
+	for index, one := range result.Series {
+		thing := &Thing{Name: one.Name, Said: one.Said, Runs: one.Runs, Code: one.Code}
+		all = append(all, placed{Thing: thing, field: at(memberSeries, index)})
 	}
 
 	return all
@@ -131,9 +141,13 @@ func (result *Result) checkChoices() error {
 }
 
 func (result *Result) checkThings() error {
-	things, form := result.all(), shapes()[result.Kind]
+	things, form, where := result.all(), shapes()[result.Kind], string(Things)
+	if result.Kind == Trend {
+		where = memberSeries
+	}
+
 	if len(things) < form.fewest || len(things) > form.most {
-		return refuse(ErrCount, string(Things), strconv.Itoa(len(things)),
+		return refuse(ErrCount, where, strconv.Itoa(len(things)),
 			fmt.Sprintf("write %d at least, %d at most", form.fewest, form.most))
 	}
 
@@ -196,7 +210,7 @@ func (thing placed) check(holds []string) error {
 		return refuse(ErrCount, thing.field, thing.Name, instead)
 	case !slices.Contains(holds, held[0]):
 		return refuse(ErrMember, thing.field+"/"+held[0], thing.Name, instead)
-	case held[0] == memberRuns && len(thing.Runs) == 0:
+	case held[0] == memberRuns && !slices.ContainsFunc(thing.Runs, (*Number).measured):
 		return refuse(ErrCount, thing.field+"/"+memberRuns, "0", "write at least one run")
 	default:
 		return nil
@@ -259,7 +273,7 @@ func refuseBlank(decoder *jsontext.Decoder, token jsontext.Token) error {
 	instead := "write a value, or leave the member out"
 
 	switch {
-	case token.Kind() == 'n':
+	case token.Kind() == 'n' && !gaps.MatchString(string(decoder.StackPointer())):
 	case token.Kind() == '"' && !oneLine.MatchString(token.String()):
 		instead = "write words on one line, with no space at the ends, no character unseen, and " +
 			"each letter with its accent as one character"

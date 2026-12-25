@@ -180,6 +180,18 @@
             "required": [
               "things"
             ]
+          },
+          {
+            "not": {
+              "required": [
+                "claims"
+              ]
+            },
+            "properties": {
+              "kind": {
+                "const": "trend"
+              }
+            }
           }
         ]
       },
@@ -277,6 +289,42 @@
         "less",
         "more"
       ]
+    },
+    "claimed": {
+      "additionalProperties": false,
+      "description": "What the page claims: that each series named here changes from one end to the other. Only these are drawn, and the node stands on the first that holds. It asks for a phrase, a statistic and a rule whose apart is true. The title speaks of the first of them.",
+      "properties": {
+        "ends": {
+          "description": "How many values at each end the statistic takes. Each series named here has at least twice as many and, where most is true, so has every other.",
+          "exclusiveMaximum": 1000000000000000.0,
+          "minimum": 3,
+          "type": "integer"
+        },
+        "most": {
+          "description": "The first of them is said to change most, of all the series, which are two at least. Only then does the title that holds say most. No check reads yet whether it is true.",
+          "type": "boolean"
+        },
+        "series": {
+          "description": "Their names, each once and as it stands in the series.",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/definitions/line"
+              }
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "ends",
+        "series"
+      ],
+      "type": "object"
     },
     "claims": {
       "description": "A word that compares, or one of half, all, every and most, which the data says and nobody types. It counts whole: a letter, a figure or a hyphen beside it makes another word.",
@@ -387,6 +435,40 @@
     "line": {
       "description": "A text on one line, with no space at its ends, no character that nobody sees, and each letter with its accent as one character. The pattern is read by whole characters of Unicode: in JavaScript, with the flag u.",
       "pattern": "^[^\u0000-\u001f\u007f-\u009f\u00ad\u0300-\u036f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u2800\u3099\u309a\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\ud82f\udca0-\ud82f\udca3\ud834\udd59\ud834\udd73-\ud834\udd7a\udb40\udc00-\udb43\udfff \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]([^\u0000-\u001f\u007f-\u009f\u00ad\u0300-\u036f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u2800\u3099\u309a\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\ud82f\udca0-\ud82f\udca3\ud834\udd59\ud834\udd73-\ud834\udd7a\udb40\udc00-\udb43\udfff]*[^\u0000-\u001f\u007f-\u009f\u00ad\u0300-\u036f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u2800\u3099\u309a\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\ud82f\udca0-\ud82f\udca3\ud834\udd59\ud834\udd73-\ud834\udd7a\udb40\udc00-\udb43\udfff \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000])?$"
+    },
+    "mark": {
+      "additionalProperties": false,
+      "description": "The place of a value: a year, a date, a load.",
+      "properties": {
+        "full": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/line"
+            }
+          ],
+          "description": "The place of the value, in full. No word that compares.",
+          "not": {
+            "$ref": "#/definitions/judges"
+          },
+          "type": "string"
+        },
+        "mark": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/line"
+            }
+          ],
+          "description": "What stands under it, when it has room. No word that compares.",
+          "not": {
+            "$ref": "#/definitions/judges"
+          },
+          "type": "string"
+        }
+      },
+      "required": [
+        "full"
+      ],
+      "type": "object"
     },
     "measure": {
       "allOf": [
@@ -598,11 +680,11 @@
       "description": "When a difference holds, by the study. It asks at least one thing.",
       "properties": {
         "apart": {
-          "description": "No value of one passes a value of the other.",
+          "description": "No value of one passes a value of the other. A trend that claims asks it.",
           "type": "boolean"
         },
         "least": {
-          "description": "The least difference, in the unit, that the study sets between two things. A limit between two dates is no such rule.",
+          "description": "The least difference, in the unit, that the study sets between two things or, in a trend, between the two ends of a series. A limit between two dates never judges two things.",
           "exclusiveMaximum": 1000000000000000.0,
           "minimum": 1e-12,
           "type": "number"
@@ -658,6 +740,48 @@
         ]
       },
       "type": "string"
+    },
+    "series": {
+      "additionalProperties": false,
+      "description": "A line of a trend, with a value for each mark. Its name and how it is said follow the rules of those of a thing. It has no short one.",
+      "properties": {
+        "code": {
+          "$ref": "#/definitions/code"
+        },
+        "name": {
+          "$ref": "#/definitions/name"
+        },
+        "runs": {
+          "contains": {
+            "type": "number"
+          },
+          "description": "One value for each mark, or null where it is missing. One value at least.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/run"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": "array"
+        },
+        "said": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/said"
+            }
+          ],
+          "description": "As a sentence says it: in September, with the default. No word that compares. Left out, it is said with \"for\"."
+        }
+      },
+      "required": [
+        "name",
+        "runs"
+      ],
+      "type": "object"
     },
     "shares": {
       "description": "A sign or a word that says a share, which the reading writes.",
@@ -845,7 +969,7 @@
     },
     "title": {
       "additionalProperties": false,
-      "description": "The title of the result. [more|less] is chosen by the data; the unclear one is used when the difference does not hold, and is the only one of an outcome, or of one thing alone, which is compared with nothing. A value one types stands between two backquotes. It is prose: no check reads whether it is true.",
+      "description": "The title of the result. [more|less] is chosen by the data; the unclear one is used when the difference does not hold, and is the only one where nothing is compared: in an outcome, among things where one stands alone, and in a trend that claims nothing. A value one types stands between two backquotes. It is prose: no check reads whether it is true.",
       "properties": {
         "holds": {
           "allOf": [
@@ -856,7 +980,7 @@
               "$ref": "#/definitions/line"
             }
           ],
-          "description": "When the difference holds: the one [word|other] in it is chosen by the way of the difference, the word for the higher value first. The two are more and less, more and fewer, higher and lower, larger and smaller, or grew and shrank. Of a time they are also longer and shorter, later and sooner, later and at once, or slower and faster; of a rate, faster and slower; and where better says which way is good, better and worse, the one of the higher value first. None of the words that a measure refuses because they compare stands outside the two, but for than, and no other bracket or brace does. A word of time stands in it only where the unit is a time, and one of speed only where it is a rate. Before the two words it names only the thing that the difference is of, and after them only the first thing.",
+          "description": "When the difference holds: the one [word|other] in it is chosen by the way of the difference, the word for the higher value first. The two are more and less, more and fewer, higher and lower, larger and smaller, or grew and shrank. Of a time they are also longer and shorter, later and sooner, later and at once, or slower and faster; of a rate, faster and slower; and where better says which way is good, better and worse, the one of the higher value first. None of the words that a measure refuses because they compare stands outside the two, but for than, and no other bracket or brace does. A word of time stands in it only where the unit is a time, and one of speed only where it is a rate. Of two things it names, before the two words, only the one that the difference is of, and after them only the first. In a trend the two say how the last values of the first series claimed stand to its first ones, so it names no mark between the two ends.",
           "not": {
             "pattern": "(^|\\])([^\\[]*[^\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])?([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Bb][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Ss][Tt]|[Ll][Oo][Ww][Ee][Ss][Tt]|[Ww][Oo][Rr][Ss][Tt])([^\\[\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-][^\\[]*)?(\\[|$)"
           },
@@ -868,7 +992,7 @@
               "$ref": "#/definitions/line"
             }
           ],
-          "description": "When it does not hold. It names no best, highest, lowest or worst, and holds no bracket and no brace: nothing fills it.",
+          "description": "When it does not hold, or where nothing is compared. In a trend that claims, it too speaks of the first series claimed alone. It names no best, highest, lowest or worst, and holds no bracket and no brace: nothing fills it.",
           "not": {
             "anyOf": [
               {
@@ -882,6 +1006,154 @@
           "type": "string"
         }
       },
+      "type": "object"
+    },
+    "trend": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "claims"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rule": {
+                "properties": {
+                  "apart": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "else": {
+            "properties": {
+              "title": {
+                "properties": {
+                  "holds": {
+                    "not": {
+                      "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])[Mm][Oo][Ss][Tt]([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "if": {
+            "properties": {
+              "claims": {
+                "properties": {
+                  "most": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "most"
+                ]
+              }
+            },
+            "required": [
+              "claims"
+            ]
+          },
+          "then": {
+            "properties": {
+              "series": {
+                "minItems": 2
+              }
+            }
+          }
+        }
+      ],
+      "dependencies": {
+        "claims": [
+          "phrase",
+          "rule",
+          "statistic"
+        ]
+      },
+      "description": "Values in the order of time or of load, a series for each thing, on one scale from zero.",
+      "properties": {
+        "basis": {
+          "$ref": "#/definitions/basis"
+        },
+        "better": {
+          "$ref": "#/definitions/better"
+        },
+        "claims": {
+          "$ref": "#/definitions/claimed"
+        },
+        "conditions": {
+          "$ref": "#/definitions/conditions"
+        },
+        "digits": {
+          "$ref": "#/definitions/digits"
+        },
+        "each": {
+          "$ref": "#/definitions/each"
+        },
+        "kind": {
+          "const": "trend",
+          "description": "What the result holds."
+        },
+        "marks": {
+          "description": "The place of each value, in the order of time or of load, which no check reads. Two at least.",
+          "items": {
+            "$ref": "#/definitions/mark"
+          },
+          "minItems": 2,
+          "type": "array"
+        },
+        "measure": {
+          "$ref": "#/definitions/measure"
+        },
+        "phrase": {
+          "$ref": "#/definitions/phrase"
+        },
+        "rule": {
+          "$ref": "#/definitions/rule"
+        },
+        "series": {
+          "description": "One to four lines, on one scale.",
+          "items": {
+            "$ref": "#/definitions/series"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "type": "array"
+        },
+        "source": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/line"
+            }
+          ],
+          "description": "Where the values come from, when they are not of the study. It is a citation, so a word that compares may stand in it.",
+          "type": "string"
+        },
+        "statistic": {
+          "$ref": "#/definitions/statistic"
+        },
+        "title": {
+          "$ref": "#/definitions/title"
+        },
+        "unit": {
+          "$ref": "#/definitions/unit"
+        }
+      },
+      "required": [
+        "kind",
+        "measure",
+        "unit",
+        "each",
+        "conditions",
+        "marks",
+        "series"
+      ],
       "type": "object"
     },
     "unit": {
@@ -1047,6 +1319,9 @@
       "$ref": "#/definitions/pairs"
     },
     {
+      "$ref": "#/definitions/trend"
+    },
+    {
       "$ref": "#/definitions/answers"
     }
   ],
@@ -1057,6 +1332,7 @@
         "things",
         "outcomes",
         "pairs",
+        "trend",
         "answers"
       ]
     }
