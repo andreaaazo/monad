@@ -11,18 +11,19 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
 ## cmd/generate
 
 - `generate DIRECTORY FILE` prints one generated file of that folder of tokens. `FILE` is its
-  path inside the folder: `generated/neutral.tokens.json`, the steps that the neutral rule
-  derives; `generated/armorer.css`, the style sheet; or `generated/armorer.views.json`, the
-  roles resolved in every view. It writes no file: `scripts/generate` writes it, or compares
-  it, so a failed run never leaves a half-written one.
+  path inside the folder: `generated/neutral.tokens.json` or `generated/chromatic.tokens.json`,
+  the steps that one rule derives; `generated/armorer.css`, the style sheet; or
+  `generated/armorer.views.json`, the roles resolved in every view. It writes no file:
+  `scripts/generate` writes it, or compares it, so a failed run never leaves a half-written one.
 - **It only wires,** and it is the one place of the code that knows the names of our files: the
-  rule, the resolver document, the generated files, the four modifiers, for the style sheet its
+  two rules, the resolver document, the generated files, the four modifiers, for the style sheet its
   layer, the media that are a narrow window and paper, its ground and its ink, and for the views
   the address of their schema. `internal/dtcg` reads and writes tokens, `internal/ramp` derives,
   `internal/css` writes the style sheet, `internal/views` the views (principle 12).
-- It never opens the file it makes, so a broken or missing one is made again, and its output
-  is never its own input. The test gives it a file that names one more step: the output stays
-  the same.
+- **To derive the steps of one rule it opens neither file of steps,** so a broken or missing one is
+  made again, in any state of the other, and its output is never its own input: with each leaving out
+  itself alone, a families file broken by a merge stopped the neutrals too (tried). The test gives it
+  a file that names one more step: the output stays the same.
 - **What the generated files leave out is named here,** in one list for each file, by the start of
   the path (ADR 0120). What a work adds to each is in `.ai-docs/code/tokens.md`, "The lines of each
   work". The rest goes to `internal/css`, which writes a length and a line and refuses by name any
@@ -33,6 +34,7 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   work crosses its own word out. Left out are:
   - the primitives, which no product reads;
   - the motion, `motion.*`, until each file has a form for a time (ADR 0120);
+  - the styles of the text, `type.*`, until each file has a form for a style;
   - from the style sheet, `window.seam` and `window.stack`: a query reads no custom property, so
     `README.md` gives their numbers. `window.wide` is not left out: `css.Sheet` takes it as the width
     of a narrow window, and writes no property for it. A width more is published until it enters

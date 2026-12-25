@@ -197,15 +197,14 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   choice but `motion`, each with its `input` (`.ai-docs/code/internal/views.md`; ADRs 0053, 0117 and
   0120).
 - Engine (the user decided, ADR 0024): decisions are authored by hand in DTCG (the five anchors,
-  the chromatic steps, the role pins per theme, context and medium, the resolver document, the
-  contrast rules, the constraints), with the neutral rule's parameters in a file of their own; what a
-  signed rule derives is generated, the neutral primitives for the steps the roles reference, into
-  a committed DTCG file kept in line by a check. Its stages do not mix: decisions, generation,
-  resolution, validation, export. Roles stay authored: order, distinct states and every pair on
-  every ground are checks that fail, never corrections. Provenance is a generated file of each
-  token's kind, source, rule and measured properties; no hand-written description carries a
-  measure. Generation from seeds and roles from targets are deferred, each with its trigger. The
-  chromatic steps will come from a rule too, in whole families (ADR 0130): decided, not built yet.
+  the role pins per theme, context and medium, the resolver document, the contrast rules, the
+  constraints), with the parameters of each rule in a file of their own; what a signed rule derives
+  is generated, the neutral steps the roles reference and the ten whole families of colour (ADR
+  0130), each into a committed DTCG file kept in line by a check. Its stages do not mix: decisions,
+  generation, resolution, validation, export. Roles stay authored: order, distinct states and every
+  pair on every ground are checks that fail, never corrections. Provenance is a generated file of
+  each token's kind, source, rule and measured properties; no hand-written description carries a
+  measure. Generation from seeds and roles from targets are deferred, each with its trigger.
 - Grammar of names: `color.<category>.<role>[.<variant>][.<state>]`, with the categories surface,
   text, border, mark, focus, action, state and data. A variant may be the ordinal of a set; each
   state is its own token; a role that exists in one state only is written with that state; the
@@ -217,11 +216,11 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   parts of its lines `motion.line.<part>`, with a number from the nearest (the user decided, ADR
   0059); its names hold no context and no choice.
 - The source: the DTCG decisions, `contrast.json` and the constraints, each with its schema where
-  it is ours, and the neutral rule's file, by hand; the neutral primitives, the CSS, the resolved
-  views, the matrix of pairs and the provenance are generated from them, read by a resolver that
-  follows the DTCG Resolver, takes the types that `.ai-docs/code/internal/dtcg.md` lists, and
-  refuses by name the rest (`$extends`, a `$ref` value). A Brand or theme section may sit in a
-  page, nothing inside a Brand section (ADR 0018); each, and the page, draws its ink and ground.
+  it is ours, and the files of the two rules, by hand; the neutral and the chromatic steps, the CSS,
+  the resolved views, the matrix of pairs and the provenance are generated from them, read by a
+  resolver that follows the DTCG Resolver, takes the types that `.ai-docs/code/internal/dtcg.md`
+  lists, and refuses by name the rest (`$extends`, a `$ref` value). A Brand or theme section may sit
+  in a page, nothing inside a Brand section (ADR 0018); each, and the page, draws its ink and ground.
 - Fonts: whole families, in `fonts/`, from the tag of each project: Barlow 1.408, whose figures
   line up as those of 1.422 do not, Inter 4.1, Literata 3.103 and JetBrains Mono 2.304 (the user
   decided, ADR 0033). A test refuses every other font in the repository. Only a family whose
@@ -292,9 +291,9 @@ The file returned no local variables. Its local styles and libraries remain unve
 - In dark, native controls stay under the target until the components (ADR 0038): the edge of
   an empty field, a box, a radio button and a track at Lc 36 (34 in light), a disabled button
   at 20. The components also give `.filled` a form in forced colours.
-- Full ARC Gold waits for the tokens of the type (the user decided on 2026-12-20). Its Font Weight
-  Test asks no offset, and each role was measured at its size and weight in the report: 11 rows of
-  273 miss (`.ai-docs/topics/design/type.md`, "The roles"). In the code text pairs are measured at
-  18 px (ADR 0018), and a test holds each to it (`.ai-docs/code/tokens/tests.md`), until those tokens
-  bring their sizes to the same check. Findings 5 and 9 of
-  `.ai-docs/reports/reviews/2026-12-23-design-contrast.md` name the uses that already fall short.
+- Full ARC Gold waited for the tokens of the type (the user decided on 2026-12-20), which are built.
+  A test measures each style at its own size and weight: one pair misses, the label of a destructive
+  fill on a dark sheet (ADR 0126), and text over 36 px goes over the most of Lc 90 while it is
+  selected (ADR 0124) and on white paper (`.ai-docs/topics/design/type.md`, "Open points").
+  Findings 5 and 9 of `.ai-docs/reports/reviews/2026-12-23-design-contrast.md` name other uses that
+  fall short. The user judges the whole before 1.0.0.

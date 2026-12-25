@@ -321,6 +321,7 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 		"layout.canvas.width", "layout.margin", "mark.node",
 		"motion.arrive", "motion.line.rest.3", "motion.line.start.1", "motion.line.width",
 		"edge.off", "page.margin", "space.within", "target.least", "window.wide",
+		"type.body", "type.claim.4", "type.claim.unclear",
 	} {
 		if !isRoleName(name) {
 			t.Errorf("%s is refused", name)
@@ -342,6 +343,9 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 		"edge", "edge.hover", "edge.rest.2", "page.margin.2", "page.margin2", "page.product",
 		"page.wide", "pages.margin", "space.14", "space.next.wide", "space.small", "spaces.next",
 		"target.44", "target.brand", "window.narrow", "window.wide.2", "windows.wide",
+		"type", "type.body.2", "type.body.hover", "type.claim.1", "type.claim.5", "type.claim.58",
+		"type.claim.barlow", "type.claim.large", "type.claim.3.wide", "type.cover", "type.product",
+		"type.semibold", "type.title2", "types.body",
 	} {
 		if isRoleName(name) {
 			t.Errorf("%s is taken", name)
@@ -562,31 +566,12 @@ func TestRolesKeepTheOrderTheirDescriptionsSay(t *testing.T) {
 	}
 }
 
-func TestChromaticStepsKeepToTheBrand(t *testing.T) {
-	t.Parallel()
-
-	tokens := undescribed(resolve(t, nil))
-	violet := colorOf(t, tokens["primitive.brand.primary"].Value)
-
-	for path, token := range tokens {
-		if strings.HasPrefix(path, "primitive.chromatic.") &&
-			colorOf(t, token.Value).Chroma >= violet.Chroma {
-			t.Errorf("%s is not quieter than Signal Violet", path)
-		}
-	}
-
-	line := colorOf(t, tokens["primitive.chromatic.274.72"].Value).Hue
-	if flux := colorOf(t, tokens["primitive.brand.secondary"].Value).Hue; line != flux {
-		t.Errorf("the structure line has hue %v, Flux Blue %v", line, flux)
-	}
-}
-
 func TestNamesOfEachGroupAreReadInDescriptions(t *testing.T) {
 	t.Parallel()
 
 	want := []string{
 		"color.text.link", "edge.gap", "layout.margin", "mark.node", "motion.line.rest.1",
-		"page.margin", "space.next", "target.least", "window.wide",
+		"page.margin", "space.next", "target.least", "type.claim.3", "window.wide",
 	}
 
 	got := namesIn("As " + strings.Join(want, ", beside ") + ". The mark.")
@@ -617,13 +602,14 @@ func TestEachFileHoldsItsOwnKind(t *testing.T) {
 	t.Parallel()
 
 	kinds := map[string][]string{
-		"context":     {"color", "page"},
+		"context":     {"color", "page", "type"},
 		"generated":   {"primitive"},
-		"medium":      {"color", "layout", "mark", "page", "space"},
+		"medium":      {"color", "layout", "mark", "page", "space", "type"},
 		"motion":      {"motion"},
 		primitiveName: {"primitive"},
 		spaceName:     {"edge", "page", "space", "target", "window"},
 		"theme":       {"color"},
+		typeName:      {"type"},
 	}
 
 	for _, name := range namedFiles(t) {
@@ -740,8 +726,13 @@ func (shown view) signed() map[string]dtcg.Token {
 		tokens[path] = dtcg.Token{Path: path, Value: curve}
 	}
 
+	for path, value := range signedFonts() {
+		tokens[path] = dtcg.Token{Path: path, Value: value}
+	}
+
 	maps.Copy(tokens, shown.signedMotions())
 	maps.Copy(tokens, shown.signedSpaces())
+	maps.Copy(tokens, shown.signedStyles())
 
 	return tokens
 }
@@ -797,7 +788,7 @@ func changelog(t *testing.T) string {
 
 func changelogName() *regexp.Regexp {
 	return regexp.MustCompile(
-		"`((?:choice|color|edge|layout|mark|motion|page|space|target|window)\\.[^`]+)`",
+		"`((?:choice|color|edge|layout|mark|motion|page|space|target|type|window)\\.[^`]+)`",
 	)
 }
 
@@ -891,7 +882,9 @@ func isRole(path string) bool {
 }
 
 func isRoleName(name string) bool {
-	hues := []string{
+	words := []string{
+		"barlow", "bold", "inter", "jetbrains", "large", "literata", "medium", "mono", "regular",
+		"semibold", "small",
 		"amber", "black", "blue", "brown", "cyan", "gold", "gray", "green", "grey", "indigo",
 		"lime", "magenta", "orange", "pink", "purple", "red", "teal", "turquoise", "violet",
 		"white", "yellow",
@@ -903,9 +896,9 @@ func isRoleName(name string) bool {
 			`layout\.[a-z]+(\.(height|width))?|mark\.[a-z]+|`+
 			`motion\.([a-z]+|line\.(clearance|width|(rest|start)\.[1-3]))|`+
 			`edge\.(active|gap|off|rest)|page\.[a-z]+|space\.(group|next|part|within)|`+
-			`target\.[a-z]+|window\.(seam|stack|wide))$`,
+			`target\.[a-z]+|type\.([a-z]+|claim\.([2-4]|[a-z]+))|window\.(seam|stack|wide))$`,
 	).MatchString(name) && !slices.ContainsFunc(strings.Split(name, "."), func(part string) bool {
-		return slices.Contains(hues, part) || slices.ContainsFunc(views(), func(shown view) bool {
+		return slices.Contains(words, part) || slices.ContainsFunc(views(), func(shown view) bool {
 			return name != "window.wide" && slices.Contains(strings.Fields(shown.name()), part)
 		})
 	})
@@ -936,7 +929,7 @@ func namedFiles(t *testing.T) []string {
 
 func namesIn(description string) []string {
 	return regexp.MustCompile(
-		`(color|edge|layout|mark|motion|page|space|target|window)(\.[a-z0-9]+)+`,
+		`(color|edge|layout|mark|motion|page|space|target|type|window)(\.[a-z0-9]+)+`,
 	).FindAllString(description, -1)
 }
 
@@ -1062,43 +1055,38 @@ func rolesIn(tokens []dtcg.Token, color dtcg.Color) []string {
 }
 
 func signedColors() map[string]dtcg.Color {
-	return map[string]dtcg.Color{
-		"primitive.brand.accent":     {Lightness: 0.664587963, Chroma: 0.094639557, Hue: 58.81},
-		"primitive.brand.paper":      {Lightness: 0.9934, Chroma: 0.00448, Hue: 314.81},
-		"primitive.brand.primary":    {Lightness: 0.709587963, Chroma: 0.176901996, Hue: 298.81},
-		"primitive.brand.secondary":  {Lightness: 0.619587963, Chroma: 0.072021312, Hue: 273.81},
-		"primitive.brand.void":       {Lightness: 0.1015, Chroma: 0.0087, Hue: 273.81},
-		"primitive.chromatic.27.42":  {Lightness: 0.42, Chroma: 0.09, Hue: 27},
-		"primitive.chromatic.27.47":  {Lightness: 0.47, Chroma: 0.1, Hue: 27},
-		"primitive.chromatic.27.84":  {Lightness: 0.84, Chroma: 0.05, Hue: 27},
-		"primitive.chromatic.80.45":  {Lightness: 0.45, Chroma: 0.06, Hue: 80},
-		"primitive.chromatic.80.84":  {Lightness: 0.84, Chroma: 0.05, Hue: 80},
-		"primitive.chromatic.150.45": {Lightness: 0.45, Chroma: 0.07, Hue: 150},
-		"primitive.chromatic.150.84": {Lightness: 0.84, Chroma: 0.065, Hue: 150},
-		"primitive.chromatic.274.72": {Lightness: 0.72, Chroma: 0.05, Hue: 273.81},
-		"primitive.neutral.16":       {Lightness: 0.16, Chroma: 0.0107, Hue: 276.5},
-		"primitive.neutral.19":       {Lightness: 0.19, Chroma: 0.0118, Hue: 277.88},
-		"primitive.neutral.20":       {Lightness: 0.2, Chroma: 0.0121, Hue: 278.34},
-		"primitive.neutral.24":       {Lightness: 0.24, Chroma: 0.0135, Hue: 280.18},
-		"primitive.neutral.30":       {Lightness: 0.3, Chroma: 0.0155, Hue: 282.93},
-		"primitive.neutral.38":       {Lightness: 0.38, Chroma: 0.0183, Hue: 286.61},
-		"primitive.neutral.41":       {Lightness: 0.41, Chroma: 0.0188, Hue: 287.99},
-		"primitive.neutral.50":       {Lightness: 0.5, Chroma: 0.0166, Hue: 292.13},
-		"primitive.neutral.52":       {Lightness: 0.52, Chroma: 0.0161, Hue: 293.05},
-		"primitive.neutral.58":       {Lightness: 0.58, Chroma: 0.0146, Hue: 295.81},
-		"primitive.neutral.60":       {Lightness: 0.6, Chroma: 0.0141, Hue: 296.73},
-		"primitive.neutral.66":       {Lightness: 0.66, Chroma: 0.0126, Hue: 299.48},
-		"primitive.neutral.70":       {Lightness: 0.7, Chroma: 0.0117, Hue: 301.32},
-		"primitive.neutral.76":       {Lightness: 0.76, Chroma: 0.0102, Hue: 304.08},
-		"primitive.neutral.77":       {Lightness: 0.77, Chroma: 0.0099, Hue: 304.54},
-		"primitive.neutral.81":       {Lightness: 0.81, Chroma: 0.009, Hue: 306.38},
-		"primitive.neutral.86":       {Lightness: 0.86, Chroma: 0.0077, Hue: 308.68},
-		"primitive.neutral.90":       {Lightness: 0.9, Chroma: 0.0068, Hue: 310.52},
-		"primitive.neutral.93":       {Lightness: 0.93, Chroma: 0.006, Hue: 311.9},
-		"primitive.neutral.95":       {Lightness: 0.95, Chroma: 0.0055, Hue: 312.81},
-		"primitive.neutral.96":       {Lightness: 0.96, Chroma: 0.0053, Hue: 313.27},
-		"primitive.neutral.99":       {Lightness: 0.99, Chroma: 0.0046, Hue: 314.65},
+	colors := map[string]dtcg.Color{
+		"primitive.brand.accent":    {Lightness: 0.664587963, Chroma: 0.094639557, Hue: 58.81},
+		"primitive.brand.paper":     {Lightness: 0.9934, Chroma: 0.00448, Hue: 314.81},
+		"primitive.brand.primary":   {Lightness: 0.709587963, Chroma: 0.176901996, Hue: 298.81},
+		"primitive.brand.secondary": {Lightness: 0.619587963, Chroma: 0.072021312, Hue: 273.81},
+		"primitive.brand.void":      {Lightness: 0.1015, Chroma: 0.0087, Hue: 273.81},
+		"primitive.neutral.16":      {Lightness: 0.16, Chroma: 0.0107, Hue: 276.5},
+		"primitive.neutral.19":      {Lightness: 0.19, Chroma: 0.0118, Hue: 277.88},
+		"primitive.neutral.20":      {Lightness: 0.2, Chroma: 0.0121, Hue: 278.34},
+		"primitive.neutral.24":      {Lightness: 0.24, Chroma: 0.0135, Hue: 280.18},
+		"primitive.neutral.30":      {Lightness: 0.3, Chroma: 0.0155, Hue: 282.93},
+		"primitive.neutral.38":      {Lightness: 0.38, Chroma: 0.0183, Hue: 286.61},
+		"primitive.neutral.41":      {Lightness: 0.41, Chroma: 0.0188, Hue: 287.99},
+		"primitive.neutral.50":      {Lightness: 0.5, Chroma: 0.0166, Hue: 292.13},
+		"primitive.neutral.52":      {Lightness: 0.52, Chroma: 0.0161, Hue: 293.05},
+		"primitive.neutral.58":      {Lightness: 0.58, Chroma: 0.0146, Hue: 295.81},
+		"primitive.neutral.60":      {Lightness: 0.6, Chroma: 0.0141, Hue: 296.73},
+		"primitive.neutral.66":      {Lightness: 0.66, Chroma: 0.0126, Hue: 299.48},
+		"primitive.neutral.70":      {Lightness: 0.7, Chroma: 0.0117, Hue: 301.32},
+		"primitive.neutral.76":      {Lightness: 0.76, Chroma: 0.0102, Hue: 304.08},
+		"primitive.neutral.77":      {Lightness: 0.77, Chroma: 0.0099, Hue: 304.54},
+		"primitive.neutral.81":      {Lightness: 0.81, Chroma: 0.009, Hue: 306.38},
+		"primitive.neutral.86":      {Lightness: 0.86, Chroma: 0.0077, Hue: 308.68},
+		"primitive.neutral.90":      {Lightness: 0.9, Chroma: 0.0068, Hue: 310.52},
+		"primitive.neutral.93":      {Lightness: 0.93, Chroma: 0.006, Hue: 311.9},
+		"primitive.neutral.95":      {Lightness: 0.95, Chroma: 0.0055, Hue: 312.81},
+		"primitive.neutral.96":      {Lightness: 0.96, Chroma: 0.0053, Hue: 313.27},
+		"primitive.neutral.99":      {Lightness: 0.99, Chroma: 0.0046, Hue: 314.65},
 	}
+	maps.Copy(colors, signedFamilies())
+
+	return colors
 }
 
 func signedMeasures() map[string]map[string]float64 {

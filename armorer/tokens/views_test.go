@@ -101,19 +101,20 @@ func TestViewsSayThatTheyAreGenerated(t *testing.T) {
 func TestSignedColorsHaveTheirSignedHex(t *testing.T) {
 	t.Parallel()
 
-	got := make(map[string]string)
+	colors := signedColors()
 
-	for name, color := range signedColors() {
-		shown, isHeld := oklch.ToRGB(color)
-		if !isHeld {
-			t.Errorf("sRGB does not hold %s", name)
+	for name, want := range signedHex() {
+		shown, isHeld := oklch.ToRGB(colors[name])
+		if got := shown.Hex(); !isHeld || got != want {
+			t.Errorf("%s is %s, held by sRGB: %t; want %s", name, got, isHeld, want)
 		}
-
-		got[name] = shown.Hex()
 	}
 
-	if want := signedHex(); !maps.Equal(got, want) {
-		t.Errorf("the signed colors give %q, want %q", got, want)
+	for name := range colors {
+		isStep := strings.HasPrefix(name, "primitive.chromatic.")
+		if _, isSigned := signedHex()[name]; !isSigned && !isStep {
+			t.Errorf("%s has no signed HEX", name)
+		}
 	}
 }
 

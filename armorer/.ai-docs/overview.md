@@ -20,10 +20,10 @@ Armorer is the design system in the Monad monorepo (the user decided on
 | `.ai-docs/topics/icons.md` | The language of the icons, their base and their values. |
 | `.ai-docs/reports/studies/2026-12-19-design-system-references.md` | External precedents and questions to test. |
 
-There is no import from Figma, dependency on monados, runtime, deployment or release. Three
-files are generated, inside the module: the neutral tokens, the style sheet of the roles, and
-the roles resolved in JSON for every theme, context and medium. No consumer reads them yet, and none
-of them holds the motion.
+There is no import from Figma, dependency on monados, runtime, deployment or release. Four
+files are generated, inside the module: the neutral tokens, the ten families of colour, the style
+sheet of the roles, and the roles resolved in JSON for every theme, context and medium. No consumer
+reads them yet, and none of them holds the motion nor the styles of the text.
 
 ## The Go module
 
@@ -34,9 +34,9 @@ nothing is published.
 
 | Part | What it is | Its doc |
 | --- | --- | --- |
-| `tokens/` | the decisions, as data, with their tests: the colour tokens, the space and the shape, the measures of a canvas, the motion of a change, the neutral rule, the files generated from them, the pairs with the contrast each must have, the gaps the roles keep between them, and the official schemas that hold the tokens | `.ai-docs/code/tokens.md` |
+| `tokens/` | the decisions, as data, with their tests: the colour tokens, the space and the shape, the measures of a canvas, the motion of a change, the styles of the text, the rules of the neutrals and of the families, the files generated from them, the pairs with the contrast each must have, the gaps the roles keep between them, and the official schemas that hold the tokens | `.ai-docs/code/tokens.md` |
 | `results/` | the contract of a result, which says what a chart, a table and a canvas are given: its schema, with the cases it takes and refuses | `.ai-docs/code/results.md` |
-| `cmd/generate/` | prints one generated file: the neutral tokens, the style sheet, or the resolved views | `.ai-docs/code/cmd.md` |
+| `cmd/generate/` | prints one generated file: the neutral tokens, the chromatic families, the style sheet, or the resolved views | `.ai-docs/code/cmd.md` |
 | `fonts/` | the files of the four open families, with their origins and SHA-256; a test refuses any other font in the whole repository | `.ai-docs/code/fonts.md` |
 | `internal/dtcg/` | reads the tokens, resolves them for one theme, context, medium and motion, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
 | `internal/css/` | writes the style sheet: the roles, for every theme and context, and the values that are no colour, on a screen, in a narrow window and on paper | `.ai-docs/code/internal/css.md` |

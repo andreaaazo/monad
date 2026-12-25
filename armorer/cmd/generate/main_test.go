@@ -46,10 +46,11 @@ const generated = `{
 `
 
 const (
-	asCommand   = "ARMORER_GENERATE_AS_COMMAND"
-	neutralFile = "generated/neutral.tokens.json"
-	sheetFile   = "generated/armorer.css"
-	viewsFile   = "generated/armorer.views.json"
+	asCommand     = "ARMORER_GENERATE_AS_COMMAND"
+	chromaticFile = "generated/chromatic.tokens.json"
+	neutralFile   = "generated/neutral.tokens.json"
+	sheetFile     = "generated/armorer.css"
+	viewsFile     = "generated/armorer.views.json"
 )
 
 var errFull = errors.New("no space")
@@ -73,6 +74,7 @@ func TestRunNeverReadsTheFileItMakes(t *testing.T) {
 		{name: "in line", change: replace(neutralFile, generated, generated)},
 		{name: "broken", change: replace(neutralFile, generated, `{`)},
 		{name: "names a step", change: replace(neutralFile, generated, namesStep)},
+		{name: "the families are broken", change: replace(chromaticFile, `{}`, `{`)},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
@@ -110,7 +112,7 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 		},
 		{
 			name: "rule without a group", file: neutralFile, want: ramp.ErrPath,
-			step:   "read rules/neutral.json: ",
+			step:   "derive the steps of rules/neutral.json: ",
 			change: replace("rules/neutral.json", `"group": "primitive.steps",`, ""),
 		},
 		{
@@ -119,7 +121,7 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 		},
 		{
 			name: "no step named", file: neutralFile, want: ramp.ErrNoStep,
-			step:   "derive the steps: ",
+			step:   "derive the steps of rules/neutral.json: ",
 			change: replace("dark.json", "{primitive.steps.50}", "{primitive.dark}"),
 		},
 		{
@@ -176,6 +178,20 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 			want:   css.ErrViews,
 			step:   "write the style sheet: on sheet: calm: --primitives-base, not in both ",
 			change: sized("sheet.json", "primitives", "base"),
+		},
+		{
+			name: "a group with almost the name of type in the sheet", file: sheetFile,
+			want:   css.ErrViews,
+			step:   "write the style sheet: on sheet: calm: --types-base, not in both ",
+			change: sized("sheet.json", "types", "base"),
+		},
+		{
+			name: "a style in a group of another name", file: sheetFile, want: css.ErrForm,
+			step: "write the style sheet: quote.base holds ",
+			change: replace("colors.json", `{"primitive"`, `{"quote": {"base": {
+				"$type": "typography", "$value": {"fontFamily": ["serif"], "fontWeight": 400,
+				"fontSize": {"value": 1, "unit": "rem"}, "lineHeight": 1,
+				"letterSpacing": {"value": 0, "unit": "rem"}}}}, "primitive"`),
 		},
 		{
 			name: "a layout in a window", file: sheetFile, want: css.ErrViews,
@@ -294,6 +310,12 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 			step: "write the views: primitives.base in " +
 				"map[context:calm medium:narrow theme:dark] holds ",
 			change: sized("colors.json", "primitives", "base"),
+		},
+		{
+			name: "a group with almost the name of type", file: viewsFile, want: views.ErrColor,
+			step: "write the views: types.base in " +
+				"map[context:calm medium:narrow theme:dark] holds ",
+			change: sized("colors.json", "types", "base"),
 		},
 		{
 			name: "no default medium", file: sheetFile, want: css.ErrViews,
@@ -489,6 +511,11 @@ func TestRunNamesTheFaultOfToken(t *testing.T) {
 			},
 		},
 		{
+			file: chromaticFile, want: dtcg.InvalidName,
+			step:   "write the steps: dtcg: InvalidName in " + chromaticFile + " ",
+			change: replace("rules/chromatic.json", "primitive.hues", "primitive.{hues"),
+		},
+		{
 			file: sheetFile, want: dtcg.MissingTarget,
 			step:   "resolve the tokens: map[context:calm medium:narrow theme:dark]: ",
 			change: replace("dark.json", "{primitive.steps.50}", "{primitive.steps.70}"),
@@ -519,7 +546,8 @@ func TestRunTakesOneFolderAndOneFileItMakes(t *testing.T) {
 	t.Parallel()
 
 	const usage = "usage: generate DIRECTORY FILE, the folder of the tokens and " +
-		"generated/neutral.tokens.json, generated/armorer.css or generated/armorer.views.json"
+		"generated/neutral.tokens.json, generated/chromatic.tokens.json, " +
+		"generated/armorer.css or generated/armorer.views.json"
 
 	dir := write(t, colors())
 	for _, arguments := range [][]string{
@@ -535,7 +563,7 @@ func TestRunTakesOneFolderAndOneFileItMakes(t *testing.T) {
 func TestRunReportsOutputItCannotWrite(t *testing.T) {
 	t.Parallel()
 
-	for _, name := range []string{neutralFile, sheetFile, viewsFile} {
+	for _, name := range []string{neutralFile, chromaticFile, sheetFile, viewsFile} {
 		err := run([]string{write(t, colors()), name}, fullOutput{})
 		if !errors.Is(err, errFull) || err.Error() != "write "+name+": no space" {
 			t.Errorf("got %v, want the file %s and %v", err, name, errFull)
@@ -578,7 +606,7 @@ func TestMainFailsWhenRunFails(t *testing.T) {
 func TestGeneratedFilesAreInLine(t *testing.T) {
 	t.Parallel()
 
-	for _, name := range []string{neutralFile, sheetFile, viewsFile} {
+	for _, name := range []string{neutralFile, chromaticFile, sheetFile, viewsFile} {
 		output := new(bytes.Buffer)
 
 		err := run([]string{"../../tokens", name}, output)
@@ -607,7 +635,7 @@ func TestScriptWritesEveryGeneratedFileInOrder(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	files := strings.Join([]string{neutralFile, sheetFile, viewsFile}, "\n  ")
+	files := strings.Join([]string{neutralFile, chromaticFile, sheetFile, viewsFile}, "\n  ")
 	list := "GENERATED_FILES=(\n  " + files + "\n)\n"
 	if strings.Count(string(script), list) != 1 {
 		t.Errorf(
@@ -621,7 +649,10 @@ func TestScriptWritesEveryGeneratedFileInOrder(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	want := []string{"tokens/" + sheetFile, "tokens/" + viewsFile, "tokens/" + neutralFile}
+	want := []string{
+		"tokens/" + sheetFile, "tokens/" + viewsFile, "tokens/" + chromaticFile,
+		"tokens/" + neutralFile,
+	}
 	if !slices.Equal(held, want) {
 		t.Errorf("got the files %q, want %q", held, want)
 	}
@@ -642,7 +673,8 @@ func colors() folder {
 				{"$ref": "#/modifiers/medium"}
 			],
 			"sets": {"all": {"sources": [
-				{"$ref": "colors.json"}, {"$ref": "generated/neutral.tokens.json"}
+				{"$ref": "colors.json"}, {"$ref": "generated/neutral.tokens.json"},
+				{"$ref": "generated/chromatic.tokens.json"}
 			]}},
 			"modifiers": {
 				"theme": {"contexts": {
@@ -677,6 +709,14 @@ func colors() folder {
 		}}`,
 		"sheet.json": `{"color": {"state": {"error": {"$value": "{color.text.primary}"}}}}`,
 		neutralFile:  generated,
+		"rules/chromatic.json": `{
+			"families": [
+				{"description": "Red.", "hue": 27, "peak": {"chroma": 0.1, "lightness": 0.6}}
+			],
+			"from": "primitive.dark", "group": "primitive.hues", "to": "primitive.light",
+			"round": {"chroma": 0.005, "hue": 0.01}, "steps": [40]
+		}`,
+		chromaticFile: `{}`,
 	}
 }
 

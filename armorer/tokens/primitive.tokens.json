@@ -60,105 +60,6 @@
         }
       }
     },
-    "chromatic": {
-      "$description": "Muted hues for states and structure, each quieter than Signal Violet.",
-      "27": {
-        "42": {
-          "$description": "Red, deep enough to fill under light text.",
-          "$value": {
-            "colorSpace": "oklch",
-            "components": [
-              0.42,
-              0.09,
-              27
-            ]
-          }
-        },
-        "47": {
-          "$description": "Red ink for a light surface.",
-          "$value": {
-            "colorSpace": "oklch",
-            "components": [
-              0.47,
-              0.1,
-              27
-            ]
-          }
-        },
-        "84": {
-          "$description": "Red for a dark surface: ink, or a fill under dark text.",
-          "$value": {
-            "colorSpace": "oklch",
-            "components": [
-              0.84,
-              0.05,
-              27
-            ]
-          }
-        }
-      },
-      "80": {
-        "45": {
-          "$description": "Amber ink for a light surface.",
-          "$value": {
-            "colorSpace": "oklch",
-            "components": [
-              0.45,
-              0.06,
-              80
-            ]
-          }
-        },
-        "84": {
-          "$description": "Amber ink for a dark surface.",
-          "$value": {
-            "colorSpace": "oklch",
-            "components": [
-              0.84,
-              0.05,
-              80
-            ]
-          }
-        }
-      },
-      "150": {
-        "45": {
-          "$description": "Green ink for a light surface.",
-          "$value": {
-            "colorSpace": "oklch",
-            "components": [
-              0.45,
-              0.07,
-              150
-            ]
-          }
-        },
-        "84": {
-          "$description": "Green ink for a dark surface.",
-          "$value": {
-            "colorSpace": "oklch",
-            "components": [
-              0.84,
-              0.065,
-              150
-            ]
-          }
-        }
-      },
-      "274": {
-        "72": {
-          "$description": "The hue of Flux Blue, for lines on a dark surface.",
-          "$value": {
-            "colorSpace": "oklch",
-            "components": [
-              0.72,
-              0.05,
-              273.81
-            ]
-          }
-        }
-      }
-    },
     "curve": {
       "$description": "How a change is spread over its time.",
       "$type": "cubicBezier",
@@ -170,6 +71,52 @@
           0.2,
           1
         ]
+      }
+    },
+    "family": {
+      "$type": "fontFamily",
+      "barlow": {
+        "$description": "The face that names.",
+        "$value": [
+          "Barlow",
+          "sans-serif"
+        ]
+      },
+      "inter": {
+        "$description": "The face that explains, and that holds what is measured.",
+        "$value": [
+          "Inter",
+          "sans-serif"
+        ]
+      },
+      "jetbrains-mono": {
+        "$description": "The face of what a machine reads.",
+        "$value": [
+          "JetBrains Mono",
+          "monospace"
+        ]
+      },
+      "literata": {
+        "$description": "The face of a person who speaks.",
+        "$value": [
+          "Literata",
+          "serif"
+        ]
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "medium": {
+        "$description": "The weight of what names.",
+        "$value": 500
+      },
+      "regular": {
+        "$description": "The weight of what is read.",
+        "$value": 400
+      },
+      "semibold": {
+        "$description": "The weight of what is looked for.",
+        "$value": 600
       }
     }
   }

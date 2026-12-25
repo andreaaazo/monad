@@ -19,6 +19,7 @@
         benchmark-audio = benchmark ../modules/audio/benchmark/machines.nix;
         benchmark-boot = benchmark ../modules/boot/benchmark/machines.nix;
         benchmark-disks = benchmark ../modules/disks/benchmark/machines.nix;
+        benchmark-disks-server = benchmark ../modules/disks/benchmark/server.nix;
         benchmark-memory = benchmark ../modules/memory/benchmark/machines.nix;
         benchmark-network = benchmark ../modules/network/benchmark/machines.nix;
       };

@@ -55,9 +55,9 @@ Three speeds, so each new test has its place (the user decided):
   it.
 - No job of monadOS reads the cache or installs the tools of a module, since its green
   moves `stable` (the user decided, ADR 0057).
-- Benchmark runs the five benchmarks through
+- Benchmark runs the six benchmarks through
   `../.github/workflows/monados-benchmarks.yml`, which measures each and proposes its
-  result. Rejected: one matrix for all the long tests, full of conditions.
+  result. Rejected: one matrix for all the long tests.
 - Once it has measured, Measure checks out the latest `main` beside its commit, adds the run
   to the history there and hands on that file, since `main` can have got an entry during the
   run (ADR 0073). A fault of these steps holds `stable` back, as one of the measure does.
@@ -74,9 +74,9 @@ Three speeds, so each new test has its place (the user decided):
 - `monadOS Gate` is green only when all the others are (the user decided): one name says
   that a commit can be published (`claude_docs/topics/ci.md`, "The gates"). It stops no
   merge.
-- The five benchmarks are part of the green (the user decided), so what reaches the
-  machines is what was measured. The price: one red by chance keeps its commit back,
-  security fixes included, until "Re-run failed jobs".
+- The six benchmarks are part of the green (the user decided), a new one from its first
+  entry (ADR 0092): machines get what was measured. One red by chance keeps its commit
+  back, security fixes included, until "Re-run failed jobs".
 - A run that started always ends, and of the merges that come meanwhile only the last one
   waits (the user decided): stopping a run at each merge could leave no commit green. A
   run takes about 46 minutes.

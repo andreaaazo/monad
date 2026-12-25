@@ -51,14 +51,14 @@ how a line is drawn, and the three of a motion.
 - `Load` opens the folder with `os.Root`, so a link that leaves it is refused by the
   system, on a real folder in a test. `loadFrom` takes any `fs.FS`, for the fixtures in
   memory; it is not `load`, a name the lint refuses beside `Load`.
-- `Declared(dir, name, except)` gives the tokens as each file writes them, resolving nothing: a
+- `Declared(dir, name, except...)` gives the tokens as each file writes them, resolving nothing: a
   path of two files comes twice, an alias has no value, nor has a style or a transition that
   names a token in one of its parts, and an alias may name a token that is nowhere. Which token
   a part names is not told: no generator asks. It is for a generator, which must see what names
-  a token before that token exists. `except` is the file the generator makes. It is never
-  opened, so a broken or absent one is made again, and the output can never be its own input; it
+  a token before that token exists. `except` names the files that a generator makes. None is
+  opened, so a broken or absent one is made again, and the output can never be its own input; each
   must be a file the document names, or a mistyped name would let it in. The rule is on names: a
-  link to it under another name would be read.
+  link to one under another name would be read.
 - `Write(name, description, tokens)` gives the bytes of a token file; it writes no file. It
   reads them back with the reader, and compares: each token must come back as given, once.
   This one rule refuses a hue of 360, a token inside another, an alias, whose color is not
@@ -138,8 +138,9 @@ how a line is drawn, and the three of a motion.
   `MemberType`.
 - **A family as a text is valid, and left out on purpose:** our files never use it, and with
   the braces forgotten `"primitive.family.inter"` would become a font. In a list the same slip
-  is read as a font, since a list holds names as they are written; `[""]` is one too. The test
-  of the known families, which comes with the tokens of the type, stops both.
+  is read as a font, since a list holds names as they are written; `[""]` is one too.
+  `TestFacesAreTheOnesOfTheProject`, in `tokens/`, stops both in a primitive, and
+  `TestStylesAliasTheirFaceAndTheirWeight` in a style.
 - Nothing is refused for taste: a size or a time under 0 is read, and the two y of a curve are
   any number. A style sheet drops a declaration whose duration is under 0, so a test of the
   tokens refuses one (`.ai-docs/code/tokens/tests.md`, "The motion"). A number that no
