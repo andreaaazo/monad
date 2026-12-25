@@ -56,6 +56,24 @@ url = "https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golan
 url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/855358433"
 provenance = "github-attestations"
 
+[[tools."http:mise-schema"]]
+version = "2026.12.12"
+backend = "http:mise-schema"
+specifiers = ["2026.12.12"]
+
+[tools."http:mise-schema"."platforms.linux-x64"]
+checksum = "sha256:e36cea2617af32897ef343efa1c3d626d63fe811e6fc7013a94843714e2e7fe0"
+url = "https://raw.githubusercontent.com/jdx/mise/v2026.12.12/schema/mise.json"
+
+[[tools."http:ruff-schema"]]
+version = "0.17.8"
+backend = "http:ruff-schema"
+specifiers = ["0.17.8"]
+
+[tools."http:ruff-schema"."platforms.linux-x64"]
+checksum = "sha256:cbed6dd0859def0f09c177303ae03585e129c94531bfed434277fb4ef36704f6"
+url = "https://raw.githubusercontent.com/astral-sh/ruff/0.17.8/ruff.schema.json"
+
 [[tools."pypi:clang-format"]]
 version = "23.1.8"
 backend = "pypi:clang-format"
