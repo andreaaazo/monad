@@ -183,12 +183,10 @@
         },
         "vendor": {
           "hex": "0000",
-          "name": "QEMU",
           "value": 0
         },
         "device": {
           "hex": "0000",
-          "name": "QEMU DVD-ROM",
           "value": 0
         },
         "revision": {
@@ -196,7 +194,6 @@
           "name": "2.5+",
           "value": 0
         },
-        "model": "QEMU DVD-ROM",
         "sysfs_id": "/class/block/sr0",
         "sysfs_bus_id": "2:0:0:0",
         "sysfs_device_link": "/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0",
@@ -393,12 +390,10 @@
         },
         "vendor": {
           "hex": "1d6b",
-          "name": "Linux 6.18.67 uhci_hcd",
           "value": 7531
         },
         "device": {
           "hex": "0001",
-          "name": "UHCI Host Controller",
           "value": 1
         },
         "revision": {
@@ -406,7 +401,6 @@
           "name": "6.18",
           "value": 0
         },
-        "model": "Linux 6.18.67 uhci_hcd UHCI Host Controller",
         "sysfs_id": "/devices/pci0000:00/0000:00:1d.2/usb3/3-0:1.0",
         "sysfs_bus_id": "3-0:1.0",
         "resources": [
@@ -479,12 +473,10 @@
         },
         "vendor": {
           "hex": "1d6b",
-          "name": "Linux 6.18.67 ehci_hcd",
           "value": 7531
         },
         "device": {
           "hex": "0002",
-          "name": "EHCI Host Controller",
           "value": 2
         },
         "revision": {
@@ -492,7 +484,6 @@
           "name": "6.18",
           "value": 0
         },
-        "model": "Linux 6.18.67 ehci_hcd EHCI Host Controller",
         "sysfs_id": "/devices/pci0000:00/0000:00:1d.7/usb4/4-0:1.0",
         "sysfs_bus_id": "4-0:1.0",
         "resources": [
@@ -565,12 +556,10 @@
         },
         "vendor": {
           "hex": "1d6b",
-          "name": "Linux 6.18.67 uhci_hcd",
           "value": 7531
         },
         "device": {
           "hex": "0001",
-          "name": "UHCI Host Controller",
           "value": 1
         },
         "revision": {
@@ -578,7 +567,6 @@
           "name": "6.18",
           "value": 0
         },
-        "model": "Linux 6.18.67 uhci_hcd UHCI Host Controller",
         "sysfs_id": "/devices/pci0000:00/0000:00:1d.0/usb1/1-0:1.0",
         "sysfs_bus_id": "1-0:1.0",
         "resources": [
@@ -651,12 +639,10 @@
         },
         "vendor": {
           "hex": "1d6b",
-          "name": "Linux 6.18.67 uhci_hcd",
           "value": 7531
         },
         "device": {
           "hex": "0001",
-          "name": "UHCI Host Controller",
           "value": 1
         },
         "revision": {
@@ -664,7 +650,6 @@
           "name": "6.18",
           "value": 0
         },
-        "model": "Linux 6.18.67 uhci_hcd UHCI Host Controller",
         "sysfs_id": "/devices/pci0000:00/0000:00:1d.1/usb2/2-0:1.0",
         "sysfs_bus_id": "2-0:1.0",
         "resources": [
@@ -764,10 +749,8 @@
         },
         "device": {
           "hex": "1234",
-          "name": "QEMU Monitor",
           "value": 4660
         },
-        "model": "QEMU Monitor",
         "resources": [
           {
             "type": "monitor",
@@ -854,9 +837,7 @@
           "width_millimetres": 325,
           "height_millimetres": 203,
           "horizontal_flag": 45,
-          "vertical_flag": 45,
-          "vendor": "",
-          "name": "QEMU Monitor"
+          "vertical_flag": 45
         },
         "driver_info": {
           "type": "display",
@@ -917,17 +898,14 @@
         },
         "vendor": {
           "hex": "0627",
-          "name": "QEMU",
           "value": 1575
         },
         "device": {
           "hex": "0001",
-          "name": "QEMU USB Tablet",
           "value": 1
         },
         "compat_vendor": "Unknown",
         "compat_device": "Generic USB Mouse",
-        "model": "QEMU USB Tablet",
         "sysfs_id": "/devices/pci0000:00/0000:00:1d.7/usb4/4-1/4-1:1.0",
         "sysfs_bus_id": "4-1:1.0",
         "unix_device_names": [],
@@ -1026,12 +1004,10 @@
         ],
         "resources": [
           {
-            "type": "hwaddr",
-            "address": 53
+            "type": "hwaddr"
           },
           {
-            "type": "phwaddr",
-            "address": 53
+            "type": "phwaddr"
           }
         ],
         "driver": "virtio_net",
@@ -1070,12 +1046,10 @@
         ],
         "resources": [
           {
-            "type": "hwaddr",
-            "address": 53
+            "type": "hwaddr"
           },
           {
-            "type": "phwaddr",
-            "address": 53
+            "type": "phwaddr"
           }
         ],
         "driver": "virtio_net",
@@ -1694,9 +1668,6 @@
           "name": "Unclassified device",
           "value": 0
         },
-        "vendor": "Virtio",
-        "device": "",
-        "model": "Virtio Unclassified device",
         "sysfs_id": "/devices/pci0000:00/0000:00:03.0/virtio1",
         "sysfs_bus_id": "virtio1",
         "driver": "virtio_rng",
@@ -1725,9 +1696,6 @@
           "name": "Unclassified device",
           "value": 0
         },
-        "vendor": "Virtio",
-        "device": "",
-        "model": "Virtio Unclassified device",
         "sysfs_id": "/devices/pci0000:00/0000:00:06.0/virtio4",
         "sysfs_bus_id": "virtio4",
         "driver": "virtiofs",
@@ -1756,9 +1724,6 @@
           "name": "Unclassified device",
           "value": 0
         },
-        "vendor": "Virtio",
-        "device": "",
-        "model": "Virtio Unclassified device",
         "sysfs_id": "/devices/pci0000:00/0000:00:04.0/virtio2",
         "sysfs_bus_id": "virtio2",
         "unix_device_names": [],
@@ -1788,9 +1753,6 @@
           "name": "Unclassified device",
           "value": 0
         },
-        "vendor": "Virtio",
-        "device": "",
-        "model": "Virtio Unclassified device",
         "sysfs_id": "/devices/pci0000:00/0000:00:07.0/virtio5",
         "sysfs_bus_id": "virtio5",
         "driver": "virtiofs",
@@ -1819,9 +1781,6 @@
           "name": "Unclassified device",
           "value": 0
         },
-        "vendor": "Virtio",
-        "device": "",
-        "model": "Virtio Unclassified device",
         "sysfs_id": "/devices/pci0000:00/0000:00:05.0/virtio3",
         "sysfs_bus_id": "virtio3",
         "driver": "virtiofs",
@@ -1857,10 +1816,8 @@
         },
         "device": {
           "hex": "0000",
-          "name": "16550A",
           "value": 0
         },
-        "model": "16550A",
         "unix_device_names": [],
         "resources": [
           {

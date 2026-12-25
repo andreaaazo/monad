@@ -98,5 +98,14 @@ func nameOf(item map[string]any) string {
 		}
 	}
 
-	return "without a name"
+	ids := make([]string, 0, len(item))
+	for _, field := range []string{"vendor", "device"} {
+		if id, isID := item[field].(map[string]any); isID && id["hex"] != nil {
+			ids = append(ids, fmt.Sprint(id["hex"]))
+		}
+	}
+
+	return fmt.Sprintf(
+		"its name is left out on purpose, as it can hold a serial number; its ids are %v", ids,
+	)
 }
