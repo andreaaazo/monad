@@ -96,8 +96,7 @@ One layout for all, decided by the user.
   | `persistence` | `audio`, `bluetooth`, `boot`, `disks`, `home`, `journal`, `network`, `nix`, `secrets`, `ssh`, `users` |
   | `users` | `audio`, `home`, `nix`, `ssh` |
   | `network` | `ssh` |
-  | `desktop` | `home` |
-  | `keyboard` | `home` |
+  | `desktop`, `keyboard` | `home` |
   | `nix` | `disks` |
   | `boot` | `nix` |
 
