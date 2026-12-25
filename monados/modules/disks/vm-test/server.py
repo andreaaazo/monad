@@ -32,6 +32,7 @@ MIRRORED = {0: "in_sync", 1: "in_sync,write_mostly"}
 SPARE = "write_mostly,spare"
 REFUSED = 65
 STOPPED = 70
+UNSCRUBBED = 3
 UNITS_FAILED = 4
 QUIET = "status=none"
 TIMER = dt.timedelta(seconds=45)
@@ -40,6 +41,14 @@ PROMPT = dt.timedelta(minutes=2)
 QUERY = "Starting password query on /dev/ttyS0"
 STATUS = "runuser --user nobody -- monad-disks status"
 LAYOUT = "/etc/monad-disks/layout.json"
+SCRUBS = {
+    path: f"btrfs-scrub@{name}.service"
+    for path, name in (
+        ("/", "-"),
+        (FAST, "persist-fast"),
+        (LARGE, "persist-large"),
+    )
+}
 RECOVERY = re.compile(r"Recovery passphrase[^:]*: ([a-z-]+)")
 
 
@@ -197,15 +206,23 @@ def whole(machine: QemuMachine, array: str) -> None:
     )
 
 
+def ends_whole(command: str) -> str:
+    return f"{command} || test $? -eq {UNSCRUBBED}"
+
+
 def healthy(machine: QemuMachine) -> None:
-    machine.wait_until_succeeds(STATUS, timeout=WAIT)
+    machine.wait_until_succeeds(ends_whole(STATUS), timeout=WAIT)
+
+
+def answers(machine: QemuMachine, expected: int, *lines: str) -> None:
+    code, said = machine.execute(STATUS)
+    if code != expected or not all(line in said for line in lines):
+        message = f"status exits {code}, not {expected} with {lines}: {said}"
+        raise AssertionError(message)
 
 
 def unhealthy(machine: QemuMachine, *faults: str) -> None:
-    code, said = machine.execute(STATUS)
-    if code != 1 or not all(fault in said for fault in faults):
-        message = f"status exits {code}, not 1 with {faults}: {said}"
-        raise AssertionError(message)
+    answers(machine, 1, *faults)
 
 
 def md_leg(
@@ -295,7 +312,7 @@ def pull_under_writes(
 def mend(machine: QemuMachine, *legs: str) -> None:
     unhealthy(machine, *(f"virtio-{leg} had errors" for leg in legs))
     machine.succeed(
-        f"btrfs scrub start -B {FAST} && btrfs device stats --reset {FAST}",
+        f"{start(SCRUBS[FAST])} && btrfs device stats --reset {FAST}",
         f"touch {FAST}/mended",
         "sync",
     )
@@ -380,11 +397,12 @@ def replace(machine: QemuMachine, recovery: str, deployed: str) -> None:
         f"(while echo >> {FAST}/steady && sync {FAST}/steady; do sleep 0.1;"
         " done) >/dev/null 2>&1 &",
     )
-    machine.succeed(command)
+    machine.succeed(ends_whole(command))
     if machine.succeed(mounted) != before:
         message = "the data were unmounted while their disk was replaced"
         raise AssertionError(message)
     healthy(machine)
+    answers(machine, UNSCRUBBED, never(SCRUBS[FAST]))
 
 
 def resume(machine: QemuMachine, recovery: str) -> None:
@@ -408,7 +426,9 @@ def resume(machine: QemuMachine, recovery: str) -> None:
     boot(machine, fast=False)
     for leg in ("fast-0", "fast-1", "fast-2"):
         machine.wait_until_succeeds(f"test -e /dev/mapper/{leg}", timeout=WAIT)
-    machine.succeed(command, "dmesg | grep -q 'continuing dev_replace'")
+    machine.succeed(
+        ends_whole(command), "dmesg | grep -q 'continuing dev_replace'"
+    )
     healthy(machine)
 
 
@@ -459,7 +479,7 @@ def reduce(machine: QemuMachine, recovery: str) -> None:
     unhealthy(
         machine,
         f"not mounted at {FAST}\n  "
-        "/dev/disk/by-id/virtio-c: fast-0 is not open\nsystem",
+        "/dev/disk/by-id/virtio-c: fast-0 is not open\n  no full scrub",
     )
     command = replacing("a", "c", recovery)
     refused(machine, command, "a is still in this server")
@@ -475,7 +495,7 @@ def reduce(machine: QemuMachine, recovery: str) -> None:
         "mount --mkdir -o degraded,commit=600 /dev/mapper/fast-1 /held",
     )
     crossed(machine, "/held")
-    machine.succeed(command)
+    machine.succeed(ends_whole(command))
     healthy(machine)
     written(machine)
     spread(machine, command)
@@ -493,7 +513,7 @@ def spread(machine: QemuMachine, command: str) -> None:
     machine.succeed(
         f"rm {FAST}/full* {FAST}/r3",
         f"btrfs balance start -dusage=90 {FAST}",
-        command,
+        ends_whole(command),
     )
     healthy(machine)
     written(machine)
@@ -654,7 +674,7 @@ def joined(
     unhealthy(
         machine,
         "md_fast does not run\n  "
-        "/dev/disk/by-id/virtio-a: integrity-fast-0 is not open\nsystem",
+        "/dev/disk/by-id/virtio-a: integrity-fast-0 is not open\n  no full",
         "md_system misses 1 of its 2 disks",
         "virtio-a: integrity-system-0 is not open",
     )
@@ -804,7 +824,7 @@ def boot_whole(machine: QemuMachine) -> None:
 def refill(machine: QemuMachine) -> None:
     pull(machine, "a")
     declare(machine, "a", "e")
-    machine.succeed(replacing("a", "e", "none"))
+    machine.succeed(ends_whole(replacing("a", "e", "none")))
     written(machine, (LOGS[1],))
     expect(machine, "fast", MIRRORED)
     expect(machine, "system", {**MIRRORED, 2: SPARE, 3: SPARE})
@@ -898,3 +918,78 @@ def partnered(
     expect(renewed, "fast", {0: "in_sync", 4: "in_sync"})
     renewed.succeed(f"grep -qx kept {FAST}/promoted")
     healthy(renewed)
+
+
+def start(unit: str) -> str:
+    return f"systemctl start --wait {unit}"
+
+
+def never(unit: str) -> str:
+    return (
+        "no full scrub of its disks yet:"
+        f" run sudo systemctl start --no-block {unit}"
+    )
+
+
+def cut(unit: str) -> str:
+    return f" was cut: run sudo systemctl start --no-block {unit}"
+
+
+def cut_short(machine: QemuMachine) -> None:
+    unit = SCRUBS[LARGE]
+    machine.succeed(
+        f"dd if=/dev/urandom of={LARGE}/r3 bs=1M count=256 {QUIET}",
+        "sync",
+        f"systemctl start --no-block {unit}",
+    )
+    machine.wait_until_succeeds(f"btrfs scrub status {LARGE} | grep -q running")
+    machine.succeed("systemctl stop persist-large.mount")
+    unhealthy(machine, f"not mounted at {LARGE}", cut(unit))
+    machine.succeed("systemctl start persist-large.mount")
+    answers(machine, UNSCRUBBED, cut(unit))
+    machine.succeed(start(unit))
+    answers(machine, 0, f"by {unit}")
+
+
+def miss_a_disk(machine: QemuMachine) -> None:
+    unit = SCRUBS[LARGE]
+    pull(machine, "c")
+    machine.fail(start(unit))
+    unhealthy(machine, "the disk is missing", cut(unit))
+    machine.shutdown()
+
+    aside(machine, RENEWED)
+    boot(machine)
+    unhealthy(machine, f"by {SCRUBS['/']}", f"by {SCRUBS[FAST]}", cut(unit))
+    machine.wait_until_succeeds("test -e /dev/mapper/large-1", timeout=WAIT)
+    machine.succeed(
+        f"mount -o degraded,subvol=@large /dev/mapper/large-1 {LARGE}"
+    )
+    machine.fail(start(unit))
+    machine.succeed(
+        f"systemctl show --property=ExecMainStatus {unit} | grep -q =0"
+    )
+    unhealthy(machine, cut(unit))
+
+
+def scrubbed(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    scripts: tuple[str, str],
+    stick: str,
+) -> None:
+    install(installer, machine, scripts, stick)
+    units = SCRUBS.values()
+
+    boot_whole(machine)
+    answers(machine, UNSCRUBBED, *(never(unit) for unit in units))
+    machine.succeed("date --set='+40 days'")
+    machine.wait_until_succeeds(STATUS, timeout=WAIT)
+    machine.shutdown()
+
+    copy(installer, machine)
+    boot_whole(machine)
+    machine.succeed(*(start(unit) for unit in units))
+    answers(machine, 0, *(f"by {unit}" for unit in units))
+    cut_short(machine)
+    miss_a_disk(machine)

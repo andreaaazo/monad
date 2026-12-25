@@ -25,6 +25,7 @@ const (
 	copyLarge = "btrfs replace start -B -r 2 /dev/mapper/large-2 /run/monad-disks/large"
 	dropFast  = "mdadm /dev/md_fast --fail /dev/mapper/integrity-fast-0 --remove " +
 		"/dev/mapper/integrity-fast-0"
+	dropDate   = "{} | tee /" + results + "large.json.new"
 	dropOld    = "dmsetup remove --retry large-2-old"
 	dropSystem = "mdadm /dev/md_system --fail /dev/mapper/integrity-system-0 --remove " +
 		"/dev/mapper/integrity-system-0"
@@ -51,6 +52,7 @@ const (
 	renewed    = replaced + "fast: whole\nlarge: whole\nsystem: whole\n" + unread
 	reread     = "udevadm trigger --settle /dev/mapper/large-2"
 	restart    = "restart the server and run the replace again"
+	saveDate   = "mv /" + results + "large.json.new /" + results + "large.json"
 	shutFast   = "dmsetup remove --retry integrity-fast-0"
 	shutRest   = "dmsetup remove --retry integrity-system-2"
 	shutRoot   = "dmsetup remove --retry integrity-system-0"
@@ -58,10 +60,13 @@ const (
 	startFast  = "systemctl start /persist/fast"
 	runFast    = "mdadm --run /dev/md_fast"
 	startLarge = "systemctl start /persist/large"
+	stopScrub  = "systemctl stop " + largeScrub
 	swapSpare  = "mdadm /dev/md_system --replace /dev/mapper/integrity-system-2 --with " +
 		"/dev/mapper/integrity-system-0"
+	syncDate = "sync --file-system /" + results + "large.json"
 	takeRest = "mdadm /dev/md_system --remove /dev/mapper/integrity-system-2"
 	markRest = "writemostly | tee /sys/block/md_system/md/dev-dm-2/state"
+	waits    = "replace waits for the %s of /persist/large, which can take hours"
 )
 
 func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
@@ -72,7 +77,7 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 		"make e", enterFast, enterRoot,
 	}
 	checks := []string{signatures, trySystem, askKey, keyOpens, reach, tryFast}
-	formats := []string{partitions, "make e", addKey, enterRest, emptied}
+	formats := append([]string{partitions, "make e", addKey, enterRest}, begins()[1:]...)
 	copies := []string{copyLarge, emptied, mirrored, leave, reread}
 	running := slices.Concat(checks, []string{moveLarge, dropRest, shutRest}, formats, copies)
 	released := mirror(nil)
@@ -108,11 +113,11 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 			*unmounted(),
 		},
 		"the btrfs that a replace cut halfway did not copy": {
-			[]string{reach, emptied, copyLarge, emptied, mirrored, leave, reread, dropOld},
+			begins(copyLarge, emptied, mirrored, leave, reread, dropOld),
 			*volume(entered(nil)),
 		},
 		"a btrfs whose first disk is the new one, with a wider metadata": {
-			[]string{reach, emptied, fifth, emptied, wider, leave, reread, dropOld}, *first,
+			begins(fifth, emptied, wider, leave, reread, dropOld), *first,
 		},
 		"nothing but the copies to spread, once the disk holds them": {
 			[]string{reach, emptied, mirrored, leave, reread},
@@ -127,14 +132,17 @@ func TestReplaceOfAFullDiskEmptiesNoOtherChunk(t *testing.T) {
 	files := entered(map[string]string{
 		"sys/class/block/dm-7/dm/name": "", btrfs + "devinfo/2/writeable": "0",
 	})
-	copies := []string{reach, emptied, listed, advanced, copyLarge}
-	halted := volume(files)
+	copies := begins(listed, advanced, copyLarge)
+	halted, undated := volume(files), volume(files)
 	halted.prints = map[string]string{emptied: ""}
 	joins(t, halted, 70, "monad-disks: /run/monad-disks/large: the balance was stopped "+
-		"before its end: run monad-disks again\n", []string{reach, emptied, leave})
+		"before its end: run monad-disks again\n", begins(leave))
+	undated.fails, undated.how = dropDate, syscall.ENOSPC
+	joins(t, undated, 70, "monad-disks: no space left on device\n",
+		[]string{reach, stopScrub, dropDate, leave})
 
 	for place, line := range copies {
-		if line == reach || line == listed {
+		if place < slices.Index(copies, emptied) || line == listed {
 			continue
 		}
 		full, broken := volume(files), volume(files)
@@ -181,7 +189,7 @@ func TestReplaceMovesTheSystemChunkOnlyWhenItComesLast(t *testing.T) {
 				"sys/class/block/dm-7/dm/name": "", btrfs + "devinfo/2/writeable": test.held,
 			}))
 			moved.prints = map[string]string{listed: test.table}
-			joins(t, moved, 0, "/disk/e"+renewed, slices.Concat([]string{reach, emptied},
+			joins(t, moved, 0, "/disk/e"+renewed, slices.Concat(begins(),
 				test.want, []string{copyLarge, emptied, mirrored, leave, reread}))
 		})
 	}
@@ -190,7 +198,7 @@ func TestReplaceMovesTheSystemChunkOnlyWhenItComesLast(t *testing.T) {
 func TestReplaceMountsAgainForTheSecondCopy(t *testing.T) {
 	t.Parallel()
 
-	first := []string{reach, emptied, copyLarge, emptied, mirrored, leave, anew}
+	first := begins(copyLarge, emptied, mirrored, leave, anew)
 	short := volume(entered(nil))
 	short.fails, short.times, short.how = mirrored, 1, syscall.ENOSPC
 	joins(t, short, 0, "/disk/e"+renewed,
@@ -205,7 +213,7 @@ func TestReplaceMountsAgainForTheSecondCopy(t *testing.T) {
 		breaks, cut, text string
 		want              []string
 	}{
-		{leave, "", "a step failed\na step failed", append(slices.Clone(first[:6]), leave)},
+		{leave, "", "a step failed\na step failed", append(slices.Clone(first[:10]), leave)},
 		{anew, "", "a step failed", first},
 		{"", anew, "context canceled", first},
 		{mirrored, "", "a step failed", slices.Concat(first, []string{emptied, mirrored, leave})},
@@ -224,8 +232,8 @@ func TestReplaceSaysWhatKeepsOneCopy(t *testing.T) {
 	refused := volume(entered(map[string]string{single: "1"}))
 	refused.fails, refused.how = mirrored, syscall.ENOSPC
 	joins(t, refused, 70, noRoom+oneCopy+restart+"; refused again, "+makeCopy+again, []string{
-		reach, emptied, copyLarge, emptied, mirrored, leave, anew, emptied, mirrored, leave,
-		reread, dropOld,
+		reach, stopScrub, dropDate, saveDate, syncDate, emptied, copyLarge, emptied, mirrored,
+		leave, anew, emptied, mirrored, leave, reread, dropOld,
 	})
 
 	packed := volume(entered(map[string]string{
@@ -275,7 +283,9 @@ func TestReplaceWaitsForWhatTheKernelCopies(t *testing.T) {
 		resumed.late, resumed.later = time.Minute, map[string]string{
 			btrfs + "exclusive_operation": "none",
 		}
-		joins(t, resumed, 0, "/disk/e"+renewed, []string{reach, emptied, mirrored, leave, reread})
+		joins(t, resumed, 0, "/disk/e"+renewed, []string{
+			reach, fmt.Sprintf(waits, "device replace"), emptied, mirrored, leave, reread,
+		})
 
 		rebuilt := mirror(nil)
 		rebuilt.effects[enterRoot] = map[string]string{
@@ -323,7 +333,8 @@ func TestReplaceWaitsForABalanceThatAPowerCutLeftHalfway(t *testing.T) {
 			"sys/class/block/dm-7/dm/name": "",
 		}))
 		placed.late, placed.later = time.Hour, moving.later
-		joins(t, placed, 0, "/disk/e"+renewed, []string{reach, emptied, mirrored, leave, reread})
+		joins(t, placed, 0, "/disk/e"+renewed,
+			[]string{reach, fmt.Sprintf(waits, "balance"), emptied, mirrored, leave, reread})
 	})
 }
 
@@ -355,7 +366,8 @@ func TestReplaceStopsWhileItWaits(t *testing.T) {
 			btrfs + "exclusive_operation": "device replace", newLarge: "",
 		}))
 		copying.leaves = time.Minute
-		joins(t, copying, 70, "monad-disks: context deadline exceeded\n", []string{reach, leave})
+		joins(t, copying, 70, "monad-disks: context deadline exceeded\n",
+			[]string{reach, fmt.Sprintf(waits, "device replace"), leave})
 
 		taken := spared()
 		taken.leaves = time.Minute
@@ -443,8 +455,7 @@ func TestReplaceLeavesNoMountWhenItIsStopped(t *testing.T) {
 
 	stopped := volume(entered(nil))
 	stopped.cut = copyLarge
-	joins(t, stopped, 70, "monad-disks: context canceled\n",
-		[]string{reach, emptied, copyLarge, leave})
+	joins(t, stopped, 70, "monad-disks: context canceled\n", begins(copyLarge, leave))
 }
 
 func TestReplaceStopsOnWhatItCannotRead(t *testing.T) {
@@ -462,6 +473,8 @@ func TestReplaceStopsOnWhatItCannotRead(t *testing.T) {
 	})
 	blind.effects[leave]["sys/class/block/dm-12/dm/name"] = folder
 	dark := volume(entered(map[string]string{btrfs + "devinfo/2/writeable": folder}))
+	torn := volume(map[string]string{results + "large.json": folder})
+	torn.breaks = emptied
 	late.effects[enterRoot] = map[string]string{newSystem + "slot": folder}
 	refuses(t, volume(map[string]string{"sys/class/block/dm-6/size": ""}), 70,
 		`read the kernel: strconv.Atoi: parsing "": invalid syntax`+"\n")
@@ -473,6 +486,7 @@ func TestReplaceStopsOnWhatItCannotRead(t *testing.T) {
 		"sys/class/block/dm-12/dm/name": {blind, leave},
 		btrfs + "devinfo/2/writeable":   {dark, leave},
 		newSystem + "slot":              {late, enterRoot},
+		results + "large.json":          {torn, leave},
 	} {
 		code, text, seen := attempt(t, test.trial)
 		want := "monad-disks: read the kernel: read " + unread + ": is a directory\n"
@@ -662,6 +676,10 @@ func foremost() (first *trial, fifth, wider string) {
 	first.effects[fifth] = map[string]string{newLarge: ""}
 
 	return first, fifth, wider
+}
+
+func begins(more ...string) []string {
+	return append([]string{reach, stopScrub, dropDate, saveDate, syncDate, emptied}, more...)
 }
 
 func given(old, more string) string {

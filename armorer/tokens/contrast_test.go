@@ -187,12 +187,6 @@ func TestSeededFaultsAreRefused(t *testing.T) {
 	}
 }
 
-func TestContrastSchemaTakesTheRules(t *testing.T) {
-	t.Parallel()
-
-	contrastRules().takesItself(t)
-}
-
 func TestContrastSchemaTakesItsEdges(t *testing.T) {
 	t.Parallel()
 

@@ -24,6 +24,7 @@ const (
 	chunkKind = 2
 	private   = "/run/monad-disks/"
 	replacing = "device replace"
+	systemctl = "systemctl"
 	through   = "subvolid=5,nosuid,nodev,noexec"
 	umount    = "umount"
 )
@@ -89,6 +90,9 @@ func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device stri
 }
 
 func (run *renewal) begin(ctx context.Context, held *part, dead string) error {
+	if forgetErr := run.forget(ctx, run.machine, held.scrub); forgetErr != nil {
+		return forgetErr
+	}
 	startErr := run.empty(ctx, held)
 	if startErr == nil {
 		startErr = run.precede(ctx, held, dead)
@@ -126,8 +130,11 @@ func (run *renewal) empty(ctx context.Context, held *part) error {
 }
 
 func (run *renewal) fill(ctx context.Context, held *part) error {
-	folder := run.machine.mountedAs(held.peers)
-	for slices.Contains([]string{balancing, replacing}, run.machine.value(folder, exclusive)) {
+	folder, resumed := run.machine.mountedAs(held.peers), []string{balancing, replacing}
+	if work := run.machine.value(folder, exclusive); slices.Contains(resumed, work) {
+		run.Say("replace waits for the ", work, " of ", held.mount, ", which can take hours")
+	}
+	for slices.Contains(resumed, run.machine.value(folder, exclusive)) {
 		if waitErr := wait(ctx); waitErr != nil {
 			return waitErr
 		}
@@ -157,7 +164,7 @@ func (run *renewal) finish(ctx context.Context) error {
 			commands = append(commands, reread)
 		}
 		if held.mount != "" && len(machine.closed(held.mount)) > 0 {
-			commands = append(commands, []string{"systemctl", start, held.mount})
+			commands = append(commands, []string{systemctl, start, held.mount})
 		}
 		if name := held.Name + aside; machine.opened[name] != "" {
 			commands = append(commands, unmap(name))

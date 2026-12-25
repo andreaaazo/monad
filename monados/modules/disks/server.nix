@@ -49,6 +49,10 @@ let
 
   mountPoint = set: "${persist}/${set}";
 
+  program = pkgs.callPackage ./program { };
+
+  results = "monad-disks";
+
   md = server.fastStack == "md";
 
   disks = lib.imap0 (index: disk: disk // { n = toString index; }) server.disks;
@@ -443,12 +447,14 @@ let
         array = "md_system";
         members = map (integrityOf "system") (fast ++ partners);
         spares = map (integrityOf "system") spares;
+        scrub = scrub "system" "/";
       };
       fast =
         if md then
           {
             array = "md_fast";
             members = map (integrityOf "fast") members.fast;
+            scrub = scrub "fast" mounts.fast;
           }
         else
           btrfsSet "fast";
@@ -470,6 +476,12 @@ let
   btrfsSet = set: {
     metadata = metadata set;
     members = map legOf (inSet set);
+    scrub = scrub set mounts.${set};
+  };
+
+  scrub = set: mount: {
+    unit = "btrfs-scrub@${utils.escapeSystemdPath mount}.service";
+    result = "/var/lib/${results}/${set}.json";
   };
 
   mounts = lib.genAttrs (
@@ -480,7 +492,18 @@ in
   config =
     lib.mkIf (config.monad.disks.enable && options.monad.disks.server.isDefined)
       {
-        monad.disks.data = mounts;
+        monad = {
+          disks.data = mounts;
+          persistence.directories = [
+            "/var/lib/btrfs"
+            "/var/lib/${results}"
+          ];
+        };
+
+        services.btrfs.autoScrub = {
+          enable = true;
+          fileSystems = [ "/" ] ++ lib.attrValues mounts;
+        };
 
         disko.devices = {
           disk = lib.listToAttrs (
@@ -595,6 +618,15 @@ in
           };
           services =
             lib.listToAttrs (map unlock (lib.optionals (!md) fast ++ large))
+            // {
+              "btrfs-scrub@" = {
+                restartIfChanged = false;
+                serviceConfig = {
+                  ExecStopPost = "${lib.getExe' program "monad-disks"} record-scrub %f \${EXIT_STATUS}";
+                  StateDirectory = [ results ];
+                };
+              };
+            }
             // lib.optionalAttrs md {
               "systemd-cryptsetup@fast" = {
                 overrideStrategy = "asDropin";
@@ -615,7 +647,7 @@ in
           SUBSYSTEM=="block", ENV{DM_NAME}=="fast-*|large-*", ENV{ID_FS_USAGE}=="", IMPORT{db}="ID_FS_USAGE"
         '';
 
-        environment.systemPackages = [ (pkgs.callPackage ./program { }) ];
+        environment.systemPackages = [ program ];
 
         environment.etc = {
           "monad-disks/layout.json".text = builtins.toJSON layout;

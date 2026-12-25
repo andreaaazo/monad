@@ -141,6 +141,28 @@ func TestReadmeRulesHoldUnderTheseConditionsAlone(t *testing.T) {
 	if got := strings.Join(conditions, ", "); got != want {
 		t.Errorf("the rules of README.md hold under %q, want %q", got, want)
 	}
+
+	const selectors = ".button:active, .button:disabled, .button:disabled, .field::placeholder, " +
+		".field:disabled, .field:disabled, .filled:active, .filled:focus-visible, " +
+		".filled:hover, :root ::selection"
+
+	var found []string
+
+	opening := regexp.MustCompile(`([^{};]+)\{`)
+	for _, rule := range opening.FindAllStringSubmatch(readmeRules(t), -1) {
+		for selector := range strings.SplitSeq(rule[1], ",") {
+			selector = strings.TrimSpace(selector)
+			if strings.Contains(selector, ":") && !strings.HasPrefix(selector, "@") {
+				found = append(found, selector)
+			}
+		}
+	}
+
+	slices.Sort(found)
+
+	if got := strings.Join(found, ", "); got != selectors {
+		t.Errorf("the rules of README.md draw %q, want %q", got, selectors)
+	}
 }
 
 func TestSheetOrdersItsLayersAndPrefersLight(t *testing.T) {

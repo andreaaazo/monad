@@ -1,0 +1,255 @@
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+The faults of faults.py, on the tests at a1f75564 (before) and with this change (after). With more
+than three red tests only their number stands. H: a change that no test should see.
+
+V01  a fourth choice of the document, of two empty contexts
+     before: 8 red, with a panic, and the generator refuses
+     after:  9 red, and the generator refuses
+V02  the same, before the others
+     before: 40 red, and the generator refuses
+     after:  38 red, and the generator refuses
+V03  a medium more, with no file
+     before: 9 red, and the generator refuses
+     after:  8 red, and the generator refuses
+V04  the document loses the context product
+     before: 30 red
+     after:  30 red
+V05  the tests forget the cover
+     before: 2 red
+     after:  1 red: TestTheViewsOfTheTestsAreEveryChoice
+V06  the tests forget the wide window
+     before: 2 red
+     after:  1 red: TestTheViewsOfTheTestsAreEveryChoice
+V07  the tests read a sheet twice and no cover
+     before: 2 red
+     after:  1 red: TestTheViewsOfTheTestsAreEveryChoice
+V08  the tests read a sheet twice
+     before: survived
+     after:  1 red: TestTheViewsOfTheTestsAreEveryChoice
+V09  the tests read the full motion twice
+     before: 3 red
+     after:  2 red: TestRoleNamesFollowTheGrammar, TestTheViewsOfTheTestsAreEveryChoice
+V10  the tests forget the reduced motion
+     before: 3 red
+     after:  2 red: TestRoleNamesFollowTheGrammar, TestTheViewsOfTheTestsAreEveryChoice
+V11  the tests read a medium that the document has not
+     before: 22 red
+     after:  22 red
+V12  the tests forget the motion in the input
+     before: 8 red
+     after:  8 red
+N11  the schema of the views does not name theme
+     before: 2 red, with a panic
+     after:  4 red
+N21  the schema of the views does not name context
+     before: 1 red, with a panic
+     after:  4 red
+N31  the schema of the views does not name medium
+     before: 4 red, with a panic
+     after:  4 red
+N12  the schema of the views names theme by another word
+     before: 3 red, with a panic
+     after:  4 red
+N22  the schema of the views names context by another word
+     before: 3 red, with a panic
+     after:  4 red
+N32  the schema of the views names medium by another word
+     before: 4 red, with a panic
+     after:  4 red
+N42  the schema of the views gives nothing for theme
+     before: 1 red, with a panic
+     after:  1 red, with a panic: TestViewsSchemaDescribesEveryMember
+N41  the words of context change in the schema
+     before: 1 red
+     after:  1 red: TestReadersOfTheViewsAreToldEachChoice
+S01  the ring on :focus
+     before: survived
+     after:  1 red: TestReadmeRulesHoldUnderTheseConditionsAlone
+S02  a selection with no :root
+     before: survived
+     after:  1 red: TestReadmeRulesHoldUnderTheseConditionsAlone
+S03  a selection beside :root
+     before: 2 red
+     after:  3 red: TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheReadmeInForcedColors, TestReadmeRulesHoldUnderTheseConditionsAlone
+S04  pressed becomes hovered
+     before: 2 red
+     after:  3 red: TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheReadmeInForcedColors, TestReadmeRulesHoldUnderTheseConditionsAlone
+S05  hovered becomes focused
+     before: 2 red
+     after:  3 red: TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheReadmeInForcedColors, TestReadmeRulesHoldUnderTheseConditionsAlone
+S06  pressed on every element
+     before: 2 red
+     after:  3 red: TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheReadmeInForcedColors, TestReadmeRulesHoldUnderTheseConditionsAlone
+S07  a disabled field only when it is required
+     before: 2 red
+     after:  3 red: TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheReadmeInForcedColors, TestReadmeRulesHoldUnderTheseConditionsAlone
+S08  a disabled field left out
+     before: 2 red
+     after:  3 red: TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheReadmeInForcedColors, TestReadmeRulesHoldUnderTheseConditionsAlone
+S09  a disabled field left out in forced colours
+     before: 1 red
+     after:  2 red: TestBrowserKeepsTheRulesOfTheReadmeInForcedColors, TestReadmeRulesHoldUnderTheseConditionsAlone
+S10  the placeholder of every input
+     before: survived
+     after:  1 red: TestReadmeRulesHoldUnderTheseConditionsAlone
+S11  a rule more, the first of all
+     before: survived
+     after:  1 red: TestReadmeRulesHoldUnderTheseConditionsAlone
+S12  a rule more, the last of all
+     before: survived
+     after:  1 red: TestReadmeRulesHoldUnderTheseConditionsAlone
+S13  a selector more in a list
+     before: survived
+     after:  1 red: TestReadmeRulesHoldUnderTheseConditionsAlone
+S14  a rule more on one line, in print
+     before: survived
+     after:  1 red: TestReadmeRulesHoldUnderTheseConditionsAlone
+S15  a rule written twice
+     before: survived
+     after:  1 red: TestReadmeRulesHoldUnderTheseConditionsAlone
+S16  a rule nested in another
+     before: survived
+     after:  1 red: TestReadmeRulesHoldUnderTheseConditionsAlone
+S20  pressed gives way to hovered
+     before: 2 red
+     after:  2 red: TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheReadmeInForcedColors
+S17  a rule more with no colon in its selector
+     before: survived
+     after:  survived
+S18  a placeholder in the ink of what is disabled
+     before: survived
+     after:  survived
+S19  the ground of @page is another role
+     before: survived
+     after:  survived
+L90  the heading On paper has another name
+     before: 1 red
+     after:  2 red: TestReadmeLinksToWhatIsThere, TestReadmeOfPaperSaysWhatTheViewsSendTo
+L91  the link to On paper names no heading
+     before: 1 red
+     after:  2 red: TestReadmeLinksToWhatIsThere, TestReadmeTellsAProgramWhatTheFileCannot
+L92  the link to On paper names the end of a heading
+     before: 1 red
+     after:  2 red: TestReadmeLinksToWhatIsThere, TestReadmeTellsAProgramWhatTheFileCannot
+L93  a link to a heading of a file that is not there
+     before: survived
+     after:  1 red: TestReadmeLinksToWhatIsThere
+L94  a link to nothing at the end
+     before: survived
+     after:  1 red: TestReadmeLinksToWhatIsThere
+H01  two rules that do not meet change place
+     before: survived
+     after:  survived
+H02  two selectors of a list change place
+     before: survived
+     after:  survived
+H03  a link to a heading of ours, by its name
+     before: survived
+     after:  survived
+H04  a free section says the same in other words
+     before: survived
+     after:  survived
+H05  the media stand in another order in the tests
+     before: survived
+     after:  survived
+W01  the advice on the context turned round, in both places
+     before: 1 red
+     after:  1 red: TestReadersOfTheViewsAreToldEachChoice
+W02  the lightness of a color turned round
+     before: 1 red
+     after:  1 red: TestViewsSchemaSaysWhatAColorHolds
+W03  three advices of a page turned round
+     before: survived
+     after:  survived
+S21  a rule more after another, on its line
+     before: survived
+     after:  1 red: TestReadmeRulesHoldUnderTheseConditionsAlone
+L95  the link to On paper names the start of a heading
+     before: 1 red
+     after:  2 red: TestReadmeLinksToWhatIsThere, TestReadmeTellsAProgramWhatTheFileCannot
+L96  every link is taken away
+     before: 2 red
+     after:  2 red: TestReadmeLinksToWhatIsThere, TestReadmeTellsAProgramWhatTheFileCannot
+L01  link 1 leads to nothing: tokens/
+     before: survived
+     after:  1 red: TestReadmeLinksToWhatIsThere
+L02  link 2 leads to nothing: tokens/
+     before: survived
+     after:  1 red: TestReadmeLinksToWhatIsThere
+L03  link 3 leads to nothing: CHANGELOG.md
+     before: survived
+     after:  1 red: TestReadmeLinksToWhatIsThere
+L04  link 4 leads to nothing: fonts/
+     before: survived
+     after:  1 red: TestReadmeLinksToWhatIsThere
+L05  link 5 leads to nothing: tokens/generated/armorer.css
+     before: survived
+     after:  1 red: TestReadmeLinksToWhatIsThere
+L06  link 6 leads to nothing: CHANGELOG.md
+     before: survived
+     after:  1 red: TestReadmeLinksToWhatIsThere
+L07  link 7 leads to nothing: tokens/generated/armorer.views.json
+     before: 2 red
+     after:  2 red: TestReadmeLinksToWhatIsThere, TestReadmeTellsAProgramWhatTheFileCannot
+L08  link 8 leads to nothing: #on-paper
+     before: 2 red
+     after:  2 red: TestReadmeLinksToWhatIsThere, TestReadmeTellsAProgramWhatTheFileCannot
+L09  link 9 leads to nothing: tokens/theme/
+     before: 2 red
+     after:  2 red: TestReadmeLinksToWhatIsThere, TestReadmeTellsAProgramWhatTheFileCannot
+L10  link 10 leads to nothing: tokens/
+     before: 2 red
+     after:  2 red: TestReadmeLinksToWhatIsThere, TestReadmeTellsAProgramWhatTheFileCannot
+L11  link 11 leads to nothing: tokens/armorer.views.schema.json
+     before: 2 red
+     after:  2 red: TestReadmeLinksToWhatIsThere, TestReadmeTellsAProgramWhatTheFileCannot
+L12  link 12 leads to nothing: CHANGELOG.md
+     before: 2 red
+     after:  2 red: TestReadmeLinksToWhatIsThere, TestReadmeTellsAProgramWhatTheFileCannot
+L13  link 13 leads to nothing: ../monados/docs/benchmarks/boot.md
+     before: survived
+     after:  1 red: TestReadmeLinksToWhatIsThere
+D17  a value alone, by hand and with no generation: Paper White is lighter
+     before: 4 red
+     after:  3 red: TestGeneratedFilesAreInLine, TestTokensAreDescribedAndInsideSRGB, TestTokensAreTheSignedOnes
+E01  the pairs hold an unknown member
+     before: 6 red
+     after:  5 red
+E02  the constraints hold an unknown member
+     before: 5 red
+     after:  4 red
+E03  the rule of the neutrals holds an unknown member
+     before: 4 red
+     after:  2 red: TestGeneratedFilesAreInLine, TestNeutralSchemaTakesItsEdges
+E04  the generator writes a member the schema does not know
+     before: 4 red
+     after:  3 red: TestViewsSchemaTakesItsEdges, TestWriteDoesNotDependOnTheOrderOfTheTokens, TestWriteGivesTheWholeFile
+E05  the list of the fonts holds an unknown member
+     before: 2 red
+     after:  1 red: TestSchemaTakesItsEdges
+E06  the generator names another schema
+     before: 3 red
+     after:  2 red: TestViewsNameTheirSchema, TestViewsSchemaTakesItsEdges
+E09  the generator writes the HEX in small letters
+     before: 6 red
+     after:  5 red
+E10  the peak of the rule moves, and the steps are derived again
+     before: 7 red
+     after:  6 red
+E11  the peak of the rule moves, and nothing is derived again
+     before: 2 red
+     after:  1 red: TestGeneratedFilesAreInLine
+X02  the generator writes a view that is no choice of the document
+     before: 3 red
+     after:  2 red: TestViewsAreEveryChoiceOfTheDocument, TestViewsSchemaTakesItsEdges
+Q16  the blue below 16 is written with one digit
+     before: 7 red
+     after:  6 red
+Q35  a primitive has a hue of 360
+     before: 42 red
+     after:  40 red
+Q63  a name that leads to another name is refused
+     before: 36 red
+     after:  35 red

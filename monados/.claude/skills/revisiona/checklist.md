@@ -159,6 +159,8 @@ from one release to the next.
 - Its order: what it waits for and what it starts; it waits only for what it needs.
 - What stops it: when a device, a mount or a unit it depends on disappears, name each unit
   that stops with it, generated ones too.
+- A job that a timer starts is judged against each command that works on the same resource,
+  started while it runs: which one waits, stops or is refused, and the test that shows it.
 - A port is opened only on purpose.
 
 ## Security

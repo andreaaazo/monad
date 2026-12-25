@@ -20,7 +20,7 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
   no test can tell.
 - **Two witnesses for the neutrals:** the check of the generated file holds the steps, and the table
   holds the ends too. The steps are rounded, so a last digit of Paper White can change with no step
-  moving.
+  moving. The two together say that the rule gives the signed steps, so no test derives them again.
 - What the table cannot tell, since it changes with a new role, has a test of its own:
   - a brand colour serves only the roles its card names. The test compares colours, not aliases, so
     a role that reaches the violet through another role is found too;
@@ -47,8 +47,9 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
     the one of its target, so the reader and the schemas let the type go, and a tool that reads that
     file alone would not know that its roles are colors.
 - **The list of the views is written by hand, and a test compares it with the document:** a view
-  that the document has and the list has not is refused. Made from the document, the list would lose
-  a medium with it, and every test would stay green.
+  that one of the two lacks, or that the list has twice, is refused by its whole input, so a choice
+  more is seen with no edit of the test. Made from the document, the list would lose a medium with
+  it, and every test would stay green.
 - **The measures** have tests that the table cannot stand for:
   - the sums of each canvas are literals: the axis, the label, the core that the ring leaves to the
     node, the thick part of the line. They catch a measure changed together with its row. So do the
@@ -95,8 +96,6 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
     a default that is no context, and a text in place of a color: they do not carry down the type of
     a group, so a text passes as a font family. The reader refuses each, and says where: a schema
     that refuses names only the file.
-- `neutral_test.go` derives the neutrals from the files, without the generated one, and compares
-  them with the same table.
 - **`contrast_test.go` holds the 95 signed rows,** each with its use, size, weight, least contrast
   and Lc in light, in dark and in Brand, and compares them whole with every view: 5580
   measures, 93 in each, since two rows are of light alone and two of dark and Brand. On a sheet a
@@ -120,9 +119,10 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
   and each other medium those of a window, since no state is in a gap. A row and its value changed
   together pass here too.
 - **`schema_test.go` checks a file of ours against the schema we wrote for it, the same way for the
-  rule of the neutrals, the pairs and the constraints:** the file passes, each edge passes, each
-  fault is refused, and the schema describes each member. Every fault changes one member of the real
-  file, and stops the test when it changes nothing.
+  rule of the neutrals, the pairs, the constraints and the resolved views:** the file passes, each
+  edge passes, each fault is refused, and the schema describes each member. One test asks for the
+  file and then for its edges, which start from it: it stops on the error of the file. Every fault
+  changes one member of the real file, and stops the test when it changes nothing.
 - `sheet_test.go` reads the style sheet as text: its properties are the 32 roles and no other, the
   order of its layers, and `light` before `dark`. No browser shows that last one, since a browser
   always has a preference. It holds each `--color-` name in `README.md` to a property of the sheet,
@@ -131,6 +131,11 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
   with `only` alone, and one condition of `@media`, print. A ground kept for the screen, or a role
   that a product cannot set, passes in the browser. It holds the roles that print in the ink of the
   text to the ones `README.md` names there, and that ink to the one it names.
+- **`TestReadmeLinksToWhatIsThere` holds every inline link of `README.md`,** `[words](path)`, to a
+  file, a folder or a heading of its own: the forms that it has today. It refuses a web address, a
+  heading of another file, a link with a title and a heading with a hyphen or a colon, as a path or
+  a heading that is not there: the first of these teaches it to the test. It does not see a link by
+  reference, `[words][name]`, and takes a comment in a block of code for a heading.
 - **`browser_test.go` proves the style sheet in the pinned browser** (ADR 0039,
   `.ai-docs/code/scripts.md`), against the same table of signed values:
   - in each preference of the system, and in each again where the browser imposes a dark theme, 123
@@ -170,8 +175,12 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
   its own in both. The expected parts are a table in the test, so whoever changes a rule of
   `README.md` changes it too.
   - `sheet_test.go` closes the list of the conditions and the layers of those rules: the pinned
-    browser prints in colour alone, so a rule for colour printers only passed (tried). It holds the
-    four lines of the part to the ones of the sheet, and the words "After the link".
+    browser prints in colour alone, so a rule for colour printers only passed (tried). It closes the
+    list of their selectors with a colon too, in any order. In the browser these passed: `:focus` in
+    place of `:focus-visible`, which draws the ring after a click too; `::selection` with no `:root`;
+    a rule more for `:active`. It is a list of names: a rule with a new state enters it, and one with
+    no colon in its selector is not seen. It holds the four lines of the part to the ones of the
+    sheet, and the words "After the link".
   - Chromium draws a disabled `<select>` at an opacity of 0.7: its words had the right computed
     colour and were paler on the screen. A render showed it, and the test now reads `opacity`.
   - No page can press or hover a button: `:active` and `:hover` are read as classes. The states that
@@ -184,7 +193,6 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
     in every run, and a rule for the screen alone passed. The page waits for the focus, which it did
     not have yet at 35 starts of 96 under load (2026-12-24): then no control has a ring. A page that
     never gets it gives no ring, and the test says so.
-  - `:focus` in place of `:focus-visible` passes: it would draw the ring after a click too.
   - A run in forced colours holds the highlight, the bar, the node and the grey of a disabled
     control; on paper it wants the roles again, and the accent of the browser: Chromium keeps the
     track and the box of a native control in the palette of the system there, and an accent of ours
@@ -200,11 +208,13 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
   after that, as it paints, it cannot see: an imposed dark over a chosen dark, a selection, and the
   sheet of paper itself. The digits past the sixth are held by the literal of `internal/css`.
 - **What no test holds, all of it words,** and a review reads:
-  - of the rules that `README.md` gives a product, the ones that only pixels show: `:root` before
-    `::selection`, the ground of `@page`, and a visited link, whose colour a browser hides from a
-    page. A render of the report of a change draws them. The `opacity` of the placeholder is for
-    other browsers: Chromium has it at 1 already, as it already gives a disabled button the grey of
-    the system in forced colours;
+  - of the rules that `README.md` gives a product, the ones that only pixels show: the ground of
+    `@page`, and a visited link, whose colour a browser hides from a page. A render of the report of
+    a change draws them. The `opacity` of the placeholder is for other browsers: Chromium has it at 1
+    already, as it already gives a disabled button the grey of the system in forced colours;
+  - the advice of `README.md` in "Colours in a web page", and in the lists beside its rules, but for
+    each name, value, link and selector in it: that nothing goes inside a Brand section, that a theme
+    is never chosen with `color-scheme`, that a ring of focus is never taken away;
   - which of two roles of one colour a rule names, as the ink of a disabled control and of a
     placeholder: the test compares colours;
   - the meaning of a role changed in both themes: a test only asks the same words in light and in
@@ -215,9 +225,7 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
   - of the paragraph on the motion, its words, as what `motion.leave` is for or that a slide never
     moves. **A test holds what they take from the data,** both ways: each name of a motion, the choice
     `reduced`, and which contexts move and which are still. The same for the words of `motion` in the
-    resolver document: `reduced`, and the dose it names. A copy of the words would turn red at each
-    harmless rewording, four of four tried by the work on the tests (the session
-    `manager-sessioni-claude` decided on 2026-12-25, delegated by the user);
+    resolver document: `reduced`, and the dose it names;
   - of the motion, what each token, its groups and the set `constant` say of it, as when no line is
     drawn or what may fade; and a value moved with its row inside its limits, as 240 to 241 ms, another
     curve, or the clearance, which nothing in the data ties to another value;
@@ -235,6 +243,15 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
   - the presence of a description on a group and on the document itself;
   - a measure written in words, as "half the chroma": a test refuses only digits and `%`;
   - a colour word missing from the list of the test of the names.
+- **Words get no test of their own:** a copy of a text turns red at each rewording, right or wrong,
+  and says nothing of its meaning (the session `manager-sessioni-claude` decided on 2026-12-25,
+  delegated by the user). A test holds the names, the values, the lists, the links and the selectors
+  that a sentence takes from the data or the code. Six tests that compare whole sentences of
+  `README.md`, of the schema of the views or of the resolver document are from before, and stay,
+  since each is the only one to see a sentence of its own turned round:
+  `TestReadmeTellsAProgramWhatTheFileCannot`, `TestReadmeOfPaperSaysWhatTheViewsSendTo`,
+  `TestReadersOfTheTokensAreToldTheThemeOfASheet`, `TestReadersOfTheViewsAreToldEachChoice`,
+  `TestViewsSchemaSaysHowAViewIsFound` and `TestViewsSchemaSaysWhatAColorHolds`.
 - **The validator is `github.com/google/jsonschema-go`, in tests only.** It adds no other module to
   the build, where `santhosh-tekuri/jsonschema` brings `golang.org/x/text`; both gave the same
   answers. It is before version 1: an update may change what it does, and the faults show it.
