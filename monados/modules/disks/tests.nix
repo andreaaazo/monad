@@ -432,6 +432,37 @@ in
     ];
   };
 
+  testLoadsAdiantumInTheInitrdOfEveryProcessor = {
+    expr =
+      lib.mapAttrs
+        (
+          _: built:
+          lib.filter (lib.hasPrefix "crypto-") built.config.boot.initrd.availableKernelModules
+        )
+        {
+          withAes = machine { cpus = [ { features = [ "aes" ]; } ]; };
+          withoutAes = machine { cpus = [ { features = [ ]; } ]; };
+          server = server { };
+        };
+    expected = {
+      withAes = [
+        "crypto-adiantum"
+        "crypto-nhpoly1305"
+        "crypto-xchacha12"
+      ];
+      withoutAes = [
+        "crypto-adiantum"
+        "crypto-nhpoly1305"
+        "crypto-xchacha12"
+      ];
+      server = [
+        "crypto-adiantum"
+        "crypto-nhpoly1305"
+        "crypto-xchacha12"
+      ];
+    };
+  };
+
   testRefusesAReportWithoutACpu = {
     expr = (system { cpus = [ ]; }).extraFormatArgs;
     expectedError.msg = "The facter report lists no CPU";

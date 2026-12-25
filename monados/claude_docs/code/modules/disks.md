@@ -14,18 +14,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema: the disks, `hibernation`, `battery`, the type of a disk, and `reservedSize`, which the layout computes and the installer reads |
 | `layout.nix` | `disko.devices`, and the assertions on the RAM and that the persistence slice is on |
-| `report.nix` | what the slice reads from the facter report: `aes` and `memoryBytes` |
+| `report.nix` | `aes` and `memoryBytes`, from the facter report |
 | `keys.nix` | where the keys of the data are |
 | `shared.nix` | what both layouts share; as the two above and `system.nix`, a value, not a module |
 | `server.nix` | the layout of `monad.disks.server`, its initrd, `mdadm.conf`, crypttab and `layout.json` |
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |
 | `crypttab.nix` | the bulk disk in `/etc/crypttab` |
-| `initrd.nix` | the Adiantum modules the initrd loads on demand, without AES |
+| `initrd.nix` | the Adiantum modules, loaded on demand |
 | `root.nix` | `/` emptied at every boot, always |
 | `program/` | `monad-disks`, in Go: `status`, `join`, `replace`; in its tests, late changes follow `synctest.Wait` |
 | `tests.nix` | the unit tests |
-| `vm-test/` | `machines.nix`: the workstation, with two reboots; the others: the server |
+| `vm-test/` | `machines.nix`: the workstation, on Adiantum with AES in the report; the others: the server, on AES |
 
 ## How it works
 
@@ -60,7 +60,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `compress=` holds for the whole file system, so a kind not to compress gets `btrfs
   property set … compression none` in the `postCreateHook` (`properties`), and `@vms`
   `chattr +C`.
-- The bulk file system compresses only when one of its kinds does (`bulkCompress`).
 - `luks`: LUKS2, `--sector-size 4096`, `--luks2-metadata-size 64k`, a recovery key
   (`enrollRecovery`). Without AES both disks use Adiantum (`--cipher
   xchacha12,aes-adiantum-plain64`) (benchmark).
@@ -69,13 +68,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (`--perf-no_write_workqueue`), to save CPU; an `nvme` without a battery none.
 - An `hdd` has no TRIM (`allowDiscards` only on SSDs), and `autodefrag` (benchmark).
 - disko formats with `--persistent` (`lib/types/luks.nix`): the header keeps these flags.
-- Adiantum (`initrd.nix`): `boot.initrd.availableKernelModules` holds the names the
-  kernel requests, `crypto-*`, so modprobe loads every module of the alias and the
-  fastest wins (pinned source, `crypto/api.c`).
+- Adiantum is in every initrd: a disk keeps its cipher, and the report of a new processor,
+  with AES, left it closed (trial).
+- `initrd.nix` holds the names the kernel requests, `crypto-*`: the whole alias loads, the
+  fastest wins (`crypto/api.c`).
 - btrfs: `-f --csum xxhash -L monad` (`-L bulk` on the bulk disk), `noatime`, metadata in
   two copies; an ESP of 4 GiB with `noexec,nosuid,nodev,nosymfollow`.
-- `nosuid`, `nodev`: every subvolume but `@cache`; `noexec`: `@persist`, `@snapshots`,
-  `@swap`.
 - `/`, with `/tmp`, is on the disk, in `@root`, and empty at every boot (the user decided).
 - `reset-root`, in the initrd, creates an empty subvolume and swaps it with `@root` (`mv
   --exchange`), so there is always a root; the old one is `@previous` until the next boot.
@@ -209,8 +207,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 
 - `task bench:disks`, about 30 minutes, formats each disk with the disko script of
   `layout.nix`, without `enrollRecovery`, against disko with LUKS and btrfs and no options.
-- Scenarios: a desktop and a laptop with an NVMe, a SATA SSD, an HDD as second disk, a CPU
-  without AES.
+- Its scenarios are the sections of `docs/benchmarks/disks.md`.
 
   | Measure | Setting |
   | --- | --- |
@@ -220,7 +217,6 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   | VM image after random writes | no copy-on-write on `@vms` |
   | game save after random writes, on the HDD | `autodefrag` |
   | large file and CPU per GiB | the cipher, the sectors of 4096 bytes, the queues, `xxhash` |
-  | random reads and writes of 4 KiB, latency | the basic measures of a disk |
 
 - The NVMe is `null_blk` in memory, so the cipher is the limit; two udev rules name it.
   QEMU's `throttling` holds the SATA SSD and the HDD; the CPU without AES is `qemu64`.
@@ -248,10 +244,13 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - Adiantum, the empty `/` and hibernation are tested in VMs only. Through
   `HibernateLocation` systemd waits at most 2 minutes for the device; whether that time
   includes the LUKS prompt is not verified.
+- Linux 7.0 drops `crypto-nhpoly1305` (`crypto/Makefile`): on that update no initrd builds, and
+  CI stops it, until `initrd.nix` drops it.
+- No VM boots an AES `ssd`: the benchmark opens one, a unit test holds its queues.
 - In a VM the watchdog (`iTCO_wdt`) restarts the machine within 20 seconds of a resume:
   check a real one; `task run` cannot hibernate.
 - Not measured: `@models`, the swap file, the second disk's unlock, an HDD as system disk,
-  wear, battery.
+  wear, battery, Adiantum with the queues of AES.
 - The slice of a program points it to `@models` or `@vms` (`OLLAMA_MODELS`,
   `HF_HOME`, the pool of libvirt).
 - No VM stick is USB: unit tests hold `usb_storage`, `uas`.
