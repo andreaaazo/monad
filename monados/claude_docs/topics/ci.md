@@ -39,6 +39,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 - `Gate` in CI and `monadOS Gate` in monadOS need every other job of their workflow but
   `alert`, run `always()`, and fail unless each one succeeded.
+- No other job may hide a red, or be green on other code: `tools/maps` refuses a
+  `continue-on-error`, `defaults`, an `if` but the guard of `main`, a `shell`, a `ref` or
+  `repository` and a `||`. Each exception names what its job has, and why, or fails.
 - Only the gate catches a skipped job: a ruleset counts it as passed
   (`skipped-job-status-checks-passing.md` of `github/docs`).
 - A gate is no check of the pull request until the jobs it needs end: a merge right after
@@ -165,6 +168,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - The `docs:check` of `../tools/maps/`, so the root `task check`, fails when a workflow
   breaks a rule of `templates/workflows.tmpl`: the rules of this doc and of its parts,
   which its usage text lists.
+- `scripts/test_docs.py` there, in `task test:unit`, breaks one thing at a time in a
+  scratch copy and wants the message of its rule. A rule that nothing breaks fails: a new
+  one comes with its fault (ADR 0106).
 - A job writes or holds a key when it has an environment, a permission `write`, or a
   secret named in the job or in the `env` of its workflow.
 - Each job of monadOS keeps the same rules; ISO, Measure, Propose, Commits and the jobs of
@@ -181,8 +187,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - The title of a merged pull request can change until Label runs: its author, or anyone
   who can triage, can make the job add any label that exists. It only moves the pull
   request in the notes. Not fixed.
-- The rules compare the `needs` of an `alert` and of a gate, not their `if`: one that
-  never runs or fails passes.
+- A `run` that hides its failure in another way than `||`, as `; true`, passes, and so does
+  an `ignore_error` in `../tools/checks/Taskfile.go.yml`.
 - The pull requests merged before Labels carry no label. The owner can label each:
   `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad GITHUB_SHA=<commit>
   ../scripts/ci/label`.
@@ -193,14 +199,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - `../scripts/ci/alert`, `auto-merge`, `changed`, `label`, `raise-open-files` and
   `renovate-constraints`, `lint --title` and `type` of `../tools/commits/scripts/`, and
   `go/lint` of `../tools/checks/scripts/` have no test: none fails when one is reverted.
-- A test of a Bash script with stubs would be a new level of test, a decision with its ADR
-  (principle 13, `claude_docs/code/tests.md`), which the user left to a later
-  `/qa-analizza` (2026-12-19).
-- Two would fail in silence: a `changed` that always printed `changed=false` would propose
-  no result, and `auto-merge` runs in Propose the result, which is `continue-on-error`.
-- The rules of `tools/maps` have no test of their own: a rule relaxed or dropped still
-  passes `task check`. A test with workflows or lists broken on purpose, a new
-  level of test, is a work of its own, by `/qa-analizza` (the user decided, 2026-12-22).
+- Two would fail in silence, and owe one (ADR 0106): a `changed` that always printed
+  `changed=false`, and `auto-merge`, in Propose, which is `continue-on-error`.
 - No check holds that a key that can move `stable` cannot write workflows
   (`claude_docs/topics/release.md`): a job that asked `permission-workflows` with the key
   of `monad-release` would pass, and the permissions of the Apps are in no file.

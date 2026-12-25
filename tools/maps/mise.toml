@@ -11,3 +11,4 @@ locked = true
 
 [tools]
 gomplate = "5.3.1"
+python = "3.15.3"

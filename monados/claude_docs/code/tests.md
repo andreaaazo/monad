@@ -28,7 +28,7 @@ What the unit tests share, the levels and where each runs.
 | static | what a linter or parser refuses, a generated file out of line | the root `task check` | the PC, CI |
 | evaluation | an error, a failed assertion, a warning | `flake:check`, in `check` | the PC, CI |
 | unit | a rule of ours | `test:unit` | the PC, CI |
-| virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): after each merge, a changed slice before |
+| virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): after a merge, a changed slice before |
 
 - The static checks: `../tools/checks` (`claude_docs/topics/ci/checks.md`), `docs:check`
   and `secrets:check`. `flake:check` evaluates every host, the ISO, the

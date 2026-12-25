@@ -15,6 +15,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-   range .cmds }}{{ if test.IsKind "map" . }}{{ if has . "task" }}{{ $calls = $calls | coll.Append .task }}{{ end }}{{ end }}{{ end }}
 {{- end }}
 {{- range $file := $files }}
+{{-   $tasks := path.Join (path.Dir $file) "Taskfile.yml" }}
+{{-   test.Assert (printf "%s has an ignore_error, which turns a red task green: take it away" $tasks) (not (strings.Contains "ignore_error" (file.Read $tasks))) }}
 {{-   if ne $file "mise.toml" }}
 {{-     $module := path.Dir $file }}
 {{-     $taskfile := path.Join $module "Taskfile.yml" }}
