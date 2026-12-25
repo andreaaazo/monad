@@ -27,7 +27,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   evaluation stops: nobody could enter.
 - No password, no keyboard-interactive, no key from the home: a program of the person could
   add one there, and it would outlive the program.
-- `sudo` still asks the password: a stolen key opens the account, not the machine.
+- `sudo` still asks the password: a stolen key opens the account alone.
 - The keys come from `sshKeys` of the person (`claude_docs/code/people.md`): the name of a
   device, then an Ed25519 key with no option and no comment (ADR 0099). Its type refuses a
   private key, which would enter a public repository.
@@ -41,22 +41,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## The key of the machine
 
-- One, Ed25519, at `monad.ssh.hostKey`: the owner compares one fingerprint. It is under
-  `/persist`, or every reboot would change it.
+- One, Ed25519, at `monad.ssh.hostKey`, under `/persist`: the owner compares one fingerprint.
 - NixOS never makes it (`generateHostKeys = false`): a new one in silence looks like an
   impostor to who enters. Without it sshd does not start (VM test).
 - So `system.preSwitchChecks` refuses a switch when `ssh-keygen` cannot read an Ed25519 key
-  there, with no passphrase, since sshd cannot type one. It says how to give the file to root,
-  or to make another and keep every old file.
+  there, with no passphrase, since sshd cannot type one. It says how to give the file to root, or
+  make another and keep the old.
 - It looks at the owner itself: OpenSSH refuses a file others can read only when the user who
   runs it owns it (`authfile.c`), so sshd too would take the key of a file of the person.
-- The first installation runs the check too: the key must be there before `nixos-install`.
+- Workaround (principle 8): at the first installation, with no user yet, `ssh-keygen` stops
+  before any option (`ssh-keygen.c`), so `LD_PRELOAD` of nss_wrapper gives it root's name (a
+  test). `sshd -t` wants its own user (trial).
 
 ## Floods
 
 - `PerSourceMaxStartups = 4`: a source holds four connections that have not logged in, under
-  the ten where sshd starts to drop anyone's (`MaxStartups`, `10:30:100`). A machine with
-  IPv4 and IPv6 is two sources, so eight.
+  the ten where sshd starts to drop anyone's (`MaxStartups`, `10:30:100`). IPv4 and IPv6 are
+  two sources, so eight.
 - With `clients = "anywhere"` a source is a whole `/64` of IPv6, which one client on the internet
   holds. On a wire it stays one address: the house shares one `/64`, the owner too.
 - Wrong keys are slowed by `PerSourcePenalties`, on by default in OpenSSH: the VM test sees
@@ -75,8 +76,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- A server host and the installer do not make the key of the machine yet, nor copy it off the
-  machine.
-- Three sources that hold their four connections reach the ten: not tried.
+- Neither a server nor the installer makes the key of the machine yet, or copies it off.
+- Three sources of four connections reach the ten: not tried.
 - `NIXOS_NO_CHECK=1` skips the check, as every one of `system.preSwitchChecks`.
 - Not tested: real hardware, the mask on vsock, a client other than OpenSSH.

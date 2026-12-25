@@ -75,6 +75,16 @@ jobs:
             latest/monados/benchmarks/results/${{ inputs.benchmark }}.jsonl
             latest/monados/docs/benchmarks/${{ inputs.benchmark }}.md
           retention-days: 1
+      - if: ${{ !cancelled() }}
+        name: Keep the run, a red one too
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          if-no-files-found: warn
+          name: ${{ inputs.benchmark }}-run-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/run.json
+            ${{ runner.temp }}/run.json.red
+          retention-days: 90
     timeout-minutes: 90
   propose:
     concurrency:

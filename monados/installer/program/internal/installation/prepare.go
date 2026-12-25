@@ -60,6 +60,37 @@ type plan struct {
 	User        int      `json:"user"`
 }
 
+func (todo *job) checkHost(ctx context.Context) error {
+	name := path.Join(hostsFolder, todo.host, hostFile)
+	host, _, readErr := todo.readFile(ctx, name)
+	if errors.Is(readErr, fs.ErrNotExist) {
+		return nil
+	}
+	if readErr != nil {
+		return readErr
+	}
+
+	mark, marked := host["placeholder"]
+	if invented, isBool := mark.(bool); marked && (invented || !isBool) {
+		return fmt.Errorf(
+			"%w: %s says placeholder. Write there what is true of this machine,"+
+				" then remove that line", errPlaceholder, name,
+		)
+	}
+
+	role, isGroup := host["role"].(map[string]any)
+	for _, later := range todo.image.Schema.Later() {
+		if _, named := role[later]; isGroup && named {
+			return fmt.Errorf(
+				"%w: %s has the role %s, which is right, and needs a newer USB stick,"+
+					" of a release that installs it", errNotYet, name, later,
+			)
+		}
+	}
+
+	return nil
+}
+
 func (todo *job) complete(
 	ctx context.Context,
 	name string,

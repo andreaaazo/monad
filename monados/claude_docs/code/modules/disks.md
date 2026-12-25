@@ -257,8 +257,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   system disk, wear, battery, Adiantum with the queues of AES.
 - Cause unknown: three HDDs get 18% more requests than plain (trial); random writes on two
   NVMe fall at times, 3450 to 2660.
-- `LIMITS` passes +65% CPU in four rows, to 233 (one NVMe: Xeon 96). Ten runs set it; a red
-  is in its log only.
+- `LIMITS` passes +65% CPU in four rows, to 233 (one NVMe: Xeon 96). Ten runs set it,
+  each kept 90 days.
 - No VM stick is USB. Slices point programs to `@models`, `@vms`.
 - `status` names no unmounted ESP.
 - Disks that ran apart, three or more: `disks/halves.md`.

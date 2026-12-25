@@ -637,6 +637,10 @@ func TestPrepareWritesTheFilesAndStops(t *testing.T) {
 			t.Errorf("Prepare() ran %q", run)
 		}
 	}
+	last := "trial is ready in " + paths.Working + ".\nTo install it: installer install trial"
+	if human.said[len(human.said)-1] != last {
+		t.Errorf("Prepare() ends with %q, want %q", human.said, last)
+	}
 }
 
 func TestPrepareKeepsTheKeyOfTheHost(t *testing.T) {

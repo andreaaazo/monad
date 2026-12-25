@@ -24,6 +24,17 @@
     expectedError.msg = "The option `monad.host.desktop' does not exist";
   };
 
+  testTakesTheMarkOfAPlaceholder = {
+    expr = map (host: (machine { inherit host; }).config.monad.host.placeholder) [
+      example
+      (example // { placeholder = true; })
+    ];
+    expected = [
+      false
+      true
+    ];
+  };
+
   testRefusesANameInTheHostFile = {
     expr = evaluate {
       host = example // {

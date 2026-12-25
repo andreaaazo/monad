@@ -350,6 +350,15 @@ steps:
         latest/monados/benchmarks/results/${{ inputs.benchmark }}.jsonl
         latest/monados/docs/benchmarks/${{ inputs.benchmark }}.md
       retention-days: 1
+  - if: ${{ !cancelled() }}
+    uses: actions/upload-artifact
+    with:
+      if-no-files-found: warn
+      name: ${{ inputs.benchmark }}-run-${{ github.run_attempt }}
+      path: |
+        ${{ runner.temp }}/run.json
+        ${{ runner.temp }}/run.json.red
+      retention-days: 90
 `) }}
 {{- template "held" (coll.Slice "monados-benchmarks.yml" "propose" `
 concurrency:

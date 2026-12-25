@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0110. The TOML schemas are those of the pinned tools, and no other is fetched
 
-- Status: Accepted
+- Status: Superseded by 0122
 - Date: 2026-12-25
 - Area: `ci`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated
