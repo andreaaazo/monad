@@ -197,11 +197,11 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   `../scripts/settings`, and the nixpkgs of monados, for `release:publish`. Choose and
   `../scripts/ci/auto-merge` take the `gh` of the runner, which moves with the image.
 - The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.
-- `../scripts/ci/alert`, `auto-merge`, `changed`, `label`, `raise-open-files` and
+- `../scripts/ci/alert`, `changed`, `label`, `raise-open-files` and
   `renovate-constraints`, `lint --title` and `type` of `../tools/commits/scripts/`, and
   `go/lint` of `../tools/checks/scripts/` have no test: none fails when one is reverted.
-- Two would fail in silence, and owe one (ADR 0106): a `changed` that always printed
-  `changed=false`, and `auto-merge`, in Propose, which is `continue-on-error`.
+- One would fail in silence, and owes one (ADR 0106): a `changed` that always printed
+  `changed=false`.
 - No check holds that a key that can move `stable` cannot write workflows
   (`claude_docs/topics/release.md`): a job that asked `permission-workflows` with the key
   of `monad-release` would pass, and the permissions of the Apps are in no file.
