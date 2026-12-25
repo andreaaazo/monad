@@ -16,7 +16,7 @@ and the browser that mise pins here (`mise.toml`, `mise.lock`).
 | `bootstrap` | installs the Go and the browser of `mise.toml`, from their lock |
 | `check` | the shared Go checks, then `generate:check` |
 | `fmt`, `fmt:check`, `lint` | the shared Go checks, `../tools/checks/Taskfile.go.yml` |
-| `generate` | writes the files of `tokens/generated/`: the neutral tokens, then the style sheet and the resolved views |
+| `generate` | writes the files of `tokens/generated/`: the neutral tokens, the chromatic families, then the style sheet and the resolved views |
 | `generate:check` | shows how the first file out of line differs, and changes nothing |
 | `lock`, `lock:check` | bring `mise.lock` in line, moving no pin, or check it |
 | `outdated` | says when Go or the browser has a newer release |
@@ -32,12 +32,13 @@ and the browser that mise pins here (`mise.toml`, `mise.lock`).
   byte for byte: each module keeps its own, so that it can be read and moved alone.
 - `scripts/generate` has the shape of `../monados/scripts/docs`. It derives each file into a
   temporary folder first, so when that fails the file stays as it is. Its check prints the
-  difference and the task that settles it. The three files take 0.2 s with a warm cache, on the
-  machine of the user, and no module is downloaded (2026-12-24).
-- **The order of its list matters:** the style sheet and the views read the neutral tokens, so
-  they come first, and one run brings all in line. The check stops at the first file out of
-  line: the next ones would be compared with what a stale file gives. A run that fails halfway
-  leaves the first new and the next ones old; the check sees it, and the next run repairs it.
+  difference and the task that settles it. The four files take 0.6 to 1.0 s with a warm cache,
+  on the machine of the user under other work, and no module is downloaded (2026-12-25).
+- **The order of its list matters:** the style sheet and the views read both files of steps, so
+  these come first, in either order, and one run brings all in line. The check stops at the first
+  file out of line: the next ones would be compared with what a stale file gives. A run that fails
+  halfway leaves the first new and the next ones old; the check sees it, and the next run repairs
+  it.
 - When two branches change the tokens, the generated files conflict: `task generate` rewrites
   them whole.
 

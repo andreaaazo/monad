@@ -127,22 +127,20 @@ func checkDeclaredOnce(files []*tokenFile) error {
 	return nil
 }
 
-func declaredIn(files fs.FS, name, except string) ([]Token, error) {
+func declaredIn(files fs.FS, name string, except []string) ([]Token, error) {
 	reader, err := openDocument(files, name)
 	if err != nil {
 		return nil, err
 	}
 
-	names := reader.fileNames()
-
-	index := slices.Index(names, except)
-	if index < 0 {
-		return nil, &Error{Kind: InvalidReference, File: name, Detail: except}
+	names, err := leaveOut(name, reader.fileNames(), except)
+	if err != nil {
+		return nil, err
 	}
 
 	tokens := make([]Token, 0)
 
-	for _, named := range slices.Delete(names, index, index+1) {
+	for _, named := range names {
 		file, refusal := openTokenFile(files, named)
 		if refusal != nil {
 			return nil, refusal
@@ -159,6 +157,18 @@ func declaredIn(files fs.FS, name, except string) ([]Token, error) {
 	}
 
 	return tokens, nil
+}
+
+func leaveOut(document string, names, except []string) ([]string, error) {
+	for _, left := range except {
+		if !slices.Contains(names, left) {
+			return nil, &Error{Kind: InvalidReference, File: document, Detail: left}
+		}
+	}
+
+	return slices.DeleteFunc(names, func(name string) bool {
+		return slices.Contains(except, name)
+	}), nil
 }
 
 func openDocument(files fs.FS, name string) (*documentReader, error) {
