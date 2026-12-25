@@ -1,0 +1,17 @@
+data light: the same, pixel by pixel
+data dark: the same, pixel by pixel
+network light: the same, pixel by pixel
+network dark: the same, pixel by pixel
+product light: the same, pixel by pixel
+product dark: the same, pixel by pixel
+settings light: the same, pixel by pixel
+settings dark: the same, pixel by pixel
+contributing light: the same, pixel by pixel
+contributing dark: the same, pixel by pixel
+cv light: the same, pixel by pixel
+cv dark: the same, pixel by pixel
+slide light: the same, pixel by pixel
+slide dark: the same, pixel by pixel
+slide-network light: the same, pixel by pixel
+slide-network dark: the same, pixel by pixel
+control, the series as peers: different, as it must be

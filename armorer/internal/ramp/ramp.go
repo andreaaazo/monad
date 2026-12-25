@@ -5,7 +5,8 @@
 // Package ramp gives the color of each step between two colors in OKLCH, by a rule kept as
 // data, and a token for each step that others name. Hue runs straight from one end to the
 // other. Chroma runs straight up to a peak, then straight down. The same rule and ends give
-// the same steps on every processor.
+// the same steps on every processor. A palette is several ramps between the same two ends: it
+// gives a token for each step its rule lists too, and each family keeps one hue.
 //
 //nolint:maintidx,wrapcheck // Checks stay linear; every error here already wraps a refusal.
 package ramp
@@ -19,7 +20,8 @@ import (
 )
 
 const (
-	maxDecimals = 9
+	maxRound    = 0.1
+	minRound    = 1e-9
 	stepsPerOne = 100
 )
 
@@ -39,10 +41,8 @@ type point struct {
 // New joins a rule to the colors of its dark and light ends, and refuses one that does not fit
 // them.
 func New(rule *Rule, start, end dtcg.Color) (*Ramp, error) {
-	for _, decimals := range []int{rule.Round.Chroma, rule.Round.Hue} {
-		if decimals < 1 || decimals > maxDecimals {
-			return nil, refuse(ErrDecimals, rule.Round)
-		}
+	if !isPartOfOne(rule.Round.Chroma) || !isPartOfOne(rule.Round.Hue) {
+		return nil, refuse(ErrRound, rule.Round)
 	}
 
 	if rule.Peak.Chroma <= max(start.Chroma, end.Chroma) ||
@@ -95,12 +95,16 @@ func between(at float64, start, end point) float64 {
 	return math.FMA(end.value-start.value, share, start.value)
 }
 
+func isPartOfOne(multiple float64) bool {
+	return multiple >= minRound && multiple <= maxRound && 1/math.Round(1/multiple) == multiple
+}
+
 func refuse(refusal error, detail any) error {
 	return fmt.Errorf("%w: %+v", refusal, detail)
 }
 
-func roundTo(decimals int, value float64) float64 {
-	scale := math.Pow10(decimals)
+func roundTo(multiple, value float64) float64 {
+	parts := math.Round(1 / multiple)
 
-	return math.Round(value*scale) / scale
+	return math.Round(value*parts) / parts
 }

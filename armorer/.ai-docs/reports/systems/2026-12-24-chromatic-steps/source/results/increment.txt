@@ -1,0 +1,11 @@
+# The increment whole: the test and the words, in both themes
+   changed in tokens/theme/light.tokens.json: 1
+   changed in tokens/theme/dark.tokens.json: 1
+ok  	github.com/andreaaazo/monad/armorer/tokens	3.346s
+# The words changed in one theme alone, the planted fault
+   changed in tokens/theme/dark.tokens.json: 1
+--- FAIL: TestRolesMeanTheSameInBothThemes (0.04s)
+    tokens_test.go:379: color.action.destructive.pressed is "The only destructive fill: while pressed, or inside its confirmation. There it is the same at rest, under the pointer and pressed, and the lines inside its edge tell whi
+FAIL
+FAIL	github.com/andreaaazo/monad/armorer/tokens	2.266s
+FAIL

@@ -1,0 +1,77 @@
+[
+  {
+    "h": 2600,
+    "name": "_delete",
+    "page": "out/sheet-delete.html",
+    "series": [
+      {
+        "clip": "#sheet",
+        "name": "delete",
+        "steps": []
+      }
+    ],
+    "shot": false,
+    "w": 3200,
+    "wait": 400
+  },
+  {
+    "h": 2600,
+    "name": "_states-light",
+    "page": "out/sheet-states-light.html",
+    "series": [
+      {
+        "clip": "#sheet",
+        "name": "states-light",
+        "steps": []
+      }
+    ],
+    "shot": false,
+    "w": 3200,
+    "wait": 400
+  },
+  {
+    "h": 2600,
+    "name": "_series-light",
+    "page": "out/sheet-series-light.html",
+    "series": [
+      {
+        "clip": "#sheet",
+        "name": "series-light",
+        "steps": []
+      }
+    ],
+    "shot": false,
+    "w": 3200,
+    "wait": 400
+  },
+  {
+    "h": 2600,
+    "name": "_states-dark",
+    "page": "out/sheet-states-dark.html",
+    "series": [
+      {
+        "clip": "#sheet",
+        "name": "states-dark",
+        "steps": []
+      }
+    ],
+    "shot": false,
+    "w": 3200,
+    "wait": 400
+  },
+  {
+    "h": 2600,
+    "name": "_series-dark",
+    "page": "out/sheet-series-dark.html",
+    "series": [
+      {
+        "clip": "#sheet",
+        "name": "series-dark",
+        "steps": []
+      }
+    ],
+    "shot": false,
+    "w": 3200,
+    "wait": 400
+  }
+]

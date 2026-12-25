@@ -44,7 +44,7 @@ nothing is published.
 | `internal/result/` | reads a result, and refuses by name each part that leaves its contract | `.ai-docs/code/internal/result.md` |
 | `internal/oklch/` | tells whether sRGB can show a color, and gives its bytes and its HEX | `.ai-docs/code/internal/oklch.md` |
 | `internal/contrast/` | measures the contrast of a color on its ground, from the bytes `oklch` gives, and holds the pairs a file names to what their use needs, and the gaps between tokens to what another file asks | `.ai-docs/code/internal/contrast.md` |
-| `internal/ramp/` | gives the color of each step of a ramp, by a rule, and a token for each step the others name | `.ai-docs/code/internal/ramp.md` |
+| `internal/ramp/` | gives the color of each step of a ramp, by a rule, and a token for each step the others name; for a palette, for each step its rule lists too | `.ai-docs/code/internal/ramp.md` |
 | `Taskfile.yml`, `scripts/`, `mise.toml` | its tasks, their scripts, its pinned Go and the pinned browser of its tests | `.ai-docs/code/scripts.md` |
 
 - **The layers:** the data lives in `tokens/` and in `results/`, with the tests of its decisions; the

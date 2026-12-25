@@ -1,0 +1,27 @@
+# the line of the changelog put last, then the draft of the type
+  error: patch failed: armorer/CHANGELOG.md:65
+  error: armorer/CHANGELOG.md: patch does not apply
+# the increment merged with the type
+ 4 files changed, 30 insertions(+), 2 deletions(-)
+  generated files that change: none
+  ok  	cmd/generate
+  ok  	fonts
+  ok  	internal/contrast
+  ok  	internal/css
+  ok  	internal/dtcg
+  ok  	internal/oklch
+  ok  	internal/ramp
+  ok  	internal/views
+  ok  	tokens
+# the increment merged with the motion
+ 4 files changed, 30 insertions(+), 2 deletions(-)
+  generated files that change: none
+  ok  	cmd/generate
+  ok  	fonts
+  ok  	internal/contrast
+  ok  	internal/css
+  ok  	internal/dtcg
+  ok  	internal/oklch
+  ok  	internal/ramp
+  ok  	internal/views
+  ok  	tokens

@@ -1,0 +1,765 @@
+diff --git a/armorer/cmd/generate/main_test.go b/armorer/cmd/generate/main_test.go
+index 1a48e1cb..78e725b4 100644
+--- a/armorer/cmd/generate/main_test.go
++++ b/armorer/cmd/generate/main_test.go
+@@ -632,7 +632,7 @@ func colors() folder {
+ 		}`,
+ 		"rules/neutral.json": `{
+ 			"from": "primitive.dark", "group": "primitive.steps", "to": "primitive.light",
+-			"peak": {"chroma": 0.02, "lightness": 0.5}, "round": {"chroma": 4, "hue": 2}
++			"peak": {"chroma": 0.02, "lightness": 0.5}, "round": {"chroma": 0.0001, "hue": 0.01}
+ 		}`,
+ 		"colors.json": `{"primitive": {
+ 			"$type": "color",
+diff --git a/armorer/internal/ramp/generate.go b/armorer/internal/ramp/generate.go
+index 912c668b..160b9613 100644
+--- a/armorer/internal/ramp/generate.go
++++ b/armorer/internal/ramp/generate.go
+@@ -17,40 +17,83 @@ import (
+ // Generate gives a token for each step that an alias of the declared tokens names, in order and
+ // once. The same tokens hold the two ends.
+ func Generate(rule *Rule, declared []dtcg.Token) ([]dtcg.Token, error) {
+-	start, err := findEnd(rule.From, declared)
++	start, end, err := findEnds(rule.From, rule.To, declared)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 
+-	end, err := findEnd(rule.To, declared)
++	steps, err := namedSteps(rule.Group, declared)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 
+-	steps, err := namedSteps(rule.Group, declared)
++	if len(steps) == 0 {
++		return nil, refuse(ErrNoStep, rule.Group)
++	}
++
++	return derive(rule, start, end, steps, fmt.Sprintf(", between %s and %s.", rule.From, rule.To))
++}
++
++// GeneratePalette gives a token for each step of each family, in the order of the rule, and for
++// each other step of a family that an alias of the declared tokens names. The same tokens hold
++// the two ends.
++func GeneratePalette(palette *Palette, declared []dtcg.Token) ([]dtcg.Token, error) {
++	start, end, err := findEnds(palette.From, palette.To, declared)
++	if err != nil {
++		return nil, err
++	}
++
++	groups, err := palette.groups()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 
++	tokens := make([]dtcg.Token, 0, len(groups)*len(palette.Steps))
++
++	for index, family := range palette.Families {
++		rule := &Rule{Group: groups[index], Peak: family.Peak, Round: palette.Round}
++
++		steps, refusal := namedSteps(rule.Group, declared)
++		if refusal != nil {
++			return nil, refusal
++		}
++
++		start.Hue, end.Hue = family.Hue, family.Hue
++		steps = append(steps, palette.Steps...)
++
++		derived, refusal := derive(rule, start, end, steps, ". "+family.Description)
++		if refusal != nil {
++			return nil, fmt.Errorf("%s: %w", rule.Group, refusal)
++		}
++
++		tokens = append(tokens, derived...)
++	}
++
++	return tokens, nil
++}
++
++func derive(
++	rule *Rule, start, end dtcg.Color, steps []int, words string,
++) ([]dtcg.Token, error) {
+ 	ramp, err := New(rule, start, end)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 
++	slices.Sort(steps)
++
+ 	tokens := make([]dtcg.Token, 0, len(steps))
+ 
+-	for _, step := range steps {
++	for _, step := range slices.Compact(steps) {
+ 		color, refusal := ramp.At(step)
+ 		if refusal != nil {
+ 			return nil, refusal
+ 		}
+ 
+ 		tokens = append(tokens, dtcg.Token{
+-			Path: rule.Group + "." + strconv.Itoa(step),
+-			Description: fmt.Sprintf(
+-				"Step %d of %s, between %s and %s.", step, rule.Group, rule.From, rule.To,
+-			),
+-			Value: color,
++			Path:        rule.Group + "." + strconv.Itoa(step),
++			Description: fmt.Sprintf("Step %d of %s%s", step, rule.Group, words),
++			Value:       color,
+ 		})
+ 	}
+ 
+@@ -74,6 +117,17 @@ func findEnd(path string, declared []dtcg.Token) (dtcg.Color, error) {
+ 	return color, nil
+ }
+ 
++func findEnds(dark, light string, declared []dtcg.Token) (start, end dtcg.Color, err error) {
++	start, err = findEnd(dark, declared)
++	if err != nil {
++		return start, end, err
++	}
++
++	end, err = findEnd(light, declared)
++
++	return start, end, err
++}
++
+ func namedSteps(group string, declared []dtcg.Token) ([]int, error) {
+ 	steps := make([]int, 0)
+ 
+@@ -91,11 +145,5 @@ func namedSteps(group string, declared []dtcg.Token) ([]int, error) {
+ 		steps = append(steps, step)
+ 	}
+ 
+-	if len(steps) == 0 {
+-		return nil, refuse(ErrNoStep, group)
+-	}
+-
+-	slices.Sort(steps)
+-
+-	return slices.Compact(steps), nil
++	return steps, nil
+ }
+diff --git a/armorer/internal/ramp/palette_test.go b/armorer/internal/ramp/palette_test.go
+new file mode 100644
+index 00000000..24916205
+--- /dev/null
++++ b/armorer/internal/ramp/palette_test.go
+@@ -0,0 +1,202 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:funlen,goconst,godoclint,maintidx // Tables of refusals are the specification.
++package ramp
++
++import (
++	"errors"
++	"reflect"
++	"strings"
++	"testing"
++
++	"github.com/andreaaazo/monad/armorer/internal/dtcg"
++)
++
++func TestGeneratePaletteGivesEachFamilyItsSteps(t *testing.T) {
++	t.Parallel()
++
++	got, err := GeneratePalette(hues(), declared("a.hues.30.50", "a.hues.30.71", "a.other.9"))
++	checkRefusal(t, err, nil)
++
++	want := []dtcg.Token{
++		{
++			Path: "a.hues.30.33", Description: "Step 33 of a.hues.30. Warm.",
++			Value: dtcg.Color{Lightness: 0.33, Chroma: 0.025, Hue: 29.6},
++		},
++		{
++			Path: "a.hues.30.50", Description: "Step 50 of a.hues.30. Warm.",
++			Value: dtcg.Color{Lightness: 0.5, Chroma: 0.04, Hue: 29.6},
++		},
++		{
++			Path: "a.hues.30.71", Description: "Step 71 of a.hues.30. Warm.",
++			Value: dtcg.Color{Lightness: 0.71, Chroma: 0.03, Hue: 29.6},
++		},
++		{
++			Path: "a.hues.200.33", Description: "Step 33 of a.hues.200. Cool.",
++			Value: dtcg.Color{Lightness: 0.33, Chroma: 0.03, Hue: 200},
++		},
++		{
++			Path: "a.hues.200.71", Description: "Step 71 of a.hues.200. Cool.",
++			Value: dtcg.Color{Lightness: 0.71, Chroma: 0.035, Hue: 200},
++		},
++	}
++	if !reflect.DeepEqual(got, want) {
++		t.Errorf("got %+v, want %+v", got, want)
++	}
++}
++
++func TestGeneratePaletteTakesHuesAtTheEdgesOfATurn(t *testing.T) {
++	t.Parallel()
++
++	palette := hues()
++	palette.Families[0].Hue, palette.Families[1].Hue = 0.4, 359.4
++	palette.Steps = []int{33}
++
++	got, err := GeneratePalette(palette, declared())
++	checkRefusal(t, err, nil)
++
++	if len(got) != 2 || got[0].Path != "a.hues.0.33" || got[1].Path != "a.hues.359.33" {
++		t.Errorf("got %+v, want the families 0 and 359", got)
++	}
++}
++
++func TestGeneratePaletteRefusesAPaletteItCannotDerive(t *testing.T) {
++	t.Parallel()
++
++	for _, testCase := range []struct {
++		want   error
++		change func(whole *Palette, second *Family)
++		name   string
++		said   string
++	}{
++		{
++			name: "no family", want: ErrEmpty, said: ": a.hues",
++			change: func(whole *Palette, _ *Family) { whole.Families = nil },
++		},
++		{
++			name: "no step", want: ErrEmpty, said: ": a.hues",
++			change: func(whole *Palette, _ *Family) { whole.Steps = nil },
++		},
++		{
++			name: "no round", want: ErrRound, said: "a.hues.30: ",
++			change: func(whole *Palette, _ *Family) { whole.Round = Round{} },
++		},
++		{
++			name: "no description", want: ErrDescription, said: ": a.hues.200",
++			change: func(_ *Palette, second *Family) { second.Description = "" },
++		},
++		{
++			name: "no hue", want: ErrHue, said: ": 0",
++			change: func(_ *Palette, second *Family) { second.Hue = 0 },
++		},
++		{
++			name: "no peak", want: ErrPeak, said: "a.hues.200: ",
++			change: func(_ *Palette, second *Family) { second.Peak = Peak{} },
++		},
++		{
++			name: "a hue under 0", want: ErrHue, said: ": -0.6",
++			change: func(_ *Palette, second *Family) { second.Hue = -0.6 },
++		},
++		{
++			name: "a hue that rounds to a turn", want: ErrHue, said: ": 359.5",
++			change: func(_ *Palette, second *Family) { second.Hue = 359.5 },
++		},
++		{
++			name: "one name for two hues", want: ErrHue, said: ": 30.4",
++			change: func(_ *Palette, second *Family) { second.Hue = 30.4 },
++		},
++		{
++			name: "a step past an end", want: ErrStep, said: "a.hues.30: ",
++			change: func(whole *Palette, _ *Family) { whole.Steps = []int{95} },
++		},
++		{
++			name: "a step outside sRGB", want: ErrGamut, said: "a.hues.200: ",
++			change: func(_ *Palette, second *Family) { second.Peak.Chroma = 0.3 },
++		},
++	} {
++		t.Run(testCase.name, func(t *testing.T) {
++			t.Parallel()
++
++			palette := hues()
++			testCase.change(palette, &palette.Families[1])
++
++			_, err := GeneratePalette(palette, declared())
++			checkRefusal(t, err, testCase.want)
++
++			if err == nil || !strings.Contains(err.Error(), testCase.said) {
++				t.Errorf("got %v, want it to say %q", err, testCase.said)
++			}
++		})
++	}
++}
++
++func TestGeneratePaletteRefusesTokensWithoutAnEndOrWithAWordForAStep(t *testing.T) {
++	t.Parallel()
++
++	for _, testCase := range []struct {
++		want   error
++		name   string
++		tokens []dtcg.Token
++	}{
++		{name: "no dark end", tokens: declared()[1:], want: ErrEnd},
++		{name: "no light end", tokens: declared()[:1], want: ErrEnd},
++		{name: "step is a word", tokens: declared("a.hues.30.mid"), want: ErrName},
++	} {
++		t.Run(testCase.name, func(t *testing.T) {
++			t.Parallel()
++
++			_, err := GeneratePalette(hues(), testCase.tokens)
++			checkRefusal(t, err, testCase.want)
++		})
++	}
++}
++
++func TestReadPaletteGivesEveryMember(t *testing.T) {
++	t.Parallel()
++
++	got, err := ReadPalette([]byte(`{
++		"$schema": "./any.schema.json",
++		"families": [
++			{"description": "Warm.", "hue": 29.6, "peak": {"chroma": 0.04, "lightness": 0.5}},
++			{"description": "Cool.", "hue": 200, "peak": {"chroma": 0.045, "lightness": 0.55}}
++		],
++		"from": "a.dark",
++		"group": "a.hues",
++		"round": {"chroma": 0.005, "hue": 0.1},
++		"steps": [71, 33],
++		"to": "a.light"
++	}`))
++	checkRefusal(t, err, nil)
++
++	want := hues()
++	want.Schema = "./any.schema.json"
++
++	if !reflect.DeepEqual(got, want) {
++		t.Errorf("got %+v, want %+v", got, want)
++	}
++}
++
++func TestReadPaletteRefusesAMissingPathAndAnUnknownMember(t *testing.T) {
++	t.Parallel()
++
++	_, err := ReadPalette([]byte(`{"from":"a","to":"b"}`))
++	checkRefusal(t, err, ErrPath)
++
++	_, err = ReadPalette([]byte(`{"from":"a","group":"g","to":"b","peak":{}}`))
++	if err == nil || errors.Is(err, ErrPath) {
++		t.Errorf("got %v, want the refusal of the decoder", err)
++	}
++}
++
++func hues() *Palette {
++	return &Palette{
++		From: "a.dark", Group: "a.hues", To: "a.light",
++		Families: []Family{
++			{Description: "Warm.", Hue: 29.6, Peak: middle()},
++			{Description: "Cool.", Hue: 200, Peak: Peak{Chroma: 0.045, Lightness: 0.55}},
++		},
++		Steps: []int{71, 33}, Round: Round{Chroma: 0.005, Hue: 0.1},
++	}
++}
+diff --git a/armorer/internal/ramp/ramp.go b/armorer/internal/ramp/ramp.go
+index 3efca334..85db0803 100644
+--- a/armorer/internal/ramp/ramp.go
++++ b/armorer/internal/ramp/ramp.go
+@@ -19,7 +19,8 @@ import (
+ )
+ 
+ const (
+-	maxDecimals = 9
++	maxRound    = 0.1
++	minRound    = 1e-9
+ 	stepsPerOne = 100
+ )
+ 
+@@ -39,10 +40,8 @@ type point struct {
+ // New joins a rule to the colors of its dark and light ends, and refuses one that does not fit
+ // them.
+ func New(rule *Rule, start, end dtcg.Color) (*Ramp, error) {
+-	for _, decimals := range []int{rule.Round.Chroma, rule.Round.Hue} {
+-		if decimals < 1 || decimals > maxDecimals {
+-			return nil, refuse(ErrDecimals, rule.Round)
+-		}
++	if !isPartOfOne(rule.Round.Chroma) || !isPartOfOne(rule.Round.Hue) {
++		return nil, refuse(ErrRound, rule.Round)
+ 	}
+ 
+ 	if rule.Peak.Chroma <= max(start.Chroma, end.Chroma) ||
+@@ -95,12 +94,16 @@ func between(at float64, start, end point) float64 {
+ 	return math.FMA(end.value-start.value, share, start.value)
+ }
+ 
++func isPartOfOne(multiple float64) bool {
++	return multiple >= minRound && multiple <= maxRound && 1/math.Round(1/multiple) == multiple
++}
++
+ func refuse(refusal error, detail any) error {
+ 	return fmt.Errorf("%w: %+v", refusal, detail)
+ }
+ 
+-func roundTo(decimals int, value float64) float64 {
+-	scale := math.Pow10(decimals)
++func roundTo(multiple, value float64) float64 {
++	parts := math.Round(1 / multiple)
+ 
+-	return math.Round(value*scale) / scale
++	return math.Round(value*parts) / parts
+ }
+diff --git a/armorer/internal/ramp/ramp_test.go b/armorer/internal/ramp/ramp_test.go
+index 180b9859..f5d8d67e 100644
+--- a/armorer/internal/ramp/ramp_test.go
++++ b/armorer/internal/ramp/ramp_test.go
+@@ -37,16 +37,26 @@ func TestNewRefusesRuleThatDoesNotFitItsEnds(t *testing.T) {
+ 	}
+ 
+ 	for _, testCase := range []newCase{
+-		{name: "0 decimals of chroma", round: Round{Chroma: 0, Hue: 1}},
+-		{name: "10 decimals of chroma", round: Round{Chroma: 10, Hue: 1}},
+-		{name: "0 decimals of hue", round: Round{Chroma: 3, Hue: 0}},
+-		{name: "10 decimals of hue", round: Round{Chroma: 3, Hue: 10}},
++		{name: "no multiple of chroma", round: Round{Hue: 0.1}},
++		{name: "a multiple of chroma under 0", round: Round{Chroma: -0.001, Hue: 0.1}},
++		{name: "a multiple of chroma that is no part of 1", round: Round{Chroma: 0.003, Hue: 0.1}},
++		{name: "a multiple of chroma over a tenth", round: Round{Chroma: 1.0 / 9, Hue: 0.1}},
++		{
++			name:  "a multiple of chroma under a billionth",
++			round: Round{Chroma: 1.0 / 1_000_000_001, Hue: 0.1},
++		},
++		{name: "no multiple of hue", round: Round{Chroma: 0.001}},
++		{name: "a multiple of hue over a tenth", round: Round{Chroma: 0.001, Hue: 1.0 / 9}},
++		{
++			name:  "a multiple of hue under a billionth",
++			round: Round{Chroma: 0.001, Hue: 1.0 / 1_000_000_001},
++		},
+ 	} {
+ 		t.Run(testCase.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+ 			_, err := New(&Rule{Peak: middle(), Round: testCase.round}, dark(), light())
+-			checkRefusal(t, err, ErrDecimals)
++			checkRefusal(t, err, ErrRound)
+ 		})
+ 	}
+ }
+@@ -94,8 +104,8 @@ func TestNewTakesRuleAtTheEdges(t *testing.T) {
+ 			peak:  Peak{Chroma: 0.0201, Lightness: 0.5},
+ 			round: thousandths(),
+ 		},
+-		{name: "1 decimal", peak: middle(), round: Round{Chroma: 1, Hue: 1}},
+-		{name: "9 decimals", peak: middle(), round: Round{Chroma: 9, Hue: 9}},
++		{name: "a tenth", peak: middle(), round: Round{Chroma: 0.1, Hue: 0.1}},
++		{name: "a billionth", peak: middle(), round: Round{Chroma: 1e-9, Hue: 1e-9}},
+ 	} {
+ 		t.Run(testCase.name, func(t *testing.T) {
+ 			t.Parallel()
+@@ -150,7 +160,7 @@ func TestRefusalsNameTheFault(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	_, peak := New(&Rule{Peak: Peak{Chroma: 0.04}, Round: thousandths()}, dark(), light())
+-	_, decimals := New(&Rule{Peak: middle(), Round: Round{Chroma: 3}}, dark(), light())
++	_, round := New(&Rule{Peak: middle(), Round: Round{Chroma: 0.001}}, dark(), light())
+ 	_, step := newRamp(t, middle(), light()).At(9)
+ 	_, gamut := newRamp(t, Peak{Chroma: 0.3, Lightness: 0.5}, light()).At(50)
+ 	_, from := Read([]byte(`{"group":"g","to":"b"}`))
+@@ -165,7 +175,7 @@ func TestRefusalsNameTheFault(t *testing.T) {
+ 		want string
+ 	}{
+ 		{got: peak, want: ErrPeak.Error() + ": {Chroma:0.04 Lightness:0}"},
+-		{got: decimals, want: ErrDecimals.Error() + ": {Chroma:3 Hue:0}"},
++		{got: round, want: ErrRound.Error() + ": {Chroma:0.001 Hue:0}"},
+ 		{got: step, want: ErrStep.Error() + ": 9"},
+ 		{got: gamut, want: ErrGamut.Error() + ": 50"},
+ 		{got: from, want: ErrPath.Error() + ": from"},
+@@ -248,5 +258,5 @@ func newRamp(t *testing.T, peak Peak, end dtcg.Color) *Ramp {
+ }
+ 
+ func thousandths() Round {
+-	return Round{Chroma: 3, Hue: 1}
++	return Round{Chroma: 0.001, Hue: 0.1}
+ }
+diff --git a/armorer/internal/ramp/rule.go b/armorer/internal/ramp/rule.go
+index 01853a50..0328adf0 100644
+--- a/armorer/internal/ramp/rule.go
++++ b/armorer/internal/ramp/rule.go
+@@ -9,30 +9,59 @@ import (
+ 	"encoding/json/v2"
+ 	"errors"
+ 	"fmt"
++	"math"
++	"slices"
++	"strconv"
+ )
+ 
++const fullTurn = 360
++
+ // The refusals of a rule, of its ends and of a step.
+ var (
+-	ErrDecimals = errors.New("ramp: decimals outside 1 to 9")
+-	ErrEnd      = errors.New("ramp: end that is not one token with a color of its own")
+-	ErrGamut    = errors.New("ramp: step outside sRGB")
+-	ErrName     = errors.New("ramp: step not named by its lightness in hundredths")
+-	ErrNoStep   = errors.New("ramp: no token names a step")
+-	ErrPath     = errors.New("ramp: rule without a path")
+-	ErrPeak     = errors.New("ramp: peak not between the two ends, or not more vivid than both")
+-	ErrStep     = errors.New("ramp: step not between the two ends")
++	ErrDescription = errors.New("ramp: family without a description")
++	ErrEmpty       = errors.New("ramp: palette without a family or without a step")
++	ErrEnd         = errors.New("ramp: end that is not one token with a color of its own")
++	ErrGamut       = errors.New("ramp: step outside sRGB")
++	ErrHue         = errors.New("ramp: hue that is missing, outside a turn, or named as another")
++	ErrName        = errors.New("ramp: step not named by its lightness in hundredths")
++	ErrNoStep      = errors.New("ramp: no token names a step")
++	ErrPath        = errors.New("ramp: rule without a path")
++	ErrPeak        = errors.New("ramp: peak not between the two ends, or not more vivid than both")
++	ErrRound       = errors.New("ramp: round to no whole part of 1 from a billionth to a tenth")
++	ErrStep        = errors.New("ramp: step not between the two ends")
+ )
+ 
++// Family is one hue of a palette. The whole degrees of its Hue name its steps, and its
++// Description ends the one of each.
++type Family struct {
++	Description string  `json:"description"`
++	Hue         float64 `json:"hue"`
++	Peak        Peak    `json:"peak"`
++}
++
++// Palette is the content of a rule file of several ramps, one for each family. They share the
++// Steps, beside those that a token names, and the lightness and the chroma of the two ends; the
++// hue of a family never changes.
++type Palette struct {
++	Schema   string   `json:"$schema"`
++	From     string   `json:"from"`
++	Group    string   `json:"group"`
++	To       string   `json:"to"`
++	Families []Family `json:"families"`
++	Steps    []int    `json:"steps"`
++	Round    Round    `json:"round"`
++}
++
+ // Peak is the point of a ramp with the most chroma.
+ type Peak struct {
+ 	Chroma    float64 `json:"chroma"`
+ 	Lightness float64 `json:"lightness"`
+ }
+ 
+-// Round is how many decimals a step keeps.
++// Round is what the chroma and the hue of a step are whole multiples of.
+ type Round struct {
+-	Chroma int `json:"chroma"`
+-	Hue    int `json:"hue"`
++	Chroma float64 `json:"chroma"`
++	Hue    float64 `json:"hue"`
+ }
+ 
+ // Rule is the content of a rule file. From and To are the paths of the tokens at the dark and
+@@ -50,22 +79,79 @@ type Rule struct {
+ func Read(content []byte) (*Rule, error) {
+ 	rule := new(Rule)
+ 
+-	err := json.Unmarshal(content, rule, json.RejectUnknownMembers(true))
++	err := decode(content, rule)
+ 	if err != nil {
+-		return nil, fmt.Errorf("ramp: rule not readable: %w", err)
++		return nil, err
+ 	}
+ 
+-	if rule.From == "" {
+-		return nil, refuse(ErrPath, "from")
++	err = checkPaths(rule.From, rule.Group, rule.To)
++	if err != nil {
++		return nil, err
+ 	}
+ 
+-	if rule.Group == "" {
+-		return nil, refuse(ErrPath, "group")
++	return rule, nil
++}
++
++// ReadPalette decodes the rule file of a palette. It refuses what Read refuses.
++func ReadPalette(content []byte) (*Palette, error) {
++	palette := new(Palette)
++
++	err := decode(content, palette)
++	if err != nil {
++		return nil, err
+ 	}
+ 
+-	if rule.To == "" {
+-		return nil, refuse(ErrPath, "to")
++	err = checkPaths(palette.From, palette.Group, palette.To)
++	if err != nil {
++		return nil, err
+ 	}
+ 
+-	return rule, nil
++	return palette, nil
++}
++
++func (palette *Palette) groups() ([]string, error) {
++	if len(palette.Families) == 0 || len(palette.Steps) == 0 {
++		return nil, refuse(ErrEmpty, palette.Group)
++	}
++
++	groups := make([]string, 0, len(palette.Families))
++
++	for _, family := range palette.Families {
++		name := math.Round(family.Hue)
++		group := palette.Group + "." + strconv.Itoa(int(name))
++
++		if family.Hue <= 0 || name >= fullTurn || slices.Contains(groups, group) {
++			return nil, refuse(ErrHue, family.Hue)
++		}
++
++		if family.Description == "" {
++			return nil, refuse(ErrDescription, group)
++		}
++
++		groups = append(groups, group)
++	}
++
++	return groups, nil
++}
++
++func checkPaths(start, group, end string) error {
++	switch "" {
++	case start:
++		return refuse(ErrPath, "from")
++	case group:
++		return refuse(ErrPath, "group")
++	case end:
++		return refuse(ErrPath, "to")
++	default:
++		return nil
++	}
++}
++
++func decode(content []byte, rule any) error {
++	err := json.Unmarshal(content, rule, json.RejectUnknownMembers(true))
++	if err != nil {
++		return fmt.Errorf("ramp: rule not readable: %w", err)
++	}
++
++	return nil
+ }
+diff --git a/armorer/internal/ramp/rule_test.go b/armorer/internal/ramp/rule_test.go
+index aacc11d4..778249d7 100644
+--- a/armorer/internal/ramp/rule_test.go
++++ b/armorer/internal/ramp/rule_test.go
+@@ -19,7 +19,7 @@ func TestReadGivesEveryMember(t *testing.T) {
+ 		"from": "a.dark",
+ 		"group": "a.steps",
+ 		"peak": {"chroma": 0.04, "lightness": 0.5},
+-		"round": {"chroma": 3, "hue": 1},
++		"round": {"chroma": 0.001, "hue": 0.1},
+ 		"to": "a.light"
+ 	}`))
+ 	if err != nil {
+@@ -32,7 +32,7 @@ func TestReadGivesEveryMember(t *testing.T) {
+ 		Group:  "a.steps",
+ 		To:     "a.light",
+ 		Peak:   Peak{Chroma: 0.04, Lightness: 0.5},
+-		Round:  Round{Chroma: 3, Hue: 1},
++		Round:  Round{Chroma: 0.001, Hue: 0.1},
+ 	}
+ 	if *got != want {
+ 		t.Errorf("got %+v, want %+v", *got, want)
+@@ -79,7 +79,7 @@ func TestReadRefusesWhatIsNotRule(t *testing.T) {
+ 		{name: "name in another case", content: `{"from":"a","to":"b","Peak":{}}`},
+ 		{name: "repeated member", content: `{"from":"a","from":"c","to":"b"}`},
+ 		{name: "number as text", content: `{"from":"a","to":"b","peak":{"chroma":"0.1"}}`},
+-		{name: "half a decimal", content: `{"from":"a","to":"b","round":{"hue":2.5}}`},
++		{name: "round as a list", content: `{"from":"a","to":"b","round":[0.1]}`},
+ 	} {
+ 		t.Run(testCase.name, func(t *testing.T) {
+ 			t.Parallel()
+diff --git a/armorer/tokens/neutral_test.go b/armorer/tokens/neutral_test.go
+index 42931f8d..d95e2dd4 100644
+--- a/armorer/tokens/neutral_test.go
++++ b/armorer/tokens/neutral_test.go
+@@ -11,11 +11,11 @@ func TestNeutralSchemaTakesItsEdges(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	neutralRule().takes(t, []schemaCase{
+-		{name: "1 decimal", edit: func(_, _, round members) {
+-			round["chroma"], round["hue"] = 1, 1
++		{name: "round to a tenth", edit: func(_, _, round members) {
++			round["chroma"], round["hue"] = 0.1, 0.1
+ 		}},
+-		{name: "9 decimals", edit: func(_, _, round members) {
+-			round["chroma"], round["hue"] = 9, 9
++		{name: "round to a billionth", edit: func(_, _, round members) {
++			round["chroma"], round["hue"] = 1e-9, 1e-9
+ 		}},
+ 		{name: "peak just above no lightness", edit: func(_, peak, _ members) {
+ 			peak["chroma"], peak["lightness"] = 0.0001, 0.0001
+@@ -73,14 +73,12 @@ func TestNeutralSchemaRefusesEachFault(t *testing.T) {
+ 		{name: "lightness of the peak is 1", edit: setPeak("lightness", 1)},
+ 		{name: "round is a number", edit: set("round", 4)},
+ 		{name: "unknown member of round", edit: setRound("lightness", 2)},
+-		{name: "decimals of chroma as text", edit: setRound("chroma", "4")},
+-		{name: "half a decimal of chroma", edit: setRound("chroma", 4.5)},
+-		{name: "0 decimals of chroma", edit: setRound("chroma", 0)},
+-		{name: "10 decimals of chroma", edit: setRound("chroma", 10)},
+-		{name: "decimals of hue as text", edit: setRound("hue", "2")},
+-		{name: "half a decimal of hue", edit: setRound("hue", 2.5)},
+-		{name: "0 decimals of hue", edit: setRound("hue", 0)},
+-		{name: "10 decimals of hue", edit: setRound("hue", 10)},
++		{name: "round of chroma is text", edit: setRound("chroma", "0.0001")},
++		{name: "round of chroma is under a billionth", edit: setRound("chroma", 0.99e-9)},
++		{name: "round of chroma is over a tenth", edit: setRound("chroma", 0.101)},
++		{name: "round of hue is text", edit: setRound("hue", "0.01")},
++		{name: "round of hue is under a billionth", edit: setRound("hue", 0.99e-9)},
++		{name: "round of hue is over a tenth", edit: setRound("hue", 0.101)},
+ 		{name: "no schema", edit: func(rule, _, _ members) { delete(rule, "$schema") }},
+ 		{name: "no from", edit: func(rule, _, _ members) { delete(rule, "from") }},
+ 		{name: "no group", edit: func(rule, _, _ members) { delete(rule, "group") }},
+@@ -91,10 +89,10 @@ func TestNeutralSchemaRefusesEachFault(t *testing.T) {
+ 			delete(peak, "lightness")
+ 		}},
+ 		{name: "no round", edit: func(rule, _, _ members) { delete(rule, "round") }},
+-		{name: "no decimals of chroma", edit: func(_, _, round members) {
++		{name: "no round of chroma", edit: func(_, _, round members) {
+ 			delete(round, "chroma")
+ 		}},
+-		{name: "no decimals of hue", edit: func(_, _, round members) { delete(round, "hue") }},
++		{name: "no round of hue", edit: func(_, _, round members) { delete(round, "hue") }},
+ 	})
+ }
+ 
+diff --git a/armorer/tokens/rules/neutral.json b/armorer/tokens/rules/neutral.json
+index ca11345d..5cc1cfee 100644
+--- a/armorer/tokens/rules/neutral.json
++++ b/armorer/tokens/rules/neutral.json
+@@ -7,8 +7,8 @@
+     "lightness": 0.4
+   },
+   "round": {
+-    "chroma": 4,
+-    "hue": 2
++    "chroma": 0.0001,
++    "hue": 0.01
+   },
+   "to": "primitive.brand.paper"
+ }
+diff --git a/armorer/tokens/rules/neutral.schema.json b/armorer/tokens/rules/neutral.schema.json
+index 969adaac..21947274 100644
+--- a/armorer/tokens/rules/neutral.schema.json
++++ b/armorer/tokens/rules/neutral.schema.json
+@@ -41,19 +41,19 @@
+     },
+     "round": {
+       "additionalProperties": false,
+-      "description": "How many decimals each step keeps.",
++      "description": "What each step is a whole multiple of: a whole part of 1, from a billionth to a tenth.",
+       "properties": {
+         "chroma": {
+-          "description": "The decimals of chroma.",
+-          "maximum": 9,
+-          "minimum": 1,
+-          "type": "integer"
++          "description": "The multiple of chroma.",
++          "maximum": 0.1,
++          "minimum": 0.000000001,
++          "type": "number"
+         },
+         "hue": {
+-          "description": "The decimals of hue, in degrees.",
+-          "maximum": 9,
+-          "minimum": 1,
+-          "type": "integer"
++          "description": "The multiple of hue, in degrees.",
++          "maximum": 0.1,
++          "minimum": 0.000000001,
++          "type": "number"
+         }
+       },
+       "required": [
