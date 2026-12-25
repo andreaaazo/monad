@@ -13,11 +13,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Context
 
-- The design has every block read each month, and `monad-disks status` exit 3 when the last
-  check is old; it gave no limit for "old".
+- The design scrubs each month and has `status` exit 3 on an old scrub, but gives no limit.
 - Two monthly scrubs can end more than 31 days apart: the month, up to a day by which
-  systemd moves each timer (`AccuracySec=1d` in nixpkgs), and what the later one takes more
-  than the earlier, as the data grow.
+  systemd moves a timer (`AccuracySec=1d` in nixpkgs), and the time that new data add.
 - Analysis: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 
 ## Drivers
@@ -59,8 +57,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Confirmation
 
-- `TestStatusSaysWhenEachSetWasScrubbed` holds the last minute that counts and the first that
-  does not.
+- `TestStatusSaysWhenEachSetWasScrubbed` holds the last minute that counts and the next.
 
 ## Critique
 

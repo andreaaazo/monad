@@ -479,7 +479,7 @@ def reduce(machine: QemuMachine, recovery: str) -> None:
     unhealthy(
         machine,
         f"not mounted at {FAST}\n  "
-        "/dev/disk/by-id/virtio-c: fast-0 is not open\nsystem",
+        "/dev/disk/by-id/virtio-c: fast-0 is not open\n  no full scrub",
     )
     command = replacing("a", "c", recovery)
     refused(machine, command, "a is still in this server")
@@ -674,7 +674,7 @@ def joined(
     unhealthy(
         machine,
         "md_fast does not run\n  "
-        "/dev/disk/by-id/virtio-a: integrity-fast-0 is not open\nsystem",
+        "/dev/disk/by-id/virtio-a: integrity-fast-0 is not open\n  no full",
         "md_system misses 1 of its 2 disks",
         "virtio-a: integrity-system-0 is not open",
     )
