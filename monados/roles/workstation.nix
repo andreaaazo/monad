@@ -92,6 +92,7 @@ in
       memory.enable = true;
       network = {
         enable = true;
+        clients = "anywhere";
         inherit (cfg) wifi;
       };
       nix = {

@@ -5,6 +5,7 @@
 {
   imports = [
     ./audio
+    ./awake
     ./bluetooth
     ./boot
     ./desktop
@@ -12,6 +13,7 @@
     ./firmware
     ./graphics
     ./home
+    ./journal
     ./keyboard
     ./memory
     ./network

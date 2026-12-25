@@ -92,6 +92,21 @@ let
     workstation =
       changes: lib.recursiveUpdate example { role.workstation = changes; };
 
+    onEachRole =
+      see:
+      lib.mapAttrs (_: changes: see (machine changes).config) {
+        server = {
+          host = example // {
+            role.server.user = "alice";
+          };
+          settings.fileSystems."/persist" = {
+            device = "/dev/disk/by-id/example";
+            fsType = "ext4";
+          };
+        };
+        workstation = { };
+      };
+
     evaluate = changes: (machine changes).config.system.build.toplevel.type;
 
     withoutThePerson = {
@@ -108,6 +123,7 @@ let
 in
 {
   audio = import ../modules/audio/tests.nix arguments;
+  awake = import ../modules/awake/tests.nix arguments;
   benchmarks = import ../benchmarks/tests.nix arguments;
   bluetooth = import ../modules/bluetooth/tests.nix arguments;
   boot = import ../modules/boot/tests.nix arguments;
@@ -119,6 +135,7 @@ in
   home = import ../modules/home/tests.nix arguments;
   installer = import ../installer/program/tests.nix arguments;
   iso = import ../installer/iso/tests.nix arguments;
+  journal = import ../modules/journal/tests.nix arguments;
   keyboard = import ../modules/keyboard/tests.nix arguments;
   machine = import ./machine.nix arguments;
   memory = import ../modules/memory/tests.nix arguments;
