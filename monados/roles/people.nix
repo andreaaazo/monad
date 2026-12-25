@@ -18,6 +18,7 @@
           keyboards = lib.mkOption {
             inherit (options.monad.home.keyboards) type description;
           };
+          sshKeys = lib.mkOption { inherit (options.monad.ssh.keys) type description; };
         };
       }
     );

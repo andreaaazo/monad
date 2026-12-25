@@ -8,4 +8,5 @@
     email = "alice@example.org";
   };
   keyboards = { };
+  sshKeys = { };
 }

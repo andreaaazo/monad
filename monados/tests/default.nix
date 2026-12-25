@@ -130,5 +130,6 @@ in
   roles = import ../roles/tests.nix arguments;
   secrets = import ../modules/secrets/tests.nix arguments;
   slices = import ./slices.nix arguments;
+  ssh = import ../modules/ssh/tests.nix arguments;
   users = import ../modules/users/tests.nix arguments;
 }
