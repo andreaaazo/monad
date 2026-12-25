@@ -1,0 +1,302 @@
+diff --git a/armorer/fonts/fonts_test.go b/armorer/fonts/fonts_test.go
+index 9af753ef..31e87994 100644
+--- a/armorer/fonts/fonts_test.go
++++ b/armorer/fonts/fonts_test.go
+@@ -326,21 +326,17 @@ func TestFontsAreKnownByTheirContent(t *testing.T) {
+ 	}
+ }
+ 
+-func TestSchemaTakesTheList(t *testing.T) {
+-	t.Parallel()
+-
+-	err := resolveSchema(t).Validate(decodeList(t))
+-	if err != nil {
+-		t.Error(err)
+-	}
+-}
+-
+ func TestSchemaTakesItsEdges(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	commit := strings.Repeat("0123456789", 3) + "0abcdef012"
+ 	digest := strings.Repeat("0123456789abcdef", 4)
+ 
++	err := resolveSchema(t).Validate(decodeList(t))
++	if err != nil {
++		t.Fatal(err)
++	}
++
+ 	for _, testCase := range []schemaCase{
+ 		{name: "every digit of a commit", edit: setBarlow("commit", commit)},
+ 		{name: "every digit of a digest", edit: setBarlow("files", members{"a.ttf": digest})},
+diff --git a/armorer/tokens/constraints_test.go b/armorer/tokens/constraints_test.go
+index c4b5627b..55239a6a 100644
+--- a/armorer/tokens/constraints_test.go
++++ b/armorer/tokens/constraints_test.go
+@@ -49,12 +49,6 @@ func TestGapsHold(t *testing.T) {
+ 	}
+ }
+ 
+-func TestConstraintsSchemaTakesTheConstraints(t *testing.T) {
+-	t.Parallel()
+-
+-	constraints().takesItself(t)
+-}
+-
+ func TestConstraintsSchemaTakesItsEdges(t *testing.T) {
+ 	t.Parallel()
+ 
+diff --git a/armorer/tokens/contrast_test.go b/armorer/tokens/contrast_test.go
+index 5ad1e6f9..984382c5 100644
+--- a/armorer/tokens/contrast_test.go
++++ b/armorer/tokens/contrast_test.go
+@@ -187,12 +187,6 @@ func TestSeededFaultsAreRefused(t *testing.T) {
+ 	}
+ }
+ 
+-func TestContrastSchemaTakesTheRules(t *testing.T) {
+-	t.Parallel()
+-
+-	contrastRules().takesItself(t)
+-}
+-
+ func TestContrastSchemaTakesItsEdges(t *testing.T) {
+ 	t.Parallel()
+ 
+diff --git a/armorer/tokens/neutral_test.go b/armorer/tokens/neutral_test.go
+index 743e4bba..42931f8d 100644
+--- a/armorer/tokens/neutral_test.go
++++ b/armorer/tokens/neutral_test.go
+@@ -5,53 +5,7 @@
+ //nolint:funlen,goconst,godoclint,maintidx // Tables of signed values are the specification.
+ package tokens
+ 
+-import (
+-	"maps"
+-	"strings"
+-	"testing"
+-
+-	"github.com/andreaaazo/monad/armorer/internal/dtcg"
+-	"github.com/andreaaazo/monad/armorer/internal/ramp"
+-)
+-
+-func TestNeutralRuleGivesTheSignedSteps(t *testing.T) {
+-	t.Parallel()
+-
+-	rule, err := ramp.Read(neutralRule().read(t))
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-
+-	declared, err := dtcg.Declared(".", documentName, "generated/neutral.tokens.json")
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-
+-	steps, err := ramp.Generate(rule, declared)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-
+-	got := make(map[string]dtcg.Color)
+-	for _, step := range steps {
+-		got[step.Path] = colorOf(t, step.Value)
+-	}
+-
+-	want := signedColors()
+-	maps.DeleteFunc(want, func(path string, _ dtcg.Color) bool {
+-		return !strings.HasPrefix(path, "primitive.neutral.")
+-	})
+-
+-	if !maps.Equal(got, want) {
+-		t.Errorf("got %+v, want %+v", got, want)
+-	}
+-}
+-
+-func TestNeutralSchemaTakesTheRule(t *testing.T) {
+-	t.Parallel()
+-
+-	neutralRule().takesItself(t)
+-}
++import "testing"
+ 
+ func TestNeutralSchemaTakesItsEdges(t *testing.T) {
+ 	t.Parallel()
+diff --git a/armorer/tokens/schema_test.go b/armorer/tokens/schema_test.go
+index 7b66e11c..e40446bd 100644
+--- a/armorer/tokens/schema_test.go
++++ b/armorer/tokens/schema_test.go
+@@ -129,6 +129,14 @@ func (held decision) refuses(t *testing.T, cases []schemaCase) {
+ func (held decision) takes(t *testing.T, cases []schemaCase) {
+ 	t.Helper()
+ 
++	whole := make(members)
++	decodeFile(t, held.file, &whole)
++
++	err := held.validate(t, whole)
++	if err != nil {
++		t.Fatal(err)
++	}
++
+ 	for _, testCase := range cases {
+ 		t.Run(testCase.name, func(t *testing.T) {
+ 			t.Parallel()
+@@ -141,18 +149,6 @@ func (held decision) takes(t *testing.T, cases []schemaCase) {
+ 	}
+ }
+ 
+-func (held decision) takesItself(t *testing.T) {
+-	t.Helper()
+-
+-	whole := make(members)
+-	decodeFile(t, held.file, &whole)
+-
+-	err := held.validate(t, whole)
+-	if err != nil {
+-		t.Error(err)
+-	}
+-}
+-
+ func (held decision) validate(t *testing.T, value any) error {
+ 	t.Helper()
+ 
+diff --git a/armorer/tokens/sheet_test.go b/armorer/tokens/sheet_test.go
+index f8fc7014..90c9eeb9 100644
+--- a/armorer/tokens/sheet_test.go
++++ b/armorer/tokens/sheet_test.go
+@@ -141,6 +141,29 @@ func TestReadmeRulesHoldUnderTheseConditionsAlone(t *testing.T) {
+ 	if got := strings.Join(conditions, ", "); got != want {
+ 		t.Errorf("the rules of README.md hold under %q, want %q", got, want)
+ 	}
++
++	states := []string{
++		".button:active", ".button:disabled", ".button:disabled", ".field::placeholder",
++		".field:disabled", ".field:disabled", ".filled:active", ".filled:focus-visible",
++		".filled:hover", ":root ::selection",
++	}
++
++	found := make([]string, 0, len(states))
++
++	for _, rule := range regexp.MustCompile(`([^{};]+)\{`).FindAllStringSubmatch(readmeRules(t), -1) {
++		for selector := range strings.SplitSeq(rule[1], ",") {
++			selector = strings.TrimSpace(selector)
++			if strings.Contains(selector, ":") && !strings.HasPrefix(selector, "@") {
++				found = append(found, selector)
++			}
++		}
++	}
++
++	slices.Sort(found)
++
++	if !slices.Equal(found, states) {
++		t.Errorf("the rules of README.md draw %q, want %q", found, states)
++	}
+ }
+ 
+ func TestSheetOrdersItsLayersAndPrefersLight(t *testing.T) {
+diff --git a/armorer/tokens/tokens_test.go b/armorer/tokens/tokens_test.go
+index dc538254..36cd6266 100644
+--- a/armorer/tokens/tokens_test.go
++++ b/armorer/tokens/tokens_test.go
+@@ -55,26 +55,6 @@ func TestTokensAreTheSignedOnes(t *testing.T) {
+ 	}
+ }
+ 
+-func TestEveryViewOfTheDocumentIsRead(t *testing.T) {
+-	t.Parallel()
+-
+-	permutations, err := load(t).Permutations()
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-
+-	read := make(map[string]bool)
+-	for _, shown := range views() {
+-		read[fmt.Sprint(shown.input())] = true
+-	}
+-
+-	for _, permutation := range permutations {
+-		if !read[fmt.Sprint(permutation.Input)] {
+-			t.Errorf("%v is read by no test", permutation.Input)
+-		}
+-	}
+-}
+-
+ func TestTokensAreDescribedAndInsideSRGB(t *testing.T) {
+ 	t.Parallel()
+ 
+@@ -128,20 +108,20 @@ func TestTheViewsOfTheTestsAreEveryChoice(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 
+-	want := make(map[view]bool)
++	want := make([]string, 0, len(permutations))
+ 	for _, permutation := range permutations {
+-		want[view{
+-			theme: permutation.Input["theme"], context: permutation.Input["context"],
+-			medium: permutation.Input["medium"],
+-		}] = true
++		want = append(want, fmt.Sprint(permutation.Input))
+ 	}
+ 
+-	got := make(map[view]bool)
++	got := make([]string, 0, len(views()))
+ 	for _, shown := range views() {
+-		got[shown] = true
++		got = append(got, fmt.Sprint(shown.input()))
+ 	}
+ 
+-	if !maps.Equal(got, want) {
++	slices.Sort(got)
++	slices.Sort(want)
++
++	if !slices.Equal(got, want) {
+ 		t.Errorf("the tests read %v, the document gives %v", got, want)
+ 	}
+ }
+diff --git a/armorer/tokens/views_test.go b/armorer/tokens/views_test.go
+index d03fa4f8..c2e079a2 100644
+--- a/armorer/tokens/views_test.go
++++ b/armorer/tokens/views_test.go
+@@ -105,12 +105,6 @@ func TestSignedColorsHaveTheirSignedHex(t *testing.T) {
+ 	}
+ }
+ 
+-func TestViewsSchemaTakesTheFile(t *testing.T) {
+-	t.Parallel()
+-
+-	resolvedFile().takesItself(t)
+-}
+-
+ func TestViewsSchemaTakesItsEdges(t *testing.T) {
+ 	t.Parallel()
+ 
+@@ -364,7 +358,14 @@ func TestReadersOfTheViewsAreToldEachChoice(t *testing.T) {
+ 				"makes it, then " + usual + "; one shown on a screen has a reader.",
+ 		}[modifier.Name+": "+strings.Join(modifier.Contexts, " ")]
+ 
+-		if got := input[modifier.Name].Description; want == "" || got != want {
++		choice, isNamed := input[modifier.Name]
++		if !isNamed {
++			t.Errorf("the schema does not name the choice %s", modifier.Name)
++
++			continue
++		}
++
++		if got := choice.Description; want == "" || got != want {
+ 			t.Errorf("the schema says %q for %s, want %q", got, modifier.Name, want)
+ 		}
+ 
+@@ -489,10 +490,10 @@ func TestReadmeLooksUpAColorThatTheViewsHold(t *testing.T) {
+ 	}
+ }
+ 
+-func TestReadmeOfTheViewsLinksToWhatIsThere(t *testing.T) {
++func TestReadmeLinksToWhatIsThere(t *testing.T) {
+ 	t.Parallel()
+ 
+-	found := regexp.MustCompile(`\]\(([^)#]+)\)`).FindAllStringSubmatch(readmeOfTheViews(t), -1)
++	found := regexp.MustCompile(`\]\(([^)#]+)\)`).FindAllStringSubmatch(readReadme(t), -1)
+ 	if len(found) == 0 {
+ 		t.Fatal("README.md links to nothing")
+ 	}
