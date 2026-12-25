@@ -111,7 +111,7 @@ steps (`installer/README.md`). It erases disks: a critical part
 - `installer install <host>` installs a new host or one in the repo;
   `installer prepare <host>` stops once its files are written and checked;
   `installer enroll <host>` adds the keys of an installed one to the firmware. A bad
-  name exits 64, as wrong arguments; any other failure 1.
+  name exits 64, as wrong arguments; other failures 1.
 - A new option needs no change; an unknown type fails the ISO's evaluation; a new kind goes
   into `testdata/questions.json`, whose tests are red until it is asked. `folders` of
   `program.nix` goes by the last name (a test).
@@ -120,7 +120,7 @@ What it does, in order (`internal/installation/installation.go`):
 
 1. It copies the repo of the ISO to `/root/monad`, once whole; a second run finds it. `install` drops the host's `key.pub`, never `owner.pub`.
 2. It runs nixos-facter, filters the report with `redact.nix`, rewrites `facter.json`
-   whole, and shows the changes.
+   whole, names each unknown field dropped, and shows the changes.
 3. It checks `host.nix`, then for a workstation the `person.nix` of its `user`, and
    rewrites each only when something is missing or does not match this machine.
 4. It evaluates the host. `prepare` stops here: no key, `key.pub` kept. `install` reads
@@ -129,7 +129,7 @@ What it does, in order (`internal/installation/installation.go`):
    main disk (`monad.disks.reservedSize`) and every file on the USB stick
    (`nix store verify`).
 6. It loads the layout of the host (`console.keyMap`) with `loadkeys`: a passphrase typed
-   on the US one would be refused at first boot.
+   on the US one fails at first boot.
 7. It shows every disk it will erase, and goes on only after the word `erase`.
 8. It asks for the password twice; only its hash is written, in `passwords/<name>` under
    `/persist`.
@@ -193,7 +193,7 @@ How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
 - Valid but wrong for this machine, which evaluation cannot see: a `/dev/disk/by-id/…`
   missing here, or a disk already chosen, is asked again; a `type` or `battery` that does
   not match is written once the person agrees.
-- It never asks what it can tell by itself: `type`, `battery`, and the `stateVersion` of
+- It never asks what it can tell: `type`, `battery`, and the `stateVersion` of
   a new host, the release of the ISO. One already there is kept.
 
 How it reads the machine:

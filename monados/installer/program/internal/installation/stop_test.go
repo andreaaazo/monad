@@ -102,7 +102,7 @@ func TestPrepareGoesNoFurtherThanAnError(t *testing.T) {
 		" Once the cause is gone, run again: installer prepare trial"
 	eachStop(t, func(stop *fault) error {
 		fake, human, paths := trial(t)
-		fake.stop, human.stop = stop, stop
+		fake.stop, human.stop, fake.unknown = stop, stop, `"owner"`
 		failure := errors.Join(installer(fake, human, paths).Prepare(t.Context(), "trial"))
 		if len(stop.after) != 0 {
 			t.Errorf("after %q failed, Prepare() went on with %q", stop.at, stop.after)
