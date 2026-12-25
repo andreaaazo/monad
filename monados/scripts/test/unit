@@ -62,8 +62,8 @@ with another key of its secrets, a damaged one or none, that a switch to a perso
 with no password or with no key of the machine for SSH is refused, and that the
 key of the owner is made, encrypts the secrets for their readers and is
 recovered, what monad-disks says of the disks of a server and does to join or to
-replace one, and which commit is released and what is written on GitHub, a false
-one. No machine is built.
+replace one, which commit is released, how long CI waits for a result to merge,
+and what both write on GitHub, a false one. No machine is built.
 
 The tests of the slices and of the installer are read as CI reads them: only
 the files that Git tracks. Run git add on a new file first.
@@ -169,6 +169,10 @@ main() {
   "${python}/bin/python3" -I -B -m unittest discover \
     --start-directory "${module_dir}/scripts/release" \
     || die 1 'the tests of release:publish and scripts/release/choose failed'
+
+  "${python}/bin/python3" -I -B -m unittest discover \
+    --start-directory "${root_dir}/scripts/ci" \
+    || die 1 'the tests of the scripts of CI at the root failed'
 
   "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
     --print-build-logs "${flake}#installer" \
