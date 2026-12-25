@@ -974,6 +974,7 @@ def cut_checks(machine: QemuMachine) -> None:
         machine.wait_until_succeeds(f"grep -qx check {state}/sync_action")
         machine.succeed(stop, f"grep -qx idle {state}/sync_action")
         machine.wait_until_succeeds(f"systemctl is-failed {unit}")
+        machine.succeed(f"systemctl reset-failed {unit}")
         answers(machine, UNSCRUBBED, cut(unit))
         machine.succeed(f"echo system > {state}/sync_speed_max", start(unit))
         answers(machine, 0)
