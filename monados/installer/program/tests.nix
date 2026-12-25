@@ -23,6 +23,17 @@ let
 
   inherit (person.fields) git;
 
+  kinds =
+    field:
+    [ field.kind ] ++ lib.concatMap kinds (lib.attrValues (field.fields or { }));
+
+  numbers = lib.types.enum [
+    "one"
+    "two"
+  ];
+
+  read = lib.importJSON ./internal/schema/testdata/questions.json;
+
   tables =
     path: field:
     lib.optional (field.kind == "table") (lib.concatStringsSep "." path)
@@ -126,6 +137,45 @@ in
       inherit (options.monad.home.git) author email;
       repository = options.monad.nix.origin;
     };
+  };
+
+  testWritesWhatTheTestOfTheProgramReads = {
+    expr = asked (
+      lib.types.submodule {
+        options =
+          lib.mapAttrs
+            (
+              name: type:
+              lib.mkOption {
+                inherit type;
+                description = "The ${name}.";
+              }
+            )
+            {
+              choice = numbers;
+              group = lib.types.submodule {
+                options.inside = lib.mkOption { type = lib.types.str; };
+              };
+              list = lib.types.listOf numbers;
+              optional = lib.types.nullOr lib.types.str;
+              required = lib.types.nonEmptyListOf numbers;
+              switch = lib.types.bool;
+              table = lib.types.attrsOf lib.types.str;
+              text = lib.types.strMatching "[a-z]+";
+              variant = lib.types.attrTag {
+                one = lib.mkOption { type = lib.types.submodule { }; };
+              };
+            };
+      }
+    );
+    expected = read;
+  };
+
+  testWritesNoKindThatTheTestOfTheProgramDoesNotRead = {
+    expr = lib.subtractLists (kinds read) (
+      kinds (asked options.monad.host.type) ++ kinds person
+    );
+    expected = [ ];
   };
 
   testRefusesATypeItCannotAskFor = {

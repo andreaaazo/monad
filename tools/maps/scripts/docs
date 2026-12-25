@@ -107,7 +107,8 @@ of monados.yml, which installs a host from the ISO and does no more; a release t
 starts only on its schedule or by hand, and the workflow that takes its token, and does
 no more, after a merge that changes monados-release.yml, with the very step and
 environment of the release; the jobs, whole, that keep each entry of the histories of the
-benchmarks: the one that measures and adds its run to the latest main, the one that
+benchmarks: the one that measures and adds its run to the latest main, or says, with the
+end of its log, that a benchmark with no entry failed, the one that
 proposes it, with a branch for each commit, which tests the entry in each of its steps
 and not in the job, and the job commits of ci.yml, which checks that no entry is lost; no
 cache and no tools of a module in a job of monados.yml or of a workflow it calls,

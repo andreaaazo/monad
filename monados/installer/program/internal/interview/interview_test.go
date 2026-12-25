@@ -7,6 +7,7 @@ package interview
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -139,6 +140,44 @@ func TestCompleteAsksForEverythingOfANewHost(t *testing.T) {
 	}
 	if want := answers(); !reflect.DeepEqual(complete, want) {
 		t.Fatalf("Complete() = %v, want %v", complete, want)
+	}
+}
+
+func TestCompleteAsksEveryKindThatTheISOWrites(t *testing.T) {
+	t.Parallel()
+
+	written, readErr := os.ReadFile("../schema/testdata/questions.json")
+	if readErr != nil {
+		t.Fatal(readErr)
+	}
+	asked := &schema.Field{}
+	if decodeErr := json.Unmarshal(written, asked); decodeErr != nil {
+		t.Fatal(decodeErr)
+	}
+
+	answered, askErr := interviewer(t, &person{answers: map[string]any{
+		"choice":       "two",
+		"group.inside": "in",
+		"list":         []int{0},
+		"optional":     "maybe",
+		"required":     []int{1},
+		"switch":       true,
+		"text":         "abc",
+		"variant":      "one",
+	}}).Complete(t.Context(), asked, nil)
+	want := map[string]any{
+		"choice":   "two",
+		"group":    map[string]any{"inside": "in"},
+		"list":     []any{"one"},
+		"optional": "maybe",
+		"required": []any{"two"},
+		"switch":   true,
+		"table":    make(map[string]any),
+		"text":     "abc",
+		"variant":  map[string]any{"one": make(map[string]any)},
+	}
+	if askErr != nil || !reflect.DeepEqual(answered, want) {
+		t.Errorf("Complete = %v, %v, want %v", answered, askErr, want)
 	}
 }
 

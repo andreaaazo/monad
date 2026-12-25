@@ -29,9 +29,31 @@ let
 
   machine = modules: (hostPkgs.nixos { imports = [ slices ] ++ modules; }).config;
 
+  quick = {
+    type = "luks";
+    extraFormatArgs = [
+      "--pbkdf pbkdf2"
+      "--pbkdf-force-iterations 1000"
+    ];
+  };
+
+  onlyOneKey = quick // {
+    additionalKeyFiles = lib.mkForce [ ];
+  };
+
   monados =
-    server:
+    server: arrays: disks:
     machine [
+      {
+        disko.devices = {
+          mdadm = lib.genAttrs arrays (_: {
+            content = onlyOneKey;
+          });
+          disk = lib.genAttrs disks (_: {
+            content.partitions.data.content = onlyOneKey;
+          });
+        };
+      }
       {
         hardware.facter.report = {
           version = 1;
@@ -67,18 +89,18 @@ let
   alone = monados {
     disks = [ (used "nvme" "fast" nvme) ];
     alone = true;
-  };
+  } [ "system" "fast" ] [ ];
 
   pair = monados {
     disks = map (used "nvme" "fast") nvmes;
     fastStack = "btrfs";
-  };
+  } [ "system" ] [ "disk-0" "disk-1" ];
 
   mixed = monados {
     disks = [ (used "nvme" "fast" nvme) ] ++ map (used "hdd" "large") hdds;
     partner = device partner;
     inherit partnerSize;
-  };
+  } [ "system" "fast" ] [ "disk-1" "disk-2" "disk-3" ];
 
   plain = devices: machine [ { disko = { inherit devices; }; } ];
 
@@ -104,7 +126,7 @@ let
   };
 
   luks = name: content: {
-    type = "luks";
+    inherit (quick) type extraFormatArgs;
     inherit name content;
     passwordFile = passphrase;
   };
@@ -245,7 +267,7 @@ let
     script = server.system.build.diskoScript;
   };
 
-  measured = memory: layouts: tables: { config, pkgs, ... }: {
+  measured = memory: spinning: layouts: tables: { config, pkgs, ... }: {
     boot = {
       kernelModules = [ "dm_integrity" ];
       supportedFilesystems = [ "btrfs" ];
@@ -257,6 +279,7 @@ let
 
     environment = {
       etc."benchmark.json".text = builtins.toJSON {
+        held = lib.genAttrs spinning (_: speed);
         inherit
           passphrase
           stick
@@ -287,7 +310,8 @@ let
           size = 64;
           driveConfig.deviceExtraOpts.serial = "stick";
         }
-      ];
+      ]
+      ++ map simulated spinning;
       graphics = false;
       memorySize = memory;
       vlans = [ ];
@@ -308,17 +332,23 @@ let
     );
   };
 
-  throttled = name: {
+  speed = {
+    bytes = 200 * 1048576;
+    operations = 120;
+  };
+
+  simulated = name: {
     size = 12288;
     driveConfig = {
       driveExtraOpts = {
         cache = "unsafe";
         detect-zeroes = "unmap";
         discard = "unmap";
-        "throttling.bps-total" = toString (200 * 1048576);
-        "throttling.iops-total" = "120";
       };
-      deviceExtraOpts.serial = lib.removePrefix "virtio-" name;
+      deviceExtraOpts = {
+        id = name;
+        serial = lib.removePrefix "virtio-" name;
+      };
     };
   };
 in
@@ -340,7 +370,7 @@ in
   nodes = {
     fast.imports = [
       (inMemory nvmes)
-      (measured 12288
+      (measured 12288 [ ]
         {
           one = layout "One NVMe" (one nvme) { fast = true; };
           plain = layout "Plain NixOS" plainPair {
@@ -364,7 +394,7 @@ in
     mixed = {
       imports = [
         (inMemory [ nvme ])
-        (measured 8192
+        (measured 8192 hdds
           {
             one = layout "One HDD" (one partner) { fast = true; };
             plain = layout "Plain NixOS" plainMixed {
@@ -394,8 +424,6 @@ in
       services.udev.extraRules = ''
         KERNEL=="vd?", ENV{ID_SERIAL}=="hdd-*", ATTR{queue/rotational}="1"
       '';
-
-      virtualisation.emptyDiskImages = map throttled hdds;
     };
   };
 

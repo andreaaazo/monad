@@ -81,8 +81,9 @@ and what both write on GitHub, a false one, and what the benchmark of the disks
 of a server counts as lost. No machine is built.
 
 It finds every test_*.py of the repository, but those kept with a report and
-those of tools/maps, which its own task runs. A part that fails stops no other:
-each one is named at the end.
+those of tools/maps, which its own task runs. It finds each Go module of monados
+too, and runs its tests in a random order, with the Go that mise pins. A part that
+fails stops no other: each one is named at the end.
 
 Every test is read as CI reads it: only the files that Git tracks. Run git add
 on a new file first.
@@ -191,6 +192,22 @@ main() {
       --start-directory "${root_dir}/${suite}" \
       || failed+=("${suite}: a test in Python failed")
   done <<<"${tests}"
+
+  local modules
+  modules=$("${git_bin}" -C "${module_dir}" -c core.quotePath=false ls-files --full-name -- \
+    ':(glob)**/go.mod' "${LEFT_OUT[@]}") \
+    || die "${EX_UNAVAILABLE}" "git cannot list the Go modules of: ${module_dir}"
+  readonly modules
+
+  [[ -n ${modules} ]] \
+    || die "${EX_CONFIG}" "git tracks no go.mod in: ${module_dir}"
+
+  local module
+  while IFS='' read -r module; do
+    module=${module%/*}
+    "${root_dir}/tools/checks/scripts/go/test" "${root_dir}/${module}" \
+      || failed+=("${module}: its Go tests failed, or did not run")
+  done <<<"${modules}"
 
   local build
   for build in "${BUILDS[@]}"; do

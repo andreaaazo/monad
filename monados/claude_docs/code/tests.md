@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | File | What it holds |
 | --- | --- |
 | `default.nix` | what builds a machine, or one of each role, and the list of `tests.nix`, by hand |
-| `host.nix`, `person.nix` | the example host, a workstation, and `alice`, who uses it |
+| `host.nix`, `person.nix` | the example host, a workstation, and `alice` |
 | `slices.nix` | a slice that is off sets nothing outside `monad` |
 | `changed.nix` | which slice tests a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `machine.nix` | where `machine` writes the kind of machine, read through nixpkgs |
@@ -29,17 +29,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | virtual machine | what only a whole machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): after a merge, a changed slice before |
 
 - The static checks: `../tools/checks` (`claude_docs/topics/ci/checks.md`), `docs:check`
-  and `secrets:check`. `flake:check` evaluates every host, the ISO, the
-  drivers of the tests, the benchmarks and the docs, with `abort-on-warn`
-  (`claude_docs/code/flake-modules.md`).
+  and `secrets:check`. `flake:check` aborts on a warning.
 
 ## Unit tests
 
 - `scripts/test/unit` runs each tracked `test_*.py` but those of a report and of
   `../tools/maps/`, builds what `BUILDS` lists, runs nix-unit on `lib.tests`, names
-  each red.
-- The test of `scripts/secrets/` types into its own terminal, on a flake of two hosts and
-  two people (ADR 0050).
+  each red. The Go tests of monados rerun, in random order.
+- A test that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
+  `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore` (trial).
+- The test of `scripts/secrets/` types into its own terminal (ADR 0050).
 - Those of `scripts/release/` and `../scripts/ci/` fake GitHub.
 - Three unit tests read a pinned source, TLP's, sbctl's and nixos-facter's, never a module
   (the user decided, ADR 0017; the last, ADR 0107).
@@ -60,8 +59,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `modules/<slice>/vm-test/`; `test:host`, every host, in `core/vm-test/`;
   `test:iso`, the installation, in `installer/vm-test/`.
 - Each has `machines.nix` and `steps.py`; a slice adds its line to
-  `flake-modules/vm-tests.nix`, a host none;
-  `test:iso` is in `flake-modules/installer.nix`.
+  `flake-modules/vm-tests.nix`, a host none.
 - They run outside the Nix build, which may lack `/dev/kvm`, with a `globalTimeout` under
   the job's, to keep the log.
 - The driver reads the console by line: a prompt without newline shows late. Wait, with a

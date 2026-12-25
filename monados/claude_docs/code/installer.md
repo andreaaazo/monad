@@ -104,22 +104,23 @@ steps (`installer/README.md`). It erases disks: a critical part
 | `internal/machine/` | the disks and the battery of the machine |
 | `internal/schema/` | the questions, read from the ISO |
 | `internal/terminal/` | how it talks to the person |
-| `default.nix` | the package, built with `CGO_ENABLED=0`; its build runs the Go tests |
-| `schema.nix` | the questions, derived from the types of `monad.host` and `monad.people` |
+| `default.nix` | the package, `CGO_ENABLED=0`; its build runs its tests |
+| `schema.nix` | the questions, from the types of `monad.host` and `monad.people` |
 | `tests.nix` | the unit tests of `schema.nix` and of the plan |
 
 - `installer install <host>` installs a new host or one in the repo;
   `installer prepare <host>` stops once its files are written and checked;
   `installer enroll <host>` adds the keys of an installed one to the firmware. A bad
   name exits 64, as wrong arguments; other failures 1.
-- The questions come from the schema: a new option needs no change; an unknown type fails
-  the evaluation of the ISO. `folders` of `program.nix` goes by the last name (a test).
+- A new option needs no change; an unknown type fails the ISO's evaluation; a new kind goes
+  into `testdata/questions.json`, whose tests are red until it is asked. `folders` of
+  `program.nix` goes by the last name (a test).
 
 What it does, in order (`internal/installation/installation.go`):
 
 1. It copies the repo of the ISO to `/root/monad`, once whole; a second run finds it. `install` drops the host's `key.pub`, never `owner.pub`.
 2. It runs nixos-facter, filters the report with `redact.nix`, rewrites `facter.json`
-   whole, names each unknown field left out, and shows the changes.
+   whole, names each unknown field dropped, and shows the changes.
 3. It checks `host.nix`, then for a workstation the `person.nix` of its `user`, and
    rewrites each only when something is missing or does not match this machine.
 4. It evaluates the host. `prepare` stops here: no key, `key.pub` kept. `install` reads

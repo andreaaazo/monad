@@ -261,6 +261,15 @@ steps:
 {{- range $propose.steps }}
 {{-   test.Assert (printf "the step %s of the job propose of monados-benchmarks.yml does not test the entry: make its if needs.measure.outputs.entry == 'true', alone or followed by &&, and add no ||, so that no key is read when nothing is proposed" .name) (and (has . "if") (eq (tmpl.Exec "guarded" (coll.Slice (index . "if") "needs.measure.outputs.entry == 'true'")) "true")) }}
 {{- end }}
+{{- $told := coll.Slice }}
+{{- $kept := "" }}
+{{- range (ds "workflows" "monados-benchmarks.yml").jobs.measure.steps }}
+{{-   $run := conv.ToString (index . "run") }}
+{{-   if strings.Contains "scripts/ci/missed-measure" $run }}{{ $told = $told | coll.Append (conv.ToString (index . "if")) | coll.Append $run }}{{ end }}
+{{-   if eq (conv.ToString (index . "id")) "run" }}{{ $kept = $run }}{{ end }}
+{{- end }}
+{{- test.Assert "no step of the job measure of monados-benchmarks.yml says that a benchmark with no entry failed, or it can miss it: give one step the if steps.run.outcome == 'failure', since the conclusion of that run is success, and make it run scripts/ci/missed-measure with ${BENCHMARK} and ${RUNNER_TEMP}/run.log" (eq (data.ToJSON $told) (coll.Slice "steps.run.outcome == 'failure'" `scripts/ci/missed-measure "${BENCHMARK}" "${RUNNER_TEMP}/run.log"` | data.ToJSON)) }}
+{{- test.Assert "the step run of the job measure of monados-benchmarks.yml does not keep its whole log for scripts/ci/missed-measure: end it with 2>&1 | tee and ${RUNNER_TEMP}/run.log" (strings.HasSuffix ` 2>&1 | tee "${RUNNER_TEMP}/run.log"` $kept) }}
 {{- template "held" (coll.Slice "ci.yml" "commits" `
 steps:
   - uses: actions/checkout
@@ -299,8 +308,12 @@ steps:
     working-directory: monados
   - continue-on-error: ${{ steps.first.outputs.run == 'true' }}
     id: run
-    run: task "bench:${BENCHMARK}" -- --run "${RUNNER_TEMP}/run.json"
+    run: >-
+      task "bench:${BENCHMARK}" -- --run "${RUNNER_TEMP}/run.json" 2>&1 |
+      tee "${RUNNER_TEMP}/run.log"
     working-directory: monados
+  - if: steps.run.outcome == 'failure'
+    run: scripts/ci/missed-measure "${BENCHMARK}" "${RUNNER_TEMP}/run.log"
   - if: steps.run.outcome == 'success'
     uses: actions/checkout
     with:

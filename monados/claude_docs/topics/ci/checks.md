@@ -21,9 +21,10 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - A script runs the tool that `mise -C <module> which` names, never one found on the
   machine (principle 6).
 - `../tools/checks/` has one script for each language in `scripts/<language>/` and its
-  configuration in `config/<language>/`; Bash is ShellCheck and shfmt, the rest is below.
+  configuration in `config/<language>/`; Bash is ShellCheck and shfmt.
 - Go is checked by module: monados, armorer and monad-yamlfmt include `Taskfile.go.yml`:
-  golangci-lint, `go mod tidy -diff`, and the tests of the last two.
+  golangci-lint and `go mod tidy -diff`. The root `test:unit` runs their tests in a random
+  order.
 
 ## Go
 
