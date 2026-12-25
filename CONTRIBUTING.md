@@ -119,6 +119,7 @@ flowchart LR
         monados_bench --> monados_bench_audio["bench:audio"]
         monados_bench --> monados_bench_boot["bench:boot"]
         monados_bench --> monados_bench_disks["bench:disks"]
+        monados_bench --> monados_bench_disks_server["bench:disks-server"]
         monados_bench --> monados_bench_memory["bench:memory"]
         monados_bench --> monados_bench_network["bench:network"]
         monados_check["check"]
@@ -329,9 +330,10 @@ but the gates and the alerts needs a row here, or `task check` fails.
 | Benchmark (audio) / Measure, in the monadOS workflow | `task bench:audio` in `monados/` | the message names the setting of `monados/modules/audio/` that lost its effect |
 | Benchmark (boot) / Measure, in the monadOS workflow | `task bench:boot` in `monados/` | `monados/modules/boot/splash.nix` no longer brings the passphrase forward |
 | Benchmark (disks) / Measure, in the monadOS workflow | `task bench:disks` in `monados/` | the message names what `monados/modules/disks/layout.nix` lost |
+| Benchmark (disks-server) / Measure, in the monadOS workflow | `task bench:disks-server` in `monados/` | a step failed, never a slow disk: its page only lists what is lost. Until it has an entry in its history its job stays green, and the error is on the run |
 | Benchmark (memory) / Measure, in the monadOS workflow | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost, or a process killed beside the program: that run does not belong on that machine. "Does not say so": find the kill in the kernel log. `TimeoutError`: the kernel log above names who killed the shell of the driver |
 | Benchmark (network) / Measure, in the monadOS workflow | `task bench:network` in `monados/` | the message names the setting of `monados/modules/network/` that lost its effect |
-| Benchmark (…) / Propose the result, in the monadOS workflow | its log | only the benchmark page lacks the result; monadOS should stay green (not verified). "Still open": press "Update branch"; when it is red or in conflict, "A Result That Cannot Merge", below |
+| Benchmark (…) / Propose the result, in the monadOS workflow | its log | only the benchmark page lacks the result; monadOS should stay green (not verified). "Still open": "A Result That Cannot Merge", below |
 | Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in CI and monadOS: re-run or fix the red one, then start monadOS Release by hand |
 | Publish the release and move stable, in the monadOS Release workflow | its log | token refused: accept the permission waiting where `monad-release` is installed. Once fixed, start monadOS Release by hand |
 | Take the token of monad-release, in the monadOS Release Token workflow | its log | permission not granted: accept it where `monad-release` is installed, after adding it to the App if none waits. Refused key: renew it in its environment |
@@ -342,7 +344,11 @@ but the gates and the alerts needs a row here, or `task check` fails.
 ### A Result That Cannot Merge
 
 Each result of a benchmark has its own pull request, which no later one replaces. When it
-is red or in conflict, `main` got another entry meanwhile: add its entry after that one.
+only stays behind `main`, press "Update branch": its auto-merge, turned on by
+`monad-bench`, does the rest. Never turn that off and on by hand: the auto-merge of a
+person waits for a review.
+
+When it waits for that review, is red or in conflict, add its entry after those of `main`:
 
 ```bash
 name=network
@@ -370,7 +376,7 @@ commit does not hide it.
 | `tools/checks/` | formatters and linters of the whole repository | a stricter rule must pass on every existing file |
 | `tools/monad-yamlfmt/` | the YAML formatter, in Go | every change comes with its test |
 | `tools/commits/` | the rules of commit messages | a new module adds its scope here |
-| `tools/maps/` | the maps of this page, and the checks of the benchmark lists, of the modules, of Renovate's relock and of the rules of CI | run `task docs`, and look at the maps on GitHub |
+| `tools/maps/` | the maps of this page, and the checks of the benchmark lists, of the modules, of Renovate's relock and of the rules of CI | run `task docs`, and look at the maps on GitHub; a new rule comes with a fault it refuses, in `scripts/test_docs.py` |
 
 - **Versions** are pinned, and Renovate updates them. One changed by hand: run
   `task lock` and commit the lockfiles with it.

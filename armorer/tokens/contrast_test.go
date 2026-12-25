@@ -6,7 +6,6 @@
 package tokens
 
 import (
-	"cmp"
 	"fmt"
 	"maps"
 	"math"
@@ -218,14 +217,15 @@ func TestSeededFaultsAreRefused(t *testing.T) {
 func TestDescriptionsSayTheLightestWeightOfTheirText(t *testing.T) {
 	t.Parallel()
 
-	weights := lightestWeights(t)
+	weights := weightsOfTheText(t)
 	said := regexp.MustCompile(`weight \d+( or heavier)?`)
 
 	for _, shown := range views() {
 		for _, token := range resolve(t, shown.input()) {
 			var want []string
-			if weight := weights[token.Path]; weight > 400 && !shown.takesTheInk(token.Path) {
-				want = []string{fmt.Sprintf("weight %d or heavier", weight)}
+			if held := weights[token.Path]; !shown.takesTheInk(token.Path) && len(held) > 0 &&
+				held[0] > 400 {
+				want = []string{fmt.Sprintf("weight %d or heavier", held[0])}
 			}
 
 			if got := said.FindAllString(token.Description, -1); !slices.Equal(got, want) {
@@ -442,7 +442,7 @@ func contrastRules() decision {
 	}
 }
 
-func lightestWeights(t *testing.T) map[string]int {
+func weightsOfTheText(t *testing.T) map[string][]int {
 	t.Helper()
 
 	rules, err := contrast.ReadPairs(contrastRules().read(t))
@@ -450,15 +450,16 @@ func lightestWeights(t *testing.T) map[string]int {
 		t.Fatal(err)
 	}
 
-	lightest := make(map[string]int)
+	weights := make(map[string][]int)
 
 	for _, rule := range rules.Rules {
-		if rule.Use == text && rule.Size == 18 {
-			lightest[rule.Token] = min(rule.Weight, cmp.Or(lightest[rule.Token], rule.Weight))
+		if (rule.Use == text || rule.Use == spot) && rule.Size == 18 {
+			weights[rule.Token] = append(weights[rule.Token], rule.Weight)
+			slices.Sort(weights[rule.Token])
 		}
 	}
 
-	return lightest
+	return weights
 }
 
 func (shown view) takesTheInk(role string) bool {

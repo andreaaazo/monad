@@ -24,6 +24,9 @@ repository is public: what a push publishes cannot be called back.
   Barlow is one file for each weight; the other three are variable, one file for all.
 - The names of JetBrains Mono and of Literata hold brackets and commas. In a shell they are
   a pattern: quote them. In a page, write the address in quotes, `url("…")`.
+- **The two files of Inter call the family "Inter Variable"** (read with `fc-scan` 2.17), and the
+  token says `Inter`: a page gives the name in its `@font-face`, and a program that finds a font by
+  the name it is installed with must be told the other. The other three have the name of their token.
 - The place of a file here is made from the list: the name of the family, then the last
   part of the path at the origin. Two paths that end alike turn the test red.
 

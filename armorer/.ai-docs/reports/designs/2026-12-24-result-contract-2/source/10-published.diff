@@ -1,0 +1,1136 @@
+diff --git a/armorer/results/monados.json b/armorer/results/monados.json
+new file mode 100644
+index 0000000..1547684
+--- /dev/null
++++ b/armorer/results/monados.json
+@@ -0,0 +1,550 @@
++{
++  "$schema": "monados.schema.json",
++  "conditions": {
++    "audio": {
++      "Sound": [
++        {
++          "long": "with a simulated sound card",
++          "short": "simulated card"
++        },
++        {
++          "long": "in a virtual machine",
++          "short": "VM"
++        }
++      ]
++    },
++    "boot": {
++      "Boot": [
++        {
++          "long": "in a virtual machine",
++          "short": "VM"
++        }
++      ]
++    },
++    "disks": {
++      "CPU without AES, NVMe": [
++        {
++          "long": "with a simulated NVMe and no AES",
++          "short": "no AES"
++        },
++        {
++          "long": "in a virtual machine",
++          "short": "VM"
++        }
++      ],
++      "Desktop, NVMe": [
++        {
++          "long": "on the simulated NVMe of a desktop",
++          "short": "desktop"
++        },
++        {
++          "long": "in a virtual machine",
++          "short": "VM"
++        }
++      ],
++      "HDD as the second disk": [
++        {
++          "long": "on a simulated hard disk",
++          "short": "hard disk"
++        },
++        {
++          "long": "in a virtual machine",
++          "short": "VM"
++        }
++      ],
++      "Laptop, NVMe": [
++        {
++          "long": "on the simulated NVMe of a laptop",
++          "short": "laptop"
++        },
++        {
++          "long": "in a virtual machine",
++          "short": "VM"
++        }
++      ],
++      "SATA SSD": [
++        {
++          "long": "on a simulated SATA SSD",
++          "short": "SATA"
++        },
++        {
++          "long": "in a virtual machine",
++          "short": "VM"
++        }
++      ]
++    },
++    "memory": {
++      "With a swap disk, as with hibernation": [
++        {
++          "long": "with a swap disk",
++          "short": "swap"
++        },
++        {
++          "long": "in a virtual machine",
++          "short": "VM"
++        }
++      ],
++      "Without a swap disk": [
++        {
++          "long": "without a swap disk",
++          "short": "no swap"
++        },
++        {
++          "long": "in a virtual machine",
++          "short": "VM"
++        }
++      ]
++    },
++    "network": {
++      "Cable": [
++        {
++          "long": "in a virtual machine",
++          "short": "VM"
++        }
++      ],
++      "Losing the network": [
++        {
++          "long": "with simulated radios",
++          "short": "simulated radio"
++        },
++        {
++          "long": "in a virtual machine",
++          "short": "VM"
++        }
++      ],
++      "Privacy": [
++        {
++          "long": "with simulated radios",
++          "short": "simulated radio"
++        },
++        {
++          "long": "in a virtual machine",
++          "short": "VM"
++        }
++      ],
++      "Speed": [
++        {
++          "long": "with simulated radios",
++          "short": "simulated radio"
++        },
++        {
++          "long": "in a virtual machine",
++          "short": "VM"
++        }
++      ]
++    }
++  },
++  "each": {
++    "many": "runs",
++    "one": "run"
++  },
++  "phrases": {
++    "4 KiB read, median wait": {
++      "phrase": "in the median wait of a read of 4 KiB"
++    },
++    "Data that shrinks to a third, 99 reads of 100 under": {
++      "phrase": "99 reads of 100 end within"
++    },
++    "Large file, read": {
++      "phrase": "in the speed to read a large file"
++    },
++    "Large file, written": {
++      "phrase": "in the speed to write a large file"
++    },
++    "Name looked up right after another, median": {
++      "phrase": "in the wait for a name looked up right after another"
++    },
++    "Programs, written": {
++      "phrase": "in the speed to write the programs"
++    },
++    "Silence while moving to another access point, median": {
++      "basis": "the median of 3 moves, whose runs were not kept",
++      "phrase": "while moving to another access point"
++    },
++    "Wait for the card after a silence, median": {
++      "phrase": "in the wait for the sound card after a silence"
++    }
++  },
++  "rule": {
++    "apart": true,
++    "percent": 10
++  },
++  "statistic": "median",
++  "things": [
++    {
++      "name": "NixOS default",
++      "said": "the NixOS default",
++      "short": "NixOS"
++    },
++    {
++      "name": "disko default",
++      "said": "the disko default",
++      "short": "disko"
++    },
++    {
++      "code": true,
++      "name": "saving"
++    },
++    {
++      "code": true,
++      "name": "fast"
++    },
++    {
++      "name": "monados"
++    }
++  ],
++  "words": {
++    "4 KiB random reads": {
++      "difference": "{word} random reads",
++      "percent": "{word} random reads",
++      "verb": "there are",
++      "ways": [
++        "low",
++        "high"
++      ],
++      "whole": "{word} random reads of 4 KiB per second",
++      "words": [
++        "fewer",
++        "more"
++      ]
++    },
++    "4 KiB random writes": {
++      "difference": "{word} random writes",
++      "percent": "{word} random writes",
++      "verb": "there are",
++      "ways": [
++        "low",
++        "high"
++      ],
++      "whole": "{word} random writes of 4 KiB per second",
++      "words": [
++        "fewer",
++        "more"
++      ]
++    },
++    "4 KiB read, median wait": {
++      "difference": "{word} {unit} for a read",
++      "percent": "{word} wait for a read",
++      "verb": "there is",
++      "ways": [
++        "short",
++        "long"
++      ],
++      "whole": "{word} wait for a read of 4 KiB",
++      "words": [
++        "less",
++        "more"
++      ]
++    },
++    "Clock one hour ahead, right after, median": {
++      "difference": "{word} {unit} to set a clock",
++      "percent": "{word} time to set a clock",
++      "verb": "there is",
++      "ways": [
++        "short",
++        "long"
++      ],
++      "when": {
++        "long": "with a clock one hour ahead",
++        "short": "1 hour ahead"
++      },
++      "whole": "{word} time to set the clock right",
++      "words": [
++        "less",
++        "more"
++      ]
++    },
++    "CPU to read 1 GiB": {
++      "difference": "{word} CPU {unit} for a read",
++      "percent": "{word} CPU for a read",
++      "verb": "there is",
++      "ways": [
++        "short",
++        "long"
++      ],
++      "whole": "{word} processor time to read 1 GiB",
++      "words": [
++        "less",
++        "more"
++      ]
++    },
++    "CPU to write 1 GiB": {
++      "difference": "{word} CPU {unit} for a write",
++      "percent": "{word} CPU for a write",
++      "verb": "there is",
++      "ways": [
++        "short",
++        "long"
++      ],
++      "whole": "{word} processor time to write 1 GiB",
++      "words": [
++        "less",
++        "more"
++      ]
++    },
++    "Game save after random writes": {
++      "difference": "{word} fragments of a save",
++      "percent": "{word} fragments of a save",
++      "verb": "there are",
++      "ways": [
++        "low",
++        "high"
++      ],
++      "when": {
++        "long": "after random writes",
++        "short": "random writes"
++      },
++      "whole": "{word} fragments in the save of a game",
++      "words": [
++        "fewer",
++        "more"
++      ]
++    },
++    "Game save, read after that": {
++      "difference": "{word} {unit} to read a save",
++      "percent": "{word} to read a save",
++      "verb": "it is",
++      "ways": [
++        "slow",
++        "fast"
++      ],
++      "when": {
++        "long": "after random writes",
++        "short": "random writes"
++      },
++      "whole": "{word} to read the save of a game",
++      "words": [
++        "slower",
++        "faster"
++      ]
++    },
++    "Game, first read": {
++      "difference": "{word} {unit} from a game",
++      "percent": "{word} to read a game",
++      "verb": "it is",
++      "ways": [
++        "slow",
++        "fast"
++      ],
++      "when": {
++        "long": "on a first read",
++        "short": "first read"
++      },
++      "whole": "{word} to read a game",
++      "words": [
++        "slower",
++        "faster"
++      ]
++    },
++    "Game, written": {
++      "difference": "{word} {unit} to write a game",
++      "percent": "{word} to write a game",
++      "verb": "it is",
++      "ways": [
++        "slow",
++        "fast"
++      ],
++      "whole": "{word} to write a game",
++      "words": [
++        "slower",
++        "faster"
++      ]
++    },
++    "Large file, read": {
++      "difference": "{word} {unit} to read a file",
++      "percent": "{word} to read a file",
++      "verb": "it is",
++      "ways": [
++        "slow",
++        "fast"
++      ],
++      "whole": "{word} to read a large file",
++      "words": [
++        "slower",
++        "faster"
++      ]
++    },
++    "Large file, written": {
++      "difference": "{word} {unit} to write a file",
++      "percent": "{word} to write a file",
++      "verb": "it is",
++      "ways": [
++        "slow",
++        "fast"
++      ],
++      "whole": "{word} to write a large file",
++      "words": [
++        "slower",
++        "faster"
++      ]
++    },
++    "Name looked up after 20 s of silence, median": {
++      "difference": "{word} {unit} to find a name",
++      "percent": "{word} wait for a name",
++      "verb": "there is",
++      "ways": [
++        "short",
++        "long"
++      ],
++      "when": {
++        "long": "after 20 s idle",
++        "short": "after 20 s idle"
++      },
++      "whole": "{word} time to find a name",
++      "words": [
++        "less",
++        "more"
++      ]
++    },
++    "Name looked up right after another, median": {
++      "difference": "{word} {unit} to find a name",
++      "percent": "{word} wait for a name",
++      "verb": "there is",
++      "ways": [
++        "short",
++        "long"
++      ],
++      "when": {
++        "long": "right after another name",
++        "short": "after another name"
++      },
++      "whole": "{word} time to find a name",
++      "words": [
++        "less",
++        "more"
++      ]
++    },
++    "Passphrase asked after, median": {
++      "difference": "{word} {unit} to boot",
++      "percent": "{word} wait at boot",
++      "verb": "there is",
++      "ways": [
++        "short",
++        "long"
++      ],
++      "whole": "{word} wait for the passphrase at boot",
++      "words": [
++        "less",
++        "more"
++      ]
++    },
++    "Programs, first read": {
++      "difference": "{word} {unit} to read apps",
++      "percent": "{word} to read apps",
++      "verb": "it is",
++      "ways": [
++        "slow",
++        "fast"
++      ],
++      "when": {
++        "long": "on a first read",
++        "short": "first read"
++      },
++      "whole": "{word} to read the programs",
++      "words": [
++        "slower",
++        "faster"
++      ]
++    },
++    "Programs, written": {
++      "difference": "{word} {unit} to write apps",
++      "percent": "{word} to write apps",
++      "verb": "it is",
++      "ways": [
++        "slow",
++        "fast"
++      ],
++      "whole": "{word} to write the programs",
++      "words": [
++        "slower",
++        "faster"
++      ]
++    },
++    "Space of the programs": {
++      "difference": "{word} {unit} for apps",
++      "percent": "{word} space for apps",
++      "verb": "there is",
++      "ways": [
++        "low",
++        "high"
++      ],
++      "whole": "{word} space for the programs",
++      "words": [
++        "less",
++        "more"
++      ]
++    },
++    "Upload to a far server, median": {
++      "difference": "{word} {unit} to upload",
++      "percent": "{word} to upload",
++      "verb": "it is",
++      "ways": [
++        "slow",
++        "fast"
++      ],
++      "when": {
++        "long": "to a far server",
++        "short": "far server"
++      },
++      "whole": "{word} to upload a file",
++      "words": [
++        "slower",
++        "faster"
++      ]
++    },
++    "VM image after random writes": {
++      "difference": "{word} fragments of a VM",
++      "percent": "{word} fragments of a VM",
++      "verb": "there are",
++      "ways": [
++        "low",
++        "high"
++      ],
++      "when": {
++        "long": "after random writes",
++        "short": "random writes"
++      },
++      "whole": "{word} fragments in the image of a virtual machine",
++      "words": [
++        "fewer",
++        "more"
++      ]
++    },
++    "VM image, read after that": {
++      "difference": "{word} {unit} from a VM",
++      "percent": "{word} to read a VM",
++      "verb": "it is",
++      "ways": [
++        "slow",
++        "fast"
++      ],
++      "when": {
++        "long": "after random writes",
++        "short": "random writes"
++      },
++      "whole": "{word} to read the image of a virtual machine",
++      "words": [
++        "slower",
++        "faster"
++      ]
++    },
++    "Written by reading the game again": {
++      "difference": "{word} {unit} written",
++      "percent": "{word} written",
++      "verb": "there is",
++      "ways": [
++        "low",
++        "high"
++      ],
++      "when": {
++        "long": "on a second read",
++        "short": "game read again"
++      },
++      "whole": "{word} written to the disk by reading a game",
++      "words": [
++        "less",
++        "more"
++      ]
++    }
++  }
++}
+diff --git a/armorer/results/monados.json.license b/armorer/results/monados.json.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/results/monados.json.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/results/monados.schema.json b/armorer/results/monados.schema.json
+new file mode 100644
+index 0000000..41f5e68
+--- /dev/null
++++ b/armorer/results/monados.schema.json
+@@ -0,0 +1,126 @@
++{
++  "$schema": "http://json-schema.org/draft-07/schema#",
++  "additionalProperties": false,
++  "description": "What the results of the benchmarks of monados do not say of themselves: the rule and the statistic that every one of them follows, the conditions of each table, and the words of each measure. With an entry of a history it makes a result of the contract.",
++  "properties": {
++    "$schema": {
++      "description": "The path of this schema.",
++      "type": "string"
++    },
++    "conditions": {
++      "additionalProperties": {
++        "additionalProperties": {
++          "allOf": [
++            {
++              "$ref": "result.schema.json#/definitions/conditions"
++            }
++          ],
++          "minItems": 1
++        },
++        "minProperties": 1,
++        "type": "object"
++      },
++      "description": "For each study, and for each of its tables, the conditions its document names. A table always has one.",
++      "minProperties": 1,
++      "type": "object"
++    },
++    "each": {
++      "allOf": [
++        {
++          "$ref": "result.schema.json#/definitions/each"
++        }
++      ],
++      "description": "What one run is called in every study."
++    },
++    "phrases": {
++      "additionalProperties": {
++        "additionalProperties": false,
++        "description": "The words of one measure on a page.",
++        "properties": {
++          "basis": {
++            "$ref": "result.schema.json#/definitions/basis"
++          },
++          "phrase": {
++            "$ref": "result.schema.json#/definitions/phrase"
++          }
++        },
++        "required": [
++          "phrase"
++        ],
++        "type": "object"
++      },
++      "description": "For each measure that a page speaks of, what was measured, as its sentence says it, and what one run is when it is not a run alone. A measure that is not here has no sentence.",
++      "minProperties": 1,
++      "type": "object"
++    },
++    "rule": {
++      "allOf": [
++        {
++          "$ref": "result.schema.json#/definitions/rule"
++        }
++      ],
++      "description": "When a difference between two systems holds. The least difference that an entry holds is not here: it says when a result moved between two dates."
++    },
++    "statistic": {
++      "allOf": [
++        {
++          "$ref": "result.schema.json#/definitions/statistic"
++        }
++      ],
++      "description": "What stands for the runs of a system."
++    },
++    "things": {
++      "description": "The systems, by the name of their column, in the order they are compared: the first one an entry has is what the others are compared with.",
++      "items": {
++        "additionalProperties": false,
++        "description": "A system.",
++        "properties": {
++          "code": {
++            "description": "True for a name that is typed in a configuration.",
++            "type": "boolean"
++          },
++          "name": {
++            "description": "The name of the column, without its backquotes.",
++            "pattern": "^\\S(.*\\S)?$",
++            "type": "string"
++          },
++          "said": {
++            "description": "How a sentence calls it, when it is not its name.",
++            "pattern": "^\\S(.*\\S)?$",
++            "type": "string"
++          },
++          "short": {
++            "description": "How a canvas calls it, when it is not its name.",
++            "pattern": "^\\S(.*\\S)?$",
++            "type": "string"
++          }
++        },
++        "required": [
++          "name"
++        ],
++        "type": "object"
++      },
++      "minItems": 1,
++      "type": "array"
++    },
++    "words": {
++      "additionalProperties": {
++        "$ref": "result.schema.json#/definitions/words"
++      },
++      "description": "For each measure of two systems, the parts of the sentences of its canvas.",
++      "minProperties": 1,
++      "type": "object"
++    }
++  },
++  "required": [
++    "conditions",
++    "each",
++    "phrases",
++    "rule",
++    "statistic",
++    "things",
++    "words"
++  ],
++  "title": "The words of the results of monados",
++  "type": "object"
++}
+diff --git a/armorer/results/monados.schema.json.license b/armorer/results/monados.schema.json.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/results/monados.schema.json.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/results/monados_test.go b/armorer/results/monados_test.go
+new file mode 100644
+index 0000000..666eacf
+--- /dev/null
++++ b/armorer/results/monados_test.go
+@@ -0,0 +1,309 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:goconst,godoclint,maintidx // Test names and fixtures are the specification.
++package results
++
++import (
++	"encoding/json/v2"
++	"fmt"
++	"maps"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/andreaaazo/monad/armorer/internal/result"
++)
++
++const monados = "monados.json"
++
++type (
++	entry struct {
++		Results map[string]map[string]sampled `json:"results"`
++	}
++	sampled struct {
++		Samples map[string][]any `json:"samples"`
++		Better  string           `json:"better"`
++		Unit    string           `json:"unit"`
++	}
++	published struct {
++		whole   members
++		part    string
++		measure string
++	}
++	register struct {
++		Conditions map[string]map[string][]any `json:"conditions"`
++		Phrases    map[string]members          `json:"phrases"`
++		Words      map[string]members          `json:"words"`
++		Each       members                     `json:"each"`
++		Rule       members                     `json:"rule"`
++		Schema     string                      `json:"$schema"`
++		Statistic  string                      `json:"statistic"`
++		Things     []members                   `json:"things"`
++	}
++)
++
++func TestPublishedResultsAreToldApart(t *testing.T) {
++	t.Parallel()
++
++	places := make(map[string]string)
++
++	for _, one := range publishedResults(t) {
++		told := one.measure + ", " + fmt.Sprint(one.whole["conditions"])
++		if other, there := places[told]; there {
++			t.Errorf("%s says the same in %s and in %s", one.measure, other, one.part)
++		}
++
++		places[told] = one.part
++	}
++}
++
++func TestPublishedResultsFollowTheContract(t *testing.T) {
++	t.Parallel()
++
++	schema, whys, kinds := readContract(t), make(map[string]int), make(map[string]int)
++
++	for _, one := range publishedResults(t) {
++		content := encoded(t, one.whole)
++
++		err := schema.refuses(content)
++		if err != nil {
++			t.Errorf("%s, %s: %v", one.part, one.measure, err)
++		}
++
++		for _, verdict := range judged(t, content).Verdicts {
++			whys[string(verdict.Why)]++
++		}
++
++		kinds[fmt.Sprint(one.whole["kind"])]++
++	}
++
++	counted(t, "verdicts", whys, map[string]int{
++		"holds": 51, "mixed": 24, "one run": 26, "too little": 4,
++	})
++	counted(t, "results", kinds, map[string]int{"answers": 11, "things": 94})
++}
++
++func TestPublishedResultsSayWhatIsListed(t *testing.T) {
++	t.Parallel()
++
++	listed, pieces := make(map[string]string), make(map[string]int)
++	decodeFile(t, "testdata/monados/says.json", &listed)
++
++	for _, one := range publishedResults(t) {
++		for medium, said := range firstForms(t, judged(t, encoded(t, one.whole))) {
++			pieces[medium]++
++
++			name := medium + ", " + one.part + ", " + one.measure
++			if want, there := listed[name]; there && said != want {
++				t.Errorf("%s:\n got %s\nwant %s", name, said, want)
++			}
++
++			delete(listed, name)
++		}
++	}
++
++	for name := range listed {
++		t.Errorf("no result says %q", name)
++	}
++
++	counted(t, "pieces", pieces, map[string]int{
++		"cover": 77, "image": 94, "page": 23, "sheet": 77, "slide": 77,
++	})
++}
++
++func TestRegisterFollowsItsSchema(t *testing.T) {
++	t.Parallel()
++
++	held, content := contractSchema{held: resolved(t, "monados.schema.json")}, readFile(t, monados)
++
++	err := held.refuses(content)
++	if err != nil {
++		t.Error(err)
++	}
++}
++
++func TestRegisterHasTheWordsOfEachResultAndNoMore(t *testing.T) {
++	t.Parallel()
++
++	held, measures := readRegister(t), make(map[string]bool)
++
++	for _, one := range publishedResults(t) {
++		measures[one.measure] = true
++
++		things, _ := one.whole["things"].([]members) //nolint:errcheck,revive // It is made here.
++		runs, _ := things[0]["runs"].([]any)         //nolint:errcheck,revive // It is made here.
++
++		if held.Words[one.measure] == nil && len(things) == 2 && len(runs) > 1 {
++			t.Errorf("%s, %s: no words", one.part, one.measure)
++		}
++	}
++
++	for _, names := range []map[string]members{held.Words, held.Phrases} {
++		for name := range names {
++			if !measures[name] {
++				t.Errorf("%s: words of no result", name)
++			}
++		}
++	}
++}
++
++func counted(t *testing.T, what string, got, want map[string]int) {
++	t.Helper()
++
++	if !maps.Equal(got, want) {
++		t.Errorf("%s: %v, want %v", what, got, want)
++	}
++}
++
++// FirstForms gives the first form of a result on each medium, and wants the check of a piece to
++// take every form.
++func firstForms(t *testing.T, reading *result.Reading) map[string]string {
++	t.Helper()
++
++	first := make(map[string]string)
++
++	for _, medium := range media() {
++		pieces, err := reading.Pieces(medium)
++		if err != nil {
++			continue
++		}
++
++		for index := range pieces {
++			err = reading.Check(medium, &pieces[index])
++			if err != nil {
++				t.Errorf("%s: %v", medium, err)
++			}
++		}
++
++		words := slices.Concat([]string{pieces[0].Claim}, pieces[0].Proof, pieces[0].Label)
++		first[string(medium)] = strings.ReplaceAll(strings.Join(words, " | "), "\u00a0", " ")
++	}
++
++	return first
++}
++
++func judged(t *testing.T, content []byte) *result.Reading {
++	t.Helper()
++
++	read, err := result.Read(content)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	reading, err := read.Judge()
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	return reading
++}
++
++// PublishedResults lays the register over the newest entry of each study of monados.
++func publishedResults(t *testing.T) []published {
++	t.Helper()
++
++	held := readRegister(t)
++	all := make([]published, 0, len(held.Words)*len(held.Conditions))
++
++	for study, parts := range held.Conditions {
++		var one entry
++
++		err := json.Unmarshal(readFile(t, "testdata/monados/"+study+".jsonl"), &one)
++		if err != nil {
++			t.Fatalf("%s: %v", study, err)
++		}
++
++		for part, measures := range one.Results {
++			all = append(all, held.table(t, part, parts[part], measures)...)
++		}
++	}
++
++	return all
++}
++
++func readRegister(t *testing.T) *register {
++	t.Helper()
++
++	held := new(register)
++	decodeFile(t, monados, held)
++
++	return held
++}
++
++func (held *register) result(t *testing.T, name string, measure *sampled) members {
++	t.Helper()
++
++	things := held.sampledThings(measure.Samples)
++	if len(things) != len(measure.Samples) {
++		t.Fatalf("%s: a system that the register does not name", name)
++	}
++
++	whole := members{
++		"kind": "things", "measure": name, "better": measure.Better, "things": things,
++	}
++
++	if measure.Unit == "" {
++		whole["kind"] = "answers"
++
++		return whole
++	}
++
++	whole["unit"], whole["each"] = measure.Unit, held.Each
++	whole["rule"], whole["statistic"] = held.Rule, held.Statistic
++	maps.Copy(whole, held.Phrases[name])
++
++	if words := held.Words[name]; words != nil && len(things) == 2 {
++		whole["words"] = words
++	}
++
++	return whole
++}
++
++func (held *register) sampledThings(samples map[string][]any) []members {
++	things := make([]members, 0, len(samples))
++
++	for _, system := range held.Things {
++		column := fmt.Sprint(system["name"])
++		if system["code"] != nil {
++			column = "`" + column + "`"
++		}
++
++		runs, there := samples[column]
++		if !there {
++			continue
++		}
++
++		thing := maps.Clone(system)
++		if _, answered := runs[0].(bool); answered {
++			thing["answer"] = !slices.Contains(runs, any(false))
++		} else {
++			thing["runs"] = runs
++		}
++
++		things = append(things, thing)
++	}
++
++	return things
++}
++
++func (held *register) table(
++	t *testing.T, part string, conditions []any, measures map[string]sampled,
++) []published {
++	t.Helper()
++
++	if conditions == nil {
++		t.Fatalf("%s: no conditions", part)
++	}
++
++	all := make([]published, 0, len(measures))
++
++	for name, measure := range measures {
++		whole := held.result(t, name, &measure)
++		whole["conditions"] = conditions
++		all = append(all, published{whole: whole, part: part, measure: name})
++	}
++
++	return all
++}
+diff --git a/armorer/results/testdata/monados/audio.jsonl b/armorer/results/testdata/monados/audio.jsonl
+new file mode 100644
+index 0000000..96890df
+--- /dev/null
++++ b/armorer/results/testdata/monados/audio.jsonl
+@@ -0,0 +1 @@
++{"date": "2026-12-14", "commit": "c1e4c3883542", "processor": "AMD EPYC 9V74 80-Core Processor", "versions": {"Linux": "6.18.67", "NixOS": "27.05.20261209.a349d4b", "PipeWire": "1.6.11", "WirePlumber": "0.5.20"}, "settings": {"saving": {"pipewire": {"wantedBy": ["default.target"]}, "rtkit": true, "wireplumber": {}}, "fast": {"pipewire": {"wantedBy": ["default.target"]}, "rtkit": true, "wireplumber": {"standby": {"monitor.alsa.rules": [{"actions": {"update-props": {"session.suspend-timeout-seconds": 0}}, "matches": [{"node.name": "~alsa_output.*"}]}]}}}}, "results": {"Sound": {"Sound server ready at the login": {"unit": "", "better": "more", "samples": {"NixOS default": [false], "`saving`": [true], "`fast`": [true]}, "fixed": true, "least": 0}, "Wait for the card after a silence, median": {"unit": "ms", "better": "less", "samples": {"NixOS default": [78.7, 85.3, 65.8, 60.1, 60.4, 63.5, 60.5, 64.0, 74.7, 60.0], "`saving`": [58.8, 76.9, 56.4, 63.9, 68.0, 67.0, 53.4, 57.0, 65.3, 58.0], "`fast`": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, "fixed": false, "least": 0}, "Wakeups of the processor in silence": {"unit": "per second", "better": "less", "samples": {"NixOS default": [0.0], "`saving`": [0.0], "`fast`": [23.47]}, "fixed": true, "least": 1}, "Wait for a busy processor, mean": {"unit": "\u00b5s", "better": "less", "samples": {"NixOS default": [44.89], "`saving`": [1.084], "`fast`": [1.316]}, "fixed": false, "least": 0}}}}
+diff --git a/armorer/results/testdata/monados/audio.jsonl.license b/armorer/results/testdata/monados/audio.jsonl.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/results/testdata/monados/audio.jsonl.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/results/testdata/monados/boot.jsonl b/armorer/results/testdata/monados/boot.jsonl
+new file mode 100644
+index 0000000..b4932c4
+--- /dev/null
++++ b/armorer/results/testdata/monados/boot.jsonl
+@@ -0,0 +1 @@
++{"date": "2026-12-14", "commit": "dca72a4411ff", "processor": "AMD EPYC 7763 64-Core Processor", "versions": {"Linux": "6.18.67", "NixOS": "27.05.20261209.a349d4b", "Plymouth": "26.134.222"}, "settings": {"monados": {"plymouth": "UseSimpledrm=1"}}, "results": {"Boot": {"Passphrase asked after, median": {"unit": "s", "better": "less", "samples": {"NixOS default": [15.59, 15.04, 15.2], "monados": [7.84, 7.503, 7.279]}, "fixed": false, "least": 0}}}}
+diff --git a/armorer/results/testdata/monados/boot.jsonl.license b/armorer/results/testdata/monados/boot.jsonl.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/results/testdata/monados/boot.jsonl.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/results/testdata/monados/disks.jsonl b/armorer/results/testdata/monados/disks.jsonl
+new file mode 100644
+index 0000000..c95b24e
+--- /dev/null
++++ b/armorer/results/testdata/monados/disks.jsonl
+@@ -0,0 +1 @@
++{"date": "2026-12-17", "commit": "9bd173202ea6", "processor": "AMD EPYC 7763 64-Core Processor", "versions": {"Linux": "6.18.68", "NixOS": "27.05.20261216.23bf328", "btrfs-progs": "7.3", "cryptsetup": "2.8.8"}, "settings": {"Desktop, NVMe": {"btrfs": {"extraArgs": ["-f", "--csum", "xxhash", "-L", "monad"], "mountOptions": {"@cache": ["noatime", "compress=zstd:1"], "@gaming": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@home": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@monad": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@nix": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@persist": ["noatime", "compress=zstd:1", "nosuid", "nodev", "noexec"], "@root": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@snapshots": ["noatime", "compress=zstd:1", "nosuid", "nodev", "noexec"], "@vms": ["noatime", "compress=zstd:1", "nosuid", "nodev"]}, "properties": ["btrfs property set \"$MNTPOINT/@gaming\" compression none", "chattr +C \"$MNTPOINT/@vms\""]}, "luks": {"extraFormatArgs": ["--sector-size", "4096", "--luks2-metadata-size", "64k"], "extraOpenArgs": [], "settings": {"allowDiscards": true, "bypassWorkqueues": false}}}, "Laptop, NVMe": {"btrfs": {"extraArgs": ["-f", "--csum", "xxhash", "-L", "monad"], "mountOptions": {"@cache": ["noatime", "compress=zstd:1"], "@gaming": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@home": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@monad": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@nix": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@persist": ["noatime", "compress=zstd:1", "nosuid", "nodev", "noexec"], "@root": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@snapshots": ["noatime", "compress=zstd:1", "nosuid", "nodev", "noexec"], "@vms": ["noatime", "compress=zstd:1", "nosuid", "nodev"]}, "properties": ["btrfs property set \"$MNTPOINT/@gaming\" compression none", "chattr +C \"$MNTPOINT/@vms\""]}, "luks": {"extraFormatArgs": ["--sector-size", "4096", "--luks2-metadata-size", "64k"], "extraOpenArgs": ["--perf-no_write_workqueue"], "settings": {"allowDiscards": true, "bypassWorkqueues": false}}}, "SATA SSD": {"btrfs": {"extraArgs": ["-f", "--csum", "xxhash", "-L", "monad"], "mountOptions": {"@cache": ["noatime", "compress=zstd:1"], "@gaming": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@home": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@monad": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@nix": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@persist": ["noatime", "compress=zstd:1", "nosuid", "nodev", "noexec"], "@root": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@snapshots": ["noatime", "compress=zstd:1", "nosuid", "nodev", "noexec"], "@vms": ["noatime", "compress=zstd:1", "nosuid", "nodev"]}, "properties": ["btrfs property set \"$MNTPOINT/@gaming\" compression none", "chattr +C \"$MNTPOINT/@vms\""]}, "luks": {"extraFormatArgs": ["--sector-size", "4096", "--luks2-metadata-size", "64k"], "extraOpenArgs": [], "settings": {"allowDiscards": true, "bypassWorkqueues": true}}}, "HDD as the second disk": {"btrfs": {"extraArgs": ["-f", "--csum", "xxhash", "-L", "bulk"], "mountOptions": {"@gaming": ["noatime", "autodefrag", "nosuid", "nodev", "nofail"]}, "properties": []}, "luks": {"extraFormatArgs": ["--sector-size", "4096", "--luks2-metadata-size", "64k"], "extraOpenArgs": [], "settings": {}}}, "CPU without AES, NVMe": {"btrfs": {"extraArgs": ["-f", "--csum", "xxhash", "-L", "monad"], "mountOptions": {"@cache": ["noatime", "compress=zstd:1"], "@gaming": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@home": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@monad": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@nix": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@persist": ["noatime", "compress=zstd:1", "nosuid", "nodev", "noexec"], "@root": ["noatime", "compress=zstd:1", "nosuid", "nodev"], "@snapshots": ["noatime", "compress=zstd:1", "nosuid", "nodev", "noexec"], "@vms": ["noatime", "compress=zstd:1", "nosuid", "nodev"]}, "properties": ["btrfs property set \"$MNTPOINT/@gaming\" compression none", "chattr +C \"$MNTPOINT/@vms\""]}, "luks": {"extraFormatArgs": ["--cipher", "xchacha12,aes-adiantum-plain64", "--sector-size", "4096", "--luks2-metadata-size", "64k"], "extraOpenArgs": [], "settings": {"allowDiscards": true, "bypassWorkqueues": false}}}}, "results": {"Desktop, NVMe": {"Space of the programs": {"unit": "MiB", "better": "less", "samples": {"disko default": [399.5, 399.5, 399.5], "monados": [209.3, 209.3, 209.3]}, "fixed": true, "least": 5}, "Programs, written": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [483.5, 539.9, 563.8], "monados": [358.4, 345.9, 356.8]}, "fixed": false, "least": 0}, "Programs, first read": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [1208.0, 1281.0, 1280.0], "monados": [973.9, 1017.0, 1038.0]}, "fixed": false, "least": 0}, "Game, written": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [312.6, 318.9, 336.3], "monados": [334.7, 338.3, 335.2]}, "fixed": false, "least": 0}, "Game, first read": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [440.3, 434.1, 442.0], "monados": [523.4, 421.9, 538.3]}, "fixed": false, "least": 0}, "Written by reading the game again": {"unit": "MiB", "better": "less", "samples": {"disko default": [6.727, 6.758, 7.008], "monados": [0.0, 0.0, 0.0]}, "fixed": true, "least": 1}, "VM image after random writes": {"unit": "fragments", "better": "less", "samples": {"disko default": [86778, 86778, 86778], "monados": [2, 2, 2]}, "fixed": true, "least": 100}, "VM image, read after that": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [550.4, 551.6, 546.0], "monados": [1505.0, 1558.0, 1530.0]}, "fixed": false, "least": 0}, "Large file, written": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [579.5, 550.2, 608.1], "monados": [334.4, 643.6, 560.2]}, "fixed": false, "least": 0}, "Large file, read": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [803.1, 838.7, 832.5], "monados": [796.3, 829.8, 846.3]}, "fixed": false, "least": 0}, "CPU to write 1 GiB": {"unit": "s", "better": "less", "samples": {"disko default": [4.23, 4.33, 4.08], "monados": [8.08, 3.62, 3.88]}, "fixed": false, "least": 0}, "CPU to read 1 GiB": {"unit": "s", "better": "less", "samples": {"disko default": [2.6, 2.52, 2.49], "monados": [2.05, 1.99, 1.96]}, "fixed": false, "least": 0}, "4 KiB random reads": {"unit": "per second", "better": "more", "samples": {"disko default": [9657.0, 11600.0, 9964.0], "monados": [9449.0, 10450.0, 9529.0]}, "fixed": false, "least": 0}, "4 KiB random writes": {"unit": "per second", "better": "more", "samples": {"disko default": [3666.0, 3765.0, 3668.0], "monados": [3910.0, 3744.0, 3736.0]}, "fixed": false, "least": 0}, "4 KiB read, median wait": {"unit": "\u00b5s", "better": "less", "samples": {"disko default": [67.07, 65.28, 66.05], "monados": [66.05, 64.77, 64.26]}, "fixed": false, "least": 0}}, "Laptop, NVMe": {"Space of the programs": {"unit": "MiB", "better": "less", "samples": {"disko default": [399.5, 399.5, 399.5], "monados": [209.3, 209.3, 209.3]}, "fixed": true, "least": 5}, "Programs, written": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [483.5, 539.9, 563.8], "monados": [365.3, 348.6, 349.3]}, "fixed": false, "least": 0}, "Programs, first read": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [1208.0, 1281.0, 1280.0], "monados": [994.7, 968.3, 1009.0]}, "fixed": false, "least": 0}, "Game, written": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [312.6, 318.9, 336.3], "monados": [326.9, 328.5, 334.6]}, "fixed": false, "least": 0}, "Game, first read": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [440.3, 434.1, 442.0], "monados": [532.3, 527.4, 527.3]}, "fixed": false, "least": 0}, "Written by reading the game again": {"unit": "MiB", "better": "less", "samples": {"disko default": [6.727, 6.758, 7.008], "monados": [0.0, 0.0, 0.0]}, "fixed": true, "least": 1}, "VM image after random writes": {"unit": "fragments", "better": "less", "samples": {"disko default": [86778, 86778, 86778], "monados": [2, 2, 2]}, "fixed": true, "least": 100}, "VM image, read after that": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [550.4, 551.6, 546.0], "monados": [1503.0, 1537.0, 1537.0]}, "fixed": false, "least": 0}, "Large file, written": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [579.5, 550.2, 608.1], "monados": [429.7, 567.0, 581.5]}, "fixed": false, "least": 0}, "Large file, read": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [803.1, 838.7, 832.5], "monados": [814.6, 837.3, 849.1]}, "fixed": false, "least": 0}, "CPU to write 1 GiB": {"unit": "s", "better": "less", "samples": {"disko default": [4.23, 4.33, 4.08], "monados": [4.37, 3.39, 3.2]}, "fixed": false, "least": 0}, "CPU to read 1 GiB": {"unit": "s", "better": "less", "samples": {"disko default": [2.6, 2.52, 2.49], "monados": [2.03, 1.98, 1.94]}, "fixed": false, "least": 0}, "4 KiB random reads": {"unit": "per second", "better": "more", "samples": {"disko default": [9657.0, 11600.0, 9964.0], "monados": [10980.0, 9728.0, 10330.0]}, "fixed": false, "least": 0}, "4 KiB random writes": {"unit": "per second", "better": "more", "samples": {"disko default": [3666.0, 3765.0, 3668.0], "monados": [5325.0, 5158.0, 5212.0]}, "fixed": false, "least": 0}, "4 KiB read, median wait": {"unit": "\u00b5s", "better": "less", "samples": {"disko default": [67.07, 65.28, 66.05], "monados": [65.28, 64.77, 65.28]}, "fixed": false, "least": 0}}, "SATA SSD": {"Space of the programs": {"unit": "MiB", "better": "less", "samples": {"disko default": [399.5, 399.5, 399.5], "monados": [209.3, 209.3, 209.3]}, "fixed": true, "least": 5}, "Programs, written": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [209.8, 204.2, 208.6], "monados": [285.6, 292.8, 290.7]}, "fixed": false, "least": 0}, "Programs, first read": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [613.7, 611.7, 614.4], "monados": [999.3, 1010.0, 996.8]}, "fixed": false, "least": 0}, "Game, written": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [185.2, 184.9, 182.1], "monados": [178.9, 181.0, 180.6]}, "fixed": false, "least": 0}, "Game, first read": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [327.4, 322.1, 322.9], "monados": [385.7, 398.9, 392.8]}, "fixed": false, "least": 0}, "Written by reading the game again": {"unit": "MiB", "better": "less", "samples": {"disko default": [6.883, 6.82, 6.914], "monados": [0.0, 0.0, 0.0]}, "fixed": true, "least": 1}, "VM image after random writes": {"unit": "fragments", "better": "less", "samples": {"disko default": [86778, 86778, 86778], "monados": [2, 2, 2]}, "fixed": true, "least": 100}, "VM image, read after that": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [323.9, 323.9, 322.9], "monados": [576.1, 577.2, 576.6]}, "fixed": false, "least": 0}, "Large file, written": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [395.5, 400.5, 401.6], "monados": [362.2, 396.7, 398.0]}, "fixed": false, "least": 0}, "Large file, read": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [579.2, 580.2, 579.8], "monados": [571.7, 578.5, 579.8]}, "fixed": false, "least": 0}, "CPU to write 1 GiB": {"unit": "s", "better": "less", "samples": {"disko default": [3.94, 3.5, 3.51], "monados": [3.29, 2.6, 2.64]}, "fixed": false, "least": 0}, "CPU to read 1 GiB": {"unit": "s", "better": "less", "samples": {"disko default": [2.45, 2.5, 2.45], "monados": [1.66, 1.58, 1.61]}, "fixed": false, "least": 0}, "4 KiB random reads": {"unit": "per second", "better": "more", "samples": {"disko default": [6201.0, 6242.0, 6153.0], "monados": [6088.0, 6065.0, 6174.0]}, "fixed": false, "least": 0}, "4 KiB random writes": {"unit": "per second", "better": "more", "samples": {"disko default": [2086.0, 2211.0, 2138.0], "monados": [2448.0, 2481.0, 2488.0]}, "fixed": false, "least": 0}, "4 KiB read, median wait": {"unit": "\u00b5s", "better": "less", "samples": {"disko default": [214.0, 212.0, 214.0], "monados": [199.7, 197.6, 199.7]}, "fixed": false, "least": 0}}, "HDD as the second disk": {"Game, written": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [108.6, 109.3, 103.3], "monados": [106.4, 108.4, 108.3]}, "fixed": false, "least": 0}, "Game, first read": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [23.53, 23.86, 23.9], "monados": [23.65, 23.65, 23.6]}, "fixed": false, "least": 0}, "Written by reading the game again": {"unit": "MiB", "better": "less", "samples": {"disko default": [7.391, 7.016, 7.07], "monados": [0.0, 0.0, 0.0]}, "fixed": true, "least": 1}, "Game save after random writes": {"unit": "fragments", "better": "less", "samples": {"disko default": [3907, 3907, 3907], "monados": [2402, 2402, 2402]}, "fixed": true, "least": 500}, "Game save, read after that": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [7.946, 7.953, 7.941], "monados": [14.13, 14.16, 14.13]}, "fixed": false, "least": 0}, "Large file, written": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [150.1, 145.2, 165.3], "monados": [119.8, 140.0, 124.2]}, "fixed": false, "least": 0}, "Large file, read": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [201.8, 204.0, 204.0], "monados": [200.0, 196.6, 199.2]}, "fixed": false, "least": 0}, "CPU to write 1 GiB": {"unit": "s", "better": "less", "samples": {"disko default": [3.78, 3.89, 3.6], "monados": [2.92, 2.98, 2.94]}, "fixed": false, "least": 0}, "CPU to read 1 GiB": {"unit": "s", "better": "less", "samples": {"disko default": [2.54, 2.63, 2.59], "monados": [1.77, 1.97, 1.88]}, "fixed": false, "least": 0}, "4 KiB random reads": {"unit": "per second", "better": "more", "samples": {"disko default": [107.3, 107.3, 107.0], "monados": [94.26, 94.05, 93.69]}, "fixed": false, "least": 0}, "4 KiB random writes": {"unit": "per second", "better": "more", "samples": {"disko default": [122.5, 122.1, 122.3], "monados": [122.1, 122.0, 122.0]}, "fixed": false, "least": 0}, "4 KiB read, median wait": {"unit": "\u00b5s", "better": "less", "samples": {"disko default": [7897.0, 7897.0, 7897.0], "monados": [7897.0, 7897.0, 7897.0]}, "fixed": false, "least": 0}}, "CPU without AES, NVMe": {"Space of the programs": {"unit": "MiB", "better": "less", "samples": {"disko default": [399.5, 399.5, 399.5], "monados": [209.3, 209.3, 209.3]}, "fixed": true, "least": 5}, "Programs, written": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [324.4, 347.7, 345.6], "monados": [394.4, 506.1, 490.3]}, "fixed": false, "least": 0}, "Programs, first read": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [382.4, 379.5, 376.3], "monados": [975.8, 1014.0, 934.0]}, "fixed": false, "least": 0}, "Game, written": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [263.1, 284.3, 286.5], "monados": [471.6, 469.1, 477.6]}, "fixed": false, "least": 0}, "Game, first read": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [195.5, 200.6, 201.1], "monados": [467.3, 468.6, 453.9]}, "fixed": false, "least": 0}, "Written by reading the game again": {"unit": "MiB", "better": "less", "samples": {"disko default": [6.945, 6.914, 6.914], "monados": [0.0, 0.0, 0.0]}, "fixed": true, "least": 1}, "VM image after random writes": {"unit": "fragments", "better": "less", "samples": {"disko default": [86778, 86778, 86778], "monados": [2, 2, 2]}, "fixed": true, "least": 100}, "VM image, read after that": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [334.8, 332.9, 332.4], "monados": [1526.0, 1621.0, 1662.0]}, "fixed": false, "least": 0}, "Large file, written": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [356.0, 362.6, 363.9], "monados": [435.2, 925.9, 784.1]}, "fixed": false, "least": 0}, "Large file, read": {"unit": "MiB/s", "better": "more", "samples": {"disko default": [391.9, 394.6, 395.2], "monados": [1225.0, 1364.0, 1291.0]}, "fixed": false, "least": 0}, "CPU to write 1 GiB": {"unit": "s", "better": "less", "samples": {"disko default": [10.36, 10.41, 10.48], "monados": [7.93, 3.78, 3.96]}, "fixed": false, "least": 0}, "CPU to read 1 GiB": {"unit": "s", "better": "less", "samples": {"disko default": [9.8, 9.82, 9.73], "monados": [2.57, 2.5, 2.53]}, "fixed": false, "least": 0}, "4 KiB random reads": {"unit": "per second", "better": "more", "samples": {"disko default": [11420.0, 9562.0, 9999.0], "monados": [9858.0, 11320.0, 10910.0]}, "fixed": false, "least": 0}, "4 KiB random writes": {"unit": "per second", "better": "more", "samples": {"disko default": [3526.0, 3523.0, 3481.0], "monados": [3872.0, 3858.0, 3917.0]}, "fixed": false, "least": 0}, "4 KiB read, median wait": {"unit": "\u00b5s", "better": "less", "samples": {"disko default": [105.0, 102.9, 100.9], "monados": [79.36, 80.38, 82.43]}, "fixed": false, "least": 0}}}}
+diff --git a/armorer/results/testdata/monados/disks.jsonl.license b/armorer/results/testdata/monados/disks.jsonl.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/results/testdata/monados/disks.jsonl.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/results/testdata/monados/memory.jsonl b/armorer/results/testdata/monados/memory.jsonl
+new file mode 100644
+index 0000000..33ee8fd
+--- /dev/null
++++ b/armorer/results/testdata/monados/memory.jsonl
+@@ -0,0 +1 @@
++{"date": "2026-12-19", "commit": "0d22db9926dc", "processor": "AMD EPYC 7763 64-Core Processor", "versions": {"Linux": "6.18.68", "NixOS": "27.05.20261216.23bf328", "fio": "3.42"}, "settings": {"With a swap disk, as with hibernation": {"zramSwap": {"algorithm": "zstd", "enable": false, "memoryPercent": 100}, "zswap": {"acceptThresholdPercent": 90, "compressor": "zstd", "dynamicSwap": false, "enable": true, "maxPoolPercent": 25, "shrinkerEnabled": true, "zpool": "zsmalloc"}}, "Without a swap disk": {"zramSwap": {"algorithm": "zstd", "enable": true, "memoryPercent": 100}, "zswap": {"acceptThresholdPercent": 90, "compressor": "zstd", "dynamicSwap": false, "enable": false, "maxPoolPercent": 25, "shrinkerEnabled": true, "zpool": "zsmalloc"}}}, "results": {"With a swap disk, as with hibernation": {"RAM of the kernel tables": {"unit": "MiB", "better": "less", "samples": {"NixOS default": [27.44], "monados": [27.64]}, "fixed": false, "least": 0}, "Data that shrinks to a third, the program is not killed": {"unit": "", "better": "more", "samples": {"NixOS default": [true], "monados": [true]}, "fixed": true, "least": 0}, "Data that shrinks to a third, 99 reads of 100 under": {"unit": "\u00b5s", "better": "less", "samples": {"NixOS default": [288.8], "monados": [101.9]}, "fixed": false, "least": 0}, "Data that shrinks to a third, written to the disk": {"unit": "MiB", "better": "less", "samples": {"NixOS default": [1361.0], "monados": [1.207]}, "fixed": true, "least": 500}, "Data that does not shrink, the program is not killed": {"unit": "", "better": "more", "samples": {"NixOS default": [true], "monados": [true]}, "fixed": true, "least": 0}, "Data that does not shrink, 99 reads of 100 under": {"unit": "\u00b5s", "better": "less", "samples": {"NixOS default": [297.0], "monados": [264.2]}, "fixed": false, "least": 0}, "Data that does not shrink, written to the disk": {"unit": "MiB", "better": "less", "samples": {"NixOS default": [1342.0], "monados": [1223.0]}, "fixed": false, "least": 0}}, "Without a swap disk": {"RAM of the kernel tables": {"unit": "MiB", "better": "less", "samples": {"NixOS default": [21.33], "monados": [30.93]}, "fixed": false, "least": 0}, "Data that shrinks to a third, the program is not killed": {"unit": "", "better": "more", "samples": {"NixOS default": [false], "monados": [true]}, "fixed": true, "least": 0}}}}
+diff --git a/armorer/results/testdata/monados/memory.jsonl.license b/armorer/results/testdata/monados/memory.jsonl.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/results/testdata/monados/memory.jsonl.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/results/testdata/monados/network.jsonl b/armorer/results/testdata/monados/network.jsonl
+new file mode 100644
+index 0000000..dcd9d86
+--- /dev/null
++++ b/armorer/results/testdata/monados/network.jsonl
+@@ -0,0 +1 @@
++{"date": "2026-12-24", "commit": "241ad194160e", "processor": "Intel(R) Xeon(R) 6975P-C", "versions": {"Linux": "6.18.68", "NixOS": "27.05.20261216.23bf328", "iwd": "3.12", "chrony": "4.9"}, "settings": {"cable": {"chrony": {"enableNTS": true, "extraConfig": "rtcsync", "servers": ["any.time.nl", "nts.netnod.se", "ptbtime1.ptb.de", "time.cloudflare.com"]}, "resolved": {"DNS": ["9.9.9.9#dns.quad9.net", "149.112.112.112#dns.quad9.net", "2620:fe::fe#dns.quad9.net", "2620:fe::9#dns.quad9.net"], "DNSOverTLS": true, "DNSSEC": false, "Domains": ["~."], "LLMNR": false, "MulticastDNS": false}, "sysctl": {"net.ipv4.tcp_congestion_control": "bbr", "net.ipv4.tcp_wmem": "4096 16384 16777216"}}, "saving": {"dhcp": {"dhcpV4Config": {"Anonymize": true, "RouteMetric": 1025}, "dhcpV6Config": {"DUIDType": "link-layer", "SendHostname": false}}, "iwd": {"DriverQuirks": {"DefaultInterface": "mac80211_hwsim"}, "General": {"AddressRandomization": "network"}}, "resolved": {"DNS": ["9.9.9.9#dns.quad9.net", "149.112.112.112#dns.quad9.net", "2620:fe::fe#dns.quad9.net", "2620:fe::9#dns.quad9.net"], "DNSOverTLS": true, "DNSSEC": false, "Domains": ["~."], "LLMNR": false, "MulticastDNS": false}, "sysctl": {"net.ipv4.tcp_congestion_control": "bbr", "net.ipv4.tcp_wmem": "4096 16384 16777216"}}, "fast": {"dhcp": {"dhcpV4Config": {"Anonymize": true, "RouteMetric": 1025}, "dhcpV6Config": {"DUIDType": "link-layer", "SendHostname": false}}, "iwd": {"DriverQuirks": {"DefaultInterface": "mac80211_hwsim", "PowerSaveDisable": "*"}, "General": {"AddressRandomization": "network"}, "Scan": {"MaximumPeriodicScanInterval": 60}}, "resolved": {"DNS": ["9.9.9.9#dns.quad9.net", "149.112.112.112#dns.quad9.net", "2620:fe::fe#dns.quad9.net", "2620:fe::9#dns.quad9.net"], "DNSOverTLS": true, "DNSSEC": false, "Domains": ["~."], "LLMNR": false, "MulticastDNS": false}, "sysctl": {"net.ipv4.tcp_congestion_control": "bbr", "net.ipv4.tcp_wmem": "4096 16384 16777216"}}}, "results": {"Cable": {"Name looked up after 20 s of silence, median": {"unit": "ms", "better": "less", "samples": {"NixOS default": [32.53, 33.7, 33.03, 32.28, 33.19], "monados": [79.6, 81.38, 81.08, 76.22, 80.05]}, "fixed": true, "least": 20}, "Name looked up right after another, median": {"unit": "ms", "better": "less", "samples": {"NixOS default": [32.96, 22.18, 22.22, 22.28, 22.44, 22.15, 22.32, 22.2, 22.35, 22.42], "monados": [34.72, 22.71, 22.7, 22.53, 22.52, 22.57, 22.74, 22.58, 22.58, 22.43]}, "fixed": true, "least": 20}, "Clock one hour ahead, right after, median": {"unit": "s", "better": "less", "samples": {"NixOS default": [0.2835, 0.2809, 0.2832], "monados": [5.096, 5.097, 5.104]}, "fixed": true, "least": 5}, "False clock on the network refused": {"unit": "", "better": "more", "samples": {"NixOS default": [false], "monados": [true]}, "fixed": true, "least": 0}, "Upload to a far server, median": {"unit": "Mbit/s", "better": "more", "samples": {"NixOS default": [143.2, 99.9, 88.64], "monados": [369.9, 313.8, 380.7]}, "fixed": true, "least": 100}}, "Speed": {"Wait of a packet, median": {"unit": "ms", "better": "less", "samples": {"NixOS default": [51.55], "`saving`": [53.15], "`fast`": [0.242]}, "fixed": true, "least": 20}, "Wait of a packet, 95 of 100 under": {"unit": "ms", "better": "less", "samples": {"NixOS default": [98.0], "`saving`": [99.0], "`fast`": [0.269]}, "fixed": true, "least": 20}, "Wait of a packet during an upload on the slow line, median": {"unit": "ms", "better": "less", "samples": {"NixOS default": [410.5], "`saving`": [39.85], "`fast`": [38.75]}, "fixed": true, "least": 100}, "Upload on the lossy line": {"unit": "Mbit/s", "better": "more", "samples": {"NixOS default": [8.366], "`saving`": [64.3], "`fast`": [58.27]}, "fixed": true, "least": 20}, "From connecting to an address, median": {"unit": "ms", "better": "less", "samples": {"NixOS default": [124.5], "`saving`": [129.0], "`fast`": [123.0]}, "fixed": false, "least": 0}}, "Losing the network": {"Network away for a minute, found again after": {"unit": "s", "better": "less", "samples": {"NixOS default": [28.67], "`saving`": [28.01], "`fast`": [27.44]}, "fixed": true, "least": 10}, "Lost network found again, worst case": {"unit": "s", "better": "less", "samples": {"NixOS default": [307.1], "`saving`": [307.0], "`fast`": [67.23]}, "fixed": true, "least": 10}, "Silence while moving to another access point, median": {"unit": "ms", "better": "less", "samples": {"NixOS default": [251.9], "`saving`": [254.8], "`fast`": [255.8]}, "fixed": true, "least": 100}}, "Privacy": {"Host name hidden from the network": {"unit": "", "better": "more", "samples": {"NixOS default": [false], "`saving`": [true], "`fast`": [true]}, "fixed": true, "least": 0}, "Real MAC hidden from the network": {"unit": "", "better": "more", "samples": {"NixOS default": [false], "`saving`": [true], "`fast`": [true]}, "fixed": true, "least": 0}, "Names looked up hidden from the network": {"unit": "", "better": "more", "samples": {"NixOS default": [false], "`saving`": [true], "`fast`": [true]}, "fixed": true, "least": 0}, "Another MAC on another network": {"unit": "", "better": "more", "samples": {"NixOS default": [false], "`saving`": [true], "`fast`": [true]}, "fixed": true, "least": 0}, "Another DHCPv6 identifier on another network": {"unit": "", "better": "more", "samples": {"NixOS default": [false], "`saving`": [true], "`fast`": [true]}, "fixed": true, "least": 0}, "Another IPv6 link-local address on another network": {"unit": "", "better": "more", "samples": {"NixOS default": [false], "`saving`": [false], "`fast`": [false]}, "fixed": true, "least": 0}}}}
+diff --git a/armorer/results/testdata/monados/network.jsonl.license b/armorer/results/testdata/monados/network.jsonl.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/results/testdata/monados/network.jsonl.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/results/testdata/monados/says.json b/armorer/results/testdata/monados/says.json
+new file mode 100644
+index 0000000..0f77252
+--- /dev/null
++++ b/armorer/results/testdata/monados/says.json
+@@ -0,0 +1,20 @@
++{
++  "cover, Cable, Clock one hour ahead, right after, median": "4.82 | more s to set a clock: | monados: 5.10, NixOS: 0.28 | Median of 3 runs, 1 hour ahead, VM",
++  "image, Sound, Wait for the card after a silence, median": "Wait for the card after a silence, median: −63.8 ms with `fast` | 0 ms, less is better, median of 10 runs each, lowest first. Each step is from the NixOS default. With a simulated sound card, in a virtual machine | NixOS default: 63.8 | saving: 61.4 | fast: 0.0",
++  "image, Speed, Wait of a packet during an upload on the slow line, median": "Wait of a packet during an upload on the slow line, median: one run | 0 ms, less is better, one run each. With simulated radios, in a virtual machine | NixOS default: 411 | saving: 40 | fast: 39",
++  "page, Cable, Name looked up right after another, median": "Not clear | in the wait for a name looked up right after another: 22.6 ms with monados, 22.3 with the NixOS default, in a virtual machine. Medians of 10 runs each. It does not hold: the runs mix.",
++  "page, CPU without AES, NVMe, 4 KiB read, median wait": "−22% | in the median wait of a read of 4 KiB: 80 µs with monados, 103 with the disko default, with a simulated NVMe and no AES, in a virtual machine. Medians of 3 runs each. It holds.",
++  "page, CPU without AES, NVMe, Large file, read": "+896 MiB/s | in the speed to read a large file: 1,291 MiB/s with monados, 395 with the disko default, with a simulated NVMe and no AES, in a virtual machine. Medians of 3 runs each. It holds.",
++  "page, CPU without AES, NVMe, Large file, written": "+421 MiB/s | in the speed to write a large file: 784 MiB/s with monados, 363 with the disko default, with a simulated NVMe and no AES, in a virtual machine. Medians of 3 runs each. It holds.",
++  "page, CPU without AES, NVMe, Programs, written": "+42% | in the speed to write the programs: 490 MiB/s with monados, 346 with the disko default, with a simulated NVMe and no AES, in a virtual machine. Medians of 3 runs each. It holds.",
++  "page, HDD as the second disk, 4 KiB read, median wait": "Not clear | in the median wait of a read of 4 KiB: 7,897 µs with monados, 7,897 with the disko default, on a simulated hard disk, in a virtual machine. Medians of 3 runs each. It does not hold: the runs mix.",
++  "page, HDD as the second disk, Large file, read": "Not clear | in the speed to read a large file: 199 MiB/s with monados, 204 with the disko default, on a simulated hard disk, in a virtual machine. Medians of 3 runs each. It does not hold: 2%, and the rule asks 10%.",
++  "page, HDD as the second disk, Large file, written": "−17% | in the speed to write a large file: 124 MiB/s with monados, 150 with the disko default, on a simulated hard disk, in a virtual machine. Medians of 3 runs each. It holds.",
++  "page, Losing the network, Silence while moving to another access point, median": " | While moving to another access point: 252 ms with the NixOS default, 255 with `saving`, 256 with `fast`, with simulated radios, in a virtual machine. Each run is the median of 3 moves, whose runs were not kept.",
++  "page, SATA SSD, Programs, written": "+39% | in the speed to write the programs: 291 MiB/s with monados, 209 with the disko default, on a simulated SATA SSD, in a virtual machine. Medians of 3 runs each. It holds.",
++  "page, Sound, Wait for the card after a silence, median": "−63.8 ms | in the wait for the sound card after a silence: 0.0 ms with `fast`, 63.8 with the NixOS default, with a simulated sound card, in a virtual machine. Medians of 10 runs each. It holds.",
++  "page, With a swap disk, as with hibernation, Data that shrinks to a third, 99 reads of 100 under": " | 99 reads of 100 end within: 102 µs with monados, 289 with the NixOS default, with a swap disk, in a virtual machine. One run of each, so nothing is claimed.",
++  "slide, Cable, Clock one hour ahead, right after, median": "4.82 s more | time to set the clock right with monados than with NixOS: 5.10 s, not 0.28. No run of NixOS is as long. | Each line is a run, from the lowest; each value is the median of the 3. | With a clock one hour ahead, in a virtual machine.",
++  "slide, HDD as the second disk, Game save after random writes": "39% fewer | fragments in the save of a game with monados than with disko: 2,402, not 3,907. No run of disko is as low. | Each line is a run, from the lowest; each value is the median of the 3. | After random writes, on a simulated hard disk, in a virtual machine.",
++  "slide, SATA SSD, VM image after random writes": "86,776 fewer | fragments in the image of a virtual machine with monados than with disko: 2, not 86,778. No run of disko is as low. | Each line is a run, from the lowest; each value is the median of the 3. | After random writes, on a simulated SATA SSD, in a virtual machine."
++}
+diff --git a/armorer/results/testdata/monados/says.json.license b/armorer/results/testdata/monados/says.json.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/results/testdata/monados/says.json.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later

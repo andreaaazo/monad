@@ -25,6 +25,7 @@ import (
 const (
 	documentName  = "armorer.resolver.json"
 	primitiveName = "primitive.tokens.json"
+	spaceName     = "space.tokens.json"
 )
 
 type (
@@ -319,6 +320,8 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 		"color.border.control", "color.border.control.hover", "color.data.series.4",
 		"layout.canvas.width", "layout.margin", "mark.node",
 		"motion.arrive", "motion.line.rest.3", "motion.line.start.1", "motion.line.width",
+		"edge.off", "page.margin", "space.within", "target.least", "window.wide",
+		"type.body", "type.claim.4", "type.claim.unclear",
 	} {
 		if !isRoleName(name) {
 			t.Errorf("%s is refused", name)
@@ -337,6 +340,12 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 		"motion", "motion.arrive.240", "motion.arrive.evidence", "motion.arrive2", "motion.brand",
 		"motion.full", "motion.line.rest", "motion.line.rest.0", "motion.line.rest.4",
 		"motion.line.rest.10", "motion.line.width.1", "motion.reduced", "motions.arrive",
+		"edge", "edge.hover", "edge.rest.2", "page.margin.2", "page.margin2", "page.product",
+		"page.wide", "pages.margin", "space.14", "space.next.wide", "space.small", "spaces.next",
+		"target.44", "target.brand", "window.narrow", "window.wide.2", "windows.wide",
+		"type", "type.body.2", "type.body.hover", "type.claim.1", "type.claim.5", "type.claim.58",
+		"type.claim.barlow", "type.claim.large", "type.claim.3.wide", "type.cover", "type.product",
+		"type.semibold", "type.title2", "types.body",
 	} {
 		if isRoleName(name) {
 			t.Errorf("%s is taken", name)
@@ -579,7 +588,10 @@ func TestChromaticStepsKeepToTheBrand(t *testing.T) {
 func TestNamesOfEachGroupAreReadInDescriptions(t *testing.T) {
 	t.Parallel()
 
-	want := []string{"color.text.link", "layout.margin", "mark.node", "motion.line.rest.1"}
+	want := []string{
+		"color.text.link", "edge.gap", "layout.margin", "mark.node", "motion.line.rest.1",
+		"page.margin", "space.next", "target.least", "type.claim.3", "window.wide",
+	}
 
 	got := namesIn("As " + strings.Join(want, ", beside ") + ". The mark.")
 	if !slices.Equal(got, want) {
@@ -608,18 +620,20 @@ func TestDescriptionsNameRolesThatExist(t *testing.T) {
 func TestEachFileHoldsItsOwnKind(t *testing.T) {
 	t.Parallel()
 
-	for _, name := range namedFiles(t) {
-		want := []string{"primitive"}
+	kinds := map[string][]string{
+		"context":     {"color", "page", "type"},
+		"generated":   {"primitive"},
+		"medium":      {"color", "layout", "mark", "page", "space", "type"},
+		"motion":      {"motion"},
+		primitiveName: {"primitive"},
+		spaceName:     {"edge", "page", "space", "target", "window"},
+		"theme":       {"color"},
+		typeName:      {"type"},
+	}
 
-		switch {
-		case strings.HasPrefix(name, "theme/"), strings.HasPrefix(name, "context/"):
-			want = []string{"color"}
-		case strings.HasPrefix(name, "medium/"):
-			want = []string{"color", "layout", "mark"}
-		case strings.HasPrefix(name, "motion/"):
-			want = []string{"motion"}
-		default:
-		}
+	for _, name := range namedFiles(t) {
+		folder, _, _ := strings.Cut(name, "/")
+		want := kinds[folder]
 
 		for member := range readFile(t, name) {
 			if !strings.HasPrefix(member, "$") && !slices.Contains(want, member) {
@@ -731,7 +745,13 @@ func (shown view) signed() map[string]dtcg.Token {
 		tokens[path] = dtcg.Token{Path: path, Value: curve}
 	}
 
+	for path, value := range signedFonts() {
+		tokens[path] = dtcg.Token{Path: path, Value: value}
+	}
+
 	maps.Copy(tokens, shown.signedMotions())
+	maps.Copy(tokens, shown.signedSpaces())
+	maps.Copy(tokens, shown.signedStyles())
 
 	return tokens
 }
@@ -786,7 +806,9 @@ func changelog(t *testing.T) string {
 }
 
 func changelogName() *regexp.Regexp {
-	return regexp.MustCompile("`((?:choice|color|layout|mark|motion)\\.[^`]+)`")
+	return regexp.MustCompile(
+		"`((?:choice|color|edge|layout|mark|motion|page|space|target|type|window)\\.[^`]+)`",
+	)
 }
 
 func decodeFile(t *testing.T, name string, target any) {
@@ -879,7 +901,9 @@ func isRole(path string) bool {
 }
 
 func isRoleName(name string) bool {
-	hues := []string{
+	words := []string{
+		"barlow", "bold", "inter", "jetbrains", "large", "literata", "medium", "mono", "regular",
+		"semibold", "small",
 		"amber", "black", "blue", "brown", "cyan", "gold", "gray", "green", "grey", "indigo",
 		"lime", "magenta", "orange", "pink", "purple", "red", "teal", "turquoise", "violet",
 		"white", "yellow",
@@ -889,10 +913,12 @@ func isRoleName(name string) bool {
 		`^(color\.(action|border|data|focus|mark|state|surface|text)`+
 			`\.[a-z]+(\.[1-9])?(\.(hover|pressed))?|`+
 			`layout\.[a-z]+(\.(height|width))?|mark\.[a-z]+|`+
-			`motion\.([a-z]+|line\.(clearance|width|(rest|start)\.[1-3])))$`,
+			`motion\.([a-z]+|line\.(clearance|width|(rest|start)\.[1-3]))|`+
+			`edge\.(active|gap|off|rest)|page\.[a-z]+|space\.(group|next|part|within)|`+
+			`target\.[a-z]+|type\.([a-z]+|claim\.([2-4]|[a-z]+))|window\.(seam|stack|wide))$`,
 	).MatchString(name) && !slices.ContainsFunc(strings.Split(name, "."), func(part string) bool {
-		return slices.Contains(hues, part) || slices.ContainsFunc(views(), func(shown view) bool {
-			return slices.Contains(strings.Fields(shown.name()), part)
+		return slices.Contains(words, part) || slices.ContainsFunc(views(), func(shown view) bool {
+			return name != "window.wide" && slices.Contains(strings.Fields(shown.name()), part)
 		})
 	})
 }
@@ -921,8 +947,9 @@ func namedFiles(t *testing.T) []string {
 }
 
 func namesIn(description string) []string {
-	return regexp.MustCompile(`(color|layout|mark|motion)(\.[a-z0-9]+)+`).
-		FindAllString(description, -1)
+	return regexp.MustCompile(
+		`(color|edge|layout|mark|motion|page|space|target|type|window)(\.[a-z0-9]+)+`,
+	).FindAllString(description, -1)
 }
 
 func namesInRelease(release string) map[string]bool {
@@ -1016,6 +1043,15 @@ func resolve(t *testing.T, input dtcg.Input) []dtcg.Token {
 	tokens, err := load(t).Resolve(input)
 	if err != nil {
 		t.Fatal(err)
+	}
+
+	for index := range tokens {
+		if len(tokens[index].Extensions) > 0 {
+			err = tokens[index].Extensions.Canonicalize()
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
 	}
 
 	return tokens

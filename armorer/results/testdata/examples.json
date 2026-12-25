@@ -1,0 +1,203 @@
+{
+  "card": {
+    "basis": "the median of 3",
+    "better": "less",
+    "conditions": [
+      {
+        "long": "with a simulated sound card",
+        "short": "simulated card"
+      }
+    ],
+    "digits": 1,
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Wait for the card after a silence, median",
+    "phrase": "in the wait for the sound card after a silence",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          78.7,
+          85.3,
+          65.8,
+          60.1,
+          60.4,
+          63.5,
+          60.5,
+          64.0,
+          74.7,
+          60.0
+        ],
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "code": true,
+        "name": "fast",
+        "runs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "code": true,
+        "name": "saving",
+        "runs": [
+          58.8,
+          76.9,
+          56.4,
+          63.9,
+          68.0,
+          67.0,
+          53.4,
+          57.0,
+          65.3,
+          58.0
+        ]
+      }
+    ],
+    "unit": "ms"
+  },
+  "clock": {
+    "better": "less",
+    "conditions": [
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Clock one hour ahead, right after, median",
+    "phrase": "in the time to set the clock",
+    "rule": {
+      "apart": true,
+      "least": 1,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          0.3,
+          0.2967,
+          0.3016
+        ],
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          5.235,
+          5.203,
+          5.23
+        ]
+      }
+    ],
+    "unit": "s"
+  },
+  "memory": {
+    "basis": "the median of 3",
+    "better": "less",
+    "conditions": [
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Data that shrinks to a third, 99 reads of 100 under",
+    "phrase": "99 reads of 100 end within",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "missing": "stopped for want of memory",
+        "name": "NixOS default",
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          101.9
+        ]
+      }
+    ],
+    "unit": "µs"
+  },
+  "read": {
+    "better": "more",
+    "conditions": [
+      {
+        "long": "with a simulated NVMe and no AES",
+        "short": "no AES"
+      },
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "Large file, read",
+    "phrase": "in the speed to read a large file",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "things": [
+      {
+        "name": "disko default",
+        "runs": [
+          395.1,
+          394.6,
+          396
+        ],
+        "said": "the disko default",
+        "short": "disko"
+      },
+      {
+        "name": "monados",
+        "runs": [
+          1291,
+          1290,
+          1300
+        ]
+      }
+    ],
+    "unit": "MiB/s"
+  }
+}

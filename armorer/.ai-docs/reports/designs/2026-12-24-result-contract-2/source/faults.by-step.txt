@@ -1,0 +1,161 @@
+2. five digits asked: TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+2. 41 characters of a number: TestReaderRefusesByName
+2. review: digits 4 refused: MISSED
+2. review: said shared: TestReaderRefusesByName
+2. names of two may cross: TestReaderRefusesByName
+2. a comparison in the unit passes: TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+2. a share under another name: TestSchemaAndReaderAgreeOnEveryBrokenMember
+2. critic: two names apart from a space: TestReaderRefusesByName
+2. critic: a name of a filler: TestReaderRefusesByName
+2. critic: a name of a blank: TestReaderRefusesByName
+2. critic: a name with a tag: TestReaderRefusesByName
+2. critic: an accent that stands alone: TestReaderRefusesByName
+2. critic: a joiner in a name: TestReaderRefusesByName
+2. a word taken out: more: TestSchemaAndReaderAgreeOnEveryBrokenMember
+2. a word taken out: less: TestSchemaAndReaderAgreeOnEveryBrokenMember
+2. a word taken out: fewer: MISSED
+2. a word taken out: better: TestReaderRefusesByName
+2. a word taken out: worse: TestReaderRefusesByName
+2. a word taken out: faster: TestReaderRefusesByName
+2. a word taken out: fastest: MISSED
+2. a word taken out: slower: TestReaderRefusesByName
+2. a word taken out: slowest: TestReaderRefusesByName
+2. a word taken out: higher: TestReaderRefusesByName
+2. a word taken out: lower: MISSED
+2. a word taken out: greater: TestReaderRefusesByName
+2. a word taken out: twice: TestSchemaAndReaderAgreeOnEveryBrokenMember
+2. a word taken out: double: TestReaderRefusesByName
+2. a word taken out: triple: TestReaderRefusesByName
+2. a word taken out: win: TestReaderRefusesByName
+2. a word taken out: wins: MISSED
+2. a word taken out: winner: TestReaderRefusesByName
+2. a word taken out: beat: TestReaderRefusesByName
+2. a word taken out: beats: TestReaderRefusesByName
+2. a word taken out: lose: TestReaderRefusesByName
+2. a word taken out: loses: TestReaderRefusesByName
+2. a word taken out: loser: TestReaderRefusesByName
+2. a word taken out: half: MISSED
+2. a word taken out: all: TestReaderRefusesByName
+2. a word taken out: every: TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+2. a word taken out: most: TestReaderRefusesByName
+2. a word taken out: than: TestReaderRefusesByName
+2. critic, again: a mark of voice apart from its letter: TestReaderRefusesByName
+2. critic, again: a mark of shorthand: TestReaderRefusesByName
+2. critic, again: a share cut short: MISSED
+2. critic, again: a share in a wide sign: MISSED
+3. review: wrong place in difference: TestReaderRefusesByName
+3. review: pairing: TestReaderRefusesByName
+3. review: judges: TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+3. review: figures in words: TestReaderRefusesByName
+3. a unit may miss from the phrases: TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+3. a unit inside a word: TestReaderRefusesByName
+3. a rate without its unit on a slide: TestReaderRefusesByName
+3. a title judged by hand: TestReaderRefusesByName
+3. a figure typed in a title: TestReaderRefusesByName
+3. an extreme typed in a title: TestReaderRefusesByName
+3. an extreme when it is not clear: TestReaderRefusesByName
+3. critic: good words that no way turns: TestReaderRefusesByName
+3. critic: the end of a possessive for a unit: TestReaderRefusesByName
+3. critic: a bracket of its own: TestReaderRefusesByName
+3. critic: shares with no place for points: TestReaderRefusesByName
+3. critic: a share typed in a phrase: TestReaderRefusesByName
+3. a word taken out: best: TestReaderRefusesByName
+3. a word taken out: highest: TestReaderRefusesByName
+3. a word taken out: lowest: TestReaderRefusesByName
+3. a word taken out: worst: TestReaderRefusesByName
+3. a pair let in: less|more, of any unit: TestReaderRefusesByName
+3. a pair let in: fewer|more, of any unit: TestReaderRefusesByName
+3. a pair let in: lower|higher, of any unit: TestReaderRefusesByName
+3. a pair let in: smaller|larger, of any unit: TestReaderRefusesByName
+3. a pair let in: shrank|grew, of any unit: TestReaderRefusesByName
+3. a pair let in: best|worst, of any unit: TestReaderRefusesByName
+3. a pair let in: worst|best, of any unit: TestReaderRefusesByName
+3. a pair let in: fastest|slowest, of any unit: TestReaderRefusesByName
+3. a pair let in: slowest|fastest, of any unit: TestReaderRefusesByName
+3. a pair let in: highest|lowest, of any unit: TestReaderRefusesByName
+3. a pair let in: lowest|highest, of any unit: TestReaderRefusesByName
+3. a pair let in: shorter|longer, of a time: TestReaderRefusesByName
+3. a pair let in: sooner|later, of a time: TestReaderRefusesByName
+3. a pair let in: at once|later, of a time: TestReaderRefusesByName
+3. a pair let in: faster|slower, of a time: TestReaderRefusesByName
+3. a pair let in: longer|shorter, of a rate: TestReaderRefusesByName
+3. a pair let in: shorter|longer, of a rate: TestReaderRefusesByName
+3. a pair let in: later|sooner, of a rate: TestReaderRefusesByName
+3. a pair let in: sooner|later, of a rate: TestReaderRefusesByName
+3. a pair let in: later|at once, of a rate: TestReaderRefusesByName
+3. a pair let in: at once|later, of a rate: TestReaderRefusesByName
+3. a pair let in: slower|faster, of a rate: TestReaderRefusesByName
+3. a pair let in: longer|shorter, of neither: TestReaderRefusesByName
+3. a pair let in: later|sooner, of neither: TestReaderRefusesByName
+3. a pair let in: later|at once, of neither: MISSED
+3. a pair let in: slower|faster, of neither: TestReaderRefusesByName
+3. a pair let in: faster|slower, of neither: TestReaderRefusesByName
+3. a pair let in: worse|better, where more is better: TestReaderRefusesByName
+3. critic, again: a word of time of any unit: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEverySignedTitle, TestReaderTakesWhatOnlyLooksLikeARefusal, TestSchemaAndReaderAgreeOnEveryBrokenMember
+3. critic, again: a word of speed of any unit: TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEverySignedTitle, TestReaderTakesWhatOnlyLooksLikeARefusal, TestSchemaAndReaderAgreeOnEveryBrokenMember
+3. critic, again: slower and faster of any unit: TestReaderRefusesByName
+3. critic, again: a rate that is short or long: TestReaderRefusesByName
+3. critic, last: two pairs in a title: TestReaderRefusesByName
+4. review: series compared: TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+4. review: series quoted: TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+5. one decimal more than the runs, or two: TestReadingSaysWhatIsListed
+5. no decimal more than the runs: TestReadingSaysWhatIsListed
+5. two runs make a group: TestReadingSaysWhatIsListed
+5. a longer unit in a claim: TestReadingSaysWhatIsListed
+5. a unit of six letters left out of a claim: TestReadingSaysWhatIsListed
+5. review: digits of the smallest run: TestReadingSaysWhatIsListed
+5. review: gap as wide as the upper group: TestReadingSaysWhatIsListed
+5. review: gap as wide as the lower group: TestReadingSaysWhatIsListed
+5. review: least of digits at ten: TestReadingSaysWhatIsListed
+5. review: digits grow at ten: TestReadingSaysWhatIsListed
+5. review: reached: no end in 50 s
+5. review: stands equal: MISSED
+5. a share that the values do not give: TestReadingSaysWhatIsListed
+5. a miss that the values do not give: TestReadingSaysWhatIsListed
+5. pairs written as none: MISSED
+5. two outcomes that touch: MISSED
+5. a miss of a share in per cent: MISSED
+5. a mean said for a median: TestReadingSaysWhatIsListed
+5. a sign lost: TestReadingSaysWhatIsListed
+5. ten per cent with a tolerance: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+5. runs that touch are apart: TestReadingSaysWhatIsListed
+5. one run holds: TestReadingSaysWhatIsListed
+5. the last that holds leads: TestReadingSaysWhatIsListed
+5. the least of the rules asked: TestReadingSaysWhatIsListed
+5. one step more of a level: MISSED
+5. critic: a difference of shares said as a share: TestReadingSaysWhatIsListed
+7. review: outcomes counted twice: FuzzEveryWordIsTrue (371 seeds), TestReadingSaysWhatIsListed
+7. review: missing first: FuzzEveryWordIsTrue (1 seeds), TestReadingSaysWhatIsListed
+7. review: none counted: MISSED
+7. counts of two said once: FuzzEveryWordIsTrue (62 seeds)
+7. a condition lost on the page: FuzzEveryWordIsTrue (1141 seeds)
+7. groups counted the same: FuzzEveryWordIsTrue (245 seeds), TestReadingSaysWhatIsListed
+8. review: image names: FuzzEveryWordIsTrue (1836 seeds), TestReadingSaysWhatIsListed
+8. review: image not clear: FuzzEveryWordIsTrue (95 seeds), TestReadingSaysWhatIsListed
+8. review: foot of answers: FuzzEveryWordIsTrue (691 seeds)
+8. a title of another thing: FuzzEveryWordIsTrue (224 seeds), TestReadingSaysWhatIsListed
+8. image of three with no name: FuzzEveryWordIsTrue (194 seeds), TestReadingSaysWhatIsListed
+8. lowest of the first group only: FuzzEveryWordIsTrue (127 seeds), TestReadingSaysWhatIsListed
+8. better the other way: FuzzEveryWordIsTrue (1913 seeds), TestReadingSaysWhatIsListed
+8. each step from the last: FuzzEveryWordIsTrue (152 seeds), TestReadingSaysWhatIsListed
+8. critic: a thing better than itself: FuzzEveryWordIsTrue (75 seeds), TestReadingSaysWhatIsListed
+8. critic: an image that hides its statistic: FuzzEveryWordIsTrue (86 seeds), TestReadingSaysWhatIsListed
+8. critic: a value beside a name, image: FuzzEveryWordIsTrue (1836 seeds), TestReadingSaysWhatIsListed
+8. critic, again: a title that opens with than: FuzzEveryWordIsTrue (32 seeds), TestReadingSaysWhatIsListed
+8. critic, again: a name in a title with another space: FuzzEveryWordIsTrue (4 seeds)
+8. critic, again: the first thing named before the two words: FuzzEveryWordIsTrue (58 seeds), TestReadingSaysWhatIsListed
+8. critic, again: the first thing alone, after the two words: FuzzEveryWordIsTrue (14 seeds), TestReadingSaysWhatIsListed
+9. five rows of a cover: TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+9. three rows of a cover: TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+9. review: own: FuzzEveryWordIsTrue (191 seeds), TestReadingSaysWhatTheSignedOneSays
+9. review: plain: FuzzEveryWordIsTrue (263 seeds), TestReadingSaysWhatTheSignedOneSays
+9. review: order of slower: TestReadingSaysWhatTheSignedOneSays
+9. review: empty cover: TestReadingSaysWhatTheSignedOneSays
+9. review: zero of a cover: FuzzEveryWordIsTrue (48 seeds), TestReadingSaysWhatIsListed
+9. review: equal values: TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+9. values of a cover swapped: FuzzEveryWordIsTrue (216 seeds), TestReadingSaysWhatTheSignedOneSays
+9. words of the way swapped: FuzzEveryWordIsTrue (271 seeds), TestPieceChangedByHandIsRefused, TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+9. the reason names the other: FuzzEveryWordIsTrue (108 seeds), TestPieceChangedByHandIsRefused, TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+9. mixed runs said to be under the rule: FuzzEveryWordIsTrue (202 seeds), TestPieceChangedByHandIsRefused, TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+9. a condition lost on a cover: FuzzEveryWordIsTrue (124 seeds), TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+9. critic: a value beside a name, cover: FuzzEveryWordIsTrue (263 seeds), TestReadingSaysWhatIsListed

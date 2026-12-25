@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
-  "description": "The tokens of Armorer: the primitives and what no choice changes, then the appearance, then the context of the view, then the medium, then the preference for less motion.",
+  "description": "The tokens of Armorer: the primitives, what no choice changes, the space and the styles of the text, then the appearance, then the context of the view, then the medium, then the preference for less motion.",
   "modifiers": {
     "context": {
       "contexts": {
@@ -22,12 +22,15 @@
         ],
         "product": [
           {
+            "$ref": "context/product.tokens.json"
+          },
+          {
             "$ref": "motion/moving.tokens.json"
           }
         ]
       },
       "default": "evidence",
-      "description": "The context of the view, by the dials of Visual Alignment: Brand is dark on Void Black in both appearances."
+      "description": "The context of the view, by the dials of Visual Alignment: Brand is dark on Void Black in both appearances. In a wide window, Product and Brand have a larger title."
     },
     "medium": {
       "contexts": {
@@ -36,7 +39,11 @@
             "$ref": "medium/cover.tokens.json"
           }
         ],
-        "narrow": [],
+        "narrow": [
+          {
+            "$ref": "medium/narrow.tokens.json"
+          }
+        ],
         "sheet": [
           {
             "$ref": "medium/sheet.tokens.json"
@@ -90,6 +97,12 @@
       "$ref": "#/sets/constant"
     },
     {
+      "$ref": "#/sets/space"
+    },
+    {
+      "$ref": "#/sets/type"
+    },
+    {
       "$ref": "#/modifiers/theme"
     },
     {
@@ -112,13 +125,29 @@
       ]
     },
     "primitive": {
-      "description": "The brand colours, the neutral ramp, the chromatic steps and the curve of a motion.",
+      "description": "The brand colours, the neutral ramp, the chromatic steps, the curve of a motion, the faces and their weights.",
       "sources": [
         {
           "$ref": "primitive.tokens.json"
         },
         {
           "$ref": "generated/neutral.tokens.json"
+        }
+      ]
+    },
+    "space": {
+      "description": "Distances, the place of the text, edges, targets and the widths of a window.",
+      "sources": [
+        {
+          "$ref": "space.tokens.json"
+        }
+      ]
+    },
+    "type": {
+      "description": "The roles of the text, for a wide window.",
+      "sources": [
+        {
+          "$ref": "type.tokens.json"
         }
       ]
     }

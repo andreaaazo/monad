@@ -7,7 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Changelog
 
 Every change to a name, a value or a meaning of the tokens of Armorer, to the shape of the
-files that a product reads, and to the CSS rules that its `README.md` gives a product to copy.
+files that a product reads or writes, and to the CSS rules that its `README.md` gives a product
+to copy.
 The format is [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). No version is
 released yet.
 
@@ -45,6 +46,24 @@ released yet.
   sheet, and none in a window. The style sheet and the views do not hold them yet:
   - the canvas: `layout.canvas.width`, `layout.canvas.height`, `layout.margin`, `layout.thing`;
   - what is drawn on it: `mark.node`, `mark.ring`, `mark.tie`.
+- The space and the shape:
+  - the distances between two things, in every medium: `space.within`, `space.next`, `space.group`,
+    `space.part`;
+  - where the text stands, for `wide`, `narrow` and `sheet` alone: `page.margin`, `page.names`,
+    `page.measure`, `page.widest`;
+  - the edges: `edge.rest`, `edge.active`, `edge.gap`, `edge.off`;
+  - the least size of what answers a click or a touch: `target.least`;
+  - the widths at which a page changes its form: `window.wide`, `window.seam`, `window.stack`.
+    The style sheet has no property for them, and the views hold none of the space and the shape.
+- The styles of the text, one for each thing a text is, with its face, weight, size, line and
+  spacing: `type.name`, `type.title`, `type.heading`, `type.claim.2`, `type.claim.3`,
+  `type.claim.4`, `type.voice`, `type.proof`, `type.body`, `type.strong`, `type.label`,
+  `type.data` and `type.code`, each with a value for each `medium`, and `type.claim.unclear`, on
+  a cover alone. The number of a claim is the lines of its proof. Product and Brand have a larger
+  title in a wide window. The style sheet and the views do not hold the styles yet.
+- The member `media` in the `$extensions` of a token, for the media that its value is for, and five
+  for a style: `figures`, `ink`, `ligatures`, `trim` and `wrap`. The shape is in
+  `tokens/extensions.schema.json`.
 - The motion of a change, still in evidence and with less motion, and moving in product and in
   brand. The style sheet and the views do not hold it yet, nor the choice of less motion:
   - how a change is spread over time, each a time in milliseconds, a wait and a curve:
@@ -53,12 +72,12 @@ released yet.
     `motion.line.start.1`, `motion.line.start.2`, `motion.line.start.3`; where they end,
     `motion.line.rest.1`, `motion.line.rest.2`, `motion.line.rest.3`; their width,
     `motion.line.width`; and the space they keep, `motion.line.clearance`.
-- The style sheet of the roles, `tokens/generated/armorer.css`: a custom property for each
-  role, the attributes `data-theme` and `data-context`, and the cascade layers
-  `armorer.theme` and `armorer.context`. A page that links it draws its ground and its ink,
-  and native controls follow the theme. The theme, chosen or of the system, holds where the
-  browser imposes a dark one. On paper a chosen dark takes the values of light, and Brand
-  keeps its ground.
+- The style sheet, `tokens/generated/armorer.css`: a custom property for each colour role, each
+  distance, each edge, the least target and the place of the text, the attributes `data-theme` and
+  `data-context`, and the cascade layers `armorer.theme` and `armorer.context`. A page that links
+  it draws its ground and its ink, and native controls follow the theme. The theme, chosen or of
+  the system, holds where the browser imposes a dark one. On paper a chosen dark takes the values
+  of light, and Brand keeps its ground.
 - The views of the roles, `tokens/generated/armorer.views.json`, for a program that reads no
   CSS: under `views`, a list with one view for each choice of theme, context and medium. A view
   has the choice in `input` and each colour role in `tokens`, with its `colorSpace`, its
@@ -66,11 +85,14 @@ released yet.
 - The rules of `README.md` for what the sheet does not draw: a link, the selection, the native
   controls, the classes `.field`, `.button` and `.filled`; in forced colours, a highlight, a bar
   and a node; and, on paper, the ground and the states of a part with an ink of its own, in the
-  layer `armorer.paper`.
+  layer `armorer.paper`. One more shows a product how to set a `--page-names` of its own.
+- The shape of a measured result, `results/result.schema.json`, for who writes one. It has one
+  `kind`, `things`: one to three things with their runs, the unit, the conditions and the rule
+  of the study. Nothing in Armorer draws a result yet.
 - The primitives under the roles, which no product reads: the brand colours, the chromatic
-  steps, and the neutral steps, derived from Void Black and Paper White by a rule. The
-  descriptions of the first two say the intent, never a measure; a neutral step is named by
-  its place between the two ends.
+  steps, the four faces and their three weights, and the neutral steps, derived from Void Black
+  and Paper White by a rule. A neutral step is named by its place between the two ends; the
+  descriptions of the others say the intent, never a measure.
 
 ### Changed
 
@@ -81,5 +103,9 @@ released yet.
   fill, while highlighted text keeps its own weight. At 400 and 18 pixels some of these words miss
   their contrast. The values are the same.
 - `wide`, of the choice `medium`, is a window of 75 rem or more: it was every window. Under that,
-  take `narrow` in the views. Today the two have the same colours, so a page that links the style
-  sheet changes nothing.
+  take `narrow` in the views. The two have the same colours. In the style sheet `--page-margin`,
+  `--page-names` and `--page-measure` change with the window by themselves; a page that reads none
+  of them draws as before.
+- `color.text.primary` and `color.text.display` say that the 36 px between them are the size as it
+  is seen: a slide on a window of 1280 px, a cover on a phone. `color.text.disabled` says how
+  light a disabled label may be: weight 500 or heavier. Their values are the same.

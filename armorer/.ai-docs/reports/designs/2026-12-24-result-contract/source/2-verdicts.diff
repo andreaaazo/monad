@@ -1,0 +1,763 @@
+diff --git a/armorer/internal/result/claim.go b/armorer/internal/result/claim.go
+new file mode 100644
+index 0000000..ce83eed
+--- /dev/null
++++ b/armorer/internal/result/claim.go
+@@ -0,0 +1,137 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package result
++
++import (
++	"math/big"
++	"strings"
++)
++
++func (reading *Reading) say(verdict *Verdict) error {
++	switch verdict.Why {
++	case Holds:
++		return reading.sayHeld(verdict)
++	case Mixed:
++		verdict.Claim, verdict.Short = notClear, "not clear"
++	case TooLittle:
++		verdict.Claim, verdict.Short = notClear, verdict.Sign+reading.miss(verdict)
++	case OneRun, Missing:
++		verdict.Short = string(verdict.Why)
++	default:
++	}
++
++	return nil
++}
++
++func (reading *Reading) sayHeld(verdict *Verdict) error {
++	unit := reading.Result.Unit
++	gap := size(between(
++		rounded(verdict.from, reading.digits), rounded(verdict.level, reading.digits),
++	))
++	verdict.gap = written(gap, reading.digits)
++
++	if unit != percent && verdict.part != nil {
++		share := shortest(verdict.part, nil)
++		if rounded(verdict.part, share).Cmp(big.NewRat(hundred, 1)) < 0 {
++			verdict.share = written(verdict.part, share) + percent
++			verdict.number = verdict.share
++			verdict.Claim = verdict.Sign + verdict.number
++			verdict.Short = verdict.Claim
++
++			return nil
++		}
++	}
++
++	if gap.Sign() == 0 {
++		return ErrDigits
++	}
++
++	verdict.number, verdict.unit = verdict.gap, unit
++	if unit == percent {
++		verdict.unit = points
++	}
++
++	verdict.Claim = verdict.Sign + verdict.number
++	verdict.Short = verdict.Claim + noBreak + verdict.unit
++
++	if len([]rune(verdict.unit)) > longUnit {
++		verdict.Short = verdict.Claim + " " + verdict.unit
++		verdict.left = verdict.unit
++
++		return nil
++	}
++
++	verdict.Claim += " " + verdict.unit
++
++	return nil
++}
++
++func (reading *Reading) miss(verdict *Verdict) string {
++	if verdict.byShare && verdict.part != nil {
++		asked := &reading.Result.Rule.Percent.Rat
++
++		return written(verdict.part, shortest(verdict.part, asked)) + percent
++	}
++
++	if verdict.needs.Sign() == 0 {
++		return reading.pointed("0")
++	}
++
++	return reading.pointed(written(verdict.change, shortest(verdict.change, verdict.needs)))
++}
++
++func (reading *Reading) asks(verdict *Verdict) string {
++	if verdict.byShare {
++		return verdict.by + percent
++	}
++
++	return reading.pointed(verdict.by)
++}
++
++func (reading *Reading) amount(text string) string {
++	if reading.Result.Unit == percent {
++		return text + percent
++	}
++
++	return text + noBreak + reading.Result.Unit
++}
++
++func (reading *Reading) pointed(text string) string {
++	if reading.Result.Unit == percent {
++		return text + noBreak + points
++	}
++
++	return reading.amount(text)
++}
++
++func (reading *Reading) written(group *Group) string {
++	return signed(group.Level, reading.digits)
++}
++
++func shortest(number, under *big.Rat) int {
++	digits := 0
++
++	for {
++		short := rounded(number, digits)
++		hidden := short.Sign() == 0 && number.Sign() != 0
++		reached := under != nil && number.Cmp(under) < 0 && short.Cmp(under) >= 0
++
++		if !hidden && !reached {
++			return digits
++		}
++
++		digits++
++	}
++}
++
++func upper(text string) string {
++	if text == "" {
++		return ""
++	}
++
++	runes := []rune(text)
++
++	return strings.ToUpper(string(runes[0])) + string(runes[1:])
++}
+diff --git a/armorer/internal/result/judge.go b/armorer/internal/result/judge.go
+new file mode 100644
+index 0000000..4d5af7a
+--- /dev/null
++++ b/armorer/internal/result/judge.go
+@@ -0,0 +1,315 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package result
++
++import (
++	"errors"
++	"fmt"
++	"math/big"
++	"slices"
++)
++
++// The refusals of a result that its study cannot say.
++var (
++	ErrDigits = errors.New("result: digits that write a difference that holds as none")
++	ErrGroups = errors.New("result: runs that do not fall in two groups")
++	ErrWords  = errors.New("result: no words yet for this kind")
++)
++
++// Why is what a difference was found to be, by the rule of its study.
++type Why string
++
++// The verdicts, from the one that a sentence speaks of first.
++const (
++	Holds     Why = "holds"
++	Mixed     Why = "mixed"
++	TooLittle Why = "too little"
++	OneRun    Why = "one run"
++	Missing   Why = "missing"
++)
++
++const (
++	hundred   = 100
++	fewest    = 3
++	longUnit  = 6
++	noBreak   = "\u00a0"
++	notClear  = "Not clear"
++	percent   = "%"
++	points    = "points"
++	noPlus    = "+"
++	noVerdict = -1
++)
++
++// Group is what one line of runs holds, with the level that stands for it.
++type Group struct {
++	Level *big.Rat
++	Thing Thing
++	Runs  []*big.Rat
++}
++
++// Reading is a result with its verdicts. Lead is the place of the verdict that a sentence speaks
++// of, or -1 when nothing is compared.
++type Reading struct {
++	Result   *Result
++	Groups   []Group
++	Verdicts []Verdict
++	Lead     int
++	digits   int
++}
++
++// Verdict is the difference of one thing from the first. Claim is how a piece says it, and Short
++// how a table does.
++type Verdict struct {
++	change  *big.Rat
++	from    *big.Rat
++	level   *big.Rat
++	needs   *big.Rat
++	part    *big.Rat
++	Claim   string
++	Short   string
++	Sign    string
++	Why     Why
++	by      string
++	gap     string
++	left    string
++	number  string
++	share   string
++	unit    string
++	byShare bool
++}
++
++// Judge gives the levels of a result and one verdict for each thing after the first.
++func (result *Result) Judge() (*Reading, error) {
++	groups, err := result.groups()
++	if err != nil {
++		return nil, fmt.Errorf("%s: %w", result.Measure, err)
++	}
++
++	reading := &Reading{Result: result, Groups: groups, Lead: noVerdict}
++
++	if result.Kind == Things {
++		for index := range groups[1:] {
++			reading.Verdicts = append(reading.Verdicts, result.judge(&groups[0], &groups[index+1]))
++		}
++	}
++
++	reading.setDigits()
++
++	for index := range reading.Verdicts {
++		err = reading.say(&reading.Verdicts[index])
++		if err != nil {
++			return nil, fmt.Errorf("%s: %w", result.Measure, err)
++		}
++	}
++
++	for _, why := range []Why{Holds, Mixed, TooLittle, OneRun, Missing} {
++		reading.Lead = slices.IndexFunc(reading.Verdicts, func(verdict Verdict) bool {
++			return verdict.Why == why
++		})
++		if reading.Lead != noVerdict {
++			break
++		}
++	}
++
++	return reading, nil
++}
++
++func (result *Result) groups() ([]Group, error) {
++	switch result.Kind {
++	case Outcomes:
++		return result.parted()
++	case Pairs:
++		return []Group{result.group(&result.Things[1], result.differences())}, nil
++	case Answers, Things:
++		groups := make([]Group, 0, len(result.Things))
++		for index := range result.Things {
++			thing := &result.Things[index]
++			groups = append(groups, result.group(thing, exact(thing.Runs)))
++		}
++
++		return groups, nil
++	case Trend:
++		return nil, ErrWords
++	default:
++		return nil, refuse(ErrKind, string(result.Kind))
++	}
++}
++
++func (result *Result) differences() []*big.Rat {
++	first, second := exact(result.Things[0].Runs), exact(result.Things[1].Runs)
++	runs := make([]*big.Rat, 0, len(first))
++
++	for index := range first {
++		runs = append(runs, between(first[index], second[index]))
++	}
++
++	return runs
++}
++
++func (result *Result) group(thing *Thing, runs []*big.Rat) Group {
++	if len(runs) == 0 {
++		return Group{Thing: *thing}
++	}
++
++	return Group{Thing: *thing, Runs: runs, Level: level(result.Statistic, runs)}
++}
++
++func (result *Result) parted() ([]Group, error) {
++	runs := sorted(exact(result.Thing.Runs))
++	cut, widest := 0, new(big.Rat)
++
++	for index := range runs[1:] {
++		if gap := between(runs[index], runs[index+1]); gap.Cmp(widest) > 0 {
++			cut, widest = index+1, gap
++		}
++	}
++
++	low, high := runs[:cut], runs[cut:]
++	if len(low) < fewest || len(high) < fewest ||
++		widest.Cmp(between(low[0], low[len(low)-1])) <= 0 ||
++		widest.Cmp(between(high[0], high[len(high)-1])) <= 0 {
++		return nil, refuse(ErrGroups, result.Thing.Name)
++	}
++
++	return []Group{result.group(result.Thing, low), result.group(result.Thing, high)}, nil
++}
++
++func (result *Result) judge(first, second *Group) Verdict {
++	if len(first.Runs) == 0 || len(second.Runs) == 0 {
++		return Verdict{Why: Missing}
++	}
++
++	way := between(first.Level, second.Level)
++	verdict := Verdict{
++		change: size(way), from: first.Level, level: second.Level, needs: new(big.Rat),
++	}
++	verdict.ask(result.Rule, first.Level)
++
++	switch way.Sign() {
++	case 1:
++		verdict.Sign = noPlus
++	case -1:
++		verdict.Sign = minus
++	default:
++	}
++
++	switch {
++	case len(first.Runs) == 1 || len(second.Runs) == 1:
++		verdict.Why = OneRun
++	case *result.Rule.Apart && !apart(first.Runs, second.Runs):
++		verdict.Why = Mixed
++	case way.Sign() == 0 || verdict.change.Cmp(verdict.needs) < 0:
++		verdict.Why = TooLittle
++	default:
++		verdict.Why = Holds
++	}
++
++	return verdict
++}
++
++func (verdict *Verdict) ask(rule *Rule, from *big.Rat) {
++	if from.Sign() != 0 {
++		verdict.part = new(big.Rat).Quo(verdict.change, size(from))
++		verdict.part.Mul(verdict.part, big.NewRat(hundred, 1))
++	}
++
++	if rule.Least != nil {
++		verdict.needs, verdict.by = &rule.Least.Rat, figure(&rule.Least.Rat)
++	}
++
++	if rule.Percent == nil {
++		return
++	}
++
++	share := new(big.Rat).Mul(size(from), &rule.Percent.Rat)
++	share.Quo(share, big.NewRat(hundred, 1))
++
++	if share.Cmp(verdict.needs) >= 0 {
++		verdict.needs, verdict.by = share, figure(&rule.Percent.Rat)
++		verdict.byShare = true
++	}
++}
++
++func (reading *Reading) setDigits() {
++	if asked := reading.Result.Digits; asked != nil {
++		reading.digits = *asked
++
++		return
++	}
++
++	runs, levels := make([]*big.Rat, 0), make([]*big.Rat, 0)
++
++	for index := range reading.Groups {
++		runs = append(runs, reading.Groups[index].Runs...)
++
++		if reading.Groups[index].Level != nil && reading.Result.Kind != Outcomes {
++			levels = append(levels, reading.Groups[index].Level)
++		}
++	}
++
++	if len(runs) == 0 {
++		return
++	}
++
++	if len(levels) == 0 {
++		levels = runs
++	}
++
++	least := digitsOf(levels, runs)
++	reading.digits = least
++
++	if slices.ContainsFunc(reading.Groups, func(group Group) bool { return group.needsMore(least) }) &&
++		reading.Result.Kind != Outcomes {
++		reading.digits++
++	}
++
++	for reading.digits < mostTried && slices.ContainsFunc(reading.Verdicts, reading.hides) {
++		reading.digits++
++	}
++}
++
++func (group *Group) needsMore(digits int) bool {
++	if group.Level == nil {
++		return false
++	}
++
++	held := slices.ContainsFunc(group.Runs, func(run *big.Rat) bool {
++		return run.Cmp(group.Level) == 0
++	})
++
++	return !held && rounded(group.Level, digits).Cmp(rounded(group.Level, digits+1)) != 0
++}
++
++func digitsOf(levels, runs []*big.Rat) int {
++	most := 0
++	for _, run := range runs {
++		most = max(most, places(run))
++	}
++
++	least := new(big.Rat)
++
++	for _, stands := range levels {
++		if stands.Sign() != 0 && (least.Sign() == 0 || size(stands).Cmp(least) < 0) {
++			least = size(stands)
++		}
++	}
++
++	ten := big.NewRat(tenth, 1)
++	if least.Sign() == 0 || least.Cmp(ten) >= 0 {
++		return 0
++	}
++
++	digits := twoShown
++	for grown := new(big.Rat).Mul(least, big.NewRat(hundred, 1)); grown.Cmp(ten) < 0; digits++ {
++		grown.Mul(grown, ten)
++	}
++
++	return min(digits, most)
++}
++
++func (reading *Reading) hides(verdict Verdict) bool {
++	return verdict.Why == Holds &&
++		rounded(verdict.from, reading.digits).Cmp(rounded(verdict.level, reading.digits)) == 0
++}
+diff --git a/armorer/internal/result/judge_test.go b/armorer/internal/result/judge_test.go
+new file mode 100644
+index 0000000..cb3ff48
+--- /dev/null
++++ b/armorer/internal/result/judge_test.go
+@@ -0,0 +1,168 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package result
++
++import (
++	"encoding/json/v2"
++	"errors"
++	"maps"
++	"math/big"
++	"strings"
++	"testing"
++)
++
++func of(runs string, more ...string) string {
++	base := map[string]any{}
++	_ = json.Unmarshal([]byte(`{"kind":"things","measure":"m","unit":"ms","better":"less","phrase":"in the wait",
++"each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true,"percent":10},"conditions":[]}`), &base)
++	things := []any{}
++	for index, one := range strings.Split(runs, "|") {
++		thing := map[string]any{"name": []string{"one", "two", "three"}[index]}
++		if one == "" {
++			thing["missing"] = "it crashed"
++		} else {
++			thing["runs"] = raw("[" + one + "]")
++		}
++		things = append(things, thing)
++	}
++	base["things"] = things
++	for _, edit := range more {
++		changed := map[string]any{}
++		if edit != "" {
++			if err := json.Unmarshal([]byte(edit), &changed); err != nil {
++				panic(err)
++			}
++		}
++		maps.Copy(base, changed)
++	}
++	content, err := json.Marshal(base, json.Deterministic(true))
++	if err != nil {
++		panic(err)
++	}
++	return string(content)
++}
++
++type raw string
++
++func (text raw) MarshalJSON() ([]byte, error) { return []byte(text), nil }
++
++func judged(t *testing.T, content string) *Reading {
++	t.Helper()
++	read, err := Read([]byte(content))
++	if err != nil {
++		t.Fatal(err)
++	}
++	reading, err := read.Judge()
++	if err != nil {
++		t.Fatal(err)
++	}
++	return reading
++}
++
++func TestVerdicts(t *testing.T) {
++	for _, held := range []struct {
++		runs, more, claim, short string
++		why                      Why
++	}{
++		{"1000,1000|1099,1099", "", "Not clear", "+9.9%", TooLittle},
++		{"1000,1000|1100,1100", "", "+10%", "+10%", Holds},
++		{"1000,1000|1101,1101", "", "+10%", "+10%", Holds},
++		{"1.1,1.1|1.21,1.21", "", "+10%", "+10%", Holds},
++		{"0.3,0.3|0.27,0.27", "", "−10%", "−10%", Holds},
++		{"1000,1000|1099.96,1099.96", "", "Not clear", "+9.996%", TooLittle},
++		{"1000,1000|1099.9999999999,1099.9999999999", "", "Not clear", "+9.99999999999%", TooLittle},
++		{"1000,1000|1994,1994", "", "+99%", "+99%", Holds},
++		{"1000,1000|1995,1995", "", "+995 ms", "+995 ms", Holds},
++		{"1000,1000|2000,2000", "", "+1,000 ms", "+1,000 ms", Holds},
++		{"86778,86778|2,2", "", "−86,776 ms", "−86,776 ms", Holds},
++		{"86778,86778|2,2", `{"unit":"fragments"}`, "−86,776", "−86,776 fragments", Holds},
++		{"86778,86778|2,2", `{"unit":"pieces"}`, "−86,776 pieces", "−86,776 pieces", Holds},
++		{"86778,86778|2,2", `{"unit":"packets"}`, "−86,776", "−86,776 packets", Holds},
++		{"0,0|5,5", "", "+5 ms", "+5 ms", Holds},
++		{"0,0|0,0", "", "Not clear", "not clear", Mixed},
++		{"0,0|0,0", `{"rule":{"apart":false,"percent":10}}`, "Not clear", "0 ms", TooLittle},
++		{"90,90|45,45", `{"unit":"%"}`, "−45 points", "−45 points", Holds},
++		{"2,2|3,3", `{"unit":"%"}`, "+1 points", "+1 points", Holds},
++		{"1,5,9|6,7,8", "", "Not clear", "not clear", Mixed},
++		{"1,5,9|6,7,8", `{"rule":{"apart":false,"percent":10}}`, "+40%", "+40%", Holds},
++		{"1,2|2,3", "", "Not clear", "not clear", Mixed},
++		{"2,3|1,2", "", "Not clear", "not clear", Mixed},
++		{"10,10|15,15", `{"rule":{"apart":true,"percent":10,"least":20}}`, "Not clear", "+5 ms", TooLittle},
++		{"10,10|15,15", `{"rule":{"apart":true,"percent":10,"least":5}}`, "+50%", "+50%", Holds},
++		{"100,100|108,108", `{"rule":{"apart":true,"percent":10,"least":5}}`, "Not clear", "+8%", TooLittle},
++		{"0,0|4.96,4.96", `{"digits":0,"rule":{"apart":true,"least":5}}`, "Not clear", "+4.96 ms", TooLittle},
++		{"1|2,2", "", "", "one run", OneRun},
++		{"1,1|2", "", "", "one run", OneRun},
++		{"1,1|", "", "", "missing", Missing},
++		{"|1,1", "", "", "missing", Missing},
++		{"10.001,10.001|10.002,10.002", `{"rule":{"apart":true}}`, "+0.01%", "+0.01%", Holds},
++		{"394.6,395|1291,1292", "", "+896.7 ms", "+896.7 ms", Holds},
++	} {
++		got := judged(t, of(held.runs, held.more, "{}")).Verdicts[0]
++		claim, short := strings.ReplaceAll(got.Claim, noBreak, " "), strings.ReplaceAll(got.Short, noBreak, " ")
++		if got.Why != held.why || claim != held.claim || short != held.short {
++			t.Errorf("%s %s: %s %q %q, want %s %q %q", held.runs, held.more, got.Why, claim, short, held.why, held.claim, held.short)
++		}
++	}
++	_, err := Read([]byte(of("0.2,0.2|0.45,0.45", `{"digits":0}`)))
++	if err != nil {
++		t.Fatal(err)
++	}
++	read, _ := Read([]byte(of("0.2,0.2|0.45,0.45", `{"digits":0}`)))
++	if _, err = read.Judge(); !errors.Is(err, ErrDigits) {
++		t.Errorf("a difference written as none: %v", err)
++	}
++}
++
++func TestLevels(t *testing.T) {
++	for _, held := range []struct{ runs, more, first, second string }{
++		{"1,2|4,5", "", "1.5", "4.5"},
++		{"10.001,10.001|10.002,10.002", `{"rule":{"apart":true}}`, "10.001", "10.002"},
++		{"10,11|20,21", "", "10.5", "20.5"},
++		{"4,1,3,2|60,70,80,90", "", "2.5", "75.0"},
++		{"1,2,2|4,4,5", `{"statistic":"mean"}`, "1.7", "4.3"},
++		{"1,2,6|7,8,10", `{"statistic":"mean"}`, "3.0", "8.3"},
++		{"5e-7,5e-7|2e-7,2e-7", "", "0.0000005", "0.0000002"},
++		{"15.20,15.2|7.503,7.503", "", "15.20", "7.50"},
++		{"9.95,9.95|20,20", "", "9.95", "20.00"},
++		{"10.4,10.4|35.6,35.6", "", "10", "36"},
++		{"0.05,0.05|0.09,0.09", "", "0.05", "0.09"},
++		{"0.0512,0.0512|0.09,0.09", "", "0.051", "0.090"},
++		{"0.1234,0.1234|0.9,0.9", "", "0.12", "0.90"},
++		{"21.8,21.86,21.9,22|30,31,32,33", "", "21.9", "31.5"},
++		{"1234567,1234567|3,3", "", "1,234,567", "3"},
++	} {
++		reading := judged(t, of(held.runs, held.more, "{}"))
++		first, second := reading.written(&reading.Groups[0]), reading.written(&reading.Groups[1])
++		if first != held.first || second != held.second {
++			t.Errorf("%s: %s and %s, want %s and %s", held.runs, first, second, held.first, held.second)
++		}
++	}
++}
++
++func TestLead(t *testing.T) {
++	for runs, lead := range map[string]int{
++		"10,10|10,11|2,2": 1, "10,10|2,2|10,11": 0, "10,10|10.5,10.5|9,10": 1, "10,10|10.5|10.5,10.5": 1, "10,10||3": 1, "10,10": -1,
++	} {
++		if got := judged(t, of(runs)).Lead; got != lead {
++			t.Errorf("%s: the sentence speaks of %d, want %d", runs, got, lead)
++		}
++	}
++}
++
++func TestExactlyTenPercentHoldsAtEveryScale(t *testing.T) {
++	for number := 1; number <= 1000; number++ {
++		one := Number{}
++		_ = one.UnmarshalJSON([]byte("0.01"))
++		runs := figureOf(number, 100) + "," + figureOf(number, 100) + "|" + figureOf(number*9, 1000) + "," + figureOf(number*9, 1000)
++		if why := judged(t, of(runs)).Verdicts[0].Why; why != Holds {
++			t.Fatalf("%s: %s", runs, why)
++		}
++	}
++}
++
++func figureOf(above, below int) string {
++	return strings.ReplaceAll(figure(big.NewRat(int64(above), int64(below))), ",", "")
++}
+diff --git a/armorer/internal/result/number.go b/armorer/internal/result/number.go
+new file mode 100644
+index 0000000..2410828
+--- /dev/null
++++ b/armorer/internal/result/number.go
+@@ -0,0 +1,119 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package result
++
++import (
++	"math/big"
++	"slices"
++	"strings"
++)
++
++const (
++	minus     = "−"
++	twoShown  = 2
++	thousands = 3
++	mostTried = 12
++	tenth     = 10
++)
++
++func apart(first, second []*big.Rat) bool {
++	return slices.MaxFunc(first, (*big.Rat).Cmp).Cmp(slices.MinFunc(second, (*big.Rat).Cmp)) < 0 ||
++		slices.MaxFunc(second, (*big.Rat).Cmp).Cmp(slices.MinFunc(first, (*big.Rat).Cmp)) < 0
++}
++
++func between(first, second *big.Rat) *big.Rat {
++	return new(big.Rat).Sub(second, first)
++}
++
++func exact(numbers []*Number) []*big.Rat {
++	runs := make([]*big.Rat, 0, len(numbers))
++	for _, number := range numbers {
++		runs = append(runs, &number.Rat)
++	}
++
++	return runs
++}
++
++func figure(number *big.Rat) string {
++	return written(number, places(number))
++}
++
++func level(statistic string, runs []*big.Rat) *big.Rat {
++	if statistic == mean {
++		sum := new(big.Rat)
++		for _, run := range runs {
++			sum.Add(sum, run)
++		}
++
++		return sum.Quo(sum, big.NewRat(int64(len(runs)), 1))
++	}
++
++	ordered := sorted(runs)
++	middle := ordered[len(ordered)/2]
++
++	if len(ordered)%2 == 1 {
++		return middle
++	}
++
++	sum := new(big.Rat).Add(ordered[len(ordered)/2-1], middle)
++
++	return sum.Quo(sum, big.NewRat(2, 1))
++}
++
++func places(number *big.Rat) int {
++	digits, _ := number.FloatPrec()
++
++	return digits
++}
++
++func rounded(number *big.Rat, digits int) *big.Rat {
++	short, _ := new(big.Rat).SetString(number.FloatString(digits))
++
++	return short
++}
++
++func signed(number *big.Rat, digits int) string {
++	if rounded(number, digits).Sign() < 0 {
++		return minus + written(number, digits)
++	}
++
++	return written(number, digits)
++}
++
++func size(number *big.Rat) *big.Rat {
++	return new(big.Rat).Abs(number)
++}
++
++func sorted(runs []*big.Rat) []*big.Rat {
++	return slices.SortedStableFunc(slices.Values(runs), (*big.Rat).Cmp)
++}
++
++func written(number *big.Rat, digits int) string {
++	whole, part, _ := strings.Cut(size(number).FloatString(digits), ".")
++	grouped := whole
++
++	for place := len(whole) - thousands; place > 0; place -= thousands {
++		grouped = grouped[:place] + "," + grouped[place:]
++	}
++
++	if part == "" {
++		return grouped
++	}
++
++	return grouped + "." + part
++}
++
++func (reading *Reading) plus(number *big.Rat) string {
++	text := signed(number, reading.digits)
++	if rounded(number, reading.digits).Sign() > 0 {
++		return noPlus + text
++	}
++
++	if rounded(number, reading.digits).Sign() == 0 {
++		return "0"
++	}
++
++	return text
++}

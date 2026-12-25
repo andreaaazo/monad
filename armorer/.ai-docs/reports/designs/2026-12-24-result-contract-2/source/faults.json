@@ -1,0 +1,968 @@
+[
+  {
+    "file": "digits.go",
+    "from": "oneMore  = 1",
+    "name": "one decimal more than the runs, or two",
+    "to": "oneMore  = 2"
+  },
+  {
+    "file": "digits.go",
+    "from": "mostPlaces(runs)+oneMore",
+    "name": "no decimal more than the runs",
+    "to": "mostPlaces(runs)"
+  },
+  {
+    "file": "read.go",
+    "from": "mostDigits = 4",
+    "name": "five digits asked",
+    "to": "mostDigits = 5"
+  },
+  {
+    "file": "judge.go",
+    "from": "fewestRuns = 3",
+    "name": "two runs make a group",
+    "to": "fewestRuns = 2"
+  },
+  {
+    "file": "spoken.go",
+    "from": "const mostRows = 4",
+    "name": "five rows of a cover",
+    "to": "const mostRows = 5"
+  },
+  {
+    "file": "spoken.go",
+    "from": "const mostRows = 4",
+    "name": "three rows of a cover",
+    "to": "const mostRows = 3"
+  },
+  {
+    "file": "claim.go",
+    "from": "longUnit = 6",
+    "name": "a longer unit in a claim",
+    "to": "longUnit = 9"
+  },
+  {
+    "file": "claim.go",
+    "from": "longUnit = 6",
+    "name": "a unit of six letters left out of a claim",
+    "to": "longUnit = 5"
+  },
+  {
+    "file": "read.go",
+    "from": "longest    = 40",
+    "name": "41 characters of a number",
+    "to": "longest    = 41"
+  },
+  {
+    "file": "spoken.go",
+    "from": "append([]string{share + \":\"}, values...)",
+    "name": "review: own",
+    "to": "append([]string{share + \":\"}, values[1], values[1])"
+  },
+  {
+    "file": "spoken.go",
+    "from": "append([]string{gap}, values...)",
+    "name": "review: plain",
+    "to": "append([]string{gap}, values[1], values[1])"
+  },
+  {
+    "file": "spoken.go",
+    "from": "case said.words.Words[0] == slower:",
+    "name": "review: order of slower",
+    "to": "case said.words.Words[0] != slower:"
+  },
+  {
+    "file": "page.go",
+    "from": "runs := reading.Groups[index].Runs\n\t\tparts",
+    "name": "review: outcomes counted twice",
+    "to": "runs := reading.Groups[index/2].Runs\n\t\tparts"
+  },
+  {
+    "file": "digits.go",
+    "from": "if stands.Sign() != 0 && (least.Sign() == 0 || size(stands).Cmp(least) < 0) {",
+    "name": "review: digits of the smallest run",
+    "to": "if stands.Sign() != 0 && (least.Sign() == 0 || size(stands).Cmp(least) > 0) {"
+  },
+  {
+    "file": "judge.go",
+    "from": "widest.Cmp(between(part[0], part[len(part)-1])) <= 0 {",
+    "name": "review: gap as wide as the upper group",
+    "to": "widest.Cmp(between(part[0], part[len(part)-1])) < 0 {"
+  },
+  {
+    "file": "judge.go",
+    "from": "len(part) < fewestRuns || widest",
+    "name": "review: gap as wide as the lower group",
+    "to": "len(part) < fewestRuns || part[0] != runs[0] && widest"
+  },
+  {
+    "file": "words.go",
+    "from": "if !form.MatchString(phrase.words) {",
+    "name": "review: wrong place in difference",
+    "to": "if index != 0 && !form.MatchString(phrase.words) {"
+  },
+  {
+    "file": "read.go",
+    "from": "*digits > mostDigits",
+    "name": "review: digits 4 refused",
+    "to": "*digits >= mostDigits"
+  },
+  {
+    "file": "digits.go",
+    "from": "\tif least.Sign() == 0 || least.Cmp(ten) >= 0 {",
+    "name": "review: least of digits at ten",
+    "to": "\tif least.Sign() == 0 || least.Cmp(ten) > 0 {"
+  },
+  {
+    "file": "digits.go",
+    "from": "grown.Cmp(ten) < 0; digits++",
+    "name": "review: digits grow at ten",
+    "to": "grown.Cmp(ten) <= 0; digits++"
+  },
+  {
+    "file": "claim.go",
+    "from": "number.Cmp(under) < 0 &&",
+    "name": "review: reached",
+    "to": "number.Cmp(under) <= 0 &&"
+  },
+  {
+    "file": "digits.go",
+    "from": "size(stands).Cmp(least) < 0",
+    "name": "review: stands equal",
+    "to": "size(stands).Cmp(least) <= 0"
+  },
+  {
+    "file": "words.go",
+    "from": "slices.Equal(pair.words, words.Words) && slices.Equal(pair.ways, words.Ways)",
+    "name": "review: pairing",
+    "to": "slices.Equal(pair.words, words.Words)"
+  },
+  {
+    "file": "words.go",
+    "from": "claimed     = regexp.MustCompile(edge + comparing + counting + edgeEnd)",
+    "name": "review: judges",
+    "to": "claimed     = regexp.MustCompile(edge + `zz` + edgeEnd)"
+  },
+  {
+    "file": "words.go",
+    "from": "phrases := append(result.Words.phrases(), text{field: memberPhrase, words: result.Phrase})",
+    "name": "review: figures in words",
+    "to": "phrases := []text{{field: memberPhrase, words: result.Phrase}}"
+  },
+  {
+    "file": "read.go",
+    "from": "if lowered != \"\" && taken && owner != thing {",
+    "name": "review: said shared",
+    "to": "if lowered != \"\" && taken && owner != thing && !strings.HasSuffix(name.field, \"said\") {"
+  },
+  {
+    "file": "words.go",
+    "from": "nouns = append(nouns, result.Series[index].names(at(memberSeries, index))...)",
+    "name": "review: series compared",
+    "to": "_ = index"
+  },
+  {
+    "file": "trend.go",
+    "from": "return refuseQuoted(series.names(field))",
+    "name": "review: series quoted",
+    "to": "return nil"
+  },
+  {
+    "file": "canvas.go",
+    "from": "Label: rows,",
+    "name": "review: image names",
+    "to": "Label: nil,"
+  },
+  {
+    "file": "canvas.go",
+    "from": "head += \"not clear, \"",
+    "name": "review: image not clear",
+    "to": "head += \"\""
+  },
+  {
+    "file": "canvas.go",
+    "from": "len(covers) == 0",
+    "name": "review: empty cover",
+    "to": "false"
+  },
+  {
+    "file": "spoken.go",
+    "from": "return []string{zero}",
+    "name": "review: zero of a cover",
+    "to": "zero = unit"
+  },
+  {
+    "file": "spoken.go",
+    "from": "if first == second {\n\t\tpair",
+    "name": "review: equal values",
+    "to": "if first == second && pair == \"\" {\n\t\tpair"
+  },
+  {
+    "file": "page.go",
+    "from": "if len(reading.Groups[index].Runs) != 0 {\n\t\t\tcontinue",
+    "name": "review: missing first",
+    "to": "if index == 0 || len(reading.Groups[index].Runs) != 0 {\n\t\t\tcontinue"
+  },
+  {
+    "file": "foot.go",
+    "from": "if result.Kind == Answers {",
+    "name": "review: foot of answers",
+    "to": "if false {"
+  },
+  {
+    "file": "foot.go",
+    "from": "case first == 0 || !reading.even():",
+    "name": "review: none counted",
+    "to": "case first < 0 || !reading.even():"
+  },
+  {
+    "file": "read.go",
+    "from": "if lowered != \"\" && taken && owner != thing {",
+    "name": "names of two may cross",
+    "to": "if lowered == \"zz\" && taken && owner != thing {"
+  },
+  {
+    "file": "words.go",
+    "from": "{field: memberMeasure, words: result.Measure}, {field: memberUnit, words: result.Unit},\n\t}\n\n\tif",
+    "name": "a comparison in the unit passes",
+    "to": "{field: memberMeasure, words: result.Measure},\n\t}\n\n\tif"
+  },
+  {
+    "file": "words.go",
+    "from": "case inShares.MatchString(result.Unit):",
+    "name": "a share under another name",
+    "to": "case result.Unit == \"zz\":"
+  },
+  {
+    "file": "words.go",
+    "from": "if !holds(apostrophes.ReplaceAllString(phrase.words, \"x\"), unit) {",
+    "name": "a unit may miss from the phrases",
+    "to": "if phrase.words == \"zz\" {"
+  },
+  {
+    "file": "words.go",
+    "from": "if !joins(before) && !joins(after) {",
+    "name": "a unit inside a word",
+    "to": "if before != 'z' || after != 'z' {"
+  },
+  {
+    "file": "words.go",
+    "from": "phrases = phrases[len(phrases)-1:]",
+    "name": "a rate without its unit on a slide",
+    "to": "phrases = nil"
+  },
+  {
+    "file": "words.go",
+    "from": "if typed != nil {",
+    "name": "a title judged by hand",
+    "to": "if len(typed) > 9 {"
+  },
+  {
+    "file": "page.go",
+    "from": "if named := reading.titled(); named != \"\" {",
+    "name": "a title of another thing",
+    "to": "if named := reading.titled(); named == \"zz\" {"
+  },
+  {
+    "file": "words.go",
+    "from": "return refuseFigures(result.Title.texts(), named, \"the measure, a name or a condition\")",
+    "name": "a figure typed in a title",
+    "to": "return refuseFigures(result.Title.texts()[:0], named, \"\")"
+  },
+  {
+    "file": "digits.go",
+    "from": "return (verdict.Why == Holds || verdict.Why == TooLittle) && !reading.finds(&verdict)",
+    "name": "a share that the values do not give",
+    "to": "return verdict.Why == Holds && reading.shown(&verdict).Sign() == 0"
+  },
+  {
+    "file": "digits.go",
+    "from": "return (verdict.Why == Holds || verdict.Why == TooLittle) && !reading.finds(&verdict)",
+    "name": "a miss that the values do not give",
+    "to": "return verdict.Why == Holds && !reading.finds(&verdict)"
+  },
+  {
+    "file": "digits.go",
+    "from": "return gap.Sign() != 0 && rounded(gap, reading.digits).Sign() == 0",
+    "name": "pairs written as none",
+    "to": "return false"
+  },
+  {
+    "file": "digits.go",
+    "from": ">= 0\n\tcase Pairs:",
+    "name": "two outcomes that touch",
+    "to": "> 9\n\tcase Pairs:"
+  },
+  {
+    "file": "digits.go",
+    "from": "verdict.byShare && verdict.part != nil && reading.Result.Unit != percent {",
+    "name": "a miss of a share in per cent",
+    "to": "verdict.byShare && verdict.part != nil {"
+  },
+  {
+    "file": "canvas.go",
+    "from": "if len(rows) > 2 && verdict.compares() {",
+    "name": "image of three with no name",
+    "to": "if len(rows) > 9 {"
+  },
+  {
+    "file": "spoken.go",
+    "from": "said.second + \": \" + said.value(second) + \",\", said.first + \": \" + said.value(first),",
+    "name": "values of a cover swapped",
+    "to": "said.second + \": \" + said.value(first) + \",\", said.first + \": \" + said.value(second),"
+  },
+  {
+    "file": "spoken.go",
+    "from": "if said.verdict.Sign == noPlus {",
+    "name": "words of the way swapped",
+    "to": "if said.verdict.Sign != noPlus {"
+  },
+  {
+    "file": "spoken.go",
+    "from": "\" of \" + said.first + \" is as \"",
+    "name": "the reason names the other",
+    "to": "\" of \" + said.second + \" is as \""
+  },
+  {
+    "file": "spoken.go",
+    "from": "case said.verdict.Why == Mixed:",
+    "name": "mixed runs said to be under the rule",
+    "to": "case said.verdict.Why == Holds && said.even():"
+  },
+  {
+    "file": "number.go",
+    "from": "if statistic == mean {",
+    "name": "a mean said for a median",
+    "to": "if statistic != mean {"
+  },
+  {
+    "file": "foot.go",
+    "from": "for index := range reading.Groups {\n\t\truns := reading.Groups[index].Runs\n",
+    "name": "lowest of the first group only",
+    "to": "for index := range reading.Groups[:1] {\n\t\truns := reading.Groups[index].Runs\n"
+  },
+  {
+    "file": "number.go",
+    "from": "case -1:\n\t\treturn minus",
+    "name": "a sign lost",
+    "to": "case -1:\n\t\treturn noPlus"
+  },
+  {
+    "file": "judge.go",
+    "from": "verdict.change.Cmp(verdict.needs) < 0:",
+    "name": "ten per cent with a tolerance",
+    "to": "verdict.change.Cmp(verdict.needs) <= 0:"
+  },
+  {
+    "file": "number.go",
+    "from": "Cmp(slices.MinFunc(second, (*big.Rat).Cmp)) < 0 ||",
+    "name": "runs that touch are apart",
+    "to": "Cmp(slices.MinFunc(second, (*big.Rat).Cmp)) <= 0 ||"
+  },
+  {
+    "file": "judge.go",
+    "from": "case len(first.Runs) == 1 || len(second.Runs) == 1:",
+    "name": "one run holds",
+    "to": "case len(first.Runs) == 1 && len(second.Runs) == 1:"
+  },
+  {
+    "file": "judge.go",
+    "from": "for index := range reading.Verdicts {\n\t\t\tif reading.Verdicts[index].Why == why {",
+    "name": "the last that holds leads",
+    "to": "for index := range reading.Verdicts {\n\t\t\tif reading.Verdicts[index].Why == why && (why != Holds || index == len(reading.Verdicts)-1) {"
+  },
+  {
+    "file": "page.go",
+    "from": "if !slices.ContainsFunc(counts, func(count int) bool { return count != counts[0] }) {",
+    "name": "counts of two said once",
+    "to": "if !slices.ContainsFunc(counts, func(count int) bool { return count > counts[0] }) {"
+  },
+  {
+    "file": "foot.go",
+    "from": "return joined(result.long()...)",
+    "name": "a condition lost on the page",
+    "to": "return joined(result.long()[:1]...)"
+  },
+  {
+    "file": "spoken.go",
+    "from": "limits = append(limits, condition.Short)",
+    "name": "a condition lost on a cover",
+    "to": "limits = append(limits[:0], condition.Short)"
+  },
+  {
+    "file": "page.go",
+    "from": "strconv.Itoa(len(runs))+\" of \"+all",
+    "name": "groups counted the same",
+    "to": "strconv.Itoa(len(reading.Groups[0].Runs))+\" of \"+all"
+  },
+  {
+    "file": "judge.go",
+    "from": "if share.Cmp(verdict.needs) >= 0 {",
+    "name": "the least of the rules asked",
+    "to": "if share.Cmp(verdict.needs) <= 0 {"
+  },
+  {
+    "file": "foot.go",
+    "from": "return result.Better + \" is better\"",
+    "name": "better the other way",
+    "to": "return map[string]string{less: more, more: less}[result.Better] + \" is better\""
+  },
+  {
+    "file": "number.go",
+    "from": "return written(number, places(number))",
+    "name": "one step more of a level",
+    "to": "return written(number, places(number)/2)"
+  },
+  {
+    "file": "foot.go",
+    "from": "\". Each step is from \" + reading.Groups[0].Thing.says()",
+    "name": "each step from the last",
+    "to": "\". Each step is from \" + reading.Groups[1].Thing.says()"
+  },
+  {
+    "file": "words.go",
+    "from": "`|` + extreme + edgeEnd",
+    "name": "an extreme typed in a title",
+    "to": "edgeEnd"
+  },
+  {
+    "file": "words.go",
+    "from": "\tif last != nil {\n",
+    "name": "an extreme when it is not clear",
+    "to": "\tif len(last) > 9 {\n"
+  },
+  {
+    "file": "claim.go",
+    "from": "\tif result.Unit == percent {\n\t\treturn points\n\t}\n\n\treturn result.Unit\n",
+    "name": "critic: a difference of shares said as a share",
+    "to": "\treturn result.Unit\n"
+  },
+  {
+    "file": "words.go",
+    "from": "pairs = append(pairs, \"worse|better\")",
+    "name": "critic: good words that no way turns",
+    "to": "pairs = append(pairs, \"worse|better\", \"better|worse\")"
+  },
+  {
+    "file": "page.go",
+    "from": "!isFirst && (thing != 0 || len(before) == 0)",
+    "name": "critic: a thing better than itself",
+    "to": "!isFirst && thing != lead && (thing != 0 || len(before) == 0)"
+  },
+  {
+    "file": "canvas.go",
+    "from": "\t\t\treturn result.taken(counts...)\n",
+    "name": "critic: an image that hides its statistic",
+    "to": "\t\t\treturn \"\"\n"
+  },
+  {
+    "file": "words.go",
+    "from": "return strings.Join(strings.Fields(strings.ToLower(text)), \" \")",
+    "name": "critic: two names apart from a space",
+    "to": "return strings.ToLower(text)"
+  },
+  {
+    "file": "words.go",
+    "from": "\\u309a\\u3164\" +",
+    "name": "critic: a name of a filler",
+    "to": "\\u309a\" +"
+  },
+  {
+    "file": "words.go",
+    "from": "\\u2800\\u3099",
+    "name": "critic: a name of a blank",
+    "to": "\\u3099"
+  },
+  {
+    "file": "words.go",
+    "from": "\\U0001d17a\\U000e0000-\\U000e0fff\"",
+    "name": "critic: a name with a tag",
+    "to": "\\U0001d17a\""
+  },
+  {
+    "file": "words.go",
+    "from": "\\u0300-\\u036f",
+    "name": "critic: an accent that stands alone",
+    "to": "\\u034f"
+  },
+  {
+    "file": "words.go",
+    "from": "\\u0300-\\u036f",
+    "name": "critic: a joiner in a name",
+    "to": "\\u0300-\\u034e\\u0350-\\u036f"
+  },
+  {
+    "file": "canvas.go",
+    "from": "group.Thing.Name+\": \"+value",
+    "name": "critic: a value beside a name, image",
+    "to": "group.Thing.Name+\" \"+value"
+  },
+  {
+    "file": "spoken.go",
+    "from": "row := said.second + \": \" + two",
+    "name": "critic: a value beside a name, cover",
+    "to": "row := said.second + \" \" + two"
+  },
+  {
+    "file": "words.go",
+    "from": "`['’]`",
+    "name": "critic: the end of a possessive for a unit",
+    "to": "`['’]zz`"
+  },
+  {
+    "file": "words.go",
+    "from": "strings.ContainsAny(around, \"[]\")",
+    "name": "critic: a bracket of its own",
+    "to": "around == \"zz\""
+  },
+  {
+    "file": "words.go",
+    "from": "if index == 0 && !words.unitFilled() {",
+    "name": "critic: shares with no place for points",
+    "to": "if index == 9 {"
+  },
+  {
+    "file": "words.go",
+    "from": "found != \"\" {\n\t\t\treturn refuse(ErrTyped, phrase.field, found, \"say",
+    "name": "critic: a share typed in a phrase",
+    "to": "found == \"zz\" {\n\t\t\treturn refuse(ErrTyped, phrase.field, found, \"say"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: more",
+    "to": "\toutside   = `qqq|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: less",
+    "to": "\toutside   = `more|qqq|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: fewer",
+    "to": "\toutside   = `more|less|qqq|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: better",
+    "to": "\toutside   = `more|less|fewer|qqq|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: worse",
+    "to": "\toutside   = `more|less|fewer|better|qqq|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: faster",
+    "to": "\toutside   = `more|less|fewer|better|worse|qqq|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: fastest",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|qqq|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: slower",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|fastest|qqq|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: slowest",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|qqq|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: higher",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|qqq|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: lower",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|qqq|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: greater",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`qqq|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: twice",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|qqq|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: double",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|qqq|triple|win|wins|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: triple",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|qqq|win|wins|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: win",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|qqq|wins|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: wins",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|qqq|winner|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: winner",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|qqq|beat|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: beat",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|qqq|beats|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: beats",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|qqq|lose|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: lose",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|qqq|loses|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: loses",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|qqq|loser`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|loser`\n",
+    "name": "a word taken out: loser",
+    "to": "\toutside   = `more|less|fewer|better|worse|faster|fastest|slower|slowest|higher|lower|` +\n\t\t`greater|twice|double|triple|win|wins|winner|beat|beats|lose|loses|qqq`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\textreme   = `best|highest|lowest|worst`\n",
+    "name": "a word taken out: best",
+    "to": "\textreme   = `qqq|highest|lowest|worst`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\textreme   = `best|highest|lowest|worst`\n",
+    "name": "a word taken out: highest",
+    "to": "\textreme   = `best|qqq|lowest|worst`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\textreme   = `best|highest|lowest|worst`\n",
+    "name": "a word taken out: lowest",
+    "to": "\textreme   = `best|highest|qqq|worst`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\textreme   = `best|highest|lowest|worst`\n",
+    "name": "a word taken out: worst",
+    "to": "\textreme   = `best|highest|lowest|qqq`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\tcounting  = `|half|all|every|most`\n",
+    "name": "a word taken out: half",
+    "to": "\tcounting  = `|qqq|all|every|most`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\tcounting  = `|half|all|every|most`\n",
+    "name": "a word taken out: all",
+    "to": "\tcounting  = `|half|qqq|every|most`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\tcounting  = `|half|all|every|most`\n",
+    "name": "a word taken out: every",
+    "to": "\tcounting  = `|half|all|qqq|most`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\tcounting  = `|half|all|every|most`\n",
+    "name": "a word taken out: most",
+    "to": "\tcounting  = `|half|all|every|qqq`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\tcomparing = outside + `|than`\n",
+    "name": "a word taken out: than",
+    "to": "\tcomparing = outside + `|qqq`\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\"grew|shrank\"}\n",
+    "name": "a pair let in: less|more, of any unit",
+    "to": "\"grew|shrank\", \"less|more\"}\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\"grew|shrank\"}\n",
+    "name": "a pair let in: fewer|more, of any unit",
+    "to": "\"grew|shrank\", \"fewer|more\"}\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\"grew|shrank\"}\n",
+    "name": "a pair let in: lower|higher, of any unit",
+    "to": "\"grew|shrank\", \"lower|higher\"}\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\"grew|shrank\"}\n",
+    "name": "a pair let in: smaller|larger, of any unit",
+    "to": "\"grew|shrank\", \"smaller|larger\"}\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\"grew|shrank\"}\n",
+    "name": "a pair let in: shrank|grew, of any unit",
+    "to": "\"grew|shrank\", \"shrank|grew\"}\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\"grew|shrank\"}\n",
+    "name": "a pair let in: best|worst, of any unit",
+    "to": "\"grew|shrank\", \"best|worst\"}\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\"grew|shrank\"}\n",
+    "name": "a pair let in: worst|best, of any unit",
+    "to": "\"grew|shrank\", \"worst|best\"}\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\"grew|shrank\"}\n",
+    "name": "a pair let in: fastest|slowest, of any unit",
+    "to": "\"grew|shrank\", \"fastest|slowest\"}\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\"grew|shrank\"}\n",
+    "name": "a pair let in: slowest|fastest, of any unit",
+    "to": "\"grew|shrank\", \"slowest|fastest\"}\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\"grew|shrank\"}\n",
+    "name": "a pair let in: highest|lowest, of any unit",
+    "to": "\"grew|shrank\", \"highest|lowest\"}\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\"grew|shrank\"}\n",
+    "name": "a pair let in: lowest|highest, of any unit",
+    "to": "\"grew|shrank\", \"lowest|highest\"}\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\"slower|faster\")\n",
+    "name": "a pair let in: shorter|longer, of a time",
+    "to": "\"slower|faster\", \"shorter|longer\")\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\"slower|faster\")\n",
+    "name": "a pair let in: sooner|later, of a time",
+    "to": "\"slower|faster\", \"sooner|later\")\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\"slower|faster\")\n",
+    "name": "a pair let in: at once|later, of a time",
+    "to": "\"slower|faster\", \"at once|later\")\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\"slower|faster\")\n",
+    "name": "a pair let in: faster|slower, of a time",
+    "to": "\"slower|faster\", \"faster|slower\")\n"
+  },
+  {
+    "file": "words.go",
+    "from": "pairs = append(pairs, \"faster|slower\")\n",
+    "name": "a pair let in: longer|shorter, of a rate",
+    "to": "pairs = append(pairs, \"faster|slower\", \"longer|shorter\")\n"
+  },
+  {
+    "file": "words.go",
+    "from": "pairs = append(pairs, \"faster|slower\")\n",
+    "name": "a pair let in: shorter|longer, of a rate",
+    "to": "pairs = append(pairs, \"faster|slower\", \"shorter|longer\")\n"
+  },
+  {
+    "file": "words.go",
+    "from": "pairs = append(pairs, \"faster|slower\")\n",
+    "name": "a pair let in: later|sooner, of a rate",
+    "to": "pairs = append(pairs, \"faster|slower\", \"later|sooner\")\n"
+  },
+  {
+    "file": "words.go",
+    "from": "pairs = append(pairs, \"faster|slower\")\n",
+    "name": "a pair let in: sooner|later, of a rate",
+    "to": "pairs = append(pairs, \"faster|slower\", \"sooner|later\")\n"
+  },
+  {
+    "file": "words.go",
+    "from": "pairs = append(pairs, \"faster|slower\")\n",
+    "name": "a pair let in: later|at once, of a rate",
+    "to": "pairs = append(pairs, \"faster|slower\", \"later|at once\")\n"
+  },
+  {
+    "file": "words.go",
+    "from": "pairs = append(pairs, \"faster|slower\")\n",
+    "name": "a pair let in: at once|later, of a rate",
+    "to": "pairs = append(pairs, \"faster|slower\", \"at once|later\")\n"
+  },
+  {
+    "file": "words.go",
+    "from": "pairs = append(pairs, \"faster|slower\")\n",
+    "name": "a pair let in: slower|faster, of a rate",
+    "to": "pairs = append(pairs, \"faster|slower\", \"slower|faster\")\n"
+  },
+  {
+    "file": "words.go",
+    "from": "\tdefault:\n\t}\n\n\tswitch result.Better {",
+    "name": "a pair let in: longer|shorter, of neither",
+    "to": "\tdefault:\n\t\tpairs = append(pairs, \"longer|shorter\")\n\t}\n\n\tswitch result.Better {"
+  },
+  {
+    "file": "words.go",
+    "from": "\tdefault:\n\t}\n\n\tswitch result.Better {",
+    "name": "a pair let in: later|sooner, of neither",
+    "to": "\tdefault:\n\t\tpairs = append(pairs, \"later|sooner\")\n\t}\n\n\tswitch result.Better {"
+  },
+  {
+    "file": "words.go",
+    "from": "\tdefault:\n\t}\n\n\tswitch result.Better {",
+    "name": "a pair let in: later|at once, of neither",
+    "to": "\tdefault:\n\t\tpairs = append(pairs, \"later|at once\")\n\t}\n\n\tswitch result.Better {"
+  },
+  {
+    "file": "words.go",
+    "from": "\tdefault:\n\t}\n\n\tswitch result.Better {",
+    "name": "a pair let in: slower|faster, of neither",
+    "to": "\tdefault:\n\t\tpairs = append(pairs, \"slower|faster\")\n\t}\n\n\tswitch result.Better {"
+  },
+  {
+    "file": "words.go",
+    "from": "\tdefault:\n\t}\n\n\tswitch result.Better {",
+    "name": "a pair let in: faster|slower, of neither",
+    "to": "\tdefault:\n\t\tpairs = append(pairs, \"faster|slower\")\n\t}\n\n\tswitch result.Better {"
+  },
+  {
+    "file": "words.go",
+    "from": "pairs = append(pairs, \"better|worse\")",
+    "name": "a pair let in: worse|better, where more is better",
+    "to": "pairs = append(pairs, \"better|worse\", \"worse|better\")"
+  },
+  {
+    "file": "words.go",
+    "from": "units: times, words: ofTime",
+    "name": "critic, again: a word of time of any unit",
+    "to": "units: ofTime, words: byHand"
+  },
+  {
+    "file": "words.go",
+    "from": "units: rates, words: ofSpeed",
+    "name": "critic, again: a word of speed of any unit",
+    "to": "units: ofSpeed, words: byHand"
+  },
+  {
+    "file": "words.go",
+    "from": "case !isRate && words.Words[0] == slower:",
+    "name": "critic, again: slower and faster of any unit",
+    "to": "case !isRate && words.Words[0] == wordPlace:"
+  },
+  {
+    "file": "words.go",
+    "from": "case isRate && words.Ways[0] == memberShort:",
+    "name": "critic, again: a rate that is short or long",
+    "to": "case isRate && words.Ways[0] == wordPlace:"
+  },
+  {
+    "file": "page.go",
+    "from": "early != nil {",
+    "name": "critic, again: a title that opens with than",
+    "to": "early != nil && early[2] == \"\" {"
+  },
+  {
+    "file": "page.go",
+    "from": "text = folded(text)",
+    "name": "critic, again: a name in a title with another space",
+    "to": "text = strings.ToLower(text)"
+  },
+  {
+    "file": "page.go",
+    "from": "isFirst && thing != lead ||",
+    "name": "critic, again: the first thing named before the two words",
+    "to": "isFirst && thing > lead ||"
+  },
+  {
+    "file": "page.go",
+    "from": "thing != 0 || len(before) == 0",
+    "name": "critic, again: the first thing alone, after the two words",
+    "to": "thing != 0"
+  },
+  {
+    "file": "words.go",
+    "from": "\\u3099\\u309a",
+    "name": "critic, again: a mark of voice apart from its letter",
+    "to": ""
+  },
+  {
+    "file": "words.go",
+    "from": "\\U0001bca0-\\U0001bca3",
+    "name": "critic, again: a mark of shorthand",
+    "to": ""
+  },
+  {
+    "file": "words.go",
+    "from": "|pct)([^\\w-]|$)`,",
+    "name": "critic, again: a share cut short",
+    "to": ")([^\\w-]|$)`,"
+  },
+  {
+    "file": "words.go",
+    "from": "`(?i)%.|.%|％|",
+    "name": "critic, again: a share in a wide sign",
+    "to": "`(?i)%.|.%|"
+  },
+  {
+    "file": "words.go",
+    "from": "len(pairs) > 1",
+    "name": "critic, last: two pairs in a title",
+    "to": "len(pairs) > 9"
+  }
+]

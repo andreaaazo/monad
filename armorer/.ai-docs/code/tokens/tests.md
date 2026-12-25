@@ -6,8 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The tests of tokens
 
-A part of `.ai-docs/code/tokens.md`: how the decisions of `tokens/` are held, and what is left
-to a review. A *view* is one choice of theme, context, medium and motion: there are 60.
+A part of `.ai-docs/code/tokens.md`: how the decisions of `tokens/` are held. What is left to a
+review is in `.ai-docs/code/tokens/unheld.md`. A *view* is one choice of theme, context, medium and
+motion: there are 60.
 
 ## The tests
 
@@ -26,9 +27,10 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
     a role that reaches the violet through another role is found too;
   - a name follows the grammar, with its categories, variants and states as closed lists, and holds
     no colour word (ADRs 0009 and 0013). A new state is added to the list with its role. No name
-    holds a theme, a context, a medium or a choice of `motion`. The parts of a measure are open, as
-    the roles are, and its sides are a closed list; an event of the motion is any word, and the parts
-    of its lines are a closed list;
+    holds a theme, a context, a medium or a choice of `motion`, nor a face, a weight or a size of a
+    text. The parts of a measure are open, as the roles are, and its sides are a closed list; an event
+    of the motion is any word, and the parts of its lines are a closed list; so is a style any word,
+    and the number of a claim is 2, 3 or 4;
   - a chromatic name says the rounded hue and the exact lightness;
   - what a description promises of two tokens: the ring of the node is the page in dark and in
     Brand, and the ink in light; the fill at rest, hovered and pressed comes nearer the page in
@@ -39,10 +41,11 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
   - a role, a measure or a motion that a description names exists, so a rename finds the words that
     keep the old name. How a name is read has a test of its own, one name of each group: no
     description names a motion today, so a group forgotten there would be seen by nothing;
-  - the file of the primitives holds only primitives, one of a theme or a context only colour roles,
-    one of a medium the measures too, one of the motion only motions. The reader does not refuse a
-    role beside the primitives that every theme covers: it would never be seen, and a tool that
-    reads that file alone would show it;
+  - the file of the primitives holds only primitives, one of a theme only colour roles, one of a
+    context styles and the place of the text too, one of a medium the measures and the space too, one
+    of the motion only motions, and the file of the styles only them: a map from the folder to what it
+    may hold. The reader does not refuse a role beside the primitives that every theme covers: it would
+    never be seen, and a tool that reads that file alone would show it;
   - each file types its own tokens, on the token or on a group above it. An alias with no type takes
     the one of its target, so the reader and the schemas let the type go, and a tool that reads that
     file alone would not know that its roles are colors.
@@ -62,6 +65,27 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
   - a narrow window, a slide and a cover have the colours of a wide window (ADRs 0054 and 0122). The
     generator leaves the last two out whole, so a colour that only they change would be dropped
     unseen; one that only a narrow window changes stops the style sheet too.
+- **The space** (`space_test.go`). The table holds each value in each view, with its list of media.
+  Beside it:
+  - on each medium `space.within`, `.group` and `.part` are ½, 2 and 4 times `space.next`: a line
+    changed with its row leaves the others behind;
+  - at 75 rem, on A4 and at `window.seam`, the margins, the names, the half line of the seam and the
+    whole measure stand in the width there is (ADR 0087). At the seam the measure is the 32 rem of a
+    wide window: that of a narrow one, 36 rem, is for one column. `page.widest` holds the same sum, and
+    `window.stack` is under `window.seam`, and that under `window.wide`;
+  - a length has the same words in each view, but for `space.next` on a cover, whose words are signed;
+  - `TestTheWordsSayWhereAWideWindowStarts` holds the 75 rem of each text to `window.wide`, and the
+    1200 px too;
+  - `README.md` names each property of the sheet, in its table, and no other; each group of the
+    space, and no token that is not there. It names the four distances from half a line to four, the
+    media of `page.*` and the member that lists them, the three widths of a window with the side each
+    is for, the margin of a sheet, and the length that a context changes. `CHANGELOG.md` names the
+    same media and member, and in what is not released yet each property and file it names is there.
+- **`extensions_test.go`** holds each token to `extensions.schema.json`, as `schema_test.go` holds the
+  other files, with the faults on both ends of each member; the media of the schema to the ones of the
+  document; and the members that `CHANGELOG.md` names to those of the schema. The official schemas
+  leave `$extensions` open, so a member spelt wrong is seen here, and by the table of the token that
+  has it.
 - **The motion** has tests for what its words promise, since a value changed with its row passes the
   table:
   - no wait, and no time under 0 or over 300 ms, 200 with less motion (ADR 0057): a style sheet drops a
@@ -77,7 +101,33 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
   - `reduced` is Evidence, on a trial slide that moves too: with `motion` before `medium` in the
     document it fails (ADR 0125);
   - **each limit is a function of its own, tried on literals on both sides of its edge:** read on the
-    signed values alone, a limit could be cut with every test green (tried).
+    signed values alone, a limit could be cut with every test green (tried);
+  - the farthest line starts one line of `type.body` away, in a wide and in a narrow window: that line
+    is 28.0008 px high, so the test takes 0.01.
+- **The styles of the text,** in `type_test.go`, have their signed rows there, by medium and in the
+  unit of their file. What a value changed with its row would still break has a test, on a text *as
+  it is seen*: a slide on a window of 1280 px, a cover on a phone of 390:
+  - a claim is never taller than its proof, and is as tall side by side, on a wide window and on a
+    slide. One that is not clear is smaller than a win;
+  - all that is read is at least 18 px, 16 on a sheet; its line is a whole number of pixels, and at
+    least 1.5 of it but on a cover; a line of `type.body` is `space.next` on each medium, so the
+    distances stay counted in lines of the text; a heading stands on that line, and on a cover on 64 px;
+    no text is taller than its line; up to 24 px nothing is tighter than its face;
+  - up to 36 px the ink is `color.text.primary`, and `color.text.display` above. **Each ink that a
+    style may take is measured at the size and weight of the style, on every ground of its pairs.** One
+    pair misses, and the test expects it with its number: the label of
+    `color.action.destructive.pressed` on a dark sheet, 73.8 for 75 (ADR 0126). Selected text is
+    asked for the least alone, since in dark and in light it goes over the most of Lc 90 (ADR 0124);
+  - the other inks of `type.label` and `type.strong` are a literal, held to their words both ways, and
+    the pairs have the weights of the styles that take them. The inks of the pairs that no style takes
+    are a literal too: `color.text.placeholder` alone;
+  - **the limits that `README.md` tells are worked out again from the colours of a sheet:** the label
+    that misses, the hint of a field in light and in Brand, the text over 36 px on white paper, which
+    no pair has, and the same text while it is selected;
+  - `README.md` sends to the files that hold the styles and to no other: the folder of a choice that
+    changes none, or another schema, is refused. A larger title is told for each context and window
+    that has one, and for no other;
+  - a style writes neither a face nor a weight, and the faces are the four of `fonts/fonts.json`.
 - The defaults are a literal (ADR 0025), and no input at all resolves as they do.
 - Every `.tokens.json` in the folder is a source that the document names, and the other way round.
 - **`schemas_test.go` holds each file to the official schema that its `$schema` names** (ADR 0023),
@@ -89,7 +139,8 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
     only an easing curve uses: `maxItems` refuses the same curve of five numbers.
   - An unknown flag, a member whose value is `true`, is tried in every object. The schemas take it
     only beside a `$ref`. They leave open three maps too, `sets`, `modifiers` and `contexts`, whose
-    names are free: there it is refused for its value.
+    names are free: there it is refused for its value. A fourth, `$extensions`, takes any member, so
+    the test takes it out first, and our schema closes it.
   - The digest of each schema is a literal of the test. A new edition of the format gets a folder of
     its own, and the user's yes: publishing files of others is a one-way door.
   - The schemas do not replace the reader. They take a member beside a `$ref`, an alias to nothing,
@@ -104,10 +155,13 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
   ARC's page. A row and its value changed together pass, as in the table of the colours.
   - A sheet is measured at the size of a window, 18 px: right for a web page that is printed, until the
     style sheet holds the styles. The 16 px of a sheet get no row: a test measures each style at its
-    own size, and comes with the styles (ADR 0124).
-  - No pair is measured on white paper, where all but Brand stands once a browser leaves the grounds
-    out. Tried by hand: there a state has Lc 104.8, and the ink of a filled button or of highlighted
-    words 0, so both keep their ground (`README.md`, "On paper").
+    own size, above (ADR 0124).
+  - No row stands on white paper, where all but Brand stands once a browser leaves the grounds out:
+    the text over 36 px is measured there, above. Tried by hand: a state has Lc 104.8 there, and the
+    ink of a filled button or of highlighted words 0, so both keep their ground (`README.md`, "On
+    paper"). Brand asks the browser to keep its ground (ADR 0040): printed by the pinned Chrome with the
+    grounds off, it does, and its text has 96.7 (2026-12-25). Without that request Chrome darkens the
+    words by itself, to 53.4; one that did not would leave them at 7.6.
   - Every colour role of every view has a pair, as a token or as a ground: a new role fails until
     it has one.
   - Twelve seeded faults change one token in memory, and the test expects exactly the pairs and the
@@ -116,12 +170,13 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
     a strong word too, and a destructive fill that leaves its label 69.87 for 70. A fault on a token
     that is missing says its name and fails alone: a panic there stops the program, and hides the
     tests that had not ended, other ones at each run (tried).
-  - The words of a role give the lightest weight of its use `text` at 18 px when it is over 400, and
-    no other "weight" with a number. On a sheet the words of a state give none: it has the ink of the
-    text there. The disabled ink is a `spot`: signed at 500, it says no weight.
-  - So a rule of a `text` at 500 taken away together with its rows is still seen, and the one of the
-    error at 600 too. Those at 600 of the other three states, and the one of the disabled ink, are
-    not (tried).
+  - The words of a role give the lightest weight of its uses `text` and `spot` at 18 px when it is over
+    400, and no other "weight" with a number. On a sheet the words of a state give none: it has the ink
+    of the text there.
+  - So a rule taken away together with its rows is still seen, by those words or by the weights of the
+    styles, for each ink that a style may take beside its own. For `color.text.primary` and
+    `color.text.placeholder`, for the weight of `color.text.display`, and for one ground taken out of
+    a rule, only the signed rows say so (tried).
   - The choices the schema allows in `when` are those of the resolver document, both ways, but for
     `motion`, which no pair depends on: a new theme, context or medium is added to both.
 - **`constraints_test.go` holds the nine signed gaps** in every view. Brand takes those of dark,
@@ -132,14 +187,15 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
   edge passes, each fault is refused, and the schema describes each member. One test asks for the
   file and then for its edges, which start from it: it stops on the error of the file. Every fault
   changes one member of the real file, and stops the test when it changes nothing.
-- `sheet_test.go` reads the style sheet as text: its properties are the 32 roles and no other, the
-  order of its layers, and `light` before `dark`. No browser shows that last one, since a browser
-  always has a preference. It holds each `--color-` name in `README.md` to a property of the sheet,
-  and the one that `README.md` says Brand leaves out to the block of Brand, and it closes the list
-  of what the sheet does beside the roles: four plain properties, `!important` on a `color-scheme`
-  with `only` alone, and one condition of `@media`, print. A ground kept for the screen, or a role
-  that a product cannot set, passes in the browser. It holds the roles that print in the ink of the
-  text to the ones `README.md` names there, and that ink to the one it names.
+- `sheet_test.go` reads the style sheet as text: its properties are the 32 roles and the 13 lengths
+  and no other, never a `--window-*`, the order of its layers, and `light` before `dark`. No browser
+  shows that last one, since a browser always has a preference. It holds each `--color-` name in
+  `README.md` to a property of the sheet, and the one that `README.md` says Brand leaves out to the
+  block of Brand, and it closes the list of what the sheet does beside the roles: four plain
+  properties, `!important` on a `color-scheme` with `only` alone, and two conditions of `@media`,
+  print and a narrow window. A ground kept for the screen, or a role that a product cannot set,
+  passes in the browser. It holds the roles that print in the ink of the text to the ones
+  `README.md` names there, and that ink to the one it names.
 - **`TestReadmeLinksToWhatIsThere` holds every inline link of `README.md`,** `[words](path)`, to a
   file, a folder or a heading of its own: the forms that it has today. It refuses a web address, a
   heading of another file, a link with a title and a heading with a hyphen or a colon, as a path or
@@ -155,6 +211,10 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
   - in each one, the 32 roles, the ground and the ink that are drawn, and a native field, dark where
     it must be. The field is left out of a theme inside Brand, which is not supported: it follows
     its own section;
+  - in each one, every custom property that is no colour, by name and value, against the signed
+    lengths: a property more is refused, as a `--window-seam` that leaked. The window is 1199 px wide
+    in two of the four systems and 1200 in the others, the two sides of 75 rem, and paper is read
+    after each. A section of Evidence or of Brand inside a page of Product takes its own column;
   - 117 of them again on paper, read while the browser prints: everything has the values of light, a
     page with no attribute on a dark system too, but for Brand, which keeps its own; the four states
     have the ink of the text; and only Brand prints its ground. The page reads them in a listener of
@@ -185,11 +245,13 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
   `README.md` changes it too.
   - `sheet_test.go` closes the list of the conditions and the layers of those rules: the pinned
     browser prints in colour alone, so a rule for colour printers only passed (tried). It closes the
-    list of their selectors with a colon too, in any order. In the browser these passed: `:focus` in
-    place of `:focus-visible`, which draws the ring after a click too; `::selection` with no `:root`;
-    a rule more for `:active`. It is a list of names: a rule with a new state enters it, and one with
-    no colon in its selector is not seen. It holds the four lines of the part to the ones of the
-    sheet, and the words "After the link".
+    list of their selectors with a colon or an attribute too, in any order. In the browser these
+    passed: `:focus` in place of `:focus-visible`, which draws the ring after a click too;
+    `::selection` with no `:root`; a rule more for `:active`. It is a list of names: a rule with a
+    new state enters it, and one with neither in its selector is not seen. The browser draws the
+    rule of a context on a section alone, so `section[data-context]`, which leaves `<html>` out, is
+    seen by the list only. It holds the four lines of the part to the ones of the sheet, and the
+    words "After the link".
   - Chromium draws a disabled `<select>` at an opacity of 0.7: its words had the right computed
     colour and were paler on the screen. A render showed it, and the test now reads `opacity`.
   - No page can press or hover a button: `:active` and `:hover` are read as classes. The states that
@@ -216,51 +278,6 @@ to a review. A *view* is one choice of theme, context, medium and motion: there 
 - It reads computed values, in OKLCH with six digits, as Chromium writes them. What a browser does
   after that, as it paints, it cannot see: an imposed dark over a chosen dark, a selection, and the
   sheet of paper itself. The digits past the sixth are held by the literal of `internal/css`.
-- **What no test holds, all of it words,** and a review reads:
-  - of the rules that `README.md` gives a product, the ones that only pixels show: the ground of
-    `@page`, and a visited link, whose colour a browser hides from a page. A render of the report of
-    a change draws them. The `opacity` of the placeholder is for other browsers: Chromium has it at 1
-    already, as it already gives a disabled button the grey of the system in forced colours;
-  - the advice of `README.md` in "Colours in a web page", and in the lists beside its rules, but for
-    each name, value, link and selector in it: that nothing goes inside a Brand section, that a theme
-    is never chosen with `color-scheme`, that a ring of focus is never taken away;
-  - which of two roles of one colour a rule names, as the ink of a disabled control and of a
-    placeholder: the test compares colours;
-  - the meaning of a role changed in both themes: a test only asks the same words in light and in
-    dark;
-  - what the words of a measure say, as those of the node and of the ring swapped on every canvas;
-  - what `README.md` says of the measures: where the node and the line stand, and the two sums; that
-    the motion is among what `tokens/` holds, in its first lines;
-  - of the paragraph on the motion, its words, as what `motion.leave` is for or that a slide never
-    moves. **A test holds what they take from the data,** both ways: each name of a motion, the choice
-    `reduced`, and which contexts move and which are still. The same for the words of `motion` in the
-    resolver document: `reduced`, and the dose it names;
-  - of the motion, what each token, its groups and the set `constant` say of it, as when no line is
-    drawn or what may fade; and a value moved with its row inside its limits, as 240 to 241 ms, another
-    curve, or the clearance, which nothing in the data ties to another value;
-  - the name of the resolver document and its own words, as the order they tell, and the sentences of
-    the changelog around the names, as the one that says the style sheet and the views have no measure
-    and no motion yet, or what `reduced` takes; which choice stands when none is made has its test;
-  - the words of the two roles of Brand, of the four of a sheet, of the set, of `context` and of
-    the primitives;
-  - what `README.md` says of paper beside what the tests read: that a PDF is a print; that a state
-    colour of a product prints as it was set, and wants `light-dark()`, both true in the browser
-    test; what a part sets, its `color`, its ink and its four states, and for which medium; that the
-    lines of a PDF go in the document of the slides alone, and are copied again when one changes.
-    And what `CHANGELOG.md` says of `medium`, but for where `narrow` starts: a test reads the only
-    two entries that say it, the start of each, and its heading;
-  - the presence of a description on a group and on the document itself;
-  - a measure written in words, as "half the chroma": a test refuses only digits and `%`;
-  - a colour word missing from the list of the test of the names.
-- **Words get no test of their own:** a copy of a text turns red at each rewording, right or wrong,
-  and says nothing of its meaning (the session `manager-sessioni-claude` decided on 2026-12-25,
-  delegated by the user). A test holds the names, the values, the lists, the links and the selectors
-  that a sentence takes from the data or the code. Six tests that compare whole sentences of
-  `README.md`, of the schema of the views or of the resolver document are from before, and stay,
-  since each is the only one to see a sentence of its own turned round:
-  `TestReadmeTellsAProgramWhatTheFileCannot`, `TestReadmeOfPaperSaysWhatTheViewsSendTo`,
-  `TestReadersOfTheTokensAreToldTheThemeOfASheet`, `TestReadersOfTheViewsAreToldEachChoice`,
-  `TestViewsSchemaSaysHowAViewIsFound` and `TestViewsSchemaSaysWhatAColorHolds`.
 - **The validator is `github.com/google/jsonschema-go`, in tests only.** It adds no other module to
   the build, where `santhosh-tekuri/jsonschema` brings `golang.org/x/text`; both gave the same
   answers. It is before version 1: an update may change what it does, and the faults show it.

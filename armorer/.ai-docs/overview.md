@@ -23,7 +23,7 @@ Armorer is the design system in the Monad monorepo (the user decided on
 There is no import from Figma, dependency on monados, runtime, deployment or release. Three
 files are generated, inside the module: the neutral tokens, the style sheet of the roles, and
 the roles resolved in JSON for every theme, context and medium. No consumer reads them yet, and none
-of them holds the motion.
+of them holds the motion nor the styles of the text.
 
 ## The Go module
 
@@ -34,22 +34,25 @@ nothing is published.
 
 | Part | What it is | Its doc |
 | --- | --- | --- |
-| `tokens/` | the decisions, as data, with their tests: the colour tokens, the measures of a canvas, the motion of a change, the neutral rule, the files generated from them, the pairs with the contrast each must have, the gaps the roles keep between them, and the official schemas that hold the tokens | `.ai-docs/code/tokens.md` |
+| `tokens/` | the decisions, as data, with their tests: the colour tokens, the space and the shape, the measures of a canvas, the motion of a change, the styles of the text, the neutral rule, the files generated from them, the pairs with the contrast each must have, the gaps the roles keep between them, and the official schemas that hold the tokens | `.ai-docs/code/tokens.md` |
+| `results/` | the contract of a result, which says what a chart, a table and a canvas are given: its schema, with the cases it takes and refuses | `.ai-docs/code/results.md` |
 | `cmd/generate/` | prints one generated file: the neutral tokens, the style sheet, or the resolved views | `.ai-docs/code/cmd.md` |
 | `fonts/` | the files of the four open families, with their origins and SHA-256; a test refuses any other font in the whole repository | `.ai-docs/code/fonts.md` |
 | `internal/dtcg/` | reads the tokens, resolves them for one theme, context, medium and motion, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
 | `internal/css/` | writes the style sheet: the roles, for every theme and context, and the values that are no colour, on a screen, in a narrow window and on paper | `.ai-docs/code/internal/css.md` |
 | `internal/views/` | writes the roles resolved in JSON, one view for each theme, context and medium, in OKLCH and in HEX | `.ai-docs/code/internal/views.md` |
+| `internal/result/` | reads a result, and refuses by name each part that leaves its contract | `.ai-docs/code/internal/result.md` |
 | `internal/oklch/` | tells whether sRGB can show a color, and gives its bytes and its HEX | `.ai-docs/code/internal/oklch.md` |
 | `internal/contrast/` | measures the contrast of a color on its ground, from the bytes `oklch` gives, and holds the pairs a file names to what their use needs, and the gaps between tokens to what another file asks | `.ai-docs/code/internal/contrast.md` |
-| `internal/ramp/` | gives the color of each step of a ramp, by a rule, and a token for each step the others name | `.ai-docs/code/internal/ramp.md` |
+| `internal/ramp/` | gives the color of each step of a ramp, by a rule, and a token for each step the others name; for a palette, for each step its rule lists too | `.ai-docs/code/internal/ramp.md` |
 | `Taskfile.yml`, `scripts/`, `mise.toml` | its tasks, their scripts, its pinned Go and the pinned browser of its tests | `.ai-docs/code/scripts.md` |
 
-- **The layers:** the data lives in `tokens/`, with the tests of its decisions; the
+- **The layers:** the data lives in `tokens/` and in `results/`, with the tests of its decisions; the
   mechanism lives in `internal/`, and names no token, role or theme of Armorer
   (principle 12). `ramp`, `contrast` and `views` use `oklch`; `css` and all four use the types
   of `dtcg`, which imports none. `cmd/generate` wires `ramp`, `css` and `views` to the files,
   and alone knows their names; the pairs and the constraints are read by the tests of `tokens/`.
+  `result` stands alone, and only the tests of `results/` call it yet.
 - **The root knows it by name** in `../Taskfile.yml`, `../mise.toml`,
   `../.github/renovate.json`, the allowed commands of
   `../.github/workflows/renovate.yml`, and the scopes of

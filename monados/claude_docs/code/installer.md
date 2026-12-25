@@ -186,9 +186,9 @@ How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052
 
 How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
 
-- None: it asks everything, the role first, but the keyboards, whose list starts empty (the
-  user decided): the one table (a test). Complete: untouched. Something missing: it asks
-  only that, and rewrites the file whole, with its license.
+- None: it asks everything, the role first, but the two tables, keyboards (the user
+  decided) and SSH keys, left empty (a test). Complete: untouched. Something
+  missing: it asks only that, and rewrites the file whole, with its license.
 - Valid but wrong for this machine, which evaluation cannot see: a `/dev/disk/by-id/…`
   missing here, or a disk already chosen, is asked again; a `type` or `battery` that does
   not match is written once the person agrees.

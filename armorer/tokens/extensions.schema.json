@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "What a token of Armorer holds in $extensions: what the Design Tokens format 2025.10 has no member for.",
+  "properties": {
+    "io.github.andreaaazo.armorer": {
+      "additionalProperties": false,
+      "description": "The part of Armorer. A member that is not there asks for nothing.",
+      "minProperties": 1,
+      "properties": {
+        "figures": {
+          "description": "The digits of a text. tabular: each as wide as the next, to compare them in a column. proportional: each as wide as it is drawn.",
+          "enum": [
+            "proportional",
+            "tabular"
+          ]
+        },
+        "ink": {
+          "description": "The color of a text at its default size, by the path of its token.",
+          "pattern": "^color(\\.[a-z0-9]+)+$",
+          "type": "string"
+        },
+        "ligatures": {
+          "const": "none",
+          "description": "none: each character is drawn by itself, as a machine reads it."
+        },
+        "media": {
+          "description": "The media that the value is for, by the names of the resolver document. On any other the token still has a value, and nobody takes it. With no list the token names no limit here: its description, or the one of its group, may say one.",
+          "items": {
+            "description": "A medium that the value is for.",
+            "enum": [
+              "cover",
+              "narrow",
+              "sheet",
+              "slide",
+              "wide"
+            ]
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "trim": {
+          "const": "cap alphabetic",
+          "description": "Where the box of a text ends. cap alphabetic: at the top of its capitals and at the line they stand on, with no space over and under them."
+        },
+        "wrap": {
+          "const": "balance",
+          "description": "How a text breaks. balance: in lines of about one length."
+        }
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "io.github.andreaaazo.armorer"
+  ],
+  "type": "object"
+}

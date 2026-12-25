@@ -1,0 +1,23 @@
+--- a/armorer/tokens/tokens_test.go
++++ b/armorer/tokens/tokens_test.go
+@@ -542,0 +543,20 @@
++func TestEachChromaticStepHasARole(t *testing.T) {
++	t.Parallel()
++
++	named := make(map[string]bool)
++
++	for _, shown := range views() {
++		for _, token := range resolve(t, shown.input()) {
++			if isRole(token.Path) {
++				named[token.Alias] = true
++			}
++		}
++	}
++
++	for _, token := range resolve(t, nil) {
++		if strings.HasPrefix(token.Path, "primitive.chromatic.") && !named[token.Path] {
++			t.Errorf("no role takes %s", token.Path)
++		}
++	}
++}
++

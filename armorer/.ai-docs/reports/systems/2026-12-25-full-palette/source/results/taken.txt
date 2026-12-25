@@ -1,0 +1,12 @@
+light Lc on the page: 1 69.3 2 59.7 3 78.6 4 51.6
+  typical       state and state 0.074 (warning success)   series and state 0.076 (3 error)   series and grid 0.102 (4)   series and node 0.225 (4)
+  deuteranopia  state and state 0.023 (error warning)   series and state 0.049 (3 success)   series and grid 0.050 (4)   series and node 0.140 (4)
+  protanopia    state and state 0.031 (error warning)   series and state 0.064 (3 error)   series and grid 0.074 (4)   series and node 0.152 (4)
+  tritanopia    state and state 0.083 (error warning)   series and state 0.020 (3 warning)   series and grid 0.064 (2)   series and node 0.122 (2)
+  no colour     state and state 0.001 (error success)   series and state 0.007 (3 warning)   series and grid 0.023 (2)   series and node 0.043 (4)
+dark Lc on the page: 1 74.3 2 56.5 3 63.7 4 49.2
+  typical       state and state 0.045 (error warning)   series and state 0.065 (3 error)   series and grid 0.086 (4)   series and node 0.165 (3)
+  deuteranopia  state and state 0.004 (error success)   series and state 0.065 (1 error)   series and grid 0.039 (4)   series and node 0.130 (4)
+  protanopia    state and state 0.027 (warning success)   series and state 0.058 (1 error)   series and grid 0.041 (4)   series and node 0.153 (4)
+  tritanopia    state and state 0.028 (error warning)   series and state 0.014 (1 success)   series and grid 0.050 (2)   series and node 0.062 (2)
+  no colour     state and state 0.005 (error warning)   series and state 0.002 (1 warning)   series and grid 0.020 (4)   series and node 0.007 (4)

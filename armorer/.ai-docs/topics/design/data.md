@@ -12,8 +12,9 @@ the user signed on 2026-12-23 (ADR 0103),
 and the six real cases every crit is judged on, from the route the user chose on
 2026-12-24 (ADR 0104), and from the foundations, signed the same day in their third round
 (ADRs 0105 to 0116), `.ai-docs/reports/systems/2026-12-24-data-foundations-3.md`, which
-answers the 23 findings of their second and last crit. Of it only the colour of the step is
-built: the role is in `tokens/`.
+answers the 23 findings of their second and last crit. Of it two parts are
+built: the colour of the step, whose role is in `tokens/`, and the shape of a result of things,
+in `results/` (`.ai-docs/code/results.md`).
 
 ## Idea
 
@@ -97,7 +98,33 @@ user decided on 2026-12-24, ADR 0104).
   0116).
 - A condition is written in the words of the doc that says how the result was measured: the
   disks of Monad are simulated, so a page says "in a virtual machine" and a cover "VM"
-  (ADR 0115).
+  (ADR 0115). Its radios and its sound card are simulated in a virtual machine too, and
+  say both. The signed drawings of the Wi-Fi and of the sound leave the machine out. The two
+  tables of its memory add "with a swap disk" and "without a swap disk", "swap" and "no swap".
+- The words of a direction come from closed lists, and no comparison is typed by hand: not in a
+  phrase, a condition, a measure, a name, a unit or `each` (ADR 0118). "Worst case" passes in the
+  name of a measure; no title says "best", "worst", "highest" or "lowest".
+- A title compares once, and names the thing that the difference is of before its two words, only the first thing
+  after them, and types no figure of its own. The two words that the data chooses between are a
+  pair of a closed list, the one for the higher value first, and the unit says which: a time is
+  `[longer|shorter]` or `[slower|faster]`, a rate is `[faster|slower]`, and any unit is
+  `[more|less]` (ADR 0118).
+- A title or a phrase says "time" or "wait" only where the unit is a time, and "speed" only where
+  it is a rate.
+- The levels of one comparison have the same decimals: one more than the runs, at most, when
+  who subtracts them would not find the difference that is written. Past that, the result is
+  refused by name.
+- The image of a README names each thing with its value, says of which one the difference is
+  when there are three, and says "not clear, +8%" of a
+  difference that does not hold, as a row of the table does. Its foot says the median or the
+  mean, and how many runs each thing has, where they differ too: "medians of 3 runs and of 4".
+- Where a name and its value stand on one row, on an image and on a cover, a colon parts them:
+  "Fedora 42: 38". The signed covers had none.
+- Two shares are points apart, on a canvas as on a page: "20 points less", never "20% less"
+  (ADR 0111).
+- Two systems of Monad are judged by runs apart and 10% alone: the `least` of its history is
+  between two dates (ADR 0119). So the signed state "clock", drawn "Not clear", is a loss
+  that holds: 5.14 s against 0.31.
 - One reading gives the verdict of each later thing against the first (`holds`, `too
   little`, `mixed`, `one run`, `missing`), the claim, every word, and what a piece must say.
   A piece without a name, a condition or what was measured is refused, and the reading
@@ -163,7 +190,8 @@ Each takes a result, and nothing else.
 - Each mark is at Lc 45 or more as it is drawn, so no mark fades: the dark series falls
   under it at 90% opacity, the light one at 50% (`apca-w3` 0.1.9). Runs that would cover
   each other stand side by side; series that would, each in its own small chart, on one
-  scale.
+  scale. A chart that must hold two to four equal series together may give each a hue, beside its
+  marker and its name (ADR 0131): no component does today, and the roles wait for one.
 - A chart says the same in grey. It has a short text with the claim, the unit and the
   number of runs, and its data as a table, on the page or one step away.
 - At 320 px a table is laid out again, never scrolled sideways.
@@ -197,7 +225,10 @@ it carries the citation in its foot; some trials of the reports do not.
 
 ## Open points
 
-- A title is prose: no check reads whether it is true. A person does.
+- The user confirms the contract of a result before 1.0.0: its names, kinds, closed values and
+  limits, decided so far by a session on the user's delegation (ADR 0118). No check asks for it.
+- A title that says how it is when nothing holds (`unclear`) is prose: no check reads whether it
+  is true. A person does.
 - On a slide 32 of 152 values, and on a sheet 88 of 304, stand beside the run they name and
   not over it, for want of room; on a cover none.
 - The composition of the canvases has no answer yet for a claim as wide as "86,776" on a
@@ -205,6 +236,9 @@ it carries the citation in its foot; some trials of the reports do not.
   them (`.ai-docs/topics/design/composition.md`).
 - A condition nobody wrote, or one that is false, is seen by no check: a person reads the
   doc of the study.
+- The results of Monad take "fragments", the word of their study, where the signed drawings
+  say "pieces". The save of a game, 39% fewer, is the one cover at risk of being too wide:
+  the increment of the canvases measures it, and counts again what fits.
 - A mark of 2 px has the target of any mark: the project has no rule by thickness.
 - With a style sheet older than the colour of the step, a page draws no step, and a canvas,
   which fills it, draws it black: right on a light ground, lost on a dark one. The increments

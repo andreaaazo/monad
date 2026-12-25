@@ -70,6 +70,7 @@ From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031
 | The identity | `/brand-disegna` | not in the brief | | |
 | The name | `/copy-scrive` | not in the brief | | |
 | The foundations of the system | `/sistema-progetta` | 2026-12-20, colour, third round; its fixes 2026-12-21 | 0008, 0009, 0011, 0012, 0013, 0018, 0028 | `.ai-docs/reports/systems/2026-12-21-colour-foundations.md` |
+| The full palette and the hues of equal series | `/sistema-progetta` | the user asked for the richer palette and left the choice on 2026-12-25; the manager session chose the ten families that day, on their delegation; the hues of equal series wait for the user; crit: ready with fixes, `.ai-docs/reports/crits/2026-12-25-design-systems-full-palette.md` | 0130, 0131 | `.ai-docs/reports/systems/2026-12-25-full-palette.md`; the fixes and the plan, `2026-12-25-full-palette-2.md`. They replace `2026-12-24-chromatic-steps.md` and the design `2026-12-25-chromatic-step-role.md`, not to be built |
 | The foundations of the type | `/sistema-progetta` | 2026-12-23; crit: ready with fixes, `.ai-docs/reports/crits/2026-12-24-design-systems-type-foundations.md`; fixes signed on 2026-12-24 | 0093, 0096 to 0102 | `.ai-docs/reports/systems/2026-12-23-type-foundations.md`; the fixes, `.ai-docs/reports/systems/2026-12-24-type-foundations.md` |
 | The foundations of the icons | `/sistema-progetta` | 2026-12-24 | 0046 to 0052 | `.ai-docs/reports/systems/2026-12-24-icon-foundations.md`, corrected in `-2.md` |
 | The foundations of the motion | `/sistema-progetta` | 2026-12-24; crit: ready with fixes, `.ai-docs/reports/crits/2026-12-24-design-systems-motion-foundations.md`; fixes signed on 2026-12-24 | 0059, 0060, 0061 | `.ai-docs/reports/systems/2026-12-24-motion-foundations.md`; the fixes, `.ai-docs/reports/systems/2026-12-24-motion-foundations-2.md` |
@@ -166,7 +167,7 @@ Blue draws only structure (section rules, chart grids and axes, the cover's fram
 rest of ADR 0061); every word is set in inks derived from Void Black, a link too, underlined
 (ADR 0036); Signal Violet is one node with an ink ring and a paper gap, at the joint where a
 rule meets what matters. Selection is the node, focus an ink ring; Delete is filled only when
-pressed; covers sit on Void Black. Palette, pairs and pages: the report's `source/B/`. Criterion
+pressed or in its confirmation; covers sit on Void Black. Palette, pairs and pages: the report's `source/B/`. Criterion
 5 of the brief reads "defined", not "used": no role is defined for one context only, and one may
 be missing with its element (the user decided on 2026-12-20).
 
@@ -203,8 +204,8 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   resolution, validation, export. Roles stay authored: order, distinct states and every pair on
   every ground are checks that fail, never corrections. Provenance is a generated file of each
   token's kind, source, rule and measured properties; no hand-written description carries a
-  measure. Generation from seeds, roles from targets and chromatic steps from a rule are deferred,
-  each with its trigger, with no abstraction for them.
+  measure. Generation from seeds and roles from targets are deferred, each with its trigger. The
+  chromatic steps will come from a rule too, in whole families (ADR 0130): decided, not built yet.
 - Grammar of names: `color.<category>.<role>[.<variant>][.<state>]`, with the categories surface,
   text, border, mark, focus, action, state and data. A variant may be the ordinal of a set; each
   state is its own token; a role that exists in one state only is written with that state; the
@@ -220,8 +221,7 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   views, the matrix of pairs and the provenance are generated from them, read by a resolver that
   follows the DTCG Resolver, takes the types that `.ai-docs/code/internal/dtcg.md` lists, and
   refuses by name the rest (`$extends`, a `$ref` value). A Brand or theme section may sit in a
-  page, nothing inside a Brand section (ADR 0018); each draws its own ink and ground, and so
-  does the page.
+  page, nothing inside a Brand section (ADR 0018); each, and the page, draws its ink and ground.
 - Fonts: whole families, in `fonts/`, from the tag of each project: Barlow 1.408, whose figures
   line up as those of 1.422 do not, Inter 4.1, Literata 3.103 and JetBrains Mono 2.304 (the user
   decided, ADR 0033). A test refuses every other font in the repository. Only a family whose
@@ -292,9 +292,9 @@ The file returned no local variables. Its local styles and libraries remain unve
 - In dark, native controls stay under the target until the components (ADR 0038): the edge of
   an empty field, a box, a radio button and a track at Lc 36 (34 in light), a disabled button
   at 20. The components also give `.filled` a form in forced colours.
-- Full ARC Gold waits for the tokens of the type (the user decided on 2026-12-20). Its Font Weight
-  Test asks no offset, and each role was measured at its size and weight in the report: 11 rows of
-  273 miss (`.ai-docs/topics/design/type.md`, "The roles"). In the code text pairs are measured at
-  18 px (ADR 0018), and a test holds each to it (`.ai-docs/code/tokens/tests.md`), until those tokens
-  bring their sizes to the same check. Findings 5 and 9 of
-  `.ai-docs/reports/reviews/2026-12-23-design-contrast.md` name the uses that already fall short.
+- Full ARC Gold waited for the tokens of the type (the user decided on 2026-12-20), which are built.
+  A test measures each style at its own size and weight: one pair misses, the label of a destructive
+  fill on a dark sheet (ADR 0126), and text over 36 px goes over the most of Lc 90 while it is
+  selected (ADR 0124) and on white paper (`.ai-docs/topics/design/type.md`, "Open points").
+  Findings 5 and 9 of `.ai-docs/reports/reviews/2026-12-23-design-contrast.md` name other uses that
+  fall short. The user judges the whole before 1.0.0.

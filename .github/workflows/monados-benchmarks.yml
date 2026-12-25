@@ -24,31 +24,44 @@ jobs:
         with:
           kvm: true
           modules: false
-      - name: Run the benchmark
+      - id: first
+        name: Tell whether it has no entry yet
+        run: >-
+          if [[ ! -s "benchmarks/results/${BENCHMARK}.jsonl" ]]; then echo
+          "run=true" >>"${GITHUB_OUTPUT}"; fi
+        working-directory: monados
+      - continue-on-error: ${{ steps.first.outputs.run == 'true' }}
+        id: run
+        name: Run the benchmark
         run: task "bench:${BENCHMARK}" -- --run "${RUNNER_TEMP}/run.json"
         working-directory: monados
-      - name: Check out the latest main beside it
+      - if: steps.run.outcome == 'success'
+        name: Check out the latest main beside it
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           path: latest
           persist-credentials: false
           ref: main
-      - name: Add the run to the history of the latest main
+      - if: steps.run.outcome == 'success'
+        name: Add the run to the history of the latest main
         run: >-
           task history:add -- --to ../latest/monados "${BENCHMARK}"
           "${RUNNER_TEMP}/run.json" "docs/benchmarks/${BENCHMARK}.md"
         working-directory: monados
       - id: history
+        if: steps.run.outcome == 'success'
         name: Tell whether the history got a new entry
         run: >-
           ../scripts/ci/changed "monados/benchmarks/results/${BENCHMARK}.jsonl"
           >>"${GITHUB_OUTPUT}"
         working-directory: latest
-      - name: Show the result in the summary
+      - if: steps.run.outcome == 'success'
+        name: Show the result in the summary
         run: >-
           cat "latest/monados/docs/benchmarks/${BENCHMARK}.md"
           >>"${GITHUB_STEP_SUMMARY}"
-      - name: Hand the result to the job that proposes it
+      - if: steps.run.outcome == 'success'
+        name: Hand the result to the job that proposes it
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           if-no-files-found: error
@@ -104,8 +117,9 @@ jobs:
           body: >-
             A new entry in the history of `task bench:${{ inputs.benchmark }}`,
             measured on `main` at ${{ github.sha }}. It merges by itself once CI
-            passes. When it stays behind `main`, press "Update branch"; when it
-            is red or in conflict, "A Result That Cannot Merge" of
+            passes: never turn its auto-merge off and on by hand, or it waits
+            for a review. When it stays behind `main`, press "Update branch";
+            when it is red or in conflict, "A Result That Cannot Merge" of
             `CONTRIBUTING.md` says what to do.
           branch: benchmarks/${{ inputs.benchmark }}-${{ github.sha }}
           commit-message: >-
@@ -122,7 +136,7 @@ jobs:
           steps.proposal.outputs.pull-request-operation) }}
         name: Merge it once CI passes, and wait until it is merged
         run: scripts/ci/auto-merge "${PR_NUMBER}"
-    timeout-minutes: 10
+    timeout-minutes: 30
 name: monadOS Benchmarks
 "on":
   workflow_call:

@@ -1,0 +1,15 @@
+share of the most vivid colour sRGB holds: {'27.42': 0.526, '27.47': 0.522, '27.84': 0.568, '80.45': 0.644, '80.84': 0.322, '150.45': 0.565, '150.84': 0.281, '273.81.72': 0.343}
+one share of the gamut for each hue, steps of 0.005: 4 numbers, 5 of 8 exact, HEX moved 3: 27.47 0.1>0.105; 80.45 0.06>0.03; 150.45 0.07>0.035
+one tent for all, its peak at L 0.7, a strength for each hue, steps of 0.005: 5 numbers, 7 of 8 exact, HEX moved 1: 27.84 0.05>0.085
+a tent for each hue, steps of 0.005: 8 numbers, 8 of 8 exact, HEX moved 0:
+   H 27: 7 tents hold its signed steps; they give step 25 C 0.045 to 0.045, step 35 C 0.07 to 0.07, step 55 C 0.12 to 0.12, step 60 C 0.115 to 0.125, step 65 C 0.1 to 0.11, step 75 C 0.075 to 0.08, step 95 C 0.015 to 0.02
+   H 80: 19 tents hold its signed steps; they give step 25 C 0.03 to 0.03, step 35 C 0.045 to 0.045, step 55 C 0.07 to 0.08, step 60 C 0.08 to 0.085, step 65 C 0.085 to 0.095, step 75 C 0.075 to 0.08, step 95 C 0.015 to 0.02
+   H 150: 15 tents hold its signed steps; they give step 25 C 0.035 to 0.035, step 35 C 0.05 to 0.055, step 55 C 0.085 to 0.09, step 60 C 0.095 to 0.1, step 65 C 0.1 to 0.11, step 75 C 0.095 to 0.105, step 95 C 0.02 to 0.02
+   H 273.81: 654 tents hold its signed steps; they give step 25 C 0.02 to 0.135, step 35 C 0.025 to 0.115, step 55 C 0.035 to 0.08, step 60 C 0.04 to 0.075, step 65 C 0.045 to 0.065, step 75 C 0.045 to 0.055, step 95 C 0.01 to 0.07
+one share of the gamut for each hue, steps of 0.001: 4 numbers, 5 of 8 exact, HEX moved 3: 27.84 0.05>0.046; 80.45 0.06>0.03; 150.45 0.07>0.035
+one tent for all, its peak at L 0.69, a strength for each hue, steps of 0.001: 5 numbers, 5 of 8 exact, HEX moved 3: 27.42 0.09>0.087; 27.84 0.05>0.08; 150.84 0.065>0.059
+a tent for each hue, steps of 0.001: 8 numbers, 7 of 8 exact, HEX moved 1: 27.47 0.1>0.103
+   H 27: no tent holds its signed steps
+   H 80: 1 tents hold its signed steps; they give step 25 C 0.03 to 0.03, step 35 C 0.045 to 0.045, step 55 C 0.074 to 0.074, step 60 C 0.082 to 0.082, step 65 C 0.089 to 0.089, step 75 C 0.077 to 0.077, step 95 C 0.017 to 0.017
+   H 150: 1 tents hold its signed steps; they give step 25 C 0.035 to 0.035, step 35 C 0.053 to 0.053, step 55 C 0.088 to 0.088, step 60 C 0.097 to 0.097, step 65 C 0.105 to 0.105, step 75 C 0.1 to 0.1, step 95 C 0.022 to 0.022
+   H 273.81: 127 tents hold its signed steps; they give step 25 C 0.019 to 0.13, step 35 C 0.025 to 0.113, step 55 C 0.038 to 0.079, step 60 C 0.042 to 0.071, step 65 C 0.045 to 0.062, step 75 C 0.045 to 0.053, step 95 C 0.012 to 0.066

@@ -11,9 +11,11 @@ publications and software through shared decisions about colour, type, layout an
 interaction.
 
 The first reference is the existing identity in *Personal Brand → Main* in Figma.
-The colours of Armorer, the measures of its slides, covers and A4 pages, and the motion of a
-change are design tokens, in [`tokens/`](tokens/), with a style sheet and a JSON file of the
-colours generated from them. There is no published package and no component library yet.
+The colours of Armorer, the styles of its text, its distances and edges, the measures of its
+slides, covers and A4 pages, and the motion of a change are design tokens, in
+[`tokens/`](tokens/). A style sheet of the colours, the distances and the edges, and a JSON file
+of the colours, are generated from them. The shape of a measured result, which a chart will draw,
+is in [`results/`](results/). There is no published package and no component library yet.
 
 ## Design characteristics
 
@@ -45,6 +47,14 @@ default appearance for Product is open.
   space; and between the two levels the line is four times as wide. A window has no measures, and
   the style sheet does not hold them yet. A web page whose text flows does not
   take `layout.margin` when it prints: it is the margin of a page composed whole.
+- The space and the shape are data there too, in
+  [`tokens/space.tokens.json`](tokens/space.tokens.json). `space.*` holds the four distances
+  between two things, counted in blank lines of the text of each medium; `page.*` where the text
+  stands in a page; `edge.*` the lines of what is pressed, typed in or covers; `target.least` the
+  least size of what answers a click or a touch; and `window.*` the widths at which a page changes
+  its form. `page.*` is for `wide`, `narrow` and `sheet` alone: on a slide or a cover the
+  composition places each part. Its tokens say so in `media`, a member of ours that the format does
+  not have: [`tokens/extensions.schema.json`](tokens/extensions.schema.json) says what it means.
 - The motion of a change is data there too. `motion.arrive` says how the three lines that mark
   a change close on something new, `motion.leave` how they close the gap of something gone,
   and `motion.fade` how a veil, an edge, a mark or a fill that holds no words fades: each is a
@@ -60,8 +70,22 @@ default appearance for Product is open.
   The style sheet and the JSON file do not hold them yet.
 - Barlow sets titles, Inter text and labels, Literata the passages where a person
   speaks, JetBrains Mono code, commands and identifiers. Their files are in
-  [`fonts/`](fonts/), each family with its open licence beside it. Their sizes, weights and
-  spacing are designed for Armorer.
+  [`fonts/`](fonts/), each family with its open licence beside it. The files of Inter call it
+  Inter Variable. In a page, name it `Inter` in your `@font-face`, as the tokens do; a program
+  that finds a font by the name it is installed with needs the name of the files.
+- The styles of the text are data there too.
+  [`tokens/type.tokens.json`](tokens/type.tokens.json) holds each for a wide window. What
+  `context` and `medium` change, its size above all, is in
+  [`tokens/context/`](tokens/context/) and [`tokens/medium/`](tokens/medium/), and
+  [`tokens/armorer.resolver.json`](tokens/armorer.resolver.json) says which files make a view: the
+  last that holds a style gives the whole of it. A style says what a text is, never how large:
+  `type.body`, `type.title`, or `type.claim.3`, a measured result whose proof has three lines.
+  Choose the claim by the lines of its proof, and none for a proof of one line. A slide is seen at
+  two thirds of its size, on a window of 1280 px, and a cover at a third, on a phone of 390 px:
+  the 36 px in the words of two inks are of that size. What the format has no member for, as the
+  ink, stands beside each style, and
+  [`tokens/extensions.schema.json`](tokens/extensions.schema.json) says what it means. The style
+  sheet and the JSON file do not hold the styles yet.
 
 ## Colours in a web page
 
@@ -172,6 +196,8 @@ progress {
   of the page, and in a section of the other theme the selection cannot be seen.
 - A selection cannot be seen over words already in `--color-surface-highlight`, nor on a
   filled button: they have its two colours.
+- Selected text over 36 px has more contrast than the 90 a large text may have, in the Lc of
+  APCA: 104.7 in light, 95.0 in dark and in Brand. It lasts as long as the selection.
 - The edge of a native checkbox, radio button or range takes no colour from a rule, and a
   border or a ground on a progress bar turns it green on grey. Where the edge is too faint,
   draw your own with `--color-border-control`: a range and a progress bar in both themes, a
@@ -245,6 +271,13 @@ where an accent of yours may not be seen. Leave it to the browser:
   `@page { background-color: var(--color-surface-page); }` gives them its ground. Keep the
   margins: without them, the text of the second sheet starts at the edge of the paper. The date
   and the address that a browser prints there are black, and cannot be seen on it.
+- Three texts miss on paper the contrast that their size asks for, in the Lc of APCA:
+  - the label of the filled button of a confirmation, on `--color-action-destructive-pressed`, in
+    Brand: 73.8 for 75 at 16 px. Close the confirmation before you print;
+  - the hint of an empty field, in `--color-text-placeholder`: at 16 px, 69.8 for 70 in light and
+    59.7 in Brand. No style takes it yet: say the same in words that are not a hint;
+  - text over 36 px, in `--color-text-display`, on the white of a sheet whose ground the browser
+    leaves out: 93.4, where a large text may have 90 at the most.
 - Print a proof of a Brand page before a print run. A large black field does not come out the
   same on every paper.
 
@@ -268,6 +301,52 @@ Here `.part` is that part:
   }
 }
 ```
+
+## Space and shape in a web page
+
+The same file gives the distances, the edges and the place of the text. `space.next` is
+`--space-next`:
+
+| Properties | What they are for |
+| --- | --- |
+| `--space-within`, `--space-next`, `--space-group`, `--space-part` | The gap between two things: half a line between the parts of one thing, a line to the next of its kind, two to another group, four to another part of the page. |
+| `--page-margin`, `--page-names`, `--page-measure`, `--page-widest` | The least margin of the text, the column of names and claims, the longest line of what is read, and the widest that the page grows with its margins. |
+| `--edge-rest`, `--edge-active`, `--edge-gap`, `--edge-off` | The width of an edge at rest, that of one that acts or covers, the ground between two lines, and the style of the edge of what does not answer. |
+| `--target-least` | The least height and width of what answers a click or a touch, but for a link in a sentence. |
+
+- A narrow window and paper have values of their own, and the properties take them by themselves. A
+  context changes `--page-names` alone, in product.
+- What each is for, and what it is not for, is in its description, in
+  [`tokens/space.tokens.json`](tokens/space.tokens.json).
+- A page changes its form at three widths. A media query reads no custom property, so the file
+  holds none for them: write the number, and `screen` before it, as in the rule below. With no
+  `screen` a printed page folds, since a sheet of A4 is narrower than the first width. Under
+  56 rem, `window.seam`, names and claims stand over their text, in one column. Under 23 rem,
+  `window.stack`, a value stands over the next one and not beside it. From 75 rem, `window.wide`,
+  the window is no longer narrow.
+- Never change the text size of `html`. The distances would follow it, and the width where a
+  window stops being narrow would not: a media query counts the text size of the browser.
+- On paper the margin goes on the sheet, `@page { margin: 48px; }`, and the page has none of its
+  own. With `--page-margin` inside the margin of the browser, the text has less room than its
+  measure.
+- The file does not hold the distances of a slide and of a cover yet: they are in
+  [`tokens/medium/`](tokens/medium/). A slide in a web page takes those of a window, and its PDF
+  those of A4.
+
+A value of your own goes on the context it is for, inside the query of a wide window:
+
+```css
+@media screen and (width >= 75rem) {
+  [data-context="product"] {
+    --page-names: 25rem;
+  }
+}
+```
+
+Outside that query it would win in a narrow window and on paper too, where the page has less room.
+With no attribute the context is evidence: there set the value on `:root`, inside the same query. A
+`--page-names` on `:root` does not reach a section with a context, which has its own. Any other of
+these values reaches the sections inside too, whatever their context.
 
 ## Colours outside a web page
 
@@ -305,6 +384,33 @@ may differ tomorrow.
   [`tokens/armorer.views.schema.json`](tokens/armorer.views.schema.json). It may still
   change, with its line in the [changelog](CHANGELOG.md).
 
+## A result as data
+
+[`results/result.schema.json`](results/result.schema.json) is the shape of a measured result:
+what was measured, its unit, every run of each thing, the conditions, and the rule that says
+when a difference holds. A chart, a table, a slide and a cover will take it. It is JSON Schema,
+draft-07, and the description of each member says what to write there.
+
+- A result has one `kind` today, `things`: one to three things measured in the same way. The
+  first is the one that the others are compared with.
+- Write what was measured, never how it ended: the runs say it. No text takes a word that
+  compares: more, less, fewer, better, worse, faster, fastest, slower, slowest, higher, lower,
+  greater, twice, double, triple, win, wins, winner, beat, beats, lose, loses, loser, than. A
+  label says "under 10 ms", not "less than 10 ms".
+- A condition, the phrase and the basis take no word that counts either: half, all, every, most.
+  Write "on 8 of 8 cores", not "on all cores".
+- A word counts whole: `faster-whisper` is a name.
+- Give every run, in the order they were measured. A thing that has none says why in `missing`.
+- A share has the unit `%`. What it is a share of stands in `measure`.
+- The schema does not see that two things have the same name, that a phrase holds a figure, that
+  a number has more than 40 characters, nor that a condition is false.
+- Its patterns are read by whole characters of Unicode. In JavaScript that is the flag `u`, which
+  the JSON service of VS Code and Ajv 8 set by themselves. Ajv 6 does not, and refuses the schema.
+- It takes no member that it does not name, not even `$schema`: say in the settings of your
+  editor which files follow it.
+- Nothing in Armorer draws a result yet. The shape may still change, with its line in the
+  [changelog](CHANGELOG.md).
+
 ## Proposed first trial
 
 Use the [monados boot benchmark](../monados/docs/benchmarks/boot.md) for all three
@@ -326,8 +432,8 @@ result.
 ## What comes next
 
 1. Confirm the first audience, platform, use case and accessibility criteria.
-2. Compare the examples at their intended sizes. Agree on the type hierarchy,
-   spacing, neutral surfaces, interaction states and allowed colour pairs together.
+2. Compare the examples at their intended sizes. Agree on the spacing, neutral
+   surfaces, interaction states and allowed colour pairs together.
 3. Check the state coverage of the colour tokens in a test.
 4. Build the first control from the approved roles. Test keyboard interaction,
    accessible names and states, then compare the renders with the examples.

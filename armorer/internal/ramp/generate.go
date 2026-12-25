@@ -17,12 +17,7 @@ import (
 // Generate gives a token for each step that an alias of the declared tokens names, in order and
 // once. The same tokens hold the two ends.
 func Generate(rule *Rule, declared []dtcg.Token) ([]dtcg.Token, error) {
-	start, err := findEnd(rule.From, declared)
-	if err != nil {
-		return nil, err
-	}
-
-	end, err := findEnd(rule.To, declared)
+	start, end, err := findEnds(rule.From, rule.To, declared)
 	if err != nil {
 		return nil, err
 	}
@@ -32,25 +27,73 @@ func Generate(rule *Rule, declared []dtcg.Token) ([]dtcg.Token, error) {
 		return nil, err
 	}
 
+	if len(steps) == 0 {
+		return nil, refuse(ErrNoStep, rule.Group)
+	}
+
+	return derive(rule, start, end, steps, fmt.Sprintf(", between %s and %s.", rule.From, rule.To))
+}
+
+// GeneratePalette gives a token for each step of each family, in the order of the rule, and for
+// each other step of a family that an alias of the declared tokens names. The same tokens hold
+// the two ends.
+func GeneratePalette(palette *Palette, declared []dtcg.Token) ([]dtcg.Token, error) {
+	start, end, err := findEnds(palette.From, palette.To, declared)
+	if err != nil {
+		return nil, err
+	}
+
+	groups, err := palette.groups()
+	if err != nil {
+		return nil, err
+	}
+
+	tokens := make([]dtcg.Token, 0, len(groups)*len(palette.Steps))
+
+	for index, family := range palette.Families {
+		rule := &Rule{Group: groups[index], Peak: family.Peak, Round: palette.Round}
+
+		steps, refusal := namedSteps(rule.Group, declared)
+		if refusal != nil {
+			return nil, refusal
+		}
+
+		start.Hue, end.Hue = family.Hue, family.Hue
+		steps = append(steps, palette.Steps...)
+
+		derived, refusal := derive(rule, start, end, steps, ". "+family.Description)
+		if refusal != nil {
+			return nil, fmt.Errorf("%s: %w", rule.Group, refusal)
+		}
+
+		tokens = append(tokens, derived...)
+	}
+
+	return tokens, nil
+}
+
+func derive(
+	rule *Rule, start, end dtcg.Color, steps []int, words string,
+) ([]dtcg.Token, error) {
 	ramp, err := New(rule, start, end)
 	if err != nil {
 		return nil, err
 	}
 
+	slices.Sort(steps)
+
 	tokens := make([]dtcg.Token, 0, len(steps))
 
-	for _, step := range steps {
+	for _, step := range slices.Compact(steps) {
 		color, refusal := ramp.At(step)
 		if refusal != nil {
 			return nil, refusal
 		}
 
 		tokens = append(tokens, dtcg.Token{
-			Path: rule.Group + "." + strconv.Itoa(step),
-			Description: fmt.Sprintf(
-				"Step %d of %s, between %s and %s.", step, rule.Group, rule.From, rule.To,
-			),
-			Value: color,
+			Path:        rule.Group + "." + strconv.Itoa(step),
+			Description: fmt.Sprintf("Step %d of %s%s", step, rule.Group, words),
+			Value:       color,
 		})
 	}
 
@@ -74,6 +117,17 @@ func findEnd(path string, declared []dtcg.Token) (dtcg.Color, error) {
 	return color, nil
 }
 
+func findEnds(dark, light string, declared []dtcg.Token) (start, end dtcg.Color, err error) {
+	start, err = findEnd(dark, declared)
+	if err != nil {
+		return start, end, err
+	}
+
+	end, err = findEnd(light, declared)
+
+	return start, end, err
+}
+
 func namedSteps(group string, declared []dtcg.Token) ([]int, error) {
 	steps := make([]int, 0)
 
@@ -91,11 +145,5 @@ func namedSteps(group string, declared []dtcg.Token) ([]int, error) {
 		steps = append(steps, step)
 	}
 
-	if len(steps) == 0 {
-		return nil, refuse(ErrNoStep, group)
-	}
-
-	slices.Sort(steps)
-
-	return slices.Compact(steps), nil
+	return steps, nil
 }

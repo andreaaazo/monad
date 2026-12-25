@@ -10,8 +10,8 @@ A part of `.ai-docs/topics/design.md`: the language of the type, by its signed b
 0029 to 0031) and its route (ADR 0032); the principle that names its styles (ADR 0093); and
 its foundations, by their own brief (ADRs 0094 and 0095), a first round (ADRs 0096 to 0098)
 and the fixes of its crit (ADRs 0099 to 0102), all signed by the user. The reports are in the
-table "Engagement" of `design.md`. The tokens are designed and not built: none is in
-`tokens/` yet.
+table "Engagement" of `design.md`. The tokens are in `tokens/` (`.ai-docs/code/tokens.md`, "The
+styles of the text"), and no generated file holds them yet.
 
 ## The language
 
@@ -80,13 +80,13 @@ Its pages are in the report's `source/C/`; their space and shape were a sketch, 
 ## The roles
 
 The styles keep the known names for common text and add two, claim and proof (the user
-decided, ADR 0093). Eleven roles; size and line in px, from the signed tokens:
+decided, ADR 0093). Eleven roles; size and line in px, from the tokens:
 
 | Role | What it is | Face, weight | Wide | Narrow | Sheet | Slide | Cover |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `name` | the name that opens a page of Brand or a CV | Barlow 500 | 138/140 | 48/52 | 85/88 | 276/280 | 92/100 |
 | `title` | a whole: a page, a task, a work | Barlow 500 | 30/36; 58/64 in Product and Brand | 30/36 | 27/32 | 60/72 | 92/100 |
-| `heading` | a part, a group, a row | Barlow 500 | 24/28 | 24/28 | 21/24 | 48/56 | 56/64 |
+| `heading` | a part, a group, a row | Barlow 500 | 24/28 | 24/28 | 21/25 | 48/56 | 56/64 |
 | `claim` | a result, by the lines of its proof: `.2`, `.3`, `.4` | Barlow 500 | 58, 98, 138 | 58 | 52 | 117, 197, 277 | 158 |
 | `voice` | the author in person, in one paragraph | Literata 400 | 24/36 | 24/36 | 21/32 | 48/72 | 56/70 |
 | `proof`, `body` | what a claim rests on; running text | Inter 400 | 18/28 | 18/28 | 16/25 | 36/56 | 56/70 |
@@ -100,11 +100,12 @@ decided, ADR 0093). Eleven roles; size and line in px, from the signed tokens:
   0031 stay. A claim takes proportional figures, in a pair too.
 - **Ink** (the user decided, ADR 0102): each style names its own. Up to 36 px as seen, a slide
   at 1280 px and a cover at 390, it is `color.text.primary`; above it, `color.text.display`.
-  `label` also takes the secondary ink, a state or the inverse, `strong` a state.
-- **Contrast:** 273 rows of role, medium, theme and ground were measured. 11 miss, all `label`
-  at 16 px on a sheet: nine of a state, which there takes the ink of the text and then meets
-  it (ADR 0048), and two of the inverse on a pressed control, which paper does not have. A4
-  stays under the 18 px of ARC Gold, by the user's decision (ADR 0031).
+  `label` also takes the secondary ink, the disabled one, a state or the inverse, `strong` a state.
+- **Contrast:** a test measures each style at its own size and weight, in every ink it may take, on
+  each ground of that ink, in every view. One pair misses: `label` on
+  `color.action.destructive.pressed`, on a dark sheet, 73.8 for 75 (ADR 0126). On white paper, which
+  is no ground of a view, a text over 36 px has 93.4 for a most of 90 ("Open points"). A4 stays under
+  the 18 px of ARC Gold, by the user's decision (ADR 0031).
 - **The Font Weight Test** of ARC asks no offset for the four faces: none is smaller or lighter
   than Barlow Regular.
 - No role draws Barlow under 21 px, or in a weight but 500.
@@ -112,14 +113,25 @@ decided, ADR 0093). Eleven roles; size and line in px, from the signed tokens:
 
 ## The tokens
 
-Signed, in `source/tokens/` of `.ai-docs/reports/systems/2026-12-24-type-foundations.md`.
+Signed, in `source/tokens/` of `.ai-docs/reports/systems/2026-12-24-type-foundations.md`. What was
+decided after changed them as they entered `tokens/`, whose values win:
+
+- a proof keeps its lines whole: it has no `trim` (ADR 0090);
+- the space between the words of a claim is its natural width: the −0.1 em of `wordSpacing` is gone
+  (the user decided on 2026-12-24);
+- a cover has one role more, `type.claim.unclear` (ADR 0076);
+- on A4 a heading stands on the line of 25 px, for 24, as the text and the space do;
+- the words of the claims, of `type.label` and of `type.strong`, and the 36 px of the two inks of a
+  text: the signed ones were false in some media. Of the claims only `type.claim.2` may say what a
+  slide decides, since such a decision stands beside two lines (the user decided, ADR 0069).
+
+Their form:
 
 - Names: `type.<role>`, and `type.claim.2`, `.3`, `.4` (the user decided, ADR 0097). Families
   and weights are primitives; no primitive holds a size, or it would be used with no role.
 - The modifier `medium`, after `context`: `wide`, the default, from 75 rem, `narrow`, `sheet`,
-  `slide` and `cover`. All are built (ADRs 0053 and 0122), and each medium is one file at most
-  (ADR 0078): the names, the order and the paths are the same here, and these tokens go into the
-  files that exist, beside the measures of a canvas.
+  `slide` and `cover` (ADRs 0053 and 0122). Each medium is one file at most (ADR 0078), with the
+  measures of a canvas and the styles together.
 - What the format lacks (ink, figures, trim, ligatures, balance) stands in `$extensions`, under
   `io.github.andreaaazo.armorer`. The last token replaces the whole one before, so each value
   for a medium holds the whole token.
@@ -141,35 +153,17 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 
 ## Open points
 
-- **To build,** in five increments, by the report of 2026-12-24. The first, the reader, is built
-  (`.ai-docs/code/internal/dtcg.md`). The second, the tokens, is designed
-  (`.ai-docs/reports/designs/2026-12-24-type-tokens.md`), reviewed, and ships in three: `narrow`
-  and the weights of the pairs, which are built, then the styles. After it the style sheet; the
-  check of the pages; the resolved views.
+- **To build,** by the report of 2026-12-24, in five increments. The reader and the tokens are built
+  (`.ai-docs/code/internal/dtcg.md`, `.ai-docs/code/tokens.md`). Next the style sheet, then the check
+  of the pages and the resolved views.
 - **The yes of the user is due before 1.0.0** on three one-way doors, answered so far by the
   manager session on the user's delegation: the names `type.*`, the five members of `$extensions`
   (`ink`, `figures`, `ligatures`, `trim`, `wrap`), and `narrow`. The user also confirms that
-  `type.label` may take `color.text.disabled`, one ink more than their ADR 0102 lists (ADR 0124): its
-  words then say the weight it is signed at, 500, as those of the other inks do.
+  `type.label` may take `color.text.disabled`, one ink more than their ADR 0102 lists (ADR 0124).
   Before 1.0.0 the schema of those members also needs a version of its own.
-- **The tokens can enter alone:** the second increment names `type.` among what both generated files
-  leave out, and the third takes it out of the style sheet (ADR 0120). The exact lines:
-  `.ai-docs/code/tokens.md`, "The lines of each work".
-- **The third increment waits for the tokens of the space:** a claim changes in a narrow window,
-  whose width is `window.wide` (tried: without it the style sheet stops). A style is several
-  declarations, and its ink, trim, figures and wrap are in `$extensions`: it brings a form of its
-  own to the writer.
-- **The tokens change as they enter,** by what was decided after they were signed:
-  - a claim stands 14 px from its proof, `space.within`, with the node at the end of the
-    proof, and not 42 px (ADR 0083);
-  - a proof keeps its lines whole: it loses its `trim` (ADR 0090);
-  - the space between the words of a claim is its natural width: `wordSpacing` goes from −0.1
-    em to none (the user decided on 2026-12-24);
-  - a cover has one role more, `type.claim.unclear` (ADR 0076), in `medium/cover.tokens.json`. Its
-    signed file names no `$schema`, which a test asks of each file;
-  - on A4 a heading stands on the line of 25 px, not 24, as the space asks;
-  - the words of the claims, of `type.label` and of `type.strong`, and the 36 px of the two inks of
-    a text: the signed ones were false in some media. Before and after are in the design, Choice 7.
+- **The style sheet waits for a form of its own:** a style is several declarations, and its ink, trim,
+  figures and wrap are in `$extensions`. The width of a narrow window, where a claim changes, is
+  there: `window.wide`. A claim stands 14 px from its proof, `space.within` (ADR 0083).
 - **The text of an empty field, `color.text.placeholder`, has no style** (ADR 0124).
   `/sistema-progetta` decides which one it takes, and whether it prints: at 16 px on a sheet it
   misses its Lc, 69.8 for 70 in light and 59.7 for 70 in Brand. On a screen, at 18 px, it holds
@@ -178,8 +172,12 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   light: accepted (ADR 0124).
 - **The label of a destructive fill misses by 1.2 on a sheet in Brand,** 73.8 for 75 at 16 px, when a
   page, a web page too, is printed with a confirmation open: accepted by the manager session (ADR
-  0126), and the user confirms it before 1.0.0, since ARC Gold is their target. `README.md` says it,
-  in "On paper", when the styles enter: until then no token gives a label 16 px.
+  0126), and the user confirms it before 1.0.0, since ARC Gold is their target.
+- **On white paper the text over 36 px goes over the most of Lc 90,** 93.4 for the name and the claims
+  of a light sheet: a browser leaves the ground of a page out unless its reader asks for it, and no
+  token can know. On the ground it has 85.4. Accepted by the manager session on 2026-12-25, on the
+  user's delegation, as the selected text is; the user confirms it before 1.0.0. A lighter ink for a
+  sheet would be a new colour, for `/sistema-progetta`.
 - The insight of the brief of the language is assumed: no hiring manager or technical lead was
   asked how they read. Its task test waits for the user, as every study with people.
 - The insight of the brief of the foundations is assumed too: whoever makes a page would make a

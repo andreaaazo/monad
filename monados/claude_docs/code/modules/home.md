@@ -134,7 +134,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   or not) and Wi-Fi.
 - Not seen: a home set by another slice only for a keyboard layout, a kind of main disk,
   what a disk holds, a piece of hardware, or two choices those hosts do not combine.
-- Nor one set by the server role, empty today: its first slice adds a server to those
-  hosts.
+- Nor one set by the server role, which turns no home on: the day it does adds a server to
+  those hosts.
 - No person lists a keyboard yet: every one has the layout of the machine.
 - Not tested: real hardware, and a reboot into an older version from the menu of GRUB.

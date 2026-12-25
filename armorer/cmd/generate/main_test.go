@@ -178,6 +178,20 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 			change: sized("sheet.json", "primitives", "base"),
 		},
 		{
+			name: "a group with almost the name of type in the sheet", file: sheetFile,
+			want:   css.ErrViews,
+			step:   "write the style sheet: on sheet: calm: --types-base, not in both ",
+			change: sized("sheet.json", "types", "base"),
+		},
+		{
+			name: "a style in a group of another name", file: sheetFile, want: css.ErrForm,
+			step: "write the style sheet: quote.base holds ",
+			change: replace("colors.json", `{"primitive"`, `{"quote": {"base": {
+				"$type": "typography", "$value": {"fontFamily": ["serif"], "fontWeight": 400,
+				"fontSize": {"value": 1, "unit": "rem"}, "lineHeight": 1,
+				"letterSpacing": {"value": 0, "unit": "rem"}}}}, "primitive"`),
+		},
+		{
 			name: "a layout in a window", file: sheetFile, want: css.ErrViews,
 			step:   "write the style sheet: on sheet: calm: --layout-margin, not in both ",
 			change: sized("colors.json", "layout", "margin"),
@@ -208,14 +222,9 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 			change: sized("colors.json", "layout", "margin"),
 		},
 		{
-			name: "a size that a narrow window changes", file: sheetFile, want: css.ErrViews,
-			step: "write the style sheet: on narrow: --size-base is not as on wide, ",
-			change: func(files folder) {
-				narrowed(files)
-				sized("colors.json", "size", "base")(files)
-				sized("narrow.json", "size", "base")(files)
-				replace("narrow.json", `"value": 1,`, `"value": 2,`)(files)
-			},
+			name: "no width for a narrow window", file: sheetFile, want: css.ErrViews,
+			step:   `write the style sheet: on narrow: calm: not one "window.wide" for narrow: `,
+			change: replace("colors.json", `"wide": {"$type"`, `"width": {"$type"`),
 		},
 		{
 			name: "a size in a narrow window alone", file: sheetFile, want: css.ErrViews,
@@ -236,23 +245,6 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 
 				files["wide.json"] = `{"$description": ""}`
 				sized("wide.json", "size", "base")(files)
-			},
-		},
-		{
-			name: "a size that a narrow window changes in one context alone", file: sheetFile,
-			want: css.ErrViews,
-			step: "write the style sheet: on narrow: --size-base is not as on wide, ",
-			change: func(files folder) {
-				narrowed(files)
-				replace(
-					"armorer.resolver.json", `"loud": []`, `"loud": [{"$ref": "loud.json"}]`,
-				)(files)
-
-				files["loud.json"] = `{"$description": ""}`
-				sized("loud.json", "size", "base")(files)
-				replace("loud.json", `"value": 1,`, `"value": 2,`)(files)
-				sized("colors.json", "size", "base")(files)
-				sized("narrow.json", "size", "base")(files)
 			},
 		},
 		{
@@ -316,6 +308,12 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 			step: "write the views: primitives.base in " +
 				"map[context:calm medium:narrow theme:dark] holds ",
 			change: sized("colors.json", "primitives", "base"),
+		},
+		{
+			name: "a group with almost the name of type", file: viewsFile, want: views.ErrColor,
+			step: "write the views: types.base in " +
+				"map[context:calm medium:narrow theme:dark] holds ",
+			change: sized("colors.json", "types", "base"),
 		},
 		{
 			name: "no default medium", file: sheetFile, want: css.ErrViews,
@@ -444,6 +442,52 @@ func TestRunLeavesOutTheMotionAndItsChoice(t *testing.T) {
 		)
 		if err != nil || got.String() != want.String() {
 			t.Errorf("%s: got %s and %v", file, got.String(), err)
+		}
+	}
+}
+
+func TestRunLeavesOutTheLengthsThatAFileHasNoUseFor(t *testing.T) {
+	t.Parallel()
+
+	const narrow = "narrow.json"
+
+	for name, testCase := range map[string]struct {
+		left, almost edit
+		file         string
+	}{
+		"the seam": {
+			sized(narrow, "window", "seam"), sized(narrow, "window", "sea"), sheetFile,
+		},
+		"the stack": {
+			sized(narrow, "window", "stack"), sized(narrow, "window", "stac"), sheetFile,
+		},
+		"an edge":   {sized(narrow, "edge", "base"), sized(narrow, "edges", "base"), viewsFile},
+		"a page":    {sized(narrow, "page", "base"), sized(narrow, "pages", "base"), viewsFile},
+		"a space":   {sized(narrow, "space", "base"), sized(narrow, "spaces", "base"), viewsFile},
+		"a target":  {sized(narrow, "target", "base"), sized(narrow, "targets", "base"), viewsFile},
+		"any width": {sized(narrow, "window", "base"), sized(narrow, "windows", "base"), viewsFile},
+	} {
+		without, with, near := colors(), colors(), colors()
+		for _, files := range []folder{without, with, near} {
+			narrowed(files)
+		}
+
+		testCase.left(with)
+		testCase.almost(near)
+
+		var want, got bytes.Buffer
+
+		err := errors.Join(
+			run([]string{write(t, without), testCase.file}, &want),
+			run([]string{write(t, with), testCase.file}, &got),
+		)
+		if err != nil || got.String() != want.String() {
+			t.Errorf("%s holds %s: %v", testCase.file, name, err)
+		}
+
+		err = run([]string{write(t, near), testCase.file}, t.Output())
+		if !errors.Is(err, css.ErrViews) && !errors.Is(err, views.ErrColor) {
+			t.Errorf("%s leaves out almost %s: %v", testCase.file, name, err)
 		}
 	}
 }
@@ -632,12 +676,14 @@ func colors() folder {
 		}`,
 		"rules/neutral.json": `{
 			"from": "primitive.dark", "group": "primitive.steps", "to": "primitive.light",
-			"peak": {"chroma": 0.02, "lightness": 0.5}, "round": {"chroma": 4, "hue": 2}
+			"peak": {"chroma": 0.02, "lightness": 0.5}, "round": {"chroma": 0.0001, "hue": 0.01}
 		}`,
 		"colors.json": `{"primitive": {
 			"$type": "color",
 			"dark": {"$value": {"colorSpace": "oklch", "components": [0.1, 0.01, 10]}},
 			"light": {"$value": {"colorSpace": "oklch", "components": [0.9, 0.01, 50]}}
+		}, "window": {
+			"wide": {"$type": "dimension", "$value": {"value": 40, "unit": "rem"}}
 		}}`,
 		"light.json": `{"color": {
 			"state": {"error": {"$value": "{primitive.dark}"}},

@@ -1,0 +1,569 @@
+none	survived
+
+1 runs, 1 with every test green
+
+token: space.tokens.json edge.active: -0.5	TestTokensAreTheSignedOnes
+token: space.tokens.json edge.active: +0.5	TestTokensAreTheSignedOnes
+token: space.tokens.json edge.active: rem	TestTokensAreTheSignedOnes
+token: space.tokens.json edge.active: no words	TestTokensAreDescribedAndInsideSRGB
+token: space.tokens.json edge.active: absent	TestChangelogNamesTheRoles TestSheetHoldsTheRolesAndTheLengthsAlone TestTokensAreTheSignedOnes
+token: space.tokens.json edge.active: a list	TestTokensAreTheSignedOnes
+token: space.tokens.json edge.gap: -0.5	TestTokensAreTheSignedOnes
+token: space.tokens.json edge.gap: +0.5	TestTokensAreTheSignedOnes
+token: space.tokens.json edge.gap: rem	TestTokensAreTheSignedOnes
+token: space.tokens.json edge.gap: no words	TestTokensAreDescribedAndInsideSRGB
+token: space.tokens.json edge.gap: absent	TestDescriptionsNameRolesThatExist TestChangelogNamesTheRoles TestSheetHoldsTheRolesAndTheLengthsAlone TestTokensAreTheSignedOnes
+token: space.tokens.json edge.gap: a list	TestTokensAreTheSignedOnes
+token: space.tokens.json edge.off: dotted	TestTokensAreTheSignedOnes
+token: space.tokens.json edge.off: no words	TestTokensAreDescribedAndInsideSRGB
+token: space.tokens.json edge.off: absent	TestChangelogNamesTheRoles TestSheetHoldsTheRolesAndTheLengthsAlone TestTokensAreTheSignedOnes
+token: space.tokens.json edge.off: a list	TestTokensAreTheSignedOnes
+token: space.tokens.json edge.rest: -0.5	TestTokensAreTheSignedOnes
+token: space.tokens.json edge.rest: +0.5	TestTokensAreTheSignedOnes
+token: space.tokens.json edge.rest: rem	TestTokensAreTheSignedOnes
+token: space.tokens.json edge.rest: no words	TestTokensAreDescribedAndInsideSRGB
+token: space.tokens.json edge.rest: absent	TestChangelogNamesTheRoles TestSheetHoldsTheRolesAndTheLengthsAlone TestTokensAreTheSignedOnes
+token: space.tokens.json edge.rest: a list	TestTokensAreTheSignedOnes
+token: space.tokens.json page.margin: -0.0625	TestTokensAreTheSignedOnes
+token: space.tokens.json page.margin: +0.0625	TestTokensAreTheSignedOnes
+token: space.tokens.json page.margin: px	TestTokensAreTheSignedOnes
+token: space.tokens.json page.margin: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: space.tokens.json page.margin: absent	generate stops: generate: error: write the style sheet: on narrow: brand: --page-margin, not in both this view and evidence on wide: uneven views
+token: space.tokens.json page.margin: media without wide	TestTokensAreTheSignedOnes
+token: space.tokens.json page.margin: media without narrow	TestTokensAreTheSignedOnes
+token: space.tokens.json page.margin: media without sheet	TestTokensAreTheSignedOnes
+token: space.tokens.json page.margin: media with slide	TestTokensAreTheSignedOnes
+token: space.tokens.json page.margin: media in another order	TestTokensAreTheSignedOnes
+token: space.tokens.json page.margin: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: space.tokens.json page.margin: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: space.tokens.json page.margin: no media	TestTokensAreTheSignedOnes
+token: space.tokens.json page.measure: -0.0625	TestTokensAreTheSignedOnes
+token: space.tokens.json page.measure: +0.0625	TestTokensAreTheSignedOnes
+token: space.tokens.json page.measure: px	TestTextStandsInsideTheMargins TestTokensAreTheSignedOnes
+token: space.tokens.json page.measure: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: space.tokens.json page.measure: absent	generate stops: generate: error: write the style sheet: on narrow: brand: --page-measure, not in both this view and evidence on wide: uneven views
+token: space.tokens.json page.measure: media without wide	TestTokensAreTheSignedOnes
+token: space.tokens.json page.measure: media without narrow	TestTokensAreTheSignedOnes
+token: space.tokens.json page.measure: media without sheet	TestTokensAreTheSignedOnes
+token: space.tokens.json page.measure: media with slide	TestTokensAreTheSignedOnes
+token: space.tokens.json page.measure: media in another order	TestTokensAreTheSignedOnes
+token: space.tokens.json page.measure: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: space.tokens.json page.measure: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: space.tokens.json page.measure: no media	TestTokensAreTheSignedOnes
+token: space.tokens.json page.names: -0.0625	TestTokensAreTheSignedOnes
+token: space.tokens.json page.names: +0.0625	TestTokensAreTheSignedOnes
+token: space.tokens.json page.names: px	TestTextStandsInsideTheMargins TestTokensAreTheSignedOnes
+token: space.tokens.json page.names: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: space.tokens.json page.names: absent	generate stops: generate: error: write the style sheet: on narrow: brand: --page-names, not in both this view and evidence on wide: uneven views
+token: space.tokens.json page.names: media without wide	TestTokensAreTheSignedOnes
+token: space.tokens.json page.names: media without narrow	TestTokensAreTheSignedOnes
+token: space.tokens.json page.names: media without sheet	TestTokensAreTheSignedOnes
+token: space.tokens.json page.names: media with slide	TestTokensAreTheSignedOnes
+token: space.tokens.json page.names: media in another order	TestTokensAreTheSignedOnes
+token: space.tokens.json page.names: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: space.tokens.json page.names: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: space.tokens.json page.names: no media	TestTokensAreTheSignedOnes
+token: space.tokens.json page.widest: -0.0625	TestTokensAreTheSignedOnes
+token: space.tokens.json page.widest: +0.0625	TestTokensAreTheSignedOnes
+token: space.tokens.json page.widest: px	TestTokensAreTheSignedOnes
+token: space.tokens.json page.widest: no words	TestTokensAreDescribedAndInsideSRGB
+token: space.tokens.json page.widest: absent	TestChangelogNamesTheRoles TestSheetHoldsTheRolesAndTheLengthsAlone TestTokensAreTheSignedOnes
+token: space.tokens.json page.widest: media without wide	TestTokensAreTheSignedOnes
+token: space.tokens.json page.widest: media without narrow	TestTokensAreTheSignedOnes
+token: space.tokens.json page.widest: media without sheet	TestTokensAreTheSignedOnes
+token: space.tokens.json page.widest: media with slide	TestTokensAreTheSignedOnes
+token: space.tokens.json page.widest: media in another order	TestTokensAreTheSignedOnes
+token: space.tokens.json page.widest: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: space.tokens.json page.widest: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: space.tokens.json page.widest: no media	TestTokensAreTheSignedOnes
+token: space.tokens.json space.group: -0.0625	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: space.tokens.json space.group: +0.0625	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: space.tokens.json space.group: px	TestTokensAreTheSignedOnes
+token: space.tokens.json space.group: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: space.tokens.json space.group: absent	generate stops: generate: error: write the style sheet: on sheet: brand: --space-group, not in both this view and evidence on wide: uneven views
+token: space.tokens.json space.group: a list	TestTokensAreTheSignedOnes
+token: space.tokens.json space.next: -0.0625	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: space.tokens.json space.next: +0.0625	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: space.tokens.json space.next: px	TestTokensAreTheSignedOnes
+token: space.tokens.json space.next: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: space.tokens.json space.next: absent	generate stops: generate: error: write the style sheet: on sheet: brand: --space-next, not in both this view and evidence on wide: uneven views
+token: space.tokens.json space.next: a list	TestTokensAreTheSignedOnes
+token: space.tokens.json space.part: -0.0625	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: space.tokens.json space.part: +0.0625	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: space.tokens.json space.part: px	TestTokensAreTheSignedOnes
+token: space.tokens.json space.part: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: space.tokens.json space.part: absent	generate stops: generate: error: write the style sheet: on sheet: brand: --space-part, not in both this view and evidence on wide: uneven views
+token: space.tokens.json space.part: a list	TestTokensAreTheSignedOnes
+token: space.tokens.json space.within: -0.0625	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: space.tokens.json space.within: +0.0625	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: space.tokens.json space.within: px	TestTextStandsInsideTheMargins TestTokensAreTheSignedOnes
+token: space.tokens.json space.within: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: space.tokens.json space.within: absent	generate stops: generate: error: write the style sheet: on sheet: brand: --space-within, not in both this view and evidence on wide: uneven views
+token: space.tokens.json space.within: a list	TestTokensAreTheSignedOnes
+token: space.tokens.json target.least: -0.0625	TestTokensAreTheSignedOnes
+token: space.tokens.json target.least: +0.0625	TestTokensAreTheSignedOnes
+token: space.tokens.json target.least: px	TestTokensAreTheSignedOnes
+token: space.tokens.json target.least: no words	TestTokensAreDescribedAndInsideSRGB
+token: space.tokens.json target.least: absent	TestChangelogNamesTheRoles TestSheetHoldsTheRolesAndTheLengthsAlone TestTokensAreTheSignedOnes
+token: space.tokens.json target.least: a list	TestTokensAreTheSignedOnes
+token: space.tokens.json window.seam: -0.0625	TestTokensAreTheSignedOnes
+token: space.tokens.json window.seam: +0.0625	TestTokensAreTheSignedOnes
+token: space.tokens.json window.seam: px	TestTokensAreTheSignedOnes
+token: space.tokens.json window.seam: no words	TestTokensAreDescribedAndInsideSRGB
+token: space.tokens.json window.seam: absent	TestChangelogNamesTheRoles TestTokensAreTheSignedOnes
+token: space.tokens.json window.seam: a list	TestTokensAreTheSignedOnes
+token: space.tokens.json window.stack: -0.0625	TestTokensAreTheSignedOnes
+token: space.tokens.json window.stack: +0.0625	TestTokensAreTheSignedOnes
+token: space.tokens.json window.stack: px	TestTokensAreTheSignedOnes
+token: space.tokens.json window.stack: no words	TestTokensAreDescribedAndInsideSRGB
+token: space.tokens.json window.stack: absent	TestChangelogNamesTheRoles TestTokensAreTheSignedOnes
+token: space.tokens.json window.stack: a list	TestTokensAreTheSignedOnes
+token: space.tokens.json window.wide: -0.0625	TestTheWordsSayWhereAWideWindowStarts TestSheetSetsNothingElse TestTokensAreTheSignedOnes
+token: space.tokens.json window.wide: +0.0625	TestTheWordsSayWhereAWideWindowStarts TestSheetSetsNothingElse TestTokensAreTheSignedOnes
+token: space.tokens.json window.wide: px	TestTextStandsInsideTheMargins TestSheetSetsNothingElse TestTokensAreTheSignedOnes
+token: space.tokens.json window.wide: no words	TestTokensAreDescribedAndInsideSRGB
+token: space.tokens.json window.wide: absent	generate stops: generate: error: write the style sheet: on narrow: brand: not one "window.wide" for narrow: uneven views
+token: space.tokens.json window.wide: a list	TestTokensAreTheSignedOnes
+token: context/product.tokens.json page.names: -0.0625	TestTokensAreTheSignedOnes
+token: context/product.tokens.json page.names: +0.0625	TestTokensAreTheSignedOnes
+token: context/product.tokens.json page.names: px	TestTextStandsInsideTheMargins TestTokensAreTheSignedOnes
+token: context/product.tokens.json page.names: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: context/product.tokens.json page.names: absent	TestTokensAreTheSignedOnes
+token: context/product.tokens.json page.names: media without wide	TestTokensAreTheSignedOnes
+token: context/product.tokens.json page.names: media without narrow	TestTokensAreTheSignedOnes
+token: context/product.tokens.json page.names: media without sheet	TestTokensAreTheSignedOnes
+token: context/product.tokens.json page.names: media with slide	TestTokensAreTheSignedOnes
+token: context/product.tokens.json page.names: media in another order	TestTokensAreTheSignedOnes
+token: context/product.tokens.json page.names: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: context/product.tokens.json page.names: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: context/product.tokens.json page.names: no media	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.margin: -0.0625	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.margin: +0.0625	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.margin: px	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.margin: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/narrow.tokens.json page.margin: absent	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.margin: media without wide	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.margin: media without narrow	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.margin: media without sheet	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.margin: media with slide	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.margin: media in another order	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.margin: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.margin: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.margin: no media	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.measure: -0.0625	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.measure: +0.0625	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.measure: px	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.measure: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/narrow.tokens.json page.measure: absent	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.measure: media without wide	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.measure: media without narrow	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.measure: media without sheet	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.measure: media with slide	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.measure: media in another order	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.measure: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.measure: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.measure: no media	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.names: -0.0625	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.names: +0.0625	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.names: px	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.names: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/narrow.tokens.json page.names: absent	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.names: media without wide	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.names: media without narrow	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.names: media without sheet	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.names: media with slide	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.names: media in another order	TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.names: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.names: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/narrow.tokens.json page.names: no media	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.margin: -0.5	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.margin: +0.5	TestTextStandsInsideTheMargins TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.margin: rem	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.margin: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json page.margin: absent	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.margin: media without wide	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.margin: media without narrow	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.margin: media without sheet	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.margin: media with slide	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.margin: media in another order	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.margin: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.margin: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.margin: no media	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.measure: -0.5	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.measure: +0.5	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.measure: rem	TestTextStandsInsideTheMargins TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.measure: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json page.measure: absent	TestTextStandsInsideTheMargins TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.measure: media without wide	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.measure: media without narrow	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.measure: media without sheet	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.measure: media with slide	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.measure: media in another order	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.measure: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.measure: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.measure: no media	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.names: -0.5	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.names: +0.5	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.names: rem	TestTextStandsInsideTheMargins TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.names: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json page.names: absent	TestTextStandsInsideTheMargins TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.names: media without wide	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.names: media without narrow	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.names: media without sheet	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.names: media with slide	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.names: media in another order	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.names: media misspelt	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.names: media empty	TestExtensionsSchemaTakesEachToken TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json page.names: no media	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.group: -0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.group: +0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.group: rem	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.group: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json space.group: absent	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.group: a list	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.next: -0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.next: +0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.next: rem	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.next: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json space.next: absent	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.next: a list	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.part: -0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.part: +0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.part: rem	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.part: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json space.part: absent	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.part: a list	TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.within: -0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.within: +0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.within: rem	TestTextStandsInsideTheMargins TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.within: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/sheet.tokens.json space.within: absent	TestTextStandsInsideTheMargins TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/sheet.tokens.json space.within: a list	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.group: -0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.group: +0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.group: rem	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.group: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/slide.tokens.json space.group: absent	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.group: a list	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.next: -0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.next: +0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.next: rem	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.next: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/slide.tokens.json space.next: absent	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.next: a list	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.part: -0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.part: +0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.part: rem	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.part: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/slide.tokens.json space.part: absent	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.part: a list	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.within: -0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.within: +0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.within: rem	TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.within: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/slide.tokens.json space.within: absent	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/slide.tokens.json space.within: a list	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.group: -0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.group: +0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.group: rem	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.group: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/cover.tokens.json space.group: absent	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.group: a list	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.next: -0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.next: +0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.next: rem	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.next: no words	TestTokensAreDescribedAndInsideSRGB
+token: medium/cover.tokens.json space.next: absent	TestLengthsMeanTheSameInEachView TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.next: a list	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.part: -0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.part: +0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.part: rem	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.part: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/cover.tokens.json space.part: absent	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.part: a list	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.within: -0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.within: +0.5	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.within: rem	TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.within: no words	TestTokensAreDescribedAndInsideSRGB TestLengthsMeanTheSameInEachView
+token: medium/cover.tokens.json space.within: absent	TestDistancesAreCountedInLines TestTokensAreTheSignedOnes
+token: medium/cover.tokens.json space.within: a list	TestTokensAreTheSignedOnes
+
+285 runs, 0 with every test green
+
+pair: space.tokens.json page.margin 3.5px, with its row	TestAPageHoldsItsWidestText TestTextStandsInsideTheMargins
+pair: space.tokens.json page.widest 60rem, with its row	TestAPageHoldsItsWidestText
+pair: space.tokens.json window.seam 40rem, with its row	TestTextStandsInsideTheMargins
+pair: space.tokens.json window.seam 80rem, with its row	TestAWindowStacksThenFoldsThenIsNarrow
+pair: space.tokens.json window.stack 56rem, with its row	TestAWindowStacksThenFoldsThenIsNarrow
+pair: space.tokens.json space.group 3.75rem, with its row	TestReadmeGivesTheDistancesFromHalfALineToFour TestDistancesAreCountedInLines
+pair: medium/narrow.tokens.json page.names 30rem, with its row	TestTextStandsInsideTheMargins
+pair: medium/narrow.tokens.json page.margin 2rem, with its row	TestTextStandsInsideTheMargins
+pair: context/product.tokens.json page.names 33rem, with its row	TestReadmeNamesTheLengthThatAContextChanges
+
+9 runs, 0 with every test green
+
+sheet: line 120: --edge-active: 2px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 120: --edge-active: 2px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 121: --edge-gap: 2px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 121: --edge-gap: 2px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 122: --edge-off: dashed; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 122: --edge-off: dashed; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 123: --edge-rest: 1px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 123: --edge-rest: 1px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 124: --page-margin: 3.5rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 124: --page-margin: 3.5rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 125: --page-measure: 32rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 125: --page-measure: 32rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 126: --page-names: 33rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 126: --page-names: 33rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 127: --page-widest: 90rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 127: --page-widest: 90rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 128: --space-group: 3.5rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 128: --space-group: 3.5rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 129: --space-next: 1.75rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 129: --space-next: 1.75rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 130: --space-part: 7rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 130: --space-part: 7rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 131: --space-within: 0.875rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 131: --space-within: 0.875rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 132: --target-least: 2.75rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 132: --target-least: 2.75rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 136: --page-names: 33rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 136: --page-names: 33rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 140: --page-names: 20rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 140: --page-names: 20rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 145: --page-margin: 1.125rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 145: --page-margin: 1.125rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 146: --page-measure: 36rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 146: --page-measure: 36rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 147: --page-names: 20rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 147: --page-names: 20rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 151: --page-names: 20rem; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 151: --page-names: 20rem; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 157: --page-margin: 48px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 157: --page-margin: 48px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 158: --page-measure: 395px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 158: --page-measure: 395px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 159: --page-names: 290px; absent	TestBrowserKeepsTheRulesOfTheReadmeInForcedColors TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 159: --page-names: 290px; near	TestBrowserKeepsTheRulesOfTheReadmeInForcedColors TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 160: --space-group: 50px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 160: --space-group: 50px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 161: --space-next: 25px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 161: --space-next: 25px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 162: --space-part: 100px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 162: --space-part: 100px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 163: --space-within: 12.5px; absent	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 163: --space-within: 12.5px; near	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 167: --page-names: 290px; absent	TestBrowserKeepsTheRulesOfTheReadmeInForcedColors TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: line 167: --page-names: 290px; near	TestBrowserKeepsTheRulesOfTheReadmeInForcedColors TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: under 74	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: under 75, with 75	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: in every medium	TestSheetSetsNothingElse
+sheet: a leaked seam	TestBrowserGivesTheSignedColorsInEveryCombination
+sheet: a leaked colour	TestBrowserGivesTheSignedColorsInEveryCombination
+
+59 runs, 0 with every test green
+
+code: none	survived
+code: no window.seam	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: wider window.seam	TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: narrower window.seam	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: no window.stack	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: wider window.stack	TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: narrower window.stack	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: the sheet holds no window	TestGeneratedFilesAreInLine TestRunReportsOutputItCannotWrite TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice
+code: views, no edge.	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, edge	TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, edge.a	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, no page.	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, page	TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, page.a	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, no space.	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, space	TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, space.a	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, no target.	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, target	TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, target.a	TestGeneratedFilesAreInLine TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, no window.	TestGeneratedFilesAreInLine TestRunReportsOutputItCannotWrite TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunRefusesFaultsAndWritesNothing
+code: views, window	TestRunLeavesOutTheLengthsThatAFileHasNoUseFor
+code: views, window.a	TestGeneratedFilesAreInLine TestRunReportsOutputItCannotWrite TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunRefusesFaultsAndWritesNothing
+code: Width 'window.seam'	TestGeneratedFilesAreInLine TestRunReportsOutputItCannotWrite TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunRefusesFaultsAndWritesNothing
+code: Width 'window.stack'	TestGeneratedFilesAreInLine TestRunReportsOutputItCannotWrite TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunRefusesFaultsAndWritesNothing
+code: Width 'page.widest'	TestGeneratedFilesAreInLine TestRunReportsOutputItCannotWrite TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunRefusesFaultsAndWritesNothing
+code: Width ''	TestGeneratedFilesAreInLine TestRunReportsOutputItCannotWrite TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunRefusesFaultsAndWritesNothing
+code: narrow undrawn	TestGeneratedFilesAreInLine TestRunReportsOutputItCannotWrite TestRunLeavesOutTheLengthsThatAFileHasNoUseFor TestRunLeavesOutTheMotionAndItsChoice TestRunRefusesFaultsAndWritesNothing
+code: the sections before the blocks	TestWriteRefusesANarrowWindowWithNoWidth
+code: takeWidth sheet.Width == ""	TestWriteRefusesANarrowWindowWithNoWidth TestWriteKeepsTheLengthOfAWidthWithNoNarrowWindow
+code: takeWidth sheet.Narrow == "" || sheet.Width == ""	TestWriteRefusesANarrowWindowWithNoWidth
+code: takeWidth false	TestWriteGivesTheWholeSheet TestWriteKeepsTheLengthOfAWidthWithNoNarrowWindow TestWriteGivesOneValueToEveryContextThatAgrees TestWriteTakesOneColorThatEachThemeNamesByAnotherToken TestWriteDoesNotDependOnTheOrderOfTheViews TestWriteRefusesWhatTheSheetCannotSay
+
+32 runs, 1 with every test green
+
+schema: no additionalProperties	TestExtensionsSchemaRefusesEachFault
+schema: no description	TestExtensionsSchemaDescribesEveryMember
+schema: no properties	TestExtensionsSchemaTakesEachToken TestExtensionsSchemaNamesTheMediaOfTheDocument
+schema: no properties/io.github.andreaaazo.armorer	TestExtensionsSchemaTakesEachToken TestExtensionsSchemaNamesTheMediaOfTheDocument
+schema: no properties/io.github.andreaaazo.armorer/additionalProperties	TestExtensionsSchemaRefusesEachFault
+schema: no properties/io.github.andreaaazo.armorer/description	TestExtensionsSchemaDescribesEveryMember
+schema: no properties/io.github.andreaaazo.armorer/minProperties	TestExtensionsSchemaRefusesEachFault
+schema: no properties/io.github.andreaaazo.armorer/properties	TestExtensionsSchemaTakesEachToken TestExtensionsSchemaNamesTheMediaOfTheDocument
+schema: no properties/io.github.andreaaazo.armorer/properties/media	TestExtensionsSchemaTakesEachToken TestExtensionsSchemaNamesTheMediaOfTheDocument
+schema: no properties/io.github.andreaaazo.armorer/properties/media/description	TestExtensionsSchemaDescribesEveryMember
+schema: no properties/io.github.andreaaazo.armorer/properties/media/items	TestExtensionsSchemaNamesTheMediaOfTheDocument
+schema: no properties/io.github.andreaaazo.armorer/properties/media/items/description	TestExtensionsSchemaDescribesEveryMember
+schema: no properties/io.github.andreaaazo.armorer/properties/media/items/enum	TestExtensionsSchemaNamesTheMediaOfTheDocument TestExtensionsSchemaRefusesEachFault
+schema: no properties/io.github.andreaaazo.armorer/properties/media/items/enum/0	TestExtensionsSchemaNamesTheMediaOfTheDocument TestExtensionsSchemaTakesItsEdges
+schema: no properties/io.github.andreaaazo.armorer/properties/media/items/enum/1	TestExtensionsSchemaTakesEachToken TestExtensionsSchemaNamesTheMediaOfTheDocument TestExtensionsSchemaTakesItsEdges
+schema: no properties/io.github.andreaaazo.armorer/properties/media/items/enum/2	TestExtensionsSchemaTakesEachToken TestExtensionsSchemaNamesTheMediaOfTheDocument TestExtensionsSchemaTakesItsEdges
+schema: no properties/io.github.andreaaazo.armorer/properties/media/items/enum/3	TestExtensionsSchemaNamesTheMediaOfTheDocument TestExtensionsSchemaTakesItsEdges
+schema: no properties/io.github.andreaaazo.armorer/properties/media/items/enum/4	TestExtensionsSchemaTakesEachToken TestExtensionsSchemaNamesTheMediaOfTheDocument TestExtensionsSchemaTakesItsEdges
+schema: no properties/io.github.andreaaazo.armorer/properties/media/minItems	TestExtensionsSchemaRefusesEachFault
+schema: no properties/io.github.andreaaazo.armorer/properties/media/type	TestExtensionsSchemaRefusesEachFault
+schema: no properties/io.github.andreaaazo.armorer/properties/media/uniqueItems	TestExtensionsSchemaRefusesEachFault
+schema: no properties/io.github.andreaaazo.armorer/type	TestExtensionsSchemaRefusesEachFault
+schema: no required	TestExtensionsSchemaRefusesEachFault
+schema: no required/0	TestExtensionsSchemaRefusesEachFault
+schema: no type	TestExtensionsSchemaRefusesEachFault
+schema: poster	TestExtensionsSchemaNamesTheMediaOfTheDocument
+
+26 runs, 0 with every test green
+
+document: the space after the medium	generate stops: generate: error: load the tokens: dtcg: Unsupported in armorer.resolver.json at /resolutionOrder/5: set after a modifier
+document: the space after the context	generate stops: generate: error: load the tokens: dtcg: Unsupported in armorer.resolver.json at /resolutionOrder/4: set after a modifier
+document: narrow says 74 rem	TestTheWordsSayWhereAWideWindowStarts
+document: product in brand too	TestTokensAreTheSignedOnes
+
+4 runs, 0 with every test green
+
+file: space.tokens.json not named	generate stops: generate: error: write the style sheet: on narrow: brand: --page-margin, not in both this view and evidence on wide: uneven views
+file: context/product.tokens.json not named	TestTokensAreTheSignedOnes
+file: medium/narrow.tokens.json not named	TestSheetSetsNothingElse TestTokensAreTheSignedOnes
+
+3 runs, 0 with every test green
+
+rule: 56 rem, `window.seam` to 55 rem, `window.seam`	TestReadmeGivesTheWidthsOfAWindow
+rule: 23 rem, to 24 rem,	TestReadmeGivesTheWidthsOfAWindow
+rule: From 75 rem to From 74 rem	TestReadmeGivesTheWidthsOfAWindow
+rule: under 75 rem, 75 times to under 74 rem, 75 times	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+rule: is 1200 CSS pixels to is 1199 CSS pixels	TestReadersOfTheViewsAreToldEachChoice TestTheWordsSayWhereAWideWindowStarts
+rule: alone, in product. to alone, in brand.	TestReadmeNamesTheLengthThatAContextChanges
+rule: margin: 48px; to margin: 47px;	TestReadmeGivesTheMarginOfASheet
+rule: (width >= 75rem) to (width >= 74rem)	TestBrowserGivesTheSignedColorsInEveryCombination
+rule: (width >= 75rem) to (width > 75rem)	TestBrowserGivesTheSignedColorsInEveryCombination
+rule: (width >= 75rem) to (width < 75rem)	TestBrowserGivesTheSignedColorsInEveryCombination
+rule: @media screen and (width >= 75rem) to @media (width >= 75rem)	TestReadmeRulesHoldUnderTheseConditionsAlone
+rule:   [data-context="product"] { to   :root, [data-context] {	TestBrowserGivesTheSignedColorsInEveryCombination
+rule: --page-names: 25rem to --page-margin: 25rem	TestBrowserGivesTheSignedColorsInEveryCombination
+rule:   [data-context="product"] { to   section[data-context="product"] {	TestReadmeRulesHoldUnderTheseConditionsAlone
+rule:   [data-context="product"] { to   [data-context] {	TestBrowserGivesTheSignedColorsInEveryCombination
+rule: Under
+  56 rem to From
+  56 rem	TestReadmeGivesTheWidthsOfAWindow
+rule: Under 23 rem to From 23 rem	TestReadmeGivesTheWidthsOfAWindow
+rule: From 75 rem to Under 75 rem	TestReadmeGivesTheWidthsOfAWindow
+rule: `--space-group`, `--space-part` to `--space-part`, `--space-group`	TestReadmeGivesTheDistancesFromHalfALineToFour
+rule: `--space-within`, `--space-next` to `--space-next`, `--space-within`	TestReadmeGivesTheDistancesFromHalfALineToFour
+rule: for `wide`, `narrow` and `sheet` to for `wide` and `sheet`	TestTheMediaOfAPageAreNamed
+rule: for `wide`, `narrow` and `sheet` to for `wide`, `narrow` and `slide`	TestTheMediaOfAPageAreNamed
+rule: `page.*` is for to `page.*` is good for	survived
+rule: `target.least` to `target.size`	TestReadmeNamesEachGroupOfTheSpace TestReadmeNamesTokensThatAreThere
+rule: `edge.*` to `edges.*`	TestReadmeNamesEachGroupOfTheSpace
+rule: `motion.leave` to `motion.left`	TestReadmeNamesTokensThatAreThere TestReadmeNamesEachMotion
+rule: say so in `media` to say so in `medium`	TestTheMediaOfAPageAreNamed
+rule: `space.next` is
+`--space-next` to `space.part` is
+`--space-next`	TestReadmeSpellsAPropertyAfterItsToken
+
+28 runs, 1 with every test green
+
+words: README.md: `target.least` 1 gone	TestReadmeNamesEachGroupOfTheSpace
+words: README.md: `target.least` 1 misspelt	TestReadmeNamesEachGroupOfTheSpace TestReadmeNamesTokensThatAreThere
+words: README.md: `space.next` 1 gone	survived
+words: README.md: `space.next` 1 misspelt	TestReadmeNamesTokensThatAreThere TestReadmeSpellsAPropertyAfterItsToken
+words: README.md: `--space-next` 1 gone	survived
+words: README.md: `--space-next` 1 misspelt	TestReadmeSpellsAPropertyAfterItsToken TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--space-within` 1 gone	TestReadmeGivesTheDistancesFromHalfALineToFour TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--space-within` 1 misspelt	TestReadmeGivesTheDistancesFromHalfALineToFour TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--space-next` 2 gone	TestReadmeGivesTheDistancesFromHalfALineToFour TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--space-next` 2 misspelt	TestReadmeGivesTheDistancesFromHalfALineToFour TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--space-group` 1 gone	TestReadmeGivesTheDistancesFromHalfALineToFour TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--space-group` 1 misspelt	TestReadmeGivesTheDistancesFromHalfALineToFour TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--space-part` 1 gone	TestReadmeGivesTheDistancesFromHalfALineToFour TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--space-part` 1 misspelt	TestReadmeGivesTheDistancesFromHalfALineToFour TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--page-margin` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--page-margin` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--page-names` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--page-names` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--page-measure` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--page-measure` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--page-widest` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--page-widest` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--edge-rest` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--edge-rest` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--edge-active` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--edge-active` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--edge-gap` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--edge-gap` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--edge-off` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--edge-off` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--target-least` 1 gone	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--target-least` 1 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--page-names` 2 gone	TestReadmeNamesTheLengthThatAContextChanges
+words: README.md: `--page-names` 2 misspelt	TestReadmeNamesTheLengthThatAContextChanges TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `window.seam` 1 gone	TestReadmeGivesTheWidthsOfAWindow
+words: README.md: `window.seam` 1 misspelt	TestReadmeGivesTheWidthsOfAWindow TestReadmeNamesTokensThatAreThere
+words: README.md: `window.stack` 1 gone	TestReadmeGivesTheWidthsOfAWindow
+words: README.md: `window.stack` 1 misspelt	TestReadmeGivesTheWidthsOfAWindow TestReadmeNamesTokensThatAreThere
+words: README.md: `window.wide` 1 gone	TestReadmeGivesTheWidthsOfAWindow
+words: README.md: `window.wide` 1 misspelt	TestReadmeGivesTheWidthsOfAWindow TestReadmeNamesTokensThatAreThere
+words: README.md: `--page-margin` 2 gone	survived
+words: README.md: `--page-margin` 2 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: README.md: `--page-names` 3 gone	survived
+words: README.md: `--page-names` 3 misspelt	TestReadmeNamesEachLengthOfTheSheet
+words: CHANGELOG.md: `space.within` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `space.within` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `space.next` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `space.next` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `space.group` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `space.group` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `space.part` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `space.part` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `page.margin` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `page.margin` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `page.names` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `page.names` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `page.measure` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `page.measure` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `page.widest` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `page.widest` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `edge.rest` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `edge.rest` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `edge.active` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `edge.active` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `edge.gap` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `edge.gap` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `edge.off` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `edge.off` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `target.least` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `target.least` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `window.wide` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `window.wide` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `window.seam` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `window.seam` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `window.stack` 1 gone	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `window.stack` 1 misspelt	TestChangelogNamesTheRoles
+words: CHANGELOG.md: `--page-names` 1 gone	survived
+words: CHANGELOG.md: `--page-names` 1 misspelt	TestChangelogNamesWhatIsThere
+words: CHANGELOG.md: `--page-margin` 1 gone	survived
+words: CHANGELOG.md: `--page-margin` 1 misspelt	TestChangelogNamesWhatIsThere
+words: CHANGELOG.md: `--page-names` 2 gone	survived
+words: CHANGELOG.md: `--page-names` 2 misspelt	TestChangelogNamesWhatIsThere
+words: CHANGELOG.md: `--page-measure` 1 gone	survived
+words: CHANGELOG.md: `--page-measure` 1 misspelt	TestChangelogNamesWhatIsThere
+words: CHANGELOG.md: of 74 rem or more; 	TestChangelogSaysWhereANarrowWindowStarts TestTheWordsSayWhereAWideWindowStarts
+words: CHANGELOG.md: for `slide` and `cover`	TestTheMediaOfAPageAreNamed
+words: CHANGELOG.md: The member `medium`	TestTheMediaOfAPageAreNamed
+words: CHANGELOG.md: `tokens/extension.schema.json`	TestChangelogNamesWhatIsThere
+words: CHANGELOG.md: `tokens/armorer.css`	TestChangelogNamesWhatIsThere
+
+89 runs, 8 with every test green

@@ -1,0 +1,18 @@
+same delete-elsewhere.png light surface.page #F3F1F4 #F3F1F4
+same delete-elsewhere.png light surface.raised #FDFBFE #FDFBFE
+same delete-elsewhere.png light action.destructive.pressed #773731 #773731
+same delete-elsewhere.png dark surface.page #121319 #121319
+same delete-elsewhere.png dark surface.raised #1E1F26 #1E1F26
+same delete-elsewhere.png dark action.destructive.pressed #EABFB9 #EABFB9
+same violet-and-ember.png light surface.page #F3F1F4 #F3F1F4
+same violet-and-ember.png dark surface.page #121319 #121319
+same violet-and-ember.png light mark.node #B184FF #B184FF
+same violet-and-ember.png light border.structure #7883B2 #7883B2
+same violet-and-ember.png dark border.structure #9AA3C5 #9AA3C5
+same violet-and-ember.png light state.warning #67522D #67522D
+same violet-and-ember.png dark state.warning #DCC8A6 #DCC8A6
+same violet-and-ember.png light state.error #8A423B #8A423B
+same violet-and-ember.png dark state.error #EABFB9 #EABFB9
+15 pixels, 0 that differ
+The same images made one per cent brighter, the planted fault:
+15 pixels, 12 that differ

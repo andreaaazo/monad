@@ -1,0 +1,1068 @@
+diff --git a/armorer/internal/result/foot.go b/armorer/internal/result/foot.go
+new file mode 100644
+index 0000000..ce74a48
+--- /dev/null
++++ b/armorer/internal/result/foot.go
+@@ -0,0 +1,98 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:maintidx // The words of a foot stay in one place.
++package result
++
++import (
++	"slices"
++	"strconv"
++	"strings"
++)
++
++const (
++	oneCount = "one "
++	stop     = ". "
++)
++
++func (reading *Reading) count() string {
++	result, first := reading.Result, len(reading.Groups[0].Runs)
++
++	switch {
++	case result.Kind == Pairs && first == 1:
++		return "one pair"
++	case result.Kind == Pairs:
++		return strconv.Itoa(first) + noBreak + string(Pairs)
++	case result.Kind == Outcomes:
++		return result.Each.counted(len(result.Thing.Runs))
++	case first == 0 || !reading.even():
++		return ""
++	case len(reading.Groups) == 1:
++		return result.Each.counted(first)
++	default:
++		return result.Each.counted(first) + noBreak + memberEach
++	}
++}
++
++func (reading *Reading) even() bool {
++	for index := range reading.Groups {
++		if len(reading.Groups[index].Runs) != len(reading.Groups[0].Runs) {
++			return false
++		}
++	}
++
++	return true
++}
++
++func (noun *Noun) counted(number int) string {
++	if number == 1 {
++		return oneCount + noun.One
++	}
++
++	return strconv.Itoa(number) + noBreak + noun.Many
++}
++
++func (result *Result) limits() string {
++	return joined(result.long()...)
++}
++
++func (result *Result) long() []string {
++	conditions := make([]string, 0, len(result.Conditions))
++	for _, condition := range result.Conditions {
++		conditions = append(conditions, condition.Long)
++	}
++
++	return conditions
++}
++
++func (thing *Thing) says() string {
++	return called(thing.Name, thing.Said, thing.Code)
++}
++
++func called(name, said string, code bool) string {
++	switch {
++	case code:
++		return backquote + name + backquote
++	case said != "":
++		return said
++	default:
++		return name
++	}
++}
++
++func joined(parts ...string) string {
++	return strings.Join(
++		slices.DeleteFunc(parts, func(part string) bool { return part == "" }), comma,
++	)
++}
++
++func upper(text string) string {
++	if text == "" {
++		return ""
++	}
++
++	runes := []rune(text)
++
++	return strings.ToUpper(string(runes[0])) + string(runes[1:])
++}
+diff --git a/armorer/internal/result/page.go b/armorer/internal/result/page.go
+new file mode 100644
+index 0000000..779f12d
+--- /dev/null
++++ b/armorer/internal/result/page.go
+@@ -0,0 +1,298 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:maintidx,wrapcheck // Sentences stay linear; every error here already wraps a refusal.
++package result
++
++import (
++	"errors"
++	"math/big"
++	"slices"
++	"strconv"
++	"strings"
++)
++
++// ErrPhrase refuses a sentence of a result that has no phrase.
++var ErrPhrase = errors.New("result: no phrase for a sentence")
++
++const (
++	andThen = ", and "
++	itHolds = "It holds"
++	with    = " with "
++)
++
++// Sentence gives what a page says after the claim.
++func (reading *Reading) Sentence() (string, error) {
++	return reading.sentenceWith(itHolds + ".")
++}
++
++// SentenceAlone gives the sentence for a page that no foot follows: it also says the rule that
++// the difference meets.
++func (reading *Reading) SentenceAlone() (string, error) {
++	return reading.sentenceWith(itHolds + ": " + strings.Join(reading.rules(), andThen) + ".")
++}
++
++func (reading *Reading) asks(verdict *Verdict) string {
++	if verdict.byShare {
++		return reading.asksShare()
++	}
++
++	return reading.pointed(verdict.by)
++}
++
++func (reading *Reading) asksShare() string {
++	share := figure(&reading.Result.Rule.Percent.Rat) + percent
++	if reading.Result.Unit == percent && reading.Groups[0].Level != nil {
++		return share + " of " + reading.amount(reading.written(&reading.Groups[0]))
++	}
++
++	return share
++}
++
++func (reading *Reading) plus(number *big.Rat) string {
++	text := signed(number, reading.digits)
++	if rounded(number, reading.digits).Sign() > 0 {
++		return noPlus + text
++	}
++
++	if rounded(number, reading.digits).Sign() == 0 {
++		return "0"
++	}
++
++	return text
++}
++
++func (reading *Reading) reason(verdict *Verdict, held string) string {
++	switch verdict.Why {
++	case Mixed:
++		return "It does not hold: the " + reading.Result.Each.Many + " mix."
++	case TooLittle:
++		return "It does not hold: " + strings.TrimLeft(verdict.Short, noPlus+minus) +
++			", and the rule asks " + reading.asks(verdict) + "."
++	case Holds, Missing, OneRun:
++		return held
++	default:
++		return ""
++	}
++}
++
++func (reading *Reading) rules() []string {
++	rule, each := reading.Result.Rule, reading.Result.Each
++	if rule == nil {
++		return nil
++	}
++
++	rules := make([]string, 0)
++
++	if *rule.Apart {
++		rules = append(rules, "no "+each.One+" of one passes a "+each.One+" of the other")
++	}
++
++	if rule.Percent != nil {
++		rules = append(rules, "the difference is "+reading.asksShare()+" or more")
++	}
++
++	if rule.Least != nil {
++		rules = append(rules,
++			"the difference is "+reading.pointed(figure(&rule.Least.Rat))+" or more")
++	}
++
++	return rules
++}
++
++func (reading *Reading) sayDifference(held string) string {
++	result, verdict := reading.Result, &reading.Verdicts[reading.Lead]
++	first, second := &reading.Groups[0], &reading.Groups[reading.Lead+1]
++	start := result.Phrase
++
++	if verdict.left != "" {
++		start = verdict.left + " " + start
++	}
++
++	return start + ": " + reading.amount(reading.written(second)) + with + second.Thing.says() +
++		comma + reading.written(first) + with + first.Thing.says() + result.on() + stop +
++		upper(result.taken(len(first.Runs), len(second.Runs))) + stop +
++		reading.reason(verdict, held)
++}
++
++func (reading *Reading) sayMissing() string {
++	phrase := upper(reading.Result.Phrase)
++	there, gone := make([]string, 0), make([]string, 0)
++
++	for index := range reading.Groups {
++		group := &reading.Groups[index]
++		if len(group.Runs) == 0 {
++			gone = append(gone, "no result with "+group.Thing.says()+": "+group.Thing.Missing)
++
++			continue
++		}
++
++		there = append(there, reading.amount(reading.written(group))+with+group.Thing.says())
++	}
++
++	if len(reading.Groups) == 1 {
++		return phrase + reading.Result.on() + ": " + gone[0] + "."
++	}
++
++	if len(there) == 0 {
++		there = append(there, "no result")
++	}
++
++	said := []string{phrase + ": " + strings.Join(there, comma) + reading.Result.on()}
++	for _, reason := range gone {
++		said = append(said, upper(reason))
++	}
++
++	return strings.Join(said, stop) + ". Nothing is compared."
++}
++
++func (reading *Reading) sayOne() string {
++	result, group := reading.Result, &reading.Groups[0]
++	count := result.Each.counted(len(group.Runs))
++
++	if len(group.Runs) > 1 {
++		count = result.Statistic + " of " + count
++	}
++
++	return upper(result.Phrase) + ": " + reading.amount(reading.written(group)) + with +
++		group.Thing.says() + result.on() + stop + upper(count) + "."
++}
++
++func (reading *Reading) sayOneRun() string {
++	result, first := reading.Result, &reading.Groups[0]
++	second := &reading.Groups[reading.Lead+1]
++	rows := []*Group{second, first}
++
++	if len(reading.Groups) > 2 {
++		rows = make([]*Group, 0, len(reading.Groups))
++		for index := range reading.Groups {
++			rows = append(rows, &reading.Groups[index])
++		}
++	}
++
++	values := make([]string, 0, len(rows))
++
++	for index, group := range rows {
++		value := reading.written(group)
++		if index == 0 || result.Unit == percent {
++			value = reading.amount(value)
++		}
++
++		values = append(values, value+with+group.Thing.says())
++	}
++
++	said := upper(result.Phrase) + ": " + strings.Join(values, comma) + result.on() + "."
++	if result.Basis != "" {
++		return said
++	}
++
++	only := "One " + result.Each.One + " of each"
++
++	switch {
++	case len(first.Runs) != 1:
++		only = "Only one " + result.Each.One + " of " + second.Thing.says()
++	case len(second.Runs) != 1:
++		only = "Only one " + result.Each.One + " of " + first.Thing.says()
++	default:
++	}
++
++	return said + " " + only + ", so nothing is claimed."
++}
++
++func (reading *Reading) sayOutcomes() string {
++	result := reading.Result
++	all := strconv.Itoa(len(result.Thing.Runs))
++	parts := make([]string, 0, len(reading.Groups))
++
++	for index := range reading.Groups {
++		runs := reading.Groups[index].Runs
++		parts = append(parts, strconv.Itoa(len(runs))+" of "+all+" "+result.Each.Many+
++			", from "+signed(runs[0], reading.digits)+" to "+
++			reading.amount(signed(runs[len(runs)-1], reading.digits)))
++	}
++
++	return upper(result.Phrase) + with + result.Thing.says() + ": " +
++		strings.Join(parts, andThen) + result.on() + ". Nothing lies between."
++}
++
++func (reading *Reading) sayPairs() string {
++	result, group := reading.Result, &reading.Groups[0]
++	runs := sorted(group.Runs)
++
++	return upper(result.Phrase) + comma + result.Things[1].says() + " less " +
++		result.Things[0].says() + ": " + reading.amount(reading.plus(group.Level)) + ", the " +
++		result.Statistic + " of " + reading.count() + ", from " + reading.plus(runs[0]) + " to " +
++		reading.plus(runs[len(runs)-1]) + result.on() + "."
++}
++
++func (reading *Reading) sentenceWith(held string) (string, error) {
++	result := reading.Result
++	if result.Phrase == "" {
++		return "", result.named(ErrPhrase)
++	}
++
++	var sentence string
++
++	switch {
++	case result.Kind == Outcomes:
++		sentence = reading.sayOutcomes()
++	case result.Kind == Pairs:
++		sentence = reading.sayPairs()
++	case reading.uncompared():
++		sentence = reading.sayMissing()
++	case reading.Lead == noVerdict:
++		sentence = reading.sayOne()
++	case reading.Verdicts[reading.Lead].Why == OneRun:
++		sentence = reading.sayOneRun()
++	default:
++		sentence = reading.sayDifference(held)
++	}
++
++	return sentence + result.based(), nil
++}
++
++func (reading *Reading) uncompared() bool {
++	for index := range reading.Groups {
++		if len(reading.Groups[index].Runs) != 0 {
++			continue
++		}
++
++		return reading.Lead == noVerdict ||
++			slices.Contains([]Why{Missing, OneRun}, reading.Verdicts[reading.Lead].Why)
++	}
++
++	return false
++}
++
++func (result *Result) based() string {
++	if result.Basis == "" {
++		return ""
++	}
++
++	return " Each " + result.Each.One + " is " + result.Basis + "."
++}
++
++func (result *Result) on() string {
++	if len(result.Conditions) == 0 {
++		return ""
++	}
++
++	return comma + result.limits()
++}
++
++func (result *Result) taken(counts ...int) string {
++	taken := result.Statistic + "s of " + result.Each.counted(counts[0])
++	if !slices.ContainsFunc(counts, func(count int) bool { return count != counts[0] }) {
++		return taken + " each"
++	}
++
++	said := []string{taken}
++	for _, count := range counts[1:] {
++		said = append(said, "of "+strconv.Itoa(count))
++	}
++
++	last := len(said) - 1
++
++	return strings.Join(said[:last], comma) + " and " + said[last]
++}
+diff --git a/armorer/internal/result/says_test.go b/armorer/internal/result/says_test.go
+index b2aec38..d854a2a 100644
+--- a/armorer/internal/result/says_test.go
++++ b/armorer/internal/result/says_test.go
+@@ -133,7 +133,9 @@ func answersOf(t *testing.T, content []byte) answers {
+ 		return answers{"refused": encoded(t, saidOr(nil, err))}
+ 	}
+ 
+-	sayVerdicts(reading, said)
++	for _, say := range []func(*Reading, map[string]any){sayVerdicts, saySentences} {
++		say(reading, said)
++	}
+ 
+ 	got := make(answers)
+ 	for field, answer := range said {
+@@ -185,7 +187,7 @@ func judged(t *testing.T, content []byte) *Reading {
+ }
+ 
+ func lists() []string {
+-	return []string{"verdicts"}
++	return []string{"verdicts", "sentences"}
+ }
+ 
+ func rows[kind any](t *testing.T, name string) []kind {
+@@ -268,3 +270,12 @@ func sayVerdicts(reading *Reading, said map[string]any) {
+ 
+ 	said["lead"], said["levels"], said["verdicts"] = reading.Lead, levels, verdicts
+ }
++
++func saySentences(reading *Reading, said map[string]any) {
++	for field, say := range map[string]func() (string, error){
++		"alone": reading.SentenceAlone, "page": reading.Sentence,
++	} {
++		text, err := say()
++		said[field] = saidOr(text, err)
++	}
++}
+diff --git a/armorer/internal/result/testdata/sentences.jsonl b/armorer/internal/result/testdata/sentences.jsonl
+new file mode 100644
+index 0000000..87a0be6
+--- /dev/null
++++ b/armorer/internal/result/testdata/sentences.jsonl
+@@ -0,0 +1,28 @@
++{"name": "holds", "of": "wait", "runs": "10,11,12|30,31,32", "more": {"conditions": [{"long": "on a test bench", "short": "bench"}]}, "says": {"page": "in the load: 31 ms with two, 11 with one, on a test bench. Medians of 3 runs each. It holds.", "alone": "in the load: 31 ms with two, 11 with one, on a test bench. Medians of 3 runs each. It holds: no run of one passes a run of the other, and the difference is 10% or more."}}
++{"name": "least", "of": "wait", "runs": "100,101|113,114", "more": {"rule": {"apart": false, "least": 5}}, "says": {"alone": "in the load: 113.5 ms with two, 100.5 with one. Medians of 2 runs each. It holds: the difference is 5 ms or more."}}
++{"name": "mixed", "of": "wait", "runs": "1,5,9|6,7,8", "says": {"page": "in the load: 7 ms with two, 5 with one. Medians of 3 runs each. It does not hold: the runs mix."}}
++{"name": "too little", "of": "wait", "runs": "100,100|103,103", "says": {"page": "in the load: 103 ms with two, 100 with one. Medians of 2 runs each. It does not hold: 3%, and the rule asks 10%."}}
++{"name": "too little, by least", "of": "wait", "runs": "100,101|103,104", "more": {"rule": {"apart": true, "least": 5}}, "says": {"page": "in the load: 103.5 ms with two, 100.5 with one. Medians of 2 runs each. It does not hold: 3 ms, and the rule asks 5 ms."}}
++{"name": "both rules ask the same", "of": "wait", "runs": "100,101|104,105", "more": {"rule": {"apart": true, "least": 10.05, "percent": 10}}, "says": {"page": "in the load: 104.5 ms with two, 100.5 with one. Medians of 2 runs each. It does not hold: 4%, and the rule asks 10%."}}
++{"name": "uneven", "of": "wait", "runs": "1,2|5,6,7", "says": {"page": "in the load: 6.0 ms with two, 1.5 with one. Medians of 2 runs and of 3. It holds."}}
++{"name": "long unit", "of": "fragments", "runs": "86778,86778|2,2", "more": {"words": null}, "says": {"page": "fragments in the load: 2 fragments with two, 86,778 with one. Medians of 2 runs each. It holds."}}
++{"name": "three", "of": "wait", "runs": "10,10|10,11|2,2", "says": {"page": "in the load: 2.0 ms with three, 10.0 with one. Medians of 2 runs each. It holds."}}
++{"name": "one run", "of": "wait", "runs": "1|2", "says": {"page": "In the load: 2 ms with two, 1 with one. One run of each, so nothing is claimed."}}
++{"name": "one run, a share", "of": "wait", "runs": "1|2", "more": {"unit": "%"}, "says": {"page": "In the load: 2% with two, 1% with one. One run of each, so nothing is claimed."}}
++{"name": "one run of one", "of": "wait", "runs": "1,1|2", "says": {"page": "In the load: 2 ms with two, 1 with one. Only one run of two, so nothing is claimed."}}
++{"name": "one run of the first", "of": "wait", "runs": "1|2,2", "says": {"page": "In the load: 2 ms with two, 1 with one. Only one run of one, so nothing is claimed."}}
++{"name": "one run of three", "of": "wait", "runs": "1|2|3", "says": {"page": "In the load: 1 ms with one, 2 with two, 3 with three. One run of each, so nothing is claimed."}}
++{"name": "basis", "of": "wait", "runs": "1|2", "more": {"basis": "the median of 100 packets"}, "says": {"page": "In the load: 2 ms with two, 1 with one. Each run is the median of 100 packets."}}
++{"name": "missing", "of": "wait", "runs": "1,2|", "says": {"page": "In the load: 1.5 ms with one. No result with two: it crashed. Nothing is compared."}}
++{"name": "nothing", "of": "wait", "more": {"things": [{"missing": "it crashed", "name": "one"}, {"missing": "it crashed", "name": "two"}]}, "says": {"alone": "In the load: no result. No result with one: it crashed. No result with two: it crashed. Nothing is compared."}}
++{"name": "one alone, missing", "of": "wait", "more": {"things": [{"missing": "it crashed", "name": "one"}]}, "says": {"alone": "In the load: no result with one: it crashed."}}
++{"name": "one run, and one missing", "of": "wait", "runs": "1|2|", "says": {"page": "In the load: 1 ms with one, 2 ms with two. No result with three: it crashed. Nothing is compared."}}
++{"name": "one run of the first, and one missing", "of": "wait", "runs": "1|2,3|", "says": {"page": "In the load: 1.0 ms with one, 2.5 ms with two. No result with three: it crashed. Nothing is compared."}}
++{"name": "alone", "of": "wait", "runs": "1,2", "says": {"page": "In the load: 1.5 ms with one. Median of 2 runs."}}
++{"name": "alone, one run", "of": "wait", "runs": "1", "says": {"page": "In the load: 1 ms with one. One run."}}
++{"name": "said and typed", "of": "wait", "more": {"things": [{"name": "NixOS default", "runs": [10, 10], "said": "the NixOS default"}, {"code": true, "name": "fast", "runs": [20, 20], "said": "no"}]}, "says": {"page": "in the load: 20 ms with `fast`, 10 with the NixOS default. Medians of 2 runs each. It holds."}}
++{"name": "neither way", "of": "wait", "runs": "10,10|20,20", "more": {"better": null}, "says": {"page": "in the load: 20 ms with two, 10 with one. Medians of 2 runs each. It holds."}}
++{"name": "pairs", "of": "outcomes", "runs": "5,6,7|4,8,10", "more": {"kind": "pairs", "statistic": "median", "basis": "the median of 3 moves"}, "says": {"page": "While moving, two less one: +2 ms, the median of 3 pairs, from −1 to +3. Each result is the median of 3 moves."}}
++{"name": "outcomes", "of": "outcomes", "more": {"thing": {"name": "fast", "code": true, "runs": [230, 139, 146, 141, 264, 225]}}, "says": {"page": "While moving with `fast`: 3 of 6 results, from 139 to 146 ms, and 3 of 6 results, from 225 to 264 ms. Nothing lies between."}}
++{"name": "outcomes, uneven", "of": "outcomes", "more": {"thing": {"name": "fast", "code": true, "runs": [230, 139, 146, 141, 264, 225, 232]}}, "says": {"page": "While moving with `fast`: 3 of 7 results, from 139 to 146 ms, and 4 of 7 results, from 225 to 264 ms. Nothing lies between."}}
++{"name": "no phrase", "of": "wait", "runs": "1,1|2,2", "more": {"phrase": null}, "says": {"alone": "refused: no phrase for a sentence", "page": "refused: no phrase for a sentence"}}
+diff --git a/armorer/internal/result/testdata/sentences.jsonl.license b/armorer/internal/result/testdata/sentences.jsonl.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/internal/result/testdata/sentences.jsonl.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/results/page_test.go b/armorer/results/page_test.go
+new file mode 100644
+index 0000000..c31a9c5
+--- /dev/null
++++ b/armorer/results/page_test.go
+@@ -0,0 +1,438 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:goconst,maintidx // Test names and fixtures are the specification.
++package results
++
++import (
++	"math/big"
++	"regexp"
++	"slices"
++	"strconv"
++	"strings"
++
++	"github.com/andreaaazo/monad/armorer/internal/result"
++)
++
++var (
++	ofRates = regexp.MustCompile(`(?i)\b(speed|rate|throughput|bandwidth|pace)\b`)
++	ofTimes = regexp.MustCompile(
++		`(?i)\b(time|wait|delay|latency|duration|seconds|minutes|hours)\b`,
++	)
++)
++
++func (whole *given) pages(reading *result.Reading, tally *counts) []*scan {
++	facts, claim := whole.facts(), ""
++	if reading.Lead >= 0 {
++		claim = reading.Verdicts[reading.Lead].Claim
++	}
++
++	sentence, err := reading.Sentence()
++	if err != nil {
++		return nil
++	}
++
++	tally.add("sentences")
++
++	alone, err := reading.SentenceAlone()
++	last := whole.reads(facts, alone)
++	last.alone = true
++	last.says(err == nil, "no sentence alone: %v", err)
++
++	return []*scan{whole.reads(facts, sentence).page(claim), last.page(claim)}
++}
++
++func (text *scan) compared(claim string, place int) {
++	first, second := len(text.Things[0].Runs), len(text.Things[place].Runs)
++
++	text.takes(text.Unit + " ")
++	text.wants(text.Phrase + ": ")
++
++	into := text.level(place)
++	text.wants(", ")
++
++	from := text.level(0)
++	text.limits()
++	text.wants(". " + text.Statistic + "s of ")
++	text.runs(first)
++
++	if first == second {
++		text.wants(" each")
++	} else {
++		text.wants(" and of " + strconv.Itoa(second))
++	}
++
++	text.wants(". ")
++	text.agrees(claim, place, from, into)
++	text.ending(place, from, into)
++}
++
++func (text *scan) ending(place int, from, into shown) {
++	switch text.facts[place].why {
++	case result.Mixed:
++		text.wants("It does not hold: the " + text.Each.Many + " mix.")
++	case result.TooLittle:
++		text.wants("It does not hold: ")
++		text.missed(place, from, into)
++		text.wants(".")
++	case result.Holds, result.OneRun, result.Missing:
++		text.wants("It holds")
++
++		if text.alone {
++			text.wants(": ")
++			text.met()
++		}
++
++		text.wants(".")
++	default:
++	}
++}
++
++func (text *scan) gap(exact *big.Rat) {
++	plus := text.takes("+")
++	value := text.number()
++	text.says(value.is(exact), "another gap")
++	text.says(plus == (value.Sign() > 0), "no sign")
++	text.says(value.Sign() != 0 || exact.Sign() == 0, "a gap that is there, written as none")
++}
++
++func (text *scan) gaps() []*big.Rat {
++	first, second := rats(text.Things[0].Runs), rats(text.Things[1].Runs)
++	gaps := make([]*big.Rat, 0, len(first))
++
++	for index := range first {
++		gaps = append(gaps, new(big.Rat).Sub(second[index], first[index]))
++	}
++
++	return gaps
++}
++
++func (text *scan) gone(place int) bool {
++	compared := place > 0 && slices.Contains(
++		[]result.Why{result.Holds, result.Mixed, result.TooLittle}, text.facts[place].why,
++	)
++
++	return !compared && slices.ContainsFunc(text.Things, func(thing *measured) bool {
++		return len(thing.Runs) == 0
++	})
++}
++
++func (text *scan) level(place int) shown {
++	value := text.number()
++	text.says(value.is(text.Things[place].level(text.Statistic)), "another level")
++
++	if !text.takes("\u00a0" + text.Unit) {
++		text.takes("%")
++	}
++
++	text.wants(" with ")
++	text.thing(place)
++
++	return value
++}
++
++func (text *scan) limits() {
++	for _, condition := range text.Conditions {
++		text.wants(", " + condition.Long)
++	}
++}
++
++func (text *scan) met() {
++	rules := make([]string, 0)
++
++	if text.Rule.Apart {
++		rules = append(rules, "no "+text.Each.One+" of one passes a "+text.Each.One+" of the other")
++	}
++
++	for _, asked := range []*decimal{text.Rule.Percent, text.Rule.Least} {
++		if asked != nil {
++			rules = append(rules, "the difference is ")
++		}
++	}
++
++	for index, rule := range rules {
++		if index > 0 {
++			text.wants(", and ")
++		}
++
++		text.wants(rule)
++
++		if strings.HasPrefix(rule, "the") {
++			text.asked(text.miss())
++			text.wants(" or more")
++		}
++	}
++}
++
++// Missed reads what a difference is and what the rule asks: the first is under the second.
++func (text *scan) missed(place int, from, into shown) {
++	start, found := text.rest, text.facts[place]
++	value := text.miss()
++	said := strings.TrimSuffix(start, text.rest)
++	text.says(!value.share || text.Unit != "%", "a share of a share")
++
++	if value.share {
++		text.says(found.part != nil && value.is(found.part), "another share")
++	} else {
++		text.says(value.is(found.change), "another difference")
++	}
++
++	text.wants(", and the rule asks ")
++
++	asks := text.miss()
++	text.asked(asks)
++	text.says(value.share != asks.share || value.Cmp(asks.Rat) < 0,
++		"it is not less than the rule asks")
++	text.agrees(said, place, from, into)
++}
++
++func (text *scan) missing() {
++	text.wants(text.Phrase)
++
++	if len(text.Things) == 1 {
++		text.limits()
++		text.wants(": no result with ")
++		text.thing(0)
++		text.wants(": " + text.Things[0].Missing + ".")
++
++		return
++	}
++
++	between := ": "
++
++	for index, thing := range text.Things {
++		if len(thing.Runs) != 0 {
++			text.wants(between)
++			text.level(index)
++
++			between = ", "
++		}
++	}
++
++	if between == ": " {
++		text.wants(": no result")
++	}
++
++	text.limits()
++
++	for index, thing := range text.Things {
++		if len(thing.Runs) == 0 {
++			text.wants(". No result with ")
++			text.thing(index)
++			text.wants(": " + thing.Missing)
++		}
++	}
++
++	text.wants(". Nothing is compared.")
++}
++
++func (text *scan) oneRun(place int) {
++	first, second := len(text.Things[0].Runs), len(text.Things[place].Runs)
++	order := []int{place, 0}
++
++	if len(text.Things) > 2 {
++		order = []int{0, 1, 2}
++	}
++
++	between := text.Phrase + ": "
++	for _, index := range order {
++		text.wants(between)
++		text.level(index)
++
++		between = ", "
++	}
++
++	text.limits()
++	text.wants(".")
++
++	switch {
++	case text.Basis != "":
++		return
++	case first == 1 && second == 1:
++		text.wants(" One " + text.Each.One + " of each")
++	case first == 1:
++		text.wants(" Only one " + text.Each.One + " of ")
++		text.thing(0)
++	default:
++		text.wants(" Only one " + text.Each.One + " of ")
++		text.thing(place)
++	}
++
++	text.wants(", so nothing is claimed.")
++}
++
++func (text *scan) outcomes() {
++	runs := slices.SortedFunc(slices.Values(rats(text.Thing.Runs)), (*big.Rat).Cmp)
++	text.wants(text.Phrase + " with ")
++	text.thing(0)
++	text.wants(": ")
++
++	low, last := text.outcome(runs)
++	text.wants(", and ")
++
++	next, high := text.outcome(runs[low:])
++	text.says(low+next == len(runs), "%d runs of %d", low+next, len(runs))
++	text.says(last.Cmp(high.Rat) < 0, "two groups that touch as they are written")
++	text.limits()
++	text.wants(". Nothing lies between.")
++}
++
++// Outcome reads one group of runs, and gives how many they are and its end that faces the other.
++func (text *scan) outcome(runs []*big.Rat) (int, shown) {
++	count := text.number()
++	text.wants(" of " + strconv.Itoa(len(text.Thing.Runs)) + " " + text.Each.Many + ", from ")
++
++	low := text.number()
++	text.wants(" to ")
++
++	high := text.number()
++	text.unit()
++
++	many := int(count.Num().Int64())
++	if many < 1 || many > len(runs) {
++		text.says(false, "%d of the %d runs", many, len(runs))
++
++		return 0, high
++	}
++
++	text.says(low.is(runs[0]) && high.is(runs[many-1]), "other ends")
++
++	if len(runs) < len(text.Thing.Runs) {
++		return many, low
++	}
++
++	return many, high
++}
++
++func (text *scan) page(claim string) *scan {
++	place := lead(text.facts)
++	text.natural(text.Phrase)
++
++	switch {
++	case text.Kind == "outcomes":
++		text.outcomes()
++	case text.Kind == "pairs":
++		text.pair()
++	case text.gone(place):
++		text.missing()
++	case place == 0:
++		text.single()
++	case text.facts[place].why == result.OneRun:
++		text.oneRun(place)
++	default:
++		text.compared(claim, place)
++	}
++
++	if text.Basis != "" {
++		text.wants(" Each " + text.Each.One + " is " + text.Basis + ".")
++	}
++
++	text.ends()
++
++	return text
++}
++
++func (text *scan) pair() {
++	gaps := text.gaps()
++
++	text.wants(text.Phrase + ", ")
++	text.thing(1)
++	text.wants(" less ")
++	text.thing(0)
++	text.wants(": ")
++	text.gap(levelOf(text.Statistic, gaps))
++	text.unit()
++	text.wants(", the " + text.Statistic + " of ")
++	text.pairs(len(gaps))
++	text.wants(", from ")
++	text.gap(slices.MinFunc(gaps, (*big.Rat).Cmp))
++	text.wants(" to ")
++	text.gap(slices.MaxFunc(gaps, (*big.Rat).Cmp))
++	text.limits()
++	text.wants(".")
++}
++
++func (text *scan) pairs(count int) {
++	if count == 1 {
++		text.wants("one pair")
++
++		return
++	}
++
++	text.wants(strconv.Itoa(count) + "\u00a0pairs")
++}
++
++func (text *scan) runs(count int) {
++	if count == 1 {
++		text.wants("one " + text.Each.One)
++
++		return
++	}
++
++	text.wants(strconv.Itoa(count) + "\u00a0" + text.Each.Many)
++}
++
++func (text *scan) single() {
++	text.wants(text.Phrase + ": ")
++	text.level(0)
++	text.limits()
++	text.wants(". ")
++
++	if len(text.Things[0].Runs) > 1 {
++		text.wants(text.Statistic + " of ")
++	}
++
++	text.runs(len(text.Things[0].Runs))
++	text.wants(".")
++}
++
++// Thing reads a name, and wants it to be a name of that thing and of no other.
++func (text *scan) thing(want int) {
++	things := text.Things
++	if text.Thing != nil {
++		things = []*measured{text.Thing}
++	}
++
++	longest, owners := "", make(map[int]bool)
++
++	for index, thing := range things {
++		name := text.named(thing)
++		if name == "" || len(name) < len(longest) {
++			continue
++		}
++
++		if len(name) > len(longest) {
++			clear(owners)
++		}
++
++		longest, owners[index] = name, true
++	}
++
++	text.says(owners[want] && len(owners) == 1, "a name of %v, and not of %d", owners, want)
++	text.takes(longest)
++}
++
++// Named gives the longest name of a thing that the text starts with.
++func (text *scan) named(thing *measured) string {
++	longest := ""
++
++	for _, name := range []string{thing.Name, thing.Said, thing.Short, "`" + thing.Name + "`"} {
++		if len(name) > len(longest) && text.names(name) {
++			longest = name
++		}
++	}
++
++	return longest
++}
++
++func (text *scan) names(name string) bool {
++	return starts(text.rest, name) && !joinedToWord.MatchString(text.rest[len(name):])
++}
++
++// Natural wants a typed text to speak of a time only where the unit is one, and so of a speed.
++func (text *scan) natural(typed string) {
++	time, rate := ofTimes.FindString(typed), ofRates.FindString(typed)
++	text.says(time == "" || lasts(text.Unit), "%q, and the unit is %s", time, text.Unit)
++	text.says(rate == "" || runs(text.Unit), "%q, and the unit is %s", rate, text.Unit)
++}
+diff --git a/armorer/results/reason_test.go b/armorer/results/reason_test.go
+new file mode 100644
+index 0000000..07c324c
+--- /dev/null
++++ b/armorer/results/reason_test.go
+@@ -0,0 +1,88 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:maintidx // Test names and fixtures are the specification.
++package results
++
++import (
++	"math/big"
++	"regexp"
++	"strings"
++)
++
++// Miss is a figure of a rule: a share, or a value in the unit.
++type miss struct {
++	shown
++
++	share bool
++}
++
++var joinedToWord = regexp.MustCompile(`^([\pL\pN]|[.,]\d)`)
++
++// Agrees wants the figure of a claim to be what a person finds who reads the two values.
++func (text *scan) agrees(claim string, place int, from, into shown) {
++	found := digitsShown.FindString(strings.TrimLeft(claim, "+−"))
++	if found == "" {
++		return
++	}
++
++	value := text.reads(text.facts, found).number()
++	gap := new(big.Rat).Sub(into.Rat, from.Rat)
++	gap.Abs(gap)
++
++	if strings.HasSuffix(claim, found+"%") && text.Unit != "%" {
++		if from.Sign() == 0 {
++			text.says(false, "%s of nothing", claim)
++
++			return
++		}
++
++		gap.Quo(gap, from.Rat).Mul(gap, big.NewRat(100, 1))
++	}
++
++	text.says(value.is(gap), "%s, and the values say %s (%s)",
++		claim, gap.FloatString(4), text.facts[place].why)
++}
++
++func (text *scan) asked(asks miss) {
++	rule := text.Rule.Least
++	if asks.share {
++		rule = text.Rule.Percent
++	}
++
++	text.says(rule != nil && asks.Cmp(&rule.Rat) == 0, "the rule asks something else")
++
++	if asks.share && text.Unit == "%" {
++		text.wants(" of ")
++
++		first := text.number()
++		text.unit()
++		text.says(first.is(text.Things[0].level(text.Statistic)), "a share of something else")
++	}
++}
++
++func (text *scan) miss() miss {
++	value := text.number()
++	if text.takes("%") {
++		return miss{shown: value, share: true}
++	}
++
++	if inShares.MatchString(text.Unit) {
++		text.points()
++	} else {
++		text.unit()
++	}
++
++	return miss{shown: value}
++}
++
++func (text *scan) unit() {
++	if text.Unit == "%" {
++		text.wants("%")
++
++		return
++	}
++
++	text.wants("\u00a0" + text.Unit)
++}
+diff --git a/armorer/results/scan_test.go b/armorer/results/scan_test.go
+index 822c102..7bcefc2 100644
+--- a/armorer/results/scan_test.go
++++ b/armorer/results/scan_test.go
+@@ -2,7 +2,7 @@
+ //
+ // SPDX-License-Identifier: AGPL-3.0-or-later
+ 
+-//nolint:maintidx // Test names and fixtures are the specification.
++//nolint:goconst,maintidx // Test names and fixtures are the specification.
+ package results
+ 
+ import (
+@@ -25,6 +25,7 @@ type (
+ 		rest  string
+ 		fault string
+ 		facts []fact
++		alone bool
+ 	}
+ 	shown struct {
+ 		*big.Rat
+diff --git a/armorer/results/truth_test.go b/armorer/results/truth_test.go
+index fe9a200..90e0452 100644
+--- a/armorer/results/truth_test.go
++++ b/armorer/results/truth_test.go
+@@ -153,6 +153,7 @@ func seen() []string {
+ 		"refused", "not judged", "answers", "outcomes", "pairs", "things",
+ 		string(result.Holds), string(result.Mixed), string(result.TooLittle),
+ 		string(result.OneRun), string(result.Missing),
++		"sentences",
+ 	}
+ }
+ 
+@@ -291,7 +292,7 @@ func (whole *given) named() *scan {
+ 
+ // Texts reads all that the reading says, each text on its own.
+ func (whole *given) texts(reading *result.Reading, tally *counts) []*scan {
+-	return whole.verdicts(reading, tally)
++	return slices.Concat(whole.verdicts(reading, tally), whole.pages(reading, tally))
+ }
+ 
+ func (whole *given) verdicts(reading *result.Reading, tally *counts) []*scan {
