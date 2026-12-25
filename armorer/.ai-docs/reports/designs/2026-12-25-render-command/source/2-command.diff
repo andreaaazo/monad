@@ -1,0 +1,1229 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 0cfceae4..504176b8 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -179,6 +179,9 @@ jobs:
+         uses: ./.github/actions/setup
+       - name: Run the unit tests of the repository
+         run: task test:unit
++      - name: Test the command that draws the pages of Armorer
++        run: task test:render
++        working-directory: armorer
+     timeout-minutes: 15
+ name: CI
+ "on":
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 8b829a6a..92e12606 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -197,7 +197,7 @@ flowchart TD
+         ci_list["List the slices<br/>task test:slice"]
+         ci_lock["Lockfiles<br/>task lock:check"]
+         ci_slices["VM (slices)<br/>task test:slice"]
+-        ci_test["Test<br/>task test:unit"]
++        ci_test["Test<br/>task test:unit<br/>task test:render"]
+     end
+     ci_gate --> ci_alert
+     pr --> ci_check
+@@ -319,7 +319,7 @@ but the gates and the alerts needs a row here, or `task check` fails.
+ | Checks, in the CI workflow | `task check` | `task fmt` for formatting, `task docs` for `monados/docs/options.md` or a map, `task generate` in `armorer/` for its generated files, `task annotate` for a license, `git add` for an untracked file |
+ | Commits, in the CI workflow | `task lint:commits`, `PR_TITLE='<title>' task lint:title`, and `task history:check` in `monados/` | `git commit --amend`, or `git rebase --interactive origin/main` for an older commit, then `git push --force-with-lease`. A title is edited on GitHub. "Lost, changed or moved": "A Result That Cannot Merge", below |
+ | Lockfiles, in the CI workflow | `task lock:check` | `task lock`, then commit the lockfiles |
+-| Test, in the CI workflow | `task test:unit` | fix the code, or the test when the behaviour changed on purpose. `chrome-headless-shell` not found: `task bootstrap`; "shared libraries": install the one it names |
++| Test, in the CI workflow | `task test:unit`, and `task test:render` in `armorer/` | fix the code, or the test when the behaviour changed on purpose. `chrome-headless-shell` not found: `task bootstrap`; "shared libraries": install the one it names |
+ | List the slices, in the CI workflow | `task test:slice -- --list --since origin/main` in `monados/` | the flake does not evaluate: `task check` says where. "at commit": the error above says what `main` lacks |
+ | VM (slices), in the CI workflow | `task test:slice -- <slice>` in `monados/`, with the slice in the name of the job | the message names what the slice lost |
+ | List the slices, in the monadOS workflow | `task test:slice -- --list` in `monados/` | the flake does not evaluate: `task check` says where |
+diff --git a/armorer/Taskfile.yml b/armorer/Taskfile.yml
+index 964fe79c..6cacc3df 100644
+--- a/armorer/Taskfile.yml
++++ b/armorer/Taskfile.yml
+@@ -63,7 +63,12 @@ tasks:
+   test:
+     cmds:
+       - task: test:unit
++      - task: test:render
+     desc: Run every test
++  test:render:
++    cmds:
++      - "{{.SCRIPTS}}/test --render"
++    desc: Test the command that draws pages. Long, so CI runs it
+   test:unit:
+     cmds:
+       - "{{.SCRIPTS}}/test"
+diff --git a/armorer/cmd/render/main.go b/armorer/cmd/render/main.go
+new file mode 100644
+index 00000000..95d9e843
+--- /dev/null
++++ b/armorer/cmd/render/main.go
+@@ -0,0 +1,292 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++// Package main draws pages as their readers see them, in every look, width and scale that
++// Armorer supports and on paper, and names each page that it cannot draw.
++//
++//nolint:maintidx,wrapcheck // The wiring stays linear; every error here already names its cause.
++package main
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"fmt"
++	"image/png"
++	"log"
++	"net/url"
++	"os"
++	"os/signal"
++	"path/filepath"
++	"runtime"
++	"strings"
++	"sync"
++	"syscall"
++	"time"
++
++	"github.com/andreaaazo/monad/armorer/internal/browser"
++)
++
++const (
++	folderMode = 0o750
++	imageMode  = 0o600
++
++	height  = 900
++	inLight = "preferredColorScheme=1"
++	limit   = time.Minute
++	ended   = `{
++		const closed = document.querySelector("canvas, embed, iframe, object");
++		if (closed) throw "its " + closed.localName + " cannot be looked into";
++		document.getAnimations().forEach((motion) => motion.finish());
++		Promise.all([...document.images].map((image) => image.decode().catch(() => {
++			throw "it cannot decode " + image.currentSrc;
++		})));
++	}`
++	toBrand = `new MutationObserver((_, watch) => {
++		if (!document.documentElement) return;
++		document.documentElement.dataset.context = "brand";
++		watch.disconnect();
++	}).observe(document, { childList: true });`
++)
++
++var (
++	errBlank  = errors.New("it shows nothing")
++	errFolder = errors.New("is not empty: name a new folder, so that no old image stays in it")
++	errFonts  = errors.New("it sets text in a font of this machine")
++	errPage   = errors.New("cannot draw")
++	errUsage  = errors.New("usage: render DIRECTORY PAGE..., a new folder and the pages to draw")
++)
++
++type look struct {
++	name     string
++	settings string
++	before   string
++}
++
++func main() {
++	stopped, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
++	err := run(stopped, os.Args[1:])
++
++	stop()
++
++	if err != nil {
++		log.SetFlags(0)
++		log.Fatalln("render: error:", err)
++	}
++}
++
++func run(ctx context.Context, arguments []string) error {
++	if len(arguments) < 2 {
++		return errUsage
++	}
++
++	folder := arguments[0]
++
++	err := os.MkdirAll(folder, folderMode) //nolint:gosec // The user names the folder.
++	if err != nil {
++		return fmt.Errorf("make the folder of the images: %w", err)
++	}
++
++	entries, err := os.ReadDir(folder)
++	if err != nil {
++		return fmt.Errorf("read the folder of the images: %w", err)
++	}
++
++	if len(entries) > 0 {
++		return fmt.Errorf("%s %w", folder, errFolder)
++	}
++
++	var faults []error
++
++	for _, page := range arguments[1:] {
++		err = render(ctx, folder, page)
++		if err != nil {
++			faults = append(faults, fmt.Errorf("%w %s: %w", errPage, page, err))
++		}
++	}
++
++	return errors.Join(faults...)
++}
++
++func render(ctx context.Context, folder, page string) error {
++	path, err := filepath.Abs(page)
++	if err != nil {
++		return fmt.Errorf("find it: %w", err)
++	}
++
++	address := url.URL{Scheme: "file", Path: path}
++	looks := []look{
++		{name: "light", settings: inLight},
++		{name: "dark", settings: "preferredColorScheme=0"},
++		{name: "brand", settings: inLight, before: toBrand},
++		{name: "forced", settings: inLight + ",inForcedColors=true"},
++	}
++	drawn := make([]map[string][]byte, len(looks))
++	faults := make([]error, len(looks))
++
++	places := make(chan struct{}, runtime.GOMAXPROCS(0))
++
++	var drawing sync.WaitGroup
++
++	for index, chosen := range looks {
++		drawing.Go(func() {
++			places <- struct{}{}
++
++			drawn[index], faults[index] = chosen.draw(ctx, address.String())
++
++			<-places
++		})
++	}
++
++	drawing.Wait()
++
++	for index, fault := range faults {
++		if fault != nil {
++			return fmt.Errorf("in %s: %w", looks[index].name, fault)
++		}
++	}
++
++	name := strings.TrimSuffix(filepath.Base(page), filepath.Ext(page))
++	for index, views := range drawn {
++		err = write(filepath.Join(folder, name+"-"+looks[index].name+"-"), views)
++		if err != nil {
++			return err
++		}
++	}
++
++	return nil
++}
++
++func (chosen look) draw(ctx context.Context, address string) (map[string][]byte, error) {
++	folder, err := os.MkdirTemp("", "render-")
++	if err != nil {
++		return nil, fmt.Errorf("make the folder of the browser: %w", err)
++	}
++
++	limited, cancel := context.WithTimeout(ctx, limit)
++	defer cancel()
++
++	drawn := make(map[string][]byte)
++
++	opened, err := browser.Start(limited, folder, chosen.settings)
++	if err == nil {
++		opened.Before(chosen.before)
++		err = errors.Join(drawIn(opened, address, drawn), opened.Close())
++	}
++
++	return drawn, errors.Join(err, limited.Err(), os.RemoveAll(folder))
++}
++
++func drawIn(opened *browser.Browser, address string, drawn map[string][]byte) error {
++	var err error
++
++	for _, width := range []int{320, 390, 1440} {
++		for _, scale := range []int{1, 2} {
++			view := fmt.Sprintf("%d@%dx.png", width, scale)
++
++			drawn[view], err = screen(opened, address, browser.Window{
++				Width: width, Height: height, Scale: scale,
++			})
++			if err != nil {
++				return fmt.Errorf("%s: %w", view, err)
++			}
++		}
++	}
++
++	drawn["paper.pdf"], err = paper(opened)
++	if err != nil {
++		return fmt.Errorf("on paper: %w", err)
++	}
++
++	return nil
++}
++
++func screen(opened *browser.Browser, address string, window browser.Window) ([]byte, error) {
++	err := opened.Open(address, window)
++	if err == nil {
++		err = opened.Settle("screen")
++	}
++
++	if err == nil {
++		err = opened.Evaluate(ended, nil)
++	}
++
++	if err == nil {
++		err = checkFonts(opened)
++	}
++
++	if err != nil {
++		return nil, err
++	}
++
++	picture, err := opened.Picture()
++	if err != nil || window.Scale > 1 {
++		return picture, err
++	}
++
++	return picture, checkShown(picture)
++}
++
++func paper(opened *browser.Browser) ([]byte, error) {
++	err := opened.Settle("print")
++	if err == nil {
++		err = checkFonts(opened)
++	}
++
++	if err != nil {
++		return nil, err
++	}
++
++	return opened.Print()
++}
++
++func checkShown(content []byte) error {
++	picture, err := png.Decode(bytes.NewReader(content))
++	if err != nil {
++		return fmt.Errorf("read it: %w", err)
++	}
++
++	size, ground := picture.Bounds(), picture.At(0, 0)
++	for row := range size.Dy() {
++		for column := range size.Dx() {
++			if picture.At(column, row) != ground {
++				return nil
++			}
++		}
++	}
++
++	return errBlank
++}
++
++func checkFonts(opened *browser.Browser) error {
++	fonts, err := opened.MachineFonts()
++	if err != nil {
++		return fmt.Errorf("read its fonts: %w", err)
++	}
++
++	if len(fonts) > 0 {
++		return fmt.Errorf("%w: %s", errFonts, strings.Join(fonts, ", "))
++	}
++
++	return nil
++}
++
++func write(prefix string, views map[string][]byte) error {
++	for view, content := range views {
++		//nolint:gosec // The folder is the one that the user names.
++		file, err := os.OpenFile(prefix+view, os.O_CREATE|os.O_EXCL|os.O_WRONLY, imageMode)
++		if err != nil {
++			return fmt.Errorf("make an image: %w", err)
++		}
++
++		_, err = file.Write(content)
++
++		err = errors.Join(err, file.Close())
++		if err != nil {
++			return fmt.Errorf("write an image: %w", err)
++		}
++	}
++
++	return nil
++}
+diff --git a/armorer/cmd/render/main_test.go b/armorer/cmd/render/main_test.go
+new file mode 100644
+index 00000000..3ca349e5
+--- /dev/null
++++ b/armorer/cmd/render/main_test.go
+@@ -0,0 +1,398 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
++package main
++
++import (
++	"bytes"
++	"compress/zlib"
++	"context"
++	"fmt"
++	"image"
++	"image/color"
++	"image/png"
++	"io"
++	"maps"
++	"os"
++	"path/filepath"
++	"regexp"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++)
++
++const looks = `<style>
++	html { background-color: rgb(250, 0, 0); print-color-adjust: exact; }
++	p { width: 400px; height: 1000px; margin: 0; }
++	b { background-color: rgb(250, 250, 0); print-color-adjust: economy; }
++	@media (prefers-color-scheme: dark) { html { background-color: rgb(0, 250, 0); } }
++	[data-context="brand"] { background-color: rgb(0, 0, 250); }
++	@media (forced-colors: active) { html { background-color: Canvas; } }
++	</style><p>Boot <b>time</b></p>`
++
++func TestRunDrawsEachLookAtEachWidthAndScaleAndOnPaper(t *testing.T) {
++	t.Parallel()
++
++	folder := filepath.Join(t.TempDir(), "new", "images")
++	drawn := draw(t, folder, writePage(t, "one.page.html", looks))
++	sheet := regexp.MustCompile(`/MediaBox \[0 0 59[45]\.\d+ 84[12]\.\d+\]`)
++
++	for look, want := range map[string]struct {
++		onPaper []string
++		ground  color.RGBA
++	}{
++		"light":  {ground: color.RGBA{R: 250, A: 255}, onPaper: []string{".9804 0 0 rg"}},
++		"dark":   {ground: color.RGBA{G: 250, A: 255}, onPaper: []string{".9804 0 0 rg"}},
++		"brand":  {ground: color.RGBA{B: 250, A: 255}, onPaper: []string{"0 0 .9804 rg"}},
++		"forced": {ground: color.RGBA{R: 255, G: 255, B: 255, A: 255}},
++	} {
++		for view, size := range map[string]image.Point{
++			"320@1x": {X: 400, Y: 1000}, "320@2x": {X: 800, Y: 2000},
++			"390@1x": {X: 400, Y: 1000}, "390@2x": {X: 800, Y: 2000},
++			"1440@1x": {X: 1440, Y: 1000}, "1440@2x": {X: 2880, Y: 2000},
++		} {
++			name := "one.page-" + look + "-" + view + ".png"
++			checkPicture(t, name, drawn[name], size, want.ground)
++			delete(drawn, name)
++		}
++
++		name := "one.page-" + look + "-paper.pdf"
++		if !sheet.Match(drawn[name]) {
++			t.Errorf("%s is no sheet of A4", name)
++		}
++
++		filled := fills(t, drawn[name])
++		if !slices.Equal(filled, want.onPaper) {
++			t.Errorf("%s is filled with %q, want %q", name, filled, want.onPaper)
++		}
++
++		delete(drawn, name)
++	}
++
++	if len(drawn) > 0 {
++		t.Errorf("also draws %v", slices.Collect(maps.Keys(drawn)))
++	}
++}
++
++func TestRunNamesAPageThatItCannotDrawAndWhy(t *testing.T) {
++	t.Parallel()
++
++	const inMachineFont = "it sets text in a font of this machine: "
++
++	for name, fault := range map[string]struct{ body, want string }{
++		"canvas": {"<p>Boot</p><canvas></canvas>", "its canvas cannot be looked into"},
++		"empty":  {`<main style="height: 50px"></main>`, "it shows nothing"},
++		"endless": {
++			`<style>@keyframes a { to { opacity: 0 } } p { animation: a 1s infinite }</style>
++				<p>Boot</p>`,
++			"infinite",
++		},
++		"font":  {`<p style="font-family: serif">Boot</p>`, inMachineFont},
++		"frame": {`<p>Boot</p><iframe src="gone.html"></iframe>`, "its iframe cannot be"},
++		"image": {`<p>Boot</p><img src="gone.png">`, "gone.png"},
++		"image far below": {
++			`<p style="height: 9000px">Boot</p><img loading="lazy" src="gone.png">`, "gone.png",
++		},
++		"image that is none": {
++			`<p>Boot</p><img src="data:image/png;base64,AAAA">`, "it cannot decode data:image/png",
++		},
++		"late throw": {
++			`<p>Boot</p><script>setTimeout(() => { throw "a fault"; }, 9000)</script>`,
++			`"a fault" (file://`,
++		},
++		"nested font": {
++			`<div><div><div><input value="Boot" style="font-family: serif"></div></div></div>`,
++			inMachineFont,
++		},
++		"printed font": {
++			"<style>@media print { p { font-family: serif } }</style><p>Boot</p>",
++			"in light: on paper: " + inMachineFont,
++		},
++		"shown font": {
++			"<style>@media screen { p { font-family: serif } }</style><p>Boot</p>",
++			"in light: 320@1x.png: " + inMachineFont,
++		},
++		"throw": {`<p>Boot</p><script>throw new Error("a fault")</script>`, "a fault"},
++	} {
++		t.Run(name, func(t *testing.T) {
++			t.Parallel()
++
++			checkRefused(t, writePage(t, "bad.html", fault.body), fault.want)
++		})
++	}
++
++	t.Run("no file", func(t *testing.T) {
++		t.Parallel()
++
++		checkRefused(t, writePage(t, "bad.html", "")+".gone", "net::ERR_FILE_NOT_FOUND")
++	})
++}
++
++func TestRunDrawsThePagesBesideThoseThatItCannotDraw(t *testing.T) {
++	t.Parallel()
++
++	folder := t.TempDir()
++	gone := filepath.Join(t.TempDir(), "gone.html")
++	page, twin := writePage(t, "page.html", looks), writePage(t, "page.html", "<p>Boot</p>")
++
++	err := run(t.Context(), []string{folder, gone, page, twin})
++	if err == nil {
++		t.Fatal("draws every page")
++	}
++
++	for _, refused := range []string{gone, twin} {
++		if !strings.Contains(err.Error(), "cannot draw "+refused+": ") {
++			t.Errorf("says %v, want the name of %s", err, refused)
++		}
++	}
++
++	name := "page-light-320@1x.png"
++	checkPicture(
++		t, name, readFolder(t, folder)[name],
++		image.Point{X: 400, Y: 1000}, color.RGBA{R: 250, A: 255},
++	)
++}
++
++func TestRunDrawsAMotionAtItsEndAndTheSheetOfAPage(t *testing.T) {
++	t.Parallel()
++
++	drawn := draw(t, t.TempDir(), writePage(t, "page.html", `<style>
++		@page { size: 100mm 200mm; }
++		@media print { p { font-family: Paper; } }
++		html { background-color: rgb(250, 0, 0); transition: background-color 60s; }
++		[data-context="brand"] { background-color: rgb(0, 0, 250); }</style><p>Boot</p>`))
++
++	name := "page-brand-1440@1x.png"
++	checkPicture(
++		t, name, drawn[name], image.Point{X: 1440, Y: 900}, color.RGBA{B: 250, A: 255},
++	)
++
++	if !bytes.Contains(drawn["page-light-paper.pdf"], []byte("/MediaBox [0 0 282.")) {
++		t.Error("the sheet is not the one that the page asks for")
++	}
++}
++
++func TestRunDrawsWhatComesAfterThePage(t *testing.T) {
++	t.Parallel()
++
++	page := writePage(t, "page.html", `<p>Boot</p>
++		<img style="position: absolute; inset: 50% 0 0 50%; width: 50%; height: 50%"><script>
++		const { context } = document.documentElement.dataset;
++		const image = document.querySelector("img");
++		image.onload = () => setTimeout(() => {
++			document.querySelector("p").style.fontFamily = "Paper";
++			image.style.backgroundColor = context ? "rgb(0, 0, 250)" : "rgb(250, 0, 0)";
++		}, 4000);
++		setTimeout(() => { image.src = "box.svg"; }, 5000);
++		setTimeout(() => { throw "its time does not stop"; }, 25000);
++		</script>`)
++
++	err := os.WriteFile(filepath.Join(filepath.Dir(page), "box.svg"), []byte(
++		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1"/>`,
++	), imageMode)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	drawn := draw(t, t.TempDir(), page)
++	for look, ground := range map[string]color.RGBA{
++		"light": {R: 250, A: 255}, "brand": {B: 250, A: 255},
++	} {
++		name := "page-" + look + "-390@2x.png"
++		checkPicture(t, name, drawn[name], image.Point{X: 780, Y: 1800}, ground)
++	}
++}
++
++func TestRunDrawsAPageTheSameWhenItsFontComesLate(t *testing.T) {
++	t.Parallel()
++
++	const body = `<style>select { min-height: 44px; font: 18px/28px Inter; }</style>
++		<p><select><option>Median</option></select></p><script>
++		const part = document.querySelector("p");
++		part.remove();
++		const show = () => document.body.append(part);`
++
++	early := draw(t, t.TempDir(), writePage(
++		t, "page.html", body+`document.fonts.load("18px Inter").then(show);</script>`,
++	))
++	late := draw(t, t.TempDir(), writePage(
++		t, "page.html", body+`addEventListener("load", show);</script>`,
++	))
++
++	for name, content := range early {
++		if filepath.Ext(name) == ".png" && !bytes.Equal(content, late[name]) {
++			t.Errorf("%s keeps the layout of another font", name)
++		}
++	}
++}
++
++func TestRunLeavesNothingWhenItIsStopped(t *testing.T) {
++	folder, temporary := t.TempDir(), t.TempDir()
++	page := writePage(t, "page.html", "<p>Boot</p><script>for (;;);</script>")
++
++	t.Setenv("TMPDIR", temporary)
++
++	stopped, stop := context.WithTimeout(t.Context(), 300*time.Millisecond)
++	defer stop()
++
++	err := run(stopped, []string{folder, page})
++	if err == nil {
++		t.Error("draws a page that never ends")
++	}
++
++	for _, left := range []string{folder, temporary} {
++		if files := readFolder(t, left); len(files) > 0 {
++			t.Errorf("leaves %d files in %s", len(files), left)
++		}
++	}
++}
++
++func TestRunRefusesItsArgumentsByName(t *testing.T) {
++	t.Parallel()
++
++	page := writePage(t, "page.html", "<p>Boot</p>")
++	used := filepath.Dir(page)
++
++	for name, refused := range map[string]struct {
++		want      string
++		arguments []string
++	}{
++		"nothing":            {want: "usage: ", arguments: nil},
++		"no page":            {want: "usage: ", arguments: []string{t.TempDir()}},
++		"a used folder":      {want: used + " is not empty", arguments: []string{used, page}},
++		"a file as a folder": {want: "not a directory", arguments: []string{page, page}},
++	} {
++		err := run(t.Context(), refused.arguments)
++		if err == nil || !strings.Contains(err.Error(), refused.want) {
++			t.Errorf("%s: says %v, want %q", name, err, refused.want)
++		}
++	}
++}
++
++func fills(t *testing.T, sheet []byte) []string {
++	t.Helper()
++
++	found := regexp.MustCompile(`[\d.]+ [\d.]+ [\d.]+ rg`).FindAllString(inflate(t, sheet), -1)
++	slices.Sort(found)
++
++	return slices.DeleteFunc(slices.Compact(found), func(fill string) bool {
++		return fill == "0 0 0 rg" || fill == "1 1 1 rg"
++	})
++}
++
++func inflate(t *testing.T, sheet []byte) string {
++	t.Helper()
++
++	var plain strings.Builder
++
++	for part := range bytes.SplitSeq(sheet, []byte("stream\n")) {
++		content, err := zlib.NewReader(bytes.NewReader(part))
++		if err != nil {
++			continue
++		}
++
++		_, err = io.Copy(&plain, content) //nolint:gosec // The sheet is of this test.
++		if err != nil {
++			t.Fatal(err)
++		}
++	}
++
++	return plain.String()
++}
++
++func checkPicture(t *testing.T, name string, content []byte, size image.Point, ground color.RGBA) {
++	t.Helper()
++
++	picture, err := png.Decode(bytes.NewReader(content))
++	if err != nil {
++		t.Errorf("%s: %v", name, err)
++
++		return
++	}
++
++	corner := picture.Bounds().Max
++	if corner != size {
++		t.Errorf("%s is %v, want %v", name, corner, size)
++	}
++
++	got := color.RGBAModel.Convert(picture.At(corner.X-1, corner.Y-1))
++	if got != ground {
++		t.Errorf("the ground of %s is %v, want %v", name, got, ground)
++	}
++}
++
++func checkRefused(t *testing.T, page, want string) {
++	t.Helper()
++
++	folder := t.TempDir()
++
++	err := run(t.Context(), []string{folder, page})
++	if err == nil || !strings.Contains(err.Error(), "cannot draw "+page+": in light: ") ||
++		!strings.Contains(err.Error(), want) {
++		t.Errorf("says %v, want the name of the page and %q", err, want)
++	}
++
++	for name := range readFolder(t, folder) {
++		t.Errorf("leaves %s of a page that it cannot draw", name)
++	}
++}
++
++func draw(t *testing.T, folder, page string) map[string][]byte {
++	t.Helper()
++
++	err := run(t.Context(), []string{folder, page})
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	return readFolder(t, folder)
++}
++
++func readFolder(t *testing.T, folder string) map[string][]byte {
++	t.Helper()
++
++	entries, err := os.ReadDir(folder)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	files := make(map[string][]byte, len(entries))
++	for _, entry := range entries {
++		//nolint:gosec // The folder is of this test.
++		files[entry.Name()], err = os.ReadFile(filepath.Join(folder, entry.Name()))
++		if err != nil {
++			t.Fatal(err)
++		}
++	}
++
++	return files
++}
++
++func writePage(t *testing.T, name, body string) string {
++	t.Helper()
++
++	if testing.Short() {
++		t.Skip("it draws: task test:render")
++	}
++
++	font, err := filepath.Abs("../../fonts/inter/InterVariable.woff2")
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	path := filepath.Join(t.TempDir(), name)
++	content := fmt.Sprintf(`<!doctype html><style>
++		@font-face { font-family: Inter; src: url("file://%[1]s"); }
++		@font-face { font-family: Paper; src: url("file://%[1]s?paper"); }
++		body { margin: 0; font-family: Inter; }</style><body>%[2]s</body>`, font, body)
++
++	err = os.WriteFile(path, []byte(content), 0o600)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	return path
++}
+diff --git a/armorer/internal/browser/browser.go b/armorer/internal/browser/browser.go
+index 1a30b865..87d5d70b 100644
+--- a/armorer/internal/browser/browser.go
++++ b/armorer/internal/browser/browser.go
+@@ -22,15 +22,29 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
++	"slices"
+ 	"time"
+ )
+ 
+ const (
+ 	program = "chrome-headless-shell"
+ 
++	budget             = 10_000
++	tasksBeforeItMoves = 9_999
++
+ 	millimetersInAnInch = 25.4
+ 	paperHeight         = 297 / millimetersInAnInch
+ 	paperWidth          = 210 / millimetersInAnInch
++
++	laidOutAgain = `{
++		const root = document.documentElement;
++		const { display } = root.style;
++		root.style.display = "none";
++		root.getBoundingClientRect();
++		root.style.display = display;
++		root.getBoundingClientRect();
++		document.fonts.status === "loading";
++	}`
+ )
+ 
+ var (
+@@ -47,10 +61,13 @@ type (
+ 		input   *os.File
+ 		output  *os.File
+ 		said    *bytes.Buffer
++		shown   tab
+ 		session string
+ 		loaded  string
++		before  string
+ 		faults  []error
+ 		last    int
++		settled bool
+ 	}
+ 
+ 	// Window is the size of a window in CSS pixels, and how many pixels of a screen each takes.
+@@ -60,6 +77,14 @@ type (
+ 		Scale  int `json:"deviceScaleFactor"`
+ 	}
+ 
++	clip struct {
++		X      float64 `json:"x"`
++		Y      float64 `json:"y"`
++		Width  float64 `json:"width"`
++		Height float64 `json:"height"`
++		Scale  float64 `json:"scale"`
++	}
++
+ 	given map[string]any
+ 
+ 	target struct {
+@@ -74,6 +99,11 @@ type (
+ 		ID     int            `json:"id"`
+ 	}
+ 
++	nodes struct {
++		Selector string `json:"selector"`
++		ID       int    `json:"nodeId"`
++	}
++
+ 	refusal struct {
+ 		Message string `json:"message"`
+ 	}
+@@ -102,6 +132,25 @@ type (
+ 		Description string         `json:"description"`
+ 		Value       jsontext.Value `json:"value"`
+ 	}
++
++	pace struct {
++		Policy             string `json:"policy"`
++		Budget             int    `json:"budget,omitzero"`
++		TasksBeforeItMoves int    `json:"maxVirtualTimeTaskStarvationCount,omitzero"`
++	}
++
++	tab struct {
++		ID string `json:"targetId"`
++	}
++
++	node struct {
++		ID int `json:"nodeId"`
++	}
++
++	font struct {
++		FamilyName   string `json:"familyName"`
++		IsCustomFont bool   `json:"isCustomFont"`
++	}
+ )
+ 
+ // Start runs the pinned browser until its context ends. It keeps its files in the folder, and
+@@ -128,7 +177,11 @@ func Start(ctx context.Context, folder, settings string) (*Browser, error) {
+ 		"--no-sandbox",
+ 		"--remote-debugging-pipe",
+ 		"--host-resolver-rules=MAP * ~NOTFOUND",
++		"--disable-lazy-loading",
++		"--disable-lcd-text",
+ 		"--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
++		"--font-render-hinting=none",
++		"--hide-scrollbars",
+ 		"--user-data-dir="+filepath.Join(folder, "profile"),
+ 		"--blink-settings="+settings,
+ 	)
+@@ -148,17 +201,15 @@ func Start(ctx context.Context, folder, settings string) (*Browser, error) {
+ 		return nil, fmt.Errorf("start the browser: %w", err)
+ 	}
+ 
+-	browser := &Browser{
++	return &Browser{
+ 		answers: bufio.NewReader(output), command: command,
+ 		input: input, output: output, said: said,
+-	}
+-
+-	err = browser.attach()
+-	if err != nil {
+-		return nil, errors.Join(err, browser.Close())
+-	}
++	}, nil
++}
+ 
+-	return browser, nil
++// Before gives a script that each page opened from now on runs before its own.
++func (browser *Browser) Before(script string) {
++	browser.before = script
+ }
+ 
+ // Close ends the browser, with what it said when it ends badly.
+@@ -199,9 +250,48 @@ func (browser *Browser) Evaluate(script string, result any) error {
+ 	return nil
+ }
+ 
+-// Open loads the page at an address in a window, with all that it links and its fonts.
++// MachineFonts names each font of the machine, and not of the page, that draws text of the page.
++// It does not see the text inside an image.
++func (browser *Browser) MachineFonts() ([]string, error) {
++	elements, err := browser.elements()
++	if err != nil {
++		return nil, err
++	}
++
++	var fonts []font
++
++	for _, id := range elements {
++		var used struct {
++			Fonts []font `json:"fonts"`
++		}
++
++		err = browser.call("CSS.getPlatformFontsForNode", node{ID: id}, &used)
++		if err != nil {
++			return nil, err
++		}
++
++		fonts = append(fonts, used.Fonts...)
++	}
++
++	var names []string
++
++	for _, used := range fonts {
++		if !used.IsCustomFont && !slices.Contains(names, used.FamilyName) {
++			names = append(names, used.FamilyName)
++		}
++	}
++
++	return names, nil
++}
++
++// Open loads the page at an address in a new window, with all that it links and its fonts.
+ func (browser *Browser) Open(address string, window Window) error {
+-	err := browser.call("Emulation.setDeviceMetricsOverride", struct {
++	err := browser.attach()
++	if err != nil {
++		return err
++	}
++
++	err = browser.call("Emulation.setDeviceMetricsOverride", struct {
+ 		Window
+ 
+ 		Mobile bool `json:"mobile"`
+@@ -234,6 +324,25 @@ func (browser *Browser) Open(address string, window Window) error {
+ 	return browser.Evaluate("document.fonts.ready.then(() => {})", nil)
+ }
+ 
++// Picture draws the page as a PNG, as wide and as tall as its content and never less than its
++// window.
++func (browser *Browser) Picture() ([]byte, error) {
++	var measured struct {
++		Content clip `json:"cssContentSize"`
++	}
++
++	err := browser.call("Page.getLayoutMetrics", nil, &measured)
++	if err != nil {
++		return nil, err
++	}
++
++	measured.Content.Scale = 1
++
++	return browser.draw("Page.captureScreenshot", given{
++		"captureBeyondViewport": true, "clip": measured.Content,
++	})
++}
++
+ // Print prints the page on A4 as a PDF, without its grounds, as a reader who changes nothing.
+ func (browser *Browser) Print() ([]byte, error) {
+ 	return browser.draw("Page.printToPDF", given{
+@@ -241,12 +350,30 @@ func (browser *Browser) Print() ([]byte, error) {
+ 	})
+ }
+ 
++// Settle shows the page on a medium, screen or print, and lets it end what it still waits for:
++// ten seconds of its timers pass at once, but not while a file loads. Then its time stands still.
++func (browser *Browser) Settle(medium string) error {
++	err := browser.call("Emulation.setEmulatedMedia", given{"media": medium}, nil)
++
++	for left, loading := budget, true; err == nil && loading; left = 1 {
++		err = browser.pass(left)
++		if err == nil {
++			err = browser.Evaluate(laidOutAgain, &loading)
++		}
++	}
++
++	return err
++}
++
+ func (browser *Browser) attach() error {
+-	var made struct {
+-		ID string `json:"targetId"`
++	former := browser.shown
++	browser.session = ""
++
++	err := browser.call("Target.createTarget", target{URL: "about:blank"}, &browser.shown)
++	if err == nil && former.ID != "" {
++		err = browser.call("Target.closeTarget", former, nil)
+ 	}
+ 
+-	err := browser.call("Target.createTarget", target{URL: "about:blank"}, &made)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -256,7 +383,7 @@ func (browser *Browser) attach() error {
+ 	}
+ 
+ 	err = browser.call("Target.attachToTarget", given{
+-		"targetId": made.ID, "flatten": true,
++		"targetId": browser.shown.ID, "flatten": true,
+ 	}, &attached)
+ 	if err != nil {
+ 		return err
+@@ -264,14 +391,21 @@ func (browser *Browser) attach() error {
+ 
+ 	browser.session = attached.SessionID
+ 
+-	for _, domain := range []string{"Page", "Runtime", "Log"} {
++	for _, domain := range []string{"Page", "Runtime", "Log", "DOM", "CSS"} {
+ 		err = browser.call(domain+".enable", nil, nil)
+ 		if err != nil {
+ 			return err
+ 		}
+ 	}
+ 
+-	return browser.call("Page.setLifecycleEventsEnabled", given{"enabled": true}, nil)
++	err = browser.call("Page.setLifecycleEventsEnabled", given{"enabled": true}, nil)
++	if err != nil {
++		return err
++	}
++
++	return browser.call(
++		"Page.addScriptToEvaluateOnNewDocument", given{"source": browser.before}, nil,
++	)
+ }
+ 
+ func (browser *Browser) call(method string, params, result any) error {
+@@ -327,6 +461,27 @@ func (browser *Browser) draw(method string, params given) ([]byte, error) {
+ 	return drawn.Data, err
+ }
+ 
++func (browser *Browser) elements() ([]int, error) {
++	var document struct {
++		Root node `json:"root"`
++	}
++
++	err := browser.call("DOM.getDocument", nil, &document)
++	if err != nil {
++		return nil, err
++	}
++
++	var found struct {
++		IDs []int `json:"nodeIds"`
++	}
++
++	err = browser.call("DOM.querySelectorAll", nodes{
++		ID: document.Root.ID, Selector: "*",
++	}, &found)
++
++	return found.IDs, err
++}
++
+ func (browser *Browser) next() (*message, error) {
+ 	content, err := browser.answers.ReadBytes(0)
+ 	if err != nil {
+@@ -364,6 +519,8 @@ func (browser *Browser) note(received *message) error {
+ 		browser.faults = append(browser.faults, told.ExceptionDetails.fault())
+ 	case received.Method == "Page.lifecycleEvent" && told.Name == "load":
+ 		browser.loaded = told.LoaderID
++	case received.Method == "Emulation.virtualTimeBudgetExpired":
++		browser.settled = true
+ 	case received.Method == "Inspector.targetCrashed":
+ 		return errBroken
+ 	default:
+@@ -372,6 +529,21 @@ func (browser *Browser) note(received *message) error {
+ 	return nil
+ }
+ 
++func (browser *Browser) pass(milliseconds int) error {
++	browser.settled = false
++
++	err := browser.call("Emulation.setVirtualTimePolicy", pace{
++		Policy:             "pauseIfNetworkFetchesPending",
++		Budget:             milliseconds,
++		TasksBeforeItMoves: tasksBeforeItMoves,
++	}, nil)
++	for err == nil && !browser.settled {
++		_, err = browser.next()
++	}
++
++	return err
++}
++
+ func (exception *thrown) fault() error {
+ 	said := exception.Exception.Description
+ 	if said == "" {
+diff --git a/armorer/internal/browser/browser_test.go b/armorer/internal/browser/browser_test.go
+index af13471c..3aed725a 100644
+--- a/armorer/internal/browser/browser_test.go
++++ b/armorer/internal/browser/browser_test.go
+@@ -6,8 +6,12 @@
+ package browser_test
+ 
+ import (
++	"bytes"
+ 	"context"
+ 	"errors"
++	"image"
++	"image/png"
++	"math"
+ 	"net"
+ 	"net/http"
+ 	"net/http/httptest"
+@@ -111,6 +115,66 @@ func TestBrowserSendsNoPacket(t *testing.T) {
+ 	}
+ }
+ 
++func TestBrowserSetsTextByItsFontAlone(t *testing.T) {
++	t.Parallel()
++
++	font, err := filepath.Abs("../../fonts/inter/InterVariable.woff2")
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	opened := start(t)
++
++	err = open(t, opened, `<!doctype html><style>
++		@font-face { font-family: Inter; src: url("file://`+font+`"); }
++		body { font: 13px Inter; font-optical-sizing: none; }
++		b { font-size: 130px; font-weight: 400; }</style>
++		<span>Median</span><br><span><b>Median</b></span>`)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	var widths []float64
++
++	err = opened.Evaluate(`[...document.querySelectorAll("span")].map(
++		(line) => line.getBoundingClientRect().width)`, &widths)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	if len(widths) != 2 || math.Abs(widths[1]/widths[0]-10) > 0.05 {
++		t.Errorf("text ten times as large is %v wide: a small one is fitted to the pixels", widths)
++	}
++
++	content, err := opened.Picture()
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	picture, err := png.Decode(bytes.NewReader(content))
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	if !isGrey(picture) {
++		t.Error("the edges of black text are not grey: they follow the parts of a pixel")
++	}
++}
++
++func isGrey(picture image.Image) bool {
++	size := picture.Bounds()
++	for column := range size.Dx() {
++		for row := range size.Dy() {
++			red, green, blue, _ := picture.At(column, row).RGBA()
++			if red != green || green != blue {
++				return false
++			}
++		}
++	}
++
++	return true
++}
++
+ func open(t *testing.T, opened *browser.Browser, content string) error {
+ 	t.Helper()
+ 
+diff --git a/armorer/scripts/test b/armorer/scripts/test
+index cfe6da2d..344ff980 100755
+--- a/armorer/scripts/test
++++ b/armorer/scripts/test
+@@ -39,6 +39,8 @@ readonly -a GO_TEST_FLAGS=(
+   -shuffle=on
+ )
+ 
++TESTS=(-short ./...)
++
+ on_error() {
+   local -r status=${1}
+   local -r line=${2}
+@@ -53,12 +55,13 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+ 
+ usage() {
+   cat <<EOF
+-Usage: ${PROGRAM_NAME} [-h | --help]
++Usage: ${PROGRAM_NAME} [-h | --help] [--render]
+ 
+-Run every test of this module with the pinned Go, never from the cache and
++Run the unit tests of this module with the pinned Go, never from the cache and
+ in a random order.
+ 
+ Options:
++  --render    Run the tests of the command that draws pages instead: a long run.
+   -h, --help  Show this help and exit.
+ 
+ Exit status: 0 when every test passes, 1 otherwise.
+@@ -87,6 +90,11 @@ parse_arguments() {
+         exit 0
+         ;;
+ 
++      --render)
++        TESTS=(./cmd/render)
++        shift
++        ;;
++
+       --)
+         shift
+         break
+@@ -139,7 +147,7 @@ main() {
+ 
+   exec "${mise_bin}" -C "${module_dir}" exec -- go test \
+     "${GO_TEST_FLAGS[@]}" \
+-    ./...
++    "${TESTS[@]}"
+ }
+ 
+ main "$@"

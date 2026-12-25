@@ -79,7 +79,7 @@ several commands, in order.
 | Name | Command | What it runs |
 | --- | --- | --- |
 | the fast checks | `cmp AGENTS.md CLAUDE.md && git diff --check -- . && task --dir .. check` | instruction parity, whitespace on unstaged tracked changes, and the check CI runs on the whole repository: formats, lints, licences and the generated files (36.6 s on 2026-12-21) |
-| the unit tests | `task test:unit` | the Go tests of Armorer, one of them in a pinned browser: about a second |
+| the unit tests | `task test:unit` | the Go tests of Armorer, two packages of them in a pinned browser: 13 to 36 s on a busy machine, most of it in `tokens/` (2026-12-25) |
 | the verify | `task --dir .. verify`, then `PR_TITLE='type(scope): subject' task --dir .. lint:title` | what CI runs on a pull request: the fast checks, the commit messages, the locks and the unit tests of the whole repository, then the title |
 | the docs | `task generate` | the files of `tokens/generated/`, the neutral and chromatic tokens, the style sheet and the resolved views, after a change to a token, to a rule of `tokens/rules/` or to what writes them; the documents are written by hand |
 | the long tests | none | no Armorer suite yet |
@@ -108,6 +108,7 @@ of what is seen made from a render (19).
 | `internal/css/` | the writer of the style sheet |
 | `internal/views/` | the writer of the resolved views, in JSON |
 | `internal/result/` | the reader of a result, which refuses by name what leaves its contract and judges its differences |
+| `internal/browser/` | what opens a page in the pinned browser, reads it and prints it |
 | `internal/oklch/`, `internal/contrast/`, `internal/ramp/` | a color as sRGB shows it, the contrast of two colors, of each pair and each gap a file names, and the generator of a ramp from its rule |
 | `go.mod`, `go.sum`, `mise.toml`, `Taskfile.yml`, `scripts/` | the Go module, its pinned Go and browser, its tasks and the script of each |
 | `.ai-docs/`, `.claude/` | what Claude knows of the project, and its skills |

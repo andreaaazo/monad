@@ -6,21 +6,19 @@
 package tokens
 
 import (
-	"bytes"
 	"cmp"
 	"context"
-	"encoding/json/v2"
+	"errors"
 	"fmt"
 	"maps"
 	"net/url"
-	"os/exec"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/andreaaazo/monad/armorer/internal/browser"
 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
 )
 
@@ -67,6 +65,15 @@ type (
 		window   string
 	}
 )
+
+func TestBrowserReadsThePageOfThisCheckoutWhateverItsFolder(t *testing.T) {
+	t.Parallel()
+
+	got := fileAddress(t, "/a#b/c%20d?e")
+	if want := "file:///a%23b/c%2520d%3Fe"; got != want {
+		t.Errorf("opens %s, want %s", got, want)
+	}
+}
 
 func TestBrowserGivesTheSignedColorsInEveryCombination(t *testing.T) {
 	t.Parallel()
@@ -435,59 +442,48 @@ func brightness(t *testing.T, color string) int {
 func browse(t *testing.T, settings, window string) report {
 	t.Helper()
 
-	const browser = "chrome-headless-shell"
+	width := map[string]int{"narrow": 1199, "wide": 1200}[window]
+	opened := openPage(t, pageAddress(t), settings, width)
 
-	program, err := exec.LookPath(browser)
+	_, err := opened.Print()
 	if err != nil {
-		t.Fatalf("run task bootstrap: %v", err)
-	}
-
-	limited, cancel := context.WithTimeout(t.Context(), time.Minute)
-	defer cancel()
-
-	folder := t.TempDir()
-
-	//nolint:gosec // The program is the pinned browser, and the page is ours.
-	command := exec.CommandContext(
-		limited, program,
-		"--no-sandbox",
-		"--host-resolver-rules=MAP * ~NOTFOUND",
-		"--user-data-dir="+filepath.Join(folder, "profile"),
-		"--blink-settings="+settings,
-		"--window-size="+map[string]string{"narrow": "1199", "wide": "1200"}[window]+",900",
-		"--enable-logging=stderr",
-		"--print-to-pdf="+filepath.Join(folder, "page.pdf"),
-		pageAddress(t),
-	)
-	command.WaitDelay = time.Second
-	command.Env = append(
-		command.Environ(),
-		"DBUS_SESSION_BUS_ADDRESS=unix:path="+filepath.Join(folder, "bus"),
-		"XDG_RUNTIME_DIR="+folder,
-	)
-
-	var said bytes.Buffer
-
-	command.Stderr = &said
-
-	err = command.Run()
-	if err != nil {
-		t.Fatalf("%s does not print the page within a minute: %v: %s", browser, err, &said)
-	}
-
-	message := regexp.MustCompile(`:CONSOLE:\d+\] "(\{.*\})", source: `).FindSubmatch(said.Bytes())
-	if message == nil {
-		t.Fatalf("%s gives no report while it prints: %s", browser, &said)
+		t.Fatal(err)
 	}
 
 	var seen report
 
-	err = json.Unmarshal(message[1], &seen)
+	err = opened.Evaluate("report", &seen)
 	if err != nil {
-		t.Fatalf("%s gives no report: %v: %s", browser, err, message[1])
+		t.Fatal(err)
 	}
 
 	return seen
+}
+
+func openPage(t *testing.T, address, settings string, width int) *browser.Browser {
+	t.Helper()
+
+	limited, cancel := context.WithTimeout(context.Background(), time.Minute)
+	t.Cleanup(cancel)
+
+	opened, err := browser.Start(limited, t.TempDir(), settings)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	t.Cleanup(func() {
+		closed := errors.Join(opened.Close(), limited.Err())
+		if closed != nil {
+			t.Error(closed)
+		}
+	})
+
+	err = opened.Open(address, browser.Window{Width: width, Height: 900, Scale: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return opened
 }
 
 func computed(value dtcg.Value) string {
@@ -502,11 +498,6 @@ func computed(value dtcg.Value) string {
 func pageAddress(t *testing.T) string {
 	t.Helper()
 
-	path, err := filepath.Abs("testdata/browser/page.html")
-	if err != nil {
-		t.Fatal(err)
-	}
-
 	parts := paperParts()
 	maps.Copy(parts, forcedParts())
 
@@ -519,7 +510,19 @@ func pageAddress(t *testing.T) string {
 		"rules":  {readmeRules(t)},
 		"system": {"CanvasText", "GrayText", "Highlight", "HighlightText"},
 	}
-	address := url.URL{Scheme: "file", Path: path, RawQuery: asked.Encode()}
+
+	return fileAddress(t, "testdata/browser/page.html") + "?" + asked.Encode()
+}
+
+func fileAddress(t *testing.T, name string) string {
+	t.Helper()
+
+	path, err := filepath.Abs(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	address := url.URL{Scheme: "file", Path: path}
 
 	return address.String()
 }

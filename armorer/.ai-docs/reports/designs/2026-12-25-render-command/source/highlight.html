@@ -1,0 +1,29 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  a { color: inherit; }
+  .highlight { background-color: #15161c; color: #fdfbfe; }
+  .row { display: flex; }
+  .block { display: inline-block; }
+  @media screen and (forced-colors: active) {
+    .highlight { background-color: Highlight; color: HighlightText; }
+    .fixed .highlight { forced-color-adjust: none; }
+  }
+</style>
+<div>
+  <p><span class="highlight">1 inline, <a href="#">a link</a></span></p>
+  <p class="row"><span class="highlight">2 in a flex row, <a href="#">a link</a></span></p>
+  <p><span class="highlight block">3 inline-block, <a href="#">a link</a></span></p>
+  <p class="highlight">4 block, <a href="#">a link</a></p>
+</div>
+<div class="fixed">
+  <p><span class="highlight">1 inline, <a href="#">a link</a></span></p>
+  <p class="row"><span class="highlight">2 in a flex row, <a href="#">a link</a></span></p>
+  <p><span class="highlight block">3 inline-block, <a href="#">a link</a></span></p>
+  <p class="highlight">4 block, <a href="#">a link</a></p>
+</div>

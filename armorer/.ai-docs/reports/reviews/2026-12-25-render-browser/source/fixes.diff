@@ -1,0 +1,303 @@
+--- a/armorer/internal/browser/browser.go
++++ b/armorer/internal/browser/browser.go
+@@ -191,7 +191,7 @@
+ 		return nil
+ 	}
+ 
+-	err = json.Unmarshal(evaluated.Result.Value, result)
++	err = json.Unmarshal(evaluated.Result.Value, result, jsontext.AllowInvalidUTF8(true))
+ 	if err != nil {
+ 		return fmt.Errorf("read what the page gives: %w", err)
+ 	}
+@@ -221,13 +221,13 @@
+ 	}
+ 
+ 	if opened.ErrorText != "" {
+-		return fmt.Errorf("%w: %s", errPage, opened.ErrorText)
++		return fmt.Errorf("%w: %s", errPage, opened.ErrorText+": "+address)
+ 	}
+ 
+ 	for browser.loaded != opened.LoaderID {
+ 		_, err = browser.next()
+ 		if err != nil {
+-			return err
++			return browser.afterFaults(err)
+ 		}
+ 	}
+ 
+@@ -241,40 +241,11 @@
+ 	})
+ }
+ 
+-func (browser *Browser) attach() error {
+-	var made struct {
+-		ID string `json:"targetId"`
+-	}
+-
+-	err := browser.call("Target.createTarget", target{URL: "about:blank"}, &made)
+-	if err != nil {
+-		return err
+-	}
+-
+-	var attached struct {
+-		SessionID string `json:"sessionId"`
+-	}
+-
+-	err = browser.call("Target.attachToTarget", given{
+-		"targetId": made.ID, "flatten": true,
+-	}, &attached)
+-	if err != nil {
+-		return err
+-	}
+-
+-	browser.session = attached.SessionID
+-
+-	for _, domain := range []string{"Page", "Runtime", "Log"} {
+-		err = browser.call(domain+".enable", nil, nil)
+-		if err != nil {
+-			return err
+-		}
+-	}
+-
+-	return browser.call("Page.setLifecycleEventsEnabled", given{"enabled": true}, nil)
++func (browser *Browser) afterFaults(err error) error {
++	return errors.Join(errors.Join(browser.faults...), err)
+ }
+ 
+-func (browser *Browser) call(method string, params, result any) error {
++func (browser *Browser) ask(method string, params, result any) error {
+ 	browser.last++
+ 
+ 	asked, err := json.Marshal(struct {
+@@ -303,13 +274,11 @@
+ 	switch {
+ 	case answer.Error.Message != "":
+ 		return fmt.Errorf("%w %s: %s", errAnswer, method, answer.Error.Message)
+-	case len(browser.faults) > 0:
+-		return errors.Join(browser.faults...)
+ 	case result == nil:
+ 		return nil
+ 	}
+ 
+-	err = json.Unmarshal(answer.Result, result)
++	err = json.Unmarshal(answer.Result, result, jsontext.AllowInvalidUTF8(true))
+ 	if err != nil {
+ 		return fmt.Errorf("read the answer to %s: %w", method, err)
+ 	}
+@@ -317,6 +286,43 @@
+ 	return nil
+ }
+ 
++func (browser *Browser) attach() error {
++	var made struct {
++		ID string `json:"targetId"`
++	}
++
++	err := browser.call("Target.createTarget", target{URL: "about:blank"}, &made)
++	if err != nil {
++		return err
++	}
++
++	var attached struct {
++		SessionID string `json:"sessionId"`
++	}
++
++	err = browser.call("Target.attachToTarget", given{
++		"targetId": made.ID, "flatten": true,
++	}, &attached)
++	if err != nil {
++		return err
++	}
++
++	browser.session = attached.SessionID
++
++	for _, domain := range []string{"Page", "Runtime", "Log"} {
++		err = browser.call(domain+".enable", nil, nil)
++		if err != nil {
++			return err
++		}
++	}
++
++	return browser.call("Page.setLifecycleEventsEnabled", given{"enabled": true}, nil)
++}
++
++func (browser *Browser) call(method string, params, result any) error {
++	return browser.afterFaults(browser.ask(method, params, result))
++}
++
+ func (browser *Browser) draw(method string, params given) ([]byte, error) {
+ 	var drawn struct {
+ 		Data []byte `json:"data"`
+@@ -330,9 +336,7 @@
+ func (browser *Browser) next() (*message, error) {
+ 	content, err := browser.answers.ReadBytes(0)
+ 	if err != nil {
+-		return nil, errors.Join(
+-			errors.Join(browser.faults...), fmt.Errorf("read the browser: %w", err),
+-		)
++		return nil, fmt.Errorf("read the browser: %w", err)
+ 	}
+ 
+ 	received := new(message)
+--- a/armorer/internal/browser/browser_test.go
++++ b/armorer/internal/browser/browser_test.go
+@@ -11,6 +11,7 @@
+ 	"net"
+ 	"net/http"
+ 	"net/http/httptest"
++	"net/url"
+ 	"os"
+ 	"path/filepath"
+ 	"regexp"
+@@ -76,7 +77,10 @@
+ 		`{"id":1,"result":{"targetId":7}}`: "read the answer to %s: ",
+ 		`{"method":"Log.none","params":7}`: "wait for %s: read Log.none: ",
+ 		`{"method":"Runtime.exceptionThrown","params":{"exceptionDetails":{"text":"known"}}}`: "" +
+-			"wait for %s: the page fails: known \nread the browser: EOF",
++			"the page fails: known \nwait for %s: read the browser: EOF",
++		`{"method":"Runtime.exceptionThrown","params":{"exceptionDetails":{"text":"known"}}}' ` +
++			`'{"id":1,"error":{"message":"no"}}`: "" +
++			"the page fails: known \nthe browser refuses %s: no",
+ 	} {
+ 		standIn(t, programs, `#!/bin/sh
+ /usr/bin/head -c 1 <&3
+@@ -117,6 +121,10 @@
+ 			t.Errorf("says %v once its context ends, want %q", stopped.err, stopped.want)
+ 		}
+ 	}
++
++	if limited.Err() == nil {
++		t.Error("ends before its context")
++	}
+ }
+ 
+ func TestBrowserAsksNothingOfTheNetwork(t *testing.T) {
+@@ -339,10 +347,10 @@
+ 	var number int
+ 
+ 	for want, got := range map[string]error{
+-		"the page fails: net::ERR_FILE_NOT_FOUND": opened.Open(
+-			"file://"+t.TempDir()+"/gone.html", browser.Window{Width: 1, Height: 1, Scale: 1},
++		"the page fails: net::ERR_FILE_NOT_FOUND: file:///gone/page.html": opened.Open(
++			"file:///gone/page.html", browser.Window{Width: 1, Height: 1, Scale: 1},
+ 		),
+-		"the page fails: Uncaught \"asked\"": opened.Evaluate("throw 'asked'", nil),
++		`the page fails: Uncaught "half \ud83d"`: opened.Evaluate(`throw "half \ud83d"`, nil),
+ 		"the browser refuses Emulation.setDeviceMetricsOverride: ": opened.Open(
+ 			"about:blank", browser.Window{Width: -1, Height: 1, Scale: 1},
+ 		),
+@@ -368,15 +376,32 @@
+ 		t.Fatal(err)
+ 	}
+ 
+-	writing := time.AfterFunc(wait, func() {
+-		written := os.WriteFile(path, nil, 0o600)
+-		if written != nil {
+-			t.Error(written)
++	written := make(chan error, 1)
++	writing := time.AfterFunc(wait, func() { written <- os.WriteFile(path, nil, 0o600) })
++
++	t.Cleanup(func() {
++		if writing.Stop() {
++			return
++		}
++
++		reader, opened := os.OpenFile(filepath.Clean(path), os.O_RDONLY|syscall.O_NONBLOCK, 0)
++		if opened != nil {
++			t.Fatal(opened)
++		}
++
++		ended := errors.Join(<-written, reader.Close())
++		if ended != nil {
++			t.Error(ended)
+ 		}
+ 	})
+-	t.Cleanup(func() { writing.Stop() })
+ 
+-	return "file://" + path
++	return fileAddress(path)
++}
++
++func fileAddress(path string) string {
++	address := url.URL{Scheme: "file", Path: path}
++
++	return address.String()
+ }
+ 
+ func open(t *testing.T, opened *browser.Browser, content string) error {
+@@ -426,5 +451,5 @@
+ 		t.Fatal(err)
+ 	}
+ 
+-	return "file://" + page
++	return fileAddress(page)
+ }
+--- a/armorer/internal/browser/crash_test.go
++++ b/armorer/internal/browser/crash_test.go
+@@ -7,6 +7,8 @@
+ 
+ import (
+ 	"context"
++	"os"
++	"strings"
+ 	"testing"
+ 	"time"
+ )
+@@ -35,6 +37,39 @@
+ 	}
+ 
+ 	err = opened.Close()
++	if err != nil {
++		t.Error(err)
++	}
++}
++
++func TestBrowserIsThePinnedOne(t *testing.T) {
++	t.Parallel()
++
++	opened, err := Start(t.Context(), t.TempDir(), "")
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	var running struct {
++		Product string `json:"product"`
++	}
++
++	err = opened.call("Browser.getVersion", nil, &running)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	pins, err := os.ReadFile("../../mise.toml")
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	version := strings.TrimPrefix(running.Product, "HeadlessChrome/")
++	if !strings.Contains(string(pins), "\nversion = \""+version+"\"\n") {
++		t.Errorf("is %s, which mise.toml does not pin", running.Product)
++	}
++
++	err = opened.Close()
+ 	if err != nil {
+ 		t.Error(err)
+ 	}
+--- a/armorer/tokens/browser_test.go
++++ b/armorer/tokens/browser_test.go
+@@ -66,6 +66,15 @@
+ 	}
+ )
+ 
++func TestBrowserReadsThePageOfThisCheckoutWhateverItsFolder(t *testing.T) {
++	t.Parallel()
++
++	got := fileAddress(t, "a#b%20c?d")
++	if want := "/tokens/a%23b%2520c%3Fd"; !strings.HasSuffix(got, want) {
++		t.Errorf("opens %s, want an address that ends in %s", got, want)
++	}
++}
++
+ func TestBrowserGivesTheSignedColorsInEveryCombination(t *testing.T) {
+ 	t.Parallel()
+ 
