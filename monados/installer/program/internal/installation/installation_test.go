@@ -94,6 +94,7 @@ func (human *person) Text(
 
 type programs struct {
 	format   func() error
+	plugged  func()
 	stop     *fault
 	answers  map[string]string
 	failing  string
@@ -178,6 +179,9 @@ func (fake *programs) keepConfig(name string, arguments []string) error {
 
 func (fake *programs) record(run string) error {
 	fake.ran = append(fake.ran, run)
+	if fake.plugged != nil && strings.HasPrefix(run, "nix store") {
+		fake.plugged()
+	}
 	if fake.failing != "" && strings.HasPrefix(run, fake.failing) ||
 		fake.refusing != "" && strings.Contains(run, fake.refusing) {
 		return errProgram
@@ -1124,6 +1128,7 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		Key:         "/persist/keys/age.txt",
 		KeyMap:      "/keymap",
 		Keys:        &keys,
+		Labels:      []string{"disk-main-ESP", "disk-main-system"},
 		Log:         "/persist/installer.log",
 		MainDisk:    "/dev/disk/by-id/nvme-Fast_1",
 		Name:        "alice",

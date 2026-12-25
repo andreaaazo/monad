@@ -44,12 +44,20 @@ type Disk struct {
 	Serial  bool
 }
 
-// Facts is what the installer knows of the machine: the disks it can install on, and
-// those it cannot because no name is theirs alone.
+// Facts is what the installer knows of the machine: the disks it can install on, those
+// it cannot because no name is theirs alone, and the partitions that have a label.
 type Facts struct {
-	Disks   []Disk
-	Unnamed []Disk
-	Battery bool
+	Disks      []Disk
+	Partitions []Partition
+	Unnamed    []Disk
+	Battery    bool
+}
+
+// Partition is a partition that a system can open by its label.
+type Partition struct {
+	Label  string
+	Disk   Disk
+	Number int
 }
 
 // Reader runs a program and returns what it prints.
@@ -65,6 +73,7 @@ type device struct {
 	Type        string    `json:"type"`
 	Children    []*device `json:"children"`
 	Mountpoints []*string `json:"mountpoints"`
+	Number      int       `json:"partn"`
 	Size        uint64    `json:"size"`
 	Rotational  bool      `json:"rota"`
 }
@@ -143,6 +152,13 @@ func (facts *Facts) add(candidate *device, identities map[string]identity) {
 	}
 
 	disk.Monados = slices.ContainsFunc(candidate.Children, isOurs)
+	for _, child := range candidate.Children {
+		if child.Label != nil {
+			facts.Partitions = append(facts.Partitions, Partition{
+				Disk: disk, Label: *child.Label, Number: child.Number,
+			})
+		}
+	}
 
 	switch {
 	case !isTarget(candidate):
@@ -289,7 +305,7 @@ func rank(link string) int {
 func readDisks(ctx context.Context, programs Reader, facts *Facts) error {
 	printed, runErr := programs.Read(
 		ctx, "", "lsblk", "--json", "--bytes", "--tree",
-		"--output", "NAME,TYPE,TRAN,ROTA,SIZE,MODEL,MOUNTPOINTS,PARTLABEL",
+		"--output", "NAME,TYPE,TRAN,ROTA,SIZE,MODEL,MOUNTPOINTS,PARTN,PARTLABEL",
 	)
 	if runErr != nil {
 		return fmt.Errorf("list the disks: %w", runErr)

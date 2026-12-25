@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, machine, ... }:
+{
+  lib,
+  machine,
+  workstation,
+  ...
+}:
 let
   inherit (machine { }) config options;
 
@@ -189,6 +194,26 @@ in
   testTiesTheCopyToTheRepositoryOfTheHost = {
     expr = (plan config).origin;
     expected = "https://github.com/rossi/hosts.git";
+  };
+
+  testNamesEachLabelThatTheFormatWrites = {
+    expr =
+      (plan
+        (machine {
+          host = workstation {
+            disks.bulk = {
+              device = "/dev/disk/by-id/ata-example";
+              holds = [ "data" ];
+              type = "hdd";
+            };
+          };
+        }).config
+      ).labels;
+    expected = [
+      "disk-bulk-bulk"
+      "disk-main-ESP"
+      "disk-main-system"
+    ];
   };
 
   testPutsTheLogAtTheRootOfThePersistence = {

@@ -203,6 +203,51 @@ Type erase to go on, anything else to stop: `
 	}
 }
 
+func TestInstallStopsOnADiskThatStaysWithTheLabelsOfTheHost(t *testing.T) {
+	t.Parallel()
+
+	for disk, links := range map[string]string{
+		"/dev/disk/by-id/ata-Large_2": "DEVLINKS=/dev/disk/by-id/ata-Large_2",
+		"/dev/sda":                    "DEVLINKS=/dev/disk/by-path/slot",
+	} {
+		tried := install(t, func(tried *attempt) { tried.addOldDisk(links) })
+		want := strings.ReplaceAll(
+			`check the disks that stay: a disk that stays has the labels of this host:
+  Large, 2048 GiB, hdd, DISK: disk-main-ESP
+  Large, 2048 GiB, hdd, DISK: disk-main-system
+This system opens its partitions by their labels, and could open those of that disk.
+Turn this machine off, which loses the answers given here, and unplug the disk. To leave
+it in, give its partitions other labels, after which its system no longer starts:
+  sfdisk --part-label DISK 1 old-disk-main-ESP
+  sfdisk --part-label DISK 3 old-disk-main-system`,
+			"DISK",
+			disk,
+		) + leftUntouched
+		if failure := fmt.Sprint(tried.failure); failure != want {
+			t.Errorf("Install() = %q, want %q", failure, want)
+		}
+		if slices.ContainsFunc(tried.fake.ran, func(run string) bool {
+			return strings.HasPrefix(run, "nix build")
+		}) {
+			t.Errorf("with the labels on %s, Install() built the system first", disk)
+		}
+	}
+}
+
+func TestInstallGoesOnOnceTheLabelsOfTheOldDiskAreOthers(t *testing.T) {
+	t.Parallel()
+
+	tried := install(t, func(tried *attempt) {
+		tried.addOldDisk("DEVLINKS=/dev/disk/by-id/ata-Large_2")
+		own, old, _ := strings.Cut(tried.fake.answers["lsblk"], `"name": "sda"`)
+		tried.fake.answers["lsblk"] = own + `"name": "sda"` +
+			strings.ReplaceAll(old, "disk-main-", "old-disk-main-")
+	})
+	if tried.failure != nil {
+		t.Errorf("Install() = %v", tried.failure)
+	}
+}
+
 func TestInstallErasesNoTwinOfADiskThatIsUnplugged(t *testing.T) {
 	t.Parallel()
 
@@ -236,6 +281,36 @@ func TestInstallErasesNoTwinOfADiskThatIsUnplugged(t *testing.T) {
 		if len(unseen) > 0 {
 			t.Errorf("after %q, Install() shows %q, without %q", typed, shown.String(), unseen)
 		}
+	}
+}
+
+func TestInstallReadsTheDisksAgainBeforeItAsks(t *testing.T) {
+	t.Parallel()
+
+	tried := install(t, func(tried *attempt) {
+		tried.fake.plugged = func() { tried.addOldDisk("DEVLINKS=/dev/disk/by-id/ata-Large_2") }
+	})
+	if !errors.Is(tried.failure, errSameLabels) ||
+		slices.ContainsFunc(tried.human.said, func(said string) bool {
+			return strings.Contains(said, "will be lost")
+		}) {
+		t.Errorf(
+			"with an old disk plugged in during the build, Install() = %v, after %q",
+			tried.failure, tried.human.said,
+		)
+	}
+}
+
+func TestInstallStopsWhenTheDiskSharesItsName(t *testing.T) {
+	t.Parallel()
+
+	tried := install(t, func(tried *attempt) {
+		tried.fake.plugged = func() { tried.addOldDisk("DEVLINKS=/dev/disk/by-id/nvme-Fast_1") }
+	})
+	want := "check the disks that stay: no disk of this machine has, for itself alone, the name" +
+		" /dev/disk/by-id/nvme-Fast_1" + leftUntouched
+	if failure := fmt.Sprint(tried.failure); failure != want {
+		t.Errorf("Install() = %q, want %q", failure, want)
 	}
 }
 

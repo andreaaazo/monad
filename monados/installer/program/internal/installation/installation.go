@@ -45,6 +45,7 @@ const (
 	prepareAction = "prepare"
 
 	checkFirmwareStep = "check the keys of the firmware"
+	checkOthersStep   = "check the disks that stay"
 	enrollKeysStep    = "enroll the keys of the boot"
 )
 
@@ -173,11 +174,13 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 		return append(
 			append([]step{{name: "forget the old key of the host", run: todo.forgetKey}},
 				todo.preparation()...),
+			step{name: checkOthersStep, run: todo.checkOthers},
 			step{name: checkFirmwareStep, run: todo.checkFirmware},
 			step{name: "build the system", run: todo.build},
 			step{name: "check the room on the disk", run: todo.checkRoom},
 			step{name: "check the USB stick", run: todo.checkStick},
 			step{name: "load the keyboard layout", run: todo.loadKeys},
+			step{name: checkOthersStep, run: todo.checkOthers},
 			step{name: "ask before erasing", run: todo.confirm},
 			step{name: "ask for the password", run: todo.askPassword},
 			step{name: "format the disks", run: todo.eraseDisks},

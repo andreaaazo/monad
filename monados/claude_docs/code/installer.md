@@ -128,7 +128,8 @@ What it does, in order (`internal/installation/installation.go`):
    (`nix store verify`).
 6. It loads the layout of the host (`console.keyMap`) with `loadkeys`: a passphrase typed
    on the US one fails at first boot.
-7. It shows every disk it will erase, and goes on only after the word `erase`.
+7. It stops when a disk that stays has a label of this host (before step 5 too), shows
+   those to erase, and goes on only after the word `erase`.
 8. It asks for the password twice; only its hash is written, in `passwords/<name>` under
    `/persist`.
 9. It runs the script of disko, which asks for the passphrase of each disk and shows its
@@ -211,7 +212,7 @@ write the hash of the password, the key and the boot's keys by hand, `keys/` at 
 
 - The ISO lacks the tools of a file inside a derivation, as a user unit, or made from
   another one: `task test:iso` sees it.
-- The refusals of a small disk and of a damaged USB stick have unit tests only.
+- The refusals of a small disk, an old one and a damaged USB stick have unit tests only.
 - Not tested: a real machine or stick. For a black screen: "Options", "No modesetting".
 - Two machines stop at the build, and need a network and a build by hand: a guest of
   VirtualBox, and the laptop nixpkgs lists for its camera (`8086:9A19:17AA:508B`).

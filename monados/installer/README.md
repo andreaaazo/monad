@@ -56,8 +56,8 @@ green on the last commit of its `main`, run `git push origin main:stable`.
 
 Turn Secure Boot off in the settings of the firmware, with no change to its keys. If
 monadOS then starts, the firmware may lack the keys of the machine: see below. Otherwise
-start from the stick, which types as a US keyboard (`loadkeys it`, for example, changes
-it), and open the disk:
+unplug any other disk with monadOS, start from the stick, which types as a US keyboard
+(`loadkeys it`, for example, changes it), and open the disk:
 `cryptsetup open /dev/disk/by-partlabel/disk-main-system system`, then
 `mount --mkdir --options subvol=@persist /dev/mapper/system /mnt`. Then turn Secure Boot
 on again.

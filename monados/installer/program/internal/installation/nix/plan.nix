@@ -5,6 +5,11 @@
 config:
 let
   disks = config.disko.devices.disk;
+  labels =
+    name:
+    map (partition: partition.label) (
+      builtins.attrValues disks.${name}.content.partitions
+    );
   person = config.users.users.${config.monad.users.name};
 in
 {
@@ -14,6 +19,7 @@ in
   key = config.monad.secrets.keyFile;
   keyMap = "${config.console.keyMap}";
   keys = if config.monad.boot.enable then config.monad.boot.keys else null;
+  labels = builtins.concatMap labels (builtins.attrNames disks);
   log = "${config.monad.persistence.root}/installer.log";
   mainDisk = config.monad.disks.main.device;
   name = config.monad.users.name;
