@@ -24,8 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## How it works
 
-- `monad.network.enable`, turned on by both roles. A slice and not part of `core/`; the VPN
-  will be a slice of its own.
+- `monad.network.enable`, turned on by both roles. A slice and not part of `core/`.
 - Addresses: systemd-networkd owns the addresses and the routes of the cable and the
   Wi-Fi; NetworkManager is about 80 MiB more. Its state is in `/var/lib/systemd`, which
   persistence keeps; `networking.useDHCP` stays on.
@@ -52,12 +51,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - With 60, iwd finds a lost network in 59 seconds, not 290 (trial). Less gains
   little: iwd ignores an access point for 60 seconds after a failed connection, and each
   scan takes 4 seconds of a radio shared with Bluetooth.
-- The width of the channel and the standard are negotiated by the card, the kernel and
-  the access point: no setting raises them. The pinned iwd has no MLO; every other
-  setting of `iwd.config(5)` keeps its default.
+- No setting raises the width of the channel or the standard: the card, the kernel and
+  the access point negotiate them. The pinned iwd has no MLO; every other setting of
+  `iwd.config(5)` keeps its default.
 - DNS: systemd-resolved sends every name to Quad9 over TLS, always (the user decided).
-  `Domains = [ "~." ]` sends none to the DNS server of the network; Quad9 validates
-  DNSSEC, so resolved does not do it again.
+  `Domains = [ "~." ]` sends none to the DNS server of the network.
 - A network that blocks port 853 resolves no name. The way out, as root, until
   `resolvectl revert <interface>`: `resolvectl domain <interface> '~.'` and `resolvectl
   dnsovertls <interface> no`.
@@ -75,22 +73,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `/var/lib/chrony` is kept: it holds the drift of the clock and the NTS cookies, so the
   next boot skips the key exchange.
 - Started without a network, chrony retries after 28 seconds, then twice as long each
-  time, up to an hour (pinned source, `ntp_sources.c`); the clock of the board holds
-  meanwhile.
-- Firewall: nftables instead of iptables, with no open port. `ping` gets an answer and
-  the reverse path check keeps its default.
+  time, up to an hour (pinned source, `ntp_sources.c`).
+- Firewall: nftables instead of iptables, with no open port; `ping` gets an answer.
 - TCP: `bbr`, and 16 MiB as the maximum of `tcp_wmem`, 4 by default; both act only on
-  what the machine sends, and the benchmark holds their gain on a lossy line and to a far
-  server.
+  what the machine sends.
 
 ## Benchmark
 
 - `task bench:network`, about 25 minutes: more than 10 are the default of iwd, which
-  looks for a lost network every 5 minutes.
+  looks for a lost network every 5.
 - By cable: the default of NixOS, the slice, and a third machine that answers as the
   Internet, behind netem.
-- The certificates of the third are made for the test and valid from 2020: NTS refuses
-  one that is not valid yet for the clock of the machine.
+- The certificates of the third are valid from 2020: NTS refuses one not yet valid for
+  the clock of the machine.
 
   | Measure by cable | Setting |
   | --- | --- |
@@ -99,9 +94,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   | false clock | NTS: the clocks of the network start to answer one day ahead |
   | upload to a far server | the maximum of `tcp_wmem` |
 
-- By Wi-Fi, three machines: NixOS with iwd and networkd, `saving` and `fast`. `saving`
-  against NixOS is the cost of the privacy, `fast` against `saving` the gain of the
-  speed.
+- By Wi-Fi: NixOS with iwd and networkd, `saving`, which shows the cost of the privacy, and
+  `fast`, the gain of the speed.
 - Each has three simulated radios (`mac80211_hwsim`), two in a network namespace with
   their access points, so the packets cross the radio; the network card of QEMU is off,
   or the uploads leave the radio aside.
@@ -117,26 +111,26 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   | time to get an address, network away for a minute, moving to another access point | the basic measures of a Wi-Fi |
 
 - The signal of an access point is `rx_rssi` in the debugfs of its radio. After each
-  move the first access point is restarted and the second stopped: one that still
-  believes the machine connected refuses it for a second.
-- Not measured: the highest speed, which is the one of the simulator (about 250 Mbit/s),
-  and the larger send buffer over Wi-Fi, which is measured by cable.
+  move the first is restarted and the second stopped: one that still believes the machine
+  connected refuses it for a second.
+- Not measured: the highest speed, that of the simulator (about 250 Mbit/s), and the send
+  buffer over Wi-Fi.
 - `DefaultInterface = "mac80211_hwsim"` is only in the benchmark: that driver turns the
   power saving off, and iwd would create the interface again and lose the value the
   benchmark sets.
-- The limits, each seen to fail without its rule: the power saving is on for NixOS and
-  `saving` and off for `fast`; `fast` has 95 packets of 100 under 10 ms, and finds a
-  lost network within 90 seconds.
-- `saving` and `fast` upload at 50 Mbit/s or more on the lossy line, with a median wait
-  of a packet of 150 ms or less; by cable the slice refuses the false clock and uploads
-  at 250 Mbit/s or more.
-- The network sees neither the host name, nor the real MAC, nor the names looked up, and
-  another network sees another MAC and another DHCPv6 identifier.
+- The limits: `LIMITS` of `measures.py`, the power saving, off for `fast` alone, the false
+  clock refused, and the privacy of the table; each seen to fail without its rule, but
+  three.
+- Those guard no setting: an address, a silence and a name, at twice the worst of 95 runs.
+  Read them again when a green run passes 262, 450 or 150 ms.
+- An upload opens no entry: a slower one within its limit shows only if the next has the
+  same processor, one in eight.
+- A silence opens one from 150 ms: `fast` alternates 143 and 250, by whether the restarted
+  access point refuses it.
 - A lost ping, where 10 of 40 may be lost during an upload, a machine that does not
   come back within 10 minutes, or a refused upload fails the run; on the slow line, the
   third refusal: the server of iperf3 is closed between two tests.
-- A silence counts to the end of the ping; its errors carry a time too, and are no reply
-  (`ping.c`, `print_timestamp`).
+- A silence counts to the end of the ping, whose errors are no reply.
 
 ## When another setting is worth it
 
@@ -159,7 +153,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `EnableNetworkConfiguration` of iwd | addresses and routes are of systemd-networkd, one owner for the cable and the Wi-Fi |
 | `IgnoreCarrierLoss` on the Wi-Fi | 90 ms less at each move, but on a repeater with its own DHCP the old address stays and nothing answers (trial) |
 | `SystemdEncrypt` of iwd | its manual calls it highly experimental, with no way back; the disk is already encrypted |
-| ntpd-rs | memory-safe, but 117 seconds to the right time against 5, and 18 MiB against less than one; to look at again when it is faster |
+| ntpd-rs | memory-safe, but 117 seconds to the right time against 5, and 18 MiB against less than one; look again when it is faster |
 | The NTP pool of NixOS | volunteers, without NTS |
 | networkd-dispatcher, to wake chrony when the network comes up | one more daemon, in Python, to shorten a wait during which the clock of the board is right |
 | The clock of the board in local time, for Windows | it breaks with daylight saving time; Windows can be told to use UTC |
@@ -172,15 +166,26 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - A real Wi-Fi card, IPv6 and the login page of a public network are not tested.
-- How much battery `saving` gains needs a real card, and so does the latency of `fast`:
-  the benchmark measures it with the card asleep between packets, which a real driver may
-  not do.
+- The battery `saving` gains and the latency of `fast` need a real card: the simulated one
+  sleeps between packets, which a real driver may not do.
 - The IPv6 link-local address keeps the MAC of the network before: iwd changes the MAC
   with the card on, and the kernel does not compute the address again (trial);
   `IPv6LinkLocalAddressGenerationMode = "random"` only adds one.
-- The benchmark measures that address without a limit: when it is fixed, the history
-  says so.
-- A network that blocks port 4460 or UDP gives no time: the clock of the board holds, and
-  nothing falls back to a time without authentication.
+- A network that blocks port 4460 or UDP gives no time: the clock of the board holds, with
+  no fallback.
 - The VPN slice is not started: the provider is not chosen, and its key needs a place
   outside the repo.
+- From 150 ms, a silence 100 ms longer opens an entry in 15 runs of 100 (simulated). After
+  20 green runs, count from `monados/` the pairs that open one: when 100 opens no more
+  than 150, it comes back.
+
+  ```bash
+  gh run list --workflow monados.yml --branch main --status success --limit 20 \
+    --json databaseId --jq '.[].databaseId' | xargs -I{} gh run view {} --log |
+    grep -oE '(nixos|saving|fast): silences: .*' | PYTHONPATH=benchmarks python3 -Bc '
+  import history, json, sys
+  runs = [line.split(": ") for line in sys.stdin]
+  for least in 100, 150:
+    print(least, sum(n == m and history.clear(json.loads(a), json.loads(b), least)
+                     for n, _, a in runs for m, _, b in runs) // 2)'
+  ```

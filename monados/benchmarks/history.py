@@ -8,7 +8,7 @@ import json
 import math
 import os
 import statistics
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from itertools import pairwise
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
@@ -112,6 +112,17 @@ def clear(
     return change >= limit or math.isclose(change, limit)
 
 
+def judged_alike(
+    before: Run, after: Run, title: str, label: str
+) -> tuple[Measure, Measure]:
+    new = after.results[title][label]
+    return replace(before.results[title][label], fixed=new.fixed), new
+
+
+def moved(before: Measure, after: Measure, column: str) -> bool:
+    return clear(before.compared(column), after.compared(column), after.least)
+
+
 def moves(before: Run, after: Run) -> list[tuple[str, str, str]]:
     known = set(before.measures())
     same_processor = before.processor == after.processor
@@ -120,11 +131,7 @@ def moves(before: Run, after: Run) -> list[tuple[str, str, str]]:
         for title, label, column in after.measures()
         if (title, label, column) in known
         and (after.results[title][label].fixed or same_processor)
-        and clear(
-            before.results[title][label].compared(column),
-            after.results[title][label].compared(column),
-            after.results[title][label].least,
-        )
+        and moved(*judged_alike(before, after, title, label), column)
     ]
 
 
@@ -199,8 +206,7 @@ def bullets(title: str, items: Sequence[str]) -> list[str]:
 def results_changes(before: Run, after: Run) -> list[str]:
     rows = []
     for title, label, column in moves(before, after):
-        old = before.results[title][label]
-        new = after.results[title][label]
+        old, new = judged_alike(before, after, title, label)
         more = statistics.median(new.compared(column)) > statistics.median(
             old.compared(column)
         )
