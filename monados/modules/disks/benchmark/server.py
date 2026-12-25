@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
     from test_driver.driver import Driver
-    from test_driver.machine import BaseMachine
+    from test_driver.machine import BaseMachine, QemuMachine
 
 type Table = dict[str, Any]
 type Samples = dict[str, list[dict[str, float]]]
@@ -32,6 +32,7 @@ WRITES = {
     for key in ("programs written", "large write", "random write", SYNCED)
 }
 SHARE_OF_ONE_DISK = 0.9
+FREE = {"bytes": 0, "operations": 0}
 
 INTRODUCTION = """\
 # Disks of a server benchmark
@@ -40,9 +41,12 @@ Written by `task bench:disks-server`. Each server is formatted by the disko
 script of `modules/disks/server.nix`. "Plain NixOS" is disko with the same
 encryption and copies, and no options; "One NVMe" and "One HDD" are disko with
 LUKS and btrfs on that disk alone. The disks are simulated in a virtual machine:
-the NVMe are in memory, each HDD is held at 200 MiB/s and 120 operations per
-second. To empty the cache of a disk costs nothing here, and time on a real one:
-a layout that does it more often looks better than it is, most of all in the
+the NVMe are in memory. While it is measured, not while it is formatted, each
+HDD is held at {speed}.
+Each encrypted volume has one quick key, as no real server has: a key only opens
+its volume.
+To empty the cache of a disk costs nothing here, and time on a real one: a
+layout that does it more often looks better than it is, most of all in the
 synced writes. Only the difference has a meaning. Each value is the median of 3
 runs, and a difference counts only when it is at least 10% and the 3 runs of a
 layout are all better or all worse than those of the other.
@@ -83,6 +87,36 @@ def wait_for_the_copies(machine: BaseMachine) -> None:
     )
 
 
+def hold(machine: QemuMachine, disks: Mapping[str, Mapping[str, int]]) -> None:
+    for disk, speed in disks.items():
+        command = (
+            f"block_set_io_throttle /machine/peripheral/{disk}/virtio-backend"
+            f" {speed['bytes']} 0 0 {speed['operations']} 0 0"
+        )
+        answer = machine.send_monitor_command(command)
+        if "Error" in answer:
+            message = f"QEMU refuses {command}: {answer}"
+            raise AssertionError(message)
+
+
+def check_held(
+    machine: QemuMachine, held: Mapping[str, Mapping[str, int]]
+) -> None:
+    answer = machine.send_monitor_command("info block")
+    limits = [set(line.split()) for line in answer.splitlines()]
+    for disk, speed in held.items():
+        limit = {
+            f"bps={speed['bytes']}",
+            f"iops={speed['operations']}",
+            f"group=/machine/peripheral/{disk}/virtio-backend",
+        }
+        if not any(limit <= found for found in limits):
+            message = (
+                f"{disk} is not held at {speed} before a measure: {answer}"
+            )
+            raise AssertionError(message)
+
+
 def close(machine: BaseMachine) -> None:
     machine.succeed(
         "findmnt --raw --noheadings --output TARGET | grep ^/mnt | "
@@ -101,19 +135,23 @@ def close(machine: BaseMachine) -> None:
 
 
 def format_and_measure(
-    machine: BaseMachine, layout: Mapping[str, Any]
+    machine: QemuMachine,
+    layout: Mapping[str, Any],
+    held: Mapping[str, Mapping[str, int]],
 ) -> dict[str, dict[str, float]]:
+    hold(machine, dict.fromkeys(held, FREE))
     machine.succeed(f"IN_DISKO_TEST=1 {layout['script']} < /dev/null 2>&1")
     wait_for_the_copies(machine)
-    found = {
-        area: measure_area(machine, area, programs=programs)
-        for area, programs in layout["areas"].items()
-    }
+    hold(machine, held)
+    found: dict[str, dict[str, float]] = {}
+    for area, programs in layout["areas"].items():
+        check_held(machine, held)
+        found[area] = measure_area(machine, area, programs=programs)
     close(machine)
     return found
 
 
-def start(machine: BaseMachine) -> dict[str, Any]:
+def start(machine: QemuMachine) -> dict[str, Any]:
     machine.start()
     machine.wait_for_unit("multi-user.target")
     data: dict[str, Any] = json.loads(
@@ -134,7 +172,9 @@ def start(machine: BaseMachine) -> dict[str, Any]:
 
 
 def run_layouts(
-    machine: BaseMachine, layouts: Mapping[str, Mapping[str, Any]]
+    machine: QemuMachine,
+    layouts: Mapping[str, Mapping[str, Any]],
+    held: Mapping[str, Mapping[str, int]],
 ) -> Samples:
     runs: Samples = {
         f"{name}.{area}": []
@@ -143,7 +183,9 @@ def run_layouts(
     }
     for _ in range(measures.ROUNDS):
         for name, layout in layouts.items():
-            for area, found in format_and_measure(machine, layout).items():
+            for area, found in format_and_measure(
+                machine, layout, held
+            ).items():
                 runs[f"{name}.{area}"].append(found)
     return runs
 
@@ -238,13 +280,21 @@ def shown(title: str, found: Mapping[str, Measure]) -> list[str]:
 
 
 def server_page(
-    results: history.Results, lost: Sequence[str], versions: Mapping[str, str]
+    results: history.Results,
+    lost: Sequence[str],
+    versions: Mapping[str, str],
+    held: Mapping[str, Mapping[str, int]],
 ) -> str:
+    speeds = {
+        f"{speed['bytes'] // measures.MEBIBYTE} MiB/s and"
+        f" {speed['operations']} operations per second"
+        for speed in held.values()
+    }
     tools = ", ".join(f"{tool} {version}" for tool, version in versions.items())
     lines = [
         line for title, found in results.items() for line in shown(title, found)
     ]
-    return INTRODUCTION + "\n".join(
+    return INTRODUCTION.format(speed=" or ".join(sorted(speeds))) + "\n".join(
         [
             *lines,
             "## Losses",
@@ -259,24 +309,26 @@ def server_page(
     )
 
 
-def measure_server(driver: Driver, machines: Sequence[BaseMachine]) -> None:
+def measure_server(driver: Driver, machines: Sequence[QemuMachine]) -> None:
     results: history.Results = {}
     settings: dict[str, Any] = {}
     versions: dict[str, str] = {}
     lost: list[str] = []
+    held: dict[str, dict[str, int]] = {}
     for machine in machines:
         data = start(machine)
         versions = data["versions"]
-        runs = run_layouts(machine, data["layouts"])
+        held |= data["held"]
+        runs = run_layouts(machine, data["layouts"], data["held"])
         machine.shutdown()
         for table in data["tables"]:
             title = table["title"]
             results[title] = measures_of(table, data["layouts"], runs)
-            settings[title] = table["settings"]
+            settings[title] = {**table["settings"], "held": data["held"]}
             lost += losses(table, results[title])
     history.record(
         driver.out_dir,
         "disks-server",
-        server_page(results, lost, versions),
+        server_page(results, lost, versions, held),
         Run(versions=versions, settings=settings, results=results),
     )
