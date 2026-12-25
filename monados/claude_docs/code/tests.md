@@ -39,11 +39,11 @@ What the unit tests share, the levels and where each runs.
 
 - `scripts/test/unit` runs the Python tests of the benchmarks, of `scripts/history/`,
   `scripts/secrets/` and `scripts/release/`, builds `installer` and `monad-disks`, with
-  their Go tests, `test-seal`, `test-secrets-key`, `test-users-password`, and runs nix-unit on `lib.tests`.
+  their Go tests, `test-seal`, `test-secrets-key`, `test-ssh-key`, `test-users-password`, and runs nix-unit on `lib.tests`.
 - The test of `scripts/secrets/` types into its own terminal, on a flake of two hosts and
   two people (ADR 0050).
-- That of `scripts/release/` gives the pinned `gh` a false GitHub on a Unix socket.
-- Two unit tests read a pinned source, TLP's and sbctl's; never a module (the user decided,
+- That of `scripts/release/` gives `gh` a false GitHub.
+- Two unit tests read a pinned source, TLP's and sbctl's, never a module (the user decided,
   ADR 0017).
 - A refusal is tested by its message; a new one is seen to fail without its rule.
 - A test covers a rule of ours, never what NixOS does, nor a setting word for word unless it
@@ -51,26 +51,28 @@ What the unit tests share, the levels and where each runs.
 - Rejected: `lib.runTests`, which checks no message; a saved layout, red at each intended
   change; coverage, which no tool measures for Nix.
 - The machine comes from `tests/host.nix`, `tests/person.nix` and a report of the test, never
-  `hosts/` or `people/`; each test changes only what it is about.
-- With no `virtualisation` in the report, nixpkgs takes the machine for neither: a real one
-  gives `none`, a virtual one `kvm` (the user decided).
+  `hosts/` or `people/`.
+- With no `virtualisation` in the report the machine is neither: a real one gives `none`, a
+  virtual one `kvm` (the user decided).
 - `evaluate` returns the `type` of the toplevel: the assertions, not a missing setting; `card`, a card as `lspci -n` prints; `withoutThePerson`, settings with nobody.
 
 ## Tests in virtual machines
 
 - Three jobs of monadOS (the user decided): `test:slice`, one slice, a job per test, in
-  `modules/<slice>/vm-test/`; `test:host`, every host whole, in `core/vm-test/`;
-  `test:iso`, the installation from the ISO, in `installer/vm-test/`.
-- What one slice shows alone stays in `test:slice`. Each has `machines.nix` and
+  `modules/<slice>/vm-test/`; `test:host`, every host, in `core/vm-test/`;
+  `test:iso`, the installation, in `installer/vm-test/`.
+- What one slice shows stays in `test:slice`. Each has `machines.nix` and
   `steps.py`; a slice adds its line to `flake-modules/vm-tests.nix`, a host none;
   `test:iso` is in `flake-modules/installer.nix`.
 - They run outside the Nix build, which may lack `/dev/kvm`, with a `globalTimeout` under
-  their job's: a hung test fails with its log.
+  the job's, to keep the log.
 - The driver reads the serial console by line: a prompt with no newline shows only when
   another line ends it. Wait, with a timeout, for the line logged before it, for systemd
   `Starting password query on /dev/ttyS0`: input after it is kept.
+- The driver sets `-e` and `pipefail`: a background loop ends at a failure, and
+  `! a | grep b` passes whenever `a` fails.
 - After `mkfs`, `mount` names the type: udev learns it late (util-linux #4527).
-- `test:host` starts the machine of `task run`, types the passphrase, logs in, and checks:
+- `test:host` starts the machine of `task run`, types the passphrase, logs in, checks:
   - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall on, no TCP
     port beyond the loopback;
   - the person: the login, the keyboard layout, the fonts, Hyprland, kitty,
