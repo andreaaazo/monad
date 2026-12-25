@@ -39,7 +39,7 @@ func TestSheetSetsNothingElse(t *testing.T) {
 	for pattern, want := range map[string]string{
 		`(?m)^ *([a-z][a-z-]*): `: "background-color, color, color-scheme, print-color-adjust",
 		`(?m)^ *(.*) !important`:  "color-scheme: only dark, color-scheme: only light",
-		`(?m)^ *(@media.*) \{`:    "@media print",
+		`(?m)^ *(@media.*) \{`:    "@media print, @media screen and (width < 75rem)",
 	} {
 		matches := regexp.MustCompile(pattern).FindAllStringSubmatch(sheet, -1)
 
@@ -56,7 +56,7 @@ func TestSheetSetsNothingElse(t *testing.T) {
 	}
 }
 
-func TestSheetHoldsTheRolesAlone(t *testing.T) {
+func TestSheetHoldsTheRolesAndTheLengthsAlone(t *testing.T) {
 	t.Parallel()
 
 	declared := regexp.MustCompile(`(?m)^ *(--[^:]+):`).FindAllStringSubmatch(readSheet(t), -1)
@@ -68,7 +68,8 @@ func TestSheetHoldsTheRolesAlone(t *testing.T) {
 
 	slices.Sort(got)
 
-	if want := propertyNames(); !slices.Equal(slices.Compact(got), want) {
+	want := slices.Sorted(slices.Values(append(propertyNames(), lengthNames()...)))
+	if !slices.Equal(slices.Compact(got), want) {
 		t.Errorf("got %q, want %q", slices.Compact(got), want)
 	}
 }
@@ -135,7 +136,8 @@ func TestReadmeRulesHoldUnderTheseConditionsAlone(t *testing.T) {
 	checkReadmeSays(t, "After the link, this rule keeps the ground of the part on paper")
 
 	const want = "@media screen and (forced-colors: active), " +
-		"@media print and (forced-colors: active), @layer armorer.paper, @media print"
+		"@media print and (forced-colors: active), @layer armorer.paper, @media print, " +
+		"@media screen and (width >= 75rem)"
 
 	conditions := regexp.MustCompile(`@[^{;]*[^{; ]`).FindAllString(readmeRules(t), -1)
 	if got := strings.Join(conditions, ", "); got != want {
@@ -144,7 +146,7 @@ func TestReadmeRulesHoldUnderTheseConditionsAlone(t *testing.T) {
 
 	const selectors = ".button:active, .button:disabled, .button:disabled, .field::placeholder, " +
 		".field:disabled, .field:disabled, .filled:active, .filled:focus-visible, " +
-		".filled:hover, :root ::selection"
+		".filled:hover, :root ::selection, [data-context=\"product\"]"
 
 	var found []string
 
@@ -152,7 +154,7 @@ func TestReadmeRulesHoldUnderTheseConditionsAlone(t *testing.T) {
 	for _, rule := range opening.FindAllStringSubmatch(readmeRules(t), -1) {
 		for selector := range strings.SplitSeq(rule[1], ",") {
 			selector = strings.TrimSpace(selector)
-			if strings.Contains(selector, ":") && !strings.HasPrefix(selector, "@") {
+			if strings.ContainsAny(selector, ":[") && !strings.HasPrefix(selector, "@") {
 				found = append(found, selector)
 			}
 		}

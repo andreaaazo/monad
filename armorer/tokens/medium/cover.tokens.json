@@ -56,5 +56,36 @@
         "value": 3
       }
     }
+  },
+  "space": {
+    "$type": "dimension",
+    "group": {
+      "$description": "Two lines: another group. Results and the table that follows, two groups of choices, a heading inside a part. Also two paragraphs in Literata, whose letters ask more.",
+      "$value": {
+        "unit": "px",
+        "value": 140
+      }
+    },
+    "next": {
+      "$description": "One line: the next of the same kind. On a cover it parts texts of one line; two texts of more lines ask two lines, as the letters are large for their line.",
+      "$value": {
+        "unit": "px",
+        "value": 70
+      }
+    },
+    "part": {
+      "$description": "Four lines: another part of the page, with a heading of its own. Also a title over paragraphs in Literata, which stand two lines apart.",
+      "$value": {
+        "unit": "px",
+        "value": 280
+      }
+    },
+    "within": {
+      "$description": "Half a line: the parts of one thing. A claim and its proof, a label and its field, a ring and its words, an edge and the text it holds, the two sides of the seam. An icon keeps its own gap from its word.",
+      "$value": {
+        "unit": "px",
+        "value": 35
+      }
+    }
   }
 }

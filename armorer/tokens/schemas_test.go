@@ -93,7 +93,7 @@ func TestOfficialSchemasTakeAnUnknownFlagOnlyBesideAReference(t *testing.T) {
 			file := readFile(t, name)
 			schema := officialSchemaOf(t, file)
 
-			for _, object := range objectsOf(file) {
+			for _, object := range objectsOf(withoutExtensions(file)) {
 				_, isReference := object["$ref"]
 				if isTaken := takesUnknownFlag(schema, file, object); isTaken != isReference {
 					t.Errorf("an unknown flag is taken: %t, want %t, in %v",
@@ -150,4 +150,12 @@ func takesUnknownFlag(schema *jsonschema.Resolved, file, object members) bool {
 	defer delete(object, "$unknown")
 
 	return schema.Validate(file) == nil
+}
+
+func withoutExtensions(file members) members {
+	for _, object := range objectsOf(file) {
+		delete(object, "$extensions")
+	}
+
+	return file
 }

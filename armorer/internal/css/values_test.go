@@ -348,7 +348,7 @@ func TestWriteRefusesAValueWithNoForm(t *testing.T) {
 		},
 		{
 			name: "no width for the narrow window", want: ErrViews,
-			says:   "on glass: cave: not one b.far for slit: uneven views",
+			says:   `on glass: cave: not one "b.far" for slit: uneven views`,
 			change: repath(8, "b.fat"),
 		},
 		{
@@ -364,7 +364,7 @@ func TestWriteRefusesAValueWithNoForm(t *testing.T) {
 		},
 		{
 			name: "a width that the narrow window changes", want: ErrViews,
-			says: "on slit: cave: not one b.far for slit: uneven views",
+			says: `on slit: cave: not one "b.far" for slit: uneven views`,
 			change: func(permutations []dtcg.Permutation) []dtcg.Permutation {
 				for index := 16; index < 24; index++ {
 					permutations[index].Tokens[8].Value = dtcg.Dimension{Value: 60, Unit: dtcg.Rem}
@@ -375,7 +375,7 @@ func TestWriteRefusesAValueWithNoForm(t *testing.T) {
 		},
 		{
 			name: "a width that a medium changes", want: ErrViews,
-			says: "on leaf: cave: not one b.far for slit: uneven views",
+			says: `on leaf: cave: not one "b.far" for slit: uneven views`,
 			change: func(permutations []dtcg.Permutation) []dtcg.Permutation {
 				for index := 8; index < 16; index++ {
 					permutations[index].Tokens[8].Value = dtcg.Dimension{Value: 9, Unit: dtcg.Rem}
@@ -419,7 +419,7 @@ func TestWriteRefusesAFaultInEachView(t *testing.T) {
 			where = "on glass: cave: "
 		}
 
-		checkRefusal(t, stretched, ErrViews, where+"not one b.far for slit: uneven views")
+		checkRefusal(t, stretched, ErrViews, where+`not one "b.far" for slit: uneven views`)
 		checkRefusal(t, bare, ErrViews,
 			where+"--b-gap, not in both this view and home on glass: uneven views")
 	}
@@ -435,24 +435,10 @@ func TestWriteRefusesAColorOfItsOwnInEachNarrowView(t *testing.T) {
 	}
 }
 
-func TestWriteTakesANarrowWindowThatChangesNothingWithNoWidth(t *testing.T) {
-	t.Parallel()
-
-	want, err := sheet().Write(level()[:16])
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	got, err := unmeasured().Write(level())
-	if err != nil || !bytes.Equal(got, want) {
-		t.Errorf("got %s, %v, want %s", got, err, want)
-	}
-}
-
 func TestWriteKeepsTheLengthOfAWidthWithNoNarrowWindow(t *testing.T) {
 	t.Parallel()
 
-	permutations := level()[:16]
+	permutations := rooms()[:16]
 	for _, permutation := range permutations[8:] {
 		permutation.Tokens[8].Value = dtcg.Dimension{Value: 9, Unit: dtcg.Rem}
 	}
@@ -471,44 +457,28 @@ func TestWriteKeepsTheLengthOfAWidthWithNoNarrowWindow(t *testing.T) {
 	}
 }
 
-func TestWriteAsksAWidthForWhatANarrowWindowChanges(t *testing.T) {
+func TestWriteRefusesANarrowWindowWithNoWidth(t *testing.T) {
 	t.Parallel()
 
-	for view := 16; view < 24; view++ {
-		sized, lined, colored := level(), level(), level()
-		for _, theme := range []int{view, view ^ 1} {
-			sized[theme].Tokens[4].Value = dtcg.Dimension{Value: 9, Unit: dtcg.Rem}
-			lined[theme].Tokens[6].Value = dtcg.StrokeStyle("solid")
-		}
+	own := windowed()
+	own.Width = ""
 
-		colored[view].Tokens[2].Value = dtcg.Color{Lightness: 0.51, Chroma: 0.1, Hue: 20}
-
-		for says, permutations := range map[string][]dtcg.Permutation{
-			"--b-gap is not as on glass, and no width gives it a rule":  sized,
-			"--b-line is not as on glass, and no width gives it a rule": lined,
-			"other contexts or colors than on glass":                    colored,
-		} {
-			_, err := unmeasured().Write(permutations)
-			if !errors.Is(err, ErrViews) || err.Error() != "on slit: "+says+": uneven views" {
-				t.Errorf("view %d: got %v, want %s", view, err, says)
-			}
-		}
-	}
-}
-
-func TestWriteNamesTheFirstValueWithNoWidthBeforeAContextThatFollows(t *testing.T) {
-	t.Parallel()
-
-	permutations := rooms()
-	for _, view := range []int{4, 20} {
-		permutations[view].Tokens[2].Value = dtcg.Color{Lightness: 0.51, Chroma: 0.1, Hue: 20}
+	same := rooms()
+	for index := range 8 {
+		same[index+16].Tokens = slices.Clone(same[index].Tokens)
 	}
 
-	want := "on slit: --b-kept is not as on glass, and no width gives it a rule: uneven views"
+	follows := rooms()
+	for _, index := range []int{4, 20} {
+		follows[index].Tokens[2].Value = dtcg.Color{Lightness: 0.51, Chroma: 0.1, Hue: 20}
+	}
 
-	_, err := unmeasured().Write(permutations)
-	if !errors.Is(err, ErrViews) || err.Error() != want {
-		t.Errorf("got %v, want %s", err, want)
+	for _, permutations := range [][]dtcg.Permutation{rooms(), same, follows} {
+		got, err := own.Write(permutations)
+		if !errors.Is(err, ErrViews) || got != nil ||
+			err.Error() != `on glass: cave: not one "" for slit: uneven views` {
+			t.Errorf("got %s and %v, want no style sheet", got, err)
+		}
 	}
 }
 
@@ -590,15 +560,6 @@ func gapOf(blocks []block, query string, selectors ...string) string {
 	return last
 }
 
-func level() []dtcg.Permutation {
-	permutations := rooms()
-	for index := range 8 {
-		permutations[index+16].Tokens = slices.Clone(permutations[index].Tokens)
-	}
-
-	return permutations
-}
-
 func rooms() []dtcg.Permutation {
 	permutations := choices()
 
@@ -640,13 +601,6 @@ func rooms() []dtcg.Permutation {
 	}
 
 	return permutations
-}
-
-func unmeasured() *Sheet {
-	own := windowed()
-	own.Width = ""
-
-	return own
 }
 
 func widen(value dtcg.Value) edit {

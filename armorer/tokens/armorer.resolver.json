@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
-  "description": "The tokens of Armorer: the primitives and what no choice changes, then the appearance, then the context of the view, then the medium, then the preference for less motion.",
+  "description": "The tokens of Armorer: the primitives, what no choice changes and the space, then the appearance, then the context of the view, then the medium, then the preference for less motion.",
   "modifiers": {
     "context": {
       "contexts": {
@@ -22,6 +22,9 @@
         ],
         "product": [
           {
+            "$ref": "context/product.tokens.json"
+          },
+          {
             "$ref": "motion/moving.tokens.json"
           }
         ]
@@ -36,7 +39,11 @@
             "$ref": "medium/cover.tokens.json"
           }
         ],
-        "narrow": [],
+        "narrow": [
+          {
+            "$ref": "medium/narrow.tokens.json"
+          }
+        ],
         "sheet": [
           {
             "$ref": "medium/sheet.tokens.json"
@@ -90,6 +97,9 @@
       "$ref": "#/sets/constant"
     },
     {
+      "$ref": "#/sets/space"
+    },
+    {
       "$ref": "#/modifiers/theme"
     },
     {
@@ -119,6 +129,14 @@
         },
         {
           "$ref": "generated/neutral.tokens.json"
+        }
+      ]
+    },
+    "space": {
+      "description": "Distances, the place of the text, edges, targets and the widths of a window.",
+      "sources": [
+        {
+          "$ref": "space.tokens.json"
         }
       ]
     }

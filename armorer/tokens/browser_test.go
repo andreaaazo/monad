@@ -7,6 +7,7 @@ package tokens
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json/v2"
 	"fmt"
@@ -34,6 +35,7 @@ type (
 	}
 	look struct {
 		Colors  map[string]string `json:"colors"`
+		Lengths map[string]string `json:"lengths"`
 		Drawn   drawing           `json:"drawn"`
 		Field   drawing           `json:"field"`
 		Page    choice            `json:"page"`
@@ -62,6 +64,7 @@ type (
 		settings string
 		unchosen string
 		freed    string
+		window   string
 	}
 )
 
@@ -70,24 +73,24 @@ func TestBrowserGivesTheSignedColorsInEveryCombination(t *testing.T) {
 
 	for name, chosen := range map[string]system{
 		"dark": {
-			settings: "preferredColorScheme=0", unchosen: "dark", freed: "dark",
+			settings: "preferredColorScheme=0", unchosen: "dark", freed: "dark", window: "narrow",
 		},
 		"dark, where the browser imposes dark": {
 			settings: "preferredColorScheme=0,forceDarkModeEnabled=true",
-			unchosen: "dark", freed: "dark",
+			unchosen: "dark", freed: "dark", window: "wide",
 		},
 		"light": {
-			settings: "preferredColorScheme=1", unchosen: "light", freed: "light",
+			settings: "preferredColorScheme=1", unchosen: "light", freed: "light", window: "wide",
 		},
 		"light, where the browser imposes dark": {
 			settings: "preferredColorScheme=1,forceDarkModeEnabled=true",
-			unchosen: "light", freed: "dark",
+			unchosen: "light", freed: "dark", window: "narrow",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			seen := browse(t, chosen.settings)
+			seen := browse(t, chosen.settings, chosen.window)
 			if seen.PrefersDark != (chosen.unchosen == "dark") {
 				t.Fatalf("%s does not give a %s system", chosen.settings, name)
 			}
@@ -100,7 +103,7 @@ func TestBrowserGivesTheSignedColorsInEveryCombination(t *testing.T) {
 func TestBrowserKeepsTheRulesOfTheReadmeInForcedColors(t *testing.T) {
 	t.Parallel()
 
-	seen := browse(t, "preferredColorScheme=1,inForcedColors=true")
+	seen := browse(t, "preferredColorScheme=1,inForcedColors=true", "wide")
 	if len(seen.Dressed) != 12 {
 		t.Errorf("got %d combinations, want 12", len(seen.Dressed))
 	}
@@ -148,6 +151,16 @@ func (shown *look) check(t *testing.T, medium string, want view) {
 	shown.checkRoles(t, medium, want)
 
 	place := shown.place(medium)
+
+	lengths := make(map[string]string)
+	for _, name := range lengthNames() {
+		lengths[name] = want.readLength(name)
+	}
+
+	if !maps.Equal(shown.Lengths, lengths) {
+		t.Errorf("%s: the lengths are %v, want %v", place, shown.Lengths, lengths)
+	}
+
 	if shown.Drawn != want.drawn() {
 		t.Errorf("%s: draws %+v, want %+v", place, shown.Drawn, want.drawn())
 	}
@@ -187,11 +200,16 @@ func (shown *look) expected(chosen system) view {
 		}
 	}
 
-	if shown.Page.Context == "brand" || shown.Section.Context == "brand" {
-		return view{theme: theme, context: "brand", medium: "wide"}
+	want := view{
+		theme:   theme,
+		context: cmp.Or(shown.Section.Context, shown.Page.Context, "evidence"),
+		medium:  chosen.window,
+	}
+	if shown.Page.Context == "brand" {
+		want.context = "brand"
 	}
 
-	return view{theme: theme, context: "evidence", medium: "wide"}
+	return want
 }
 
 func (shown *look) hasDarkField(t *testing.T) bool {
@@ -243,7 +261,13 @@ func (seen *report) check(t *testing.T, chosen system) {
 
 	for _, shown := range seen.Dressed {
 		want := (&look{Section: shown.Section}).expected(chosen)
-		shown.check(t, "on screen", readmeParts(), want.colors())
+		parts := readmeParts()
+
+		if want.context == "product" && want.medium == "wide" {
+			parts["a --page-names"] = "25rem"
+		}
+
+		shown.check(t, "on screen", parts, want.colors())
 	}
 
 	seen.checkInksOnPaper(t)
@@ -367,6 +391,8 @@ func (shown view) colors() map[string]string {
 		colors[propertyName(path)] = computed(token.Value)
 	}
 
+	colors["--page-names"] = shown.readLength("--page-names")
+
 	return colors
 }
 
@@ -383,6 +409,16 @@ func (shown view) isDark() bool {
 	return shown.theme == "dark" || shown.context == "brand"
 }
 
+func (shown view) readLength(property string) string {
+	for path, length := range shown.lengths() {
+		if propertyName(path) == property {
+			return length
+		}
+	}
+
+	return ""
+}
+
 func brightness(t *testing.T, color string) int {
 	t.Helper()
 
@@ -396,7 +432,7 @@ func brightness(t *testing.T, color string) int {
 	return red + green + blue
 }
 
-func browse(t *testing.T, settings string) report {
+func browse(t *testing.T, settings, window string) report {
 	t.Helper()
 
 	const browser = "chrome-headless-shell"
@@ -418,6 +454,7 @@ func browse(t *testing.T, settings string) report {
 		"--host-resolver-rules=MAP * ~NOTFOUND",
 		"--user-data-dir="+filepath.Join(folder, "profile"),
 		"--blink-settings="+settings,
+		"--window-size="+map[string]string{"narrow": "1199", "wide": "1200"}[window]+",900",
 		"--enable-logging=stderr",
 		"--print-to-pdf="+filepath.Join(folder, "page.pdf"),
 		pageAddress(t),
@@ -545,6 +582,7 @@ func readmeParts() map[string]string {
 		".part>.success color":                     "--color-state-success",
 		".part>.warning color":                     "--color-state-warning",
 		".wrong border-color":                      "rgb(1, 2, 3)",
+		"a --page-names":                           "--page-names",
 		"a color":                                  "--color-text-primary",
 		"a text-decoration-color":                  "--color-text-primary",
 		"a text-decoration-line":                   "underline",

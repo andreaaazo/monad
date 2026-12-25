@@ -1,0 +1,440 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:goconst,godoclint,maintidx // Tables of signed values are the specification.
+package tokens
+
+import (
+	"encoding/json/jsontext"
+	"maps"
+	"os"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/andreaaazo/monad/armorer/internal/dtcg"
+)
+
+func TestDistancesAreCountedInLines(t *testing.T) {
+	t.Parallel()
+
+	for _, shown := range views() {
+		lengths := lengthsOf(t, shown)
+		line := lengths["space.next"].Value
+
+		for path, lines := range map[string]float64{
+			"space.group": 2, "space.part": 4, "space.within": 0.5,
+		} {
+			if length := lengths[path].Value; length != lines*line {
+				t.Errorf("%s in %+v is %v, want %v lines of %v", path, shown, length, lines, line)
+			}
+		}
+	}
+}
+
+func TestTextStandsInsideTheMargins(t *testing.T) {
+	t.Parallel()
+
+	rooms := map[string]string{
+		"narrow": "window.seam", "sheet": "layout.canvas.width", "wide": "window.wide",
+	}
+
+	for _, shown := range views() {
+		most, isRead := lengthsOf(t, shown)[rooms[shown.medium]]
+		if !isRead {
+			continue
+		}
+
+		if text := shown.textWidth(t); text.Unit != most.Unit || text.Value > most.Value {
+			t.Errorf("the text in %+v asks %v, and there is %v", shown, text, most)
+		}
+	}
+}
+
+func TestAPageHoldsItsWidestText(t *testing.T) {
+	t.Parallel()
+
+	for _, medium := range []string{"wide", "narrow"} {
+		shown := view{"light", "evidence", medium, "full"}
+		text, widest := shown.textWidth(t), lengthsOf(t, shown)["page.widest"]
+
+		if text.Unit != widest.Unit || text.Value > widest.Value {
+			t.Errorf("the text in %+v asks %v, and page.widest is %v", shown, text, widest)
+		}
+	}
+}
+
+func TestAWindowStacksThenFoldsThenIsNarrow(t *testing.T) {
+	t.Parallel()
+
+	for _, shown := range views() {
+		lengths := lengthsOf(t, shown)
+		stack, seam, wide := lengths["window.stack"], lengths["window.seam"], lengths["window.wide"]
+
+		if stack.Unit != seam.Unit || seam.Unit != wide.Unit ||
+			stack.Value >= seam.Value || seam.Value >= wide.Value {
+			t.Errorf("in %+v the widths are %v, %v and %v", shown, stack, seam, wide)
+		}
+	}
+}
+
+func TestLengthsMeanTheSameInEachView(t *testing.T) {
+	t.Parallel()
+
+	words := make(map[string]string)
+	for _, token := range resolve(t, nil) {
+		words[token.Path] = token.Description
+	}
+
+	for _, shown := range views() {
+		for _, token := range resolve(t, shown.input()) {
+			_, isLength := shown.lengths()[token.Path]
+			isOther := shown.medium == "cover" && token.Path == "space.next"
+
+			if isLength && (token.Description != words[token.Path]) != isOther {
+				t.Errorf("%s in %+v is %q, in a window %q",
+					token.Path, shown, token.Description, words[token.Path])
+			}
+		}
+	}
+}
+
+func TestTheWordsSayWhereAWideWindowStarts(t *testing.T) {
+	t.Parallel()
+
+	wide := lengthsOf(t, view{"light", "evidence", "wide", "full"})["window.wide"].Value
+	schema := resolvedFile().readSchema(t).Properties["views"].Items.Properties["input"]
+	documents := new(struct {
+		Modifiers map[string]struct {
+			Description string `json:"description"`
+		} `json:"modifiers"`
+	})
+	decodeFile(t, documentName, documents)
+
+	queries := regexp.MustCompile(`@media.*`).FindAllString(readmeRules(t), -1)
+
+	for name, text := range map[string]string{
+		"the changelog":               strings.Join(strings.Fields(changelog(t)), " "),
+		"the document":                documents.Modifiers["medium"].Description,
+		"the queries of README.md":    strings.Join(queries, " "),
+		"the schema of the views":     schema.Properties["medium"].Description,
+		"README.md, beside the views": readmeOfTheViews(t),
+	} {
+		said := regexp.MustCompile(`([0-9.]+) ?rem\b`).FindAllStringSubmatch(text, -1)
+		if len(said) == 0 {
+			t.Errorf("%s does not say where a wide window starts", name)
+		}
+
+		for _, width := range said {
+			if width[1] != strconv.FormatFloat(wide, 'f', -1, 64) {
+				t.Errorf("%s says %s, window.wide is %v", name, width[0], wide)
+			}
+		}
+	}
+
+	pixels := strconv.FormatFloat(wide*16, 'f', -1, 64)
+	if !strings.Contains(readmeOfTheViews(t), " "+pixels+" CSS pixels where that size is 16") {
+		t.Errorf("README.md does not give the %s pixels of a wide window", pixels)
+	}
+}
+
+func TestReadmeNamesEachLengthOfTheSheet(t *testing.T) {
+	t.Parallel()
+
+	rows := regexp.MustCompile("(?m)^\\| `--[^|]+").FindAllString(readReadme(t), -1)
+
+	for name, text := range map[string]string{
+		"README.md, its table": strings.Join(rows, " "), "README.md, whole": readReadme(t),
+	} {
+		got := regexp.MustCompile(`--(edge|page|space|target|window)-[a-z0-9-]+`).
+			FindAllString(text, -1)
+		slices.Sort(got)
+
+		if got = slices.Compact(got); !slices.Equal(got, lengthNames()) {
+			t.Errorf("%s names %q, the sheet holds %q", name, got, lengthNames())
+		}
+	}
+}
+
+func TestReadmeSpellsAPropertyAfterItsToken(t *testing.T) {
+	t.Parallel()
+
+	spelt := regexp.MustCompile("`([a-z0-9.]+)` is `(--[a-z0-9-]+)`").
+		FindAllStringSubmatch(strings.Join(strings.Fields(readReadme(t)), " "), -1)
+	if len(spelt) == 0 {
+		t.Error("README.md does not say how the property of a token is called")
+	}
+
+	for _, name := range spelt {
+		if name[2] != propertyName(name[1]) {
+			t.Errorf("README.md calls %s %s", name[1], name[2])
+		}
+	}
+}
+
+func TestChangelogNamesWhatIsThere(t *testing.T) {
+	t.Parallel()
+
+	release := strings.SplitN(changelog(t), "\n## [", 3)[1]
+
+	for _, name := range regexp.MustCompile("`(--[^`]+)`").FindAllStringSubmatch(release, -1) {
+		if !strings.Contains(readSheet(t), " "+name[1]+": ") {
+			t.Errorf("CHANGELOG.md names %s, which the sheet does not hold", name[1])
+		}
+	}
+
+	for _, name := range regexp.MustCompile("`(tokens/[^`]*)`").FindAllStringSubmatch(release, -1) {
+		_, err := os.Stat("../" + name[1])
+		if err != nil {
+			t.Errorf("CHANGELOG.md names a file that is not there: %v", err)
+		}
+	}
+}
+
+func TestReadmeGivesTheDistancesFromHalfALineToFour(t *testing.T) {
+	t.Parallel()
+
+	row := regexp.MustCompile("(?m)^\\| `--space-.*").FindString(readReadme(t))
+	lengths := lengthsOf(t, view{"light", "evidence", "wide", "full"})
+	names := regexp.MustCompile("`--(space)-([a-z]+)`").FindAllStringSubmatch(row, -1)
+	lines := make([]float64, 0, len(names))
+
+	for _, name := range names {
+		distance := lengths[name[1]+"."+name[2]].Value
+		lines = append(lines, distance/lengths["space.next"].Value)
+	}
+
+	if want := []float64{0.5, 1, 2, 4}; !slices.Equal(lines, want) {
+		t.Errorf("README.md names distances of %v lines, want %v", lines, want)
+	}
+}
+
+func TestTheMediaOfAPageAreNamed(t *testing.T) {
+	t.Parallel()
+
+	signed := string((view{medium: "wide"}).signedSpaces()["page.margin"].Extensions)
+	names := regexp.MustCompile("`[a-z]+`")
+	want := names.FindAllString(strings.ReplaceAll(signed, `"`, "`"), -1)
+
+	for name, text := range map[string]string{
+		"CHANGELOG.md": changelog(t), "README.md, whole": readReadme(t),
+	} {
+		text = strings.Join(strings.Fields(text), " ")
+		member := regexp.MustCompile("(so in|The member) `[a-z]+`").FindString(text)
+		media := regexp.MustCompile("for (`[a-z]+`(, | and )?)+ alone:").FindString(text)
+
+		if got := names.FindAllString(member+media, -1); !slices.Equal(got, want) {
+			t.Errorf("%s gives page.* the member and the media %q, want %q", name, got, want)
+		}
+	}
+}
+
+func TestReadmeNamesTokensThatAreThere(t *testing.T) {
+	t.Parallel()
+
+	paths := make([]string, 0)
+
+	for _, medium := range []string{"wide", "slide"} {
+		for _, token := range resolve(t, view{"light", "evidence", medium, "full"}.input()) {
+			paths = append(paths, roleName(token.Path))
+		}
+	}
+
+	for _, name := range changelogName().FindAllStringSubmatch(readReadme(t), -1) {
+		group, isGroup := strings.CutSuffix(name[1], "*")
+
+		if !slices.ContainsFunc(paths, func(path string) bool {
+			return path == name[1] || isGroup && strings.HasPrefix(path, group)
+		}) {
+			t.Errorf("README.md names %s, which is no token", name[1])
+		}
+	}
+}
+
+func TestReadmeNamesEachGroupOfTheSpace(t *testing.T) {
+	t.Parallel()
+
+	for path := range (view{medium: "wide"}).lengths() {
+		group, _, _ := strings.Cut(path, ".")
+
+		names := regexp.MustCompile("`" + group + `\.\*` + "`|`" + regexp.QuoteMeta(path) + "`")
+		if !names.MatchString(readReadme(t)) {
+			t.Errorf("README.md names neither %s nor its group", path)
+		}
+	}
+}
+
+func TestReadmeGivesTheWidthsOfAWindow(t *testing.T) {
+	t.Parallel()
+
+	got, want := make(map[string]string), make(map[string]string)
+
+	section := readmeSection(t, "## Space and shape in a web page")
+	for _, width := range regexp.MustCompile("(From|Under) ([0-9.]+) rem, `(window\\.[a-z]+)`").
+		FindAllStringSubmatch(section, -1) {
+		got[width[3]] = width[1] + " " + width[2] + "rem"
+	}
+
+	for path, length := range (view{medium: "wide"}).lengths() {
+		if strings.HasPrefix(path, "window.") {
+			want[path] = "Under " + length
+		}
+	}
+
+	want["window.wide"] = "From " + (view{medium: "wide"}).lengths()["window.wide"]
+
+	if !maps.Equal(got, want) {
+		t.Errorf("README.md gives the widths %v, want %v", got, want)
+	}
+}
+
+func TestReadmeGivesTheMarginOfASheet(t *testing.T) {
+	t.Parallel()
+
+	want := "`@page { margin: " + view{medium: "sheet"}.lengths()["page.margin"] + "; }`"
+	if !strings.Contains(readmeSection(t, "## Space and shape in a web page"), want) {
+		t.Errorf("README.md does not give a sheet %s", want)
+	}
+}
+
+func TestReadmeNamesTheLengthThatAContextChanges(t *testing.T) {
+	t.Parallel()
+
+	changed := make([]string, 0)
+
+	for _, shown := range views() {
+		usual := view{shown.theme, "evidence", shown.medium, shown.motion}
+
+		for path, length := range shown.lengths() {
+			if length != usual.lengths()[path] {
+				changed = append(changed, propertyName(path)+" in "+shown.context)
+			}
+		}
+	}
+
+	slices.Sort(changed)
+
+	said := regexp.MustCompile("A context changes `(--[a-z-]+)` alone, in ([a-z]+)\\.").
+		FindStringSubmatch(readmeSection(t, "## Space and shape in a web page"))
+	if said == nil {
+		t.Fatal("README.md does not say which length a context changes")
+	}
+
+	got, want := said[1]+" in "+said[2], strings.Join(slices.Compact(changed), ", ")
+	if got != want {
+		t.Errorf("README.md says that a context changes %s, the tokens change %s", got, want)
+	}
+}
+
+func (shown view) lengths() map[string]string {
+	lengths := map[string]string{
+		"edge.active": "2px", "edge.gap": "2px", "edge.off": "dashed", "edge.rest": "1px",
+		"page.margin": "3.5rem", "page.measure": "32rem", "page.names": "33rem",
+		"page.widest": "90rem",
+		"space.group": "3.5rem", "space.next": "1.75rem", "space.part": "7rem",
+		"space.within": "0.875rem",
+		"target.least": "2.75rem",
+		"window.seam":  "56rem", "window.stack": "23rem", "window.wide": "75rem",
+	}
+
+	if shown.context == "product" {
+		lengths["page.names"] = "20rem"
+	}
+
+	maps.Copy(lengths, map[string]map[string]string{
+		"cover": {
+			"space.group": "140px", "space.next": "70px", "space.part": "280px",
+			"space.within": "35px",
+		},
+		"narrow": {"page.margin": "1.125rem", "page.measure": "36rem", "page.names": "20rem"},
+		"sheet": {
+			"page.margin": "48px", "page.measure": "395px", "page.names": "290px",
+			"space.group": "50px", "space.next": "25px", "space.part": "100px",
+			"space.within": "12.5px",
+		},
+		"slide": {
+			"space.group": "112px", "space.next": "56px", "space.part": "224px",
+			"space.within": "28px",
+		},
+	}[shown.medium])
+
+	return lengths
+}
+
+func (shown view) signedSpaces() map[string]dtcg.Token {
+	const onAPage = `{"` + extensionsName + `":{"media":["wide","narrow","sheet"]}}`
+
+	tokens := make(map[string]dtcg.Token)
+
+	for path, text := range shown.lengths() {
+		token := dtcg.Token{Path: path, Value: dtcg.StrokeStyle(text)}
+
+		for _, unit := range []dtcg.Unit{dtcg.Pixel, dtcg.Rem} {
+			length, err := strconv.ParseFloat(strings.TrimSuffix(text, string(unit)), 64)
+			if err == nil {
+				token.Value = dtcg.Dimension{Value: length, Unit: unit}
+			}
+		}
+
+		if strings.HasPrefix(path, "page.") {
+			token.Extensions = jsontext.Value(onAPage)
+		}
+
+		tokens[path] = token
+	}
+
+	return tokens
+}
+
+func (shown view) textWidth(t *testing.T) dtcg.Dimension {
+	t.Helper()
+
+	lengths := lengthsOf(t, shown)
+	if shown.medium == "narrow" {
+		wide := view{shown.theme, shown.context, "wide", shown.motion}
+		lengths["page.measure"] = lengthsOf(t, wide)["page.measure"]
+	}
+
+	width := lengths["page.margin"]
+
+	for _, path := range []string{"page.margin", "page.names", "space.within", "page.measure"} {
+		if lengths[path].Unit != width.Unit {
+			t.Errorf("%s in %+v is %v, page.margin %v", path, shown, lengths[path], width)
+		}
+
+		width.Value += lengths[path].Value
+	}
+
+	return width
+}
+
+func lengthNames() []string {
+	names := make([]string, 0)
+
+	for path := range (view{medium: "wide"}).lengths() {
+		if !strings.HasPrefix(path, "window.") {
+			names = append(names, propertyName(path))
+		}
+	}
+
+	slices.Sort(names)
+
+	return names
+}
+
+func lengthsOf(t *testing.T, shown view) map[string]dtcg.Dimension {
+	t.Helper()
+
+	lengths := make(map[string]dtcg.Dimension)
+
+	for _, token := range resolve(t, shown.input()) {
+		if length, isLength := token.Value.(dtcg.Dimension); isLength {
+			lengths[token.Path] = length
+		}
+	}
+
+	return lengths
+}

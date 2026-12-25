@@ -45,7 +45,7 @@ var (
 	// ErrScheme says that a theme is not as light or as dark as its name.
 	ErrScheme = errors.New("ground and ink of the other color scheme")
 	// ErrViews says that the views are not each theme in each context, in each medium the sheet
-	// draws, with the same tokens, or that Narrow changes a value and no Width says where.
+	// draws, with the same tokens, or that no Width says where a Narrow window ends.
 	ErrViews = errors.New("uneven views")
 
 	//go:embed sheet.css.tmpl
@@ -56,8 +56,8 @@ var (
 // are the modifiers, and give the layers and the attributes their names. Default is the context
 // that needs no attribute. Medium is the modifier whose default, Screen, is the page as it is seen,
 // and Paper the page as it prints. Narrow is a window under Width, the path of a length that no
-// property holds; without Narrow, Screen is every window, and without Width, a value that Narrow
-// changes is refused. Ground and Ink are the paths of the tokens that draw a section.
+// property holds; without Narrow, Screen is every window. Ground and Ink are the paths of the
+// tokens that draw a section.
 type Sheet struct {
 	Layer   string
 	Theme   string
