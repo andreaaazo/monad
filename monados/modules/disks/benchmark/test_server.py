@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import importlib
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -14,6 +15,7 @@ if TYPE_CHECKING:
 
 sys.path.append(str(Path(__file__).resolve().parents[3] / "benchmarks"))
 history = importlib.import_module("history")
+measures = importlib.import_module("measures")
 server = importlib.import_module("server")
 
 MINUS = "\N{MINUS SIGN}"
@@ -23,97 +25,190 @@ LAYOUTS = {
     "ours": {"name": "monados"},
 }
 RUN: dict[str, float] = dict.fromkeys(server.ALL_MEASURES, 100.0)
+OURS: dict[str, float] = {**RUN, "programs space": 50.0}
 SPEED = {"bytes": 209715200, "operations": 120}
 HELD_AT = "\nHDD is held at 200 MiB/s and 120 operations per second.\n"
 
 
-def table(writes: int | None, *columns: str) -> dict[str, Any]:
+def table(*columns: str) -> dict[str, Any]:
     return {
         "title": "Two NVMe",
-        "writes": writes,
         "columns": columns or ("one.fast", "plain.fast", "ours.fast"),
     }
 
 
 def lost(
-    writes: int | None,
     *,
     plain: dict[str, float] | None = None,
     ours: dict[str, float] | None = None,
-) -> list[str]:
+) -> list[tuple[str, bool]]:
     runs = {
-        f"{name}.fast": [{**RUN, **(changed or {})}] * 3
-        for name, changed in (("one", None), ("plain", plain), ("ours", ours))
+        f"{name}.fast": [{**run, **(changed or {})}] * 3
+        for name, run, changed in (
+            ("one", RUN, None),
+            ("plain", RUN, plain),
+            ("ours", OURS, ours),
+        )
     }
-    found = server.measures_of(table(writes), LAYOUTS, runs)
-    return server.losses(table(writes), found)
+    found = server.measures_of(table(), LAYOUTS, runs)
+    listed: list[tuple[str, bool]] = server.losses(table(), found)
+    return listed
 
 
+@mock.patch.object(
+    server,
+    "LIMITS",
+    [
+        ("Two NVMe", "large read", 0.5, "it buys space"),
+        ("Two NVMe", "latency", 0.5, "it buys repairs"),
+        ("Two", "random read", 0.5, "of another table"),
+    ],
+)
 class Losses(unittest.TestCase):
-    def test_a_measure_worse_by_a_tenth_is_a_loss(self) -> None:
+    def test_an_accepted_loss_says_what_it_buys(self) -> None:
         self.assertEqual(
-            lost(1, plain={"large read": 200.0}, ours={"large read": 180.0}),
-            [f"Two NVMe: Large file, read, {MINUS}10% against plain NixOS"],
+            lost(plain={"large read": 200.0}, ours={"large read": 180.0}),
+            [(f"Two NVMe: Large file, read, {MINUS}10%: it buys space", False)],
         )
         self.assertEqual(
-            lost(1, ours={"latency": 110.0}),
-            ["Two NVMe: 4 KiB read, median wait, +10% against plain NixOS"],
+            lost(ours={"latency": 110.0}),
+            [
+                (
+                    "Two NVMe: 4 KiB read, median wait, +10%: it buys repairs",
+                    False,
+                )
+            ],
         )
+
+    def test_a_loss_at_its_limit_is_accepted_and_one_past_it_is_not(
+        self,
+    ) -> None:
+        self.assertEqual(
+            lost(ours={"large read": 50.0, "latency": 200.0}),
+            [
+                (
+                    f"Two NVMe: Large file, read, {MINUS}50%: it buys space",
+                    False,
+                ),
+                (
+                    "Two NVMe: 4 KiB read, median wait, +100%: it buys repairs",
+                    False,
+                ),
+            ],
+        )
+        self.assertEqual(
+            lost(ours={"large read": 49.0, "latency": 201.0}),
+            [
+                (
+                    (
+                        f"Two NVMe: Large file, read, {MINUS}51%: "
+                        "past its limit, 50% of the speed of plain NixOS: "
+                        "it buys space"
+                    ),
+                    True,
+                ),
+                (
+                    (
+                        "Two NVMe: 4 KiB read, median wait, +101%: "
+                        "past its limit, 50% of the speed of plain NixOS: "
+                        "it buys repairs"
+                    ),
+                    True,
+                ),
+            ],
+        )
+
+    def test_a_loss_that_nobody_accepted_for_its_table_is_past(self) -> None:
+        self.assertEqual(
+            lost(ours={"random read": 90.0}),
+            [
+                (
+                    (
+                        f"Two NVMe: 4 KiB random reads, {MINUS}10%: "
+                        "nobody accepted it"
+                    ),
+                    True,
+                )
+            ],
+        )
+
+    def test_programs_no_longer_compressed_are_a_loss(self) -> None:
+        for space, past in ((80.0, False), (81.0, True), (100.0, True)):
+            listed = lost(ours={"programs space": space})
+            self.assertEqual(
+                [
+                    is_past
+                    for loss, is_past in listed
+                    if "the programs are no longer compressed" in loss
+                ],
+                [True] if past else [],
+            )
 
     def test_a_measure_worse_by_less_or_better_is_no_loss(self) -> None:
-        self.assertEqual(lost(1, ours={"large read": 91.0}), [])
-        self.assertEqual(lost(1, ours={"latency": 109.0}), [])
+        self.assertEqual(lost(ours={"random read": 91.0}), [])
         self.assertEqual(
-            lost(1, ours={"large read": 300.0, "latency": 10.0}), []
+            lost(ours={"synced write": 300.0, "latency": 10.0}), []
         )
 
     def test_runs_that_overlap_are_no_loss(self) -> None:
-        for one, plain, ours in (
-            ((100, 100, 100), (100, 300, 300), (100, 100, 100)),
-            ((100, 100, 80), (89, 89, 89), (89, 101, 85)),
-        ):
-            runs = {
-                f"{name}.fast": [{**RUN, "large read": v} for v in values]
-                for name, values in (
-                    ("one", one),
-                    ("plain", plain),
-                    ("ours", ours),
-                )
-            }
-            found = server.measures_of(table(1), LAYOUTS, runs)
-            self.assertEqual(server.losses(table(1), found), [])
-
-    def test_each_read_and_write_below_its_share_is_a_loss(self) -> None:
-        for writes, key, label in (
-            (2, "programs read", "Programs, first read"),
-            (2, "large read", "Large file, read"),
-            (2, "random read", "4 KiB random reads"),
-            (1, "programs written", "Programs, written"),
-            (1, "large write", "Large file, written"),
-            (1, "random write", "4 KiB random writes"),
-            (1, "synced write", "4 KiB writes, each synced"),
-        ):
-            slow = {key: 89.0}
-            self.assertEqual(
-                lost(writes, plain=slow, ours=slow),
-                [f"Two NVMe: {label}, 89% of one disk, below 90%"],
+        runs = {
+            f"{name}.fast": [{**run, "random read": v} for v in values]
+            for name, run, values in (
+                ("one", RUN, (100, 100, 100)),
+                ("plain", RUN, (100, 300, 300)),
+                ("ours", OURS, (100, 100, 100)),
             )
+        }
+        found = server.measures_of(table(), LAYOUTS, runs)
+        self.assertEqual(server.losses(table(), found), [])
 
-    def test_the_journal_halves_the_target_of_the_writes(self) -> None:
-        slow = {"large write": 45.0}
-        self.assertEqual(lost(2, plain=slow, ours=slow), [])
-        slow = {"large write": 44.0}
-        self.assertEqual(
-            lost(2, plain=slow, ours=slow),
-            ["Two NVMe: Large file, written, 44% of one disk, below 45%"],
+
+class LargeFile(unittest.TestCase):
+    def test_it_is_read_three_times_and_the_median_counts(self) -> None:
+        speeds = iter([(900.0, 3.0), (2000.0, 1.0), (1900.0, 2.0)])
+
+        def fio(
+            _machine: object, _file: str, *options: str
+        ) -> tuple[dict[str, float], float]:
+            if "--rw=read --bs=1M " in options[0]:
+                speed, cpu = next(speeds)
+                return {"bw": speed * 1024}, cpu
+            latency = {"percentile": {"50.000000": 1000}}
+            return {"bw": 1024, "iops": 1, "clat_ns": latency}, 9.0
+
+        with mock.patch.object(measures, "fio", side_effect=fio):
+            found = measures.measure_large_file(mock.Mock(), "/games")
+        self.assertEqual((found["large read"], found["read cpu"]), (1900, 2))
+        self.assertEqual(list(speeds), [])
+
+
+class Limits(unittest.TestCase):
+    def test_each_limit_is_of_a_measure_and_accepts_a_loss(self) -> None:
+        for title, key, limit, gain in server.LIMITS:
+            with self.subTest(title=title, key=key):
+                self.assertIn(key, server.ALL_MEASURES)
+                self.assertGreaterEqual(limit, 0.25)
+                self.assertLess(limit, 0.9)
+                self.assertTrue(gain)
+
+    def test_each_limit_is_of_a_table_of_the_machines(self) -> None:
+        machines = (
+            Path(server.__file__)
+            .with_name("server.nix")
+            .read_text(encoding="utf-8")
         )
-
-    def test_only_reads_and_writes_have_a_target(self) -> None:
-        slow = {"latency": 10.0}
-        self.assertEqual(lost(1, plain=slow, ours=slow), [])
-
-    def test_a_candidate_is_not_judged(self) -> None:
-        self.assertEqual(lost(None, ours={"large read": 1.0}), [])
+        for title in {title for title, *_ in server.LIMITS}:
+            self.assertIn(f'(table "{title}" ', machines)
+        self.assertEqual(
+            sorted(re.findall(r'"(\w+\.\w+)"\s*\)', machines)),
+            [
+                "alone.fast",
+                "mixed.fast",
+                "mixed.large",
+                "pair.fast",
+                "pair.system",
+            ],
+        )
 
 
 def stopped(step: Callable[..., None], *given: object) -> str:
@@ -220,7 +315,7 @@ def page_of(
     runs: dict[str, list[dict[str, float]]],
     losses: Sequence[str] = (),
 ) -> str:
-    found = server.measures_of(table(1, *columns), LAYOUTS, runs)
+    found = server.measures_of(table(*columns), LAYOUTS, runs)
     page: str = server.server_page(
         {"Two NVMe": found},
         losses,
@@ -252,7 +347,7 @@ class Page(unittest.TestCase):
         run = {"programs space": 1.0, "large read": 1.0}
         runs = {"one.fast": [run] * 3, "ours.fast": [run] * 3}
         found = server.measures_of(
-            table(1, "one.fast", "ours.fast"), LAYOUTS, runs
+            table("one.fast", "ours.fast"), LAYOUTS, runs
         )
         self.assertEqual(
             {label: measure.fixed for label, measure in found.items()},
@@ -264,8 +359,7 @@ class Page(unittest.TestCase):
         runs = {"one.fast": [RUN] * 3, "ours.fast": [slow] * 3}
         titles = ("First", "Second", "Third")
         first, second, third = (
-            {**table(1, *runs), "title": title, "settings": {}}
-            for title in titles
+            {**table(*runs), "title": title, "settings": {}} for title in titles
         )
         started = [
             {
@@ -277,14 +371,21 @@ class Page(unittest.TestCase):
             for disk, tables in (("a", [first, second]), ("b", [third]))
         ]
         with (
+            mock.patch.object(
+                server, "LIMITS", [("Second", "latency", 0.5, "it is worth it")]
+            ),
             mock.patch.object(server, "start", side_effect=started),
             mock.patch.object(server, "run_layouts", return_value=runs) as ran,
             mock.patch.object(server, "Run") as run,
             mock.patch.object(history, "record") as record,
         ):
-            server.measure_server(mock.Mock(), [mock.Mock(), mock.Mock()])
+            said = stopped(
+                server.measure_server, mock.Mock(), [mock.Mock(), mock.Mock()]
+            )
+        record.assert_called_once()
         for title in titles:
             self.assertIn(f"- {title}: 4 KiB read", record.call_args.args[2])
+            self.assertEqual(f"{title}: 4 KiB read" in said, title != "Second")
         self.assertIn(HELD_AT, record.call_args.args[2])
         self.assertEqual(
             [list(call.args[2]) for call in ran.call_args_list], [["a"], ["b"]]
@@ -296,6 +397,31 @@ class Page(unittest.TestCase):
             },
             {"First": ["a"], "Second": ["a"], "Third": ["b"]},
         )
+
+    def test_a_run_with_only_accepted_losses_passes(self) -> None:
+        slow = {**OURS, "latency": 200.0}
+        runs = {"one.fast": [RUN] * 3, "ours.fast": [slow] * 3}
+        started = {
+            "versions": {},
+            "layouts": LAYOUTS,
+            "tables": [{**table(*runs), "settings": {}}],
+            "held": {},
+        }
+        with (
+            mock.patch.object(
+                server,
+                "LIMITS",
+                [("Two NVMe", "latency", 0.5, "it is worth it")],
+            ),
+            mock.patch.object(server, "start", return_value=started),
+            mock.patch.object(server, "run_layouts", return_value=runs),
+            mock.patch.object(server, "Run"),
+            mock.patch.object(history, "record"),
+        ):
+            self.assertEqual(
+                stopped(server.measure_server, mock.Mock(), [mock.Mock()]),
+                "not stopped",
+            )
 
     def test_the_losses_are_listed_or_none(self) -> None:
         runs = {"one.fast": [RUN] * 3, "ours.fast": [RUN] * 3}

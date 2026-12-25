@@ -99,7 +99,7 @@ let
             Which data the partition `data-<n>` of the disk holds:
 
             - `fast`: services, builds and games, at `/persist/fast`. Disks of one kind, the fastest at format.
-            - `large`: archives, at `/persist/large`, on two disks or more.
+            - `large`: archives, at `/persist/large`, on two disks or more. Each block has two copies: the space is half of the disks, or the sum of the others when one is larger than all of them.
             - `none`: nothing, until a second disk makes the large data with it.
 
             The system is mirrored on the `fast` disks and on the partner. Every other disk holds a spare of it, which takes the place of a disk that dies.

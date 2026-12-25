@@ -66,8 +66,8 @@ disks in the temporary directory.
 Options:
   --server    Measure the disks of a server instead, against disko with the same
               copies and against one disk, into disks-server.md and
-              disks-server.jsonl. It takes about 40 minutes and 12 GiB, and what
-              is lost is listed on the page: it has no limit yet.
+              disks-server.jsonl. It takes about 30 minutes and 12 GiB. A loss
+              that nobody accepted, or past its limit, is out of it.
   --run FILE  Write the run to FILE too, for task history:add.
   -h, --help  Show this help and exit.
 

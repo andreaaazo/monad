@@ -180,8 +180,8 @@ program calls it yet: the sentences and the canvases come after, in this package
   same lead in each one that both judge. So on 7,850 random trends. Then with the rule written again
   in another language, from this page: 1,153 rows of the lists and 9,000 random results near the
   limits, the same words, the same levels and the same refusals
-  (`.ai-docs/reports/reviews/2026-12-25-result-verdict/source/oracle.py`). The general test, piece
-  6, reads the claims at random.
+  (`.ai-docs/reports/reviews/2026-12-25-result-verdict/source/oracle.py`). The general test
+  reads 8,000 others at each run ("The general test" of `.ai-docs/code/results.md`).
 
 ## What no test holds
 
@@ -230,3 +230,11 @@ review ran the last two again on the lines of both, whole, with the faults that 
   stands in place of a pair, of `{word}` or of an apostrophe as long as it joins or parts as they
   do, the step of the search of a unit, but for one that starts with a sign, and the empty
   `default` that the linter asks of a `switch`.
+
+## Open points
+
+- **"Passes" does not say what two equal values do:** the schema and `README.md` say that no value
+  of one passes one of the other, and `Judge()` takes two that are equal as mixed: 10, 11, 12
+  against 12, 13, 14 is "Not clear". Piece 7 makes the words say "reaches".
+- **Whose value is "written as 0" is not said:** the levels alone are looked at, and runs of 0.4, 5
+  and 5 pass with no decimal. Who writes each run, piece 7 or 9, says which decimals the runs have.
