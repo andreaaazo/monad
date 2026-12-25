@@ -32,13 +32,14 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 | `persistence/` | what survives a reboot, and the read-only `/etc` |
 | `power/` | the power profiles of the processor, the firmware, the graphics cards, the PCI devices, the PCIe and the SATA links |
 | `secrets/` | the secrets of the repo, decrypted with the key of the machine |
+| `ssh/` | the way in from another machine, for the person alone, by key |
 | `users/` | the person who uses the machine, and the privileges |
 
 ## A capability is a slice
 
 - Code goes to `core/` only when every machine needs it; every other capability is a
-  slice, turned on by a role (the user decided): a server is silent, may want another
-  network or boot loader, and no Bluetooth.
+  slice, turned on by a role (the user decided): a server is silent, with no
+  Bluetooth.
 - The Nix slice is a slice too, even if the store of every machine grows: a server will
   have a structure of its own (the user decided).
 - What NixOS or facter turn on by themselves reaches a role without the slice: `core/`
@@ -58,15 +59,15 @@ One layout for all, decided by the user.
   decided): removing a topic deletes one file and one import.
 - One exception, in the home slice: a topic with a file that is not a module is a folder
   (the user decided, ADR 0012; `claude_docs/code/modules/home.md`).
-- The slices sit side by side, with no folder that groups them: sixteen need none (the
+- The slices sit side by side, with no folder that groups them: seventeen need none (the
   user decided).
 - An assertion lives in the file of the topic that needs it: what a read-only `/etc`
   needs is in `persistence/etc.nix`.
 - A file of functions or values is not a module: the files that use it import it, and
   `default.nix` does not list it (`report.nix` of `disks/`, `graphics/` and `power/`,
   `keys.nix` of `disks/`).
-- `tests.nix` holds the unit tests of the slice. It is not a module: `tests/default.nix`
-  lists it, so a new one is added there too (`claude_docs/code/tests.md`).
+- `tests.nix` holds the unit tests of the slice, not a module: `tests/default.nix` lists it
+  (`claude_docs/code/tests.md`).
 - `vm-test/` tests what only a whole machine shows: `machines.nix` is a NixOS test,
   listed in `flake-modules/vm-tests.nix`, and `steps.py` its steps.
 - `benchmark/` measures what the settings gain: `machines.nix` is a NixOS test, listed
@@ -90,14 +91,13 @@ One layout for all, decided by the user.
 
   | Slice | Used by |
   | --- | --- |
-  | `persistence` | `audio`, `bluetooth`, `boot`, `disks`, `home`, `network`, `nix`, `secrets`, `users` |
-  | `users` | `audio`, `home`, `nix` |
+  | `persistence` | `audio`, `bluetooth`, `boot`, `disks`, `home`, `network`, `nix`, `secrets`, `ssh`, `users` |
+  | `users` | `audio`, `home`, `nix`, `ssh` |
   | `desktop` | `home` |
   | `keyboard` | `home` |
   | `nix` | `disks` |
 
-- A slice asserts only what it breaks without, or does nothing without, as `home` for
-  `users`; the message names the option to turn on (the user decided, ADR 0068).
+- A slice asserts only what it breaks without, or does nothing without; the message names the option to turn on (the user decided, ADR 0068).
 - The rest, but a path, it uses while the other slice is on; the description of its option
   says what is lost, as `audio` and `nix` for `users`.
 - Every machine uses persistence (the user decided): a slice that empties `/`, or breaks
@@ -112,7 +112,7 @@ One layout for all, decided by the user.
 
 ## `modules/default.nix`
 
-- It lists the sixteen slices by hand (principle 6). A new slice adds its folder and one
+- It lists the seventeen slices by hand (principle 6). A new slice adds its folder and one
   line here, its unit tests in `tests/default.nix`, its doc and its line in the table
   above; removing it deletes the same.
 - `flake-modules/nixos-modules.nix` exports it as `nixosModules.slices`, which the VM

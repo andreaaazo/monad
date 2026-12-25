@@ -11,12 +11,14 @@ machines (the user decided, ADR 0075): no logic (principle 12).
 
 ## What is here and what is in the host
 
-- Of the person: what identifies them, `git` and `keyboards`, in `person.nix`. The rest is
+- Of the person: what identifies them, `git`, `keyboards` and `sshKeys`, in `person.nix`. The rest is
   of the machine, in `hosts/` (`claude_docs/code/hosts.md`).
 - Of the person too: `owner.pub`, which owns each `*.sops.json` of the folder (ADR 0076;
   `claude_docs/code/modules/secrets.md`). Their hosts say which of them they read.
-- The folder is the login name, and the setting `user` of the workstation names it. A login
+- The folder is the login name, and the setting `user` of the role names it. A login
   apart, in each host, would be written each time.
+- `sshKeys` names the devices they enter a server from, each with its public key, Ed25519
+  only (ADR 0099): a lost one goes out by its name.
 - `keyboards` lists keyboards that go from machine to machine, never the built-in one of a
   laptop: another laptop can give its own the same name (ADR 0070 stays).
 
@@ -69,7 +71,7 @@ machines (the user decided, ADR 0075): no logic (principle 12).
 ## vader
 
 - The placeholder of the owner, for the host of the same name: their real Git author and
-  email, and no keyboard.
+  email, no keyboard and no SSH key.
 
 ## Open points
 
@@ -77,7 +79,5 @@ machines (the user decided, ADR 0075): no logic (principle 12).
 - No test holds `_file`: without it an error on a person names `flake.nix`.
 - A folder whose name cannot be a login (`Rossi`) passes until a host names it; the
   installer offers it, and fails at the check of the host.
-- The first role that reads `sshKeys` adds it to `roles/people.nix`; `schema.nix` of the
-  installer throws on a list of text.
 - The copy of the repository on a machine holds every person: open, for the first machine
   that strangers can reach.

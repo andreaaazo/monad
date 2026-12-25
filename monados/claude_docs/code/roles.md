@@ -16,7 +16,8 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 | `default.nix` | the list of the roles, by hand |
 | `workstation.nix` | the workstation: its settings, and the slices it turns on |
 | `people.nix` | no role: what the roles read of a person (`claude_docs/code/people.md`) |
-| `server.nix` | the server, with no setting and no slice yet |
+| `server.nix` | the server: `user`, and the base it shares with the cloud |
+| `user.nix` | no role: the type and the description of `user`, for both |
 | `tests.nix` | its unit tests (`claude_docs/code/tests.md`) |
 
 ## Exactly one role
@@ -28,36 +29,34 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
   declarations and a conversion in `mkHost` would be logic in the composition root;
   `role.<name>.enable`, which allows two roles at once.
 - The contract declares `role` as `attrTag { }`. Each role declares `options.monad.host`
-  again with its own variant: declarations merge, and so do the variants of `attrTag`. A
-  role with no settings is chosen as `role.server = { };`.
+  again with its own variant: declarations merge, and so do the variants of `attrTag`.
 - No setting of the workstation has a default (the user decided): every one is stated,
   even when it is `null`, `false` or `[ ]`.
-- Only the workstation turns `monad.disks` on, so a server host does not evaluate. With its
-  slices on it stops on the Wi-Fi mode, then on GRUB, which wants `/boot` (trial).
+- Only the workstation turns `monad.disks` on, so a server host does not evaluate: nothing
+  mounts `/persist` (trial).
 
 ## A role passes its settings to the slices
 
 - A role maps its settings to `monad.<slice>.*`, and a module never reads a role. The
   settings are plain data: a bool, an enum, a string, or a submodule of them. The
-  `deepSeq` of the contract reads them, so a wrong setting fails even before a role uses
-  it.
+  `deepSeq` of the contract reads them, so a wrong setting fails before a role uses it.
 - Each setting of the workstation goes to one option of one slice, as it is, so the role
   takes the type and the description of that option, `inherit (options.monad.disks.main)
   type description;`: the type is written once, in the slice that uses it, as nixpkgs does
-  in `openntpd.nix`. Rejected: the disks slice reading the role, and a second copy of the
-  type of a disk in the role.
+  in `openntpd.nix`. Rejected: the disks slice reading the role.
 - The workstation turns on audio, bluetooth, boot, desktop, disks, firmware, graphics,
   home, keyboard, memory, network, nix, persistence, power, secrets and users, passes
   `battery` to the disks, the graphics and the power, `git` and `keyboards` of the person
   `user` to the home, `repository` to Nix, and the `recipient` of the host to the secrets.
   Which slices use the options of others is in `claude_docs/code/modules.md`.
-- A group in the role is of options, not a submodule: a missing disk then fails
-  with its full path, "The option `monad.host.role.workstation.disks.main' was accessed
-  but has no value defined" (a test checks the same for `battery`).
+- A group in the role is of options, not a submodule: a missing disk then fails with its
+  full path (a test checks it for `battery`).
 - A setting that shapes the disks, as `hibernation` or `holds`, is read when disko
   formats; changing it later does not change the disk. The description of the workstation
   says which ones (every setting but `audio`, `bluetooth`, `desktop`, `keyboard`, `repository`,
   `user` and `wifi`), and they stay in `host.nix` with every other choice.
+- The server turns on network, with its Wi-Fi `saving`, persistence, ssh and users, and
+  passes `sshKeys` of the person to the ssh.
 - `keyboards` of the person alone gives a keyboard its own layout, stated even when empty
   (the user decided, ADR 0070).
 - `repository` is here and not in the contract: its type is the one of the Nix slice, which
@@ -79,7 +78,7 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 
 ## Open points
 
-- No server host can exist yet: its role stays empty until boot, network and users
-  fit it (ADR 0039). Once it holds a list of disks, the ISO stops evaluating:
+- No server host can exist yet: its role has no disks and no boot (ADR 0039), and the
+  installer makes no folder for its person. Once it holds a list of disks, the ISO stops evaluating:
   `installer/program/schema.nix` knows no list of groups (trial).
 - On a server the hardware report alone turns on Mesa, Bluetooth and `fprintd` (trial).
