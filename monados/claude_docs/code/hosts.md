@@ -54,10 +54,11 @@ hardware in `facter.json`, its public key in `key.pub`: no logic
   sudo "${facter}/bin/nixos-facter" \
     | "${pinned_nix}/bin/nix-instantiate" --option pure-eval true \
       --eval --strict --json \
-      --expr "$(<contracts/host/redact.nix)" --arg-from-stdin report \
+      --expr "$(<contracts/host/redact.nix)" --arg-from-stdin report -A public \
       >hosts/<name>/facter.json
   ```
 
+- A warning names each field the filter does not know, and left out.
 - It replaces `hardware-configuration.nix`: NixOS reads it through
   `hardware.facter.reportPath`, the parsed report is `config.hardware.facter.report`,
   and NixOS sets `nixpkgs.hostPlatform` from it with `mkDefault`. A host without it does

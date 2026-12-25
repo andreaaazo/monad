@@ -29,8 +29,11 @@ const (
 	hostNix  = "monados/hosts/trial/host.nix"
 	aliceNix = "monados/people/alice/person.nix"
 	readNix  = "nix-instantiate --eval --strict --expr "
-	report   = `{"hardware": {"cpu": [{"model": 1, "model_name": "New"}],
-		"disk": [{"model": "Fast"}], "system": {"model": "PC"}}}`
+	report   = `{"hardware": {"camera": [{"vendor": {"hex": "0bda"},
+		"device": {"hex": "5689"}}], "usb": [{"vendor": {}}],
+		"cpu": [{"model": 1, "model_name": "New"}],
+		"disk": [{"model": "Fast", "serial": "` + serial + `"}], "system": {"model": "PC"}}}`
+	serial = "S7KHNJ0X000000X"
 )
 
 var (
@@ -96,6 +99,7 @@ type programs struct {
 	failing  string
 	hashed   string
 	refusing string
+	unknown  string
 	ran      []string
 	configs  []string
 	keyless  bool
@@ -117,7 +121,9 @@ func (fake *programs) Read(
 	case name == "nixfmt":
 		return []byte(input), nil
 	case strings.Contains(run, "--arg-from-stdin report"):
-		return []byte(input), nil
+		public := strings.ReplaceAll(input, serial, "")
+
+		return []byte(`{"public": ` + public + `, "unknown": [` + fake.unknown + `]}`), nil
 	case strings.Contains(run, "--raw"):
 		return []byte("{ written = true; }\n"), nil
 	}
@@ -645,6 +651,9 @@ func TestPrepareKeepsTheKeyOfTheHost(t *testing.T) {
 	if content := read(t, filepath.Join(paths.Working, hostKey)); content != "age1pq1kept\n" {
 		t.Errorf("key.pub is now %q", content)
 	}
+	if said := strings.Join(human.said, "\n"); strings.Contains(said, "Left out") {
+		t.Errorf("Prepare() left out nothing, and said %q", said)
+	}
 }
 
 func TestPrepareKeepsAHostThatIsRight(t *testing.T) {
@@ -657,6 +666,7 @@ func TestPrepareKeepsAHostThatIsRight(t *testing.T) {
 		`{"hardware": {"cpu": [{"model": 1, "model_name": "Slow"}], "disk": [{"model": "Old"}]}}`)
 	write(t, filepath.Join(paths.Working, redactFile), "report: report")
 	fake.answers["nix-instantiate"] = `{"stateVersion": "26.11"}`
+	fake.unknown = `"owner", "wwid"`
 
 	prepareErr := installer(fake, human, paths).Prepare(t.Context(), "trial")
 	if prepareErr != nil {
@@ -665,8 +675,19 @@ func TestPrepareKeepsAHostThatIsRight(t *testing.T) {
 	if host := read(t, filepath.Join(paths.Working, hostNix)); host != kept {
 		t.Errorf("the host file is now %q", host)
 	}
+	wrote := read(t, paths.Working+"/monados/hosts/trial/facter.json")
+	if strings.Contains(wrote, serial) {
+		t.Errorf("Prepare() wrote what the filter drops: %s", wrote)
+	}
 	said := strings.Join(human.said, "\n")
-	for _, change := range []string{"- cpu: Slow", "- disk: Old", "+ cpu: New", "+ disk: Fast"} {
+	for _, change := range []string{
+		"- cpu: Slow", "- disk: Old", "+ cpu: New", "+ disk: Fast",
+		"Left out of facter.json, because monados/contracts/host/redact.nix does not know them: " +
+			"owner, wwid. Judge each there.",
+		"+ camera: its name is left out on purpose, as it can hold a serial number; " +
+			"its ids are [0bda 5689]",
+		"+ usb: its name is left out on purpose, as it can hold a serial number; its ids are []",
+	} {
 		if !strings.Contains(said, change) {
 			t.Errorf("%q is not in %q", change, said)
 		}
