@@ -24,7 +24,7 @@ const (
 )
 
 const openFormat = `
-The disk of %s now asks for its passphrase.
+The disk of %s now asks for its passphrase: %s.
 This USB stick types as a %q keyboard: if a right passphrase is refused, load the layout
 of yours, as "loadkeys it" does, and start again.`
 
@@ -37,18 +37,48 @@ turn it on.`
 var (
 	errNoSecureBoot = errors.New("this PC has no Secure Boot")
 	errNotPEM       = errors.New("it is not a certificate")
+	errNoSystem     = errors.New("no disk of this PC holds a monadOS")
 	errOtherHost    = errors.New("the disk of this PC is of another host")
 	errUnchanged    = errors.New("stopped, and the firmware was not changed")
 )
 
+func (todo *job) findSystem(ctx context.Context) error {
+	if readErr := todo.readMachine(ctx); readErr != nil {
+		return readErr
+	}
+
+	var disks, partitions []string
+	for _, found := range todo.facts.Partitions {
+		if found.Label == todo.image.Installed.Label {
+			disks = append(disks, fmt.Sprintf("%s, %s", found.Disk, found.Disk.Link()))
+			partitions = append(partitions, found.Path)
+		}
+	}
+	if len(disks) == 0 {
+		return errNoSystem
+	}
+
+	chosen := 0
+	if len(disks) > 1 {
+		var askErr error
+		chosen, askErr = todo.person.Choose(ctx, "\nThe disk of "+todo.host+":\n", disks)
+		if askErr != nil {
+			return askErr
+		}
+	}
+	todo.disk, todo.partition = disks[chosen], partitions[chosen]
+
+	return nil
+}
+
 func (todo *job) openDisk(ctx context.Context) error {
-	sayErr := todo.person.Say(fmt.Sprintf(openFormat, todo.host, todo.image.KeyMap))
+	sayErr := todo.person.Say(fmt.Sprintf(openFormat, todo.host, todo.disk, todo.image.KeyMap))
 	if sayErr != nil {
 		return sayErr
 	}
 
 	disk := todo.image.Installed
-	openErr := todo.programs.Talk(ctx, cryptsetup, "open", disk.Device, disk.Name)
+	openErr := todo.programs.Talk(ctx, cryptsetup, "open", todo.partition, disk.Name)
 	if openErr != nil {
 		return openErr
 	}

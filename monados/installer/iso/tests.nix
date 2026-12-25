@@ -141,8 +141,8 @@ in
   testSaysWhereAnInstalledMachineKeepsItsKeys = {
     expr = written.installed;
     expected = {
-      device = "/dev/disk/by-partlabel/disk-main-system";
       keys = "/persist/keys/sbctl";
+      label = "disk-main-system";
       mounts = [
         {
           device = "/dev/mapper/system";
@@ -162,17 +162,63 @@ in
   testTheStepsNameWhatAnInstalledMachineHas = {
     expr =
       let
-        inherit (written.installed) device keys name;
+        inherit (written.installed) keys label name;
         root = lib.last written.installed.mounts;
         subvolume = lib.last (lib.splitString "," root.options);
       in
       lib.filter (words: !lib.hasInfix words (builtins.readFile ../README.md)) [
-        "cryptsetup open ${device} ${name}`"
+        "cryptsetup open /dev/disk/by-partlabel/${label} ${name}`"
         "mount --mkdir --options ${subvolume} ${root.device} /mnt`"
         "sbctl reset --partial db --cert-files ${keys}/keys/db/db.pem`"
         "sbctl reset --partial KEK --cert-files ${keys}/keys/KEK/KEK.pem`"
       ];
     expected = [ ];
+  };
+
+  testAMachineWithoutItsDiskNamesStepsThatTheStickHolds = {
+    expr =
+      let
+        inherit (machine { }) config;
+        inherit (config.disko.devices.disk) main;
+        inherit (main.content.partitions) ESP system;
+        said = lib.last config.boot.initrd.systemd.services.emergency.serviceConfig.ExecStartPre;
+        stick = program (machine { });
+        steps = builtins.readFile stick.environment.etc."installer.md".source;
+        repository = "/mnt${config.monad.nix.repository}/monados";
+        named = lib.replaceStrings [ main.device ] [ "$disk" ];
+        mount =
+          path:
+          let
+            inherit (config.fileSystems.${path}) device options;
+          in
+          "mount --mkdir --options ${lib.last options} ${device} /mnt${lib.removeSuffix "/" path}\n";
+      in
+      {
+        help = lib.hasInfix "less /etc/installer.md" stick.services.getty.helpLine.content;
+        section = lib.all (lib.hasInfix "The PC Does Not Find Its Disk") [
+          said.text
+          steps
+        ];
+        steps = lib.hasInfix (lib.concatStrings [
+          "\ncryptsetup open ${named system.device} ${system.content.name}\n"
+          (lib.concatMapStrings mount [
+            "/"
+            "/nix"
+            "/persist"
+            "/persist/monad"
+          ])
+          "mount --mkdir ${named ESP.device} /mnt/boot\n"
+          "nano ${repository}/hosts/<name of the host>/host.nix\n"
+          "nixos-install --no-root-password --no-channel-copy \\\n"
+          "  --option substituters https://cache.nixos.org \\\n"
+          "  --flake 'path:${repository}#<name of the host>'\n"
+        ]) steps;
+      };
+    expected = {
+      help = true;
+      section = true;
+      steps = true;
+    };
   };
 
   testTheStepsBuildTheIsoAndEraseADiskOnlyToInstall = {

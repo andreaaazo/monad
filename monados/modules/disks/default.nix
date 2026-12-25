@@ -8,6 +8,7 @@
     ./home.nix
     ./initrd.nix
     ./layout.nix
+    ./missing.nix
     ./options.nix
     ./root.nix
     ./server.nix

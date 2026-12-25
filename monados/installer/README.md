@@ -56,11 +56,43 @@ green on the last commit of its `main`, run `git push origin main:stable`.
 
 Turn Secure Boot off in the settings of the firmware, with no change to its keys. If
 monadOS then starts, the firmware may lack the keys of the machine: see below. Otherwise
-start from the stick, which types as a US keyboard (`loadkeys it`, for example, changes
-it), and open the disk:
+unplug any other disk with monadOS, start from the stick, which types as a US keyboard
+(`loadkeys it`, for example, changes it), and open the disk:
 `cryptsetup open /dev/disk/by-partlabel/disk-main-system system`, then
 `mount --mkdir --options subvol=@persist /dev/mapper/system /mnt`. Then turn Secure Boot
 on again.
+
+## The PC Does Not Find Its Disk
+
+monadOS opens each disk by the name in `host.nix`. A disk moved into a USB case, or out of
+one, changes its name, and the screen says which one is missing. Connect it the same way as
+before, and restart. If you cannot, give monadOS the new name, the one of
+`ls /dev/disk/by-id` with the model and the serial number:
+
+- of the data disk: on monadOS, write it as `device` in
+  `/persist/monad/monados/hosts/<name of the host>/host.nix`, run
+  `nh os boot /persist/monad/monados`, and restart. If the name is right, the disk is damaged:
+  `journalctl --boot --priority err` says how;
+- of the main disk: turn Secure Boot off in the settings of the firmware, with no change to
+  its keys, plug in a network cable, start from the stick, which types as a US keyboard
+  (`loadkeys it`, for example, changes it), and run what follows, which erases nothing.
+
+```bash
+disk=/dev/disk/by-id/<new name of the disk>
+cryptsetup open $disk-part2 system
+mount --mkdir --options subvol=@root /dev/mapper/system /mnt
+mount --mkdir --options subvol=@nix /dev/mapper/system /mnt/nix
+mount --mkdir --options subvol=@persist /dev/mapper/system /mnt/persist
+mount --mkdir --options subvol=@monad /dev/mapper/system /mnt/persist/monad
+mount --mkdir $disk-part1 /mnt/boot
+nano /mnt/persist/monad/monados/hosts/<name of the host>/host.nix
+nixos-install --no-root-password --no-channel-copy \
+  --option substituters https://cache.nixos.org \
+  --flake 'path:/mnt/persist/monad/monados#<name of the host>'
+```
+
+Once monadOS starts, turn Secure Boot on again, and bring the change to `stable` of your
+repository: the next update takes the name from there.
 
 ## The Firmware Lacks the Keys of the Machine
 

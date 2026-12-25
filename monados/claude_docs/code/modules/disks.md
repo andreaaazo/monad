@@ -19,10 +19,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `shared.nix` | what both layouts share; as the two above and `system.nix`, a value, not a module |
 | `server.nix` | the layout of `monad.disks.server`, its initrd, `mdadm.conf`, crypttab, `layout.json`, the monthly scrubs and checks |
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
-| `home.nix` | `@home` mounted in the initrd, always |
+| `home.nix` | `@home` mounted in the initrd |
 | `crypttab.nix` | the bulk disk in `/etc/crypttab` |
+| `missing.nix` | `disks/workstation.md` |
 | `initrd.nix` | the Adiantum modules, loaded on demand |
-| `root.nix` | `/` emptied at every boot, always |
+| `root.nix` | `/` emptied at every boot |
 | `program/` | `monad-disks`, in Go: `status`, `join`, `replace`, `check-array`, `record-scrub`; in its tests, late changes follow `synctest.Wait` |
 | `tests.nix` | the unit tests |
 | `vm-test/` | `machines.nix`: the workstation, on Adiantum with AES in the report; the others: the server, on AES |
@@ -48,8 +49,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Each kind of `holds` has a subvolume, on the bulk disk `nofail`: `ai` `@models`,
   compressed on an `ssd` only; `data` `@data`, `gaming` `@gaming` and `vms` `@vms`, never
   compressed, the last with no copy-on-write.
-- Work is always in `@home`, at `/persist/home`. The subvolumes of `system.nix` and
-  `@swap` are compressed with `zstd:1` (benchmark).
+- Work is always in `@home`. The subvolumes of `system.nix` and `@swap` are compressed with `zstd:1` (benchmark).
 - `compress=` holds for the whole file system, so a kind not to compress gets `btrfs
   property set … compression none` in the `postCreateHook` (`properties`), and `@vms`
   `chattr +C`.
@@ -255,7 +255,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - Not measured: a server on SATA SSDs, on HDDs alone, on three fast disks or without AES,
   `@models`, the swap file, the second disk's unlock, an HDD as system disk, wear,
   battery, Adiantum with the queues of AES.
-- Three HDDs get about 18% more requests than from plain NixOS (trial): cause unknown.
+- Three HDDs get 18% more requests than from plain NixOS (trial): cause unknown.
 - No real disk is measured: ADR 0113 has the first server's command.
 - After ten runs on main, tighten `LIMITS`: a red one is in its log only.
 - No VM stick is USB. Slices point programs to `@models`, `@vms`.

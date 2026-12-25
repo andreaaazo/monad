@@ -64,7 +64,12 @@ let
         disko = {
           testMode = true;
           memSize = 4096;
-          devices.disk = lib.mapAttrs (_: _: { imageSize = "1T"; }) disks;
+          devices.disk = lib.mapAttrs (_: disk: {
+            imageSize = "1T";
+            content.partitions = lib.mapAttrs (_: partition: {
+              device = lib.mkForce "/dev/disk/by-partlabel/${partition.label}";
+            }) disk.content.partitions;
+          }) disks;
           imageBuilder = {
             imageFormat = "qcow2";
             extraPostVM = ''
@@ -79,6 +84,7 @@ in
 {
   system.build.vm = pkgs.writeShellApplication {
     name = "run-${hostName}-vm";
+    passthru = { inherit guest; };
     runtimeInputs = [
       pkgs.coreutils
       pkgs.gnupg

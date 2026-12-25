@@ -239,6 +239,20 @@ func TestInstallErasesNoTwinOfADiskThatIsUnplugged(t *testing.T) {
 	}
 }
 
+func TestInstallReadsTheDisksAgainBeforeItAsks(t *testing.T) {
+	t.Parallel()
+
+	tried := install(t, func(tried *attempt) {
+		tried.fake.plugged = func() { tried.addOldDisk("DEVLINKS=/dev/disk/by-id/nvme-Fast_1") }
+	})
+	want := "find the disks again: no disk of this machine has, for itself alone, the name" +
+		" /dev/disk/by-id/nvme-Fast_1" + leftUntouched
+	if failure := fmt.Sprint(tried.failure); failure != want ||
+		strings.Contains(strings.Join(tried.human.said, ""), "will be lost") {
+		t.Errorf("with a twin plugged in, Install() = %q, after %q", failure, tried.human.said)
+	}
+}
+
 func TestInstallHashesThePasswordThatWasTyped(t *testing.T) {
 	t.Parallel()
 

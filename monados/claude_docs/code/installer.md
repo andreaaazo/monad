@@ -23,7 +23,7 @@ steps (`installer/README.md`).
 | `network.nix` | the cable, with DHCP by networkd, and nftables |
 | `nix.nix` | Nix with flakes and no registry, and Git |
 | `offline.nix` | what a host needs to be built without a network |
-| `program.nix` | the installer, and what it must know, in `/etc/installer.json` |
+| `program.nix` | the installer, what it must know, in `/etc/installer.json`, and the steps, in `/etc/installer.md` |
 | `recovery.nix` | what opens the disks of a machine that does not start |
 | `reference.nix` | the machine whose system is in the ISO; not a module of the ISO |
 | `reference.json` | its hardware, read as the `facter.json` of a host |
@@ -128,7 +128,8 @@ What it does, in order (`internal/installation/installation.go`):
    (`nix store verify`).
 6. It loads the layout of the host (`console.keyMap`) with `loadkeys`: a passphrase typed
    on the US one fails at first boot.
-7. It shows every disk it will erase, and goes on only after the word `erase`.
+7. It reads the disks again, shows every one it will erase, and goes on only after the word
+   `erase`.
 8. It asks for the password twice; only its hash is written, in `passwords/<name>` under
    `/persist`.
 9. It runs the script of disko, which asks for the passphrase of each disk and shows its
@@ -170,7 +171,8 @@ How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052
   `install` alone keeps its log.
 - sbctl 0.18 refuses a list but of X.509 or SHA-256, and cuts one of external keys as it
   writes it back (trial).
-- `installer enroll` opens the disk that `/etc/installer.json` names, checks the host by the
+- `installer enroll` finds the system by the label in `/etc/installer.json`, asks which disk when
+  two have it (ADR 0116), opens the partition by its kernel name, checks the host by the
   name of its current system, skips a key of its own already there, and closes the disk at
   every exit, or says to restart: `cryptsetup` opens no disk twice (trial). The ISO first
   clears a hibernation (trial).
@@ -215,7 +217,6 @@ write the hash of the password, the key and the boot's keys by hand, `keys/` at 
 - Not tested: a real machine or stick. For a black screen: "Options", "No modesetting".
 - Two machines stop at the build, and need a network and a build by hand: a guest of
   VirtualBox, and the laptop nixpkgs lists for its camera (`8086:9A19:17AA:508B`).
-- An old monadOS disk added later has the same labels: either may open (inferred).
 - The `mkForce` of `services.getty.helpLine` overrides nothing.
 - `nixos-install` hides an activation that fails (pinned source, `nixos-enter.sh`).
 - The `//nolint:gosec` of `keepLog`, there for G703, hides G306 too (trial);

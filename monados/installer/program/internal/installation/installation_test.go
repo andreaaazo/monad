@@ -94,6 +94,7 @@ func (human *person) Text(
 
 type programs struct {
 	format   func() error
+	plugged  func()
 	stop     *fault
 	answers  map[string]string
 	failing  string
@@ -178,6 +179,9 @@ func (fake *programs) keepConfig(name string, arguments []string) error {
 
 func (fake *programs) record(run string) error {
 	fake.ran = append(fake.ran, run)
+	if fake.plugged != nil && strings.HasPrefix(run, "nix store") {
+		fake.plugged()
+	}
 	if fake.failing != "" && strings.HasPrefix(run, fake.failing) ||
 		fake.refusing != "" && strings.Contains(run, fake.refusing) {
 		return errProgram
@@ -1029,7 +1033,7 @@ func TestInstallRefusesANameThatCannotBe(t *testing.T) {
 func installer(fake *programs, human *person, paths Paths) *Installation {
 	return New(&Image{
 		Installed: &Installed{
-			Device: "/dev/system", Keys: "/persist/keys/sbctl", Name: "opened",
+			Label: "system", Keys: "/persist/keys/sbctl", Name: "opened",
 			Mounts: []Mount{
 				{Device: "/dev/opened", Options: "subvol=@nix", Path: "/nix"},
 				{Device: "/dev/opened", Options: "subvol=@persist", Path: "/persist"},

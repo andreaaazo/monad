@@ -112,8 +112,10 @@ type job struct {
 	repository *os.Root
 	state      stateError
 	action     string
+	disk       string
 	format     string
 	host       string
+	partition  string
 	system     string
 	user       string
 	microsoft  []byte
@@ -160,6 +162,7 @@ func (installation *Installation) Enroll(ctx context.Context, host string) (err 
 	}()
 
 	return todo.follow(ctx, []step{
+		{name: "find the disk", run: todo.findSystem},
 		{name: "open the disk", run: todo.openDisk},
 		{name: "check whose disk it is", run: todo.checkDisk},
 		{name: checkFirmwareStep, run: todo.checkAgain},
@@ -178,6 +181,7 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			step{name: "check the room on the disk", run: todo.checkRoom},
 			step{name: "check the USB stick", run: todo.checkStick},
 			step{name: "load the keyboard layout", run: todo.loadKeys},
+			step{name: "find the disks again", run: todo.findDisks},
 			step{name: "ask before erasing", run: todo.confirm},
 			step{name: "ask for the password", run: todo.askPassword},
 			step{name: "format the disks", run: todo.eraseDisks},
