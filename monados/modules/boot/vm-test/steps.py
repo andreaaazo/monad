@@ -507,6 +507,7 @@ def blank_disk_back(
 ) -> None:
     disk = "/dev/disk/by-id/virtio-"
     old, blank = server.partitions
+    machine.wait_until_succeeds("test -e /dev/mapper/fast-0", timeout=60)
     machine.succeed(
         f"echo {recovery} | script --quiet --return --command"
         f" 'monad-disks replace {disk}dead {disk}b' /dev/null || test $? -eq 3",
