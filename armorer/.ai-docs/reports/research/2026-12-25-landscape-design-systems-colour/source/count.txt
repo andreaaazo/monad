@@ -1,0 +1,347 @@
+## Material 3
+ramps 17, of which neutral 4: grey-variant, grey, neutral-variant, neutral
+colours 237, steps to ramps {13: 11, 14: 5, 24: 1}
+  blue-variant 13, blue 13, cyan 13, error 14, green 13, grey-variant 13, grey 13, neutral-variant 14, neutral 24, orange 13, pink 13, primary 14, purple 13, red 13, secondary 14, tertiary 14, yellow 13
+steps whose value some role takes, in any mode read: neutral 28 of 64, chromatic 51 of 173
+light: roles 48
+  interface   44 roles,  30 opaque values,  15 chromatic,  2 hues
+  state        4 roles,   4 opaque values,   3 chromatic,  1 hues
+  hue          0 roles,   0 opaque values,   0 chromatic,  0 hues
+  data         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 33 opaque values, 18 chromatic, 3 hues
+  with components: 33 opaque values, 18 chromatic, 3 hues
+  error: 3 values; ground error.90; other error.40; text or icon error.30
+dark: roles 48
+  interface   44 roles,  29 opaque values,  16 chromatic,  2 hues
+  state        4 roles,   4 opaque values,   4 chromatic,  1 hues
+  hue          0 roles,   0 opaque values,   0 chromatic,  0 hues
+  data         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 33 opaque values, 20 chromatic, 3 hues
+  with components: 33 opaque values, 20 chromatic, 3 hues
+  error: 4 values; ground error.30; other error.80; text or icon error.20 error.90
+
+## Carbon
+ramps 12, of which neutral 3: coolGray, gray, warmGray
+colours 120, steps to ramps {10: 12}
+  yellow 10, orange 10, red 10, magenta 10, purple 10, blue 10, cyan 10, teal 10, green 10, coolGray 10, gray 10, warmGray 10
+steps whose value some role takes, in any mode read: neutral 24 of 30, chromatic 47 of 90
+light: roles 312
+  interface   98 roles,  20 opaque values,   7 chromatic,  2 hues
+  state       26 roles,  17 opaque values,  13 chromatic,  6 hues
+  hue         40 roles,  40 opaque values,  28 chromatic,  5 hues
+  data         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  code        86 roles,  11 opaque values,   8 chromatic,  6 hues
+  diff         2 roles,   2 opaque values,   2 chromatic,  2 hues
+  component   60 roles,  24 opaque values,  11 chromatic,  2 hues
+  interface+state: 33 opaque values, 18 chromatic, 6 hues
+  with components: 40 opaque values, 23 chromatic, 6 hues
+  error: 3 values; ground red.10; other red.50 red.60; text or icon red.60
+dark: roles 312
+  interface   98 roles,  26 opaque values,  10 chromatic,  2 hues
+  state       26 roles,  13 opaque values,  10 chromatic,  6 hues
+  hue         40 roles,  40 opaque values,  28 chromatic,  5 hues
+  data         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  code        86 roles,  13 opaque values,  10 chromatic,  7 hues
+  diff         2 roles,   2 opaque values,   2 chromatic,  2 hues
+  component   60 roles,  24 opaque values,  13 chromatic,  2 hues
+  interface+state: 34 opaque values, 18 chromatic, 6 hues
+  with components: 39 opaque values, 23 chromatic, 6 hues
+  error: 3 values; other red.50 red.60; text or icon red.40
+
+## Fluent 2
+ramps 51, of which neutral 7: grey, beige, mink, silver, platinum, anchor, charcoal
+colours 654, steps to ramps {12: 49, 16: 1, 50: 1}
+  grey 50, darkRed 12, burgundy 12, cranberry 12, red 12, darkOrange 12, bronze 12, pumpkin 12, orange 12, peach 12, marigold 12, yellow 12, gold 12, brass 12, brown 12, darkBrown 12, lime 12, forest 12, seafoam 12, lightGreen 12, green 12, darkGreen 12, lightTeal 12, teal 12, darkTeal 12, cyan 12, steel 12, lightBlue 12, blue 12, royalBlue 12, darkBlue 12, cornflower 12, navy 12, lavender 12, purple 12, darkPurple 12, orchid 12, grape 12, berry 12, lilac 12, pink 12, hotPink 12, magenta 12, plum 12, beige 12, mink 12, silver 12, platinum 12, anchor 12, charcoal 12, brand 16
+steps whose value some role takes, in any mode read: neutral 54 of 122, chromatic 180 of 532
+light: roles 341
+  interface  164 roles,  39 opaque values,  12 chromatic,  1 hues
+  state       30 roles,  18 opaque values,  15 chromatic,  3 hues
+  hue        147 roles, 119 opaque values, 100 chromatic,  5 hues
+  data         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 57 opaque values, 27 chromatic, 4 hues
+  with components: 57 opaque values, 27 chromatic, 4 hues
+  error: 6 values; border cranberry.primary cranberry.tint40; ground cranberry.primary cranberry.tint40 cranberry.tint60; text or icon cranberry.primary cranberry.shade10 cranberry.shade30 cranberry.tint30
+dark: roles 341
+  interface  164 roles,  45 opaque values,  14 chromatic,  1 hues
+  state       30 roles,  21 opaque values,  21 chromatic,  3 hues
+  hue        147 roles, 126 opaque values, 114 chromatic,  5 hues
+  data         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 66 opaque values, 35 chromatic, 4 hues
+  with components: 66 opaque values, 35 chromatic, 4 hues
+  error: 7 values; border cranberry.primary cranberry.tint20 cranberry.tint30; ground cranberry.primary cranberry.shade30 cranberry.shade40; text or icon cranberry.shade10 cranberry.tint20 cranberry.tint30 cranberry.tint40
+
+## Primer
+ramps 28, of which neutral 2: neutral, display-gray
+colours 284, steps to ramps {10: 27, 14: 1}
+  neutral 14, blue 10, green 10, yellow 10, orange 10, red 10, purple 10, pink 10, coral 10, display-gray 10, display-auburn 10, display-brown 10, display-orange 10, display-yellow 10, display-lemon 10, display-olive 10, display-lime 10, display-green 10, display-pine 10, display-teal 10, display-cyan 10, display-blue 10, display-indigo 10, display-purple 10, display-plum 10, display-pink 10, display-red 10, display-coral 10
+steps whose value some role takes, in any mode read: neutral 23 of 24, chromatic 215 of 260
+light: roles 915
+  interface  109 roles,  25 opaque values,  10 chromatic,  5 hues
+  state       27 roles,  10 opaque values,   8 chromatic,  5 hues
+  hue        418 roles, 190 opaque values, 178 chromatic,  3 hues
+  data        52 roles,  47 opaque values,  42 chromatic,  5 hues
+  code       122 roles,  29 opaque values,  21 chromatic,  8 hues
+  diff        24 roles,  12 opaque values,   6 chromatic,  5 hues
+  component  163 roles,  32 opaque values,  21 chromatic,  7 hues
+  interface+state: 29 opaque values, 13 chromatic, 8 hues
+  with components: 41 opaque values, 24 chromatic, 7 hues
+  error: 3 values; border red.5; ground red.0 red.5; text or icon lch0.557/0.206/24.61
+dark: roles 915
+  interface  109 roles,  24 opaque values,  12 chromatic,  5 hues
+  state       27 roles,   9 opaque values,   9 chromatic,  4 hues
+  hue        418 roles, 190 opaque values, 178 chromatic,  3 hues
+  data        52 roles,  46 opaque values,  40 chromatic,  7 hues
+  code       122 roles,  33 opaque values,  26 chromatic,  6 hues
+  diff        24 roles,   7 opaque values,   3 chromatic,  2 hues
+  component  163 roles,  33 opaque values,  21 chromatic,  6 hues
+  interface+state: 29 opaque values, 17 chromatic, 7 hues
+  with components: 41 opaque values, 29 chromatic, 6 hues
+  error: 3 values; border lch0.586/0.201/26.793; ground lch0.586/0.201/26.793; text or icon lch0.665/0.205/26.96 lch0.734/0.163/25.784
+
+## Atlassian
+ramps 11, of which neutral 2: Neutral, DarkNeutral
+colours 136, steps to ramps {12: 9, 13: 1, 15: 1}
+  Lime 12, Red 12, Orange 12, Yellow 12, Green 12, Teal 12, Blue 12, Purple 12, Magenta 12, Neutral 13, DarkNeutral 15
+steps whose value some role takes, in any mode read: neutral 28 of 28, chromatic 108 of 108
+light: roles 470
+  interface  102 roles,  27 opaque values,  14 chromatic,  4 hues
+  state       79 roles,  46 opaque values,  42 chromatic,  6 hues
+  hue        170 roles,  99 opaque values,  85 chromatic,  9 hues
+  data       100 roles,  50 opaque values,  45 chromatic,  9 hues
+  code        15 roles,  12 opaque values,   7 chromatic,  7 hues
+  diff         4 roles,   2 opaque values,   1 chromatic,  1 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 59 opaque values, 44 chromatic, 6 hues
+  with components: 59 opaque values, 44 chromatic, 6 hues
+  error: 9 values; border Red.300 Red.600; ground Red.100 Red.200 Red.250 Red.300 Red.700 Red.800 Red.850; text or icon Red.700 Red.800 Red.900
+dark: roles 470
+  interface  102 roles,  29 opaque values,  15 chromatic,  4 hues
+  state       79 roles,  45 opaque values,  44 chromatic,  6 hues
+  hue        170 roles,  91 opaque values,  81 chromatic,  8 hues
+  data       100 roles,  50 opaque values,  46 chromatic,  8 hues
+  code        15 roles,  12 opaque values,   7 chromatic,  7 hues
+  diff         4 roles,   2 opaque values,   2 chromatic,  2 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 59 opaque values, 45 chromatic, 6 hues
+  with components: 59 opaque values, 45 chromatic, 6 hues
+  error: 9 values; border Red.500 Red.800; ground Red.1000 Red.250 Red.300 Red.400 Red.800 Red.850 Red.900; text or icon Red.200 Red.300 Red.500
+
+## Polaris
+ramps 12, of which neutral 1: gray
+colours 192, steps to ramps {16: 12}
+  gray 16, azure 16, blue 16, green 16, lime 16, magenta 16, orange 16, purple 16, red 16, rose 16, teal 16, yellow 16
+steps whose value some role takes, in any mode read: neutral 16 of 16, chromatic 85 of 176
+light: roles 225
+  interface  137 roles,  35 opaque values,  13 chromatic,  2 hues
+  state       72 roles,  56 opaque values,  50 chromatic,  5 hues
+  hue         16 roles,  16 opaque values,  11 chromatic,  6 hues
+  data         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 91 opaque values, 63 chromatic, 6 hues
+  with components: 91 opaque values, 63 chromatic, 6 hues
+  error: 11 values; border red.14 red.8; ground red.12 red.13 red.14 red.4 red.5 red.6 red.7; text or icon red.11 red.12 red.14 red.15 red.16
+
+## Spectrum 2
+ramps 19, of which neutral 2: gray, silver
+colours 301, steps to ramps {13: 1, 16: 18}
+  blue 16, brown 16, celery 16, chartreuse 16, cinnamon 16, cyan 16, fuchsia 16, gray 13, green 16, indigo 16, magenta 16, orange 16, pink 16, purple 16, red 16, seafoam 16, silver 16, turquoise 16, yellow 16
+steps whose value some role takes, in any mode read: neutral 14 of 29, chromatic 57 of 272
+light: roles 169
+  interface   77 roles,  14 opaque values,   3 chromatic,  1 hues
+  state       35 roles,  16 opaque values,  14 chromatic,  5 hues
+  hue         57 roles,  57 opaque values,  44 chromatic, 14 hues
+  data         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 26 opaque values, 14 chromatic, 5 hues
+  with components: 26 opaque values, 14 chromatic, 5 hues
+  error: 5 values; border red.1000 red.1100 red.900; ground red.1000 red.200 red.900; text or icon red.1000 red.800 red.900
+dark: roles 169
+  interface   77 roles,  18 opaque values,   5 chromatic,  1 hues
+  state       35 roles,  16 opaque values,  16 chromatic,  3 hues
+  hue         57 roles,  53 opaque values,  47 chromatic, 10 hues
+  data         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 30 opaque values, 17 chromatic, 3 hues
+  with components: 30 opaque values, 17 chromatic, 3 hues
+  error: 6 values; border lch0.655/0.224/30.385 lch0.703/0.189/29.078 lch0.752/0.149/27.982; ground lch0.302/0.103/31.466 lch0.555/0.197/30.329 lch0.592/0.209/30.258; text or icon lch0.655/0.224/30.385 lch0.703/0.189/29.078
+
+## Radix Colors
+ramps 31, of which neutral 6: gray, mauve, olive, sage, sand, slate
+colours 372, steps to ramps {12: 31}
+  amber 12, blue 12, bronze 12, brown 12, crimson 12, cyan 12, gold 12, grass 12, gray 12, green 12, indigo 12, iris 12, jade 12, lime 12, mauve 12, mint 12, olive 12, orange 12, pink 12, plum 12, purple 12, red 12, ruby 12, sage 12, sand 12, sky 12, slate 12, teal 12, tomato 12, violet 12, yellow 12
+
+## Tailwind
+ramps 26, of which neutral 9: slate, gray, zinc, neutral, stone, mauve, olive, mist, taupe
+colours 286, steps to ramps {11: 26}
+  red 11, orange 11, amber 11, yellow 11, lime 11, green 11, emerald 11, teal 11, cyan 11, sky 11, blue 11, indigo 11, violet 11, purple 11, fuchsia 11, pink 11, rose 11, slate 11, gray 11, zinc 11, neutral 11, stone 11, mauve 11, olive 11, mist 11, taupe 11
+
+## GOV.UK
+ramps 10, of which neutral 1: black
+colours 67, steps to ramps {4: 1, 5: 1, 7: 6, 8: 2}
+  blue 8, green 7, teal 8, purple 7, magenta 7, red 7, orange 7, yellow 7, brown 4, black 5
+steps whose value some role takes, in any mode read: neutral 3 of 5, chromatic 9 of 62
+light: roles 21
+  interface   19 roles,  12 opaque values,   6 chromatic,  3 hues
+  state        2 roles,   2 opaque values,   2 chromatic,  2 hues
+  hue          0 roles,   0 opaque values,   0 chromatic,  0 hues
+  data         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 14 opaque values, 8 chromatic, 5 hues
+  with components: 14 opaque values, 8 chromatic, 5 hues
+  error: 1 values; other red.primary
+
+## USWDS
+ramps 25, of which neutral 3: gray-cool, gray-warm, gray
+colours 461, steps to ramps {14: 2, 15: 1, 19: 22}
+  blue-cool 19, blue-warm 19, blue 19, cyan 19, gold 19, gray-cool 14, gray-warm 14, gray 15, green-cool 19, green-warm 19, green 19, indigo-cool 19, indigo-warm 19, indigo 19, magenta 19, mint-cool 19, mint 19, orange-warm 19, orange 19, red-cool 19, red-warm 19, red 19, violet-warm 19, violet 19, yellow 19
+steps whose value some role takes, in any mode read: neutral 11 of 43, chromatic 43 of 418
+light: roles 67
+  interface   45 roles,  35 opaque values,  19 chromatic,  4 hues
+  state       22 roles,  22 opaque values,  18 chromatic,  4 hues
+  hue          0 roles,   0 opaque values,   0 chromatic,  0 hues
+  data         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 55 opaque values, 35 chromatic, 4 hues
+  with components: 55 opaque values, 35 chromatic, 4 hues
+  error: 5 values; other red-warm.10 red-warm.30v red-warm.50v red.60v red.70
+
+## GitLab
+ramps 11, of which neutral 1: neutral
+colours 124, steps to ramps {11: 10, 14: 1}
+  blue 11, green 11, orange 11, purple 11, red 11, neutral 14, data-green 11, data-aqua 11, data-blue 11, data-magenta 11, data-orange 11
+steps whose value some role takes, in any mode read: neutral 14 of 14, chromatic 54 of 110
+light: roles 660
+  interface  116 roles,  20 opaque values,   6 chromatic,  3 hues
+  state       68 roles,  41 opaque values,  28 chromatic,  6 hues
+  hue          0 roles,   0 opaque values,   0 chromatic,  0 hues
+  data         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component  476 roles,  81 opaque values,  58 chromatic,  4 hues
+  interface+state: 45 opaque values, 28 chromatic, 6 hues
+  with components: 84 opaque values, 61 chromatic, 4 hues
+  error: 7 values; border red.500; ground red.100 red.50; text or icon red.500 red.600 red.700 red.800 red.950
+dark: roles 660
+  interface  116 roles,  19 opaque values,   7 chromatic,  4 hues
+  state       68 roles,  32 opaque values,  26 chromatic,  5 hues
+  hue          0 roles,   0 opaque values,   0 chromatic,  0 hues
+  data         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component  476 roles,  82 opaque values,  56 chromatic,  4 hues
+  interface+state: 40 opaque values, 28 chromatic, 5 hues
+  with components: 87 opaque values, 61 chromatic, 4 hues
+  error: 5 values; border red.300; ground red.800 red.900; text or icon red.100 red.200 red.300
+
+## Cloudscape
+ramps 9, of which neutral 0: 
+colours 90, steps to ramps {10: 9}
+  chart-red 10, chart-orange 10, chart-yellow 10, chart-green 10, chart-teal 10, chart-blue-1 10, chart-blue-2 10, chart-purple 10, chart-pink 10
+steps whose value some role takes, in any mode read: chromatic 90 of 90
+light: roles 414
+  interface  220 roles,  23 opaque values,   9 chromatic,  6 hues
+  state       39 roles,  17 opaque values,  10 chromatic,  6 hues
+  hue          0 roles,   0 opaque values,   0 chromatic,  0 hues
+  data       155 roles,  97 opaque values,  93 chromatic,  7 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 31 opaque values, 14 chromatic, 8 hues
+  with components: 31 opaque values, 14 chromatic, 8 hues
+  error: 3 values; border lch0.56/0.23/29.234; ground lch0.393/0.159/28.931 lch0.56/0.23/29.234 lch0.978/0.011/17.34; text or icon lch0.56/0.23/29.234
+dark: roles 414
+  interface  220 roles,  27 opaque values,  10 chromatic,  5 hues
+  state       39 roles,  22 opaque values,  17 chromatic,  5 hues
+  hue          0 roles,   0 opaque values,   0 chromatic,  0 hues
+  data       155 roles,  97 opaque values,  87 chromatic,  9 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 37 opaque values, 19 chromatic, 6 hues
+  with components: 37 opaque values, 19 chromatic, 6 hues
+  error: 4 values; border lch0.735/0.163/21.864; ground lch0.15/0.062/29.234 lch0.56/0.23/29.234 lch0.588/0.189/27.293; text or icon lch0.735/0.163/21.864
+
+## shadcn/ui
+light: roles 31
+  interface   25 roles,   8 opaque values,   0 chromatic,  0 hues
+  state        1 roles,   1 opaque values,   1 chromatic,  1 hues
+  hue          0 roles,   0 opaque values,   0 chromatic,  0 hues
+  data         5 roles,   5 opaque values,   0 chromatic,  0 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 9 opaque values, 1 chromatic, 1 hues
+  with components: 9 opaque values, 1 chromatic, 1 hues
+  error: 1 values; other lch0.577/0.245/27.325
+dark: roles 31
+  interface   25 roles,   8 opaque values,   1 chromatic,  1 hues
+  state        1 roles,   1 opaque values,   1 chromatic,  1 hues
+  hue          0 roles,   0 opaque values,   0 chromatic,  0 hues
+  data         5 roles,   5 opaque values,   0 chromatic,  0 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 9 opaque values, 2 chromatic, 2 hues
+  with components: 9 opaque values, 2 chromatic, 2 hues
+  error: 1 values; other lch0.704/0.191/22.216
+
+## Armorer
+ramps 6, of which neutral 1: neutral
+colours 35, steps to ramps {1: 1, 2: 2, 3: 1, 5: 1, 22: 1}
+  brand 5, chromatic-27 3, chromatic-80 2, chromatic-150 2, chromatic-274 1, neutral 22
+steps whose value some role takes, in any mode read: neutral 22 of 22, chromatic 11 of 13
+brand: roles 32
+  interface   21 roles,  11 opaque values,   2 chromatic,  2 hues
+  state        5 roles,   4 opaque values,   3 chromatic,  3 hues
+  hue          0 roles,   0 opaque values,   0 chromatic,  0 hues
+  data         6 roles,   5 opaque values,   0 chromatic,  0 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 14 opaque values, 5 chromatic, 5 hues
+  with components: 14 opaque values, 5 chromatic, 5 hues
+  error: 1 values; other chromatic-27.84
+dark: roles 32
+  interface   21 roles,  10 opaque values,   2 chromatic,  2 hues
+  state        5 roles,   4 opaque values,   3 chromatic,  3 hues
+  hue          0 roles,   0 opaque values,   0 chromatic,  0 hues
+  data         6 roles,   5 opaque values,   0 chromatic,  0 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 13 opaque values, 5 chromatic, 5 hues
+  with components: 13 opaque values, 5 chromatic, 5 hues
+  error: 1 values; other chromatic-27.84
+light: roles 32
+  interface   21 roles,  10 opaque values,   2 chromatic,  2 hues
+  state        5 roles,   5 opaque values,   4 chromatic,  3 hues
+  hue          0 roles,   0 opaque values,   0 chromatic,  0 hues
+  data         6 roles,   5 opaque values,   0 chromatic,  0 hues
+  code         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  diff         0 roles,   0 opaque values,   0 chromatic,  0 hues
+  component    0 roles,   0 opaque values,   0 chromatic,  0 hues
+  interface+state: 14 opaque values, 6 chromatic, 5 hues
+  with components: 14 opaque values, 6 chromatic, 5 hues
+  error: 2 values; other chromatic-27.42 chromatic-27.47

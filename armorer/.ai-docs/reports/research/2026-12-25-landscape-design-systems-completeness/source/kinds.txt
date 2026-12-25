@@ -1,0 +1,122 @@
+## Material 3
+type: md-sys-typescale
+space: not found
+corner: corner-full
+shadow: md-sys-elevation
+duration: duration-long4
+curve: easing-emphasized-accelerate--resolved
+layer: not found
+breakpoint: not found
+
+## Carbon
+type: $body-01
+space: spacing-01
+corner: border-radius-00
+shadow: not found
+duration: duration-fast-01
+curve: standard: {
+layer: not found
+breakpoint: $grid-breakpoints
+
+## Fluent 2
+type: fontSizeBase100
+space: spacingVerticalNone
+corner: borderRadiusNone
+shadow: shadow2
+duration: durationFaster
+curve: curveEasyEaseMax
+layer: zIndexBackground
+breakpoint: not found
+
+## Primer
+type: --text-body-size-large
+space: --base-size-112
+corner: --borderRadius-full
+shadow: --shadow-inset
+duration: --base-duration-0
+curve: --base-easing-ease
+layer: --zIndex-behind
+breakpoint: --breakpoint-large
+
+## Atlassian
+type: --ds-font-body
+space: --ds-space-0
+corner: --ds-radius-xsmall
+shadow: --ds-shadow-overflow
+duration: duration-long
+curve: motion.easing.spring
+layer: not found
+breakpoint: not found
+
+## Polaris
+type: --p-font-size-275
+space: --p-space-0
+corner: --p-border-radius-0
+shadow: --p-shadow-0
+duration: --p-motion-duration-0
+curve: --p-motion-ease
+layer: --p-z-index-0
+breakpoint: --p-breakpoints-xs
+
+## Spectrum 2
+type: font-size-100
+space: spacing-200
+corner: corner-radius-medium-size-small
+shadow: drop-shadow-ambient
+duration: not found
+curve: not found
+layer: not found
+breakpoint: not found
+
+## Tailwind
+type: --text-sm
+space: --spacing
+corner: --radius-xs
+shadow: --shadow-2xs
+duration: --default-transition-duration
+curve: --ease-in
+layer: not found
+breakpoint: --breakpoint-sm
+
+## GOV.UK
+type: $govuk-typography-scale
+space: $govuk-spacing-points
+corner: not found
+shadow: not found
+duration: not found
+curve: not found
+layer: not found
+breakpoint: $govuk-breakpoints
+
+## USWDS
+type: $theme-h5-font-size
+space: $system-spacing
+corner: $theme-border-radius-sm
+shadow: $box-shadow-settings
+duration: $project-easing: 0.15s
+curve: $project-easing
+layer: $z-index-settings
+breakpoint: $theme-utility-breakpoints
+
+## GitLab
+type: font-size-100
+space: spacing_scale
+corner: border-radius-full
+shadow: --gl-shadow-color
+duration: $gl-transition-duration-slow
+curve: easing-linear
+layer: zindex
+breakpoint: $breakpoint-md
+
+## Cloudscape
+type: font-size-body-m
+space: space-container-horizontal
+corner: border-radius-action
+shadow: shadow-card
+duration: motion-duration-avatar
+curve: motion-easing-avatar
+layer: not found
+breakpoint: not found
+
+Of 12: type 12, space 11, corner 11, shadow 10, duration 10, curve 10, layer 5, breakpoint 7
+Spectrum 2: 2724 tokens, 1053 marked deprecated

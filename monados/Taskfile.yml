@@ -140,8 +140,8 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/secrets/owner {{.CLI_ARGS}}"
     desc: >-
-      Make the key of the owner of the secrets of a host, in two copies out of
-      the repo, e.g. task secrets:owner -- vader COPY COPY
+      Make the key that owns the secrets of a person, in two copies out of the
+      repo, e.g. task secrets:owner -- vader COPY COPY
     interactive: true
   secrets:sync:
     cmds:

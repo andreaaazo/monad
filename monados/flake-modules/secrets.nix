@@ -9,23 +9,22 @@ let
     lib.fileset.toList (
       lib.fileset.fileFilter (file: file.hasExt "sops.json") folder
     );
-
-  hosts = config.flake.nixosConfigurations;
 in
 {
   flake.lib.secrets.plan = import ../modules/secrets/plan.nix {
     files = encryptedIn ../.;
-    folders = lib.mapAttrs (
+    hosts = config.flake.nixosConfigurations;
+    inherit lib;
+    people = lib.mapAttrs (
       name: _:
       let
-        dir = ../hosts + "/${name}";
+        dir = ../people + "/${name}";
       in
       {
         files = encryptedIn dir;
         owner = dir + "/owner.pub";
       }
-    ) hosts;
-    inherit hosts lib;
+    ) (lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../people));
     root = ../.;
   };
 }

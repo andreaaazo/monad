@@ -1,0 +1,579 @@
+diff --git a/monados/installer/program/internal/command/talk_test.go b/monados/installer/program/internal/command/talk_test.go
+new file mode 100644
+index 00000000..2db0cc04
+--- /dev/null
++++ b/monados/installer/program/internal/command/talk_test.go
+@@ -0,0 +1,12 @@
++package command
++
++import "testing"
++
++func TestTalkSaysThatTheProgramFailed(t *testing.T) {
++	t.Parallel()
++
++	runner, _, _ := trial(t)
++	if runner.Talk(t.Context(), shell, "-c", "exit 3") == nil {
++		t.Error("Talk() did not fail")
++	}
++}
+diff --git a/monados/installer/program/internal/installation/disk_test.go b/monados/installer/program/internal/installation/disk_test.go
+new file mode 100644
+index 00000000..86a72a3a
+--- /dev/null
++++ b/monados/installer/program/internal/installation/disk_test.go
+@@ -0,0 +1,25 @@
++package installation
++
++import (
++	"slices"
++	"strings"
++	"testing"
++)
++
++func TestInstallTouchesNoDiskWhenOneOfThemIsNotThere(t *testing.T) {
++	t.Parallel()
++
++	fake, human, paths := trial(t)
++	disk := `"/dev/disk/by-id/nvme-eui.1"`
++	before := fake.answers["nix eval"]
++	fake.answers["nix eval"] = strings.Replace(before, "["+disk+"]", "["+disk+`,"/dev/disk/by-id/nvme-gone"]`, 1)
++	if fake.answers["nix eval"] == before {
++		t.Fatal("the plan lists no disk")
++	}
++	if installer(fake, human, paths).Install(t.Context(), "trial") == nil {
++		t.Error("Install() did not fail")
++	}
++	if slices.Contains(fake.ran, "/format") {
++		t.Error("Install() erased the disks")
++	}
++}
+diff --git a/monados/installer/program/internal/installation/each_test.go b/monados/installer/program/internal/installation/each_test.go
+new file mode 100644
+index 00000000..499381e3
+--- /dev/null
++++ b/monados/installer/program/internal/installation/each_test.go
+@@ -0,0 +1,138 @@
++package installation
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++type fault struct {
++	name    string
++	at, met int
++}
++
++func (stop *fault) next(name ...any) error {
++	stop.met++
++	if stop.met != stop.at {
++		return nil
++	}
++	stop.name = fmt.Sprint(name...)
++
++	return errProgram
++}
++
++type stoppedPrograms struct {
++	*programs
++	*fault
++}
++
++func (fake *stoppedPrograms) Read(ctx context.Context, input, name string, arguments ...string) ([]byte, error) {
++	if stop := fake.next(name, arguments); stop != nil {
++		return nil, stop
++	}
++
++	return fake.programs.Read(ctx, input, name, arguments...)
++}
++
++func (fake *stoppedPrograms) Run(ctx context.Context, name string, arguments ...string) error {
++	if stop := fake.next(name, arguments); stop != nil {
++		return stop
++	}
++
++	return fake.programs.Run(ctx, name, arguments...)
++}
++
++func (fake *stoppedPrograms) Talk(ctx context.Context, name string, arguments ...string) error {
++	if stop := fake.next(name, arguments); stop != nil {
++		return stop
++	}
++
++	return fake.programs.Talk(ctx, name, arguments...)
++}
++
++type stoppedPerson struct {
++	*person
++	*fault
++}
++
++func (human *stoppedPerson) Confirm(ctx context.Context, question string) (bool, error) {
++	if stop := human.next(question); stop != nil {
++		return true, stop
++	}
++
++	return human.person.Confirm(ctx, question)
++}
++
++func (human *stoppedPerson) Say(message string) error {
++	if stop := human.next(message); stop != nil {
++		return stop
++	}
++
++	return human.person.Say(message)
++}
++
++func (human *stoppedPerson) Secret(ctx context.Context, question string) (string, error) {
++	if stop := human.next(question); stop != nil {
++		return "secret", stop
++	}
++
++	return human.person.Secret(ctx, question)
++}
++
++func (human *stoppedPerson) Text(ctx context.Context, question string, check func(string) error) (string, error) {
++	if stop := human.next(question); stop != nil {
++		return human.word, stop
++	}
++
++	return human.person.Text(ctx, question, check)
++}
++
++func TestTheActionStopsAtTheFirstError(t *testing.T) {
++	t.Parallel()
++
++	for name, action := range map[string]func(*Installation, context.Context) error{
++		"install": func(todo *Installation, ctx context.Context) error { return todo.Install(ctx, "trial") },
++		"prepare": func(todo *Installation, ctx context.Context) error { return todo.Prepare(ctx, "trial") },
++	} {
++		for at := 1; ; at++ {
++			tried := prepared(t, []func(*attempt){answers(true)})
++			stop := &fault{at: at}
++			todo := installer(tried.fake, tried.human, tried.paths)
++			todo.programs = &stoppedPrograms{programs: tried.fake, fault: stop}
++			todo.person = &stoppedPerson{person: tried.human, fault: stop}
++			stopped := action(todo, t.Context())
++			if stop.name == "" {
++				if stopped != nil {
++					t.Fatalf("%s: %v", name, stopped)
++				}
++				t.Logf("%s met %d programs and questions", name, at-1)
++
++				break
++			}
++			if !errors.Is(stopped, errProgram) {
++				t.Errorf("%s went on after %s failed: %v", name, stop.name, stopped)
++			}
++		}
++	}
++}
++
++func TestInstallStopsWhenAFolderCannotBeMade(t *testing.T) {
++	t.Parallel()
++
++	for _, folder := range []string{"backup", "keys/custom", "keys/custom/KEK"} {
++		tried := prepared(t, []func(*attempt){answers(true)})
++		blocked := filepath.Join(tried.keys, folder)
++		if err := os.MkdirAll(filepath.Dir(blocked), 0o700); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(blocked, nil, 0o600); err != nil {
++			t.Fatal(err)
++		}
++		if err := installer(tried.fake, tried.human, tried.paths).Install(t.Context(), "trial"); err == nil {
++			t.Errorf("Install() went on with a file at %s", folder)
++		}
++	}
++}
+diff --git a/monados/installer/program/internal/terminal/secret_test.go b/monados/installer/program/internal/terminal/secret_test.go
+new file mode 100644
+index 00000000..e0f4395f
+--- /dev/null
++++ b/monados/installer/program/internal/terminal/secret_test.go
+@@ -0,0 +1,18 @@
++package terminal
++
++import (
++	"io"
++	"strings"
++	"testing"
++)
++
++func TestASecretThatEndsEarlyIsNoSecret(t *testing.T) {
++	t.Parallel()
++
++	for _, typed := range []string{"", "right\n", "right\nwrong\n", "right\nwrong\nright\n"} {
++		secret, askErr := New(strings.NewReader(typed), io.Discard, silent).Secret(t.Context(), "Password")
++		if askErr == nil || secret != "" {
++			t.Errorf("Secret() of %q = %q, %v", typed, secret, askErr)
++		}
++	}
++}
+diff --git a/monados/modules/graphics/tests.nix b/monados/modules/graphics/tests.nix
+index cfceeec2..f177455b 100644
+--- a/monados/modules/graphics/tests.nix
++++ b/monados/modules/graphics/tests.nix
+@@ -92,7 +92,6 @@ let
+     };
+ 
+   leftToItsDriver = {
+-    evaluates = "derivation";
+     finegrained = false;
+     offload = false;
+     command = false;
+@@ -199,7 +198,7 @@ in
+   };
+ 
+   testLeavesTheNvidiaCardToItsDriver = {
+-    expr = map idleNvidiaOf [
++    expr = map (settings: removeAttrs (idleNvidiaOf settings) [ "evaluates" ]) [
+       {
+         cards = [
+           intel
+@@ -328,81 +327,77 @@ in
+ 
+   testStartsTheDriverOfAmdCardsWithAbmOffOnEveryMachine = {
+     expr =
+-      lib.mapCartesianProduct
++      map
+         (
+-          {
+-            battery,
+-            cards,
+-            vendor_name,
+-            virtualisation,
+-          }:
+-          lib.filter (lib.hasPrefix "amdgpu.abmlevel")
+-            (machine {
+-              cpus = [
+-                {
+-                  inherit vendor_name;
+-                  features = [
+-                    "aes"
+-                    "cppc"
+-                  ];
+-                }
+-              ];
+-              hardware.graphics_card = cards;
+-              host = workstation { inherit battery; };
+-              inherit virtualisation;
+-            }).config.boot.kernelParams
++          changes:
++          lib.filter (lib.hasPrefix "amdgpu.abmlevel") (machine changes)
++          .config.boot.kernelParams
+         )
+-        {
+-          battery = [
+-            true
+-            false
+-          ];
+-          cards = [
+-            [ amd ]
+-            [ intel ]
+-            [
+-              amd
+-              recentNvidia
+-            ]
+-            [
+-              amd
+-              oldNvidia
+-            ]
+-          ];
+-          vendor_name = [
+-            "AuthenticAMD"
+-            "GenuineIntel"
+-          ];
+-          virtualisation = [
+-            "none"
+-            "kvm"
+-          ];
+-        };
+-    expected = lib.replicate 32 [ "amdgpu.abmlevel=0" ];
+-  };
+-
+-  testStartsTheDriverOfAmdCardsWithAbmOffOnAMachineLikeVader = {
+-    expr =
+-      lib.filter (lib.hasPrefix "amdgpu.abmlevel")
+-        (machine {
+-          cpus = [
+-            {
+-              vendor_name = "AuthenticAMD";
+-              features = [
+-                "aes"
+-                "hypervisor"
+-              ];
+-            }
+-          ];
+-          hardware = {
+-            graphics_card = [ (card "1234" "1111") ];
+-            monitor = [ { detail.width_millimetres = 600; } ];
+-            system.form_factor = "desktop";
+-          };
+-          host = workstation { hibernation = true; };
+-          virtualisation = "kvm";
+-        }).config.boot.kernelParams;
+-    expected = [ "amdgpu.abmlevel=0" ];
++        [
++          {
++            cpus = [
++              {
++                vendor_name = "AuthenticAMD";
++                features = [ "aes" "cppc" ];
++              }
++            ];
++            hardware.graphics_card = [ amd ];
++            host = workstation { battery = false; };
++            virtualisation = "none";
++          }
++          {
++            cpus = [
++              {
++                vendor_name = "GenuineIntel";
++                features = [ "aes" ];
++              }
++            ];
++            hardware.graphics_card = [ intel ];
++            host = workstation { battery = true; };
++            virtualisation = "none";
++          }
++          {
++            cpus = [
++              {
++                vendor_name = "GenuineIntel";
++                features = [ "aes" ];
++              }
++            ];
++            hardware.graphics_card = [ amd recentNvidia ];
++            host = workstation { battery = false; };
++            virtualisation = "none";
++          }
++          {
++            cpus = [
++              {
++                vendor_name = "AuthenticAMD";
++                features = [ "aes" "cppc" ];
++              }
++            ];
++            hardware.graphics_card = [ amd oldNvidia ];
++            host = workstation { battery = true; };
++            virtualisation = "none";
++          }
++          {
++            cpus = [
++              {
++                vendor_name = "AuthenticAMD";
++                features = [
++                  "aes"
++                  "hypervisor"
++                ];
++              }
++            ];
++            hardware = {
++              graphics_card = [ virtual ];
++              monitor = [ { detail.width_millimetres = 600; } ];
++              system.form_factor = "desktop";
++            };
++            host = workstation { hibernation = true; };
++            virtualisation = "kvm";
++          }
++        ];
++    expected = lib.replicate 5 [ "amdgpu.abmlevel=0" ];
+   };
+ 
+   testNeedsACard = {
+diff --git a/monados/tests/default.nix b/monados/tests/default.nix
+index 8067c296..65a631b2 100644
+--- a/monados/tests/default.nix
++++ b/monados/tests/default.nix
+@@ -84,7 +84,16 @@ let
+     workstation =
+       changes: lib.recursiveUpdate example { role.workstation = changes; };
+ 
+-    evaluate = changes: (machine changes).config.system.build.toplevel.type;
++    evaluate =
++      changes:
++      let
++        inherit (machine changes) config;
++
++        failed = lib.filter (check: !check.assertion) config.assertions;
++      in
++      lib.throwIf (failed != [ ]) (lib.concatMapStringsSep "\n" (
++        check: check.message
++      ) failed) config.system.build.toplevel.type;
+ 
+     withoutThePerson = {
+       monad = {
+@@ -122,4 +131,5 @@ in
+   secrets = import ../modules/secrets/tests.nix arguments;
+   slices = import ./slices.nix arguments;
+   users = import ../modules/users/tests.nix arguments;
++  privileges = import ./privileges.nix arguments;
+ }
+diff --git a/monados/tests/privileges.nix b/monados/tests/privileges.nix
+new file mode 100644
+index 00000000..8b011580
+--- /dev/null
++++ b/monados/tests/privileges.nix
+@@ -0,0 +1,40 @@
++{ machine, lib, ... }:
++let
++  cfg = (machine { }).config;
++in
++{
++  testLetsNobodyBecomeRootWithoutThePasswordOfThePerson = {
++    expr = {
++      root = cfg.users.users.root.hashedPassword;
++      sudo = {
++        inherit (cfg.security.wrappers.sudo) group permissions;
++      };
++      esp = lib.filter (lib.hasPrefix "dmask=") cfg.fileSystems."/boot".options;
++      crashes = cfg.systemd.coredump.settings.Coredump.Storage;
++      empty = lib.attrNames (
++        lib.filterAttrs (_: service: service.allowNullPassword) cfg.security.pam.services
++      );
++      setuid = lib.attrNames (
++        lib.filterAttrs (_: wrapper: wrapper.enable && (wrapper.setuid || wrapper.setgid)) cfg.security.wrappers
++      );
++    };
++    expected = {
++      root = "!";
++      sudo = {
++        group = "wheel";
++        permissions = "u+rx,g+x";
++      };
++      empty = [ ];
++      setuid = [
++        "fusermount3"
++        "mount"
++        "sudo"
++        "sudoedit"
++        "umount"
++        "unix_chkpwd"
++      ];
++      esp = [ "dmask=0077" ];
++      crashes = "none";
++    };
++  };
++}
+diff --git a/tools/monad-yamlfmt/internal/composition/property_test.go b/tools/monad-yamlfmt/internal/composition/property_test.go
+new file mode 100644
+index 00000000..a7ddbf76
+--- /dev/null
++++ b/tools/monad-yamlfmt/internal/composition/property_test.go
+@@ -0,0 +1,110 @@
++package composition
++
++import (
++	"bytes"
++	"fmt"
++	"math/rand/v2"
++	"os"
++	"strings"
++	"testing"
++
++	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/config"
++	"github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/verification"
++)
++
++var words = []string{"one", "two", "x: y", "#no", "yes", "null", "~", "12", "a'b", `a"b`, "é", "- z", "long words that go on and on past the eighty columns of the line so that it folds", "", " lead", "trail "}
++
++func quote(s string) string { return `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace(s) + `"` }
++
++func scalar(r *rand.Rand, indent int) string {
++	pad := strings.Repeat(" ", indent)
++	switch r.IntN(8) {
++	case 0:
++		return quote(words[r.IntN(len(words))])
++	case 1:
++		return "'" + strings.ReplaceAll(words[r.IntN(len(words))], "'", "''") + "'"
++	case 2, 3:
++		mark := []string{"|", "|-", "|+", ">", ">-"}[r.IntN(5)]
++		return mark + "\n" + pad + "one two\n" + pad + "three"
++	case 4:
++		return "12"
++	case 5:
++		return "true"
++	case 6:
++		return ""
++	}
++
++	return "plain words"
++}
++
++func node(r *rand.Rand, indent, depth int) string {
++	pad := strings.Repeat(" ", indent)
++	n := 1 + r.IntN(3)
++	var out strings.Builder
++	list := r.IntN(2) == 0
++	for i := range n {
++		if r.IntN(6) == 0 {
++			out.WriteString(pad + "# a comment\n")
++		}
++		if list {
++			out.WriteString(pad + "- ")
++		} else {
++			fmt.Fprintf(&out, "%sk%d: ", pad, n-i)
++		}
++		if depth > 0 && r.IntN(3) == 0 {
++			out.WriteString("\n" + node(r, indent+2, depth-1))
++		} else {
++			out.WriteString(scalar(r, indent+2) + "\n")
++		}
++	}
++
++	return out.String()
++}
++
++func TestFormatKeepsTheDataOfAnyDocument(t *testing.T) {
++	configuration, loadErr := config.Load(os.Getenv("FUZZ_CONFIG"))
++	if loadErr != nil {
++		t.Fatal(loadErr)
++	}
++	built, buildErr := buildPipeline(configuration)
++	if buildErr != nil {
++		t.Fatal(buildErr)
++	}
++	random := rand.New(rand.NewPCG(1, 2))
++	semantic := verification.NewSemantic()
++	classes := map[string]int{}
++	example := map[string]string{}
++	note := func(class, source string) {
++		classes[class]++
++		if example[class] == "" || len(source) < len(example[class]) {
++			example[class] = source
++		}
++	}
++	for range 2000 {
++		source := []byte("---\n" + node(random, 0, 2))
++		if semantic.Verify(t.Context(), source, source) != nil {
++			classes["not yaml"]++
++			continue
++		}
++		once, err := built.Format(t.Context(), source)
++		if err != nil {
++			note("refused: "+err.Error()[max(0, len(err.Error())-60):], string(source))
++			continue
++		}
++		if semantic.Verify(t.Context(), source, once) != nil {
++			note("data changed", string(source))
++			continue
++		}
++		twice, err := built.Format(t.Context(), once)
++		if err != nil || !bytes.Equal(once, twice) {
++			note("not idempotent", string(source))
++			continue
++		}
++		classes["right"]++
++	}
++	t.Log(classes)
++	for class, source := range example {
++		once, _ := built.Format(t.Context(), []byte(source))
++		t.Errorf("%s\n%s\n==>\n%s", class, source, once)
++	}
++}

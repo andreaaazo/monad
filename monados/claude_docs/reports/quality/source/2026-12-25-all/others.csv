@@ -1,0 +1,39 @@
+where,test,size,proves
+monados/modules/boot/seal-test.nix,test-seal,medium,"each cut of the signing leaves one signed set that starts; a changed, unsigned or foreign file is refused; the firmware entry is made or kept"
+monados/modules/secrets/check-test.nix,test-secrets-key,medium,"the check tells the declared key, another, a damaged, a missing and an unreadable one, and its remedy works"
+monados/modules/boot/vm-test/steps.py,test:slice boot,large,"the machine starts with Secure Boot on and off after a cut at every step, on the newest version, an older one, and the same again"
+monados/modules/disks/vm-test/steps.py,test:slice disks,large,"the layout of one machine formats twice the same, starts, empties its root and keeps its data"
+monados/modules/disks/vm-test/grown.nix,test:slice disks-grown,large,"a disk joins a running server with no loss, is encrypted as the first, and a stopped replace goes on"
+monados/modules/disks/vm-test/joined.nix,test:slice disks-joined,large,a disk joins a server alone; with one disk missing the system starts and the data stay closed
+monados/modules/disks/vm-test/partner.nix,test:slice disks-partner,large,"a slower partner mirrors the fast disk, reads avoid it, a spare takes a dead place, the partner is promoted"
+monados/modules/disks/vm-test/server.nix,test:slice disks-server,large,"no synced write is lost when a disk dies, a corrupted block is mended, a dead disk is replaced, the second copy is made again"
+monados/modules/home/vm-test/steps.py,test:slice home,large,each USB keyboard gets the layout of its name when it is plugged
+monados/modules/persistence/vm-test/steps.py,test:slice persistence,large,a kept folder and the machine-id survive a reboot; the home belongs to its person after a boot and two switches
+monados/modules/power/vm-test/steps.py,test:slice power,large,"TLP changes profile, links and devices when the charger comes and goes; the kernel has each driver it names"
+monados/modules/secrets/vm-test/steps.py,test:slice secrets,large,"a missing, damaged or other key gives no value and says so; the right one gives it to its person, 0400"
+monados/core/vm-test/steps.py,test:host vader,large,"the installed host starts with no failed unit, asks the password of sudo, has a read-only /etc, no open port, a desktop, sound; a reboot empties the root and keeps the rest"
+monados/installer/vm-test/steps.py,test:iso,large,"the ISO installs a host with no network, enrolls the keys, starts it with Secure Boot, updates, repairs, goes back and leaves the firmware as shipped"
+monados/modules/audio/benchmark/measures.py,bench:audio,large,"measures, and fails when it cannot: latency and glitches of the sound"
+monados/modules/boot/benchmark/measures.py,bench:boot,large,"measures, and fails when it cannot: time of a start"
+monados/modules/disks/benchmark/measures.py,bench:disks,large,"measures, and fails when it cannot: speed of each layout"
+monados/modules/memory/benchmark/measures.py,bench:memory,large,"measures, and fails when it cannot: memory held under pressure; only the program is killed"
+monados/modules/network/benchmark/measures.py,bench:network,large,"measures, and fails when it cannot: speed and delay, by cable and Wi-Fi"
+tools/checks/scripts/bash,checks:bash:check,static,ShellCheck and shfmt on every script
+tools/checks/scripts/js,checks:js:check,static,Biome on JavaScript
+tools/checks/scripts/licensing,checks:licensing:lint,static,REUSE: each file has its license
+tools/checks/scripts/nix,checks:nix:check,static,"nixfmt, statix and deadnix"
+tools/checks/scripts/python,checks:python:check,static,Ruff and ty
+tools/checks/scripts/json,checks:json:check,static,Biome on JSON
+tools/checks/scripts/toml,checks:toml:check,static,"Tombi, with schemas read from the network"
+tools/checks/scripts/yaml,checks:yaml:check,static,"yamllint and monad-yamlfmt, built first"
+tools/checks/scripts/github,checks:github:check,static,actionlint and zizmor on the workflows
+tools/checks/scripts/go,go:check of monad-yamlfmt,static,golangci-lint and the format
+tools/checks/scripts/go,go:check of installer,static,golangci-lint and the format
+tools/checks/scripts/go,go:check of monad-disks,static,golangci-lint and the format
+tools/maps/scripts/docs,maps:docs:check,static,"the maps, and 83 rules on the workflows, the locks and the labels"
+monados/scripts/docs,monados:docs:check,static,docs/options.md is the one of the options
+monados/scripts/flake/check,monados:flake:check,static,"every host, the ISO and the tests in virtual machines evaluate"
+monados/scripts/secrets/sync,monados:secrets:check,static,"each secret is encrypted for its readers, and no other"
+tools/commits/scripts/lint,lint:commits and lint:title,static,"the header of each commit, the title of the pull request"
+monados/scripts/history/check,history:check,static,no entry of a history of the benchmarks is lost
+scripts/lock,lock:check,static,each lock is the one of its versions

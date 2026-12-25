@@ -96,7 +96,8 @@ no window (ADR 0039).
 
 - The time to prepare a job with the browser in the cache is not measured: the first run of CI
   on `main` with a full cache gives it, beside the 13 to 26 s above.
-- The browser has not run in CI yet.
+- The browser runs in CI since 2026-12-24. The package `tokens`, which starts it, takes 2.5 s
+  there, the median of 28 runs, and 6.2 s at most.
 - No check compares the four copied scripts with their originals.
 - No test runs `scripts/generate`, as no script here: its paths were tried by hand on
   2026-12-23. A Go test reads its list, and a stale file fails another

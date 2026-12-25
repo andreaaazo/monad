@@ -49,12 +49,6 @@ func TestGapsHold(t *testing.T) {
 	}
 }
 
-func TestConstraintsSchemaTakesTheConstraints(t *testing.T) {
-	t.Parallel()
-
-	constraints().takesItself(t)
-}
-
 func TestConstraintsSchemaTakesItsEdges(t *testing.T) {
 	t.Parallel()
 

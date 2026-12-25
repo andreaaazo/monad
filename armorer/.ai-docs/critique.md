@@ -111,7 +111,8 @@ The skill reruns the evidence of each finding, then writes one verdict with its 
   faults (a value changed, a condition inverted, an element left out), runs the unit tests
   of "Commands" of `CLAUDE.md` and `AGENTS.md` on each, and returns the test that failed
   or "survived". A survivor is accepted with the test that kills it, or rejected with the
-  job that sees it.
+  job that sees it; one that changes words alone is accepted once the doc of its path names
+  those words among what no test holds.
 - Never in an isolated worktree of its own: it reads the worktree of the work, with what
   is not committed yet.
 - After five runs, a subagent that gave nothing in a skill is proposed for removal, by the

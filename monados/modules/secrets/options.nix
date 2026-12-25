@@ -28,7 +28,7 @@
             options = {
               file = lib.mkOption {
                 type = lib.types.path;
-                description = "The file of the repo, encrypted with sops as JSON, that holds the value under its name. It lies in the folder of a host, whose `owner.pub` says who owns it.";
+                description = "The file of the repo, encrypted with sops as JSON, that holds the value under its name. It lies in the folder of a person in `people/`, whose `owner.pub` says who owns it.";
               };
               user = lib.mkOption {
                 type = lib.types.str;

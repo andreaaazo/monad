@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # hosts
 
 The data of each machine, one folder `hosts/<name>/` each: its choices in `host.nix`, its
-hardware in `facter.json`, its public key in `key.pub`, the secrets of its person: no logic
+hardware in `facter.json`, its public key in `key.pub`: no logic
 (principle 12).
 
 ## What is chosen and what is measured
@@ -72,12 +72,11 @@ hardware in `facter.json`, its public key in `key.pub`, the secrets of its perso
   user decided), which now writes it.
 - `../REUSE.toml` licenses it, and the next files.
 
-## key.pub, owner.pub and the secrets
+## key.pub
 
 - The private half of `key.pub` stays in `/persist/keys/age.txt`. `secrets:check` refuses a
   host without it: commit its files after the install, not after `prepare`.
-- `owner.pub` owns each `*.sops.json` of the folder (ADR 0071;
-  `claude_docs/code/modules/secrets.md`).
+- The secrets it opens are in `people/` (ADR 0076): one in `hosts/` is refused.
 
 ## vader
 

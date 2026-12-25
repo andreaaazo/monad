@@ -1907,7 +1907,7 @@ attribute set of (submodule)
 
 
 
-The file of the repo, encrypted with sops as JSON, that holds the value under its name\. It lies in the folder of a host, whose ` owner.pub ` says who owns it\.
+The file of the repo, encrypted with sops as JSON, that holds the value under its name\. It lies in the folder of a person in ` people/ `, whose ` owner.pub ` says who owns it\.
 
 
 

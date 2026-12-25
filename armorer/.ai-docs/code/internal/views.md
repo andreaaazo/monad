@@ -62,8 +62,9 @@ Nothing writes how many they are: a test compares the two.
     schema and in `README.md`, tied to the values of that modifier in the document; every
     description of the schema; and the whole section of `README.md`, sentence by sentence. Held in
     pieces, what stood between two of them, or after the last, was free. So are held the sentences
-    of "On paper" that the section sends to. The color that it looks up is in the file, and
-    `$schema` leads to the schema.
+    of "On paper" that the section sends to. These copies are from before 2026-12-25, and no
+    pattern: a new sentence gets none (`.ai-docs/code/tokens/tests.md`, "Words get no test of
+    their own"). The color that it looks up is in the file, and `$schema` leads to the schema.
 
 ## The schema
 

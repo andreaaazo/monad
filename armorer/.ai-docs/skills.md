@@ -146,8 +146,11 @@ crit (ADR 0016).
   `AGENTS.md` (for `/revisiona` and `/direzione-critica`, with a case of `.ai-docs/evals/`
   when one can be seeded), and the user chooses: `.ai-docs/skills/learning.md`.
 - Reports of 2026-12-24 call eight lines of the skills waiting for the yes of the user. They
-  are in since that day, in the words of `.ai-docs/reports/reviews/2026-12-24-skill-lines.md`
-  (the session `manager-sessioni-claude` decided, delegated by the user).
+  are in since that day, in the words of `.ai-docs/reports/reviews/2026-12-24-skill-lines.md`,
+  but for the second: since 2026-12-25 `/implementa` asks a test for what a sentence takes from
+  the data or the code, and none for its words, and a mutation trial takes a survivor made of
+  words alone once a doc names it (the session `manager-sessioni-claude` decided each,
+  delegated by the user).
 - When the bar of `/revisiona` changes, name `/revisiona eval` to the user; when the bar
   of the crit changes, `/direzione-critica eval`.
 

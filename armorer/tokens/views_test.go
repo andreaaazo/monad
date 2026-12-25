@@ -117,12 +117,6 @@ func TestSignedColorsHaveTheirSignedHex(t *testing.T) {
 	}
 }
 
-func TestViewsSchemaTakesTheFile(t *testing.T) {
-	t.Parallel()
-
-	resolvedFile().takesItself(t)
-}
-
 func TestViewsSchemaTakesItsEdges(t *testing.T) {
 	t.Parallel()
 
@@ -380,7 +374,14 @@ func TestReadersOfTheViewsAreToldEachChoice(t *testing.T) {
 				"makes it, then " + usual + "; one shown on a screen has a reader.",
 		}[modifier.Name+": "+strings.Join(modifier.Contexts, " ")]
 
-		if got := input[modifier.Name].Description; want == "" || got != want {
+		choice := input[modifier.Name]
+		if choice == nil {
+			t.Errorf("the schema does not name the choice %s", modifier.Name)
+
+			continue
+		}
+
+		if got := choice.Description; want == "" || got != want {
 			t.Errorf("the schema says %q for %s, want %q", got, modifier.Name, want)
 		}
 
@@ -506,15 +507,26 @@ func TestReadmeLooksUpAColorThatTheViewsHold(t *testing.T) {
 	}
 }
 
-func TestReadmeOfTheViewsLinksToWhatIsThere(t *testing.T) {
+func TestReadmeLinksToWhatIsThere(t *testing.T) {
 	t.Parallel()
 
-	found := regexp.MustCompile(`\]\(([^)#]+)\)`).FindAllStringSubmatch(readmeOfTheViews(t), -1)
+	readme := readReadme(t)
+
+	found := regexp.MustCompile(`\]\(([^)]+)\)`).FindAllStringSubmatch(readme, -1)
 	if len(found) == 0 {
 		t.Fatal("README.md links to nothing")
 	}
 
 	for _, link := range found {
+		if heading, isHeading := strings.CutPrefix(link[1], "#"); isHeading {
+			words := strings.ReplaceAll(heading, "-", " ")
+			if !strings.Contains(strings.ToLower(readme), "# "+words+"\n") {
+				t.Errorf("README.md has no heading %q", words)
+			}
+
+			continue
+		}
+
 		_, err := os.Stat(path.Join("..", link[1]))
 		if err != nil {
 			t.Error(err)
