@@ -596,9 +596,8 @@ def declare(machine: QemuMachine, old: str, new: str) -> None:
     machine.succeed(
         f"sed 's/virtio-{old}/virtio-{new}/g' {LAYOUT} > /run/layout.json",
         f"mount --bind /run/layout.json $(realpath {LAYOUT})",
-        "for unit in /run/systemd/generator/boot-esp*.mount; do"
-        f" sed 's/virtio-{old}/virtio-{new}/g' $unit"
-        " > /run/systemd/system/${unit##*/}; done",
+        f"sed 's/virtio-{old}/virtio-{new}/g' /etc/fstab > /run/fstab",
+        "mount --bind /run/fstab $(realpath /etc/fstab)",
         "systemctl daemon-reload",
     )
 
