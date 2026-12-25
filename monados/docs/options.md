@@ -128,7 +128,7 @@ one of “fast”, “saving”
 
 
 
-Whether to enable the start of the machine: GRUB, signed by keys of the machine kept under monad\.persistence\.root (so monad\.persistence must be on), with one firmware entry monadOS, which finds Windows on another disk while Secure Boot is off, then Plymouth, which asks for the passphrase of the disk\.
+Whether to enable the start of the machine: GRUB, signed by keys of the machine kept under monad\.persistence\.root (so monad\.persistence must be on), with one firmware entry monadOS, which finds Windows on another disk while Secure Boot is off, then Plymouth, which asks for the passphrase of the disk\. On a server, by ` server `, the same signed GRUB on each disk, with no Plymouth\.
 
 
 
@@ -173,6 +173,65 @@ absolute path not in the Nix store *(read only)*
 
 ```nix
 "${config.monad.persistence.root}/keys/sbctl"
+```
+
+*Declared by:*
+ - [modules/boot/options\.nix](../modules/boot/options.nix)
+
+
+
+## monad\.boot\.server
+
+
+
+The start of a server, from any of its disks\. Each switch writes the new version, signed, on every disk, beside the one before; a disk that is missing or fails is named, left out, and loses its firmware entry\. GRUB lists the versions of every disk, starts the newest, and goes on to the next copy when one does not load\. Not set, the machine starts from one partition, with the menu of NixOS\.
+
+
+
+*Type:*
+submodule
+
+*Declared by:*
+ - [modules/boot/options\.nix](../modules/boot/options.nix)
+
+
+
+## monad\.boot\.server\.menu
+
+
+
+How many seconds the menu waits before the newest version starts\.
+
+
+
+*Type:*
+unsigned integer, meaning >=0
+
+*Declared by:*
+ - [modules/boot/options\.nix](../modules/boot/options.nix)
+
+
+
+## monad\.boot\.server\.partitions
+
+
+
+Where the EFI system partition of each disk is mounted, in the order of the disks: the one in place ` <n> `, from 0, has the firmware entry ` monadOS <n> `\. Each is the first partition of its disk, where GRUB looks for it\.
+
+
+
+*Type:*
+non-empty (list of absolute path not in the Nix store)
+
+
+
+*Example:*
+
+```nix
+[
+  "/boot/esp-0"
+  "/boot/esp-1"
+]
 ```
 
 *Declared by:*
@@ -2073,8 +2132,6 @@ string
 
 ## monad\.ssh\.enable
 
-
-
 Whether to enable the way in from another machine: SSH on port 22, for the person of ` monad.users ` alone and by key alone\.
 
 
@@ -2154,6 +2211,8 @@ attribute set of string matching the pattern ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAA
 
 
 ## monad\.users\.enable
+
+
 
 Whether to enable the person who uses the machine, with ` root ` locked and ` sudo ` for ` wheel ` only\.
 
