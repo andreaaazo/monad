@@ -234,7 +234,12 @@ until [[ -e '{go}' ]]; do sleep 0.05; done
 echo -1 >>'{at}'
 """
         )
-        running = subprocess.Popen([self.unit], env=self.environment)
+        running = subprocess.Popen(
+            [self.unit],
+            env=self.environment,
+            stderr=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+        )
         self.within(20, lambda: len(at.read_text().split()) == AT_ONCE)
         running.send_signal(signal.SIGSTOP)
         go.touch()
@@ -327,6 +332,8 @@ wait
                 running = subprocess.Popen(
                     ["/usr/bin/env", "--default-signal", self.unit],
                     env=self.environment,
+                    stderr=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
                 )
                 self.within(
                     20, lambda: len(pids.read_text().split()) == 2 * AT_ONCE
