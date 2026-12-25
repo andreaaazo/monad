@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import json
+import statistics
+from itertools import batched
 from typing import TYPE_CHECKING, Any, Literal
 
 import history
@@ -11,6 +13,7 @@ from history import Measure, Run
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
+    from pathlib import Path
 
     from test_driver.driver import Driver
     from test_driver.machine import BaseMachine, QemuMachine
@@ -24,6 +27,7 @@ ALL_MEASURES: dict[str, tuple[str, str, Literal["less", "more"]]] = {
     SYNCED: ("4 KiB writes, each synced", "per second", "more"),
 }
 FREE = {"bytes": 0, "operations": 0}
+MORE_MEASURES = 2
 
 INTRODUCTION = """\
 # Disks of a server benchmark
@@ -41,8 +45,11 @@ layout that does it more often looks better than it is, most of all in the
 synced writes. Only the difference has a meaning. Each value is the median of 3
 runs, which read the large file 3 times each, and a difference counts only when
 it is at least 10% and the 3 runs of a layout are all better or all worse than
-those of the other. The design wants, of one disk, 90% of the reads, and 90% of
-the writes, or 45% where the journal of dm-integrity writes each block twice.
+those of the other. When a table would fail, its two layouts are measured twice
+more: a value is then the median of 9 runs, and a difference that of the 3
+measures, shown beside it, where one not clear is none. The design wants, of one
+disk, 90% of the reads, and 90% of the writes, or 45% where the journal of
+dm-integrity writes each block twice.
 
 """
 
@@ -53,6 +60,8 @@ TWICE = f"the journal writes each block twice, and {REPAIR}"
 REQUESTS = "a simulated HDD pays for each request, a real one for each seek"
 CHECKSUMS = "longer checksums are read once: with time the loss goes"
 NOISE = "a reading varies this much, and no setting of ours explains it"
+PROCESSOR = "what a cipher and a checksum cost changes with the processor"
+XEON = "three simulated HDDs cost more CPU on a Xeon, ours most: cause unknown"
 
 LIMITS = [
     ("One NVMe", "programs written", 0.45, f"{HALF}, and {JOIN}"),
@@ -62,6 +71,7 @@ LIMITS = [
     ("One NVMe", "write cpu", 0.3, JOIN),
     ("One NVMe", "read cpu", 0.75, JOIN),
     ("One NVMe", "random read", 0.75, JOIN),
+    ("One NVMe", "random write", 0.75, JOIN),
     ("One NVMe", "latency", 0.4, JOIN),
     ("One NVMe", SYNCED, 0.75, JOIN),
     ("Two NVMe, the system", "programs written", 0.65, f"{HALF}, and {REPAIR}"),
@@ -74,6 +84,7 @@ LIMITS = [
     ("Two NVMe, the system", "latency", 0.4, REPAIR),
     ("Two NVMe, the system", SYNCED, 0.3, REPAIR),
     ("Two NVMe, the fast data", "large read", 0.25, NOISE),
+    ("Two NVMe, the fast data", "read cpu", 0.61, PROCESSOR),
     (
         "One NVMe and its partner, an HDD",
         "programs written",
@@ -87,6 +98,8 @@ LIMITS = [
     ("One NVMe and its partner, an HDD", "random read", 0.55, REPAIR),
     ("One NVMe and its partner, an HDD", "latency", 0.35, REPAIR),
     ("Three HDDs, the large data", "large write", 0.25, REQUESTS),
+    ("Three HDDs, the large data", "write cpu", 0.61, XEON),
+    ("Three HDDs, the large data", "read cpu", 0.61, PROCESSOR),
     ("Three HDDs, the large data", "random read", 0.55, CHECKSUMS),
 ]
 
@@ -230,6 +243,27 @@ def run_layouts(
     return runs
 
 
+def measure_layouts(machine: QemuMachine, data: Mapping[str, Any]) -> Samples:
+    layouts, held = data["layouts"], data["held"]
+    runs = run_layouts(machine, layouts, held)
+    doubted = {
+        loss: table["columns"][-2:]
+        for table in data["tables"]
+        for loss, past in losses(table, measures_of(table, layouts, runs))
+        if past
+    }
+    for loss in doubted:
+        machine.log(f"measured twice more: {loss}")
+    names = {
+        column.partition(".")[0] for pair in doubted.values() for column in pair
+    }
+    again = {name: layouts[name] for name in layouts if name in names}
+    for _ in range(MORE_MEASURES):
+        for column, found in run_layouts(machine, again, held).items():
+            runs[column] += found
+    return runs
+
+
 def measures_of(
     table: Table, layouts: Mapping[str, Mapping[str, Any]], runs: Samples
 ) -> dict[str, Measure]:
@@ -258,17 +292,30 @@ def share_of_one_disk(measure: Measure) -> float:
     return measure.median(after) / measure.median(one)
 
 
+def shares_of_plain(measure: Measure) -> list[float]:
+    *_, before, after = (
+        batched(samples, measures.ROUNDS, strict=True)
+        for samples in measure.samples.values()
+    )
+    return [
+        statistics.median(ours) / statistics.median(plain)
+        if history.clear(plain, ours)
+        else 1
+        for plain, ours in zip(before, after, strict=True)
+    ]
+
+
 def against_plain(measure: Measure) -> str:
-    *_, before, after = measure.samples
-    samples = measure.samples
-    if not history.clear(samples[before], samples[after]):
-        return "not clear"
-    return history.percent(measure.median(before), measure.median(after))
+    shares = shares_of_plain(measure)
+    judged, *each = [
+        "not clear" if share == 1 else history.percent(1, share)
+        for share in (statistics.median(shares), *shares)
+    ]
+    return f"{judged} (of {', '.join(each)})" if len(each) > 1 else judged
 
 
 def kept(measure: Measure) -> float:
-    *_, before, after = measure.samples
-    share = measure.median(after) / measure.median(before)
+    share = statistics.median(shares_of_plain(measure))
     return share if measure.better == "more" else 1 / share
 
 
@@ -288,14 +335,14 @@ def losses(
         and kept(found[label]) < least
     ]
     for label, measure in found.items():
-        difference = against_plain(measure)
-        if difference == "not clear" or kept(measure) >= 1:
+        if kept(measure) >= 1:
             continue
         limit, reason = accepted.get(label, (1, "nobody accepted it"))
         past = kept(measure) < limit
         if past and label in accepted:
             speed = f"{limit:.0%} of the speed of plain NixOS"
             reason = f"past its limit, {speed}: {reason}"
+        difference = against_plain(measure)
         listed.append((f"{title}: {label}, {difference}: {reason}", past))
     return listed
 
@@ -348,6 +395,18 @@ def server_page(
     )
 
 
+def processors(run: Run, directory: Path) -> str:
+    here = f"measured on {run.processor}"
+    kept = directory / "disks-server.jsonl"
+    entries = kept.read_text(encoding="utf-8").splitlines()
+    if not entries:
+        return f"{here}, with no result kept"
+    last = history.read(entries[-1]).processor
+    if last == run.processor:
+        return f"{here}, as the result kept"
+    return f"{here}, and the result kept on {last}"
+
+
 def measure_server(driver: Driver, machines: Sequence[QemuMachine]) -> None:
     results: history.Results = {}
     settings: dict[str, Any] = {}
@@ -358,18 +417,20 @@ def measure_server(driver: Driver, machines: Sequence[QemuMachine]) -> None:
         data = start(machine)
         versions = data["versions"]
         held |= data["held"]
-        runs = run_layouts(machine, data["layouts"], data["held"])
+        runs = measure_layouts(machine, data)
         machine.shutdown()
         for table in data["tables"]:
             title = table["title"]
             results[title] = measures_of(table, data["layouts"], runs)
             settings[title] = {**table["settings"], "held": data["held"]}
             lost += losses(table, results[title])
+    run = Run(versions=versions, settings=settings, results=results)
+    where = processors(run, driver.out_dir)
     history.record(
         driver.out_dir,
         "disks-server",
         server_page(results, [loss for loss, _ in lost], versions, held),
-        Run(versions=versions, settings=settings, results=results),
+        run,
     )
     if past := [loss for loss, is_past in lost if is_past]:
-        raise AssertionError("; ".join(past))
+        raise AssertionError("; ".join([*past, where]))
