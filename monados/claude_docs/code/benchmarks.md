@@ -111,8 +111,8 @@ in `claude_docs/topics/release.md`.
 
 ## In CI
 
-- The five run after every merge, all at once, never by hand, and are part of the green
-  that `stable` needs (the user decided): a result depends on the kernel and the packages
+- The five run in each run of monadOS, at once, never by hand, and are part of the green
+  `stable` needs (the user decided): a result depends on the kernel and the packages
   as much as on the slice.
 - Rejected: only those of the slices that changed, which misses an update of a dependency
   (the user decided).
