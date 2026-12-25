@@ -1,0 +1,278 @@
+planted, start 1: 223 faults
+a share never has a decimal: FuzzEveryWordIsTrue (54)
+a share has a decimal wherever it can: FuzzEveryWordIsTrue (7)
+the levels stop at the first decimal of a share: FuzzEveryWordIsTrue (10)
+a share is told whatever its levels give: FuzzEveryWordIsTrue (320)
+a difference is told whatever its levels give: does not build
+nothing is hidden: FuzzEveryWordIsTrue (325)
+a share is that of the second level: FuzzEveryWordIsTrue (558)
+what is mixed holds: FuzzEveryWordIsTrue (445)
+one run is enough: FuzzEveryWordIsTrue (204)
+what is too little holds: FuzzEveryWordIsTrue (340)
+each thing is compared with the one before: FuzzEveryWordIsTrue (345)
+the first of two things is told as the second: FuzzEveryWordIsTrue (1385)
+the last that holds leads: FuzzEveryWordIsTrue (566)
+a trend is read from its last values to its first: FuzzEveryWordIsTrue (207)
+a claim of most is believed: FuzzEveryWordIsTrue (52)
+an even number of runs has no middle of its own: FuzzEveryWordIsTrue (478)
+an end is of three values, whatever the claims say: FuzzEveryWordIsTrue (52)
+a phrase with the place of its unit has none: FuzzSchemaAndReaderAgree (1066)
+a mark with no value counts as a value of the ends: FuzzSchemaAndReaderAgree (56)
+what hides asks for no decimal more: FuzzEveryWordIsTrue (19)
+the difference of a pair is given to the first: FuzzEveryWordIsTrue (410)
+a share stops at four decimals, whatever it says: FuzzEveryWordIsTrue (1)
+a unit is written in small letters: FuzzEveryWordIsTrue (106)
+a miss is always told as a share: FuzzEveryWordIsTrue (25)
+a name that a thing has twice is that of another: FuzzSchemaAndReaderAgree (49)
+levels that start from none are not held to the rule: MISSED
+a pair has two levels: FuzzEveryWordIsTrue (410)
+a percent over a hundred is taken as a hundred: FuzzEveryWordIsTrue (23)
+a percent under one is read as a fraction: FuzzEveryWordIsTrue (54)
+the percent asked is rounded to a tenth: FuzzEveryWordIsTrue (1)
+the least asked is rounded to two decimals: FuzzEveryWordIsTrue (1)
+a share from ninety-nine per cent is told in the unit: FuzzEveryWordIsTrue (21)
+a share that holds is asked with a digit more too: FuzzEveryWordIsTrue (4)
+digits typed past those that are needed are refused: FuzzEveryWordIsTrue (3228)
+a change exactly as large as the rule asks is too little: never ends
+only the first figure of a text is looked for: MISSED
+a thing with no value has a level of none: FuzzEveryWordIsTrue (185)
+from none, any change is enough: FuzzEveryWordIsTrue (2)
+a pair is the difference of its middles: FuzzEveryWordIsTrue (53)
+runs that mix are asked before a single one: FuzzEveryWordIsTrue (20)
+an outcome is cut in the order of its runs: FuzzEveryWordIsTrue (186)
+the last of the strongest verdicts leads: FuzzEveryWordIsTrue (320)
+a miss in points stays under the percent: FuzzEveryWordIsTrue (5)
+runs around the others are apart: FuzzEveryWordIsTrue (40)
+the letters of a unit are bytes: MISSED
+an end counts the marks, and not the values: FuzzEveryWordIsTrue (119)
+most is asked only of a change that holds: FuzzEveryWordIsTrue (14)
+most is asked only of a series that is claimed: FuzzEveryWordIsTrue (31)
+most is asked only of a series that is not claimed: FuzzEveryWordIsTrue (11)
+most is asked only of a change the same way: FuzzEveryWordIsTrue (16)
+the first series stands for the first that is claimed: FuzzEveryWordIsTrue (5)
+the start holds the end too: FuzzEveryWordIsTrue (213)
+the values are put in order before the ends are cut: FuzzEveryWordIsTrue (195)
+the start is judged against the end: FuzzEveryWordIsTrue (197)
+each end is judged against the first start: FuzzEveryWordIsTrue (82)
+the first claim leads a trend: FuzzEveryWordIsTrue (25)
+the decimals of the claimed series alone are read: FuzzEveryWordIsTrue (41)
+a gap inside an end counts as a value: FuzzEveryWordIsTrue (91)
+the decimals between the ends are not read: FuzzEveryWordIsTrue (41)
+the least value of every series stands for the least level: FuzzEveryWordIsTrue (14)
+a series with no percent is not compared: FuzzEveryWordIsTrue (9)
+the refusal names the first series of the data: MISSED
+of shares most is asked in points alone: FuzzEveryWordIsTrue (2)
+most stands where another ties in percent alone: MISSED
+most is asked of the percent as it is written: FuzzEveryWordIsTrue (1)
+most is asked only of a first series that holds: FuzzEveryWordIsTrue (31)
+the thing of a trend keeps its name alone: MISSED
+a miss of a trend is not looked for in its levels: FuzzEveryWordIsTrue (33)
+the first two claims alone are looked at: FuzzEveryWordIsTrue (2)
+the first verdict alone is looked at: FuzzEveryWordIsTrue (73)
+a trend takes no decimal past those of its values: FuzzEveryWordIsTrue (1)
+a trend asks a decimal more of its starts alone: MISSED
+the levels of the first two claims alone give the decimals: FuzzEveryWordIsTrue (1)
+the starts of a trend alone give the decimals: FuzzEveryWordIsTrue (2)
+a trend with no claims has no decimals: FuzzEveryWordIsTrue (41)
+an outcome of runs that read as none passes: MISSED
+the level of a pair is not looked at: FuzzEveryWordIsTrue (10)
+the runs of a pair are not looked at: FuzzEveryWordIsTrue (19)
+the search for digits starts from none: MISSED
+what holds may be written under the rule: FuzzEveryWordIsTrue (7)
+a miss may be written as if it held: FuzzEveryWordIsTrue (3)
+the least of the rule is not asked of the levels: FuzzEveryWordIsTrue (54)
+the percent of the rule is not asked of the levels: does not build
+the larger of the two asked stands for both: does not build
+a share that holds is asked by the levels as they stand: FuzzEveryWordIsTrue (9)
+a miss is asked as it is said too: FuzzEveryWordIsTrue (1)
+a share takes the digit more where neither is found: MISSED
+a share under a hundred is told with its digit more: MISSED
+points that stray are refused: FuzzEveryWordIsTrue (58)
+points are held to the percent as a share is said: FuzzEveryWordIsTrue (1)
+a share is held to the percent as points are: FuzzEveryWordIsTrue (4)
+points are held with a decimal more at any digits: MISSED
+what holds is asked as a whole percent: MISSED
+the least is asked only where it is the larger: MISSED
+the percent is asked only where it is the larger: MISSED
+the first difference of a pair alone is looked at: FuzzEveryWordIsTrue (12)
+a level of an outcome asks a decimal more: MISSED
+a fall has no decimal of its share, and no more digits: FuzzEveryWordIsTrue (27)
+a trend asks no more digits for its points: MISSED
+the first difference alone asks more digits: FuzzEveryWordIsTrue (1)
+a share told with a decimal asks no more digits: FuzzEveryWordIsTrue (5)
+a miss told with a decimal asks no more digits: MISSED
+the levels never go back to what hides nothing: MISSED
+the first two claims alone ask a decimal more: MISSED
+the refusal shows the digits of things alone: MISSED
+a least alone is not asked of runs that may mix: FuzzEveryWordIsTrue (4)
+the difference is judged with twelve decimals: FuzzEveryWordIsTrue (4)
+the share is judged with twelve decimals: MISSED
+a miss in the unit loses its thousands: FuzzEveryWordIsTrue (8)
+a thing with no runs beside one with a single run has one run: FuzzEveryWordIsTrue (18)
+what is mixed has no sign: FuzzEveryWordIsTrue (347)
+the least of a trend sets its percent aside: FuzzEveryWordIsTrue (9)
+a trend that falls may touch its start: FuzzEveryWordIsTrue (33)
+the percent is asked of the smaller level: FuzzEveryWordIsTrue (42)
+a long unit leaves the table in a miss: FuzzEveryWordIsTrue (11)
+what holds may be written under what is asked: FuzzEveryWordIsTrue (3)
+drafts: one decimal more than the runs, or two: FuzzEveryWordIsTrue (46)
+drafts: no decimal more than the runs: FuzzEveryWordIsTrue (10)
+drafts: five digits asked: MISSED
+drafts: two runs make a group: FuzzEveryWordIsTrue (23)
+drafts: a longer unit in a claim: FuzzEveryWordIsTrue (22)
+drafts: a unit of six letters left out of a claim: FuzzEveryWordIsTrue (122)
+drafts: 41 characters of a number: MISSED
+drafts: review: digits of the smallest run: MISSED
+drafts: review: gap as wide as the upper group: FuzzEveryWordIsTrue (8)
+drafts: review: gap as wide as the lower group: MISSED
+drafts: review: wrong place in difference: MISSED
+drafts: review: digits 4 refused: FuzzSchemaAndReaderAgree (64)
+drafts: review: least of digits at ten: MISSED
+drafts: review: digits grow at ten: MISSED
+drafts: review: stands equal: MISSED
+drafts: review: figures in words: MISSED
+drafts: review: said shared: FuzzSchemaAndReaderAgree (11)
+drafts: names of two may cross: FuzzSchemaAndReaderAgree (55)
+drafts: a share under another name: FuzzEveryWordIsTrue (34), FuzzSchemaAndReaderAgree (114)
+drafts: a unit inside a word: FuzzSchemaAndReaderAgree (62)
+drafts: a rate without its unit on a slide: FuzzSchemaAndReaderAgree (14)
+drafts: a title judged by hand: FuzzSchemaAndReaderAgree (2)
+drafts: a share that the values do not give: does not build
+drafts: a miss that the values do not give: FuzzEveryWordIsTrue (194)
+drafts: a mean said for a median: FuzzEveryWordIsTrue (1690)
+drafts: a sign lost: does not build
+drafts: ten per cent with a tolerance: never ends
+drafts: runs that touch are apart: FuzzEveryWordIsTrue (83)
+drafts: one run holds: FuzzEveryWordIsTrue (55)
+drafts: the last that holds leads: FuzzEveryWordIsTrue (219)
+drafts: the least of the rules asked: FuzzEveryWordIsTrue (322)
+drafts: an extreme typed in a title: FuzzSchemaAndReaderAgree (2)
+drafts: an extreme when it is not clear: FuzzSchemaAndReaderAgree (5)
+drafts: critic: a difference of shares said as a share: FuzzEveryWordIsTrue (123)
+drafts: critic: good words that no way turns: FuzzSchemaAndReaderAgree (1)
+drafts: critic: two names apart from a space: FuzzSchemaAndReaderAgree (18)
+drafts: critic: a name of a filler: FuzzSchemaAndReaderAgree (40)
+drafts: critic: a name of a blank: FuzzSchemaAndReaderAgree (35)
+drafts: critic: a name with a tag: FuzzSchemaAndReaderAgree (28)
+drafts: critic: an accent that stands alone: FuzzSchemaAndReaderAgree (28)
+drafts: critic: a joiner in a name: FuzzSchemaAndReaderAgree (23)
+drafts: critic: shares with no place for points: FuzzSchemaAndReaderAgree (3)
+drafts: a word taken out: more: FuzzSchemaAndReaderAgree (9)
+drafts: a word taken out: less: FuzzSchemaAndReaderAgree (7)
+drafts: a word taken out: fewer: FuzzSchemaAndReaderAgree (34)
+drafts: a word taken out: better: FuzzSchemaAndReaderAgree (5)
+drafts: a word taken out: worse: FuzzSchemaAndReaderAgree (6)
+drafts: a word taken out: faster: FuzzSchemaAndReaderAgree (66)
+drafts: a word taken out: fastest: FuzzSchemaAndReaderAgree (4)
+drafts: a word taken out: slower: FuzzSchemaAndReaderAgree (6)
+drafts: a word taken out: slowest: FuzzSchemaAndReaderAgree (5)
+drafts: a word taken out: higher: FuzzSchemaAndReaderAgree (7)
+drafts: a word taken out: lower: FuzzSchemaAndReaderAgree (5)
+drafts: a word taken out: greater: FuzzSchemaAndReaderAgree (10)
+drafts: a word taken out: twice: FuzzSchemaAndReaderAgree (8)
+drafts: a word taken out: double: FuzzSchemaAndReaderAgree (3)
+drafts: a word taken out: triple: FuzzSchemaAndReaderAgree (9)
+drafts: a word taken out: win: FuzzSchemaAndReaderAgree (2)
+drafts: a word taken out: wins: FuzzSchemaAndReaderAgree (4)
+drafts: a word taken out: winner: FuzzSchemaAndReaderAgree (7)
+drafts: a word taken out: beat: FuzzSchemaAndReaderAgree (9)
+drafts: a word taken out: beats: FuzzSchemaAndReaderAgree (7)
+drafts: a word taken out: lose: FuzzSchemaAndReaderAgree (4)
+drafts: a word taken out: loses: FuzzSchemaAndReaderAgree (3)
+drafts: a word taken out: loser: FuzzSchemaAndReaderAgree (2)
+drafts: a word taken out: best: MISSED
+drafts: a word taken out: highest: FuzzSchemaAndReaderAgree (2)
+drafts: a word taken out: lowest: FuzzSchemaAndReaderAgree (3)
+drafts: a word taken out: worst: FuzzSchemaAndReaderAgree (2)
+drafts: a word taken out: half: FuzzSchemaAndReaderAgree (4)
+drafts: a word taken out: all: FuzzSchemaAndReaderAgree (1)
+drafts: a word taken out: every: FuzzSchemaAndReaderAgree (115)
+drafts: a word taken out: most: FuzzSchemaAndReaderAgree (2)
+drafts: a word taken out: than: FuzzSchemaAndReaderAgree (139)
+drafts: a pair let in: less|more, of any unit: FuzzSchemaAndReaderAgree (13)
+drafts: a pair let in: fewer|more, of any unit: FuzzSchemaAndReaderAgree (14)
+drafts: a pair let in: lower|higher, of any unit: FuzzSchemaAndReaderAgree (4)
+drafts: a pair let in: smaller|larger, of any unit: FuzzSchemaAndReaderAgree (4)
+drafts: a pair let in: shrank|grew, of any unit: FuzzSchemaAndReaderAgree (5)
+drafts: a pair let in: best|worst, of any unit: FuzzSchemaAndReaderAgree (6)
+drafts: a pair let in: worst|best, of any unit: FuzzSchemaAndReaderAgree (7)
+drafts: a pair let in: fastest|slowest, of any unit: FuzzSchemaAndReaderAgree (3)
+drafts: a pair let in: slowest|fastest, of any unit: FuzzSchemaAndReaderAgree (6)
+drafts: a pair let in: highest|lowest, of any unit: FuzzSchemaAndReaderAgree (12)
+drafts: a pair let in: lowest|highest, of any unit: FuzzSchemaAndReaderAgree (10)
+drafts: a pair let in: shorter|longer, of a time: FuzzSchemaAndReaderAgree (4)
+drafts: a pair let in: sooner|later, of a time: FuzzSchemaAndReaderAgree (6)
+drafts: a pair let in: at once|later, of a time: FuzzSchemaAndReaderAgree (5)
+drafts: a pair let in: faster|slower, of a time: FuzzSchemaAndReaderAgree (3)
+drafts: a pair let in: longer|shorter, of a rate: FuzzSchemaAndReaderAgree (3)
+drafts: a pair let in: shorter|longer, of a rate: MISSED
+drafts: a pair let in: later|sooner, of a rate: FuzzSchemaAndReaderAgree (4)
+drafts: a pair let in: sooner|later, of a rate: FuzzSchemaAndReaderAgree (2)
+drafts: a pair let in: later|at once, of a rate: FuzzSchemaAndReaderAgree (1)
+drafts: a pair let in: at once|later, of a rate: FuzzSchemaAndReaderAgree (1)
+drafts: a pair let in: slower|faster, of a rate: FuzzSchemaAndReaderAgree (2)
+drafts: a pair let in: longer|shorter, of neither: FuzzSchemaAndReaderAgree (1)
+drafts: a pair let in: later|sooner, of neither: FuzzSchemaAndReaderAgree (4)
+drafts: a pair let in: later|at once, of neither: FuzzSchemaAndReaderAgree (2)
+drafts: a pair let in: slower|faster, of neither: FuzzSchemaAndReaderAgree (2)
+drafts: a pair let in: faster|slower, of neither: MISSED
+drafts: a pair let in: worse|better, where more is better: FuzzSchemaAndReaderAgree (6)
+drafts: critic, again: a word of time of any unit: FuzzSchemaAndReaderAgree (250)
+drafts: critic, again: a word of speed of any unit: FuzzSchemaAndReaderAgree (204)
+drafts: critic, again: a mark of voice apart from its letter: FuzzSchemaAndReaderAgree (34)
+drafts: critic, again: a mark of shorthand: FuzzSchemaAndReaderAgree (35)
+drafts: critic, last: two pairs in a title: FuzzSchemaAndReaderAgree (2)
+29 faults: … of them would do
+29 faults: the difference … leads
+22 faults: … of them give each share whole
+20 faults: no …
+18 faults: the levels do not give …
+18 faults: … is on the other side of the rule
+15 faults: holds, and it is too little
+14 faults: no way out
+13 faults: … is none
+13 faults: the way is …
+12 faults: too little, and it is holds
+10 faults: another share
+10 faults: holds, and it is mixed
+10 faults: not too little
+10 faults: the unit, and it is told as a share
+9 faults: decimals that would do
+9 faults: too little, and it is mixed
+9 faults: another difference
+9 faults: another series changes as much
+8 faults: … goes the other way
+7 faults: the runs of …
+7 faults: the first series changes most
+6 faults: the other side of the rule
+5 faults: -… is none
+5 faults: a share, and it is told in the unit
+4 faults: mixed, and it is one run
+4 faults: no unit
+4 faults: no points
+3 faults: too little, and it is one run
+3 faults: holds, and it is one run
+3 faults: one run, and it is mixed
+3 faults: mixed, and it is holds
+3 faults: one run, and it is holds
+3 faults: -… is no level of …
+3 faults: … is no level of …
+2 faults: mixed, and it is too little
+2 faults: one run, and it is missing
+1 faults: missing, and it is too little
+1 faults: mixed, and it is missing
+1 faults: missing, and it is holds
+1 faults: holds, and it is missing
+1 faults: missing, and it is mixed
+1 faults: too little, and it is missing
+1 faults: missing, and it is one run
+1 faults: … in place of another
+1 faults: … of them
+1 faults: none of …
+1 faults: two groups
+1 faults: two groups that touch
+1 faults: one run, and it is too little
+1 faults: none say it so
+1 faults: … of them are too many
+1 faults: there is more
+1 faults: no number

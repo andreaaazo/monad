@@ -194,6 +194,85 @@ PLANTED = (
         "owner >= 0",
     ),
     (
+        "digits",
+        "levels that start from none are not held to the rule",
+        "(gap.Sign() == 0 || missed == (verdict.Why == Holds))",
+        "(gap.Sign() == 0 || part != nil && missed == (verdict.Why == Holds))",
+    ),
+    (
+        "judge",
+        "a pair has two levels",
+        "return []Group{result.group(&result.Things[1], "
+        "result.differences())}, nil",
+        "one := result.group(&result.Things[1], result.differences())\n\n"
+        "\t\treturn []Group{one, one}, nil",
+    ),
+    (
+        "judge",
+        "a percent over a hundred is taken as a hundred",
+        "\tverdict.asks = &rule.Percent.Rat\n",
+        "\tverdict.asks = &rule.Percent.Rat\n"
+        "\tif top := big.NewRat(hundred, 1); verdict.asks.Cmp(top) > 0 {\n"
+        "\t\tverdict.asks = top\n\t}\n",
+    ),
+    (
+        "judge",
+        "a percent under one is read as a fraction",
+        "\tverdict.asks = &rule.Percent.Rat\n",
+        "\tverdict.asks = &rule.Percent.Rat\n"
+        "\tif verdict.asks.Cmp(big.NewRat(1, 1)) < 0 {\n"
+        "\t\tverdict.asks = new(big.Rat).Mul(verdict.asks, big.NewRat(hundred, 1))\n"
+        "\t}\n",
+    ),
+    (
+        "judge",
+        "the percent asked is rounded to a tenth",
+        "\tverdict.asks = &rule.Percent.Rat\n",
+        "\tverdict.asks = rounded(&rule.Percent.Rat, 1)\n",
+    ),
+    (
+        "judge",
+        "the least asked is rounded to two decimals",
+        "verdict.least, verdict.needs = &rule.Least.Rat, &rule.Least.Rat",
+        "verdict.least = rounded(&rule.Least.Rat, 2)\n"
+        "\t\tverdict.needs = verdict.least",
+    ),
+    (
+        "digits",
+        "a share from ninety-nine per cent is told in the unit",
+        "said = rounded(verdict.part, digits).Cmp(big.NewRat(hundred, 1)) < 0",
+        "said = verdict.part.Cmp(big.NewRat(hundred-1, 1)) < 0",
+    ),
+    (
+        "digits",
+        "a share that holds is asked with a digit more too",
+        "if !share && reading.digits < mostDigits",
+        "if reading.digits < mostDigits",
+    ),
+    (
+        "judge",
+        "digits typed past those that are needed are refused",
+        "\tif reading.hides() {\n"
+        "\t\treturn nil, result.named(reading.hidden())\n\t}",
+        "\tif asked := result.Digits; asked != nil {\n"
+        "\t\tresult.Digits = nil\n\t\treading.setDigits()\n"
+        "\t\tresult.Digits = asked\n\n"
+        "\t\tif int(*asked) > reading.digits && !reading.hides() {\n"
+        '\t\t\treturn nil, result.named(refuse(ErrDigits, memberDigits, "", '
+        '"write "+strconv.Itoa(reading.digits)))\n\t\t}\n\n'
+        "\t\treading.digits = int(*asked)\n\t}\n\n"
+        "\tif reading.hides() {\n"
+        "\t\treturn nil, result.named(reading.hidden())\n\t}",
+        '\t"slices"\n',
+        '\t"slices"\n\t"strconv"\n',
+    ),
+    (
+        "judge",
+        "a change exactly as large as the rule asks is too little",
+        "verdict.change.Cmp(verdict.needs) < 0:",
+        "verdict.change.Cmp(verdict.needs) <= 0:",
+    ),
+    (
         "words",
         "only the first figure of a text is looked for",
         "figures.FindAllString(one.words, -1) {\n\t\t\tif !held",
