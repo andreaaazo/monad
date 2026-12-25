@@ -1,0 +1,83 @@
+none: NO TEST FAILS
+guard: not called for the sheet: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunRefusesLessMotionThatChangesMore
+guard: not called for the views: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunRefusesLessMotionThatChangesMore
+guard: called for the sheet after its undrawn views: NO TEST FAILS
+guard: compares the inputs alone: TestRunRefusesLessMotionThatChangesMore
+guard: compares the tokens alone: TestRunRefusesLessMotionThatChangesMore
+guard: compares the theme alone: TestRunRefusesLessMotionThatChangesMore
+guard: compares all but the context: TestRunRefusesLessMotionThatChangesMore
+guard: compares all but the medium: TestRunRefusesLessMotionThatChangesMore
+guard: compares how many tokens: TestRunRefusesLessMotionThatChangesMore
+guard: keeps full by name: TestRunLeavesOutTheMotionAndItsChoice, TestRunRefusesFaultsAndWritesNothing, TestRunRefusesLessMotionThatChangesMore, TestRunReportsOutputItCannotWrite
+guard: keeps reduced: TestRunLeavesOutTheMotionAndItsChoice, TestRunRefusesFaultsAndWritesNothing, TestRunRefusesLessMotionThatChangesMore, TestRunReportsOutputItCannotWrite
+guard: keeps every view: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice
+guard: leaves the choice in the input: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunRefusesLessMotionThatChangesMore
+guard: asks the kept views alone: TestRunRefusesLessMotionThatChangesMore
+guard: changes the input of its caller: TestRunRefusesLessMotionThatChangesMore
+guard: says nothing of the default: TestRunRefusesLessMotionThatChangesMore
+list: motion with no dot: TestRunRefusesFaultsAndWritesNothing
+list: motion with no dot, in the views alone: TestRunRefusesFaultsAndWritesNothing
+list: the sheet reads the list of the views: NO TEST FAILS
+list: only the lines of the motion: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice
+list: the sheet does not name the motion: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice
+list: the views do not name the motion: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice
+files: Evidence moves: TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestLinesTravelInTheMovingDoseAlone, TestReadmeListsWhoMoves, TestStillMotionsAreCutsAndAShortFadeStays, TestTokensAreTheSignedOnes
+files: Evidence names none: TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestLinesCloseOnTheEdge, TestLinesTravelInTheMovingDoseAlone, TestReadmeListsWhoMoves, TestReadmeNamesEachMotion, TestTokensAreTheSignedOnes
+files: Product is still: TestLessMotionHoldsOnAMediumThatMoves, TestLinesTravelInTheMovingDoseAlone, TestReadmeListsWhoMoves, TestStillMotionsAreCutsAndAShortFadeStays, TestTokensAreTheSignedOnes
+files: Product names none: TestLessMotionHoldsOnAMediumThatMoves, TestLinesCloseOnTheEdge, TestLinesTravelInTheMovingDoseAlone, TestStillMotionsAreCutsAndAShortFadeStays, TestTokensAreTheSignedOnes
+files: Product names still last: TestLessMotionHoldsOnAMediumThatMoves, TestLinesTravelInTheMovingDoseAlone, TestReadmeListsWhoMoves, TestStillMotionsAreCutsAndAShortFadeStays, TestTokensAreTheSignedOnes
+files: Product names still first (as signed): NO TEST FAILS
+files: Brand names no dose: TestLinesCloseOnTheEdge, TestLinesTravelInTheMovingDoseAlone, TestStillMotionsAreCutsAndAShortFadeStays, TestTokensAreTheSignedOnes
+files: reduced names none: TestDocumentNamesTheDoseOfLessMotion, TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestLinesTravelInTheMovingDoseAlone, TestMotionsStartAtOnceAndEndInTime, TestReadmeListsWhoMoves, TestStillMotionsAreCutsAndAShortFadeStays, TestTokensAreTheSignedOnes
+files: reduced moves: TestDocumentNamesTheDoseOfLessMotion, TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestLinesTravelInTheMovingDoseAlone, TestMotionsStartAtOnceAndEndInTime, TestStillMotionsAreCutsAndAShortFadeStays, TestTokensAreTheSignedOnes
+files: full moves everyone: TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestLinesTravelInTheMovingDoseAlone, TestReadmeListsWhoMoves, TestStillMotionsAreCutsAndAShortFadeStays, TestTokensAreTheSignedOnes
+files: the default is reduced: TestChangelogNamesTheDefaultOfEachChoice, TestModifiersAreTheSignedOnes
+files: motion has no default: TestChangelogNamesTheDefaultOfEachChoice, TestChromaticNamesSayHueAndLightness, TestChromaticStepsKeepToTheBrand, TestGeneratedFilesAreInLine, TestMeasuresMeanTheSameOnEachCanvas, TestMeasuresOfEachCanvasAddUp, TestModifiersAreTheSignedOnes, TestRolesMeanTheSameInBothThemes, TestSeededFaultsAreRefused
+order: motion before medium: TestLessMotionHoldsOnAMediumThatMoves, TestModifiersAreTheSignedOnes
+order: motion before context: TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestLinesTravelInTheMovingDoseAlone, TestModifiersAreTheSignedOnes, TestMotionsStartAtOnceAndEndInTime, TestReadmeListsWhoMoves, TestStillMotionsAreCutsAndAShortFadeStays, TestTokensAreTheSignedOnes
+order: constant first: NO TEST FAILS
+tokens: a start of still written by hand: TestTokensAreTheSignedOnes
+tokens: still gives a width: TestEachMotionStandsInItsOwnFile, TestLessMotionHoldsOnAMediumThatMoves, TestTokensAreTheSignedOnes
+tokens: moving lacks leave: TestEachMotionStandsInItsOwnFile, TestLessMotionHoldsOnAMediumThatMoves, TestStillMotionsAreCutsAndAShortFadeStays, TestTokensAreTheSignedOnes
+tokens: still lacks leave: TestEachMotionStandsInItsOwnFile, TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestReadmeNamesEachMotion, TestStillMotionsAreCutsAndAShortFadeStays, TestTokensAreTheSignedOnes, TestWhatLeavesIsNeverSlowerThanWhatArrives
+tokens: a fourth line: TestChangelogNamesTheRoles, TestEachMotionStandsInItsOwnFile, TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestRoleNamesFollowTheGrammar, TestTokensAreTheSignedOnes
+tokens: an event nobody signed: TestChangelogNamesTheRoles, TestEachMotionStandsInItsOwnFile, TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestMotionsStartAtOnceAndEndInTime, TestTokensAreTheSignedOnes
+tokens: leave with no words: TestTokensAreDescribedAndInsideSRGB
+tokens: leave with no type: TestBrandColorsServeOnlyTheRolesTheirCardsName, TestChangelogNamesTheChoices, TestChangelogNamesTheDefaultOfEachChoice, TestChangelogNamesTheRoles, TestChromaticNamesSayHueAndLightness, TestChromaticStepsKeepToTheBrand, TestContrastSchemaNamesTheChoicesOfTheDocument, TestDescriptionsNameRolesThatExist, TestEachFileTypesItsTokens, TestEachScreenKeepsTheColorsOfAWideWindow, TestEveryRoleHasPair, TestEveryViewOfTheDocumentIsRead, TestGapsAreTheSignedOnes, TestGapsHold, TestGeneratedFilesAreInLine, TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestLinesCloseOnTheEdge, TestLinesTravelInTheMovingDoseAlone, TestMeasuresMeanTheSameOnEachCanvas, TestMeasuresOfEachCanvasAddUp, TestModifiersAreTheSignedOnes, TestMotionsStartAtOnceAndEndInTime, TestNeutralRuleGivesTheSignedSteps, TestPairsAreTheSignedOnes, TestPairsHold, TestReadersOfTheViewsAreToldEachChoice, TestReadmeListsWhoMoves, TestReadmeNamesEachMotion, TestRingIsTheGroundOnDarkAndInkOnPaper, TestRoleNamesFollowTheGrammar, TestRolesKeepTheOrderTheirDescriptionsSay, TestRolesMeanTheSameInBothThemes, TestSeededFaultsAreRefused, TestStillMotionsAreCutsAndAShortFadeStays, TestTheViewsOfTheTestsAreEveryChoice, TestTokensAreDescribedAndInsideSRGB, TestTokensAreTheSignedOnes, TestViewsAreEveryChoiceOfTheDocument, TestViewsSchemaTakesTheChoicesOfTheDocumentAlone, TestWhatLeavesIsNeverSlowerThanWhatArrives
+tokens: the starts of still with no type: TestEachFileTypesItsTokens
+tokens: a colour in the file of the motion: TestBrandColorsServeOnlyTheRolesTheirCardsName, TestChangelogNamesTheRoles, TestDescriptionsNameRolesThatExist, TestEachFileHoldsItsOwnKind, TestEachMotionStandsInItsOwnFile, TestEachScreenKeepsTheColorsOfAWideWindow, TestEveryRoleHasPair, TestEveryViewOfTheDocumentIsRead, TestGapsAreTheSignedOnes, TestGapsHold, TestGeneratedFilesAreInLine, TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestLinesCloseOnTheEdge, TestLinesTravelInTheMovingDoseAlone, TestMotionsStartAtOnceAndEndInTime, TestPairsAreTheSignedOnes, TestPairsHold, TestReadmeListsWhoMoves, TestRingIsTheGroundOnDarkAndInkOnPaper, TestRoleNamesFollowTheGrammar, TestRolesKeepTheOrderTheirDescriptionsSay, TestStillMotionsAreCutsAndAShortFadeStays, TestTheViewsOfTheTestsAreEveryChoice, TestTokensAreDescribedAndInsideSRGB, TestTokensAreTheSignedOnes, TestViewsAreEveryChoiceOfTheDocument, TestWhatLeavesIsNeverSlowerThanWhatArrives
+tokens: a slide with a motion: TestEachFileHoldsItsOwnKind, TestLinesTravelInTheMovingDoseAlone, TestStillMotionsAreCutsAndAShortFadeStays, TestTokensAreTheSignedOnes
+tokens: the width again in still: TestEachMotionStandsInItsOwnFile
+tokens: the short fade again in still: TestEachMotionStandsInItsOwnFile
+tokens: the ends again in still: TestEachMotionStandsInItsOwnFile
+tokens: the short fade again in moving: TestEachMotionStandsInItsOwnFile
+tokens: the short fade in the doses alone: TestEachMotionStandsInItsOwnFile
+words: README, a motion by another name: TestReadmeNamesEachMotion
+words: README, one motion not named: TestReadmeNamesEachMotion
+words: README, the ends not named: TestReadmeNamesEachMotion
+words: README, less motion takes full: TestReadmeNamesEachMotion
+words: README, of another choice: TestReadmeNamesEachMotion
+words: README, Evidence moves: TestReadmeListsWhoMoves
+words: README, Brand is not said to move: TestReadmeListsWhoMoves
+words: the document, less motion takes the moving dose: TestDocumentNamesTheDoseOfLessMotion
+words: the document, another value: TestDocumentNamesTheDoseOfLessMotion
+words: README said in other words, no fault: NO TEST FAILS
+words: changelog, less motion by default: TestChangelogNamesTheDefaultOfEachChoice
+words: changelog, product by default: TestChangelogNamesTheDefaultOfEachChoice
+tests: a cut may last: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+tests: the short fade may be a cut: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+tests: the nearest line rests anywhere: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+tests: the changelog read without motion: TestChangelogNamesTheRoles
+tests: the descriptions read without motion: TestNamesOfEachGroupAreReadInDescriptions
+tests: half a millisecond under zero: NO TEST FAILS
+tests: a wait under zero: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+tests: lines that cross: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+tests: any primitive is a curve: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+tests: a curve by half its name: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+tests: a length under zero: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+tests: the README read by any other name: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+tests: the README read by the start of a name: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+tests: one token with no type is enough: TestPromisesOfTheMotionAreBrokenJustPastTheirEdge
+tests: a motion of any depth is a name: TestRoleNamesFollowTheGrammar
+tests: a line of any number is a name: TestRoleNamesFollowTheGrammar
+types: 55 faults, refused by the old test and by none now: 0

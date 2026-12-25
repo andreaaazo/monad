@@ -8,7 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 The writer of the resolved views: it takes the tokens of every choice, and gives one JSON file,
 for a reader that takes no CSS (ADR 0038). The file is a list with one view for each choice of the
-resolver document (ADR 0117). Nothing writes how many they are: a test compares the two.
+resolver document (ADR 0117) but `motion`, which changes nothing that the file holds (ADR 0120).
+Nothing writes how many they are: a test compares the two.
 
 ## How it works
 
@@ -48,8 +49,8 @@ resolver document (ADR 0117). Nothing writes how many they are: a test compares 
 - A literal file, with names invented for the test, and one refusal for each rule, with its whole
   message.
 - **`tokens/views_test.go` holds the inputs of the real file to the choices of the document, in
-  their order, and each value to the table of signed values,** in OKLCH and in HEX, with no role
-  more or less in any view.
+  their order and without `motion`, the one name it leaves out, and each value to the table of
+  signed values,** in OKLCH and in HEX, with no role more or less in any view.
   - The HEX are literals, never what our code gives: 33 are in the signed matrix
     (`.ai-docs/reports/systems/2026-12-20-colour-foundations-3/source/out/matrix.json`), five on
     the cards of the brand, three of them in both. The pinned browser, drawing each OKLCH on a
@@ -88,7 +89,7 @@ resolver document (ADR 0117). Nothing writes how many they are: a test compares 
 - **The file holds colors alone, for now.** `tokens` is made to hold the type and the measures too:
   each group comes in with its form here and in the schema, and its name then leaves the list of
   this file in `isLeftOut` of `cmd/generate`. The style sheet has a list of its own (ADR 0120). A
-  group with neither a form nor a name stops the file by name. The choice `motion` will stay out of
+  group with neither a form nor a name stops the file by name. The choice `motion` stays out of
   `input` with its tokens, until it changes a value of the file (ADR 0120).
 - It does not check that every view holds the same roles: `internal/css` refuses that first,
   since the script derives the style sheet before, and the test of the values sees it.

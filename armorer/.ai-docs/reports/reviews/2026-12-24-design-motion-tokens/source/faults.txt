@@ -1,0 +1,245 @@
+What no test sees, one fault alone, over the draft with the fixes, then the counts.
+
+a clause: CHANGELOG.md:41: With none made,
+a clause: CHANGELOG.md:42: full.
+a clause: CHANGELOG.md:42: In reduced every context takes the still motion of evidence.
+a clause: CHANGELOG.md:43: - The
+a clause: CHANGELOG.md:47: - The motion of a change,
+a clause: CHANGELOG.md:47: still in evidence and with less motion,
+a clause: CHANGELOG.md:47: and moving in product and in brand.
+a clause: CHANGELOG.md:48: The style sheet and the views do not hold it yet,
+a clause: CHANGELOG.md:48: nor the choice of less motion:
+a clause: CHANGELOG.md:49: - how a change is spread over time,
+a clause: CHANGELOG.md:49: each a time in milliseconds,
+a clause: CHANGELOG.md:49: a wait and a curve:
+a clause: CHANGELOG.md:51: - the three lines that mark it,
+a clause: CHANGELOG.md:51: in pixels,
+a clause: CHANGELOG.md:51: the first the nearest:
+a clause: CHANGELOG.md:51: where they start,
+a clause: CHANGELOG.md:52: where they end,
+a clause: CHANGELOG.md:53: their width,
+a clause: CHANGELOG.md:54: and the space they keep,
+a clause: README.md:14: and the motion of a change
+a clause: tokens/armorer.resolver.json:3: The tokens of Armorer:
+a clause: tokens/armorer.resolver.json:3: the primitives and what no choice changes,
+a clause: tokens/armorer.resolver.json:3: then the appearance,
+a clause: tokens/armorer.resolver.json:3: then the context of the view,
+a clause: tokens/armorer.resolver.json:3: then the medium,
+a clause: tokens/armorer.resolver.json:3: then the preference for less motion.
+a clause: tokens/armorer.resolver.json:106: What no choice changes:
+a clause: tokens/armorer.resolver.json:106: the short fade,
+a clause: tokens/armorer.resolver.json:106: and of the lines their width,
+a clause: tokens/armorer.resolver.json:106: where they rest and the space they keep.
+a clause: tokens/armorer.resolver.json:114: The brand colours,
+a clause: tokens/armorer.resolver.json:114: the neutral ramp,
+a clause: tokens/armorer.resolver.json:114: the chromatic steps and the curve of a motion.
+a clause: tokens/motion/constant.tokens.json:4: Motion shows what changed.
+a clause: tokens/motion/constant.tokens.json:4: These hold in every context and with every preference.
+a clause: tokens/motion/constant.tokens.json:6: What may fade and holds no words:
+a clause: tokens/motion/constant.tokens.json:6: a veil,
+a clause: tokens/motion/constant.tokens.json:6: an edge,
+a clause: tokens/motion/constant.tokens.json:6: a mark,
+a clause: tokens/motion/constant.tokens.json:6: a fill,
+a clause: tokens/motion/constant.tokens.json:6: and a line that stays when it has no way to travel.
+a clause: tokens/motion/constant.tokens.json:6: Nothing else fades.
+a clause: tokens/motion/constant.tokens.json:21: The three lines that mark a change.
+a clause: tokens/motion/constant.tokens.json:21: A distance goes from the edge of what changed to the far side of the line.
+a clause: tokens/motion/constant.tokens.json:24: The space kept free between a line and the nearest letter,
+a clause: tokens/motion/constant.tokens.json:24: icon,
+a clause: tokens/motion/constant.tokens.json:24: focus ring or edge that is not its own.
+a clause: tokens/motion/constant.tokens.json:31: Where the three lines end:
+a clause: tokens/motion/constant.tokens.json:31: from the edge of what changed to the far side of each line,
+a clause: tokens/motion/constant.tokens.json:31: the first the nearest.
+a clause: tokens/motion/constant.tokens.json:31: On a list they go on to the edge and are gone.
+a clause: tokens/motion/constant.tokens.json:33: The nearest line,
+a clause: tokens/motion/constant.tokens.json:33: at rest:
+a clause: tokens/motion/constant.tokens.json:33: as far as it is wide,
+a clause: tokens/motion/constant.tokens.json:33: so it touches the edge.
+a clause: tokens/motion/constant.tokens.json:33: Round a dialog it is the dialog's own line.
+a clause: tokens/motion/constant.tokens.json:40: The middle line,
+a clause: tokens/motion/constant.tokens.json:40: at rest.
+a clause: tokens/motion/constant.tokens.json:47: The farthest line,
+a clause: tokens/motion/constant.tokens.json:47: at rest.
+a clause: tokens/motion/constant.tokens.json:47: Where the free space is less than this and one more line,
+a clause: tokens/motion/constant.tokens.json:47: no line is drawn.
+a clause: tokens/motion/constant.tokens.json:55: The width of each of the three lines that mark a change.
+a clause: tokens/motion/moving.tokens.json:4: The lines travel:
+a clause: tokens/motion/moving.tokens.json:4: the dose of Product and of Brand.
+a clause: tokens/motion/moving.tokens.json:6: Something new is here:
+a clause: tokens/motion/moving.tokens.json:6: how its lines come.
+a clause: tokens/motion/moving.tokens.json:6: They close from where they start to where they end.
+a clause: tokens/motion/moving.tokens.json:21: Something is gone:
+a clause: tokens/motion/moving.tokens.json:21: how the lines close its gap.
+a clause: tokens/motion/moving.tokens.json:21: Never slower than what comes.
+a clause: tokens/motion/moving.tokens.json:38: Where the three lines start:
+a clause: tokens/motion/moving.tokens.json:38: from the edge of what changed to the far side of each line.
+a clause: tokens/motion/moving.tokens.json:38: Where the free space is less than the farthest,
+a clause: tokens/motion/moving.tokens.json:38: the three shrink together to fit it.
+a clause: tokens/motion/moving.tokens.json:40: Where the nearest line starts.
+a clause: tokens/motion/moving.tokens.json:47: Where the middle line starts.
+a clause: tokens/motion/moving.tokens.json:54: Where the farthest line starts:
+a clause: tokens/motion/moving.tokens.json:54: one line of the text away,
+a clause: tokens/motion/moving.tokens.json:54: at the reading size.
+a clause: tokens/motion/moving.tokens.json:54: It does not grow with the text.
+a clause: tokens/motion/still.tokens.json:4: Nothing travels:
+a clause: tokens/motion/still.tokens.json:4: the dose of Evidence,
+a clause: tokens/motion/still.tokens.json:4: and of every context when the reader asks for less motion.
+a clause: tokens/motion/still.tokens.json:4: A change is a cut,
+a clause: tokens/motion/still.tokens.json:4: and the words say where it is.
+a clause: tokens/motion/still.tokens.json:6: Something new is here:
+a clause: tokens/motion/still.tokens.json:6: how its lines come.
+a clause: tokens/motion/still.tokens.json:6: Here it is a cut;
+a clause: tokens/motion/still.tokens.json:6: a line that stays fades in by the short fade.
+a clause: tokens/motion/still.tokens.json:21: Something is gone:
+a clause: tokens/motion/still.tokens.json:21: how the lines close its gap.
+a clause: tokens/motion/still.tokens.json:21: Here it is a cut.
+a clause: tokens/motion/still.tokens.json:38: Where the three lines start,
+a clause: tokens/motion/still.tokens.json:38: from the edge of what changed.
+a clause: tokens/motion/still.tokens.json:40: Where the nearest line starts:
+a clause: tokens/motion/still.tokens.json:40: where it rests,
+a clause: tokens/motion/still.tokens.json:40: so it does not travel.
+a clause: tokens/motion/still.tokens.json:44: Where the middle line starts:
+a clause: tokens/motion/still.tokens.json:44: where it rests.
+a clause: tokens/motion/still.tokens.json:48: Where the farthest line starts:
+a clause: tokens/motion/still.tokens.json:48: where it rests.
+a clause: tokens/primitive.tokens.json:163: How a change is spread over its time.
+a clause: tokens/primitive.tokens.json:166: Fast at once,
+a clause: tokens/primitive.tokens.json:166: then slowing:
+a clause: tokens/primitive.tokens.json:166: an answer is seen in its first frame,
+a clause: tokens/primitive.tokens.json:166: and settles.
+a word: CHANGELOG.md:41: or
+a word: CHANGELOG.md:41: for
+a word: CHANGELOG.md:41: a
+a word: CHANGELOG.md:41: reader
+a word: CHANGELOG.md:41: who
+a word: CHANGELOG.md:41: asks
+a word: CHANGELOG.md:41: the
+a word: CHANGELOG.md:41: system
+a word: CHANGELOG.md:41: for
+a word: CHANGELOG.md:41: less
+a word: CHANGELOG.md:41: motion.
+every clause not seen, out at once, before all the tests: not seen
+= a clause, not seen: 107
+= a clause, seen: 43
+= a word, not seen: 11
+= a word, seen: 212
+= data, seen: 242
+code: cmd/generate/main.go:51: "the choice has no default" -> "the choice has no defaultx"
+code: cmd/generate/main.go:206: "leave out %s: %w" -> "leave out %s: %wx"
+code: cmd/generate/main.go:216: "leave out %s: %w: %v" -> "leave out %s: %w: %vx"
+= code, does not build: 19
+= code, not seen: 3
+= code, seen: 23
+tests: cmd/generate/main_test.go:176: 0 -> 1
+tests: cmd/generate/main_test.go:176: 0 -> -1
+tests: cmd/generate/main_test.go:321: t.Parallel() -> left out
+tests: cmd/generate/main_test.go:326: 0 -> 1
+tests: cmd/generate/main_test.go:326: 0 -> -1
+tests: cmd/generate/main_test.go:335: || -> &&
+tests: cmd/generate/main_test.go:336: t.Errorf("%s: got %s and %v", file, got.String(), err) -> left out
+tests: tokens/contrast_test.go:334: t.Errorf("the schema names %v, the document but for %s %v", got, choiceLeftOut, want) -> left out
+tests: tokens/motion_test.go:1: 2026 -> 2027
+tests: tokens/motion_test.go:1: 2026 -> 2025
+tests: tokens/motion_test.go:3: 3.0 -> 3.1
+tests: tokens/motion_test.go:3: 3.0 -> 2.9
+tests: tokens/motion_test.go:25: t.Parallel() -> left out
+tests: tokens/motion_test.go:32: t.Errorf("%+v moves by %+v, want %+v", shown, got, want) -> left out
+tests: tokens/motion_test.go:38: t.Parallel() -> left out
+tests: tokens/motion_test.go:54: t.Fatal(err) -> left out
+tests: tokens/motion_test.go:59: t.Fatal(err) -> left out
+tests: tokens/motion_test.go:67: || -> &&
+tests: tokens/motion_test.go:76: t.Parallel() -> left out
+tests: tokens/motion_test.go:89: t.Parallel() -> left out
+tests: tokens/motion_test.go:98: t.Errorf("%s in %+v lasts %v ms", path, shown, lasts) -> left out
+tests: tokens/motion_test.go:105: t.Parallel() -> left out
+tests: tokens/motion_test.go:114: t.Errorf("in %+v what arrives has %+v, what leaves %+v", shown, arrive, leave) -> left out
+tests: tokens/motion_test.go:120: t.Parallel() -> left out
+tests: tokens/motion_test.go:126: t.Errorf("the nearest line in %+v rests at %v, not at its width", shown, near) -> left out
+tests: tokens/motion_test.go:139: t.Parallel() -> left out
+tests: tokens/motion_test.go:148: 1 -> 2
+tests: tokens/motion_test.go:148: 1 -> 0
+tests: tokens/motion_test.go:155: t.Parallel() -> left out
+tests: tokens/motion_test.go:160: t.Errorf("%s writes the curve %v, and names none", name, curve) -> left out
+tests: tokens/motion_test.go:167: t.Parallel() -> left out
+tests: tokens/motion_test.go:169: 1 -> 2
+tests: tokens/motion_test.go:169: 1 -> 0
+tests: tokens/motion_test.go:171: 2 -> 3
+tests: tokens/motion_test.go:172: 0 -> 1
+tests: tokens/motion_test.go:173: 300 -> 299
+tests: tokens/motion_test.go:174: 1 -> 2
+tests: tokens/motion_test.go:175: 301 -> 302
+tests: tokens/motion_test.go:176: 200 -> 199
+tests: tokens/motion_test.go:177: 201 -> 202
+tests: tokens/motion_test.go:178: 1 -> 2
+tests: tokens/motion_test.go:180: 240 -> 239
+tests: tokens/motion_test.go:180: 240 -> 241
+tests: tokens/motion_test.go:181: 241 -> 242
+tests: tokens/motion_test.go:181: 240 -> 239
+tests: tokens/motion_test.go:182: 4 -> 5
+tests: tokens/motion_test.go:183: 1 -> 0
+tests: tokens/motion_test.go:183: 4 -> 5
+tests: tokens/motion_test.go:183: 7 -> 6
+tests: tokens/motion_test.go:184: 1 -> 2
+tests: tokens/motion_test.go:184: 1 -> 0
+tests: tokens/motion_test.go:184: 8 -> 9
+tests: tokens/motion_test.go:184: 8 -> 7
+tests: tokens/motion_test.go:185: 8 -> 9
+tests: tokens/motion_test.go:185: 8 -> 7
+tests: tokens/motion_test.go:185: 1 -> 2
+tests: tokens/motion_test.go:185: 1 -> 0
+tests: tokens/motion_test.go:187: 1 -> 0
+tests: tokens/motion_test.go:187: 1 -> 2
+tests: tokens/motion_test.go:188: 8 -> 9
+tests: tokens/motion_test.go:188: 8 -> 7
+tests: tokens/motion_test.go:188: 1 -> 2
+tests: tokens/motion_test.go:188: 1 -> 0
+tests: tokens/motion_test.go:189: 1 -> 2
+tests: tokens/motion_test.go:189: 1 -> 0
+tests: tokens/motion_test.go:189: 8 -> 9
+tests: tokens/motion_test.go:189: 8 -> 7
+tests: tokens/motion_test.go:190: 29 -> 30
+tests: tokens/motion_test.go:190: 1 -> 2
+tests: tokens/motion_test.go:190: 1 -> 0
+tests: tokens/motion_test.go:193: 0.2 -> 0.3
+tests: tokens/motion_test.go:193: 0.2 -> 0.1
+tests: tokens/motion_test.go:193: 0.7 -> 0.8
+tests: tokens/motion_test.go:193: 0.7 -> 0.6
+tests: tokens/motion_test.go:193: 0.2 -> 0.3
+tests: tokens/motion_test.go:193: 0.2 -> 0.1
+tests: tokens/motion_test.go:193: 1.0 -> 1.1
+tests: tokens/motion_test.go:193: 1.0 -> 0.9
+tests: tokens/motion_test.go:194: 1 -> 2
+tests: tokens/motion_test.go:195: 0 -> -1
+tests: tokens/motion_test.go:196: 1 -> 2
+tests: tokens/motion_test.go:196: 1 -> 0
+tests: tokens/motion_test.go:198: 0 -> -1
+tests: tokens/motion_test.go:200: 0 -> 1
+tests: tokens/motion_test.go:200: 1 -> 0
+tests: tokens/motion_test.go:201: 0 -> 1
+tests: tokens/motion_test.go:201: 1 -> 0
+tests: tokens/motion_test.go:207: t.Parallel() -> left out
+tests: tokens/motion_test.go:228: t.Parallel() -> left out
+tests: tokens/motion_test.go:234: 1 -> 2
+tests: tokens/motion_test.go:239: 0 -> -1
+tests: tokens/motion_test.go:240: 1 -> 2
+tests: tokens/motion_test.go:240: 1 -> 0
+tests: tokens/motion_test.go:240: t.Errorf("README.md names %s, which no file holds", name[1]) -> left out
+tests: tokens/motion_test.go:246: t.Errorf("README.md does not name %s", token) -> left out
+tests: tokens/motion_test.go:310: == -> !=
+tests: tokens/motion_test.go:311: && -> ||
+tests: tokens/motion_test.go:332: t.Helper() -> left out
+tests: tokens/motion_test.go:354: t.Helper() -> left out
+tests: tokens/motion_test.go:360: t.Helper() -> left out
+tests: tokens/motion_test.go:363: || -> &&
+tests: tokens/motion_test.go:364: t.Fatalf("motion.line.%s holds %+v, want pixels over 0", part, length) -> left out
+tests: tokens/tokens_test.go:164: t.Error("no input is not light with evidence in a window, with its motion") -> left out
+tests: tokens/tokens_test.go:596: > -> <
+tests: tokens/tokens_test.go:596: 0 -> 1
+tests: tokens/tokens_test.go:597: t.Errorf("%s gives no type to %v, nor to a group of theirs", name, bare) -> left out
+tests: tokens/tokens_test.go:1118: 48 -> 49
+tests: tokens/tokens_test.go:1118: 48 -> 47
+tests: tokens/views_test.go:47: != -> ==
+tests: tokens/views_test.go:670: t.Helper() -> left out
+= tests, does not build: 140
+= tests, not seen: 110
+= tests, seen: 181
