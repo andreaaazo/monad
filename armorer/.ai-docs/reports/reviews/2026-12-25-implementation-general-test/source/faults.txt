@@ -1,0 +1,1720 @@
+planted, start 1: 215 faults
+a share never has a decimal: FuzzEveryWordIsTrue (51)
+a share has a decimal wherever it can: FuzzEveryWordIsTrue (9)
+the levels stop at the first decimal of a share: FuzzEveryWordIsTrue (11)
+a share is told whatever its levels give: FuzzEveryWordIsTrue (321)
+a difference is told whatever its levels give: does not build
+nothing is hidden: FuzzEveryWordIsTrue (319)
+a share is that of the second level: FuzzEveryWordIsTrue (561)
+what is mixed holds: FuzzEveryWordIsTrue (423)
+one run is enough: FuzzEveryWordIsTrue (200)
+what is too little holds: FuzzEveryWordIsTrue (303)
+each thing is compared with the one before: FuzzEveryWordIsTrue (343)
+the first of two things is told as the second: FuzzEveryWordIsTrue (1370)
+the last that holds leads: FuzzEveryWordIsTrue (560)
+a trend is read from its last values to its first: FuzzEveryWordIsTrue (203)
+a claim of most is believed: FuzzEveryWordIsTrue (48)
+an even number of runs has no middle of its own: FuzzEveryWordIsTrue (473)
+an end is of three values, whatever the claims say: FuzzEveryWordIsTrue (50)
+a phrase with the place of its unit has none: FuzzSchemaAndReaderAgree (1055)
+a mark with no value counts as a value of the ends: FuzzSchemaAndReaderAgree (55)
+what hides asks for no decimal more: FuzzEveryWordIsTrue (21)
+the difference of a pair is given to the first: FuzzEveryWordIsTrue (410)
+a share stops at four decimals, whatever it says: FuzzEveryWordIsTrue (4)
+a unit is written in small letters: FuzzEveryWordIsTrue (95)
+a miss is always told as a share: FuzzEveryWordIsTrue (41)
+a name that a thing has twice is that of another: FuzzSchemaAndReaderAgree (49)
+a thing with no value has a level of none: FuzzEveryWordIsTrue (181)
+from none, any change is enough: FuzzEveryWordIsTrue (2)
+a pair is the difference of its middles: FuzzEveryWordIsTrue (53)
+runs that mix are asked before a single one: FuzzEveryWordIsTrue (20)
+an outcome is cut in the order of its runs: FuzzEveryWordIsTrue (282)
+the last of the strongest verdicts leads: FuzzEveryWordIsTrue (329)
+a miss in points stays under the percent: FuzzEveryWordIsTrue (3)
+runs around the others are apart: FuzzEveryWordIsTrue (39)
+the letters of a unit are bytes: MISSED
+an end counts the marks, and not the values: FuzzEveryWordIsTrue (115)
+most is asked only of a change that holds: FuzzEveryWordIsTrue (12)
+most is asked only of a series that is claimed: FuzzEveryWordIsTrue (30)
+most is asked only of a series that is not claimed: FuzzEveryWordIsTrue (8)
+most is asked only of a change the same way: FuzzEveryWordIsTrue (16)
+the first series stands for the first that is claimed: FuzzEveryWordIsTrue (4)
+the start holds the end too: FuzzEveryWordIsTrue (209)
+the values are put in order before the ends are cut: FuzzEveryWordIsTrue (189)
+the start is judged against the end: FuzzEveryWordIsTrue (194)
+each end is judged against the first start: FuzzEveryWordIsTrue (80)
+the first claim leads a trend: FuzzEveryWordIsTrue (23)
+the decimals of the claimed series alone are read: FuzzEveryWordIsTrue (41)
+a gap inside an end counts as a value: FuzzEveryWordIsTrue (86)
+the decimals between the ends are not read: FuzzEveryWordIsTrue (41)
+the least value of every series stands for the least level: MISSED
+a series with no percent is not compared: FuzzEveryWordIsTrue (7)
+the refusal names the first series of the data: MISSED
+of shares most is asked in points alone: FuzzEveryWordIsTrue (3)
+most stands where another ties in percent alone: MISSED
+most is asked of the percent as it is written: FuzzEveryWordIsTrue (1)
+most is asked only of a first series that holds: FuzzEveryWordIsTrue (28)
+the thing of a trend keeps its name alone: MISSED
+a miss of a trend is not looked for in its levels: FuzzEveryWordIsTrue (29)
+the first two claims alone are looked at: FuzzEveryWordIsTrue (2)
+the first verdict alone is looked at: FuzzEveryWordIsTrue (76)
+a trend takes no decimal past those of its values: MISSED
+a trend asks a decimal more of its starts alone: MISSED
+the levels of the first two claims alone give the decimals: MISSED
+the starts of a trend alone give the decimals: FuzzEveryWordIsTrue (2)
+a trend with no claims has no decimals: FuzzEveryWordIsTrue (41)
+an outcome of runs that read as none passes: MISSED
+the level of a pair is not looked at: FuzzEveryWordIsTrue (10)
+the runs of a pair are not looked at: FuzzEveryWordIsTrue (19)
+the search for digits starts from none: MISSED
+what holds may be written under the rule: FuzzEveryWordIsTrue (7)
+a miss may be written as if it held: FuzzEveryWordIsTrue (3)
+the least of the rule is not asked of the levels: FuzzEveryWordIsTrue (65)
+the percent of the rule is not asked of the levels: does not build
+the larger of the two asked stands for both: does not build
+a share that holds is asked by the levels as they stand: FuzzEveryWordIsTrue (7)
+a miss is asked as it is said too: MISSED
+a share takes the digit more where neither is found: MISSED
+a share under a hundred is told with its digit more: MISSED
+points that stray are refused: FuzzEveryWordIsTrue (55)
+points are held to the percent as a share is said: FuzzEveryWordIsTrue (1)
+a share is held to the percent as points are: MISSED
+points are held with a decimal more at any digits: MISSED
+what holds is asked as a whole percent: MISSED
+the least is asked only where it is the larger: MISSED
+the percent is asked only where it is the larger: MISSED
+the first difference of a pair alone is looked at: FuzzEveryWordIsTrue (12)
+a level of an outcome asks a decimal more: MISSED
+a fall has no decimal of its share, and no more digits: FuzzEveryWordIsTrue (27)
+a trend asks no more digits for its points: FuzzEveryWordIsTrue (1)
+the first difference alone asks more digits: MISSED
+a share told with a decimal asks no more digits: FuzzEveryWordIsTrue (7)
+a miss told with a decimal asks no more digits: FuzzEveryWordIsTrue (2)
+the levels never go back to what hides nothing: MISSED
+the first two claims alone ask a decimal more: MISSED
+the refusal shows the digits of things alone: MISSED
+a least alone is not asked of runs that may mix: FuzzEveryWordIsTrue (5)
+the difference is judged with twelve decimals: FuzzEveryWordIsTrue (8)
+the share is judged with twelve decimals: FuzzEveryWordIsTrue (1)
+a miss in the unit loses its thousands: FuzzEveryWordIsTrue (3)
+a thing with no runs beside one with a single run has one run: FuzzEveryWordIsTrue (17)
+what is mixed has no sign: FuzzEveryWordIsTrue (337)
+the least of a trend sets its percent aside: FuzzEveryWordIsTrue (9)
+a trend that falls may touch its start: FuzzEveryWordIsTrue (34)
+the percent is asked of the smaller level: FuzzEveryWordIsTrue (42)
+a long unit leaves the table in a miss: FuzzEveryWordIsTrue (11)
+what holds may be written under what is asked: FuzzEveryWordIsTrue (2)
+drafts: one decimal more than the runs, or two: FuzzEveryWordIsTrue (46)
+drafts: no decimal more than the runs: FuzzEveryWordIsTrue (11)
+drafts: five digits asked: MISSED
+drafts: two runs make a group: FuzzEveryWordIsTrue (23)
+drafts: a longer unit in a claim: FuzzEveryWordIsTrue (21)
+drafts: a unit of six letters left out of a claim: FuzzEveryWordIsTrue (126)
+drafts: 41 characters of a number: MISSED
+drafts: review: digits of the smallest run: MISSED
+drafts: review: gap as wide as the upper group: FuzzEveryWordIsTrue (8)
+drafts: review: gap as wide as the lower group: MISSED
+drafts: review: wrong place in difference: MISSED
+drafts: review: digits 4 refused: FuzzSchemaAndReaderAgree (62)
+drafts: review: least of digits at ten: MISSED
+drafts: review: digits grow at ten: MISSED
+drafts: review: stands equal: MISSED
+drafts: review: figures in words: MISSED
+drafts: review: said shared: FuzzSchemaAndReaderAgree (11)
+drafts: names of two may cross: FuzzSchemaAndReaderAgree (55)
+drafts: a share under another name: FuzzEveryWordIsTrue (34), FuzzSchemaAndReaderAgree (113)
+drafts: a unit inside a word: FuzzSchemaAndReaderAgree (61)
+drafts: a rate without its unit on a slide: FuzzSchemaAndReaderAgree (14)
+drafts: a title judged by hand: FuzzSchemaAndReaderAgree (2)
+drafts: a share that the values do not give: does not build
+drafts: a miss that the values do not give: FuzzEveryWordIsTrue (184)
+drafts: a mean said for a median: FuzzEveryWordIsTrue (1675)
+drafts: a sign lost: does not build
+drafts: ten per cent with a tolerance: never ends
+drafts: runs that touch are apart: FuzzEveryWordIsTrue (77)
+drafts: one run holds: FuzzEveryWordIsTrue (55)
+drafts: the last that holds leads: FuzzEveryWordIsTrue (223)
+drafts: the least of the rules asked: FuzzEveryWordIsTrue (284)
+drafts: an extreme typed in a title: FuzzSchemaAndReaderAgree (2)
+drafts: an extreme when it is not clear: FuzzSchemaAndReaderAgree (5)
+drafts: critic: a difference of shares said as a share: FuzzEveryWordIsTrue (124)
+drafts: critic: good words that no way turns: FuzzSchemaAndReaderAgree (1)
+drafts: critic: two names apart from a space: FuzzSchemaAndReaderAgree (18)
+drafts: critic: a name of a filler: FuzzSchemaAndReaderAgree (38)
+drafts: critic: a name of a blank: FuzzSchemaAndReaderAgree (35)
+drafts: critic: a name with a tag: FuzzSchemaAndReaderAgree (27)
+drafts: critic: an accent that stands alone: FuzzSchemaAndReaderAgree (28)
+drafts: critic: a joiner in a name: FuzzSchemaAndReaderAgree (23)
+drafts: critic: shares with no place for points: FuzzSchemaAndReaderAgree (3)
+drafts: a word taken out: more: FuzzSchemaAndReaderAgree (9)
+drafts: a word taken out: less: FuzzSchemaAndReaderAgree (7)
+drafts: a word taken out: fewer: FuzzSchemaAndReaderAgree (34)
+drafts: a word taken out: better: FuzzSchemaAndReaderAgree (5)
+drafts: a word taken out: worse: FuzzSchemaAndReaderAgree (7)
+drafts: a word taken out: faster: FuzzSchemaAndReaderAgree (66)
+drafts: a word taken out: fastest: FuzzSchemaAndReaderAgree (4)
+drafts: a word taken out: slower: FuzzSchemaAndReaderAgree (6)
+drafts: a word taken out: slowest: FuzzSchemaAndReaderAgree (5)
+drafts: a word taken out: higher: FuzzSchemaAndReaderAgree (7)
+drafts: a word taken out: lower: FuzzSchemaAndReaderAgree (5)
+drafts: a word taken out: greater: FuzzSchemaAndReaderAgree (10)
+drafts: a word taken out: twice: FuzzSchemaAndReaderAgree (8)
+drafts: a word taken out: double: FuzzSchemaAndReaderAgree (3)
+drafts: a word taken out: triple: FuzzSchemaAndReaderAgree (8)
+drafts: a word taken out: win: FuzzSchemaAndReaderAgree (2)
+drafts: a word taken out: wins: FuzzSchemaAndReaderAgree (4)
+drafts: a word taken out: winner: FuzzSchemaAndReaderAgree (7)
+drafts: a word taken out: beat: FuzzSchemaAndReaderAgree (9)
+drafts: a word taken out: beats: FuzzSchemaAndReaderAgree (7)
+drafts: a word taken out: lose: FuzzSchemaAndReaderAgree (4)
+drafts: a word taken out: loses: FuzzSchemaAndReaderAgree (3)
+drafts: a word taken out: loser: FuzzSchemaAndReaderAgree (2)
+drafts: a word taken out: best: MISSED
+drafts: a word taken out: highest: FuzzSchemaAndReaderAgree (2)
+drafts: a word taken out: lowest: FuzzSchemaAndReaderAgree (3)
+drafts: a word taken out: worst: FuzzSchemaAndReaderAgree (2)
+drafts: a word taken out: half: FuzzSchemaAndReaderAgree (4)
+drafts: a word taken out: all: FuzzSchemaAndReaderAgree (1)
+drafts: a word taken out: every: FuzzSchemaAndReaderAgree (115)
+drafts: a word taken out: most: FuzzSchemaAndReaderAgree (2)
+drafts: a word taken out: than: FuzzSchemaAndReaderAgree (139)
+drafts: a pair let in: less|more, of any unit: FuzzSchemaAndReaderAgree (13)
+drafts: a pair let in: fewer|more, of any unit: FuzzSchemaAndReaderAgree (14)
+drafts: a pair let in: lower|higher, of any unit: FuzzSchemaAndReaderAgree (3)
+drafts: a pair let in: smaller|larger, of any unit: FuzzSchemaAndReaderAgree (4)
+drafts: a pair let in: shrank|grew, of any unit: FuzzSchemaAndReaderAgree (5)
+drafts: a pair let in: best|worst, of any unit: FuzzSchemaAndReaderAgree (5)
+drafts: a pair let in: worst|best, of any unit: FuzzSchemaAndReaderAgree (7)
+drafts: a pair let in: fastest|slowest, of any unit: FuzzSchemaAndReaderAgree (3)
+drafts: a pair let in: slowest|fastest, of any unit: FuzzSchemaAndReaderAgree (6)
+drafts: a pair let in: highest|lowest, of any unit: FuzzSchemaAndReaderAgree (12)
+drafts: a pair let in: lowest|highest, of any unit: FuzzSchemaAndReaderAgree (10)
+drafts: a pair let in: shorter|longer, of a time: FuzzSchemaAndReaderAgree (3)
+drafts: a pair let in: sooner|later, of a time: FuzzSchemaAndReaderAgree (6)
+drafts: a pair let in: at once|later, of a time: FuzzSchemaAndReaderAgree (5)
+drafts: a pair let in: faster|slower, of a time: FuzzSchemaAndReaderAgree (3)
+drafts: a pair let in: longer|shorter, of a rate: FuzzSchemaAndReaderAgree (3)
+drafts: a pair let in: shorter|longer, of a rate: MISSED
+drafts: a pair let in: later|sooner, of a rate: FuzzSchemaAndReaderAgree (4)
+drafts: a pair let in: sooner|later, of a rate: FuzzSchemaAndReaderAgree (2)
+drafts: a pair let in: later|at once, of a rate: FuzzSchemaAndReaderAgree (1)
+drafts: a pair let in: at once|later, of a rate: FuzzSchemaAndReaderAgree (1)
+drafts: a pair let in: slower|faster, of a rate: FuzzSchemaAndReaderAgree (2)
+drafts: a pair let in: longer|shorter, of neither: FuzzSchemaAndReaderAgree (1)
+drafts: a pair let in: later|sooner, of neither: FuzzSchemaAndReaderAgree (4)
+drafts: a pair let in: later|at once, of neither: FuzzSchemaAndReaderAgree (2)
+drafts: a pair let in: slower|faster, of neither: FuzzSchemaAndReaderAgree (2)
+drafts: a pair let in: faster|slower, of neither: MISSED
+drafts: a pair let in: worse|better, where more is better: FuzzSchemaAndReaderAgree (6)
+drafts: critic, again: a word of time of any unit: FuzzSchemaAndReaderAgree (250)
+drafts: critic, again: a word of speed of any unit: FuzzSchemaAndReaderAgree (200)
+drafts: critic, again: a mark of voice apart from its letter: FuzzSchemaAndReaderAgree (34)
+drafts: critic, again: a mark of shorthand: FuzzSchemaAndReaderAgree (35)
+drafts: critic, last: two pairs in a title: FuzzSchemaAndReaderAgree (2)
+levels that start from none are not held to the rule: MISSED
+a pair has two levels: FuzzEveryWordIsTrue (410)
+only the first figure of a text is looked for: MISSED
+25 faults: the difference … leads
+23 faults: … of them give each share whole
+20 faults: no …
+19 faults: the levels do not give …
+16 faults: … is on the other side of the rule
+14 faults: no way out
+14 faults: holds, and it is too little
+13 faults: the way is …
+12 faults: … is none
+10 faults: holds, and it is mixed
+9 faults: too little, and it is mixed
+9 faults: the unit, and it is told as a share
+9 faults: another difference
+9 faults: another share
+9 faults: another series changes as much
+8 faults: … goes the other way
+8 faults: not too little
+7 faults: too little, and it is holds
+7 faults: the runs of …
+7 faults: the first series changes most
+6 faults: the other side of the rule
+5 faults: -… is none
+5 faults: a share, and it is told in the unit
+4 faults: mixed, and it is one run
+4 faults: no points
+3 faults: too little, and it is one run
+3 faults: holds, and it is one run
+3 faults: mixed, and it is holds
+3 faults: one run, and it is mixed
+3 faults: mixed, and it is too little
+3 faults: -… is no level of …
+3 faults: … is no level of …
+3 faults: no unit
+2 faults: one run, and it is missing
+2 faults: one run, and it is too little
+2 faults: decimals that would do
+2 faults: one run, and it is holds
+1 faults: missing, and it is one run
+1 faults: mixed, and it is missing
+1 faults: missing, and it is holds
+1 faults: missing, and it is too little
+1 faults: holds, and it is missing
+1 faults: too little, and it is missing
+1 faults: missing, and it is mixed
+1 faults: … in place of another
+1 faults: none of …
+1 faults: two groups
+1 faults: two groups that touch
+1 faults: none say it so
+1 faults: … of them are too many
+1 faults: there is more
+1 faults: no number
+
+verdict, start 1: 1277 faults
+internal/result/judge.go:16: without var (: does not build
+internal/result/judge.go:17: without ErrDigits = errors.New("result: digits that hide what was me: does not build
+internal/result/judge.go:18: without ErrGroups = errors.New("result: runs that do not fall in two: does not build
+internal/result/judge.go:22: without type Why string: does not build
+internal/result/judge.go:25: without const (: does not build
+internal/result/judge.go:26: without Holds     Why = "holds": does not build
+internal/result/judge.go:27: without Mixed     Why = "mixed": does not build
+internal/result/judge.go:28: without TooLittle Why = "too little": does not build
+internal/result/judge.go:29: without OneRun    Why = "one run": does not build
+internal/result/judge.go:30: without Missing   Why = "missing" //nolint:goconst // A verdict, and: does not build
+internal/result/judge.go:33: without const (: does not build
+internal/result/judge.go:34: without fewestRuns = 3: does not build
+internal/result/judge.go:35: without hundred    = 100: does not build
+internal/result/judge.go:36: without noVerdict  = -1: does not build
+internal/result/judge.go:37: without plus       = "+": does not build
+internal/result/judge.go:44: without Level *big.Rat: does not build
+internal/result/judge.go:45: without Runs  []*big.Rat: does not build
+internal/result/judge.go:46: without Thing Thing: does not build
+internal/result/judge.go:54: without Result   *Result: does not build
+internal/result/judge.go:55: without Groups   []Group: does not build
+internal/result/judge.go:56: without Verdicts []Verdict: does not build
+internal/result/judge.go:57: without Lead     int: does not build
+internal/result/judge.go:58: without digits   int: does not build
+internal/result/judge.go:64: without asks    *big.Rat: does not build
+internal/result/judge.go:65: without change  *big.Rat: does not build
+internal/result/judge.go:66: without from    *big.Rat: does not build
+internal/result/judge.go:67: without least   *big.Rat: does not build
+internal/result/judge.go:68: without level   *big.Rat: does not build
+internal/result/judge.go:69: without needs   *big.Rat: does not build
+internal/result/judge.go:70: without part    *big.Rat: does not build
+internal/result/judge.go:71: without Claim   string: does not build
+internal/result/judge.go:72: without Short   string: does not build
+internal/result/judge.go:73: without Sign    string: does not build
+internal/result/judge.go:74: without Why     Why: does not build
+internal/result/judge.go:75: without byShare bool: does not build
+internal/result/judge.go:81: without groups, err := result.groups(): does not build
+internal/result/judge.go:83: without return nil, result.named(err): FuzzEveryWordIsTrue (1)
+internal/result/judge.go:87: without Result: result, Groups: groups, Verdicts: result.compared(gr: does not build
+internal/result/judge.go:90: without err = result.checkLargest(reading.Verdicts): FuzzEveryWordIsTrue (47)
+internal/result/judge.go:92: without return nil, result.named(err): FuzzEveryWordIsTrue (47)
+internal/result/judge.go:95: without reading.setDigits(): FuzzEveryWordIsTrue (942)
+internal/result/judge.go:98: without return nil, result.named(reading.hidden()): FuzzEveryWordIsTrue (905)
+internal/result/judge.go:102: without reading.say(&reading.Verdicts[index]): does not build
+internal/result/judge.go:105: without reading.setLead(): FuzzEveryWordIsTrue (1596)
+internal/result/judge.go:107: without return reading, nil: does not build
+internal/result/judge.go:115: without reading.Lead = index: FuzzEveryWordIsTrue (1596)
+internal/result/judge.go:117: without return: FuzzEveryWordIsTrue (567)
+internal/result/judge.go:126: without return Verdict{Why: Missing}: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:129: without way := between(first.Level, second.Level): does not build
+internal/result/judge.go:131: without change: size(way), from: first.Level, level: second.Level, n: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:132: without Sign: signOf(way),: FuzzEveryWordIsTrue (1302)
+internal/result/judge.go:134: without verdict.ask(result.Rule, first.Level): FuzzEveryWordIsTrue (740)
+internal/result/judge.go:137: without case len(first.Runs) == 1 || len(second.Runs) == 1:: does not build
+internal/result/judge.go:138: without verdict.Why = OneRun: FuzzEveryWordIsTrue (199)
+internal/result/judge.go:139: without case *result.Rule.Apart && !apart(first.Runs, second.Runs):: FuzzEveryWordIsTrue (676)
+internal/result/judge.go:140: without verdict.Why = Mixed: FuzzEveryWordIsTrue (492)
+internal/result/judge.go:141: without case way.Sign() == 0 || verdict.change.Cmp(verdict.needs) < : FuzzEveryWordIsTrue (804)
+internal/result/judge.go:142: without verdict.Why = TooLittle: FuzzEveryWordIsTrue (335)
+internal/result/judge.go:143: without default:: FuzzEveryWordIsTrue (976)
+internal/result/judge.go:144: without verdict.Why = Holds: FuzzEveryWordIsTrue (699)
+internal/result/judge.go:147: without return verdict: does not build
+internal/result/judge.go:153: without verdicts := make([]Verdict, 0, len(groups)): does not build
+internal/result/judge.go:157: without verdicts = append(verdicts, result.compare(&groups[0], &grou: does not build
+internal/result/judge.go:163: without verdicts = append(verdicts, result.compare(&ends[0], &ends[1: does not build
+internal/result/judge.go:167: without return verdicts: does not build
+internal/result/judge.go:172: without first, second := exact(result.Things[0].Runs), exact(result.: does not build
+internal/result/judge.go:173: without runs := make([]*big.Rat, 0, len(first)): does not build
+internal/result/judge.go:176: without runs = append(runs, between(first[index], second[index])): does not build
+internal/result/judge.go:179: without return runs: does not build
+internal/result/judge.go:184: without return Group{Thing: *thing}: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:187: without return Group{Thing: *thing, Runs: runs, Level: level(result.: does not build
+internal/result/judge.go:193: without case Outcomes:: does not build
+internal/result/judge.go:194: without return result.parted(): does not build
+internal/result/judge.go:195: without case Pairs:: FuzzEveryWordIsTrue (415)
+internal/result/judge.go:196: without return []Group{result.group(&result.Things[1], result.differ: does not build
+internal/result/judge.go:197: without case Answers, Things:: FuzzEveryWordIsTrue (2288)
+internal/result/judge.go:198: without groups := make([]Group, 0, len(result.Things)): does not build
+internal/result/judge.go:200: without thing := &result.Things[index]: does not build
+internal/result/judge.go:201: without groups = append(groups, result.group(thing, exact(thing.Runs: does not build
+internal/result/judge.go:204: without return groups, nil: does not build
+internal/result/judge.go:205: without case Trend:: FuzzEveryWordIsTrue (429)
+internal/result/judge.go:206: without return result.claimed(), nil: does not build
+internal/result/judge.go:207: without default:: does not build
+internal/result/judge.go:208: without return nil, about(ErrKind, string(result.Kind)): does not build
+internal/result/judge.go:214: without runs := sorted(exact(result.Thing.Runs)): does not build
+internal/result/judge.go:215: without cut, widest := 0, new(big.Rat): does not build
+internal/result/judge.go:219: without cut, widest = index+1, gap: FuzzEveryWordIsTrue (280)
+internal/result/judge.go:223: without groups := make([]Group, 0, 2): does not build
+internal/result/judge.go:227: without return nil, refuse(ErrGroups, memberThing+"/"+memberRuns, "": does not build
+internal/result/judge.go:228: without "write this thing alone, as the kind things: two groups have: MISSED
+internal/result/judge.go:229: without "least, and between them more room than within either"): does not build
+internal/result/judge.go:232: without groups = append(groups, result.group(result.Thing, part)): FuzzEveryWordIsTrue (1)
+internal/result/judge.go:235: without return groups, nil: does not build
+internal/result/judge.go:241: without verdict.part = partOf(verdict.change, size(from)): FuzzEveryWordIsTrue (614)
+internal/result/judge.go:245: without verdict.least, verdict.needs = &rule.Least.Rat, &rule.Least.: FuzzEveryWordIsTrue (73)
+internal/result/judge.go:249: without return: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:252: without verdict.asks = &rule.Percent.Rat: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:254: without share := new(big.Rat).Mul(size(from), verdict.asks): does not build
+internal/result/judge.go:255: without share.Quo(share, big.NewRat(hundred, 1)): FuzzEveryWordIsTrue (547)
+internal/result/judge.go:258: without verdict.needs, verdict.byShare = share, true: FuzzEveryWordIsTrue (231)
+internal/result/judge.go:263: without return fmt.Errorf("%w: %q", cause, name): does not build
+internal/result/judge.go:17: "result: digits that hide what was measured" with zz: MISSED
+internal/result/judge.go:18: "result: runs that do not fall in two groups" with zz: MISSED
+internal/result/judge.go:26: "holds" with zz: MISSED
+internal/result/judge.go:27: "mixed" with zz: MISSED
+internal/result/judge.go:28: "too little" with zz: MISSED
+internal/result/judge.go:29: "one run" with zz: MISSED
+internal/result/judge.go:30: "missing" with zz: MISSED
+internal/result/judge.go:34: 3 is 4: FuzzEveryWordIsTrue (162)
+internal/result/judge.go:34: 3 is 2: FuzzEveryWordIsTrue (23)
+internal/result/judge.go:35: 100 is 101: FuzzEveryWordIsTrue (276)
+internal/result/judge.go:35: 100 is 99: FuzzEveryWordIsTrue (314)
+internal/result/judge.go:36: 1 is 2: FuzzEveryWordIsTrue (1697)
+internal/result/judge.go:36: 1 is 0: FuzzEveryWordIsTrue (1697)
+internal/result/judge.go:37: "+" with zz: FuzzEveryWordIsTrue (858)
+internal/result/judge.go:82: if err != nil: false: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:82: if err != nil: true: FuzzEveryWordIsTrue (3412)
+internal/result/judge.go:82: != is ==: FuzzEveryWordIsTrue (15)
+internal/result/judge.go:87: compared is claimed: does not build
+internal/result/judge.go:91: if err != nil: false: FuzzEveryWordIsTrue (47)
+internal/result/judge.go:91: if err != nil: true: FuzzEveryWordIsTrue (3362)
+internal/result/judge.go:91: != is ==: FuzzEveryWordIsTrue (3409)
+internal/result/judge.go:97: if reading.hides(): false: FuzzEveryWordIsTrue (905)
+internal/result/judge.go:97: if reading.hides(): true: FuzzEveryWordIsTrue (3362)
+internal/result/judge.go:114: if reading.Verdicts[index].Why == why: false: FuzzEveryWordIsTrue (1596)
+internal/result/judge.go:114: if reading.Verdicts[index].Why == why: true: FuzzEveryWordIsTrue (125)
+internal/result/judge.go:114: == is !=: FuzzEveryWordIsTrue (207)
+internal/result/judge.go:125: if len(first.Runs) == 0 || len(second.Runs) == 0: false: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:125: if len(first.Runs) == 0 || len(second.Runs) == 0: true: FuzzEveryWordIsTrue (1581)
+internal/result/judge.go:125: == is !=: FuzzEveryWordIsTrue (4)
+internal/result/judge.go:125: 0 is 1: FuzzEveryWordIsTrue (10)
+internal/result/judge.go:125: 0 is -1: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:125: || is &&: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:125: == is !=: FuzzEveryWordIsTrue (9)
+internal/result/judge.go:125: 0 is 1: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:125: 0 is -1: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:137: case len(first.Runs) == 1 || len(second.Runs) == 1: false: FuzzEveryWordIsTrue (195)
+internal/result/judge.go:137: == is !=: FuzzEveryWordIsTrue (1366)
+internal/result/judge.go:137: 1 is 2: FuzzEveryWordIsTrue (177)
+internal/result/judge.go:137: 1 is 0: FuzzEveryWordIsTrue (19)
+internal/result/judge.go:137: || is &&: FuzzEveryWordIsTrue (53)
+internal/result/judge.go:137: == is !=: FuzzEveryWordIsTrue (1366)
+internal/result/judge.go:137: 1 is 2: FuzzEveryWordIsTrue (214)
+internal/result/judge.go:137: 1 is 0: FuzzEveryWordIsTrue (34)
+internal/result/judge.go:139: case *result.Rule.Apart && !apart(first.Runs, second.Runs): false: FuzzEveryWordIsTrue (483)
+internal/result/judge.go:139: && is ||: FuzzEveryWordIsTrue (842)
+internal/result/judge.go:139: ! left out: FuzzEveryWordIsTrue (1091)
+internal/result/judge.go:141: case way.Sign() == 0 || verdict.change.Cmp(verdict.needs) < 0: false: FuzzEveryWordIsTrue (337)
+internal/result/judge.go:141: == is !=: never ends
+internal/result/judge.go:141: 0 is 1: FuzzEveryWordIsTrue (467)
+internal/result/judge.go:141: 0 is -1: never ends
+internal/result/judge.go:141: || is &&: FuzzEveryWordIsTrue (324)
+internal/result/judge.go:141: 0 is 1: never ends
+internal/result/judge.go:141: 0 is -1: FuzzEveryWordIsTrue (307)
+internal/result/judge.go:152: compared is claimed: does not build
+internal/result/judge.go:153: 0 is 1: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:153: 0 is -1: does not build
+internal/result/judge.go:155: if result.Kind == Things: false: FuzzEveryWordIsTrue (1428)
+internal/result/judge.go:155: if result.Kind == Things: true: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:155: == is !=: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:156: 1 is 2: FuzzEveryWordIsTrue (2)
+internal/result/judge.go:156: 1 is 0: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:157: 0 is 1: FuzzEveryWordIsTrue (1213)
+internal/result/judge.go:157: 0 is -1: does not build
+internal/result/judge.go:157: 1 is 2: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:157: 1 is 0: FuzzEveryWordIsTrue (1222)
+internal/result/judge.go:161: if result.Kind == Trend: false: FuzzEveryWordIsTrue (12)
+internal/result/judge.go:161: if result.Kind == Trend: true: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:161: == is !=: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:163: 0 is 1: FuzzEveryWordIsTrue (196)
+internal/result/judge.go:163: 0 is -1: does not build
+internal/result/judge.go:163: 1 is 2: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:163: 1 is 0: FuzzEveryWordIsTrue (196)
+internal/result/judge.go:172: 0 is 1: FuzzEveryWordIsTrue (366)
+internal/result/judge.go:172: 0 is -1: does not build
+internal/result/judge.go:172: 1 is 2: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:172: 1 is 0: FuzzEveryWordIsTrue (366)
+internal/result/judge.go:173: 0 is 1: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:173: 0 is -1: does not build
+internal/result/judge.go:183: if len(runs) == 0: false: FuzzEveryWordIsTrue (2)
+internal/result/judge.go:183: if len(runs) == 0: true: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:183: == is !=: FuzzEveryWordIsTrue (2)
+internal/result/judge.go:183: 0 is 1: FuzzEveryWordIsTrue (2)
+internal/result/judge.go:183: 0 is -1: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:196: 1 is 2: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:196: 1 is 0: FuzzEveryWordIsTrue (410)
+internal/result/judge.go:198: 0 is 1: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:198: 0 is -1: does not build
+internal/result/judge.go:206: claimed is compared: does not build
+internal/result/judge.go:208: ErrKind is ErrRead: MISSED
+internal/result/judge.go:215: 0 is 1: MISSED
+internal/result/judge.go:215: 0 is -1: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:217: 1 is 2: MISSED
+internal/result/judge.go:217: 1 is 0: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:218: if gap.Cmp(widest) > 0: false: FuzzEveryWordIsTrue (280)
+internal/result/judge.go:218: if gap.Cmp(widest) > 0: true: FuzzEveryWordIsTrue (280)
+internal/result/judge.go:218: 1 is 2: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:218: 1 is 0: FuzzEveryWordIsTrue (280)
+internal/result/judge.go:218: > is >=: MISSED
+internal/result/judge.go:218: 0 is 1: FuzzEveryWordIsTrue (280)
+internal/result/judge.go:218: 0 is -1: MISSED
+internal/result/judge.go:219: 1 is 2: FuzzEveryWordIsTrue (280)
+internal/result/judge.go:219: 1 is 0: FuzzEveryWordIsTrue (280)
+internal/result/judge.go:223: 0 is 1: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:223: 0 is -1: does not build
+internal/result/judge.go:223: 2 is 3: MISSED
+internal/result/judge.go:223: 2 is 1: MISSED
+internal/result/judge.go:226: if len(part) < fewestRuns || widest.Cmp(between(part[0], part[l: false: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:226: if len(part) < fewestRuns || widest.Cmp(between(part[0], part[l: true: FuzzEveryWordIsTrue (280)
+internal/result/judge.go:226: || is &&: FuzzEveryWordIsTrue (3)
+internal/result/judge.go:226: 0 is 1: MISSED
+internal/result/judge.go:226: 0 is -1: does not build
+internal/result/judge.go:226: 1 is 2: FuzzEveryWordIsTrue (6)
+internal/result/judge.go:226: 1 is 0: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:226: 0 is 1: FuzzEveryWordIsTrue (280)
+internal/result/judge.go:226: 0 is -1: FuzzEveryWordIsTrue (8)
+internal/result/judge.go:227: ErrGroups is ErrRead: FuzzEveryWordIsTrue (146)
+internal/result/judge.go:227: "/" with zz: MISSED
+internal/result/judge.go:228: "write this thing alone, as the kind things: two groups have with zz: MISSED
+internal/result/judge.go:229: "least, and between them more room than within either" with zz: MISSED
+internal/result/judge.go:240: if from.Sign() != 0: false: FuzzEveryWordIsTrue (614)
+internal/result/judge.go:240: if from.Sign() != 0: true: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:240: != is ==: FuzzEveryWordIsTrue (3)
+internal/result/judge.go:240: 0 is 1: FuzzEveryWordIsTrue (7)
+internal/result/judge.go:240: 0 is -1: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:244: if rule.Least != nil: false: FuzzEveryWordIsTrue (73)
+internal/result/judge.go:244: if rule.Least != nil: true: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:244: != is ==: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:248: if rule.Percent == nil: false: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:248: if rule.Percent == nil: true: FuzzEveryWordIsTrue (232)
+internal/result/judge.go:248: == is !=: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:255: 1 is 2: FuzzEveryWordIsTrue (229)
+internal/result/judge.go:255: 1 is 0: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:257: if share.Cmp(verdict.needs) >= 0: false: FuzzEveryWordIsTrue (231)
+internal/result/judge.go:257: if share.Cmp(verdict.needs) >= 0: true: FuzzEveryWordIsTrue (59)
+internal/result/judge.go:257: 0 is 1: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:257: 0 is -1: FuzzEveryWordIsTrue (59)
+internal/result/judge.go:263: "%w: %q" with zz: MISSED
+internal/result/judge.go:26: Holds is TooLittle, at 616: does not build
+internal/result/judge.go:26: Holds is Missing, at 616: does not build
+internal/result/judge.go:27: Mixed is OneRun, at 641: does not build
+internal/result/judge.go:27: Mixed is TooLittle, at 641: does not build
+internal/result/judge.go:28: TooLittle is Holds, at 666: does not build
+internal/result/judge.go:28: TooLittle is Mixed, at 666: does not build
+internal/result/judge.go:29: OneRun is Mixed, at 696: does not build
+internal/result/judge.go:29: OneRun is Missing, at 696: does not build
+internal/result/judge.go:30: Missing is OneRun, at 723: does not build
+internal/result/judge.go:30: Missing is Holds, at 723: does not build
+internal/result/judge.go:34: 3 is mostDigits, at 832: FuzzEveryWordIsTrue (162)
+internal/result/judge.go:36: - is +, at 866: FuzzEveryWordIsTrue (1697)
+internal/result/judge.go:37: plus is minus, at 870: does not build
+internal/result/judge.go:55: Groups is Verdicts, at 1575: does not build
+internal/result/judge.go:56: Verdicts is Groups, at 1593: does not build
+internal/result/judge.go:65: change is from, at 1858: does not build
+internal/result/judge.go:65: change is part, at 1858: does not build
+internal/result/judge.go:66: from is level, at 1876: does not build
+internal/result/judge.go:66: from is change, at 1876: does not build
+internal/result/judge.go:68: level is from, at 1912: does not build
+internal/result/judge.go:70: part is change, at 1948: does not build
+internal/result/judge.go:71: Claim is Short, at 1966: does not build
+internal/result/judge.go:72: Short is Claim, at 1982: does not build
+internal/result/judge.go:87: Groups is Verdicts, at 2347: does not build
+internal/result/judge.go:87: Verdicts is Groups, at 2363: does not build
+internal/result/judge.go:90: Verdicts is Groups, at 2454: does not build
+internal/result/judge.go:101: Verdicts is Groups, at 2638: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:102: Verdicts is Groups, at 2672: does not build
+internal/result/judge.go:112: Holds is TooLittle, at 2884: FuzzEveryWordIsTrue (676)
+internal/result/judge.go:112: Holds is Missing, at 2884: FuzzEveryWordIsTrue (693)
+internal/result/judge.go:112: Mixed is OneRun, at 2891: FuzzEveryWordIsTrue (394)
+internal/result/judge.go:112: Mixed is TooLittle, at 2891: FuzzEveryWordIsTrue (392)
+internal/result/judge.go:112: TooLittle is Holds, at 2898: FuzzEveryWordIsTrue (246)
+internal/result/judge.go:112: TooLittle is Mixed, at 2898: FuzzEveryWordIsTrue (246)
+internal/result/judge.go:112: OneRun is Mixed, at 2909: FuzzEveryWordIsTrue (184)
+internal/result/judge.go:112: OneRun is Missing, at 2909: FuzzEveryWordIsTrue (184)
+internal/result/judge.go:112: Missing is OneRun, at 2917: FuzzEveryWordIsTrue (118)
+internal/result/judge.go:112: Missing is Holds, at 2917: FuzzEveryWordIsTrue (118)
+internal/result/judge.go:113: Verdicts is Groups, at 2957: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:114: Verdicts is Groups, at 2982: does not build
+internal/result/judge.go:124: first is second, at 3173: does not build
+internal/result/judge.go:124: second is first, at 3180: does not build
+internal/result/judge.go:125: first is second, at 3213: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:125: 0 is oneMore, at 3228: FuzzEveryWordIsTrue (2)
+internal/result/judge.go:125: second is first, at 3237: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:125: 0 is oneMore, at 3253: FuzzEveryWordIsTrue (2)
+internal/result/judge.go:126: Missing is OneRun, at 3279: FuzzEveryWordIsTrue (171)
+internal/result/judge.go:126: Missing is Holds, at 3279: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:129: first is second, at 3308: FuzzEveryWordIsTrue (1355)
+internal/result/judge.go:129: second is first, at 3321: FuzzEveryWordIsTrue (1355)
+internal/result/judge.go:131: change is from, at 3358: does not build
+internal/result/judge.go:131: change is part, at 3358: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:131: from is level, at 3377: does not build
+internal/result/judge.go:131: from is change, at 3377: does not build
+internal/result/judge.go:131: first is second, at 3383: FuzzEveryWordIsTrue (950)
+internal/result/judge.go:131: level is from, at 3396: does not build
+internal/result/judge.go:131: second is first, at 3403: FuzzEveryWordIsTrue (950)
+internal/result/judge.go:134: first is second, at 3488: FuzzEveryWordIsTrue (674)
+internal/result/judge.go:137: first is second, at 3522: FuzzEveryWordIsTrue (19)
+internal/result/judge.go:137: second is first, at 3546: FuzzEveryWordIsTrue (34)
+internal/result/judge.go:138: OneRun is Mixed, at 3581: FuzzEveryWordIsTrue (199)
+internal/result/judge.go:138: OneRun is Missing, at 3581: FuzzEveryWordIsTrue (199)
+internal/result/judge.go:139: first is second, at 3623: FuzzEveryWordIsTrue (729)
+internal/result/judge.go:139: second is first, at 3635: FuzzEveryWordIsTrue (729)
+internal/result/judge.go:140: Mixed is OneRun, at 3665: FuzzEveryWordIsTrue (492)
+internal/result/judge.go:140: Mixed is TooLittle, at 3665: FuzzEveryWordIsTrue (491)
+internal/result/judge.go:141: 0 is oneMore, at 3691: FuzzEveryWordIsTrue (467)
+internal/result/judge.go:141: change is from, at 3704: FuzzEveryWordIsTrue (274)
+internal/result/judge.go:141: change is part, at 3704: FuzzEveryWordIsTrue (34)
+internal/result/judge.go:141: < is <=, at 3730: never ends
+internal/result/judge.go:141: < is >, at 3730: FuzzEveryWordIsTrue (916)
+internal/result/judge.go:141: 0 is oneMore, at 3732: never ends
+internal/result/judge.go:142: TooLittle is Holds, at 3751: FuzzEveryWordIsTrue (337)
+internal/result/judge.go:142: TooLittle is Mixed, at 3751: FuzzEveryWordIsTrue (335)
+internal/result/judge.go:144: Holds is TooLittle, at 3787: never ends
+internal/result/judge.go:144: Holds is Missing, at 3787: FuzzEveryWordIsTrue (699)
+internal/result/judge.go:153: 0 is oneMore, at 4043: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:157: 0 is oneMore, at 4176: FuzzEveryWordIsTrue (1213)
+internal/result/judge.go:157: + is -, at 4193: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:163: 0 is oneMore, at 4339: FuzzEveryWordIsTrue (196)
+internal/result/judge.go:172: first is second, at 4510: does not build
+internal/result/judge.go:172: second is first, at 4517: does not build
+internal/result/judge.go:172: 0 is oneMore, at 4547: FuzzEveryWordIsTrue (366)
+internal/result/judge.go:173: runs is levels, at 4587: does not build
+internal/result/judge.go:173: 0 is oneMore, at 4612: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:173: first is second, at 4619: MISSED
+internal/result/judge.go:175: first is second, at 4648: MISSED
+internal/result/judge.go:176: runs is levels, at 4658: does not build
+internal/result/judge.go:176: runs is levels, at 4672: does not build
+internal/result/judge.go:176: first is second, at 4686: FuzzEveryWordIsTrue (366)
+internal/result/judge.go:176: second is first, at 4700: does not build
+internal/result/judge.go:179: runs is levels, at 4728: does not build
+internal/result/judge.go:182: runs is levels, at 4778: does not build
+internal/result/judge.go:183: runs is levels, at 4811: does not build
+internal/result/judge.go:183: 0 is oneMore, at 4820: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:187: runs is levels, at 4893: does not build
+internal/result/judge.go:187: level is from, at 4906: does not build
+internal/result/judge.go:187: runs is levels, at 4930: does not build
+internal/result/judge.go:198: 0 is oneMore, at 5245: FuzzEveryWordIsTrue (3)
+internal/result/judge.go:214: runs is levels, at 5690: does not build
+internal/result/judge.go:215: 0 is oneMore, at 5747: MISSED
+internal/result/judge.go:217: runs is levels, at 5784: does not build
+internal/result/judge.go:218: runs is levels, at 5815: does not build
+internal/result/judge.go:218: runs is levels, at 5828: does not build
+internal/result/judge.go:218: + is -, at 5838: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:218: > is <, at 5860: FuzzEveryWordIsTrue (280)
+internal/result/judge.go:218: 0 is oneMore, at 5862: FuzzEveryWordIsTrue (280)
+internal/result/judge.go:219: + is -, at 5888: FuzzEveryWordIsTrue (62)
+internal/result/judge.go:223: 0 is oneMore, at 5929: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:223: 2 is oneMore, at 5932: MISSED
+internal/result/judge.go:225: part is change, at 5944: does not build
+internal/result/judge.go:225: runs is levels, at 5971: does not build
+internal/result/judge.go:225: runs is levels, at 5983: does not build
+internal/result/judge.go:226: part is change, at 6006: does not build
+internal/result/judge.go:226: < is <=, at 6012: FuzzEveryWordIsTrue (162)
+internal/result/judge.go:226: < is >, at 6012: FuzzEveryWordIsTrue (5)
+internal/result/judge.go:226: part is change, at 6047: does not build
+internal/result/judge.go:226: 0 is oneMore, at 6052: MISSED
+internal/result/judge.go:226: part is change, at 6056: does not build
+internal/result/judge.go:226: part is change, at 6065: does not build
+internal/result/judge.go:226: - is +, at 6070: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:226: <= is <, at 6076: FuzzEveryWordIsTrue (8)
+internal/result/judge.go:226: <= is >=, at 6076: FuzzEveryWordIsTrue (280)
+internal/result/judge.go:226: 0 is oneMore, at 6079: FuzzEveryWordIsTrue (280)
+internal/result/judge.go:227: + is -, at 6127: does not build
+internal/result/judge.go:227: + is -, at 6131: does not build
+internal/result/judge.go:228: + is -, at 6233: does not build
+internal/result/judge.go:232: part is change, at 6354: does not build
+internal/result/judge.go:239: from is level, at 6519: does not build
+internal/result/judge.go:239: from is change, at 6519: does not build
+internal/result/judge.go:240: from is level, at 6540: does not build
+internal/result/judge.go:240: from is change, at 6540: does not build
+internal/result/judge.go:240: 0 is oneMore, at 6555: FuzzEveryWordIsTrue (4)
+internal/result/judge.go:241: part is change, at 6569: FuzzEveryWordIsTrue (749)
+internal/result/judge.go:241: change is from, at 6591: FuzzEveryWordIsTrue (612)
+internal/result/judge.go:241: change is part, at 6591: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:241: from is level, at 6604: does not build
+internal/result/judge.go:241: from is change, at 6604: does not build
+internal/result/judge.go:244: Least is Percent, at 6624: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:245: Least is Percent, at 6678: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:245: Least is Percent, at 6695: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:248: Percent is Least, at 6718: FuzzEveryWordIsTrue (2)
+internal/result/judge.go:252: Percent is Least, at 6770: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:254: Mul is Quo, at 6806: FuzzEveryWordIsTrue (223)
+internal/result/judge.go:254: Mul is Quo, at 6806: FuzzEveryWordIsTrue (223)
+internal/result/judge.go:254: from is level, at 6815: does not build
+internal/result/judge.go:254: from is change, at 6815: does not build
+internal/result/judge.go:255: Quo is Mul, at 6843: FuzzEveryWordIsTrue (572)
+internal/result/judge.go:255: Quo is Mul, at 6843: FuzzEveryWordIsTrue (572)
+internal/result/judge.go:257: >= is >, at 6908: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:257: >= is <=, at 6908: FuzzEveryWordIsTrue (287)
+internal/result/judge.go:257: 0 is oneMore, at 6911: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:101: reading.Verdicts read to its first item: FuzzEveryWordIsTrue (567)
+internal/result/judge.go:101: reading.Verdicts read to its first two: FuzzEveryWordIsTrue (16)
+internal/result/judge.go:101: reading.Verdicts read to all but its first: FuzzEveryWordIsTrue (1596)
+internal/result/judge.go:112: []Why{Holds, Mixed, TooLittle, OneRun, M read to its first item: FuzzEveryWordIsTrue (940)
+internal/result/judge.go:112: []Why{Holds, Mixed, TooLittle, OneRun, M read to its first two: FuzzEveryWordIsTrue (548)
+internal/result/judge.go:112: []Why{Holds, Mixed, TooLittle, OneRun, M read to all but its first: FuzzEveryWordIsTrue (656)
+internal/result/judge.go:113: reading.Verdicts read to its first item: FuzzEveryWordIsTrue (125)
+internal/result/judge.go:113: reading.Verdicts read to its first two: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:113: reading.Verdicts read to all but its first: FuzzEveryWordIsTrue (1471)
+internal/result/judge.go:156: groups[1:] read to its first item: FuzzEveryWordIsTrue (101)
+internal/result/judge.go:156: groups[1:] read to its first two: MISSED
+internal/result/judge.go:156: groups[1:] read to all but its first: FuzzEveryWordIsTrue (1300)
+internal/result/judge.go:162: slices.Chunk(groups, bothEnds) read to its first item: FuzzEveryWordIsTrue (25)
+internal/result/judge.go:162: slices.Chunk(groups, bothEnds) read to its first two: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:162: slices.Chunk(groups, bothEnds) read to all but its first: FuzzEveryWordIsTrue (14)
+internal/result/judge.go:175: first read to its first item: FuzzEveryWordIsTrue (326)
+internal/result/judge.go:175: first read to its first two: FuzzEveryWordIsTrue (239)
+internal/result/judge.go:175: first read to all but its first: FuzzEveryWordIsTrue (410)
+internal/result/judge.go:199: result.Things read to its first item: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:199: result.Things read to its first two: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:199: result.Things read to all but its first: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:217: runs[1:] read to its first item: FuzzEveryWordIsTrue (280)
+internal/result/judge.go:217: runs[1:] read to its first two: FuzzEveryWordIsTrue (280)
+internal/result/judge.go:217: runs[1:] read to all but its first: MISSED
+internal/result/judge.go:225: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first item: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:225: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: MISSED
+internal/result/judge.go:225: [][]*big.Rat{runs[:cut], runs[cut:]} read to all but its first: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:193: Outcomes without Outcomes: FuzzEveryWordIsTrue (426)
+internal/result/judge.go:195: Pairs without Pairs: FuzzEveryWordIsTrue (415)
+internal/result/judge.go:197: Answers, Things without Answers: FuzzEveryWordIsTrue (630)
+internal/result/judge.go:197: Answers, Things without Things: FuzzEveryWordIsTrue (1658)
+internal/result/judge.go:205: Trend without Trend: FuzzEveryWordIsTrue (429)
+internal/result/judge.go:155: Things and Answers too: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:155: Things and Outcomes too: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:155: Things and Pairs too: MISSED
+internal/result/judge.go:155: Things and Trend too: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:161: Trend and Answers too: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:161: Trend and Outcomes too: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:161: Trend and Pairs too: FuzzEveryWordIsTrue (1)
+internal/result/judge.go:161: Trend and Things too: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:14: without const (: does not build
+internal/result/digits.go:15: without oneMore  = 1: does not build
+internal/result/digits.go:16: without tenth    = 10: does not build
+internal/result/digits.go:17: without twoShown = 2: does not build
+internal/result/digits.go:23: without digits, share = reading.share(verdict): FuzzEveryWordIsTrue (598)
+internal/result/digits.go:26: without case share && reading.Result.Unit != percent && (verdict.Why: does not build
+internal/result/digits.go:27: without return verdict.part, digits, true: does not build
+internal/result/digits.go:28: without case verdict.Why == TooLittle:: MISSED
+internal/result/digits.go:29: without return verdict.change, shortest(verdict.change, verdict.need: does not build
+internal/result/digits.go:30: without default:: does not build
+internal/result/digits.go:31: without change, _ = reading.shown(verdict): FuzzEveryWordIsTrue (1)
+internal/result/digits.go:33: without return change, reading.digits, false: does not build
+internal/result/digits.go:42: without change, digits, share := reading.figure(verdict): does not build
+internal/result/digits.go:43: without gap, part := reading.shown(verdict): does not build
+internal/result/digits.go:44: without found, reached := gap, part: does not build
+internal/result/digits.go:47: without found = part: FuzzEveryWordIsTrue (599)
+internal/result/digits.go:52: without places++: FuzzEveryWordIsTrue (2)
+internal/result/digits.go:55: without reached = rounded(part, places): FuzzEveryWordIsTrue (6)
+internal/result/digits.go:58: without missed := under(gap, verdict.least) || under(reached, verdic: does not build
+internal/result/digits.go:60: without return false: FuzzEveryWordIsTrue (23)
+internal/result/digits.go:63: without return alike(found, change, digits): does not build
+internal/result/digits.go:69: without numbers, runs := reading.numbers(): does not build
+internal/result/digits.go:71: without numbers = append(numbers, runs...): does not build
+internal/result/digits.go:75: without return number.Sign() != 0 && rounded(number, reading.digits): does not build
+internal/result/digits.go:77: without return true: FuzzEveryWordIsTrue (317)
+internal/result/digits.go:81: without low, high := reading.Groups[0].Runs, reading.Groups[1].Runs: does not build
+internal/result/digits.go:83: without return rounded(low[len(low)-1], reading.digits).Cmp(rounded(: does not build
+internal/result/digits.go:87: without return (verdict.Why == Holds || verdict.Why == TooLittle) &&: does not build
+internal/result/digits.go:93: without found, instead := "", "write the runs in a smaller unit": does not build
+internal/result/digits.go:95: without found, instead = strconv.Itoa(reading.digits), leaveItOut+",: MISSED
+internal/result/digits.go:99: without reading.digits++: never ends
+internal/result/digits.go:102: without return refuse(ErrDigits, memberDigits, found, "write "+strco: FuzzEveryWordIsTrue (35)
+internal/result/digits.go:106: without return refuse(ErrDigits, memberDigits, found, instead): does not build
+internal/result/digits.go:111: without return reading.Result.Kind != Outcomes &&: does not build
+internal/result/digits.go:114: without return run.Cmp(group.Level) == 0: does not build
+internal/result/digits.go:115: without }) && !alike(rounded(group.Level, reading.digits), group.Lev: does not build
+internal/result/digits.go:124: without runs = append(runs, reading.Groups[index].Runs...): FuzzEveryWordIsTrue (302)
+internal/result/digits.go:127: without levels = append(levels, reading.Groups[index].Level): FuzzEveryWordIsTrue (24)
+internal/result/digits.go:132: without runs = append(runs, exact(series.Runs)...): does not build
+internal/result/digits.go:136: without levels = runs: FuzzEveryWordIsTrue (39)
+internal/result/digits.go:139: without return levels, runs: does not build
+internal/result/digits.go:146: without reading.digits = int(*asked): FuzzEveryWordIsTrue (1008)
+internal/result/digits.go:148: without return: FuzzEveryWordIsTrue (1009)
+internal/result/digits.go:151: without levels, runs := reading.numbers(): does not build
+internal/result/digits.go:152: without reading.digits = digitsOf(levels, runs): does not build
+internal/result/digits.go:155: without reading.digits++: MISSED
+internal/result/digits.go:158: without start := reading.digits: does not build
+internal/result/digits.go:160: without reading.digits++: never ends
+internal/result/digits.go:164: without reading.digits--: never ends
+internal/result/digits.go:171: without from := rounded(verdict.from, reading.digits): does not build
+internal/result/digits.go:173: without gap = size(between(from, rounded(verdict.level, reading.digi: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:175: without part = partOf(gap, size(from)): FuzzEveryWordIsTrue (674)
+internal/result/digits.go:178: without return gap, part: does not build
+internal/result/digits.go:186: without _, said := reading.share(&verdict): does not build
+internal/result/digits.go:187: without missed := verdict.Why == TooLittle && verdict.byShare && rea: does not build
+internal/result/digits.go:190: without return false: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:193: without _, part := reading.shown(&verdict): does not build
+internal/result/digits.go:195: without return !alike(part, verdict.part, shortest(verdict.part, ver: does not build
+internal/result/digits.go:203: without return 0, false: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:206: without digits = shortest(verdict.part, verdict.asks): FuzzEveryWordIsTrue (21)
+internal/result/digits.go:207: without said = rounded(verdict.part, digits).Cmp(big.NewRat(hundred,: FuzzEveryWordIsTrue (603)
+internal/result/digits.go:209: without _, part := reading.shown(verdict): does not build
+internal/result/digits.go:211: without digits++: FuzzEveryWordIsTrue (47)
+internal/result/digits.go:214: without return digits, said: does not build
+internal/result/digits.go:220: without least := new(big.Rat): does not build
+internal/result/digits.go:224: without least = size(stands): MISSED
+internal/result/digits.go:228: without ten := big.NewRat(tenth, 1): does not build
+internal/result/digits.go:230: without return 0: never ends
+internal/result/digits.go:233: without digits := twoShown: does not build
+internal/result/digits.go:235: without grown.Mul(grown, ten): never ends
+internal/result/digits.go:238: without return min(digits, mostPlaces(runs)): does not build
+internal/result/digits.go:242: without most := 0: does not build
+internal/result/digits.go:244: without most = max(most, places(run)): does not build
+internal/result/digits.go:247: without return most: does not build
+internal/result/digits.go:15: 1 is 2: FuzzEveryWordIsTrue (44)
+internal/result/digits.go:15: 1 is 0: FuzzEveryWordIsTrue (11)
+internal/result/digits.go:16: 10 is 11: MISSED
+internal/result/digits.go:16: 10 is 9: MISSED
+internal/result/digits.go:17: 2 is 3: MISSED
+internal/result/digits.go:17: 2 is 1: MISSED
+internal/result/digits.go:26: case share && reading.Result.Unit != percent && (verdict.Why == H: false: FuzzEveryWordIsTrue (598)
+internal/result/digits.go:26: && is ||: FuzzEveryWordIsTrue (353)
+internal/result/digits.go:26: != is ==: FuzzEveryWordIsTrue (691)
+internal/result/digits.go:26: && is ||: FuzzEveryWordIsTrue (362)
+internal/result/digits.go:26: == is !=: FuzzEveryWordIsTrue (185)
+internal/result/digits.go:26: || is &&: FuzzEveryWordIsTrue (318)
+internal/result/digits.go:28: case verdict.Why == TooLittle: false: MISSED
+internal/result/digits.go:28: == is !=: never ends
+internal/result/digits.go:46: if share: false: FuzzEveryWordIsTrue (599)
+internal/result/digits.go:46: if share: true: FuzzEveryWordIsTrue (393)
+internal/result/digits.go:50: if part != nil && verdict.Why == Holds: false: FuzzEveryWordIsTrue (6)
+internal/result/digits.go:50: if part != nil && verdict.Why == Holds: true: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:50: != is ==: FuzzEveryWordIsTrue (4)
+internal/result/digits.go:50: && is ||: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:50: == is !=: FuzzEveryWordIsTrue (6)
+internal/result/digits.go:51: if !share && reading.digits < mostDigits: false: FuzzEveryWordIsTrue (2)
+internal/result/digits.go:51: if !share && reading.digits < mostDigits: true: MISSED
+internal/result/digits.go:51: ! left out: FuzzEveryWordIsTrue (2)
+internal/result/digits.go:51: && is ||: MISSED
+internal/result/digits.go:58: || is &&: FuzzEveryWordIsTrue (285)
+internal/result/digits.go:59: if verdict.change.Sign() != 0 && (gap.Sign() == 0 || missed == : false: FuzzEveryWordIsTrue (23)
+internal/result/digits.go:59: if verdict.change.Sign() != 0 && (gap.Sign() == 0 || missed == : true: FuzzEveryWordIsTrue (976)
+internal/result/digits.go:59: != is ==: FuzzEveryWordIsTrue (53)
+internal/result/digits.go:59: 0 is 1: FuzzEveryWordIsTrue (53)
+internal/result/digits.go:59: 0 is -1: FuzzEveryWordIsTrue (30)
+internal/result/digits.go:59: && is ||: FuzzEveryWordIsTrue (976)
+internal/result/digits.go:59: == is !=: FuzzEveryWordIsTrue (950)
+internal/result/digits.go:59: 0 is 1: FuzzEveryWordIsTrue (950)
+internal/result/digits.go:59: 0 is -1: FuzzEveryWordIsTrue (4)
+internal/result/digits.go:59: || is &&: FuzzEveryWordIsTrue (15)
+internal/result/digits.go:59: == is !=: FuzzEveryWordIsTrue (950)
+internal/result/digits.go:59: == is !=: FuzzEveryWordIsTrue (950)
+internal/result/digits.go:70: if reading.Result.Kind == Pairs: false: FuzzEveryWordIsTrue (19)
+internal/result/digits.go:70: if reading.Result.Kind == Pairs: true: MISSED
+internal/result/digits.go:70: == is !=: FuzzEveryWordIsTrue (19)
+internal/result/digits.go:74: if slices.ContainsFunc(numbers, func(number *big.Rat) bool: false: does not build
+internal/result/digits.go:74: if slices.ContainsFunc(numbers, func(number *big.Rat) bool: true: does not build
+internal/result/digits.go:75: != is ==: FuzzEveryWordIsTrue (692)
+internal/result/digits.go:75: 0 is 1: FuzzEveryWordIsTrue (657)
+internal/result/digits.go:75: 0 is -1: FuzzEveryWordIsTrue (456)
+internal/result/digits.go:75: && is ||: FuzzEveryWordIsTrue (2711)
+internal/result/digits.go:75: == is !=: FuzzEveryWordIsTrue (2499)
+internal/result/digits.go:75: 0 is 1: FuzzEveryWordIsTrue (2409)
+internal/result/digits.go:75: 0 is -1: FuzzEveryWordIsTrue (438)
+internal/result/digits.go:80: if reading.Result.Kind == Outcomes: false: FuzzEveryWordIsTrue (28)
+internal/result/digits.go:80: if reading.Result.Kind == Outcomes: true: FuzzEveryWordIsTrue (2)
+internal/result/digits.go:80: == is !=: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:81: 0 is 1: FuzzEveryWordIsTrue (280)
+internal/result/digits.go:81: 0 is -1: does not build
+internal/result/digits.go:81: 1 is 2: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:81: 1 is 0: FuzzEveryWordIsTrue (280)
+internal/result/digits.go:83: 1 is 2: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:83: 1 is 0: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:83: 0 is 1: FuzzEveryWordIsTrue (3)
+internal/result/digits.go:83: 0 is -1: does not build
+internal/result/digits.go:83: 0 is 1: FuzzEveryWordIsTrue (28)
+internal/result/digits.go:83: 0 is -1: FuzzEveryWordIsTrue (280)
+internal/result/digits.go:87: == is !=: FuzzEveryWordIsTrue (4)
+internal/result/digits.go:87: || is &&: FuzzEveryWordIsTrue (486)
+internal/result/digits.go:87: == is !=: FuzzEveryWordIsTrue (6)
+internal/result/digits.go:87: && is ||: FuzzEveryWordIsTrue (5)
+internal/result/digits.go:87: ! left out: FuzzEveryWordIsTrue (969)
+internal/result/digits.go:93: "write the runs in a smaller unit" with zz: MISSED
+internal/result/digits.go:94: if reading.Result.Digits != nil: false: MISSED
+internal/result/digits.go:94: if reading.Result.Digits != nil: true: MISSED
+internal/result/digits.go:94: != is ==: MISSED
+internal/result/digits.go:95: ", or " with zz: MISSED
+internal/result/digits.go:101: if !reading.hides(): false: FuzzEveryWordIsTrue (35)
+internal/result/digits.go:101: if !reading.hides(): true: FuzzEveryWordIsTrue (9)
+internal/result/digits.go:101: ! left out: FuzzEveryWordIsTrue (43)
+internal/result/digits.go:102: ErrDigits is ErrRead: FuzzEveryWordIsTrue (68)
+internal/result/digits.go:102: "write " with zz: FuzzEveryWordIsTrue (35)
+internal/result/digits.go:106: ErrDigits is ErrRead: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:111: != is ==: MISSED
+internal/result/digits.go:111: && is ||: MISSED
+internal/result/digits.go:113: != is ==: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:113: && is ||: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:113: ! left out: MISSED
+internal/result/digits.go:114: == is !=: MISSED
+internal/result/digits.go:114: 0 is 1: MISSED
+internal/result/digits.go:114: 0 is -1: MISSED
+internal/result/digits.go:115: && is ||: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:115: ! left out: MISSED
+internal/result/digits.go:115: 1 is 2: MISSED
+internal/result/digits.go:115: 1 is 0: MISSED
+internal/result/digits.go:126: if reading.Groups[index].Level != nil: false: FuzzEveryWordIsTrue (24)
+internal/result/digits.go:126: if reading.Groups[index].Level != nil: true: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:126: != is ==: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:135: if reading.Result.Kind == Outcomes || len(levels) == 0: false: FuzzEveryWordIsTrue (39)
+internal/result/digits.go:135: if reading.Result.Kind == Outcomes || len(levels) == 0: true: FuzzEveryWordIsTrue (24)
+internal/result/digits.go:135: == is !=: FuzzEveryWordIsTrue (24)
+internal/result/digits.go:135: || is &&: FuzzEveryWordIsTrue (39)
+internal/result/digits.go:135: == is !=: FuzzEveryWordIsTrue (63)
+internal/result/digits.go:135: 0 is 1: FuzzEveryWordIsTrue (52)
+internal/result/digits.go:135: 0 is -1: FuzzEveryWordIsTrue (39)
+internal/result/digits.go:145: if asked != nil: false: FuzzEveryWordIsTrue (1009)
+internal/result/digits.go:145: if asked != nil: true: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:145: != is ==: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:154: if reading.needsMore(): false: MISSED
+internal/result/digits.go:154: if reading.needsMore(): true: MISSED
+internal/result/digits.go:159: && is ||: never ends
+internal/result/digits.go:159: || is &&: FuzzEveryWordIsTrue (32)
+internal/result/digits.go:163: > is >=: MISSED
+internal/result/digits.go:163: && is ||: never ends
+internal/result/digits.go:174: if from.Sign() != 0: false: FuzzEveryWordIsTrue (674)
+internal/result/digits.go:174: if from.Sign() != 0: true: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:174: != is ==: FuzzEveryWordIsTrue (52)
+internal/result/digits.go:174: 0 is 1: FuzzEveryWordIsTrue (52)
+internal/result/digits.go:174: 0 is -1: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:187: == is !=: FuzzEveryWordIsTrue (2)
+internal/result/digits.go:187: && is ||: MISSED
+internal/result/digits.go:187: && is ||: MISSED
+internal/result/digits.go:187: != is ==: FuzzEveryWordIsTrue (2)
+internal/result/digits.go:189: if !said || verdict.Why != Holds && !missed: false: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:189: if !said || verdict.Why != Holds && !missed: true: FuzzEveryWordIsTrue (11)
+internal/result/digits.go:189: ! left out: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:189: || is &&: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:189: != is ==: FuzzEveryWordIsTrue (9)
+internal/result/digits.go:189: && is ||: FuzzEveryWordIsTrue (11)
+internal/result/digits.go:189: ! left out: FuzzEveryWordIsTrue (2)
+internal/result/digits.go:195: ! left out: FuzzEveryWordIsTrue (11)
+internal/result/digits.go:202: if verdict.part == nil: false: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:202: if verdict.part == nil: true: FuzzEveryWordIsTrue (604)
+internal/result/digits.go:202: == is !=: FuzzEveryWordIsTrue (5)
+internal/result/digits.go:203: 0 is 1: MISSED
+internal/result/digits.go:203: 0 is -1: MISSED
+internal/result/digits.go:207: 1 is 2: FuzzEveryWordIsTrue (114)
+internal/result/digits.go:207: 1 is 0: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:207: 0 is 1: FuzzEveryWordIsTrue (81)
+internal/result/digits.go:207: 0 is -1: FuzzEveryWordIsTrue (603)
+internal/result/digits.go:210: if !alike(part, verdict.part, digits) && alike(part, verdict.pa: false: FuzzEveryWordIsTrue (47)
+internal/result/digits.go:210: if !alike(part, verdict.part, digits) && alike(part, verdict.pa: true: FuzzEveryWordIsTrue (12)
+internal/result/digits.go:210: ! left out: FuzzEveryWordIsTrue (49)
+internal/result/digits.go:210: && is ||: FuzzEveryWordIsTrue (9)
+internal/result/digits.go:210: 1 is 2: MISSED
+internal/result/digits.go:210: 1 is 0: FuzzEveryWordIsTrue (47)
+internal/result/digits.go:223: if stands.Sign() != 0 && (least.Sign() == 0 || size(stands).Cmp: false: MISSED
+internal/result/digits.go:223: if stands.Sign() != 0 && (least.Sign() == 0 || size(stands).Cmp: true: MISSED
+internal/result/digits.go:223: != is ==: MISSED
+internal/result/digits.go:223: 0 is 1: MISSED
+internal/result/digits.go:223: 0 is -1: MISSED
+internal/result/digits.go:223: && is ||: MISSED
+internal/result/digits.go:223: == is !=: MISSED
+internal/result/digits.go:223: 0 is 1: MISSED
+internal/result/digits.go:223: 0 is -1: MISSED
+internal/result/digits.go:223: || is &&: MISSED
+internal/result/digits.go:223: 0 is 1: MISSED
+internal/result/digits.go:223: 0 is -1: MISSED
+internal/result/digits.go:228: 1 is 2: MISSED
+internal/result/digits.go:228: 1 is 0: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:229: if least.Sign() == 0 || least.Cmp(ten) >= 0: false: never ends
+internal/result/digits.go:229: if least.Sign() == 0 || least.Cmp(ten) >= 0: true: MISSED
+internal/result/digits.go:229: == is !=: never ends
+internal/result/digits.go:229: 0 is 1: never ends
+internal/result/digits.go:229: 0 is -1: never ends
+internal/result/digits.go:229: || is &&: never ends
+internal/result/digits.go:229: 0 is 1: MISSED
+internal/result/digits.go:229: 0 is -1: MISSED
+internal/result/digits.go:230: 0 is 1: FuzzEveryWordIsTrue (18)
+internal/result/digits.go:230: 0 is -1: MISSED
+internal/result/digits.go:234: 1 is 2: MISSED
+internal/result/digits.go:234: 1 is 0: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:234: 0 is 1: MISSED
+internal/result/digits.go:234: 0 is -1: MISSED
+internal/result/digits.go:242: 0 is 1: FuzzEveryWordIsTrue (17)
+internal/result/digits.go:242: 0 is -1: MISSED
+internal/result/digits.go:15: oneMore is 0, at 260: does not build
+internal/result/digits.go:15: oneMore is 2, at 260: does not build
+internal/result/digits.go:17: 2 is oneMore, at 300: MISSED
+internal/result/digits.go:22: change is from, at 472: does not build
+internal/result/digits.go:22: change is part, at 472: does not build
+internal/result/digits.go:26: percent is points, at 604: FuzzEveryWordIsTrue (93)
+internal/result/digits.go:26: Holds is TooLittle, at 631: FuzzEveryWordIsTrue (185)
+internal/result/digits.go:26: Holds is Missing, at 631: FuzzEveryWordIsTrue (131)
+internal/result/digits.go:27: part is change, at 675: FuzzEveryWordIsTrue (599)
+internal/result/digits.go:28: TooLittle is Holds, at 715: never ends
+internal/result/digits.go:28: TooLittle is Mixed, at 715: MISSED
+internal/result/digits.go:29: change is from, at 743: FuzzEveryWordIsTrue (104)
+internal/result/digits.go:29: change is part, at 743: FuzzEveryWordIsTrue (2)
+internal/result/digits.go:29: change is from, at 768: FuzzEveryWordIsTrue (10)
+internal/result/digits.go:29: change is part, at 768: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:31: change is from, at 810: does not build
+internal/result/digits.go:31: change is part, at 810: does not build
+internal/result/digits.go:33: change is from, at 855: does not build
+internal/result/digits.go:33: change is part, at 855: does not build
+internal/result/digits.go:42: change is from, at 1292: does not build
+internal/result/digits.go:42: change is part, at 1292: does not build
+internal/result/digits.go:43: part is change, at 1347: does not build
+internal/result/digits.go:44: part is change, at 1402: FuzzEveryWordIsTrue (10)
+internal/result/digits.go:47: part is change, at 1430: FuzzEveryWordIsTrue (314)
+internal/result/digits.go:50: part is change, at 1480: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:50: Holds is TooLittle, at 1510: FuzzEveryWordIsTrue (6)
+internal/result/digits.go:50: Holds is Missing, at 1510: FuzzEveryWordIsTrue (6)
+internal/result/digits.go:51: < is <=, at 1548: MISSED
+internal/result/digits.go:51: < is >, at 1548: FuzzEveryWordIsTrue (2)
+internal/result/digits.go:51: mostDigits is 3, at 1550: MISSED
+internal/result/digits.go:51: mostDigits is 5, at 1550: MISSED
+internal/result/digits.go:52: ++ is --, at 1572: FuzzEveryWordIsTrue (2)
+internal/result/digits.go:55: part is change, at 1600: FuzzEveryWordIsTrue (4)
+internal/result/digits.go:59: change is from, at 1699: FuzzEveryWordIsTrue (6)
+internal/result/digits.go:59: change is part, at 1699: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:59: 0 is oneMore, at 1716: FuzzEveryWordIsTrue (53)
+internal/result/digits.go:59: 0 is oneMore, at 1736: FuzzEveryWordIsTrue (950)
+internal/result/digits.go:59: Holds is TooLittle, at 1767: FuzzEveryWordIsTrue (950)
+internal/result/digits.go:59: Holds is Missing, at 1767: FuzzEveryWordIsTrue (700)
+internal/result/digits.go:63: change is from, at 1817: does not build
+internal/result/digits.go:63: change is part, at 1817: does not build
+internal/result/digits.go:69: runs is levels, at 2027: does not build
+internal/result/digits.go:71: runs is levels, at 2116: does not build
+internal/result/digits.go:75: 0 is oneMore, at 2217: FuzzEveryWordIsTrue (657)
+internal/result/digits.go:75: 0 is oneMore, at 2264: FuzzEveryWordIsTrue (2409)
+internal/result/digits.go:81: low is high, at 2330: does not build
+internal/result/digits.go:81: high is low, at 2335: does not build
+internal/result/digits.go:81: Groups is Verdicts, at 2351: does not build
+internal/result/digits.go:81: 0 is oneMore, at 2358: FuzzEveryWordIsTrue (280)
+internal/result/digits.go:81: Groups is Verdicts, at 2375: does not build
+internal/result/digits.go:83: low is high, at 2408: FuzzEveryWordIsTrue (4)
+internal/result/digits.go:83: low is high, at 2416: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:83: - is +, at 2420: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:83: high is low, at 2453: does not build
+internal/result/digits.go:83: 0 is oneMore, at 2458: FuzzEveryWordIsTrue (3)
+internal/result/digits.go:83: >= is >, at 2479: FuzzEveryWordIsTrue (28)
+internal/result/digits.go:83: >= is <=, at 2479: FuzzEveryWordIsTrue (280)
+internal/result/digits.go:83: 0 is oneMore, at 2482: FuzzEveryWordIsTrue (28)
+internal/result/digits.go:86: Verdicts is Groups, at 2524: does not build
+internal/result/digits.go:87: Holds is TooLittle, at 2588: FuzzEveryWordIsTrue (291)
+internal/result/digits.go:87: Holds is Missing, at 2588: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:87: TooLittle is Holds, at 2612: FuzzEveryWordIsTrue (187)
+internal/result/digits.go:87: TooLittle is Mixed, at 2612: FuzzEveryWordIsTrue (360)
+internal/result/digits.go:95: + is -, at 2950: does not build
+internal/result/digits.go:95: + is -, at 2958: does not build
+internal/result/digits.go:98: < is <=, at 2991: MISSED
+internal/result/digits.go:98: < is >, at 2991: FuzzEveryWordIsTrue (35)
+internal/result/digits.go:98: mostDigits is 3, at 2993: FuzzEveryWordIsTrue (11)
+internal/result/digits.go:98: mostDigits is 5, at 2993: MISSED
+internal/result/digits.go:99: ++ is --, at 3022: never ends
+internal/result/digits.go:102: + is -, at 3107: does not build
+internal/result/digits.go:112: Groups is Verdicts, at 3410: does not build
+internal/result/digits.go:114: 0 is oneMore, at 3569: MISSED
+internal/result/digits.go:115: + is -, at 3652: MISSED
+internal/result/digits.go:122: levels is runs, at 3935: does not build
+internal/result/digits.go:122: runs is levels, at 3943: does not build
+internal/result/digits.go:123: Groups is Verdicts, at 3990: FuzzEveryWordIsTrue (188)
+internal/result/digits.go:124: runs is levels, at 4001: FuzzEveryWordIsTrue (317)
+internal/result/digits.go:124: runs is levels, at 4015: FuzzEveryWordIsTrue (6)
+internal/result/digits.go:124: Groups is Verdicts, at 4029: does not build
+internal/result/digits.go:126: Groups is Verdicts, at 4066: does not build
+internal/result/digits.go:127: levels is runs, at 4098: FuzzEveryWordIsTrue (65)
+internal/result/digits.go:127: levels is runs, at 4114: FuzzEveryWordIsTrue (4)
+internal/result/digits.go:127: Groups is Verdicts, at 4130: does not build
+internal/result/digits.go:132: runs is levels, at 4209: FuzzEveryWordIsTrue (24)
+internal/result/digits.go:132: runs is levels, at 4223: FuzzEveryWordIsTrue (17)
+internal/result/digits.go:135: levels is runs, at 4299: FuzzEveryWordIsTrue (39)
+internal/result/digits.go:135: 0 is oneMore, at 4310: FuzzEveryWordIsTrue (52)
+internal/result/digits.go:136: levels is runs, at 4316: FuzzEveryWordIsTrue (39)
+internal/result/digits.go:136: runs is levels, at 4325: FuzzEveryWordIsTrue (39)
+internal/result/digits.go:139: levels is runs, at 4342: FuzzEveryWordIsTrue (24)
+internal/result/digits.go:139: runs is levels, at 4350: FuzzEveryWordIsTrue (27)
+internal/result/digits.go:151: levels is runs, at 4678: does not build
+internal/result/digits.go:151: runs is levels, at 4686: does not build
+internal/result/digits.go:152: levels is runs, at 4739: does not build
+internal/result/digits.go:152: runs is levels, at 4747: FuzzEveryWordIsTrue (4)
+internal/result/digits.go:155: ++ is --, at 4796: MISSED
+internal/result/digits.go:159: < is <=, at 4848: FuzzEveryWordIsTrue (44)
+internal/result/digits.go:159: < is >, at 4848: FuzzEveryWordIsTrue (102)
+internal/result/digits.go:159: runs is levels, at 4861: FuzzEveryWordIsTrue (6)
+internal/result/digits.go:159: + is -, at 4866: FuzzEveryWordIsTrue (50)
+internal/result/digits.go:159: oneMore is 0, at 4867: FuzzEveryWordIsTrue (11)
+internal/result/digits.go:159: oneMore is 2, at 4867: FuzzEveryWordIsTrue (44)
+internal/result/digits.go:160: ++ is --, at 4934: never ends
+internal/result/digits.go:163: > is <, at 4961: MISSED
+internal/result/digits.go:164: - is +, at 5006: does not build
+internal/result/digits.go:164: - is +, at 5007: does not build
+internal/result/digits.go:170: part is change, at 5201: does not build
+internal/result/digits.go:171: from is level, at 5219: does not build
+internal/result/digits.go:171: from is change, at 5219: does not build
+internal/result/digits.go:171: from is level, at 5243: FuzzEveryWordIsTrue (950)
+internal/result/digits.go:171: from is change, at 5243: FuzzEveryWordIsTrue (861)
+internal/result/digits.go:173: from is level, at 5286: does not build
+internal/result/digits.go:173: from is change, at 5286: does not build
+internal/result/digits.go:173: level is from, at 5308: FuzzEveryWordIsTrue (950)
+internal/result/digits.go:174: from is level, at 5337: does not build
+internal/result/digits.go:174: from is change, at 5337: does not build
+internal/result/digits.go:174: 0 is oneMore, at 5352: FuzzEveryWordIsTrue (104)
+internal/result/digits.go:175: part is change, at 5358: does not build
+internal/result/digits.go:175: from is level, at 5382: does not build
+internal/result/digits.go:175: from is change, at 5382: does not build
+internal/result/digits.go:178: part is change, at 5406: does not build
+internal/result/digits.go:185: Verdicts is Groups, at 5732: does not build
+internal/result/digits.go:187: TooLittle is Holds, at 5835: FuzzEveryWordIsTrue (2)
+internal/result/digits.go:187: TooLittle is Mixed, at 5835: FuzzEveryWordIsTrue (2)
+internal/result/digits.go:187: percent is points, at 5890: MISSED
+internal/result/digits.go:189: Holds is TooLittle, at 5928: FuzzEveryWordIsTrue (9)
+internal/result/digits.go:189: Holds is Missing, at 5928: FuzzEveryWordIsTrue (9)
+internal/result/digits.go:193: part is change, at 5973: does not build
+internal/result/digits.go:195: part is change, at 6022: does not build
+internal/result/digits.go:195: part is change, at 6036: MISSED
+internal/result/digits.go:195: part is change, at 6059: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:202: part is change, at 6374: FuzzEveryWordIsTrue (1)
+internal/result/digits.go:203: 0 is oneMore, at 6397: MISSED
+internal/result/digits.go:206: part is change, at 6437: FuzzEveryWordIsTrue (17)
+internal/result/digits.go:207: part is change, at 6481: FuzzEveryWordIsTrue (199)
+internal/result/digits.go:207: < is <=, at 6523: FuzzEveryWordIsTrue (81)
+internal/result/digits.go:207: < is >, at 6523: FuzzEveryWordIsTrue (673)
+internal/result/digits.go:207: 0 is oneMore, at 6525: FuzzEveryWordIsTrue (81)
+internal/result/digits.go:209: part is change, at 6532: does not build
+internal/result/digits.go:210: part is change, at 6574: does not build
+internal/result/digits.go:210: part is change, at 6588: FuzzEveryWordIsTrue (8)
+internal/result/digits.go:210: part is change, at 6611: does not build
+internal/result/digits.go:210: part is change, at 6625: FuzzEveryWordIsTrue (47)
+internal/result/digits.go:210: + is -, at 6637: FuzzEveryWordIsTrue (47)
+internal/result/digits.go:211: ++ is --, at 6651: FuzzEveryWordIsTrue (47)
+internal/result/digits.go:219: levels is runs, at 6855: does not build
+internal/result/digits.go:219: runs is levels, at 6863: does not build
+internal/result/digits.go:222: levels is runs, at 6934: MISSED
+internal/result/digits.go:223: 0 is oneMore, at 6965: MISSED
+internal/result/digits.go:223: 0 is oneMore, at 6987: MISSED
+internal/result/digits.go:223: < is <=, at 7016: MISSED
+internal/result/digits.go:223: < is >, at 7016: MISSED
+internal/result/digits.go:223: 0 is oneMore, at 7018: MISSED
+internal/result/digits.go:229: 0 is oneMore, at 7104: never ends
+internal/result/digits.go:229: >= is >, at 7124: MISSED
+internal/result/digits.go:229: >= is <=, at 7124: MISSED
+internal/result/digits.go:229: 0 is oneMore, at 7127: MISSED
+internal/result/digits.go:230: 0 is oneMore, at 7140: FuzzEveryWordIsTrue (18)
+internal/result/digits.go:234: Mul is Quo, at 7193: MISSED
+internal/result/digits.go:234: Mul is Quo, at 7193: MISSED
+internal/result/digits.go:234: < is <=, at 7244: MISSED
+internal/result/digits.go:234: < is >, at 7244: never ends
+internal/result/digits.go:234: 0 is oneMore, at 7246: MISSED
+internal/result/digits.go:234: ++ is --, at 7255: MISSED
+internal/result/digits.go:235: Mul is Quo, at 7268: never ends
+internal/result/digits.go:235: Mul is Quo, at 7268: never ends
+internal/result/digits.go:238: min is max, at 7296: FuzzEveryWordIsTrue (31)
+internal/result/digits.go:238: runs is levels, at 7319: FuzzEveryWordIsTrue (4)
+internal/result/digits.go:241: runs is levels, at 7345: does not build
+internal/result/digits.go:242: 0 is oneMore, at 7377: FuzzEveryWordIsTrue (17)
+internal/result/digits.go:243: runs is levels, at 7400: does not build
+internal/result/digits.go:244: max is min, at 7416: FuzzEveryWordIsTrue (329)
+internal/result/digits.go:123: reading.Groups read to its first item: FuzzEveryWordIsTrue (43)
+internal/result/digits.go:123: reading.Groups read to its first two: FuzzEveryWordIsTrue (21)
+internal/result/digits.go:123: reading.Groups read to all but its first: FuzzEveryWordIsTrue (169)
+internal/result/digits.go:131: reading.Result.Series read to its first item: FuzzEveryWordIsTrue (19)
+internal/result/digits.go:131: reading.Result.Series read to its first two: FuzzEveryWordIsTrue (7)
+internal/result/digits.go:131: reading.Result.Series read to all but its first: FuzzEveryWordIsTrue (16)
+internal/result/digits.go:222: levels read to its first item: MISSED
+internal/result/digits.go:222: levels read to its first two: MISSED
+internal/result/digits.go:222: levels read to all but its first: MISSED
+internal/result/digits.go:243: runs read to its first item: FuzzEveryWordIsTrue (47)
+internal/result/digits.go:243: runs read to its first two: FuzzEveryWordIsTrue (30)
+internal/result/digits.go:243: runs read to all but its first: FuzzEveryWordIsTrue (8)
+internal/result/claim.go:13: without const (: does not build
+internal/result/claim.go:14: without longUnit = 6: does not build
+internal/result/claim.go:15: without noBreak  = "\u00a0": does not build
+internal/result/claim.go:16: without notClear = "Not clear": does not build
+internal/result/claim.go:17: without points   = "points": does not build
+internal/result/claim.go:23: without case Holds:: does not build
+internal/result/claim.go:24: without reading.sayHeld(verdict): FuzzEveryWordIsTrue (656)
+internal/result/claim.go:25: without case Mixed:: FuzzEveryWordIsTrue (1048)
+internal/result/claim.go:26: without verdict.Claim, verdict.Short = notClear, "not clear": FuzzEveryWordIsTrue (492)
+internal/result/claim.go:27: without case TooLittle:: FuzzEveryWordIsTrue (794)
+internal/result/claim.go:28: without verdict.Claim, verdict.Short = notClear, verdict.Sign+readin: FuzzEveryWordIsTrue (326)
+internal/result/claim.go:29: without case OneRun, Missing:: FuzzEveryWordIsTrue (677)
+internal/result/claim.go:30: without verdict.Short = string(verdict.Why): FuzzEveryWordIsTrue (366)
+internal/result/claim.go:31: without default:: MISSED
+internal/result/claim.go:37: without change, digits, share := reading.figure(verdict): does not build
+internal/result/claim.go:38: without number := verdict.Sign + written(change, digits): does not build
+internal/result/claim.go:39: without unit := reading.Result.apart(): does not build
+internal/result/claim.go:42: without case share:: does not build
+internal/result/claim.go:43: without verdict.Claim, verdict.Short = number+percent, number+percen: FuzzEveryWordIsTrue (419)
+internal/result/claim.go:44: without case utf8.RuneCountInString(unit) > longUnit:: does not build
+internal/result/claim.go:45: without verdict.Claim, verdict.Short = number, number+" "+unit: FuzzEveryWordIsTrue (40)
+internal/result/claim.go:46: without default:: FuzzEveryWordIsTrue (282)
+internal/result/claim.go:47: without verdict.Claim, verdict.Short = number+" "+unit, number+noBre: FuzzEveryWordIsTrue (242)
+internal/result/claim.go:53: without change, digits, share := reading.figure(verdict): does not build
+internal/result/claim.go:55: without return written(change, digits) + percent: FuzzEveryWordIsTrue (190)
+internal/result/claim.go:58: without return written(change, digits) + noBreak + reading.Result.ap: does not build
+internal/result/claim.go:64: without return points: FuzzEveryWordIsTrue (120)
+internal/result/claim.go:67: without return result.Unit: does not build
+internal/result/claim.go:71: without return signed(group.Level, reading.digits): does not build
+internal/result/claim.go:77: without digits := 0: does not build
+internal/result/claim.go:80: without short := rounded(number, digits): does not build
+internal/result/claim.go:81: without hidden := short.Sign() == 0 && number.Sign() != 0: does not build
+internal/result/claim.go:84: without return digits: never ends
+internal/result/claim.go:87: without digits++: never ends
+internal/result/claim.go:14: 6 is 7: FuzzEveryWordIsTrue (17)
+internal/result/claim.go:14: 6 is 5: FuzzEveryWordIsTrue (112)
+internal/result/claim.go:15: "\u00a0" with zz: FuzzEveryWordIsTrue (361)
+internal/result/claim.go:15: \u00a0 out: FuzzEveryWordIsTrue (361)
+internal/result/claim.go:16: "Not clear" with zz: FuzzEveryWordIsTrue (794)
+internal/result/claim.go:17: "points" with zz: FuzzEveryWordIsTrue (120)
+internal/result/claim.go:26: "not clear" with zz: FuzzEveryWordIsTrue (492)
+internal/result/claim.go:44: case utf8.RuneCountInString(unit) > longUnit: false: FuzzEveryWordIsTrue (40)
+internal/result/claim.go:44: > is >=: FuzzEveryWordIsTrue (112)
+internal/result/claim.go:45: " " with zz: FuzzEveryWordIsTrue (40)
+internal/result/claim.go:47: " " with zz: FuzzEveryWordIsTrue (242)
+internal/result/claim.go:54: if share: false: FuzzEveryWordIsTrue (190)
+internal/result/claim.go:54: if share: true: FuzzEveryWordIsTrue (137)
+internal/result/claim.go:63: if result.Unit == percent: false: FuzzEveryWordIsTrue (120)
+internal/result/claim.go:63: if result.Unit == percent: true: FuzzEveryWordIsTrue (281)
+internal/result/claim.go:63: == is !=: FuzzEveryWordIsTrue (401)
+internal/result/claim.go:77: 0 is 1: FuzzEveryWordIsTrue (10)
+internal/result/claim.go:77: 0 is -1: FuzzEveryWordIsTrue (49)
+internal/result/claim.go:81: == is !=: never ends
+internal/result/claim.go:81: 0 is 1: never ends
+internal/result/claim.go:81: 0 is -1: FuzzEveryWordIsTrue (1)
+internal/result/claim.go:81: && is ||: never ends
+internal/result/claim.go:81: != is ==: never ends
+internal/result/claim.go:81: 0 is 1: never ends
+internal/result/claim.go:81: 0 is -1: never ends
+internal/result/claim.go:83: if !hidden && under(number, asked) == under(short, asked): false: never ends
+internal/result/claim.go:83: if !hidden && under(number, asked) == under(short, asked): true: FuzzEveryWordIsTrue (34)
+internal/result/claim.go:83: ! left out: never ends
+internal/result/claim.go:83: && is ||: FuzzEveryWordIsTrue (34)
+internal/result/claim.go:83: == is !=: never ends
+internal/result/claim.go:15: noBreak is " ", at 237: does not build
+internal/result/claim.go:17: points is percent, at 282: does not build
+internal/result/claim.go:23: Holds is TooLittle, at 444: does not build
+internal/result/claim.go:23: Holds is Missing, at 444: does not build
+internal/result/claim.go:25: Mixed is OneRun, at 484: does not build
+internal/result/claim.go:25: Mixed is TooLittle, at 484: does not build
+internal/result/claim.go:26: Claim is Short, at 501: FuzzEveryWordIsTrue (492)
+internal/result/claim.go:26: Short is Claim, at 516: FuzzEveryWordIsTrue (492)
+internal/result/claim.go:27: TooLittle is Holds, at 552: does not build
+internal/result/claim.go:27: TooLittle is Mixed, at 552: does not build
+internal/result/claim.go:28: Claim is Short, at 573: FuzzEveryWordIsTrue (326)
+internal/result/claim.go:28: Short is Claim, at 588: FuzzEveryWordIsTrue (326)
+internal/result/claim.go:28: + is -, at 618: does not build
+internal/result/claim.go:29: OneRun is Mixed, at 647: does not build
+internal/result/claim.go:29: OneRun is Missing, at 647: does not build
+internal/result/claim.go:29: Missing is OneRun, at 655: does not build
+internal/result/claim.go:29: Missing is Holds, at 655: does not build
+internal/result/claim.go:30: Short is Claim, at 674: FuzzEveryWordIsTrue (366)
+internal/result/claim.go:37: change is from, at 860: does not build
+internal/result/claim.go:37: change is part, at 860: does not build
+internal/result/claim.go:38: + is -, at 933: does not build
+internal/result/claim.go:38: change is from, at 943: does not build
+internal/result/claim.go:38: change is part, at 943: does not build
+internal/result/claim.go:43: Claim is Short, at 1025: FuzzEveryWordIsTrue (419)
+internal/result/claim.go:43: Short is Claim, at 1040: FuzzEveryWordIsTrue (419)
+internal/result/claim.go:43: + is -, at 1054: does not build
+internal/result/claim.go:43: percent is points, at 1055: FuzzEveryWordIsTrue (419)
+internal/result/claim.go:43: + is -, at 1070: does not build
+internal/result/claim.go:43: percent is points, at 1071: FuzzEveryWordIsTrue (419)
+internal/result/claim.go:44: > is <, at 1114: FuzzEveryWordIsTrue (170)
+internal/result/claim.go:45: Claim is Short, at 1136: FuzzEveryWordIsTrue (40)
+internal/result/claim.go:45: Short is Claim, at 1151: FuzzEveryWordIsTrue (40)
+internal/result/claim.go:45: + is -, at 1173: does not build
+internal/result/claim.go:45: " " is noBreak, at 1174: MISSED
+internal/result/claim.go:45: + is -, at 1177: does not build
+internal/result/claim.go:47: Claim is Short, at 1203: FuzzEveryWordIsTrue (242)
+internal/result/claim.go:47: Short is Claim, at 1218: FuzzEveryWordIsTrue (242)
+internal/result/claim.go:47: + is -, at 1232: does not build
+internal/result/claim.go:47: " " is noBreak, at 1233: MISSED
+internal/result/claim.go:47: + is -, at 1236: does not build
+internal/result/claim.go:47: + is -, at 1249: does not build
+internal/result/claim.go:47: noBreak is " ", at 1250: MISSED
+internal/result/claim.go:47: + is -, at 1257: does not build
+internal/result/claim.go:53: change is from, at 1405: does not build
+internal/result/claim.go:53: change is part, at 1405: does not build
+internal/result/claim.go:55: change is from, at 1483: does not build
+internal/result/claim.go:55: change is part, at 1483: does not build
+internal/result/claim.go:55: + is -, at 1499: does not build
+internal/result/claim.go:55: percent is points, at 1501: FuzzEveryWordIsTrue (191)
+internal/result/claim.go:58: change is from, at 1529: does not build
+internal/result/claim.go:58: change is part, at 1529: does not build
+internal/result/claim.go:58: + is -, at 1545: does not build
+internal/result/claim.go:58: noBreak is " ", at 1547: MISSED
+internal/result/claim.go:58: + is -, at 1555: does not build
+internal/result/claim.go:63: percent is points, at 1711: FuzzEveryWordIsTrue (120)
+internal/result/claim.go:64: points is percent, at 1730: FuzzEveryWordIsTrue (120)
+internal/result/claim.go:77: 0 is oneMore, at 2040: FuzzEveryWordIsTrue (10)
+internal/result/claim.go:81: 0 is oneMore, at 2113: never ends
+internal/result/claim.go:81: 0 is oneMore, at 2135: never ends
+internal/result/claim.go:87: ++ is --, at 2230: never ends
+internal/result/ends.go:15: without var ErrMost = errors.New("result: a first series that does n: does not build
+internal/result/ends.go:21: without return nil: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:24: without groups := make([]Group, 0, bothEnds*len(result.Claims.Series: does not build
+internal/result/ends.go:27: without first, last := result.ended(name): does not build
+internal/result/ends.go:28: without groups = append(groups, first, last): does not build
+internal/result/ends.go:31: without return groups: does not build
+internal/result/ends.go:38: without return nil: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:41: without most := &verdicts[0]: does not build
+internal/result/ends.go:44: without name := result.Series[index].Name: does not build
+internal/result/ends.go:46: without continue: FuzzEveryWordIsTrue (22)
+internal/result/ends.go:49: without first, last := result.ended(name): does not build
+internal/result/ends.go:50: without other := result.compare(&first, &last): does not build
+internal/result/ends.go:53: without return refuse(: does not build
+internal/result/ends.go:54: without ErrMost,: does not build
+internal/result/ends.go:55: without mostClaimed,: does not build
+internal/result/ends.go:56: without itsTrue,: does not build
+internal/result/ends.go:57: without leaveItOut+", or claim first the series that changes most, i: MISSED
+internal/result/ends.go:58: without "the unit and in percent: "+name+" changes as much as "+resu: does not build
+internal/result/ends.go:63: without return nil: does not build
+internal/result/ends.go:69: without series := result.all(): does not build
+internal/result/ends.go:70: without place := slices.IndexFunc(series, func(one placed) bool { re: does not build
+internal/result/ends.go:71: without runs := exact(series[place].Runs): does not build
+internal/result/ends.go:72: without ends := int(result.Claims.Ends.Num().Int64()): does not build
+internal/result/ends.go:74: without return result.group(series[place].Thing, runs[:ends]),: does not build
+internal/result/ends.go:75: without result.group(series[place].Thing, runs[len(runs)-ends:]): does not build
+internal/result/ends.go:81: without return one != nil && other != nil && one.Cmp(other) >= 0: does not build
+internal/result/ends.go:15: "result: a first series that does not change most" with zz: MISSED
+internal/result/ends.go:19: claimed is compared: does not build
+internal/result/ends.go:20: if result.Claims == nil: false: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:20: if result.Claims == nil: true: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:20: == is !=: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:24: 0 is 1: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:24: 0 is -1: does not build
+internal/result/ends.go:37: if result.Claims == nil || !result.Claims.Most: false: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:37: if result.Claims == nil || !result.Claims.Most: true: FuzzEveryWordIsTrue (47)
+internal/result/ends.go:37: == is !=: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:37: || is &&: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:37: ! left out: FuzzEveryWordIsTrue (47)
+internal/result/ends.go:41: 0 is 1: FuzzEveryWordIsTrue (2)
+internal/result/ends.go:41: 0 is -1: does not build
+internal/result/ends.go:45: if name == result.Claims.Series[0]: false: FuzzEveryWordIsTrue (22)
+internal/result/ends.go:45: if name == result.Claims.Series[0]: true: FuzzEveryWordIsTrue (47)
+internal/result/ends.go:45: == is !=: FuzzEveryWordIsTrue (22)
+internal/result/ends.go:45: 0 is 1: FuzzEveryWordIsTrue (2)
+internal/result/ends.go:45: 0 is -1: does not build
+internal/result/ends.go:52: if reaches(other.change, most.change) || reaches(other.part, mo: false: FuzzEveryWordIsTrue (47)
+internal/result/ends.go:52: if reaches(other.change, most.change) || reaches(other.part, mo: true: FuzzEveryWordIsTrue (22)
+internal/result/ends.go:52: || is &&: FuzzEveryWordIsTrue (24)
+internal/result/ends.go:54: ErrMost is ErrRead: FuzzEveryWordIsTrue (50)
+internal/result/ends.go:57: ", or claim first the series that changes most, if one does  with zz: MISSED
+internal/result/ends.go:58: "the unit and in percent: " with zz: MISSED
+internal/result/ends.go:58: " changes as much as " with zz: MISSED
+internal/result/ends.go:58: 0 is 1: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:58: 0 is -1: does not build
+internal/result/ends.go:70: == is !=: FuzzEveryWordIsTrue (2)
+internal/result/ends.go:81: != is ==: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:81: && is ||: FuzzEveryWordIsTrue (22)
+internal/result/ends.go:81: != is ==: FuzzEveryWordIsTrue (13)
+internal/result/ends.go:81: && is ||: FuzzEveryWordIsTrue (22)
+internal/result/ends.go:81: 0 is 1: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:81: 0 is -1: FuzzEveryWordIsTrue (22)
+internal/result/ends.go:24: 0 is oneMore, at 621: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:27: first is second, at 708: does not build
+internal/result/ends.go:28: first is second, at 768: does not build
+internal/result/ends.go:41: 0 is oneMore, at 1107: FuzzEveryWordIsTrue (2)
+internal/result/ends.go:45: 0 is oneMore, at 1217: FuzzEveryWordIsTrue (4)
+internal/result/ends.go:49: first is second, at 1241: does not build
+internal/result/ends.go:50: first is second, at 1302: does not build
+internal/result/ends.go:52: change is from, at 1336: FuzzEveryWordIsTrue (9)
+internal/result/ends.go:52: change is part, at 1336: FuzzEveryWordIsTrue (5)
+internal/result/ends.go:52: change is from, at 1349: FuzzEveryWordIsTrue (2)
+internal/result/ends.go:52: change is part, at 1349: FuzzEveryWordIsTrue (10)
+internal/result/ends.go:52: part is change, at 1374: FuzzEveryWordIsTrue (10)
+internal/result/ends.go:52: part is change, at 1385: FuzzEveryWordIsTrue (4)
+internal/result/ends.go:57: + is -, at 1468: does not build
+internal/result/ends.go:57: + is -, at 1538: does not build
+internal/result/ends.go:58: + is -, at 1572: does not build
+internal/result/ends.go:58: + is -, at 1577: does not build
+internal/result/ends.go:58: + is -, at 1600: does not build
+internal/result/ends.go:58: 0 is oneMore, at 1622: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:68: first is second, at 1837: MISSED
+internal/result/ends.go:71: runs is levels, at 1969: does not build
+internal/result/ends.go:74: runs is levels, at 2093: does not build
+internal/result/ends.go:75: runs is levels, at 2143: does not build
+internal/result/ends.go:75: runs is levels, at 2152: does not build
+internal/result/ends.go:75: - is +, at 2157: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:81: >= is >, at 2400: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:81: >= is <=, at 2400: FuzzEveryWordIsTrue (38)
+internal/result/ends.go:81: 0 is oneMore, at 2403: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:26: result.Claims.Series read to its first item: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:26: result.Claims.Series read to its first two: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:26: result.Claims.Series read to all but its first: FuzzEveryWordIsTrue (1)
+internal/result/ends.go:43: result.Series read to its first item: FuzzEveryWordIsTrue (41)
+internal/result/ends.go:43: result.Series read to its first two: FuzzEveryWordIsTrue (4)
+internal/result/ends.go:43: result.Series read to all but its first: FuzzEveryWordIsTrue (4)
+internal/result/number.go:14: without const (: does not build
+internal/result/number.go:15: without minus     = "−": does not build
+internal/result/number.go:16: without thousands = 3: does not build
+internal/result/number.go:21: without return one != nil && rounded(one, digits).Cmp(rounded(other,: does not build
+internal/result/number.go:26: without return slices.MaxFunc(first, (*big.Rat).Cmp).Cmp(slices.MinF: does not build
+internal/result/number.go:27: without slices.MaxFunc(second, (*big.Rat).Cmp).Cmp(slices.MinFunc(fi: does not build
+internal/result/number.go:32: without return new(big.Rat).Sub(second, first): does not build
+internal/result/number.go:36: without runs := make([]*big.Rat, 0, len(numbers)): does not build
+internal/result/number.go:39: without runs = append(runs, &number.Rat): FuzzEveryWordIsTrue (9)
+internal/result/number.go:43: without return runs: does not build
+internal/result/number.go:49: without sum := new(big.Rat): does not build
+internal/result/number.go:51: without sum.Add(sum, run): does not build
+internal/result/number.go:54: without return sum.Quo(sum, big.NewRat(int64(len(runs)), 1)): FuzzEveryWordIsTrue (548)
+internal/result/number.go:57: without ordered := sorted(runs): does not build
+internal/result/number.go:58: without middle := ordered[len(ordered)/2]: does not build
+internal/result/number.go:61: without return middle: FuzzEveryWordIsTrue (1)
+internal/result/number.go:64: without sum := new(big.Rat).Add(ordered[len(ordered)/2-1], middle): does not build
+internal/result/number.go:66: without return sum.Quo(sum, big.NewRat(2, 1)): does not build
+internal/result/number.go:71: without part := new(big.Rat).Quo(change, from): does not build
+internal/result/number.go:73: without return part.Mul(part, big.NewRat(hundred, 1)): does not build
+internal/result/number.go:78: without digits, _ := number.FloatPrec(): does not build
+internal/result/number.go:80: without return digits: does not build
+internal/result/number.go:84: without short, _ := new(big.Rat).SetString(number.FloatString(digits: does not build
+internal/result/number.go:86: without return short: does not build
+internal/result/number.go:91: without case 1:: does not build
+internal/result/number.go:92: without return plus: does not build
+internal/result/number.go:93: without case -1:: FuzzEveryWordIsTrue (632)
+internal/result/number.go:94: without return minus: does not build
+internal/result/number.go:95: without default:: does not build
+internal/result/number.go:96: without return "": does not build
+internal/result/number.go:102: without return minus + written(number, digits): MISSED
+internal/result/number.go:105: without return written(number, digits): does not build
+internal/result/number.go:109: without return new(big.Rat).Abs(number): does not build
+internal/result/number.go:113: without return slices.SortedStableFunc(slices.Values(runs), (*big.Ra: does not build
+internal/result/number.go:118: without return number != nil && asked != nil && number.Cmp(asked) < : does not build
+internal/result/number.go:123: without whole, part, _ := strings.Cut(size(number).FloatString(digit: does not build
+internal/result/number.go:124: without grouped := whole: does not build
+internal/result/number.go:127: without grouped = grouped[:place] + "," + grouped[place:]: FuzzEveryWordIsTrue (50)
+internal/result/number.go:131: without return grouped: FuzzEveryWordIsTrue (676)
+internal/result/number.go:134: without return grouped + "." + part: does not build
+internal/result/number.go:15: "−" with zz: FuzzEveryWordIsTrue (632)
+internal/result/number.go:16: 3 is 4: FuzzEveryWordIsTrue (50)
+internal/result/number.go:16: 3 is 2: FuzzEveryWordIsTrue (91)
+internal/result/number.go:21: != is ==: FuzzEveryWordIsTrue (976)
+internal/result/number.go:21: && is ||: FuzzEveryWordIsTrue (358)
+internal/result/number.go:21: == is !=: FuzzEveryWordIsTrue (944)
+internal/result/number.go:21: 0 is 1: FuzzEveryWordIsTrue (964)
+internal/result/number.go:21: 0 is -1: FuzzEveryWordIsTrue (966)
+internal/result/number.go:26: 0 is 1: FuzzEveryWordIsTrue (140)
+internal/result/number.go:26: 0 is -1: FuzzEveryWordIsTrue (457)
+internal/result/number.go:26: || is &&: FuzzEveryWordIsTrue (729)
+internal/result/number.go:27: 0 is 1: FuzzEveryWordIsTrue (151)
+internal/result/number.go:27: 0 is -1: FuzzEveryWordIsTrue (342)
+internal/result/number.go:36: 0 is 1: FuzzEveryWordIsTrue (1)
+internal/result/number.go:36: 0 is -1: does not build
+internal/result/number.go:38: if number.measured(): false: FuzzEveryWordIsTrue (7)
+internal/result/number.go:38: if number.measured(): true: FuzzEveryWordIsTrue (1)
+internal/result/number.go:48: if statistic == mean: false: FuzzEveryWordIsTrue (548)
+internal/result/number.go:48: if statistic == mean: true: FuzzEveryWordIsTrue (1078)
+internal/result/number.go:48: == is !=: FuzzEveryWordIsTrue (1626)
+internal/result/number.go:54: 1 is 2: FuzzEveryWordIsTrue (802)
+internal/result/number.go:54: 1 is 0: FuzzEveryWordIsTrue (2)
+internal/result/number.go:58: 2 is 3: FuzzEveryWordIsTrue (572)
+internal/result/number.go:58: 2 is 1: FuzzEveryWordIsTrue (1)
+internal/result/number.go:60: if len(ordered)%2 == 1: false: FuzzEveryWordIsTrue (1)
+internal/result/number.go:60: if len(ordered)%2 == 1: true: FuzzEveryWordIsTrue (468)
+internal/result/number.go:60: 2 is 3: FuzzEveryWordIsTrue (884)
+internal/result/number.go:60: 2 is 1: FuzzEveryWordIsTrue (1)
+internal/result/number.go:60: == is !=: FuzzEveryWordIsTrue (1)
+internal/result/number.go:60: 1 is 2: FuzzEveryWordIsTrue (1)
+internal/result/number.go:60: 1 is 0: FuzzEveryWordIsTrue (5)
+internal/result/number.go:64: 2 is 3: FuzzEveryWordIsTrue (3)
+internal/result/number.go:64: 2 is 1: FuzzEveryWordIsTrue (570)
+internal/result/number.go:64: 1 is 2: FuzzEveryWordIsTrue (5)
+internal/result/number.go:64: 1 is 0: FuzzEveryWordIsTrue (468)
+internal/result/number.go:66: 2 is 3: FuzzEveryWordIsTrue (633)
+internal/result/number.go:66: 2 is 1: FuzzEveryWordIsTrue (648)
+internal/result/number.go:66: 1 is 2: FuzzEveryWordIsTrue (648)
+internal/result/number.go:66: 1 is 0: FuzzEveryWordIsTrue (1)
+internal/result/number.go:73: 1 is 2: FuzzEveryWordIsTrue (746)
+internal/result/number.go:73: 1 is 0: FuzzEveryWordIsTrue (1)
+internal/result/number.go:91: 1 is 2: FuzzEveryWordIsTrue (858)
+internal/result/number.go:91: 1 is 0: FuzzEveryWordIsTrue (1046)
+internal/result/number.go:93: 1 is 2: FuzzEveryWordIsTrue (632)
+internal/result/number.go:93: 1 is 0: FuzzEveryWordIsTrue (837)
+internal/result/number.go:101: if rounded(number, digits).Sign() < 0: false: MISSED
+internal/result/number.go:101: if rounded(number, digits).Sign() < 0: true: MISSED
+internal/result/number.go:101: 0 is 1: MISSED
+internal/result/number.go:101: 0 is -1: MISSED
+internal/result/number.go:118: != is ==: FuzzEveryWordIsTrue (12)
+internal/result/number.go:118: && is ||: FuzzEveryWordIsTrue (728)
+internal/result/number.go:118: != is ==: FuzzEveryWordIsTrue (1)
+internal/result/number.go:118: && is ||: FuzzEveryWordIsTrue (1)
+internal/result/number.go:118: 0 is 1: FuzzEveryWordIsTrue (78)
+internal/result/number.go:118: 0 is -1: FuzzEveryWordIsTrue (313)
+internal/result/number.go:123: "." with zz: FuzzEveryWordIsTrue (313)
+internal/result/number.go:126: > is >=: FuzzEveryWordIsTrue (48)
+internal/result/number.go:126: 0 is 1: FuzzEveryWordIsTrue (27)
+internal/result/number.go:126: 0 is -1: FuzzEveryWordIsTrue (48)
+internal/result/number.go:127: "," with zz: FuzzEveryWordIsTrue (50)
+internal/result/number.go:130: if part == "": false: FuzzEveryWordIsTrue (676)
+internal/result/number.go:130: if part == "": true: FuzzEveryWordIsTrue (164)
+internal/result/number.go:130: == is !=: FuzzEveryWordIsTrue (782)
+internal/result/number.go:134: "." with zz: FuzzEveryWordIsTrue (345)
+internal/result/number.go:15: minus is plus, at 221: does not build
+internal/result/number.go:16: 3 is mostDigits, at 250: FuzzEveryWordIsTrue (50)
+internal/result/number.go:21: 0 is oneMore, at 456: FuzzEveryWordIsTrue (964)
+internal/result/number.go:25: first is second, at 542: does not build
+internal/result/number.go:25: second is first, at 549: does not build
+internal/result/number.go:26: MaxFunc is MinFunc, at 590: FuzzEveryWordIsTrue (180)
+internal/result/number.go:26: first is second, at 598: FuzzEveryWordIsTrue (457)
+internal/result/number.go:26: MinFunc is MaxFunc, at 632: FuzzEveryWordIsTrue (178)
+internal/result/number.go:26: second is first, at 640: FuzzEveryWordIsTrue (457)
+internal/result/number.go:26: < is <=, at 665: FuzzEveryWordIsTrue (140)
+internal/result/number.go:26: < is >, at 665: FuzzEveryWordIsTrue (752)
+internal/result/number.go:26: 0 is oneMore, at 667: FuzzEveryWordIsTrue (140)
+internal/result/number.go:27: MaxFunc is MinFunc, at 681: FuzzEveryWordIsTrue (123)
+internal/result/number.go:27: second is first, at 689: FuzzEveryWordIsTrue (342)
+internal/result/number.go:27: MinFunc is MaxFunc, at 724: FuzzEveryWordIsTrue (165)
+internal/result/number.go:27: first is second, at 732: FuzzEveryWordIsTrue (342)
+internal/result/number.go:27: < is <=, at 756: FuzzEveryWordIsTrue (151)
+internal/result/number.go:27: < is >, at 756: FuzzEveryWordIsTrue (649)
+internal/result/number.go:27: 0 is oneMore, at 758: FuzzEveryWordIsTrue (151)
+internal/result/number.go:31: first is second, at 831: does not build
+internal/result/number.go:31: second is first, at 838: does not build
+internal/result/number.go:32: Sub is Add, at 887: FuzzEveryWordIsTrue (1850)
+internal/result/number.go:32: second is first, at 891: FuzzEveryWordIsTrue (2001)
+internal/result/number.go:32: first is second, at 899: FuzzEveryWordIsTrue (2001)
+internal/result/number.go:36: runs is levels, at 953: does not build
+internal/result/number.go:36: 0 is oneMore, at 978: FuzzEveryWordIsTrue (1)
+internal/result/number.go:39: runs is levels, at 1057: does not build
+internal/result/number.go:39: runs is levels, at 1071: does not build
+internal/result/number.go:43: runs is levels, at 1106: does not build
+internal/result/number.go:47: level is from, at 1174: does not build
+internal/result/number.go:47: runs is levels, at 1198: does not build
+internal/result/number.go:48: mean is median, at 1243: FuzzEveryWordIsTrue (1413)
+internal/result/number.go:50: runs is levels, at 1294: does not build
+internal/result/number.go:51: Add is Sub, at 1308: FuzzEveryWordIsTrue (779)
+internal/result/number.go:54: Quo is Mul, at 1340: FuzzEveryWordIsTrue (739)
+internal/result/number.go:54: Quo is Mul, at 1340: FuzzEveryWordIsTrue (739)
+internal/result/number.go:54: runs is levels, at 1370: does not build
+internal/result/number.go:57: runs is levels, at 1405: does not build
+internal/result/number.go:58: / is *, at 1442: FuzzEveryWordIsTrue (1)
+internal/result/number.go:58: 2 is oneMore, at 1443: FuzzEveryWordIsTrue (1)
+internal/result/number.go:60: % is /, at 1463: FuzzEveryWordIsTrue (1)
+internal/result/number.go:60: 2 is oneMore, at 1464: FuzzEveryWordIsTrue (5)
+internal/result/number.go:64: Add is Sub, at 1514: FuzzEveryWordIsTrue (636)
+internal/result/number.go:64: / is *, at 1538: FuzzEveryWordIsTrue (1)
+internal/result/number.go:64: 2 is oneMore, at 1539: FuzzEveryWordIsTrue (570)
+internal/result/number.go:64: - is +, at 1540: FuzzEveryWordIsTrue (4)
+internal/result/number.go:66: Quo is Mul, at 1566: FuzzEveryWordIsTrue (648)
+internal/result/number.go:66: Quo is Mul, at 1566: FuzzEveryWordIsTrue (648)
+internal/result/number.go:66: 2 is oneMore, at 1586: FuzzEveryWordIsTrue (648)
+internal/result/number.go:70: change is from, at 1677: does not build
+internal/result/number.go:70: change is part, at 1677: does not build
+internal/result/number.go:70: from is level, at 1685: does not build
+internal/result/number.go:70: from is change, at 1685: does not build
+internal/result/number.go:71: part is change, at 1712: does not build
+internal/result/number.go:71: Quo is Mul, at 1733: FuzzEveryWordIsTrue (614)
+internal/result/number.go:71: Quo is Mul, at 1733: FuzzEveryWordIsTrue (614)
+internal/result/number.go:71: change is from, at 1737: FuzzEveryWordIsTrue (663)
+internal/result/number.go:71: change is part, at 1737: does not build
+internal/result/number.go:71: from is level, at 1745: does not build
+internal/result/number.go:71: from is change, at 1745: FuzzEveryWordIsTrue (1)
+internal/result/number.go:73: part is change, at 1760: FuzzEveryWordIsTrue (395)
+internal/result/number.go:73: Mul is Quo, at 1765: FuzzEveryWordIsTrue (835)
+internal/result/number.go:73: Mul is Quo, at 1765: FuzzEveryWordIsTrue (835)
+internal/result/number.go:73: part is change, at 1769: FuzzEveryWordIsTrue (620)
+internal/result/number.go:92: plus is minus, at 2152: FuzzEveryWordIsTrue (858)
+internal/result/number.go:93: - is +, at 2163: does not build
+internal/result/number.go:94: minus is plus, at 2176: FuzzEveryWordIsTrue (632)
+internal/result/number.go:101: < is <=, at 2295: MISSED
+internal/result/number.go:101: < is >, at 2295: MISSED
+internal/result/number.go:101: 0 is oneMore, at 2297: MISSED
+internal/result/number.go:102: minus is plus, at 2310: MISSED
+internal/result/number.go:102: + is -, at 2316: does not build
+internal/result/number.go:112: runs is levels, at 2467: does not build
+internal/result/number.go:113: runs is levels, at 2543: does not build
+internal/result/number.go:118: < is <=, at 2753: FuzzEveryWordIsTrue (78)
+internal/result/number.go:118: < is >, at 2753: FuzzEveryWordIsTrue (741)
+internal/result/number.go:118: 0 is oneMore, at 2755: FuzzEveryWordIsTrue (78)
+internal/result/number.go:123: part is change, at 2884: does not build
+internal/result/number.go:126: - is +, at 2990: FuzzEveryWordIsTrue (1)
+internal/result/number.go:126: > is <, at 3009: FuzzEveryWordIsTrue (1)
+internal/result/number.go:126: 0 is oneMore, at 3011: FuzzEveryWordIsTrue (27)
+internal/result/number.go:127: + is -, at 3063: does not build
+internal/result/number.go:127: + is -, at 3069: does not build
+internal/result/number.go:130: part is change, at 3095: does not build
+internal/result/number.go:134: + is -, at 3145: does not build
+internal/result/number.go:134: + is -, at 3151: does not build
+internal/result/number.go:134: part is change, at 3153: does not build
+internal/result/number.go:37: numbers read to its first item: FuzzEveryWordIsTrue (3)
+internal/result/number.go:37: numbers read to its first two: FuzzEveryWordIsTrue (4)
+internal/result/number.go:37: numbers read to all but its first: FuzzEveryWordIsTrue (2468)
+internal/result/number.go:50: runs read to its first item: FuzzEveryWordIsTrue (681)
+internal/result/number.go:50: runs read to its first two: FuzzEveryWordIsTrue (590)
+internal/result/number.go:50: runs read to all but its first: FuzzEveryWordIsTrue (767)
+149 faults: … of them give each share whole
+141 faults: the levels do not give …
+136 faults: the difference … leads
+134 faults: no way out
+129 faults: no …
+112 faults: … is on the other side of the rule
+78 faults: the unit, and it is told as a share
+77 faults: … goes the other way
+71 faults: … is none
+59 faults: not too little
+56 faults: holds, and it is too little
+49 faults: the way is …
+47 faults: -… is none
+42 faults: a share, and it is told in the unit
+41 faults: the first series changes most
+40 faults: another share
+37 faults: too little, and it is holds
+37 faults: another difference
+34 faults: another series changes as much
+32 faults: the other side of the rule
+30 faults: no number
+30 faults: … is no level of …
+28 faults: no points
+26 faults: decimals that would do
+25 faults: -… is no level of …
+24 faults: two groups
+24 faults: mixed, and it is too little
+24 faults: no unit
+23 faults: too little, and it is mixed
+22 faults: mixed, and it is holds
+21 faults: holds, and it is mixed
+16 faults: mixed, and it is one run
+16 faults: a refusal with no name
+16 faults: the runs of …
+15 faults: … of them are too many
+14 faults: too little, and it is one run
+13 faults: holds, and it is one run
+12 faults: missing, and it is one run
+11 faults: two groups that touch
+10 faults: missing, and it is holds
+10 faults: one run, and it is mixed
+9 faults: one run, and it is too little
+9 faults: none say it so
+9 faults: there is more
+8 faults: missing, and it is mixed
+7 faults: one run, and it is holds
+7 faults: a share from …
+6 faults: missing, and it is too little
+5 faults: one run, and it is missing
+4 faults: too little, and it is missing
+4 faults: mixed, and it is missing
+4 faults: holds, and it is missing
+2 faults: , and it is holds
+2 faults: … in place of another
+1 faults: , and it is one run
+1 faults: , and it is mixed
+1 faults: , and it is too little
+1 faults: the difference -… leads
+
+found: 54 faults
+drafts: a title judged by hand: TestSchemaAndReaderAgreeOnWhatWasFound (2)
+drafts: an extreme typed in a title: TestSchemaAndReaderAgreeOnWhatWasFound (2)
+drafts: an extreme when it is not clear: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+drafts: critic: good words that no way turns: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+drafts: critic: shares with no place for points: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+drafts: critic, last: two pairs in a title: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+drafts: a pair let in: fastest|slowest, of any unit: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+drafts: a pair let in: faster|slower, of a time: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+drafts: a pair let in: longer|shorter, of a rate: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+drafts: a pair let in: later|at once, of neither: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+drafts: a pair let in: worse|better, where more is better: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+drafts: a word taken out: twice: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+drafts: a share under another name: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+drafts: critic: a name of a filler: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+drafts: critic: a name with a tag: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+drafts: critic: an accent that stands alone: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+drafts: critic, again: a mark of shorthand: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+a phrase with the place of its unit has none: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+a mark with no value counts as a value of the ends: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+a name that a thing has twice is that of another: TestSchemaAndReaderAgreeOnWhatWasFound (1)
+a share never has a decimal: TestEveryWordIsTrueOfWhatWasFound (2)
+a share has a decimal wherever it can: TestEveryWordIsTrueOfWhatWasFound (6)
+the levels stop at the first decimal of a share: TestEveryWordIsTrueOfWhatWasFound (8)
+what is mixed holds: TestEveryWordIsTrueOfWhatWasFound (5)
+what is too little holds: TestEveryWordIsTrueOfWhatWasFound (13)
+the last that holds leads: TestEveryWordIsTrueOfWhatWasFound (9)
+a claim of most is believed: TestEveryWordIsTrueOfWhatWasFound (2)
+an outcome is cut in the order of its runs: TestEveryWordIsTrueOfWhatWasFound (1)
+a miss in points stays under the percent: TestEveryWordIsTrueOfWhatWasFound (1)
+the first series stands for the first that is claimed: TestEveryWordIsTrueOfWhatWasFound (1)
+of shares most is asked in points alone: TestEveryWordIsTrueOfWhatWasFound (1)
+most is asked of the percent as it is written: TestEveryWordIsTrueOfWhatWasFound (1)
+the first two claims alone are looked at: TestEveryWordIsTrueOfWhatWasFound (1)
+a trend takes no decimal past those of its values: TestEveryWordIsTrueOfWhatWasFound (1)
+the levels of the first two claims alone give the decimals: TestEveryWordIsTrueOfWhatWasFound (1)
+the starts of a trend alone give the decimals: TestEveryWordIsTrueOfWhatWasFound (1)
+the level of a pair is not looked at: TestEveryWordIsTrueOfWhatWasFound (1)
+what holds may be written under the rule: TestEveryWordIsTrueOfWhatWasFound (3)
+a miss may be written as if it held: TestEveryWordIsTrueOfWhatWasFound (1)
+a share that holds is asked by the levels as they stand: TestEveryWordIsTrueOfWhatWasFound (1)
+a trend asks no more digits for its points: TestEveryWordIsTrueOfWhatWasFound (3)
+the first difference alone asks more digits: TestEveryWordIsTrueOfWhatWasFound (2)
+a share told with a decimal asks no more digits: TestEveryWordIsTrueOfWhatWasFound (6)
+a miss told with a decimal asks no more digits: TestEveryWordIsTrueOfWhatWasFound (4)
+a least alone is not asked of runs that may mix: TestEveryWordIsTrueOfWhatWasFound (1)
+the difference is judged with twelve decimals: TestEveryWordIsTrueOfWhatWasFound (1)
+drafts: no decimal more than the runs: TestEveryWordIsTrueOfWhatWasFound (3)
+an end is of three values, whatever the claims say: TestEveryWordIsTrueOfWhatWasFound (1)
+what hides asks for no decimal more: TestEveryWordIsTrueOfWhatWasFound (2)
+the difference of a pair is given to the first: TestEveryWordIsTrueOfWhatWasFound (2)
+a miss is always told as a share: TestEveryWordIsTrueOfWhatWasFound (1)
+a share stops at four decimals, whatever it says: TestEveryWordIsTrueOfWhatWasFound (1)
+a unit is written in small letters: TestEveryWordIsTrueOfWhatWasFound (3)
+levels that start from none are not held to the rule: TestEveryWordIsTrueOfWhatWasFound (1)
+9 faults: … of them give each share whole
+6 faults: no way out
+3 faults: … is on the other side of the rule
+3 faults: … is none
+2 faults: no …
+2 faults: holds, and it is mixed
+2 faults: the other side of the rule
+2 faults: a share, and it is told in the unit
+2 faults: another series changes as much
+2 faults: the first series changes most
+2 faults: … is not on its side of the rule
+2 faults: decimals that would do
+1 faults: holds, and it is too little
+1 faults: the difference … leads
+1 faults: two groups
+1 faults: not too little
+1 faults: the levels do not give …
+1 faults: the runs of …
+1 faults: … in place of another
+1 faults: no unit
+
+what random results miss of those planted, on every test of the two packages: 37 faults
+the letters of a unit are bytes: TestReadingSaysWhatIsListed
+the least value of every series stands for the least level: TestReadingSaysWhatIsListed
+the refusal names the first series of the data: TestReadingSaysWhatIsListed
+most stands where another ties in percent alone: TestReadingSaysWhatIsListed
+the thing of a trend keeps its name alone: MISSED
+a trend takes no decimal past those of its values: TestEveryWordIsTrueOfWhatWasFound, TestReadingSaysWhatIsListed
+a trend asks a decimal more of its starts alone: TestReadingSaysWhatIsListed
+the levels of the first two claims alone give the decimals: TestEveryWordIsTrueOfWhatWasFound, TestReadingSaysWhatIsListed
+an outcome of runs that read as none passes: TestReadingSaysWhatIsListed
+the search for digits starts from none: TestReadingSaysWhatIsListed
+a miss is asked as it is said too: TestReadingSaysWhatIsListed
+a share takes the digit more where neither is found: MISSED
+a share under a hundred is told with its digit more: TestReadingSaysWhatIsListed
+a share is held to the percent as points are: TestReadingSaysWhatIsListed
+points are held with a decimal more at any digits: TestReadingSaysWhatIsListed
+what holds is asked as a whole percent: TestReadingSaysWhatIsListed
+the least is asked only where it is the larger: TestReadingSaysWhatIsListed
+the percent is asked only where it is the larger: TestReadingSaysWhatIsListed
+a level of an outcome asks a decimal more: TestReadingSaysWhatIsListed
+the first difference alone asks more digits: TestEveryWordIsTrueOfWhatWasFound, TestReadingSaysWhatIsListed
+the levels never go back to what hides nothing: TestReadingSaysWhatIsListed
+the first two claims alone ask a decimal more: TestReadingSaysWhatIsListed
+the refusal shows the digits of things alone: TestReadingSaysWhatIsListed
+drafts: five digits asked: TestReaderRefusesByName, TestReadingSaysWhatIsListed, TestRefusalSaysWhatWhereAndWhatToWrite, TestSchemaAndReaderAgreeOnEveryBrokenMember
+drafts: 41 characters of a number: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+drafts: review: digits of the smallest run: TestReadingSaysWhatIsListed
+drafts: review: gap as wide as the lower group: TestReadingSaysWhatIsListed
+drafts: review: wrong place in difference: TestEachTextRefusesTheWordsThatTheDataSays, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+drafts: review: least of digits at ten: TestReadingSaysWhatIsListed
+drafts: review: digits grow at ten: TestReadingSaysWhatIsListed
+drafts: review: stands equal: MISSED
+drafts: review: figures in words: TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+drafts: a word taken out: best: TestALetterBesideAWordJoinsIt, TestEachTextRefusesTheWordsThatTheDataSays, TestReaderRefusesByName, TestRefusalSaysWhatWhereAndWhatToWrite
+drafts: a pair let in: shorter|longer, of a rate: TestReaderRefusesByName, TestReadmeListsThePairsThatATitleTakes, TestRefusalSaysWhatWhereAndWhatToWrite
+drafts: a pair let in: faster|slower, of neither: TestReaderRefusesByName, TestReadmeListsThePairsThatATitleTakes, TestRefusalSaysWhatWhereAndWhatToWrite, TestTitleKnowsATimeAndARateByTheUnit
+only the first figure of a text is looked for: MISSED
+levels that start from none are not held to the rule: TestEveryWordIsTrueOfWhatWasFound

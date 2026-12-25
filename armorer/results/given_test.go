@@ -19,19 +19,27 @@ type (
 	decimal struct{ big.Rat }
 	// Given is a result decoded apart from the reader, which the tests never ask what is true.
 	given struct {
-		Claims *givenClaims `json:"claims"`
-		Thing  *measured    `json:"thing"`
-		Words  *givenWords  `json:"words"`
-		Kind   string       `json:"kind"`
-		Unit   string       `json:"unit"`
-		Marks  []any        `json:"marks"`
-		Series []*measured  `json:"series"`
-		Things []*measured  `json:"things"`
+		Claims    *givenClaims `json:"claims"`
+		Digits    *int         `json:"digits"`
+		Rule      *givenRule   `json:"rule"`
+		Thing     *measured    `json:"thing"`
+		Words     *givenWords  `json:"words"`
+		Kind      string       `json:"kind"`
+		Statistic string       `json:"statistic"`
+		Unit      string       `json:"unit"`
+		Marks     []any        `json:"marks"`
+		Series    []*measured  `json:"series"`
+		Things    []*measured  `json:"things"`
 	}
 	givenClaims struct {
 		Series []string `json:"series"`
 		Ends   int      `json:"ends"`
 		Most   bool     `json:"most"`
+	}
+	givenRule struct {
+		Least   *decimal `json:"least"`
+		Percent *decimal `json:"percent"`
+		Apart   bool     `json:"apart"`
 	}
 	givenWords struct {
 		Difference string `json:"difference"`
