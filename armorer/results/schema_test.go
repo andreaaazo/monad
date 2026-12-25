@@ -112,7 +112,7 @@ func TestSchemaAsksEachMemberThatIsNotFree(t *testing.T) {
 
 	free := regexp.MustCompile(
 		`/(basis|code|digits|holds|least|said|title|unclear|when)$|` +
-			`/rule/percent$|/things/\d/short$|^[^/]+/(better|phrase|words)$`,
+			`/rule/percent$|/(thing|things/\d)/short$|^[^/]+/(better|phrase|words)$`,
 	)
 	schema := readContract(t)
 
@@ -183,7 +183,7 @@ func TestSchemaTakesAnExampleOfEachKindAndNothingMore(t *testing.T) {
 		}
 	}
 
-	if want := 1; len(kinds) != want {
+	if want := 4; len(kinds) != want {
 		t.Errorf("examples of %d kinds, want %d", len(kinds), want)
 	}
 }

@@ -425,13 +425,19 @@ may differ tomorrow.
 
 ## A result as data
 
-[`results/result.schema.json`](results/result.schema.json) is the shape of a measured result:
-what was measured, its unit, every run of each thing, the conditions, and the rule that says
-when a difference holds. A chart, a table, a slide and a cover will take it. It is JSON Schema,
-draft-07, and the description of each member says what to write there.
+[`results/result.schema.json`](results/result.schema.json) is the shape of a measured result: what
+was measured, under which conditions and, by its kind, the unit, every run of each thing and the
+rule that says when a difference holds. A chart, a table, a slide and a cover will take it. It is
+JSON Schema, draft-07, and the description of each member says what to write there.
 
-- A result has one `kind` today, `things`: one to three things measured in the same way. The
-  first is the one that the others are compared with.
+- A result has one `kind` of four, `things`, `outcomes`, `pairs` or `answers`:
+  - `things`: one to three things measured in the same way. The first is the one that the others
+    are compared with.
+  - `outcomes`: one thing, in `thing`, whose runs fall in two groups with nothing between them.
+  - `pairs`: two things measured together, one run of each at a time. Each pair of runs is one
+    difference, the second thing less the first, so both have as many runs, in the same order.
+  - `answers`: a yes or a no for each of one to three things, with no unit and no runs. Where a
+    yes is the good answer, `better` is `more`; where a no is, `less`.
 - Write what was measured, never how it ended: the runs say it. No text takes a word that
   compares: more, less, fewer, better, worse, faster, fastest, slower, slowest, higher, lower,
   greater, twice, double, triple, win, wins, winner, beat, beats, lose, loses, loser, than. A
@@ -447,10 +453,12 @@ draft-07, and the description of each member says what to write there.
 - `phrase`, the three phrases of `words` and the title that holds say these only of a time: time,
   wait, delay, latency, duration, seconds, minutes, hours. And these only of a rate: speed, rate,
   throughput, bandwidth, pace.
-- `title` may be left out, and so may each of its two. `unclear` is for a difference that does not
-  hold. `holds` compares once, with two words in brackets, as `[faster|slower]`: the one of a
-  higher value stands first, and the data chooses. Outside the brackets it takes none of the
-  words that compare, but than. Neither title says one of these: best, highest, lowest, worst.
+- `title`, where the kind has one, may be left out, and so may each of its two. `unclear` is for a
+  difference that does not hold. A result of one thing has it alone, and so has an outcome: one
+  thing is compared with nothing. `holds` compares once, with two words in brackets, as
+  `[faster|slower]`: the one of a higher value stands first, and the data chooses. Outside the
+  brackets it takes none of the words that compare, but than. Neither title says one of these:
+  best, highest, lowest, worst.
   Before the two words name only the thing that is compared with the first, after them only the
   first. Read the title with each of the two words: "monados saves [more|less] time" says the
   contrary of the runs. The two words are:
@@ -463,29 +471,34 @@ draft-07, and the description of each member says what to write there.
 
   Where `better` is `more`, they may also be better and worse; where it is `less`, worse and
   better.
-- `words` holds the phrases of a slide, a sheet and a cover. The data puts its word in place of
-  `{word}`, once in each, and the unit in place of `{unit}`, which only `difference` may have,
-  after its `{word}`. Without it, each of the three phrases says the unit, in its own letters; of
-  a unit that starts with per, `whole` alone does. The words that the data chooses from are less
-  and more or fewer and more, with low and high or, unless the unit is a rate, short and long. Of
-  a rate they may also be slower and faster, with slow and fast. Of a share, `difference` has its
-  `{unit}`, and none of the three has a % or one of these: percent, per cent, percents,
-  percentage, pct, ％. `when` may be left out, and is written as a condition is.
+- `words`, where the kind has it, holds the phrases of a slide, a sheet and a cover. The data puts
+  its word in place of `{word}`, once in each, and the unit in place of `{unit}`, which only
+  `difference` may have, after its `{word}`. Without it, each of the three phrases says the unit,
+  in its own letters; of a unit that starts with per, `whole` alone does. The words that the data
+  chooses from are less and more or fewer and more, with low and high or, unless the unit is a
+  rate, short and long. Of a rate they may also be slower and faster, with slow and fast. Of a
+  share, `difference` has its `{unit}`, and none of the three has a % or one of these: percent,
+  per cent, percents, percentage, pct, ％. `when` may be left out, and is written as a condition
+  is.
 - A bracket or a brace marks what the data fills. `holds` and the three phrases of `words` have
   their own alone; `unclear`, `phrase`, a condition, `when` and the basis have none.
 - Type no figure that the result does not hold: in `phrase` and in the three phrases of `words`,
   only one of the measure or of the unit; in a title, also one of a name or of a condition.
-- Give every run, in the order they were measured. A thing that has none says why in `missing`.
+- Give every run, in the order they were measured. Where the kind is `things`, one that has none
+  says why in `missing`.
 - A share has the unit `%`. What it is a share of stands in `measure`.
-- The schema does not see that two things have the same name, that a phrase or a title holds a
-  figure that nobody measured, that a phrase leaves its unit out, that a number has more than 40
-  characters, that a title names the wrong thing or turns its two words round, nor that a
-  condition is false.
+- The schema does not see that two things have the same name, that the two of a pair do not have
+  as many runs, that the runs of an outcome do not fall in two groups, that a phrase or a title
+  holds a figure that nobody measured, that a phrase leaves its unit out, that a number has more
+  than 40 characters, that a title names the wrong thing or turns its two words round, nor that a
+  condition is false. Nor does it see two rare spellings: a unit
+  that starts with a figure of another script, and a word that compares written with the long s of
+  old print, ſ.
 - Its patterns are read by whole characters of Unicode. In JavaScript that is the flag `u`, which
   the JSON service of VS Code and Ajv 8 set by themselves. Ajv 6 does not, and refuses the schema.
   So does Ajv 8 with `strict: true`, which asks for a type beside each rule.
-- It takes no member that it does not name, not even `$schema`: say in the settings of your
-  editor which files follow it.
+- It takes no member that it does not name for that kind, not even `$schema`: say in the settings
+  of your editor which files follow it.
 - Nothing in Armorer draws a result yet. The shape may still change, with its line in the
   [changelog](CHANGELOG.md).
 

@@ -142,6 +142,35 @@
       ]
     }
   },
+  "login": {
+    "better": "more",
+    "conditions": [
+      {
+        "long": "with a simulated sound card",
+        "short": "simulated card"
+      }
+    ],
+    "kind": "answers",
+    "measure": "Sound server ready at the login",
+    "things": [
+      {
+        "answer": false,
+        "name": "NixOS default",
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "answer": true,
+        "code": true,
+        "name": "saving"
+      },
+      {
+        "answer": true,
+        "code": true,
+        "name": "fast"
+      }
+    ]
+  },
   "memory": {
     "basis": "the median of 3",
     "better": "less",
@@ -200,6 +229,80 @@
         "more"
       ]
     }
+  },
+  "moves": {
+    "basis": "the median of 3 moves, whose runs were not kept",
+    "better": "less",
+    "conditions": [
+      {
+        "long": "with simulated radios",
+        "short": "simulated radio"
+      }
+    ],
+    "digits": 1,
+    "each": {
+      "many": "results",
+      "one": "result"
+    },
+    "kind": "outcomes",
+    "measure": "Silence while moving to another access point",
+    "phrase": "while moving to another access point",
+    "thing": {
+      "code": true,
+      "name": "fast",
+      "runs": [
+        138.8,
+        140.7,
+        140.8,
+        260.6,
+        263.3,
+        263.9
+      ]
+    },
+    "title": {
+      "unclear": "With `fast`, the network goes silent for one of two times"
+    },
+    "unit": "ms"
+  },
+  "pairs": {
+    "basis": "the median of 3 moves, whose runs were not kept",
+    "better": "less",
+    "conditions": [
+      {
+        "long": "with simulated radios",
+        "short": "simulated radio"
+      }
+    ],
+    "each": {
+      "many": "results",
+      "one": "result"
+    },
+    "kind": "pairs",
+    "measure": "Silence while moving to another access point",
+    "phrase": "while moving to another access point",
+    "statistic": "median",
+    "things": [
+      {
+        "name": "NixOS default",
+        "runs": [
+          256.4,
+          252.8,
+          242.0
+        ],
+        "said": "the NixOS default",
+        "short": "NixOS"
+      },
+      {
+        "code": true,
+        "name": "fast",
+        "runs": [
+          142.6,
+          255.0,
+          145.8
+        ]
+      }
+    ],
+    "unit": "ms"
   },
   "read": {
     "better": "more",

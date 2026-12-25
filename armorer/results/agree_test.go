@@ -14,6 +14,7 @@ import (
 	"maps"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -130,20 +131,28 @@ func (one *edit) refused(t *testing.T, names map[string]error) {
 			one.Name, said.Field, said.Instead, field, one.Says)
 	}
 
-	if !one.wrote(string(content), said.Found) {
+	if one.Want != "empty" && !one.wrote(string(content), said.Found) {
 		t.Errorf("%s: nobody wrote %q there", one.Name, said.Found)
 	}
 }
 
-// Wrote says whether what a refusal found is what the case wrote: at its place, or anywhere in the
-// result when the refusal names another. A count is not written, and an empty text shows nothing. A
-// comma parts what a refusal found in two lists.
-func (one *edit) wrote(content, found string) bool {
-	if one.Want == "count" || one.Want == "empty" {
-		return true
-	}
+func (one *edit) counts(found string) bool {
+	var list []any
 
-	if one.Field == "" {
+	err := json.Unmarshal(one.To, &list)
+
+	return err == nil && found == strconv.Itoa(len(list))
+}
+
+// Wrote says whether what a refusal found is what the case wrote: at its place, or anywhere in the
+// result when the refusal names another. A count is how many the case wrote. A comma parts what a
+// refusal found in two lists.
+func (one *edit) wrote(content, found string) bool {
+	switch {
+	case one.Field != "":
+	case one.Want == "count":
+		return one.counts(found)
+	default:
 		content = string(one.To)
 	}
 
@@ -191,7 +200,7 @@ func TestReaderTakesWhatOnlyLooksLikeARefusal(t *testing.T) {
 func TestContractTakesEverySignedTitle(t *testing.T) {
 	t.Parallel()
 
-	const signed = 8
+	const signed = 9
 
 	schema, titles := readContract(t), make(map[result.Title]bool)
 
@@ -238,6 +247,9 @@ func TestSchemaAndReaderAgreeOnEveryBrokenMember(t *testing.T) {
 
 func apartRules() map[string]*regexp.Regexp {
 	return map[string]*regexp.Regexp{
+		"a pair has as many runs of each": regexp.MustCompile(
+			`^pairs/things/\d/runs five of them$`,
+		),
 		"a phrase holds the unit": regexp.MustCompile(`^[a-z]+/words/difference fits$`),
 		"the measure holds each figure": regexp.MustCompile(
 			`^memory/measure (text|counted|joined|quoted|fits.*)$`,

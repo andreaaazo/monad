@@ -32,50 +32,40 @@ const (
 	timeWords = "nanosecond, microsecond, millisecond, second, minute, hour, day, week, month, year"
 )
 
+// Spot is the place of a text in an example, and the unit that it is tried with.
+type spot struct{ of, unit, place string }
+
+// TestEachTextRefusesTheWordsThatTheDataSays tries each word in each text of the example memory,
+// and the first of each list in the texts of the other kinds, which can lose a rule of their own.
 func TestEachTextRefusesTheWordsThatTheDataSays(t *testing.T) {
 	t.Parallel()
 
-	const inPhrases = `phrase|title/holds|words/(difference|percent|whole)`
+	schema := readContract(t)
 
-	lists := []struct{ words, unit, refusing string }{
-		{strings.TrimSuffix(comparing, ", than"), "µs", `[^t]|things|title/holds`},
-		{"than", "µs", `[^t]|things`},
-		{counting, "µs", `phrase|basis|conditions|words`},
-		{extreme, "µs", `title`},
-		{lasting, "MiB/s", inPhrases},
-		{speeding, "µs", inPhrases},
-		{sharing, "%", `unit|words/(difference|percent|whole)`},
-		{"[, ], {, }", "µs", `phrase|basis|conditions|title|words`},
-	}
-	schema, starts := readContract(t), startsOf(t)
+	for name, want := range map[string]string{
+		"login": "/conditions/0/long /conditions/0/short /measure " +
+			"/things/0/name /things/0/said /things/0/short /things/1/name /things/2/name",
+		"memory": "/basis /conditions/0/long /conditions/0/short /each/many /each/one /measure " +
+			"/phrase /things/0/missing /things/0/name /things/0/said /things/0/short " +
+			"/things/1/name /title/holds /title/unclear /unit /words/difference /words/percent " +
+			"/words/when/long /words/when/short /words/whole",
+		"moves": "/basis /conditions/0/long /conditions/0/short /each/many /each/one /measure " +
+			"/phrase /thing/name /title/unclear /unit",
+		"pairs": "/basis /conditions/0/long /conditions/0/short /each/many /each/one /measure " +
+			"/phrase /things/0/name /things/0/said /things/0/short /things/1/name /unit",
+	} {
+		starts := startsOf(t, name)
+		if got := strings.Join(slices.Sorted(maps.Keys(starts)), " "); got != want {
+			t.Errorf("the texts of the example %s are %s, want %s", name, got, want)
+		}
 
-	for place, start := range starts {
-		t.Run(place, func(t *testing.T) {
-			t.Parallel()
+		for place, start := range starts {
+			t.Run(name+place, func(t *testing.T) {
+				t.Parallel()
 
-			for _, list := range lists {
-				refused := regexp.MustCompile(`^/(` + list.refusing + `)`).MatchString(place)
-
-				for word := range strings.SplitSeq(list.words, ", ") {
-					capital := strings.ToUpper(word)
-
-					wantRefused(t, schema, list.unit, place, map[string]bool{
-						start + word:                           refused,
-						strings.TrimSpace(word + " " + start):  refused,
-						start + "zz (" + capital + ")":         refused,
-						start + capital[:1] + word[1:] + " zz": refused,
-					})
-				}
-			}
-		})
-	}
-
-	want := "/basis /conditions/0/long /conditions/0/short /each/many /each/one /measure /phrase " +
-		"/things/0/missing /things/0/name /things/0/said /things/0/short /things/1/name " +
-		"/title/holds /title/unclear /unit /words/difference /words/percent /words/when/long " +
-		"/words/when/short /words/whole"
-	if got := strings.Join(slices.Sorted(maps.Keys(starts)), " "); got != want {
-		t.Errorf("the texts of the example memory are %s, want %s", got, want)
+				spot{of: name, place: place}.tries(t, schema, start)
+			})
+		}
 	}
 }
 
@@ -107,7 +97,7 @@ func TestALetterBesideAWordJoinsIt(t *testing.T) {
 			texts[one.start+one.word+string(letter)+"z"] = parts
 		}
 
-		wantRefused(t, schema, one.unit, one.place, texts)
+		spot{of: "memory", unit: one.unit, place: one.place}.wants(t, schema, texts)
 	}
 }
 
@@ -137,9 +127,11 @@ func TestReadmeListsThePairsThatATitleTakes(t *testing.T) {
 			}
 		}
 
-		wantRefused(t, schema, unit, "/title/holds", tries)
+		spot{of: "memory", unit: unit, place: "/title/holds"}.wants(t, schema, tries)
 
-		_, err := result.Read(laid(t, unit, "/title/holds", "zz [so|thus]"))
+		_, err := result.Read(
+			spot{of: "memory", unit: unit, place: "/title/holds"}.laid(t, "zz [so|thus]"),
+		)
 		if err == nil || !strings.HasSuffix(err.Error(), ": write, of "+unit+", one of "+offered) {
 			t.Errorf("%s: %v, and README.md lists %s", name, err, offered)
 		}
@@ -160,7 +152,7 @@ func TestTitleKnowsATimeAndARateByTheUnit(t *testing.T) {
 			"zz" + time: "", time + "zz": "", time + "/zz": "", "zzper " + time: "",
 			"per " + time + "zz": "",
 		} {
-			wantRefused(t, schema, unit, "/title/holds", map[string]bool{
+			spot{of: "memory", unit: unit, place: "/title/holds"}.wants(t, schema, map[string]bool{
 				"zz [longer|shorter]": nature != "time", "zz [faster|slower]": nature != "rate",
 			})
 		}
@@ -188,10 +180,20 @@ func TestTextRefusesEachCharacterThatNobodySees(t *testing.T) {
 			inside := within(unseen, letter)
 			atEnd := inside || within(spaces, letter)
 
-			wantRefused(t, schema, "µs", "/things/0/missing", map[string]bool{
-				string(letter): atEnd, string(letter) + "zz": atEnd, "zz" + string(letter): atEnd,
-				"z" + string(letter) + "z": inside,
-			})
+			spot{
+				of:    "memory",
+				unit:  "µs",
+				place: "/things/0/missing",
+			}.wants(
+				t,
+				schema,
+				map[string]bool{
+					string(letter):             atEnd,
+					string(letter) + "zz":      atEnd,
+					"zz" + string(letter):      atEnd,
+					"z" + string(letter) + "z": inside,
+				},
+			)
 		}
 	}
 }
@@ -289,43 +291,61 @@ func TestSchemaRefusesAValueOfAnotherType(t *testing.T) {
 	}
 }
 
-// Laid puts a text at one place of the example memory, whose unit is given.
-func laid(t *testing.T, unit, place, text string) []byte {
+// Laid puts a text at a spot, in a result whose unit is given where its kind has one.
+func (here spot) laid(t *testing.T, text string) []byte {
 	t.Helper()
 
-	whole := edited(t, example(t, "memory"), strings.Split("phrase", "/"), "zz")
-	whole = edited(t, whole, strings.Split("unit", "/"), unit)
-
-	return encoded(t, edited(t, whole, strings.Split(place, "/")[1:], text))
-}
-
-// StartsOf gives the place of each text of the example memory, with what the text must hold before
-// any word is tried in it.
-func startsOf(t *testing.T) map[string]string {
-	t.Helper()
-
-	starts := make(map[string]string)
-
-	for _, place := range placesOf("", example(t, "memory")) {
-		for _, start := range []string{"{word} {unit} ", "{word} ", "[grew|shrank] ", ""} {
-			_, err := result.Read(laid(t, "µs", place, start+"zz"))
-			if err == nil {
-				starts[place] = start
-			}
-		}
+	whole := example(t, here.of)
+	if _, there := whole["unit"]; there {
+		whole["phrase"], whole["unit"] = "zz", here.unit
 	}
 
-	return starts
+	return encoded(t, edited(t, whole, strings.Split(here.place, "/")[1:], text))
 }
 
-// WantRefused puts each text at one place of a result, and wants it refused, or taken, by the
-// schema and by the reader.
-func wantRefused(
-	t *testing.T, schema contractSchema, unit, place string, texts map[string]bool,
-) {
+// Tries puts the words that the data says at each end of a text, after what the text must hold, in
+// capitals and in brackets.
+func (here spot) tries(t *testing.T, schema contractSchema, start string) {
 	t.Helper()
 
-	around := laid(t, unit, place, "@")
+	const inPhrases = `phrase|title/holds|words/(difference|percent|whole)`
+
+	for _, list := range []struct{ words, unit, refusing string }{
+		{strings.TrimSuffix(comparing, ", than"), "µs", `[^t]|thing|title/holds`},
+		{"than", "µs", `[^t]|thing`},
+		{counting, "µs", `phrase|basis|conditions|words`},
+		{extreme, "µs", `title`},
+		{lasting, "MiB/s", inPhrases},
+		{speeding, "µs", inPhrases},
+		{sharing, "%", `unit|words/(difference|percent|whole)`},
+		{"[, ], {, }", "µs", `phrase|basis|conditions|title|words`},
+	} {
+		refused := regexp.MustCompile(`^/(` + list.refusing + `)`).MatchString(here.place)
+
+		words := strings.Split(list.words, ", ")
+		if here.of != "memory" {
+			words = words[:1]
+		}
+
+		there := spot{of: here.of, unit: list.unit, place: here.place}
+		for _, word := range words {
+			capital := strings.ToUpper(word)
+
+			there.wants(t, schema, map[string]bool{
+				start + word:                           refused,
+				strings.TrimSpace(word + " " + start):  refused,
+				start + "zz (" + capital + ")":         refused,
+				start + capital[:1] + word[1:] + " zz": refused,
+			})
+		}
+	}
+}
+
+// Wants puts each text at a spot, and wants it refused, or taken, by the schema and by the reader.
+func (here spot) wants(t *testing.T, schema contractSchema, texts map[string]bool) {
+	t.Helper()
+
+	around := here.laid(t, "@")
 
 	for text, want := range texts {
 		content := bytes.Replace(around, []byte(`"@"`), encoded(t, text), 1)
@@ -334,9 +354,28 @@ func wantRefused(
 
 		if (bySchema != nil) != want || (byReader != nil) != want {
 			t.Errorf("%+q in %s of %s: the schema says %v, the reader %v, want it refused: %t",
-				text, place, unit, bySchema, byReader, want)
+				text, here.of+here.place, here.unit, bySchema, byReader, want)
 		}
 	}
+}
+
+// StartsOf gives the place of each text of an example, with what the text must hold before any word
+// is tried in it.
+func startsOf(t *testing.T, name string) map[string]string {
+	t.Helper()
+
+	starts := make(map[string]string)
+
+	for _, place := range placesOf("", example(t, name)) {
+		for _, start := range []string{"{word} {unit} ", "{word} ", "[grew|shrank] ", ""} {
+			_, err := result.Read(spot{of: name, unit: "µs", place: place}.laid(t, start+"zz"))
+			if err == nil {
+				starts[place] = start
+			}
+		}
+	}
+
+	return starts
 }
 
 // Within says whether a character stands in a list of rows, each by its first and its last.
