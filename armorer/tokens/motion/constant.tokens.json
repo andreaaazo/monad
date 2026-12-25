@@ -1,0 +1,63 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "motion": {
+    "$description": "Motion shows what changed. These hold in every context and with every preference.",
+    "fade": {
+      "$description": "What may fade and holds no words: a veil, an edge, a mark, a fill, and a line that stays when it has no way to travel. Nothing else fades.",
+      "$type": "transition",
+      "$value": {
+        "delay": {
+          "unit": "ms",
+          "value": 0
+        },
+        "duration": {
+          "unit": "ms",
+          "value": 100
+        },
+        "timingFunction": "{primitive.curve.arrive}"
+      }
+    },
+    "line": {
+      "$description": "The three lines that mark a change. A distance goes from the edge of what changed to the far side of the line.",
+      "$type": "dimension",
+      "clearance": {
+        "$description": "The space kept free between a line and the nearest letter, icon, focus ring or edge that is not its own.",
+        "$value": {
+          "unit": "px",
+          "value": 4
+        }
+      },
+      "rest": {
+        "$description": "Where the three lines end: from the edge of what changed to the far side of each line, the first the nearest. On a list they go on to the edge and are gone.",
+        "1": {
+          "$description": "The nearest line, at rest: as far as it is wide, so it touches the edge. Round a dialog it is the dialog's own line.",
+          "$value": {
+            "unit": "px",
+            "value": 1
+          }
+        },
+        "2": {
+          "$description": "The middle line, at rest.",
+          "$value": {
+            "unit": "px",
+            "value": 4
+          }
+        },
+        "3": {
+          "$description": "The farthest line, at rest. Where the free space is less than this and one more line, no line is drawn.",
+          "$value": {
+            "unit": "px",
+            "value": 10
+          }
+        }
+      },
+      "width": {
+        "$description": "The width of each of the three lines that mark a change.",
+        "$value": {
+          "unit": "px",
+          "value": 1
+        }
+      }
+    }
+  }
+}

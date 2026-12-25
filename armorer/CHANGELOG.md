@@ -39,10 +39,20 @@ released yet.
   the four states take the ink of the text, `color.text.primary`; a narrow window, a slide and a
   cover have the colours of a wide one. The style sheet has no attribute for this choice: as a
   page prints or is saved as a PDF, a slide too, it takes the sheet by itself.
+- The choice `motion`: `full`, or `reduced` for a reader who asks the system for less motion. With
+  none made, full. In reduced every context takes the still motion of evidence.
 - The measures of a canvas, in pixels, with one value on a slide, one on a cover and one on a
   sheet, and none in a window. The style sheet and the views do not hold them yet:
   - the canvas: `layout.canvas.width`, `layout.canvas.height`, `layout.margin`, `layout.thing`;
   - what is drawn on it: `mark.node`, `mark.ring`, `mark.tie`.
+- The motion of a change, still in evidence and with less motion, and moving in product and in
+  brand. The style sheet and the views do not hold it yet, nor the choice of less motion:
+  - how a change is spread over time, each a time in milliseconds, a wait and a curve:
+    `motion.arrive`, `motion.leave`, `motion.fade`;
+  - the three lines that mark it, in pixels, the first the nearest: where they start,
+    `motion.line.start.1`, `motion.line.start.2`, `motion.line.start.3`; where they end,
+    `motion.line.rest.1`, `motion.line.rest.2`, `motion.line.rest.3`; their width,
+    `motion.line.width`; and the space they keep, `motion.line.clearance`.
 - The style sheet of the roles, `tokens/generated/armorer.css`: a custom property for each
   role, the attributes `data-theme` and `data-context`, and the cascade layers
   `armorer.theme` and `armorer.context`. A page that links it draws its ground and its ink,

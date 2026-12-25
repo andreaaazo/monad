@@ -30,14 +30,14 @@ const (
 type (
 	pins struct{ light, dark string }
 	sums struct{ axis, core, label, step float64 }
-	view struct{ theme, context, medium string }
+	view struct{ theme, context, medium, motion string }
 )
 
 func TestTokensAreTheSignedOnes(t *testing.T) {
 	t.Parallel()
 
 	for _, shown := range views() {
-		t.Run(shown.theme+" "+shown.context+" "+shown.medium, func(t *testing.T) {
+		t.Run(shown.name(), func(t *testing.T) {
 			t.Parallel()
 
 			got := undescribed(resolve(t, shown.input()))
@@ -132,7 +132,7 @@ func TestTheViewsOfTheTestsAreEveryChoice(t *testing.T) {
 	for _, permutation := range permutations {
 		want[view{
 			theme: permutation.Input["theme"], context: permutation.Input["context"],
-			medium: permutation.Input["medium"],
+			medium: permutation.Input["medium"], motion: permutation.Input["motion"],
 		}] = true
 	}
 
@@ -155,14 +155,15 @@ func TestModifiersAreTheSignedOnes(t *testing.T) {
 		{Name: "medium", Default: "wide", Contexts: []string{
 			"cover", "narrow", "sheet", "slide", "wide",
 		}},
+		{Name: "motion", Default: "full", Contexts: []string{"full", "reduced"}},
 	}
 	if got := load(t).Modifiers(); !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 
-	chosen := resolve(t, dtcg.Input{"theme": "light", "context": "evidence", "medium": "wide"})
-	if !reflect.DeepEqual(resolve(t, nil), chosen) {
-		t.Error("no input is not light with evidence in a window")
+	chosen := view{"light", "evidence", "wide", "full"}
+	if !reflect.DeepEqual(resolve(t, nil), resolve(t, chosen.input())) {
+		t.Error("no input is not light with evidence in a window, with its motion")
 	}
 }
 
@@ -247,7 +248,7 @@ func TestEachScreenKeepsTheColorsOfAWideWindow(t *testing.T) {
 			continue
 		}
 
-		window := view{theme: shown.theme, context: shown.context, medium: "wide"}
+		window := view{shown.theme, shown.context, "wide", shown.motion}
 		screen := undescribed(resolve(t, window.input()))
 
 		for _, token := range resolve(t, shown.input()) {
@@ -335,6 +336,7 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 	for _, name := range []string{
 		"color.border.control", "color.border.control.hover", "color.data.series.4",
 		"layout.canvas.width", "layout.margin", "mark.node",
+		"motion.arrive", "motion.line.rest.3", "motion.line.start.1", "motion.line.width",
 	} {
 		if !isRoleName(name) {
 			t.Errorf("%s is refused", name)
@@ -350,6 +352,9 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 		"layout.brand", "layout.canvas.depth", "layout.dark", "mark.node.width",
 		"color.surface.dark", "color.action.brand",
 		"mark.sheet", "mark.violet", "marks.node",
+		"motion", "motion.arrive.240", "motion.arrive.evidence", "motion.arrive2", "motion.brand",
+		"motion.full", "motion.line.rest", "motion.line.rest.0", "motion.line.rest.4",
+		"motion.line.rest.10", "motion.line.width.1", "motion.reduced", "motions.arrive",
 	} {
 		if isRoleName(name) {
 			t.Errorf("%s is taken", name)
@@ -477,6 +482,26 @@ func TestChangelogNamesTheChoices(t *testing.T) {
 	}
 }
 
+func TestChangelogNamesTheDefaultOfEachChoice(t *testing.T) {
+	t.Parallel()
+
+	text := strings.Join(strings.Fields(changelog(t)), " ")
+
+	for _, modifier := range load(t).Modifiers() {
+		said := regexp.MustCompile(
+			"- The choice `" + modifier.Name + "`: [^.]*\\. With none made, ([a-z]+)\\.",
+		).FindStringSubmatch(text)
+		if len(said) != 2 || said[1] != modifier.Default {
+			t.Errorf(
+				"the changelog gives %s the default %q, want %s",
+				modifier.Name,
+				said,
+				modifier.Default,
+			)
+		}
+	}
+}
+
 func TestNewestReleaseSaysWhichChoicesStand(t *testing.T) {
 	t.Parallel()
 
@@ -569,16 +594,25 @@ func TestChromaticStepsKeepToTheBrand(t *testing.T) {
 	}
 }
 
-func TestDescriptionsNameRolesThatExist(t *testing.T) {
+func TestNamesOfEachGroupAreReadInDescriptions(t *testing.T) {
 	t.Parallel()
 
-	names := regexp.MustCompile(`(color|layout|mark)(\.[a-z0-9]+)+`)
+	want := []string{"color.text.link", "layout.margin", "mark.node", "motion.line.rest.1"}
+
+	got := namesIn("As " + strings.Join(want, ", beside ") + ". The mark.")
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+func TestDescriptionsNameRolesThatExist(t *testing.T) {
+	t.Parallel()
 
 	for _, shown := range views() {
 		tokens := resolve(t, shown.input())
 
 		for _, token := range tokens {
-			for _, name := range names.FindAllString(token.Description, -1) {
+			for _, name := range namesIn(token.Description) {
 				if !slices.ContainsFunc(tokens, func(other dtcg.Token) bool {
 					return roleName(other.Path) == name
 				}) {
@@ -600,6 +634,8 @@ func TestEachFileHoldsItsOwnKind(t *testing.T) {
 			want = []string{"color"}
 		case strings.HasPrefix(name, "medium/"):
 			want = []string{"color", "layout", "mark"}
+		case strings.HasPrefix(name, "motion/"):
+			want = []string{"motion"}
 		default:
 		}
 
@@ -611,18 +647,12 @@ func TestEachFileHoldsItsOwnKind(t *testing.T) {
 	}
 }
 
-func TestEachFileTypesItsGroups(t *testing.T) {
+func TestEachFileTypesItsTokens(t *testing.T) {
 	t.Parallel()
 
-	types := map[string]string{
-		"color": "color", "layout": "dimension", "mark": "dimension", "primitive": "color",
-	}
-
 	for _, name := range namedFiles(t) {
-		for member, value := range readFile(t, name) {
-			if group, isGroup := value.(members); isGroup && group["$type"] != types[member] {
-				t.Errorf("%s does not type %s as a %s", name, member, types[member])
-			}
+		if bare := untyped(readFile(t, name)); len(bare) > 0 {
+			t.Errorf("%s gives no type to %v, nor to a group of theirs", name, bare)
 		}
 	}
 }
@@ -667,7 +697,14 @@ func TestEachCanvasWritesItsOwnMeasures(t *testing.T) {
 }
 
 func (shown view) input() dtcg.Input {
-	return dtcg.Input{"theme": shown.theme, "context": shown.context, "medium": shown.medium}
+	return dtcg.Input{
+		"theme": shown.theme, "context": shown.context, "medium": shown.medium,
+		"motion": shown.motion,
+	}
+}
+
+func (shown view) name() string {
+	return shown.theme + " " + shown.context + " " + shown.medium + " " + shown.motion
 }
 
 func (shown view) pin(path string, signed pins) string {
@@ -707,6 +744,12 @@ func (shown view) signed() map[string]dtcg.Token {
 	for path, pixels := range signedMeasures()[shown.medium] {
 		tokens[path] = dtcg.Token{Path: path, Value: dtcg.Dimension{Value: pixels, Unit: "px"}}
 	}
+
+	for path, curve := range signedCurves() {
+		tokens[path] = dtcg.Token{Path: path, Value: curve}
+	}
+
+	maps.Copy(tokens, shown.signedMotions())
 
 	return tokens
 }
@@ -761,7 +804,7 @@ func changelog(t *testing.T) string {
 }
 
 func changelogName() *regexp.Regexp {
-	return regexp.MustCompile("`((?:choice|color|layout|mark)\\.[^`]+)`")
+	return regexp.MustCompile("`((?:choice|color|layout|mark|motion)\\.[^`]+)`")
 }
 
 func decodeFile(t *testing.T, name string, target any) {
@@ -863,10 +906,11 @@ func isRoleName(name string) bool {
 	return regexp.MustCompile(
 		`^(color\.(action|border|data|focus|mark|state|surface|text)`+
 			`\.[a-z]+(\.[1-9])?(\.(hover|pressed))?|`+
-			`layout\.[a-z]+(\.(height|width))?|mark\.[a-z]+)$`,
+			`layout\.[a-z]+(\.(height|width))?|mark\.[a-z]+|`+
+			`motion\.([a-z]+|line\.(clearance|width|(rest|start)\.[1-3])))$`,
 	).MatchString(name) && !slices.ContainsFunc(strings.Split(name, "."), func(part string) bool {
 		return slices.Contains(hues, part) || slices.ContainsFunc(views(), func(shown view) bool {
-			return slices.Contains([]string{shown.theme, shown.context, shown.medium}, part)
+			return slices.Contains(strings.Fields(shown.name()), part)
 		})
 	})
 }
@@ -892,6 +936,11 @@ func namedFiles(t *testing.T) []string {
 	slices.Sort(files)
 
 	return slices.Compact(files)
+}
+
+func namesIn(description string) []string {
+	return regexp.MustCompile(`(color|layout|mark|motion)(\.[a-z0-9]+)+`).
+		FindAllString(description, -1)
 }
 
 func namesInRelease(release string) map[string]bool {
@@ -948,6 +997,26 @@ func objectsOf(root members) []members {
 	}
 
 	return objects
+}
+
+func pathsIn(group members) []string {
+	paths := make([]string, 0)
+
+	for name, member := range group {
+		inner, isGroup := member.(members)
+
+		switch {
+		case !isGroup || strings.HasPrefix(name, "$"):
+		case inner["$value"] != nil:
+			paths = append(paths, name)
+		default:
+			for _, path := range pathsIn(inner) {
+				paths = append(paths, name+"."+path)
+			}
+		}
+	}
+
+	return paths
 }
 
 func readFile(t *testing.T, name string) members {
@@ -1108,13 +1177,35 @@ func undescribed(tokens []dtcg.Token) map[string]dtcg.Token {
 	return byPath
 }
 
-func views() []view {
-	shown := make([]view, 0, 30)
+func untyped(group members) []members {
+	bare := make([]members, 0)
 
-	for _, medium := range []string{"wide", "narrow", "sheet", "slide", "cover"} {
-		for _, theme := range []string{"light", "dark"} {
-			for _, context := range []string{"evidence", "product", "brand"} {
-				shown = append(shown, view{theme: theme, context: context, medium: medium})
+	switch {
+	case group["$type"] != nil:
+		return nil
+	case group["$value"] != nil:
+		return []members{group}
+	default:
+	}
+
+	for _, member := range group {
+		if inner, isGroup := member.(members); isGroup {
+			bare = append(bare, untyped(inner)...)
+		}
+	}
+
+	return bare
+}
+
+func views() []view {
+	shown := make([]view, 0, 60)
+
+	for _, motion := range []string{"full", "reduced"} {
+		for _, medium := range []string{"wide", "narrow", "sheet", "slide", "cover"} {
+			for _, theme := range []string{"light", "dark"} {
+				for _, context := range []string{"evidence", "product", "brand"} {
+					shown = append(shown, view{theme, context, medium, motion})
+				}
 			}
 		}
 	}

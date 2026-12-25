@@ -1,0 +1,54 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "motion": {
+    "$description": "Nothing travels: the dose of Evidence, and of every context when the reader asks for less motion. A change is a cut, and the words say where it is.",
+    "arrive": {
+      "$description": "Something new is here: how its lines come. Here it is a cut; a line that stays fades in by the short fade.",
+      "$type": "transition",
+      "$value": {
+        "delay": {
+          "unit": "ms",
+          "value": 0
+        },
+        "duration": {
+          "unit": "ms",
+          "value": 0
+        },
+        "timingFunction": "{primitive.curve.arrive}"
+      }
+    },
+    "leave": {
+      "$description": "Something is gone: how the lines close its gap. Here it is a cut.",
+      "$type": "transition",
+      "$value": {
+        "delay": {
+          "unit": "ms",
+          "value": 0
+        },
+        "duration": {
+          "unit": "ms",
+          "value": 0
+        },
+        "timingFunction": "{primitive.curve.arrive}"
+      }
+    },
+    "line": {
+      "$type": "dimension",
+      "start": {
+        "$description": "Where the three lines start, from the edge of what changed.",
+        "1": {
+          "$description": "Where the nearest line starts: where it rests, so it does not travel.",
+          "$value": "{motion.line.rest.1}"
+        },
+        "2": {
+          "$description": "Where the middle line starts: where it rests.",
+          "$value": "{motion.line.rest.2}"
+        },
+        "3": {
+          "$description": "Where the farthest line starts: where it rests.",
+          "$value": "{motion.line.rest.3}"
+        }
+      }
+    }
+  }
+}

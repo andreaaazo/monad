@@ -1,0 +1,79 @@
+no fault: NO TEST FAILS
+value alone: consta fade duration: TestTokensAreTheSignedOnes
+value alone: consta fade delay: TestMotionsStartAtOnceAndEndInTime, TestTokensAreTheSignedOnes
+value alone: still. arrive duration: TestTokensAreTheSignedOnes
+value alone: still. arrive delay: TestMotionsStartAtOnceAndEndInTime, TestTokensAreTheSignedOnes
+value alone: still. leave duration: TestTokensAreTheSignedOnes, TestWhatLeavesIsNeverSlowerThanWhatArrives
+value alone: still. leave delay: TestMotionsStartAtOnceAndEndInTime, TestTokensAreTheSignedOnes
+value alone: moving arrive duration: TestTokensAreTheSignedOnes, TestWhatLeavesIsNeverSlowerThanWhatArrives
+value alone: moving arrive delay: TestMotionsStartAtOnceAndEndInTime, TestTokensAreTheSignedOnes
+value alone: moving leave duration: TestTokensAreTheSignedOnes
+value alone: moving leave delay: TestMotionsStartAtOnceAndEndInTime, TestTokensAreTheSignedOnes
+value alone: line.rest.1: TestLinesCloseOnTheEdge, TestTokensAreTheSignedOnes
+value alone: line.rest.2: TestTokensAreTheSignedOnes
+value alone: line.rest.3: TestLinesCloseOnTheEdge, TestTokensAreTheSignedOnes
+value alone: line.width: TestLinesCloseOnTheEdge, TestTokensAreTheSignedOnes
+value alone: line.clearance: TestTokensAreTheSignedOnes
+value alone: line.start.1: TestLinesCloseOnTheEdge, TestTokensAreTheSignedOnes
+value alone: line.start.2: TestLinesCloseOnTheEdge, TestTokensAreTheSignedOnes
+value alone: line.start.3: TestLinesCloseOnTheEdge, TestLinesTravelInTheMovingDoseAlone, TestTokensAreTheSignedOnes
+value alone: the curve: TestTokensAreTheSignedOnes
+with its row: arrive under 0: TestMotionsStartAtOnceAndEndInTime
+with its row: fade under 0: TestMotionsStartAtOnceAndEndInTime
+with its row: arrive of 301: TestMotionsStartAtOnceAndEndInTime
+with its row: arrive of 300, allowed: NO TEST FAILS
+with its row: fade of 201: TestMotionsStartAtOnceAndEndInTime
+with its row: leave slower by 1: TestWhatLeavesIsNeverSlowerThanWhatArrives
+with its row: every wait of 1 ms: TestMotionsStartAtOnceAndEndInTime
+with its row: nearest line rests at 2: TestLinesCloseOnTheEdge
+with its row: middle line rests at 6: TestLinesCloseOnTheEdge
+with its row: nearest line starts at 0.5: TestLinesCloseOnTheEdge, TestLinesTravelInTheMovingDoseAlone
+with its row: middle line starts at 18: TestLinesCloseOnTheEdge
+with its row: width 0 and rest 0: TestLinesCloseOnTheEdge, TestLinesTravelInTheMovingDoseAlone
+with its row: clearance of 2: NO TEST FAILS
+a still start as a number: TestTokensAreTheSignedOnes
+a curve written by hand: TestEachMotionNamesItsCurve
+a token left out of moving: TestLessMotionHoldsOnAMediumThatMoves, TestTokensAreTheSignedOnes, TestWhatLeavesIsNeverSlowerThanWhatArrives
+a token left out of still: TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestTokensAreTheSignedOnes, TestWhatLeavesIsNeverSlowerThanWhatArrives
+a start left out of still: TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestLinesCloseOnTheEdge, TestLinesTravelInTheMovingDoseAlone, TestTokensAreTheSignedOnes
+a token more in moving: TestChangelogNamesTheRoles, TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestTokensAreTheSignedOnes
+no description: TestTokensAreDescribedAndInsideSRGB
+no type on the still starts: TestEachFileTypesItsTokens
+no type on arrive: 37 tests
+no type on the curves: 36 tests
+a role in a file of motion: TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine, TestPairsAreTheSignedOnes, TestPairsHold, TestSeededFaultsAreRefused, TestTokensAreTheSignedOnes
+a motion in a file of a theme: TestEachFileHoldsItsOwnKind, TestLessMotionIsTheDoseOfEvidence, TestRolesMeanTheSameInBothThemes
+a description that names no token: TestDescriptionsNameRolesThatExist
+a unit s: 36 tests
+evidence names no motion: TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestLinesCloseOnTheEdge, TestLinesTravelInTheMovingDoseAlone, TestTokensAreTheSignedOnes, TestWhatLeavesIsNeverSlowerThanWhatArrives
+product names no motion: TestLessMotionHoldsOnAMediumThatMoves, TestLinesCloseOnTheEdge, TestLinesTravelInTheMovingDoseAlone, TestTokensAreTheSignedOnes, TestWhatLeavesIsNeverSlowerThanWhatArrives
+brand names no motion: TestLinesCloseOnTheEdge, TestLinesTravelInTheMovingDoseAlone, TestTokensAreTheSignedOnes, TestWhatLeavesIsNeverSlowerThanWhatArrives
+brand takes the still dose: TestLinesTravelInTheMovingDoseAlone, TestTokensAreTheSignedOnes
+reduced is empty: TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestLinesTravelInTheMovingDoseAlone, TestMotionsStartAtOnceAndEndInTime, TestTokensAreTheSignedOnes
+reduced moves: TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestLinesTravelInTheMovingDoseAlone, TestMotionsStartAtOnceAndEndInTime, TestTokensAreTheSignedOnes
+reduced by default: TestModifiersAreTheSignedOnes
+motion before medium: TestLessMotionHoldsOnAMediumThatMoves, TestModifiersAreTheSignedOnes
+motion before context: TestLessMotionHoldsOnAMediumThatMoves, TestLessMotionIsTheDoseOfEvidence, TestLinesTravelInTheMovingDoseAlone, TestModifiersAreTheSignedOnes, TestMotionsStartAtOnceAndEndInTime, TestTokensAreTheSignedOnes
+no choice motion: 25 tests
+a third value, none: TestChangelogNamesTheChoices, TestEveryViewOfTheDocumentIsRead, TestModifiersAreTheSignedOnes, TestTheViewsOfTheTestsAreEveryChoice
+the set not described: TestSetsAndModifiersAreDescribed
+the sheet keeps the motions: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice
+the views keep the motions: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice
+a color of less motion, in the real files: TestEachFileHoldsItsOwnKind, TestGeneratedFilesAreInLine, TestPairsAreTheSignedOnes, TestPairsHold, TestSeededFaultsAreRefused, TestTokensAreTheSignedOnes
+the tests read no reduced view: TestEveryViewOfTheDocumentIsRead, TestRoleNamesFollowTheGrammar, TestTheViewsOfTheTestsAreEveryChoice
+the changelog loses a name: TestChangelogNamesTheRoles
+the changelog loses a value: TestChangelogNamesTheChoices
+the changelog names one that is not: TestChangelogNamesTheRoles
+contrast takes the choice motion: TestContrastSchemaDescribesEveryMember, TestContrastSchemaNamesTheChoicesOfTheDocument
+a new choice, density: TestContrastSchemaNamesTheChoicesOfTheDocument, TestEveryViewOfTheDocumentIsRead, TestGeneratedFilesAreInLine, TestReadersOfTheViewsAreToldEachChoice, TestViewsSchemaTakesTheChoicesOfTheDocumentAlone, and a panic that hides the rest
+the trial medium does not move: TestLessMotionHoldsOnAMediumThatMoves
+the guard: the tokens are not compared: TestRunRefusesFaultsAndWritesNothing
+the guard: the number of tokens alone: TestRunRefusesFaultsAndWritesNothing
+the guard: the inputs are not compared: TestRunRefusesFaultsAndWritesNothing
+the guard: every view is kept: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunRefusesFaultsAndWritesNothing
+the guard: the reduced views are kept: TestRunRefusesFaultsAndWritesNothing
+the guard: the choice stays in input: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunRefusesFaultsAndWritesNothing
+the guard: a prefix without its dot: TestRunRefusesFaultsAndWritesNothing
+the guard: the message names no view: TestRunRefusesFaultsAndWritesNothing
+the sheet keeps the choice: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunRefusesFaultsAndWritesNothing
+the views keep the choice: TestGeneratedFilesAreInLine, TestRunLeavesOutTheMotionAndItsChoice, TestRunRefusesFaultsAndWritesNothing

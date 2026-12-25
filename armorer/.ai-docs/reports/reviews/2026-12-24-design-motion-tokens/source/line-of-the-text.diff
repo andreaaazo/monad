@@ -1,0 +1,63 @@
+--- a/tokens/motion_test.go
++++ b/tokens/motion_test.go
+@@ -9,6 +9,7 @@
+ 	"encoding/json"
+ 	"errors"
+ 	"maps"
++	"math"
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
+@@ -151,6 +152,31 @@
+ 	}
+ }
+ 
++func TestTheFarthestLineStartsOneLineOfTheTextAway(t *testing.T) {
++	t.Parallel()
++
++	for _, medium := range []string{"narrow", "wide"} {
++		shown := view{"light", "product", medium, "full"}
++
++		text, isText := textOf(t, shown, "type.body").Value.(dtcg.Typography)
++		if !isText {
++			t.Fatalf("type.body in %+v is no style", shown)
++		}
++
++		far := linesOf(t, motionsOf(t, shown), "start")[2]
++		line := text.FontSize.Value * 16 * text.LineHeight
++
++		if math.Abs(far-line) > 0.01 {
++			t.Errorf(
++				"in %+v the farthest line starts at %v, a line of text is %v",
++				shown,
++				far,
++				line,
++			)
++		}
++	}
++}
++
+ func TestEachMotionNamesItsCurve(t *testing.T) {
+ 	t.Parallel()
+ 
+@@ -303,6 +329,20 @@
+ 	return start >= rest && start <= 28 && (start == rest) == isStill
+ }
+ 
++func textOf(t *testing.T, shown view, path string) dtcg.Token {
++	t.Helper()
++
++	for _, token := range resolve(t, shown.input()) {
++		if token.Path == path {
++			return token
++		}
++	}
++
++	t.Fatalf("no %s in %+v", path, shown)
++
++	return dtcg.Token{}
++}
++
+ func tokensNamed(motions map[string]dtcg.Token, name string) map[string]bool {
+ 	held := make(map[string]bool)
+ 

@@ -36,7 +36,7 @@ func TestPairsAreTheSignedOnes(t *testing.T) {
 	t.Parallel()
 
 	for _, shown := range views() {
-		t.Run(shown.theme+" "+shown.context+" "+shown.medium, func(t *testing.T) {
+		t.Run(shown.name(), func(t *testing.T) {
 			t.Parallel()
 
 			got := measure(t, shown.input(), resolve(t, shown.input()))
@@ -324,14 +324,14 @@ func TestContrastSchemaNamesTheChoicesOfTheDocument(t *testing.T) {
 
 	want := make(map[string][]any)
 
-	for _, modifier := range load(t).Modifiers() {
+	for _, modifier := range choicesOfTheViews(t) {
 		for _, context := range modifier.Contexts {
 			want[modifier.Name] = append(want[modifier.Name], context)
 		}
 	}
 
 	if !maps.EqualFunc(got, want, slices.Equal) {
-		t.Errorf("the schema names %v, the document %v", got, want)
+		t.Errorf("the schema names %v, the document but for %s %v", got, choiceLeftOut, want)
 	}
 }
 

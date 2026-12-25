@@ -135,6 +135,22 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 			},
 		},
 		{
+			name: "a group with almost the name of motion", file: sheetFile, want: css.ErrForm,
+			step: "write the style sheet: motions.fade holds ",
+			change: replace("colors.json", `{"primitive"`, `{"motions": {"fade": {
+				"$type": "duration", "$value": {"value": 0, "unit": "ms"}
+			}}, "primitive"`),
+		},
+		{
+			name: "a group with almost the name of motion, in the views", file: viewsFile,
+			want: views.ErrColor,
+			step: "write the views: motions.fade in " +
+				"map[context:calm medium:narrow theme:dark] holds ",
+			change: replace("colors.json", `{"primitive"`, `{"motions": {"fade": {
+				"$type": "duration", "$value": {"value": 0, "unit": "ms"}
+			}}, "primitive"`),
+		},
+		{
 			name: "a weight among the roles", file: sheetFile, want: css.ErrForm,
 			step: "write the style sheet: size.base holds ",
 			change: replace("colors.json", `{"primitive"`,
@@ -346,6 +362,89 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 				t.Errorf("wrote %s", output)
 			}
 		})
+	}
+}
+
+func TestRunRefusesLessMotionThatChangesMore(t *testing.T) {
+	t.Parallel()
+
+	const first = "leave out motion: no view that is kept holds the same: " +
+		"map[context:calm medium:narrow motion:reduced theme:dark]"
+
+	for name, testCase := range map[string]struct {
+		change edit
+		want   string
+	}{
+		"another color": {
+			moved(`"color": {"state": {"error": {"$value": "{primitive.light}"}}}`), first,
+		},
+		"the colors of dark": {
+			moved(`"color": {
+				"surface": {"page": {"$value": "{primitive.dark}"}},
+				"text": {"primary": {"$value": "{primitive.steps.50}"}}
+			}`),
+			"leave out motion: no view that is kept holds the same: " +
+				"map[context:calm medium:narrow motion:reduced theme:light]",
+		},
+		"the colors of another medium": {
+			moved(`"color": {"state": {"error": {"$value": "{color.text.primary}"}}}`),
+			"leave out motion: no view that is kept holds the same: " +
+				"map[context:calm medium:narrow motion:reduced theme:dark]",
+		},
+		"the colors of another context": {
+			func(files folder) {
+				page := `"color": {"surface": {"page": {"$value": "{primitive.steps.50}"}}}`
+				files["loud.json"] = "{" + page + "}"
+				moved(page)(files)
+				replace(
+					"armorer.resolver.json", `"loud": []`, `"loud": [{"$ref": "loud.json"}]`,
+				)(files)
+			}, first,
+		},
+		"the same color by no alias": {
+			quieted(`"$value": {"colorSpace": "oklch", "components": [0.1, 0.01, 10]}`), first,
+		},
+		"other words": {
+			quieted(`"$description": "Other words.", "$value": "{primitive.dark}"`), first,
+		},
+		"no default": {undecided, "leave out motion: the choice has no default"},
+	} {
+		for _, file := range []string{sheetFile, viewsFile} {
+			t.Run(name+" "+file, func(t *testing.T) {
+				t.Parallel()
+
+				files := colors()
+				testCase.change(files)
+
+				output := new(bytes.Buffer)
+
+				err := run([]string{write(t, files), file}, output)
+				if err == nil || err.Error() != testCase.want || output.Len() > 0 {
+					t.Errorf("wrote %q with %v, want %s", output, err, testCase.want)
+				}
+			})
+		}
+	}
+}
+
+func TestRunLeavesOutTheMotionAndItsChoice(t *testing.T) {
+	t.Parallel()
+
+	for _, file := range []string{sheetFile, viewsFile} {
+		still, moving := colors(), colors()
+		moved(`"motion": {"fade": {
+			"$type": "duration", "$value": {"value": 0, "unit": "ms"}
+		}}`)(moving)
+
+		var want, got bytes.Buffer
+
+		err := errors.Join(
+			run([]string{write(t, still), file}, &want),
+			run([]string{write(t, moving), file}, &got),
+		)
+		if err != nil || got.String() != want.String() {
+			t.Errorf("%s: got %s and %v", file, got.String(), err)
+		}
 	}
 }
 
@@ -570,6 +669,33 @@ func replace(name, old, with string) edit {
 func sized(file, group, name string) edit {
 	return replace(file, "{", `{"`+group+`": {"`+name+
 		`": {"$type": "dimension", "$value": {"value": 1, "unit": "px"}}}, `)
+}
+
+func moved(tokens string) edit {
+	return func(files folder) {
+		files["still.json"] = "{" + tokens + "}"
+
+		replace("armorer.resolver.json", `"modifiers": {`, `"modifiers": {
+			"motion": {"default": "full", "contexts": {
+				"full": [], "reduced": [{"$ref": "still.json"}]
+			}},`)(files)
+		replace("armorer.resolver.json", `{"$ref": "#/modifiers/medium"}`,
+			`{"$ref": "#/modifiers/medium"}, {"$ref": "#/modifiers/motion"}`)(files)
+	}
+}
+
+func quieted(token string) edit {
+	return func(files folder) {
+		moved(`"color": {"text": {"quiet": {"$type": "color", ` + token + `}}}`)(files)
+		replace("colors.json", `{"primitive"`, `{"color": {"text": {"quiet": {
+			"$type": "color", "$value": "{primitive.dark}"
+		}}}, "primitive"`)(files)
+	}
+}
+
+func undecided(files folder) {
+	moved(`"motion": {}`)(files)
+	replace("armorer.resolver.json", `"default": "full", `, "")(files)
 }
 
 func without(name string) edit {
