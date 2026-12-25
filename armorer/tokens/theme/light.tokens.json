@@ -130,11 +130,11 @@
     },
     "text": {
       "disabled": {
-        "$description": "Disabled labels: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control also keeps its dashed edge and loses its fill.",
+        "$description": "Disabled labels, at weight 500 or heavier: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control also keeps its dashed edge and loses its fill.",
         "$value": "{primitive.neutral.52}"
       },
       "display": {
-        "$description": "Ink for text larger than 36 px, on the page: held there at or under Lc 90.",
+        "$description": "Ink for text larger than 36 px as it is seen, on the page: held there at or under Lc 90.",
         "$value": "{primitive.neutral.38}"
       },
       "inverse": {
@@ -146,7 +146,7 @@
         "$value": "{primitive.neutral.52}"
       },
       "primary": {
-        "$description": "Ink: body, data, labels and the result, up to 36 px; above 36 px, color.text.display.",
+        "$description": "Ink: body, data, labels and the result, up to 36 px as it is seen; above, color.text.display.",
         "$value": "{primitive.neutral.20}"
       },
       "secondary": {

@@ -17,6 +17,7 @@ func TestTableIsTheOneOfThePage(t *testing.T) {
 	t.Parallel()
 
 	const page = `
+		16 ⊘  ⊘  ®© 90 75 70 60 60 ⊘
 		18 ⊘  ®© 100 75 70 60 55 55 55
 		21 ⊘  ®© 90  70 60 55 50 50 50
 		24 ⊘  ®© 75  60 55 50 45 45 45
@@ -43,7 +44,7 @@ func TestTableIsTheOneOfThePage(t *testing.T) {
 		}
 	}
 
-	if len(table()) != len(rows) || len(want) != 180 {
+	if len(table()) != len(rows) || len(want) != 198 {
 		t.Errorf(
 			"the table has %d rows, the page %d with %d values",
 			len(table()),
@@ -114,7 +115,9 @@ func TestTextThatNoContrastMakesFitIsRefused(t *testing.T) {
 
 	for text, want := range map[[2]int]string{
 		{0, 400}:   `"ink", 0 px at weight 400`,
-		{17, 400}:  `"ink", 17 px at weight 400`,
+		{15, 400}:  `"ink", 15 px at weight 400`,
+		{17, 300}:  `"ink", 17 px at weight 300`,
+		{17, 900}:  `"ink", 17 px at weight 900`,
 		{18, 0}:    `"ink", 18 px at weight 0`,
 		{18, 100}:  `"ink", 18 px at weight 100`,
 		{18, 200}:  `"ink", 18 px at weight 200`,
