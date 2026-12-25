@@ -1,0 +1,72 @@
+Atlassian: 70 components, 0 patterns
+Carbon: 43 components, 17 patterns
+Cloudscape: 122 components, 59 patterns
+Fluent 2: 56 components, 0 patterns
+GitLab: 55 components, 31 patterns
+GOV.UK: 37 components, 35 patterns
+Material Web: 21 components, 0 patterns
+Polaris: 67 components, 7 patterns
+Primer: 82 components, 10 patterns
+Radix Primitives: 33 components, 0 patterns
+Spectrum 2: 71 components, 0 patterns
+shadcn/ui: 65 components, 0 patterns
+USWDS: 48 components, 3 patterns
+
+## Components: 13 systems
+13 checkbox
+13 radio
+13 select or combobox
+13 form field: label, help, error
+12 button; not in: Radix Primitives
+12 text field; not in: Radix Primitives
+12 tabs; not in: USWDS
+11 menu; not in: GOV.UK, USWDS
+11 dialog; not in: GOV.UK, Polaris
+11 tooltip; not in: GOV.UK, Material Web
+11 message in the page; not in: Material Web, Radix Primitives
+11 progress; not in: GOV.UK, USWDS
+11 spinner or loading; not in: GOV.UK, USWDS
+11 badge or tag; not in: Material Web, Radix Primitives
+11 table; not in: Material Web, Radix Primitives
+11 accordion or disclosure; not in: Atlassian, Material Web
+10 text area; not in: Material Web, Polaris, Radix Primitives
+10 switch; not in: GOV.UK, Polaris, USWDS
+10 slider; not in: GitLab, GOV.UK, Primer
+10 date; not in: Material Web, Primer, Radix Primitives
+10 breadcrumb; not in: Material Web, Polaris, Radix Primitives
+10 popover; not in: GOV.UK, Material Web, USWDS
+ 9 link; not in: GOV.UK, Material Web, Radix Primitives, shadcn/ui
+ 9 side navigation; not in: GOV.UK, Material Web, Polaris, Radix Primitives
+ 9 pagination; not in: Fluent 2, Material Web, Radix Primitives, Spectrum 2
+ 9 card or container; not in: GOV.UK, Material Web, Primer, Radix Primitives
+ 9 avatar; not in: Carbon, GOV.UK, Material Web, USWDS
+ 8 toast; not in: GOV.UK, Material Web, Polaris, Primer, USWDS
+ 8 skeleton; not in: Carbon, GOV.UK, Material Web, Radix Primitives, USWDS
+ 8 list; not in: Atlassian, GitLab, GOV.UK, Primer, Radix Primitives
+ 7 key and value; not in: Atlassian, Fluent 2, Material Web, Primer, Radix Primitives, shadcn/ui
+ 7 divider; not in: Atlassian, Carbon, GitLab, GOV.UK, Primer, USWDS
+ 7 tree; not in: GOV.UK, Material Web, Polaris, Radix Primitives, shadcn/ui, USWDS
+ 6 file upload; not in: Atlassian, Fluent 2, GitLab, Material Web, Primer, Radix Primitives, shadcn/ui
+ 6 search; not in: Atlassian, GOV.UK, Material Web, Polaris, Primer, Radix Primitives, shadcn/ui
+ 6 steps; not in: Fluent 2, Material Web, Polaris, Primer, Radix Primitives, Spectrum 2, shadcn/ui
+ 5 drawer or panel; not in: Carbon, GOV.UK, Material Web, Polaris, Primer, Radix Primitives, Spectrum 2, USWDS
+ 5 empty state; not in: Carbon, Cloudscape, Fluent 2, GitLab, GOV.UK, Material Web, Radix Primitives, USWDS
+ 5 code; not in: Fluent 2, GitLab, GOV.UK, Material Web, Polaris, Radix Primitives, Spectrum 2, USWDS
+ 4 chart; not in: Atlassian, Carbon, Fluent 2, GOV.UK, Material Web, Polaris, Primer, Radix Primitives, Spectrum 2
+ 4 parts for AI; not in: Atlassian, Fluent 2, GitLab, GOV.UK, Material Web, Polaris, Primer, Radix Primitives, USWDS
+
+## Patterns: 7 systems
+ 6 forms and validation; not in: Polaris
+ 5 navigation; not in: Polaris, USWDS
+ 4 loading; not in: GOV.UK, Polaris, USWDS
+ 4 empty states; not in: GOV.UK, Polaris, USWDS
+ 4 messages; not in: GOV.UK, Polaris, USWDS
+ 4 deleting; not in: GOV.UK, Primer, USWDS
+ 4 onboarding, new features; not in: Carbon, GOV.UK, USWDS
+ 3 errors; not in: Carbon, GitLab, Polaris, USWDS
+ 3 search and filter; not in: GOV.UK, Polaris, Primer, USWDS
+ 3 data and dashboards; not in: Carbon, GOV.UK, Polaris, USWDS
+ 3 disclosure; not in: Cloudscape, GOV.UK, Polaris, USWDS
+ 2 disabled and read only; not in: GitLab, GOV.UK, Polaris, Primer, USWDS
+ 1 AI; not in: Carbon, Cloudscape, GOV.UK, Polaris, Primer, USWDS
+
