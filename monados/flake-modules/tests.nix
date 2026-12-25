@@ -23,6 +23,9 @@
       test-secrets-key = import ../modules/secrets/check-test.nix {
         inherit lib pkgs;
       };
+      test-users-password = import ../modules/users/password-test.nix {
+        inherit lib pkgs;
+      };
     };
   };
 }
