@@ -141,12 +141,12 @@ func (one *edit) counts(found string) bool {
 
 	err := json.Unmarshal(one.To, &list)
 
-	return err == nil && found == strconv.Itoa(len(list))
+	return found == string(one.To) || err == nil && found == strconv.Itoa(len(list))
 }
 
 // Wrote says whether what a refusal found is what the case wrote: at its place, or anywhere in the
-// result when the refusal names another. A count is how many the case wrote. A comma parts what a
-// refusal found in two lists.
+// result when the refusal names another. A count is how many the case wrote, or the number that it
+// wrote. A comma parts what a refusal found in two lists.
 func (one *edit) wrote(content, found string) bool {
 	switch {
 	case one.Field != "":
@@ -200,7 +200,7 @@ func TestReaderTakesWhatOnlyLooksLikeARefusal(t *testing.T) {
 func TestContractTakesEverySignedTitle(t *testing.T) {
 	t.Parallel()
 
-	const signed = 9
+	const signed = 13
 
 	schema, titles := readContract(t), make(map[result.Title]bool)
 
@@ -247,10 +247,20 @@ func TestSchemaAndReaderAgreeOnEveryBrokenMember(t *testing.T) {
 
 func apartRules() map[string]*regexp.Regexp {
 	return map[string]*regexp.Regexp{
+		"a claim names a series that stands there": regexp.MustCompile(
+			`^ice/claims/series (one|.+, .+)$|^ice/claims/series/\d (less|more|compared|quoted)$|` +
+				`^ice/(claims/series/\d|series/[02]/name) (text|counted|joined|fits.*)$`,
+		),
+		"a claim is of no more values than its series have": regexp.MustCompile(
+			`^ice/claims/ends (five|under huge)$`,
+		),
 		"a pair has as many runs of each": regexp.MustCompile(
 			`^pairs/things/\d/runs five of them$`,
 		),
 		"a phrase holds the unit": regexp.MustCompile(`^[a-z]+/words/difference fits$`),
+		"a series has a value for each mark": regexp.MustCompile(
+			`^ice/series/\d/runs five of them$`,
+		),
 		"the measure holds each figure": regexp.MustCompile(
 			`^memory/measure (text|counted|joined|quoted|fits.*)$`,
 		),
@@ -285,5 +295,6 @@ func refusalNames() map[string]error {
 		"empty": result.ErrEmpty, "kind": result.ErrKind, "member": result.ErrMember,
 		"names": result.ErrNames, "number": result.ErrNumber, "place": result.ErrPlace,
 		"read": result.ErrRead, "rule": result.ErrRule, "typed": result.ErrTyped,
+		"unnamed": result.ErrUnnamed,
 	}
 }

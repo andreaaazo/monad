@@ -7,15 +7,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # results
 
 The contract of a result: what a comparison, a trend, a row of a table and a canvas are given,
-as a schema, with the cases it takes and refuses (ADRs 0110, 0116 and 0118). It arrives in
-parts, by what a result can say. Today it holds four kinds of the five, `things`, `outcomes`,
-`pairs` and `answers`, with their words and titles; a trend comes next. Its reader is
-`internal/result/` (`.ai-docs/code/internal/result.md`), which no program calls yet.
+as a schema, with the cases it takes and refuses (ADRs 0110, 0116 and 0118). It holds the five
+kinds, `things`, `outcomes`, `pairs`, `trend` and `answers`, with their words and titles. Its
+reader is `internal/result/` (`.ai-docs/code/internal/result.md`), which no program calls yet.
 
 Words used here: a *thing* is what is measured, as a system or a setting. A *run* is one
 execution of a measurement. A *text* is a member that a person types in words. A *phrase* is a
 text that a sentence takes in: `phrase`, and the three of `words`. A *pair* is the two words of a
-title, `[more|less]`, of which the data chooses one.
+title, `[more|less]`, of which the data chooses one. A *series* is one line of a trend, and a
+*mark* is the place of its values, as a year. A trend *claims* that some of its series change from
+one end to the other.
 
 ## Files
 
@@ -65,7 +66,20 @@ title, `[more|less]`, of which the data chooses one.
   stand in no title, since a pair of three things says nothing of the third.
 - **One thing is compared with nothing,** so an outcome and a result of one thing have the title
   `unclear` alone: a title that `holds` would never be said. One whose other things are `missing`
-  keeps both, since who writes the title does not know yet how the measurement ends.
+  keeps both, since who writes the title does not know yet how the measurement ends. A trend
+  compares its two ends, so one series is enough, but only what it claims: with no `claims` it has
+  `unclear` alone. Each signed title of a trend that holds stands in a result that claims.
+- **A claim of a trend asks for runs apart,** since a trend holds when no value of its start mixes
+  with those of its end (ADR 0112), and a `least` is asked beside that, never in its place. A title
+  that holds says "most" only where `most` is true: no other member says what the word claims. And
+  `most` asks for two series, since one is compared with no other.
+- **A series is a thing with a value for each mark:** its `name`, `said` and `code` are those of a
+  thing. It has no `short` and no `missing`: a value that is missing is null, and one at least is
+  not. A mark takes no word that compares, as a name; it may stand twice, for two values of one
+  day.
+- **`source` alone may compare,** since it cites the title of another's work.
+- **A trend may have a `least`,** as ADR 0112 says and the signed reading does, between the two ends
+  of a series. What a limit between two dates never judges is two things (ADR 0119).
 - **The places of a phrase:** `{word}` once, `{unit}` in `difference` alone, and no other brace or
   bracket. A text that a sentence takes as it is has none (`filled`), nor has `unclear`: a pair
   moved there from `holds` would be printed with its brackets.
@@ -114,14 +128,21 @@ what it proves is that edit alone.
   the example `memory`, where the words are tried, and its place into the list of
   `TestEachTextRefusesTheWordsThatTheDataSays`.
 - The `least` of the example `clock` is made up: no study of monados sets one between two systems,
-  and its 5 s are a limit between two dates (ADR 0119).
+  and its 5 s are a limit between two dates (ADR 0119). The example `ice` is a sample of the
+  signed trend, one year of six from 1981 to 2023, with the December that nobody measured. Its
+  claim, that September changes most, holds with both series on the 48 years too, and on a sample
+  of the same step from any other year. Its `ends` are 3 in place of 10; its `better`, its `basis`,
+  its condition and its title that is not clear were written for it, `better` for the pair worse
+  and better alone. An example claims only what the signed reading finds in it.
 - `says` is a part of what the refusal tells to write.
 - `alone` marks what draft-07 cannot say: two names that are one, a number of more than 40
-  characters, a zero written with an exponent, digits a hair over a whole number, a unit that
-  starts with a figure of another script, a word with the long s of old print, ſ, which Go takes
-  for an s, and the three rules between members: a figure of a phrase or of a title that nobody
-  measured, a phrase that leaves its unit out, and a pair with more runs of one thing than of the
-  other. `apartRules` of `agree_test.go` names those three, and one that nothing needs fails.
+  characters, a zero written with an exponent, digits or `ends` a hair over a whole number, a unit
+  that starts with a figure of another script, a word with the long s of old print, ſ, which Go
+  takes for an s, and the six rules between members: a figure of a phrase or of a title that nobody
+  measured, a phrase that leaves its unit out, a pair with more runs of one thing than of the other,
+  a series with more or fewer values than the marks, a claim of a series that is not there, and one
+  of more values at an end than half of those of a series. `apartRules` of `agree_test.go` names
+  those six, and one that nothing needs fails.
 - **To add a kind:** its record in the schema, in `oneOf` and in the list of `kind`; its shape in
   `contract.go`; an example, and its texts in `TestEachTextRefusesTheWordsThatTheDataSays`; in
   `refused.jsonl`, one case for each member of another kind, for each member that its things do not
@@ -138,48 +159,59 @@ a step narrower and wider, and one value, member or bound more
 (`.ai-docs/reports/reviews/2026-12-25-implementation-result-contract/source/faults.py`). So were
 the words and the titles, with the reader beside them, 1,131 faults more
 (`.ai-docs/reports/reviews/2026-12-25-implementation-result-words/source/faults.py`, which takes
-the difference from a commit), and the three kinds after `things`, in one place and in the schema
-and the reader together
-(`.ai-docs/reports/reviews/2026-12-25-implementation-result-kinds/source/faults.py`). These pass
-every test:
+the difference from a commit), the three kinds after `things`, in one place and in the schema and
+the reader together
+(`.ai-docs/reports/reviews/2026-12-25-implementation-result-kinds/source/faults.py`), and the trend,
+with each rule of the contract lifted from each of the five kinds
+(`.ai-docs/reports/reviews/2026-12-25-implementation-result-trend/source/faults.py`). The script of
+its review runs all of the trend again, and cuts each loop short, to its first item, to its first
+two and to its last (`.ai-docs/reports/reviews/2026-12-25-result-trend/source/faults.py`). These
+pass every test:
 
 - **The words of a title and of a description.** `TestEveryPartOfTheContractIsDescribed` holds
   that each stands, and the review reads what it says. So for the section "A result as data"
   of `README.md` and the entry of the changelog, but for the kinds they name, the lists of
   words and of units, and the pairs of a title. The numbers they repeat are words too: three
-  things, 40 characters, 1e-12 and 1e15. That a program needs the flag `u` is one of those
-  sentences: no test runs JavaScript.
+  things, four series, two marks, three values at an end, 40 characters, 1e-12 and 1e15. That a
+  program needs the flag `u` is one of those sentences: no test runs JavaScript.
 - **Which record a member stands in.** `TestExamplesHoldEachMemberOfTheContract` compares the last
   name alone: `short` of a condition stands for `short` of a thing.
 - **What repeats another rule:** `type` beside a `not`, which already refuses every value that is
   no text, and in the record of a kind, since the top has it; `kind` at the top, and in the
   `required` of its record; the bracket after a word, in the `not` of a title, where the end of
   the pattern finds it too.
-- **That the rule of one thing asks for `things`,** in the schema: today a kind with a title has
-  `thing` or `things`. The trend, which has neither, will need it.
 
 ## The lines of each piece
 
-The contract comes in eleven pull requests: the ten of
+The contract comes in twelve pull requests: the ten of
 `.ai-docs/reports/designs/2026-12-24-result-contract-2.md`, "Plan", whose fourth was cut in two,
-the three kinds and then the trend, 4b. A reader with an empty context found what their drafts
-leave out, each planted again. Who writes a piece takes its line, and then the line goes. The
-draft of 4b that stands on this piece is in
-`.ai-docs/reports/reviews/2026-12-25-result-words-and-kinds/source/`; the other six are in the
-design.
+the three kinds and then the trend (4b), and 5b, the verdict of a trend, whose first draft, 70
+lines, is `.ai-docs/reports/reviews/2026-12-25-result-trend/source/5b-trend-verdict.diff`. A reader with an empty context found what their drafts leave
+out, each planted again. Who writes a piece takes its line, and then the line goes. The six drafts
+that are left are in the design.
 
 | With | It takes |
 | --- | --- |
-| 4b, the trend | the fifth kind after `kind` in `README.md` and in the changelog, whose numbers change with it. The description of `most` says "refused when another changes more", and nothing in the eleven refuses it: it says so only once the verdict of a trend does. Its texts in `TestEachTextRefusesTheWordsThatTheDataSays`: there its draft fails, since a mark takes a word that compares and `README.md` says that no text does; a source is a citation, and may. A null among its runs, which every other place refuses |
 | 5, the verdicts | two rows of `verdicts.jsonl` with the levels of a pair: turned round, they pass every test until 7. One row for a trend, which the verdict refuses by name. The comment of the package adds that it judges |
-| 7, the sentence | the constants `slower` and `fewer`, which their first caller brings. `count()` for the pairs alone: its other branches and `even()` come with 8, their first caller. The comment of the package adds that it writes |
-| 6, 8 | what waits for the next one is named in the text of the pull request: the texts that `given` does not read yet, and `Piece.Zero` |
-| 9, the canvases | the constant `wordPlace` and `holds()`, a word looked for in any case, which their first caller brings. Five of its signed answers, the rows 4, 33, 40, 41 and 44, copy the words of a refusal that changed since: "write {unit} after {word} in difference, or the unit in it as a word" |
+| 5b, the verdict of a trend | about 200 lines, right after 5. In place of the refusal of 5: the level of each end of each series claimed, by its first and its last `ends` values, a null left out, and its verdict, by the rule. With `most`, a refusal where another series changes as much as the first, in the unit or in percent. The title speaks of the first series claimed: where that one does not hold, the title is `unclear`, though the next holds, and the node stands on the next. The signed reading takes the title of the next too, and says of September what March did. With no claims there is no verdict, and maybe no `rule` to read: the title is `unclear`. Its cases: the signed `ice`, `thin` and `drift`; `ice` with March first, refused; `thin` with March first and no `most`, where March misses the 10% and September holds; the signed trends that claim nothing. The words and the drawing of a trend stay with the increment 7 of the foundations |
+| 7, the sentence | the constants `slower` and `fewer`, which their first caller brings. `count()` for the pairs alone: its other branches and `even()` come with 8, their first caller. The comment of the package adds that it writes. After 5b a trend has its verdict, and no draft from here on names one: it is refused by name, with a case, or it would be told as two things |
+| 6, 8 | what waits for the next one is named in the text of the pull request: the texts that `given` does not read yet, and `Piece.Zero`. 8 refuses a trend by name, as 7 |
+| 9, the canvases | A trend is refused by name, as in 7. The constant `wordPlace` and `holds()`, a word looked for in any case, which their first caller brings. Five of its signed answers, the rows 4, 33, 40, 41 and 44, copy the words of a refusal that changed since: "write {unit} after {word} in difference, or the unit in it as a word" |
 | 10, the published results | the register of monados in the rows of `results/` in `CLAUDE.md`, `AGENTS.md` and the overview. A refusal says the measure only once the types are read, so who calls the reader adds which result of the file it was |
 | each | the test that confirms ADRs 0110, 0111, 0114, 0115, 0116, 0118 and 0119, named here or in the doc of its path. In the ADR only the `Details:` line changes, to send there: its "Confirmation" stays as it was signed (`.ai-docs/README.md`, "Order") |
 
 ## Open points
 
+- **That the first series claimed changes most is checked by nobody:** a trend that says it falsely,
+  with `most`, is read. It cannot be shown: from piece 5 on, all that is written or drawn passes
+  through the verdict, which refuses a trend by name. The verdict of a trend, piece 5b, refuses the
+  false one, as the signed reading does. That its marks stand in order no check can say, since they
+  are words: a person reads them.
+- **No member says that a trend leaves zero,** which `.ai-docs/topics/design/data.md` lets it do in
+  words: `README.md` and the schema say "from zero", as the signed drawings do. The drawing of a
+  trend adds one or drops the exception.
+- **Which series the title of a trend names is not read:** it speaks of the first one claimed. The
+  words of a trend read it, as piece 8 reads the title of two things.
 - **What a title names is not read yet:** "monados is [faster|slower] than Debian" passes over a
   difference of anything. The sentence, piece 8, refuses a title about a thing that the difference
   is not of: before the pair only that thing, after it only the first one. So a title that starts

@@ -14,12 +14,14 @@ import "math/big"
 type Kind string
 
 // The kinds of a result: a yes or a no for each thing, the runs of one thing in two groups, two
-// things measured two by two, and one to three things measured in the same way.
+// things measured two by two, one to three things measured in the same way, and values in the
+// order of time or of load.
 const (
 	Answers  Kind = "answers"
 	Outcomes Kind = "outcomes"
 	Pairs    Kind = "pairs"
 	Things   Kind = "things"
+	Trend    Kind = "trend"
 )
 
 const (
@@ -27,11 +29,14 @@ const (
 	memberApart      = "apart"
 	memberBasis      = "basis"
 	memberBetter     = "better"
+	memberClaims     = "claims"
 	memberConditions = "conditions"
 	memberDigits     = "digits"
 	memberEach       = "each"
+	memberFull       = "full"
 	memberKind       = "kind"
 	memberLeast      = "least"
+	memberMarks      = "marks"
 	memberMeasure    = "measure"
 	memberMissing    = "missing"
 	memberName       = "name"
@@ -40,7 +45,9 @@ const (
 	memberRule       = "rule"
 	memberRuns       = "runs"
 	memberSaid       = "said"
+	memberSeries     = "series"
 	memberShort      = "short"
+	memberSource     = "source"
 	memberStatistic  = "statistic"
 	memberThing      = "thing"
 	memberTitle      = "title"
@@ -60,21 +67,25 @@ type Number struct {
 
 // Result is the content of the contract: all that a study says of one measure.
 type Result struct {
-	Digits     *Whole  `json:"digits"`
-	Each       *Noun   `json:"each"`
-	Rule       *Rule   `json:"rule"`
-	Thing      *Thing  `json:"thing"`
-	Title      *Title  `json:"title"`
-	Words      *Words  `json:"words"`
-	Basis      string  `json:"basis"`
-	Better     string  `json:"better"`
-	Kind       Kind    `json:"kind"`
-	Measure    string  `json:"measure"`
-	Phrase     string  `json:"phrase"`
-	Statistic  string  `json:"statistic"`
-	Unit       string  `json:"unit"`
-	Conditions []Forms `json:"conditions"`
-	Things     []Thing `json:"things"`
+	Digits     *Whole   `json:"digits"`
+	Claims     *Claims  `json:"claims"`
+	Each       *Noun    `json:"each"`
+	Rule       *Rule    `json:"rule"`
+	Thing      *Thing   `json:"thing"`
+	Title      *Title   `json:"title"`
+	Words      *Words   `json:"words"`
+	Basis      string   `json:"basis"`
+	Better     string   `json:"better"`
+	Kind       Kind     `json:"kind"`
+	Measure    string   `json:"measure"`
+	Phrase     string   `json:"phrase"`
+	Source     string   `json:"source"`
+	Statistic  string   `json:"statistic"`
+	Unit       string   `json:"unit"`
+	Conditions []Forms  `json:"conditions"`
+	Marks      []Mark   `json:"marks"`
+	Series     []Series `json:"series"`
+	Things     []Thing  `json:"things"`
 }
 
 // Rule says when a difference holds: how large it is at least, and whether the runs of the two
@@ -144,6 +155,18 @@ func shapes() map[Kind]shape {
 			},
 			holds:  []string{memberRuns, memberMissing},
 			fewest: 1, most: mostThings,
+		},
+		Trend: {
+			asks: []string{
+				memberKind, memberMeasure, memberUnit, memberEach, memberConditions, memberMarks,
+				memberSeries,
+			},
+			takes: []string{
+				memberBasis, memberBetter, memberClaims, memberDigits, memberPhrase, memberRule,
+				memberSource, memberStatistic, memberTitle,
+			},
+			holds:  []string{memberRuns},
+			fewest: 1, most: mostSeries,
 		},
 	}
 }

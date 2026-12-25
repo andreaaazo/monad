@@ -111,9 +111,10 @@ func TestSchemaAsksEachMemberThatIsNotFree(t *testing.T) {
 	t.Parallel()
 
 	free := regexp.MustCompile(
-		`/(basis|code|digits|holds|least|said|title|unclear|when)$|` +
+		`/(basis|code|digits|holds|least|mark|said|source|title|unclear|when)$|` +
 			`/rule/percent$|/(thing|things/\d)/short$|^[^/]+/(better|phrase|words)$`,
 	)
+	asked := regexp.MustCompile(`^ice/phrase$`)
 	schema := readContract(t)
 
 	for name, whole := range examples(t) {
@@ -122,7 +123,7 @@ func TestSchemaAsksEachMemberThatIsNotFree(t *testing.T) {
 				continue
 			}
 
-			isFree := free.MatchString(name + place)
+			isFree := free.MatchString(name+place) && !asked.MatchString(name+place)
 
 			err := schema.refuses(encoded(t,
 				edited(t, example(t, name), strings.Split(place, "/")[1:], nil)))
@@ -183,7 +184,7 @@ func TestSchemaTakesAnExampleOfEachKindAndNothingMore(t *testing.T) {
 		}
 	}
 
-	if want := 4; len(kinds) != want {
+	if want := 5; len(kinds) != want {
 		t.Errorf("examples of %d kinds, want %d", len(kinds), want)
 	}
 }
@@ -368,7 +369,7 @@ func placesOf(path string, node any) []string {
 			places = append(places, placesOf(path+"/"+name, inner[name])...)
 		}
 	case []any:
-		for index := range inner[:triedOf(inner)] {
+		for index := range inner[:triedOf(path, inner)] {
 			place := path + "/" + strconv.Itoa(index)
 			places = append(places, place)
 			places = append(places, placesOf(place, inner[index])...)
@@ -398,14 +399,18 @@ func recordsOf(path string, node any) []string {
 	return records
 }
 
-// TriedOf leaves out what repeats: the runs after the first.
-func triedOf(list []any) int {
+// TriedOf leaves out what repeats: the runs after the first, and the marks after the second.
+func triedOf(path string, list []any) int {
 	if slices.ContainsFunc(list, func(one any) bool {
 		_, number := one.(float64)
 
 		return number
 	}) {
 		return 1
+	}
+
+	if strings.HasSuffix(path, "/marks") {
+		return min(len(list), 2)
 	}
 
 	return len(list)

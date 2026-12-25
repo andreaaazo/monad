@@ -109,3 +109,29 @@
 {"name": "a title with a figure of the name of an outcome", "of": "moves", "at": "/title/unclear", "with": {"/thing/name": "wifi 7"}, "to": "With wifi 7, the network goes silent for one of two times"}
 {"name": "a title of an outcome that does not compare", "of": "moves", "at": "/title", "to": {"unclear": "With `fast`, the silence"}}
 {"name": "a title of one thing that does not compare", "of": "read", "at": "/things", "with": {"/title": {"unclear": "monados reads a file"}}, "to": [{"name": "monados", "runs": [1291]}]}
+{"name": "a series with the name of another and a word", "of": "ice", "at": "/series/3/name", "to": "June, late"}
+{"name": "a title of a trend with the figure of a mark", "of": "ice", "at": "/title/holds", "to": "Since 1981, the Arctic sea ice [grew|shrank] most in September"}
+{"name": "a title of a trend with the figure of a short mark", "of": "ice", "at": "/title/unclear", "to": "Since 87, no change is clear"}
+{"name": "a title of a trend with the figure of the name of a series", "of": "ice", "at": "/title/unclear", "with": {"/series/1/name": "Day 244"}, "to": "The change of \"Day 244\" is not clear"}
+{"name": "a trend of one series that compares its two ends", "of": "ice", "at": "/series", "with": {"/claims/most": false, "/claims/series": ["March"], "/title/holds": "Arctic sea ice [grew|shrank] in March"}, "to": [{"name": "March", "runs": [1, 2, 3, 4, 5, 6, 7, 8]}]}
+{"name": "a trend of one series that claims nothing", "of": "ice", "at": "/claims", "with": {"/series": [{"name": "March", "runs": [1, 2, 3, 4, 5, 6, 7, 8]}], "/title": {"unclear": "The Arctic sea ice, year by year"}}}
+{"name": "a trend that claims nothing", "of": "ice", "at": "/claims", "with": {"/title": {"unclear": "The Arctic sea ice, month by month"}}}
+{"name": "a trend that claims three series", "of": "ice", "at": "/claims/series", "to": ["December", "March", "June"]}
+{"name": "a claim on half of its eight values, where another has seven", "of": "ice", "at": "/claims/ends", "with": {"/claims/most": false, "/title/holds": "Arctic sea ice [grew|shrank] in September"}, "to": 4}
+{"name": "a trend of which nobody says that one changes most", "of": "ice", "at": "/claims/most", "with": {"/title/holds": "Arctic sea ice [grew|shrank] in September, and in almost any month"}}
+{"name": "a title that is not clear, and says most with no claim of it", "of": "ice", "at": "/title", "with": {"/claims/most": false, "/title/holds": "Arctic sea ice [grew|shrank]"}, "to": {"unclear": "Which month changes most is not clear"}}
+{"name": "a title of two things that says most", "of": "read", "at": "/title", "to": {"holds": "monados reads most files [faster|slower] than Debian"}}
+{"name": "a series with one value alone, at the first mark", "of": "ice", "at": "/series/3/runs", "with": {"/claims/most": false, "/title/holds": "Arctic sea ice [grew|shrank] in September"}, "to": [13.22, null, null, null, null, null, null, null]}
+{"name": "a series with one value alone, at the last mark", "of": "ice", "at": "/series/3/runs", "with": {"/claims/most": false, "/title/holds": "Arctic sea ice [grew|shrank] in September"}, "to": [null, null, null, null, null, null, null, 0]}
+{"name": "a mark twice, for two values of one day", "of": "ice", "at": "/marks/1/full", "to": "1981"}
+{"name": "a mark that holds a word that counts", "of": "ice", "at": "/marks/1/full", "to": "half of 1987"}
+{"name": "a source that compares, counts and has brackets", "of": "ice", "at": "/source", "to": "Twice as fast: [half] of {all} results, more than ever"}
+{"name": "a mark in brackets", "of": "ice", "at": "/marks/1/full", "to": "1987 [new satellite]"}
+{"name": "a title of a trend that calls more ice worse, where less is better", "of": "ice", "at": "/title/holds", "to": "The Arctic sea ice is [worse|better] in September"}
+{"name": "a trend of twelve marks, with a gap at the eleventh", "of": "ice", "at": "/series", "with": {"/claims/most": false, "/claims/series": ["March"], "/title/holds": "Arctic sea ice [grew|shrank] in March", "/marks": [{"full": "1980"}, {"full": "1981"}, {"full": "1982"}, {"full": "1983"}, {"full": "1984"}, {"full": "1985"}, {"full": "1986"}, {"full": "1987"}, {"full": "1988"}, {"full": "1989"}, {"full": "1990"}, {"full": "1991"}]}, "to": [{"name": "March", "runs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null, 12]}]}
+{"name": "a trend whose ends lie a least apart too", "of": "ice", "at": "/rule/least", "to": 0.5}
+{"name": "a trend that claims nothing, whose rule lets runs mix", "of": "ice", "at": "/claims", "with": {"/rule": {"apart": false, "least": 0.5}, "/title": {"unclear": "The Arctic sea ice, month by month"}}}
+{"name": "a thing of an outcome with a short name", "of": "moves", "at": "/thing/short", "to": "fast"}
+{"name": "a title with the figure of a third condition", "of": "read", "at": "/title", "with": {"/conditions": [{"long": "on a cold disk", "short": "cold disk"}, {"long": "with no network", "short": "no network"}, {"long": "with 4 GiB of memory", "short": "4 GiB"}]}, "to": {"holds": "With 4 GiB, monados reads a file [faster|slower]"}}
+{"name": "a title of a trend with the figure of the last mark", "of": "ice", "at": "/title/unclear", "to": "Up to 2023, no change is clear"}
+{"name": "a title of a trend with the figure of the name of its last series", "of": "ice", "at": "/title/unclear", "with": {"/series/3/name": "Day 335"}, "to": "The change of \"Day 335\" is not clear"}

@@ -94,11 +94,12 @@ released yet.
   and a node; and, on paper, the ground and the states of a part with an ink of its own, in the
   layer `armorer.paper`. One more shows a product how to set a `--page-names` of its own.
 - The shape of a measured result, `results/result.schema.json`, for who writes one. It has one
-  `kind` of four, `things`, `outcomes`, `pairs` or `answers`: one to three things with their runs
-  and the rule of the study, one thing whose runs fall in two groups, two things measured two by
-  two, or a yes or a no for each thing. All have their conditions, and all but the answers a unit.
-  Where the kind has them, `title` and `words` hold what a slide, a sheet and a cover say of it,
-  and the unit decides which words may compare. A title that compares asks for two things.
+  `kind` of five, `things`, `outcomes`, `pairs`, `trend` or `answers`: one to three things with
+  their runs and the rule of the study, one thing whose runs fall in two groups, two things measured
+  two by two, one to four series of values in the order of time or of load, or a yes or a no for
+  each thing. All have their conditions, and all but the answers a unit. Where the kind has them,
+  `title` and `words` hold what a slide, a sheet and a cover say of it, and the unit decides which
+  words may compare. A title that compares asks for two things, or for a trend that claims a change.
   Nothing in Armorer draws a result yet.
 - The primitives under the roles, which no product reads: the brand colours, the four faces
   and their three weights, and the neutral and chromatic steps, derived from Void Black and Paper
