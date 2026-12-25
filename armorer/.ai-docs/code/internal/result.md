@@ -21,7 +21,8 @@ program calls it yet: the sentences and the canvases come after, in this package
 | `trend.go` | what only a trend has: its marks, a value of each series for each, what it claims, and values enough for it |
 | `words.go` | what a text may not hold: the words that compare or count, and the characters that nobody sees; what a title and the words of a canvas hold, by the unit |
 | `refusal.go` | `RefusalError` and the name of each refusal of the reader, `ErrAbsent` to `ErrUnnamed` |
-| `judge.go` | `Judge()`, which gives a `Reading`: the groups of runs with their levels, one `Verdict` for each thing after the first, and `Lead`, the one that a sentence speaks of; its three refusals |
+| `judge.go` | `Judge()`, which gives a `Reading`: the groups of runs with their levels, one `Verdict` for each thing after the first or for each series claimed, and `Lead`, the one that a sentence speaks of; its two refusals |
+| `ends.go` | the two ends of each series that a trend claims, and `ErrMost`, where the first does not change most |
 | `digits.go` | how many decimals the levels take, and whether they still give the difference |
 | `claim.go` | the claim of a verdict, as a page says it (`Claim`) and as a table does (`Short`) |
 | `number.go` | the arithmetic, in exact fractions, and how a number is written |
@@ -92,10 +93,20 @@ program calls it yet: the sentences and the canvases come after, in this package
 
 ## How a difference is judged
 
-- **Only things are compared,** each one after the first with the first. A pair has one group, its
+- **Only things and the claims of a trend are compared:** each thing after the first with the
+  first, and the last values of each series claimed with its first ones. A pair has one group, its
   differences, the second thing less the first; an outcome has two, cut at the widest empty
-  stretch; answers have no runs. The three have no verdict, and their `Lead` is -1. A trend is
-  refused by name until piece 5b (`.ai-docs/code/results.md`).
+  stretch; answers have no runs. The three have no verdict, and their `Lead` is -1; nor has a trend
+  with no claims, whose `rule` may be left out.
+- **An end of a series is as many of its values as `ends` says** (ADR 0112): one that is missing is
+  passed over, and those between the ends are left out. The groups go two by two, the start and
+  the end of each claim.
+- **What `most` says is true or refused:** no other series, claimed or not, changes as much as the
+  first, in the unit or in percent, whether its change holds or not. From a level that is none
+  there is no percent, and the unit alone is asked.
+- **The title of a trend speaks of `Verdicts[0]`, the node stands on `Lead`:** where the first claim
+  does not hold and the next one does, they are two. The signed reading takes the title of the
+  next, and so says of September what March did.
 - **The rule is asked in one order:** a thing with no runs, one with a single run, runs that mix
   where the rule asks them apart, a difference under the least that the rule asks, then `holds`.
   Of a percent and a `least`, the larger is asked. A difference of nothing never holds.
@@ -124,7 +135,10 @@ program calls it yet: the sentences and the canvases come after, in this package
   that no run holds would lose a figure. Then one more at a time, up to one past those of the runs,
   while they hide what was measured: a level that reads as none, a difference that who subtracts
   does not find, the two groups of an outcome that touch, a difference of a pair that reads as none.
-  Past that, or with too few `digits` in the data, the refusal says how many to write.
+  Past that, or with too few `digits` in the data, the refusal says how many to write. In a trend
+  the runs are those of every series, since they stand on one scale, and the levels those of the
+  claims, unlike the signed reading, which with `most` counts those of the other series too; one
+  that claims nothing has no level, and its values stand for them.
 - **Points ask for a decimal more too where whole levels make them more or fewer than they are,** by
   the share between the two: from 49.4 to 50.5% it is "+1.1 points", not two. That alone refuses
   nothing: with `digits` 0 it is two, which who subtracts finds, and where more decimals would hide
@@ -133,7 +147,9 @@ program calls it yet: the sentences and the canvases come after, in this package
   none of those that can be asked would do, it asks for a smaller unit: 18 of 9,000 random times
   ended there, and each was judged, or told how many digits to write, a thousand times smaller. Of
   9,000 counts and 9,000 shares, which have no smaller unit, none did. An outcome that does not fall
-  in two groups is sent to the kind `things`: its runs are measured, and nobody writes others.
+  in two groups is sent to the kind `things`: its runs are measured, and nobody writes others. Of a
+  false `most` it says to leave it out, since often no series changes most both in the unit and in
+  percent, and then no order of the claims would pass.
 
 ## How the two are held together
 
@@ -150,19 +166,20 @@ program calls it yet: the sentences and the canvases come after, in this package
 ## How the verdict is held
 
 - `TestReadingSaysWhatIsListed`: each row of three lists, word for word. In `verdicts.jsonl` those
-  at 9.9, 10 and 10.1% confirm ADR 0110, and those at 99.4, 99.5 and 100%, with the miss at 9.996%,
-  ADR 0111. Each limit has a row on both its sides, of a rise and of a fall. A `line` is a refusal
-  whole, as a person reads it. `published.jsonl` has the 856 results of monados, each different,
-  that `monados/benchmarks/results/` held on 2026-12-25, and `drawn.jsonl` the 92 of the signed
-  drawings that compare things: a change of how a number is written shows there. Their answers are
-  those of the code before the review, and the fixes left each one as it was. The first of the two
-  goes when a test reads the results where they are, piece 10.
+  at 9.9, 10 and 10.1% confirm ADR 0110, those at 99.4, 99.5 and 100%, with the miss at 9.996%, ADR
+  0111, and those of the signed ice, its four months on 48 years, ADR 0112. Each limit has a row on
+  both its sides, of a rise and of a fall. A `line` is a refusal whole, as a person reads it.
+  `published.jsonl` has the 856 results of monados, each different, that
+  `monados/benchmarks/results/` held on 2026-12-25, and `drawn.jsonl` the 92 of the signed drawings
+  that compare things: a change of how a number is written shows there. Their answers are those of
+  the code before the review, and the fixes left each one as it was. The first of the two goes when
+  a test reads the results where they are, piece 10.
 - `TestExactlyTenPercentHoldsAtEveryScale`: a thousand levels, each with one a tenth under it.
 - Compared once with the signed reading, on 12,000 random results
   (`.ai-docs/reports/reviews/2026-12-25-implementation-result-verdict.md`): the same verdict and the
-  same lead in each one that both judge. Then with the rule written again in another language, from
-  this page: 1,102 rows of the lists and 9,000 random results near the limits, the same words, the
-  same levels and the same refusals
+  same lead in each one that both judge. So on 7,850 random trends. Then with the rule written again
+  in another language, from this page: 1,153 rows of the lists and 9,000 random results near the
+  limits, the same words, the same levels and the same refusals
   (`.ai-docs/reports/reviews/2026-12-25-result-verdict/source/oracle.py`). The general test, piece
   6, reads the claims at random.
 
@@ -177,8 +194,10 @@ the three kinds after `things`, some with the schema changed the same way
 the trend, each loop cut short too
 (`.ai-docs/reports/reviews/2026-12-25-result-trend/source/faults.py`), and those of the verdict,
 each sign and operation turned round too, with the rules asked in another order or of another thing
-(`.ai-docs/reports/reviews/2026-12-25-implementation-result-verdict/source/faults.py`). These pass
-every test:
+(`.ai-docs/reports/reviews/2026-12-25-implementation-result-verdict/source/faults.py`), a trend's
+too (`.ai-docs/reports/reviews/2026-12-25-implementation-result-trend-verdict/source/faults.py`). A
+review ran the last two again on the lines of both, whole, with the faults that a critic had found
+(`.ai-docs/reports/reviews/2026-12-25-result-verdict/source/faults.py`). These pass every test:
 
 - **The words of a refusal and of its name.** `TestRefusalSaysWhatWhereAndWhatToWrite` holds that
   a line gives the four parts, and the review reads them. The limits of a number come from the
@@ -196,6 +215,8 @@ every test:
 - **That `kind` is asked for:** without it there is no kind to ask for anything.
 - **The order of the checks,** but for a member absent before one unknown: no other case has two
   faults.
+- **What a trend keeps of a series but for its name:** the tests of the verdict read the name of a
+  group, and not whether its series is `code` or what is `said` of it. Who draws a trend reads them.
 - **What changes nothing in the verdict:** which of two gaps as wide as each other an outcome is cut
   at, and whether its first or its last gap is looked at, since a group that holds a gap as wide as
   its cut is refused; where the cut starts when all the runs are one; fewer decimals than none,

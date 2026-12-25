@@ -184,6 +184,44 @@ func TestReaderTakesEachExampleAndNothingMore(t *testing.T) {
 	}
 }
 
+func TestReaderJudgesEachExample(t *testing.T) {
+	t.Parallel()
+
+	says := map[string][]result.Why{
+		"card":   {result.Holds, result.Mixed},
+		"clock":  {result.Holds},
+		"ice":    {result.Holds, result.Holds},
+		"login":  {},
+		"memory": {result.Missing},
+		"moves":  {},
+		"pairs":  {},
+		"read":   {result.Holds},
+	}
+
+	for name, whole := range examples(t) {
+		read, err := result.Read(encoded(t, whole))
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+
+		reading, err := read.Judge()
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+
+			continue
+		}
+
+		found := make([]result.Why, 0, len(reading.Verdicts))
+		for _, verdict := range reading.Verdicts {
+			found = append(found, verdict.Why)
+		}
+
+		if want, listed := says[name]; !listed || !slices.Equal(found, want) {
+			t.Errorf("%s: %v, want %v", name, found, want)
+		}
+	}
+}
+
 func TestReaderTakesWhatOnlyLooksLikeARefusal(t *testing.T) {
 	t.Parallel()
 
