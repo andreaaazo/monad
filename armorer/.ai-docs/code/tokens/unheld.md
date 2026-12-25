@@ -1,0 +1,85 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# What no test of tokens holds
+
+A part of `.ai-docs/code/tokens.md`. All of it is words, but for a few values named here, and a
+review reads it. How the rest is held: `.ai-docs/code/tokens/tests.md`.
+
+## Why
+
+**Words get no test of their own:** a copy of a text turns red at each rewording, right or wrong, and
+says nothing of its meaning (the session `manager-sessioni-claude` decided on 2026-12-25, delegated by
+the user). A test holds the names, the values, the lists, the links and the selectors that a sentence
+takes from the data or the code. Six tests that compare whole sentences of `README.md`, of the schema
+of the views or of the resolver document are from before, and stay, since each is the only one to see a
+sentence of its own turned round: `TestReadmeTellsAProgramWhatTheFileCannot`,
+`TestReadmeOfPaperSaysWhatTheViewsSendTo`, `TestReadersOfTheTokensAreToldTheThemeOfASheet`,
+`TestReadersOfTheViewsAreToldEachChoice`, `TestViewsSchemaSaysHowAViewIsFound` and
+`TestViewsSchemaSaysWhatAColorHolds`.
+
+## The list
+
+- **The colours:**
+  - the meaning of a role changed in both themes: a test only asks the same words in light and in
+    dark;
+  - which of two roles of one colour a rule names, as the ink of a disabled control and of a
+    placeholder: the test compares colours;
+  - a colour word missing from the list of the test of the names;
+  - the words of the two roles of Brand, of the four of a sheet, of the sets and of the primitives.
+- **The measures:** what their words say, as those of the node and of the ring swapped on every canvas;
+  and what `README.md` says of them: where the node and the line stand, and the two sums.
+- **The space:** what each token and its groups say it is for, which of two edges a description names,
+  the words of its set and of `media` in the schema, and in `README.md` what each property is for, that
+  a slide takes the distances of a window and its PDF those of A4, that a page never changes the text
+  size of `html`, that a query on a width asks for `screen`, that the margin of paper is on `@page`
+  alone, and how far a value of a product reaches, on `:root` and on a context.
+- **The motion:**
+  - of the paragraph of `README.md`, its words, as what `motion.leave` is for or that a slide never
+    moves. **A test holds what they take from the data,** both ways: each name of a motion, the choice
+    `reduced`, and which contexts move and which are still. The same for the words of `motion` in the
+    resolver document: `reduced`, and the dose it names;
+  - what each token, its groups and the set `constant` say of it, as when no line is drawn or what may
+    fade; and a value moved with its row inside its limits, as 240 to 241 ms, another curve, or the
+    clearance, which nothing in the data ties to another value.
+- **The styles of the text:**
+  - of the paragraph of `README.md`, two thirds of a slide and a third of a cover, or the two swapped,
+    that a proof of one line has no claim, which window the first file is for, a style named for another
+    that exists, as `type.heading` for `type.title`, a link whose words are right and whose target is
+    another file that exists, that the last file that holds a style gives the whole of it, that the
+    generated files do not hold them yet, and the name that the files of Inter give it. **A test holds**
+    that each name, choice and file there exists, the pixels, the lines of a claim, and which contexts
+    have a larger title in which window;
+  - of the limits told there, which text, which fill, which theme and which advice each number goes
+    with. A test holds each number;
+  - of `CHANGELOG.md`, beside the names of the styles and of the members: `medium`, `$extensions`, another
+    file that exists in the place of the schema, the cover that alone has `type.claim.unclear`, and how
+    many faces and weights the primitives have. In the line on the inks, which role says what;
+  - what the words of a style say it is for, those of our schema on each member, as `tabular` and
+    `proportional` swapped, and the 40 px of `type.claim.unclear`, which the composition gives;
+  - a value moved with its row inside its limits, as the 112 px of that claim to 113, or the line of a
+    label, which stands on one line.
+- **What `README.md` tells a product:**
+  - of its rules, the ones that only pixels show: the ground of `@page`, and a visited link, whose colour
+    a browser hides from a page. A render of the report of a change draws them. The `opacity` of the
+    placeholder is for other browsers: Chromium has it at 1 already, as it already gives a disabled
+    button the grey of the system in forced colours;
+  - the advice in "Colours in a web page", and in the lists beside its rules, but for each name, value,
+    link and selector in it: that nothing goes inside a Brand section, that a theme is never chosen with
+    `color-scheme`, that a ring of focus is never taken away;
+  - of paper, beside what the tests read: that a PDF is a print; that a state colour of a product prints
+    as it was set, and wants `light-dark()`, both true in the browser test; what a part sets, its
+    `color`, its ink and its four states, and for which medium; that the lines of a PDF go in the
+    document of the slides alone, and are copied again when one changes;
+  - in its first lines, which groups `tokens/` holds and which of them each generated file has.
+- **The other texts:**
+  - what `CHANGELOG.md` says of `medium`, but for where `narrow` starts, which a test holds to
+    `window.wide`; and its sentences around the names, as the one that says the style sheet and the
+    views have no measure, no motion and no style yet, or what `reduced` takes. Which choice stands when
+    none is made has its test;
+  - the name of the resolver document and its own words, as the order they tell;
+  - the presence of a description on a group and on the document itself;
+  - a measure written in words, as "half the chroma": a test refuses only digits and `%`.

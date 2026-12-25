@@ -11,10 +11,55 @@ let
         entry = false;
         esp = "/boot";
         keys = "/persist/keys/sbctl";
-        inherit lib pkgs;
+        inherit lib;
+        pkgs = pkgs // {
+          coreutils = faultyDisk;
+        };
       }
       // settings
     );
+
+  flip = pkgs.writeShellApplication {
+    name = "flip";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.diffutils
+    ];
+    text = ''
+      before=$(mktemp)
+      cat -- "$1" >"$before"
+      chmod u+w "$1"
+      for byte in X Y; do
+        printf %s "$byte" | dd of="$1" bs=1 seek="$2" conv=notrunc status=none
+        cmp --silent -- "$before" "$1" || exit 0
+      done
+    '';
+  };
+
+  faultyDisk = pkgs.symlinkJoin {
+    name = "faulty-disk";
+    paths = [
+      (pkgs.writeShellScriptBin "mv" ''
+        if [[ -n ''${CUT:-} ]]; then
+          left=$(<"$CUT")
+          echo "$((left - 1))" >"$CUT"
+          if ((left == 1)); then kill -KILL 0; fi
+        fi
+        exec ${pkgs.coreutils}/bin/mv "$@"
+      '')
+      (pkgs.writeShellScriptBin "sync" ''
+        if [[ -f ''${BAD:-} ]]; then cp --no-preserve=mode -- "$BAD" "$TMPDIR/on-disk"; fi
+        exec ${pkgs.coreutils}/bin/sync "$@"
+      '')
+      (pkgs.writeShellScriptBin "dd" ''
+        if [[ -n ''${BAD:-} && $* == "if=$BAD iflag=nocache count=0 "* ]] && cmp --silent "$BAD" "$TMPDIR/on-disk"; then
+          ${lib.getExe flip} "$BAD" 100
+        fi
+        exec ${pkgs.coreutils}/bin/dd "$@"
+      '')
+      pkgs.coreutils
+    ];
+  };
 
   partitionWithoutUdev = pkgs.symlinkJoin {
     name = "partition-without-udev";
@@ -42,6 +87,7 @@ in
 pkgs.runCommand "test-seal"
   {
     nativeBuildInputs = [
+      flip
       pkgs.coreutils
       pkgs.diffutils
       pkgs.gnugrep
@@ -49,6 +95,7 @@ pkgs.runCommand "test-seal"
       pkgs.grub2_efi
       pkgs.sbctl
       pkgs.sbsigntool
+      pkgs.util-linux
     ];
   }
   ''
@@ -87,7 +134,7 @@ pkgs.runCommand "test-seal"
     version() {
       local -r n=$1
       mkdir --parents "$store/k''${n}x-linux" "$store/i''${n}x-initrd"
-      grub-mkimage --format=x86_64-efi --output="$store/k''${n}x-linux/bzImage" --prefix=/grub normal
+      grub-mkimage --format=x86_64-efi --output="$store/k''${n}x-linux/bzImage" --prefix="/v$n" normal
       head --bytes=4096 /dev/urandom >"$store/i''${n}x-initrd/initrd"
       printf '{"org.nixos.bootspec.v1":{"toplevel":"/nix/store/v%s","kernel":"%s","initrd":"%s","init":"/nix/store/v%s/init","kernelParams":["quiet"]}}' \
         "$n" "$store/k''${n}x-linux/bzImage" "$store/i''${n}x-initrd/initrd" "$n" >"$store/v$n.json"
@@ -174,13 +221,14 @@ pkgs.runCommand "test-seal"
       shift 3
       "$program" --esp "$esp" --keys "$keys" --store "$store" --bootspec "$store/v$n.json" "$@" \
         2>"$TMPDIR/seal.log" || {
+        local -r status=$?
         cat "$TMPDIR/seal.log" >&2
-        return 1
+        return "$status"
       }
     }
     copy() {
       mkdir --parents "$TMPDIR/$1/esp"
-      cp --recursive "$first/." "$TMPDIR/$1/esp"
+      cp --recursive --no-preserve=mode "''${2:-$first}/." "$TMPDIR/$1/esp"
       printf '%s' "$TMPDIR/$1/esp"
     }
 
@@ -283,6 +331,9 @@ pkgs.runCommand "test-seal"
     fi
     expect "$restored" 1 "a changed kernel and initrd, then a rebuild"
 
+    for _ in {1..50}; do
+      if [[ -S $keys/gnupg/S.gpg-agent ]]; then sleep 0.1; fi
+    done
     if [[ -S $keys/gnupg/S.gpg-agent ]]; then
       echo "the seal left gpg-agent running after its steps" >&2
       exit 1
@@ -296,10 +347,134 @@ pkgs.runCommand "test-seal"
       exit 1
     fi
 
-    stamped=$(copy stamped)
-    seal "$other_seal" "$stamped" 1 image
-    if ! grep --quiet --fixed-strings -- "$other_seal" "$stamped/EFI/monados/inputs"; then
-      echo "another seal kept the image of the first" >&2
+    kept_image=$(copy kept-image)
+    touch --date=@1 "$kept_image"/EFI/*/*
+    seal "$other_seal" "$kept_image" 1 image
+    if [[ -n $(find "$kept_image/EFI" -type f -newermt @1) ]]; then
+      echo "another seal of the same GRUB wrote a whole image again" >&2
+      exit 1
+    fi
+
+    for file in early.cfg boot.cfg; do
+      cp --recursive --no-preserve=mode ${./grub} "$TMPDIR/new-$file"
+      echo "# new $file" >>"$TMPDIR/new-$file/$file"
+      sed "s|${./grub}|$TMPDIR/new-$file|" "$first_seal" >"$TMPDIR/seal-$file"
+      chmod +x "$TMPDIR/seal-$file"
+      renewed=$(copy "renewed-$file")
+      seal "$TMPDIR/seal-$file" "$renewed" 1 image
+    done
+    for file in monados/grubx64.efi BOOT/BOOTX64.EFI; do
+      if ! grep --quiet "# new early.cfg" "$TMPDIR/renewed-early.cfg/esp/EFI/$file"; then
+        echo "a new early.cfg left the old GRUB at EFI/$file" >&2
+        exit 1
+      fi
+    done
+    if ! grep --quiet "# new boot.cfg" "$renewed/monados/boot.cfg"; then
+      echo "a new boot.cfg left the old one" >&2
+      exit 1
+    fi
+
+    returned=$(copy returned)
+    echo 4 >"$TMPDIR/cut"
+    { CUT=$TMPDIR/cut setsid --wait "$TMPDIR/seal-boot.cfg" --esp "$returned" --keys "$keys" image; } 2>/dev/null || true
+    if ! signed "$returned/monados/boot.cfg" || cmp --silent "$first/monados/boot.cfg" "$returned/monados/boot.cfg" ||
+      ! cmp --silent "$first/EFI/monados/grubx64.efi" "$returned/EFI/monados/grubx64.efi"; then
+      echo "the cut is not between the new dispatcher and the new GRUB" >&2
+      exit 1
+    fi
+    seal "$first_seal" "$returned" 1 image
+    if ! cmp --silent "$first/monados/boot.cfg" "$returned/monados/boot.cfg"; then
+      echo "the image step cut halfway, then run for the older GRUB, kept the newer dispatcher" >&2
+      exit 1
+    fi
+
+    starts_whole() {
+      local -r slot=$1/monados/$(first_slot "$1")
+      pe "$1/EFI/monados/grubx64.efi" && cmp --silent "$1/EFI/monados/grubx64.efi" "$1/EFI/BOOT/BOOTX64.EFI" &&
+        signed "$1/monados/boot.cfg" &&
+        signed "$slot/grub.cfg" && [[ $(slot_version "$slot") == 1 ]]
+    }
+    for file in EFI/monados/grubx64.efi EFI/BOOT/BOOTX64.EFI monados/boot.cfg monados/a/{kernel,initrd}; do
+      for fault in missing truncated changed; do
+        damaged=$(copy "$fault-''${file##*/}")
+        case $fault in
+          missing) rm -- "$damaged/$file" ;;
+          truncated) truncate --size=100 "$damaged/$file" ;;
+          changed) flip "$damaged/$file" 216 ;;
+        esac
+        seal "$first_seal" "$damaged" 1 slot image
+        if ! starts_whole "$damaged"; then
+          echo "$file, $fault, was not written again" >&2
+          exit 1
+        fi
+      done
+    done
+
+    two=$(copy two)
+    install_grub "$two" 2 remove
+    seal "$first_seal" "$two" 2
+    while read -r n steps file code wanted; do
+      unread=$(copy "unread-$n-''${file##*/}" "$two")
+      install_grub "$unread" "$n" remove
+      rm -- "$unread/EFI/monados/inputs"
+      status=0
+      BAD=$unread/$file seal "$first_seal" "$unread" "$n" ''${steps//,/ } 2>/dev/null || status=$?
+      if ((status != code)); then
+        echo "$steps toward v$n, a wrong byte kept in $file: exited $status, not $code" >&2
+        exit 1
+      fi
+      expect "$unread" "$wanted" "$steps toward v$n, a wrong byte kept in $file"
+      if ! pe "$unread/EFI/BOOT/BOOTX64.EFI"; then
+        echo "$steps toward v$n, a wrong byte kept in $file: the removable path starts nothing" >&2
+        exit 1
+      fi
+    done <<'END'
+    3 files,commit kernels/k3x-linux-bzImage 1 2
+    3 files,commit kernels/i3x-initrd-initrd.sig 1 2
+    3 files,commit grub/grub.cfg 70 2
+    3 slot monados/a/initrd 70 2
+    3 slot monados/a/parameters 70 2
+    3 slot monados/a/grub.cfg.sig 70 2
+    1 slot monados/a/parameters 70 2
+    3 image monados/boot.cfg.new 70 2
+    3 image monados/boot.cfg.new.sig 70 2
+    3 image EFI/monados/grubx64.efi.new 70 2
+    3 image EFI/BOOT/BOOTX64.EFI.new 70 2
+    END
+
+    newest=$(copy newest "$two")
+    truncate --size=100 "$newest/monados/b/initrd"
+    seal "$first_seal" "$newest" 3 slot
+    if [[ $(slot_version "$newest/monados/a") != 1 || $(slot_version "$newest/monados/b") != 3 ]]; then
+      echo "with the newest slot damaged, the seal wrote over the one that starts" >&2
+      exit 1
+    fi
+
+    whole=false
+    reached=1
+    for renames in {1..40}; do
+      halfway=$(copy "renames-$renames")
+      install_grub "$halfway" 2 remove
+      echo "$renames" >"$TMPDIR/cut"
+      if { CUT=$TMPDIR/cut setsid --wait "$TMPDIR/seal-boot.cfg" --esp "$halfway" --keys "$keys" \
+        --store "$store" --bootspec "$store/v2.json"; } 2>/dev/null; then
+        whole=true
+        break
+      fi
+      got=$(started "$halfway") || got=0
+      if signed "$halfway/monados/boot.cfg"; then least=$reached; else least=1; fi
+      if (($(<"$TMPDIR/cut") != 0 || got < least)) || ! pe "$halfway/EFI/BOOT/BOOTX64.EFI"; then
+        echo "the seal cut before its rename $renames starts v$got after v$reached, or failed with no cut" >&2
+        exit 1
+      fi
+      if ((got > reached)); then reached=$got; fi
+      if [[ -f $halfway/EFI/monados/inputs ]] && ! cmp --silent "$first/monados/boot.cfg" "$halfway/monados/boot.cfg"; then
+        echo "the seal cut before its rename $renames holds a new dispatcher beside the hash of the old GRUB" >&2
+        exit 1
+      fi
+    done
+    if [[ $whole == false ]]; then
+      echo "the seal was cut before each of 40 renames, and never ended" >&2
       exit 1
     fi
 
@@ -412,11 +587,15 @@ pkgs.runCommand "test-seal"
       --quick-gen-key "monadOS boot" rsa4096 sign never 2>/dev/null
     gpg --homedir "$keys/gnupg" --batch --yes --export --output "$keys/grub.pub"
     seal "$first_seal" "$rekeyed_gnupg" 1 image
-    if ! grep --quiet --fixed-strings -- "$(sha256sum "$keys/grub.pub" | cut --delimiter=' ' --fields=1)" \
-      "$rekeyed_gnupg/EFI/monados/inputs"; then
-      echo "a new key of GnuPG kept the image of the old one" >&2
-      exit 1
-    fi
+    hex() {
+      od --address-radix=n --format=x1 --output-duplicates "$1" | tr --delete ' \n'
+    }
+    for file in monados/grubx64.efi BOOT/BOOTX64.EFI; do
+      if [[ $(hex "$rekeyed_gnupg/EFI/$file") != *"$(hex "$keys/grub.pub")"* ]]; then
+        echo "a new key of GnuPG is not in the GRUB at EFI/$file" >&2
+        exit 1
+      fi
+    done
 
     gpgconf --homedir "$keys/gnupg" --kill all
     touch "$out"

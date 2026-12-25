@@ -39,8 +39,9 @@ it. It names no token, theme or context: the files of Armorer are `tokens/contra
   ADR 0034). `.ai-docs/sources.md` pins the day it was read. It is in Go, not in the data,
   because it is a standard's and no file of ours chooses it. What is no text is the
   opposite: 45 is a choice of the user, so it is `nontext` in the file.
-- Only the rows from 18 px are here. A smaller size is refused until it brings its row, its
-  use and its test: ARC gives the 14 and 16 px rows, and ADR 0031 allows them.
+- Only the rows from 16 px are here, the size of a text on a page of A4. A smaller size is
+  refused until it brings its row, its use and its test: ARC gives the 14 px row too, and ADR 0031
+  allows it.
 - Between two sizes the row of the smaller one counts: it is the stricter one. ARC also
   permits a value between the two rows, and says no rule for it.
 - **`body` needs 15 more when its cell is under 75, and never less than 75.** ARC's words
@@ -54,8 +55,8 @@ it. It names no token, theme or context: the files of Armorer are `tokens/contra
 - Text of 48 px at weight 100 needs at least Lc 90 and may have at most 90, by the two rules
   together: `Holds` refuses any other contrast, so in practice nobody sets text there.
 - **The size a rule gives decides whether the most of Lc 90 applies,** and it is the smallest
-  size of that text. A rule of 18 px says nothing of the same role at 40 px: see "What no
-  test holds".
+  size of that text. A rule of 18 px says nothing of the same role at 40 px: a test of `tokens/`
+  measures each style at its own size (`.ai-docs/code/tokens/tests.md`).
 
 ## The pairs
 
@@ -131,11 +132,8 @@ it. It names no token, theme or context: the files of Armorer are `tokens/contra
   on all of them. The same at the limit of 0.1: no two greys meet it, the other pairs were
   not tried. `>=` in place of `>` between the two luminances: when they are equal both give
   0.
-- **A text set larger than its rule says.** `color.text.primary` is declared from 18 px and
-  is Lc 96.8 on the page in light: past the most of 90, a title of 40 px in it breaks Gold,
-  and every test passes. Declared at 37 or 40 px it is refused, at 36 it holds. It closes
-  with the tokens of the type, designed and not built, which bring the first real sizes: each
-  is measured at its own.
+- **A text that a product sets larger than 36 px with no style of ours.** `color.text.primary` is
+  Lc 96.8 on the page in light, past the most of 90. In a style it fails a test of `tokens/`.
 - A `why` that says nothing: the review reads it.
 - Six of the thirteen constants moved by 0.01%, one way each: a reader compares them with
   the document.

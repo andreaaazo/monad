@@ -9,24 +9,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 The decisions of the system, as data, with the tests that hold them: the colours in DTCG
 2025.10 (ADR 0023), the rule that derives the neutrals (ADR 0024), the pairs of colours with
 the contrast each must have (ADRs 0024 and 0034), the gaps the roles keep between them
-(ADR 0024), the measures of a canvas (ADR 0065), the space and the shape (ADRs 0083 to 0092), and
-the motion of a change (ADRs 0059 and 0060).
-Its part, `.ai-docs/code/tokens/tests.md`, says how the tests hold them; those of the changelog are
-here, in "The changelog".
+(ADR 0024), the measures of a canvas (ADR 0065), the space and the shape (ADRs 0083 to 0092), the
+motion of a change (ADRs 0059 and 0060), and the styles of the text (ADRs 0093 and 0123). Its parts:
+`.ai-docs/code/tokens/tests.md` says how the tests hold them, and `.ai-docs/code/tokens/unheld.md`
+what no test holds. The tests of the changelog are here, in "The changelog".
 
 ## The files
 
 | File | What it holds | Written |
 | --- | --- | --- |
 | `armorer.resolver.json` | which files make the tokens, and the choices: `theme`, then `context`, then `medium`, then `motion` | by hand |
-| `primitive.tokens.json` | the brand colours, the chromatic steps and the curve of a motion | by hand |
+| `primitive.tokens.json` | the brand colours, the chromatic steps, the curve of a motion, the four faces and their three weights | by hand |
+| `type.tokens.json` | the styles of the text, for a wide window | by hand |
 | `theme/light.tokens.json`, `theme/dark.tokens.json` | the roles, each an alias of a primitive | by hand |
-| `context/brand.tokens.json` | the two roles that Brand changes, over dark | by hand |
-| `context/product.tokens.json` | the column of names, narrower in Product | by hand |
+| `context/brand.tokens.json` | the two roles that Brand changes, over dark, and its larger title in a wide window | by hand |
+| `context/product.tokens.json` | the column of names, narrower in Product, and the same title | by hand |
 | `space.tokens.json` | the distances, the place of the text, the edges, the least target and the widths of a window | by hand |
-| `medium/narrow.tokens.json` | the place of the text in a window under 75 rem | by hand |
-| `medium/slide.tokens.json`, `medium/cover.tokens.json` | the seven measures and the four distances of that canvas | by hand |
-| `medium/sheet.tokens.json` | the seven measures of a page of A4, its distances, the place of its text, and the four states on a sheet, each an alias of the ink of the text | by hand |
+| `medium/narrow.tokens.json` | the place of the text in a window under 75 rem, and the four styles that it changes: two claims, the name and the title | by hand |
+| `medium/slide.tokens.json`, `medium/cover.tokens.json` | the seven measures and the four distances of that canvas, and each style there | by hand |
+| `medium/sheet.tokens.json` | the seven measures of a page of A4, its distances, the place of its text, each style there, and the four states on a sheet, each an alias of the ink of the text | by hand |
 | `extensions.schema.json` | what a token holds in `$extensions`, each member with its words (ADR 0123) | by hand |
 | `motion/constant.tokens.json` | what no dose changes: the short fade, and of the lines the width, the rest and the space they keep | by hand |
 | `motion/still.tokens.json`, `motion/moving.tokens.json` | the two doses: how a change comes and goes, and where its lines start | by hand |
@@ -41,16 +42,15 @@ here, in "The changelog".
 
 - The values and the roles are signed: changing one is a change of form, for
   `/sistema-progetta`.
-- Evidence and Product take the theme as it is: each names its dose of the motion, and Product its
-  column of names.
-  Brand brings the dark file itself, whatever the theme.
+- Evidence and Product take the theme as it is. Brand brings the dark file itself, whatever the
+  theme. Each names its dose of the motion, and Product its column of names.
 - **`medium` is what the view is read on** (ADR 0053): `wide`, a window of 75 rem or more, and
   `narrow`, one under that; `sheet`, a page of A4 or a web page that is printed;
   `slide` and `cover`, a canvas each, in the colours of a window. It comes after `context`: before it,
   Brand would bring its own states back over it, and the generator refuses that.
-- **`wide` names no file:** the sets hold its values. `narrow` has three lengths of its own and the
-  colours of `wide`. The 75 rem between them are `window.wide`, and stand in words too, in the
-  document, the schema of the views, `README.md` and the changelog:
+- **`wide` names no file:** the sets hold its values. `narrow` has three lengths and four styles of
+  its own (ADR 0122), and the colours of `wide`. The 75 rem between them are `window.wide`, and stand
+  in words too, in the document, the schema of the views, `README.md` and the changelog:
   `TestTheWordsSayWhereAWideWindowStarts` holds each to the token.
 - **A medium is one file at most, `medium/<medium>.tokens.json`** (ADR 0078), with the groups of
   every work in it. A name written twice in one file is refused; of two files of one medium the
@@ -94,11 +94,13 @@ here, in "The changelog".
   each use needs (`.ai-docs/code/internal/contrast.md`).
 - **The inverse and the states have the weights of the styles that take them** (ADR 0124): the
   inverse on a fill 500, as a label, and each state twice, 500 as a label and 600 as a strong word
-  inside a text. Their descriptions say the lightest, and a test holds them to this file. **No test
-  ties a weight here to the one of a style** until the styles enter, below.
+  inside a text. Their descriptions say the lightest, and a test holds them to this file. Another holds
+  the weights here to those styles, one row for each style that takes the ink, so the two files change
+  together.
 - **The tightest is the error on `pressed` in light, 70.8 for 70:** its lightness holds to 0.475.
 - **No text is under 18 px here,** and the schema starts there. The 16 px of a sheet never enter this
-  file: a test that comes with the styles measures each at its own size (ADR 0124).
+  file: a test measures each style at its own size, over the grounds that this file gives its inks
+  (ADR 0124).
 - `when` names the inputs a rule is for, by the names of the resolver document. Two rules have it:
   in light the ink ring is the edge of the node, in dark and in Brand the ring is the ground and the
   core is what shows (the user decided). Any other pair holds in every view.
@@ -166,10 +168,28 @@ code. Here is how the files say them.
   say that a token is absent. The list `media` in its `$extensions` names the media it is for (ADR
   0088). No code reads it: whoever draws a slide does. What each file takes: `.ai-docs/code/cmd.md`.
 
+## The styles of the text
+
+`.ai-docs/topics/design/type.md` has the language and the roles, with their sizes. Here is how the
+files say them.
+
+- **A style is one token, whole in each file that changes it:** the last one replaces the one before,
+  its words and its `$extensions` too. So a style on a slide repeats what does not change, and a test
+  holds the words of each to be the same in every view.
+- **`type.tokens.json` is the set `type`, for a wide window,** before every choice. A context changes
+  its title alone, and a medium comes after it: so a narrow window writes the smaller title again.
+- **A style names its face and its weight as primitives,** and writes its size, its line and its
+  spacing itself, since a primitive of size would be used with no role (ADR 0097). The face is `Inter`,
+  and its files say "Inter Variable": `README.md` tells who must know (`.ai-docs/code/fonts.md`).
+- **What the format has no member for stands in `$extensions`** (ADR 0123), a map that the official
+  schema leaves open. `extensions.schema.json` closes it, and says what each member means. The ink is a
+  path with no braces, since an alias has no form there: a test holds it to the two inks of a text.
+- **A line of `type.body` is `space.next`,** in each medium: a test holds the two files together.
+- No generated file holds the styles: `.ai-docs/code/cmd.md`.
+
 ## A group or a medium more
 
-What asks for each step is a test, or the generator. Tried with the signed tokens of the type, of
-the space and of the data, each laid over this folder.
+What asks for each step is a test, or the generator. Tried with the signed tokens of the data.
 
 - **A group:** its rows in the signed table; its names in the grammar and in the names that the
   tests read in the changelog; the files that may hold it, and its type; a line in the changelog;
@@ -179,9 +199,8 @@ the space and of the data, each laid over this folder.
 - **A value that a medium changes** is a whole token there: the description of the other file does
   not come along, and a test asks for one.
 - **A group of two types,** as the motion, times and lengths: the type stands on a group or on its
-  tokens, and `TestEachFileTypesItsTokens` takes both. It took the signed files of the type, the space
-  and the data as they are (tried). A group with the wrong type, whose values fit it, is seen by the
-  signed table alone.
+  tokens, and `TestEachFileTypesItsTokens` takes both. It took the signed files of the data as they
+  are (tried). A group with the wrong type, whose values fit it, is seen by the signed table alone.
 - **`$extensions`:** a member enters `extensions.schema.json` with its words (ADR 0123), and its place
   in the tests of that schema. The official schemas leave the map open, so the test that puts an
   unknown flag in every object skips it.
@@ -200,35 +219,19 @@ the space and of the data, each laid over this folder.
 - **The writer takes a length and a line** (`.ai-docs/code/internal/css.md`, "A value that is no
   colour"), and each file has its own list, in `isLeftOut` of `cmd/generate/main.go`.
 - The draft of the data is `data.diff`, in `source/` of
-  `.ai-docs/reports/reviews/2026-12-24-design-values-in-the-style-sheet.md`, not tried over the space.
-  Before, **it stopped on its one piece of `cmd/generate/main.go`:** its words go in `isLeftOut`, and
-  its `narrow` never in `isUndrawn`. Skip its case "a medium with no form": `poster` is there.
-- **The draft of the type is `styles.diff`,** in `source/` of
-  `.ai-docs/reports/reviews/2026-12-25-design-type-tokens.md`, and no older one holds. Before the space
-  it stopped on 16 pieces of six files (tried). Both sides stay, but here:
-  - `namesIn` reads the names in a description now: it gains `type`, and
-    `TestNamesOfEachGroupAreReadInDescriptions` one name of it. **No test sees it forgotten** (tried);
-  - `TestEachFileTypesItsGroups` is gone, with the row that the type gave it;
-  - Product names the file of the type and `motion/moving.tokens.json`, in either order.
-- **The styles of the type bring two tests more than their draft has, and change one:**
-  - `motion.line.start.3` promises one line of the text, and `type.body` is 28.0008 px high:
-    `source/line-of-the-text.diff` of `.ai-docs/reports/reviews/2026-12-24-design-motion-tokens.md`;
-  - `contrast.json` gives the inverse on a fill and the states the weights of `type.label` and
-    `type.strong`: a file left behind passes today (tried);
-  - on a sheet the draft leaves out each fill hovered or pressed. ADR 0126 measures them all, and
-    expects one miss, the label of `color.action.destructive.pressed` at 73.8.
+  `.ai-docs/reports/reviews/2026-12-24-design-values-in-the-style-sheet.md`. Over the space and the
+  styles **it stops on two of its four pieces** (tried): the one of `cmd/generate/main.go`, whose words
+  go in `isLeftOut`, and its `narrow` never in `isUndrawn`, since a narrow window is drawn; and the
+  case "a medium with no form" of `main_test.go`, to skip, since `poster` is there.
 
 | Work | The style sheet leaves out | The views leave out | Beside the words |
 | --- | --- | --- | --- |
-| The type, 2 | `"type."` | `"type."` | nothing |
 | The data, 2 | nothing | `"data."`, `"mark."` | on a canvas and on paper, `"mark.tie"` in the place of `"mark."`; in `internal/css`, a dash in a name, with two paths of one property refused, for `data.run-small` |
 
-- **`narrow` is there for all** (ADR 0122), with its file and its rule in the style sheet: the type and
-  the data add their groups to `medium/narrow.tokens.json`, and the type to
-  `context/product.tokens.json` too.
-- **The type and the space share pieces with one name in both:** `extensions.schema.json` with its
-  tests, `withoutExtensions`, the map of `TestEachFileHoldsItsOwnKind`, the names that `namesIn` reads.
-  The second to enter adds its members and its groups there.
+- **`narrow` is there for all** (ADR 0122): the data adds its groups to `medium/narrow.tokens.json`.
+- **A group more also enters what the works share:** `namesIn`, with one name of the group in
+  `TestNamesOfEachGroupAreReadInDescriptions`, and **no test sees it forgotten** (tried); and the map
+  of `TestEachFileHoldsItsOwnKind`, from a folder to what it may hold.
 - Where two works change the same line, both words stay.
 - **To write what was left out is more than to take the word out.** The styles of the type and the
   times of the motion each bring a form of their own to `internal/css`: `text` gives one string for
@@ -238,20 +241,17 @@ the space and of the data, each laid over this folder.
 
 ### The tests that stop
 
-Each work changes them in its own pull request; the second to ship finds those of a shared row
-done. Tried before the motion and the space, each test alone: 9 stop for the styles, whose draft mends
-them, and 12 for the data, less one of each that is gone since. Run them all again after each fix, and
-never make a test read less to turn it green.
+Each work changes them in its own pull request. Run them all again after each fix, and never make a
+test read less to turn it green. Those of the data:
 
-| Who | The tests | What changes in them |
-| --- | --- | --- |
-| each of the two | `TestTokensAreTheSignedOnes`, `TestRoleNamesFollowTheGrammar`, `TestChangelogNamesTheRoles`, `TestEachFileHoldsItsOwnKind` | the signed rows, the names, the changelog, the files and their kinds |
-| the type | `TestExtensionsSchemaTakesEachToken`, `TestExtensionsSchemaDescribesEveryMember` | `extensions.schema.json` gains its members, each with its words, and the second test their places |
-| the type, the data | `TestTokensAreDescribedAndInsideSRGB` | nothing: the tokens gain the descriptions they lack, the families and the weights, and the values of the sheet |
-| the data | `TestSheetHoldsTheRolesAndTheLengthsAlone`, `TestReadmeNamesEachLengthOfTheSheet`, the browser test | its signed properties, beside those of the space, in `lengthNames`. `propertyNames()` stays the colours: `TestBrandWritesEveryRoleButTheOneTheReadmeNames` wants each of its names in Brand (tried), and the browser test a colour for each |
-| the data | `TestMeasuresMeanTheSameOnEachCanvas` | nothing: `mark.node` gains its description on a sheet |
-| the data | `TestRunRefusesFaultsAndWritesNothing`, "a mark in a window of another name" and "a mark in a window among the views" | the first takes `mark.tie`, which stays off paper; the second goes, since the views leave out every mark (both tried). The case of a group with almost that name stays |
-| the data | `TestWriteRefusesWhatTheSheetCannotSay`, "a path with a dash" and "a first part with a dash"; `TestWriteRefusesAValueWithNoForm`, "a value with a name the sheet cannot hold" | another sign, as `_`; `ErrName` names the dash; a new case gives one property to `a.b-c` and `a.b.c` |
+| The tests | What changes in them |
+| --- | --- |
+| `TestTokensAreTheSignedOnes`, `TestRoleNamesFollowTheGrammar`, `TestChangelogNamesTheRoles`, `TestEachFileHoldsItsOwnKind` | the signed rows, the names, the changelog, the files and their kinds |
+| `TestTokensAreDescribedAndInsideSRGB` | nothing: the tokens gain the descriptions they lack on a sheet |
+| `TestSheetHoldsTheRolesAndTheLengthsAlone`, `TestReadmeNamesEachLengthOfTheSheet`, the browser test | its signed properties, beside those of the space, in `lengthNames`. `propertyNames()` stays the colours: `TestBrandWritesEveryRoleButTheOneTheReadmeNames` wants each of its names in Brand (tried), and the browser test a colour for each |
+| `TestMeasuresMeanTheSameOnEachCanvas` | nothing: `mark.node` gains its description on a sheet |
+| `TestRunRefusesFaultsAndWritesNothing`, "a mark in a window of another name" and "a mark in a window among the views" | the first takes `mark.tie`, which stays off paper; the second goes, since the views leave out every mark (both tried). The case of a group with almost that name stays |
+| `TestWriteRefusesWhatTheSheetCannotSay`, "a path with a dash" and "a first part with a dash"; `TestWriteRefusesAValueWithNoForm`, "a value with a name the sheet cannot hold" | another sign, as `_`; `ErrName` names the dash; a new case gives one property to `a.b-c` and `a.b.c` |
 
 The signed table holds the media of each token: the data gives its four those of `page.*` (ADR 0113).
 
@@ -271,7 +271,7 @@ The signed table holds the media of each token: the data gives its four those of
   even when another heading names it. Anywhere else a name must stand: its release adds it, or it
   already stood.
 - The tests read each name in backticks that starts with a group a product reads, as `color.` or
-  `space.`, in the words of a line too. These pass, and stay for the review: a name removed and
+  `type.`, in the words of a line too. These pass, and stay for the review: a name removed and
   changed in one release, one removed that no release added, and a role that is only in the words of
   another line of "Added", or in the list of another category.
 - **Each choice has an entry of its own,** which starts with "The choice" and its name, and holds

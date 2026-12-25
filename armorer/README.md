@@ -11,11 +11,11 @@ publications and software through shared decisions about colour, type, layout an
 interaction.
 
 The first reference is the existing identity in *Personal Brand → Main* in Figma.
-The colours of Armorer, its distances and edges, the measures of its slides, covers and A4
-pages, and the motion of a change are design tokens, in [`tokens/`](tokens/). A style sheet of
-the colours, the distances and the edges, and a JSON file of the colours, are generated from
-them. The shape of a measured result, which a chart will draw, is in [`results/`](results/).
-There is no published package and no component library yet.
+The colours of Armorer, the styles of its text, its distances and edges, the measures of its
+slides, covers and A4 pages, and the motion of a change are design tokens, in
+[`tokens/`](tokens/). A style sheet of the colours, the distances and the edges, and a JSON file
+of the colours, are generated from them. The shape of a measured result, which a chart will draw,
+is in [`results/`](results/). There is no published package and no component library yet.
 
 ## Design characteristics
 
@@ -70,8 +70,22 @@ default appearance for Product is open.
   The style sheet and the JSON file do not hold them yet.
 - Barlow sets titles, Inter text and labels, Literata the passages where a person
   speaks, JetBrains Mono code, commands and identifiers. Their files are in
-  [`fonts/`](fonts/), each family with its open licence beside it. Their sizes, weights and
-  spacing are designed for Armorer.
+  [`fonts/`](fonts/), each family with its open licence beside it. The files of Inter call it
+  Inter Variable. In a page, name it `Inter` in your `@font-face`, as the tokens do; a program
+  that finds a font by the name it is installed with needs the name of the files.
+- The styles of the text are data there too.
+  [`tokens/type.tokens.json`](tokens/type.tokens.json) holds each for a wide window. What
+  `context` and `medium` change, its size above all, is in
+  [`tokens/context/`](tokens/context/) and [`tokens/medium/`](tokens/medium/), and
+  [`tokens/armorer.resolver.json`](tokens/armorer.resolver.json) says which files make a view: the
+  last that holds a style gives the whole of it. A style says what a text is, never how large:
+  `type.body`, `type.title`, or `type.claim.3`, a measured result whose proof has three lines.
+  Choose the claim by the lines of its proof, and none for a proof of one line. A slide is seen at
+  two thirds of its size, on a window of 1280 px, and a cover at a third, on a phone of 390 px:
+  the 36 px in the words of two inks are of that size. What the format has no member for, as the
+  ink, stands beside each style, and
+  [`tokens/extensions.schema.json`](tokens/extensions.schema.json) says what it means. The style
+  sheet and the JSON file do not hold the styles yet.
 
 ## Colours in a web page
 
@@ -182,6 +196,8 @@ progress {
   of the page, and in a section of the other theme the selection cannot be seen.
 - A selection cannot be seen over words already in `--color-surface-highlight`, nor on a
   filled button: they have its two colours.
+- Selected text over 36 px has more contrast than the 90 a large text may have, in the Lc of
+  APCA: 104.7 in light, 95.0 in dark and in Brand. It lasts as long as the selection.
 - The edge of a native checkbox, radio button or range takes no colour from a rule, and a
   border or a ground on a progress bar turns it green on grey. Where the edge is too faint,
   draw your own with `--color-border-control`: a range and a progress bar in both themes, a
@@ -255,6 +271,13 @@ where an accent of yours may not be seen. Leave it to the browser:
   `@page { background-color: var(--color-surface-page); }` gives them its ground. Keep the
   margins: without them, the text of the second sheet starts at the edge of the paper. The date
   and the address that a browser prints there are black, and cannot be seen on it.
+- Three texts miss on paper the contrast that their size asks for, in the Lc of APCA:
+  - the label of the filled button of a confirmation, on `--color-action-destructive-pressed`, in
+    Brand: 73.8 for 75 at 16 px. Close the confirmation before you print;
+  - the hint of an empty field, in `--color-text-placeholder`: at 16 px, 69.8 for 70 in light and
+    59.7 in Brand. No style takes it yet: say the same in words that are not a hint;
+  - text over 36 px, in `--color-text-display`, on the white of a sheet whose ground the browser
+    leaves out: 93.4, where a large text may have 90 at the most.
 - Print a proof of a Brand page before a print run. A large black field does not come out the
   same on every paper.
 
@@ -409,8 +432,8 @@ result.
 ## What comes next
 
 1. Confirm the first audience, platform, use case and accessibility criteria.
-2. Compare the examples at their intended sizes. Agree on the type hierarchy,
-   spacing, neutral surfaces, interaction states and allowed colour pairs together.
+2. Compare the examples at their intended sizes. Agree on the spacing, neutral
+   surfaces, interaction states and allowed colour pairs together.
 3. Check the state coverage of the colour tokens in a test.
 4. Build the first control from the approved roles. Test keyboard interaction,
    accessible names and states, then compare the renders with the examples.

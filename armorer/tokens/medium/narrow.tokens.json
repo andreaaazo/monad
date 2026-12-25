@@ -50,5 +50,99 @@
         "value": 20
       }
     }
+  },
+  "type": {
+    "$type": "typography",
+    "claim": {
+      "3": {
+        "$description": "A measured result with a proof of three lines: never taller than they are.",
+        "$extensions": {
+          "io.github.andreaaazo.armorer": {
+            "figures": "proportional",
+            "ink": "color.text.display",
+            "trim": "cap alphabetic"
+          }
+        },
+        "$value": {
+          "fontFamily": "{primitive.family.barlow}",
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": "{primitive.weight.medium}",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1
+        }
+      },
+      "4": {
+        "$description": "A measured result with a proof of four lines: never taller than they are.",
+        "$extensions": {
+          "io.github.andreaaazo.armorer": {
+            "figures": "proportional",
+            "ink": "color.text.display",
+            "trim": "cap alphabetic"
+          }
+        },
+        "$value": {
+          "fontFamily": "{primitive.family.barlow}",
+          "fontSize": {
+            "unit": "rem",
+            "value": 3.625
+          },
+          "fontWeight": "{primitive.weight.medium}",
+          "letterSpacing": {
+            "unit": "rem",
+            "value": -0.03625
+          },
+          "lineHeight": 1
+        }
+      }
+    },
+    "name": {
+      "$description": "The name that opens a page of Brand or a CV: of a person or of an idea.",
+      "$extensions": {
+        "io.github.andreaaazo.armorer": {
+          "ink": "color.text.display"
+        }
+      },
+      "$value": {
+        "fontFamily": "{primitive.family.barlow}",
+        "fontSize": {
+          "unit": "rem",
+          "value": 3
+        },
+        "fontWeight": "{primitive.weight.medium}",
+        "letterSpacing": {
+          "unit": "rem",
+          "value": -0.03
+        },
+        "lineHeight": 1.0833
+      }
+    },
+    "title": {
+      "$description": "The name of a whole: a page, a task, a work.",
+      "$extensions": {
+        "io.github.andreaaazo.armorer": {
+          "ink": "color.text.primary",
+          "wrap": "balance"
+        }
+      },
+      "$value": {
+        "fontFamily": "{primitive.family.barlow}",
+        "fontSize": {
+          "unit": "rem",
+          "value": 1.875
+        },
+        "fontWeight": "{primitive.weight.medium}",
+        "letterSpacing": {
+          "unit": "rem",
+          "value": 0
+        },
+        "lineHeight": 1.2
+      }
+    }
   }
 }
