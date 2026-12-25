@@ -19,8 +19,12 @@ READ = (
     "tools/maps",
     ":(glob)**/.mise/locks/**",
     ":(glob)**/Taskfile*.yml",
+    ":(glob)**/flake.nix",
     ":(glob)**/mise.lock",
     ":(glob)**/mise.toml",
+    ":(glob)**/scripts/bootstrap",
+    ":(glob)**/scripts/lock",
+    ":(glob)**/scripts/outdated",
 )
 CONFIG = "commits.json"
 PRINT_CONFIG = f'#!/usr/bin/env bash\nexec cat -- "${{2}}/{CONFIG}"\n'
@@ -286,6 +290,12 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"rules.type-enum": GONE}, "has no rule type-enum"),
         ({"rules.type-enum.2": []}, "lists no type"),
     ),
+    "armorer/scripts/outdated": (
+        (
+            {"readonly EX_USAGE=64": "readonly EX_USAGE=65"},
+            "armorer/scripts/outdated is not tools/maps/scripts/outdated byte",
+        ),
+    ),
     "mise.toml": (
         ({'"armorer",': ""}, "does not list armorer"),
         ({'"armorer",': '"armorer", "gone",'}, "where git tracks no mise.toml"),
@@ -295,6 +305,21 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             {"tasks.check.ignore_error": True},
             "tools/checks/Taskfile.go.yml has an ignore_error",
         ),
+    ),
+    "monados/scripts/lock": (
+        (
+            {"readonly EX_USAGE=64": "readonly EX_USAGE=65"},
+            "monados/scripts/lock is not tools/checks/scripts/lock byte",
+        ),
+    ),
+    "tools/commits/scripts/bootstrap": (
+        (
+            {"readonly EX_USAGE=64": "readonly EX_USAGE=65"},
+            "tools/commits/scripts/bootstrap is not tools/maps/scripts/boot",
+        ),
+    ),
+    "tools/monad-yamlfmt/scripts/lock": (
+        (GONE, "tools/monad-yamlfmt/scripts/lock is not tools/maps/scripts/"),
     ),
     "monados/Taskfile.yml": (
         ({"tasks.bench:new": {}}, "the benchmarks of the tasks bench:<name>"),
@@ -420,7 +445,7 @@ class Docs(unittest.TestCase):
         before = file.read_bytes()
         if not isinstance(edits, dict):
             file.unlink()
-        elif file.suffix in {".md", ".toml"}:
+        elif file.suffix in {"", ".md", ".toml"}:
             text = before.decode()
             for old, new in edits.items():
                 self.assertEqual(text.count(old), 1, old)

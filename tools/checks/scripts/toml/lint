@@ -53,14 +53,15 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY
 
-Lint the TOML files in DIRECTORY with Tombi, which also validates them
-against their SchemaStore schema.
+Lint the TOML files in DIRECTORY with Tombi, which also validates against
+its schema each file that has one: those of Cargo, pyproject and Tombi, which
+Tombi carries, and those of config/toml/tombi.toml, at their pinned version.
 
 Options:
   -h, --help  Show this help and exit.
 
 Exit status: 0 when every file is clean, 1 when Tombi reports an error or
-a warning, including a schema it cannot fetch.
+a warning, 69 when it can neither fetch a schema nor find it in its cache.
 EOF
 }
 
@@ -200,9 +201,18 @@ main() {
 
   cd -- "${config_dir}"
 
-  exec "${tombi_bin}" lint \
-    --error-on-warnings \
-    -- "${files[@]}"
+  local said lint_status=0
+  said=$("${tombi_bin}" lint --error-on-warnings -- "${files[@]}" 2>&1) \
+    || lint_status=$?
+  readonly said lint_status
+  printf '%s\n' "${said}" >&2
+
+  [[ ${said} != *'failed to fetch schema'* ]] \
+    || die "${EX_UNAVAILABLE}" "a schema did not arrive, which says nothing of your files: run it again. If the reason above is a 404, its URL is wrong in: ${config_dir}/tombi.toml"
+
+  if ((lint_status != 0)); then
+    exit "${lint_status}"
+  fi
 }
 
 main "$@"

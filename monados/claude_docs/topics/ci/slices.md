@@ -42,6 +42,8 @@ same tests after the merge: `claude_docs/topics/release.md`, "monadOS".
   does a change of `scripts/test/slice` alone run them.
 - Only the rule is tested, not which commit the script compares: the wrong one would run no
   test before the merge, in silence.
+- No test breaks the last loop of `scripts/test/slice` and `scripts/test/host`, which makes
+  a red machine a red job: it needs KVM, which the job Test does not open.
 - A pull request that renames the output `test-slice` fails the list, since `main` lacks the
   new name: one that adds it beside the old goes first.
 - If the tests of `main` itself stopped evaluating, no pull request could pass, the repair

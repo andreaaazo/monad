@@ -32,5 +32,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-         test.Assert (printf "no task of Taskfile.yml calls %s:%s: call it from one, such as %s" $name $task $task) (has $calls (printf "%s:%s" $name $task)) }}
 {{-       end }}
 {{-     end }}
+{{-     $model := ternary "tools/checks" "tools/maps" (file.Exists (path.Join $module "flake.nix")) }}
+{{-     range coll.Slice "bootstrap" "lock" "outdated" }}
+{{-       $copy := path.Join $module "scripts" . }}
+{{-       $same := path.Join $model "scripts" . }}
+{{-       test.Assert (printf "%s is not %s byte for byte: copy it from there" $copy $same) (and (file.Exists $copy) (eq (file.Read $copy) (file.Read $same))) }}
+{{-     end }}
 {{-   end }}
 {{- end -}}

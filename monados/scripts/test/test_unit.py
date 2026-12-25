@@ -17,7 +17,11 @@ SUITES = (
     "scripts/ci",
     "tools/checks/scripts/go",
 )
-LEFT_OUT = ("armorer/.ai-docs/reports/a/source", "tools/maps/scripts")
+LEFT_OUT = (
+    "armorer/.ai-docs/reports/a/source",
+    "tools/checks/scripts/toml",
+    "tools/maps/scripts",
+)
 MODULES = ("monados/installer/program", "monados/modules/disks/program")
 OTHERS = ("armorer", "monados/claude_docs/reports/a/source")
 BUILDS = (

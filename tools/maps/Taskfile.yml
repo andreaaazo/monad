@@ -12,8 +12,8 @@ tasks:
       - task: docs:check
     desc: >-
       Check the maps of CONTRIBUTING.md, the lists of the benchmarks, of the
-      modules and of the types of the commits, the relock of Renovate, and the
-      rules of the workflows
+      modules and of the types of the commits, the scripts that the modules
+      copy, the relock of Renovate, and the rules of the workflows
   default:
     cmds:
       - task --list --sort alphanumeric

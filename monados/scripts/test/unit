@@ -47,6 +47,7 @@ readonly -a BUILDS=(
 
 readonly -a LEFT_OUT=(
   ':(exclude,glob)**/reports/**'
+  ':!tools/checks/scripts/toml'
   ':!tools/maps'
 )
 
@@ -80,8 +81,8 @@ replace one, which commit is released, how long CI waits for a result to merge,
 and what both write on GitHub, a false one, and what the benchmark of the disks
 of a server counts as lost. No machine is built.
 
-It finds every test_*.py of the repository, but those kept with a report and
-those of tools/maps, which its own task runs. It finds each Go module of monados
+It finds every test_*.py of the repository, but those kept with a report, and
+those of tools/maps and of the check of TOML, which their own tasks run. It finds each Go module of monados
 too, and runs its tests in a random order, with the Go that mise pins. A part that
 fails stops no other: each one is named at the end.
 
