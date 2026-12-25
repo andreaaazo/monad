@@ -320,8 +320,8 @@ func TestMeasureRefusesEachFaultByName(t *testing.T) {
 		},
 		{
 			want: ErrText, name: "text too small",
-			text:  `contrast: text that no contrast makes fit to read: "ink", 17 px at weight 400`,
-			rules: []Rule{{Token: "ink", On: []string{"sheet"}, Use: Text, Size: 17, Weight: 400}},
+			text:  `contrast: text that no contrast makes fit to read: "ink", 15 px at weight 400`,
+			rules: []Rule{{Token: "ink", On: []string{"sheet"}, Use: Text, Size: 15, Weight: 400}},
 		},
 		{
 			want: ErrRepeated, name: "ground named twice",

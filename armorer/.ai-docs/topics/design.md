@@ -292,9 +292,9 @@ The file returned no local variables. Its local styles and libraries remain unve
 - In dark, native controls stay under the target until the components (ADR 0038): the edge of
   an empty field, a box, a radio button and a track at Lc 36 (34 in light), a disabled button
   at 20. The components also give `.filled` a form in forced colours.
-- Full ARC Gold waits for the tokens of the type (the user decided on 2026-12-20). Its Font Weight
-  Test asks no offset, and each role was measured at its size and weight in the report: 11 rows of
-  273 miss (`.ai-docs/topics/design/type.md`, "The roles"). In the code text pairs are measured at
-  18 px (ADR 0018), and a test holds each to it (`.ai-docs/code/tokens/tests.md`), until those tokens
-  bring their sizes to the same check. Findings 5 and 9 of
-  `.ai-docs/reports/reviews/2026-12-23-design-contrast.md` name the uses that already fall short.
+- Full ARC Gold waited for the tokens of the type (the user decided on 2026-12-20), which are built.
+  A test measures each style at its own size and weight: one pair misses, the label of a destructive
+  fill on a dark sheet (ADR 0126), and text over 36 px goes over the most of Lc 90 while it is
+  selected (ADR 0124) and on white paper (`.ai-docs/topics/design/type.md`, "Open points").
+  Findings 5 and 9 of `.ai-docs/reports/reviews/2026-12-23-design-contrast.md` name other uses that
+  fall short. The user judges the whole before 1.0.0.

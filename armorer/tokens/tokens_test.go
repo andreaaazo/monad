@@ -321,6 +321,7 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 		"layout.canvas.width", "layout.margin", "mark.node",
 		"motion.arrive", "motion.line.rest.3", "motion.line.start.1", "motion.line.width",
 		"edge.off", "page.margin", "space.within", "target.least", "window.wide",
+		"type.body", "type.claim.4", "type.claim.unclear",
 	} {
 		if !isRoleName(name) {
 			t.Errorf("%s is refused", name)
@@ -342,6 +343,9 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 		"edge", "edge.hover", "edge.rest.2", "page.margin.2", "page.margin2", "page.product",
 		"page.wide", "pages.margin", "space.14", "space.next.wide", "space.small", "spaces.next",
 		"target.44", "target.brand", "window.narrow", "window.wide.2", "windows.wide",
+		"type", "type.body.2", "type.body.hover", "type.claim.1", "type.claim.5", "type.claim.58",
+		"type.claim.barlow", "type.claim.large", "type.claim.3.wide", "type.cover", "type.product",
+		"type.semibold", "type.title2", "types.body",
 	} {
 		if isRoleName(name) {
 			t.Errorf("%s is taken", name)
@@ -586,7 +590,7 @@ func TestNamesOfEachGroupAreReadInDescriptions(t *testing.T) {
 
 	want := []string{
 		"color.text.link", "edge.gap", "layout.margin", "mark.node", "motion.line.rest.1",
-		"page.margin", "space.next", "target.least", "window.wide",
+		"page.margin", "space.next", "target.least", "type.claim.3", "window.wide",
 	}
 
 	got := namesIn("As " + strings.Join(want, ", beside ") + ". The mark.")
@@ -617,13 +621,14 @@ func TestEachFileHoldsItsOwnKind(t *testing.T) {
 	t.Parallel()
 
 	kinds := map[string][]string{
-		"context":     {"color", "page"},
+		"context":     {"color", "page", "type"},
 		"generated":   {"primitive"},
-		"medium":      {"color", "layout", "mark", "page", "space"},
+		"medium":      {"color", "layout", "mark", "page", "space", "type"},
 		"motion":      {"motion"},
 		primitiveName: {"primitive"},
 		spaceName:     {"edge", "page", "space", "target", "window"},
 		"theme":       {"color"},
+		typeName:      {"type"},
 	}
 
 	for _, name := range namedFiles(t) {
@@ -740,8 +745,13 @@ func (shown view) signed() map[string]dtcg.Token {
 		tokens[path] = dtcg.Token{Path: path, Value: curve}
 	}
 
+	for path, value := range signedFonts() {
+		tokens[path] = dtcg.Token{Path: path, Value: value}
+	}
+
 	maps.Copy(tokens, shown.signedMotions())
 	maps.Copy(tokens, shown.signedSpaces())
+	maps.Copy(tokens, shown.signedStyles())
 
 	return tokens
 }
@@ -797,7 +807,7 @@ func changelog(t *testing.T) string {
 
 func changelogName() *regexp.Regexp {
 	return regexp.MustCompile(
-		"`((?:choice|color|edge|layout|mark|motion|page|space|target|window)\\.[^`]+)`",
+		"`((?:choice|color|edge|layout|mark|motion|page|space|target|type|window)\\.[^`]+)`",
 	)
 }
 
@@ -891,7 +901,9 @@ func isRole(path string) bool {
 }
 
 func isRoleName(name string) bool {
-	hues := []string{
+	words := []string{
+		"barlow", "bold", "inter", "jetbrains", "large", "literata", "medium", "mono", "regular",
+		"semibold", "small",
 		"amber", "black", "blue", "brown", "cyan", "gold", "gray", "green", "grey", "indigo",
 		"lime", "magenta", "orange", "pink", "purple", "red", "teal", "turquoise", "violet",
 		"white", "yellow",
@@ -903,9 +915,9 @@ func isRoleName(name string) bool {
 			`layout\.[a-z]+(\.(height|width))?|mark\.[a-z]+|`+
 			`motion\.([a-z]+|line\.(clearance|width|(rest|start)\.[1-3]))|`+
 			`edge\.(active|gap|off|rest)|page\.[a-z]+|space\.(group|next|part|within)|`+
-			`target\.[a-z]+|window\.(seam|stack|wide))$`,
+			`target\.[a-z]+|type\.([a-z]+|claim\.([2-4]|[a-z]+))|window\.(seam|stack|wide))$`,
 	).MatchString(name) && !slices.ContainsFunc(strings.Split(name, "."), func(part string) bool {
-		return slices.Contains(hues, part) || slices.ContainsFunc(views(), func(shown view) bool {
+		return slices.Contains(words, part) || slices.ContainsFunc(views(), func(shown view) bool {
 			return name != "window.wide" && slices.Contains(strings.Fields(shown.name()), part)
 		})
 	})
@@ -936,7 +948,7 @@ func namedFiles(t *testing.T) []string {
 
 func namesIn(description string) []string {
 	return regexp.MustCompile(
-		`(color|edge|layout|mark|motion|page|space|target|window)(\.[a-z0-9]+)+`,
+		`(color|edge|layout|mark|motion|page|space|target|type|window)(\.[a-z0-9]+)+`,
 	).FindAllString(description, -1)
 }
 

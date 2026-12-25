@@ -80,8 +80,8 @@ pins, and only the lines it needs (principle 15; ADR 0001).
   subagent, copies on the machine included (the user decided, ADR 0034).
 - The contrast a text needs is in ARC's table "Sorted by Font Size", of 22 May 2022:
   `https://readtech.org/ARC/tests/visual-readability-contrast/`. The page has no version,
-  so it is pinned by the day it was read, 2026-12-23. It also prints an older equation,
-  0.1.7: it is not the source.
+  so it is pinned by the day it was read, 2026-12-23, and 2026-12-24 for its row of 16 px. It
+  also prints an older equation, 0.1.7: it is not the source.
 - The page and the document of the formula, as read that day, are kept in
   `~/.local/share/armorer/research/2026-12-23-contrast-sources/` (the user decided).
 - The token format is DTCG 2025.10. Its text and its official test suite are read in

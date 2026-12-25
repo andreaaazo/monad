@@ -6,7 +6,10 @@
 package tokens
 
 import (
+	"maps"
+	"regexp"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -37,6 +40,13 @@ func TestExtensionsSchemaTakesItsEdges(t *testing.T) {
 		{"media": []any{"wide"}},
 		{"media": []any{"slide", "cover"}},
 		{"media": []any{"wide", "narrow", "sheet"}},
+		{"ink": "color.text.primary"},
+		{"ink": "color.data.series.4"},
+		{"figures": "proportional"},
+		{"figures": "tabular"},
+		{"ligatures": "none"},
+		{"trim": "cap alphabetic"},
+		{"wrap": "balance"},
 	} {
 		err := extensionsOfTokens().validate(t, members{extensionsName: held})
 		if err != nil {
@@ -69,6 +79,19 @@ func TestExtensionsSchemaRefusesEachFault(t *testing.T) {
 		{"media": []any{"wide", "wide"}},
 		{"media": []any{"wide", "narow"}},
 		{"media": []any{"wide", 1}},
+		{"wordSpacing": -0.1},
+		{"ink": 1},
+		{"ink": "{color.text.primary}"},
+		{"ink": "text.primary"},
+		{"ink": "color"},
+		{"ink": "color.text."},
+		{"ink": "color.text.Primary"},
+		{"ink": "color.text.primary 1"},
+		{"ink": "the color.text.primary"},
+		{"figures": "oldstyle"},
+		{"ligatures": "common"},
+		{"trim": "cap"},
+		{"wrap": "pretty"},
 	} {
 		if extensionsOfTokens().validate(t, members{extensionsName: held}) == nil {
 			t.Errorf("the schema takes %v", held)
@@ -81,7 +104,10 @@ func TestExtensionsSchemaDescribesEveryMember(t *testing.T) {
 
 	key := "/" + extensionsName
 
-	extensionsOfTokens().describes(t, []string{"", key, key + "/media", key + "/media/*"})
+	extensionsOfTokens().describes(t, []string{
+		"", key, key + "/figures", key + "/ink", key + "/ligatures", key + "/media",
+		key + "/media/*", key + "/trim", key + "/wrap",
+	})
 }
 
 func TestExtensionsSchemaNamesTheMediaOfTheDocument(t *testing.T) {
@@ -100,6 +126,21 @@ func TestExtensionsSchemaNamesTheMediaOfTheDocument(t *testing.T) {
 
 	if got := own.Properties["media"].Items.Enum; !slices.Equal(got, want) {
 		t.Errorf("the schema names the media %v, the document %v", got, want)
+	}
+}
+
+func TestChangelogNamesEachMemberOfTheExtensions(t *testing.T) {
+	t.Parallel()
+
+	own := extensionsOfTokens().readSchema(t).Properties[extensionsName]
+	want := slices.Sorted(maps.Keys(own.Properties))
+
+	words := itemOf(t, changelog(t), "The member")
+	got := regexp.MustCompile("`[a-z]+`").FindAllString(words, -1)
+	slices.Sort(got)
+
+	if strings.Join(got, " ") != "`"+strings.Join(want, "` `")+"`" {
+		t.Errorf("CHANGELOG.md names the members %s, the schema %q", got, want)
 	}
 }
 

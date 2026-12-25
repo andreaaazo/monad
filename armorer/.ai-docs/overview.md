@@ -23,7 +23,7 @@ Armorer is the design system in the Monad monorepo (the user decided on
 There is no import from Figma, dependency on monados, runtime, deployment or release. Three
 files are generated, inside the module: the neutral tokens, the style sheet of the roles, and
 the roles resolved in JSON for every theme, context and medium. No consumer reads them yet, and none
-of them holds the motion.
+of them holds the motion nor the styles of the text.
 
 ## The Go module
 
@@ -34,7 +34,7 @@ nothing is published.
 
 | Part | What it is | Its doc |
 | --- | --- | --- |
-| `tokens/` | the decisions, as data, with their tests: the colour tokens, the space and the shape, the measures of a canvas, the motion of a change, the neutral rule, the files generated from them, the pairs with the contrast each must have, the gaps the roles keep between them, and the official schemas that hold the tokens | `.ai-docs/code/tokens.md` |
+| `tokens/` | the decisions, as data, with their tests: the colour tokens, the space and the shape, the measures of a canvas, the motion of a change, the styles of the text, the neutral rule, the files generated from them, the pairs with the contrast each must have, the gaps the roles keep between them, and the official schemas that hold the tokens | `.ai-docs/code/tokens.md` |
 | `results/` | the contract of a result, which says what a chart, a table and a canvas are given: its schema, with the cases it takes and refuses | `.ai-docs/code/results.md` |
 | `cmd/generate/` | prints one generated file: the neutral tokens, the style sheet, or the resolved views | `.ai-docs/code/cmd.md` |
 | `fonts/` | the files of the four open families, with their origins and SHA-256; a test refuses any other font in the whole repository | `.ai-docs/code/fonts.md` |

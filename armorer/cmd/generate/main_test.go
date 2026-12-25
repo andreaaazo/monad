@@ -178,6 +178,20 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 			change: sized("sheet.json", "primitives", "base"),
 		},
 		{
+			name: "a group with almost the name of type in the sheet", file: sheetFile,
+			want:   css.ErrViews,
+			step:   "write the style sheet: on sheet: calm: --types-base, not in both ",
+			change: sized("sheet.json", "types", "base"),
+		},
+		{
+			name: "a style in a group of another name", file: sheetFile, want: css.ErrForm,
+			step: "write the style sheet: quote.base holds ",
+			change: replace("colors.json", `{"primitive"`, `{"quote": {"base": {
+				"$type": "typography", "$value": {"fontFamily": ["serif"], "fontWeight": 400,
+				"fontSize": {"value": 1, "unit": "rem"}, "lineHeight": 1,
+				"letterSpacing": {"value": 0, "unit": "rem"}}}}, "primitive"`),
+		},
+		{
 			name: "a layout in a window", file: sheetFile, want: css.ErrViews,
 			step:   "write the style sheet: on sheet: calm: --layout-margin, not in both ",
 			change: sized("colors.json", "layout", "margin"),
@@ -294,6 +308,12 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 			step: "write the views: primitives.base in " +
 				"map[context:calm medium:narrow theme:dark] holds ",
 			change: sized("colors.json", "primitives", "base"),
+		},
+		{
+			name: "a group with almost the name of type", file: viewsFile, want: views.ErrColor,
+			step: "write the views: types.base in " +
+				"map[context:calm medium:narrow theme:dark] holds ",
+			change: sized("colors.json", "types", "base"),
 		},
 		{
 			name: "no default medium", file: sheetFile, want: css.ErrViews,

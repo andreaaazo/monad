@@ -171,6 +171,52 @@
           1
         ]
       }
+    },
+    "family": {
+      "$type": "fontFamily",
+      "barlow": {
+        "$description": "The face that names.",
+        "$value": [
+          "Barlow",
+          "sans-serif"
+        ]
+      },
+      "inter": {
+        "$description": "The face that explains, and that holds what is measured.",
+        "$value": [
+          "Inter",
+          "sans-serif"
+        ]
+      },
+      "jetbrains-mono": {
+        "$description": "The face of what a machine reads.",
+        "$value": [
+          "JetBrains Mono",
+          "monospace"
+        ]
+      },
+      "literata": {
+        "$description": "The face of a person who speaks.",
+        "$value": [
+          "Literata",
+          "serif"
+        ]
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "medium": {
+        "$description": "The weight of what names.",
+        "$value": 500
+      },
+      "regular": {
+        "$description": "The weight of what is read.",
+        "$value": 400
+      },
+      "semibold": {
+        "$description": "The weight of what is looked for.",
+        "$value": 600
+      }
     }
   }
 }
