@@ -19,7 +19,7 @@ func TestReadGivesEveryMember(t *testing.T) {
 		"from": "a.dark",
 		"group": "a.steps",
 		"peak": {"chroma": 0.04, "lightness": 0.5},
-		"round": {"chroma": 3, "hue": 1},
+		"round": {"chroma": 0.001, "hue": 0.1},
 		"to": "a.light"
 	}`))
 	if err != nil {
@@ -32,7 +32,7 @@ func TestReadGivesEveryMember(t *testing.T) {
 		Group:  "a.steps",
 		To:     "a.light",
 		Peak:   Peak{Chroma: 0.04, Lightness: 0.5},
-		Round:  Round{Chroma: 3, Hue: 1},
+		Round:  Round{Chroma: 0.001, Hue: 0.1},
 	}
 	if *got != want {
 		t.Errorf("got %+v, want %+v", *got, want)
@@ -79,7 +79,7 @@ func TestReadRefusesWhatIsNotRule(t *testing.T) {
 		{name: "name in another case", content: `{"from":"a","to":"b","Peak":{}}`},
 		{name: "repeated member", content: `{"from":"a","from":"c","to":"b"}`},
 		{name: "number as text", content: `{"from":"a","to":"b","peak":{"chroma":"0.1"}}`},
-		{name: "half a decimal", content: `{"from":"a","to":"b","round":{"hue":2.5}}`},
+		{name: "round as a list", content: `{"from":"a","to":"b","round":[0.1]}`},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()

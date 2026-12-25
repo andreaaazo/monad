@@ -11,11 +11,11 @@ func TestNeutralSchemaTakesItsEdges(t *testing.T) {
 	t.Parallel()
 
 	neutralRule().takes(t, []schemaCase{
-		{name: "1 decimal", edit: func(_, _, round members) {
-			round["chroma"], round["hue"] = 1, 1
+		{name: "round to a tenth", edit: func(_, _, round members) {
+			round["chroma"], round["hue"] = 0.1, 0.1
 		}},
-		{name: "9 decimals", edit: func(_, _, round members) {
-			round["chroma"], round["hue"] = 9, 9
+		{name: "round to a billionth", edit: func(_, _, round members) {
+			round["chroma"], round["hue"] = 1e-9, 1e-9
 		}},
 		{name: "peak just above no lightness", edit: func(_, peak, _ members) {
 			peak["chroma"], peak["lightness"] = 0.0001, 0.0001
@@ -73,14 +73,12 @@ func TestNeutralSchemaRefusesEachFault(t *testing.T) {
 		{name: "lightness of the peak is 1", edit: setPeak("lightness", 1)},
 		{name: "round is a number", edit: set("round", 4)},
 		{name: "unknown member of round", edit: setRound("lightness", 2)},
-		{name: "decimals of chroma as text", edit: setRound("chroma", "4")},
-		{name: "half a decimal of chroma", edit: setRound("chroma", 4.5)},
-		{name: "0 decimals of chroma", edit: setRound("chroma", 0)},
-		{name: "10 decimals of chroma", edit: setRound("chroma", 10)},
-		{name: "decimals of hue as text", edit: setRound("hue", "2")},
-		{name: "half a decimal of hue", edit: setRound("hue", 2.5)},
-		{name: "0 decimals of hue", edit: setRound("hue", 0)},
-		{name: "10 decimals of hue", edit: setRound("hue", 10)},
+		{name: "round of chroma is text", edit: setRound("chroma", "0.0001")},
+		{name: "round of chroma is under a billionth", edit: setRound("chroma", 0.99e-9)},
+		{name: "round of chroma is over a tenth", edit: setRound("chroma", 0.101)},
+		{name: "round of hue is text", edit: setRound("hue", "0.01")},
+		{name: "round of hue is under a billionth", edit: setRound("hue", 0.99e-9)},
+		{name: "round of hue is over a tenth", edit: setRound("hue", 0.101)},
 		{name: "no schema", edit: func(rule, _, _ members) { delete(rule, "$schema") }},
 		{name: "no from", edit: func(rule, _, _ members) { delete(rule, "from") }},
 		{name: "no group", edit: func(rule, _, _ members) { delete(rule, "group") }},
@@ -91,10 +89,10 @@ func TestNeutralSchemaRefusesEachFault(t *testing.T) {
 			delete(peak, "lightness")
 		}},
 		{name: "no round", edit: func(rule, _, _ members) { delete(rule, "round") }},
-		{name: "no decimals of chroma", edit: func(_, _, round members) {
+		{name: "no round of chroma", edit: func(_, _, round members) {
 			delete(round, "chroma")
 		}},
-		{name: "no decimals of hue", edit: func(_, _, round members) { delete(round, "hue") }},
+		{name: "no round of hue", edit: func(_, _, round members) { delete(round, "hue") }},
 	})
 }
 

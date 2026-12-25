@@ -7,8 +7,8 @@
     "lightness": 0.4
   },
   "round": {
-    "chroma": 4,
-    "hue": 2
+    "chroma": 0.0001,
+    "hue": 0.01
   },
   "to": "primitive.brand.paper"
 }
