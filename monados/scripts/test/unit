@@ -58,11 +58,11 @@ gets a new entry and that none is lost, which kills in its kernel log fail the
 memory benchmark, that the network benchmark counts a silence to its end and
 waits under an upload that runs, what the installer asks and does, that each cut
 of the signing of the boot leaves a signed set that starts, what a machine does
-with another key of its secrets, a damaged one or none, and that the key of the
-owner is made, encrypts the secrets for their readers and is recovered, what
-monad-disks says of the disks of a server and does to join or to replace one, and
-which commit is released and what is written on GitHub, a false one. No machine
-is built.
+with another key of its secrets, a damaged one or none, that a switch to a person
+with no password is refused, and that the key of the owner is made, encrypts the
+secrets for their readers and is recovered, what monad-disks says of the disks of
+a server and does to join or to replace one, and which commit is released and
+what is written on GitHub, a false one. No machine is built.
 
 The tests of the slices and of the installer are read as CI reads them: only
 the files that Git tracks. Run git add on a new file first.
@@ -184,6 +184,10 @@ main() {
   "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
     --print-build-logs "${flake}#test-secrets-key" \
     || die 1 'the check of the key of the secrets takes one key for another'
+
+  "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
+    --print-build-logs "${flake}#test-users-password" \
+    || die 1 'a switch is let through with no password, or refused with one'
 
   exec "${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" \
     --flake "${flake}#lib.tests"

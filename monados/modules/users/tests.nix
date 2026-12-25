@@ -6,6 +6,7 @@
   alice,
   evaluate,
   lib,
+  machine,
   workstation,
   ...
 }:
@@ -31,6 +32,19 @@ in
   testRefusesACapitalLetter = {
     expr = named "Alice";
     expectedError.msg = "monad.host.role.workstation.user' is not of type";
+  };
+
+  testChecksThePasswordOfThePersonBeforeASwitch = {
+    expr =
+      (machine {
+        host = workstation { user = "bob"; };
+        settings.monad.people.bob = alice;
+      }).config.system.preSwitchChecks.users;
+    expected = import ./password.nix {
+      file = "/persist/passwords/bob";
+      name = "bob";
+      inherit lib;
+    };
   };
 
   testNeedsPersistence = {
