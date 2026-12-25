@@ -8,7 +8,7 @@ let
 in
 {
   options.monad.boot = {
-    enable = lib.mkEnableOption "the start of the machine: GRUB, signed by keys of the machine kept under monad.persistence.root (so monad.persistence must be on), with one firmware entry monadOS, which finds Windows on another disk while Secure Boot is off, then Plymouth, which asks for the passphrase of the disk";
+    enable = lib.mkEnableOption "the start of the machine: GRUB, signed by keys of the machine kept under monad.persistence.root (so monad.persistence must be on), with one firmware entry monadOS, which finds Windows on another disk while Secure Boot is off, then Plymouth, which asks for the passphrase of the disk. On a server, by `server`, the same signed GRUB on each disk, with no Plymouth";
     keys = lib.mkOption {
       type = types.pathWith {
         absolute = true;
@@ -19,6 +19,29 @@ in
       defaultText = lib.literalExpression ''"''${config.monad.persistence.root}/keys/sbctl"'';
       description = "Where the keys that sign GRUB live, readable by root only: sbctl's under `keys/` with its `GUID`, GnuPG's under `gnupg/`, and its public half as `grub.pub`. The installer makes them and adds them to the firmware; each switch signs with them, and `sbctl` finds them through `/etc/sbctl/sbctl.conf`.";
     };
+    server = lib.mkOption {
+      type = types.submodule {
+        options = {
+          partitions = lib.mkOption {
+            type = types.nonEmptyListOf (
+              types.pathWith {
+                absolute = true;
+                inStore = false;
+              }
+            );
+            description = "Where the EFI system partition of each disk is mounted, in the order of the disks: the one in place `<n>`, from 0, has the firmware entry `monadOS <n>`. Each is the first partition of its disk, where GRUB looks for it.";
+            example = [
+              "/boot/esp-0"
+              "/boot/esp-1"
+            ];
+          };
+          menu = lib.mkOption {
+            type = types.ints.unsigned;
+            description = "How many seconds the menu waits before the newest version starts.";
+          };
+        };
+      };
+      description = "The start of a server, from any of its disks. Each switch writes the new version, signed, on every disk, beside the one before; a disk that is missing or fails is named, left out, and loses its firmware entry. GRUB lists the versions of every disk, starts the newest, and goes on to the next copy when one does not load. Not set, the machine starts from one partition, with the menu of NixOS.";
+    };
   };
-
 }
