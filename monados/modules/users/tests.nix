@@ -18,7 +18,6 @@ let
       host = workstation { inherit user; };
       settings.monad.people.${user} = alice;
     };
-
 in
 {
   testAcceptsANameOf31Characters = {
@@ -90,7 +89,9 @@ in
         inherit (program)
           capabilities
           group
+          owner
           permissions
+          setgid
           setuid
           ;
       }) (lib.filterAttrs (_: program: program.enable) config.security.wrappers)
@@ -100,7 +101,9 @@ in
         asRoot = {
           capabilities = "";
           group = "root";
+          owner = "root";
           permissions = "u+rx,g+x,o+x";
+          setgid = false;
           setuid = true;
         };
         ofWheel = asRoot // {
