@@ -108,7 +108,7 @@ Fast,Extreme,Minimal,Up-to-date,New,Essential,Indispensable,Private,Protected,Se
 - Every server hardware, one disk or many, of any kind; a disk added joins.
 - One dead disk loses nothing, and stops nothing while it runs.
 - A corrupted block is never returned.
-- Back alone after a reboot; a disk taken out reads as noise.
+- The home server is back alone after a reboot; a disk taken out reads as noise.
 - The most speed, then the most space, each measured.
 
 ###### Server
@@ -118,6 +118,16 @@ Fast,Extreme,Minimal,Up-to-date,New,Essential,Indispensable,Private,Protected,Se
 - Back alone after a power cut, from any of its disks.
 - An update that shuts the owner out undoes itself.
 - Nothing it does not use, and a service adds without changing the base.
+
+###### Cloud
+
+- A machine of any provider with a screen console, on x86_64 with 2 GB of memory and
+  40 GB of disk, by UEFI or BIOS, is a host with only its data: a new provider is no
+  code.
+- Installed from the owner's PC, with no ISO and no USB stick.
+- From its first start one port answers the Internet, to the keys its host names.
+- A copy of its disk alone opens none of its data: after a restart it waits for its
+  owner, who unlocks it from the provider's console.
 
 ###### Audio
 
