@@ -1,0 +1,117 @@
+{"name": "no kind", "of": "read", "at": "/kind", "want": "kind"}
+{"name": "no measure", "of": "read", "at": "/measure", "want": "absent"}
+{"name": "no unit", "of": "read", "at": "/unit", "want": "absent"}
+{"name": "no each", "of": "read", "at": "/each", "want": "absent"}
+{"name": "no statistic", "of": "read", "at": "/statistic", "want": "absent"}
+{"name": "no conditions", "of": "read", "at": "/conditions", "want": "absent"}
+{"name": "no rule", "of": "read", "at": "/rule", "want": "absent"}
+{"name": "no things", "of": "read", "at": "/things", "want": "absent"}
+{"name": "a member that nobody knows, inside", "of": "read", "at": "/rule/zz", "want": "member", "to": 1}
+{"name": "a text where a list stands", "of": "read", "at": "/things", "want": "read", "to": "zz"}
+{"name": "no singular", "of": "read", "at": "/each/one", "want": "absent"}
+{"name": "no plural", "of": "read", "at": "/each/many", "want": "absent"}
+{"name": "a condition with no long form", "of": "read", "at": "/conditions/0/long", "want": "absent"}
+{"name": "a condition with no short form", "of": "read", "at": "/conditions/0/short", "want": "absent"}
+{"name": "a null", "of": "read", "at": "/unit", "want": "empty", "to": null}
+{"name": "a blank", "of": "read", "at": "/unit", "want": "empty", "to": " "}
+{"name": "a space at the end", "of": "read", "at": "/unit", "want": "empty", "to": "MiB/s "}
+{"name": "a space at the start", "of": "read", "at": "/unit", "want": "empty", "to": " MiB/s"}
+{"name": "two lines", "of": "read", "at": "/unit", "want": "empty", "to": "MiB\ns"}
+{"name": "a run that is null", "of": "read", "at": "/things/1/runs/0", "want": "empty", "to": null}
+{"name": "a statistic that is not there", "of": "read", "at": "/statistic", "want": "choice", "to": "middle"}
+{"name": "a direction of the better that is not there", "of": "read", "at": "/better", "want": "choice", "to": "higher"}
+{"name": "digits past the most", "of": "read", "at": "/digits", "want": "choice", "to": 5}
+{"name": "digits under none", "of": "read", "at": "/digits", "want": "number", "to": -1}
+{"name": "no apart", "of": "read", "at": "/rule/apart", "want": "absent"}
+{"name": "a rule that asks nothing", "of": "read", "at": "/rule", "want": "rule", "to": {"apart": false}}
+{"name": "a rule of no per cent", "of": "read", "at": "/rule/percent", "want": "rule", "to": 0}
+{"name": "a rule of no least", "of": "read", "at": "/rule/least", "want": "rule", "to": 0}
+{"name": "no name", "of": "read", "at": "/things/1/name", "want": "absent"}
+{"name": "no runs and no reason", "of": "read", "at": "/things/1/runs", "want": "count", "field": "/things/1"}
+{"name": "runs, and a reason why there are none", "of": "read", "at": "/things/1/missing", "want": "count", "to": "it stopped", "field": "/things/1"}
+{"name": "an empty list of runs", "of": "read", "at": "/things/1/runs", "want": "count", "to": [], "field": "/things/1"}
+{"name": "an empty list of things", "of": "read", "at": "/things", "want": "count", "to": []}
+{"name": "four things", "of": "read", "at": "/things", "want": "count", "to": [{"name": "a", "runs": [1]}, {"name": "b", "runs": [1]}, {"name": "c", "runs": [1]}, {"name": "d", "runs": [1]}]}
+{"name": "one name twice", "of": "read", "at": "/things/1/name", "want": "names", "to": "Disko default", "alone": true}
+{"name": "one short name twice", "of": "read", "at": "/things/1/short", "want": "names", "to": "Disko", "alone": true}
+{"name": "one name twice in a sentence", "of": "read", "at": "/things/1/said", "want": "names", "to": "The disko default", "alone": true}
+{"name": "a run under zero", "of": "read", "at": "/things/0/runs/0", "want": "number", "to": -1}
+{"name": "a least under 1e-12", "of": "clock", "at": "/rule/least", "want": "number", "to": 9.9e-13}
+{"name": "a share under 1e-12", "of": "clock", "at": "/rule/percent", "want": "number", "to": 9.9e-13}
+{"name": "a share in letters for the unit", "of": "clock", "at": "/unit", "want": "choice", "to": "percent"}
+{"name": "a share in two words for the unit", "of": "clock", "at": "/unit", "want": "choice", "to": "Per Cent"}
+{"name": "a share in the plural for the unit", "of": "clock", "at": "/unit", "want": "choice", "to": "percents"}
+{"name": "a share under its own name for the unit", "of": "clock", "at": "/unit", "want": "choice", "to": "percentage"}
+{"name": "a share cut short for the unit", "of": "clock", "at": "/unit", "want": "choice", "to": "pct"}
+{"name": "a share in a wide sign for the unit", "of": "clock", "at": "/unit", "want": "choice", "to": "％"}
+{"name": "a share in brackets for the unit", "of": "clock", "at": "/unit", "want": "choice", "to": "(percent)"}
+{"name": "a share of something for the unit", "of": "clock", "at": "/unit", "want": "choice", "to": "% of the processor"}
+{"name": "a share after something for the unit", "of": "clock", "at": "/unit", "want": "choice", "to": "load %"}
+{"name": "a reason, and runs beside it", "of": "memory", "at": "/things/0/runs", "want": "count", "field": "/things/0", "to": [1]}
+{"name": "a schema that the result names", "of": "read", "at": "/$schema", "want": "member", "to": "result.schema.json"}
+{"name": "a run from 1e15", "of": "read", "at": "/things/0/runs/0", "want": "number", "to": 1e15}
+{"name": "a run under 1e-12", "of": "read", "at": "/things/0/runs/0", "want": "number", "to": 9.9e-13}
+{"name": "a run that fills the memory", "of": "read", "at": "/things/0/runs/0", "want": "number", "to": 1e400000}
+{"name": "a run that is written as a text", "of": "read", "at": "/things/0/runs/0", "want": "number", "to": "395.1"}
+{"name": "a run of 41 characters", "of": "read", "at": "/things/0/runs/0", "want": "number", "to": 1291.111111111111111111111111111111111111, "alone": true}
+{"name": "a run that only looks like zero", "of": "read", "at": "/things/0/runs/0", "want": "number", "to": 1e-400000, "alone": true}
+{"name": "a zero with an exponent", "of": "read", "at": "/things/0/runs/0", "want": "number", "to": 0e5, "alone": true}
+{"name": "a comparison in the measure", "of": "read", "at": "/measure", "want": "typed", "to": "the slowest one"}
+{"name": "a comparison in a name", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the slowest one"}
+{"name": "a comparison in a name in a sentence", "of": "read", "at": "/things/1/said", "want": "typed", "to": "the slowest one"}
+{"name": "a comparison in a short name", "of": "read", "at": "/things/1/short", "want": "typed", "to": "the slowest one"}
+{"name": "a comparison in what a run is called", "of": "read", "at": "/each/one", "want": "typed", "to": "the slowest one"}
+{"name": "a comparison in what the runs are called", "of": "read", "at": "/each/many", "want": "typed", "to": "the slowest one"}
+{"name": "a comparison in a reason", "of": "memory", "at": "/things/0/missing", "want": "typed", "to": "the loser stopped"}
+{"name": "a comparison in the phrase", "of": "read", "at": "/phrase", "want": "typed", "to": "in the better speed"}
+{"name": "a comparison in the basis", "of": "read", "at": "/basis", "want": "typed", "to": "the most of 3 moves"}
+{"name": "a comparison in a condition", "of": "read", "at": "/conditions/0/long", "want": "typed", "to": "on every desktop"}
+{"name": "a comparison in a short condition", "of": "read", "at": "/conditions/0/short", "want": "typed", "to": "all desktops"}
+{"name": "a backquote in a name", "of": "read", "at": "/things/1/name", "want": "typed", "to": "mon`ados"}
+{"name": "a backquote in what a sentence says", "of": "read", "at": "/things/1/said", "want": "typed", "to": "mon`ados"}
+{"name": "a backquote in a short name", "of": "read", "at": "/things/1/short", "want": "typed", "to": "mon`ados"}
+{"name": "a character that nobody sees, alone", "of": "read", "at": "/things/1/name", "want": "empty", "to": "​"}
+{"name": "a character that turns the text, inside", "of": "read", "at": "/things/1/name", "want": "empty", "to": "mon‮ados"}
+{"name": "a space that does not break, at the end", "of": "read", "at": "/measure", "want": "empty", "to": "Large file, read "}
+{"name": "a return inside", "of": "read", "at": "/measure", "want": "empty", "to": "Large file,\rread"}
+{"name": "a comparison in the unit", "of": "read", "at": "/unit", "want": "typed", "to": "MiB/s faster"}
+{"name": "a comparison with a word that no list has", "of": "read", "at": "/conditions/0/long", "want": "typed", "to": "quicker than NixOS"}
+{"name": "a short name that is the name of the other", "of": "read", "at": "/things/0/short", "want": "names", "to": "Monados", "alone": true, "field": "/things/1/name"}
+{"name": "a said name that is the name of the other", "of": "read", "at": "/things/0/said", "want": "names", "to": "monados", "alone": true, "field": "/things/1/name"}
+{"name": "digits that are no whole number", "of": "read", "at": "/digits", "want": "number", "to": 1.5}
+{"name": "a comparison in capitals", "of": "read", "at": "/measure", "want": "typed", "to": "FASTER reads of a large file"}
+{"name": "a condition where a sign of times stands before a word that counts", "of": "read", "at": "/conditions/0/long", "want": "typed", "to": "2×all"}
+{"name": "a condition where a sign of times stands after a word that counts", "of": "read", "at": "/conditions/0/long", "want": "typed", "to": "all×2"}
+{"name": "a name where a sign of times stands before a word that compares", "of": "read", "at": "/things/1/name", "want": "typed", "to": "2×faster"}
+{"name": "a name where a sign of times stands after a word that compares", "of": "read", "at": "/things/1/name", "want": "typed", "to": "faster×2"}
+{"name": "a unit where a sign of times stands before a word that says a share", "of": "read", "at": "/unit", "want": "choice", "to": "2×pct"}
+{"name": "a unit where a sign of times stands after a word that says a share", "of": "read", "at": "/unit", "want": "choice", "to": "pct×2"}
+{"name": "than, in a name", "of": "read", "at": "/things/1/name", "want": "typed", "to": "Better Than Adventure"}
+{"name": "a unit that starts with a figure", "of": "read", "at": "/unit", "want": "choice", "to": "100 MiB/s"}
+{"name": "better sideways", "of": "clock", "at": "/better", "want": "choice", "to": "sideways"}
+{"name": "a least of 1e15", "of": "clock", "at": "/rule/least", "want": "number", "to": 1000000000000000}
+{"name": "a share of 1e15", "of": "clock", "at": "/rule/percent", "want": "number", "to": 1000000000000000}
+{"name": "one name twice, with two spaces", "of": "read", "at": "/things/1/name", "want": "names", "to": "disko  default", "alone": true}
+{"name": "one name twice, with a space that does not break", "of": "read", "at": "/things/1/name", "want": "names", "to": "disko default", "alone": true}
+{"name": "a name with a filler that shows nothing", "of": "read", "at": "/things/1/name", "want": "empty", "to": "ㅤ"}
+{"name": "a name with a blank of another alphabet", "of": "read", "at": "/things/1/name", "want": "empty", "to": "⠀"}
+{"name": "a name with a joiner that nobody sees", "of": "read", "at": "/things/1/name", "want": "empty", "to": "mona͏dos"}
+{"name": "a name with a selector of a form", "of": "read", "at": "/things/1/name", "want": "empty", "to": "monados️"}
+{"name": "a name with a tag that nobody sees", "of": "read", "at": "/things/1/name", "want": "empty", "to": "monados󠁁"}
+{"name": "a name with an accent that stands alone", "of": "read", "at": "/things/1/name", "want": "empty", "to": "Più"}
+{"name": "a name with a half filler", "of": "read", "at": "/things/1/name", "want": "empty", "to": "monaﾠdos"}
+{"name": "a name that says worse", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the worse one"}
+{"name": "a name that says slower", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the slower one"}
+{"name": "a name that says higher", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the higher one"}
+{"name": "a name that says greater", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the greater one"}
+{"name": "a name that says double", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the double one"}
+{"name": "a name that says triple", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the triple one"}
+{"name": "a name that says win", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the win one"}
+{"name": "a name that says beat", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the beat one"}
+{"name": "a name that says beats", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the beats one"}
+{"name": "a name that says lose", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the lose one"}
+{"name": "a name that says loses", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the loses one"}
+{"name": "a name that says winner", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the winner one"}
+{"name": "a mark of voice apart from its letter", "of": "read", "at": "/things/1/name", "want": "empty", "to": "が"}
+{"name": "a note with no head", "of": "read", "at": "/things/1/name", "want": "empty", "to": "𝅙"}
+{"name": "a mark of shorthand in a name", "of": "read", "at": "/things/1/name", "want": "empty", "to": "mona𛲠dos"}
