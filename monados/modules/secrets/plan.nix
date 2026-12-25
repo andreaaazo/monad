@@ -4,9 +4,9 @@
 
 {
   files,
-  folders,
   hosts,
   lib,
+  people,
   root,
 }:
 let
@@ -43,28 +43,25 @@ let
     )
   );
 
-  ownerKeys = lib.mapAttrs (_: folder: secretFiles.readKey folder.owner) (
-    lib.filterAttrs (_: folder: builtins.pathExists folder.owner) folders
+  ownerKeys = lib.mapAttrs (_: person: secretFiles.readKey person.owner) (
+    lib.filterAttrs (_: person: builtins.pathExists person.owner) people
   );
 
-  owners = lib.mapAttrs' (
-    key: names:
-    lib.nameValuePair "the owner of ${lib.concatStringsSep " and " names}" key
-  ) (lib.groupBy (name: ownerKeys.${name}) (lib.attrNames ownerKeys));
+  owners = lib.mapAttrs' (name: lib.nameValuePair "person ${name}") ownerKeys;
 
   keys = keysOf installed // owners;
 
   folderOf =
     file:
-    lib.findFirst (name: lib.elem file folders.${name}.files) null (
-      lib.attrNames folders
+    lib.findFirst (name: lib.elem file people.${name}.files) null (
+      lib.attrNames people
     );
 
   outside = lib.filter (file: folderOf file == null) real;
 
   unowned = lib.filter (
-    name: folders.${name}.files != [ ] && !(ownerKeys ? ${name})
-  ) (lib.attrNames folders);
+    name: people.${name}.files != [ ] && !(ownerKeys ? ${name})
+  ) (lib.attrNames people);
 
   shared = lib.filter (names: lib.length names > 1) (
     lib.attrValues (lib.groupBy (name: keys.${name}) (lib.attrNames keys))
@@ -92,7 +89,7 @@ let
       assertion = outside == [ ];
       message = "monad.secrets: ${
         lib.concatMapStringsSep ", " relative outside
-      } is in the folder of no host, so no owner.pub says who owns it: move it into the folder of a host that reads it.";
+      } is in the folder of no person, so no owner.pub says who owns it: move it into the folder of its owner, in people/.";
     }
     {
       assertion = shared == [ ];
@@ -111,7 +108,7 @@ let
   ]
   ++ map (name: {
     assertion = false;
-    message = "monad.secrets: ${relative folders.${name}.owner} is not in Git: run git add on it, or, when it does not exist, copy the one of another host of yours, or make the key of the owner with task secrets:owner -- ${name} COPY COPY.";
+    message = "monad.secrets: ${relative people.${name}.owner} is not in Git: run git add on it, or, when it does not exist, make the key of this person with task secrets:owner -- ${name} COPY COPY.";
   }) unowned
   ++ lib.concatMap (
     file:
@@ -142,7 +139,7 @@ let
     {
       add = lib.filterAttrs (_: key: !lib.elem key listed) wanted;
       owner = {
-        file = relative folders.${name}.owner;
+        file = relative people.${name}.owner;
         key = ownerKeys.${name};
       };
       remove = lib.subtractLists (lib.attrValues wanted) listed;
