@@ -205,8 +205,8 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 
 ## Benchmark
 
-- `task bench:disks`, about 30 minutes, formats each disk with the disko script of
-  `layout.nix`, without `enrollRecovery`, against LUKS and btrfs by disko, no options.
+- `task bench:disks`, about 30 minutes, formats each disk by `layout.nix`,
+  without `enrollRecovery`.
 
   | Measure | Setting |
   | --- | --- |
@@ -214,12 +214,13 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   | game | no compression on `@gaming`, the sectors and the queues of LUKS |
   | written by reading | `noatime` |
   | VM image after random writes | no copy-on-write on `@vms` |
-  | game save after random writes, on the HDD | `autodefrag` |
+  | game save after random writes, HDD | `autodefrag` |
   | large file and CPU per GiB | the cipher, its sectors and queues, `xxhash` |
 
 - The NVMe is `null_blk`, so the cipher is the limit; `qemu64` has no AES.
-- `task bench:disks-server`, about 50 minutes (estimated): the server, against disko with
-  copies and one disk; its page lists the losses. QEMU skips flushes: synced writes alone
+- `task bench:disks-server`, about 40 minutes (estimated): the server. An HDD is throttled
+  only while measured, and each LUKS has one quick key, on no machine (unit test):
+  `mkForce` drops the recovery one, always argon2. QEMU skips flushes: synced writes alone
   choose nothing. RAID5 is a candidate: `ppl` closes its write hole (`md.4`), with
   `--bitmap=none`, as disko answers `y`.
 
