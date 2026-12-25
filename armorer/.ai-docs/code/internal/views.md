@@ -20,8 +20,8 @@ resolver document (ADR 0117). Nothing writes how many they are: a test compares 
   `Permutations`, which is no promise. With a choice more, a reader that names the old ones alone
   finds no view, and knows it.
 - **Its reader resolves nothing and converts nothing.** So a view that equals another is written
-  too: Brand twice, product as evidence, a slide and a cover as a window. The file repeats values
-  on purpose, and no hand copies them.
+  too: Brand twice, product as evidence, a narrow window, a slide and a cover as a wide one. The
+  file repeats values on purpose, and no hand copies them.
 - **A color is written as the Color module of DTCG writes one** (2025.10): `colorSpace`,
   `components`, and `hex`, its "fallback value". So no name is invented. The file is not a token
   file: it has no groups, no `$type` and no `$root`, which the name of a role leaves out.
@@ -70,10 +70,10 @@ resolver document (ADR 0117). Nothing writes how many they are: a test compares 
   by hand: made from the tokens, it would follow each of their mistakes. It stands beside the
   resolver document, since `generated/` has one owner, the command.
 - It is closed: the modifiers, their values and the members of a color are named, and a new one is
-  refused. Once a product checks the file with an old copy, from 1.0.0, a new value (`narrow`), a
-  new modifier (`motion`) and the first token of another type are each a major version, so they
-  come before it (ADR 0117). A new role of color is a minor one. A change to its shape takes its
-  line in `CHANGELOG.md`: no test holds this.
+  refused. Once a product checks the file with an old copy, from 1.0.0, a new value, a new modifier
+  (`motion`) and the first token of another type are each a major version, so they come before it
+  (ADR 0117). A new role of color is a minor one. A change to its shape takes its line in
+  `CHANGELOG.md`: no test holds this.
 - It holds the names of the roles by a pattern, not one by one: the table of the tests has them,
   and a second list would be a copy.
 - **What it lets through,** and the tests of the values refuse: a file cut to one view, two views

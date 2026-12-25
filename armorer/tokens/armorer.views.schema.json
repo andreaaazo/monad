@@ -78,9 +78,10 @@
                 ]
               },
               "medium": {
-                "description": "Take wide, unless it is a page that is printed or a page of A4, its PDF too: then take sheet. A slide takes slide and a cover takes cover, their PDF too.",
+                "description": "A slide takes slide and a cover takes cover, their PDF too, in a window of any width. A page that is printed or a page of A4, its PDF too, takes sheet. For the rest take wide, unless the window is under 75 rem, 75 times the size of the text of the browser or of the system, which is 1200 CSS pixels where that size is 16: then take narrow.",
                 "enum": [
                   "cover",
+                  "narrow",
                   "sheet",
                   "slide",
                   "wide"

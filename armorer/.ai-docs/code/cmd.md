@@ -15,12 +15,11 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   derives; `generated/armorer.css`, the style sheet; or `generated/armorer.views.json`, the
   roles resolved in every view. It writes no file: `scripts/generate` writes it, or compares
   it, so a failed run never leaves a half-written one.
-- **It only wires,** and it is the one place of the code that knows the names of our files:
-  the rule, the resolver document, the generated files, the three modifiers, for the style sheet
-  its layer, the medium that is paper, its ground and its ink, and for the views the address of
-  their schema.
-  `internal/dtcg` reads and writes tokens, `internal/ramp` derives, `internal/css` writes the
-  style sheet, `internal/views` the views (principle 12).
+- **It only wires,** and it is the one place of the code that knows the names of our files: the
+  rule, the resolver document, the generated files, the three modifiers, for the style sheet its
+  layer, the media that are a narrow window and paper, its ground and its ink, and for the views
+  the address of their schema. `internal/dtcg` reads and writes tokens, `internal/ramp` derives,
+  `internal/css` writes the style sheet, `internal/views` the views (principle 12).
 - It never opens the file it makes, so a broken or missing one is made again, and its output
   is never its own input. The test gives it a file that names one more step: the output stays
   the same.
@@ -41,6 +40,9 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
     files, not vanish;
   - from the style sheet alone, the views of a slide and of a cover, since it does not draw them
     yet. A colour that only they change would go unseen there, so a test of `tokens/` refuses it.
+- **A narrow window goes to the style sheet with no width** (ADR 0122), so `internal/css` refuses by
+  name a value that it changes. It sees only what the sheet holds: a group left out here may differ
+  in a narrow window, and nothing says so.
 - Dropping all that is no colour was shorter, and refused: a new kind of token would vanish.
 - It reads the default context and the default medium, the screen, from the document, never
   from a copy here: evidence and product have the same colours today, so a wrong copy would give

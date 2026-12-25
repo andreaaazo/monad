@@ -1,0 +1,104 @@
+== narrow
+caught | narrow gone from the document | TestBrandColorsServeOnlyTheRolesTheirCardsName, TestChangelogNamesTheChoices, TestChangelogNamesTheRoles, TestContrastSchemaNamesTheChoicesOfTheDocument, TestDescriptionsNameRolesThatExist, TestEachScreenKeepsTheColorsOfAWideWindow, TestEveryRoleHasPair, TestGapsAreTheSignedOnes, TestGapsHold, TestGeneratedFilesAreInLine, TestModifiersAreTheSignedOnes, TestPairsAreTheSignedOnes, TestPairsHold, TestReadersOfTheViewsAreToldEachChoice, TestRingIsTheGroundOnDarkAndInkOnPaper, TestRoleNamesFollowTheGrammar, TestRolesKeepTheOrderTheirDescriptionsSay, TestTheViewsOfTheTestsAreEveryChoice, TestTokensAreDescribedAndInsideSRGB, TestTokensAreTheSignedOnes, TestViewsAreEveryChoiceOfTheDocument, TestViewsSchemaTakesTheChoicesOfTheDocumentAlone
+caught | narrow gone from the schema of the views | TestViewsSchemaTakesItsEdges, TestViewsSchemaTakesTheChoicesOfTheDocumentAlone, TestViewsSchemaTakesTheFile
+caught | narrow gone from the schema of the pairs | TestContrastSchemaNamesTheChoicesOfTheDocument
+caught | the rule of a reader gone from the schema | TestReadersOfTheViewsAreToldEachChoice
+caught | the rule of a reader gone from README | TestReadersOfTheViewsAreToldEachChoice
+caught | another width in README.md | TestReadersOfTheViewsAreToldEachChoice
+caught | another width in tokens/armorer.views.schema.json | TestReadersOfTheViewsAreToldEachChoice
+caught | another width in the document | TestReadersOfTheTokensAreToldTheThemeOfASheet
+caught | narrow unsaid in the document | TestReadersOfTheTokensAreToldTheThemeOfASheet
+caught | narrow gone from the changelog | TestChangelogNamesTheChoices, TestChangelogSaysWhereANarrowWindowStarts
+caught | the line of the change of wide gone | TestChangelogSaysWhereANarrowWindowStarts
+caught | another width in the changelog | TestChangelogSaysWhereANarrowWindowStarts
+caught | wide and narrow swapped in the changelog | TestChangelogSaysWhereANarrowWindowStarts
+caught | a value that narrow changes is dropped unseen | TestRunRefusesFaultsAndWritesNothing
+caught | a value of wide alone is dropped unseen | TestRunRefusesFaultsAndWritesNothing
+caught | the values of the views are mixed | TestRunRefusesFaultsAndWritesNothing
+caught | narrow drawn by the style sheet | TestGeneratedFilesAreInLine
+caught | a slide drawn by the style sheet | TestGeneratedFilesAreInLine
+caught | narrow by default | TestGeneratedFilesAreInLine, TestModifiersAreTheSignedOnes, TestReadersOfTheViewsAreToldEachChoice
+caught | narrow takes the file of a sheet | TestEachMediumIsOneFile, TestEachScreenKeepsTheColorsOfAWideWindow, TestGeneratedFilesAreInLine, TestPairsAreTheSignedOnes, TestTokensAreTheSignedOnes
+caught | a view of narrow lost from the file | TestGeneratedFilesAreInLine, TestViewsAreEveryChoiceOfTheDocument, TestViewsHoldTheSignedColorsOfTheRolesAlone
+caught | narrow lost from the views of the tests | TestEveryViewOfTheDocumentIsRead, TestTheViewsOfTheTestsAreEveryChoice
+caught | a colour of narrow alone, with its row | TestEachScreenKeepsTheColorsOfAWideWindow, TestGeneratedFilesAreInLine, TestOfficialSchemasTakeAnUnknownFlagOnlyBesideAReference, TestOfficialSchemasTakeEachFile, TestPairsAreTheSignedOnes, TestPairsHold, TestRolesKeepTheOrderTheirDescriptionsSay, TestViewsHoldTheSignedColorsOfTheRolesAlone
+23 caught of 23
+== type
+caught | claim.4 taller than its proof | TestClaimsAreNeverTallerThanTheirWordsSay, TestClaimsHaveTheSizeOfTheirProof
+caught | claim.3 shorter than its proof | TestClaimsHaveTheSizeOfTheirProof
+caught | the claims of a sheet a pixel larger | TestClaimsAreNeverTallerThanTheirWordsSay, TestClaimsHaveTheSizeOfTheirProof
+caught | a claim that is not clear at 158 px, a win has 158 | TestClaimsHaveTheSizeOfTheirProof
+MISSED | a claim that is not clear at 157 px, a win has 158
+caught | the text of a window at 17 px | TestClaimsAreNeverTallerThanTheirWordsSay, TestClaimsHaveTheSizeOfTheirProof, TestTextHasTheContrastOfItsSize, TestTextIsLargeEnoughToRead
+caught | the text of a window of 0 | TestClaimsAreNeverTallerThanTheirWordsSay, TestClaimsHaveTheSizeOfTheirProof, TestHeadingStandsOnTheLineOfTheText, TestTextHasTheContrastOfItsSize, TestTextIsLargeEnoughToRead
+caught | the text of a window under 0 | TestClaimsAreNeverTallerThanTheirWordsSay, TestClaimsHaveTheSizeOfTheirProof, TestHeadingStandsOnTheLineOfTheText, TestLinesLeaveRoomToRead, TestTextHasTheContrastOfItsSize, TestTextIsLargeEnoughToRead
+caught | the text of a window on lines of 26 px | TestClaimsAreNeverTallerThanTheirWordsSay, TestClaimsHaveTheSizeOfTheirProof, TestHeadingStandsOnTheLineOfTheText, TestLinesLeaveRoomToRead
+caught | the text of a sheet at 15 px | TestClaimsAreNeverTallerThanTheirWordsSay, TestClaimsHaveTheSizeOfTheirProof, TestTextHasTheContrastOfItsSize, TestTextIsLargeEnoughToRead
+caught | the text of a cover at 54 px | TestClaimsAreNeverTallerThanTheirWordsSay, TestClaimsHaveTheSizeOfTheirProof, TestTextHasTheContrastOfItsSize, TestTextIsLargeEnoughToRead
+caught | a line of no whole pixel | TestLinesLeaveRoomToRead
+caught | the heading of a sheet off the pixel | TestLinesLeaveRoomToRead
+caught | the heading of a sheet on 24 px again | TestHeadingStandsOnTheLineOfTheText
+caught | a heading tighter than its face | TestTextIsLargeEnoughToRead
+caught | the title of a slide in the ink of small text | TestInkFollowsTheSizeAsSeen, TestTextHasTheContrastOfItsSize
+caught | the heading of a slide in the ink of large text | TestInkFollowsTheSizeAsSeen
+caught | the names of a cover in the ink of large text | TestInkFollowsTheSizeAsSeen
+caught | an ink that is no token | TestInkFollowsTheSizeAsSeen, TestTextHasTheContrastOfItsSize
+caught | a label at the weight of what is read | TestTextHasTheContrastOfItsSize, TestTokensAreTheSignedOnes
+caught | a family written as a value | TestStylesAliasTheirFaceAndTheirWeight
+caught | a weight written as a value | TestStylesAliasTheirFaceAndTheirWeight
+caught | a label that names no ink | TestDescriptionsNameEachInkOfTheirStyle
+caught | a label that promises one ink more | TestDescriptionsNameEachInkOfTheirStyle
+caught | a strong word that takes no state | TestDescriptionsNameEachInkOfTheirStyle
+caught | a body that promises a state | TestDescriptionsNameEachInkOfTheirStyle
+caught | a body with other words on a slide | TestStylesMeanTheSameInEveryView
+caught | words that name a style that is not | TestDescriptionsNameRolesThatExist
+caught | claims as tall again | TestClaimsAreNeverTallerThanTheirWordsSay
+caught | claims of other lines | TestClaimsAreNeverTallerThanTheirWordsSay
+caught | a claim of three lines that says four | TestClaimsAreNeverTallerThanTheirWordsSay
+caught | Barlow by another name | TestFacesAreTheOnesOfTheProject
+caught | a face that the project does not ship | TestFacesAreTheOnesOfTheProject
+caught | a style in a theme | TestEachFileHoldsItsOwnKind
+caught | styles with no type | TestBrandColorsServeOnlyTheRolesTheirCardsName, TestChangelogNamesTheChoices, TestChangelogNamesTheRoles, TestChromaticNamesSayHueAndLightness, TestChromaticStepsKeepToTheBrand, TestClaimsAreNeverTallerThanTheirWordsSay, TestClaimsHaveTheSizeOfTheirProof, TestContrastSchemaNamesTheChoicesOfTheDocument, TestDescriptionsNameEachInkOfTheirStyle, TestDescriptionsNameRolesThatExist, TestEachFileTypesItsGroups, TestEachScreenKeepsTheColorsOfAWideWindow, TestEveryRoleHasPair, TestEveryViewOfTheDocumentIsRead, TestFacesAreTheOnesOfTheProject, TestGapsAreTheSignedOnes, TestGapsHold, TestGeneratedFilesAreInLine, TestHeadingStandsOnTheLineOfTheText, TestInkFollowsTheSizeAsSeen, TestLinesLeaveRoomToRead, TestMeasuresMeanTheSameOnEachCanvas, TestMeasuresOfEachCanvasAddUp, TestModifiersAreTheSignedOnes, TestNeutralRuleGivesTheSignedSteps, TestPairsAreTheSignedOnes, TestPairsHold, TestReadersOfTheViewsAreToldEachChoice, TestRingIsTheGroundOnDarkAndInkOnPaper, TestRoleNamesFollowTheGrammar, TestRolesKeepTheOrderTheirDescriptionsSay, TestRolesMeanTheSameInBothThemes, TestSeededFaultsAreRefused, TestStylesMeanTheSameInEveryView, TestTextHasTheContrastOfItsSize, TestTextIsLargeEnoughToRead, TestTheViewsOfTheTestsAreEveryChoice, TestTokensAreDescribedAndInsideSRGB, TestTokensAreTheSignedOnes, TestViewsAreEveryChoiceOfTheDocument, TestViewsSchemaTakesTheChoicesOfTheDocumentAlone
+caught | a style with no row | TestChangelogNamesTheRoles, TestTextHasTheContrastOfItsSize, TestTextIsLargeEnoughToRead, TestTokensAreTheSignedOnes
+caught | a style named by its size | TestChangelogNamesTheRoles, TestRoleNamesFollowTheGrammar, TestTextHasTheContrastOfItsSize, TestTextIsLargeEnoughToRead, TestTokensAreTheSignedOnes
+caught | a style of the changelog that is not | TestChangelogNamesTheRoles
+caught | a style that the changelog leaves out | TestChangelogNamesTheRoles
+caught | the pairs of an error at 500 gone | TestPairsAreTheSignedOnes
+caught | the pairs of an error at 600 gone | TestPairsAreTheSignedOnes
+caught | the pairs of an error gone, with their rows | TestTextHasTheContrastOfItsSize
+caught | the inverse at 600 again | TestPairsAreTheSignedOnes
+caught | an error a step paler in light | TestGeneratedFilesAreInLine, TestPairsAreTheSignedOnes, TestTokensAreTheSignedOnes
+caught | the styles enter the file of sheetName | TestGeneratedFilesAreInLine
+caught | the styles enter the file of viewsName | TestGeneratedFilesAreInLine
+caught | a group almost called type is left out | TestRunRefusesFaultsAndWritesNothing
+caught | the row of 16 px: 89, 75, 70, 60, 60, 0} | TestTableIsTheOneOfThePage
+caught | the row of 16 px: 90, 74, 70, 60, 60, 0} | TestTableIsTheOneOfThePage
+caught | the row of 16 px: 90, 75, 70, 60, 60, 60} | TestTableIsTheOneOfThePage, TestTextThatNoContrastMakesFitIsRefused
+caught | the row of 16 px: {15, [ | TestMeasureRefusesEachFaultByName, TestTableIsTheOneOfThePage, TestTextThatNoContrastMakesFitIsRefused
+caught | schema: additionalProperties of the object | TestExtensionsSchemaRefusesEachFault
+caught | schema: required of the object | TestExtensionsSchemaRefusesEachFault
+caught | schema: type of the object | TestExtensionsSchemaRefusesEachFault
+caught | schema: additionalProperties of our part | TestExtensionsSchemaRefusesEachFault
+caught | schema: minProperties of our part | TestExtensionsSchemaRefusesEachFault
+caught | schema: type of our part | TestExtensionsSchemaRefusesEachFault
+caught | schema: pattern of the ink | TestExtensionsSchemaRefusesEachFault
+caught | schema: type of the ink | TestExtensionsSchemaRefusesEachFault
+caught | schema: the ink with an open end | TestExtensionsSchemaRefusesEachFault
+caught | schema: the ink with an open start | TestExtensionsSchemaRefusesEachFault
+caught | schema: any figures | TestExtensionsSchemaRefusesEachFault
+caught | schema: no figures | TestExtensionsSchemaDescribesEveryMember, TestExtensionsSchemaTakesEachToken, TestExtensionsSchemaTakesItsEdges
+caught | schema: no words of figures | TestExtensionsSchemaDescribesEveryMember
+caught | schema: any ligatures | TestExtensionsSchemaRefusesEachFault
+caught | schema: no ligatures | TestExtensionsSchemaDescribesEveryMember, TestExtensionsSchemaTakesEachToken, TestExtensionsSchemaTakesItsEdges
+caught | schema: no words of ligatures | TestExtensionsSchemaDescribesEveryMember
+caught | schema: any trim | TestExtensionsSchemaRefusesEachFault
+caught | schema: no trim | TestExtensionsSchemaDescribesEveryMember, TestExtensionsSchemaTakesEachToken, TestExtensionsSchemaTakesItsEdges
+caught | schema: no words of trim | TestExtensionsSchemaDescribesEveryMember
+caught | schema: any wrap | TestExtensionsSchemaRefusesEachFault
+caught | schema: no wrap | TestExtensionsSchemaDescribesEveryMember, TestExtensionsSchemaTakesEachToken, TestExtensionsSchemaTakesItsEdges
+caught | schema: no words of wrap | TestExtensionsSchemaDescribesEveryMember
+caught | schema: a member more | TestExtensionsSchemaDescribesEveryMember, TestExtensionsSchemaRefusesEachFault
+73 caught of 74
+== members
+270 caught by the signed table alone
+531 caught of 531

@@ -261,7 +261,7 @@ Here `.part` is that part:
 [`tokens/generated/armorer.views.json`](tokens/generated/armorer.views.json) gives the same
 roles to a program that reads no CSS. Its `views` are a list. Each view is one choice of theme,
 context and medium, the `input`, and holds every role for it in `tokens`. The error on a dark
-page of a product is `color.state.error` in the view whose `input` is
+page of a product, in a wide window, is `color.state.error` in the view whose `input` is
 `{"context": "product", "medium": "wide", "theme": "dark"}`, `#EABFB9`.
 
 Find a view by its whole `input`, never by its place in the list. Two views that are equal today
@@ -271,7 +271,7 @@ may differ tomorrow.
 | --- | --- |
 | `theme` | Take the choice of the reader, then the preference of the system, then light. On a sheet, always light. For a slide or a cover that a program writes to a file, as a PDF or an image, the choice of who makes it, then light; one shown on a screen has a reader. |
 | `context` | Take evidence, unless the work is a product or carries the brand. |
-| `medium` | Take wide, unless it is a page that is printed or a page of A4, its PDF too: then take sheet. A slide takes slide and a cover takes cover, their PDF too. |
+| `medium` | A slide takes slide and a cover takes cover, their PDF too, in a window of any width. A page that is printed or a page of A4, its PDF too, takes sheet. For the rest take wide, unless the window is under 75 rem, 75 times the size of the text of the browser or of the system, which is 1200 CSS pixels where that size is 16: then take narrow. |
 
 | Member of a colour | What it holds |
 | --- | --- |

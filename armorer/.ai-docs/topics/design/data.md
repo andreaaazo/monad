@@ -78,7 +78,7 @@ user decided on 2026-12-24, ADR 0104).
   are in `source/src/tokens/` of the report, one for each medium (ADR 0078), until their increment.
   The style sheet takes a length and a line; what they add to it, the dash of `data.run-small` too,
   is in `.ai-docs/code/tokens.md`, "The lines of each work" (ADR 0120).
-  Their lists name `narrow`, so the measures bring that medium when they ship first.
+  Their lists name `narrow`, which is built (ADR 0122).
   Laid over the tokens as built, they agree: a sheet keeps one node, of 12 px, and each canvas
   its own. A value that a medium changes needs its description there again: what else
   they must bring is in `.ai-docs/code/tokens.md`, "A group or a medium more".

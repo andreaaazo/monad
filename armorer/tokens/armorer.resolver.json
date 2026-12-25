@@ -25,6 +25,7 @@
             "$ref": "medium/cover.tokens.json"
           }
         ],
+        "narrow": [],
         "sheet": [
           {
             "$ref": "medium/sheet.tokens.json"
@@ -38,7 +39,7 @@
         "wide": []
       },
       "default": "wide",
-      "description": "What the view is read on: wide, a window; sheet, a page of A4 or a web page that is printed, where every state takes the ink of the text; slide or cover, a canvas of one size, in the colours of a window. On a sheet, always light: Brand has one look in both themes."
+      "description": "What the view is read on: wide, a window of 75 rem or more; narrow, a window under 75 rem; sheet, a page of A4 or a web page that is printed, where every state takes the ink of the text; slide or cover, a canvas of one size, in a window of any width, in the colours of a wide one. On a sheet, always light: Brand has one look in both themes."
     },
     "theme": {
       "contexts": {

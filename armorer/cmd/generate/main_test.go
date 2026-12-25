@@ -177,8 +177,81 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 		},
 		{
 			name: "a medium with no form", file: sheetFile, want: css.ErrViews,
-			step:   "write the style sheet: medium narrow: none of wide, sheet: ",
-			change: replace("armorer.resolver.json", `"wide": [],`, `"wide": [], "narrow": [],`),
+			step:   "write the style sheet: medium poster: none of wide, narrow, sheet: ",
+			change: replace("armorer.resolver.json", `"wide": [],`, `"wide": [], "poster": [],`),
+		},
+		{
+			name: "no narrow window", file: sheetFile, want: css.ErrViews,
+			step:   `write the style sheet: on narrow: no context "calm": `,
+			change: replace("armorer.resolver.json", `"narrow": [],`, ""),
+		},
+		{
+			name: "a layout in a window among the views", file: viewsFile, want: views.ErrColor,
+			step: "write the views: layout.margin in " +
+				"map[context:calm medium:narrow theme:dark] holds ",
+			change: sized("colors.json", "layout", "margin"),
+		},
+		{
+			name: "a size that a narrow window changes", file: sheetFile, want: css.ErrViews,
+			step: "write the style sheet: on narrow: --size-base is not as on wide, ",
+			change: func(files folder) {
+				narrowed(files)
+				sized("colors.json", "size", "base")(files)
+				sized("narrow.json", "size", "base")(files)
+				replace("narrow.json", `"value": 1,`, `"value": 2,`)(files)
+			},
+		},
+		{
+			name: "a size in a narrow window alone", file: sheetFile, want: css.ErrViews,
+			step: "write the style sheet: on narrow: calm: --size-base, not in both ",
+			change: func(files folder) {
+				narrowed(files)
+				sized("narrow.json", "size", "base")(files)
+			},
+		},
+		{
+			name: "a size in a wide window alone", file: sheetFile, want: css.ErrViews,
+			step: "write the style sheet: on narrow: calm: --size-base, not in both ",
+			change: func(files folder) {
+				narrowed(files)
+				replace(
+					"armorer.resolver.json", `"wide": [],`, `"wide": [{"$ref": "wide.json"}],`,
+				)(files)
+
+				files["wide.json"] = `{"$description": ""}`
+				sized("wide.json", "size", "base")(files)
+			},
+		},
+		{
+			name: "a size that a narrow window changes in one context alone", file: sheetFile,
+			want: css.ErrViews,
+			step: "write the style sheet: on narrow: --size-base is not as on wide, ",
+			change: func(files folder) {
+				narrowed(files)
+				replace(
+					"armorer.resolver.json", `"loud": []`, `"loud": [{"$ref": "loud.json"}]`,
+				)(files)
+
+				files["loud.json"] = `{"$description": ""}`
+				sized("loud.json", "size", "base")(files)
+				replace("loud.json", `"value": 1,`, `"value": 2,`)(files)
+				sized("colors.json", "size", "base")(files)
+				sized("narrow.json", "size", "base")(files)
+			},
+		},
+		{
+			name: "a color that a narrow window changes in one theme alone", file: sheetFile,
+			want: css.ErrViews,
+			step: "write the style sheet: on narrow: other contexts or colors than on tall: ",
+			change: func(files folder) {
+				narrowed(files)
+				replace("armorer.resolver.json", `"default": "wide",`, `"default": "tall",`)(files)
+				replace("armorer.resolver.json", `"wide": [],`, `"tall": [],`)(files)
+
+				files["narrow.json"] = `{"color": {"text": {"primary": {
+					"$value": "{primitive.steps.50}"
+				}}}}`
+			},
 		},
 		{
 			name: "no default context", file: sheetFile, want: css.ErrViews,
@@ -192,19 +265,20 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 		{
 			name: "a color outside sRGB", file: viewsFile, want: views.ErrGamut,
 			step: "write the views: color.surface.page in " +
-				"map[context:calm medium:sheet theme:light]: ",
+				"map[context:calm medium:narrow theme:light]: ",
 			change: replace("colors.json", "0.01, 50]", "0.3, 50]"),
 		},
 		{
 			name: "a size among the views", file: viewsFile, want: views.ErrColor,
-			step: "write the views: size.base in map[context:calm medium:sheet theme:dark] holds ",
+			step: "write the views: size.base in map[context:calm medium:narrow theme:dark] holds ",
 			change: replace("colors.json", `{"primitive"`,
 				`{"size": {"base": {"$type": "dimension", "$value": {"value": 1, "unit": "rem"}}},
 				"primitive"`),
 		},
 		{
 			name: "a mark in a window among the views", file: viewsFile, want: views.ErrColor,
-			step:   "write the views: mark.node in map[context:calm medium:wide theme:dark] holds ",
+			step: "write the views: mark.node in " +
+				"map[context:calm medium:narrow theme:dark] holds ",
 			change: sized("colors.json", "mark", "node"),
 		},
 		{
@@ -224,7 +298,7 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 			name: "a group with almost the name of the primitives", file: viewsFile,
 			want: views.ErrColor,
 			step: "write the views: primitives.base in " +
-				"map[context:calm medium:sheet theme:dark] holds ",
+				"map[context:calm medium:narrow theme:dark] holds ",
 			change: sized("colors.json", "primitives", "base"),
 		},
 		{
@@ -239,7 +313,7 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 		},
 		{
 			name: "no medium at all", file: sheetFile, want: css.ErrViews,
-			step: "write the style sheet: map[context:calm size:sheet theme:dark]: " +
+			step: "write the style sheet: map[context:calm size:narrow theme:dark]: " +
 				"not one theme, one context and one medium: ",
 			change: func(files folder) {
 				replace("armorer.resolver.json", `"medium"`, `"size"`)(files)
@@ -248,7 +322,7 @@ func TestRunRefusesFaultsAndWritesNothing(t *testing.T) {
 		},
 		{
 			name: "no context at all", file: sheetFile, want: css.ErrViews,
-			step: "write the style sheet: map[medium:sheet place:calm theme:dark]: ",
+			step: "write the style sheet: map[medium:narrow place:calm theme:dark]: ",
 			change: func(files folder) {
 				replace("armorer.resolver.json", `"context"`, `"place"`)(files)
 				replace("armorer.resolver.json", "modifiers/context", "modifiers/place")(files)
@@ -293,7 +367,7 @@ func TestRunNamesTheFaultOfToken(t *testing.T) {
 		},
 		{
 			file: sheetFile, want: dtcg.MissingTarget,
-			step:   "resolve the tokens: map[context:calm medium:sheet theme:dark]: ",
+			step:   "resolve the tokens: map[context:calm medium:narrow theme:dark]: ",
 			change: replace("dark.json", "{primitive.steps.50}", "{primitive.steps.70}"),
 		},
 		{
@@ -453,7 +527,7 @@ func colors() folder {
 				}},
 				"context": {"default": "calm", "contexts": {"calm": [], "loud": []}},
 				"medium": {"default": "wide", "contexts": {
-					"wide": [], "sheet": [{"$ref": "sheet.json"}]
+					"wide": [], "narrow": [], "sheet": [{"$ref": "sheet.json"}]
 				}}
 			}
 		}`,
@@ -479,6 +553,14 @@ func colors() folder {
 		"sheet.json": `{"color": {"state": {"error": {"$value": "{color.text.primary}"}}}}`,
 		neutralFile:  generated,
 	}
+}
+
+func narrowed(files folder) {
+	replace(
+		"armorer.resolver.json", `"narrow": [],`, `"narrow": [{"$ref": "narrow.json"}],`,
+	)(files)
+
+	files["narrow.json"] = `{"$description": ""}`
 }
 
 func replace(name, old, with string) edit {
