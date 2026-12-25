@@ -1,0 +1,220 @@
+{
+  "fragments": {
+    "better": "less",
+    "conditions": [],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "m",
+    "phrase": "in the load",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "unit": "fragments",
+    "words": {
+      "difference": "{word} fragments of a VM",
+      "percent": "{word} fragments",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": {
+        "long": "after random writes",
+        "short": "random writes"
+      },
+      "whole": "{word} fragments in an image",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "fragments, two conditions": {
+    "better": "less",
+    "conditions": [
+      {
+        "long": "on a test bench",
+        "short": "bench"
+      },
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "m",
+    "phrase": "in the load",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "unit": "fragments",
+    "words": {
+      "difference": "{word} fragments of a VM",
+      "percent": "{word} fragments",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "when": {
+        "long": "after random writes",
+        "short": "random writes"
+      },
+      "whole": "{word} fragments in an image",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "outcomes": {
+    "conditions": [],
+    "each": {
+      "many": "results",
+      "one": "result"
+    },
+    "kind": "outcomes",
+    "measure": "m",
+    "phrase": "while moving",
+    "unit": "ms"
+  },
+  "random reads": {
+    "better": "more",
+    "conditions": [
+      {
+        "long": "on a test bench",
+        "short": "bench"
+      },
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "4 KiB random reads",
+    "phrase": "in the load",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "unit": "per second",
+    "words": {
+      "difference": "{word} reads",
+      "percent": "{word} random reads",
+      "verb": "there are",
+      "ways": [
+        "low",
+        "high"
+      ],
+      "whole": "{word} random reads of 4 KiB per second",
+      "words": [
+        "fewer",
+        "more"
+      ]
+    }
+  },
+  "read": {
+    "better": "more",
+    "conditions": [],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "m",
+    "phrase": "in the load",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "words": {
+      "difference": "{word} {unit} to read a file",
+      "percent": "{word} to read a file",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "whole": "{word} to read a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "read, two conditions": {
+    "better": "more",
+    "conditions": [
+      {
+        "long": "on a test bench",
+        "short": "bench"
+      },
+      {
+        "long": "in a virtual machine",
+        "short": "VM"
+      }
+    ],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "m",
+    "phrase": "in the load",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "unit": "MiB/s",
+    "words": {
+      "difference": "{word} {unit} to read a file",
+      "percent": "{word} to read a file",
+      "verb": "it is",
+      "ways": [
+        "slow",
+        "fast"
+      ],
+      "whole": "{word} to read a large file",
+      "words": [
+        "slower",
+        "faster"
+      ]
+    }
+  },
+  "wait": {
+    "better": "less",
+    "conditions": [],
+    "each": {
+      "many": "runs",
+      "one": "run"
+    },
+    "kind": "things",
+    "measure": "m",
+    "phrase": "in the load",
+    "rule": {
+      "apart": true,
+      "percent": 10
+    },
+    "statistic": "median",
+    "unit": "ms"
+  }
+}

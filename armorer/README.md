@@ -503,13 +503,19 @@ JSON Schema, draft-07, and the description of each member says what to write the
 - Give every run, in the order they were measured, and in a trend in the order of its marks. Where the kind is `things`, one that has none
   says why in `missing`. A series has one value at least.
 - A share has the unit `%`. What it is a share of stands in `measure`.
+- Leave `digits` out: the decimals of the levels are computed, as many as their differences need. It
+  sets them, from 0 to 4, and is refused where they hide what was measured: a value written as 0, a
+  difference that who subtracts the two levels does not find, one on the other side of what the
+  `rule` asks, or two groups of an outcome that touch. A mean that never ends may need it, as of
+  three runs. The refusal says how many to write.
 - The schema does not see that two things have the same name, that the two of a pair do not have as
   many runs, that a series has more or fewer values than there are marks, that a claim names a
-  series that is not there or asks its ends more values than it has, that the runs of an outcome do not fall in two groups, that a phrase or
-  a title holds a figure that nobody measured, that a phrase leaves its unit out, that a number has
-  more than 40 characters, that a title names the wrong thing or turns its two words round, nor that
-  a condition is false. Nor does it see two rare spellings: a unit that starts with a figure of
-  another script, and a word that compares written with the long s of old print, ſ.
+  series that is not there or asks its ends more values than it has, that the runs of an outcome do
+  not fall in two groups, that `digits` hide what was measured, that a phrase or a title holds a
+  figure that nobody measured, that a phrase leaves its unit out, that a number has more than 40
+  characters, that a title names the wrong thing or turns its two words round, nor that a condition
+  is false. Nor does it see two rare spellings: a unit that starts with a figure of another script,
+  and a word that compares written with the long s of old print, ſ.
 - Two things of a trend are checked by nobody yet: that its marks stand in order and, where `most`
   is true, that the first one claimed changes most. A trend is read, and never shown until the
   second is checked.

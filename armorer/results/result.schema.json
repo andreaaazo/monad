@@ -373,7 +373,7 @@
       "type": "array"
     },
     "digits": {
-      "description": "The decimals of the values. Left out, they are computed.",
+      "description": "The decimals of the levels. Left out, they are computed. They are refused where they hide what was measured: a value written as 0, a difference that who subtracts the two levels does not find or finds on the other side of what the rule asks, or two groups that touch.",
       "maximum": 4,
       "minimum": 0,
       "type": "integer"

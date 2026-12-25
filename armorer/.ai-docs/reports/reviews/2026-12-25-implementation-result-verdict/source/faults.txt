@@ -1,0 +1,1248 @@
+1076 faults
+trial, a pair is the difference of its middles: TestReadingSaysWhatIsListed
+trial, runs that mix are asked before a single one: TestReadingSaysWhatIsListed
+trial, an outcome is cut in the order of its runs: TestReadingSaysWhatIsListed
+trial, the last of the strongest verdicts leads: TestReadingSaysWhatIsListed
+trial, a miss in points stays under the percent: TestReadingSaysWhatIsListed
+trial, the first verdict alone is checked: TestReadingSaysWhatIsListed
+trial, runs around the others are apart: TestReadingSaysWhatIsListed
+trial, the letters of a unit are bytes: TestReadingSaysWhatIsListed
+internal/result/claim.go:13: without const (: does not build
+internal/result/claim.go:14: without longUnit = 6: does not build
+internal/result/claim.go:15: without noBreak  = "\u00a0": does not build
+internal/result/claim.go:16: without notClear = "Not clear": does not build
+internal/result/claim.go:17: without points   = "points": does not build
+internal/result/claim.go:23: without case Holds:: does not build
+internal/result/claim.go:24: without reading.sayHeld(verdict): TestReadingSaysWhatIsListed
+internal/result/claim.go:25: without case Mixed:: TestReadingSaysWhatIsListed
+internal/result/claim.go:26: without verdict.Claim, verdict.Short = notClear, "not clear": TestReadingSaysWhatIsListed
+internal/result/claim.go:27: without case TooLittle:: TestReadingSaysWhatIsListed
+internal/result/claim.go:28: without verdict.Claim, verdict.Short = notClear, verdict.Sign+readin: TestReadingSaysWhatIsListed
+internal/result/claim.go:29: without case OneRun, Missing:: TestReadingSaysWhatIsListed
+internal/result/claim.go:30: without verdict.Short = string(verdict.Why): TestReadingSaysWhatIsListed
+internal/result/claim.go:31: without default:: MISSED
+internal/result/claim.go:37: without change, digits, share := reading.figure(verdict): does not build
+internal/result/claim.go:38: without number := verdict.Sign + written(change, digits): does not build
+internal/result/claim.go:39: without unit := reading.Result.apart(): does not build
+internal/result/claim.go:42: without case share:: does not build
+internal/result/claim.go:43: without verdict.Claim, verdict.Short = number+percent, number+percen: TestReadingSaysWhatIsListed
+internal/result/claim.go:44: without case utf8.RuneCountInString(unit) > longUnit:: does not build
+internal/result/claim.go:45: without verdict.Claim, verdict.Short = number, number+" "+unit: TestReadingSaysWhatIsListed
+internal/result/claim.go:46: without default:: TestReadingSaysWhatIsListed
+internal/result/claim.go:47: without verdict.Claim, verdict.Short = number+" "+unit, number+noBre: TestReadingSaysWhatIsListed
+internal/result/claim.go:53: without change, digits, share := reading.figure(verdict): does not build
+internal/result/claim.go:55: without return written(change, digits) + percent: TestReadingSaysWhatIsListed
+internal/result/claim.go:58: without return written(change, digits) + noBreak + reading.Result.ap: does not build
+internal/result/claim.go:64: without return points: TestReadingSaysWhatIsListed
+internal/result/claim.go:67: without return result.Unit: does not build
+internal/result/claim.go:71: without return signed(group.Level, reading.digits): does not build
+internal/result/claim.go:77: without digits := 0: does not build
+internal/result/claim.go:80: without short := rounded(number, digits): does not build
+internal/result/claim.go:81: without hidden := short.Sign() == 0 && number.Sign() != 0: does not build
+internal/result/claim.go:82: without reached := under != nil && number.Cmp(under) < 0 && short.Cm: does not build
+internal/result/claim.go:85: without return digits: never ends
+internal/result/claim.go:88: without digits++: never ends
+internal/result/claim.go:14: 6 is 7: TestReadingSaysWhatIsListed
+internal/result/claim.go:14: 6 is 5: TestReadingSaysWhatIsListed
+internal/result/claim.go:15: "\u00a0" with zz: TestReadingSaysWhatIsListed
+internal/result/claim.go:15: \u00a0 out: TestReadingSaysWhatIsListed
+internal/result/claim.go:16: "Not clear" with zz: TestReadingSaysWhatIsListed
+internal/result/claim.go:17: "points" with zz: TestReadingSaysWhatIsListed
+internal/result/claim.go:26: "not clear" with zz: TestReadingSaysWhatIsListed
+internal/result/claim.go:44: case utf8.RuneCountInString(unit) > longUnit: false: TestReadingSaysWhatIsListed
+internal/result/claim.go:44: > is >=: TestReadingSaysWhatIsListed
+internal/result/claim.go:45: " " with zz: TestReadingSaysWhatIsListed
+internal/result/claim.go:47: " " with zz: TestReadingSaysWhatIsListed
+internal/result/claim.go:54: if share: false: TestReadingSaysWhatIsListed
+internal/result/claim.go:54: if share: true: TestReadingSaysWhatIsListed
+internal/result/claim.go:63: if result.Unit == percent: false: TestReadingSaysWhatIsListed
+internal/result/claim.go:63: if result.Unit == percent: true: TestReadingSaysWhatIsListed
+internal/result/claim.go:63: == is !=: TestReadingSaysWhatIsListed
+internal/result/claim.go:77: 0 is 1: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/claim.go:77: 0 is -1: MISSED
+internal/result/claim.go:81: == is !=: never ends
+internal/result/claim.go:81: 0 is 1: never ends
+internal/result/claim.go:81: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/claim.go:81: && is ||: never ends
+internal/result/claim.go:81: != is ==: never ends
+internal/result/claim.go:81: 0 is 1: never ends
+internal/result/claim.go:81: 0 is -1: never ends
+internal/result/claim.go:82: != is ==: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/claim.go:82: && is ||: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/claim.go:82: 0 is 1: never ends
+internal/result/claim.go:82: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/claim.go:82: && is ||: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/claim.go:82: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/claim.go:82: 0 is -1: never ends
+internal/result/claim.go:84: if !hidden && !reached: false: never ends
+internal/result/claim.go:84: if !hidden && !reached: true: TestReadingSaysWhatIsListed
+internal/result/claim.go:84: ! left out: never ends
+internal/result/claim.go:84: && is ||: TestReadingSaysWhatIsListed
+internal/result/claim.go:84: ! left out: never ends
+internal/result/claim.go:15: noBreak is " ", at 237: does not build
+internal/result/claim.go:17: points is percent, at 282: does not build
+internal/result/claim.go:23: Holds is TooLittle, at 444: does not build
+internal/result/claim.go:23: Holds is Missing, at 444: does not build
+internal/result/claim.go:25: Mixed is OneRun, at 484: does not build
+internal/result/claim.go:25: Mixed is TooLittle, at 484: does not build
+internal/result/claim.go:26: Claim is Short, at 501: TestReadingSaysWhatIsListed
+internal/result/claim.go:26: Short is Claim, at 516: TestReadingSaysWhatIsListed
+internal/result/claim.go:27: TooLittle is Holds, at 552: does not build
+internal/result/claim.go:27: TooLittle is Mixed, at 552: does not build
+internal/result/claim.go:28: Claim is Short, at 573: TestReadingSaysWhatIsListed
+internal/result/claim.go:28: Short is Claim, at 588: TestReadingSaysWhatIsListed
+internal/result/claim.go:28: + is -, at 618: does not build
+internal/result/claim.go:29: OneRun is Mixed, at 647: does not build
+internal/result/claim.go:29: OneRun is Missing, at 647: does not build
+internal/result/claim.go:29: Missing is OneRun, at 655: does not build
+internal/result/claim.go:29: Missing is Holds, at 655: does not build
+internal/result/claim.go:30: Short is Claim, at 674: TestReadingSaysWhatIsListed
+internal/result/claim.go:37: change is from, at 860: does not build
+internal/result/claim.go:37: change is part, at 860: does not build
+internal/result/claim.go:38: + is -, at 933: does not build
+internal/result/claim.go:38: change is from, at 943: does not build
+internal/result/claim.go:38: change is part, at 943: does not build
+internal/result/claim.go:43: Claim is Short, at 1025: TestReadingSaysWhatIsListed
+internal/result/claim.go:43: Short is Claim, at 1040: TestReadingSaysWhatIsListed
+internal/result/claim.go:43: + is -, at 1054: does not build
+internal/result/claim.go:43: percent is points, at 1055: TestReadingSaysWhatIsListed
+internal/result/claim.go:43: + is -, at 1070: does not build
+internal/result/claim.go:43: percent is points, at 1071: TestReadingSaysWhatIsListed
+internal/result/claim.go:44: > is <, at 1114: TestReadingSaysWhatIsListed
+internal/result/claim.go:45: Claim is Short, at 1136: TestReadingSaysWhatIsListed
+internal/result/claim.go:45: Short is Claim, at 1151: TestReadingSaysWhatIsListed
+internal/result/claim.go:45: + is -, at 1173: does not build
+internal/result/claim.go:45: " " is noBreak, at 1174: TestReadingSaysWhatIsListed
+internal/result/claim.go:45: + is -, at 1177: does not build
+internal/result/claim.go:47: Claim is Short, at 1203: TestReadingSaysWhatIsListed
+internal/result/claim.go:47: Short is Claim, at 1218: TestReadingSaysWhatIsListed
+internal/result/claim.go:47: + is -, at 1232: does not build
+internal/result/claim.go:47: " " is noBreak, at 1233: TestReadingSaysWhatIsListed
+internal/result/claim.go:47: + is -, at 1236: does not build
+internal/result/claim.go:47: + is -, at 1249: does not build
+internal/result/claim.go:47: noBreak is " ", at 1250: TestReadingSaysWhatIsListed
+internal/result/claim.go:47: + is -, at 1257: does not build
+internal/result/claim.go:53: change is from, at 1405: does not build
+internal/result/claim.go:53: change is part, at 1405: does not build
+internal/result/claim.go:55: change is from, at 1483: does not build
+internal/result/claim.go:55: change is part, at 1483: does not build
+internal/result/claim.go:55: + is -, at 1499: does not build
+internal/result/claim.go:55: percent is points, at 1501: TestReadingSaysWhatIsListed
+internal/result/claim.go:58: change is from, at 1529: does not build
+internal/result/claim.go:58: change is part, at 1529: does not build
+internal/result/claim.go:58: + is -, at 1545: does not build
+internal/result/claim.go:58: noBreak is " ", at 1547: TestReadingSaysWhatIsListed
+internal/result/claim.go:58: + is -, at 1555: does not build
+internal/result/claim.go:63: percent is points, at 1711: TestReadingSaysWhatIsListed
+internal/result/claim.go:64: points is percent, at 1730: TestReadingSaysWhatIsListed
+internal/result/claim.go:77: 0 is oneMore, at 2036: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/claim.go:81: 0 is oneMore, at 2109: never ends
+internal/result/claim.go:81: 0 is oneMore, at 2131: never ends
+internal/result/claim.go:82: < is <=, at 2180: never ends
+internal/result/claim.go:82: < is >, at 2180: TestReadingSaysWhatIsListed
+internal/result/claim.go:82: 0 is oneMore, at 2182: never ends
+internal/result/claim.go:82: >= is >, at 2204: TestReadingSaysWhatIsListed
+internal/result/claim.go:82: >= is <=, at 2204: never ends
+internal/result/claim.go:82: 0 is oneMore, at 2207: TestReadingSaysWhatIsListed
+internal/result/claim.go:88: ++ is --, at 2267: never ends
+internal/result/digits.go:14: without const (: does not build
+internal/result/digits.go:15: without oneMore  = 1: does not build
+internal/result/digits.go:16: without tenth    = 10: does not build
+internal/result/digits.go:17: without twoShown = 2: does not build
+internal/result/digits.go:23: without return false: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:27: without return run.Cmp(group.Level) == 0: does not build
+internal/result/digits.go:30: without return !held && rounded(group.Level, digits).Cmp(rounded(gro: does not build
+internal/result/digits.go:38: without return verdict.part, shortest(verdict.part, &reading.Result.: TestReadingSaysWhatIsListed
+internal/result/digits.go:41: without return verdict.change, shortest(verdict.change, verdict.need: TestReadingSaysWhatIsListed
+internal/result/digits.go:45: without digits = shortest(verdict.part, nil): TestReadingSaysWhatIsListed
+internal/result/digits.go:47: without return verdict.part, digits, true: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:51: without return reading.shown(verdict), reading.digits, false: does not build
+internal/result/digits.go:56: without gap, from := reading.shown(verdict), size(rounded(verdict.fr: does not build
+internal/result/digits.go:58: without change, digits, share := reading.figure(verdict): does not build
+internal/result/digits.go:61: without return false: TestReadingSaysWhatIsListed
+internal/result/digits.go:64: without gap = partOf(gap, from): TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:67: without return rounded(gap, digits).Cmp(rounded(change, digits)) == : does not build
+internal/result/digits.go:68: without (gap.Sign() != 0 || verdict.change.Sign() == 0): does not build
+internal/result/digits.go:75: without case Outcomes:: does not build
+internal/result/digits.go:76: without low, high := reading.Groups[0].Runs, reading.Groups[1].Runs: does not build
+internal/result/digits.go:78: without return rounded(low[len(low)-1], reading.digits).Cmp(rounded(: does not build
+internal/result/digits.go:79: without case Pairs:: TestReadingSaysWhatIsListed
+internal/result/digits.go:80: without return slices.ContainsFunc(: does not build
+internal/result/digits.go:81: without slices.Concat(reading.Groups[0].Runs, []*big.Rat{reading.Gro: does not build
+internal/result/digits.go:83: without return gap.Sign() != 0 && rounded(gap, reading.digits).Sign(: does not build
+internal/result/digits.go:86: without case Answers, Things, Trend:: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:88: without return (verdict.Why == Holds || verdict.Why == TooLittle) &&: does not build
+internal/result/digits.go:90: without default:: does not build
+internal/result/digits.go:91: without return false: does not build
+internal/result/digits.go:98: without found, instead := "", "write the runs in a smaller unit": does not build
+internal/result/digits.go:100: without found, instead = strconv.Itoa(reading.digits), leaveItOut+",: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:104: without reading.digits++: never ends
+internal/result/digits.go:107: without return refuse(ErrDigits, memberDigits, found, "write "+strco: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:111: without return refuse(ErrDigits, memberDigits, found, instead): does not build
+internal/result/digits.go:117: without return true: TestReadingSaysWhatIsListed
+internal/result/digits.go:121: without return false: does not build
+internal/result/digits.go:128: without reading.digits = int(*asked): TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:130: without return: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:133: without runs, levels := make([]*big.Rat, 0), make([]*big.Rat, 0): does not build
+internal/result/digits.go:136: without runs = append(runs, reading.Groups[index].Runs...): TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/digits.go:139: without levels = append(levels, reading.Groups[index].Level): TestReadingSaysWhatIsListed
+internal/result/digits.go:144: without reading.digits = digitsOf(runs, runs): TestReadingSaysWhatIsListed
+internal/result/digits.go:146: without return: TestReadingSaysWhatIsListed
+internal/result/digits.go:149: without reading.digits = digitsOf(levels, runs): TestReadingSaysWhatIsListed
+internal/result/digits.go:152: without reading.digits++: TestReadingSaysWhatIsListed
+internal/result/digits.go:156: without reading.digits++: never ends
+internal/result/digits.go:162: without return size(between(: does not build
+internal/result/digits.go:163: without rounded(verdict.from, reading.digits), rounded(verdict.level: does not build
+internal/result/digits.go:170: without least := new(big.Rat): does not build
+internal/result/digits.go:174: without least = size(stands): TestReadingSaysWhatIsListed
+internal/result/digits.go:178: without ten := big.NewRat(tenth, 1): does not build
+internal/result/digits.go:180: without return 0: never ends
+internal/result/digits.go:183: without digits := twoShown: does not build
+internal/result/digits.go:185: without grown.Mul(grown, ten): never ends
+internal/result/digits.go:188: without return min(digits, mostPlaces(runs)): does not build
+internal/result/digits.go:192: without most := 0: does not build
+internal/result/digits.go:194: without most = max(most, places(run)): does not build
+internal/result/digits.go:197: without return most: does not build
+internal/result/digits.go:15: 1 is 2: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:15: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/digits.go:16: 10 is 11: TestReadingSaysWhatIsListed
+internal/result/digits.go:16: 10 is 9: TestReadingSaysWhatIsListed
+internal/result/digits.go:17: 2 is 3: TestReadingSaysWhatIsListed
+internal/result/digits.go:17: 2 is 1: TestReadingSaysWhatIsListed
+internal/result/digits.go:22: if group.Level == nil: false: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:22: if group.Level == nil: true: TestReadingSaysWhatIsListed
+internal/result/digits.go:22: == is !=: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:27: == is !=: TestReadingSaysWhatIsListed
+internal/result/digits.go:27: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/digits.go:27: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/digits.go:30: ! left out: TestReadingSaysWhatIsListed
+internal/result/digits.go:30: && is ||: TestReadingSaysWhatIsListed
+internal/result/digits.go:30: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/digits.go:30: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/digits.go:30: != is ==: TestReadingSaysWhatIsListed
+internal/result/digits.go:30: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/digits.go:30: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/digits.go:36: if verdict.Why == TooLittle: false: TestReadingSaysWhatIsListed
+internal/result/digits.go:36: if verdict.Why == TooLittle: true: TestReadingSaysWhatIsListed
+internal/result/digits.go:36: == is !=: TestReadingSaysWhatIsListed
+internal/result/digits.go:37: if verdict.byShare && verdict.part != nil && reading.Result.Uni: false: TestReadingSaysWhatIsListed
+internal/result/digits.go:37: if verdict.byShare && verdict.part != nil && reading.Result.Uni: true: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:37: && is ||: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:37: != is ==: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:37: && is ||: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:37: != is ==: TestReadingSaysWhatIsListed
+internal/result/digits.go:44: if verdict.part != nil && reading.Result.Unit != percent: false: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:44: if verdict.part != nil && reading.Result.Unit != percent: true: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:44: != is ==: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/digits.go:44: && is ||: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:44: != is ==: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:46: if rounded(verdict.part, digits).Cmp(big.NewRat(hundred, 1)) < : false: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:46: if rounded(verdict.part, digits).Cmp(big.NewRat(hundred, 1)) < : true: TestReadingSaysWhatIsListed
+internal/result/digits.go:46: 1 is 2: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:46: 1 is 0: TestExactlyTenPercentHoldsAtEveryScale
+internal/result/digits.go:46: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/digits.go:46: 0 is -1: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:59: if share: false: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:59: if share: true: TestReadingSaysWhatIsListed
+internal/result/digits.go:60: if from.Sign() == 0: false: TestReadingSaysWhatIsListed
+internal/result/digits.go:60: if from.Sign() == 0: true: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:60: == is !=: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:60: 0 is 1: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:60: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/digits.go:67: == is !=: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:67: 0 is 1: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:67: 0 is -1: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:67: && is ||: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:68: != is ==: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:68: 0 is 1: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:68: 0 is -1: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:68: || is &&: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:68: == is !=: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:68: 0 is 1: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:68: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/digits.go:76: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/digits.go:76: 0 is -1: does not build
+internal/result/digits.go:76: 1 is 2: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:76: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/digits.go:78: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/digits.go:78: 1 is 0: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:78: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/digits.go:78: 0 is -1: does not build
+internal/result/digits.go:78: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/digits.go:78: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/digits.go:81: 0 is 1: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:81: 0 is -1: does not build
+internal/result/digits.go:81: 0 is 1: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:81: 0 is -1: does not build
+internal/result/digits.go:83: != is ==: TestReadingSaysWhatIsListed
+internal/result/digits.go:83: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/digits.go:83: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/digits.go:83: && is ||: TestReadingSaysWhatIsListed
+internal/result/digits.go:83: == is !=: TestReadingSaysWhatIsListed
+internal/result/digits.go:83: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/digits.go:83: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/digits.go:88: == is !=: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/digits.go:88: || is &&: does not build
+internal/result/digits.go:88: == is !=: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:88: && is ||: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/digits.go:88: ! left out: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:98: "write the runs in a smaller unit" with zz: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:99: if reading.Result.Digits != nil: false: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:99: if reading.Result.Digits != nil: true: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:99: != is ==: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:100: ", or " with zz: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:106: if !reading.hides(): false: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:106: if !reading.hides(): true: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:106: ! left out: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:107: ErrDigits is ErrRead: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:107: "write " with zz: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:111: ErrDigits is ErrRead: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:116: if reading.Groups[index].needsMore(reading.digits): false: TestReadingSaysWhatIsListed
+internal/result/digits.go:116: if reading.Groups[index].needsMore(reading.digits): true: TestReadingSaysWhatIsListed
+internal/result/digits.go:127: if asked != nil: false: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:127: if asked != nil: true: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/digits.go:127: != is ==: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/digits.go:133: 0 is 1: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/digits.go:133: 0 is -1: does not build
+internal/result/digits.go:133: 0 is 1: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/digits.go:133: 0 is -1: does not build
+internal/result/digits.go:138: if reading.Groups[index].Level != nil: false: TestReadingSaysWhatIsListed
+internal/result/digits.go:138: if reading.Groups[index].Level != nil: true: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:138: != is ==: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:143: if reading.Result.Kind == Outcomes: false: TestReadingSaysWhatIsListed
+internal/result/digits.go:143: if reading.Result.Kind == Outcomes: true: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/digits.go:143: == is !=: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/digits.go:151: if reading.needsMore(): false: TestReadingSaysWhatIsListed
+internal/result/digits.go:151: if reading.needsMore(): true: TestReadingSaysWhatIsListed
+internal/result/digits.go:155: && is ||: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:173: if stands.Sign() != 0 && (least.Sign() == 0 || size(stands).Cmp: false: TestReadingSaysWhatIsListed
+internal/result/digits.go:173: if stands.Sign() != 0 && (least.Sign() == 0 || size(stands).Cmp: true: TestReadingSaysWhatIsListed
+internal/result/digits.go:173: != is ==: TestReadingSaysWhatIsListed
+internal/result/digits.go:173: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/digits.go:173: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/digits.go:173: && is ||: TestReadingSaysWhatIsListed
+internal/result/digits.go:173: == is !=: TestReadingSaysWhatIsListed
+internal/result/digits.go:173: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/digits.go:173: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/digits.go:173: || is &&: TestReadingSaysWhatIsListed
+internal/result/digits.go:173: 0 is 1: MISSED
+internal/result/digits.go:173: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/digits.go:178: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/digits.go:178: 1 is 0: TestExactlyTenPercentHoldsAtEveryScale
+internal/result/digits.go:179: if least.Sign() == 0 || least.Cmp(ten) >= 0: false: never ends
+internal/result/digits.go:179: if least.Sign() == 0 || least.Cmp(ten) >= 0: true: TestReadingSaysWhatIsListed
+internal/result/digits.go:179: == is !=: never ends
+internal/result/digits.go:179: 0 is 1: never ends
+internal/result/digits.go:179: 0 is -1: never ends
+internal/result/digits.go:179: || is &&: never ends
+internal/result/digits.go:179: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/digits.go:179: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/digits.go:180: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/digits.go:180: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/digits.go:184: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/digits.go:184: 1 is 0: TestExactlyTenPercentHoldsAtEveryScale
+internal/result/digits.go:184: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/digits.go:184: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/digits.go:192: 0 is 1: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:192: 0 is -1: MISSED
+internal/result/digits.go:15: oneMore is 0, at 260: does not build
+internal/result/digits.go:15: oneMore is 2, at 260: does not build
+internal/result/digits.go:17: 2 is oneMore, at 300: TestReadingSaysWhatIsListed
+internal/result/digits.go:27: 0 is oneMore, at 587: TestReadingSaysWhatIsListed
+internal/result/digits.go:30: + is -, at 671: TestReadingSaysWhatIsListed
+internal/result/digits.go:30: 0 is oneMore, at 679: TestReadingSaysWhatIsListed
+internal/result/digits.go:35: change is from, at 851: MISSED
+internal/result/digits.go:35: change is part, at 851: MISSED
+internal/result/digits.go:36: TooLittle is Holds, at 913: TestReadingSaysWhatIsListed
+internal/result/digits.go:36: TooLittle is Mixed, at 913: TestReadingSaysWhatIsListed
+internal/result/digits.go:37: part is change, at 957: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:37: percent is points, at 995: TestReadingSaysWhatIsListed
+internal/result/digits.go:38: part is change, at 1023: TestReadingSaysWhatIsListed
+internal/result/digits.go:38: part is change, at 1046: TestReadingSaysWhatIsListed
+internal/result/digits.go:38: Percent is Least, at 1073: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:41: change is from, at 1114: TestReadingSaysWhatIsListed
+internal/result/digits.go:41: change is part, at 1114: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:41: change is from, at 1139: TestReadingSaysWhatIsListed
+internal/result/digits.go:41: change is part, at 1139: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:44: part is change, at 1185: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:44: percent is points, at 1223: TestReadingSaysWhatIsListed
+internal/result/digits.go:45: part is change, at 1261: TestReadingSaysWhatIsListed
+internal/result/digits.go:46: part is change, at 1293: TestReadingSaysWhatIsListed
+internal/result/digits.go:46: < is <=, at 1335: TestReadingSaysWhatIsListed
+internal/result/digits.go:46: < is >, at 1335: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:46: 0 is oneMore, at 1337: TestReadingSaysWhatIsListed
+internal/result/digits.go:47: part is change, at 1359: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:56: from is level, at 1605: does not build
+internal/result/digits.go:56: from is change, at 1605: does not build
+internal/result/digits.go:56: from is level, at 1658: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:56: from is change, at 1658: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:58: change is from, at 1683: does not build
+internal/result/digits.go:58: change is part, at 1683: does not build
+internal/result/digits.go:60: from is level, at 1749: does not build
+internal/result/digits.go:60: from is change, at 1749: TestReadingSaysWhatIsListed
+internal/result/digits.go:60: 0 is oneMore, at 1764: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:64: from is level, at 1809: does not build
+internal/result/digits.go:64: from is change, at 1809: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:67: change is from, at 1860: does not build
+internal/result/digits.go:67: change is part, at 1860: does not build
+internal/result/digits.go:67: 0 is oneMore, at 1880: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:68: 0 is oneMore, at 1902: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:68: change is from, at 1915: TestReadingSaysWhatIsListed
+internal/result/digits.go:68: change is part, at 1915: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:68: 0 is oneMore, at 1932: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:76: low is high, at 2138: does not build
+internal/result/digits.go:76: high is low, at 2143: does not build
+internal/result/digits.go:76: Groups is Verdicts, at 2159: does not build
+internal/result/digits.go:76: 0 is oneMore, at 2166: TestReadingSaysWhatIsListed
+internal/result/digits.go:76: Groups is Verdicts, at 2183: does not build
+internal/result/digits.go:78: low is high, at 2216: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:78: low is high, at 2224: TestReadingSaysWhatIsListed
+internal/result/digits.go:78: - is +, at 2228: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:78: high is low, at 2261: does not build
+internal/result/digits.go:78: 0 is oneMore, at 2266: TestReadingSaysWhatIsListed
+internal/result/digits.go:78: >= is >, at 2287: TestReadingSaysWhatIsListed
+internal/result/digits.go:78: >= is <=, at 2287: TestReadingSaysWhatIsListed
+internal/result/digits.go:78: 0 is oneMore, at 2290: TestReadingSaysWhatIsListed
+internal/result/digits.go:81: Groups is Verdicts, at 2360: does not build
+internal/result/digits.go:81: 0 is oneMore, at 2367: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:81: Groups is Verdicts, at 2395: does not build
+internal/result/digits.go:81: 0 is oneMore, at 2402: TestReadingSaysWhatIsListed, panics
+internal/result/digits.go:83: 0 is oneMore, at 2468: TestReadingSaysWhatIsListed
+internal/result/digits.go:83: 0 is oneMore, at 2512: TestReadingSaysWhatIsListed
+internal/result/digits.go:87: Verdicts is Groups, at 2591: does not build
+internal/result/digits.go:88: Holds is TooLittle, at 2656: does not build
+internal/result/digits.go:88: Holds is Missing, at 2656: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/digits.go:88: TooLittle is Holds, at 2680: does not build
+internal/result/digits.go:88: TooLittle is Mixed, at 2680: TestReadingSaysWhatIsListed
+internal/result/digits.go:100: + is -, at 3055: does not build
+internal/result/digits.go:100: + is -, at 3063: does not build
+internal/result/digits.go:103: < is <=, at 3096: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:103: < is >, at 3096: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:103: mostDigits is 3, at 3098: TestReadingSaysWhatIsListed
+internal/result/digits.go:103: mostDigits is 5, at 3098: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:104: ++ is --, at 3127: never ends
+internal/result/digits.go:107: + is -, at 3212: does not build
+internal/result/digits.go:115: Groups is Verdicts, at 3381: TestReadingSaysWhatIsListed
+internal/result/digits.go:116: Groups is Verdicts, at 3403: does not build
+internal/result/digits.go:133: runs is levels, at 3805: does not build
+internal/result/digits.go:133: levels is runs, at 3811: does not build
+internal/result/digits.go:133: 0 is oneMore, at 3838: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/digits.go:133: 0 is oneMore, at 3859: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/digits.go:135: Groups is Verdicts, at 3891: TestReadingSaysWhatIsListed
+internal/result/digits.go:136: runs is levels, at 3902: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/digits.go:136: runs is levels, at 3916: TestReadingSaysWhatIsListed
+internal/result/digits.go:136: Groups is Verdicts, at 3930: does not build
+internal/result/digits.go:138: Groups is Verdicts, at 3967: does not build
+internal/result/digits.go:139: levels is runs, at 3999: TestReadingSaysWhatIsListed
+internal/result/digits.go:139: levels is runs, at 4015: TestReadingSaysWhatIsListed
+internal/result/digits.go:139: Groups is Verdicts, at 4031: does not build
+internal/result/digits.go:144: runs is levels, at 4126: TestReadingSaysWhatIsListed
+internal/result/digits.go:144: runs is levels, at 4132: TestReadingSaysWhatIsListed
+internal/result/digits.go:149: levels is runs, at 4179: TestReadingSaysWhatIsListed
+internal/result/digits.go:149: runs is levels, at 4187: TestReadingSaysWhatIsListed
+internal/result/digits.go:152: ++ is --, at 4236: TestReadingSaysWhatIsListed
+internal/result/digits.go:155: < is <=, at 4263: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:155: < is >, at 4263: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/digits.go:155: runs is levels, at 4276: TestReadingSaysWhatIsListed
+internal/result/digits.go:155: + is -, at 4281: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/digits.go:155: oneMore is 0, at 4282: TestReadingSaysWhatIsListed
+internal/result/digits.go:155: oneMore is 2, at 4282: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:156: ++ is --, at 4327: never ends
+internal/result/digits.go:163: from is level, at 4504: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:163: from is change, at 4504: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:163: level is from, at 4543: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:169: levels is runs, at 4747: does not build
+internal/result/digits.go:169: runs is levels, at 4755: does not build
+internal/result/digits.go:172: levels is runs, at 4826: TestReadingSaysWhatIsListed
+internal/result/digits.go:173: 0 is oneMore, at 4857: TestReadingSaysWhatIsListed
+internal/result/digits.go:173: 0 is oneMore, at 4879: TestReadingSaysWhatIsListed
+internal/result/digits.go:173: < is <=, at 4908: MISSED
+internal/result/digits.go:173: < is >, at 4908: TestReadingSaysWhatIsListed
+internal/result/digits.go:173: 0 is oneMore, at 4910: MISSED
+internal/result/digits.go:179: 0 is oneMore, at 4996: never ends
+internal/result/digits.go:179: >= is >, at 5016: TestReadingSaysWhatIsListed
+internal/result/digits.go:179: >= is <=, at 5016: TestReadingSaysWhatIsListed
+internal/result/digits.go:179: 0 is oneMore, at 5019: TestReadingSaysWhatIsListed
+internal/result/digits.go:180: 0 is oneMore, at 5032: TestReadingSaysWhatIsListed
+internal/result/digits.go:184: Mul is Quo, at 5085: TestReadingSaysWhatIsListed
+internal/result/digits.go:184: Mul is Quo, at 5085: TestReadingSaysWhatIsListed
+internal/result/digits.go:184: < is <=, at 5136: TestReadingSaysWhatIsListed
+internal/result/digits.go:184: < is >, at 5136: never ends
+internal/result/digits.go:184: 0 is oneMore, at 5138: TestReadingSaysWhatIsListed
+internal/result/digits.go:184: ++ is --, at 5147: TestReadingSaysWhatIsListed
+internal/result/digits.go:185: Mul is Quo, at 5160: never ends
+internal/result/digits.go:185: Mul is Quo, at 5160: never ends
+internal/result/digits.go:188: min is max, at 5188: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:188: runs is levels, at 5211: TestReadingSaysWhatIsListed
+internal/result/digits.go:191: runs is levels, at 5237: does not build
+internal/result/digits.go:192: 0 is oneMore, at 5269: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:193: runs is levels, at 5292: does not build
+internal/result/digits.go:194: max is min, at 5308: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/digits.go:115: reading.Groups read to its first item: TestReadingSaysWhatIsListed
+internal/result/digits.go:115: reading.Groups read to its first two: TestReadingSaysWhatIsListed
+internal/result/digits.go:115: reading.Groups read to all but its first: TestReadingSaysWhatIsListed
+internal/result/digits.go:135: reading.Groups read to its first item: TestReadingSaysWhatIsListed
+internal/result/digits.go:135: reading.Groups read to its first two: TestReadingSaysWhatIsListed
+internal/result/digits.go:135: reading.Groups read to all but its first: TestReadingSaysWhatIsListed
+internal/result/digits.go:172: levels read to its first item: TestReadingSaysWhatIsListed
+internal/result/digits.go:172: levels read to its first two: TestReadingSaysWhatIsListed
+internal/result/digits.go:172: levels read to all but its first: TestReadingSaysWhatIsListed
+internal/result/digits.go:193: runs read to its first item: TestReadingSaysWhatIsListed
+internal/result/digits.go:193: runs read to its first two: TestReadingSaysWhatIsListed
+internal/result/digits.go:193: runs read to all but its first: TestReadingSaysWhatIsListed
+internal/result/digits.go:75: Outcomes without Outcomes: TestReadingSaysWhatIsListed
+internal/result/digits.go:79: Pairs without Pairs: TestReadingSaysWhatIsListed
+internal/result/digits.go:86: Answers, Things, Trend without Answers: MISSED
+internal/result/digits.go:86: Answers, Things, Trend without Things: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/digits.go:86: Answers, Things, Trend without Trend: MISSED
+internal/result/judge.go:15: without var (: does not build
+internal/result/judge.go:16: without ErrDigits  = errors.New("result: digits that do not write th: does not build
+internal/result/judge.go:17: without ErrGroups  = errors.New("result: runs that do not fall in tw: does not build
+internal/result/judge.go:18: without ErrVerdict = errors.New("result: no verdict yet for this kin: does not build
+internal/result/judge.go:22: without type Why string: does not build
+internal/result/judge.go:25: without const (: does not build
+internal/result/judge.go:26: without Holds     Why = "holds": does not build
+internal/result/judge.go:27: without Mixed     Why = "mixed": does not build
+internal/result/judge.go:28: without TooLittle Why = "too little": does not build
+internal/result/judge.go:29: without OneRun    Why = "one run": does not build
+internal/result/judge.go:30: without Missing   Why = "missing" //nolint:goconst // A verdict, and: does not build
+internal/result/judge.go:33: without const (: does not build
+internal/result/judge.go:34: without fewestRuns = 3: does not build
+internal/result/judge.go:35: without hundred    = 100: does not build
+internal/result/judge.go:36: without noVerdict  = -1: does not build
+internal/result/judge.go:37: without plus       = "+": does not build
+internal/result/judge.go:42: without Level *big.Rat: does not build
+internal/result/judge.go:43: without Runs  []*big.Rat: does not build
+internal/result/judge.go:44: without Thing Thing: does not build
+internal/result/judge.go:50: without Result   *Result: does not build
+internal/result/judge.go:51: without Groups   []Group: does not build
+internal/result/judge.go:52: without Verdicts []Verdict: does not build
+internal/result/judge.go:53: without Lead     int: does not build
+internal/result/judge.go:54: without digits   int: does not build
+internal/result/judge.go:60: without change  *big.Rat: does not build
+internal/result/judge.go:61: without from    *big.Rat: does not build
+internal/result/judge.go:62: without level   *big.Rat: does not build
+internal/result/judge.go:63: without needs   *big.Rat: does not build
+internal/result/judge.go:64: without part    *big.Rat: does not build
+internal/result/judge.go:65: without Claim   string: does not build
+internal/result/judge.go:66: without Short   string: does not build
+internal/result/judge.go:67: without Sign    string: does not build
+internal/result/judge.go:68: without Why     Why: does not build
+internal/result/judge.go:69: without byShare bool: does not build
+internal/result/judge.go:74: without groups, err := result.groups(): does not build
+internal/result/judge.go:76: without return nil, result.named(err): TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:79: without reading := &Reading{Result: result, Groups: groups, Lead: no: does not build
+internal/result/judge.go:83: without reading.Verdicts = append(: does not build
+internal/result/judge.go:84: without reading.Verdicts,: does not build
+internal/result/judge.go:85: without result.compare(&groups[0], &groups[index+1]),: does not build
+internal/result/judge.go:90: without reading.setDigits(): TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:93: without return nil, result.named(reading.hidden()): TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:97: without reading.say(&reading.Verdicts[index]): does not build
+internal/result/judge.go:100: without reading.setLead(): TestReadingSaysWhatIsListed
+internal/result/judge.go:102: without return reading, nil: does not build
+internal/result/judge.go:110: without reading.Lead = index: TestReadingSaysWhatIsListed
+internal/result/judge.go:112: without return: TestReadingSaysWhatIsListed
+internal/result/judge.go:121: without return Verdict{Why: Missing}: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:124: without way := between(first.Level, second.Level): does not build
+internal/result/judge.go:126: without change: size(way), from: first.Level, level: second.Level, n: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:127: without Sign: signOf(way),: TestReadingSaysWhatIsListed
+internal/result/judge.go:129: without verdict.ask(result.Rule, first.Level): TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:132: without case len(first.Runs) == 1 || len(second.Runs) == 1:: does not build
+internal/result/judge.go:133: without verdict.Why = OneRun: TestReadingSaysWhatIsListed
+internal/result/judge.go:134: without case *result.Rule.Apart && !apart(first.Runs, second.Runs):: TestReadingSaysWhatIsListed
+internal/result/judge.go:135: without verdict.Why = Mixed: TestReadingSaysWhatIsListed
+internal/result/judge.go:136: without case way.Sign() == 0 || verdict.change.Cmp(verdict.needs) < : TestReadingSaysWhatIsListed
+internal/result/judge.go:137: without verdict.Why = TooLittle: TestReadingSaysWhatIsListed
+internal/result/judge.go:138: without default:: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:139: without verdict.Why = Holds: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:142: without return verdict: does not build
+internal/result/judge.go:147: without first, second := exact(result.Things[0].Runs), exact(result.: does not build
+internal/result/judge.go:148: without runs := make([]*big.Rat, 0, len(first)): does not build
+internal/result/judge.go:151: without runs = append(runs, between(first[index], second[index])): does not build
+internal/result/judge.go:154: without return runs: does not build
+internal/result/judge.go:159: without return Group{Thing: *thing}: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:162: without return Group{Thing: *thing, Runs: runs, Level: level(result.: does not build
+internal/result/judge.go:168: without case Outcomes:: does not build
+internal/result/judge.go:169: without return result.parted(): does not build
+internal/result/judge.go:170: without case Pairs:: TestReadingSaysWhatIsListed
+internal/result/judge.go:171: without return []Group{result.group(&result.Things[1], result.differ: does not build
+internal/result/judge.go:172: without case Answers, Things:: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:173: without groups := make([]Group, 0, len(result.Things)): does not build
+internal/result/judge.go:175: without thing := &result.Things[index]: does not build
+internal/result/judge.go:176: without groups = append(groups, result.group(thing, exact(thing.Runs: does not build
+internal/result/judge.go:179: without return groups, nil: does not build
+internal/result/judge.go:180: without case Trend:: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:181: without return nil, about(ErrVerdict, string(result.Kind)): does not build
+internal/result/judge.go:182: without default:: does not build
+internal/result/judge.go:183: without return nil, about(ErrKind, string(result.Kind)): does not build
+internal/result/judge.go:189: without runs := sorted(exact(result.Thing.Runs)): does not build
+internal/result/judge.go:190: without cut, widest := 0, new(big.Rat): does not build
+internal/result/judge.go:194: without cut, widest = index+1, gap: TestReadingSaysWhatIsListed
+internal/result/judge.go:198: without groups := make([]Group, 0, 2): does not build
+internal/result/judge.go:202: without return nil, refuse(ErrGroups, memberThing+"/"+memberRuns, "": does not build
+internal/result/judge.go:203: without "write this thing alone, as the kind things: two groups have: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:204: without "least, and between them more room than within either"): does not build
+internal/result/judge.go:207: without groups = append(groups, result.group(result.Thing, part)): TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:210: without return groups, nil: does not build
+internal/result/judge.go:216: without verdict.part = partOf(verdict.change, size(from)): TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:220: without verdict.needs = &rule.Least.Rat: TestReadingSaysWhatIsListed
+internal/result/judge.go:224: without return: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:227: without share := new(big.Rat).Mul(size(from), &rule.Percent.Rat): does not build
+internal/result/judge.go:228: without share.Quo(share, big.NewRat(hundred, 1)): TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/judge.go:231: without verdict.needs, verdict.byShare = share, true: TestReadingSaysWhatIsListed
+internal/result/judge.go:236: without return fmt.Errorf("%w: %q", cause, name): does not build
+internal/result/judge.go:16: "result: digits that do not write the difference that holds" with zz: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:17: "result: runs that do not fall in two groups" with zz: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:18: "result: no verdict yet for this kind" with zz: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:26: "holds" with zz: TestReadingSaysWhatIsListed
+internal/result/judge.go:27: "mixed" with zz: TestReadingSaysWhatIsListed
+internal/result/judge.go:28: "too little" with zz: TestReadingSaysWhatIsListed
+internal/result/judge.go:29: "one run" with zz: TestReadingSaysWhatIsListed
+internal/result/judge.go:30: "missing" with zz: TestReadingSaysWhatIsListed
+internal/result/judge.go:34: 3 is 4: TestReadingSaysWhatIsListed
+internal/result/judge.go:34: 3 is 2: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:35: 100 is 101: TestReadingSaysWhatIsListed
+internal/result/judge.go:35: 100 is 99: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/judge.go:36: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/judge.go:36: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/judge.go:37: "+" with zz: TestReadingSaysWhatIsListed
+internal/result/judge.go:75: if err != nil: false: TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:75: if err != nil: true: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:75: != is ==: TestExactlyTenPercentHoldsAtEveryScale, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:81: if result.Kind == Things: false: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:81: if result.Kind == Things: true: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:81: == is !=: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:82: 1 is 2: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:82: 1 is 0: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:85: 0 is 1: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:85: 0 is -1: does not build
+internal/result/judge.go:85: 1 is 2: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:85: 1 is 0: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:92: if reading.hides(): false: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:92: if reading.hides(): true: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/judge.go:109: if reading.Verdicts[index].Why == why: false: TestReadingSaysWhatIsListed
+internal/result/judge.go:109: if reading.Verdicts[index].Why == why: true: TestReadingSaysWhatIsListed
+internal/result/judge.go:109: == is !=: TestReadingSaysWhatIsListed
+internal/result/judge.go:120: if len(first.Runs) == 0 || len(second.Runs) == 0: false: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:120: if len(first.Runs) == 0 || len(second.Runs) == 0: true: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:120: == is !=: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:120: 0 is 1: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:120: 0 is -1: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:120: || is &&: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:120: == is !=: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:120: 0 is 1: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:120: 0 is -1: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:132: case len(first.Runs) == 1 || len(second.Runs) == 1: false: TestReadingSaysWhatIsListed
+internal/result/judge.go:132: == is !=: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:132: 1 is 2: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:132: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/judge.go:132: || is &&: TestReadingSaysWhatIsListed
+internal/result/judge.go:132: == is !=: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:132: 1 is 2: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:132: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/judge.go:134: case *result.Rule.Apart && !apart(first.Runs, second.Runs): false: TestReadingSaysWhatIsListed
+internal/result/judge.go:134: && is ||: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:134: ! left out: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:136: case way.Sign() == 0 || verdict.change.Cmp(verdict.needs) < 0: false: TestReadingSaysWhatIsListed
+internal/result/judge.go:136: == is !=: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/judge.go:136: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/judge.go:136: 0 is -1: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/judge.go:136: || is &&: TestReadingSaysWhatIsListed
+internal/result/judge.go:136: 0 is 1: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/judge.go:136: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/judge.go:147: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/judge.go:147: 0 is -1: does not build
+internal/result/judge.go:147: 1 is 2: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:147: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/judge.go:148: 0 is 1: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:148: 0 is -1: does not build
+internal/result/judge.go:158: if len(runs) == 0: false: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:158: if len(runs) == 0: true: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:158: == is !=: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:158: 0 is 1: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:158: 0 is -1: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:171: 1 is 2: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:171: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/judge.go:173: 0 is 1: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:173: 0 is -1: does not build
+internal/result/judge.go:181: ErrVerdict is ErrRead: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:183: ErrKind is ErrRead: MISSED
+internal/result/judge.go:190: 0 is 1: MISSED
+internal/result/judge.go:190: 0 is -1: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:192: 1 is 2: MISSED
+internal/result/judge.go:192: 1 is 0: TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:193: if gap.Cmp(widest) > 0: false: TestReadingSaysWhatIsListed
+internal/result/judge.go:193: if gap.Cmp(widest) > 0: true: TestReadingSaysWhatIsListed
+internal/result/judge.go:193: 1 is 2: TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:193: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/judge.go:193: > is >=: MISSED
+internal/result/judge.go:193: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/judge.go:193: 0 is -1: MISSED
+internal/result/judge.go:194: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/judge.go:194: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/judge.go:198: 0 is 1: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:198: 0 is -1: does not build
+internal/result/judge.go:198: 2 is 3: MISSED
+internal/result/judge.go:198: 2 is 1: MISSED
+internal/result/judge.go:201: if len(part) < fewestRuns || widest.Cmp(between(part[0], part[l: false: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:201: if len(part) < fewestRuns || widest.Cmp(between(part[0], part[l: true: TestReadingSaysWhatIsListed
+internal/result/judge.go:201: || is &&: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:201: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/judge.go:201: 0 is -1: does not build
+internal/result/judge.go:201: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/judge.go:201: 1 is 0: TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:201: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/judge.go:201: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/judge.go:202: ErrGroups is ErrRead: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:202: "/" with zz: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:203: "write this thing alone, as the kind things: two groups have with zz: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:204: "least, and between them more room than within either" with zz: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:215: if from.Sign() != 0: false: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:215: if from.Sign() != 0: true: TestReadingSaysWhatIsListed
+internal/result/judge.go:215: != is ==: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:215: 0 is 1: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:215: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/judge.go:219: if rule.Least != nil: false: TestReadingSaysWhatIsListed
+internal/result/judge.go:219: if rule.Least != nil: true: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:219: != is ==: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:223: if rule.Percent == nil: false: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:223: if rule.Percent == nil: true: TestReadingSaysWhatIsListed
+internal/result/judge.go:223: == is !=: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:228: 1 is 2: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/judge.go:228: 1 is 0: TestExactlyTenPercentHoldsAtEveryScale
+internal/result/judge.go:230: if share.Cmp(verdict.needs) >= 0: false: TestReadingSaysWhatIsListed
+internal/result/judge.go:230: if share.Cmp(verdict.needs) >= 0: true: TestReadingSaysWhatIsListed
+internal/result/judge.go:230: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/judge.go:230: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/judge.go:236: "%w: %q" with zz: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:26: Holds is TooLittle, at 689: does not build
+internal/result/judge.go:26: Holds is Missing, at 689: does not build
+internal/result/judge.go:27: Mixed is OneRun, at 714: does not build
+internal/result/judge.go:27: Mixed is TooLittle, at 714: does not build
+internal/result/judge.go:28: TooLittle is Holds, at 739: does not build
+internal/result/judge.go:28: TooLittle is Mixed, at 739: does not build
+internal/result/judge.go:29: OneRun is Mixed, at 769: does not build
+internal/result/judge.go:29: OneRun is Missing, at 769: does not build
+internal/result/judge.go:30: Missing is OneRun, at 796: does not build
+internal/result/judge.go:30: Missing is Holds, at 796: does not build
+internal/result/judge.go:34: 3 is mostDigits, at 905: TestReadingSaysWhatIsListed
+internal/result/judge.go:36: - is +, at 939: TestReadingSaysWhatIsListed
+internal/result/judge.go:37: plus is minus, at 943: does not build
+internal/result/judge.go:51: Groups is Verdicts, at 1287: does not build
+internal/result/judge.go:52: Verdicts is Groups, at 1305: does not build
+internal/result/judge.go:60: change is from, at 1497: does not build
+internal/result/judge.go:60: change is part, at 1497: does not build
+internal/result/judge.go:61: from is level, at 1515: does not build
+internal/result/judge.go:61: from is change, at 1515: does not build
+internal/result/judge.go:62: level is from, at 1533: does not build
+internal/result/judge.go:64: part is change, at 1569: does not build
+internal/result/judge.go:65: Claim is Short, at 1587: does not build
+internal/result/judge.go:66: Short is Claim, at 1603: does not build
+internal/result/judge.go:79: Groups is Verdicts, at 1922: does not build
+internal/result/judge.go:83: Verdicts is Groups, at 2029: does not build
+internal/result/judge.go:84: Verdicts is Groups, at 2060: does not build
+internal/result/judge.go:85: 0 is oneMore, at 2097: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:85: + is -, at 2114: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:96: Verdicts is Groups, at 2254: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:97: Verdicts is Groups, at 2288: does not build
+internal/result/judge.go:107: Holds is TooLittle, at 2500: TestReadingSaysWhatIsListed
+internal/result/judge.go:107: Holds is Missing, at 2500: TestReadingSaysWhatIsListed
+internal/result/judge.go:107: Mixed is OneRun, at 2507: TestReadingSaysWhatIsListed
+internal/result/judge.go:107: Mixed is TooLittle, at 2507: TestReadingSaysWhatIsListed
+internal/result/judge.go:107: TooLittle is Holds, at 2514: TestReadingSaysWhatIsListed
+internal/result/judge.go:107: TooLittle is Mixed, at 2514: TestReadingSaysWhatIsListed
+internal/result/judge.go:107: OneRun is Mixed, at 2525: TestReadingSaysWhatIsListed
+internal/result/judge.go:107: OneRun is Missing, at 2525: TestReadingSaysWhatIsListed
+internal/result/judge.go:107: Missing is OneRun, at 2533: TestReadingSaysWhatIsListed
+internal/result/judge.go:107: Missing is Holds, at 2533: TestReadingSaysWhatIsListed
+internal/result/judge.go:108: Verdicts is Groups, at 2573: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:109: Verdicts is Groups, at 2598: does not build
+internal/result/judge.go:119: first is second, at 2789: does not build
+internal/result/judge.go:119: second is first, at 2796: does not build
+internal/result/judge.go:120: first is second, at 2829: does not build
+internal/result/judge.go:120: 0 is oneMore, at 2844: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:120: second is first, at 2853: does not build
+internal/result/judge.go:120: 0 is oneMore, at 2869: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:121: Missing is OneRun, at 2895: TestReadingSaysWhatIsListed
+internal/result/judge.go:121: Missing is Holds, at 2895: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:124: first is second, at 2924: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:124: second is first, at 2937: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:126: change is from, at 2974: does not build
+internal/result/judge.go:126: change is part, at 2974: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:126: from is level, at 2993: does not build
+internal/result/judge.go:126: from is change, at 2993: does not build
+internal/result/judge.go:126: first is second, at 2999: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:126: level is from, at 3012: does not build
+internal/result/judge.go:126: second is first, at 3019: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:129: first is second, at 3104: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:132: first is second, at 3138: does not build
+internal/result/judge.go:132: second is first, at 3162: does not build
+internal/result/judge.go:133: OneRun is Mixed, at 3197: TestReadingSaysWhatIsListed
+internal/result/judge.go:133: OneRun is Missing, at 3197: TestReadingSaysWhatIsListed
+internal/result/judge.go:134: first is second, at 3239: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:134: second is first, at 3251: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:135: Mixed is OneRun, at 3281: TestReadingSaysWhatIsListed
+internal/result/judge.go:135: Mixed is TooLittle, at 3281: TestReadingSaysWhatIsListed
+internal/result/judge.go:136: 0 is oneMore, at 3307: TestReadingSaysWhatIsListed
+internal/result/judge.go:136: change is from, at 3320: TestReadingSaysWhatIsListed
+internal/result/judge.go:136: change is part, at 3320: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:136: < is <=, at 3346: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/judge.go:136: < is >, at 3346: TestReadingSaysWhatIsListed
+internal/result/judge.go:136: 0 is oneMore, at 3348: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/judge.go:137: TooLittle is Holds, at 3367: TestReadingSaysWhatIsListed
+internal/result/judge.go:137: TooLittle is Mixed, at 3367: TestReadingSaysWhatIsListed
+internal/result/judge.go:139: Holds is TooLittle, at 3403: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/judge.go:139: Holds is Missing, at 3403: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:147: first is second, at 3560: does not build
+internal/result/judge.go:147: second is first, at 3567: does not build
+internal/result/judge.go:147: 0 is oneMore, at 3597: TestReadingSaysWhatIsListed
+internal/result/judge.go:148: runs is levels, at 3637: does not build
+internal/result/judge.go:148: 0 is oneMore, at 3662: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:148: first is second, at 3669: MISSED
+internal/result/judge.go:150: first is second, at 3698: MISSED
+internal/result/judge.go:151: runs is levels, at 3708: does not build
+internal/result/judge.go:151: runs is levels, at 3722: does not build
+internal/result/judge.go:151: first is second, at 3736: TestReadingSaysWhatIsListed
+internal/result/judge.go:151: second is first, at 3750: does not build
+internal/result/judge.go:154: runs is levels, at 3778: does not build
+internal/result/judge.go:157: runs is levels, at 3828: does not build
+internal/result/judge.go:158: runs is levels, at 3861: does not build
+internal/result/judge.go:158: 0 is oneMore, at 3870: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:162: runs is levels, at 3943: does not build
+internal/result/judge.go:162: level is from, at 3956: does not build
+internal/result/judge.go:162: runs is levels, at 3980: does not build
+internal/result/judge.go:173: 0 is oneMore, at 4295: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:189: runs is levels, at 4762: does not build
+internal/result/judge.go:190: 0 is oneMore, at 4819: MISSED
+internal/result/judge.go:192: runs is levels, at 4856: does not build
+internal/result/judge.go:193: runs is levels, at 4887: does not build
+internal/result/judge.go:193: runs is levels, at 4900: does not build
+internal/result/judge.go:193: + is -, at 4910: TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:193: > is <, at 4932: TestReadingSaysWhatIsListed
+internal/result/judge.go:193: 0 is oneMore, at 4934: TestReadingSaysWhatIsListed
+internal/result/judge.go:194: + is -, at 4960: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:198: 0 is oneMore, at 5001: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:198: 2 is oneMore, at 5004: MISSED
+internal/result/judge.go:200: part is change, at 5016: does not build
+internal/result/judge.go:200: runs is levels, at 5043: does not build
+internal/result/judge.go:200: runs is levels, at 5055: does not build
+internal/result/judge.go:201: part is change, at 5078: does not build
+internal/result/judge.go:201: < is <=, at 5084: TestReadingSaysWhatIsListed
+internal/result/judge.go:201: < is >, at 5084: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:201: part is change, at 5119: does not build
+internal/result/judge.go:201: 0 is oneMore, at 5124: TestReadingSaysWhatIsListed
+internal/result/judge.go:201: part is change, at 5128: does not build
+internal/result/judge.go:201: part is change, at 5137: does not build
+internal/result/judge.go:201: - is +, at 5142: TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:201: <= is <, at 5148: TestReadingSaysWhatIsListed
+internal/result/judge.go:201: <= is >=, at 5148: TestReadingSaysWhatIsListed
+internal/result/judge.go:201: 0 is oneMore, at 5151: TestReadingSaysWhatIsListed
+internal/result/judge.go:202: + is -, at 5199: does not build
+internal/result/judge.go:202: + is -, at 5203: does not build
+internal/result/judge.go:203: + is -, at 5305: does not build
+internal/result/judge.go:207: part is change, at 5426: does not build
+internal/result/judge.go:214: from is level, at 5591: does not build
+internal/result/judge.go:214: from is change, at 5591: does not build
+internal/result/judge.go:215: from is level, at 5612: does not build
+internal/result/judge.go:215: from is change, at 5612: does not build
+internal/result/judge.go:215: 0 is oneMore, at 5627: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:216: part is change, at 5641: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:216: change is from, at 5663: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:216: change is part, at 5663: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:216: from is level, at 5676: does not build
+internal/result/judge.go:216: from is change, at 5676: does not build
+internal/result/judge.go:219: Least is Percent, at 5696: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:220: Least is Percent, at 5735: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:223: Percent is Least, at 5758: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:227: Mul is Quo, at 5811: TestReadingSaysWhatIsListed
+internal/result/judge.go:227: Mul is Quo, at 5811: TestReadingSaysWhatIsListed
+internal/result/judge.go:227: from is level, at 5820: does not build
+internal/result/judge.go:227: from is change, at 5820: does not build
+internal/result/judge.go:227: Percent is Least, at 5833: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:228: Quo is Mul, at 5853: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/judge.go:228: Quo is Mul, at 5853: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/judge.go:230: >= is >, at 5918: TestReadingSaysWhatIsListed
+internal/result/judge.go:230: >= is <=, at 5918: TestReadingSaysWhatIsListed
+internal/result/judge.go:230: 0 is oneMore, at 5921: TestReadingSaysWhatIsListed
+internal/result/judge.go:82: groups[1:] read to its first item: TestReadingSaysWhatIsListed
+internal/result/judge.go:82: groups[1:] read to its first two: MISSED
+internal/result/judge.go:82: groups[1:] read to all but its first: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:96: reading.Verdicts read to its first item: TestReadingSaysWhatIsListed
+internal/result/judge.go:96: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:96: reading.Verdicts read to all but its first: TestReadingSaysWhatIsListed
+internal/result/judge.go:107: []Why{Holds, Mixed, TooLittle, OneRun, M read to its first item: TestReadingSaysWhatIsListed
+internal/result/judge.go:107: []Why{Holds, Mixed, TooLittle, OneRun, M read to its first two: TestReadingSaysWhatIsListed
+internal/result/judge.go:107: []Why{Holds, Mixed, TooLittle, OneRun, M read to all but its first: TestReadingSaysWhatIsListed
+internal/result/judge.go:108: reading.Verdicts read to its first item: TestReadingSaysWhatIsListed
+internal/result/judge.go:108: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:108: reading.Verdicts read to all but its first: TestReadingSaysWhatIsListed
+internal/result/judge.go:150: first read to its first item: TestReadingSaysWhatIsListed
+internal/result/judge.go:150: first read to its first two: TestReadingSaysWhatIsListed
+internal/result/judge.go:150: first read to all but its first: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:174: result.Things read to its first item: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:174: result.Things read to its first two: TestReadingSaysWhatIsListed
+internal/result/judge.go:174: result.Things read to all but its first: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/judge.go:192: runs[1:] read to its first item: TestReadingSaysWhatIsListed
+internal/result/judge.go:192: runs[1:] read to its first two: TestReadingSaysWhatIsListed
+internal/result/judge.go:192: runs[1:] read to all but its first: MISSED
+internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first item: TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: MISSED
+internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to all but its first: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:168: Outcomes without Outcomes: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:170: Pairs without Pairs: TestReadingSaysWhatIsListed
+internal/result/judge.go:172: Answers, Things without Answers: TestReadingSaysWhatIsListed
+internal/result/judge.go:172: Answers, Things without Things: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:180: Trend without Trend: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/judge.go:81: Things and Answers too: TestReadingSaysWhatIsListed
+internal/result/judge.go:81: Things and Outcomes too: TestReadingSaysWhatIsListed, panics
+internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:81: Things and Trend too: MISSED
+internal/result/number.go:14: without const (: does not build
+internal/result/number.go:15: without minus     = "−": does not build
+internal/result/number.go:16: without thousands = 3: does not build
+internal/result/number.go:21: without return slices.MaxFunc(first, (*big.Rat).Cmp).Cmp(slices.MinF: does not build
+internal/result/number.go:22: without slices.MaxFunc(second, (*big.Rat).Cmp).Cmp(slices.MinFunc(fi: does not build
+internal/result/number.go:27: without return new(big.Rat).Sub(second, first): does not build
+internal/result/number.go:31: without runs := make([]*big.Rat, 0, len(numbers)): does not build
+internal/result/number.go:33: without runs = append(runs, &number.Rat): does not build
+internal/result/number.go:36: without return runs: does not build
+internal/result/number.go:42: without sum := new(big.Rat): does not build
+internal/result/number.go:44: without sum.Add(sum, run): does not build
+internal/result/number.go:47: without return sum.Quo(sum, big.NewRat(int64(len(runs)), 1)): TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:50: without ordered := sorted(runs): does not build
+internal/result/number.go:51: without middle := ordered[len(ordered)/2]: does not build
+internal/result/number.go:54: without return middle: TestReadingSaysWhatIsListed, panics
+internal/result/number.go:57: without sum := new(big.Rat).Add(ordered[len(ordered)/2-1], middle): does not build
+internal/result/number.go:59: without return sum.Quo(sum, big.NewRat(2, 1)): does not build
+internal/result/number.go:64: without part := new(big.Rat).Quo(change, from): does not build
+internal/result/number.go:66: without return part.Mul(part, big.NewRat(hundred, 1)): does not build
+internal/result/number.go:71: without digits, _ := number.FloatPrec(): does not build
+internal/result/number.go:73: without return digits: does not build
+internal/result/number.go:77: without short, _ := new(big.Rat).SetString(number.FloatString(digits: does not build
+internal/result/number.go:79: without return short: does not build
+internal/result/number.go:84: without case 1:: does not build
+internal/result/number.go:85: without return plus: does not build
+internal/result/number.go:86: without case -1:: TestReadingSaysWhatIsListed
+internal/result/number.go:87: without return minus: does not build
+internal/result/number.go:88: without default:: does not build
+internal/result/number.go:89: without return "": does not build
+internal/result/number.go:95: without return minus + written(number, digits): TestReadingSaysWhatIsListed
+internal/result/number.go:98: without return written(number, digits): does not build
+internal/result/number.go:102: without return new(big.Rat).Abs(number): does not build
+internal/result/number.go:106: without return slices.SortedStableFunc(slices.Values(runs), (*big.Ra: does not build
+internal/result/number.go:111: without whole, part, _ := strings.Cut(size(number).FloatString(digit: does not build
+internal/result/number.go:112: without grouped := whole: does not build
+internal/result/number.go:115: without grouped = grouped[:place] + "," + grouped[place:]: TestReadingSaysWhatIsListed
+internal/result/number.go:119: without return grouped: TestReadingSaysWhatIsListed
+internal/result/number.go:122: without return grouped + "." + part: does not build
+internal/result/number.go:15: "−" with zz: TestReadingSaysWhatIsListed
+internal/result/number.go:16: 3 is 4: TestReadingSaysWhatIsListed
+internal/result/number.go:16: 3 is 2: TestReadingSaysWhatIsListed
+internal/result/number.go:21: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/number.go:21: 0 is -1: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:21: || is &&: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:22: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/number.go:22: 0 is -1: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/number.go:31: 0 is 1: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/number.go:31: 0 is -1: does not build
+internal/result/number.go:41: if statistic == mean: false: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:41: if statistic == mean: true: TestReadingSaysWhatIsListed
+internal/result/number.go:41: == is !=: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:47: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/number.go:47: 1 is 0: TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:51: 2 is 3: TestReadingSaysWhatIsListed
+internal/result/number.go:51: 2 is 1: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/number.go:53: if len(ordered)%2 == 1: false: TestReadingSaysWhatIsListed, panics
+internal/result/number.go:53: if len(ordered)%2 == 1: true: TestReadingSaysWhatIsListed
+internal/result/number.go:53: 2 is 3: TestReadingSaysWhatIsListed
+internal/result/number.go:53: 2 is 1: TestReadingSaysWhatIsListed, panics
+internal/result/number.go:53: == is !=: TestReadingSaysWhatIsListed, panics
+internal/result/number.go:53: 1 is 2: TestReadingSaysWhatIsListed, panics
+internal/result/number.go:53: 1 is 0: TestReadingSaysWhatIsListed, panics
+internal/result/number.go:57: 2 is 3: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/number.go:57: 2 is 1: TestReadingSaysWhatIsListed
+internal/result/number.go:57: 1 is 2: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/number.go:57: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/number.go:59: 2 is 3: TestReadingSaysWhatIsListed
+internal/result/number.go:59: 2 is 1: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:59: 1 is 2: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:59: 1 is 0: TestExactlyTenPercentHoldsAtEveryScale
+internal/result/number.go:66: 1 is 2: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:66: 1 is 0: TestExactlyTenPercentHoldsAtEveryScale
+internal/result/number.go:84: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/number.go:84: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/number.go:86: 1 is 2: TestReadingSaysWhatIsListed
+internal/result/number.go:86: 1 is 0: TestReadingSaysWhatIsListed
+internal/result/number.go:94: if rounded(number, digits).Sign() < 0: false: TestReadingSaysWhatIsListed
+internal/result/number.go:94: if rounded(number, digits).Sign() < 0: true: TestReadingSaysWhatIsListed
+internal/result/number.go:94: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/number.go:94: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/number.go:111: "." with zz: TestReadingSaysWhatIsListed
+internal/result/number.go:114: > is >=: TestReadingSaysWhatIsListed
+internal/result/number.go:114: 0 is 1: TestReadingSaysWhatIsListed
+internal/result/number.go:114: 0 is -1: TestReadingSaysWhatIsListed
+internal/result/number.go:115: "," with zz: TestReadingSaysWhatIsListed
+internal/result/number.go:118: if part == "": false: TestReadingSaysWhatIsListed
+internal/result/number.go:118: if part == "": true: TestReadingSaysWhatIsListed
+internal/result/number.go:118: == is !=: TestReadingSaysWhatIsListed
+internal/result/number.go:122: "." with zz: TestReadingSaysWhatIsListed
+internal/result/number.go:15: minus is plus, at 221: does not build
+internal/result/number.go:16: 3 is mostDigits, at 250: TestReadingSaysWhatIsListed
+internal/result/number.go:20: first is second, at 336: does not build
+internal/result/number.go:20: second is first, at 343: does not build
+internal/result/number.go:21: MaxFunc is MinFunc, at 384: TestReadingSaysWhatIsListed
+internal/result/number.go:21: first is second, at 392: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:21: MinFunc is MaxFunc, at 426: TestReadingSaysWhatIsListed
+internal/result/number.go:21: second is first, at 434: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:21: < is <=, at 459: TestReadingSaysWhatIsListed
+internal/result/number.go:21: < is >, at 459: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:21: 0 is oneMore, at 461: TestReadingSaysWhatIsListed
+internal/result/number.go:22: MaxFunc is MinFunc, at 475: TestReadingSaysWhatIsListed
+internal/result/number.go:22: second is first, at 483: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/number.go:22: MinFunc is MaxFunc, at 518: TestReadingSaysWhatIsListed
+internal/result/number.go:22: first is second, at 526: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/number.go:22: < is <=, at 550: TestReadingSaysWhatIsListed
+internal/result/number.go:22: < is >, at 550: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+internal/result/number.go:22: 0 is oneMore, at 552: TestReadingSaysWhatIsListed
+internal/result/number.go:26: first is second, at 625: does not build
+internal/result/number.go:26: second is first, at 632: does not build
+internal/result/number.go:27: Sub is Add, at 681: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:27: second is first, at 685: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:27: first is second, at 693: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:31: runs is levels, at 747: does not build
+internal/result/number.go:31: 0 is oneMore, at 772: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/number.go:33: runs is levels, at 825: does not build
+internal/result/number.go:33: runs is levels, at 839: does not build
+internal/result/number.go:36: runs is levels, at 870: does not build
+internal/result/number.go:40: level is from, at 938: does not build
+internal/result/number.go:40: runs is levels, at 962: does not build
+internal/result/number.go:41: mean is median, at 1007: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:43: runs is levels, at 1058: does not build
+internal/result/number.go:44: Add is Sub, at 1072: TestReadingSaysWhatIsListed
+internal/result/number.go:47: Quo is Mul, at 1104: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:47: Quo is Mul, at 1104: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:47: runs is levels, at 1134: does not build
+internal/result/number.go:50: runs is levels, at 1169: does not build
+internal/result/number.go:51: / is *, at 1206: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/number.go:51: 2 is oneMore, at 1207: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/number.go:53: % is /, at 1227: TestReadingSaysWhatIsListed, panics
+internal/result/number.go:53: 2 is oneMore, at 1228: TestReadingSaysWhatIsListed, panics
+internal/result/number.go:57: Add is Sub, at 1278: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:57: / is *, at 1302: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/number.go:57: 2 is oneMore, at 1303: TestReadingSaysWhatIsListed
+internal/result/number.go:57: - is +, at 1304: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/number.go:59: Quo is Mul, at 1330: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:59: Quo is Mul, at 1330: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:59: 2 is oneMore, at 1350: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:63: change is from, at 1441: does not build
+internal/result/number.go:63: change is part, at 1441: does not build
+internal/result/number.go:63: from is level, at 1449: does not build
+internal/result/number.go:63: from is change, at 1449: does not build
+internal/result/number.go:64: part is change, at 1476: does not build
+internal/result/number.go:64: Quo is Mul, at 1497: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:64: Quo is Mul, at 1497: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:64: change is from, at 1501: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:64: change is part, at 1501: does not build
+internal/result/number.go:64: from is level, at 1509: does not build
+internal/result/number.go:64: from is change, at 1509: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:66: part is change, at 1524: TestReadingSaysWhatIsListed
+internal/result/number.go:66: Mul is Quo, at 1529: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:66: Mul is Quo, at 1529: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:66: part is change, at 1533: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:85: plus is minus, at 1916: TestReadingSaysWhatIsListed
+internal/result/number.go:86: - is +, at 1927: does not build
+internal/result/number.go:87: minus is plus, at 1940: TestReadingSaysWhatIsListed
+internal/result/number.go:94: < is <=, at 2059: TestReadingSaysWhatIsListed
+internal/result/number.go:94: < is >, at 2059: TestReadingSaysWhatIsListed
+internal/result/number.go:94: 0 is oneMore, at 2061: TestReadingSaysWhatIsListed
+internal/result/number.go:95: minus is plus, at 2074: TestReadingSaysWhatIsListed
+internal/result/number.go:95: + is -, at 2080: does not build
+internal/result/number.go:105: runs is levels, at 2231: does not build
+internal/result/number.go:106: runs is levels, at 2307: does not build
+internal/result/number.go:111: part is change, at 2457: does not build
+internal/result/number.go:114: - is +, at 2563: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/number.go:114: > is <, at 2582: TestExactlyTenPercentHoldsAtEveryScale, panics
+internal/result/number.go:114: 0 is oneMore, at 2584: TestReadingSaysWhatIsListed
+internal/result/number.go:115: + is -, at 2636: does not build
+internal/result/number.go:115: + is -, at 2642: does not build
+internal/result/number.go:118: part is change, at 2668: does not build
+internal/result/number.go:122: + is -, at 2718: does not build
+internal/result/number.go:122: + is -, at 2724: does not build
+internal/result/number.go:122: part is change, at 2726: does not build
+internal/result/number.go:32: numbers read to its first item: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:32: numbers read to its first two: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:32: numbers read to all but its first: TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine, panics
+internal/result/number.go:43: runs read to its first item: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:43: runs read to its first two: TestReadingSaysWhatIsListed, TestRefusalOfAVerdictSaysAllInOneLine
+internal/result/number.go:43: runs read to all but its first: TestReadingSaysWhatIsListed
+then 170 pairs
+internal/result/claim.go:31: without default: + internal/result/claim.go:77: 0 is -1: MISSED
+internal/result/digits.go:173: 0 is 1 + internal/result/digits.go:192: 0 is -1: MISSED
+internal/result/digits.go:173: 0 is 1 + internal/result/digits.go:35: change is from, at 851: MISSED
+internal/result/digits.go:173: 0 is 1 + internal/result/digits.go:35: change is part, at 851: MISSED
+internal/result/digits.go:173: 0 is 1 + internal/result/digits.go:86: Answers, Things, Trend without Answers: MISSED
+internal/result/digits.go:173: 0 is 1 + internal/result/digits.go:86: Answers, Things, Trend without Trend: MISSED
+internal/result/digits.go:192: 0 is -1 + internal/result/digits.go:35: change is from, at 851: MISSED
+internal/result/digits.go:192: 0 is -1 + internal/result/digits.go:35: change is part, at 851: MISSED
+internal/result/digits.go:192: 0 is -1 + internal/result/digits.go:173: < is <=, at 4908: MISSED
+internal/result/digits.go:192: 0 is -1 + internal/result/digits.go:173: 0 is oneMore, at 4910: MISSED
+internal/result/digits.go:192: 0 is -1 + internal/result/digits.go:86: Answers, Things, Trend without Answers: MISSED
+internal/result/digits.go:192: 0 is -1 + internal/result/digits.go:86: Answers, Things, Trend without Trend: MISSED
+internal/result/digits.go:35: change is from, at 851 + internal/result/digits.go:173: < is <=, at 4908: MISSED
+internal/result/digits.go:35: change is from, at 851 + internal/result/digits.go:173: 0 is oneMore, at 4910: MISSED
+internal/result/digits.go:35: change is from, at 851 + internal/result/digits.go:86: Answers, Things, Trend without Answers: MISSED
+internal/result/digits.go:35: change is from, at 851 + internal/result/digits.go:86: Answers, Things, Trend without Trend: MISSED
+internal/result/digits.go:35: change is part, at 851 + internal/result/digits.go:173: < is <=, at 4908: MISSED
+internal/result/digits.go:35: change is part, at 851 + internal/result/digits.go:173: 0 is oneMore, at 4910: MISSED
+internal/result/digits.go:35: change is part, at 851 + internal/result/digits.go:86: Answers, Things, Trend without Answers: MISSED
+internal/result/digits.go:35: change is part, at 851 + internal/result/digits.go:86: Answers, Things, Trend without Trend: MISSED
+internal/result/digits.go:173: < is <=, at 4908 + internal/result/digits.go:86: Answers, Things, Trend without Answers: MISSED
+internal/result/digits.go:173: < is <=, at 4908 + internal/result/digits.go:86: Answers, Things, Trend without Trend: MISSED
+internal/result/digits.go:173: 0 is oneMore, at 4910 + internal/result/digits.go:86: Answers, Things, Trend without Answers: MISSED
+internal/result/digits.go:173: 0 is oneMore, at 4910 + internal/result/digits.go:86: Answers, Things, Trend without Trend: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:190: 0 is 1: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:192: 1 is 2: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:193: > is >=: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:193: 0 is -1: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:198: 2 is 3: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:198: 2 is 1: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:148: first is second, at 3669: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:150: first is second, at 3698: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:190: 0 is oneMore, at 4819: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:198: 2 is oneMore, at 5004: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:82: groups[1:] read to its first two: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:96: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:108: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:192: runs[1:] read to all but its first: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:183: ErrKind is ErrRead + internal/result/judge.go:81: Things and Trend too: MISSED
+internal/result/judge.go:190: 0 is 1 + internal/result/judge.go:192: 1 is 2: MISSED
+internal/result/judge.go:190: 0 is 1 + internal/result/judge.go:193: > is >=: MISSED
+internal/result/judge.go:190: 0 is 1 + internal/result/judge.go:193: 0 is -1: MISSED
+internal/result/judge.go:190: 0 is 1 + internal/result/judge.go:198: 2 is 3: MISSED
+internal/result/judge.go:190: 0 is 1 + internal/result/judge.go:198: 2 is 1: MISSED
+internal/result/judge.go:190: 0 is 1 + internal/result/judge.go:148: first is second, at 3669: MISSED
+internal/result/judge.go:190: 0 is 1 + internal/result/judge.go:150: first is second, at 3698: MISSED
+internal/result/judge.go:190: 0 is 1 + internal/result/judge.go:198: 2 is oneMore, at 5004: MISSED
+internal/result/judge.go:190: 0 is 1 + internal/result/judge.go:82: groups[1:] read to its first two: MISSED
+internal/result/judge.go:190: 0 is 1 + internal/result/judge.go:96: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:190: 0 is 1 + internal/result/judge.go:108: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:190: 0 is 1 + internal/result/judge.go:192: runs[1:] read to all but its first: MISSED
+internal/result/judge.go:190: 0 is 1 + internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: MISSED
+internal/result/judge.go:190: 0 is 1 + internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:190: 0 is 1 + internal/result/judge.go:81: Things and Trend too: MISSED
+internal/result/judge.go:192: 1 is 2 + internal/result/judge.go:193: > is >=: MISSED
+internal/result/judge.go:192: 1 is 2 + internal/result/judge.go:193: 0 is -1: MISSED
+internal/result/judge.go:192: 1 is 2 + internal/result/judge.go:198: 2 is 3: MISSED
+internal/result/judge.go:192: 1 is 2 + internal/result/judge.go:198: 2 is 1: MISSED
+internal/result/judge.go:192: 1 is 2 + internal/result/judge.go:148: first is second, at 3669: MISSED
+internal/result/judge.go:192: 1 is 2 + internal/result/judge.go:150: first is second, at 3698: MISSED
+internal/result/judge.go:192: 1 is 2 + internal/result/judge.go:190: 0 is oneMore, at 4819: MISSED
+internal/result/judge.go:192: 1 is 2 + internal/result/judge.go:198: 2 is oneMore, at 5004: MISSED
+internal/result/judge.go:192: 1 is 2 + internal/result/judge.go:82: groups[1:] read to its first two: MISSED
+internal/result/judge.go:192: 1 is 2 + internal/result/judge.go:96: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:192: 1 is 2 + internal/result/judge.go:108: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:192: 1 is 2 + internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: MISSED
+internal/result/judge.go:192: 1 is 2 + internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:192: 1 is 2 + internal/result/judge.go:81: Things and Trend too: MISSED
+internal/result/judge.go:193: > is >= + internal/result/judge.go:198: 2 is 3: MISSED
+internal/result/judge.go:193: > is >= + internal/result/judge.go:198: 2 is 1: MISSED
+internal/result/judge.go:193: > is >= + internal/result/judge.go:148: first is second, at 3669: MISSED
+internal/result/judge.go:193: > is >= + internal/result/judge.go:150: first is second, at 3698: MISSED
+internal/result/judge.go:193: > is >= + internal/result/judge.go:190: 0 is oneMore, at 4819: MISSED
+internal/result/judge.go:193: > is >= + internal/result/judge.go:198: 2 is oneMore, at 5004: MISSED
+internal/result/judge.go:193: > is >= + internal/result/judge.go:82: groups[1:] read to its first two: MISSED
+internal/result/judge.go:193: > is >= + internal/result/judge.go:96: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:193: > is >= + internal/result/judge.go:108: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:193: > is >= + internal/result/judge.go:192: runs[1:] read to all but its first: MISSED
+internal/result/judge.go:193: > is >= + internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: MISSED
+internal/result/judge.go:193: > is >= + internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:193: > is >= + internal/result/judge.go:81: Things and Trend too: MISSED
+internal/result/judge.go:193: 0 is -1 + internal/result/judge.go:198: 2 is 3: MISSED
+internal/result/judge.go:193: 0 is -1 + internal/result/judge.go:198: 2 is 1: MISSED
+internal/result/judge.go:193: 0 is -1 + internal/result/judge.go:148: first is second, at 3669: MISSED
+internal/result/judge.go:193: 0 is -1 + internal/result/judge.go:150: first is second, at 3698: MISSED
+internal/result/judge.go:193: 0 is -1 + internal/result/judge.go:190: 0 is oneMore, at 4819: MISSED
+internal/result/judge.go:193: 0 is -1 + internal/result/judge.go:198: 2 is oneMore, at 5004: MISSED
+internal/result/judge.go:193: 0 is -1 + internal/result/judge.go:82: groups[1:] read to its first two: MISSED
+internal/result/judge.go:193: 0 is -1 + internal/result/judge.go:96: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:193: 0 is -1 + internal/result/judge.go:108: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:193: 0 is -1 + internal/result/judge.go:192: runs[1:] read to all but its first: MISSED
+internal/result/judge.go:193: 0 is -1 + internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: MISSED
+internal/result/judge.go:193: 0 is -1 + internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:193: 0 is -1 + internal/result/judge.go:81: Things and Trend too: MISSED
+internal/result/judge.go:198: 2 is 3 + internal/result/judge.go:148: first is second, at 3669: MISSED
+internal/result/judge.go:198: 2 is 3 + internal/result/judge.go:150: first is second, at 3698: MISSED
+internal/result/judge.go:198: 2 is 3 + internal/result/judge.go:190: 0 is oneMore, at 4819: MISSED
+internal/result/judge.go:198: 2 is 3 + internal/result/judge.go:82: groups[1:] read to its first two: MISSED
+internal/result/judge.go:198: 2 is 3 + internal/result/judge.go:96: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:198: 2 is 3 + internal/result/judge.go:108: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:198: 2 is 3 + internal/result/judge.go:192: runs[1:] read to all but its first: MISSED
+internal/result/judge.go:198: 2 is 3 + internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: MISSED
+internal/result/judge.go:198: 2 is 3 + internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:198: 2 is 3 + internal/result/judge.go:81: Things and Trend too: MISSED
+internal/result/judge.go:198: 2 is 1 + internal/result/judge.go:148: first is second, at 3669: MISSED
+internal/result/judge.go:198: 2 is 1 + internal/result/judge.go:150: first is second, at 3698: MISSED
+internal/result/judge.go:198: 2 is 1 + internal/result/judge.go:190: 0 is oneMore, at 4819: MISSED
+internal/result/judge.go:198: 2 is 1 + internal/result/judge.go:82: groups[1:] read to its first two: MISSED
+internal/result/judge.go:198: 2 is 1 + internal/result/judge.go:96: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:198: 2 is 1 + internal/result/judge.go:108: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:198: 2 is 1 + internal/result/judge.go:192: runs[1:] read to all but its first: MISSED
+internal/result/judge.go:198: 2 is 1 + internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: MISSED
+internal/result/judge.go:198: 2 is 1 + internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:198: 2 is 1 + internal/result/judge.go:81: Things and Trend too: MISSED
+internal/result/judge.go:148: first is second, at 3669 + internal/result/judge.go:150: first is second, at 3698: MISSED
+internal/result/judge.go:148: first is second, at 3669 + internal/result/judge.go:190: 0 is oneMore, at 4819: MISSED
+internal/result/judge.go:148: first is second, at 3669 + internal/result/judge.go:198: 2 is oneMore, at 5004: MISSED
+internal/result/judge.go:148: first is second, at 3669 + internal/result/judge.go:82: groups[1:] read to its first two: MISSED
+internal/result/judge.go:148: first is second, at 3669 + internal/result/judge.go:96: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:148: first is second, at 3669 + internal/result/judge.go:108: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:148: first is second, at 3669 + internal/result/judge.go:192: runs[1:] read to all but its first: MISSED
+internal/result/judge.go:148: first is second, at 3669 + internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: MISSED
+internal/result/judge.go:148: first is second, at 3669 + internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:148: first is second, at 3669 + internal/result/judge.go:81: Things and Trend too: MISSED
+internal/result/judge.go:150: first is second, at 3698 + internal/result/judge.go:190: 0 is oneMore, at 4819: MISSED
+internal/result/judge.go:150: first is second, at 3698 + internal/result/judge.go:198: 2 is oneMore, at 5004: MISSED
+internal/result/judge.go:150: first is second, at 3698 + internal/result/judge.go:82: groups[1:] read to its first two: MISSED
+internal/result/judge.go:150: first is second, at 3698 + internal/result/judge.go:96: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:150: first is second, at 3698 + internal/result/judge.go:108: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:150: first is second, at 3698 + internal/result/judge.go:192: runs[1:] read to all but its first: MISSED
+internal/result/judge.go:150: first is second, at 3698 + internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: MISSED
+internal/result/judge.go:150: first is second, at 3698 + internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:150: first is second, at 3698 + internal/result/judge.go:81: Things and Trend too: MISSED
+internal/result/judge.go:190: 0 is oneMore, at 4819 + internal/result/judge.go:198: 2 is oneMore, at 5004: MISSED
+internal/result/judge.go:190: 0 is oneMore, at 4819 + internal/result/judge.go:82: groups[1:] read to its first two: MISSED
+internal/result/judge.go:190: 0 is oneMore, at 4819 + internal/result/judge.go:96: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:190: 0 is oneMore, at 4819 + internal/result/judge.go:108: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:190: 0 is oneMore, at 4819 + internal/result/judge.go:192: runs[1:] read to all but its first: MISSED
+internal/result/judge.go:190: 0 is oneMore, at 4819 + internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: MISSED
+internal/result/judge.go:190: 0 is oneMore, at 4819 + internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:190: 0 is oneMore, at 4819 + internal/result/judge.go:81: Things and Trend too: MISSED
+internal/result/judge.go:198: 2 is oneMore, at 5004 + internal/result/judge.go:82: groups[1:] read to its first two: MISSED
+internal/result/judge.go:198: 2 is oneMore, at 5004 + internal/result/judge.go:96: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:198: 2 is oneMore, at 5004 + internal/result/judge.go:108: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:198: 2 is oneMore, at 5004 + internal/result/judge.go:192: runs[1:] read to all but its first: MISSED
+internal/result/judge.go:198: 2 is oneMore, at 5004 + internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: MISSED
+internal/result/judge.go:198: 2 is oneMore, at 5004 + internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:198: 2 is oneMore, at 5004 + internal/result/judge.go:81: Things and Trend too: MISSED
+internal/result/judge.go:82: groups[1:] read to its first two + internal/result/judge.go:96: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:82: groups[1:] read to its first two + internal/result/judge.go:108: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:82: groups[1:] read to its first two + internal/result/judge.go:192: runs[1:] read to all but its first: MISSED
+internal/result/judge.go:82: groups[1:] read to its first two + internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: MISSED
+internal/result/judge.go:82: groups[1:] read to its first two + internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:82: groups[1:] read to its first two + internal/result/judge.go:81: Things and Trend too: MISSED
+internal/result/judge.go:96: reading.Verdicts read to its first two + internal/result/judge.go:108: reading.Verdicts read to its first two: MISSED
+internal/result/judge.go:96: reading.Verdicts read to its first two + internal/result/judge.go:192: runs[1:] read to all but its first: MISSED
+internal/result/judge.go:96: reading.Verdicts read to its first two + internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: MISSED
+internal/result/judge.go:96: reading.Verdicts read to its first two + internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:96: reading.Verdicts read to its first two + internal/result/judge.go:81: Things and Trend too: MISSED
+internal/result/judge.go:108: reading.Verdicts read to its first two + internal/result/judge.go:192: runs[1:] read to all but its first: MISSED
+internal/result/judge.go:108: reading.Verdicts read to its first two + internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: MISSED
+internal/result/judge.go:108: reading.Verdicts read to its first two + internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:108: reading.Verdicts read to its first two + internal/result/judge.go:81: Things and Trend too: MISSED
+internal/result/judge.go:192: runs[1:] read to all but its first + internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two: does not build
+internal/result/judge.go:192: runs[1:] read to all but its first + internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:192: runs[1:] read to all but its first + internal/result/judge.go:81: Things and Trend too: MISSED
+internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two + internal/result/judge.go:81: Things and Pairs too: MISSED
+internal/result/judge.go:200: [][]*big.Rat{runs[:cut], runs[cut:]} read to its first two + internal/result/judge.go:81: Things and Trend too: MISSED

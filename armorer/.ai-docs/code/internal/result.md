@@ -6,10 +6,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # internal/result
 
-Reads a result that follows its contract, and refuses by name each part that leaves it
-(ADR 0118). The contract is `results/result.schema.json`, and `.ai-docs/code/results.md` says
-what it holds. Its tests are there too, in `results/`, since they read its cases. No program
-calls it yet: the verdict, the sentences and the canvases come after, in this package.
+Reads a result that follows its contract, refuses by name each part that leaves it (ADR 0118),
+and judges its differences by the rule of its study (ADRs 0110 and 0111). The contract is
+`results/result.schema.json`, and `.ai-docs/code/results.md` says what it holds. The tests of the
+reader are there too, in `results/`, since they read its cases; those of the verdict are here. No
+program calls it yet: the sentences and the canvases come after, in this package.
 
 ## Files
 
@@ -19,7 +20,13 @@ calls it yet: the verdict, the sentences and the canvases come after, in this pa
 | `read.go` | `Read(content)`, the numbers as they are written, and the checks of the things and of the rule |
 | `trend.go` | what only a trend has: its marks, a value of each series for each, what it claims, and values enough for it |
 | `words.go` | what a text may not hold: the words that compare or count, and the characters that nobody sees; what a title and the words of a canvas hold, by the unit |
-| `refusal.go` | `RefusalError` and the name of each refusal, `ErrAbsent` to `ErrUnnamed` |
+| `refusal.go` | `RefusalError` and the name of each refusal of the reader, `ErrAbsent` to `ErrUnnamed` |
+| `judge.go` | `Judge()`, which gives a `Reading`: the groups of runs with their levels, one `Verdict` for each thing after the first, and `Lead`, the one that a sentence speaks of; its three refusals |
+| `digits.go` | how many decimals the levels take, and whether they still give the difference |
+| `claim.go` | the claim of a verdict, as a page says it (`Claim`) and as a table does (`Short`) |
+| `number.go` | the arithmetic, in exact fractions, and how a number is written |
+| `testdata/verdicts.jsonl`, `testdata/bases.json` | results in short, with what the reading says of each, and the whole results they are laid over |
+| `testdata/published.jsonl`, `testdata/drawn.jsonl` | the same, of the results that monados published and of the signed drawings |
 
 ## How it works
 
@@ -83,6 +90,51 @@ calls it yet: the verdict, the sentences and the canvases come after, in this pa
   `TestEachTextRefusesTheWordsThatTheDataSays` and `TestTextRefusesEachCharacterThatNobodySees`
   try each word and each row of characters on both.
 
+## How a difference is judged
+
+- **Only things are compared,** each one after the first with the first. A pair has one group, its
+  differences, the second thing less the first; an outcome has two, cut at the widest empty
+  stretch; answers have no runs. The three have no verdict, and their `Lead` is -1. A trend is
+  refused by name until piece 5b (`.ai-docs/code/results.md`).
+- **The rule is asked in one order:** a thing with no runs, one with a single run, runs that mix
+  where the rule asks them apart, a difference under the least that the rule asks, then `holds`.
+  Of a percent and a `least`, the larger is asked. A difference of nothing never holds.
+- **`Lead` is the first verdict of the strongest kind there is:** holds, mixed, too little, one
+  run, missing.
+- **Fractions, never floats:** exactly 10% holds at every scale. The signed reading cut two groups
+  of 12,000 random results by an error of its floats.
+- **The claim is a share while it rounds under 100, from there the unit,** and of a measure in % it
+  is points (ADR 0111). A unit of more than six letters leaves the claim, and stays in the table.
+- **What is written stands on the side of the rule where it was measured,** for each limit that the
+  rule asks, a percent or a `least`, in per cent, in points and in the unit: a miss never rounds to
+  what is asked, "+9.9%", and what holds never falls under it. From 95.4 to 85.6% the levels are not
+  95 and 86, nine points apart where a tenth is nine and a half. A share is held to its percent as
+  it is said, since a tenth between two means that never end has no other way to be written. Points
+  and the unit do not say it, so there it is held with one decimal more: from 94.4 to 84.6% the
+  levels are not 94 and 85, where who subtracts finds 9.6%. At four decimals, the most there are,
+  they are held as a share is.
+- **A share has one decimal more where the levels give that alone,** as near a half, with any of the
+  decimals that they can take: 10, 11, 11 against 12, 12, 12, by the mean, is "+12.5%", from 10.67
+  to 12.00, with the `digits` 2 that the refusal asks for. Who subtracts finds 12, and 13 is what it
+  rounds to. The levels first take more decimals, if one of them gives it whole, and never fewer
+  than they ask for themselves. Where a whole one is found it stays whole, "+13%" from 8 to 9
+  (decided for the user by the session it delegated, `.ai-docs/topics/design/data.md`).
+- **The levels have the decimals of the least one:** none from ten, two under it, more under a
+  tenth, so that two figures show, and never more than the runs have. Then one more where a level
+  that no run holds would lose a figure. Then one more at a time, up to one past those of the runs,
+  while they hide what was measured: a level that reads as none, a difference that who subtracts
+  does not find, the two groups of an outcome that touch, a difference of a pair that reads as none.
+  Past that, or with too few `digits` in the data, the refusal says how many to write.
+- **Points ask for a decimal more too where whole levels make them more or fewer than they are,** by
+  the share between the two: from 49.4 to 50.5% it is "+1.1 points", not two. That alone refuses
+  nothing: with `digits` 0 it is two, which who subtracts finds, and where more decimals would hide
+  something the levels go back to those that do not.
+- **A refusal says what to write here too.** It shows the digits only where the data has them. Where
+  none of those that can be asked would do, it asks for a smaller unit: 18 of 9,000 random times
+  ended there, and each was judged, or told how many digits to write, a thousand times smaller. Of
+  9,000 counts and 9,000 shares, which have no smaller unit, none did. An outcome that does not fall
+  in two groups is sent to the kind `things`: its runs are measured, and nobody writes others.
+
 ## How the two are held together
 
 - `TestReaderRefusesByName`: each case of `refused.jsonl` is refused under its name and no other,
@@ -95,16 +147,38 @@ calls it yet: the verdict, the sentences and the canvases come after, in this pa
 - `TestReaderRefusesWhatIsNoResult`: a result cut at each of its bytes, two in one file, a member
   that stands twice, a letter that is none.
 
+## How the verdict is held
+
+- `TestReadingSaysWhatIsListed`: each row of three lists, word for word. In `verdicts.jsonl` those
+  at 9.9, 10 and 10.1% confirm ADR 0110, and those at 99.4, 99.5 and 100%, with the miss at 9.996%,
+  ADR 0111. Each limit has a row on both its sides, of a rise and of a fall. A `line` is a refusal
+  whole, as a person reads it. `published.jsonl` has the 856 results of monados, each different,
+  that `monados/benchmarks/results/` held on 2026-12-25, and `drawn.jsonl` the 92 of the signed
+  drawings that compare things: a change of how a number is written shows there. Their answers are
+  those of the code before the review, and the fixes left each one as it was. The first of the two
+  goes when a test reads the results where they are, piece 10.
+- `TestExactlyTenPercentHoldsAtEveryScale`: a thousand levels, each with one a tenth under it.
+- Compared once with the signed reading, on 12,000 random results
+  (`.ai-docs/reports/reviews/2026-12-25-implementation-result-verdict.md`): the same verdict and the
+  same lead in each one that both judge. Then with the rule written again in another language, from
+  this page: 1,102 rows of the lists and 9,000 random results near the limits, the same words, the
+  same levels and the same refusals
+  (`.ai-docs/reports/reviews/2026-12-25-result-verdict/source/oracle.py`). The general test, piece
+  6, reads the claims at random.
+
 ## What no test holds
 
 Each value, condition and message was changed alone, 450 faults made from the code itself
-(`.ai-docs/reports/reviews/2026-12-25-implementation-result-reader/source/faults.py`), and then
-the lines of the title and of the words, with their schema
+(`.ai-docs/reports/reviews/2026-12-25-implementation-result-reader/source/faults.py`), and then the
+lines of the title and of the words, with their schema
 (`.ai-docs/reports/reviews/2026-12-25-implementation-result-words/source/faults.py`), and those of
 the three kinds after `things`, some with the schema changed the same way
 (`.ai-docs/reports/reviews/2026-12-25-implementation-result-kinds/source/faults.py`), and those of
 the trend, each loop cut short too
-(`.ai-docs/reports/reviews/2026-12-25-result-trend/source/faults.py`). These pass every test:
+(`.ai-docs/reports/reviews/2026-12-25-result-trend/source/faults.py`), and those of the verdict,
+each sign and operation turned round too, with the rules asked in another order or of another thing
+(`.ai-docs/reports/reviews/2026-12-25-implementation-result-verdict/source/faults.py`). These pass
+every test:
 
 - **The words of a refusal and of its name.** `TestRefusalSaysWhatWhereAndWhatToWrite` holds that
   a line gives the four parts, and the review reads them. The limits of a number come from the
@@ -122,6 +196,13 @@ the trend, each loop cut short too
 - **That `kind` is asked for:** without it there is no kind to ask for anything.
 - **The order of the checks,** but for a member absent before one unknown: no other case has two
   faults.
+- **What changes nothing in the verdict:** which of two gaps as wide as each other an outcome is cut
+  at, and whether its first or its last gap is looked at, since a group that holds a gap as wide as
+  its cut is refused; where the cut starts when all the runs are one; fewer decimals than none,
+  which write a whole number as none do; the decimals of a share from a level that is none, which
+  nobody reads, and those of one that the levels give neither whole nor with a decimal, which is
+  refused or asks for more either way; the verdicts of a kind that has none; a kind that `Read` has
+  refused already.
 - **What changes nothing:** a claimed name compared in any case, since the names of the series are
   told apart in any case already; a letter more among those that join a word or mark an exponent, the
   space that both names of a pair get, the room that a list is given before it is filled, what
