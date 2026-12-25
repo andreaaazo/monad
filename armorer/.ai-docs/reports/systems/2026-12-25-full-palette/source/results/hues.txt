@@ -1,0 +1,10 @@
+olive, teal, blue, pink peak 0.64 0.1 {'light': 'in sRGB True, least Lc 50.8', 'dark': 'in sRGB True, least Lc 44.6'}
+   (110, 185, 255, 335) light: apart 0.084 from taken 0.085 (59, 52, 45, 64) dark: apart 0.061 from taken 0.063 (74, 79, 84, 69)
+   (115, 185, 255, 335) light: apart 0.084 from taken 0.085 (59, 52, 45, 64) dark: apart 0.061 from taken 0.063 (74, 79, 84, 69)
+   (120, 185, 255, 335) light: apart 0.084 from taken 0.085 (59, 52, 45, 64) dark: apart 0.061 from taken 0.063 (74, 79, 84, 69)
+   (110, 185, 250, 335) light: apart 0.082 from taken 0.085 (59, 52, 45, 64) dark: apart 0.060 from taken 0.063 (74, 79, 84, 69)
+grey, teal, blue, pink peak 0.64 0.1 {'light': 'in sRGB True, least Lc 50.8', 'dark': 'in sRGB True, least Lc 44.6'}
+   (-1, 210, 235, 335) light: apart 0.064 from taken 0.068 (59, 64, 52, 45) dark: apart 0.048 from taken 0.050 (79, 84, 74, 69)
+   (-1, 210, 235, 340) light: apart 0.064 from taken 0.068 (59, 64, 52, 45) dark: apart 0.048 from taken 0.050 (79, 84, 74, 69)
+   (-1, 210, 235, 345) light: apart 0.064 from taken 0.068 (59, 64, 52, 45) dark: apart 0.048 from taken 0.050 (79, 84, 74, 69)
+   (-1, 210, 235, 350) light: apart 0.064 from taken 0.065 (59, 64, 52, 45) dark: apart 0.048 from taken 0.050 (79, 84, 74, 69)

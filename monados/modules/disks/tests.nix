@@ -111,7 +111,7 @@ let
     changes:
     machine {
       host = example // {
-        role.server = { };
+        role.server.user = "alice";
       };
       settings = serverSettings changes;
     };
@@ -244,10 +244,10 @@ in
   testNeedsPersistenceOnAServer = {
     expr = evaluate {
       host = example // {
-        role.server = { };
+        role.server.user = "alice";
       };
       settings = lib.recursiveUpdate (serverSettings { }) {
-        monad.persistence.enable = false;
+        monad.persistence.enable = lib.mkForce false;
       };
     };
     expectedError.msg = "monad.disks empties / at every boot";
@@ -795,7 +795,7 @@ in
     expr =
       (machine {
         host = example // {
-          role.server = { };
+          role.server.user = "alice";
         };
         settings = lib.updateManyAttrsByPath [
           {
@@ -1548,7 +1548,7 @@ in
           ];
         };
         host = example // {
-          role.server = { };
+          role.server.user = "alice";
         };
         layouts = map layoutOf [
           (machine { inherit host settings; })

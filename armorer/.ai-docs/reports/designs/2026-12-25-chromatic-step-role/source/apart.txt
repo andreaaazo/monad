@@ -1,0 +1,6 @@
+light: warning 80.45 from error 27.47 0.082
+light: warning 80.45 from the nearest ember, 59.47, 0.031
+  every ember: 59.20 0.253  59.30 0.152  59.38 0.074  59.47 0.031  59.56 0.115  59.65 0.204  59.74 0.291  59.84 0.391  59.92 0.472
+dark: warning 80.84 from error 27.84 0.045
+dark: warning 80.84 from the nearest ember, 59.84, 0.018
+  every ember: 59.20 0.641  59.30 0.540  59.38 0.460  59.47 0.371  59.56 0.283  59.65 0.196  59.74 0.106  59.84 0.018  59.92 0.085

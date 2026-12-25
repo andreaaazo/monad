@@ -2,9 +2,26 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ evaluate, example, ... }:
+{
+  alice,
+  evaluate,
+  example,
+  lib,
+  machine,
+  ...
+}:
 let
+  laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${lib.strings.replicate 43 "A"}";
+
   roles = role: example // { inherit role; };
+
+  server =
+    (machine {
+      host = roles { server.user = "alice"; };
+      person = alice // {
+        sshKeys = { inherit laptop; };
+      };
+    }).config.monad;
 in
 {
   testRefusesTwoRoles = {
@@ -19,5 +36,28 @@ in
       };
     };
     expectedError.msg = "monad.host.role.workstation.battery' was accessed but has no value defined";
+  };
+
+  testMakesAServerOfOnePerson = {
+    expr = {
+      inherit (server) network ssh users;
+      persistence = server.persistence.enable;
+    };
+    expected = {
+      network = {
+        enable = true;
+        wifi = "saving";
+      };
+      persistence = true;
+      ssh = {
+        enable = true;
+        hostKey = "/persist/keys/ssh_host_ed25519_key";
+        keys = { inherit laptop; };
+      };
+      users = {
+        enable = true;
+        name = "alice";
+      };
+    };
   };
 }

@@ -1,0 +1,12 @@
+lines light       21 of 21 pairs told apart
+lines dark        21 of 21 pairs told apart
+lines forced      21 of 21 pairs told apart
+lines forced-dark 21 of 21 pairs told apart
+reds  light       21 of 21 pairs told apart
+reds  dark        21 of 21 pairs told apart
+reds  forced      21 of 21 pairs told apart
+reds  forced-dark 21 of 21 pairs told apart
+fault light       11 of 21 pairs told apart; not: rest/hover rest/pressed rest/focus-hover rest/focus-pressed hover/pressed hover/focus-hover hover/focus-pressed pressed/focus-hover pressed/focus-pressed focus-hover/focus-pressed
+fault dark        11 of 21 pairs told apart; not: rest/hover rest/pressed rest/focus-hover rest/focus-pressed hover/pressed hover/focus-hover hover/focus-pressed pressed/focus-hover pressed/focus-pressed focus-hover/focus-pressed
+fault forced      15 of 21 pairs told apart; not: hover/pressed hover/focus-hover hover/focus-pressed pressed/focus-hover pressed/focus-pressed focus-hover/focus-pressed
+fault forced-dark 15 of 21 pairs told apart; not: hover/pressed hover/focus-hover hover/focus-pressed pressed/focus-hover pressed/focus-pressed focus-hover/focus-pressed

@@ -73,11 +73,34 @@ motion in `.ai-docs/reports/systems/2026-12-24-motion-foundations.md`, and the 6
 - The Brand context is the dark theme with the page and the node's ring on Void
   Black; it defines no role of its own.
 - States stay under the violet's share, at H 27, 80 and 150, each with an icon and a
-  word; information is ink.
+  word; information is ink. They have no ground of their own: the gap draws the form
+  (ADR 0080). A test with readers would open it again: one page with and without the
+  ground, the state found sooner and the result no later.
+- The colours beyond the neutrals come in ten whole families of 13 steps, from one rule:
+  the hue constant, the chroma straight up from Void Black to a peak and down to Paper
+  White (the user decided on the richness, ADR 0130). **Decided, not built yet**: `tokens/`
+  still holds the eight steps by hand, which come out the same. A test will list the steps
+  that a role takes; no product reads one, so **no page changes when the families enter**.
+  Red, amber and green are the hues of the states; slate is that of Flux Blue; olive, teal,
+  azure and rose have no role. The first two increments:
+  `.ai-docs/reports/designs/2026-12-25-full-palette.md`; the two that wait, and the peaks:
+  `.ai-docs/reports/systems/2026-12-25-full-palette-2.md` and `2026-12-25-full-palette.md`.
+- Copper, the hue of Resonance Ember, and violet are for artwork: no role takes a step of
+  theirs. How an artwork gets a value is written with the first one signed. Copper 84 is 0.018
+  in OKLab from amber 84, the warning in dark, and copper 45 is 0.024 from it in light.
+- Two families next to each other in the list never tell two things by colour alone: copper
+  and amber are under 0.04 in OKLab at every step, azure and slate at 11 of 13.
+- Delete is ink with an error edge; it is filled while pressed, and in its confirmation,
+  where one red serves every state and the lines of ADR 0092 tell them apart.
 - Data: one series takes `color.data.series`, at route B's weight; several take
   `series.1` to `.4`, from strongest to faintest in both themes, each with a label and
   a marker. The step between two levels takes `color.data.step`, a name of its own, so that
   it does not follow the ink of the words (ADR 0105).
+- Two to four series that are equal, in a chart that must hold them together, may take a hue
+  each: 245, 110, 340 and 195, which no state has, only beside their marker and their name
+  (ADR 0131). The roles enter with a signed chart that needs them: none does today. The greys
+  stay the first choice. With no colour the
+  four are nearer to each other than the greys, and with no blue cones two come near a state.
 - Disabled and placeholder text each have a value, measured by ARC Gold's rule for
   non-fluent text at 18 px; a placeholder is a hint. Highlighted text is set in
   reverse, ink under paper: it is the selection's only cue, so it meets Lc 45.
@@ -99,7 +122,7 @@ motion in `.ai-docs/reports/systems/2026-12-24-motion-foundations.md`, and the 6
 | Control label and icon | Each control fill | Rest, hover, pressed and disabled |
 | Keyboard focus | Inside and outside edges of the control | Focus on a selected option and focus on a different option |
 | Selected option | List background and neighbouring options | A persistent marker independent of hue |
-| Error and recovery action | Error surface and surrounding page | A written cause and a way to retry |
+| Error and recovery action | Page and raised surface | A written cause and a way to retry |
 
 For each supported appearance, record the resolved pair after compositing,
 polarity, type size and weight where applicable, the agreed criterion and the

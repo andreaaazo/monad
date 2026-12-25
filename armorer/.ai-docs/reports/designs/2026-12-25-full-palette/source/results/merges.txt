@@ -1,0 +1,15 @@
+main bc0afe2f
+== first
+all tests pass
+== both
+all tests pass
+== type
+worktree-type-tokens a1fec9af: conflict in armorer/CHANGELOG.md
+all tests pass
+== result
+worktree-result-contract 30b1de11: conflict in armorer/CHANGELOG.md
+all tests pass
+== rest
+worktree-render-command 18e6ee4e: no conflict
+worktree-person-and-machine-4 74b9b794: no conflict
+all tests pass

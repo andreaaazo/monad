@@ -1,0 +1,49 @@
+2026-12-21-colour-foundations: 20 files read, 0 literals of a role, 0 of none; left out: armorer.css, combinations.json, data.js, matrix.json, permutations.json, render-audit-fixture.json, render-audit.json
+2026-12-24-data-foundations-3: 52 files read, 3 literals of a role, 4 of none; left out: colour.css
+    source/canvas/pieces.py:288 #808080
+    source/src/checks-canvas.mjs:149 #ddd
+    source/src/seeds.mjs:121 #ddd
+    source/src/seeds.mjs:403 #c00
+2026-12-24-composition-of-media-3: 34 files read, 4 literals of a role, 5 of none; left out: none
+    source/faults.mjs:514 #333
+    source/faults.mjs:617 #ddd
+    source/lib/tool.mjs:188 rgb(255, 255, 255)
+    source/sheet.py:22 #8a8a8a
+    source/shoot.mjs:47 #8a8a8a
+2026-12-24-icon-foundations-2: 20 files read, 0 literals of a role, 7 of none; left out: none
+    source/alike.js:8 #000
+    source/montage.py:13 #777
+    source/pixels.mjs:62 #fff
+    source/pixels.mjs:62 #000
+    source/trials.mjs:50 #a00
+    source/trials.mjs:105 #f2f2f2
+    source/trials.mjs:105 #555
+2026-12-24-motion-foundations: 19 files read, 4 literals of a role, 1 of none; left out: none
+    source/sheets.py:81 #888888
+2026-12-24-motion-foundations-2: 23 files read, 8 literals of a role, 0 of none; left out: none
+2026-12-24-space-and-shape-foundations-3: 79 files read, 3 literals of a role, 21 of none; left out: colour.css
+    source/src/measure.js:617 #000
+    source/src/measure.js:632 rgb(255, 255, 255)
+    source/trials/bars.js:33 #8a8a8a
+    source/trials/bars.js:33 #8a8a8a
+    source/trials/bars.js:33 #8a8a8a
+    source/trials/bars.json:3 #8a8a8a
+    source/trials/bars.json:3 #8a8a8a
+    source/trials/bars.json:3 #8a8a8a
+    source/trials/bars.json:10 #8a8a8a
+    source/trials/bars.json:10 #8a8a8a
+    source/trials/bars.json:10 #8a8a8a
+    source/trials/bars.json:17 #8a8a8a
+    source/trials/bars.json:17 #8a8a8a
+    source/trials/bars.json:17 #8a8a8a
+    source/trials/bars.json:24 #8a8a8a
+    source/trials/bars.json:24 #8a8a8a
+    source/trials/bars.json:24 #8a8a8a
+    source/trials/seeds.json:53 #000
+    source/trials/seeds.json:143 #efeef0
+    source/trials/seeds.json:143 #d8d6da
+    source/trials/seeds.json:143 #e0dfe2
+2026-12-24-type-foundations: 45 files read, 1 literals of a role, 2 of none; left out: colour.css
+    source/trials/crop.py:11 rgb(243, 241, 244)
+    source/trials/surfaces.js:6 rgba(0, 0, 0, 0)
+23 literals of a role, 40 of none

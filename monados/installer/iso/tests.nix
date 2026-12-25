@@ -129,6 +129,7 @@ in
       "git.author"
       "git.email"
       "keyboards"
+      "sshKeys"
     ];
   };
 

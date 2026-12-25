@@ -30,14 +30,20 @@ def within(seconds: int, condition: str) -> str:
     return f"timeout {seconds} sh -c '{loop}' 2>/dev/null; echo $?"
 
 
-LET_IN = (
-    'iifname "lo" accept',
-    "established : accept, related : accept, new : jump input-allow",
-    "icmpv6 type echo-reply accept",
-    "@temp-ports accept",
-    "icmp type echo-request accept",
-    r"icmpv6 type != \{ nd-redirect, 139 \} accept",
-    r"ip6 daddr fe80::\/64 udp dport 546 accept",
+FIREWALL = (
+    "table inet nixos-fw { chain input {"
+    " type filter hook input priority filter; policy drop;"
+    ' iifname "lo" accept'
+    " icmpv6 type echo-reply accept"
+    " ct state vmap { invalid : drop, established : accept, related : accept,"
+    " new : jump input-allow, untracked : jump input-allow }"
+    " } }"
+    " table inet nixos-fw { chain input-allow {"
+    " meta l4proto . th dport @temp-ports accept"
+    " icmp type echo-request accept"
+    " icmpv6 type != { nd-redirect, 139 } accept"
+    " ip6 daddr fe80::/64 udp dport 546 accept"
+    " } }"
 )
 RUNNING = {
     "system-state": ("systemctl is-system-running --wait", "running"),
@@ -56,10 +62,10 @@ PROTECTED = {
         (
             f"{ROOT} sh -c 'for chain in input input-allow;"
             " do nft list chain inet nixos-fw $chain; done' 2>/dev/null"
-            f" | sed --quiet --regexp-extended '/{'|'.join(LET_IN)}/d;"
-            r" s/^\s+//; /policy|accept/p' | paste --serial --delimiters=' '"
+            r" | sed --regexp-extended 's/^\s+//; s/ comment .*//'"
+            " | paste --serial --delimiters=' '"
         ),
-        "type filter hook input priority filter; policy drop;",
+        FIREWALL,
     ),
     "open-ports": (
         (

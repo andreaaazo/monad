@@ -18,8 +18,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## How it works
 
-- One person per machine, named by the workstation setting `user` (`monad.users.name`), the
-  folder in `people/` (`claude_docs/code/people.md`).
+- One person per machine, named by the setting `user` of the role (`monad.users.name`), a
+  folder of `people/` (`claude_docs/code/people.md`).
 - The name matches `[a-z_][a-z0-9_-]{0,30}`, stricter than NixOS, which aborts on a
   longer name without naming our option; the type names it.
 - Accounts are immutable (`users.mutableUsers = false`); administration is through
@@ -40,10 +40,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `sudo` is sudo-rs, with the same command and rules (the user decided).
   `execWheelOnly`: the wrapper is `root:wheel`, so an account outside `wheel` cannot run
   it; `wheel` needs its password.
-- One layer lost shows nowhere: `tests.nix` holds each, with every wrapper and PAM service.
+- One layer lost shows nowhere: `tests.nix` holds each on both roles, with every wrapper.
 - `su`, `sg` and `newgrp` have no setuid wrapper: every account could start them as root,
   and nobody needs them.
-- No directory of the home is kept until the user lists it, the same on every machine,
+- No directory of the home is kept until the user lists it, on every machine,
   through `monad.persistence.users.<name>.directories` (the user decided).
 - Until then a reboot empties it, but for the `~/.local/state` of the audio and home slices.
 

@@ -5,6 +5,7 @@
 {
   alice,
   evaluate,
+  example,
   lib,
   machine,
   workstation,
@@ -18,7 +19,25 @@ let
       settings.monad.people.${user} = alice;
     };
 
-  inherit (machine { }) config;
+  onEachRole =
+    see:
+    lib.mapAttrs (_: changes: see (machine changes).config) {
+      server = {
+        host = example // {
+          role.server.user = "alice";
+        };
+        settings.fileSystems."/persist" = {
+          device = "/dev/disk/by-id/example";
+          fsType = "ext4";
+        };
+      };
+      workstation = { };
+    };
+
+  both = expected: {
+    server = expected;
+    workstation = expected;
+  };
 in
 {
   testAcceptsANameOf31Characters = {
@@ -50,15 +69,18 @@ in
   };
 
   testLocksRoot = {
-    expr = config.users.users.root.hashedPassword;
-    expected = "!";
+    expr = onEachRole (config: config.users.users.root.hashedPassword);
+    expected = both "!";
   };
 
   testLetsOnlyWheelStartSudo = {
-    expr = lib.mapAttrs (_: program: { inherit (program) group permissions; }) {
-      inherit (config.security.wrappers) sudo sudoedit;
-    };
-    expected = {
+    expr = onEachRole (
+      config:
+      lib.mapAttrs (_: program: { inherit (program) group permissions; }) {
+        inherit (config.security.wrappers) sudo sudoedit;
+      }
+    );
+    expected = both {
       sudo = {
         group = "wheel";
         permissions = "u+rx,g+x";
@@ -71,28 +93,40 @@ in
   };
 
   testGivesPrivilegesToTheseProgramsAlone = {
-    expr = lib.attrNames (
-      lib.filterAttrs (_: program: program.enable) config.security.wrappers
+    expr = onEachRole (
+      config:
+      lib.attrNames (
+        lib.filterAttrs (_: program: program.enable) config.security.wrappers
+      )
     );
-    expected = [
-      "fusermount3"
-      "mount"
-      "newgidmap"
-      "newuidmap"
-      "sudo"
-      "sudoedit"
-      "umount"
-      "unix_chkpwd"
-    ];
+    expected =
+      let
+        everywhere = [
+          "mount"
+          "newgidmap"
+          "newuidmap"
+          "sudo"
+          "sudoedit"
+          "umount"
+          "unix_chkpwd"
+        ];
+      in
+      {
+        server = everywhere;
+        workstation = [ "fusermount3" ] ++ everywhere;
+      };
   };
 
   testRefusesAnEmptyPasswordInEveryService = {
-    expr = lib.attrNames (
-      lib.filterAttrs (
-        _: service: service.allowNullPassword
-      ) config.security.pam.services
+    expr = onEachRole (
+      config:
+      lib.attrNames (
+        lib.filterAttrs (
+          _: service: service.allowNullPassword
+        ) config.security.pam.services
+      )
     );
-    expected = [ ];
+    expected = both [ ];
   };
 
   testNeedsPersistence = {

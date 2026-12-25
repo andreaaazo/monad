@@ -37,16 +37,26 @@ func TestNewRefusesRuleThatDoesNotFitItsEnds(t *testing.T) {
 	}
 
 	for _, testCase := range []newCase{
-		{name: "0 decimals of chroma", round: Round{Chroma: 0, Hue: 1}},
-		{name: "10 decimals of chroma", round: Round{Chroma: 10, Hue: 1}},
-		{name: "0 decimals of hue", round: Round{Chroma: 3, Hue: 0}},
-		{name: "10 decimals of hue", round: Round{Chroma: 3, Hue: 10}},
+		{name: "no multiple of chroma", round: Round{Hue: 0.1}},
+		{name: "a multiple of chroma under 0", round: Round{Chroma: -0.001, Hue: 0.1}},
+		{name: "a multiple of chroma that is no part of 1", round: Round{Chroma: 0.003, Hue: 0.1}},
+		{name: "a multiple of chroma over a tenth", round: Round{Chroma: 1.0 / 9, Hue: 0.1}},
+		{
+			name:  "a multiple of chroma under a billionth",
+			round: Round{Chroma: 1.0 / 1_000_000_001, Hue: 0.1},
+		},
+		{name: "no multiple of hue", round: Round{Chroma: 0.001}},
+		{name: "a multiple of hue over a tenth", round: Round{Chroma: 0.001, Hue: 1.0 / 9}},
+		{
+			name:  "a multiple of hue under a billionth",
+			round: Round{Chroma: 0.001, Hue: 1.0 / 1_000_000_001},
+		},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
 
 			_, err := New(&Rule{Peak: middle(), Round: testCase.round}, dark(), light())
-			checkRefusal(t, err, ErrDecimals)
+			checkRefusal(t, err, ErrRound)
 		})
 	}
 }
@@ -94,8 +104,8 @@ func TestNewTakesRuleAtTheEdges(t *testing.T) {
 			peak:  Peak{Chroma: 0.0201, Lightness: 0.5},
 			round: thousandths(),
 		},
-		{name: "1 decimal", peak: middle(), round: Round{Chroma: 1, Hue: 1}},
-		{name: "9 decimals", peak: middle(), round: Round{Chroma: 9, Hue: 9}},
+		{name: "a tenth", peak: middle(), round: Round{Chroma: 0.1, Hue: 0.1}},
+		{name: "a billionth", peak: middle(), round: Round{Chroma: 1e-9, Hue: 1e-9}},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
@@ -150,7 +160,7 @@ func TestRefusalsNameTheFault(t *testing.T) {
 	t.Parallel()
 
 	_, peak := New(&Rule{Peak: Peak{Chroma: 0.04}, Round: thousandths()}, dark(), light())
-	_, decimals := New(&Rule{Peak: middle(), Round: Round{Chroma: 3}}, dark(), light())
+	_, round := New(&Rule{Peak: middle(), Round: Round{Chroma: 0.001}}, dark(), light())
 	_, step := newRamp(t, middle(), light()).At(9)
 	_, gamut := newRamp(t, Peak{Chroma: 0.3, Lightness: 0.5}, light()).At(50)
 	_, from := Read([]byte(`{"group":"g","to":"b"}`))
@@ -165,7 +175,7 @@ func TestRefusalsNameTheFault(t *testing.T) {
 		want string
 	}{
 		{got: peak, want: ErrPeak.Error() + ": {Chroma:0.04 Lightness:0}"},
-		{got: decimals, want: ErrDecimals.Error() + ": {Chroma:3 Hue:0}"},
+		{got: round, want: ErrRound.Error() + ": {Chroma:0.001 Hue:0}"},
 		{got: step, want: ErrStep.Error() + ": 9"},
 		{got: gamut, want: ErrGamut.Error() + ": 50"},
 		{got: from, want: ErrPath.Error() + ": from"},
@@ -216,6 +226,19 @@ func TestBetweenRoundsOnce(t *testing.T) {
 	}
 }
 
+func TestRoundToCountsWholePartsOfOne(t *testing.T) {
+	t.Parallel()
+
+	for _, testCase := range []struct{ multiple, value, want float64 }{
+		{multiple: 1.0 / 93, value: 0.05, want: 0.053763440860215055},
+		{multiple: 0.005, value: 0.1175, want: 0.12},
+	} {
+		if got := roundTo(testCase.multiple, testCase.value); got != testCase.want {
+			t.Errorf("got %v, want %v", got, testCase.want)
+		}
+	}
+}
+
 func checkRefusal(t *testing.T, got, want error) {
 	t.Helper()
 
@@ -248,5 +271,5 @@ func newRamp(t *testing.T, peak Peak, end dtcg.Color) *Ramp {
 }
 
 func thousandths() Round {
-	return Round{Chroma: 3, Hue: 1}
+	return Round{Chroma: 0.001, Hue: 0.1}
 }
