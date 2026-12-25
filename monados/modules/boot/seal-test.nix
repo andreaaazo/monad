@@ -19,6 +19,23 @@ let
       // settings
     );
 
+  flip = pkgs.writeShellApplication {
+    name = "flip";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.diffutils
+    ];
+    text = ''
+      before=$(mktemp)
+      cat -- "$1" >"$before"
+      chmod u+w "$1"
+      for byte in X Y; do
+        printf %s "$byte" | dd of="$1" bs=1 seek="$2" conv=notrunc status=none
+        cmp --silent -- "$before" "$1" || exit 0
+      done
+    '';
+  };
+
   faultyDisk = pkgs.symlinkJoin {
     name = "faulty-disk";
     paths = [
@@ -36,8 +53,7 @@ let
       '')
       (pkgs.writeShellScriptBin "dd" ''
         if [[ -n ''${BAD:-} && $* == "if=$BAD iflag=nocache count=0 "* ]] && cmp --silent "$BAD" "$TMPDIR/on-disk"; then
-          chmod u+w "$BAD"
-          printf X | ${pkgs.coreutils}/bin/dd of="$BAD" bs=1 seek=100 conv=notrunc status=none
+          ${lib.getExe flip} "$BAD" 100
         fi
         exec ${pkgs.coreutils}/bin/dd "$@"
       '')
@@ -71,6 +87,7 @@ in
 pkgs.runCommand "test-seal"
   {
     nativeBuildInputs = [
+      flip
       pkgs.coreutils
       pkgs.diffutils
       pkgs.gnugrep
@@ -379,7 +396,7 @@ pkgs.runCommand "test-seal"
         case $fault in
           missing) rm -- "$damaged/$file" ;;
           truncated) truncate --size=100 "$damaged/$file" ;;
-          changed) printf X | dd of="$damaged/$file" bs=1 seek=216 conv=notrunc status=none ;;
+          changed) flip "$damaged/$file" 216 ;;
         esac
         seal "$first_seal" "$damaged" 1 slot image
         if ! starts_whole "$damaged"; then
