@@ -40,6 +40,7 @@ readonly -a BUILDS=(
   'installer: it does not build, or its tests failed'
   'monad-disks: it does not build, or its tests failed'
   'test-disk-readable: a disk that does not read passes for a blank one'
+  'test-disks-cards: a server does not start from the disks of a card of this kernel'
   'test-seal: a cut of the signing of the boot leaves no signed set that starts'
   'test-secrets-key: the check of the key of the secrets takes one key for another'
   'test-ssh-key: a switch is let through with no key of the machine, or refused with one'

@@ -1568,6 +1568,7 @@ in
             "integritysetup open --allow-discards /dev/disk/by-id/nvme-a-part2 integrity-system-0"
           ];
           recovery = null;
+          start = "/boot/esp-0";
           writeMostly = false;
         }
       ];
@@ -1641,11 +1642,19 @@ in
               aloneDevices.mdadm.fast.content
             ];
         fast = { inherit (fileSystems."/persist/fast") device options; };
-        modules = lib.subtractLists alone.config.boot.initrd.availableKernelModules [
-          "dm_integrity"
-          "usb_storage"
-          "uas"
-        ];
+        modules =
+          lib.subtractLists
+            (lib.intersectLists alone.config.boot.initrd.availableKernelModules
+              (server { }).config.boot.initrd.availableKernelModules
+            )
+            (
+              [
+                "dm_integrity"
+                "usb_storage"
+                "uas"
+              ]
+              ++ import ./cards.nix
+            );
       };
     expected =
       let
@@ -1735,6 +1744,7 @@ in
             keyFile = "/dev/disk/by-partuuid/${stick}";
             keyFileSize = 4096;
             keyFileTimeout = 10;
+            crypttabExtraOpts = [ "tries=0" ];
           }
           { keyFile = "/tmp/fast.key"; }
           { keyFile = "/tmp/fast.key"; }

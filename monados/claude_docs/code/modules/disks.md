@@ -22,7 +22,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |
 | `crypttab.nix` | the bulk disk in `/etc/crypttab` |
-| `initrd.nix` | the Adiantum modules, loaded on demand |
+| `initrd.nix`, `cards.nix` | the Adiantum modules, loaded on demand; those of disk cards |
 | `root.nix` | `/` emptied at every boot, always |
 | `program/` | `monad-disks`, in Go: `status`, `join`, `replace`, `check-array`, `record-scrub`; in its tests, late changes follow `synctest.Wait` |
 | `tests.nix` | the unit tests |
@@ -169,7 +169,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
     The next join closes them, then asks for a `wipefs`, the partitions first: under a new
     table an old superblock comes back (trial).
   - A member not grown is added again: a reboot changes which spare is newest.
-  - The new ESP mounts at the next boot.
+  - Last, as `replace` does, it reloads systemd (a deploy can be cut) and mounts the new ESP.
 - `sudo monad-disks replace <old> <new>`: a blank disk, declared in the place of a dead one
   and deployed, takes its copies, the data in use. Cut, it goes on.
   - The deploy waits 90 s for the new ESP (trial).
@@ -263,6 +263,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   is in its log only.
 - No VM stick is USB. Slices point programs to `@models`, `@vms`.
 - Disks that ran apart: `disks/halves.md`.
+- `status` names no unmounted ESP.
 - `join` names a scrub with a disk missing, and keeps its old date. No `dd` mends a
   page bad on both. A check stopped before its save is lost.
 - For the rest of increment C:

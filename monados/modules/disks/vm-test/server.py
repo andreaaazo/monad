@@ -597,6 +597,8 @@ def declare(machine: QemuMachine, old: str, new: str) -> None:
     machine.succeed(
         f"sed 's/virtio-{old}/virtio-{new}/g' {LAYOUT} > /run/layout.json",
         f"mount --bind /run/layout.json $(realpath {LAYOUT})",
+        f"sed 's/virtio-{old}/virtio-{new}/g' /etc/fstab > /run/fstab",
+        "mount --bind /run/fstab $(realpath /etc/fstab)",
     )
 
 
@@ -669,7 +671,9 @@ def join(machine: QemuMachine, again: str) -> None:
     machine.succeed(
         wipe,
         f"monad-disks join {disk}",
+        "umount /boot/esp-1",
         f"monad-disks join {disk}",
+        "mountpoint -q /boot/esp-1",
     )
     for array in ("system", "fast"):
         whole(machine, array)
@@ -1075,8 +1079,8 @@ def replace_during_a_scrub(machine: QemuMachine, recovery: str) -> None:
         f"dd if=/dev/urandom of={LARGE}/r3 bs=1M count=256 {QUIET}", "sync"
     )
     digest = machine.succeed(f"sha256sum {LARGE}/r3")
-    declare(machine, "c", "d")
     pull(machine, "c")
+    declare(machine, "c", "d")
     machine.succeed(f"btrfs scrub start --limit 1M {LARGE} >&2")
     refused(machine, command, f"run btrfs scrub cancel {LARGE},", STOPPED)
     machine.succeed(

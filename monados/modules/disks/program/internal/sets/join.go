@@ -91,6 +91,7 @@ func (reason RefusalError) Error() string {
 
 // Join adds a blank disk that the layout declares to each of its sets. When one
 // of them holds the disk already, it goes on with the others.
+// Last, it mounts the start partition of the disk.
 func (host *Host) Join(ctx context.Context, layout *Layout, device string) error {
 	machine := look(host.Files, host.Namer)
 	held, parts, unfit := machine.owner(layout, device)
@@ -118,7 +119,11 @@ func (host *Host) Join(ctx context.Context, layout *Layout, device string) error
 		}
 	}
 
-	return host.spread(ctx, machine, parts)
+	if spreadErr := host.spread(ctx, machine, parts); spreadErr != nil {
+		return spreadErr
+	}
+
+	return host.mount(ctx, held.Start)
 }
 
 func (host *Host) add(ctx context.Context, machine *server, held *part) error {
@@ -339,6 +344,17 @@ func (host *Host) measure(
 	block := machine.count(machine.value(path.Join(blocks, name), "queue/logical_block_size"))
 
 	return block * machine.count(sectors(printed)), nil
+}
+
+func (host *Host) mount(ctx context.Context, partition string) error {
+	commands := [][]string{{systemctl, "daemon-reload"}, {systemctl, start, partition}}
+	if mountErr := host.each(ctx, commands); mountErr != nil {
+		return fmt.Errorf("%w\nthis run has ended its copies, but the start partition of the new "+
+			"disk is not mounted: run sudo systemctl daemon-reload && sudo systemctl start %s\n"+
+			"Keep any disk it replaces until monad-disks status exits 0", mountErr, partition)
+	}
+
+	return nil
 }
 
 func (host *Host) room(ctx context.Context, machine *server, held *disk, each *part) error {
