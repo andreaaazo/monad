@@ -67,7 +67,9 @@ replace gives a blank disk the place of a dead one, taken out of the server befo
 <new> in the place of <old> and deploy, which waits for the ESP of <new> and fails on that
 alone, then run it. It needs root, and asks and formats as join does. The data stay in use,
 and those that a reboot left unmounted come back. The copy can take hours, and stops with
-the session: run it again, and it goes on. At its end it reads the sets as status does.
+the session: run it again, and it goes on. At its end it reads the sets as status does. A
+btrfs with no room for the copy stops it. One with no room for two copies of all it holds
+keeps the new disk and gives the data back, but ends in error. Both say how to make room.
 
 Exit status: 0 when every set is whole, or the disk is in its sets; 1 when a set is not
 whole; 64 for wrong arguments; 65 when the disk is refused; 70 when the kernel cannot be
@@ -81,7 +83,7 @@ func main() {
 	)
 	text, code := run(ctx, os.Args[1:], &sets.Host{
 		Files: os.DirFS("/"), Namer: sets.NameDevice, Claim: claim,
-		Ask: ask(os.Stdin, os.Stderr), Run: command(os.Stderr),
+		Ask: ask(os.Stdin, os.Stderr), Read: quiet(os.Stderr), Run: command(os.Stderr),
 	}, os.Geteuid())
 	stop()
 	output := os.Stdout
@@ -114,13 +116,16 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 	if refusal := sets.RefusalError(""); errors.As(changeErr, &refusal) {
 		return prefix + refusal.Error() + "\n", exitRefused
 	}
-	if changeErr != nil {
+	if changeErr != nil && !errors.Is(changeErr, sets.ErrOneCopy) {
 		return prefix + changeErr.Error() + "\n", exitSoftware
 	}
 	if words[0] == joinName {
 		return device + joined, exitWhole
 	}
 	text, code = status(host)
+	if changeErr != nil {
+		return prefix + changeErr.Error() + "\n" + text + unread, exitSoftware
+	}
 
 	return device + replaced + text + unread, code
 }
@@ -167,6 +172,19 @@ func execute(
 	}
 
 	return string(printed), nil
+}
+
+func quiet(output io.Writer) sets.Runner {
+	return func(ctx context.Context, given string, words ...string) (string, error) {
+		said := &strings.Builder{}
+		printed, runErr := command(said)(ctx, given, words...)
+		if runErr != nil {
+			_, sayErr := io.WriteString(output, said.String())
+			runErr = errors.Join(runErr, sayErr)
+		}
+
+		return printed, runErr
+	}
 }
 
 func run(ctx context.Context, words []string, host *sets.Host, user int) (text string, code int) {

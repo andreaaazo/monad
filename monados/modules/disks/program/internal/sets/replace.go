@@ -20,12 +20,20 @@ import (
 
 const (
 	aside     = "-old"
+	balancing = "balance"
+	chunkKind = 2
 	private   = "/run/monad-disks/"
 	replacing = "device replace"
+	through   = "subvolid=5,nosuid,nodev,noexec"
+	umount    = "umount"
 )
 
+// ErrOneCopy says that the new disk has its place, and that a btrfs has no room for two
+// copies of all it holds.
+var ErrOneCopy = errors.New("the new disk has its place, but one copy is left of a part")
+
 var (
-	errNoRoom  = errors.New("the btrfs has no chunk to empty")
+	errNoRoom  = errors.New("the btrfs has no room for the copy")
 	errUnknown = errors.New("the kernel does not name each device of the btrfs")
 )
 
@@ -35,12 +43,14 @@ type renewal struct {
 	layout  *Layout
 	machine *server
 	held    *disk
+	single  error
 	parts   []*part
 }
 
 // Replace gives a blank disk that the layout declares the place of a dead one in each
 // of its sets, and ends once it holds their copies. When one of them holds the disk
-// already, it goes on with the others.
+// already, it goes on with the others. A btrfs with no room for two copies of all it
+// holds is an error at the end, once its data are back in use.
 func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device string) error {
 	machine := look(host.Files, host.Namer)
 	held, parts, unfit := machine.owner(layout, device)
@@ -67,34 +77,32 @@ func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device stri
 	if copyErr == nil {
 		copyErr = run.copy(ctx)
 	}
+	leaveErr := error(nil)
 	if !errors.Is(copyErr, errNoRoom) {
-		copyErr = errors.Join(copyErr, run.leave(context.WithoutCancel(ctx)))
+		leaveErr = run.leave(context.WithoutCancel(ctx))
 	}
-	if copyErr != nil {
-		return copyErr
+	if copyErr == nil {
+		copyErr = run.finish(context.WithoutCancel(ctx))
 	}
 
-	return run.finish(ctx)
+	return errors.Join(copyErr, leaveErr, run.single)
 }
 
-func (run *renewal) begin(ctx context.Context, held *part, id string) error {
-	command := []string{
-		btrfs, "replace", start, "-B", "-r", id, mapped + held.Name, held.reached,
+func (run *renewal) begin(ctx context.Context, held *part, dead string) error {
+	startErr := run.empty(ctx, held)
+	if startErr == nil {
+		startErr = run.precede(ctx, held, dead)
 	}
-	if _, startErr := run.Run(ctx, "", command...); !errors.Is(startErr, syscall.ENOSPC) {
-		return startErr
+	if startErr == nil {
+		_, startErr = run.Run(ctx, "", btrfs, "replace", start, "-B", "-r", dead,
+			mapped+held.Name, held.reached)
 	}
-	emptyErr := run.balance(ctx, held.reached, []string{"-dusage=0", "-musage=0"})
-	if emptyErr != nil {
-		return emptyErr
-	}
-	_, againErr := run.Run(ctx, "", command...)
-	if errors.Is(againErr, syscall.ENOSPC) {
-		return fmt.Errorf("%w: %w: pack the data with btrfs balance start -dusage=90 %s, which "+
-			"stays mounted for it, then run the replace again", againErr, errNoRoom, held.reached)
+	if errors.Is(startErr, syscall.ENOSPC) {
+		return fmt.Errorf("%w: %w: move files away, run btrfs balance start -dusage=90 %s, which "+
+			"stays mounted for it, then run the replace again", startErr, errNoRoom, held.reached)
 	}
 
-	return againErr
+	return startErr
 }
 
 func (run *renewal) copy(ctx context.Context) error {
@@ -113,9 +121,13 @@ func (run *renewal) copy(ctx context.Context) error {
 	return run.rest(ctx)
 }
 
+func (run *renewal) empty(ctx context.Context, held *part) error {
+	return run.balance(ctx, held.reached, []string{"-dusage=0", "-musage=0"})
+}
+
 func (run *renewal) fill(ctx context.Context, held *part) error {
 	folder := run.machine.mountedAs(held.peers)
-	for run.machine.value(folder, exclusive) == replacing {
+	for slices.Contains([]string{balancing, replacing}, run.machine.value(folder, exclusive)) {
 		if waitErr := wait(ctx); waitErr != nil {
 			return waitErr
 		}
@@ -133,10 +145,7 @@ func (run *renewal) fill(ctx context.Context, held *part) error {
 		}
 	}
 
-	return run.balance(ctx, held.reached, []string{
-		"-dconvert=" + pair + ",soft,profiles=single",
-		"-mconvert=" + held.metadata + ",soft,profiles=single",
-	})
+	return run.mirror(ctx, held)
 }
 
 func (run *renewal) finish(ctx context.Context) error {
@@ -187,26 +196,81 @@ func (run *renewal) leave(ctx context.Context) error {
 	var commands [][]string
 	for _, each := range run.parts {
 		if len(run.machine.closed(each.reached)) == 0 {
-			commands = append(commands, []string{"umount", each.reached})
+			commands = append(commands, []string{umount, each.reached})
 		}
 	}
 
 	return run.each(ctx, commands)
 }
 
+func (held *part) mounts(name, options string) []string {
+	return []string{
+		"mount", "--mkdir=0700", "--types", btrfs, "--options", options, mapped + name,
+		held.reached,
+	}
+}
+
+func (run *renewal) mirror(ctx context.Context, held *part) error {
+	mirrorErr := run.spread(ctx, held)
+	if !errors.Is(mirrorErr, syscall.ENOSPC) {
+		return mirrorErr
+	}
+	fresh, mirrorErr := run.renew(ctx, held)
+	if mirrorErr == nil {
+		mirrorErr = run.spread(ctx, held)
+	}
+	if mirrorErr == nil {
+		return nil
+	}
+	steps := "restart the server and run the replace again"
+	if errors.Is(mirrorErr, syscall.ENOSPC) {
+		room := fmt.Sprintf("with %[1]s mounted, move files away and run btrfs balance start "+
+			"-dusage=90 %[1]s, until btrfs device usage %[1]s shows 2 GiB unallocated on each "+
+			"disk, then run the replace again", held.mount)
+		steps += "; refused again, " + room
+		if fresh {
+			steps = room
+		}
+	}
+	run.single = fmt.Errorf("%w: %w of %s, which the death of a disk it had before can lose "+
+		"whole: %s", mirrorErr, ErrOneCopy, held.mount, steps)
+
+	return nil
+}
+
+func (run *renewal) precede(ctx context.Context, held *part, dead string) error {
+	if alone := run.machine.writable(held) == 1; !alone || run.machine.failure != nil {
+		return run.machine.failure
+	}
+	printed, readErr := run.Read(ctx, "", btrfs, "inspect-internal", "list-chunks", "--raw",
+		held.reached)
+	if readErr != nil || !trails(printed, dead) {
+		return readErr
+	}
+
+	return run.balance(ctx, held.reached, []string{"--force", "-s"})
+}
+
 func (run *renewal) reach(ctx context.Context) error {
 	var commands [][]string
 	for _, each := range run.parts {
 		if each.array == "" && len(run.machine.closed(each.reached)) > 0 {
-			commands = append(commands, []string{
-				"mount", "--mkdir=0700", "--types", btrfs, "--options",
-				"degraded,subvolid=5,nosuid,nodev,noexec",
-				mapped + run.machine.survivor(each).Name, each.reached,
-			})
+			commands = append(commands,
+				each.mounts(run.machine.survivor(each).Name, "degraded,"+through))
 		}
 	}
 
 	return run.each(ctx, commands)
+}
+
+func (run *renewal) renew(ctx context.Context, held *part) (fresh bool, mountErr error) {
+	if _, leaveErr := run.Run(ctx, "", umount, held.reached); leaveErr != nil {
+		return false, leaveErr
+	}
+	fresh = run.machine.mountedAs(held.peers) == ""
+	_, mountErr = run.Run(ctx, "", held.mounts(held.Name, through)...)
+
+	return fresh, mountErr
 }
 
 func (run *renewal) rest(ctx context.Context) error {
@@ -258,6 +322,17 @@ func (run *renewal) settle(ctx context.Context, held *part) error {
 		copied := strings.Contains(run.machine.value(entry, role), inSync)
 
 		return held.spare || copied && run.machine.idle(held.array)
+	})
+}
+
+func (run *renewal) spread(ctx context.Context, held *part) error {
+	if emptyErr := run.empty(ctx, held); emptyErr != nil {
+		return emptyErr
+	}
+
+	return run.balance(ctx, held.reached, []string{
+		"-dconvert=" + pair + ",soft,profiles=single",
+		"-mconvert=" + held.metadata + ",soft,profiles=single",
 	})
 }
 
@@ -416,7 +491,8 @@ func (machine *server) unrenewed(held *part) []string {
 		return machine.shut(held)
 	}
 	work := machine.value(folder, exclusive)
-	if work == unplaced || work == replacing && machine.holds(held) {
+	resumed := work == balancing || work == replacing
+	if work == unplaced || resumed && machine.holds(held) {
 		return nil
 	}
 
@@ -447,6 +523,30 @@ func (machine *server) used(held *part) []string {
 	}
 
 	return used
+}
+
+func (machine *server) writable(held *part) int {
+	folder, writable := path.Join(machine.mountedAs(held.peers), devInfo), 0
+	for _, entry := range machine.children(folder) {
+		if machine.value(path.Join(folder, entry.Name()), "writeable") == "1" {
+			writable++
+		}
+	}
+
+	return writable
+}
+
+func trails(printed, device string) bool {
+	var kinds []string
+	for line := range strings.Lines(printed) {
+		if fields := strings.Fields(line); len(fields) > chunkKind && fields[0] == device {
+			kind, _, _ := strings.Cut(fields[chunkKind], "/")
+			kinds = append(kinds, kind)
+		}
+	}
+	data := slices.Index(kinds, "Data")
+
+	return data >= 0 && slices.Index(kinds, "System") > data
 }
 
 func wait(ctx context.Context) error {
