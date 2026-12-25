@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `account.nix` | `root` and the person, and the assertion that the persistence slice is on |
 | `privileges.nix` | `sudo`, the setuid wrappers, empty passwords refused |
 | `password.nix`, `password-test.nix` | the check of the password before a switch; its test |
-| `tests.nix` | unit tests: the bounds of the name, what the slice needs and wires |
+| `tests.nix` | unit tests: the name, what the slice needs and wires, each privilege |
 
 ## How it works
 
@@ -37,11 +37,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `allowNullPassword = false`, with `mkForce` because nixpkgs sets `true` without
   `mkDefault` (pinned source, `shadow.nix`): `login` then refuses the empty password an
   empty file gives (trial); `sudo` refuses it either way.
-- `sudo` is sudo-rs, memory-safe, with the same command and rules (the user decided).
+- `sudo` is sudo-rs, with the same command and rules (the user decided).
   `execWheelOnly`: the wrapper is `root:wheel`, so an account outside `wheel` cannot run
   it; `wheel` needs its password.
-- `su`, `sg` and `newgrp` have no setuid wrapper (`security.wrappers.<name>.enable =
-  false`): every account could start them as root, and nobody needs them.
+- One layer lost shows nowhere: `tests.nix` holds each, whole, on both roles.
+- `su`, `sg` and `newgrp` have no setuid wrapper: every account could start them as root,
+  and nobody needs them.
 - No directory of the home is kept until the user lists it, on every machine,
   through `monad.persistence.users.<name>.directories` (the user decided).
 - Until then a reboot empties it, but for the `~/.local/state` of the audio and home slices.
@@ -72,10 +73,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `NIXOS_NO_CHECK=1` skips the check. No test sees a real switch refuse.
 - Missing at the first boot, the file leaves the account with no line in the shadow file
   (trial); empty, `login` refuses it; missing later, userborn keeps the last hash.
-- The display managers of nixpkgs have their own PAM service, and some accept an empty
-  password (`cosmic-greeter.nix`, `plasma6.nix`): the slice that installs one must refuse
-  it.
+- Some display managers of nixpkgs accept an empty password (`cosmic-greeter.nix`,
+  `plasma6.nix`): the slice that installs one must refuse it.
 - With `root` locked the emergency shell does not open: seen in the initrd, in a VM; not
   tested later.
-- The media folders (`Pictures`, `Music`, `Videos`) wait for the decision on `@data`:
-  until then they are emptied at every boot.
+- The media folders (`Pictures`, `Music`, `Videos`) wait for the decision on `@data`,
+  emptied at every boot.
