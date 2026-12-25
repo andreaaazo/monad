@@ -19,6 +19,7 @@
     ./persistence
     ./power
     ./secrets
+    ./ssh
     ./users
   ];
 }

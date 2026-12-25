@@ -938,6 +938,22 @@ submodule
 
 
 
+## monad\.host\.role\.server\.user
+
+
+
+Person who uses the machine, by the name of their folder in ` people/ `, which is their login name\. Before the first install, change it by renaming the folder too\. An installed machine refuses to switch to another name, with which nobody could log in\.
+
+
+
+*Type:*
+name of a folder of people/, a string matching the pattern \[a-z_]\[a-z0-9_-]{0,30}
+
+*Declared by:*
+ - [roles/server\.nix](../roles/server.nix)
+
+
+
 ## monad\.host\.role\.workstation
 
 
@@ -1573,6 +1589,22 @@ attribute set of string matching the pattern \[a-z]{2,}
 
 
 
+## monad\.people\.\<name>\.sshKeys
+
+
+
+Public SSH keys of the person who enters, Ed25519 only, each under the name of the device that holds its private half\. No comment after the key: ssh-keygen writes the name of a computer there, and the repository is public\.
+
+
+
+*Type:*
+attribute set of string matching the pattern ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI\[A-P]\[A-Za-z0-9+/]{42}
+
+*Declared by:*
+ - [roles/people\.nix](../roles/people.nix)
+
+
+
 ## monad\.persistence\.enable
 
 
@@ -1956,6 +1988,88 @@ string
 
 *Declared by:*
  - [modules/secrets/options\.nix](../modules/secrets/options.nix)
+
+
+
+## monad\.ssh\.enable
+
+
+
+Whether to enable the way in from another machine: SSH on port 22, for the person of ` monad.users ` alone and by key alone\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/ssh/options\.nix](../modules/ssh/options.nix)
+
+
+
+## monad\.ssh\.hostKey
+
+
+
+Where the private key that identifies this machine is, owned and readable by root alone\. Without it SSH does not start and a switch is refused; nothing makes another by itself, which its owner could not tell from an impostor\.
+
+
+
+*Type:*
+absolute path not in the Nix store *(read only)*
+
+
+
+*Default:*
+
+```nix
+"${config.monad.persistence.root}/keys/ssh_host_ed25519_key"
+```
+
+*Declared by:*
+ - [modules/ssh/options\.nix](../modules/ssh/options.nix)
+
+
+
+## monad\.ssh\.keys
+
+
+
+Public SSH keys of the person who enters, Ed25519 only, each under the name of the device that holds its private half\. No comment after the key: ssh-keygen writes the name of a computer there, and the repository is public\.
+
+
+
+*Type:*
+attribute set of string matching the pattern ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI\[A-P]\[A-Za-z0-9+/]{42}
+
+
+
+*Example:*
+
+```nix
+{
+  laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIME1tQ6XE3Yi7Ai/MDlpOeq4XtNRpQL5tcLXCZ5eJ0MW";
+}
+```
+
+*Declared by:*
+ - [modules/ssh/options\.nix](../modules/ssh/options.nix)
 
 
 
