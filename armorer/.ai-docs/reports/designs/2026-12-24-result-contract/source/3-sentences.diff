@@ -1,0 +1,1109 @@
+diff --git a/armorer/internal/result/canvas.go b/armorer/internal/result/canvas.go
+new file mode 100644
+index 0000000..7dbb7c6
+--- /dev/null
++++ b/armorer/internal/result/canvas.go
+@@ -0,0 +1,453 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package result
++
++import (
++	"errors"
++	"fmt"
++	"reflect"
++	"regexp"
++	"slices"
++	"strconv"
++	"strings"
++	"unicode/utf8"
++)
++
++// The refusals of a canvas that a result cannot fill, and of a piece that says other words.
++var (
++	ErrClaimless = errors.New("result: a result with one run claims nothing")
++	ErrMedium    = errors.New("result: no medium of a piece")
++	ErrPiece     = errors.New("result: words that are not those of the reading")
++	ErrTwo       = errors.New("result: a canvas compares two things")
++	ErrUnworded  = errors.New("result: no words for a canvas")
++)
++
++const mostRows = 4
++
++// Medium is where a piece is met alone.
++type Medium string
++
++// The media of a piece.
++const (
++	Cover Medium = "cover"
++	Image Medium = "image"
++	Page  Medium = "page"
++	Sheet Medium = "sheet"
++	Slide Medium = "slide"
++)
++
++// Piece is all the words of one piece. A piece that gives way comes after the ones that say more.
++type Piece struct {
++	Claim string
++	Proof []string
++	Label []string
++	Zero  []string
++}
++
++type spoken struct {
++	*Reading
++
++	verdict *Verdict
++	words   *Words
++	first   string
++	second  string
++	more    string
++	word    string
++	way     string
++}
++
++// Check refuses a piece whose words are not one of the forms that its result has on a medium, and
++// names each word that the piece leaves out.
++func (reading *Reading) Check(medium Medium, piece *Piece) error {
++	forms, err := reading.Pieces(medium)
++	if err != nil {
++		return err
++	}
++
++	for index := range forms {
++		if reflect.DeepEqual(&forms[index], piece) {
++			return nil
++		}
++	}
++
++	lost := reading.lost(piece)
++	if len(lost) == 0 {
++		return refuse(ErrPiece, reading.Result.Measure)
++	}
++
++	return fmt.Errorf("%w: %q leaves out %q", ErrPiece, reading.Result.Measure, lost)
++}
++
++// Pieces gives the words of a piece, in every form that says what it must, the fullest first.
++func (reading *Reading) Pieces(medium Medium) ([]Piece, error) {
++	switch medium {
++	case Image:
++		return reading.images()
++	case Page:
++		return reading.pages()
++	case Cover, Sheet, Slide:
++	default:
++		return nil, refuse(ErrMedium, string(medium))
++	}
++
++	said, err := reading.speak()
++	if err != nil {
++		return nil, refuse(err, reading.Result.Measure)
++	}
++
++	if medium == Cover {
++		return said.covers(), nil
++	}
++
++	pieces := said.slides()
++	if medium == Sheet {
++		for index := range pieces {
++			pieces[index].Label = headed(pieces[index].Label)
++		}
++	}
++
++	return pieces, nil
++}
++
++func (reading *Reading) images() ([]Piece, error) {
++	if reading.Lead == noVerdict {
++		return nil, refuse(ErrTwo, reading.Result.Measure)
++	}
++
++	head := reading.Result.Measure + ": " + reading.Verdicts[reading.Lead].Short
++
++	return []Piece{{Claim: head, Proof: []string{reading.Foot(true)}}}, nil
++}
++
++func (reading *Reading) lost(piece *Piece) []string {
++	words := " " + strings.ToLower(piece.Claim+" "+strings.Join(slices.Concat(piece.Proof, piece.Label, piece.Zero), " ")) + " "
++	lost := make([]string, 0)
++
++	said := func(forms ...string) bool {
++		return slices.ContainsFunc(forms, func(form string) bool {
++			pattern := `[^\pL\pN]` + regexp.QuoteMeta(strings.ToLower(form)) + `[^\pL\pN]`
++
++			return regexp.MustCompile(pattern).MatchString(words)
++		})
++	}
++
++	for index := range reading.Groups {
++		thing := &reading.Groups[index].Thing
++		if !said(thing.Name, thing.short()) {
++			lost = append(lost, thing.Name)
++		}
++	}
++
++	for _, condition := range reading.Result.Conditions {
++		if !said(condition.Long, condition.Short) {
++			lost = append(lost, condition.Long)
++		}
++	}
++
++	if statistic := reading.Result.Statistic; !said(statistic, statistic+"s") {
++		lost = append(lost, statistic)
++	}
++
++	return lost
++}
++
++func (reading *Reading) pages() ([]Piece, error) {
++	claim := ""
++	if reading.Lead != noVerdict {
++		claim = reading.Verdicts[reading.Lead].Claim
++	}
++
++	pieces := make([]Piece, 0, 2)
++
++	for _, alone := range []bool{false, true} {
++		sentence, err := reading.Sentence(alone)
++		if err != nil {
++			return nil, err
++		}
++
++		pieces = append(pieces, Piece{Claim: claim, Proof: []string{sentence}})
++	}
++
++	return pieces, nil
++}
++
++func (reading *Reading) speak() (*spoken, error) {
++	result := reading.Result
++
++	switch {
++	case result.Kind != Things || len(reading.Groups) != 2:
++		return nil, ErrTwo
++	case reading.Verdicts[0].Why == OneRun, reading.Verdicts[0].Why == Missing:
++		return nil, ErrClaimless
++	case result.Words == nil:
++		return nil, ErrUnworded
++	default:
++	}
++
++	said := &spoken{
++		Reading: reading, verdict: &reading.Verdicts[0], words: result.Words,
++		first: reading.Groups[0].Thing.short(), second: reading.Groups[1].Thing.short(),
++		more: less, word: result.Words.Words[0], way: result.Words.Ways[0],
++	}
++
++	if result.Words.Words[0] == "fewer" {
++		said.more = "fewer"
++	}
++
++	if said.verdict.Sign == noPlus {
++		said.more, said.word, said.way = more, result.Words.Words[1], result.Words.Ways[1]
++	}
++
++	return said, nil
++}
++
++func (said *spoken) covers() []Piece {
++	rows := said.proofs()
++	pieces := make([]Piece, 0)
++
++	for _, items := range said.labels() {
++		for _, label := range cuts(items) {
++			for _, proof := range rows {
++				if len(proof)+len(label) <= mostRows {
++					pieces = append(pieces, Piece{
++						Claim: said.claim(), Proof: proof, Label: label, Zero: said.zeros("", said.order(), ""),
++					})
++				}
++			}
++		}
++	}
++
++	return pieces
++}
++
++func (said *spoken) claim() string {
++	if said.verdict.Why == Holds {
++		return said.verdict.number
++	}
++
++	return said.verdict.Claim
++}
++
++func (said *spoken) fill(phrase, word string) string {
++	return strings.NewReplacer(wordPlace, word, "{unit}", said.Result.Unit).Replace(phrase)
++}
++
++func (said *spoken) labels() [][]string {
++	result := said.Result
++	first, limits := make([]string, 0), make([]string, 0)
++
++	if rate(result.Unit) {
++		first = append(first, result.Unit)
++	}
++
++	if said.words.When != nil {
++		limits = append(limits, said.words.When.Short)
++	}
++
++	for _, condition := range result.Conditions {
++		limits = append(limits, condition.Short)
++	}
++
++	labels := make([][]string, 0, fewest)
++
++	if len(said.Groups[0].Runs) == len(said.Groups[1].Runs) {
++		runs := strconv.Itoa(len(said.Groups[0].Runs)) + " " + result.Each.Many
++		labels = append(labels,
++			slices.Concat(first, []string{result.Statistic + " of " + runs}, limits),
++			slices.Concat(first, []string{runs}, limits))
++	}
++
++	if bare := slices.Concat(first, limits); len(bare) != 0 {
++		labels = append(labels, bare)
++	}
++
++	return labels
++}
++
++func (said *spoken) proofs() [][]string {
++	open, unit := "", said.Result.Unit
++	if said.verdict.Why != Holds {
++		open = "if "
++	}
++
++	value := func(group *Group) string { return said.value(group) }
++	first, second := &said.Groups[0], &said.Groups[1]
++	row := said.second + " " + said.written(second) + comma + said.first + " " + said.written(first)
++	values := []string{said.second + " " + value(second) + ",", said.first + " " + value(first)}
++	gap := open + said.fill(said.words.Difference, said.more) + ":"
++	share := open + said.fill(said.words.Percent, said.word)
++
++	tail := comma + unit
++	if !said.words.unitFilled() {
++		tail = ""
++	}
++
++	own := [][]string{{share + tail + ":", row}, {share + ":", values[0], values[1]}}
++	plain := [][]string{{gap, row}, {gap, values[0], values[1]}}
++
++	switch {
++	case said.verdict.Why == Holds && said.verdict.share == "":
++		return plain
++	case said.words.Words[0] == "slower":
++		return slices.Concat(own, plain)
++	default:
++		return [][]string{own[0], plain[0], own[1], plain[1]}
++	}
++}
++
++func (said *spoken) slides() []Piece {
++	result, pieces := said.Result, make([]Piece, 0)
++	each := said.each()
++	where := said.where()
++	proofs := said.told()
++
++	for _, wish := range []bool{true, false} {
++		how, zero := each, said.zeros(result.Unit, result.wish())
++
++		if !wish {
++			if result.wish() == "" {
++				break
++			}
++
++			how, zero = each+" "+upper(result.wish())+".", said.zeros(result.Unit, "")
++		}
++
++		for _, proof := range proofs {
++			pieces = append(pieces, Piece{
++				Claim: proof[0], Proof: proof[1:], Zero: zero, Label: slices.Concat([]string{how}, where),
++			})
++		}
++	}
++
++	return pieces
++}
++
++func (said *spoken) each() string {
++	result, first, second := said.Result, len(said.Groups[0].Runs), len(said.Groups[1].Runs)
++
++	of := "the " + strconv.Itoa(first)
++	if first != second {
++		of = "its " + result.Each.Many + comma + strconv.Itoa(first) + " and " + strconv.Itoa(second)
++	}
++
++	return "Each line is a " + result.Each.One + ", from the lowest; each value is the " +
++		result.Statistic + " of " + of + "."
++}
++
++func (said *spoken) reason() string {
++	result := said.Result
++
++	switch {
++	case said.verdict.Why == Mixed:
++		return "The " + result.Each.Many + " of the two mix."
++	case said.verdict.Why != Holds:
++		return "They are less than " + said.asks(said.verdict) + " apart."
++	case *result.Rule.Apart:
++		return "No " + result.Each.One + " of " + said.first + " is as " + said.way + "."
++	default:
++		return "The rule asks " + said.asks(said.verdict) + "."
++	}
++}
++
++func (said *spoken) told() [][]string {
++	whole := said.fill(said.words.Whole, said.word)
++	first, second := said.written(&said.Groups[0]), said.written(&said.Groups[1])
++
++	pair := said.value(&said.Groups[1]) + ", not " + first
++	if first == second {
++		pair = said.value(&said.Groups[1]) + " with both"
++	}
++
++	end := " with " + said.second + " than with " + said.first + ": " + pair + ". " + said.reason()
++
++	if said.verdict.Why != Holds {
++		return [][]string{{said.verdict.Claim, "if " + said.words.Verb + " " + whole + end}}
++	}
++
++	number, unit := said.verdict.number, ""
++	if said.verdict.share == "" && said.words.unitFilled() {
++		unit = " " + said.Result.Unit
++	}
++
++	word, rest, _ := strings.Cut(whole, " ")
++	proofs := [][]string{{number + unit + " " + word, rest + end}, {number + unit, whole + end}}
++
++	if unit != "" {
++		proofs = append(proofs, []string{number, unit[1:] + " " + whole + end})
++	}
++
++	return proofs
++}
++
++func (said *spoken) value(group *Group) string {
++	if said.words.unitFilled() {
++		return said.amount(said.written(group))
++	}
++
++	return said.written(group)
++}
++
++func (said *spoken) where() []string {
++	limits := make([]string, 0)
++	if said.words.When != nil {
++		limits = append(limits, said.words.When.Long)
++	}
++
++	limits = append(limits, said.Result.long()...)
++	if len(limits) == 0 {
++		return nil
++	}
++
++	return []string{upper(strings.Join(limits, comma)) + "."}
++}
++
++func (said *spoken) zeros(unit string, asides ...string) []string {
++	zero := "0"
++	if unit != "" {
++		zero = said.amount("0")
++	}
++
++	for index := range said.Groups {
++		if !strings.ContainsAny(said.written(&said.Groups[index]), "123456789") {
++			zero = unit
++		}
++	}
++
++	zeros := make([]string, 0, len(asides))
++	for _, aside := range asides {
++		zeros = append(zeros, joined(zero, aside))
++	}
++
++	return slices.Compact(zeros)
++}
++
++func cuts(items []string) [][]string {
++	split := make([][]string, 0, len(items))
++
++	for index := 1; index < len(items); index++ {
++		split = append(split, []string{
++			upper(strings.Join(items[:index], comma)) + ",", strings.Join(items[index:], comma),
++		})
++	}
++
++	widest := func(rows []string) int {
++		return max(utf8.RuneCountInString(rows[0]), utf8.RuneCountInString(rows[1]))
++	}
++
++	slices.SortStableFunc(split, func(one, two []string) int { return widest(one) - widest(two) })
++
++	return slices.Concat([][]string{{upper(strings.Join(items, comma))}}, split)
++}
++
++func headed(labels []string) []string {
++	heads := []string{"How it was measured", "The conditions"}
++	headed := make([]string, 0, len(labels)*2)
++
++	for index, label := range labels {
++		headed = append(headed, heads[index], label)
++	}
++
++	return headed
++}
+diff --git a/armorer/internal/result/canvas_test.go b/armorer/internal/result/canvas_test.go
+new file mode 100644
+index 0000000..31628b6
+--- /dev/null
++++ b/armorer/internal/result/canvas_test.go
+@@ -0,0 +1,86 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package result
++
++import (
++	"errors"
++	"strings"
++	"testing"
++)
++
++func worded(runs, unit, better, words, conditions string) string {
++	return of(runs, `{"unit":"`+unit+`","better":"`+better+`"}`, `{"words":`+words+`}`, `{"conditions":`+conditions+`}`)
++}
++
++func TestPieces(t *testing.T) {
++	speed := `{"difference":"{word} {unit} to read a file","percent":"{word} to read a file","whole":"{word} to read a large file","words":["slower","faster"],"ways":["slow","fast"],"verb":"it is"}`
++	count := `{"difference":"{word} fragments of a VM","percent":"{word} fragments","whole":"{word} fragments in an image","words":["fewer","more"],"ways":["low","high"],"verb":"there are","when":{"long":"after random writes","short":"random writes"}}`
++	rate := `{"difference":"{word} reads","percent":"{word} random reads","whole":"{word} random reads of 4 KiB per second","words":["fewer","more"],"ways":["low","high"],"verb":"there are"}`
++	bench := `[{"long":"on a test bench","short":"bench"},{"long":"in a virtual machine","short":"VM"}]`
++	for _, held := range []struct {
++		name, content string
++		medium        Medium
++		forms         int
++		want          string
++	}{
++		{"per cent, cover", worded("1000,1010,1020|1290,1291,1300", "MiB/s", "more", speed, bench), Cover, 22, "28% | faster to read a file, MiB/s:/two 1,291, one 1,010 | Median of 3 runs, bench, VM | 0, lowest first/0"},
++		{"per cent, slide", worded("1000,1010,1020|1290,1291,1300", "MiB/s", "more", speed, bench), Slide, 4, "28% faster | to read a large file with two than with one: 1,291 MiB/s, not 1,010. No run of one is as fast. | Each line is a run, from the lowest; each value is the median of the 3./On a test bench, in a virtual machine. | 0 MiB/s, more is better"},
++		{"per cent, sheet", worded("1000,1010,1020|1290,1291,1300", "MiB/s", "more", speed, bench), Sheet, 4, "28% faster | to read a large file with two than with one: 1,291 MiB/s, not 1,010. No run of one is as fast. | How it was measured/Each line is a run, from the lowest; each value is the median of the 3./The conditions/On a test bench, in a virtual machine. | 0 MiB/s, more is better"},
++		{"unit, slide", worded("100,101,102|1290,1291,1300", "MiB/s", "more", speed, bench), Slide, 6, "1,190 MiB/s faster | to read a large file with two than with one: 1,291 MiB/s, not 101. No run of one is as fast. | Each line is a run, from the lowest; each value is the median of the 3./On a test bench, in a virtual machine. | 0 MiB/s, more is better"},
++		{"mixed, cover", worded("1,5,9|6,7,8", "MiB/s", "more", speed, bench), Cover, 22, "Not clear | if faster to read a file, MiB/s:/two 7, one 5 | Median of 3 runs, bench, VM | 0, lowest first/0"},
++		{"mixed, slide", worded("1,5,9|6,7,8", "MiB/s", "more", speed, bench), Slide, 2, "Not clear | if it is faster to read a large file with two than with one: 7 MiB/s, not 5. The runs of the two mix. | Each line is a run, from the lowest; each value is the median of the 3./On a test bench, in a virtual machine. | 0 MiB/s, more is better"},
++		{"too little, slide", worded("100,100|103,103", "MiB/s", "more", speed, "[]"), Slide, 2, "Not clear | if it is faster to read a large file with two than with one: 103 MiB/s, not 100. They are less than 10% apart. | Each line is a run, from the lowest; each value is the median of the 2. | 0 MiB/s, more is better"},
++		{"both the same", worded("100,100|100,100", "MiB/s", "more", speed, "[]"), Slide, 2, "Not clear | if it is slower to read a large file with two than with one: 100 MiB/s with both. The runs of the two mix. | Each line is a run, from the lowest; each value is the median of the 2. | 0 MiB/s, more is better"},
++		{"fewer, cover", worded("86778,86779|2,2", "fragments", "less", count, bench), Cover, 14, "86,776.5 | fewer fragments of a VM:/two 2.0, one 86,778.5 | Median of 2 runs, random writes, bench, VM | 0, lowest first/0"},
++		{"fewer, slide", worded("86778,86779|2,2", "fragments", "less", count, bench), Slide, 4, "86,776.5 fewer | fragments in an image with two than with one: 2.0, not 86,778.5. No run of one is as low. | Each line is a run, from the lowest; each value is the median of the 2./After random writes, on a test bench, in a virtual machine. | 0 fragments, less is better"},
++		{"zero, cover", worded("5,6|0,0", "fragments", "less", count, "[]"), Cover, 8, "5.5 | fewer fragments of a VM:/two 0.0, one 5.5 | Median of 2 runs, random writes | lowest first/"},
++		{"zero, slide", worded("5,6|0,0", "fragments", "less", count, "[]"), Slide, 4, "5.5 fewer | fragments in an image with two than with one: 0.0, not 5.5. No run of one is as low. | Each line is a run, from the lowest; each value is the median of the 2./After random writes. | fragments, less is better"},
++		{"rate, cover", worded("100,110|200,210", "per second", "more", rate, bench), Cover, 28, "95% | more random reads:/two 205, one 105 | Per second, median of 2 runs, bench, VM | 0, lowest first/0"},
++		{"rate, slide", worded("100,110|200,210", "per second", "more", rate, bench), Slide, 4, "95% more | random reads of 4 KiB per second with two than with one: 205, not 105. No run of one is as high. | Each line is a run, from the lowest; each value is the median of the 2./On a test bench, in a virtual machine. | 0 per second, more is better"},
++		{"uneven, cover", worded("1000,1010,1020|1290,1300", "MiB/s", "more", speed, bench), Cover, 6, "28% | faster to read a file, MiB/s:/two 1,295, one 1,010 | Bench, VM | 0, lowest first/0"},
++		{"uneven, slide", worded("1000,1010,1020|1290,1300", "MiB/s", "more", speed, bench), Slide, 4, "28% faster | to read a large file with two than with one: 1,295 MiB/s, not 1,010. No run of one is as fast. | Each line is a run, from the lowest; each value is the median of its runs, 3 and 2./On a test bench, in a virtual machine. | 0 MiB/s, more is better"},
++		{"one condition none", worded("1000,1010|1290,1300", "MiB/s", "more", speed, "[]"), Slide, 4, "29% faster | to read a large file with two than with one: 1,295 MiB/s, not 1,005. No run of one is as fast. | Each line is a run, from the lowest; each value is the median of the 2. | 0 MiB/s, more is better"},
++		{"share alone rule", strings.Replace(worded("1000,1010|1290,1300", "MiB/s", "more", speed, "[]"), `"apart":true`, `"apart":false`, 1), Slide, 4, "29% faster | to read a large file with two than with one: 1,295 MiB/s, not 1,005. The rule asks 10%. | Each line is a run, from the lowest; each value is the median of the 2. | 0 MiB/s, more is better"},
++		{"image", worded("1000,1010,1020|1290,1291,1300", "MiB/s", "more", speed, bench), Image, 1, "m: +28% | 0 MiB/s, more is better, median of 3 runs each, lowest first. On a test bench, in a virtual machine |  | "},
++		{"page", worded("1000,1010,1020|1290,1291,1300", "MiB/s", "more", speed, bench), Page, 2, "+28% | in the wait: 1,291 MiB/s with two, 1,010 with one, on a test bench, in a virtual machine. Medians of 3 runs each. It holds. |  | "},
++	} {
++		reading := judged(t, held.content)
++		pieces, err := reading.Pieces(held.medium)
++		if err != nil {
++			t.Errorf("%s: %v", held.name, err)
++			continue
++		}
++		first := pieces[0]
++		got := strings.ReplaceAll(strings.Join([]string{first.Claim, strings.Join(first.Proof, "/"), strings.Join(first.Label, "/"), strings.Join(first.Zero, "/")}, " | "), noBreak, " ")
++		if got != held.want || len(pieces) != held.forms {
++			t.Errorf("%s: %d %s", held.name, len(pieces), got)
++		}
++		if strings.HasPrefix(string(held.medium), "cover") {
++			for _, piece := range pieces {
++				if len(piece.Proof)+len(piece.Label) > 4 {
++					t.Errorf("%s: %d rows", held.name, len(piece.Proof)+len(piece.Label))
++				}
++			}
++		}
++	}
++	for content, want := range map[string]error{
++		worded("1|2", "MiB/s", "more", speed, "[]"):         ErrClaimless,
++		worded("1,1|", "MiB/s", "more", speed, "[]"):        ErrClaimless,
++		worded("1,1|2,2|3,3", "MiB/s", "more", speed, "[]"): ErrTwo,
++		of("1,1|2,2"): ErrUnworded,
++	} {
++		for _, medium := range []Medium{Cover, Sheet, Slide} {
++			if _, err := judged(t, content).Pieces(medium); !errors.Is(err, want) {
++				t.Errorf("%s: %v, want %v", medium, err, want)
++			}
++		}
++	}
++	if _, err := judged(t, of("1,1|2,2")).Pieces("poster"); !errors.Is(err, ErrMedium) {
++		t.Errorf("a medium that is not there: %v", err)
++	}
++	if _, err := judged(t, of("1,1")).Pieces(Image); !errors.Is(err, ErrTwo) {
++		t.Errorf("an image of one thing: %v", err)
++	}
++}
+diff --git a/armorer/internal/result/false_test.go b/armorer/internal/result/false_test.go
+new file mode 100644
+index 0000000..f4f6a17
+--- /dev/null
++++ b/armorer/internal/result/false_test.go
+@@ -0,0 +1,74 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package result
++
++import (
++	"errors"
++	"strings"
++	"testing"
++)
++
++func TestFalsePieces(t *testing.T) {
++	result, err := Read([]byte(aes))
++	if err != nil {
++		t.Fatal(err)
++	}
++	reading, err := result.Judge()
++	if err != nil {
++		t.Fatal(err)
++	}
++	tried := 0
++	for _, medium := range []Medium{Cover, Image, Page, Sheet, Slide} {
++		forms, err := reading.Pieces(medium)
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Logf("%s: %d forms, the first %+v", medium, len(forms), forms[0])
++		for index := range forms {
++			if err := reading.Check(medium, &forms[index]); err != nil {
++				t.Errorf("%s refused: %v", medium, err)
++			}
++			for name, edit := range map[string]func(string) string{
++				"swapped": func(s string) string { return strings.NewReplacer("1,291", "395", "395", "1,291").Replace(s) },
++				"reason": func(s string) string {
++					return strings.Replace(s, "No run of disko is as fast", "The runs of the two mix", 1)
++				},
++				"wins": func(s string) string { return s + " monados wins." },
++				"denied": func(s string) string {
++					return strings.Replace(strings.Replace(s, "With a simulated", "Not only with a simulated", 1), "no AES", "not only no AES", 1)
++				},
++				"way": func(s string) string {
++					return strings.NewReplacer("faster", "slower", "more", "less", "+", "−").Replace(s)
++				},
++				"name":      func(s string) string { return strings.NewReplacer("disko", "it").Replace(s) },
++				"condition": func(s string) string { return strings.NewReplacer(", in a virtual machine", "", ", VM", "").Replace(s) },
++				"statistic": func(s string) string { return strings.NewReplacer("edian", "iddle").Replace(s) },
++				"order":     func(s string) string { return strings.NewReplacer("lowest first", "", "0, ", "0").Replace(s) },
++			} {
++				all := func(list []string) []string {
++					out := make([]string, 0)
++					for _, one := range list {
++						out = append(out, edit(one))
++					}
++					return out
++				}
++				changed := Piece{Claim: edit(forms[index].Claim), Proof: all(forms[index].Proof), Label: all(forms[index].Label), Zero: all(forms[index].Zero)}
++				same := strings.Join(append(append([]string{changed.Claim}, changed.Proof...), append(changed.Label, changed.Zero...)...), "|") ==
++					strings.Join(append(append([]string{forms[index].Claim}, forms[index].Proof...), append(forms[index].Label, forms[index].Zero...)...), "|")
++				if same {
++					continue
++				}
++				tried++
++				err := reading.Check(medium, &changed)
++				if !errors.Is(err, ErrPiece) {
++					t.Errorf("%s %s accepted: %v %+v", medium, name, err, changed)
++				} else if index == 0 {
++					t.Logf("%s %s: %v", medium, name, err)
++				}
++			}
++		}
++	}
++	t.Log(tried, "false pieces")
++}
+diff --git a/armorer/internal/result/page.go b/armorer/internal/result/page.go
+new file mode 100644
+index 0000000..0a080e2
+--- /dev/null
++++ b/armorer/internal/result/page.go
+@@ -0,0 +1,379 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package result
++
++import (
++	"errors"
++	"fmt"
++	"slices"
++	"strconv"
++	"strings"
++)
++
++// The refusals of a sentence that a result does not hold.
++var (
++	ErrPhrase = errors.New("result: no phrase for a sentence")
++	ErrTitle  = errors.New("result: no title for how it ends")
++)
++
++const comma = ", "
++
++// Foot gives the words under the runs: the zero, which way is better, how many runs and their
++// order. Alone, for a piece that has no page around it, it also gives the statistic and the
++// conditions.
++func (reading *Reading) Foot(alone bool) string {
++	result, count := reading.Result, reading.count()
++
++	switch {
++	case result.Kind == Pairs:
++		return reading.footOfPairs()
++	case alone && result.Statistic != "" && count != "" && !strings.HasPrefix(count, "one "):
++		count = result.Statistic + " of " + count
++	default:
++	}
++
++	foot := joined(reading.amount("0"), result.wish(), count, reading.order())
++
++	stepped := func(verdict Verdict) bool { return verdict.Why == Holds || verdict.Why == TooLittle }
++	if len(reading.Groups) > 2 && slices.ContainsFunc(reading.Verdicts, stepped) {
++		foot += ". Each step is from " + reading.Groups[0].Thing.says()
++	}
++
++	if alone && len(result.Conditions) != 0 {
++		foot += ". " + upper(result.limits())
++	}
++
++	return foot
++}
++
++// Sentence gives what a page says after the claim. Alone, it also says the rule that the
++// difference meets.
++func (reading *Reading) Sentence(alone bool) (string, error) {
++	result := reading.Result
++	if result.Phrase == "" {
++		return "", fmt.Errorf("%s: %w", result.Measure, ErrPhrase)
++	}
++
++	var sentence string
++
++	switch {
++	case result.Kind == Outcomes:
++		sentence = reading.sayOutcomes()
++	case result.Kind == Pairs:
++		sentence = reading.sayPairs()
++	case reading.Lead == noVerdict:
++		sentence = reading.sayOne()
++	case reading.Verdicts[reading.Lead].Why == Missing:
++		sentence = reading.sayMissing()
++	case reading.Verdicts[reading.Lead].Why == OneRun:
++		return reading.sayOneRun(), nil
++	default:
++		sentence = reading.sayDifference(alone)
++	}
++
++	return sentence + result.based(), nil
++}
++
++// Title gives the title for how the result ends, or the measure when it has none. The data
++// chooses between the two words of a direction.
++func (reading *Reading) Title() (string, error) {
++	title := reading.Result.Title
++	if title == nil {
++		return reading.Result.Measure, nil
++	}
++
++	held := reading.Lead != noVerdict && reading.Verdicts[reading.Lead].Why == Holds
++	text := title.Unclear
++
++	if held {
++		word := "$2"
++		if reading.Verdicts[reading.Lead].Sign == noPlus {
++			word = "$1"
++		}
++
++		text = bothWays().ReplaceAllString(title.Holds, word)
++	}
++
++	if text == "" {
++		return "", fmt.Errorf("%s: %w", reading.Result.Measure, ErrTitle)
++	}
++
++	return text, nil
++}
++
++func (reading *Reading) count() string {
++	first := len(reading.Groups[0].Runs)
++
++	if reading.Result.Kind == Pairs {
++		if first == 1 {
++			return "one pair"
++		}
++
++		return strconv.Itoa(first) + noBreak + "pairs"
++	}
++
++	if reading.Result.Kind == Outcomes {
++		return reading.Result.Each.counted(len(reading.Result.Thing.Runs))
++	}
++
++	for index := range reading.Groups {
++		if len(reading.Groups[index].Runs) != first {
++			return ""
++		}
++	}
++
++	if len(reading.Groups) == 1 {
++		return reading.Result.Each.counted(first)
++	}
++
++	return reading.Result.Each.counted(first) + noBreak + "each"
++}
++
++func (reading *Reading) footOfPairs() string {
++	runs := sorted(reading.Groups[0].Runs)
++	things := reading.Result.Things
++
++	return things[1].says() + " less " + things[0].says() + ": " + joined(
++		reading.plus(runs[0])+" to "+reading.amount(reading.plus(runs[len(runs)-1])),
++		reading.count(), reading.Result.wish(), reading.order(),
++	)
++}
++
++func (reading *Reading) order() string {
++	for index := range reading.Groups {
++		runs := reading.Groups[index].Runs
++		for _, run := range runs {
++			if run.Cmp(runs[0]) != 0 {
++				return "lowest first"
++			}
++		}
++	}
++
++	return ""
++}
++
++func (reading *Reading) reason(verdict *Verdict, alone bool) string {
++	each := reading.Result.Each
++
++	switch {
++	case verdict.Why == Mixed:
++		return "It does not hold: the " + each.Many + " mix."
++	case verdict.Why == TooLittle:
++		return "It does not hold: " + strings.TrimLeft(verdict.Short, noPlus+minus) +
++			", and the rule asks " + reading.asks(verdict) + "."
++	case alone:
++		return "It holds: " + strings.Join(reading.rules(), ", and ") + "."
++	default:
++		return "It holds."
++	}
++}
++
++func (reading *Reading) rules() []string {
++	rule, each := reading.Result.Rule, reading.Result.Each
++	rules := make([]string, 0, fewest)
++
++	if *rule.Apart {
++		rules = append(rules, "no "+each.One+" of one passes a "+each.One+" of the other")
++	}
++
++	if rule.Percent != nil {
++		rules = append(rules, "the difference is "+figure(&rule.Percent.Rat)+"% or more")
++	}
++
++	if rule.Least != nil {
++		rules = append(rules,
++			"the difference is "+reading.pointed(figure(&rule.Least.Rat))+" or more")
++	}
++
++	return rules
++}
++
++func (reading *Reading) sayDifference(alone bool) string {
++	result, verdict := reading.Result, &reading.Verdicts[reading.Lead]
++	first, second := &reading.Groups[0], &reading.Groups[reading.Lead+1]
++	start := result.Phrase
++
++	if verdict.left != "" {
++		start = verdict.left + " " + start
++	}
++
++	return start + ": " + reading.amount(reading.written(second)) + " with " + second.Thing.says() +
++		comma + reading.written(first) + " with " + first.Thing.says() + result.on() + ". " +
++		upper(result.taken(len(first.Runs), len(second.Runs))) + ". " +
++		reading.reason(verdict, alone)
++}
++
++func (reading *Reading) sayMissing() string {
++	there, gone := make([]string, 0), make([]string, 0)
++
++	for index := range reading.Groups {
++		group := &reading.Groups[index]
++		if len(group.Runs) == 0 {
++			gone = append(gone, "No result with "+group.Thing.says()+": "+group.Thing.Missing)
++
++			continue
++		}
++
++		there = append(there, reading.amount(reading.written(group))+" with "+group.Thing.says())
++	}
++
++	if len(there) == 0 {
++		there = append(there, "no result")
++	}
++
++	return upper(reading.Result.Phrase) + ": " + strings.Join(there, comma) + reading.Result.on() +
++		". " + strings.Join(gone, ". ") + ". Nothing is compared."
++}
++
++func (reading *Reading) sayOne() string {
++	group := &reading.Groups[0]
++
++	count := "no " + reading.Result.Each.One
++	if len(group.Runs) != 0 {
++		count = reading.Result.Each.counted(len(group.Runs))
++	}
++
++	if len(group.Runs) > 1 {
++		count = reading.Result.Statistic + " of " + count
++	}
++
++	return upper(reading.Result.Phrase) + ": " + reading.amount(reading.written(group)) + " with " +
++		group.Thing.says() + reading.Result.on() + ". " + upper(count) + "."
++}
++
++func (reading *Reading) sayOneRun() string {
++	result, first := reading.Result, &reading.Groups[0]
++	second := &reading.Groups[reading.Lead+1]
++	rows := []*Group{second, first}
++
++	if len(reading.Groups) > 2 {
++		rows = make([]*Group, 0, len(reading.Groups))
++		for index := range reading.Groups {
++			rows = append(rows, &reading.Groups[index])
++		}
++	}
++
++	values := make([]string, 0, len(rows))
++
++	for index, group := range rows {
++		value := reading.written(group)
++		if index == 0 || result.Unit == percent {
++			value = reading.amount(value)
++		}
++
++		values = append(values, value+" with "+group.Thing.says())
++	}
++
++	only := "One " + result.Each.One + " of each"
++
++	switch {
++	case len(first.Runs) != 1:
++		only = "Only one " + result.Each.One + " of " + second.Thing.says()
++	case len(second.Runs) != 1:
++		only = "Only one " + result.Each.One + " of " + first.Thing.says()
++	default:
++	}
++
++	rest := " " + only + ", so nothing is claimed."
++	if result.Basis != "" {
++		rest = result.based()
++	}
++
++	return upper(result.Phrase) + ": " + strings.Join(values, comma) + result.on() + "." + rest
++}
++
++func (reading *Reading) sayOutcomes() string {
++	result, low, high := reading.Result, reading.Groups[0].Runs, reading.Groups[1].Runs
++	parts := make([]string, 0, 2)
++
++	for _, index := range []int{0, 1} {
++		runs := reading.Groups[index].Runs
++		parts = append(parts, strconv.Itoa(len(runs))+" of "+strconv.Itoa(len(low)+len(high))+" "+
++			result.Each.Many+", from "+signed(runs[0], reading.digits)+" to "+
++			reading.amount(signed(runs[len(runs)-1], reading.digits)))
++	}
++
++	return upper(result.Phrase) + " with " + result.Thing.says() + ": " +
++		strings.Join(parts, ", and ") + result.on() + ". Nothing lies between."
++}
++
++func (reading *Reading) sayPairs() string {
++	result, group := reading.Result, &reading.Groups[0]
++	runs := sorted(group.Runs)
++
++	return upper(result.Phrase) + comma + result.Things[1].says() + " less " +
++		result.Things[0].says() + ": " + reading.amount(reading.plus(group.Level)) + ", the " +
++		result.Statistic + " of " + reading.count() + ", from " + reading.plus(runs[0]) + " to " +
++		reading.plus(runs[len(runs)-1]) + result.on() + "."
++}
++
++func (noun *Noun) counted(number int) string {
++	if number == 1 {
++		return "one " + noun.One
++	}
++
++	return strconv.Itoa(number) + noBreak + noun.Many
++}
++
++func (result *Result) based() string {
++	if result.Basis == "" {
++		return ""
++	}
++
++	return " Each " + result.Each.One + " is " + result.Basis + "."
++}
++
++func (result *Result) limits() string {
++	return joined(result.long()...)
++}
++
++func (result *Result) long() []string {
++	conditions := make([]string, 0, len(result.Conditions))
++	for _, condition := range result.Conditions {
++		conditions = append(conditions, condition.Long)
++	}
++
++	return conditions
++}
++
++func (result *Result) on() string {
++	if len(result.Conditions) == 0 {
++		return ""
++	}
++
++	return comma + result.limits()
++}
++
++func (result *Result) taken(first, second int) string {
++	taken := result.Statistic + "s of " + result.Each.counted(first)
++	if first == second {
++		return taken + " each"
++	}
++
++	return taken + " and of " + strconv.Itoa(second)
++}
++
++func (result *Result) wish() string {
++	if result.Better == "" {
++		return ""
++	}
++
++	return result.Better + " is better"
++}
++
++func (thing *Thing) says() string {
++	switch {
++	case thing.Code:
++		return "`" + thing.Name + "`"
++	case thing.Said != "":
++		return thing.Said
++	default:
++		return thing.Name
++	}
++}
++
++func joined(parts ...string) string {
++	return strings.Join(slices.DeleteFunc(parts, func(part string) bool { return part == "" }), comma)
++}
+diff --git a/armorer/internal/result/page_test.go b/armorer/internal/result/page_test.go
+new file mode 100644
+index 0000000..9b6d7c7
+--- /dev/null
++++ b/armorer/internal/result/page_test.go
+@@ -0,0 +1,87 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package result
++
++import (
++	"errors"
++	"strings"
++	"testing"
++)
++
++func TestSentences(t *testing.T) {
++	where := `{"conditions":[{"long":"on a test bench","short":"bench"}]}`
++	for _, held := range []struct {
++		name, content, page, foot string
++		alone                     bool
++	}{
++		{"holds", of("10,11,12|30,31,32", where), "in the wait: 31 ms with two, 11 with one, on a test bench. Medians of 3 runs each. It holds.", "0 ms, less is better, 3 runs each, lowest first", false},
++		{"holds, alone", of("10,11,12|30,31,32", where), "in the wait: 31 ms with two, 11 with one, on a test bench. Medians of 3 runs each. It holds: no run of one passes a run of the other, and the difference is 10% or more.", "0 ms, less is better, median of 3 runs each, lowest first. On a test bench", true},
++		{"least", of("100,101|113,114", `{"rule":{"apart":false,"least":5}}`), "in the wait: 113.5 ms with two, 100.5 with one. Medians of 2 runs each. It holds: the difference is 5 ms or more.", "0 ms, less is better, median of 2 runs each, lowest first", true},
++		{"mixed", of("1,5,9|6,7,8"), "in the wait: 7 ms with two, 5 with one. Medians of 3 runs each. It does not hold: the runs mix.", "0 ms, less is better, 3 runs each, lowest first", false},
++		{"too little", of("100,100|103,103"), "in the wait: 103 ms with two, 100 with one. Medians of 2 runs each. It does not hold: 3%, and the rule asks 10%.", "0 ms, less is better, 2 runs each", false},
++		{"too little, by least", of("100,101|103,104", `{"rule":{"apart":true,"least":5}}`), "in the wait: 103.5 ms with two, 100.5 with one. Medians of 2 runs each. It does not hold: 3 ms, and the rule asks 5 ms.", "0 ms, less is better, 2 runs each, lowest first", false},
++		{"both rules ask the same", of("100,101|104,105", `{"rule":{"apart":true,"percent":10,"least":10.05}}`), "in the wait: 104.5 ms with two, 100.5 with one. Medians of 2 runs each. It does not hold: 4%, and the rule asks 10%.", "0 ms, less is better, 2 runs each, lowest first", false},
++		{"uneven", of("1,2|5,6,7"), "in the wait: 6.0 ms with two, 1.5 with one. Medians of 2 runs and of 3. It holds.", "0 ms, less is better, lowest first", false},
++		{"long unit", of("86778,86778|2,2", `{"unit":"fragments"}`), "fragments in the wait: 2 fragments with two, 86,778 with one. Medians of 2 runs each. It holds.", "0 fragments, less is better, 2 runs each", false},
++		{"three", of("10,10|10,11|2,2"), "in the wait: 2.0 ms with three, 10.0 with one. Medians of 2 runs each. It holds.", "0 ms, less is better, 2 runs each, lowest first. Each step is from one", false},
++		{"one run", of("1|2"), "In the wait: 2 ms with two, 1 with one. One run of each, so nothing is claimed.", "0 ms, less is better, one run each", false},
++		{"one run, a share", of("1|2", `{"unit":"%"}`), "In the wait: 2% with two, 1% with one. One run of each, so nothing is claimed.", "0%, less is better, one run each", false},
++		{"one run of one", of("1,1|2"), "In the wait: 2 ms with two, 1 with one. Only one run of two, so nothing is claimed.", "0 ms, less is better", false},
++		{"one run of the first", of("1|2,2"), "In the wait: 2 ms with two, 1 with one. Only one run of one, so nothing is claimed.", "0 ms, less is better", false},
++		{"one run of three", of("1|2|3"), "In the wait: 1 ms with one, 2 with two, 3 with three. One run of each, so nothing is claimed.", "0 ms, less is better, one run each", false},
++		{"basis", of("1|2", `{"basis":"the median of 100 packets"}`), "In the wait: 2 ms with two, 1 with one. Each run is the median of 100 packets.", "0 ms, less is better, one run each", false},
++		{"missing", of("1,2|"), "In the wait: 1.5 ms with one. No result with two: it crashed. Nothing is compared.", "0 ms, less is better, lowest first", false},
++		{"nothing", of("|"), "In the wait: no result. No result with one: it crashed. No result with two: it crashed. Nothing is compared.", "", false},
++		{"alone", of("1,2"), "In the wait: 1.5 ms with one. Median of 2 runs.", "0 ms, less is better, 2 runs, lowest first", false},
++		{"alone, one run", of("1"), "In the wait: 1 ms with one. One run.", "0 ms, less is better, one run", false},
++		{"said and typed", of("10,10|20,20", `{"things":[{"name":"NixOS default","said":"the NixOS default","runs":[10,10]},{"name":"fast","code":true,"said":"no","runs":[20,20]}]}`), "in the wait: 20 ms with `fast`, 10 with the NixOS default. Medians of 2 runs each. It holds.", "0 ms, less is better, 2 runs each", false},
++		{"neither way", strings.Replace(of("10,10|20,20"), `"better":"less",`, "", 1), "in the wait: 20 ms with two, 10 with one. Medians of 2 runs each. It holds.", "0 ms, 2 runs each", false},
++		{"pairs", `{"kind":"pairs","measure":"m","unit":"ms","phrase":"while moving","each":{"one":"result","many":"results"},"statistic":"median","conditions":[],"basis":"the median of 3 moves","things":[{"name":"one","runs":[5,6,7]},{"name":"two","runs":[4,8,10]}]}`, "While moving, two less one: +2 ms, the median of 3 pairs, from −1 to +3. Each result is the median of 3 moves.", "two less one: −1 to +3 ms, 3 pairs, lowest first", false},
++		{"outcomes", `{"kind":"outcomes","measure":"m","unit":"ms","phrase":"while moving","each":{"one":"result","many":"results"},"conditions":[],"thing":{"name":"fast","code":true,"runs":[230,139,146,141,264,225]}}`, "While moving with `fast`: 3 of 6 results, from 139 to 146 ms, and 3 of 6 results, from 225 to 264 ms. Nothing lies between.", "", false},
++	} {
++		reading := judged(t, held.content)
++		page, err := reading.Sentence(held.alone)
++		page, foot := strings.ReplaceAll(page, noBreak, " "), strings.ReplaceAll(reading.Foot(held.alone), noBreak, " ")
++		if err != nil || page != held.page {
++			t.Errorf("%s: %v\n got %s\nwant %s", held.name, err, page, held.page)
++		}
++		if held.foot != "" && foot != held.foot {
++			t.Errorf("%s:\n got %s\nwant %s", held.name, foot, held.foot)
++		}
++	}
++	if _, err := judged(t, strings.Replace(of("1,1|2,2"), `"phrase":"in the wait",`, "", 1)).Sentence(false); !errors.Is(err, ErrPhrase) {
++		t.Errorf("no phrase: %v", err)
++	}
++}
++
++func TestTitles(t *testing.T) {
++	both := `{"title":{"holds":"two is [slower|faster]","unclear":"neither"}}`
++	for runs, want := range map[string]string{"10,10|20,20": "two is slower", "20,20|10,10": "two is faster", "20,20|20,20": "neither", "1|2": "neither"} {
++		if got, err := judged(t, of(runs, both)).Title(); got != want || err != nil {
++			t.Errorf("%s: %q, want %q, %v", runs, got, want, err)
++		}
++	}
++	if got, _ := judged(t, of("1,1|2,2")).Title(); got != "m" {
++		t.Errorf("no title: %q", got)
++	}
++	if _, err := judged(t, of("1,1|2,2", `{"title":{"unclear":"neither"}}`)).Title(); !errors.Is(err, ErrTitle) {
++		t.Errorf("it holds, and has no title: %v", err)
++	}
++	if _, err := judged(t, of("1,1|1,1", `{"title":{"holds":"[a|b]"}}`)).Title(); !errors.Is(err, ErrTitle) {
++		t.Errorf("it does not hold, and has no title: %v", err)
++	}
++}
++
++func TestGroupsOfOutcomes(t *testing.T) {
++	for runs, parts := range map[string]bool{"1,2,3,8,9,10": true, "1,2,8,9,10": false, "1,2,3,8,9": false, "1,2,3,5,6,7": false, "1,2,3,4,5,6": false, "1,2,3,6,9,12": false, "1,5,9,17,18,19": false} {
++		read, err := Read([]byte(`{"kind":"outcomes","measure":"m","unit":"ms","each":{"one":"r","many":"rs"},"conditions":[],"thing":{"name":"a","runs":[` + runs + `]}}`))
++		if err != nil {
++			t.Fatal(err)
++		}
++		if _, err = read.Judge(); (err == nil) != parts || err != nil && !errors.Is(err, ErrGroups) {
++			t.Errorf("%s: %v", runs, err)
++		}
++	}
++}

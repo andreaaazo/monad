@@ -1,0 +1,2172 @@
+diff --git a/armorer/internal/result/agree_test.go b/armorer/internal/result/agree_test.go
+new file mode 100644
+index 0000000..0edbb8b
+--- /dev/null
++++ b/armorer/internal/result/agree_test.go
+@@ -0,0 +1,177 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package result
++
++import (
++	"encoding/json/v2"
++	"fmt"
++	"os"
++	"regexp"
++	"sort"
++	"strings"
++	"testing"
++
++	oldjson "encoding/json"
++
++	"github.com/google/jsonschema-go/jsonschema"
++)
++
++var between2 = regexp.MustCompile(`^(trend/claims/series/\d+ text|trend/marks many|trend/series/\d+/(name text|runs (list|many))|pairs/things/\d+/runs many|things/measure text)$`)
++
++func walk(node any, path string, visit func(path string, set func(any), del func(), at any)) {
++	switch value := node.(type) {
++	case map[string]any:
++		keys := make([]string, 0)
++		for key := range value {
++			keys = append(keys, key)
++		}
++		sort.Strings(keys)
++		for _, key := range keys {
++			visit(path+"/"+key, func(x any) { value[key] = x }, func() { delete(value, key) }, value[key])
++			if there, ok := value[key]; ok {
++				walk(there, path+"/"+key, visit)
++			}
++		}
++	case []any:
++		for index := range value {
++			visit(fmt.Sprintf("%s/%d", path, index), func(x any) { value[index] = x }, nil, value[index])
++			walk(value[index], fmt.Sprintf("%s/%d", path, index), visit)
++		}
++	}
++}
++
++func TestAgree(t *testing.T) {
++	raw, err := os.ReadFile("../../results/result.schema.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	schema := new(jsonschema.Schema)
++	if err := oldjson.Unmarshal(raw, schema); err != nil {
++		t.Fatal(err)
++	}
++	held, err := schema.Resolve(nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	examples, err := os.ReadFile("testdata/examples.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var list []any
++	if err := json.Unmarshal(examples, &list); err != nil {
++		t.Fatal(err)
++	}
++	tried, both, refused := 0, 0, 0
++	seen := map[string]bool{}
++	check := func(name string, whole any) {
++		content, _ := json.Marshal(whole)
++		var back any
++		_ = oldjson.Unmarshal(content, &back)
++		bySchema := held.Validate(back)
++		_, byReader := Read(content)
++		tried++
++		if (bySchema == nil) == (byReader == nil) {
++			both++
++			if bySchema != nil {
++				refused++
++			}
++			return
++		}
++		if !seen[name] {
++			seen[name] = true
++			if !between2.MatchString(name) {
++				t.Errorf("only one of the two refuses %s: %v", name, byReader)
++			}
++			t.Logf("DIFFER %s: schema %v | reader %v", name, bySchema != nil, byReader)
++		}
++	}
++	for index := range list {
++		content, _ := json.Marshal(list[index])
++		fresh := func() any { var x any; _ = json.Unmarshal(content, &x); return x }
++		kind := list[index].(map[string]any)["kind"].(string)
++		check(kind+" whole", fresh())
++		check(kind+" as a text", "zz")
++		extra := fresh().(map[string]any)
++		extra["zz"] = "zz"
++		check(kind+" with a member more", extra)
++		for _, other := range []string{"answers", "outcomes", "pairs", "things", "trend"} {
++			changed := fresh().(map[string]any)
++			changed["kind"] = other
++			check(kind+" called "+other, changed)
++		}
++		paths := make([]string, 0)
++		walk(fresh(), "", func(path string, _ func(any), _ func(), _ any) { paths = append(paths, path) })
++		for _, target := range paths {
++			for name, value := range map[string]any{
++				"deleted": nil, "null": nil, "empty": "", "blank": "  ", "text": "zz", "zero": 0.0,
++				"negative": -1.0, "list": []any{}, "object": map[string]any{}, "true": true, "false": false, "member": nil, "half": 0.5, "five": 5.0, "many": nil,
++			} {
++				whole := fresh()
++				done := false
++				walk(whole, "", func(path string, set func(any), del func(), at any) {
++					if path != target || done {
++						return
++					}
++					done = true
++					switch name {
++					case "deleted":
++						if del != nil {
++							del()
++						}
++					case "member":
++						if inner, ok := at.(map[string]any); ok {
++							inner["zz"] = "zz"
++						}
++					case "many":
++						if inner, ok := at.([]any); ok && len(inner) > 0 {
++							set(append(inner, inner[0], inner[0], inner[0], inner[0]))
++						}
++					default:
++						set(value)
++					}
++				})
++				check(kind+target+" "+name, whole)
++			}
++		}
++		_ = index
++	}
++	t.Logf("%d tried, %d agree, %d of them refused", tried, both, refused)
++}
++
++func TestEveryMemberIsDescribed(t *testing.T) {
++	raw, err := os.ReadFile("../../results/result.schema.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	schema := new(jsonschema.Schema)
++	if err := oldjson.Unmarshal(raw, schema); err != nil {
++		t.Fatal(err)
++	}
++	if schema.Schema != "http://json-schema.org/draft-07/schema#" {
++		t.Errorf("written in %q, not in draft-07", schema.Schema)
++	}
++	var walk func(path string, inner *jsonschema.Schema)
++	walk = func(path string, inner *jsonschema.Schema) {
++		for name, property := range inner.Properties {
++			if property.Const != nil && len(inner.Properties) == 1 {
++				continue
++			}
++			said := property.Description
++			if property.Ref != "" {
++				said = schema.Definitions[strings.TrimPrefix(property.Ref, "#/definitions/")].Description
++			}
++			if said == "" {
++				t.Errorf("%s/%s has no description", path, name)
++			}
++			walk(path+"/"+name, property)
++			if property.Items != nil {
++				walk(path+"/"+name+"/*", property.Items)
++			}
++		}
++	}
++	for name, inner := range schema.Definitions {
++		walk(name, inner)
++	}
++}
+diff --git a/armorer/internal/result/contract.go b/armorer/internal/result/contract.go
+new file mode 100644
+index 0000000..b7caebe
+--- /dev/null
++++ b/armorer/internal/result/contract.go
+@@ -0,0 +1,125 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++// Package result reads a result that follows its contract, judges its difference by the rule of
++// its study, and writes every word that is said of it.
++package result
++
++import "math/big"
++
++// Kind is what a result holds.
++type Kind string
++
++// The five kinds of a result.
++const (
++	Answers  Kind = "answers"
++	Outcomes Kind = "outcomes"
++	Pairs    Kind = "pairs"
++	Things   Kind = "things"
++	Trend    Kind = "trend"
++)
++
++const (
++	less = "less"
++	mean = "mean"
++	more = "more"
++)
++
++// Claims is what a trend claims: how many values stand at each end, and of which series.
++type Claims struct {
++	Series []string `json:"series"`
++	Ends   int      `json:"ends"`
++	Most   bool     `json:"most"`
++}
++
++// Forms holds the two forms of a phrase: the long one ends a sentence, the short one stands on a
++// cover.
++type Forms struct {
++	Long  string `json:"long"`
++	Short string `json:"short"`
++}
++
++// Mark is the place of a value of a trend.
++type Mark struct {
++	Full string `json:"full"`
++	Mark string `json:"mark"`
++}
++
++// Noun is what one run is called, in the singular and in the plural.
++type Noun struct {
++	Many string `json:"many"`
++	One  string `json:"one"`
++}
++
++// Number is a number as the data writes it, with no rounding.
++type Number struct {
++	big.Rat
++}
++
++// Result is the content of the contract: all that a study says of one measure.
++type Result struct {
++	Digits     *int     `json:"digits"`
++	Claims     *Claims  `json:"claims"`
++	Each       *Noun    `json:"each"`
++	Rule       *Rule    `json:"rule"`
++	Thing      *Thing   `json:"thing"`
++	Title      *Title   `json:"title"`
++	Words      *Words   `json:"words"`
++	Basis      string   `json:"basis"`
++	Better     string   `json:"better"`
++	Kind       Kind     `json:"kind"`
++	Measure    string   `json:"measure"`
++	Phrase     string   `json:"phrase"`
++	Source     string   `json:"source"`
++	Statistic  string   `json:"statistic"`
++	Unit       string   `json:"unit"`
++	Conditions []Forms  `json:"conditions"`
++	Marks      []Mark   `json:"marks"`
++	Series     []Series `json:"series"`
++	Things     []Thing  `json:"things"`
++}
++
++// Rule says when a difference holds: how large it is at least, and whether the runs of the two
++// must lie apart.
++type Rule struct {
++	Apart   *bool   `json:"apart"`
++	Least   *Number `json:"least"`
++	Percent *Number `json:"percent"`
++}
++
++// Series is one line of a trend. A value that is missing is nil.
++type Series struct {
++	Name string    `json:"name"`
++	Said string    `json:"said"`
++	Runs []*Number `json:"runs"`
++	Code bool      `json:"code"`
++}
++
++// Thing is what was measured: with its runs, with the reason why it has none, or with an answer.
++type Thing struct {
++	Answer  *bool     `json:"answer"`
++	Missing string    `json:"missing"`
++	Name    string    `json:"name"`
++	Said    string    `json:"said"`
++	Short   string    `json:"short"`
++	Runs    []*Number `json:"runs"`
++	Code    bool      `json:"code"`
++}
++
++// Title is the title of a result, one for each way it can end.
++type Title struct {
++	Holds   string `json:"holds"`
++	Unclear string `json:"unclear"`
++}
++
++// Words holds the parts of the sentences of a canvas.
++type Words struct {
++	When       *Forms   `json:"when"`
++	Difference string   `json:"difference"`
++	Percent    string   `json:"percent"`
++	Verb       string   `json:"verb"`
++	Whole      string   `json:"whole"`
++	Ways       []string `json:"ways"`
++	Words      []string `json:"words"`
++}
+diff --git a/armorer/internal/result/read.go b/armorer/internal/result/read.go
+new file mode 100644
+index 0000000..cbf0654
+--- /dev/null
++++ b/armorer/internal/result/read.go
+@@ -0,0 +1,510 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package result
++
++import (
++	"bytes"
++	"encoding/json/jsontext"
++	"encoding/json/v2"
++	"errors"
++	"fmt"
++	"io"
++	"maps"
++	"regexp"
++	"slices"
++	"strings"
++)
++
++// The refusals of a result that leaves its contract.
++var (
++	ErrAbsent  = errors.New("result: a member that the contract asks for is absent")
++	ErrChoice  = errors.New("result: a value the contract does not know")
++	ErrCount   = errors.New("result: too few or too many")
++	ErrEmpty   = errors.New("result: a null, or a text with no word on one line")
++	ErrKind    = errors.New("result: no kind of the contract")
++	ErrMember  = errors.New("result: a member that this kind does not have")
++	ErrNames   = errors.New("result: two things have one name")
++	ErrNumber  = errors.New("result: a number that is negative, or that cannot be written")
++	ErrPlace   = errors.New("result: a text without the place that the data fills")
++	ErrRule    = errors.New("result: a rule that asks nothing")
++	ErrTyped   = errors.New("result: typed by hand, and the data says it")
++	ErrUnnamed = errors.New("result: a claim of a series that is not there")
++)
++
++const (
++	closest     = 1e-12
++	farthest    = 1e15
++	leastAtEnds = 3
++	mostSeries  = 4
++	mostThings  = 3
++	mostDigits  = 4
++	longest     = 40
++	wordPlace   = "{word}"
++)
++
++type shape struct {
++	asks  []string
++	takes []string
++}
++
++// Read decodes a result, and refuses by name each part that leaves the contract.
++func Read(content []byte) (*Result, error) {
++	err := refuseEmpty(content)
++	if err != nil {
++		return nil, err
++	}
++
++	err = refuseMembers(content)
++	if err != nil {
++		return nil, err
++	}
++
++	result := new(Result)
++
++	err = json.Unmarshal(content, result, json.RejectUnknownMembers(true))
++	if err != nil {
++		return nil, fmt.Errorf("result: not readable: %w", err)
++	}
++
++	for _, check := range []func() error{
++		result.checkWords, result.checkRule, result.checkThings, result.checkTrend,
++	} {
++		err = check()
++		if err != nil {
++			return nil, fmt.Errorf("%s: %w", result.Measure, err)
++		}
++	}
++
++	return result, nil
++}
++
++// UnmarshalJSON reads the digits of a number as they are written.
++func (number *Number) UnmarshalJSON(content []byte) error {
++	var size float64
++
++	err := json.Unmarshal(content, &size)
++	if err != nil {
++		return fmt.Errorf("%w: %s", ErrNumber, content)
++	}
++
++	if size == 0 && strings.ContainsAny(string(content), "eE") || len(content) > longest {
++		return fmt.Errorf("%w: %s", ErrNumber, content)
++	}
++
++	if size != 0 && size < closest || size < 0 || size >= farthest {
++		return fmt.Errorf("%w: %s", ErrNumber, content)
++	}
++
++	if _, read := number.SetString(string(content)); !read {
++		return fmt.Errorf("%w: %s", ErrNumber, content)
++	}
++
++	return nil
++}
++
++func (result *Result) checkRule() error {
++	rule := result.Rule
++
++	switch {
++	case result.Digits != nil && (*result.Digits < 0 || *result.Digits > mostDigits):
++		return refuse(ErrChoice, "digits")
++	case result.Better != "" && result.Better != less && result.Better != more:
++		return refuse(ErrChoice, "better")
++	case result.Statistic != "" && result.Statistic != "median" && result.Statistic != mean:
++		return refuse(ErrChoice, "statistic")
++	case rule == nil:
++		return nil
++	case rule.Apart == nil:
++		return refuse(ErrAbsent, "apart")
++	case rule.Percent != nil && rule.Percent.Sign() == 0:
++		return refuse(ErrRule, "percent")
++	case rule.Least != nil && rule.Least.Sign() == 0:
++		return refuse(ErrRule, "least")
++	case !*rule.Apart && rule.Percent == nil && rule.Least == nil:
++		return refuse(ErrRule, "rule")
++	default:
++		return nil
++	}
++}
++
++func (result *Result) checkThings() error {
++	things := result.Things
++	if result.Kind == Outcomes {
++		things = []Thing{*result.Thing}
++	}
++
++	if result.Kind == Trend {
++		return nil
++	}
++
++	most, fewest := mostThings, 1
++	if result.Kind == Pairs {
++		most, fewest = 2, 2
++	}
++
++	if len(things) > most || result.Kind != Outcomes && len(things) < fewest {
++		return refuse(ErrCount, "things")
++	}
++
++	for index := range things {
++		err := things[index].check(result.Kind)
++		if err != nil {
++			return err
++		}
++	}
++
++	if result.Kind == Pairs && len(things[0].Runs) != len(things[1].Runs) {
++		return refuse(ErrCount, "runs of a pair")
++	}
++
++	return refuseRepeated(things)
++}
++
++func (result *Result) checkTrend() error {
++	if result.Kind != Trend {
++		return nil
++	}
++
++	if len(result.Series) == 0 || len(result.Series) > mostSeries || len(result.Marks) < 2 {
++		return refuse(ErrCount, "series and marks")
++	}
++
++	names := make([]string, 0, len(result.Series))
++
++	for _, mark := range result.Marks {
++		if mark.Full == "" {
++			return refuse(ErrAbsent, "full")
++		}
++	}
++
++	for _, series := range result.Series {
++		switch {
++		case series.Name == "":
++			return refuse(ErrAbsent, "name")
++		case len(series.Runs) != len(result.Marks):
++			return refuse(ErrCount, series.Name)
++		case slices.Contains(names, strings.ToLower(series.Name)):
++			return refuse(ErrNames, series.Name)
++		default:
++			names = append(names, strings.ToLower(series.Name))
++		}
++	}
++
++	return result.checkClaims()
++}
++
++func (result *Result) checkClaims() error {
++	claims := result.Claims
++	if claims == nil {
++		return nil
++	}
++
++	for name, there := range map[string]bool{
++		"phrase": result.Phrase != "", "rule": result.Rule != nil,
++		"statistic": result.Statistic != "",
++	} {
++		if !there {
++			return refuse(ErrAbsent, name)
++		}
++	}
++
++	if claims.Ends < leastAtEnds || len(claims.Series) == 0 || len(claims.Series) > mostThings {
++		return refuse(ErrCount, "claims")
++	}
++
++	for _, name := range claims.Series {
++		known := func(series Series) bool { return series.Name == name }
++		if !slices.ContainsFunc(result.Series, known) {
++			return refuse(ErrUnnamed, name)
++		}
++	}
++
++	return nil
++}
++
++func (result *Result) checkWords() error {
++	if each := result.Each; each != nil && (each.One == "" || each.Many == "") {
++		return refuse(ErrAbsent, "one and many")
++	}
++
++	for _, condition := range result.Conditions {
++		if condition.Long == "" || condition.Short == "" {
++			return refuse(ErrAbsent, "long and short")
++		}
++	}
++
++	title := result.Title
++	if title != nil && title.Holds != "" && !bothWays().MatchString(title.Holds) {
++		return refuse(ErrPlace, title.Holds)
++	}
++
++	own := figures().FindAllString(result.Measure, -1)
++	for _, figure := range figures().FindAllString(result.Phrase, -1) {
++		if !slices.Contains(own, figure) {
++			return refuse(ErrTyped, figure)
++		}
++	}
++
++	for _, text := range result.told() {
++		if typed := comparing().FindString(text); typed != "" {
++			return refuse(ErrTyped, typed)
++		}
++	}
++
++	if result.Words != nil && len(result.Words.Words) != 0 && result.Words.Words[0] == "slower" && result.Better != more {
++		return refuse(ErrChoice, "slower")
++	}
++
++	return result.Words.check(result.Unit)
++}
++
++func (thing *Thing) check(kind Kind) error {
++	filled := 0
++
++	for _, there := range []bool{thing.Runs != nil, thing.Missing != "", thing.Answer != nil} {
++		if there {
++			filled++
++		}
++	}
++
++	switch {
++	case thing.Name == "":
++		return refuse(ErrAbsent, "name")
++	case strings.Contains(thing.Name+thing.Said+thing.Short, "`"):
++		return refuse(ErrTyped, "`")
++	case filled != 1:
++		return refuse(ErrCount, thing.Name)
++	case kind == Answers && thing.Answer == nil, kind != Answers && thing.Answer != nil,
++		kind != Things && thing.Missing != "":
++		return refuse(ErrMember, thing.Name)
++	case thing.Runs != nil && (len(thing.Runs) == 0 || slices.Contains(thing.Runs, nil)):
++		return refuse(ErrCount, thing.Name)
++	default:
++		return nil
++	}
++}
++
++func (words *Words) check(unit string) error {
++	if words == nil {
++		return nil
++	}
++
++	if len(words.Words) != 2 || len(words.Ways) != 2 {
++		return refuse(ErrCount, "words and ways")
++	}
++
++	if words.Verb == "" || words.When != nil && (words.When.Long == "" || words.When.Short == "") {
++		return refuse(ErrAbsent, "verb, long and short")
++	}
++
++	if !slices.Contains([]string{"it is", "there are", "there is"}, words.Verb) {
++		return refuse(ErrChoice, words.Verb)
++	}
++
++	if !slices.ContainsFunc(directions(), func(pair []string) bool {
++		return slices.Equal(pair, words.Words)
++	}) || !slices.ContainsFunc(ways(), func(pair []string) bool {
++		return slices.Equal(pair, words.Ways)
++	}) {
++		return refuse(ErrChoice, "words and ways")
++	}
++
++	if !placed(true).MatchString(words.Difference) {
++		return refuse(ErrPlace, words.Difference)
++	}
++
++	for _, phrase := range []string{words.Percent, words.Whole} {
++		if !placed(false).MatchString(phrase) {
++			return refuse(ErrPlace, phrase)
++		}
++	}
++
++	if !words.unitFilled() && !words.counts(unit) {
++		return refuse(ErrPlace, words.Difference)
++	}
++
++	return nil
++}
++
++func (words *Words) counts(unit string) bool {
++	return rate(unit) || strings.Contains(words.Difference, unit)
++}
++
++func (words *Words) unitFilled() bool {
++	return strings.Contains(words.Difference, "{unit}")
++}
++
++func bothWays() *regexp.Regexp {
++	return regexp.MustCompile(`\[([^|\]]+)\|([^|\]]+)\]`)
++}
++
++func comparing() *regexp.Regexp {
++	return regexp.MustCompile(`(?i)\b(?:more|less|fewer|better|worse|faster|slower|higher|lower|` +
++		`twice|half|all|every|most|wins?|winner|beats?|loses?|loser)\b`)
++}
++
++func directions() [][]string {
++	return [][]string{{less, more}, {"fewer", more}, {"slower", "faster"}}
++}
++
++func ways() [][]string {
++	return [][]string{{"low", "high"}, {"short", "long"}, {"slow", "fast"}}
++}
++
++func placed(unit bool) *regexp.Regexp {
++	if unit {
++		return regexp.MustCompile(`^[^{}]*\{word\}[^{}]*(\{unit\}[^{}]*)?$`)
++	}
++
++	return regexp.MustCompile(`^[^{}]*\{word\}[^{}]*$`)
++}
++
++func (result *Result) told() []string {
++	told := []string{result.Phrase, result.Basis}
++	for _, condition := range result.Conditions {
++		told = append(told, condition.Long, condition.Short)
++	}
++
++	if words := result.Words; words != nil {
++		told = append(told, words.Difference, words.Percent, words.Whole)
++		if words.When != nil {
++			told = append(told, words.When.Long, words.When.Short)
++		}
++	}
++
++	return told
++}
++
++func figures() *regexp.Regexp {
++	return regexp.MustCompile(`\d+`)
++}
++
++func rate(unit string) bool {
++	return strings.HasPrefix(unit, "per ")
++}
++
++func refuse(refusal error, name string) error {
++	return fmt.Errorf("%w: %q", refusal, name)
++}
++
++func refuseEmpty(content []byte) error {
++	decoder := jsontext.NewDecoder(bytes.NewReader(content))
++
++	for {
++		token, err := decoder.ReadToken()
++		if errors.Is(err, io.EOF) {
++			return nil
++		}
++
++		if err != nil {
++			return fmt.Errorf("result: not readable: %w", err)
++		}
++
++		place := string(decoder.StackPointer())
++		absent := token.Kind() == 'n' && !gap(place)
++		blank := token.Kind() == '"' && !oneLine(token.String())
++
++		if absent || blank {
++			return refuse(ErrEmpty, place)
++		}
++	}
++}
++
++func gap(place string) bool {
++	parts := strings.Split(place, "/")
++
++	return len(parts) == 5 && parts[1] == "series" && parts[3] == "runs"
++}
++
++func oneLine(text string) bool {
++	return text != "" && text == strings.TrimSpace(text) && !strings.ContainsAny(text, "\n\r")
++}
++
++func refuseMembers(content []byte) error {
++	members := make(map[string]jsontext.Value)
++
++	err := json.Unmarshal(content, &members)
++	if err != nil {
++		return fmt.Errorf("result: not readable: %w", err)
++	}
++
++	var kind Kind
++
++	err = json.Unmarshal(members["kind"], &kind)
++	if err != nil {
++		return refuse(ErrKind, string(members["kind"]))
++	}
++
++	form, known := shapes()[kind]
++	if !known {
++		return refuse(ErrKind, string(kind))
++	}
++
++	for _, name := range form.asks {
++		if _, there := members[name]; !there {
++			return refuse(ErrAbsent, name)
++		}
++	}
++
++	for _, name := range slices.Sorted(maps.Keys(members)) {
++		if !slices.Contains(form.asks, name) && !slices.Contains(form.takes, name) {
++			return refuse(ErrMember, name)
++		}
++	}
++
++	return nil
++}
++
++func refuseRepeated(things []Thing) error {
++	names, shorts := make([]string, 0, len(things)), make([]string, 0, len(things))
++
++	for index := range things {
++		name, short := strings.ToLower(things[index].Name), strings.ToLower(things[index].short())
++		if slices.Contains(names, name) || slices.Contains(shorts, short) {
++			return refuse(ErrNames, things[index].Name)
++		}
++
++		names, shorts = append(names, name), append(shorts, short)
++	}
++
++	return nil
++}
++
++func shapes() map[Kind]shape {
++	return map[Kind]shape{
++		Answers: {
++			asks:  []string{"kind", "measure", "conditions", "things"},
++			takes: []string{"better"},
++		},
++		Outcomes: {
++			asks:  []string{"kind", "measure", "unit", "each", "conditions", "thing"},
++			takes: []string{"basis", "better", "digits", "phrase", "title"},
++		},
++		Pairs: {
++			asks:  []string{"kind", "measure", "unit", "each", "statistic", "conditions", "things"},
++			takes: []string{"basis", "better", "digits", "phrase"},
++		},
++		Things: {
++			asks: []string{
++				"kind", "measure", "unit", "each", "statistic", "conditions", "rule", "things",
++			},
++			takes: []string{"basis", "better", "digits", "phrase", "title", "words"},
++		},
++		Trend: {
++			asks: []string{"kind", "measure", "unit", "each", "conditions", "marks", "series"},
++			takes: []string{
++				"basis", "better", "claims", "digits", "phrase", "rule", "source", "statistic", "title",
++			},
++		},
++	}
++}
++
++func (thing *Thing) short() string {
++	if thing.Short != "" {
++		return thing.Short
++	}
++
++	return thing.Name
++}
+diff --git a/armorer/internal/result/read_test.go b/armorer/internal/result/read_test.go
+new file mode 100644
+index 0000000..95055b9
+--- /dev/null
++++ b/armorer/internal/result/read_test.go
+@@ -0,0 +1,136 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package result
++
++import (
++	"encoding/json/v2"
++	"errors"
++	"strings"
++	"testing"
++)
++
++const aes = `{"kind":"things","measure":"Large file, read","unit":"MiB/s","better":"more",
++"each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true,"percent":10},
++"phrase":"in the speed to read a large file",
++"conditions":[{"long":"with a simulated NVMe and no AES","short":"no AES"},{"long":"in a virtual machine","short":"VM"}],
++"things":[{"name":"disko default","said":"the disko default","short":"disko","runs":[395.1,394.6,396]},{"name":"monados","runs":[1291,1290,1300]}],
++"words":{"difference":"{word} {unit} to read a file","percent":"{word} to read a file","whole":"{word} to read a large file","words":["slower","faster"],"ways":["slow","fast"],"verb":"it is"}}`
++
++func TestReadRefuses(t *testing.T) {
++	trend := `{"kind":"trend","measure":"Ice","unit":"km","each":{"one":"y","many":"ys"},"conditions":[],"phrase":"in the ice","statistic":"median","rule":{"apart":true,"percent":10},"claims":{"series":["March"],"ends":3},"marks":[{"mark":"1","full":"1"},{"mark":"2","full":"2"}],"series":[{"name":"March","runs":[1,null]}]}`
++	answers := `{"kind":"answers","measure":"m","conditions":[],"things":[{"name":"one","answer":true}]}`
++	pairs := `{"kind":"pairs","measure":"m","unit":"ms","each":{"one":"r","many":"rs"},"statistic":"median","conditions":[],"things":[{"name":"one","runs":[5,6]},{"name":"two","runs":[4,8]}]}`
++	for _, good := range []string{aes, trend, answers, pairs} {
++		if _, err := Read([]byte(good)); err != nil {
++			t.Fatal(err)
++		}
++	}
++	for _, held := range []struct {
++		name, whole, old, new string
++		want                  error
++	}{
++		{"typed comparison in whole", aes, "{word} to read a large file", "{word} to read a large file, twice as good as any", ErrTyped},
++		{"typed comparison in percent", aes, `"percent":"{word} to read a file"`, `"percent":"{word} to read a file, best of all"`, ErrTyped},
++		{"typed comparison in difference", aes, "{word} {unit} to read a file", "{word} {unit} to read a file faster", ErrTyped},
++		{"typed comparison in a condition", aes, "with a simulated NVMe and no AES", "on every desktop", ErrTyped},
++		{"typed comparison in a short condition", aes, `"no AES"`, `"always better"`, ErrTyped},
++		{"typed comparison in a phrase", aes, "in the speed to read a large file", "in the better speed", ErrTyped},
++		{"typed comparison in the basis", aes, `"measure"`, `"basis":"the most of 3 moves","measure"`, ErrTyped},
++		{"typed figure in a phrase", aes, "in the speed to read a large file", "in the speed to read 9 files", ErrTyped},
++		{"backquote in a name", aes, `"name":"monados"`, `"name":"mon` + "`" + `ados"`, ErrTyped},
++		{"words swapped", aes, `["slower","faster"]`, `["faster","slower"]`, ErrChoice},
++		{"ways swapped", aes, `["slow","fast"]`, `["fast","slow"]`, ErrChoice},
++		{"slower where less is better", aes, `"better":"more"`, `"better":"less"`, ErrChoice},
++		{"verb denied", aes, `"verb":"it is"`, `"verb":"it is not"`, ErrChoice},
++		{"unknown place", aes, "{word} to read a large file", "{word} {unt} to read a large file", ErrPlace},
++		{"unit in percent", aes, `"percent":"{word} to`, `"percent":"{word} {unit} to`, ErrPlace},
++		{"word twice", aes, "{word} to read a large file", "{word} {word} to read a large file", ErrPlace},
++		{"no word", aes, `"percent":"{word} to`, `"percent":"slow to`, ErrPlace},
++		{"no unit", aes, "{word} {unit} to read a file", "{word} to read a file", ErrPlace},
++		{"two things with one name", aes, `"name":"monados"`, `"name":"Disko default"`, ErrNames},
++		{"two things with one short name", aes, `"name":"monados"`, `"name":"monados","short":"disko"`, ErrNames},
++		{"four things", aes, `{"name":"monados","runs":[1291,1290,1300]}`, `{"name":"a","runs":[1]},{"name":"b","runs":[1]},{"name":"c","runs":[1]}`, ErrCount},
++		{"runs and missing", aes, `"runs":[1291,1290,1300]`, `"runs":[1291],"missing":"x"`, ErrCount},
++		{"no runs", aes, `"runs":[1291,1290,1300]`, `"runs":[]`, ErrCount},
++		{"neither", aes, `,"runs":[1291,1290,1300]`, ``, ErrCount},
++		{"an answer in things", aes, `"runs":[1291,1290,1300]`, `"answer":true`, ErrMember},
++		{"negative", aes, "1291", "-1291", ErrNumber},
++		{"huge", aes, "1291", "1e400000", ErrNumber},
++		{"too small", aes, "1291", "1e-13", ErrNumber},
++		{"too large", aes, "1291", "1e15", ErrNumber},
++		{"rule of no least", aes, `"percent":10`, `"least":0`, ErrRule},
++		{"typed comparison in a test", aes, `"verb":"it is"`, `"verb":"it is","when":{"long":"after every write","short":"after writes"}`, ErrTyped},
++		{"typed comparison in a short test", aes, `"verb":"it is"`, `"verb":"it is","when":{"long":"after a write","short":"every write"}`, ErrTyped},
++		{"unknown member inside", aes, `"apart":true`, `"apart":true,"zz":1`, nil},
++		{"missing in pairs", pairs, `"runs":[4,8]`, `"missing":"x"`, ErrMember},
++		{"two series with one name", trend, `{"name":"March","runs":[1,null]}`, `{"name":"March","runs":[1,null]},{"name":"march","runs":[1,2]}`, ErrNames},
++		{"five series", trend, `{"name":"March","runs":[1,null]}`, `{"name":"March","runs":[1,null]},{"name":"b","runs":[1,2]},{"name":"c","runs":[1,2]},{"name":"d","runs":[1,2]},{"name":"e","runs":[1,2]}`, ErrCount},
++		{"mark with no full", trend, `{"mark":"1","full":"1"}`, `{"mark":"1"}`, ErrAbsent},
++		{"long", aes, "1291", "1291." + strings.Repeat("1", 40), ErrNumber},
++		{"rule of nothing", aes, `{"apart":true,"percent":10}`, `{"apart":false}`, ErrRule},
++		{"rule of no percent", aes, `"percent":10`, `"percent":0`, ErrRule},
++		{"rule with no apart", aes, `"apart":true,`, ``, ErrAbsent},
++		{"title with no places", aes, `"measure"`, `"title":{"holds":"it is slower"},"measure"`, ErrPlace},
++		{"statistic", aes, `"median"`, `"middle"`, ErrChoice},
++		{"digits", aes, `"measure"`, `"digits":5,"measure"`, ErrChoice},
++		{"member of another kind", answers, `"measure"`, `"unit":"ms","measure"`, ErrMember},
++		{"unknown kind", answers, `"answers"`, `"answer"`, ErrKind},
++		{"runs in answers", answers, `"answer":true`, `"runs":[1]`, ErrMember},
++		{"uneven pairs", pairs, "[4,8]", "[4]", ErrCount},
++		{"three in a pair", pairs, `{"name":"two","runs":[4,8]}`, `{"name":"two","runs":[4,8]},{"name":"x","runs":[4,8]}`, ErrCount},
++		{"short series", trend, "[1,null]", "[1]", ErrCount},
++		{"claim of no series", trend, `"series":["March"]`, `"series":["June"]`, ErrUnnamed},
++		{"two ends", trend, `"ends":3`, `"ends":2`, ErrCount},
++		{"claim with no phrase", trend, `"phrase":"in the ice",`, ``, ErrAbsent},
++		{"claim with no rule", trend, `"rule":{"apart":true,"percent":10},`, ``, ErrAbsent},
++		{"claim with no statistic", trend, `"statistic":"median",`, ``, ErrAbsent},
++		{"null", aes, `"unit":"MiB/s"`, `"unit":null`, ErrEmpty},
++		{"blank", aes, `"unit":"MiB/s"`, `"unit":" "`, ErrEmpty},
++		{"edge space", aes, `"unit":"MiB/s"`, `"unit":"MiB/s "`, ErrEmpty},
++		{"two lines", aes, `"unit":"MiB/s"`, `"unit":"MiB\ns"`, ErrEmpty},
++	} {
++		if strings.Count(held.whole, held.old) == 0 {
++			t.Errorf("%s: nothing to change", held.name)
++		}
++		_, err := Read([]byte(strings.Replace(held.whole, held.old, held.new, 1)))
++		if err == nil || held.want != nil && !errors.Is(err, held.want) {
++			t.Errorf("%s: %v, want %v", held.name, err, held.want)
++		}
++	}
++	for _, content := range []string{"", "{", "[]", "{}", "null", "3", `{"kind":"things"}`, aes + aes, strings.Replace(aes, `"unit"`, `"unit":"s","unit"`, 1)} {
++		if _, err := Read([]byte(content)); err == nil {
++			t.Errorf("%.40q accepted", content)
++		} else {
++			t.Logf("%.30q: %v", content, err)
++		}
++	}
++}
++
++func TestEachMemberLeftOut(t *testing.T) {
++	whole := map[string]any{}
++	if err := json.Unmarshal([]byte(aes), &whole); err != nil {
++		t.Fatal(err)
++	}
++	optional := map[string]bool{"better": true, "phrase": true, "words": true}
++	for name := range whole {
++		less := map[string]any{}
++		for other, value := range whole {
++			if other != name {
++				less[other] = value
++			}
++		}
++		content, _ := json.Marshal(less)
++		_, err := Read(content)
++		if name == "better" {
++			if !errors.Is(err, ErrChoice) {
++				t.Errorf("slower with no better: %v", err)
++			}
++			continue
++		}
++		if (err == nil) != optional[name] {
++			t.Errorf("without %s: %v", name, err)
++		}
++	}
++}
+diff --git a/armorer/internal/result/testdata/examples.json b/armorer/internal/result/testdata/examples.json
+new file mode 100644
+index 0000000..f9b1abc
+--- /dev/null
++++ b/armorer/internal/result/testdata/examples.json
+@@ -0,0 +1,399 @@
++[
++  {
++    "basis": "the median of 3",
++    "better": "less",
++    "conditions": [
++      {
++        "long": "with a simulated sound card",
++        "short": "simulated card"
++      }
++    ],
++    "digits": 1,
++    "each": {
++      "many": "runs",
++      "one": "run"
++    },
++    "kind": "things",
++    "measure": "Wait for the card after a silence, median",
++    "phrase": "in the wait for the sound card after a silence",
++    "rule": {
++      "apart": true,
++      "percent": 10
++    },
++    "statistic": "median",
++    "things": [
++      {
++        "name": "NixOS default",
++        "runs": [
++          78.7,
++          85.3,
++          65.8,
++          60.1,
++          60.4,
++          63.5,
++          60.5,
++          64.0,
++          74.7,
++          60.0
++        ],
++        "said": "the NixOS default",
++        "short": "NixOS"
++      },
++      {
++        "code": true,
++        "name": "fast",
++        "runs": [
++          0,
++          0,
++          0,
++          0,
++          0,
++          0,
++          0,
++          0,
++          0,
++          0
++        ]
++      },
++      {
++        "code": true,
++        "name": "saving",
++        "runs": [
++          58.8,
++          76.9,
++          56.4,
++          63.9,
++          68.0,
++          67.0,
++          53.4,
++          57.0,
++          65.3,
++          58.0
++        ]
++      }
++    ],
++    "title": {
++      "holds": "After a silence, the card of `fast` answers [later|at once]"
++    },
++    "unit": "ms"
++  },
++  {
++    "better": "less",
++    "conditions": [
++      {
++        "long": "in a virtual machine",
++        "short": "VM"
++      }
++    ],
++    "each": {
++      "many": "runs",
++      "one": "run"
++    },
++    "kind": "things",
++    "measure": "Clock one hour ahead, right after, median",
++    "phrase": "in the time to set the clock",
++    "rule": {
++      "apart": true,
++      "least": 5,
++      "percent": 10
++    },
++    "statistic": "median",
++    "things": [
++      {
++        "name": "NixOS default",
++        "runs": [
++          0.3,
++          0.2967,
++          0.3016
++        ],
++        "said": "the NixOS default",
++        "short": "NixOS"
++      },
++      {
++        "name": "monados",
++        "runs": [
++          5.235,
++          5.203,
++          5.23
++        ]
++      }
++    ],
++    "unit": "s",
++    "words": {
++      "difference": "{word} {unit} to set a clock",
++      "percent": "{word} time to set a clock",
++      "verb": "there is",
++      "ways": [
++        "short",
++        "long"
++      ],
++      "when": {
++        "long": "with a clock one hour ahead",
++        "short": "1 hour ahead"
++      },
++      "whole": "{word} time to set the clock right",
++      "words": [
++        "less",
++        "more"
++      ]
++    }
++  },
++  {
++    "better": "less",
++    "claims": {
++      "ends": 3,
++      "most": true,
++      "series": [
++        "September",
++        "March"
++      ]
++    },
++    "conditions": [],
++    "digits": 2,
++    "each": {
++      "many": "years",
++      "one": "year"
++    },
++    "kind": "trend",
++    "marks": [
++      {
++        "full": "1979",
++        "mark": "1979"
++      },
++      {
++        "full": "1980",
++        "mark": "1980"
++      },
++      {
++        "full": "1981"
++      },
++      {
++        "full": "1982"
++      },
++      {
++        "full": "1983"
++      },
++      {
++        "full": "1984"
++      },
++      {
++        "full": "1985"
++      },
++      {
++        "full": "1986"
++      }
++    ],
++    "measure": "Extent of the Arctic sea ice",
++    "phrase": "in the extent of the Arctic sea ice",
++    "rule": {
++      "apart": true
++    },
++    "series": [
++      {
++        "code": true,
++        "name": "March",
++        "runs": [
++          16.34,
++          16.04,
++          15.63,
++          null,
++          16.09,
++          15.58,
++          15.89,
++          15.91
++        ],
++        "said": "in March"
++      },
++      {
++        "name": "June",
++        "runs": [
++          12.53,
++          12.2,
++          12.43,
++          12.48,
++          12.3,
++          12.15,
++          12.22,
++          11.98
++        ],
++        "said": "in June"
++      },
++      {
++        "name": "September",
++        "runs": [
++          7.05,
++          7.67,
++          7.14,
++          7.3,
++          7.39,
++          6.81,
++          6.7,
++          7.41
++        ],
++        "said": "in September"
++      },
++      {
++        "name": "December",
++        "runs": [
++          13.34,
++          13.59,
++          13.34,
++          13.64,
++          13.3,
++          12.99,
++          13.05,
++          13.22
++        ],
++        "said": "in December"
++      }
++    ],
++    "source": "Fetterer, F., Knowles, K., Meier, W. N., Savoie, M., Windnagel, A. K. and Stafford, T. (2025). Sea Ice Index, version 4 (G02135). National Snow and Ice Data Center. Monthly extent, northern hemisphere, read on 24 December 2026.",
++    "statistic": "median",
++    "title": {
++      "holds": "Arctic sea ice [grew|shrank] most in September"
++    },
++    "unit": "million km²"
++  },
++  {
++    "basis": "the median of 3 moves, whose runs were not kept",
++    "better": "less",
++    "conditions": [
++      {
++        "long": "with simulated radios",
++        "short": "simulated radio"
++      }
++    ],
++    "digits": 1,
++    "each": {
++      "many": "results",
++      "one": "result"
++    },
++    "kind": "outcomes",
++    "measure": "Silence while moving to another access point",
++    "phrase": "while moving to another access point",
++    "thing": {
++      "code": true,
++      "name": "fast",
++      "runs": [
++        138.8,
++        140.7,
++        140.8,
++        260.6,
++        263.3,
++        263.9
++      ]
++    },
++    "title": {
++      "unclear": "With `fast`, the network goes silent for one of two times"
++    },
++    "unit": "ms"
++  },
++  {
++    "basis": "the median of 3 moves, whose runs were not kept",
++    "better": "less",
++    "conditions": [
++      {
++        "long": "with simulated radios",
++        "short": "simulated radio"
++      }
++    ],
++    "each": {
++      "many": "results",
++      "one": "result"
++    },
++    "kind": "pairs",
++    "measure": "Silence while moving to another access point",
++    "phrase": "while moving to another access point",
++    "statistic": "median",
++    "things": [
++      {
++        "name": "NixOS default",
++        "runs": [
++          256.4,
++          252.8,
++          242.0
++        ],
++        "said": "the NixOS default",
++        "short": "NixOS"
++      },
++      {
++        "code": true,
++        "name": "fast",
++        "runs": [
++          142.6,
++          255.0,
++          145.8
++        ]
++      }
++    ],
++    "unit": "ms"
++  },
++  {
++    "better": "more",
++    "conditions": [
++      {
++        "long": "with a simulated sound card",
++        "short": "simulated card"
++      }
++    ],
++    "kind": "answers",
++    "measure": "Sound server ready at the login",
++    "things": [
++      {
++        "answer": false,
++        "name": "NixOS default",
++        "said": "the NixOS default",
++        "short": "NixOS"
++      },
++      {
++        "answer": true,
++        "code": true,
++        "name": "saving"
++      },
++      {
++        "answer": true,
++        "code": true,
++        "name": "fast"
++      }
++    ]
++  },
++  {
++    "better": "less",
++    "conditions": [
++      {
++        "long": "in a virtual machine",
++        "short": "VM"
++      }
++    ],
++    "each": {
++      "many": "runs",
++      "one": "run"
++    },
++    "kind": "things",
++    "measure": "Data that shrinks to a third, 99 reads of 100 under",
++    "phrase": "99 reads of 100 end within",
++    "rule": {
++      "apart": true,
++      "percent": 10
++    },
++    "statistic": "median",
++    "things": [
++      {
++        "missing": "stopped for want of memory",
++        "name": "NixOS default",
++        "said": "the NixOS default",
++        "short": "NixOS"
++      },
++      {
++        "name": "monados",
++        "runs": [
++          101.9
++        ]
++      }
++    ],
++    "title": {
++      "unclear": "Reads of swapped memory, measured only once"
++    },
++    "unit": "µs"
++  }
++]
+diff --git a/armorer/internal/result/testdata/examples.json.license b/armorer/internal/result/testdata/examples.json.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/internal/result/testdata/examples.json.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/results/result.schema.json b/armorer/results/result.schema.json
+new file mode 100644
+index 0000000..c7236ba
+--- /dev/null
++++ b/armorer/results/result.schema.json
+@@ -0,0 +1,771 @@
++{
++  "$schema": "http://json-schema.org/draft-07/schema#",
++  "definitions": {
++    "answered": {
++      "additionalProperties": false,
++      "description": "A thing with a yes or a no.",
++      "properties": {
++        "answer": {
++          "description": "Yes is true.",
++          "type": "boolean"
++        },
++        "code": {
++          "description": "The name is a value one types.",
++          "type": "boolean"
++        },
++        "name": {
++          "description": "As it stands at its line.",
++          "pattern": "^\\S(.*\\S)?$",
++          "type": "string"
++        },
++        "said": {
++          "description": "As a sentence says it, with its article.",
++          "pattern": "^\\S(.*\\S)?$",
++          "type": "string"
++        },
++        "short": {
++          "description": "As a cover and a sentence of a canvas say it. No two things of a result share it. Left out, it is the name.",
++          "pattern": "^\\S(.*\\S)?$",
++          "type": "string"
++        }
++      },
++      "required": [
++        "name",
++        "answer"
++      ],
++      "type": "object"
++    },
++    "answers": {
++      "additionalProperties": false,
++      "description": "A yes or a no for each thing. It is a row of the results table, never a drawing.",
++      "properties": {
++        "better": {
++          "$ref": "#/definitions/better"
++        },
++        "conditions": {
++          "$ref": "#/definitions/conditions"
++        },
++        "kind": {
++          "const": "answers",
++          "description": "What the result holds."
++        },
++        "measure": {
++          "$ref": "#/definitions/measure"
++        },
++        "things": {
++          "description": "One to three things, each with its answer.",
++          "items": {
++            "$ref": "#/definitions/answered"
++          },
++          "maxItems": 3,
++          "minItems": 1,
++          "type": "array"
++        }
++      },
++      "required": [
++        "kind",
++        "measure",
++        "conditions",
++        "things"
++      ],
++      "type": "object"
++    },
++    "basis": {
++      "description": "What one value is made of, when it is not a run: the median of 3 moves, whose runs were not kept.",
++      "pattern": "^\\S(.*\\S)?$",
++      "type": "string"
++    },
++    "better": {
++      "description": "Which way is better. Left out where neither is, and then nothing is called better or worse.",
++      "enum": [
++        "less",
++        "more"
++      ]
++    },
++    "conditions": {
++      "description": "What must be true for the result to be true. Empty only when nothing limits it.",
++      "items": {
++        "additionalProperties": false,
++        "properties": {
++          "long": {
++            "description": "As it ends a sentence.",
++            "pattern": "^\\S(.*\\S)?$",
++            "type": "string"
++          },
++          "short": {
++            "description": "As it stands on a cover.",
++            "pattern": "^\\S(.*\\S)?$",
++            "type": "string"
++          }
++        },
++        "required": [
++          "long",
++          "short"
++        ],
++        "type": "object"
++      },
++      "type": "array"
++    },
++    "digits": {
++      "description": "The decimals of the values. Left out, they are computed.",
++      "maximum": 4,
++      "minimum": 0,
++      "type": "integer"
++    },
++    "each": {
++      "additionalProperties": false,
++      "description": "What one mark is: a run, a result, a packet, a year. Both forms, since no rule makes a plural.",
++      "properties": {
++        "many": {
++          "description": "In the plural.",
++          "pattern": "^\\S(.*\\S)?$",
++          "type": "string"
++        },
++        "one": {
++          "description": "In the singular.",
++          "pattern": "^\\S(.*\\S)?$",
++          "type": "string"
++        }
++      },
++      "required": [
++        "one",
++        "many"
++      ],
++      "type": "object"
++    },
++    "measure": {
++      "description": "What was measured, as a label.",
++      "pattern": "^\\S(.*\\S)?$",
++      "type": "string"
++    },
++    "measured": {
++      "additionalProperties": false,
++      "description": "A thing with its runs.",
++      "properties": {
++        "code": {
++          "description": "The name is a value one types.",
++          "type": "boolean"
++        },
++        "name": {
++          "description": "As it stands at its line.",
++          "pattern": "^\\S(.*\\S)?$",
++          "type": "string"
++        },
++        "runs": {
++          "description": "In the order they were measured.",
++          "items": {
++            "minimum": 0,
++            "type": "number"
++          },
++          "minItems": 1,
++          "type": "array"
++        },
++        "said": {
++          "description": "As a sentence says it, with its article.",
++          "pattern": "^\\S(.*\\S)?$",
++          "type": "string"
++        },
++        "short": {
++          "description": "As a cover and a sentence of a canvas say it. No two things of a result share it. Left out, it is the name.",
++          "pattern": "^\\S(.*\\S)?$",
++          "type": "string"
++        }
++      },
++      "required": [
++        "name",
++        "runs"
++      ],
++      "type": "object"
++    },
++    "outcomes": {
++      "additionalProperties": false,
++      "description": "One thing whose runs fall in two groups. The cut is computed: the widest empty stretch, which must be wider than each group.",
++      "properties": {
++        "basis": {
++          "$ref": "#/definitions/basis"
++        },
++        "better": {
++          "$ref": "#/definitions/better"
++        },
++        "conditions": {
++          "$ref": "#/definitions/conditions"
++        },
++        "digits": {
++          "$ref": "#/definitions/digits"
++        },
++        "each": {
++          "$ref": "#/definitions/each"
++        },
++        "kind": {
++          "const": "outcomes",
++          "description": "What the result holds."
++        },
++        "measure": {
++          "$ref": "#/definitions/measure"
++        },
++        "phrase": {
++          "$ref": "#/definitions/phrase"
++        },
++        "thing": {
++          "$ref": "#/definitions/measured"
++        },
++        "title": {
++          "$ref": "#/definitions/title"
++        },
++        "unit": {
++          "$ref": "#/definitions/unit"
++        }
++      },
++      "required": [
++        "kind",
++        "measure",
++        "unit",
++        "each",
++        "conditions",
++        "thing"
++      ],
++      "type": "object"
++    },
++    "pairs": {
++      "additionalProperties": false,
++      "description": "Two things measured together, again and again: each pair is its difference, the second less the first.",
++      "properties": {
++        "basis": {
++          "$ref": "#/definitions/basis"
++        },
++        "better": {
++          "$ref": "#/definitions/better"
++        },
++        "conditions": {
++          "$ref": "#/definitions/conditions"
++        },
++        "digits": {
++          "$ref": "#/definitions/digits"
++        },
++        "each": {
++          "$ref": "#/definitions/each"
++        },
++        "kind": {
++          "const": "pairs",
++          "description": "What the result holds."
++        },
++        "measure": {
++          "$ref": "#/definitions/measure"
++        },
++        "phrase": {
++          "$ref": "#/definitions/phrase"
++        },
++        "statistic": {
++          "$ref": "#/definitions/statistic"
++        },
++        "things": {
++          "description": "Two things, whose runs were made two by two, in the same order.",
++          "items": {
++            "$ref": "#/definitions/measured"
++          },
++          "maxItems": 2,
++          "minItems": 2,
++          "type": "array"
++        },
++        "unit": {
++          "$ref": "#/definitions/unit"
++        }
++      },
++      "required": [
++        "kind",
++        "measure",
++        "unit",
++        "each",
++        "statistic",
++        "conditions",
++        "things"
++      ],
++      "type": "object"
++    },
++    "phrase": {
++      "description": "What was measured, as it follows the claim in a sentence of a page. No figure that the measure does not hold, and no word of comparison.",
++      "pattern": "^\\S(.*\\S)?$",
++      "type": "string"
++    },
++    "rule": {
++      "additionalProperties": false,
++      "anyOf": [
++        {
++          "properties": {
++            "apart": {
++              "const": true
++            }
++          }
++        },
++        {
++          "required": [
++            "percent"
++          ]
++        },
++        {
++          "required": [
++            "least"
++          ]
++        }
++      ],
++      "description": "When a difference holds, by the study. It asks at least one thing.",
++      "properties": {
++        "apart": {
++          "description": "No value of one passes a value of the other.",
++          "type": "boolean"
++        },
++        "least": {
++          "description": "The least difference, in the unit, that the study sets between two things. A limit between two dates is no such rule.",
++          "exclusiveMinimum": 0,
++          "type": "number"
++        },
++        "percent": {
++          "description": "The least difference, in parts of a hundred of the first level.",
++          "exclusiveMinimum": 0,
++          "type": "number"
++        }
++      },
++      "required": [
++        "apart"
++      ],
++      "type": "object"
++    },
++    "statistic": {
++      "description": "What the study compares: a level stands on it, and the claim is computed from it.",
++      "enum": [
++        "median",
++        "mean"
++      ]
++    },
++    "thing": {
++      "additionalProperties": false,
++      "description": "A thing with its runs, or with the reason why it has none.",
++      "oneOf": [
++        {
++          "required": [
++            "runs"
++          ]
++        },
++        {
++          "required": [
++            "missing"
++          ]
++        }
++      ],
++      "properties": {
++        "code": {
++          "description": "The name is a value one types.",
++          "type": "boolean"
++        },
++        "missing": {
++          "description": "Why there is no result, in its place.",
++          "pattern": "^\\S(.*\\S)?$",
++          "type": "string"
++        },
++        "name": {
++          "description": "As it stands at its line.",
++          "pattern": "^\\S(.*\\S)?$",
++          "type": "string"
++        },
++        "runs": {
++          "description": "In the order they were measured.",
++          "items": {
++            "minimum": 0,
++            "type": "number"
++          },
++          "minItems": 1,
++          "type": "array"
++        },
++        "said": {
++          "description": "As a sentence says it, with its article.",
++          "pattern": "^\\S(.*\\S)?$",
++          "type": "string"
++        },
++        "short": {
++          "description": "As a cover and a sentence of a canvas say it. No two things of a result share it. Left out, it is the name.",
++          "pattern": "^\\S(.*\\S)?$",
++          "type": "string"
++        }
++      },
++      "required": [
++        "name"
++      ],
++      "type": "object"
++    },
++    "things": {
++      "additionalProperties": false,
++      "description": "One to three things measured in the same way. The first is what the others are compared with.",
++      "properties": {
++        "basis": {
++          "$ref": "#/definitions/basis"
++        },
++        "better": {
++          "$ref": "#/definitions/better"
++        },
++        "conditions": {
++          "$ref": "#/definitions/conditions"
++        },
++        "digits": {
++          "$ref": "#/definitions/digits"
++        },
++        "each": {
++          "$ref": "#/definitions/each"
++        },
++        "kind": {
++          "const": "things",
++          "description": "What the result holds."
++        },
++        "measure": {
++          "$ref": "#/definitions/measure"
++        },
++        "phrase": {
++          "$ref": "#/definitions/phrase"
++        },
++        "rule": {
++          "$ref": "#/definitions/rule"
++        },
++        "statistic": {
++          "$ref": "#/definitions/statistic"
++        },
++        "things": {
++          "description": "One to three things. The others are compared with the first.",
++          "items": {
++            "$ref": "#/definitions/thing"
++          },
++          "maxItems": 3,
++          "minItems": 1,
++          "type": "array"
++        },
++        "title": {
++          "$ref": "#/definitions/title"
++        },
++        "unit": {
++          "$ref": "#/definitions/unit"
++        },
++        "words": {
++          "$ref": "#/definitions/words"
++        }
++      },
++      "required": [
++        "kind",
++        "measure",
++        "unit",
++        "each",
++        "statistic",
++        "conditions",
++        "rule",
++        "things"
++      ],
++      "type": "object"
++    },
++    "title": {
++      "additionalProperties": false,
++      "description": "The title of the result. [more|less] is chosen by the data; the unclear one is used when the difference does not hold. A value one types stands between two backquotes. It is prose: no check reads whether it is true.",
++      "properties": {
++        "holds": {
++          "description": "When the difference holds: a [word|other] in it is chosen by the way of the difference, the higher value first.",
++          "pattern": "\\[[^|\\]]+\\|[^|\\]]+\\]",
++          "type": "string"
++        },
++        "unclear": {
++          "description": "When it does not hold.",
++          "pattern": "^\\S(.*\\S)?$",
++          "type": "string"
++        }
++      },
++      "type": "object"
++    },
++    "trend": {
++      "additionalProperties": false,
++      "dependencies": {
++        "claims": [
++          "phrase",
++          "rule",
++          "statistic"
++        ]
++      },
++      "description": "Values in the order of time or of load, a series for each thing, on one scale from zero.",
++      "properties": {
++        "basis": {
++          "$ref": "#/definitions/basis"
++        },
++        "better": {
++          "$ref": "#/definitions/better"
++        },
++        "claims": {
++          "additionalProperties": false,
++          "description": "What the page claims. Only the series named here are drawn, the first with the node.",
++          "properties": {
++            "ends": {
++              "description": "How many values at each end the statistic takes.",
++              "minimum": 3,
++              "type": "integer"
++            },
++            "most": {
++              "description": "The first series is said to change most: refused when another changes more.",
++              "type": "boolean"
++            },
++            "series": {
++              "description": "The names of the series that make a claim.",
++              "items": {
++                "pattern": "^\\S(.*\\S)?$",
++                "type": "string"
++              },
++              "maxItems": 3,
++              "minItems": 1,
++              "type": "array"
++            }
++          },
++          "required": [
++            "ends",
++            "series"
++          ],
++          "type": "object"
++        },
++        "conditions": {
++          "$ref": "#/definitions/conditions"
++        },
++        "digits": {
++          "$ref": "#/definitions/digits"
++        },
++        "each": {
++          "$ref": "#/definitions/each"
++        },
++        "kind": {
++          "const": "trend",
++          "description": "What the result holds."
++        },
++        "marks": {
++          "description": "The place of each value, in order.",
++          "items": {
++            "additionalProperties": false,
++            "properties": {
++              "full": {
++                "description": "The place of the value, in full.",
++                "pattern": "^\\S(.*\\S)?$",
++                "type": "string"
++              },
++              "mark": {
++                "description": "What stands under it, when it has room.",
++                "pattern": "^\\S(.*\\S)?$",
++                "type": "string"
++              }
++            },
++            "required": [
++              "full"
++            ],
++            "type": "object"
++          },
++          "minItems": 2,
++          "type": "array"
++        },
++        "measure": {
++          "$ref": "#/definitions/measure"
++        },
++        "phrase": {
++          "$ref": "#/definitions/phrase"
++        },
++        "rule": {
++          "$ref": "#/definitions/rule"
++        },
++        "series": {
++          "description": "One to four lines, on one scale.",
++          "items": {
++            "additionalProperties": false,
++            "properties": {
++              "code": {
++                "description": "The name is a value one types.",
++                "type": "boolean"
++              },
++              "name": {
++                "description": "The name of the line.",
++                "pattern": "^\\S(.*\\S)?$",
++                "type": "string"
++              },
++              "runs": {
++                "description": "One value for each mark, or null where it is missing.",
++                "items": {
++                  "minimum": 0,
++                  "type": [
++                    "number",
++                    "null"
++                  ]
++                },
++                "type": "array"
++              },
++              "said": {
++                "description": "As a sentence says it: in September, with the default. Left out, it is said with \"for\".",
++                "pattern": "^\\S(.*\\S)?$",
++                "type": "string"
++              }
++            },
++            "required": [
++              "name",
++              "runs"
++            ],
++            "type": "object"
++          },
++          "maxItems": 4,
++          "minItems": 1,
++          "type": "array"
++        },
++        "source": {
++          "description": "Where the values come from, when they are not of the study.",
++          "pattern": "^\\S(.*\\S)?$",
++          "type": "string"
++        },
++        "statistic": {
++          "$ref": "#/definitions/statistic"
++        },
++        "title": {
++          "$ref": "#/definitions/title"
++        },
++        "unit": {
++          "$ref": "#/definitions/unit"
++        }
++      },
++      "required": [
++        "kind",
++        "measure",
++        "unit",
++        "each",
++        "conditions",
++        "marks",
++        "series"
++      ],
++      "type": "object"
++    },
++    "unit": {
++      "description": "The unit of every value. A share is %, and its differences are said in points.",
++      "pattern": "^\\S(.*\\S)?$",
++      "type": "string"
++    },
++    "words": {
++      "additionalProperties": false,
++      "description": "What was measured, as a slide, a sheet and a cover say it. The reading puts the word of the direction in place of {word}, and the unit in place of {unit}: a phrase with no {unit} names what it counts.",
++      "properties": {
++        "difference": {
++          "description": "On a cover, after a difference in the unit: {word} {unit} to read a file.",
++          "pattern": "^[^{}]*\\{word\\}[^{}]*(\\{unit\\}[^{}]*)?$",
++          "type": "string"
++        },
++        "percent": {
++          "description": "On a cover, after a difference in per cent: {word} to read a file.",
++          "pattern": "^[^{}]*\\{word\\}[^{}]*$",
++          "type": "string"
++        },
++        "verb": {
++          "description": "How an unclear result opens its sentence: it is, there is, there are.",
++          "enum": [
++            "it is",
++            "there are",
++            "there is"
++          ]
++        },
++        "ways": {
++          "description": "The two ways, as a reason says them: slow and fast.",
++          "enum": [
++            [
++              "low",
++              "high"
++            ],
++            [
++              "short",
++              "long"
++            ],
++            [
++              "slow",
++              "fast"
++            ]
++          ]
++        },
++        "when": {
++          "additionalProperties": false,
++          "description": "What the phrases leave out of the measure.",
++          "properties": {
++            "long": {
++              "description": "As it ends a sentence.",
++              "pattern": "^\\S(.*\\S)?$",
++              "type": "string"
++            },
++            "short": {
++              "description": "As it stands on a cover.",
++              "pattern": "^\\S(.*\\S)?$",
++              "type": "string"
++            }
++          },
++          "required": [
++            "long",
++            "short"
++          ],
++          "type": "object"
++        },
++        "whole": {
++          "description": "On a slide and on a sheet: {word} to read a large file.",
++          "pattern": "^[^{}]*\\{word\\}[^{}]*$",
++          "type": "string"
++        },
++        "words": {
++          "description": "The two words of the direction, the lower value first. Slower and faster only where more is better.",
++          "enum": [
++            [
++              "less",
++              "more"
++            ],
++            [
++              "fewer",
++              "more"
++            ],
++            [
++              "slower",
++              "faster"
++            ]
++          ]
++        }
++      },
++      "required": [
++        "difference",
++        "percent",
++        "whole",
++        "words",
++        "ways",
++        "verb"
++      ],
++      "type": "object"
++    }
++  },
++  "description": "What a comparison, a trend, a row of the results table and a canvas are given. Everything they say is computed from it.",
++  "oneOf": [
++    {
++      "$ref": "#/definitions/things"
++    },
++    {
++      "$ref": "#/definitions/outcomes"
++    },
++    {
++      "$ref": "#/definitions/pairs"
++    },
++    {
++      "$ref": "#/definitions/trend"
++    },
++    {
++      "$ref": "#/definitions/answers"
++    }
++  ],
++  "properties": {
++    "kind": {
++      "enum": [
++        "things",
++        "outcomes",
++        "pairs",
++        "trend",
++        "answers"
++      ]
++    }
++  },
++  "required": [
++    "kind"
++  ],
++  "title": "A result",
++  "type": "object"
++}
+diff --git a/armorer/results/result.schema.json.license b/armorer/results/result.schema.json.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/results/result.schema.json.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later

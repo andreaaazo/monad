@@ -1,0 +1,1273 @@
+diff --git a/armorer/internal/result/canvas.go b/armorer/internal/result/canvas.go
+index 0be99d7..fe956f7 100644
+--- a/armorer/internal/result/canvas.go
++++ b/armorer/internal/result/canvas.go
+@@ -7,14 +7,20 @@ package result
+ 
+ import (
+ 	"errors"
++	"fmt"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ )
+ 
+-// The refusals of an image that a result cannot fill.
++// The refusals of a canvas that a result cannot fill, and of a piece that says other words.
+ var (
+-	ErrMedium = errors.New("result: no medium of a piece")
+-	ErrTwo    = errors.New("result: a canvas compares two things")
++	ErrCanvas    = errors.New("result: no words that fit a canvas and say how it was measured")
++	ErrClaimless = errors.New("result: a result with one run claims nothing")
++	ErrMedium    = errors.New("result: no medium of a piece")
++	ErrPiece     = errors.New("result: words that are not those of the reading")
++	ErrTwo       = errors.New("result: a canvas compares two things")
++	ErrUnworded  = errors.New("result: no words for a canvas")
+ )
+ 
+ // Medium is where a piece is met alone.
+@@ -22,8 +28,11 @@ type Medium string
+ 
+ // The media of a piece.
+ const (
++	Cover Medium = "cover"
+ 	Image Medium = "image"
+ 	Page  Medium = "page"
++	Sheet Medium = "sheet"
++	Slide Medium = "slide"
+ )
+ 
+ // Piece is all the words of one piece. A piece that gives way comes after the ones that say more.
+@@ -34,6 +43,28 @@ type Piece struct {
+ 	Zero  []string
+ }
+ 
++// Check refuses a piece whose words are not one of the forms that its result has on a medium, and
++// names each word that the piece leaves out.
++func (reading *Reading) Check(medium Medium, piece *Piece) error {
++	forms, err := reading.Pieces(medium)
++	if err != nil {
++		return err
++	}
++
++	for index := range forms {
++		if reflect.DeepEqual(&forms[index], piece) {
++			return nil
++		}
++	}
++
++	lost := reading.lost(piece)
++	if len(lost) == 0 {
++		return about(ErrPiece, reading.Result.Measure)
++	}
++
++	return fmt.Errorf("%w: %q leaves out %q", ErrPiece, reading.Result.Measure, lost)
++}
++
+ // Pieces gives the words of a piece, in every form that says what it must, the fullest first.
+ func (reading *Reading) Pieces(medium Medium) ([]Piece, error) {
+ 	switch medium {
+@@ -41,11 +72,33 @@ func (reading *Reading) Pieces(medium Medium) ([]Piece, error) {
+ 		return reading.images()
+ 	case Page:
+ 		return reading.pages()
++	case Cover, Sheet, Slide:
++		return reading.canvases(medium)
+ 	default:
+ 		return nil, about(ErrMedium, string(medium))
+ 	}
+ }
+ 
++func (reading *Reading) canvases(medium Medium) ([]Piece, error) {
++	said, err := reading.speak()
++	if err != nil {
++		return nil, about(err, reading.Result.Measure)
++	}
++
++	if medium == Cover {
++		return reading.coversOf(said)
++	}
++
++	pieces := said.slides()
++	if medium == Sheet {
++		for index := range pieces {
++			pieces[index].Label = headed(pieces[index].Label)
++		}
++	}
++
++	return pieces, nil
++}
++
+ // CountAlone says the statistic too, and how many runs each thing has where they differ: no
+ // sentence stands beside the foot to say it.
+ func (reading *Reading) countAlone() string {
+@@ -79,6 +132,15 @@ func (reading *Reading) countAlone() string {
+ 	return result.Statistic + " of " + count
+ }
+ 
++func (reading *Reading) coversOf(said *spoken) ([]Piece, error) {
++	covers := said.covers()
++	if len(covers) == 0 {
++		return nil, about(ErrCanvas, reading.Result.Measure)
++	}
++
++	return covers, nil
++}
++
+ func (reading *Reading) footAlone() string {
+ 	foot := reading.footWith(reading.countAlone())
+ 	if len(reading.Result.Conditions) == 0 {
+@@ -123,6 +185,20 @@ func (reading *Reading) images() ([]Piece, error) {
+ 	}}, nil
+ }
+ 
++func (reading *Reading) lost(piece *Piece) []string {
++	words := slices.Concat([]string{piece.Claim}, piece.Proof, piece.Label, piece.Zero)
++	text := strings.Join(words, " ")
++	lost := make([]string, 0)
++
++	for _, part := range reading.parts() {
++		if !slices.ContainsFunc(part, func(form string) bool { return holds(text, form) }) {
++			lost = append(lost, part[0])
++		}
++	}
++
++	return lost
++}
++
+ func (reading *Reading) pages() ([]Piece, error) {
+ 	claim := ""
+ 	if reading.Lead != noVerdict {
+@@ -143,6 +219,41 @@ func (reading *Reading) pages() ([]Piece, error) {
+ 	return pieces, nil
+ }
+ 
++func (reading *Reading) parts() [][]string {
++	result := reading.Result
++	parts := make([][]string, 0)
++
++	for index := range reading.Groups {
++		thing := &reading.Groups[index].Thing
++		parts = append(parts, []string{thing.Name, thing.short()})
++	}
++
++	for _, condition := range result.Conditions {
++		parts = append(parts, []string{condition.Long, condition.Short})
++	}
++
++	if result.Unit != percent {
++		parts = append(parts, []string{result.Unit})
++	}
++
++	if result.Statistic != "" {
++		parts = append(parts, []string{result.Statistic, result.Statistic + "s"})
++	}
++
++	return parts
++}
++
+ func (verdict *Verdict) compares() bool {
+ 	return verdict.Why == Holds || verdict.Why == Mixed || verdict.Why == TooLittle
+ }
++
++func headed(labels []string) []string {
++	heads := []string{"How it was measured", "The conditions"}
++	rows := make([]string, 0, len(labels)*2)
++
++	for index, label := range labels {
++		rows = append(rows, heads[index], label)
++	}
++
++	return rows
++}
+diff --git a/armorer/internal/result/false_test.go b/armorer/internal/result/false_test.go
+new file mode 100644
+index 0000000..09c08b9
+--- /dev/null
++++ b/armorer/internal/result/false_test.go
+@@ -0,0 +1,116 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:goconst,godoclint,maintidx // Test names and fixtures are the specification.
++package result
++
++import (
++	"errors"
++	"reflect"
++	"strings"
++	"testing"
++)
++
++func TestPieceChangedByHandIsRefused(t *testing.T) {
++	t.Parallel()
++
++	bases := make(map[string]members)
++	decodeFile(t, "bases.json", &bases)
++
++	held := row{Of: "read, two conditions", More: members{"things": []any{
++		members{
++			"name": "disko default", "said": "the disko default", "short": "disko",
++			"runs": []any{395.1, 394.6, 396},
++		},
++		members{"name": "monados", "runs": []any{1291, 1290, 1300}},
++	}}}
++	reading, tried := judged(t, held.content(t, bases)), make(map[string]bool)
++
++	for _, medium := range []Medium{Cover, Image, Page, Sheet, Slide} {
++		forms, err := reading.Pieces(medium)
++		if err != nil {
++			t.Fatal(err)
++		}
++
++		for index := range forms {
++			refuseEach(t, reading, medium, &forms[index], tried)
++		}
++	}
++
++	for name := range handEdits() {
++		if !tried[name] {
++			t.Errorf("no piece was changed by %q", name)
++		}
++	}
++}
++
++func refuseEach(
++	t *testing.T, reading *Reading, medium Medium, piece *Piece, tried map[string]bool,
++) {
++	t.Helper()
++
++	err := reading.Check(medium, piece)
++	if err != nil {
++		t.Errorf("%s: %v", medium, err)
++	}
++
++	for name, changed := range changedByHand(piece) {
++		tried[name] = true
++
++		err = reading.Check(medium, &changed)
++		if !errors.Is(err, ErrPiece) {
++			t.Errorf("%s, %s: accepted: %+v", medium, name, changed)
++		}
++	}
++}
++
++func changedByHand(piece *Piece) map[string]Piece {
++	all := make(map[string]Piece)
++
++	for name, edit := range handEdits() {
++		changed := Piece{Claim: edit.Replace(piece.Claim)}
++		for _, part := range []struct {
++			into *[]string
++			from []string
++		}{
++			{&changed.Proof, piece.Proof},
++			{&changed.Label, piece.Label},
++			{&changed.Zero, piece.Zero},
++		} {
++			for _, text := range part.from {
++				*part.into = append(*part.into, edit.Replace(text))
++			}
++		}
++
++		if !reflect.DeepEqual(changed, *piece) {
++			all[name] = changed
++		}
++	}
++
++	return all
++}
++
++func handEdits() map[string]*strings.Replacer {
++	return map[string]*strings.Replacer{
++		"values swapped": strings.NewReplacer("1,291", "395", "395", "1,291"),
++		"another reason": strings.NewReplacer(
++			"No run of disko is as fast",
++			"The runs of the two mix",
++		),
++		"a sentence added": strings.NewReplacer("lowest first", "lowest first. monados wins"),
++		"a condition denied": strings.NewReplacer(
++			"On a test bench",
++			"Not only on a test bench",
++			"bench,",
++			"not bench,",
++		),
++		"the way turned":       strings.NewReplacer("faster", "slower", "more", "less", "+", "−"),
++		"a name taken away":    strings.NewReplacer("disko", "it"),
++		"a condition cut":      strings.NewReplacer(", in a virtual machine", "", ", VM", ""),
++		"another statistic":    strings.NewReplacer("edian", "iddle"),
++		"the zero cut":         strings.NewReplacer("0, ", ""),
++		"the order cut":        strings.NewReplacer(", lowest first", ""),
++		"a count of runs less": strings.NewReplacer("3 runs", "2 runs", "of the 3", "of the 2"),
++	}
++}
+diff --git a/armorer/internal/result/says_test.go b/armorer/internal/result/says_test.go
+index f6e7756..ad0d5e6 100644
+--- a/armorer/internal/result/says_test.go
++++ b/armorer/internal/result/says_test.go
+@@ -285,7 +285,7 @@ func saySentences(reading *Reading, said map[string]any) {
+ func sayPieces(reading *Reading, said map[string]any) {
+ 	said["foot alone"] = reading.footAlone()
+ 
+-	for _, medium := range []Medium{Image, Page, "poster"} {
++	for _, medium := range []Medium{Cover, Image, Page, Sheet, Slide, "poster"} {
+ 		pieces, err := reading.Pieces(medium)
+ 		field, forms := string(medium), make([]string, 0, len(pieces))
+ 
+diff --git a/armorer/internal/result/signed_test.go b/armorer/internal/result/signed_test.go
+new file mode 100644
+index 0000000..2abf191
+--- /dev/null
++++ b/armorer/internal/result/signed_test.go
+@@ -0,0 +1,136 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:goconst,godoclint,maintidx // Test names and fixtures are the specification.
++package result
++
++import (
++	"bytes"
++	"encoding/json/jsontext"
++	"fmt"
++	"regexp"
++	"slices"
++	"strings"
++	"testing"
++)
++
++type (
++	// Difference is one answer of the signed reading that this one changes on purpose.
++	difference struct {
++		Field string         `json:"field"`
++		Why   string         `json:"why"`
++		Says  jsontext.Value `json:"says"`
++		Row   int            `json:"row"`
++	}
++	signedRow struct {
++		Says  answers        `json:",embed"` //nolint:revive // The option is of this version of Go.
++		Input jsontext.Value `json:"input"`
++	}
++)
++
++var nameThenValue = regexp.MustCompile(`: (\d)`)
++
++func TestReadingSaysWhatTheSignedOneSays(t *testing.T) {
++	t.Parallel()
++
++	meant := meantDifferences(t)
++
++	for index, signed := range rows[signedRow](t, "signed.jsonl") {
++		got := answersOrRefusal(t, signed.Input)
++
++		fields := signedFields()
++		if got["refused"] != nil || signed.Says["refused"] != nil {
++			fields = []string{"refused"}
++		}
++
++		// The signed covers had no mark between a name and its value.
++		got["cover"] = nameThenValue.ReplaceAll(got["cover"], []byte(" $1"))
++
++		for _, field := range fields {
++			name := place(index+1, field)
++			compare(t, name, got[field], signed.Says[field], meant[name])
++			delete(meant, name)
++		}
++	}
++
++	for name := range meant {
++		t.Errorf("%s: listed, and there is no such answer", name)
++	}
++}
++
++func compare(t *testing.T, name string, got, signed, meant jsontext.Value) {
++	t.Helper()
++
++	equal := bytes.Equal(plain(t, got), plain(t, signed))
++
++	switch {
++	case meant != nil && equal:
++		t.Errorf("%s: listed, and it no longer differs", name)
++	case meant != nil:
++		same(t, name, got, meant)
++	case !equal:
++		t.Errorf("%s:\n got %s\nwant %s", name, got, signed)
++	default:
++	}
++}
++
++func meantDifferences(t *testing.T) answers {
++	t.Helper()
++
++	meant := make(answers)
++
++	for _, one := range rows[difference](t, "signed.differs.jsonl") {
++		if one.Why == "" {
++			t.Errorf("row %d, %s: no reason", one.Row, one.Field)
++		}
++
++		meant[place(one.Row, one.Field)] = one.Says
++	}
++
++	return meant
++}
++
++func place(row int, field string) string {
++	return fmt.Sprintf("row %d, %s", row, field)
++}
++
++func signedFields() []string {
++	return []string{
++		"lead", "verdicts", "alone", "foot", "page", "title", "cover", "slide",
++	}
++}
++
++// Plain says a refusal as one word: the signed reading gives no reason, and no form of a piece.
++func plain(t *testing.T, answer jsontext.Value) jsontext.Value {
++	t.Helper()
++
++	if answer == nil {
++		return nil
++	}
++
++	none := []string{"[]", "true", `"REFUSED"`}
++	if slices.Contains(none, string(answer)) || strings.HasPrefix(string(answer), `"`+refused) {
++		return jsontext.Value(`"REFUSED"`)
++	}
++
++	answer = answer.Clone()
++
++	err := answer.Canonicalize()
++	if err != nil {
++		t.Fatalf("%s: %v", answer, err)
++	}
++
++	return answer
++}
++
++func answersOrRefusal(t *testing.T, content []byte) answers {
++	t.Helper()
++
++	_, err := Read(content)
++	if err != nil {
++		return answers{"refused": encoded(t, saidOr(nil, err))}
++	}
++
++	return answersOf(t, content)
++}
+diff --git a/armorer/internal/result/spoken.go b/armorer/internal/result/spoken.go
+new file mode 100644
+index 0000000..2366664
+--- /dev/null
++++ b/armorer/internal/result/spoken.go
+@@ -0,0 +1,308 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:maintidx // Sentences stay linear.
++package result
++
++import (
++	"slices"
++	"strconv"
++	"strings"
++	"unicode/utf8"
++)
++
++const mostRows = 4
++
++type spoken struct {
++	*Reading
++
++	verdict *Verdict
++	words   *Words
++	first   string
++	second  string
++	more    string
++	word    string
++	way     string
++}
++
++func (reading *Reading) speak() (*spoken, error) {
++	result := reading.Result
++
++	switch {
++	case result.Kind != Things || len(reading.Groups) != 2:
++		return nil, ErrTwo
++	case reading.Verdicts[0].Why == OneRun, reading.Verdicts[0].Why == Missing:
++		return nil, ErrClaimless
++	case result.Words == nil:
++		return nil, ErrUnworded
++	default:
++	}
++
++	said := &spoken{
++		Reading: reading, verdict: &reading.Verdicts[0], words: result.Words,
++		first: reading.Groups[0].Thing.short(), second: reading.Groups[1].Thing.short(),
++		more: less, word: result.Words.Words[0], way: result.Words.Ways[0],
++	}
++
++	if result.Words.Words[0] == fewer {
++		said.more = fewer
++	}
++
++	if said.verdict.Sign == noPlus {
++		said.more, said.word, said.way = more, result.Words.Words[1], result.Words.Ways[1]
++	}
++
++	return said, nil
++}
++
++func (said *spoken) claim() string {
++	if said.verdict.Why == Holds {
++		return said.verdict.number
++	}
++
++	return said.verdict.Claim
++}
++
++func (said *spoken) covers() []Piece {
++	zero, pieces := said.zeros("", said.order(), ""), make([]Piece, 0)
++
++	for _, items := range said.labels() {
++		for _, label := range cuts(items) {
++			for _, proof := range said.proofs() {
++				if len(proof)+len(label) > mostRows {
++					continue
++				}
++
++				pieces = append(pieces, Piece{
++					Claim: said.claim(), Proof: proof, Label: label, Zero: zero,
++				})
++			}
++		}
++	}
++
++	return pieces
++}
++
++func (said *spoken) each() string {
++	result, first, second := said.Result, len(said.Groups[0].Runs), len(said.Groups[1].Runs)
++
++	runs := "the " + strconv.Itoa(first)
++	if first != second {
++		runs = "its " + result.Each.Many + comma + strconv.Itoa(first) + " and " +
++			strconv.Itoa(second)
++	}
++
++	return "Each line is a " + result.Each.One + ", from the lowest; each value is the " +
++		result.Statistic + " of " + runs + "."
++}
++
++func (said *spoken) fill(phrase, word string) string {
++	return strings.NewReplacer(wordPlace, word, unitPlace, said.Result.apart()).Replace(phrase)
++}
++
++func (said *spoken) labels() [][]string {
++	result := said.Result
++	first, limits := make([]string, 0), make([]string, 0)
++
++	if rate(result.Unit) {
++		first = append(first, result.Unit)
++	}
++
++	if said.words.When != nil {
++		limits = append(limits, said.words.When.Short)
++	}
++
++	for _, condition := range result.Conditions {
++		limits = append(limits, condition.Short)
++	}
++
++	labels := make([][]string, 0)
++
++	if said.even() {
++		runs := strconv.Itoa(len(said.Groups[0].Runs)) + " " + result.Each.Many
++		labels = append(labels,
++			slices.Concat(first, []string{result.Statistic + " of " + runs}, limits),
++			slices.Concat(first, []string{runs}, limits))
++	}
++
++	if bare := slices.Concat(first, limits); len(bare) != 0 {
++		labels = append(labels, bare)
++	}
++
++	return labels
++}
++
++func (said *spoken) proofs() [][]string {
++	open, tail := "", ""
++	if said.verdict.Why != Holds {
++		open = "if "
++	}
++
++	first, second := &said.Groups[0], &said.Groups[1]
++	one, two := said.written(first), said.written(second)
++
++	switch {
++	case said.Result.Unit == percent:
++		one, two = said.value(first), said.value(second)
++	case said.words.unitFilled():
++		tail = comma + said.Result.Unit
++	default:
++	}
++
++	row := said.second + ": " + two + comma + said.first + ": " + one
++	values := []string{
++		said.second + ": " + said.value(second) + ",", said.first + ": " + said.value(first),
++	}
++	gap := open + said.fill(said.words.Difference, said.more) + ":"
++	share := open + said.fill(said.words.Percent, said.word)
++
++	own := [][]string{{share + tail + ":", row}, append([]string{share + ":"}, values...)}
++	plain := [][]string{{gap, row}, append([]string{gap}, values...)}
++
++	switch {
++	case said.verdict.Why == Holds && said.verdict.share == "":
++		return plain
++	case said.words.Words[0] == slower:
++		return slices.Concat(own, plain)
++	default:
++		return [][]string{own[0], plain[0], own[1], plain[1]}
++	}
++}
++
++func (said *spoken) reason() string {
++	result := said.Result
++
++	switch {
++	case said.verdict.Why == Mixed:
++		return "The " + result.Each.Many + " of the two mix."
++	case said.verdict.Why != Holds:
++		return "They are less than " + said.asks(said.verdict) + " apart."
++	case *result.Rule.Apart:
++		return "No " + result.Each.One + " of " + said.first + " is as " + said.way + "."
++	default:
++		return "The rule asks " + said.asks(said.verdict) + "."
++	}
++}
++
++func (said *spoken) slides() []Piece {
++	unit, wish := said.Result.Unit, said.Result.wish()
++	pieces := said.slidesWith(said.each(), said.zeros(unit, wish))
++
++	if wish == "" {
++		return pieces
++	}
++
++	return append(pieces,
++		said.slidesWith(said.each()+" "+upper(wish)+".", said.zeros(unit, ""))...)
++}
++
++func (said *spoken) slidesWith(how string, zero []string) []Piece {
++	told := said.told()
++	pieces := make([]Piece, 0, len(told))
++
++	for _, proof := range told {
++		pieces = append(pieces, Piece{
++			Claim: proof[0], Proof: proof[1:], Zero: zero,
++			Label: slices.Concat([]string{how}, said.where()),
++		})
++	}
++
++	return pieces
++}
++
++func (said *spoken) told() [][]string {
++	whole := said.fill(said.words.Whole, said.word)
++	first, second := said.written(&said.Groups[0]), said.written(&said.Groups[1])
++
++	pair := said.value(&said.Groups[1]) + ", not " + first
++	if first == second {
++		pair = said.value(&said.Groups[1]) + " with both"
++	}
++
++	end := with + said.second + " than with " + said.first + ": " + pair + stop + said.reason()
++
++	if said.verdict.Why != Holds {
++		return [][]string{{said.verdict.Claim, "if " + said.words.Verb + " " + whole + end}}
++	}
++
++	number, unit := said.verdict.number, ""
++	if said.verdict.share == "" && said.words.unitFilled() {
++		unit = " " + said.Result.apart()
++	}
++
++	word, rest, _ := strings.Cut(whole, " ")
++	proofs := [][]string{{number + unit + " " + word, rest + end}, {number + unit, whole + end}}
++
++	if unit != "" {
++		proofs = append(proofs, []string{number, unit[1:] + " " + whole + end})
++	}
++
++	return proofs
++}
++
++func (said *spoken) value(group *Group) string {
++	if said.words.unitFilled() {
++		return said.amount(said.written(group))
++	}
++
++	return said.written(group)
++}
++
++func (said *spoken) where() []string {
++	limits := make([]string, 0)
++	if said.words.When != nil {
++		limits = append(limits, said.words.When.Long)
++	}
++
++	limits = append(limits, said.Result.long()...)
++	if len(limits) == 0 {
++		return nil
++	}
++
++	return []string{upper(strings.Join(limits, comma)) + "."}
++}
++
++func (said *spoken) zeros(unit string, asides ...string) []string {
++	hidden := slices.ContainsFunc(
++		[]string{said.written(&said.Groups[0]), said.written(&said.Groups[1])},
++		func(level string) bool { return !strings.ContainsAny(level, "123456789") },
++	)
++
++	zero := "0"
++
++	switch {
++	case hidden && unit == "":
++		return []string{zero}
++	case hidden:
++		zero = unit
++	case unit != "":
++		zero = said.amount(zero)
++	default:
++	}
++
++	zeros := make([]string, 0, len(asides))
++	for _, aside := range asides {
++		zeros = append(zeros, joined(zero, aside))
++	}
++
++	return slices.Compact(zeros)
++}
++
++func cuts(items []string) [][]string {
++	split := make([][]string, 0, len(items))
++
++	for index := 1; index < len(items); index++ {
++		split = append(split, []string{
++			upper(strings.Join(items[:index], comma)) + ",", strings.Join(items[index:], comma),
++		})
++	}
++
++	widest := func(rows []string) int {
++		return max(utf8.RuneCountInString(rows[0]), utf8.RuneCountInString(rows[1]))
++	}
++
++	slices.SortStableFunc(split, func(one, two []string) int { return widest(one) - widest(two) })
++
++	return slices.Concat([][]string{{upper(strings.Join(items, comma))}}, split)
++}
+diff --git a/armorer/internal/result/testdata/pieces.jsonl b/armorer/internal/result/testdata/pieces.jsonl
+index 75edb0a..33fe117 100644
+--- a/armorer/internal/result/testdata/pieces.jsonl
++++ b/armorer/internal/result/testdata/pieces.jsonl
+@@ -1,18 +1,32 @@
+-{"name": "per cent, cover", "of": "read, two conditions", "runs": "1000,1010,1020|1290,1291,1300", "says": {"count image": 1, "first image": "m: +28% | 0 MiB/s, more is better, median of 3 runs each, lowest first. On a test bench, in a virtual machine | one: 1,010/two: 1,291 | ", "page": "in the load: 1,291 MiB/s with two, 1,010 with one, on a test bench, in a virtual machine. Medians of 3 runs each. It holds."}}
++{"name": "per cent, cover", "of": "read, two conditions", "runs": "1000,1010,1020|1290,1291,1300", "says": {"count cover": 22, "first cover": "28% | faster to read a file, MiB/s:/two: 1,291, one: 1,010 | Median of 3 runs, bench, VM | 0, lowest first/0", "count slide": 4, "first slide": "28% faster | to read a large file with two than with one: 1,291 MiB/s, not 1,010. No run of one is as fast. | Each line is a run, from the lowest; each value is the median of the 3./On a test bench, in a virtual machine. | 0 MiB/s, more is better", "count sheet": 4, "first sheet": "28% faster | to read a large file with two than with one: 1,291 MiB/s, not 1,010. No run of one is as fast. | How it was measured/Each line is a run, from the lowest; each value is the median of the 3./The conditions/On a test bench, in a virtual machine. | 0 MiB/s, more is better", "count image": 1, "first image": "m: +28% | 0 MiB/s, more is better, median of 3 runs each, lowest first. On a test bench, in a virtual machine | one: 1,010/two: 1,291 | ", "page": "in the load: 1,291 MiB/s with two, 1,010 with one, on a test bench, in a virtual machine. Medians of 3 runs each. It holds."}}
++{"name": "unit, slide", "of": "read, two conditions", "runs": "100,101,102|1290,1291,1300", "says": {"count slide": 6, "first slide": "1,190 MiB/s faster | to read a large file with two than with one: 1,291 MiB/s, not 101. No run of one is as fast. | Each line is a run, from the lowest; each value is the median of the 3./On a test bench, in a virtual machine. | 0 MiB/s, more is better"}}
++{"name": "mixed, cover", "of": "read, two conditions", "runs": "1,5,9|6,7,8", "says": {"count cover": 22, "first cover": "Not clear | if faster to read a file, MiB/s:/two: 7, one: 5 | Median of 3 runs, bench, VM | 0, lowest first/0", "count slide": 2, "first slide": "Not clear | if it is faster to read a large file with two than with one: 7 MiB/s, not 5. The runs of the two mix. | Each line is a run, from the lowest; each value is the median of the 3./On a test bench, in a virtual machine. | 0 MiB/s, more is better"}}
++{"name": "too little, slide", "of": "read", "runs": "100,100|103,103", "says": {"count slide": 2, "first slide": "Not clear | if it is faster to read a large file with two than with one: 103 MiB/s, not 100. They are less than 10% apart. | Each line is a run, from the lowest; each value is the median of the 2. | 0 MiB/s, more is better"}}
++{"name": "both the same", "of": "read", "runs": "100,100|100,100", "says": {"count slide": 2, "first slide": "Not clear | if it is slower to read a large file with two than with one: 100 MiB/s with both. The runs of the two mix. | Each line is a run, from the lowest; each value is the median of the 2. | 0 MiB/s, more is better"}}
++{"name": "fewer, cover", "of": "fragments, two conditions", "runs": "86778,86779|2,2", "says": {"count cover": 14, "first cover": "86,776.5 | fewer fragments of a VM:/two: 2.0, one: 86,778.5 | Median of 2 runs, random writes, bench, VM | 0, lowest first/0", "count slide": 4, "first slide": "86,776.5 fewer | fragments in an image with two than with one: 2.0, not 86,778.5. No run of one is as low. | Each line is a run, from the lowest; each value is the median of the 2./After random writes, on a test bench, in a virtual machine. | 0 fragments, less is better"}}
++{"name": "zero, cover", "of": "fragments", "runs": "5,6|0,0", "says": {"count cover": 8, "first cover": "5.5 | fewer fragments of a VM:/two: 0.0, one: 5.5 | Median of 2 runs, random writes | 0", "count slide": 4, "first slide": "5.5 fewer | fragments in an image with two than with one: 0.0, not 5.5. No run of one is as low. | Each line is a run, from the lowest; each value is the median of the 2./After random writes. | fragments, less is better"}}
++{"name": "rate, cover", "of": "random reads", "runs": "100,110|200,210", "says": {"count cover": 28, "first cover": "95% | more random reads:/two: 205, one: 105 | Per second, median of 2 runs, bench, VM | 0, lowest first/0", "count slide": 4, "first slide": "95% more | random reads of 4 KiB per second with two than with one: 205, not 105. No run of one is as high. | Each line is a run, from the lowest; each value is the median of the 2./On a test bench, in a virtual machine. | 0 per second, more is better"}}
++{"name": "uneven, cover", "of": "read, two conditions", "runs": "1000,1010,1020|1290,1300", "says": {"count cover": 6, "first cover": "28% | faster to read a file, MiB/s:/two: 1,295, one: 1,010 | Bench, VM | 0, lowest first/0", "count slide": 4, "first slide": "28% faster | to read a large file with two than with one: 1,295 MiB/s, not 1,010. No run of one is as fast. | Each line is a run, from the lowest; each value is the median of its runs, 3 and 2./On a test bench, in a virtual machine. | 0 MiB/s, more is better"}}
++{"name": "one condition none", "of": "read", "runs": "1000,1010|1290,1300", "says": {"count slide": 4, "first slide": "29% faster | to read a large file with two than with one: 1,295 MiB/s, not 1,005. No run of one is as fast. | Each line is a run, from the lowest; each value is the median of the 2. | 0 MiB/s, more is better"}}
++{"name": "share alone rule", "of": "read", "runs": "1000,1010|1290,1300", "more": {"rule": {"apart": false, "percent": 10}}, "says": {"count slide": 4, "first slide": "29% faster | to read a large file with two than with one: 1,295 MiB/s, not 1,005. The rule asks 10%. | Each line is a run, from the lowest; each value is the median of the 2. | 0 MiB/s, more is better"}}
+ {"name": "image, too little", "of": "read", "runs": "100,100|108,108", "says": {"count image": 1, "first image": "m: not clear, +8% | 0 MiB/s, more is better, median of 2 runs each | one: 100/two: 108 | "}}
+ {"name": "image of three", "of": "read", "runs": "100,100|100,100|200,200", "says": {"count image": 1, "first image": "m: +100 MiB/s with three | 0 MiB/s, more is better, median of 2 runs each. Each step is from one | one: 100/two: 100/three: 200 | "}}
+ {"name": "image, missing", "of": "read", "runs": "100,100|", "says": {"count image": 1, "first image": "m: missing | 0 MiB/s, more is better, median of 2 runs | one: 100/two: missing | "}}
+-{"name": "result: no words for a canvas", "of": "wait", "runs": "1,1|2,2", "says": {"poster": "refused: no medium of a piece: \"poster\""}}
++{"name": "result: no words for a canvas", "of": "wait", "runs": "1,1|2,2", "says": {"cover": "refused: no words for a canvas", "sheet": "refused: no words for a canvas", "slide": "refused: no words for a canvas", "poster": "refused: no medium of a piece: \"poster\""}}
++{"name": "result: a result with one run claims nothing", "of": "read", "runs": "1|2", "says": {"cover": "refused: a result with one run claims nothing", "sheet": "refused: a result with one run claims nothing", "slide": "refused: a result with one run claims nothing"}}
++{"name": "result: a result with one run claims nothing, \"1,1|\"", "of": "read", "runs": "1,1|", "says": {"cover": "refused: a result with one run claims nothing", "sheet": "refused: a result with one run claims nothing", "slide": "refused: a result with one run claims nothing"}}
++{"name": "result: a canvas compares two things", "of": "read", "runs": "1,1|2,2|3,3", "says": {"cover": "refused: a canvas compares two things", "sheet": "refused: a canvas compares two things", "slide": "refused: a canvas compares two things"}}
++{"name": "a cover with nothing that says how", "of": "read", "runs": "100,100|200,200,200", "says": {"cover": "refused: no words that fit a canvas and say how it was measured"}}
+ {"name": "an image of one thing", "of": "wait", "runs": "1,1", "says": {"image": "refused: a canvas compares two things"}}
+ {"name": "holds", "of": "wait", "runs": "10,11,12|30,31,32", "more": {"conditions": [{"long": "on a test bench", "short": "bench"}]}, "says": {"foot alone": "0 ms, less is better, median of 3 runs each, lowest first. On a test bench"}}
+ {"name": "least", "of": "wait", "runs": "100,101|113,114", "more": {"rule": {"apart": false, "least": 5}}, "says": {"foot alone": "0 ms, less is better, median of 2 runs each, lowest first"}}
+ {"name": "nothing", "of": "wait", "more": {"things": [{"missing": "it crashed", "name": "one"}, {"missing": "it crashed", "name": "two"}]}, "says": {"foot alone": "0 ms, less is better"}}
+ {"name": "one alone, missing", "of": "wait", "more": {"things": [{"missing": "it crashed", "name": "one"}]}, "says": {"foot alone": "0 ms, less is better"}}
+-{"name": "shares, it holds", "of": "read", "runs": "40,40|20,20", "more": {"unit": "%", "better": "less", "words": {"difference": "{word} {unit} of the processor to read", "percent": "{word} load to read a file", "verb": "there is", "ways": ["low", "high"], "whole": "{word} load to read a large file", "words": ["less", "more"]}}, "says": {"first image": "m: −20 points | 0%, less is better, median of 2 runs each | one: 40/two: 20 | "}}
+-{"name": "shares, too little", "of": "read", "runs": "38,38|36,36", "more": {"unit": "%", "better": "less", "words": {"difference": "{word} {unit} of the processor to read", "percent": "{word} load to read a file", "verb": "there is", "ways": ["low", "high"], "whole": "{word} load to read a large file", "words": ["less", "more"]}}, "says": {"first image": "m: not clear, −2 points | 0%, less is better, median of 2 runs each | one: 38/two: 36 | "}}
++{"name": "shares, it holds", "of": "read", "runs": "40,40|20,20", "more": {"unit": "%", "better": "less", "words": {"difference": "{word} {unit} of the processor to read", "percent": "{word} load to read a file", "verb": "there is", "ways": ["low", "high"], "whole": "{word} load to read a large file", "words": ["less", "more"]}}, "says": {"first cover": "20 | less points of the processor to read:/two: 20%, one: 40% | Median of 2 runs | 0", "first slide": "20 points less | load to read a large file with two than with one: 20%, not 40. No run of one is as low. | Each line is a run, from the lowest; each value is the median of the 2. | 0%, less is better", "first image": "m: −20 points | 0%, less is better, median of 2 runs each | one: 40/two: 20 | "}}
++{"name": "shares, too little", "of": "read", "runs": "38,38|36,36", "more": {"unit": "%", "better": "less", "words": {"difference": "{word} {unit} of the processor to read", "percent": "{word} load to read a file", "verb": "there is", "ways": ["low", "high"], "whole": "{word} load to read a large file", "words": ["less", "more"]}}, "says": {"first cover": "Not clear | if less load to read a file:/two: 36%, one: 38% | Median of 2 runs | 0", "first slide": "Not clear | if there is less load to read a large file with two than with one: 36%, not 38. They are less than 10% of 38% apart. | Each line is a run, from the lowest; each value is the median of the 2. | 0%, less is better", "first image": "m: not clear, −2 points | 0%, less is better, median of 2 runs each | one: 38/two: 36 | "}}
+ {"name": "image, more runs of one", "of": "read", "runs": "100,100|200,200,200", "says": {"first image": "m: +100 MiB/s | 0 MiB/s, more is better, medians of 2 runs and of 3 | one: 100/two: 200 | "}}
+ {"name": "image of three, more runs of one", "of": "read", "runs": "100,100|200,200,200|300,300,300,300", "says": {"first image": "m: +100 MiB/s with two | 0 MiB/s, more is better, medians of 2 runs, of 3 and of 4. Each step is from one | one: 100/two: 200/three: 300 | "}}
+ {"name": "image of three, one missing", "of": "read", "runs": "100,100||300,300", "says": {"first image": "m: +200 MiB/s with three | 0 MiB/s, more is better, median of 2 runs each. Each step is from one | one: 100/two: missing/three: 300 | "}}
+ {"name": "image, one run of one", "of": "read", "runs": "100|200,200,200", "says": {"first image": "m: one run | 0 MiB/s, more is better, medians of one run and of 3 | one: 100/two: 200 | "}}
+ {"name": "image, one run, and one missing", "of": "read", "runs": "100|", "says": {"first image": "m: missing | 0 MiB/s, more is better, one run | one: 100/two: missing | "}}
+-{"name": "names that end in a figure", "of": "read", "more": {"things": [{"name": "Fedora 42", "runs": [38, 38]}, {"name": "Fedora 43", "runs": [25, 25]}]}, "says": {"first image": "m: −34% | 0 MiB/s, more is better, median of 2 runs each | Fedora 42: 38/Fedora 43: 25 | "}}
++{"name": "names that end in a figure", "of": "read", "more": {"things": [{"name": "Fedora 42", "runs": [38, 38]}, {"name": "Fedora 43", "runs": [25, 25]}]}, "says": {"first cover": "34% | slower to read a file, MiB/s:/Fedora 43: 25, Fedora 42: 38 | Median of 2 runs | 0", "first image": "m: −34% | 0 MiB/s, more is better, median of 2 runs each | Fedora 42: 38/Fedora 43: 25 | "}}
+diff --git a/armorer/internal/result/testdata/signed.differs.jsonl b/armorer/internal/result/testdata/signed.differs.jsonl
+new file mode 100644
+index 0000000..977f384
+--- /dev/null
++++ b/armorer/internal/result/testdata/signed.differs.jsonl
+@@ -0,0 +1,7 @@
++{"row": 2, "field": "refused", "says": "refused: digits that do not write the difference that holds: /digits: write 1", "why": "The levels were written 5 and 9 where the difference is of 48%, so who subtracts finds 44%."}
++{"row": 4, "field": "refused", "says": "refused: a text without the place that the data fills: /words/whole: write the unit in it as a word: per second", "why": "A slide said 11.0 waits for a card, and never that they are in a second."}
++{"row": 14, "field": "title", "says": "refused: no title for how it ends: /title/holds: name saving before the two words, and only NixOS default after them", "why": "The title speaks of `fast`, and the difference that the words are chosen by is of `saving`."}
++{"row": 33, "field": "refused", "says": "refused: a text without the place that the data fills: /words/whole: write the unit in it as a word: per second", "why": "As row 4."}
++{"row": 40, "field": "refused", "says": "refused: a text without the place that the data fills: /words/whole: write the unit in it as a word: per second", "why": "As row 4."}
++{"row": 41, "field": "refused", "says": "refused: a text without the place that the data fills: /words/whole: write the unit in it as a word: per second", "why": "As row 4."}
++{"row": 44, "field": "refused", "says": "refused: a text without the place that the data fills: /words/whole: write the unit in it as a word: per second", "why": "As row 4."}
+diff --git a/armorer/internal/result/testdata/signed.differs.jsonl.license b/armorer/internal/result/testdata/signed.differs.jsonl.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/internal/result/testdata/signed.differs.jsonl.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/internal/result/testdata/signed.jsonl b/armorer/internal/result/testdata/signed.jsonl
+new file mode 100644
+index 0000000..ced5c35
+--- /dev/null
++++ b/armorer/internal/result/testdata/signed.jsonl
+@@ -0,0 +1,45 @@
++{"alone":"in the load: 10.00% with two, 9.00 with one. Medians of 3 runs and of 4. It does not hold: the runs mix.","cover":"REFUSED","foot":"0%, less is better, lowest first","input":{"kind":"things","measure":"A measure","unit":"%","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true,"percent":10,"least":5},"conditions":[],"things":[{"name":"one","runs":[9,9,10]},{"name":"two","runs":[9,10,10,10]},{"name":"three","runs":[11]}],"phrase":"in the load","better":"less","digits":2,"words":{"words":["fewer","more"],"ways":["low","high"],"verb":"there are","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card","when":{"long":"after a silence","short":"silence"}}},"lead":0,"page":"in the load: 10.00% with two, 9.00 with one. Medians of 3 runs and of 4. It does not hold: the runs mix.","slide":"REFUSED","title":"A measure","verdicts":["mixed | Not clear | not clear","one run |  | one run"]}
++{"alone":"in the load: 5 packets with two, 9 with the one, on a bench. Medians of 3 runs each. It holds: no run of one passes a run of the other.","cover":"REFUSED","foot":"0 packets, less is better, 3 runs each, lowest first. Each step is from the one","input":{"kind":"things","measure":"A measure","unit":"packets","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true},"conditions":[{"long":"on a bench","short":"bench"}],"things":[{"name":"one","said":"the one","runs":[9,9.1,9]},{"name":"two","runs":[4.7,4.7,4.7]},{"name":"three","runs":[20,20,20]}],"phrase":"in the load","better":"less","digits":0,"words":{"words":["less","more"],"ways":["short","long"],"verb":"there is","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":0,"page":"in the load: 5 packets with two, 9 with the one, on a bench. Medians of 3 runs each. It holds.","slide":"REFUSED","title":"A measure","verdicts":["holds | −48% | −48%","holds | +11 | +11 packets"]}
++{"alone":"REFUSED","cover":"REFUSED","foot":"","input":{"kind":"answers","measure":"Sound server ready at the login","better":"more","conditions":[{"long":"with a simulated sound card","short":"simulated card"}],"things":[{"name":"NixOS default","said":"the NixOS default","short":"NixOS","answer":false},{"name":"saving","code":true,"answer":true},{"name":"fast","code":true,"answer":true}]},"lead":-1,"page":"REFUSED","slide":"REFUSED","title":"Sound server ready at the login","verdicts":[]}
++{"alone":"In the load: 11.0 per second with two, 9.0 with one. Only one run of two, so nothing is claimed.","cover":"REFUSED","foot":"0 per second, less is better","input":{"kind":"things","measure":"A measure","unit":"per second","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":false,"percent":10},"conditions":[],"things":[{"name":"one","runs":[9,9,9,9]},{"name":"two","runs":[10.99]}],"phrase":"in the load","better":"less","digits":1,"words":{"words":["fewer","more"],"ways":["low","high"],"verb":"there are","difference":"{word} reads","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":0,"page":"In the load: 11.0 per second with two, 9.0 with one. Only one run of two, so nothing is claimed.","slide":"REFUSED","title":"A measure","verdicts":["one run |  | one run"]}
++{"alone":"in the load: 0.028 µs with two, 0.020 with one, on a bench. Means of 4 runs and of 3. It holds: the difference is 0.0025 µs or more.","cover":"REFUSED","foot":"0 µs, less is better. Each step is from one","input":{"kind":"things","measure":"A measure","unit":"µs","each":{"one":"run","many":"runs"},"statistic":"mean","rule":{"apart":false,"least":0.0025},"conditions":[{"long":"on a bench","short":"bench"}],"things":[{"name":"one","runs":[0.02,0.02,0.02,0.02]},{"name":"two","runs":[0.028,0.028,0.028]},{"name":"three","said":"the three","missing":"it crashed"}],"phrase":"in the load","better":"less","words":{"words":["fewer","more"],"ways":["low","high"],"verb":"there are","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":0,"page":"in the load: 0.028 µs with two, 0.020 with one, on a bench. Means of 4 runs and of 3. It holds.","slide":"REFUSED","title":"A measure","verdicts":["holds | +40% | +40%","missing |  | missing"]}
++{"alone":"in the load: 96,198.8 GiB with two, 34,846.7 with one, on a bench, in a virtual machine. Means of 3 runs and of 2. It holds: the difference is 25,000 GiB or more.","cover":"REFUSED","foot":"0 GiB, less is better, lowest first. Each step is from one","input":{"kind":"things","measure":"A measure","unit":"GiB","each":{"one":"run","many":"runs"},"statistic":"mean","rule":{"apart":false,"least":25000},"conditions":[{"long":"on a bench","short":"bench"},{"long":"in a virtual machine","short":"VM"}],"things":[{"name":"one","runs":[34846.69,34846.69,34846.69]},{"name":"two","runs":[90362.97,102034.66]},{"name":"three","said":"the three","runs":[90000]}],"phrase":"in the load","better":"less","words":{"words":["less","more"],"ways":["short","long"],"verb":"there is","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":0,"page":"in the load: 96,198.8 GiB with two, 34,846.7 with one, on a bench, in a virtual machine. Means of 3 runs and of 2. It holds.","slide":"REFUSED","title":"A measure","verdicts":["holds | +61,352.1 GiB | +61,352.1 GiB","one run |  | one run"]}
++{"alone":"requests/s in the load: 591.0 requests/s with two, 282.6 with one. Means of 2 runs and of 3. It holds: the difference is 250 requests/s or more.","cover":[],"foot":"0 requests/s, more is better, lowest first","input":{"kind":"things","measure":"A measure","unit":"requests/s","each":{"one":"run","many":"runs"},"statistic":"mean","rule":{"apart":false,"least":250},"conditions":[],"things":[{"name":"one","runs":[282.65,282.615]},{"name":"two","short":"t","runs":[616.766,588.933,567.163]}],"phrase":"in the load","better":"more","words":{"words":["slower","faster"],"ways":["slow","fast"],"verb":"it is","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":0,"page":"requests/s in the load: 591.0 requests/s with two, 282.6 with one. Means of 2 runs and of 3. It holds.","slide":["308.4 requests/s faster | waits for a card with t than with one: 591.0 requests/s, not 282.6. The rule asks 250 requests/s. | Each line is a run, from the lowest; each value is the mean of its runs, 2 and 3. | 0 requests/s, more is better","308.4 requests/s | faster waits for a card with t than with one: 591.0 requests/s, not 282.6. The rule asks 250 requests/s. | Each line is a run, from the lowest; each value is the mean of its runs, 2 and 3. | 0 requests/s, more is better","308.4 | requests/s faster waits for a card with t than with one: 591.0 requests/s, not 282.6. The rule asks 250 requests/s. | Each line is a run, from the lowest; each value is the mean of its runs, 2 and 3. | 0 requests/s, more is better","308.4 requests/s faster | waits for a card with t than with one: 591.0 requests/s, not 282.6. The rule asks 250 requests/s. | Each line is a run, from the lowest; each value is the mean of its runs, 2 and 3. More is better. | 0 requests/s","308.4 requests/s | faster waits for a card with t than with one: 591.0 requests/s, not 282.6. The rule asks 250 requests/s. | Each line is a run, from the lowest; each value is the mean of its runs, 2 and 3. More is better. | 0 requests/s","308.4 | requests/s faster waits for a card with t than with one: 591.0 requests/s, not 282.6. The rule asks 250 requests/s. | Each line is a run, from the lowest; each value is the mean of its runs, 2 and 3. More is better. | 0 requests/s"],"title":"A measure","verdicts":["holds | +308.4 | +308.4 requests/s"]}
++{"alone":"In the wait to read a large file: 21 ms with monados, 10 with disko default. Only one run of disko default, so nothing is claimed.","cover":"REFUSED","foot":"0 ms, less is better, lowest first","input":{"better":"less","conditions":[],"each":{"many":"runs","one":"run"},"kind":"things","measure":"Made for the test","phrase":"in the wait to read a large file","rule":{"apart":true,"percent":10},"statistic":"median","things":[{"name":"disko default","runs":[10]},{"name":"monados","runs":[20,21,22]}],"unit":"ms"},"lead":0,"page":"In the wait to read a large file: 21 ms with monados, 10 with disko default. Only one run of disko default, so nothing is claimed.","slide":"REFUSED","title":"Made for the test","verdicts":["one run |  | one run"]}
++{"alone":"in the load: 9.047 s with two, 0.416 with one. Medians of 4 runs and of 3. It holds: the difference is 10% or more. Each run is the median of 3 moves.","cover":[],"foot":"0 s, lowest first","input":{"kind":"things","measure":"A measure","unit":"s","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":false,"percent":10},"conditions":[],"things":[{"name":"one","runs":[0.407,0.429,0.377,0.425]},{"name":"two","runs":[9.069,8.953,9.047]}],"phrase":"in the load","basis":"the median of 3 moves","words":{"words":["less","more"],"ways":["short","long"],"verb":"there is","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":0,"page":"in the load: 9.047 s with two, 0.416 with one. Medians of 4 runs and of 3. It holds. Each run is the median of 3 moves.","slide":["8.631 s more | waits for a card with two than with one: 9.047 s, not 0.416. The rule asks 10%. | Each line is a run, from the lowest; each value is the median of its runs, 4 and 3. | 0 s","8.631 s | more waits for a card with two than with one: 9.047 s, not 0.416. The rule asks 10%. | Each line is a run, from the lowest; each value is the median of its runs, 4 and 3. | 0 s","8.631 | s more waits for a card with two than with one: 9.047 s, not 0.416. The rule asks 10%. | Each line is a run, from the lowest; each value is the median of its runs, 4 and 3. | 0 s"],"title":"A measure","verdicts":["holds | +8.631 s | +8.631 s"]}
++{"alone":"REFUSED","cover":["86,776 | fewer pieces of a VM:/monados 2, disko 86,778 | Median of 3 runs, random writes, desktop, VM | 0","86,776 | fewer pieces of a VM:/monados 2,/disko 86,778 | Median of 3 runs, random writes, desktop, VM | 0","86,776 | fewer pieces of a VM:/monados 2, disko 86,778 | Median of 3 runs,/random writes, desktop, VM | 0","86,776 | fewer pieces of a VM:/monados 2, disko 86,778 | Median of 3 runs, random writes,/desktop, VM | 0","86,776 | fewer pieces of a VM:/monados 2, disko 86,778 | Median of 3 runs, random writes, desktop,/VM | 0","86,776 | fewer pieces of a VM:/monados 2, disko 86,778 | 3 runs, random writes, desktop, VM | 0","86,776 | fewer pieces of a VM:/monados 2,/disko 86,778 | 3 runs, random writes, desktop, VM | 0","86,776 | fewer pieces of a VM:/monados 2, disko 86,778 | 3 runs, random writes,/desktop, VM | 0","86,776 | fewer pieces of a VM:/monados 2, disko 86,778 | 3 runs,/random writes, desktop, VM | 0","86,776 | fewer pieces of a VM:/monados 2, disko 86,778 | 3 runs, random writes, desktop,/VM | 0","86,776 | fewer pieces of a VM:/monados 2, disko 86,778 | Random writes, desktop, VM | 0","86,776 | fewer pieces of a VM:/monados 2,/disko 86,778 | Random writes, desktop, VM | 0","86,776 | fewer pieces of a VM:/monados 2, disko 86,778 | Random writes,/desktop, VM | 0","86,776 | fewer pieces of a VM:/monados 2, disko 86,778 | Random writes, desktop,/VM | 0"],"foot":"0 pieces, less is better, 3 runs each","input":{"kind":"things","measure":"VM image after random writes","unit":"pieces","better":"less","each":{"many":"runs","one":"run"},"statistic":"median","conditions":[{"long":"on the simulated NVMe of a desktop","short":"desktop"},{"long":"in a virtual machine","short":"VM"}],"rule":{"apart":true,"percent":10,"least":100},"things":[{"name":"disko default","said":"the disko default","short":"disko","runs":[86778,86778,86778]},{"name":"monados","runs":[2,2,2]}],"words":{"difference":"{word} pieces of a VM","percent":"{word} pieces of a VM","verb":"there are","ways":["low","high"],"when":{"long":"after random writes","short":"random writes"},"whole":"{word} pieces in the image of a virtual machine","words":["fewer","more"]}},"lead":0,"page":"REFUSED","slide":["86,776 fewer | pieces in the image of a virtual machine with monados than with disko: 2, not 86,778. No run of disko is as low. | Each line is a run, from the lowest; each value is the median of the 3./After random writes, on the simulated NVMe of a desktop, in a virtual machine. | 0 pieces, less is better","86,776 | fewer pieces in the image of a virtual machine with monados than with disko: 2, not 86,778. No run of disko is as low. | Each line is a run, from the lowest; each value is the median of the 3./After random writes, on the simulated NVMe of a desktop, in a virtual machine. | 0 pieces, less is better","86,776 fewer | pieces in the image of a virtual machine with monados than with disko: 2, not 86,778. No run of disko is as low. | Each line is a run, from the lowest; each value is the median of the 3. Less is better./After random writes, on the simulated NVMe of a desktop, in a virtual machine. | 0 pieces","86,776 | fewer pieces in the image of a virtual machine with monados than with disko: 2, not 86,778. No run of disko is as low. | Each line is a run, from the lowest; each value is the median of the 3. Less is better./After random writes, on the simulated NVMe of a desktop, in a virtual machine. | 0 pieces"],"title":"VM image after random writes","verdicts":["holds | −86,776 pieces | −86,776 pieces"]}
++{"alone":"in the load: 10.36 B/s with the two, 68.47 with `one`. Medians of 5 runs and of 3. It holds: no run of one passes a run of the other, and the difference is 10% or more.","cover":"REFUSED","foot":"0 B/s, more is better, lowest first. Each step is from `one`","input":{"kind":"things","measure":"A measure","unit":"B/s","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true,"percent":10},"conditions":[],"things":[{"name":"one","code":true,"runs":[68.465,68.465,68.465,68.465,68.465]},{"name":"two","said":"the two","runs":[12.004,10.211,10.355]},{"name":"three","runs":[0.704]}],"phrase":"in the load","better":"more","words":{"words":["slower","faster"],"ways":["slow","fast"],"verb":"it is","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":0,"page":"in the load: 10.36 B/s with the two, 68.47 with `one`. Medians of 5 runs and of 3. It holds.","slide":"REFUSED","title":"A measure","verdicts":["holds | −85% | −85%","one run |  | one run"]}
++{"alone":"REFUSED","cover":["263 | more Mbit/s to upload:/monados 357, NixOS 94 | Median of 3 runs, far server, VM | 0, lowest first/0","263 | more Mbit/s to upload:/monados 357 Mbit/s,/NixOS 94 Mbit/s | Median of 3 runs, far server, VM | 0, lowest first/0","263 | more Mbit/s to upload:/monados 357, NixOS 94 | Median of 3 runs,/far server, VM | 0, lowest first/0","263 | more Mbit/s to upload:/monados 357, NixOS 94 | Median of 3 runs, far server,/VM | 0, lowest first/0","263 | more Mbit/s to upload:/monados 357, NixOS 94 | 3 runs, far server, VM | 0, lowest first/0","263 | more Mbit/s to upload:/monados 357 Mbit/s,/NixOS 94 Mbit/s | 3 runs, far server, VM | 0, lowest first/0","263 | more Mbit/s to upload:/monados 357, NixOS 94 | 3 runs,/far server, VM | 0, lowest first/0","263 | more Mbit/s to upload:/monados 357, NixOS 94 | 3 runs, far server,/VM | 0, lowest first/0","263 | more Mbit/s to upload:/monados 357, NixOS 94 | Far server, VM | 0, lowest first/0","263 | more Mbit/s to upload:/monados 357 Mbit/s,/NixOS 94 Mbit/s | Far server, VM | 0, lowest first/0","263 | more Mbit/s to upload:/monados 357, NixOS 94 | Far server,/VM | 0, lowest first/0"],"foot":"0 Mbit/s, more is better, 3 runs each, lowest first","input":{"kind":"things","measure":"Upload to a far server, median","unit":"Mbit/s","better":"more","each":{"many":"runs","one":"run"},"statistic":"median","conditions":[{"long":"in a virtual machine","short":"VM"}],"rule":{"apart":true,"percent":10,"least":100},"things":[{"name":"NixOS default","said":"the NixOS default","short":"NixOS","runs":[94.14,91.73,96.53]},{"name":"monados","runs":[349.4,356.5,369.8]}],"words":{"difference":"{word} {unit} to upload","percent":"{word} to upload","verb":"it is","ways":["slow","fast"],"when":{"long":"to a far server","short":"far server"},"whole":"{word} to upload a file","words":["slower","faster"]}},"lead":0,"page":"REFUSED","slide":["263 Mbit/s faster | to upload a file with monados than with NixOS: 357 Mbit/s, not 94. No run of NixOS is as fast. | Each line is a run, from the lowest; each value is the median of the 3./To a far server, in a virtual machine. | 0 Mbit/s, more is better","263 Mbit/s | faster to upload a file with monados than with NixOS: 357 Mbit/s, not 94. No run of NixOS is as fast. | Each line is a run, from the lowest; each value is the median of the 3./To a far server, in a virtual machine. | 0 Mbit/s, more is better","263 | Mbit/s faster to upload a file with monados than with NixOS: 357 Mbit/s, not 94. No run of NixOS is as fast. | Each line is a run, from the lowest; each value is the median of the 3./To a far server, in a virtual machine. | 0 Mbit/s, more is better","263 Mbit/s faster | to upload a file with monados than with NixOS: 357 Mbit/s, not 94. No run of NixOS is as fast. | Each line is a run, from the lowest; each value is the median of the 3. More is better./To a far server, in a virtual machine. | 0 Mbit/s","263 Mbit/s | faster to upload a file with monados than with NixOS: 357 Mbit/s, not 94. No run of NixOS is as fast. | Each line is a run, from the lowest; each value is the median of the 3. More is better./To a far server, in a virtual machine. | 0 Mbit/s","263 | Mbit/s faster to upload a file with monados than with NixOS: 357 Mbit/s, not 94. No run of NixOS is as fast. | Each line is a run, from the lowest; each value is the median of the 3. More is better./To a far server, in a virtual machine. | 0 Mbit/s"],"title":"Upload to a far server, median","verdicts":["holds | +263 Mbit/s | +263 Mbit/s"]}
++{"alone":"packets in the load: 197,625.4 packets with three, 90,233.4 with one. Means of 3 runs and of 5. It holds: no run of one passes a run of the other, and the difference is 10% or more.","cover":"REFUSED","foot":"0 packets, more is better, lowest first. Each step is from one","input":{"kind":"things","measure":"A measure","unit":"packets","each":{"one":"run","many":"runs"},"statistic":"mean","rule":{"apart":true,"percent":10},"conditions":[],"things":[{"name":"one","runs":[90747.22,89801.2,90151.76]},{"name":"two","runs":[89861.76,89861.76,89861.76]},{"name":"three","runs":[189804.93,207247.9,184762.13,212934.16,193377.9]}],"phrase":"in the load","better":"more","words":{"words":["fewer","more"],"ways":["low","high"],"verb":"there are","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":1,"page":"packets in the load: 197,625.4 packets with three, 90,233.4 with one. Means of 3 runs and of 5. It holds.","slide":"REFUSED","title":"A measure","verdicts":["mixed | Not clear | not clear","holds | +107,392.0 | +107,392.0 packets"]}
++{"alone":"in the wait for the sound card after a silence: 2 ms with `saving`, 10 with the NixOS default, with a simulated sound card. Medians of 3 runs each. It holds: no run of one passes a run of the other, and the difference is 10% or more.","cover":"REFUSED","foot":"0 ms, less is better, 3 runs each, lowest first. Each step is from the NixOS default","input":{"better":"less","conditions":[{"long":"with a simulated sound card","short":"simulated card"}],"each":{"many":"runs","one":"run"},"kind":"things","measure":"Made for the test","phrase":"in the wait for the sound card after a silence","rule":{"apart":true,"percent":10},"statistic":"median","things":[{"name":"NixOS default","runs":[10,10,10],"said":"the NixOS default","short":"NixOS"},{"code":true,"name":"fast","runs":[10,10,11]},{"code":true,"name":"saving","runs":[2,2,2]}],"title":{"holds":"After a silence, the card of `fast` answers [later|at once]"},"unit":"ms"},"lead":1,"page":"in the wait for the sound card after a silence: 2 ms with `saving`, 10 with the NixOS default, with a simulated sound card. Medians of 3 runs each. It holds.","slide":"REFUSED","title":"After a silence, the card of `fast` answers at once","verdicts":["mixed | Not clear | not clear","holds | −80% | −80%"]}
++{"alone":"While moving to another access point with `fast`: 15 of 30 results, from 139 to 146 ms, and 15 of 30 results, from 225 to 264 ms, with simulated radios. Nothing lies between. Each result is the median of 3 moves, whose runs were not kept.","cover":"REFUSED","foot":"0 ms, less is better, 30 results, lowest first","input":{"basis":"the median of 3 moves, whose runs were not kept","better":"less","conditions":[{"long":"with simulated radios","short":"simulated radio"}],"each":{"many":"results","one":"result"},"kind":"outcomes","measure":"Silence while moving to another access point","phrase":"while moving to another access point","thing":{"code":true,"name":"fast","runs":[142.6,255,145.8,263.9,143.5,238.6,144.8,236.8,138.8,144.5,143.5,234.3,142.8,260.2,145.6,247.5,140.8,257.9,260.6,255.2,145.1,263.3,142.6,260.4,140.7,255.6,142.5,232.4,144.5,225.4]},"title":{"unclear":"With `fast`, the network goes silent for one of two times"},"unit":"ms"},"lead":-1,"page":"While moving to another access point with `fast`: 15 of 30 results, from 139 to 146 ms, and 15 of 30 results, from 225 to 264 ms, with simulated radios. Nothing lies between. Each result is the median of 3 moves, whose runs were not kept.","slide":"REFUSED","title":"With `fast`, the network goes silent for one of two times","verdicts":[]}
++{"alone":"in the load: 199,686.90 MiB/s with two, 199,209.91 with one, on a bench. Medians of 5 runs and of 3. It does not hold: 477 MiB/s, and the rule asks 25,000 MiB/s.","cover":["Not clear | if more waits, MiB/s:/two 199,686.90, one 199,209.91 | Bench | 0, lowest first/0","Not clear | if more MiB/s to load:/two 199,686.90, one 199,209.91 | Bench | 0, lowest first/0","Not clear | if more waits:/two 199,686.90 MiB/s,/one 199,209.91 MiB/s | Bench | 0, lowest first/0","Not clear | if more MiB/s to load:/two 199,686.90 MiB/s,/one 199,209.91 MiB/s | Bench | 0, lowest first/0"],"foot":"0 MiB/s, less is better, lowest first","input":{"kind":"things","measure":"A measure","unit":"MiB/s","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":false,"least":25000},"conditions":[{"long":"on a bench","short":"bench"}],"things":[{"name":"one","runs":[199209.913,200481.346,198789.209,198509.388,201834.491]},{"name":"two","runs":[219064.15,199686.899,197625.17]}],"phrase":"in the load","better":"less","digits":2,"title":{"holds":"it is [more|less]","unclear":"neither"},"words":{"words":["less","more"],"ways":["low","high"],"verb":"there is","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":0,"page":"in the load: 199,686.90 MiB/s with two, 199,209.91 with one, on a bench. Medians of 5 runs and of 3. It does not hold: 477 MiB/s, and the rule asks 25,000 MiB/s.","slide":["Not clear | if there is more waits for a card with two than with one: 199,686.90 MiB/s, not 199,209.91. They are less than 25,000 MiB/s apart. | Each line is a run, from the lowest; each value is the median of its runs, 5 and 3./On a bench. | 0 MiB/s, less is better","Not clear | if there is more waits for a card with two than with one: 199,686.90 MiB/s, not 199,209.91. They are less than 25,000 MiB/s apart. | Each line is a run, from the lowest; each value is the median of its runs, 5 and 3. Less is better./On a bench. | 0 MiB/s"],"title":"neither","verdicts":["too little | Not clear | +477 MiB/s"]}
++{"alone":"REFUSED","cover":["44 | more ms to find a name:/monados 75, NixOS 31 | After 20 s idle, VM | 0, lowest first/0","44 | more ms to find a name:/monados 75 ms,/NixOS 31 ms | After 20 s idle, VM | 0, lowest first/0","44 | more ms to find a name:/monados 75, NixOS 31 | After 20 s idle,/VM | 0, lowest first/0"],"foot":"0 ms, less is better, lowest first","input":{"better":"less","conditions":[{"long":"in a virtual machine","short":"VM"}],"each":{"many":"runs","one":"run"},"kind":"things","measure":"Name looked up after 20 s of silence, median","rule":{"apart":true,"least":20,"percent":10},"statistic":"median","things":[{"name":"NixOS default","runs":[34.23,30.19,30.63,31.52,30.68],"said":"the NixOS default","short":"NixOS"},{"name":"monados","runs":[75.42,75.96,74.04]}],"unit":"ms","words":{"difference":"{word} {unit} to find a name","percent":"{word} wait for a name","verb":"there is","ways":["short","long"],"when":{"long":"after 20 s idle","short":"after 20 s idle"},"whole":"{word} time to find a name","words":["less","more"]}},"lead":0,"page":"REFUSED","slide":["44 ms more | time to find a name with monados than with NixOS: 75 ms, not 31. No run of NixOS is as long. | Each line is a run, from the lowest; each value is the median of its runs, 5 and 3./After 20 s idle, in a virtual machine. | 0 ms, less is better","44 ms | more time to find a name with monados than with NixOS: 75 ms, not 31. No run of NixOS is as long. | Each line is a run, from the lowest; each value is the median of its runs, 5 and 3./After 20 s idle, in a virtual machine. | 0 ms, less is better","44 | ms more time to find a name with monados than with NixOS: 75 ms, not 31. No run of NixOS is as long. | Each line is a run, from the lowest; each value is the median of its runs, 5 and 3./After 20 s idle, in a virtual machine. | 0 ms, less is better","44 ms more | time to find a name with monados than with NixOS: 75 ms, not 31. No run of NixOS is as long. | Each line is a run, from the lowest; each value is the median of its runs, 5 and 3. Less is better./After 20 s idle, in a virtual machine. | 0 ms","44 ms | more time to find a name with monados than with NixOS: 75 ms, not 31. No run of NixOS is as long. | Each line is a run, from the lowest; each value is the median of its runs, 5 and 3. Less is better./After 20 s idle, in a virtual machine. | 0 ms","44 | ms more time to find a name with monados than with NixOS: 75 ms, not 31. No run of NixOS is as long. | Each line is a run, from the lowest; each value is the median of its runs, 5 and 3. Less is better./After 20 s idle, in a virtual machine. | 0 ms"],"title":"Name looked up after 20 s of silence, median","verdicts":["holds | +44 ms | +44 ms"]}
++{"alone":"REFUSED","cover":"REFUSED","foot":"0 MiB, less is better, one run each","input":{"kind":"things","measure":"RAM of the kernel tables","unit":"MiB","better":"less","each":{"many":"runs","one":"run"},"statistic":"median","conditions":[{"long":"in a virtual machine","short":"VM"}],"rule":{"apart":true,"percent":10},"things":[{"name":"NixOS default","said":"the NixOS default","short":"NixOS","runs":[27.44]},{"name":"monados","runs":[27.64]}]},"lead":0,"page":"REFUSED","slide":"REFUSED","title":"RAM of the kernel tables","verdicts":["one run |  | one run"]}
++{"input":{"kind":"things","measure":"A measure","unit":"%","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true,"percent":10},"conditions":[],"things":[{"name":"one","runs":[200000,200000]},{"name":"two","said":"the two","short":"t","runs":[100000,100000,100000]},{"name":"three","short":"t","runs":[99945,100536,100776]}],"phrase":"in the load","basis":"the median of 3 moves","words":{"words":["less","more"],"ways":["short","long"],"verb":"there is","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card"}},"refused":true}
++{"alone":"REFUSED","cover":"REFUSED","foot":"0 µs, less is better, one run each","input":{"kind":"things","measure":"Wait for a busy processor, mean","unit":"µs","better":"less","each":{"many":"runs","one":"run"},"statistic":"mean","conditions":[{"long":"with a simulated sound card","short":"simulated card"}],"rule":{"apart":true,"percent":10},"things":[{"name":"NixOS default","said":"the NixOS default","short":"NixOS","runs":[44.89]},{"name":"saving","code":true,"runs":[1.084]},{"name":"fast","code":true,"runs":[1.316]}]},"lead":0,"page":"REFUSED","slide":"REFUSED","title":"Wait for a busy processor, mean","verdicts":["one run |  | one run","one run |  | one run"]}
++{"alone":"in the wait to read a large file: 61 ms with monados, 41 with disko default. Medians of 3 runs each. It holds: no run of one passes a run of the other, and the difference is 10% or more.","cover":"REFUSED","foot":"0 ms, 3 runs each, lowest first","input":{"conditions":[],"each":{"many":"runs","one":"run"},"kind":"things","measure":"Made for the test","phrase":"in the wait to read a large file","rule":{"apart":true,"percent":10},"statistic":"median","things":[{"name":"disko default","runs":[40,41,43]},{"name":"monados","runs":[60,61,62]}],"unit":"ms"},"lead":0,"page":"in the wait to read a large file: 61 ms with monados, 41 with disko default. Medians of 3 runs each. It holds.","slide":"REFUSED","title":"Made for the test","verdicts":["holds | +49% | +49%"]}
++{"alone":"In the load: 1,102 µs with two. No result with the one: it crashed. Nothing is compared.","cover":"REFUSED","foot":"0 µs, lowest first","input":{"kind":"things","measure":"A measure","unit":"µs","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true,"percent":10},"conditions":[],"things":[{"name":"one","said":"the one","short":"o","missing":"it crashed"},{"name":"two","runs":[1102,1102,1105]}],"phrase":"in the load","words":{"words":["less","more"],"ways":["short","long"],"verb":"there is","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":0,"page":"In the load: 1,102 µs with two. No result with the one: it crashed. Nothing is compared.","slide":"REFUSED","title":"A measure","verdicts":["missing |  | missing"]}
++{"alone":"in the wait to read a large file: 75 ms with monados, 25 with disko default. Medians of 4 runs each. It holds: no run of one passes a run of the other, and the difference is 10% or more.","cover":"REFUSED","foot":"0 ms, less is better, 4 runs each, lowest first","input":{"better":"less","conditions":[],"each":{"many":"runs","one":"run"},"kind":"things","measure":"Made for the test","phrase":"in the wait to read a large file","rule":{"apart":true,"percent":10},"statistic":"median","things":[{"name":"disko default","runs":[10,20,30,40]},{"name":"monados","runs":[60,70,80,90]}],"unit":"ms"},"lead":0,"page":"in the wait to read a large file: 75 ms with monados, 25 with disko default. Medians of 4 runs each. It holds.","slide":"REFUSED","title":"Made for the test","verdicts":["holds | +50 ms | +50 ms"]}
++{"alone":"In the load: 900 B/s with two, 5,828 with one, on a bench. Only one run of one, so nothing is claimed.","cover":"REFUSED","foot":"0 B/s, more is better","input":{"kind":"things","measure":"A measure","unit":"B/s","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true,"percent":10},"conditions":[{"long":"on a bench","short":"bench"}],"things":[{"name":"one","runs":[5827.9]},{"name":"two","runs":[900,900,900]}],"phrase":"in the load","better":"more","words":{"words":["slower","faster"],"ways":["slow","fast"],"verb":"it is","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card","when":{"long":"after a silence","short":"silence"}}},"lead":0,"page":"In the load: 900 B/s with two, 5,828 with one, on a bench. Only one run of one, so nothing is claimed.","slide":"REFUSED","title":"A measure","verdicts":["one run |  | one run"]}
++{"alone":"In the load: 99,669 µs with two, 792,015 with one, on a bench. Only one run of two, so nothing is claimed.","cover":"REFUSED","foot":"0 µs, less is better","input":{"kind":"things","measure":"A measure","unit":"µs","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":false,"percent":10},"conditions":[{"long":"on a bench","short":"bench"}],"things":[{"name":"one","runs":[792014.509,792014.509]},{"name":"two","runs":[99668.877]}],"phrase":"in the load","better":"less","words":{"words":["less","more"],"ways":["short","long"],"verb":"there is","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card","when":{"long":"after a silence","short":"silence"}}},"lead":0,"page":"In the load: 99,669 µs with two, 792,015 with one, on a bench. Only one run of two, so nothing is claimed.","slide":"REFUSED","title":"A measure","verdicts":["one run |  | one run"]}
++{"alone":"In the load: 0.4 s with `two`, on a bench. No result with the one: it crashed. Nothing is compared.","cover":"REFUSED","foot":"0 s, less is better","input":{"kind":"things","measure":"A measure","unit":"s","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true,"percent":10},"conditions":[{"long":"on a bench","short":"bench"}],"things":[{"name":"one","said":"the one","missing":"it crashed"},{"name":"two","said":"the two","code":true,"runs":[0.4,0.4]}],"phrase":"in the load","better":"less","words":{"words":["less","more"],"ways":["short","long"],"verb":"there is","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card","when":{"long":"after a silence","short":"silence"}}},"lead":0,"page":"In the load: 0.4 s with `two`, on a bench. No result with the one: it crashed. Nothing is compared.","slide":"REFUSED","title":"A measure","verdicts":["missing |  | missing"]}
++{"alone":"In the load: 90,000 fragments with `one`, on a bench. No result with two: it crashed. Nothing is compared.","cover":"REFUSED","foot":"0 fragments, less is better","input":{"kind":"things","measure":"A measure","unit":"fragments","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true,"percent":10,"least":50000},"conditions":[{"long":"on a bench","short":"bench"}],"things":[{"name":"one","code":true,"runs":[90000,90000,90000,90000,90000]},{"name":"two","missing":"it crashed"}],"phrase":"in the load","better":"less","words":{"words":["fewer","more"],"ways":["low","high"],"verb":"there are","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card","when":{"long":"after a silence","short":"silence"}}},"lead":0,"page":"In the load: 90,000 fragments with `one`, on a bench. No result with two: it crashed. Nothing is compared.","slide":"REFUSED","title":"A measure","verdicts":["missing |  | missing"]}
++{"alone":"99 reads of 100 end within: 102 µs with monados, in a virtual machine. No result with the NixOS default: stopped for want of memory. Nothing is compared.","cover":"REFUSED","foot":"0 µs, less is better","input":{"better":"less","conditions":[{"long":"in a virtual machine","short":"VM"}],"each":{"many":"runs","one":"run"},"kind":"things","measure":"Data that shrinks to a third, 99 reads of 100 under","phrase":"99 reads of 100 end within","rule":{"apart":true,"percent":10},"statistic":"median","things":[{"missing":"stopped for want of memory","name":"NixOS default","said":"the NixOS default","short":"NixOS"},{"name":"monados","runs":[101.9]}],"title":{"unclear":"Reads of swapped memory, measured only once"},"unit":"µs"},"lead":0,"page":"99 reads of 100 end within: 102 µs with monados, in a virtual machine. No result with the NixOS default: stopped for want of memory. Nothing is compared.","slide":"REFUSED","title":"Reads of swapped memory, measured only once","verdicts":["missing |  | missing"]}
++{"alone":"in the load: 0.1 fragments with the two, 0.1 with one. Medians of 3 runs and of 2. It does not hold: the runs mix.","cover":"REFUSED","foot":"0 fragments, less is better","input":{"kind":"things","measure":"A measure","unit":"fragments","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true},"conditions":[],"things":[{"name":"one","runs":[0.1,0.1,0.1]},{"name":"two","said":"the two","runs":[0.1,0.1]},{"name":"three","said":"the three","runs":[0.1,0.1,0.1]}],"phrase":"in the load","better":"less","words":{"words":["less","more"],"ways":["short","long"],"verb":"there is","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card","when":{"long":"after a silence","short":"silence"}}},"lead":0,"page":"in the load: 0.1 fragments with the two, 0.1 with one. Medians of 3 runs and of 2. It does not hold: the runs mix.","slide":"REFUSED","title":"A measure","verdicts":["mixed | Not clear | not clear","mixed | Not clear | not clear"]}
++{"alone":"in the load: 0.01 packets with two, 0.09 with one. Medians of 4 runs and of 3. It holds: the difference is 10% or more.","cover":"REFUSED","foot":"0 packets. Each step is from one","input":{"kind":"things","measure":"A measure","unit":"packets","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":false,"percent":10},"conditions":[],"things":[{"name":"one","short":"o","runs":[0.09,0.09,0.09,0.09]},{"name":"two","runs":[0.01,0.01,0.01]},{"name":"three","runs":[0.01,0.01,0.01,0.01]}],"phrase":"in the load","title":{"holds":"it is [more|less]","unclear":"neither"},"words":{"words":["fewer","more"],"ways":["low","high"],"verb":"there are","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card","when":{"long":"after a silence","short":"silence"}}},"lead":0,"page":"in the load: 0.01 packets with two, 0.09 with one. Medians of 4 runs and of 3. It holds.","slide":"REFUSED","title":"it is less","verdicts":["holds | −89% | −89%","holds | −89% | −89%"]}
++{"alone":"in the load: 7 µs with two, 20 with `one`, on a bench, in a virtual machine. Medians of 3 runs each. It holds: the difference is 2.5 µs or more.","cover":"REFUSED","foot":"0 µs, 3 runs each, lowest first. Each step is from `one`","input":{"kind":"things","measure":"A measure","unit":"µs","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":false,"least":2.5},"conditions":[{"long":"on a bench","short":"bench"},{"long":"in a virtual machine","short":"VM"}],"things":[{"name":"one","code":true,"runs":[22,20,20]},{"name":"two","runs":[7,7,7]},{"name":"three","runs":[11,11,11]}],"phrase":"in the load","words":{"words":["fewer","more"],"ways":["low","high"],"verb":"there are","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":0,"page":"in the load: 7 µs with two, 20 with `one`, on a bench, in a virtual machine. Medians of 3 runs each. It holds.","slide":"REFUSED","title":"A measure","verdicts":["holds | −65% | −65%","holds | −45% | −45%"]}
++{"alone":"fragments in the load: 4,922 fragments with three, 900 with one. Medians of 4 runs and of 5. It holds: no run of one passes a run of the other, and the difference is 10% or more, and the difference is 500 fragments or more.","cover":"REFUSED","foot":"0 fragments, lowest first. Each step is from one","input":{"kind":"things","measure":"A measure","unit":"fragments","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true,"percent":10,"least":500},"conditions":[],"things":[{"name":"one","runs":[900,900,900,900]},{"name":"two","runs":[899.58,899.93,900.39]},{"name":"three","runs":[4932.31,4917.05,4918.82,4977.73,4921.95]}],"phrase":"in the load","words":{"words":["fewer","more"],"ways":["low","high"],"verb":"there are","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card","when":{"long":"after a silence","short":"silence"}}},"lead":1,"page":"fragments in the load: 4,922 fragments with three, 900 with one. Medians of 4 runs and of 5. It holds.","slide":"REFUSED","title":"A measure","verdicts":["mixed | Not clear | not clear","holds | +4,022 | +4,022 fragments"]}
++{"alone":"in the load: 98,984.5 per second with two, 90,021.1 with one, on a bench, in a virtual machine. Medians of 2 runs each. It does not hold: 9.96%, and the rule asks 10%.","cover":"REFUSED","foot":"0 per second, more is better, lowest first. Each step is from one","input":{"kind":"things","measure":"A measure","unit":"per second","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true,"percent":10},"conditions":[{"long":"on a bench","short":"bench"},{"long":"in a virtual machine","short":"VM"}],"things":[{"name":"one","short":"o","runs":[90003.3,90038.8]},{"name":"two","short":"t","runs":[106778.9,91190.1]},{"name":"three","runs":[90000,90000,90000]}],"phrase":"in the load","better":"more","words":{"words":["slower","faster"],"ways":["slow","fast"],"verb":"it is","difference":"{word} reads","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":0,"page":"in the load: 98,984.5 per second with two, 90,021.1 with one, on a bench, in a virtual machine. Medians of 2 runs each. It does not hold: 9.96%, and the rule asks 10%.","slide":"REFUSED","title":"A measure","verdicts":["too little | Not clear | +9.96%","too little | Not clear | −0.02%"]}
++{"alone":"in the load: 3,917.6 packets with two, 2,010.4 with one, on a bench, in a virtual machine. Medians of 3 runs and of 2. It holds: no run of one passes a run of the other, and the difference is 10% or more, and the difference is 500 packets or more.","cover":"REFUSED","foot":"0 packets, lowest first. Each step is from one","input":{"kind":"things","measure":"A measure","unit":"packets","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true,"percent":10,"least":500},"conditions":[{"long":"on a bench","short":"bench"},{"long":"in a virtual machine","short":"VM"}],"things":[{"name":"one","runs":[2010.36,1993.28,2013.76]},{"name":"two","runs":[3915.42,3919.84]},{"name":"three","runs":[6516.55,6516.55,6516.55]}],"phrase":"in the load","words":{"words":["less","more"],"ways":["short","long"],"verb":"there is","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":0,"page":"in the load: 3,917.6 packets with two, 2,010.4 with one, on a bench, in a virtual machine. Medians of 3 runs and of 2. It holds.","slide":"REFUSED","title":"A measure","verdicts":["holds | +95% | +95%","holds | +4,506.2 | +4,506.2 packets"]}
++{"alone":"in the load: 1,100.0 packets with two, 2,504.3 with one, on a bench, in a virtual machine. Means of 4 runs and of 3. It holds: no run of one passes a run of the other, and the difference is 10% or more. Each run is the median of 3 moves.","cover":"REFUSED","foot":"0 packets, less is better, lowest first. Each step is from one","input":{"kind":"things","measure":"A measure","unit":"packets","each":{"one":"run","many":"runs"},"statistic":"mean","rule":{"apart":true,"percent":10},"conditions":[{"long":"on a bench","short":"bench"},{"long":"in a virtual machine","short":"VM"}],"things":[{"name":"one","runs":[2561.2,2474.31,2634.5,2347.17]},{"name":"two","runs":[1100,1100,1100]},{"name":"three","short":"t","runs":[2000,2000,2000,2000,2000]}],"phrase":"in the load","better":"less","basis":"the median of 3 moves","words":{"words":["less","more"],"ways":["short","long"],"verb":"there is","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card","when":{"long":"after a silence","short":"silence"}}},"lead":0,"page":"in the load: 1,100.0 packets with two, 2,504.3 with one, on a bench, in a virtual machine. Means of 4 runs and of 3. It holds. Each run is the median of 3 moves.","slide":"REFUSED","title":"A measure","verdicts":["holds | −56% | −56%","holds | −20% | −20%"]}
++{"alone":"in the load: 1 B/s with `two`, 1 with one. Means of 4 runs and of 3. It does not hold: the runs mix.","cover":[],"foot":"0 B/s, more is better","input":{"kind":"things","measure":"A measure","unit":"B/s","each":{"one":"run","many":"runs"},"statistic":"mean","rule":{"apart":true,"percent":10,"least":0.5},"conditions":[],"things":[{"name":"one","runs":[1,1,1,1]},{"name":"two","short":"t","code":true,"runs":[1,1,1]}],"phrase":"in the load","better":"more","title":{"holds":"it is [more|less]","unclear":"neither"},"words":{"words":["slower","faster"],"ways":["slow","fast"],"verb":"it is","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":0,"page":"in the load: 1 B/s with `two`, 1 with one. Means of 4 runs and of 3. It does not hold: the runs mix.","slide":["Not clear | if it is slower waits for a card with t than with one: 1 B/s with both. The runs of the two mix. | Each line is a run, from the lowest; each value is the mean of its runs, 4 and 3. | 0 B/s, more is better","Not clear | if it is slower waits for a card with t than with one: 1 B/s with both. The runs of the two mix. | Each line is a run, from the lowest; each value is the mean of its runs, 4 and 3. More is better. | 0 B/s"],"title":"neither","verdicts":["mixed | Not clear | not clear"]}
++{"alone":"in the load: 1,000 GiB with the two, 1,100 with `one`, on a bench. Medians of 3 runs and of 4. It does not hold: 100 GiB, and the rule asks 250 GiB.","cover":["Not clear | if fewer waits, GiB:/two 1,000, one 1,100 | Bench | 0","Not clear | if fewer GiB to load:/two 1,000, one 1,100 | Bench | 0","Not clear | if fewer waits:/two 1,000 GiB,/one 1,100 GiB | Bench | 0","Not clear | if fewer GiB to load:/two 1,000 GiB,/one 1,100 GiB | Bench | 0"],"foot":"0 GiB","input":{"kind":"things","measure":"A measure","unit":"GiB","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":false,"least":250},"conditions":[{"long":"on a bench","short":"bench"}],"things":[{"name":"one","code":true,"runs":[1100,1100,1100]},{"name":"two","said":"the two","runs":[1000,1000,1000,1000]}],"phrase":"in the load","words":{"words":["fewer","more"],"ways":["low","high"],"verb":"there are","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":0,"page":"in the load: 1,000 GiB with the two, 1,100 with `one`, on a bench. Medians of 3 runs and of 4. It does not hold: 100 GiB, and the rule asks 250 GiB.","slide":["Not clear | if there are fewer waits for a card with two than with one: 1,000 GiB, not 1,100. They are less than 250 GiB apart. | Each line is a run, from the lowest; each value is the median of its runs, 3 and 4./On a bench. | 0 GiB"],"title":"A measure","verdicts":["too little | Not clear | −100 GiB"]}
++{"alone":"While moving to another access point, `fast` less the NixOS default: −58.7 ms, the median of 30 pairs, from −132.5 to +21.5, with simulated radios. Each result is the median of 3 moves, whose runs were not kept.","cover":"REFUSED","foot":"`fast` less the NixOS default: −132.5 to +21.5 ms, 30 pairs, less is better, lowest first","input":{"basis":"the median of 3 moves, whose runs were not kept","better":"less","conditions":[{"long":"with simulated radios","short":"simulated radio"}],"each":{"many":"results","one":"result"},"kind":"pairs","measure":"Silence while moving to another access point","phrase":"while moving to another access point","statistic":"median","things":[{"name":"NixOS default","runs":[256.4,252.8,242,268.2,253.6,239.2,257.1,262.4,255.4,236.2,252.6,226.7,252,238.7,264.5,261.7,263.8,245.7,243.6,273.8,256.3,258.3,258.8,257.7,241.8,242.7,275,232.9,240.5,235.4],"said":"the NixOS default","short":"NixOS"},{"code":true,"name":"fast","runs":[142.6,255,145.8,263.9,143.5,238.6,144.8,236.8,138.8,144.5,143.5,234.3,142.8,260.2,145.6,247.5,140.8,257.9,260.6,255.2,145.1,263.3,142.6,260.4,140.7,255.6,142.5,232.4,144.5,225.4]}],"unit":"ms"},"lead":-1,"page":"While moving to another access point, `fast` less the NixOS default: −58.7 ms, the median of 30 pairs, from −132.5 to +21.5, with simulated radios. Each result is the median of 3 moves, whose runs were not kept.","slide":"REFUSED","title":"Silence while moving to another access point","verdicts":[]}
++{"alone":"in the load: 6.635 GiB with `two`, 11.000 with one, on a bench. Medians of 3 runs and of 2. It does not hold: 4 GiB, and the rule asks 5 GiB.","cover":["Not clear | if fewer waits, GiB:/two 6.635, o 11.000 | Silence, bench | 0, lowest first/0","Not clear | if fewer GiB to load:/two 6.635, o 11.000 | Silence, bench | 0, lowest first/0","Not clear | if fewer waits:/two 6.635 GiB,/o 11.000 GiB | Silence, bench | 0, lowest first/0","Not clear | if fewer GiB to load:/two 6.635 GiB,/o 11.000 GiB | Silence, bench | 0, lowest first/0","Not clear | if fewer waits, GiB:/two 6.635, o 11.000 | Silence,/bench | 0, lowest first/0","Not clear | if fewer GiB to load:/two 6.635, o 11.000 | Silence,/bench | 0, lowest first/0"],"foot":"0 GiB, lowest first","input":{"kind":"things","measure":"A measure","unit":"GiB","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true,"percent":10,"least":5},"conditions":[{"long":"on a bench","short":"bench"}],"things":[{"name":"one","short":"o","runs":[11,11,11]},{"name":"two","code":true,"runs":[6.589,6.681]}],"phrase":"in the load","words":{"words":["fewer","more"],"ways":["low","high"],"verb":"there are","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card","when":{"long":"after a silence","short":"silence"}}},"lead":0,"page":"in the load: 6.635 GiB with `two`, 11.000 with one, on a bench. Medians of 3 runs and of 2. It does not hold: 4 GiB, and the rule asks 5 GiB.","slide":["Not clear | if there are fewer waits for a card with two than with o: 6.635 GiB, not 11.000. They are less than 5 GiB apart. | Each line is a run, from the lowest; each value is the median of its runs, 3 and 2./After a silence, on a bench. | 0 GiB"],"title":"A measure","verdicts":["too little | Not clear | −4 GiB"]}
++{"alone":"in the load: 1 per second with two, 1 with `one`. Means of 5 runs each. It does not hold: the runs mix.","cover":["Not clear | if less waits:/two 1, one 1 | Per second, mean of 5 runs | 0","Not clear | if less reads:/two 1, one 1 | Per second, mean of 5 runs | 0","Not clear | if less waits:/two 1,/one 1 | Per second, mean of 5 runs | 0","Not clear | if less reads:/two 1,/one 1 | Per second, mean of 5 runs | 0","Not clear | if less waits:/two 1, one 1 | Per second,/mean of 5 runs | 0","Not clear | if less reads:/two 1, one 1 | Per second,/mean of 5 runs | 0","Not clear | if less waits:/two 1, one 1 | Per second, 5 runs | 0","Not clear | if less reads:/two 1, one 1 | Per second, 5 runs | 0","Not clear | if less waits:/two 1,/one 1 | Per second, 5 runs | 0","Not clear | if less reads:/two 1,/one 1 | Per second, 5 runs | 0","Not clear | if less waits:/two 1, one 1 | Per second,/5 runs | 0","Not clear | if less reads:/two 1, one 1 | Per second,/5 runs | 0","Not clear | if less waits:/two 1, one 1 | Per second | 0","Not clear | if less reads:/two 1, one 1 | Per second | 0","Not clear | if less waits:/two 1,/one 1 | Per second | 0","Not clear | if less reads:/two 1,/one 1 | Per second | 0"],"foot":"0 per second, less is better, 5 runs each","input":{"kind":"things","measure":"A measure","unit":"per second","each":{"one":"run","many":"runs"},"statistic":"mean","rule":{"apart":true,"percent":10},"conditions":[],"things":[{"name":"one","code":true,"runs":[1,1,1,1,1]},{"name":"two","runs":[1,1,1,1,1]}],"phrase":"in the load","better":"less","words":{"words":["less","more"],"ways":["low","high"],"verb":"there is","difference":"{word} reads","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":0,"page":"in the load: 1 per second with two, 1 with `one`. Means of 5 runs each. It does not hold: the runs mix.","slide":["Not clear | if there is less waits for a card with two than with one: 1 with both. The runs of the two mix. | Each line is a run, from the lowest; each value is the mean of the 5. | 0 per second, less is better","Not clear | if there is less waits for a card with two than with one: 1 with both. The runs of the two mix. | Each line is a run, from the lowest; each value is the mean of the 5. Less is better. | 0 per second"],"title":"A measure","verdicts":["mixed | Not clear | not clear"]}
++{"alone":"in the load: 200,000 per second with the two, 150,131 with one. Medians of 5 runs and of 4. It holds: no run of one passes a run of the other.","cover":["33% | more waits:/t 200,000, one 150,131 | Per second, silence | 0, lowest first/0","33% | more reads:/t 200,000, one 150,131 | Per second, silence | 0, lowest first/0","33% | more waits:/t 200,000,/one 150,131 | Per second, silence | 0, lowest first/0","33% | more reads:/t 200,000,/one 150,131 | Per second, silence | 0, lowest first/0","33% | more waits:/t 200,000, one 150,131 | Per second,/silence | 0, lowest first/0","33% | more reads:/t 200,000, one 150,131 | Per second,/silence | 0, lowest first/0"],"foot":"0 per second, more is better, lowest first","input":{"kind":"things","measure":"A measure","unit":"per second","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true},"conditions":[],"things":[{"name":"one","runs":[150045.01,150068.26,150136.76,150130.88,150180.48]},{"name":"two","said":"the two","short":"t","runs":[200000,200000,200000,200000]}],"phrase":"in the load","better":"more","words":{"words":["fewer","more"],"ways":["low","high"],"verb":"there are","difference":"{word} reads","percent":"{word} waits","whole":"{word} waits for a card","when":{"long":"after a silence","short":"silence"}}},"lead":0,"page":"in the load: 200,000 per second with the two, 150,131 with one. Medians of 5 runs and of 4. It holds.","slide":["33% more | waits for a card with t than with one: 200,000, not 150,131. No run of one is as high. | Each line is a run, from the lowest; each value is the median of its runs, 5 and 4./After a silence. | 0 per second, more is better","33% | more waits for a card with t than with one: 200,000, not 150,131. No run of one is as high. | Each line is a run, from the lowest; each value is the median of its runs, 5 and 4./After a silence. | 0 per second, more is better","33% more | waits for a card with t than with one: 200,000, not 150,131. No run of one is as high. | Each line is a run, from the lowest; each value is the median of its runs, 5 and 4. More is better./After a silence. | 0 per second","33% | more waits for a card with t than with one: 200,000, not 150,131. No run of one is as high. | Each line is a run, from the lowest; each value is the median of its runs, 5 and 4. More is better./After a silence. | 0 per second"],"title":"A measure","verdicts":["holds | +33% | +33%"]}
++{"alone":"in the load: 110,000 B/s with two, 90,032 with the one, on a bench, in a virtual machine. Medians of 5 runs and of 3. It holds: no run of one passes a run of the other, and the difference is 10% or more.","cover":["22% | faster waits, B/s:/two 110,000, one 90,032 | Bench, VM | 0, lowest first/0","22% | faster waits:/two 110,000 B/s,/one 90,032 B/s | Bench, VM | 0, lowest first/0","22% | more B/s to load:/two 110,000, one 90,032 | Bench, VM | 0, lowest first/0","22% | more B/s to load:/two 110,000 B/s,/one 90,032 B/s | Bench, VM | 0, lowest first/0","22% | faster waits, B/s:/two 110,000, one 90,032 | Bench,/VM | 0, lowest first/0","22% | more B/s to load:/two 110,000, one 90,032 | Bench,/VM | 0, lowest first/0"],"foot":"0 B/s, more is better, lowest first","input":{"kind":"things","measure":"A measure","unit":"B/s","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":true,"percent":10},"conditions":[{"long":"on a bench","short":"bench"},{"long":"in a virtual machine","short":"VM"}],"things":[{"name":"one","said":"the one","runs":[89163,90833,89353,90883,90032]},{"name":"two","runs":[110000,110000,110000]}],"phrase":"in the load","better":"more","words":{"words":["slower","faster"],"ways":["slow","fast"],"verb":"it is","difference":"{word} {unit} to load","percent":"{word} waits","whole":"{word} waits for a card"}},"lead":0,"page":"in the load: 110,000 B/s with two, 90,032 with the one, on a bench, in a virtual machine. Medians of 5 runs and of 3. It holds.","slide":["22% faster | waits for a card with two than with one: 110,000 B/s, not 90,032. No run of one is as fast. | Each line is a run, from the lowest; each value is the median of its runs, 5 and 3./On a bench, in a virtual machine. | 0 B/s, more is better","22% | faster waits for a card with two than with one: 110,000 B/s, not 90,032. No run of one is as fast. | Each line is a run, from the lowest; each value is the median of its runs, 5 and 3./On a bench, in a virtual machine. | 0 B/s, more is better","22% faster | waits for a card with two than with one: 110,000 B/s, not 90,032. No run of one is as fast. | Each line is a run, from the lowest; each value is the median of its runs, 5 and 3. More is better./On a bench, in a virtual machine. | 0 B/s","22% | faster waits for a card with two than with one: 110,000 B/s, not 90,032. No run of one is as fast. | Each line is a run, from the lowest; each value is the median of its runs, 5 and 3. More is better./On a bench, in a virtual machine. | 0 B/s"],"title":"A measure","verdicts":["holds | +22% | +22%"]}
++{"alone":"REFUSED","cover":["Not clear | if more time to set a clock, s:/monados 5.14, NixOS 0.31 | Median of 3 runs, 1 hour ahead, VM | 0, lowest first/0","Not clear | if more s to set a clock:/monados 5.14, NixOS 0.31 | Median of 3 runs, 1 hour ahead, VM | 0, lowest first/0","Not clear | if more time to set a clock:/monados 5.14 s,/NixOS 0.31 s | Median of 3 runs, 1 hour ahead, VM | 0, lowest first/0","Not clear | if more s to set a clock:/monados 5.14 s,/NixOS 0.31 s | Median of 3 runs, 1 hour ahead, VM | 0, lowest first/0","Not clear | if more time to set a clock, s:/monados 5.14, NixOS 0.31 | Median of 3 runs,/1 hour ahead, VM | 0, lowest first/0","Not clear | if more s to set a clock:/monados 5.14, NixOS 0.31 | Median of 3 runs,/1 hour ahead, VM | 0, lowest first/0","Not clear | if more time to set a clock, s:/monados 5.14, NixOS 0.31 | Median of 3 runs, 1 hour ahead,/VM | 0, lowest first/0","Not clear | if more s to set a clock:/monados 5.14, NixOS 0.31 | Median of 3 runs, 1 hour ahead,/VM | 0, lowest first/0","Not clear | if more time to set a clock, s:/monados 5.14, NixOS 0.31 | 3 runs, 1 hour ahead, VM | 0, lowest first/0","Not clear | if more s to set a clock:/monados 5.14, NixOS 0.31 | 3 runs, 1 hour ahead, VM | 0, lowest first/0","Not clear | if more time to set a clock:/monados 5.14 s,/NixOS 0.31 s | 3 runs, 1 hour ahead, VM | 0, lowest first/0","Not clear | if more s to set a clock:/monados 5.14 s,/NixOS 0.31 s | 3 runs, 1 hour ahead, VM | 0, lowest first/0","Not clear | if more time to set a clock, s:/monados 5.14, NixOS 0.31 | 3 runs,/1 hour ahead, VM | 0, lowest first/0","Not clear | if more s to set a clock:/monados 5.14, NixOS 0.31 | 3 runs,/1 hour ahead, VM | 0, lowest first/0","Not clear | if more time to set a clock, s:/monados 5.14, NixOS 0.31 | 3 runs, 1 hour ahead,/VM | 0, lowest first/0","Not clear | if more s to set a clock:/monados 5.14, NixOS 0.31 | 3 runs, 1 hour ahead,/VM | 0, lowest first/0","Not clear | if more time to set a clock, s:/monados 5.14, NixOS 0.31 | 1 hour ahead, VM | 0, lowest first/0","Not clear | if more s to set a clock:/monados 5.14, NixOS 0.31 | 1 hour ahead, VM | 0, lowest first/0","Not clear | if more time to set a clock:/monados 5.14 s,/NixOS 0.31 s | 1 hour ahead, VM | 0, lowest first/0","Not clear | if more s to set a clock:/monados 5.14 s,/NixOS 0.31 s | 1 hour ahead, VM | 0, lowest first/0","Not clear | if more time to set a clock, s:/monados 5.14, NixOS 0.31 | 1 hour ahead,/VM | 0, lowest first/0","Not clear | if more s to set a clock:/monados 5.14, NixOS 0.31 | 1 hour ahead,/VM | 0, lowest first/0"],"foot":"0 s, less is better, 3 runs each, lowest first","input":{"kind":"things","measure":"Clock one hour ahead, right after, median","unit":"s","better":"less","each":{"many":"runs","one":"run"},"statistic":"median","conditions":[{"long":"in a virtual machine","short":"VM"}],"rule":{"apart":true,"percent":10,"least":5},"things":[{"name":"NixOS default","said":"the NixOS default","short":"NixOS","runs":[0.3093,0.3114,0.3062]},{"name":"monados","runs":[5.143,5.155,5.114]}],"words":{"difference":"{word} {unit} to set a clock","percent":"{word} time to set a clock","verb":"there is","ways":["short","long"],"when":{"long":"with a clock one hour ahead","short":"1 hour ahead"},"whole":"{word} time to set the clock right","words":["less","more"]}},"lead":0,"page":"REFUSED","slide":["Not clear | if there is more time to set the clock right with monados than with NixOS: 5.14 s, not 0.31. They are less than 5 s apart. | Each line is a run, from the lowest; each value is the median of the 3./With a clock one hour ahead, in a virtual machine. | 0 s, less is better","Not clear | if there is more time to set the clock right with monados than with NixOS: 5.14 s, not 0.31. They are less than 5 s apart. | Each line is a run, from the lowest; each value is the median of the 3. Less is better./With a clock one hour ahead, in a virtual machine. | 0 s"],"title":"Clock one hour ahead, right after, median","verdicts":["too little | Not clear | +4.8 s"]}
++{"alone":"in the load: 9 per second with two, 20 with one, on a bench. Medians of 5 runs each. It holds: the difference is 2.5 per second or more.","cover":["55% | slower waits:/two 9, one 20 | Per second, median of 5 runs, silence, bench | 0","55% | slower waits:/two 9,/one 20 | Per second, median of 5 runs, silence, bench | 0","55% | less reads:/two 9, one 20 | Per second, median of 5 runs, silence, bench | 0","55% | less reads:/two 9,/one 20 | Per second, median of 5 runs, silence, bench | 0","55% | slower waits:/two 9, one 20 | Per second, median of 5 runs,/silence, bench | 0","55% | less reads:/two 9, one 20 | Per second, median of 5 runs,/silence, bench | 0","55% | slower waits:/two 9, one 20 | Per second,/median of 5 runs, silence, bench | 0","55% | less reads:/two 9, one 20 | Per second,/median of 5 runs, silence, bench | 0","55% | slower waits:/two 9, one 20 | Per second, median of 5 runs, silence,/bench | 0","55% | less reads:/two 9, one 20 | Per second, median of 5 runs, silence,/bench | 0","55% | slower waits:/two 9, one 20 | Per second, 5 runs, silence, bench | 0","55% | slower waits:/two 9,/one 20 | Per second, 5 runs, silence, bench | 0","55% | less reads:/two 9, one 20 | Per second, 5 runs, silence, bench | 0","55% | less reads:/two 9,/one 20 | Per second, 5 runs, silence, bench | 0","55% | slower waits:/two 9, one 20 | Per second, 5 runs,/silence, bench | 0","55% | less reads:/two 9, one 20 | Per second, 5 runs,/silence, bench | 0","55% | slower waits:/two 9, one 20 | Per second,/5 runs, silence, bench | 0","55% | less reads:/two 9, one 20 | Per second,/5 runs, silence, bench | 0","55% | slower waits:/two 9, one 20 | Per second, 5 runs, silence,/bench | 0","55% | less reads:/two 9, one 20 | Per second, 5 runs, silence,/bench | 0","55% | slower waits:/two 9, one 20 | Per second, silence, bench | 0","55% | slower waits:/two 9,/one 20 | Per second, silence, bench | 0","55% | less reads:/two 9, one 20 | Per second, silence, bench | 0","55% | less reads:/two 9,/one 20 | Per second, silence, bench | 0","55% | slower waits:/two 9, one 20 | Per second,/silence, bench | 0","55% | less reads:/two 9, one 20 | Per second,/silence, bench | 0","55% | slower waits:/two 9, one 20 | Per second, silence,/bench | 0","55% | less reads:/two 9, one 20 | Per second, silence,/bench | 0"],"foot":"0 per second, more is better, 5 runs each","input":{"kind":"things","measure":"A measure","unit":"per second","each":{"one":"run","many":"runs"},"statistic":"median","rule":{"apart":false,"least":2.5},"conditions":[{"long":"on a bench","short":"bench"}],"things":[{"name":"one","runs":[20,20,20,20,20]},{"name":"two","runs":[9,9,9,9,9]}],"phrase":"in the load","better":"more","title":{"holds":"it is [more|less]","unclear":"neither"},"words":{"words":["slower","faster"],"ways":["slow","fast"],"verb":"it is","difference":"{word} reads","percent":"{word} waits","whole":"{word} waits for a card","when":{"long":"after a silence","short":"silence"}}},"lead":0,"page":"in the load: 9 per second with two, 20 with one, on a bench. Medians of 5 runs each. It holds.","slide":["55% slower | waits for a card with two than with one: 9, not 20. The rule asks 2.5 per second. | Each line is a run, from the lowest; each value is the median of the 5./After a silence, on a bench. | 0 per second, more is better","55% | slower waits for a card with two than with one: 9, not 20. The rule asks 2.5 per second. | Each line is a run, from the lowest; each value is the median of the 5./After a silence, on a bench. | 0 per second, more is better","55% slower | waits for a card with two than with one: 9, not 20. The rule asks 2.5 per second. | Each line is a run, from the lowest; each value is the median of the 5. More is better./After a silence, on a bench. | 0 per second","55% | slower waits for a card with two than with one: 9, not 20. The rule asks 2.5 per second. | Each line is a run, from the lowest; each value is the median of the 5. More is better./After a silence, on a bench. | 0 per second"],"title":"it is less","verdicts":["holds | −55% | −55%"]}
++{"alone":"REFUSED","cover":["Not clear | if faster to read a game, MiB/s:/monados 523, disko 440 | Median of 3 runs, first read, desktop, VM | 0, lowest first/0","Not clear | if faster to read a game:/monados 523 MiB/s,/disko 440 MiB/s | Median of 3 runs, first read, desktop, VM | 0, lowest first/0","Not clear | if more MiB/s from a game:/monados 523, disko 440 | Median of 3 runs, first read, desktop, VM | 0, lowest first/0","Not clear | if more MiB/s from a game:/monados 523 MiB/s,/disko 440 MiB/s | Median of 3 runs, first read, desktop, VM | 0, lowest first/0","Not clear | if faster to read a game, MiB/s:/monados 523, disko 440 | Median of 3 runs,/first read, desktop, VM | 0, lowest first/0","Not clear | if more MiB/s from a game:/monados 523, disko 440 | Median of 3 runs,/first read, desktop, VM | 0, lowest first/0","Not clear | if faster to read a game, MiB/s:/monados 523, disko 440 | Median of 3 runs, first read,/desktop, VM | 0, lowest first/0","Not clear | if more MiB/s from a game:/monados 523, disko 440 | Median of 3 runs, first read,/desktop, VM | 0, lowest first/0","Not clear | if faster to read a game, MiB/s:/monados 523, disko 440 | Median of 3 runs, first read, desktop,/VM | 0, lowest first/0","Not clear | if more MiB/s from a game:/monados 523, disko 440 | Median of 3 runs, first read, desktop,/VM | 0, lowest first/0","Not clear | if faster to read a game, MiB/s:/monados 523, disko 440 | 3 runs, first read, desktop, VM | 0, lowest first/0","Not clear | if faster to read a game:/monados 523 MiB/s,/disko 440 MiB/s | 3 runs, first read, desktop, VM | 0, lowest first/0","Not clear | if more MiB/s from a game:/monados 523, disko 440 | 3 runs, first read, desktop, VM | 0, lowest first/0","Not clear | if more MiB/s from a game:/monados 523 MiB/s,/disko 440 MiB/s | 3 runs, first read, desktop, VM | 0, lowest first/0","Not clear | if faster to read a game, MiB/s:/monados 523, disko 440 | 3 runs, first read,/desktop, VM | 0, lowest first/0","Not clear | if more MiB/s from a game:/monados 523, disko 440 | 3 runs, first read,/desktop, VM | 0, lowest first/0","Not clear | if faster to read a game, MiB/s:/monados 523, disko 440 | 3 runs,/first read, desktop, VM | 0, lowest first/0","Not clear | if more MiB/s from a game:/monados 523, disko 440 | 3 runs,/first read, desktop, VM | 0, lowest first/0","Not clear | if faster to read a game, MiB/s:/monados 523, disko 440 | 3 runs, first read, desktop,/VM | 0, lowest first/0","Not clear | if more MiB/s from a game:/monados 523, disko 440 | 3 runs, first read, desktop,/VM | 0, lowest first/0","Not clear | if faster to read a game, MiB/s:/monados 523, disko 440 | First read, desktop, VM | 0, lowest first/0","Not clear | if faster to read a game:/monados 523 MiB/s,/disko 440 MiB/s | First read, desktop, VM | 0, lowest first/0","Not clear | if more MiB/s from a game:/monados 523, disko 440 | First read, desktop, VM | 0, lowest first/0","Not clear | if more MiB/s from a game:/monados 523 MiB/s,/disko 440 MiB/s | First read, desktop, VM | 0, lowest first/0","Not clear | if faster to read a game, MiB/s:/monados 523, disko 440 | First read,/desktop, VM | 0, lowest first/0","Not clear | if more MiB/s from a game:/monados 523, disko 440 | First read,/desktop, VM | 0, lowest first/0","Not clear | if faster to read a game, MiB/s:/monados 523, disko 440 | First read, desktop,/VM | 0, lowest first/0","Not clear | if more MiB/s from a game:/monados 523, disko 440 | First read, desktop,/VM | 0, lowest first/0"],"foot":"0 MiB/s, more is better, 3 runs each, lowest first","input":{"kind":"things","measure":"Game, first read","unit":"MiB/s","better":"more","each":{"many":"runs","one":"run"},"statistic":"median","conditions":[{"long":"on the simulated NVMe of a desktop","short":"desktop"},{"long":"in a virtual machine","short":"VM"}],"rule":{"apart":true,"percent":10},"things":[{"name":"disko default","said":"the disko default","short":"disko","runs":[440.3,434.1,442]},{"name":"monados","runs":[523.4,421.9,538.3]}],"words":{"difference":"{word} {unit} from a game","percent":"{word} to read a game","verb":"it is","ways":["slow","fast"],"when":{"long":"on a first read","short":"first read"},"whole":"{word} to read a game","words":["slower","faster"]}},"lead":0,"page":"REFUSED","slide":["Not clear | if it is faster to read a game with monados than with disko: 523 MiB/s, not 440. The runs of the two mix. | Each line is a run, from the lowest; each value is the median of the 3./On a first read, on the simulated NVMe of a desktop, in a virtual machine. | 0 MiB/s, more is better","Not clear | if it is faster to read a game with monados than with disko: 523 MiB/s, not 440. The runs of the two mix. | Each line is a run, from the lowest; each value is the median of the 3. More is better./On a first read, on the simulated NVMe of a desktop, in a virtual machine. | 0 MiB/s"],"title":"Game, first read","verdicts":["mixed | Not clear | not clear"]}
+diff --git a/armorer/internal/result/testdata/signed.jsonl.license b/armorer/internal/result/testdata/signed.jsonl.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/internal/result/testdata/signed.jsonl.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/results/canvas_test.go b/armorer/results/canvas_test.go
+index df0fe48..fe6a2d5 100644
+--- a/armorer/results/canvas_test.go
++++ b/armorer/results/canvas_test.go
+@@ -6,13 +6,37 @@
+ package results
+ 
+ import (
++	"math/big"
++	"regexp"
++	"slices"
++	"strconv"
+ 	"strings"
+ 
+ 	"github.com/andreaaazo/monad/armorer/internal/result"
+ )
+ 
++var (
++	endOfWord  = regexp.MustCompile(`[\pL\pN]['’]?$`)
++	twoFigures = regexp.MustCompile(`\d[ \x{a0}]\d`)
++)
++
+ func media() []result.Medium {
+-	return []result.Medium{result.Page, result.Image}
++	return []result.Medium{result.Page, result.Image, result.Slide, result.Sheet, result.Cover}
++}
++
++// Says whether a text holds some words, and not only as a part of others.
++func says(text, words string) bool {
++	for before, after, there := cut(text, words); there; before, after, there = cut(after, words) {
++		if !joinedToWord.MatchString(after) && !endOfWord.MatchString(before) {
++			return true
++		}
++	}
++
++	return false
++}
++
++func cut(text, words string) (before, after string, there bool) {
++	return strings.Cut(strings.ToLower(text), strings.ToLower(words))
+ }
+ 
+ func (whole *given) canvases(reading *result.Reading, tally *counts) []*scan {
+@@ -34,6 +58,18 @@ func (whole *given) canvases(reading *result.Reading, tally *counts) []*scan {
+ 	return texts
+ }
+ 
++func (whole *given) covered(facts []fact, piece *result.Piece) []*scan {
++	label := strings.Join(piece.Label, " ")
++	last := len(piece.Zero) - 1
++
++	return []*scan{
++		whole.reads(facts, piece.Claim+" "+strings.Join(piece.Proof, " ")).cover(label),
++		whole.reads(facts, label).measured(),
++		whole.reads(facts, piece.Zero[0]).zero(""),
++		whole.reads(facts, piece.Zero[last]).zero(""),
++	}
++}
++
+ func (whole *given) image(facts []fact, piece *result.Piece) []*scan {
+ 	place := lead(facts)
+ 	why := facts[place].why
+@@ -93,7 +129,11 @@ func (whole *given) piece(
+ ) []*scan {
+ 	head := whole.reads(facts, piece.Claim)
+ 
+-	head.says(len(piece.Proof) > 0, "%s: no proof", medium)
++	if medium == result.Page || medium == result.Image {
++		head.says(len(piece.Proof) > 0, "%s: no proof", medium)
++	} else {
++		head.says(len(piece.Zero) > 0, "%s: nothing says where zero is", medium)
++	}
+ 
+ 	if medium == result.Image {
+ 		head.says(len(piece.Label) == len(whole.Things),
+@@ -105,8 +145,12 @@ func (whole *given) piece(
+ 	}
+ 
+ 	switch medium {
++	case result.Cover:
++		return whole.covered(facts, piece)
+ 	case result.Image:
+ 		return whole.image(facts, piece)
++	case result.Sheet, result.Slide:
++		return whole.slid(facts, piece)
+ 	case result.Page:
+ 		return whole.paged(facts, piece, form)
+ 	default:
+@@ -114,6 +158,193 @@ func (whole *given) piece(
+ 	}
+ }
+ 
++func (whole *given) slid(facts []fact, piece *result.Piece) []*scan {
++	label := strings.Join(piece.Label, " ")
++	label = strings.Replace(label, "How it was measured ", "", 1)
++	label = strings.Replace(label, " The conditions ", " ", 1)
++	last := len(piece.Zero) - 1
++
++	return []*scan{
++		whole.reads(facts, piece.Claim+" "+strings.Join(piece.Proof, " ")).slide(),
++		whole.reads(facts, label).how(),
++		whole.reads(facts, piece.Zero[0]).zero(whole.Unit),
++		whole.reads(facts, piece.Zero[last]).zero(whole.Unit),
++	}
++}
++
++func (text *scan) cover(label string) *scan {
++	claim, words := text.led("Not clear if "), text.Words
++	plain := []string{"less", "more"}
++
++	if words.Words[0] == "fewer" {
++		plain[0] = "fewer"
++	}
++
++	text.turned(words.Words)
++
++	inner := text.reads(text.facts, text.rest)
++	inner.phrase(words.Percent, words.Words)
++
++	if inner.fault == "" {
++		text.rest = inner.rest
++	} else {
++		text.phrase(words.Difference, plain)
++	}
++
++	if !text.takes(", "+text.Unit) && text.Unit != "%" {
++		text.says(says(text.whole+" "+label, text.Unit), "no unit")
++	}
++
++	text.wants(": ")
++	text.thing(1)
++	text.wants(": ")
++
++	into := text.value(1)
++	text.wants(", ")
++	text.thing(0)
++	text.wants(": ")
++
++	from := text.value(0)
++	text.ends()
++	text.says(text.Unit != "%" || claim == "" || strings.Contains(text.whole, " points"),
++		"a difference of shares with no points")
++	text.says(text.Unit != "%" || strings.Count(text.whole, "%") >= 2, "a share with no sign")
++	text.agrees(claim, 1, from, into)
++	text.says(!twoFigures.MatchString(text.whole), "two figures side by side")
++
++	return text
++}
++
++func (text *scan) how() *scan {
++	first, second := len(text.Things[0].Runs), len(text.Things[1].Runs)
++	runs := "the " + strconv.Itoa(first)
++
++	if first != second {
++		runs = "its " + text.Each.Many + ", " + strconv.Itoa(first) + " and " + strconv.Itoa(second)
++	}
++
++	text.wants("Each line is a " + text.Each.One + ", from the lowest; each value is the " +
++		text.Statistic + " of " + runs + ".")
++
++	if text.Better != "" && text.takes(" "+text.Better+" is better") {
++		text.wants(".")
++	}
++
++	parts := make([]string, 0, len(text.Conditions)+1)
++	if text.Words.When != nil {
++		parts = append(parts, text.Words.When.Long)
++	}
++
++	for _, condition := range text.Conditions {
++		parts = append(parts, condition.Long)
++	}
++
++	if len(parts) != 0 {
++		text.wants(" " + strings.Join(parts, ", ") + ".")
++	}
++
++	text.ends()
++
++	return text
++}
++
++// Led reads the start of a slide and of a cover, and gives the figure it holds.
++func (text *scan) led(unclear string) string {
++	if text.facts[1].why != result.Holds {
++		text.wants(unclear)
++
++		return ""
++	}
++
++	start := text.rest
++	text.number()
++
++	claim := strings.TrimSuffix(start, text.rest)
++
++	switch {
++	case text.Unit == "%":
++		text.says(!text.takes("%"), "a difference of shares said as a share")
++		text.takes(" points")
++	case text.takes("%"):
++		claim += "%"
++	case text.names(" " + text.Unit):
++		text.takes(" " + text.Unit)
++	default:
++	}
++
++	text.wants(" ")
++
++	return claim
++}
++
++// Measured reads the rows under a cover: how many runs, unless the two differ, and each condition.
++func (text *scan) measured() *scan {
++	first, second := len(text.Things[0].Runs), len(text.Things[1].Runs)
++	parts := make([]string, 0, len(text.Conditions)+1)
++
++	if text.Words.When != nil {
++		parts = append(parts, text.Words.When.Short)
++	}
++
++	for _, condition := range text.Conditions {
++		parts = append(parts, condition.Short)
++	}
++
++	if !text.takes(text.Unit+", ") && strings.EqualFold(text.rest, text.Unit) {
++		text.takes(text.Unit)
++	}
++
++	of := text.takes(text.Statistic + " of ")
++	if text.takes(strconv.Itoa(first) + " " + text.Each.Many) {
++		text.says(first == second, "one count for two")
++		text.takes(", ")
++	} else {
++		text.says(!of, "a statistic of nothing")
++	}
++
++	text.wants(strings.Join(parts, ", "))
++	text.ends()
++
++	return text
++}
++
++// Phrase reads a typed phrase, with the word of the way that the data takes.
++func (text *scan) phrase(typed string, ways []string) {
++	text.natural(typed)
++
++	way, unit := max(text.facts[1].way, 0), text.Unit
++
++	if unit == "%" {
++		unit = "points"
++	}
++
++	text.wants(strings.NewReplacer("{word}", ways[way], "{unit}", unit).Replace(typed))
++}
++
++func (text *scan) reason(from, into shown) {
++	switch found := text.facts[1]; {
++	case found.why == result.Mixed:
++		text.wants("The " + text.Each.Many + " of the two mix.")
++	case found.why == result.TooLittle:
++		text.wants("They are less than ")
++
++		asks, gap := text.miss(), new(big.Rat).Sub(into.Rat, from.Rat)
++		text.asked(asks)
++		text.wants(" apart.")
++		text.says(asks.share || gap.Abs(gap).Cmp(asks.Rat) < 0,
++			"the values are as far apart as it asks")
++	case text.Rule.Apart:
++		text.wants("No " + text.Each.One + " of ")
++		text.thing(0)
++		text.wants(" is as " + text.Words.Ways[max(found.way, 0)] + ".")
++		text.turned(text.Words.Ways)
++	default:
++		text.wants("The rule asks ")
++		text.asked(text.miss())
++		text.wants(".")
++	}
++}
++
+ func (text *scan) row(place int) shown {
+ 	text.thing(place)
+ 	text.wants(": ")
+@@ -131,3 +362,79 @@ func (text *scan) row(place int) shown {
+ 
+ 	return value
+ }
++
++func (text *scan) slide() *scan {
++	words := text.Words
++	claim := text.led("Not clear if " + words.Verb + " ")
++	text.says(text.Unit != "%" || !strings.Contains(words.Whole, "%"), "a share typed by hand")
++	text.phrase(words.Whole, words.Words)
++	text.turned(words.Words)
++	text.wants(" with ")
++	text.thing(1)
++	text.wants(" than with ")
++	text.thing(0)
++	text.wants(": ")
++
++	into := text.value(1)
++	from := into
++
++	if !text.takes(" with both") {
++		text.wants(", not ")
++		from = text.value(0)
++	}
++
++	text.says(from.is(text.Things[0].level(text.Statistic)), "another level")
++	text.agrees(claim, 1, from, into)
++	text.wants(". ")
++	held := says(text.whole, text.Unit)
++	if text.Unit == "%" {
++		held = strings.Contains(text.whole, "%") &&
++			(claim == "" || strings.Contains(text.whole, " points "))
++	}
++
++	text.says(held, "no unit")
++	text.reason(from, into)
++	text.ends()
++
++	return text
++}
++
++// Turned says whether the word that the data types for this way is true of the values. The words
++// of the data are never believed: a pair may stand the wrong way round.
++func (text *scan) turned(typed []string) {
++	way := text.facts[1].way
++	word := typed[max(way, 0)]
++	text.says(way == 0 || text.isSo(word, way > 0), "%q, and the values went the other way", word)
++}
++
++func (text *scan) value(place int) shown {
++	value := text.number()
++	text.says(value.is(text.Things[place].level(text.Statistic)), "another level")
++
++	if !text.takes("\u00a0" + text.Unit) {
++		text.takes("%")
++	}
++
++	return value
++}
++
++func (text *scan) zero(unit string) *scan {
++	if !text.takes("0") {
++		text.says(unit != "", "no zero")
++		text.wants(unit)
++	} else if unit != "" {
++		text.unit()
++	}
++
++	if text.Better != "" {
++		text.takes(", " + text.Better + " is better")
++	}
++
++	if text.takes(", lowest first") {
++		text.says(slices.ContainsFunc(text.Things, (*measured).uneven), "no lowest")
++	}
++
++	text.ends()
++
++	return text
++}
+diff --git a/armorer/results/truth_test.go b/armorer/results/truth_test.go
+index 4c0d0d4..9009feb 100644
+--- a/armorer/results/truth_test.go
++++ b/armorer/results/truth_test.go
+@@ -154,7 +154,8 @@ func seen() []string {
+ 		string(result.Holds), string(result.Mixed), string(result.TooLittle),
+ 		string(result.OneRun), string(result.Missing),
+ 		"titles", "sentences",
+-		string(result.Page), string(result.Image),
++		string(result.Page), string(result.Image), string(result.Slide), string(result.Sheet),
++		string(result.Cover),
+ 	}
+ }
+ 
