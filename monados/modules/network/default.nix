@@ -5,6 +5,7 @@
 {
   imports = [
     ./addresses.nix
+    ./clients.nix
     ./dns.nix
     ./firewall.nix
     ./options.nix

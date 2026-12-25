@@ -31,9 +31,11 @@ in
 
   config = lib.mkIf (cfg != null) {
     monad = {
+      awake.enable = true;
+      journal.enable = true;
       network = {
         enable = true;
-        wifi = "saving";
+        clients = "wired";
       };
       persistence.enable = true;
       ssh = {

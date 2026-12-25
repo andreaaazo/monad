@@ -135,6 +135,28 @@ in
     expectedError.msg = "monad.ssh lets in the person of monad.users: enable monad.users";
   };
 
+  testNeedsTheNetwork = {
+    expr = evaluate (
+      server { inherit laptop; } {
+        settings = {
+          monad.network.enable = lib.mkForce false;
+          networking.nftables.enable = true;
+        };
+      }
+    );
+    expectedError.msg = "monad.ssh answers only the clients that monad.network lets through: enable monad.network";
+  };
+
+  testCountsTheClientsOfTheInternetByTheirNetwork = {
+    expr =
+      (machine (
+        server { inherit laptop; } {
+          settings.monad.network.clients = lib.mkForce "anywhere";
+        }
+      )).config.services.openssh.settings.PerSourceNetBlockSize;
+    expected = "32:64";
+  };
+
   testRefusesToMoveTheKeyOfTheMachine = {
     expr =
       (machine (
@@ -154,14 +176,28 @@ in
 
   testTakesTheKeysOfNobodyElse = {
     expr =
-      (machine (
-        server { inherit laptop; } {
-          settings.monad.people = lib.genAttrs [ "aaron" "zoe" ] (
-            _: alice // { sshKeys = { inherit desk; }; }
-          );
-        }
-      )).config.monad.ssh.keys;
-    expected = { inherit laptop; };
+      let
+        inherit
+          ((machine (
+            server { inherit laptop; } {
+              settings.monad.people = lib.genAttrs [ "aaron" "zoe" ] (
+                _: alice // { sshKeys = { inherit desk; }; }
+              );
+            }
+          )).config.monad
+          )
+          ssh
+          users
+          ;
+      in
+      {
+        inherit (ssh) keys;
+        inherit (users) name;
+      };
+    expected = {
+      keys = { inherit laptop; };
+      name = "alice";
+    };
   };
 
   testLetsInThePersonOfTheHostAlone = {
@@ -173,6 +209,7 @@ in
         PasswordAuthentication
         PerSourceMaxStartups
         ;
+      byNetwork = services.openssh.settings ? PerSourceNetBlockSize;
       generator = systemd.generators.systemd-ssh-generator;
       hostKeys = map (key: "${key.type} ${key.path}") services.openssh.hostKeys;
       keys = lib.filterAttrs (_: keys: keys != [ ]) (
@@ -185,6 +222,7 @@ in
       PasswordAuthentication = false;
       PerSourceMaxStartups = 4;
       authorizedKeysInHomedir = false;
+      byNetwork = false;
       enable = true;
       generateHostKeys = false;
       generator = "/dev/null";
