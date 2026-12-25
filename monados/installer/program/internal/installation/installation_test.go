@@ -41,18 +41,19 @@ var (
 type person struct {
 	agrees  *bool
 	picks   *int
+	stop    *fault
 	word    string
 	offered []string
 	said    []string
 }
 
-func (human *person) Choose(_ context.Context, _ string, options []string) (int, error) {
+func (human *person) Choose(_ context.Context, question string, options []string) (int, error) {
 	human.offered = options
 	if human.picks == nil {
 		return 0, errTyped
 	}
 
-	return *human.picks, nil
+	return *human.picks, human.stop.next(question)
 }
 
 func (*person) ChooseSome(context.Context, string, []string, int) ([]int, error) {
@@ -65,19 +66,19 @@ func (human *person) Confirm(_ context.Context, question string) (bool, error) {
 		return false, errTyped
 	}
 
-	return *human.agrees, nil
+	return *human.agrees, human.stop.next(question)
 }
 
 func (human *person) Say(message string) error {
 	human.said = append(human.said, message)
 
-	return nil
+	return human.stop.next(message)
 }
 
 func (human *person) Secret(_ context.Context, question string) (string, error) {
 	human.said = append(human.said, question)
 
-	return "secret", nil
+	return "secret", human.stop.next(question)
 }
 
 func (human *person) Text(
@@ -85,16 +86,19 @@ func (human *person) Text(
 ) (string, error) {
 	human.said = append(human.said, question)
 
-	return human.word, check(human.word)
+	return human.word, errors.Join(human.stop.next(question), check(human.word))
 }
 
 type programs struct {
 	format   func() error
+	stop     *fault
 	answers  map[string]string
 	failing  string
+	hashed   string
 	refusing string
 	ran      []string
 	configs  []string
+	keyless  bool
 }
 
 func (fake *programs) Read(
@@ -103,6 +107,10 @@ func (fake *programs) Read(
 	run := strings.Join(append([]string{name}, arguments...), " ")
 	if failure := fake.record(run); failure != nil {
 		return nil, failure
+	}
+
+	if name == "mkpasswd" {
+		fake.hashed = input
 	}
 
 	switch {
@@ -134,7 +142,7 @@ func (fake *programs) Run(ctx context.Context, name string, arguments ...string)
 	if failure := fake.record(run); failure != nil {
 		return failure
 	}
-	if name != ageKeygen {
+	if name != ageKeygen || fake.keyless {
 		return nil
 	}
 
@@ -169,7 +177,7 @@ func (fake *programs) record(run string) error {
 		return errProgram
 	}
 
-	return nil
+	return fake.stop.next(run)
 }
 
 func TestInstallErasesTheDisksOnlyAfterEverythingIsBuilt(t *testing.T) {
@@ -317,6 +325,12 @@ func TestInstallTouchesNoDiskWhenSomethingIsWrong(t *testing.T) {
 		"the disk is not there": func(fake *programs, _ *person) {
 			fake.answers["nix eval"] = strings.ReplaceAll(
 				fake.answers["nix eval"], "nvme-eui.1", "nvme-gone",
+			)
+		},
+		"one of the disks is not there": func(fake *programs, _ *person) {
+			fake.answers["nix eval"] = strings.Replace(
+				fake.answers["nix eval"], `["/dev/disk/by-id/nvme-eui.1"`,
+				`["/dev/disk/by-id/nvme-eui.1","/dev/disk/by-id/nvme-gone"`, 1,
 			)
 		},
 	} {

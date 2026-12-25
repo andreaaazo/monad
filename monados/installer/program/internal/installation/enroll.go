@@ -50,7 +50,9 @@ const foreignText = `
 The firmware of this PC holds a kind of key that monadOS cannot keep beside its own, so it
 takes none: monadOS starts with Secure Boot off only.`
 
-const notEnrolledFormat = `%s is installed, and starts with Secure Boot off: %w
+const notEnrolledFormat = "%s is installed, and starts with Secure Boot off: %w"
+
+const enrollLaterFormat = notEnrolledFormat + `
 To add its keys, start from this USB stick again, and run: installer enroll %s`
 
 const keysFolder = "keys"
@@ -133,11 +135,15 @@ func (todo *job) enrollKeys(ctx context.Context) error {
 	if todo.firmware == nil {
 		return nil
 	}
-	if addErr := todo.addKeys(ctx); addErr != nil {
-		return fmt.Errorf(notEnrolledFormat, todo.host, addErr, todo.host)
+	addErr := todo.addKeys(ctx)
+	switch {
+	case addErr == nil:
+		return todo.person.Say(enrolledText)
+	case todo.action == enrollAction:
+		return fmt.Errorf(notEnrolledFormat, todo.host, addErr)
+	default:
+		return fmt.Errorf(enrollLaterFormat, todo.host, addErr, todo.host)
 	}
-
-	return todo.person.Say(enrolledText)
 }
 
 func (todo *job) addKeys(ctx context.Context) error {

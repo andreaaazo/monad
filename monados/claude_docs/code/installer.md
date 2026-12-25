@@ -34,18 +34,15 @@ steps (`installer/README.md`). It erases disks: a critical part
 
 ## The ISO
 
-- One ISO holds the system of a reference machine, and installs every host, new or not,
-  without a network (the user decided).
+- One ISO holds the system of a reference machine, and installs every host (the user
+  decided).
 - Rejected by the user: an ISO that downloads the system; a second, small one. Rejected
-  too: a copy of each host; `image.repart`, which does not build on Ubuntu; `zstd`, too
-  large.
-- `task iso:build` reads the flake through `git+file://`: the ISO holds the whole repo, but
-  no untracked file.
+  too: a copy of each host; `image.repart`, not built on Ubuntu; `zstd`, too large.
+- `task iso:build` reads the flake through `git+file://`: no untracked file is in the ISO.
 - `xz` with a dictionary of the whole block and the x86 filter, and only some firmware,
   were for a 2 GiB release (ADR 0066); a faster one is not measured.
-- `reference.nix` is a workstation with most of what a host can have: a real one differs
-  little.
-- `zram-generator` is listed for the host without a swap file.
+- `reference.nix` is a workstation with most of what a host can have.
+- `zram-generator` is listed for a host without swap file.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
 - `offline.nix` puts in the ISO the system and the format script of the reference, the
   source of every flake input, what makes its home, built again for each person, and the
@@ -57,14 +54,13 @@ steps (`installer/README.md`). It erases disks: a critical part
 - No Wi-Fi (the user decided). `root` has an empty password, and no service lets the
   network in.
 - `hardware.enableAllHardware` brings the drivers of every disk and all the firmware,
-  which `mkForce false` takes back: the ISO keeps only that of the AMD and Intel graphics
-  cards and of the Realtek network cards.
+  which `mkForce false` takes back: the ISO keeps that of AMD and Intel graphics and
+  of Realtek network cards.
 - nixos-facter reports only a card whose driver starts, hence that firmware; NixOS drops
   `nouveau` from the report.
 - Workaround (principle 8): `system.build.image` is the ISO of NixOS rebuilt with
   `usbBootable`, under a `mkForce`: `makeUsbBootable` needs `makeBiosBootable`, whose
-  Perl the perlless profile refuses (pinned source, `iso-image.nix`).
-- It goes when `makeUsbBootable` works.
+  Perl the perlless profile refuses (pinned source, `iso-image.nix`), until that works.
 - Workaround (principle 8): `mksquashfs` 4.7.5 fails by chance on files that are the
   same, 1 ISO in 5 in CI; `squashfs.nix`, for the ISO only, adds its author's two fixes
   (trial); `../README.md` says until when.
@@ -74,11 +70,11 @@ steps (`installer/README.md`). It erases disks: a critical part
 
 ## The test of the ISO
 
-- `installer/vm-test/` is `task test:iso`: the real ISO, from a virtual USB stick, in a
-  machine with 4 GiB of RAM, no network card, an NVMe disk and a rotating disk.
+- `task test:iso`: the real ISO, from a virtual USB stick, in a machine with 4 GiB of RAM,
+  no network card, an NVMe disk and a rotating disk.
 - It refuses wrong answers, stops before the erase on `no`, builds `hosts.nix`, with the
-  cards its machine lacks, is interrupted while it copies the system, installs again on
-  the same disks, and checks the result.
+  cards its machine lacks, is interrupted while it copies the system, installs again, and
+  checks the result.
 - Its firmware is as shipped, without PK and KEK 2023. It checks, Secure Boot on, the
   keys, their backup, an update and an older version; the repair with it off; the way
   back, after which the firmware refuses monadOS; `installer enroll`, which undoes it.
@@ -126,8 +122,8 @@ What it does, in order (`internal/installation/installation.go`):
    whole, and shows the changes.
 3. It checks `host.nix`, then for a workstation the `person.nix` of its `user`, and
    rewrites each only when something is missing or does not match this machine.
-4. It evaluates the host, before it touches a disk. `prepare` stops here: no key,
-   `key.pub` kept. `install` reads the keys of the firmware (below).
+4. It evaluates the host. `prepare` stops here: no key, `key.pub` kept. `install` reads
+   the keys of the firmware (below).
 5. It builds the system and the script of disko in the RAM, then checks the room on the
    main disk (`monad.disks.reservedSize`) and every file on the USB stick
    (`nix store verify`).
@@ -148,8 +144,12 @@ What it does, in order (`internal/installation/installation.go`):
 - It sets `keys/` to 0o700: the format makes it first, 0o755, for `bulk.key`.
 - The copy of the repo is at `/persist/monad`, on a subvolume of its own, `@monad` (the
   user decided): `@persist` is `noexec`, so its scripts would not run there.
-- Stopped halfway, `install` starts again: `/root/monad` and `host.nix` are kept, and the
-  script of disko first closes what was left open.
+- An error stops it: only the log and the last message follow a key not enrolled, and
+  `enroll` closes the disk. Unit tests fail each program and question in turn, but no write
+  to a full disk.
+- It says what the disks hold and what to run (`stateError`). Installed without the whole
+  repository, it names first the way that keeps the system. The script of disko first
+  closes what was left open.
 - The log is `/var/log/installer.log` on the ISO, readable by `root` only; it holds
   neither the password nor what the script of disko prints, the recovery keys.
 - A finished installation copies it to `/persist/installer.log`, 0o600, of `root` (the user
@@ -212,16 +212,14 @@ write the hash of the password, the key and the boot's keys by hand, `keys/` at 
 
 - The ISO lacks the tools of a file inside a derivation, as a user unit, or made from
   another one: `task test:iso` sees it.
-- The refusals of the room on the disk and of a damaged USB stick have unit tests only.
+- The refusals of a small disk and of a damaged USB stick have unit tests only.
 - Not tested: a real machine or stick. For a black screen: "Options", "No modesetting".
-- Two machines stop at the build, before the erase, and need a network and a build by
-  hand: a guest of VirtualBox, and the laptop nixpkgs lists for its camera
-  (`8086:9A19:17AA:508B`).
+- Two machines stop at the build, and need a network and a build by hand: a guest of
+  VirtualBox, and the laptop nixpkgs lists for its camera (`8086:9A19:17AA:508B`).
 - Privacy: a disk with none of those links has only names with its serial, which `host.nix`
-  would publish: the list marks it; what to write is not decided.
+  would publish: the list marks it; what to write is undecided.
 - The `mkForce` of `services.getty.helpLine` overrides nothing.
-- A failure after "install the system", but for the enrollment, does not say that it is
-  installed: a person may erase the disks again.
+- `nixos-install` hides an activation that fails (pinned source, `nixos-enter.sh`).
 - The `//nolint:gosec` of `keepLog`, there for G703, hides G306 too (trial);
   `TestInstallLeavesThePasswordAndTheRepository` holds the mode of the log instead.
 - No test holds "keep the log" before "say what comes next" (the user decided).
