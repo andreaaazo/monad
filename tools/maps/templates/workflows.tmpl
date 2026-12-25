@@ -76,8 +76,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- end }}
 {{- $excepted := data.YAML `
 alert of ci.yml:
-  because: no script of a pull request may run with its token
-  hides: ref
+  because: no script of a pull request may run with its token, and an issue it cannot close does not hold stable
+  hides: continue-on-error, ref
+alert of monados.yml:
+  because: an issue it cannot close does not hold stable
+  hides: continue-on-error
 commits of ci.yml:
   because: only a pull request has a title to lint
   hides: if
@@ -186,23 +189,26 @@ steps:
 {{-     test.Assert (printf "%s runs on main or on a schedule, and has no job alert: add one, as in renovate.yml" $file) (has $workflow.jobs "alert") }}
 {{-   end }}
 {{-   if has $workflow.jobs "alert" }}
-{{-     test.Assert (printf "the alert of %s does not ask exactly what names the failed jobs and writes the issue: give it actions: read, contents: read and issues: write, and no other permission" $file) (eq (index $workflow.jobs.alert "permissions" | data.ToJSON) `{"actions":"read","contents":"read","issues":"write"}`) }}
+{{-     test.Assert (printf "the alert of %s does not ask exactly what names the failed jobs, and opens, comments or closes the issue: give it actions: read, contents: read and issues: write, and no other permission" $file) (eq (index $workflow.jobs.alert "permissions" | data.ToJSON) `{"actions":"read","contents":"read","issues":"write"}`) }}
 {{-     $watched := $others }}
 {{-     if has $workflow.jobs "gate" }}{{ $watched = coll.Slice "gate" }}{{ end }}
 {{-     template "needs" (coll.Slice (printf "the alert of %s" $file) (coll.Flatten (coll.Slice $workflow.jobs.alert.needs)) $watched) }}
-{{-     $red := "${{ failure() && !cancelled() }}" }}
-{{-     if has $on "pull_request" }}{{ $red = "${{ failure() && !cancelled() && (github.event_name == 'push' || github.event.pull_request.user.type == 'Bot') }}" }}{{ end }}
-{{-     test.Assert (printf "the alert of %s can stay silent on a red, or speak on a green: make its if %s" $file $red) (eq (conv.ToString (index $workflow.jobs.alert "if")) $red) }}
+{{-     $ended := "${{ !cancelled() && (success() || failure()) }}" }}
+{{-     if has $on "pull_request" }}{{ $ended = "${{ !cancelled() && (success() || failure()) && (github.event_name == 'push' || github.event.pull_request.user.type == 'Bot') }}" }}{{ end }}
+{{-     test.Assert (printf "the alert of %s can stay silent on a red, leave its issue open on a green, or run when neither ended: make its if %s" $file $ended) (eq (conv.ToString (index $workflow.jobs.alert "if")) $ended) }}
+{{-     if has $workflow.jobs "gate" }}
+{{-       test.Assert (printf "the alert of %s turns a green run red when it cannot close an issue, and so holds stable: make its continue-on-error true, since the gate keeps a red run red" $file) (eq (conv.ToString (index $workflow.jobs.alert "continue-on-error")) "true") }}
+{{-     end }}
 {{-     $alerts := false }}
 {{-     $setups := 0 }}
 {{-     $rootOnly := true }}
 {{-     range $workflow.jobs.alert.steps }}
-{{-       if and (has . "run") (not (has . "if")) }}{{ if eq .run "scripts/ci/alert" }}{{ $alerts = true }}{{ end }}{{ end }}
+{{-       if eq (coll.Omit "name" . | data.ToJSON) `{"env":{"GH_TOKEN":"${{ github.token }}","RESULTS":"${{ join(needs.*.result, ' ') }}"},"run":"scripts/ci/alert"}` }}{{ $alerts = true }}{{ end }}
 {{-       $setup := tmpl.Exec "setup" . }}
 {{-       if ne $setup "" }}{{ $setups = add $setups 1 }}{{ end }}
 {{-       if eq $setup "every" }}{{ $rootOnly = false }}{{ end }}
 {{-     end }}
-{{-     test.Assert (printf "the alert of %s does not run scripts/ci/alert in a step with no if: run it, as in renovate.yml" $file) $alerts }}
+{{-     test.Assert (printf "the alert of %s does not run scripts/ci/alert with the results of the jobs it needs: give it the step of renovate.yml, with GH_TOKEN and RESULTS in its env, and nothing else" $file) $alerts }}
 {{-     test.Assert (printf "the alert of %s installs the tools of every module: set modules: false on each step that uses the setup, and use it at least once, so it does not fail where the red it reports failed" $file) (and $rootOnly (gt $setups 0)) }}
 {{-   end }}
 {{- end }}

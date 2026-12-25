@@ -74,7 +74,7 @@ flowchart TD
 {{- range $file := ds "workflows" }}
 {{-   $jobs := (ds "workflows" $file).jobs }}
 {{-   if has $jobs "alert" }}
-    {{ template "job" (coll.Slice (strings.TrimSuffix ".yml" $file) "alert") }} -->|"{{ if has $jobs "gate" }}when the gate is red{{ else }}when it fails{{ end }}"| red{{ $red }}
+    {{ template "job" (coll.Slice (strings.TrimSuffix ".yml" $file) "alert") }} -->|"opened when {{ if has $jobs "gate" }}the gate is red{{ else }}it fails{{ end }}, closed when green"| red{{ $red }}
 {{-     $red = "" }}
 {{-   end }}
 {{- end }}

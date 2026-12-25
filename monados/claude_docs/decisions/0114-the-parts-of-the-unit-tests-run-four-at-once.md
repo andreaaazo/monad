@@ -63,12 +63,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Confirmation
 
 - `test_unit.py`; ten runs of Test in its pull request, all green, 273 to 401 s: driver 1
-  is not met yet.
+  not met.
 
 ## Critique
 
 - Strongest objection: interrupted, it named neither the reds nor a part that hung
-  (important). Accepted: it does. A Go test gave a shell one second: it waits now.
+  (important). Fixed. A Go test gave a shell one second: it waits now.
 
 ## Consequences
 

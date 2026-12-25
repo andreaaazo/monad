@@ -23,15 +23,6 @@ ALL_MEASURES: dict[str, tuple[str, str, Literal["less", "more"]]] = {
     **measures.MEASURES,
     SYNCED: ("4 KiB writes, each synced", "per second", "more"),
 }
-READS = {
-    ALL_MEASURES[key][0]
-    for key in ("programs read", "large read", "random read")
-}
-WRITES = {
-    ALL_MEASURES[key][0]
-    for key in ("programs written", "large write", "random write", SYNCED)
-}
-SHARE_OF_ONE_DISK = 0.9
 FREE = {"bytes": 0, "operations": 0}
 
 INTRODUCTION = """\
@@ -48,16 +39,65 @@ its volume.
 To empty the cache of a disk costs nothing here, and time on a real one: a
 layout that does it more often looks better than it is, most of all in the
 synced writes. Only the difference has a meaning. Each value is the median of 3
-runs, and a difference counts only when it is at least 10% and the 3 runs of a
-layout are all better or all worse than those of the other.
+runs, which read the large file 3 times each, and a difference counts only when
+it is at least 10% and the 3 runs of a layout are all better or all worse than
+those of the other. The design wants, of one disk, 90% of the reads, and 90% of
+the writes, or 45% where the journal of dm-integrity writes each block twice.
 
 """
 
+HALF = "the programs take about half the space"
+REPAIR = "a bad block is repaired from the other copy"
+JOIN = "a second disk of any kind joins with no reformat"
+TWICE = f"the journal writes each block twice, and {REPAIR}"
+REQUESTS = "a simulated HDD pays for each request, a real one for each seek"
+CHECKSUMS = "longer checksums are read once: with time the loss goes"
+NOISE = "a reading varies this much, and no setting of ours explains it"
+
+LIMITS = [
+    ("One NVMe", "programs written", 0.45, f"{HALF}, and {JOIN}"),
+    ("One NVMe", "programs read", 0.45, JOIN),
+    ("One NVMe", "large write", 0.25, JOIN),
+    ("One NVMe", "large read", 0.7, JOIN),
+    ("One NVMe", "write cpu", 0.3, JOIN),
+    ("One NVMe", "read cpu", 0.75, JOIN),
+    ("One NVMe", "random read", 0.75, JOIN),
+    ("One NVMe", "latency", 0.4, JOIN),
+    ("One NVMe", SYNCED, 0.75, JOIN),
+    ("Two NVMe, the system", "programs written", 0.65, f"{HALF}, and {REPAIR}"),
+    ("Two NVMe, the system", "programs read", 0.5, REPAIR),
+    ("Two NVMe, the system", "large write", 0.5, REPAIR),
+    ("Two NVMe, the system", "large read", 0.65, REPAIR),
+    ("Two NVMe, the system", "write cpu", 0.55, REPAIR),
+    ("Two NVMe, the system", "read cpu", 0.75, REPAIR),
+    ("Two NVMe, the system", "random read", 0.8, REPAIR),
+    ("Two NVMe, the system", "latency", 0.4, REPAIR),
+    ("Two NVMe, the system", SYNCED, 0.3, REPAIR),
+    ("Two NVMe, the fast data", "large read", 0.25, NOISE),
+    (
+        "One NVMe and its partner, an HDD",
+        "programs written",
+        0.4,
+        f"{HALF}, and {TWICE}",
+    ),
+    ("One NVMe and its partner, an HDD", "programs read", 0.55, REPAIR),
+    ("One NVMe and its partner, an HDD", "large write", 0.25, TWICE),
+    ("One NVMe and its partner, an HDD", "write cpu", 0.45, REPAIR),
+    ("One NVMe and its partner, an HDD", "read cpu", 0.45, REPAIR),
+    ("One NVMe and its partner, an HDD", "random read", 0.55, REPAIR),
+    ("One NVMe and its partner, an HDD", "latency", 0.35, REPAIR),
+    ("Three HDDs, the large data", "large write", 0.25, REQUESTS),
+    ("Three HDDs, the large data", "random read", 0.55, CHECKSUMS),
+]
+
+SMALLEST_GAINS = {
+    "programs space": (1.25, "the programs are no longer compressed")
+}
+
 LOSSES = """\
-What is 10% or more worse than plain NixOS, and what is below its share of the
-speed of one disk: 90% of its reads, and 90% of its writes, or 45% where the
-journal of dm-integrity writes each block twice. Space, CPU and waits have no
-share."""
+What is 10% or more worse than plain NixOS, with what it buys. The benchmark
+fails on a loss past its limit, on one that nobody accepted, and when the
+programs take more than 80% of the space they take on plain NixOS."""
 
 
 def measure_area(
@@ -218,11 +258,6 @@ def share_of_one_disk(measure: Measure) -> float:
     return measure.median(after) / measure.median(one)
 
 
-def below(measure: Measure, least: float) -> bool:
-    one, *_, after = measure.samples.values()
-    return share_of_one_disk(measure) < least and history.clear(one, after)
-
-
 def against_plain(measure: Measure) -> str:
     *_, before, after = measure.samples
     samples = measure.samples
@@ -231,34 +266,38 @@ def against_plain(measure: Measure) -> str:
     return history.percent(measure.median(before), measure.median(after))
 
 
-def slower(measure: Measure) -> bool:
+def kept(measure: Measure) -> float:
     *_, before, after = measure.samples
-    more = measure.median(after) > measure.median(before)
-    return against_plain(measure) != "not clear" and more != (
-        measure.better == "more"
-    )
+    share = measure.median(after) / measure.median(before)
+    return share if measure.better == "more" else 1 / share
 
 
-def target(label: str, writes: int) -> float:
-    if label in READS:
-        return SHARE_OF_ONE_DISK
-    return SHARE_OF_ONE_DISK / writes if label in WRITES else 0
-
-
-def losses(table: Table, found: Mapping[str, Measure]) -> list[str]:
-    title, writes = table["title"], table["writes"]
-    if writes is None:
-        return []
-    return [
-        f"{title}: {label}, {against_plain(measure)} against plain NixOS"
-        for label, measure in found.items()
-        if slower(measure)
-    ] + [
-        f"{title}: {label}, {share_of_one_disk(measure):.0%} of one disk,"
-        f" below {least:.0%}"
-        for label, measure in found.items()
-        if below(measure, least := target(label, writes))
+def losses(
+    table: Table, found: Mapping[str, Measure]
+) -> list[tuple[str, bool]]:
+    title = table["title"]
+    accepted = {
+        ALL_MEASURES[key][0]: (limit, gain)
+        for name, key, limit, gain in LIMITS
+        if name == title
+    }
+    listed = [
+        (f"{title}: {label}, {against_plain(found[label])}: {lost}", True)
+        for key, (least, lost) in SMALLEST_GAINS.items()
+        if (label := ALL_MEASURES[key][0]) in found
+        and kept(found[label]) < least
     ]
+    for label, measure in found.items():
+        difference = against_plain(measure)
+        if difference == "not clear" or kept(measure) >= 1:
+            continue
+        limit, reason = accepted.get(label, (1, "nobody accepted it"))
+        past = kept(measure) < limit
+        if past and label in accepted:
+            speed = f"{limit:.0%} of the speed of plain NixOS"
+            reason = f"past its limit, {speed}: {reason}"
+        listed.append((f"{title}: {label}, {difference}: {reason}", past))
+    return listed
 
 
 def shown(title: str, found: Mapping[str, Measure]) -> list[str]:
@@ -313,7 +352,7 @@ def measure_server(driver: Driver, machines: Sequence[QemuMachine]) -> None:
     results: history.Results = {}
     settings: dict[str, Any] = {}
     versions: dict[str, str] = {}
-    lost: list[str] = []
+    lost: list[tuple[str, bool]] = []
     held: dict[str, dict[str, int]] = {}
     for machine in machines:
         data = start(machine)
@@ -329,6 +368,8 @@ def measure_server(driver: Driver, machines: Sequence[QemuMachine]) -> None:
     history.record(
         driver.out_dir,
         "disks-server",
-        server_page(results, lost, versions, held),
+        server_page(results, [loss for loss, _ in lost], versions, held),
         Run(versions=versions, settings=settings, results=results),
     )
+    if past := [loss for loss, is_past in lost if is_past]:
+        raise AssertionError("; ".join(past))

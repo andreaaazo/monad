@@ -283,6 +283,62 @@ func TestSchemaAndReaderAgreeOnEveryBrokenMember(t *testing.T) {
 	})
 }
 
+// FuzzSchemaAndReaderAgree lays the reader beside the schema on random results.
+func FuzzSchemaAndReaderAgree(f *testing.F) {
+	schema, tally := readContract(f), newCounts()
+
+	addRandomResults(f)
+
+	f.Fuzz(func(t *testing.T, content []byte) {
+		t.Parallel()
+		schema.agrees(t, encoded(t, randomResult(content)), tally)
+	})
+	f.Cleanup(func() {
+		tally.check(f, "refused by the schema", "a name that nobody can tell",
+			"a phrase with no unit", "a pair with a run too many", "a series with a value too few",
+			"a claim of values that are not there",
+			"answers", "outcomes", "pairs", "things", "trend")
+	})
+}
+
+// TestSchemaAndReaderAgreeOnWhatWasFound reads again each random result that found a fault.
+func TestSchemaAndReaderAgreeOnWhatWasFound(t *testing.T) {
+	t.Parallel()
+
+	schema := readContract(t)
+
+	for name, whole := range foundResults(t) {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			schema.agrees(t, whole, newCounts())
+		})
+	}
+}
+
+// Agrees wants the reader to take what the schema takes and no rule of its own forbids, and to
+// refuse the rest.
+func (schema contractSchema) agrees(t *testing.T, whole []byte, tally *counts) {
+	t.Helper()
+	t.Logf("%s", whole)
+	tally.add(allTried)
+
+	bySchema, broken := schema.refuses(whole), ""
+	_, byReader := result.Read(whole)
+
+	if bySchema != nil {
+		tally.add("refused by the schema")
+	} else {
+		held := decoded(t, whole)
+		broken = held.breaks()
+		tally.add(cmp.Or(broken, held.Kind))
+	}
+
+	if (bySchema == nil && broken == "") != (byReader == nil) {
+		t.Errorf("the schema says %v, it breaks the rule %q, and the reader says %v",
+			bySchema, broken, byReader)
+	}
+}
+
 func apartRules() map[string]*regexp.Regexp {
 	return map[string]*regexp.Regexp{
 		"a claim names a series that stands there": regexp.MustCompile(

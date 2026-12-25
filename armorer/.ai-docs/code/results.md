@@ -26,9 +26,13 @@ one end to the other.
 | `schema_test.go` | holds the schema to its examples and to its cases, and has the helpers that edit a result |
 | `text_test.go` | tries each word and each character that a text refuses, each pair of a title with each unit, a value of another type at each place, and that the examples hold every member and `README.md` every kind, word and pair |
 | `agree_test.go`, `refusal_test.go` | hold the reader to the same examples and cases, and to the schema |
+| `random_test.go` | makes results at random, and reads those of `testdata/found.jsonl` |
+| `given_test.go` | reads a result apart from the reader, and says which rule it breaks of those that no schema can say |
+| `truth_test.go`, `scan_test.go`, `levels_test.go` | the general test: what is true of a result, what a text says, and what its levels say |
 | `testdata/examples.json` | whole results, which the schema takes |
 | `testdata/refused.jsonl` | results that leave the contract |
 | `testdata/taken.jsonl` | results that only look as if they did |
+| `testdata/found.jsonl` | the results that a fault, real or planted, was seen on, whole, each with its fault |
 | `testdata/titles.jsonl` | the titles that the user signed with the pages, each in a whole result of its unit |
 
 ## How it works
@@ -152,21 +156,74 @@ what it proves is that edit alone.
   that the schema and the reader both lose for that kind is seen by those alone. Then the number in
   `TestSchemaTakesAnExampleOfEachKindAndNothingMore`, `README.md` and the changelog.
 
+## Random results
+
+`random_test.go` turns 96 bytes into a result: each choice takes one. `FuzzSchemaAndReaderAgree`
+gives 8,000 of them to the schema and to the reader, and wants both to take each one or both to
+refuse it. Nearly half are taken.
+
+The reader refuses more, by the rules that draft-07 cannot say. `breaks()` of `given_test.go` works
+out five of them again, from the result alone: a name that nobody can tell from another, a phrase
+that leaves its unit out, a pair with a run too many, a series with a value too few, a claim of what
+is not there. The reader must refuse a result that breaks one, and no other that the schema takes.
+No random result breaks the other rules of the reader alone, listed under "A case": one that does
+enters `found.jsonl` only with its rule in `breaks()`.
+
+- **They change at each run,** so that each run looks where none did. The design had chosen the
+  same 8,000 for ever, since a red that comes and goes is worse than a fault found later; the user's
+  delegate asked for others at each run on 2026-12-25, on two conditions, the next two points.
+- **A red says what to do:** the result, the line that does all of them again, `RESULTS_START=<n> go
+  test -run '^<the test>$' ./results`, and to try it on main, since the fault may be older than the
+  change under test. The start is good for one version of `random_test.go`: a choice more there
+  changes every result. The line is written as the test starts too: a fault that never ends stops it
+  at the time limit, where nothing else is said.
+- **What was found is tried for ever.** The fix of a fault adds the result that showed it to
+  `testdata/found.jsonl`, whole, with a `name` that says what was wrong. Those there today come from
+  faults planted by hand, most of them ones that 8,000 results meet fewer than ten times: each was
+  seen to stop the fault it is named after.
+- **To look for longer,** by hand and never in a check: `go test -run '^$'
+  -fuzz=FuzzSchemaAndReaderAgree -fuzztime=10m ./results`, which changes bytes as it learns, or the
+  same test again and again with `-count=1`, or Go answers from its cache. What `-fuzz` finds it
+  leaves in `testdata/fuzz/`, as bytes that mean another result at the next change of the generator:
+  the result goes to `found.jsonl`, and the file away.
+- **To add a rule, a word or a kind,** the generator types it, right and wrong: what it never types
+  is never tried. The test fails when no result reaches one of the kinds, or breaks one of those
+  five rules.
+- It takes about a second, and the general test another.
+
+## The general test
+
+`FuzzEveryWordIsTrue` gives the random results to `Judge()`, and reads what comes back as a person
+with the numbers at hand would. It works out each level, each difference and each verdict by itself,
+with whole fractions, and never asks the reading what is true. `TestEveryWordIsTrueOfWhatWasFound`
+does the same on `testdata/found.jsonl`. Two rules have no source but the code and its doc, and the
+test has them by the same steps: the order in which a verdict leads, and the digits of a share.
+
+| It reads | It wants |
+| --- | --- |
+| each verdict (`truth_test.go`) | the reason, the sign and the one that leads to be those of the runs; "most" said only where no other series changes as much, in the unit or in per cent |
+| each claim and each short form (`scan_test.go`) | every character understood from the left: the sign, a number that rounds to the measured one, the unit in its own letters; a share where there is one that rounds under 100%, on its side of what the rule asks; what is too little told as the larger of the two that the rule asks, and less than it as it is said too |
+| the levels (`levels_test.go`) | each to stand for the runs of the thing that it names; with each number of decimals from none to four, or to one more than the runs have: who rounds the two levels and subtracts them finds what is said, on its side of the rule; nothing measured is written as none; the two groups of an outcome stay apart |
+| the decimals that nobody asked for | to say what one of those numbers says, to be one more than those of the runs at most, and to give each share whole where that many can: so the decimal of a share, "+12.5%", stands only where no levels give the whole one |
+| each refusal | to be right: no two groups, another series that changes as much, or decimals that do not say what is read with others: those typed, or one more than the runs have; and to have a way out: the test writes the digits that it asks for, or leaves them out and takes a smaller unit, and wants a verdict |
+
+- **What it does not read yet:** the title, the words, the phrase, the measure, the conditions and
+  the names, which no verdict says. Pieces 7 to 9, which say them, add how to read each.
+- **It fails when no random result reaches** a kind, one of the five verdicts or of the three
+  refusals of `Judge()`, or a share that needs its decimal.
+- **To add a sort of text,** write what a person reads in it: a rule copied from the code is wrong
+  with it.
+
 ## What no test holds
 
 Each value of the schema was changed alone, 584 faults made from the schema itself: taken out,
-a step narrower and wider, and one value, member or bound more
-(`.ai-docs/reports/reviews/2026-12-25-implementation-result-contract/source/faults.py`). So were
-the words and the titles, with the reader beside them, 1,131 faults more
-(`.ai-docs/reports/reviews/2026-12-25-implementation-result-words/source/faults.py`, which takes
-the difference from a commit), the three kinds after `things`, in one place and in the schema and
-the reader together
-(`.ai-docs/reports/reviews/2026-12-25-implementation-result-kinds/source/faults.py`), and the trend,
-with each rule of the contract lifted from each of the five kinds
-(`.ai-docs/reports/reviews/2026-12-25-implementation-result-trend/source/faults.py`). The script of
-its review runs all of the trend again, and cuts each loop short, to its first item, to its first
-two and to its last (`.ai-docs/reports/reviews/2026-12-25-result-trend/source/faults.py`). These
-pass every test:
+a step narrower and wider, and one value, member or bound more. So were the words and the titles,
+with the reader beside them, 1,131 faults more; the three kinds after `things`, in one place and in
+the schema and the reader together; and the trend, with each rule of the contract lifted from each
+of the five kinds. Each has its `source/faults.py` in `.ai-docs/reports/reviews/`, in
+`2026-12-25-implementation-result-contract`, `-words`, `-kinds` and `-trend`. That of
+`2026-12-25-result-trend` runs all of the trend again, and cuts each loop short, to its first item,
+to its first two and to its last. These pass every test:
 
 - **The words of a title and of a description.** `TestEveryPartOfTheContractIsDescribed` holds
   that each stands, and the review reads what it says. So for the section "A result as data"
@@ -181,24 +238,46 @@ pass every test:
   `required` of its record; the bracket after a word, in the `not` of a title, where the end of
   the pattern finds it too.
 
+The random results alone, with no listed case beside them, were tried on faults of the reading too
+(`.ai-docs/reports/reviews/2026-12-25-implementation-random-results/source/faults.py`). They miss
+what follows. The listed cases of `internal/result/testdata/` see each of these that changes what is
+read, but no list sees what nobody thought of, as a percent over 100 before a review planted it.
+
+- **What the generator never writes:** more than four values at an end, a group of more than ten
+  runs, runs of more than five decimals or with an exponent, a percent of three decimals.
+- **How many decimals a level has,** past those that its differences need, and the other names of a
+  thing: no verdict writes them. The sentence, piece 7, is the first.
+- **The words of a refusal,** but for the digits that it asks for: the way out that it gives is
+  always tried.
+- **The space before a unit,** which may break a line or not, and a number under none.
+- **The rules that the reader has alone,** past the five of `breaks()`.
+- **Which refusal comes first,** and a member that is absent or of another type: a random result is
+  whole, but for one member at times.
+- **"Most", where another series ties in per cent alone:** no random trend has two such series.
+
 ## The lines of each piece
 
-The contract comes in twelve pull requests: the ten of
-`.ai-docs/reports/designs/2026-12-24-result-contract-2.md`, "Plan", whose fourth was cut in two, the
-three kinds and then the trend (4b), and 5b, the verdict of a trend. A reader with an empty context
-found what their drafts leave out, each planted again. Who writes a piece takes its line, and then
-the line goes. The six drafts that are left are in the design.
+The contract comes in thirteen pull requests: the ten of
+`.ai-docs/reports/designs/2026-12-24-result-contract-2.md`, "Plan", with 4b, the trend, 5b, its
+verdict, and 6b, the general test. A reader with an empty context found what their drafts leave out,
+each planted again. Who writes a piece takes its line, and then the line goes. The four drafts that
+are left are in the design.
 
 | With | It takes |
 | --- | --- |
-| 7, the sentence | its hunk of `answersOf` in `says_test.go` by hand: a refusal answers with its `line` too. the constants `slower` and `fewer`, which their first caller brings, and so what the verdict has and nobody read: `figure()`, `amount()`, `pointed()`, and `by` and `left` of a `Verdict`, what the rule asks and the unit that left the claim. `noPlus` is `plus` now, in 8 and 9 too. `count()` for the pairs alone: its other branches and `even()` come with 8, their first caller. The comment of the package adds that it writes. A trend has its verdict, and no draft from here on names one: it is refused by name, with a case, or it would be told as two things, and the foot of one that claims nothing would find no group and stop the program. Its words and its drawing stay with the increment 7 of the foundations, which takes the title of `Verdicts[0]` and puts the node on `Lead` |
-| 6, 8 | what waits for the next one is named in the text of the pull request: the texts that `given` does not read yet, and `Piece.Zero`. 8 refuses a trend by name, as 7 |
+| 7, 8, 9 | each brings to `given`, in `given_test.go`, the members that its texts read, as they stand in the draft of 6: `Title`, the rest of `Words`, `Each`, `Basis`, `Better`, `Measure`, `Phrase` and `Conditions`; and adds its names to `seen()` by hand, since the list there has grown |
+| 7, the sentence | its hunk of `answersOf` in `says_test.go` by hand: a refusal answers with its `line` too. the constants `slower` and `fewer`, which their first caller brings, and so what the verdict has and nobody read: `figure()`, `amount()`, `pointed()`, and `by` and `left` of a `Verdict`, what the rule asks and the unit that left the claim. `noPlus` is `plus` now, in 8 and 9 too. `count()` for the pairs alone: its other branches and `even()` come with 8, their first caller. The comment of the package adds that it writes. A trend has its verdict, and no draft from here on names one: it is refused by name, with a case, or it would be told as two things, and the foot of one that claims nothing would find no group and stop the program. Its words and its drawing stay with the increment 7 of the foundations, which takes the title of `Verdicts[0]` and puts the node on `Lead`. It decides whether a mean of whole runs is refused where whole levels would do: the first of the open points. And it corrects the words on two equal values, about three lines: "passes" is "reaches", in `rule/apart` of the schema and in `README.md`, since its "No run of one is as fast" says the same |
+| 8 | what waits for the next one is named in the text of the pull request: `Piece.Zero`. It refuses a trend by name, as 7. Its hunks of `random_test.go` by hand: its `title()`, `pair()` and `titled()`, which name the things and choose words that go with the unit, take the place of the `title()` that stands there |
 | 9, the canvases | `number` and `share` of a `Verdict`, the claim with no sign and whether it is a share. A trend is refused by name, as in 7. The constant `wordPlace` and `holds()`, a word looked for in any case, which their first caller brings. Five of its signed answers, the rows 4, 33, 40, 41 and 44, copy the words of a refusal that changed since: "write {unit} after {word} in difference, or the unit in it as a word". One more, a cover that is refused for its decimals, says "digits that do not write the difference that holds", which is "digits that hide what was measured" now |
 | 10, the published results | the register of monados in the rows of `results/` in `CLAUDE.md`, `AGENTS.md` and the overview. A refusal says the measure only once the types are read, so who calls the reader adds which result of the file it was. Its test reads the results where they are, so `internal/result/testdata/published.jsonl`, a photo of them, goes |
 | each | the test that confirms ADRs 0110, 0111, 0114, 0115, 0116, 0118 and 0119, named here or in the doc of its path. In the ADR only the `Details:` line changes, to send there: its "Confirmation" stays as it was signed (`.ai-docs/README.md`, "Order") |
 
 ## Open points
 
+- **For piece 7 to decide: a mean of whole runs can be refused where whole levels would do.** The
+  means of 10, 10, 10, 11 and 12, 12, 12, 13 are 10.25 and 12.25: one decimal is not enough to say
+  "+20%", and the refusal asks for two, though 10 and 12 say it too. Nothing false is said, and the
+  way out is good. The general test met it twice in 184,000 results.
 - **That the first series claimed changes most is seen by the verdict alone:** a trend that says it
   falsely, with `most`, is read, and `Judge()` refuses it. All that is written or drawn passes
   through there. That its marks stand in order no check can say, since they are words: a person
@@ -217,7 +296,5 @@ the line goes. The six drafts that are left are in the design.
   runs, and no list sees it. `README.md` asks to read a title with each of its words.
 - **A time per time counts as a rate,** as `min per month` of silence, where a higher value is not
   faster. No published result has one, and `README.md` sends it to a share, in %.
-- **A letter can touch a place:** `{word}{unit}` passes, and reads "lessms". The canvases,
-  piece 9, are the first to show it, and it can be refused until 1.0.0.
-- The words `half`, `all`, `every` and `most` pass in a name: "the most used" can stand as one.
-  A person reads the names.
+- **A letter can touch a place:** `{word}{unit}` reads "lessms". Piece 9 is the first to show it.
+- The words `half`, `all`, `every` and `most` pass in a name, as "the most used": a person reads it.
