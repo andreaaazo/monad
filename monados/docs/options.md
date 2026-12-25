@@ -44,6 +44,38 @@ one of “fast”, “saving”
 
 
 
+## monad\.awake\.enable
+
+
+
+Whether to enable a machine that never sleeps, whoever asks: a lid, a key or a program\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/awake/options\.nix](../modules/awake/options.nix)
+
+
+
 ## monad\.bluetooth\.enable
 
 
@@ -1308,6 +1340,38 @@ string matching the pattern UTC|\[A-Z]\[A-Za-z_]+(/\[A-Z]\[A-Za-z_-]+)+
 
 
 
+## monad\.journal\.enable
+
+
+
+Whether to enable a journal that survives a restart, of 1 GiB and 90 days at most\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/journal/options\.nix](../modules/journal/options.nix)
+
+
+
 ## monad\.keyboard\.enable
 
 
@@ -1422,6 +1486,22 @@ false
 ```nix
 true
 ```
+
+*Declared by:*
+ - [modules/network/options\.nix](../modules/network/options.nix)
+
+
+
+## monad\.network\.clients
+
+
+
+Who gets an answer from the ports that the firewall opens, and from a ping: ` wired `, only a machine on a network that a cable of this one reaches, whatever its router lets through, and the Wi-Fi is off, since its way out would let the Internet in; ` anywhere `, the Internet too\. The console of the machine never depends on it\.
+
+
+
+*Type:*
+one of “anywhere”, “wired”
 
 *Declared by:*
  - [modules/network/options\.nix](../modules/network/options.nix)
@@ -2074,8 +2154,6 @@ attribute set of string matching the pattern ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAA
 
 
 ## monad\.users\.enable
-
-
 
 Whether to enable the person who uses the machine, with ` root ` locked and ` sudo ` for ` wheel ` only\.
 

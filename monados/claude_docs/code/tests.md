@@ -6,8 +6,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # tests
 
-What the unit tests share, the levels and where each runs.
-
 ## Files
 
 | File | What it holds |
@@ -45,7 +43,7 @@ What the unit tests share, the levels and where each runs.
 - Those of `scripts/release/` and `../scripts/ci/` give `gh` a false GitHub.
 - Two unit tests read a pinned source, TLP's and sbctl's, never a module (the user decided,
   ADR 0017).
-- A refusal is tested by its message; a new one is seen to fail without its rule.
+- A refusal is tested by its message.
 - A test covers a rule of ours, never what NixOS does, nor a setting word for word unless it
   is a decision of the owner that breaks in silence (the user decided).
 - Rejected: `lib.runTests`, which checks no message; a saved layout, red at each intended
@@ -61,8 +59,8 @@ What the unit tests share, the levels and where each runs.
 - Three jobs of monadOS (the user decided): `test:slice`, one slice, a job per test, in
   `modules/<slice>/vm-test/`; `test:host`, every host, in `core/vm-test/`;
   `test:iso`, the installation, in `installer/vm-test/`.
-- What one slice shows stays in `test:slice`, with its `machines.nix` and
-  `steps.py`; a slice adds a line to `flake-modules/vm-tests.nix`, a host none;
+- Each has `machines.nix` and `steps.py`; a slice adds its line to
+  `flake-modules/vm-tests.nix`, a host none;
   `test:iso` is in `flake-modules/installer.nix`.
 - They run outside the Nix build, which may lack `/dev/kvm`, with a `globalTimeout` under
   the job's, to keep the log.
@@ -71,6 +69,9 @@ What the unit tests share, the levels and where each runs.
   `Starting password query on /dev/ttyS0`: input after it is kept.
 - The driver sets `-e` and `pipefail`: a background loop ends at a failure;
   `! a | grep b` passes when `a` fails.
+- A shutdown soon after a first boot loses the `machine-id`: wait for
+  `systemd-machine-id-commit.service`. A switch soon after the last session of a person
+  fails: `linger` keeps theirs.
 - After `mkfs`, `mount` names the type: udev learns it late (util-linux #4527).
 - `test:host` starts the machine of `task run`, types the passphrase, logs in, checks:
   - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall loaded, no
