@@ -64,12 +64,12 @@ Three speeds, so each new test has its place (the user decided):
 - Propose has a branch for each commit, `benchmarks/<name>-<commit>`: on one for each
   benchmark, the next result would replace one still open. One that cannot merge waits for
   the owner, by `../CONTRIBUTING.md`, "A Result That Cannot Merge".
-- While it waits, the next run is compared without it: it may open no entry, which the first
-  run after it merges opens, or one in conflict with it.
-- So `../scripts/ci/auto-merge` updates it as `main` moves, for 25 minutes; then nobody
-  does. The gate and the next run wait too, even for a red one.
+- While it waits, the next run is compared without it: it may open one in conflict with it,
+  or none, which the first run after it merges opens.
+- So `../scripts/ci/auto-merge` updates it for 25 minutes; then nobody does. The gate and
+  the next run wait too, even for a red one.
 - Rejected: the next run takes up one left open: 60 lines and a token in each Propose, when
-  25 minutes leave none (replayed).
+  this leaves none (replayed).
 - When `main` moves again before Propose, `history:check` turns the pull request red.
 - `monadOS Gate` is green only when all the others are (the user decided): one name says
   that a commit can be published (`claude_docs/topics/ci.md`, "The gates"). It stops no
@@ -208,8 +208,8 @@ Three speeds, so each new test has its place (the user decided):
 
 ## Open points
 
-- 25 minutes are enough while CI takes 8.5 at most (replayed); "still open" in Propose
-  reopens this.
+- 25 minutes suffice while CI takes 8.5 at most (replayed); "still open" in Propose reopens
+  this.
 - Not yet seen on GitHub: the split of VM (slices), and its jobs beside the others of a
   merge, 20 at once, the limit of the Free plan (ADR 0056).
 - `release:publish` with no file ran only against a false GitHub, in its test: the first
