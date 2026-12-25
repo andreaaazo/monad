@@ -1,0 +1,1229 @@
+diff --git a/armorer/internal/result/canvas.go b/armorer/internal/result/canvas.go
+new file mode 100644
+index 0000000..0be99d7
+--- /dev/null
++++ b/armorer/internal/result/canvas.go
+@@ -0,0 +1,148 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:maintidx,wrapcheck // Checks stay linear; every error here already wraps a refusal.
++package result
++
++import (
++	"errors"
++	"slices"
++	"strings"
++)
++
++// The refusals of an image that a result cannot fill.
++var (
++	ErrMedium = errors.New("result: no medium of a piece")
++	ErrTwo    = errors.New("result: a canvas compares two things")
++)
++
++// Medium is where a piece is met alone.
++type Medium string
++
++// The media of a piece.
++const (
++	Image Medium = "image"
++	Page  Medium = "page"
++)
++
++// Piece is all the words of one piece. A piece that gives way comes after the ones that say more.
++type Piece struct {
++	Claim string
++	Proof []string
++	Label []string
++	Zero  []string
++}
++
++// Pieces gives the words of a piece, in every form that says what it must, the fullest first.
++func (reading *Reading) Pieces(medium Medium) ([]Piece, error) {
++	switch medium {
++	case Image:
++		return reading.images()
++	case Page:
++		return reading.pages()
++	default:
++		return nil, about(ErrMedium, string(medium))
++	}
++}
++
++// CountAlone says the statistic too, and how many runs each thing has where they differ: no
++// sentence stands beside the foot to say it.
++func (reading *Reading) countAlone() string {
++	result, count := reading.Result, reading.count()
++
++	if result.Kind == Things {
++		counts := make([]int, 0, len(reading.Groups))
++
++		for index := range reading.Groups {
++			if runs := len(reading.Groups[index].Runs); runs != 0 {
++				counts = append(counts, runs)
++			}
++		}
++
++		switch {
++		case len(counts) == 0:
++			return ""
++		case slices.Min(counts) != slices.Max(counts):
++			return result.taken(counts...)
++		case len(counts) == 1:
++			count = result.Each.counted(counts[0])
++		default:
++			count = result.Each.counted(counts[0]) + noBreak + memberEach
++		}
++	}
++
++	if result.Statistic == "" || strings.HasPrefix(count, oneCount) {
++		return count
++	}
++
++	return result.Statistic + " of " + count
++}
++
++func (reading *Reading) footAlone() string {
++	foot := reading.footWith(reading.countAlone())
++	if len(reading.Result.Conditions) == 0 {
++		return foot
++	}
++
++	return foot + stop + upper(reading.Result.limits())
++}
++
++func (reading *Reading) images() ([]Piece, error) {
++	if reading.Lead == noVerdict {
++		return nil, about(ErrTwo, reading.Result.Measure)
++	}
++
++	verdict := &reading.Verdicts[reading.Lead]
++	head := reading.Result.Measure + ": "
++
++	if verdict.Why == TooLittle {
++		head += "not clear, "
++	}
++
++	rows := make([]string, 0, len(reading.Groups))
++
++	for index := range reading.Groups {
++		group := &reading.Groups[index]
++
++		value := string(Missing)
++		if group.Level != nil {
++			value = reading.written(group)
++		}
++
++		rows = append(rows, group.Thing.Name+": "+value)
++	}
++
++	head += verdict.Short
++	if len(rows) > 2 && verdict.compares() {
++		head += with + reading.Groups[reading.Lead+1].Thing.says()
++	}
++
++	return []Piece{{
++		Claim: head, Proof: []string{reading.footAlone()}, Label: rows,
++	}}, nil
++}
++
++func (reading *Reading) pages() ([]Piece, error) {
++	claim := ""
++	if reading.Lead != noVerdict {
++		claim = reading.Verdicts[reading.Lead].Claim
++	}
++
++	pieces := make([]Piece, 0, 2)
++
++	for _, say := range []func() (string, error){reading.Sentence, reading.SentenceAlone} {
++		sentence, err := say()
++		if err != nil {
++			return nil, err
++		}
++
++		pieces = append(pieces, Piece{Claim: claim, Proof: []string{sentence}})
++	}
++
++	return pieces, nil
++}
++
++func (verdict *Verdict) compares() bool {
++	return verdict.Why == Holds || verdict.Why == Mixed || verdict.Why == TooLittle
++}
+diff --git a/armorer/internal/result/foot.go b/armorer/internal/result/foot.go
+index ce74a48..14b46ba 100644
+--- a/armorer/internal/result/foot.go
++++ b/armorer/internal/result/foot.go
+@@ -16,6 +16,12 @@ const (
+ 	stop     = ". "
+ )
+ 
++// Foot gives the words under the runs: the zero, which way is better, how many runs and their
++// order.
++func (reading *Reading) Foot() string {
++	return reading.footWith(reading.count())
++}
++
+ func (reading *Reading) count() string {
+ 	result, first := reading.Result, len(reading.Groups[0].Runs)
+ 
+@@ -45,6 +51,59 @@ func (reading *Reading) even() bool {
+ 	return true
+ }
+ 
++func (reading *Reading) footWith(count string) string {
++	result := reading.Result
++
++	if result.Kind == Answers {
++		return ""
++	}
++
++	if result.Kind == Pairs {
++		return reading.footOfPairs(count)
++	}
++
++	foot := joined(reading.amount("0"), result.wish(), count, reading.order())
++	if len(reading.Groups) > 2 && reading.steps() {
++		foot += ". Each step is from " + reading.Groups[0].Thing.says()
++	}
++
++	return foot
++}
++
++func (reading *Reading) footOfPairs(count string) string {
++	runs := sorted(reading.Groups[0].Runs)
++	things := reading.Result.Things
++
++	return things[1].says() + " less " + things[0].says() + ": " + joined(
++		reading.plus(runs[0])+" to "+reading.amount(reading.plus(runs[len(runs)-1])),
++		count, reading.Result.wish(), reading.order(),
++	)
++}
++
++func (reading *Reading) order() string {
++	for index := range reading.Groups {
++		runs := reading.Groups[index].Runs
++		for _, run := range runs {
++			if run.Cmp(runs[0]) != 0 {
++				return "lowest first"
++			}
++		}
++	}
++
++	return ""
++}
++
++func (reading *Reading) steps() bool {
++	for index := range reading.Verdicts {
++		why := reading.Verdicts[index].Why
++		if why == Holds || why == TooLittle {
++			return true
++		}
++	}
++
++	return false
++}
++
+ func (noun *Noun) counted(number int) string {
+ 	if number == 1 {
+ 		return oneCount + noun.One
+@@ -66,10 +125,26 @@ func (result *Result) long() []string {
+ 	return conditions
+ }
+ 
++func (result *Result) wish() string {
++	if result.Better == "" {
++		return ""
++	}
++
++	return result.Better + " is better"
++}
++
+ func (thing *Thing) says() string {
+ 	return called(thing.Name, thing.Said, thing.Code)
+ }
+ 
++func (thing *Thing) short() string {
++	if thing.Short != "" {
++		return thing.Short
++	}
++
++	return thing.Name
++}
++
+ func called(name, said string, code bool) string {
+ 	switch {
+ 	case code:
+diff --git a/armorer/internal/result/page.go b/armorer/internal/result/page.go
+index 779f12d..935fc55 100644
+--- a/armorer/internal/result/page.go
++++ b/armorer/internal/result/page.go
+@@ -7,14 +7,18 @@ package result
+ 
+ import (
+ 	"errors"
++	"maps"
+ 	"math/big"
+ 	"slices"
+ 	"strconv"
+ 	"strings"
+ )
+ 
+-// ErrPhrase refuses a sentence of a result that has no phrase.
+-var ErrPhrase = errors.New("result: no phrase for a sentence")
++// The refusals of a sentence that a result does not hold.
++var (
++	ErrPhrase = errors.New("result: no phrase for a sentence")
++	ErrTitle  = errors.New("result: no title for how it ends")
++)
+ 
+ const (
+ 	andThen = ", and "
+@@ -33,6 +37,38 @@ func (reading *Reading) SentenceAlone() (string, error) {
+ 	return reading.sentenceWith(itHolds + ": " + strings.Join(reading.rules(), andThen) + ".")
+ }
+ 
++// Title gives the title for how the result ends, or the measure when it has none. The data
++// chooses between the two words of a direction.
++func (reading *Reading) Title() (string, error) {
++	result, title := reading.Result, reading.Result.Title
++	holds := reading.Lead != noVerdict && reading.Verdicts[reading.Lead].Why == Holds
++
++	switch {
++	case title == nil:
++		return result.Measure, nil
++	case !holds && title.Unclear == "":
++		return "", result.named(refuse(ErrTitle, memberTitle+"/unclear", "", addIt))
++	case !holds:
++		return title.Unclear, nil
++	case title.Holds == "":
++		return "", result.named(refuse(ErrTitle, memberTitle+"/holds", "", addIt))
++	default:
++	}
++
++	if named := reading.titled(); named != "" {
++		return "", result.named(refuse(ErrTitle, memberTitle+"/holds", named,
++			"name "+reading.Groups[reading.Lead+1].Thing.Name+" before the two words, and only "+
++				reading.Groups[0].Thing.Name+" after them"))
++	}
++
++	word := "$2"
++	if reading.Verdicts[reading.Lead].Sign == noPlus {
++		word = "$1"
++	}
++
++	return bothWays.ReplaceAllString(title.Holds, word), nil
++}
++
+ func (reading *Reading) asks(verdict *Verdict) string {
+ 	if verdict.byShare {
+ 		return reading.asksShare()
+@@ -50,6 +86,41 @@ func (reading *Reading) asksShare() string {
+ 	return share
+ }
+ 
++func (reading *Reading) namedIn(text string) []int {
++	type naming struct {
++		name  string
++		thing int
++	}
++
++	names, places := make([]naming, 0), make(map[int]int)
++
++	for index := range reading.Groups {
++		thing := &reading.Groups[index].Thing
++		for _, name := range []string{thing.Name, thing.short(), thing.says()} {
++			names = append(names, naming{name: name, thing: index})
++		}
++	}
++
++	slices.SortStableFunc(names, func(one, two naming) int { return len(two.name) - len(one.name) })
++
++	text = folded(text)
++
++	for _, one := range names {
++		name := folded(one.name)
++		for place := standing(text, name); place != nowhere; place = standing(text, name) {
++			places[place] = one.thing
++			text = text[:place] + strings.Repeat(" ", len(name)) + text[place+len(name):]
++		}
++	}
++
++	named := make([]int, 0, len(places))
++	for _, place := range slices.Sorted(maps.Keys(places)) {
++		named = append(named, places[place])
++	}
++
++	return named
++}
++
+ func (reading *Reading) plus(number *big.Rat) string {
+ 	text := signed(number, reading.digits)
+ 	if rounded(number, reading.digits).Sign() > 0 {
+@@ -252,6 +323,28 @@ func (reading *Reading) sentenceWith(held string) (string, error) {
+ 	return sentence + result.based(), nil
+ }
+ 
++// Titled gives what a title names out of its place. Before the two words stands only the thing that
++// the difference is of, and after them only the first one: whatever word joins the two, the title
++// cannot say the difference of the other.
++func (reading *Reading) titled() string {
++	holds, lead := reading.Result.Title.Holds, reading.Lead+1
++	place := bothWays.FindStringIndex(holds)
++	before, after := reading.namedIn(holds[:place[0]]), reading.namedIn(holds[place[1]:])
++
++	if early := compared.FindStringSubmatch(holds[:place[0]]); early != nil {
++		return early[2]
++	}
++
++	for index, thing := range slices.Concat(before, after) {
++		isFirst := index < len(before)
++		if isFirst && thing != lead || !isFirst && (thing != 0 || len(before) == 0) {
++			return reading.Groups[thing].Thing.Name
++		}
++	}
++
++	return ""
++}
++
+ func (reading *Reading) uncompared() bool {
+ 	for index := range reading.Groups {
+ 		if len(reading.Groups[index].Runs) != 0 {
+diff --git a/armorer/internal/result/says_test.go b/armorer/internal/result/says_test.go
+index d854a2a..f6e7756 100644
+--- a/armorer/internal/result/says_test.go
++++ b/armorer/internal/result/says_test.go
+@@ -133,7 +133,7 @@ func answersOf(t *testing.T, content []byte) answers {
+ 		return answers{"refused": encoded(t, saidOr(nil, err))}
+ 	}
+ 
+-	for _, say := range []func(*Reading, map[string]any){sayVerdicts, saySentences} {
++	for _, say := range []func(*Reading, map[string]any){sayVerdicts, saySentences, sayPieces} {
+ 		say(reading, said)
+ 	}
+ 
+@@ -187,7 +187,7 @@ func judged(t *testing.T, content []byte) *Reading {
+ }
+ 
+ func lists() []string {
+-	return []string{"verdicts", "sentences"}
++	return []string{"verdicts", "sentences", "pieces"}
+ }
+ 
+ func rows[kind any](t *testing.T, name string) []kind {
+@@ -273,9 +273,38 @@ func sayVerdicts(reading *Reading, said map[string]any) {
+ 
+ func saySentences(reading *Reading, said map[string]any) {
+ 	for field, say := range map[string]func() (string, error){
+-		"alone": reading.SentenceAlone, "page": reading.Sentence,
++		"alone": reading.SentenceAlone, "page": reading.Sentence, "title": reading.Title,
+ 	} {
+ 		text, err := say()
+ 		said[field] = saidOr(text, err)
+ 	}
++
++	said["foot"] = reading.Foot()
++}
++
++func sayPieces(reading *Reading, said map[string]any) {
++	said["foot alone"] = reading.footAlone()
++
++	for _, medium := range []Medium{Image, Page, "poster"} {
++		pieces, err := reading.Pieces(medium)
++		field, forms := string(medium), make([]string, 0, len(pieces))
++
++		if medium == Page {
++			field = "piece"
++		}
++
++		for index := range pieces {
++			piece := &pieces[index]
++			forms = append(forms, strings.Join([]string{
++				piece.Claim, strings.Join(piece.Proof, "/"), strings.Join(piece.Label, "/"),
++				strings.Join(piece.Zero, "/"),
++			}, " | "))
++		}
++
++		said[field] = saidOr(forms, err)
++
++		if err == nil {
++			said["count "+field], said["first "+field] = len(forms), forms[0]
++		}
++	}
+ }
+diff --git a/armorer/internal/result/testdata/pieces.jsonl b/armorer/internal/result/testdata/pieces.jsonl
+new file mode 100644
+index 0000000..75edb0a
+--- /dev/null
++++ b/armorer/internal/result/testdata/pieces.jsonl
+@@ -0,0 +1,18 @@
++{"name": "per cent, cover", "of": "read, two conditions", "runs": "1000,1010,1020|1290,1291,1300", "says": {"count image": 1, "first image": "m: +28% | 0 MiB/s, more is better, median of 3 runs each, lowest first. On a test bench, in a virtual machine | one: 1,010/two: 1,291 | ", "page": "in the load: 1,291 MiB/s with two, 1,010 with one, on a test bench, in a virtual machine. Medians of 3 runs each. It holds."}}
++{"name": "image, too little", "of": "read", "runs": "100,100|108,108", "says": {"count image": 1, "first image": "m: not clear, +8% | 0 MiB/s, more is better, median of 2 runs each | one: 100/two: 108 | "}}
++{"name": "image of three", "of": "read", "runs": "100,100|100,100|200,200", "says": {"count image": 1, "first image": "m: +100 MiB/s with three | 0 MiB/s, more is better, median of 2 runs each. Each step is from one | one: 100/two: 100/three: 200 | "}}
++{"name": "image, missing", "of": "read", "runs": "100,100|", "says": {"count image": 1, "first image": "m: missing | 0 MiB/s, more is better, median of 2 runs | one: 100/two: missing | "}}
++{"name": "result: no words for a canvas", "of": "wait", "runs": "1,1|2,2", "says": {"poster": "refused: no medium of a piece: \"poster\""}}
++{"name": "an image of one thing", "of": "wait", "runs": "1,1", "says": {"image": "refused: a canvas compares two things"}}
++{"name": "holds", "of": "wait", "runs": "10,11,12|30,31,32", "more": {"conditions": [{"long": "on a test bench", "short": "bench"}]}, "says": {"foot alone": "0 ms, less is better, median of 3 runs each, lowest first. On a test bench"}}
++{"name": "least", "of": "wait", "runs": "100,101|113,114", "more": {"rule": {"apart": false, "least": 5}}, "says": {"foot alone": "0 ms, less is better, median of 2 runs each, lowest first"}}
++{"name": "nothing", "of": "wait", "more": {"things": [{"missing": "it crashed", "name": "one"}, {"missing": "it crashed", "name": "two"}]}, "says": {"foot alone": "0 ms, less is better"}}
++{"name": "one alone, missing", "of": "wait", "more": {"things": [{"missing": "it crashed", "name": "one"}]}, "says": {"foot alone": "0 ms, less is better"}}
++{"name": "shares, it holds", "of": "read", "runs": "40,40|20,20", "more": {"unit": "%", "better": "less", "words": {"difference": "{word} {unit} of the processor to read", "percent": "{word} load to read a file", "verb": "there is", "ways": ["low", "high"], "whole": "{word} load to read a large file", "words": ["less", "more"]}}, "says": {"first image": "m: −20 points | 0%, less is better, median of 2 runs each | one: 40/two: 20 | "}}
++{"name": "shares, too little", "of": "read", "runs": "38,38|36,36", "more": {"unit": "%", "better": "less", "words": {"difference": "{word} {unit} of the processor to read", "percent": "{word} load to read a file", "verb": "there is", "ways": ["low", "high"], "whole": "{word} load to read a large file", "words": ["less", "more"]}}, "says": {"first image": "m: not clear, −2 points | 0%, less is better, median of 2 runs each | one: 38/two: 36 | "}}
++{"name": "image, more runs of one", "of": "read", "runs": "100,100|200,200,200", "says": {"first image": "m: +100 MiB/s | 0 MiB/s, more is better, medians of 2 runs and of 3 | one: 100/two: 200 | "}}
++{"name": "image of three, more runs of one", "of": "read", "runs": "100,100|200,200,200|300,300,300,300", "says": {"first image": "m: +100 MiB/s with two | 0 MiB/s, more is better, medians of 2 runs, of 3 and of 4. Each step is from one | one: 100/two: 200/three: 300 | "}}
++{"name": "image of three, one missing", "of": "read", "runs": "100,100||300,300", "says": {"first image": "m: +200 MiB/s with three | 0 MiB/s, more is better, median of 2 runs each. Each step is from one | one: 100/two: missing/three: 300 | "}}
++{"name": "image, one run of one", "of": "read", "runs": "100|200,200,200", "says": {"first image": "m: one run | 0 MiB/s, more is better, medians of one run and of 3 | one: 100/two: 200 | "}}
++{"name": "image, one run, and one missing", "of": "read", "runs": "100|", "says": {"first image": "m: missing | 0 MiB/s, more is better, one run | one: 100/two: missing | "}}
++{"name": "names that end in a figure", "of": "read", "more": {"things": [{"name": "Fedora 42", "runs": [38, 38]}, {"name": "Fedora 43", "runs": [25, 25]}]}, "says": {"first image": "m: −34% | 0 MiB/s, more is better, median of 2 runs each | Fedora 42: 38/Fedora 43: 25 | "}}
+diff --git a/armorer/internal/result/testdata/pieces.jsonl.license b/armorer/internal/result/testdata/pieces.jsonl.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/internal/result/testdata/pieces.jsonl.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/internal/result/testdata/sentences.jsonl b/armorer/internal/result/testdata/sentences.jsonl
+index 87a0be6..43e016c 100644
+--- a/armorer/internal/result/testdata/sentences.jsonl
++++ b/armorer/internal/result/testdata/sentences.jsonl
+@@ -1,28 +1,51 @@
+-{"name": "holds", "of": "wait", "runs": "10,11,12|30,31,32", "more": {"conditions": [{"long": "on a test bench", "short": "bench"}]}, "says": {"page": "in the load: 31 ms with two, 11 with one, on a test bench. Medians of 3 runs each. It holds.", "alone": "in the load: 31 ms with two, 11 with one, on a test bench. Medians of 3 runs each. It holds: no run of one passes a run of the other, and the difference is 10% or more."}}
++{"name": "holds", "of": "wait", "runs": "10,11,12|30,31,32", "more": {"conditions": [{"long": "on a test bench", "short": "bench"}]}, "says": {"foot": "0 ms, less is better, 3 runs each, lowest first", "page": "in the load: 31 ms with two, 11 with one, on a test bench. Medians of 3 runs each. It holds.", "alone": "in the load: 31 ms with two, 11 with one, on a test bench. Medians of 3 runs each. It holds: no run of one passes a run of the other, and the difference is 10% or more."}}
+ {"name": "least", "of": "wait", "runs": "100,101|113,114", "more": {"rule": {"apart": false, "least": 5}}, "says": {"alone": "in the load: 113.5 ms with two, 100.5 with one. Medians of 2 runs each. It holds: the difference is 5 ms or more."}}
+-{"name": "mixed", "of": "wait", "runs": "1,5,9|6,7,8", "says": {"page": "in the load: 7 ms with two, 5 with one. Medians of 3 runs each. It does not hold: the runs mix."}}
+-{"name": "too little", "of": "wait", "runs": "100,100|103,103", "says": {"page": "in the load: 103 ms with two, 100 with one. Medians of 2 runs each. It does not hold: 3%, and the rule asks 10%."}}
+-{"name": "too little, by least", "of": "wait", "runs": "100,101|103,104", "more": {"rule": {"apart": true, "least": 5}}, "says": {"page": "in the load: 103.5 ms with two, 100.5 with one. Medians of 2 runs each. It does not hold: 3 ms, and the rule asks 5 ms."}}
+-{"name": "both rules ask the same", "of": "wait", "runs": "100,101|104,105", "more": {"rule": {"apart": true, "least": 10.05, "percent": 10}}, "says": {"page": "in the load: 104.5 ms with two, 100.5 with one. Medians of 2 runs each. It does not hold: 4%, and the rule asks 10%."}}
+-{"name": "uneven", "of": "wait", "runs": "1,2|5,6,7", "says": {"page": "in the load: 6.0 ms with two, 1.5 with one. Medians of 2 runs and of 3. It holds."}}
+-{"name": "long unit", "of": "fragments", "runs": "86778,86778|2,2", "more": {"words": null}, "says": {"page": "fragments in the load: 2 fragments with two, 86,778 with one. Medians of 2 runs each. It holds."}}
+-{"name": "three", "of": "wait", "runs": "10,10|10,11|2,2", "says": {"page": "in the load: 2.0 ms with three, 10.0 with one. Medians of 2 runs each. It holds."}}
+-{"name": "one run", "of": "wait", "runs": "1|2", "says": {"page": "In the load: 2 ms with two, 1 with one. One run of each, so nothing is claimed."}}
+-{"name": "one run, a share", "of": "wait", "runs": "1|2", "more": {"unit": "%"}, "says": {"page": "In the load: 2% with two, 1% with one. One run of each, so nothing is claimed."}}
+-{"name": "one run of one", "of": "wait", "runs": "1,1|2", "says": {"page": "In the load: 2 ms with two, 1 with one. Only one run of two, so nothing is claimed."}}
+-{"name": "one run of the first", "of": "wait", "runs": "1|2,2", "says": {"page": "In the load: 2 ms with two, 1 with one. Only one run of one, so nothing is claimed."}}
+-{"name": "one run of three", "of": "wait", "runs": "1|2|3", "says": {"page": "In the load: 1 ms with one, 2 with two, 3 with three. One run of each, so nothing is claimed."}}
+-{"name": "basis", "of": "wait", "runs": "1|2", "more": {"basis": "the median of 100 packets"}, "says": {"page": "In the load: 2 ms with two, 1 with one. Each run is the median of 100 packets."}}
+-{"name": "missing", "of": "wait", "runs": "1,2|", "says": {"page": "In the load: 1.5 ms with one. No result with two: it crashed. Nothing is compared."}}
++{"name": "mixed", "of": "wait", "runs": "1,5,9|6,7,8", "says": {"foot": "0 ms, less is better, 3 runs each, lowest first", "page": "in the load: 7 ms with two, 5 with one. Medians of 3 runs each. It does not hold: the runs mix."}}
++{"name": "too little", "of": "wait", "runs": "100,100|103,103", "says": {"foot": "0 ms, less is better, 2 runs each", "page": "in the load: 103 ms with two, 100 with one. Medians of 2 runs each. It does not hold: 3%, and the rule asks 10%."}}
++{"name": "too little, by least", "of": "wait", "runs": "100,101|103,104", "more": {"rule": {"apart": true, "least": 5}}, "says": {"foot": "0 ms, less is better, 2 runs each, lowest first", "page": "in the load: 103.5 ms with two, 100.5 with one. Medians of 2 runs each. It does not hold: 3 ms, and the rule asks 5 ms."}}
++{"name": "both rules ask the same", "of": "wait", "runs": "100,101|104,105", "more": {"rule": {"apart": true, "least": 10.05, "percent": 10}}, "says": {"foot": "0 ms, less is better, 2 runs each, lowest first", "page": "in the load: 104.5 ms with two, 100.5 with one. Medians of 2 runs each. It does not hold: 4%, and the rule asks 10%."}}
++{"name": "uneven", "of": "wait", "runs": "1,2|5,6,7", "says": {"foot": "0 ms, less is better, lowest first", "page": "in the load: 6.0 ms with two, 1.5 with one. Medians of 2 runs and of 3. It holds."}}
++{"name": "long unit", "of": "fragments", "runs": "86778,86778|2,2", "more": {"words": null}, "says": {"foot": "0 fragments, less is better, 2 runs each", "page": "fragments in the load: 2 fragments with two, 86,778 with one. Medians of 2 runs each. It holds."}}
++{"name": "three", "of": "wait", "runs": "10,10|10,11|2,2", "says": {"foot": "0 ms, less is better, 2 runs each, lowest first. Each step is from one", "page": "in the load: 2.0 ms with three, 10.0 with one. Medians of 2 runs each. It holds."}}
++{"name": "one run", "of": "wait", "runs": "1|2", "says": {"foot": "0 ms, less is better, one run each", "page": "In the load: 2 ms with two, 1 with one. One run of each, so nothing is claimed."}}
++{"name": "one run, a share", "of": "wait", "runs": "1|2", "more": {"unit": "%"}, "says": {"foot": "0%, less is better, one run each", "page": "In the load: 2% with two, 1% with one. One run of each, so nothing is claimed."}}
++{"name": "one run of one", "of": "wait", "runs": "1,1|2", "says": {"foot": "0 ms, less is better", "page": "In the load: 2 ms with two, 1 with one. Only one run of two, so nothing is claimed."}}
++{"name": "one run of the first", "of": "wait", "runs": "1|2,2", "says": {"foot": "0 ms, less is better", "page": "In the load: 2 ms with two, 1 with one. Only one run of one, so nothing is claimed."}}
++{"name": "one run of three", "of": "wait", "runs": "1|2|3", "says": {"foot": "0 ms, less is better, one run each", "page": "In the load: 1 ms with one, 2 with two, 3 with three. One run of each, so nothing is claimed."}}
++{"name": "basis", "of": "wait", "runs": "1|2", "more": {"basis": "the median of 100 packets"}, "says": {"foot": "0 ms, less is better, one run each", "page": "In the load: 2 ms with two, 1 with one. Each run is the median of 100 packets."}}
++{"name": "missing", "of": "wait", "runs": "1,2|", "says": {"foot": "0 ms, less is better, lowest first", "page": "In the load: 1.5 ms with one. No result with two: it crashed. Nothing is compared."}}
+ {"name": "nothing", "of": "wait", "more": {"things": [{"missing": "it crashed", "name": "one"}, {"missing": "it crashed", "name": "two"}]}, "says": {"alone": "In the load: no result. No result with one: it crashed. No result with two: it crashed. Nothing is compared."}}
+ {"name": "one alone, missing", "of": "wait", "more": {"things": [{"missing": "it crashed", "name": "one"}]}, "says": {"alone": "In the load: no result with one: it crashed."}}
+-{"name": "one run, and one missing", "of": "wait", "runs": "1|2|", "says": {"page": "In the load: 1 ms with one, 2 ms with two. No result with three: it crashed. Nothing is compared."}}
+-{"name": "one run of the first, and one missing", "of": "wait", "runs": "1|2,3|", "says": {"page": "In the load: 1.0 ms with one, 2.5 ms with two. No result with three: it crashed. Nothing is compared."}}
+-{"name": "alone", "of": "wait", "runs": "1,2", "says": {"page": "In the load: 1.5 ms with one. Median of 2 runs."}}
+-{"name": "alone, one run", "of": "wait", "runs": "1", "says": {"page": "In the load: 1 ms with one. One run."}}
+-{"name": "said and typed", "of": "wait", "more": {"things": [{"name": "NixOS default", "runs": [10, 10], "said": "the NixOS default"}, {"code": true, "name": "fast", "runs": [20, 20], "said": "no"}]}, "says": {"page": "in the load: 20 ms with `fast`, 10 with the NixOS default. Medians of 2 runs each. It holds."}}
+-{"name": "neither way", "of": "wait", "runs": "10,10|20,20", "more": {"better": null}, "says": {"page": "in the load: 20 ms with two, 10 with one. Medians of 2 runs each. It holds."}}
+-{"name": "pairs", "of": "outcomes", "runs": "5,6,7|4,8,10", "more": {"kind": "pairs", "statistic": "median", "basis": "the median of 3 moves"}, "says": {"page": "While moving, two less one: +2 ms, the median of 3 pairs, from −1 to +3. Each result is the median of 3 moves."}}
+-{"name": "outcomes", "of": "outcomes", "more": {"thing": {"name": "fast", "code": true, "runs": [230, 139, 146, 141, 264, 225]}}, "says": {"page": "While moving with `fast`: 3 of 6 results, from 139 to 146 ms, and 3 of 6 results, from 225 to 264 ms. Nothing lies between."}}
+-{"name": "outcomes, uneven", "of": "outcomes", "more": {"thing": {"name": "fast", "code": true, "runs": [230, 139, 146, 141, 264, 225, 232]}}, "says": {"page": "While moving with `fast`: 3 of 7 results, from 139 to 146 ms, and 4 of 7 results, from 225 to 264 ms. Nothing lies between."}}
++{"name": "one run, and one missing", "of": "wait", "runs": "1|2|", "says": {"foot": "0 ms, less is better", "page": "In the load: 1 ms with one, 2 ms with two. No result with three: it crashed. Nothing is compared."}}
++{"name": "one run of the first, and one missing", "of": "wait", "runs": "1|2,3|", "says": {"foot": "0 ms, less is better, lowest first", "page": "In the load: 1.0 ms with one, 2.5 ms with two. No result with three: it crashed. Nothing is compared."}}
++{"name": "alone", "of": "wait", "runs": "1,2", "says": {"foot": "0 ms, less is better, 2 runs, lowest first", "page": "In the load: 1.5 ms with one. Median of 2 runs."}}
++{"name": "alone, one run", "of": "wait", "runs": "1", "says": {"foot": "0 ms, less is better, one run", "page": "In the load: 1 ms with one. One run."}}
++{"name": "said and typed", "of": "wait", "more": {"things": [{"name": "NixOS default", "runs": [10, 10], "said": "the NixOS default"}, {"code": true, "name": "fast", "runs": [20, 20], "said": "no"}]}, "says": {"foot": "0 ms, less is better, 2 runs each", "page": "in the load: 20 ms with `fast`, 10 with the NixOS default. Medians of 2 runs each. It holds."}}
++{"name": "neither way", "of": "wait", "runs": "10,10|20,20", "more": {"better": null}, "says": {"foot": "0 ms, 2 runs each", "page": "in the load: 20 ms with two, 10 with one. Medians of 2 runs each. It holds."}}
++{"name": "pairs", "of": "outcomes", "runs": "5,6,7|4,8,10", "more": {"kind": "pairs", "statistic": "median", "basis": "the median of 3 moves"}, "says": {"foot": "two less one: −1 to +3 ms, 3 pairs, lowest first", "page": "While moving, two less one: +2 ms, the median of 3 pairs, from −1 to +3. Each result is the median of 3 moves."}}
++{"name": "outcomes", "of": "outcomes", "more": {"thing": {"name": "fast", "code": true, "runs": [230, 139, 146, 141, 264, 225]}}, "says": {"foot": "0 ms, 6 results, lowest first", "page": "While moving with `fast`: 3 of 6 results, from 139 to 146 ms, and 3 of 6 results, from 225 to 264 ms. Nothing lies between."}}
++{"name": "outcomes, uneven", "of": "outcomes", "more": {"thing": {"name": "fast", "code": true, "runs": [230, 139, 146, 141, 264, 225, 232]}}, "says": {"foot": "0 ms, 7 results, lowest first", "page": "While moving with `fast`: 3 of 7 results, from 139 to 146 ms, and 4 of 7 results, from 225 to 264 ms. Nothing lies between."}}
++{"name": "title 10,10|20,20", "of": "wait", "runs": "10,10|20,20", "more": {"title": {"holds": "two is [slower|faster]", "unclear": "neither"}}, "says": {"title": "two is slower"}}
++{"name": "title 20,20|10,10", "of": "wait", "runs": "20,20|10,10", "more": {"title": {"holds": "two is [slower|faster]", "unclear": "neither"}}, "says": {"title": "two is faster"}}
++{"name": "title 20,20|20,20", "of": "wait", "runs": "20,20|20,20", "more": {"title": {"holds": "two is [slower|faster]", "unclear": "neither"}}, "says": {"title": "neither"}}
++{"name": "title 1|2", "of": "wait", "runs": "1|2", "more": {"title": {"holds": "two is [slower|faster]", "unclear": "neither"}}, "says": {"title": "neither"}}
++{"name": "no title", "of": "wait", "runs": "1,1|2,2", "says": {"title": "m"}}
++{"name": "it holds, and has no title", "of": "wait", "runs": "1,1|2,2", "more": {"title": {"unclear": "neither"}}, "says": {"title": "refused: no title for how it ends: /title/holds: add it"}}
++{"name": "it does not hold, and has no title", "of": "wait", "runs": "1,1|1,1", "more": {"title": {"holds": "[more|less]"}}, "says": {"title": "refused: no title for how it ends: /title/unclear: add it"}}
+ {"name": "no phrase", "of": "wait", "runs": "1,1|2,2", "more": {"phrase": null}, "says": {"alone": "refused: no phrase for a sentence", "page": "refused: no phrase for a sentence"}}
++{"name": "a title of three things", "of": "wait", "more": {"measure": "Wait for the card after a silence, median", "title": {"holds": "After a silence, the card of `fast` answers [later|at once]"}, "things": [{"name": "NixOS default", "runs": [78, 60]}, {"name": "fast", "code": true, "runs": [0, 0]}, {"name": "saving", "code": true, "runs": [58, 76]}]}, "says": {"title": "After a silence, the card of `fast` answers at once"}}
++{"name": "a title with the good word", "of": "read", "more": {"measure": "Large file, read", "title": {"holds": "Without AES in the processor, monados reads a large file [faster|slower]"}, "things": [{"name": "disko default", "runs": [391.9, 394.6]}, {"name": "monados", "runs": [1225, 1364]}]}, "says": {"title": "Without AES in the processor, monados reads a large file faster"}}
++{"name": "a title with the bad word", "of": "read", "more": {"measure": "Programs, written", "title": {"holds": "On a simulated NVMe, monados writes the programs [faster|slower]"}, "things": [{"name": "disko default", "runs": [483.5, 539.9]}, {"name": "monados", "runs": [358.4, 345.9]}]}, "says": {"title": "On a simulated NVMe, monados writes the programs slower"}}
++{"name": "a title that puts its thing after than", "of": "wait", "more": {"title": {"holds": "NixOS takes [more|less] time than monados"}, "things": [{"name": "NixOS default", "runs": [38, 38]}, {"name": "monados", "runs": [25, 25]}]}, "says": {"title": "refused: no title for how it ends: /title/holds: name monados before the two words, and only NixOS default after them"}}
++{"name": "a title that puts its thing after than, and a space that does not break", "of": "wait", "more": {"title": {"holds": "NixOS takes [more|less] time than monados"}, "things": [{"name": "NixOS default", "runs": [38, 38]}, {"name": "monados", "runs": [25, 25]}]}, "says": {"title": "refused: no title for how it ends: /title/holds: name monados before the two words, and only NixOS default after them"}}
++{"name": "a title that puts its thing after next to", "of": "wait", "more": {"title": {"holds": "NixOS takes [more|less] time next to monados"}, "things": [{"name": "NixOS default", "runs": [38, 38]}, {"name": "monados", "runs": [25, 25]}]}, "says": {"title": "refused: no title for how it ends: /title/holds: name monados before the two words, and only NixOS default after them"}}
++{"name": "a title that puts its thing after compared with", "of": "wait", "more": {"title": {"holds": "NixOS takes [more|less] time compared with monados"}, "things": [{"name": "NixOS default", "runs": [38, 38]}, {"name": "monados", "runs": [25, 25]}]}, "says": {"title": "refused: no title for how it ends: /title/holds: name monados before the two words, and only NixOS default after them"}}
++{"name": "a title that opens with than", "of": "wait", "more": {"title": {"holds": "Than monados, NixOS takes [more|less] time"}, "things": [{"name": "NixOS default", "runs": [38, 38]}, {"name": "monados", "runs": [25, 25]}]}, "says": {"title": "refused: no title for how it ends: /title/holds: name monados before the two words, and only NixOS default after them"}}
++{"name": "a title that names the first thing before the two words", "of": "wait", "more": {"title": {"holds": "NixOS default takes [more|less] time"}, "things": [{"name": "NixOS default", "runs": [38, 38]}, {"name": "monados", "runs": [25, 25]}]}, "says": {"title": "refused: no title for how it ends: /title/holds: name monados before the two words, and only NixOS default after them"}}
++{"name": "a title that names the first thing alone, after the two words", "of": "wait", "more": {"title": {"holds": "The file takes [more|less] time than NixOS default"}, "things": [{"name": "NixOS default", "runs": [38, 38]}, {"name": "monados", "runs": [25, 25]}]}, "says": {"title": "refused: no title for how it ends: /title/holds: name monados before the two words, and only NixOS default after them"}}
++{"name": "a title with both things, each in its place", "of": "wait", "more": {"title": {"holds": "monados takes [more|less] time than NixOS  default"}, "things": [{"name": "NixOS default", "runs": [38, 38]}, {"name": "monados", "runs": [25, 25]}]}, "says": {"title": "monados takes less time than NixOS  default"}}
++{"name": "a title of a battery that lasts", "of": "wait", "more": {"title": {"holds": "The battery of monados runs out [later|sooner]"}, "things": [{"name": "NixOS default", "runs": [5, 5]}, {"name": "monados", "runs": [8, 8]}], "unit": "h", "better": "more"}, "says": {"title": "The battery of monados runs out later"}}
++{"name": "a title of a battery that drains", "of": "wait", "more": {"title": {"holds": "The battery of monados drains [slower|faster]"}, "things": [{"name": "NixOS default", "runs": [5, 5]}, {"name": "monados", "runs": [8, 8]}], "unit": "h", "better": "more"}, "says": {"title": "The battery of monados drains slower"}}
++{"name": "a title of a speed", "of": "wait", "more": {"title": {"holds": "monados reads a file [faster|slower]"}, "things": [{"name": "NixOS default", "runs": [5, 5]}, {"name": "monados", "runs": [8, 8]}], "unit": "MiB/s", "better": "more"}, "says": {"title": "monados reads a file faster"}}
++{"name": "a title of a speed where less is better", "of": "wait", "more": {"title": {"holds": "monados leaks [faster|slower]"}, "things": [{"name": "NixOS default", "runs": [5, 5]}, {"name": "monados", "runs": [8, 8]}], "unit": "MiB/s", "better": "less"}, "says": {"title": "monados leaks faster"}}
++{"name": "a title of a unit that says neither", "of": "wait", "more": {"title": {"holds": "monados cuts a file in [more|fewer] parts"}, "things": [{"name": "NixOS default", "runs": [5, 5]}, {"name": "monados", "runs": [8, 8]}], "unit": "frames", "better": "less"}, "says": {"title": "monados cuts a file in more parts"}}
+diff --git a/armorer/results/canvas_test.go b/armorer/results/canvas_test.go
+new file mode 100644
+index 0000000..df0fe48
+--- /dev/null
++++ b/armorer/results/canvas_test.go
+@@ -0,0 +1,133 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:goconst,maintidx // Test names and fixtures are the specification.
++package results
++
++import (
++	"strings"
++
++	"github.com/andreaaazo/monad/armorer/internal/result"
++)
++
++func media() []result.Medium {
++	return []result.Medium{result.Page, result.Image}
++}
++
++func (whole *given) canvases(reading *result.Reading, tally *counts) []*scan {
++	facts, texts := whole.facts(), make([]*scan, 0)
++
++	for _, medium := range media() {
++		pieces, err := reading.Pieces(medium)
++		if err != nil {
++			continue
++		}
++
++		tally.add(string(medium))
++
++		for index := range pieces {
++			texts = append(texts, whole.piece(facts, medium, &pieces[index], index)...)
++		}
++	}
++
++	return texts
++}
++
++func (whole *given) image(facts []fact, piece *result.Piece) []*scan {
++	place := lead(facts)
++	why := facts[place].why
++
++	head := whole.reads(facts, piece.Claim)
++	head.wants(whole.Measure + ": ")
++
++	if why == result.TooLittle {
++		head.wants("not clear, ")
++	}
++
++	foot := whole.reads(facts, piece.Proof[0])
++	foot.alone = true
++
++	texts := []*scan{head, foot.foot()}
++	values := make([]shown, 0, len(piece.Label))
++
++	for index, label := range piece.Label {
++		row := whole.reads(facts, label)
++		texts, values = append(texts, row), append(values, row.row(index))
++	}
++
++	short, name, there := strings.Cut(head.rest, " with ")
++	claim := whole.reads(facts, short)
++	claim.short(place)
++
++	if values[0].Rat != nil && values[place].Rat != nil {
++		claim.agrees(short, place, values[0], values[place])
++	}
++
++	named := len(whole.Things) > 2 && why != result.OneRun && why != result.Missing
++	head.says(there == named, "a name of what it is of: %t, want %t", there, named)
++
++	if there {
++		head.rest = name
++		head.thing(place)
++		head.ends()
++	}
++
++	return append(texts, claim)
++}
++
++func (whole *given) paged(facts []fact, piece *result.Piece, form int) []*scan {
++	claim, text := whole.reads(facts, piece.Claim), whole.reads(facts, piece.Proof[0])
++	text.alone = form == 1
++
++	if place := lead(facts); place > 0 {
++		claim.claim(place)
++	}
++
++	return []*scan{claim, text.page(piece.Claim)}
++}
++
++// Piece reads one form of a medium. One that leaves a part out names it, and is read no more.
++func (whole *given) piece(
++	facts []fact, medium result.Medium, piece *result.Piece, form int,
++) []*scan {
++	head := whole.reads(facts, piece.Claim)
++
++	head.says(len(piece.Proof) > 0, "%s: no proof", medium)
++
++	if medium == result.Image {
++		head.says(len(piece.Label) == len(whole.Things),
++			"an image of %d things names %d", len(whole.Things), len(piece.Label))
++	}
++
++	if head.fault != "" {
++		return []*scan{head}
++	}
++
++	switch medium {
++	case result.Image:
++		return whole.image(facts, piece)
++	case result.Page:
++		return whole.paged(facts, piece, form)
++	default:
++		return nil
++	}
++}
++
++func (text *scan) row(place int) shown {
++	text.thing(place)
++	text.wants(": ")
++
++	if len(text.Things[place].Runs) == 0 {
++		text.wants("missing")
++		text.ends()
++
++		return shown{}
++	}
++
++	value := text.number()
++	text.ends()
++	text.says(value.is(text.Things[place].level(text.Statistic)), "another level")
++
++	return value
++}
+diff --git a/armorer/results/page_test.go b/armorer/results/page_test.go
+index c31a9c5..d2a0dab 100644
+--- a/armorer/results/page_test.go
++++ b/armorer/results/page_test.go
+@@ -20,17 +20,32 @@ var (
+ 	ofTimes = regexp.MustCompile(
+ 		`(?i)\b(time|wait|delay|latency|duration|seconds|minutes|hours)\b`,
+ 	)
++	turning = regexp.MustCompile(
++		`\b(more|less|fewer|(high|low|larg|small|long|short|fast|slow|bett)er|grew|shrank|` +
++			`later|sooner|at once|worse)\b`,
++	)
++	typedByHand = regexp.MustCompile(`\b(34|(b|high|low|fast|slow)est|worst|twice|half)\b`)
+ )
+ 
+ func (whole *given) pages(reading *result.Reading, tally *counts) []*scan {
+-	facts, claim := whole.facts(), ""
++	facts, texts := whole.facts(), make([]*scan, 0)
++	texts = append(texts, whole.reads(facts, reading.Foot()).foot())
++
++	title, err := reading.Title()
++	if err == nil {
++		tally.add("titles")
++
++		texts = append(texts, whole.reads(facts, title).title())
++	}
++
++	claim := ""
+ 	if reading.Lead >= 0 {
+ 		claim = reading.Verdicts[reading.Lead].Claim
+ 	}
+ 
+ 	sentence, err := reading.Sentence()
+ 	if err != nil {
+-		return nil
++		return texts
+ 	}
+ 
+ 	tally.add("sentences")
+@@ -40,7 +55,7 @@ func (whole *given) pages(reading *result.Reading, tally *counts) []*scan {
+ 	last.alone = true
+ 	last.says(err == nil, "no sentence alone: %v", err)
+ 
+-	return []*scan{whole.reads(facts, sentence).page(claim), last.page(claim)}
++	return append(texts, whole.reads(facts, sentence).page(claim), last.page(claim))
+ }
+ 
+ func (text *scan) compared(claim string, place int) {
+@@ -68,6 +83,30 @@ func (text *scan) compared(claim string, place int) {
+ 	text.ending(place, from, into)
+ }
+ 
++func (text *scan) countOfThings(count int) {
++	if count == 0 || slices.ContainsFunc(text.Things, func(thing *measured) bool {
++		return len(thing.Runs) != count
++	}) {
++		if text.alone {
++			text.countsOfEach()
++		}
++
++		return
++	}
++
++	text.wants(", ")
++
++	if text.alone && count > 1 {
++		text.wants(text.Statistic + " of ")
++	}
++
++	text.runs(count)
++
++	if len(text.Things) > 1 {
++		text.says(text.takes("\u00a0each") || text.takes(" each"), "no each")
++	}
++}
++
+ func (text *scan) ending(place int, from, into shown) {
+ 	switch text.facts[place].why {
+ 	case result.Mixed:
+@@ -89,6 +128,119 @@ func (text *scan) ending(place int, from, into shown) {
+ 	}
+ }
+ 
++// CountsOfEach reads how many runs each thing has, where they differ: nothing else says it beside
++// an image.
++func (text *scan) countsOfEach() {
++	counts := make([]int, 0, len(text.Things))
++
++	for _, thing := range text.Things {
++		if len(thing.Runs) != 0 {
++			counts = append(counts, len(thing.Runs))
++		}
++	}
++
++	if len(counts) == 0 {
++		return
++	}
++
++	text.wants(", ")
++
++	if slices.Min(counts) != slices.Max(counts) {
++		text.wants(text.Statistic + "s of ")
++	} else if counts[0] > 1 {
++		text.wants(text.Statistic + " of ")
++	}
++
++	text.runs(counts[0])
++
++	switch {
++	case len(counts) == 1:
++	case slices.Min(counts) == slices.Max(counts):
++		text.wants("\u00a0each")
++	case len(counts) == 2:
++		text.wants(" and of " + strconv.Itoa(counts[1]))
++	default:
++		text.wants(", of " + strconv.Itoa(counts[1]) + " and of " + strconv.Itoa(counts[2]))
++	}
++}
++
++func (text *scan) foot() *scan {
++	switch text.Kind {
++	case "outcomes":
++		text.wants("0")
++		text.unit()
++		text.wish()
++		text.wants(", ")
++		text.runs(len(text.Thing.Runs))
++
++		// Two groups of equal runs have no order: a third value is in one of the two.
++		if len(text.Thing.values()) > 2 {
++			text.wants(", lowest first")
++		}
++	case "pairs":
++		text.footOfPairs()
++	case "things":
++		text.footOfThings()
++	default:
++	}
++
++	if text.alone && len(text.Conditions) != 0 {
++		text.wants(". " + text.Conditions[0].Long)
++
++		for _, condition := range text.Conditions[1:] {
++			text.wants(", " + condition.Long)
++		}
++	}
++
++	text.ends()
++
++	return text
++}
++
++func (text *scan) footOfPairs() {
++	gaps := text.gaps()
++
++	text.thing(1)
++	text.wants(" less ")
++	text.thing(0)
++	text.wants(": ")
++	text.gap(slices.MinFunc(gaps, (*big.Rat).Cmp))
++	text.wants(" to ")
++	text.gap(slices.MaxFunc(gaps, (*big.Rat).Cmp))
++	text.unit()
++	text.wants(", ")
++
++	if text.alone && len(gaps) > 1 {
++		text.wants(text.Statistic + " of ")
++	}
++
++	text.pairs(len(gaps))
++	text.wish()
++
++	if slices.ContainsFunc(gaps, func(gap *big.Rat) bool { return gap.Cmp(gaps[0]) != 0 }) {
++		text.wants(", lowest first")
++	}
++}
++
++func (text *scan) footOfThings() {
++	text.wants("0")
++	text.unit()
++	text.wish()
++
++	text.countOfThings(len(text.Things[0].Runs))
++
++	if slices.ContainsFunc(text.Things, (*measured).uneven) {
++		text.wants(", lowest first")
++	}
++
++	if len(text.Things) > 2 && slices.ContainsFunc(text.facts, func(one fact) bool {
++		return one.why == result.Holds || one.why == result.TooLittle
++	}) {
++		text.wants(". Each step is from ")
++		text.thing(0)
++	}
++}
++
+ func (text *scan) gap(exact *big.Rat) {
+ 	plus := text.takes("+")
+ 	value := text.number()
+@@ -387,6 +539,39 @@ func (text *scan) single() {
+ 	text.wants(".")
+ }
+ 
++// Subject wants a title to speak of the thing whose difference it gives: before the word of the way
++// stands no other, and after it only the first one.
++func (text *scan) subject(place int) {
++	whole := oneSpace(text.rest)
++	word := turning.FindStringIndex(whole)
++
++	if word == nil {
++		return
++	}
++
++	names := make([]string, 0, len(text.Things))
++	for _, thing := range text.Things {
++		names = append(names, oneSpace(thing.Name))
++	}
++
++	before, after := whole[:word[0]], whole[word[1]:]
++	text.says(!strings.Contains(before, "Than "), "it speaks of the other thing")
++	text.says(speaksOf(before, names[place]) || !speaksOf(after, names[0]),
++		"it names %q, and not the thing that it speaks of", names[0])
++
++	before = strings.ReplaceAll(before, names[place], "")
++	after = strings.ReplaceAll(after, names[0], "")
++
++	for index, name := range names {
++		text.says(index == place || !speaksOf(before, name), "it speaks of %q", name)
++		text.says(index == 0 || !speaksOf(after, name), "it compares %q", name)
++	}
++}
++
++func oneSpace(text string) string {
++	return strings.Join(strings.Fields(text), " ")
++}
++
+ // Thing reads a name, and wants it to be a name of that thing and of no other.
+ func (text *scan) thing(want int) {
+ 	things := text.Things
+@@ -430,9 +615,101 @@ func (text *scan) names(name string) bool {
+ 	return starts(text.rest, name) && !joinedToWord.MatchString(text.rest[len(name):])
+ }
+ 
++func (text *scan) title() *scan {
++	place := lead(text.facts)
++
++	switch {
++	case text.Title == nil:
++		text.wants(text.Measure)
++		text.ends()
++
++		return text
++	case place == 0 || text.facts[place].why != result.Holds:
++		text.wants("Neither, or nearly")
++		text.ends()
++
++		return text
++	default:
++	}
++
++	from := 0
++
++	for index, span := range turning.FindAllStringIndex(text.rest, -1) {
++		word, isMore := text.rest[span[0]:span[1]], text.facts[place].way > 0
++		if index > 0 && speaksOf(oneSpace(text.rest[from:span[0]]), oneSpace(text.Things[0].Name)) {
++			isMore = !isMore
++		}
++
++		text.says(text.isSo(word, isMore), "it is not %s", word)
++
++		from = span[1]
++	}
++
++	text.natural(text.rest)
++
++	typed := typedByHand.FindString(text.rest)
++	text.says(typed == "", "%q, typed by hand", typed)
++	text.says(!strings.ContainsAny(text.rest, "[]"), "two words that nobody chose")
++
++	text.subject(place)
++
++	return text
++}
++
++// IsSo says whether a word of the way is true of values that rise, or fall, in the unit: a time
++// that
++// rises is longer, and slower; a rate that rises is faster.
++func (whole *given) isSo(word string, rises bool) bool {
++	rising := []string{"more", "higher", "larger", "grew", "high"}
++	falling := []string{"less", "fewer", "lower", "smaller", "shrank", "low"}
++
++	switch {
++	case lasts(whole.Unit):
++		rising = append(rising, "longer", "later", "slower", "long")
++		falling = append(falling, "shorter", "sooner", "at once", "faster", "short")
++	case runs(whole.Unit):
++		rising, falling = append(rising, "faster", "fast"), append(falling, "slower", "slow")
++	default:
++		rising, falling = append(rising, "long"), append(falling, "short")
++	}
++
++	switch whole.Better {
++	case "more":
++		rising, falling = append(rising, "better"), append(falling, "worse")
++	case "less":
++		rising, falling = append(rising, "worse"), append(falling, "better")
++	default:
++	}
++
++	return rises && slices.Contains(rising, word) || !rises && slices.Contains(falling, word)
++}
++
+ // Natural wants a typed text to speak of a time only where the unit is one, and so of a speed.
+ func (text *scan) natural(typed string) {
+ 	time, rate := ofTimes.FindString(typed), ofRates.FindString(typed)
+ 	text.says(time == "" || lasts(text.Unit), "%q, and the unit is %s", time, text.Unit)
+ 	text.says(rate == "" || runs(text.Unit), "%q, and the unit is %s", rate, text.Unit)
+ }
++
++func (text *scan) wish() {
++	if text.Better != "" {
++		text.wants(", " + text.Better + " is better")
++	}
++}
++
++func (one *measured) uneven() bool {
++	return len(one.values()) > 1
++}
++
++func (one *measured) values() []*big.Rat {
++	return slices.CompactFunc(
++		slices.SortedFunc(slices.Values(rats(one.Runs)), (*big.Rat).Cmp),
++		func(run, next *big.Rat) bool { return run.Cmp(next) == 0 },
++	)
++}
++
++func speaksOf(text, name string) bool {
++	_, after, there := strings.Cut(text, name)
++
++	return there && !joinedToWord.MatchString(after)
++}
+diff --git a/armorer/results/random_test.go b/armorer/results/random_test.go
+index 95b6242..0fdc830 100644
+--- a/armorer/results/random_test.go
++++ b/armorer/results/random_test.go
+@@ -187,6 +187,49 @@ func (from *choices) outcomes(whole members) {
+ 	whole["thing"] = thing
+ }
+ 
++// Pair gives the two words of a title: half the time any pair, either way round, whether it is true
++// of the unit or not.
++func (from *choices) pair(unit, better string) string {
++	all := [][2]string{
++		{"more", "less"},
++		{"more", "fewer"},
++		{"higher", "lower"},
++		{"larger", "smaller"},
++		{"grew", "shrank"},
++		{"longer", "shorter"},
++		{"later", "sooner"},
++		{"later", "at once"},
++		{"slower", "faster"},
++		{"better", "worse"},
++		{"best", "worst"},
++		{"fastest", "slowest"},
++		{"highest", "lowest"},
++	}
++	first, neutral := all[from.below(5)], from.below(2) == 1
++
++	switch {
++	case from.below(2) == 1:
++		first = all[from.below(len(all))]
++		if from.below(2) == 1 {
++			first[0], first[1] = first[1], first[0]
++		}
++	case neutral:
++	case better != "" && from.below(3) == 2:
++		first = map[string][2]string{"more": all[9], "less": {"worse", "better"}}[better]
++	case lasts(unit):
++		first = all[5+from.below(4)]
++	case runs(unit):
++		first = [2]string{"faster", "slower"}
++	default:
++	}
++
++	if from.rarely() {
++		first[1] = all[from.below(len(all))][1]
++	}
++
++	return "[" + first[0] + "|" + first[1] + "]"
++}
++
+ func (from *choices) rarely() bool {
+ 	return from.below(16) == 15
+ }
+@@ -232,11 +275,15 @@ func (from *choices) result() members {
+ 	case "pairs":
+ 		from.moves(whole)
+ 	default:
+-		from.things(whole, unit)
++		if from.below(2) == 1 {
++			from.titled(whole, unit, better)
++		} else {
++			from.things(whole, unit, better)
++		}
+ 	}
+ 
+ 	if from.rarely() {
+-		delete(whole, from.word("phrase", "words", "better", "basis", "rule", "each"))
++		delete(whole, from.word("phrase", "words", "title", "better", "basis", "rule", "each"))
+ 	}
+ 
+ 	return whole
+@@ -287,12 +334,15 @@ func (from *choices) thing(one [3]string) members {
+ 	return thing
+ }
+ 
+-func (from *choices) things(whole members, unit string) {
++func (from *choices) things(whole members, unit, better string) {
+ 	named := from.names([]int{2, 2, 2, 2, 3, 3, 1}[from.below(7)])
+ 	first, digits, count := from.level(), from.below(4), []int{3, 3, 3, 2, 4, 1, 10}[from.below(7)]
+-	size := first
++	size, names := first, make([]string, 0, len(named))
+ 
+ 	for _, thing := range named {
++		name, _ := thing["name"].(string) //nolint:errcheck,revive // Each thing has one.
++		names = append(names, name)
++
+ 		many := count
+ 		if from.rarely() {
+ 			many = 1 + from.below(5)
+@@ -313,6 +363,65 @@ func (from *choices) things(whole members, unit string) {
+ 	if from.below(4) != 0 {
+ 		whole["words"] = from.words(unit)
+ 	}
++
++	if from.below(2) == 1 {
++		whole["title"] = from.title(names, unit, better)
++	}
++}
++
++func (from *choices) title(names []string, unit, better string) members {
++	one, two := names[from.below(len(names))], names[len(names)-1]
++
++	takes := " takes " + from.pair(unit, better) + " " + from.noun(unit)
++	if from.rarely() {
++		takes = from.word(" is faster, and"+takes, takes+", by 34%", " [beta]"+takes)
++	}
++
++	holds := two + takes
++	if from.below(3) == 2 {
++		holds = from.word(
++			two+takes+" than "+names[0],
++			one+takes,
++			"The file"+takes,
++			"Than "+two+", the other"+takes,
++			strings.ReplaceAll(one, " ", "\u00a0")+" beside "+two+takes,
++			"Next to "+one+", "+two+takes,
++			"The file"+takes+" with "+one,
++			two+takes+", and "+names[0]+takes,
++			"It"+takes+" with "+two+" than with "+one,
++			"The other"+takes+from.word(
++				" than ",
++				" than\u00a0",
++				" next to ",
++				" compared with ",
++			)+two,
++		)
++	}
++
++	title := members{"unclear": "Neither, or nearly", "holds": holds}
++
++	if from.rarely() {
++		delete(title, from.word("holds", "unclear"))
++	}
++
++	return title
++}
++
++// Titled makes a result that holds, with little beside its title: so each pair of words meets each
++// unit, and no other choice hides it.
++func (from *choices) titled(whole members, unit, better string) {
++	named, size, digits := from.names(2), from.size(38, 395.1, 10.4), from.below(3)
++	named[0]["runs"] = from.runs(size, digits, 3, 1)
++	named[1]["runs"] = from.runs(size*from.size(0.5, 0.31, 2, 3), digits, 3, 1)
++
++	names := make([]string, 0, len(named))
++	for _, thing := range named {
++		name, _ := thing["name"].(string) //nolint:errcheck,revive // Each thing has one.
++		names = append(names, name)
++	}
++
++	whole["statistic"], whole["rule"] = "median", members{"apart": true}
++	whole["things"], whole["title"] = named, from.title(names, unit, better)
+ }
+ 
+ func (from *choices) unit() string {
+diff --git a/armorer/results/truth_test.go b/armorer/results/truth_test.go
+index 90e0452..4c0d0d4 100644
+--- a/armorer/results/truth_test.go
++++ b/armorer/results/truth_test.go
+@@ -153,7 +153,8 @@ func seen() []string {
+ 		"refused", "not judged", "answers", "outcomes", "pairs", "things",
+ 		string(result.Holds), string(result.Mixed), string(result.TooLittle),
+ 		string(result.OneRun), string(result.Missing),
+-		"sentences",
++		"titles", "sentences",
++		string(result.Page), string(result.Image),
+ 	}
+ }
+ 
+@@ -292,7 +293,9 @@ func (whole *given) named() *scan {
+ 
+ // Texts reads all that the reading says, each text on its own.
+ func (whole *given) texts(reading *result.Reading, tally *counts) []*scan {
+-	return slices.Concat(whole.verdicts(reading, tally), whole.pages(reading, tally))
++	return slices.Concat(
++		whole.verdicts(reading, tally), whole.pages(reading, tally), whole.canvases(reading, tally),
++	)
+ }
+ 
+ func (whole *given) verdicts(reading *result.Reading, tally *counts) []*scan {

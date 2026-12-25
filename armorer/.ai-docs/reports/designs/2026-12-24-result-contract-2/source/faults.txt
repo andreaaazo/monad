@@ -1,0 +1,161 @@
+one decimal more than the runs, or two: TestReadingSaysWhatIsListed
+no decimal more than the runs: TestReadingSaysWhatIsListed
+five digits asked: TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+two runs make a group: TestReadingSaysWhatIsListed
+five rows of a cover: TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+three rows of a cover: TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+a longer unit in a claim: FuzzEveryWordIsTrue (41 seeds), TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+a unit of six letters left out of a claim: FuzzEveryWordIsTrue (294 seeds), TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+41 characters of a number: TestReaderRefusesByName
+review: own: FuzzEveryWordIsTrue (191 seeds), TestReadingSaysWhatTheSignedOneSays
+review: plain: FuzzEveryWordIsTrue (263 seeds), TestReadingSaysWhatTheSignedOneSays
+review: order of slower: TestReadingSaysWhatTheSignedOneSays
+review: outcomes counted twice: FuzzEveryWordIsTrue (374 seeds), TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+review: digits of the smallest run: TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+review: gap as wide as the upper group: TestReadingSaysWhatIsListed
+review: gap as wide as the lower group: TestReadingSaysWhatIsListed
+review: wrong place in difference: TestReaderRefusesByName
+review: digits 4 refused: TestReadingSaysWhatIsListed
+review: least of digits at ten: TestReadingSaysWhatIsListed
+review: digits grow at ten: TestReadingSaysWhatIsListed
+review: reached: no end in 50 s
+review: stands equal: MISSED
+review: pairing: TestReaderRefusesByName
+review: judges: FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+review: figures in words: TestReaderRefusesByName
+review: said shared: FuzzEveryWordIsTrue (12 seeds), TestReaderRefusesByName
+review: series compared: TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+review: series quoted: TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+review: image names: FuzzEveryWordIsTrue (1836 seeds), TestPublishedResultsSayWhatIsListed, TestReadingSaysWhatIsListed
+review: image not clear: FuzzEveryWordIsTrue (95 seeds), TestReadingSaysWhatIsListed
+review: empty cover: TestReadingSaysWhatIsListed
+review: zero of a cover: FuzzEveryWordIsTrue (48 seeds), TestReadingSaysWhatIsListed
+review: equal values: TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+review: missing first: FuzzEveryWordIsTrue (1 seeds), TestReadingSaysWhatIsListed
+review: foot of answers: FuzzEveryWordIsTrue (691 seeds), TestReadingSaysWhatTheSignedOneSays
+review: none counted: FuzzEveryWordIsTrue (1 seeds), TestReadingSaysWhatTheSignedOneSays
+names of two may cross: FuzzEveryWordIsTrue (64 seeds), TestReaderRefusesByName, TestReadingSaysWhatTheSignedOneSays
+a comparison in the unit passes: FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+a share under another name: FuzzEveryWordIsTrue (49 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+a unit may miss from the phrases: FuzzEveryWordIsTrue (42 seeds), TestReaderRefusesByName, TestReadingSaysWhatTheSignedOneSays, TestSchemaAndReaderAgreeOnEveryBrokenMember
+a unit inside a word: FuzzEveryWordIsTrue (8 seeds), TestReaderRefusesByName
+a rate without its unit on a slide: FuzzEveryWordIsTrue (4 seeds), TestReaderRefusesByName, TestReadingSaysWhatTheSignedOneSays
+a title judged by hand: FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a title of another thing: FuzzEveryWordIsTrue (224 seeds), TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+a figure typed in a title: FuzzEveryWordIsTrue (16 seeds), TestReaderRefusesByName
+a share that the values do not give: FuzzEveryWordIsTrue (78 seeds), TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+a miss that the values do not give: FuzzEveryWordIsTrue (10 seeds), TestReadingSaysWhatIsListed
+pairs written as none: FuzzEveryWordIsTrue (11 seeds)
+two outcomes that touch: FuzzEveryWordIsTrue (3 seeds)
+a miss of a share in per cent: FuzzEveryWordIsTrue (6 seeds), TestReadingSaysWhatIsListed
+image of three with no name: FuzzEveryWordIsTrue (194 seeds), TestPublishedResultsSayWhatIsListed, TestReadingSaysWhatIsListed
+values of a cover swapped: FuzzEveryWordIsTrue (216 seeds), TestReadingSaysWhatTheSignedOneSays
+words of the way swapped: FuzzEveryWordIsTrue (271 seeds), TestPieceChangedByHandIsRefused, TestPublishedResultsSayWhatIsListed, TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+the reason names the other: FuzzEveryWordIsTrue (108 seeds), TestPieceChangedByHandIsRefused, TestPublishedResultsSayWhatIsListed, TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+mixed runs said to be under the rule: FuzzEveryWordIsTrue (202 seeds), TestPieceChangedByHandIsRefused, TestPublishedResultsSayWhatIsListed, TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+a mean said for a median: FuzzEveryWordIsTrue (697 seeds), TestPublishedResultsFollowTheContract, TestPublishedResultsSayWhatIsListed, TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+lowest of the first group only: FuzzEveryWordIsTrue (127 seeds), TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+a sign lost: FuzzEveryWordIsTrue (723 seeds), TestPublishedResultsSayWhatIsListed, TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+ten per cent with a tolerance: FuzzEveryWordIsTrue (12 seeds), TestExactlyTenPercentHoldsAtEveryScale, TestReadingSaysWhatIsListed
+runs that touch are apart: FuzzEveryWordIsTrue (80 seeds), TestPublishedResultsFollowTheContract, TestPublishedResultsSayWhatIsListed, TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+one run holds: FuzzEveryWordIsTrue (24 seeds), TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+the last that holds leads: FuzzEveryWordIsTrue (90 seeds), TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+counts of two said once: FuzzEveryWordIsTrue (34 seeds), TestReadingSaysWhatTheSignedOneSays
+a condition lost on the page: FuzzEveryWordIsTrue (930 seeds), TestPublishedResultsSayWhatIsListed, TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+a condition lost on a cover: FuzzEveryWordIsTrue (124 seeds), TestPublishedResultsSayWhatIsListed, TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+groups counted the same: FuzzEveryWordIsTrue (246 seeds), TestReadingSaysWhatIsListed
+the least of the rules asked: FuzzEveryWordIsTrue (103 seeds), TestPublishedResultsFollowTheContract, TestPublishedResultsSayWhatIsListed, TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+better the other way: FuzzEveryWordIsTrue (1913 seeds), TestPublishedResultsSayWhatIsListed, TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+one step more of a level: FuzzEveryWordIsTrue (104 seeds), TestReadingSaysWhatTheSignedOneSays
+each step from the last: FuzzEveryWordIsTrue (152 seeds), TestPublishedResultsSayWhatIsListed, TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+an extreme typed in a title: TestReaderRefusesByName
+an extreme when it is not clear: TestReaderRefusesByName
+critic: a difference of shares said as a share: FuzzEveryWordIsTrue (206 seeds), TestReadingSaysWhatIsListed
+critic: good words that no way turns: FuzzEveryWordIsTrue (10 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+critic: a thing better than itself: FuzzEveryWordIsTrue (75 seeds), TestReadingSaysWhatIsListed
+critic: an image that hides its statistic: FuzzEveryWordIsTrue (86 seeds), TestReadingSaysWhatIsListed
+critic: two names apart from a space: FuzzEveryWordIsTrue (35 seeds), TestReaderRefusesByName
+critic: a name of a filler: FuzzEveryWordIsTrue (32 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+critic: a name of a blank: FuzzEveryWordIsTrue (41 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+critic: a name with a tag: FuzzEveryWordIsTrue (19 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+critic: an accent that stands alone: FuzzEveryWordIsTrue (24 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+critic: a joiner in a name: FuzzEveryWordIsTrue (39 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+critic: a value beside a name, image: FuzzEveryWordIsTrue (1836 seeds), TestPublishedResultsSayWhatIsListed, TestReadingSaysWhatIsListed
+critic: a value beside a name, cover: FuzzEveryWordIsTrue (263 seeds), TestPublishedResultsSayWhatIsListed, TestReadingSaysWhatIsListed
+critic: the end of a possessive for a unit: FuzzEveryWordIsTrue (5 seeds), TestReaderRefusesByName
+critic: a bracket of its own: FuzzEveryWordIsTrue (17 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+critic: shares with no place for points: FuzzEveryWordIsTrue (2 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+critic: a share typed in a phrase: FuzzEveryWordIsTrue (5 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a word taken out: more: TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+a word taken out: less: TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+a word taken out: fewer: FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a word taken out: better: TestReaderRefusesByName
+a word taken out: worse: TestReaderRefusesByName
+a word taken out: faster: FuzzEveryWordIsTrue (13 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a word taken out: fastest: TestReaderRefusesByName
+a word taken out: slower: TestReaderRefusesByName
+a word taken out: slowest: TestReaderRefusesByName
+a word taken out: higher: TestReaderRefusesByName
+a word taken out: lower: TestReaderRefusesByName
+a word taken out: greater: TestReaderRefusesByName
+a word taken out: twice: TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+a word taken out: double: TestReaderRefusesByName
+a word taken out: triple: TestReaderRefusesByName
+a word taken out: win: TestReaderRefusesByName
+a word taken out: wins: TestReaderRefusesByName
+a word taken out: winner: TestReaderRefusesByName
+a word taken out: beat: TestReaderRefusesByName
+a word taken out: beats: TestReaderRefusesByName
+a word taken out: lose: TestReaderRefusesByName
+a word taken out: loses: TestReaderRefusesByName
+a word taken out: loser: TestReaderRefusesByName
+a word taken out: best: TestReaderRefusesByName
+a word taken out: highest: TestReaderRefusesByName
+a word taken out: lowest: TestReaderRefusesByName
+a word taken out: worst: TestReaderRefusesByName
+a word taken out: half: TestReaderRefusesByName
+a word taken out: all: TestReaderRefusesByName
+a word taken out: every: FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName, TestSchemaAndReaderAgreeOnEveryBrokenMember
+a word taken out: most: TestReaderRefusesByName
+a word taken out: than: FuzzEveryWordIsTrue (33 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName, TestReadingSaysWhatIsListed
+a pair let in: less|more, of any unit: FuzzEveryWordIsTrue (30 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: fewer|more, of any unit: FuzzEveryWordIsTrue (31 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: lower|higher, of any unit: FuzzEveryWordIsTrue (24 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: smaller|larger, of any unit: FuzzEveryWordIsTrue (14 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: shrank|grew, of any unit: FuzzEveryWordIsTrue (12 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: best|worst, of any unit: FuzzEveryWordIsTrue (17 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: worst|best, of any unit: FuzzEveryWordIsTrue (16 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: fastest|slowest, of any unit: FuzzEveryWordIsTrue (25 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: slowest|fastest, of any unit: FuzzEveryWordIsTrue (15 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: highest|lowest, of any unit: FuzzEveryWordIsTrue (29 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: lowest|highest, of any unit: FuzzEveryWordIsTrue (19 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: shorter|longer, of a time: FuzzEveryWordIsTrue (9 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: sooner|later, of a time: FuzzEveryWordIsTrue (12 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: at once|later, of a time: FuzzEveryWordIsTrue (7 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: faster|slower, of a time: FuzzEveryWordIsTrue (11 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: longer|shorter, of a rate: FuzzEveryWordIsTrue (7 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: shorter|longer, of a rate: FuzzEveryWordIsTrue (7 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: later|sooner, of a rate: FuzzEveryWordIsTrue (4 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: sooner|later, of a rate: FuzzEveryWordIsTrue (9 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: later|at once, of a rate: FuzzEveryWordIsTrue (5 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: at once|later, of a rate: FuzzEveryWordIsTrue (4 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: slower|faster, of a rate: FuzzEveryWordIsTrue (4 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: longer|shorter, of neither: FuzzEveryWordIsTrue (7 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: later|sooner, of neither: FuzzEveryWordIsTrue (13 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: later|at once, of neither: FuzzEveryWordIsTrue (9 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes
+a pair let in: slower|faster, of neither: FuzzEveryWordIsTrue (4 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: faster|slower, of neither: FuzzEveryWordIsTrue (10 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+a pair let in: worse|better, where more is better: FuzzEveryWordIsTrue (6 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+critic, again: a word of time of any unit: FuzzEveryWordIsTrue (132 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEverySignedTitle, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays, TestSchemaAndReaderAgreeOnEveryBrokenMember
+critic, again: a word of speed of any unit: FuzzEveryWordIsTrue (100 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName, TestReaderTakesEachExampleAndNothingMore, TestReaderTakesEverySignedTitle, TestReaderTakesWhatOnlyLooksLikeARefusal, TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays, TestSchemaAndReaderAgreeOnEveryBrokenMember
+critic, again: slower and faster of any unit: FuzzEveryWordIsTrue (12 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+critic, again: a rate that is short or long: FuzzEveryWordIsTrue (1 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+critic, again: a title that opens with than: FuzzEveryWordIsTrue (32 seeds), TestReadingSaysWhatIsListed
+critic, again: a name in a title with another space: FuzzEveryWordIsTrue (4 seeds)
+critic, again: the first thing named before the two words: FuzzEveryWordIsTrue (58 seeds), TestReadingSaysWhatIsListed, TestReadingSaysWhatTheSignedOneSays
+critic, again: the first thing alone, after the two words: FuzzEveryWordIsTrue (14 seeds), TestReadingSaysWhatIsListed
+critic, again: a mark of voice apart from its letter: FuzzEveryWordIsTrue (33 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+critic, again: a mark of shorthand: FuzzEveryWordIsTrue (20 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+critic, again: a share cut short: FuzzEveryWordIsTrue (12 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+critic, again: a share in a wide sign: FuzzEveryWordIsTrue (10 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
+critic, last: two pairs in a title: FuzzEveryWordIsTrue (35 seeds), FuzzReaderTakesOnlyWhatTheSchemaTakes, TestReaderRefusesByName
