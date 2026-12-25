@@ -139,12 +139,14 @@ tasks:
     cmds:
       - task: armorer:test
       - task: monad-yamlfmt:test
+      - task: maps:test
       - task: monados:test
     desc: Run every test of the whole repo. Long, so CI runs it before a release
   test:unit:
     cmds:
       - task: armorer:test:unit
       - task: monad-yamlfmt:test
+      - task: maps:test
       - task: monados:test:unit
     desc: Run the unit tests of the whole repo, without a virtual machine
   verify:
