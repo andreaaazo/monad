@@ -151,5 +151,7 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
   tag, are compared only when the owner runs `task settings:check`.
 - Once `task settings:check` exited 201 with its output hidden, and passed after. If
   Settings turns red with no diff, its log says why.
+- Settings does not compare how long GitHub keeps an artifact, 90 days: set lower, the runs
+  of the benchmarks (ADR 0120) go sooner, with a warning alone.
 - Not verified: that `sha_pinning_required` holds inside composite actions; whether the
   admin bypass of an environment would cover its branch rule.

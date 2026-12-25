@@ -66,14 +66,14 @@ the page changes.
 
 RUN is what task bench:NAME leaves with --run, or a line of a history: so the
 entry of a pull request that cannot merge is put after the ones that came
-meanwhile.
+meanwhile. A red run, whose name ends in .red, is refused.
 
 Options:
   --to DIRECTORY  The folder monados to change [default: the one of this script].
   -h, --help      Show this help and exit.
 
-Exit status is 65 when RUN, PAGE or the history cannot be read as such, and 66
-when one of them does not exist.
+Exit status is 65 when RUN is refused, or when RUN, PAGE or the history cannot be
+read as such, and 66 when one of them does not exist.
 EOT
 }
 
@@ -137,6 +137,9 @@ parse_arguments() {
 main() {
   parse_arguments "$@"
   readonly name run_file page_file
+
+  [[ ${run_file} != *.red ]] \
+    || die "${EX_DATAERR}" "a red run never enters the history, the log of its benchmark says why: ${run_file}"
 
   local source_path script_dir module_dir
   source_path=$(dirname -- "${BASH_SOURCE[0]}")
