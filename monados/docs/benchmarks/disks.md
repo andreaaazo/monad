@@ -18,7 +18,7 @@ layout are all better or all worse than those of the other.
 | Game, written | more | 319 MiB/s | 335 MiB/s | not clear |
 | Game, first read | more | 440 MiB/s | 523 MiB/s | not clear |
 | Written by reading the game again | less | 6.76 MiB | 0.00 MiB | −100% |
-| VM image after random writes | less | 86778 fragments | 2.00 fragments | −100% |
+| VM image after random writes | less | 86778 fragments | 2.00 fragments | −99% |
 | VM image, read after that | more | 550 MiB/s | 1530 MiB/s | +178% |
 | Large file, written | more | 580 MiB/s | 560 MiB/s | not clear |
 | Large file, read | more | 833 MiB/s | 830 MiB/s | not clear |
@@ -38,7 +38,7 @@ layout are all better or all worse than those of the other.
 | Game, written | more | 319 MiB/s | 329 MiB/s | not clear |
 | Game, first read | more | 440 MiB/s | 527 MiB/s | +20% |
 | Written by reading the game again | less | 6.76 MiB | 0.00 MiB | −100% |
-| VM image after random writes | less | 86778 fragments | 2.00 fragments | −100% |
+| VM image after random writes | less | 86778 fragments | 2.00 fragments | −99% |
 | VM image, read after that | more | 550 MiB/s | 1537 MiB/s | +179% |
 | Large file, written | more | 580 MiB/s | 567 MiB/s | not clear |
 | Large file, read | more | 833 MiB/s | 837 MiB/s | not clear |
@@ -58,7 +58,7 @@ layout are all better or all worse than those of the other.
 | Game, written | more | 185 MiB/s | 181 MiB/s | not clear |
 | Game, first read | more | 323 MiB/s | 393 MiB/s | +22% |
 | Written by reading the game again | less | 6.88 MiB | 0.00 MiB | −100% |
-| VM image after random writes | less | 86778 fragments | 2.00 fragments | −100% |
+| VM image after random writes | less | 86778 fragments | 2.00 fragments | −99% |
 | VM image, read after that | more | 324 MiB/s | 577 MiB/s | +78% |
 | Large file, written | more | 400 MiB/s | 397 MiB/s | not clear |
 | Large file, read | more | 580 MiB/s | 579 MiB/s | not clear |
@@ -95,7 +95,7 @@ layout are all better or all worse than those of the other.
 | Game, written | more | 284 MiB/s | 472 MiB/s | +66% |
 | Game, first read | more | 201 MiB/s | 467 MiB/s | +133% |
 | Written by reading the game again | less | 6.91 MiB | 0.00 MiB | −100% |
-| VM image after random writes | less | 86778 fragments | 2.00 fragments | −100% |
+| VM image after random writes | less | 86778 fragments | 2.00 fragments | −99% |
 | VM image, read after that | more | 333 MiB/s | 1621 MiB/s | +387% |
 | Large file, written | more | 363 MiB/s | 784 MiB/s | +116% |
 | Large file, read | more | 395 MiB/s | 1291 MiB/s | +227% |

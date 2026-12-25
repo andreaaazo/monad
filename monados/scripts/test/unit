@@ -55,12 +55,14 @@ Usage: ${PROGRAM_NAME} [-h | --help]
 Run the unit tests: what the types and the assertions accept and refuse, what
 the slices derive from the data of a host, when the history of a benchmark
 gets a new entry and that none is lost, which kills in its kernel log fail the
-memory benchmark, what the installer asks and does, that each cut of the signing
-of the boot leaves a signed set that starts, what a machine does with another key
-of its secrets, a damaged one or none, and that the key of the owner is made,
-encrypts the secrets for their readers and is recovered, what monad-disks says of
-the disks of a server and does to join or to replace one, and which commit is
-released and what is written on GitHub, a false one. No machine is built.
+memory benchmark, that the network benchmark counts a silence to its end and
+waits under an upload that runs, what the installer asks and does, that each cut
+of the signing of the boot leaves a signed set that starts, what a machine does
+with another key of its secrets, a damaged one or none, and that the key of the
+owner is made, encrypts the secrets for their readers and is recovered, what
+monad-disks says of the disks of a server and does to join or to replace one, and
+which commit is released and what is written on GitHub, a false one. No machine
+is built.
 
 The tests of the slices and of the installer are read as CI reads them: only
 the files that Git tracks. Run git add on a new file first.
@@ -150,6 +152,10 @@ main() {
   "${python}/bin/python3" -I -B -m unittest discover \
     --start-directory "${module_dir}/modules/memory/benchmark" \
     || die 1 'the tests of the memory benchmark failed'
+
+  "${python}/bin/python3" -I -B -m unittest discover \
+    --start-directory "${module_dir}/modules/network/benchmark" \
+    || die 1 'the tests of the network benchmark failed'
 
   "${python}/bin/python3" -I -B -m unittest discover \
     --start-directory "${module_dir}/scripts/history" \

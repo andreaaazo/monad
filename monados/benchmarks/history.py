@@ -5,6 +5,7 @@
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import statistics
 from dataclasses import asdict, dataclass, field
@@ -95,6 +96,8 @@ def shown(value: float, unit: str) -> str:
 
 def percent(before: float, after: float) -> str:
     change = (after / before - 1) * 100
+    if after:
+        change = max(change, -99)
     return f"{change:+.0f}%".replace("-", "\N{MINUS SIGN}")
 
 
@@ -105,7 +108,8 @@ def clear(
         return False
     start = statistics.median(before)
     change = abs(statistics.median(after) - start)
-    return change >= max(least, abs(start) * CLEAR_PERCENT / 100)
+    limit = max(least, abs(start) * CLEAR_PERCENT / 100)
+    return change >= limit or math.isclose(change, limit)
 
 
 def moves(before: Run, after: Run) -> list[tuple[str, str, str]]:
