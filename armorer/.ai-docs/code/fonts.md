@@ -103,7 +103,7 @@ check_commit() (
     git clone --quiet . "${copy}/commit" &&
     cd "${copy}/commit" &&
     export MISE_TRUSTED_CONFIG_PATHS=${copy} MISE_STATE_DIR=${copy}/state &&
-    armorer/scripts/test &&
+    tools/checks/scripts/go/test armorer &&
     check_origin
 )
 ```

@@ -31,6 +31,7 @@ def expect_after_a_reboot(machine: QemuMachine, directory: str) -> None:
     machine.succeed(f"touch {kept}")
     before = machine.succeed(IDENTITY)
 
+    machine.wait_for_unit("systemd-machine-id-commit.service")
     machine.shutdown()
     start(machine)
 

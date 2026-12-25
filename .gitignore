@@ -10,3 +10,6 @@ nvim.log
 
 # Taskfile
 .task
+
+# Python
+__pycache__/

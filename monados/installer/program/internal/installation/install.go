@@ -279,7 +279,15 @@ func (todo *job) keepLog(context.Context) error {
 	}
 
 	//nolint:gosec // The path is the one the configuration of the host gives.
-	return os.WriteFile(filepath.Join(todo.paths.Target, todo.plan.Log), content, logFile)
+	writeErr := os.WriteFile(
+		filepath.Join(todo.paths.Target, todo.plan.Log), content, logFile,
+	)
+	if writeErr != nil {
+		return writeErr
+	}
+	todo.kept = ErrLogKept
+
+	return nil
 }
 
 func (todo *job) loadKeys(ctx context.Context) error {
