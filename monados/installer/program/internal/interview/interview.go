@@ -41,7 +41,19 @@ type Interview struct {
 	taken   map[string]bool
 	facts   *machine.Facts
 	release string
-	people  []string
+	others  Others
+}
+
+// Others is who and what the copy of the repository already holds.
+type Others struct {
+	Hosts  func(ctx context.Context, user string) ([]Host, error)
+	People []string
+}
+
+// Host is a host of a person, and the repository it updates from.
+type Host struct {
+	Name       string
+	Repository string
 }
 
 type question struct {
@@ -54,18 +66,18 @@ type question struct {
 }
 
 // New returns an Interview. The folders hold, for some text fields, one file
-// for each answer that exists; the people are those of the repository.
+// for each answer that exists.
 func New(
 	person Questioner,
 	facts *machine.Facts,
 	release string,
 	folders map[string]string,
-	people []string,
+	others Others,
 ) *Interview {
 	return &Interview{
 		facts:   facts,
 		folders: folders,
-		people:  people,
+		others:  others,
 		person:  person,
 		release: release,
 		taken:   make(map[string]bool),
@@ -93,6 +105,8 @@ func (interview *Interview) answer(ctx context.Context, asked *question) (any, e
 		}
 
 		return asked.current, nil
+	case repositoryField:
+		return interview.repository(ctx, asked)
 	case typeField:
 		return interview.diskType(ctx, asked)
 	case userField:
@@ -154,7 +168,7 @@ func (interview *Interview) group(
 	answers := make(map[string]any, len(field.Fields))
 	maps.Copy(answers, current)
 
-	for _, name := range field.Names() {
+	for _, name := range inOrder(field.Names()) {
 		value, known := answers[name]
 		asked := &question{
 			current:  value,

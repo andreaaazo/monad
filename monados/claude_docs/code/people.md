@@ -45,7 +45,14 @@ machines (the user decided, ADR 0075): no logic (principle 12).
 - "someone new" is the first, whoever is there: the test of the ISO answers by number, in a
   fork too. Its person is `tester`: a fork may have an `alice`, and the name of
   its host, `trial`, would hide a mix of the two.
-- It says that a file is new, so a mistyped `user` in `host.nix` shows.
+- It says when a file is new: a mistyped `user` in `host.nix` shows.
+- After `user` it asks `repository`, offering "another one" and those of the other
+  workstations of that person, each once, with its hosts. None is taken without an answer:
+  root's code comes from there (ADR 0075).
+- Only a host that lacks its `repository` reads the others. One it cannot read, or with a
+  malformed one, stops it by name: left out unsaid, it could be the right one. So the two
+  questions come first, with no answer to lose.
+- With real Nix only a trial saw that menu: in `task test:iso` the person is new.
 - `schema.nix` reads a pattern in the type: `user` replaces the description, where it was.
 
 ## Changing the name
@@ -63,8 +70,7 @@ machines (the user decided, ADR 0075): no logic (principle 12).
 
 ## Open points
 
-- A mistyped email of the right shape passes: the contract refuses only one with no shape
-  of an address, and no test knows the right one.
+- A mistyped email of the right shape passes: no test knows the right one.
 - No test holds `_file`: without it an error on a person names `flake.nix`.
 - A folder whose name cannot be a login (`Rossi`) passes until a host names it; the
   installer offers it, and fails at the check of the host.

@@ -15,9 +15,9 @@ import (
 )
 
 func (interview *Interview) text(ctx context.Context, asked *question) (any, error) {
-	pattern, patternErr := regexp.Compile("^(?:" + asked.field.Pattern + ")$")
+	pattern, patternErr := patternOf(asked)
 	if patternErr != nil {
-		return nil, fmt.Errorf("read its pattern: %w", patternErr)
+		return nil, patternErr
 	}
 
 	answer, askErr := interview.person.Text(
@@ -39,7 +39,7 @@ func (interview *Interview) refuse(
 	if asked.field.Pattern != "" && !pattern.MatchString(typed) {
 		return fmt.Errorf("%w %s", errPattern, asked.field.Pattern)
 	}
-	if asked.name == userField && slices.Contains(interview.people, typed) {
+	if asked.name == userField && slices.Contains(interview.others.People, typed) {
 		return errTaken
 	}
 
@@ -52,4 +52,13 @@ func (interview *Interview) refuse(
 	}
 
 	return nil
+}
+
+func patternOf(asked *question) (*regexp.Regexp, error) {
+	pattern, patternErr := regexp.Compile("^(?:" + asked.field.Pattern + ")$")
+	if patternErr != nil {
+		return nil, fmt.Errorf("read its pattern: %w", patternErr)
+	}
+
+	return pattern, nil
 }
