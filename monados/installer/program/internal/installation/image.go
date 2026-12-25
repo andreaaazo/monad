@@ -28,7 +28,7 @@ type Image struct {
 
 // Installed says where an installed machine keeps its system and the keys of its boot.
 type Installed struct {
-	Device string  `json:"device"`
+	Label  string  `json:"label"`
 	Keys   string  `json:"keys"`
 	Name   string  `json:"name"`
 	Mounts []Mount `json:"mounts"`

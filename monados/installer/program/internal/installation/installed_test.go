@@ -18,6 +18,7 @@ import (
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/firmware/firmwaretest"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
+	"github.com/andreaaazo/monad/monados/installer/program/internal/terminal"
 )
 
 type owned struct {
@@ -76,7 +77,8 @@ func TestEnrollAddsOnlyTheKeysThatAreMissing(t *testing.T) {
 			machine.checkConfig(t)
 			machine.checkBackup(t, "1")
 			machine.checkSaid(t, []string{
-				"\nThe disk of trial now asks for its passphrase.\n" +
+				"\nThe disk of trial now asks for its passphrase: Fast, 1024 GiB, nvme," +
+					" /dev/disk/by-id/nvme-Fast_1_1.\n" +
 					"This USB stick types as a \"layout of the stick\" keyboard: if a right" +
 					" passphrase is refused, load the layout\nof yours, as \"loadkeys it\"" +
 					" does, and start again.",
@@ -148,7 +150,7 @@ func TestEnrollReadsWhatTheISOWrites(t *testing.T) {
 		"keyMap": "us",
 		"microsoftKek": "/kek.der",
 		"installed": {
-			"device": "/dev/system", "keys": "/persist/keys/sbctl", "name": "opened",
+			"label": "system", "keys": "/persist/keys/sbctl", "name": "opened",
 			"mounts": [{"device": "/dev/opened", "options": "subvol=@nix", "path": "/nix"}]
 		}
 	}`))
@@ -157,7 +159,7 @@ func TestEnrollReadsWhatTheISOWrites(t *testing.T) {
 	}
 	want := &Image{
 		Installed: &Installed{
-			Device: "/dev/system", Keys: "/persist/keys/sbctl", Name: "opened",
+			Label: "system", Keys: "/persist/keys/sbctl", Name: "opened",
 			Mounts: []Mount{{Device: "/dev/opened", Options: "subvol=@nix", Path: "/nix"}},
 		},
 		KeyMap: "us", MicrosoftKEK: "/kek.der",
@@ -433,6 +435,46 @@ func (machine *owned) remove(t *testing.T, name string) {
 	}
 }
 
+func TestEnrollAsksWhichOfTwoDisksOfMonadOS(t *testing.T) {
+	t.Parallel()
+
+	for typed, want := range map[string][]string{
+		"":    {"", "2) Large, 2048 GiB, hdd, /dev/sda"},
+		"1\n": {"cryptsetup open /dev/nvme0n1p1 opened", "passphrase: Fast, 1024 GiB"},
+		"2\n": {"cryptsetup open /dev/sda3 opened", "passphrase: Large, 2048 GiB"},
+	} {
+		machine := owner(t, func(machine *owned) {
+			machine.addOldDisk("")
+			machine.fake.answers["lsblk"] = strings.ReplaceAll(
+				machine.fake.answers["lsblk"], "disk-main-system", "system",
+			)
+		})
+		var shown strings.Builder
+		started := installer(machine.fake, nil, machine.paths)
+		started.person = terminal.New(strings.NewReader(typed), &shown, nil)
+		failure := started.Enroll(t.Context(), "trial")
+		opened := slices.DeleteFunc(slices.Clone(machine.fake.ran), func(run string) bool {
+			return !strings.HasPrefix(run, "cryptsetup open")
+		})
+		if strings.Join(opened, "") != want[0] || !strings.Contains(shown.String(), want[1]) {
+			t.Errorf("after %q, Enroll() = %v, opened %q, said %q", typed, failure, opened, &shown)
+		}
+	}
+}
+
+func TestEnrollStopsWithNoDiskOfMonadOS(t *testing.T) {
+	t.Parallel()
+
+	machine := again(t, func(machine *owned) {
+		machine.fake.answers["lsblk"] = strings.Replace(
+			machine.fake.answers["lsblk"], `"partlabel": "system"`, `"partlabel": "Windows"`, 1,
+		)
+	})
+	if !errors.Is(machine.failure, errNoSystem) {
+		t.Errorf("Enroll() = %v, want %v", machine.failure, errNoSystem)
+	}
+}
+
 func again(t *testing.T, change func(machine *owned)) *owned {
 	t.Helper()
 
@@ -455,7 +497,10 @@ func opens(paths Paths) []string {
 	mount := "mount --mkdir --options subvol=@"
 
 	return []string{
-		"cryptsetup open /dev/system opened",
+		"lsblk --json --bytes --tree" +
+			" --output NAME,TYPE,TRAN,ROTA,SIZE,MODEL,MOUNTPOINTS,PARTLABEL",
+		"udevadm info --query=property --property=DEVLINKS,ID_SERIAL_SHORT --name=/dev/nvme0n1",
+		"cryptsetup open /dev/nvme0n1p1 opened",
 		mount + "nix /dev/opened " + paths.Target + "/nix",
 		mount + "persist /dev/opened " + paths.Target + "/persist",
 	}
@@ -468,6 +513,9 @@ func owner(t *testing.T, change func(machine *owned)) *owned {
 	machine.attempt = prepared(t, []func(tried *attempt){func(tried *attempt) {
 		machine.attempt = tried
 		machine.holds(t, "trial-27.05.1")
+		tried.fake.answers["lsblk"] = strings.Replace(
+			tried.fake.answers["lsblk"], "disk-main-ESP", "system", 1,
+		)
 		for name, list := range map[string]*string{
 			"db/db": &machine.allowed, "KEK/KEK": &machine.exchange,
 		} {

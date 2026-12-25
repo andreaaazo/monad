@@ -62,7 +62,7 @@ What every machine needs, whatever its role: always on, behind no option.
 - It belongs to no role: it reads the disks from `disko.devices` and the accounts from
   `users.users`, so it works for every host that has a layout.
 - `diskoImagesScript` of disko installs the host, and QEMU starts it. What differs from
-  the machine: disks of 1 TB in qcow2, the drivers of QEMU (`profiles/qemu-guest.nix`),
+  the machine: qcow2 disks of 1 TB, opened by label, the drivers of QEMU,
   and the password `disko` for the disks and every account with a `hashedPasswordFile`.
 - The hash has a fixed salt, so the script is the same at every build (principle 5); it
   protects nothing.

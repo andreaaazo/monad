@@ -9,8 +9,8 @@
   ...
 }:
 let
-  script =
-    (machine {
+  inherit
+    ((machine {
       host = workstation {
         disks.bulk = {
           device = "/dev/disk/by-id/ata-example";
@@ -18,11 +18,14 @@ let
           type = "hdd";
         };
       };
-    }).config.system.build.vm.text;
+    }).config.system.build
+    )
+    vm
+    ;
 in
 {
   testInstallsTheVmOnEveryDisk = {
-    expr = lib.filter (disk: lib.hasInfix "file=${disk}.qcow2" script) [
+    expr = lib.filter (disk: lib.hasInfix "file=${disk}.qcow2" vm.text) [
       "bulk"
       "main"
     ];
@@ -32,8 +35,20 @@ in
     ];
   };
 
+  testOpensTheDisksOfTheVmByLabel = {
+    expr = lib.concatMap (
+      disk:
+      lib.mapAttrsToList (_: partition: partition.device) disk.content.partitions
+    ) (lib.attrValues vm.guest.config.disko.devices.disk);
+    expected = map (label: "/dev/disk/by-partlabel/disk-${label}") [
+      "bulk-bulk"
+      "main-ESP"
+      "main-system"
+    ];
+  };
+
   testGivesThePasswordToEveryAccountOfTheVm = {
-    expr = lib.hasInfix " /persist/passwords/alice " script;
+    expr = lib.hasInfix " /persist/passwords/alice " vm.text;
     expected = true;
   };
 }

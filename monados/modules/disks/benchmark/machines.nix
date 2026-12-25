@@ -233,7 +233,7 @@ let
 
     services.udev.extraRules = ''
       KERNEL=="nullb0", SYMLINK+="disk/by-id/nvme-benchmark"
-      KERNEL=="nullb0p*", SYMLINK+="disk/by-partlabel/$env{PARTNAME}"
+      KERNEL=="nullb0p*", SYMLINK+="disk/by-id/nvme-benchmark-part%n"
     '';
   };
 

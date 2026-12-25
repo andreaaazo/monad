@@ -44,12 +44,20 @@ type Disk struct {
 	Serial  bool
 }
 
-// Facts is what the installer knows of the machine: the disks it can install on, and
-// those it cannot because no name is theirs alone.
+// Facts is what the installer knows of the machine: the disks it can install on, those
+// it cannot because no name is theirs alone, and the partitions that have a label.
 type Facts struct {
-	Disks   []Disk
-	Unnamed []Disk
-	Battery bool
+	Disks      []Disk
+	Partitions []Partition
+	Unnamed    []Disk
+	Battery    bool
+}
+
+// Partition is a partition that has a label, which other disks may repeat.
+type Partition struct {
+	Label string
+	Path  string
+	Disk  Disk
 }
 
 // Reader runs a program and returns what it prints.
@@ -143,6 +151,13 @@ func (facts *Facts) add(candidate *device, identities map[string]identity) {
 	}
 
 	disk.Monados = slices.ContainsFunc(candidate.Children, isOurs)
+	for _, child := range candidate.Children {
+		if child.Label != nil {
+			facts.Partitions = append(facts.Partitions, Partition{
+				Disk: disk, Label: *child.Label, Path: devices + child.Name,
+			})
+		}
+	}
 
 	switch {
 	case !isTarget(candidate):

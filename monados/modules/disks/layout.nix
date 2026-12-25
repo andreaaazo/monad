@@ -48,6 +48,8 @@ let
     subvolumes
     ;
 
+  partition = disk: number: "${disk.device}-part${toString number}";
+
   kinds = {
     ai = {
       name = "@models";
@@ -146,6 +148,7 @@ in
                 type = "gpt";
                 partitions = {
                   ESP = {
+                    device = partition main 1;
                     size = "${toString bootSize}M";
                     type = "EF00";
                     content = {
@@ -160,6 +163,7 @@ in
                     };
                   };
                   system = {
+                    device = partition main 2;
                     size = "100%";
                     type = "8309";
                     content = luks {
@@ -200,6 +204,7 @@ in
               content = {
                 type = "gpt";
                 partitions.bulk = {
+                  device = partition bulk 1;
                   size = "100%";
                   type = "8309";
                   content =
