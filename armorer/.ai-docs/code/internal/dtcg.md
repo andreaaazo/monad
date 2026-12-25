@@ -141,8 +141,8 @@ how a line is drawn, and the three of a motion.
   is read as a font, since a list holds names as they are written; `[""]` is one too. The test
   of the known families, which comes with the tokens of the type, stops both.
 - Nothing is refused for taste: a size or a time under 0 is read, and the two y of a curve are
-  any number. A style sheet drops a declaration whose duration is under 0, so the tests of the
-  tokens must refuse one (`.ai-docs/topics/design/motion.md`, "Open points"). A number that no
+  any number. A style sheet drops a declaration whose duration is under 0, so a test of the
+  tokens refuses one (`.ai-docs/code/tokens/tests.md`, "The motion"). A number that no
   float holds, as `1e999`, is `Range`, at its part.
 - **A line as an object is never read as the nearest name.** The format lets a tool that shows
   or exports a line do so ("Fallbacks" of "Stroke style"); in a reader it would change the line

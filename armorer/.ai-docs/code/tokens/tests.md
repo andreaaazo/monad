@@ -7,15 +7,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The tests of tokens
 
 A part of `.ai-docs/code/tokens.md`: how the decisions of `tokens/` are held, and what is left
-to a review. A *view* is one choice of theme, context and medium: there are 30.
+to a review. A *view* is one choice of theme, context, medium and motion: there are 60.
 
 ## The tests
 
 - `tokens_test.go` holds the one table of the signed values, as literals: each primitive with its
   colour, each role with its primitive in light and in dark, and what Brand changes. It is compared
   whole with every view; on a sheet the four states take the ink of the text (ADR 0048), and each
-  canvas has its seven measures, which no window has. The table is signed too: whoever edits a value
-  and its row together changes the form, and no test can tell.
+  canvas has its seven measures, which no window has. The motion has two columns, *still* and
+  *moving*, and not one for each context: Evidence and less motion are one dose by construction (ADR
+  0060). The table is signed too: whoever edits a value and its row together changes the form, and
+  no test can tell.
 - **Two witnesses for the neutrals:** the check of the generated file holds the steps, and the table
   holds the ends too. The steps are rounded, so a last digit of Paper White can change with no step
   moving.
@@ -24,8 +26,9 @@ to a review. A *view* is one choice of theme, context and medium: there are 30.
     a role that reaches the violet through another role is found too;
   - a name follows the grammar, with its categories, variants and states as closed lists, and holds
     no colour word (ADRs 0009 and 0013). A new state is added to the list with its role. No name
-    holds a theme, a context or a medium. The parts of a measure are open, as the roles are, and
-    its sides are a closed list;
+    holds a theme, a context, a medium or a choice of `motion`. The parts of a measure are open, as
+    the roles are, and its sides are a closed list; an event of the motion is any word, and the parts
+    of its lines are a closed list;
   - a chromatic name says the rounded hue and the exact lightness;
   - what a description promises of two tokens: the ring of the node is the page in dark and in
     Brand, and the ink in light; the fill at rest, hovered and pressed comes nearer the page in
@@ -33,15 +36,16 @@ to a review. A *view* is one choice of theme, context and medium: there are 30.
     chromatic step is quieter than Signal Violet, and the structure line has the hue of Flux Blue.
     The order of the four series is in `constraints.json`. The one of the fill stays here: its
     constraint says how far the states are, and swapped they would pass it;
-  - a role or a measure that a description names exists, so a rename finds the words that keep the
-    old name;
-  - a file of a set holds only primitives, one of a theme or a context only colour roles, one of a
-    medium the measures too. The reader does
-    not refuse a role beside the primitives that every theme covers: it would never be seen, and a
-    tool that reads that file alone would show it;
-  - each file types its own groups. An alias with no type takes the one of its target, so the reader
-    and the schemas let the type go, and a tool that reads that file alone would not know that its
-    roles are colors.
+  - a role, a measure or a motion that a description names exists, so a rename finds the words that
+    keep the old name. How a name is read has a test of its own, one name of each group: no
+    description names a motion today, so a group forgotten there would be seen by nothing;
+  - the file of the primitives holds only primitives, one of a theme or a context only colour roles,
+    one of a medium the measures too, one of the motion only motions. The reader does not refuse a
+    role beside the primitives that every theme covers: it would never be seen, and a tool that
+    reads that file alone would show it;
+  - each file types its own tokens, on the token or on a group above it. An alias with no type takes
+    the one of its target, so the reader and the schemas let the type go, and a tool that reads that
+    file alone would not know that its roles are colors.
 - **The list of the views is written by hand, and a test compares it with the document:** a view
   that the document has and the list has not is refused. Made from the document, the list would lose
   a medium with it, and every test would stay green.
@@ -57,8 +61,23 @@ to a review. A *view* is one choice of theme, context and medium: there are 30.
   - a narrow window, a slide and a cover have the colours of a wide window (ADRs 0054 and 0122). The
     generator leaves the last two out whole, so a colour that only they change would be dropped
     unseen; one that only a narrow window changes stops the style sheet too.
-- The defaults are a literal (ADR 0025). `evidence` is held by that literal alone: it resolves as
-  `product` does today.
+- **The motion** has tests for what its words promise, since a value changed with its row passes the
+  table:
+  - no wait, and no time under 0 or over 300 ms, 200 with less motion (ADR 0057): a style sheet drops a
+    declaration whose time is under 0, and says nothing. The signature lasts longer, and will be
+    named there as an exception;
+  - in the still dose what comes and what leaves are cuts, and the short fade stays (ADR 0060); what
+    leaves is never slower than what comes;
+  - the nearest line rests as far as it is wide, the gaps narrow towards the edge, and a line travels
+    in the moving dose alone, from 28 px at most (ADR 0056);
+  - each motion names its curve, and writes none;
+  - each motion stands in one file, by a literal list: the views resolve the same with a token of
+    `constant` copied in a dose, and the signed table cannot tell which file gave a value;
+  - `reduced` is Evidence, on a trial slide that moves too: with `motion` before `medium` in the
+    document it fails (ADR 0125);
+  - **each limit is a function of its own, tried on literals on both sides of its edge:** read on the
+    signed values alone, a limit could be cut with every test green (tried).
+- The defaults are a literal (ADR 0025), and no input at all resolves as they do.
 - Every `.tokens.json` in the folder is a source that the document names, and the other way round.
 - **`schemas_test.go` holds each file to the official schema that its `$schema` names** (ADR 0023),
   so each file must name one, where the reader lets it be absent. The reader is our own reading of
@@ -66,7 +85,7 @@ to a review. A *view* is one choice of theme, context and medium: there are 30.
   - **The validator is held too,** since an update of it may change what it does. Each keyword of
     the schemas that can reach our files was switched off, one at a time, in a copy of it at v0.4.4:
     a test failed for each. Not held: `format`, which it never applies, and `additionalItems`, which
-    only an easing curve uses.
+    only an easing curve uses: `maxItems` refuses the same curve of five numbers.
   - An unknown flag, a member whose value is `true`, is tried in every object. The schemas take it
     only beside a `$ref`. They leave open three maps too, `sets`, `modifiers` and `contexts`, whose
     names are free: there it is refused for its value.
@@ -79,7 +98,7 @@ to a review. A *view* is one choice of theme, context and medium: there are 30.
 - `neutral_test.go` derives the neutrals from the files, without the generated one, and compares
   them with the same table.
 - **`contrast_test.go` holds the 95 signed rows,** each with its use, size, weight, least contrast
-  and Lc in light, in dark and in Brand, and compares them whole with every view: 2790
+  and Lc in light, in dark and in Brand, and compares them whole with every view: 5580
   measures, 93 in each, since two rows are of light alone and two of dark and Brand. On a sheet a
   state has the Lc of the ink of the text on the same ground, and a ground with no row of that ink
   is said by its name. The Lc are those the user signed; the least ones were worked out apart, from
@@ -95,8 +114,8 @@ to a review. A *view* is one choice of theme, context and medium: there are 30.
     gaps they break: one that breaks nothing shows that the checks do not refuse too much. A fault
     on a token that is missing says its name and fails alone: a panic there stops the program, and
     hides the tests that had not ended, other ones at each run (tried).
-  - The choices the schema allows in `when` are those of the resolver document, both ways: a new
-    theme, context or medium is added to both.
+  - The choices the schema allows in `when` are those of the resolver document, both ways, but for
+    `motion`, which no pair depends on: a new theme, context or medium is added to both.
 - **`constraints_test.go` holds the nine signed gaps** in every view. Brand takes those of dark,
   and each other medium those of a window, since no state is in a gap. A row and its value changed
   together pass here too.
@@ -191,9 +210,20 @@ to a review. A *view* is one choice of theme, context and medium: there are 30.
   - the meaning of a role changed in both themes: a test only asks the same words in light and in
     dark;
   - what the words of a measure say, as those of the node and of the ring swapped on every canvas;
-  - what `README.md` says of the measures: where the node and the line stand, and the two sums;
-  - the name of the resolver document, and the sentences of the changelog around the names, as the
-    one that says the style sheet and the views have no measure yet;
+  - what `README.md` says of the measures: where the node and the line stand, and the two sums; that
+    the motion is among what `tokens/` holds, in its first lines;
+  - of the paragraph on the motion, its words, as what `motion.leave` is for or that a slide never
+    moves. **A test holds what they take from the data,** both ways: each name of a motion, the choice
+    `reduced`, and which contexts move and which are still. The same for the words of `motion` in the
+    resolver document: `reduced`, and the dose it names. A copy of the words would turn red at each
+    harmless rewording, four of four tried by the work on the tests (the session
+    `manager-sessioni-claude` decided on 2026-12-25, delegated by the user);
+  - of the motion, what each token, its groups and the set `constant` say of it, as when no line is
+    drawn or what may fade; and a value moved with its row inside its limits, as 240 to 241 ms, another
+    curve, or the clearance, which nothing in the data ties to another value;
+  - the name of the resolver document and its own words, as the order they tell, and the sentences of
+    the changelog around the names, as the one that says the style sheet and the views have no measure
+    and no motion yet, or what `reduced` takes; which choice stands when none is made has its test;
   - the words of the two roles of Brand, of the four of a sheet, of the set, of `context` and of
     the primitives;
   - what `README.md` says of paper beside what the tests read: that a PDF is a print; that a state

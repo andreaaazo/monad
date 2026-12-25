@@ -10,10 +10,10 @@ A part of `.ai-docs/topics/design.md`: the language of motion, by its signed bri
 `.ai-docs/reports/briefs/2026-12-23-motion-language.md` (ADRs 0055 to 0057), and its
 route (ADR 0058) and its foundations, `.ai-docs/reports/systems/2026-12-24-motion-foundations.md`
 with its fixes in `2026-12-24-motion-foundations-2.md` beside it (ADRs 0059 to 0061), all signed
-by the user. The colours of its lines are in `tokens/`; the motion tokens are designed and not
-built. `internal/dtcg` reads their types, so the signed files load
-(`.ai-docs/code/internal/dtcg.md`). What the design and the review of those colours call ADR 0047,
-`.ai-docs/reports/designs/2026-12-24-change-mark-role.md`, is ADR 0061 here.
+by the user. The colours of its lines and its tokens are in `tokens/`, but for the signature
+(`.ai-docs/code/tokens.md`, "The motion"). No generated file holds the tokens yet, so nothing moves:
+the style sheet and the lines are the next increments. What the design and the review of those
+colours call ADR 0047, `.ai-docs/reports/designs/2026-12-24-change-mark-role.md`, is ADR 0061 here.
 
 To *move* is any change spread over more than one frame: of place, size, shape, colour or
 opacity. A *cut* is made in one frame, and is no motion.
@@ -172,27 +172,30 @@ The one that is missing was looked for before the routes were drawn, and not fou
   black veil of 5% takes `color.border.structure` on the page from Lc 56.5 to 49.5, and one of
   10% to 42.6, under the 45 it needs. In dark it does not, nor does a veil of the colour of the
   page, as in the trial. So its lines are measured on the ground that the veil gives.
-- For the increment of the motion tokens: a test that no duration is under 0. The reader takes one,
-  since the format sets no limit, but CSS Transitions 1 makes the declaration invalid, so the
-  motion is lost and nothing says so. A wait under 0 has a meaning there.
 - For the increment that draws the lines: a line that is seen does not prove that the style sheet
   has the role. With a missing `--color-mark-change`, `border-left-color` alone falls back to the
   ink of the text, the same colour in every view. So its test asks who set the value.
 - For who designs the question and the chosen row: with forced colours their plus, minus and
   filled mark vanish, since they are grounds.
 - A dense table may have no space under the seam: then a removal is a cut. To see with the density.
-- The writer of the style sheet takes three choices, `theme`, `context` and `medium`, and no time
-  nor curve: with `motion` in the resolver document it refuses to write, and
-  `TestGeneratedFilesAreInLine` of `cmd/generate` fails (tried). So the increment of
-  the motion tokens leaves out `motion.` and the choice, by name, in both generated files (ADR
-  0120): the lines are in `.ai-docs/code/tokens.md`, "The lines of each work". The one that draws
-  the lines gives the reduced views back to the style sheet, and teaches it a fourth choice, under
-  `prefers-reduced-motion`. To take the word out is not enough: the sheet then moves for everyone,
-  with no error (tried).
-- `motion` and `medium` (ADR 0053) are each signed as the last choice of the resolver document. The
-  first is for motion and the second for the colours and the type of a sheet, so no token is in
-  both. `medium` is built, and stands last: the increment of the motion tokens says which one goes
-  last. With a choice more the views of the tokens double, and a test asks for each of them.
+- For the increment of the style sheet: its writer takes three choices, `theme`, `context` and
+  `medium`, and no time nor curve, so both generated files leave out `motion.` and the choice by name
+  (ADR 0120, `.ai-docs/code/cmd.md`). That increment gives the reduced views back to the style sheet,
+  and teaches it a fourth choice, under `prefers-reduced-motion`. Each half step stops (tried): with
+  the word alone taken out, the guard names the view; with its call out too, the writer refuses the
+  choice.
+- For the increment of the signature: `motion/still.tokens.json` gains it at 0 ms, and goes first in the
+  list of Product, then `moving`; Brand names `still` with the signature of its own. Four tests stop
+  (tried): the signed table, which gains a third column, the grammar, the changelog, and
+  `TestMotionsStartAtOnceAndEndInTime`, which takes the signature as its one exception.
+- `motion.line.start.3` promises one line of the text, 28 px, and no test ties it to `type.body` until
+  the tokens of the type are there: `.ai-docs/code/tokens.md`, "The lines of each work".
+- `motion` goes last in the resolver document, after `medium` (ADR 0125): less motion holds even
+  on a medium with a motion of its own. The user has yet to confirm it before 1.0.0, with the
+  names `motion.*` and the choice `motion`, `full` or `reduced`, which close then.
+- For who draws a slide, a cover or an A4 page: it never moves, but no token says so. The data give
+  Product and Brand the values that move on every medium, a slide too. So a piece takes no start
+  and no time from them.
 
 ## How it is checked
 

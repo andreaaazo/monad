@@ -33,12 +33,21 @@ type (
 	}
 )
 
+const choiceLeftOut = "motion"
+
 func TestViewsAreEveryChoiceOfTheDocument(t *testing.T) {
 	t.Parallel()
 
 	permutations, err := load(t).Permutations()
 	if err != nil {
 		t.Fatal(err)
+	}
+
+	permutations = slices.DeleteFunc(permutations, func(permutation dtcg.Permutation) bool {
+		return permutation.Input[choiceLeftOut] != "full"
+	})
+	for _, permutation := range permutations {
+		delete(permutation.Input, choiceLeftOut)
 	}
 
 	file := resolvedViews(t)
@@ -59,10 +68,13 @@ func TestViewsHoldTheSignedColorsOfTheRolesAlone(t *testing.T) {
 	file := resolvedViews(t)
 
 	for _, shown := range views() {
-		t.Run(shown.theme+" "+shown.context+" "+shown.medium, func(t *testing.T) {
+		t.Run(shown.name(), func(t *testing.T) {
 			t.Parallel()
 
-			got, want := tokensOf(t, file, map[string]string(shown.input())), shown.resolved()
+			input := map[string]string(shown.input())
+			delete(input, choiceLeftOut)
+
+			got, want := tokensOf(t, file, input), shown.resolved()
 
 			names := maps.Clone(want)
 			maps.Copy(names, got)
@@ -351,7 +363,7 @@ func TestReadersOfTheViewsAreToldEachChoice(t *testing.T) {
 	input := resolvedFile().readSchema(t).Properties["views"].Items.Properties["input"].Properties
 	readme := readmeOfTheViews(t)
 
-	for _, modifier := range load(t).Modifiers() {
+	for _, modifier := range choicesOfTheViews(t) {
 		usual := modifier.Default
 		want := map[string]string{
 			"context: brand evidence product": "Take " + usual +
@@ -388,7 +400,7 @@ func TestViewsSchemaTakesTheChoicesOfTheDocumentAlone(t *testing.T) {
 		got[name] = choice.Enum
 	}
 
-	for _, modifier := range load(t).Modifiers() {
+	for _, modifier := range choicesOfTheViews(t) {
 		for _, context := range modifier.Contexts {
 			want[modifier.Name] = append(want[modifier.Name], context)
 		}
@@ -655,4 +667,12 @@ func firstOf(file members) members {
 	}
 
 	return nil
+}
+
+func choicesOfTheViews(t *testing.T) []dtcg.Modifier {
+	t.Helper()
+
+	return slices.DeleteFunc(load(t).Modifiers(), func(modifier dtcg.Modifier) bool {
+		return modifier.Name == choiceLeftOut
+	})
 }

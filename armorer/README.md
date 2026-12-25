@@ -11,9 +11,9 @@ publications and software through shared decisions about colour, type, layout an
 interaction.
 
 The first reference is the existing identity in *Personal Brand → Main* in Figma.
-The colours of Armorer, and the measures of its slides, covers and A4 pages, are design
-tokens, in [`tokens/`](tokens/), with a style sheet and a JSON file of the colours generated
-from them. There is no published package and no component library yet.
+The colours of Armorer, the measures of its slides, covers and A4 pages, and the motion of a
+change are design tokens, in [`tokens/`](tokens/), with a style sheet and a JSON file of the
+colours generated from them. There is no published package and no component library yet.
 
 ## Design characteristics
 
@@ -45,6 +45,19 @@ default appearance for Product is open.
   space; and between the two levels the line is four times as wide. A window has no measures, and
   the style sheet does not hold them yet. A web page whose text flows does not
   take `layout.margin` when it prints: it is the margin of a page composed whole.
+- The motion of a change is data there too. `motion.arrive` says how the three lines that mark
+  a change close on something new, `motion.leave` how they close the gap of something gone,
+  and `motion.fade` how a veil, an edge, a mark or a fill that holds no words fades: each is a
+  time, a wait and a curve. `motion.line.start.*` and `motion.line.rest.*` say where each line
+  starts and where it ends, in pixels, from the edge of what changed to the far side of the
+  line, the first the nearest; `motion.line.width` how wide it is, and `motion.line.clearance`
+  the space it keeps from the nearest letter, icon, focus ring or edge that is not its own.
+  Product and Brand move. Evidence is still: a change is a cut, and each line starts where it
+  rests. Where a line starts at its rest, one that passes is not drawn, and one that stays
+  fades in where it is. When the system of the reader asks for less motion, take the choice
+  `reduced` of `motion`: every context then has the values of Evidence. A printed page, a
+  slide and a cover never move, in any context, though the data give them these values too.
+  The style sheet and the JSON file do not hold them yet.
 - Barlow sets titles, Inter text and labels, Literata the passages where a person
   speaks, JetBrains Mono code, commands and identifiers. Their files are in
   [`fonts/`](fonts/), each family with its open licence beside it. Their sizes, weights and
