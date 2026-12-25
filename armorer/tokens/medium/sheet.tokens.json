@@ -21,6 +21,122 @@
       }
     }
   },
+  "data": {
+    "$type": "dimension",
+    "group": {
+      "gap": {
+        "$description": "What parts two groups of runs. The step stands in its middle.",
+        "$extensions": {
+          "io.github.andreaaazo.armorer": {
+            "media": [
+              "wide",
+              "narrow",
+              "sheet"
+            ]
+          }
+        },
+        "$value": {
+          "unit": "px",
+          "value": 37.5
+        }
+      }
+    },
+    "plot": {
+      "height": {
+        "$description": "From zero to the highest run of a comparison, or to the top of a trend: eight lines of text. It grows line by line, up to three times, when the words of a result do not fit.",
+        "$extensions": {
+          "io.github.andreaaazo.armorer": {
+            "media": [
+              "wide",
+              "narrow",
+              "sheet"
+            ]
+          }
+        },
+        "$value": {
+          "unit": "px",
+          "value": 200
+        }
+      }
+    },
+    "row": {
+      "height": {
+        "$description": "From zero to the highest run in a row of a table: a line and a half of text.",
+        "$extensions": {
+          "io.github.andreaaazo.armorer": {
+            "media": [
+              "wide",
+              "narrow",
+              "sheet"
+            ]
+          }
+        },
+        "$value": {
+          "unit": "px",
+          "value": 37.5
+        }
+      }
+    },
+    "run": {
+      "gap": {
+        "$description": "What parts one run from the next: a third of the line of a run.",
+        "$value": {
+          "unit": "px",
+          "value": 1.778
+        }
+      },
+      "thickness": {
+        "$description": "The line of one run: a third of the text thick.",
+        "$value": {
+          "unit": "px",
+          "value": 5.333
+        }
+      }
+    },
+    "run-small": {
+      "gap": {
+        "$description": "What parts one small run from the next.",
+        "$value": {
+          "unit": "px",
+          "value": 1
+        }
+      },
+      "thickness": {
+        "$description": "The line of a run where runs are many, or in a row of a table: two thirds of the line of a chart.",
+        "$value": {
+          "unit": "px",
+          "value": 3.556
+        }
+      }
+    },
+    "scale": {
+      "thickness": {
+        "$description": "The line of zero and those of a grid.",
+        "$value": {
+          "unit": "px",
+          "value": 1
+        }
+      }
+    },
+    "step": {
+      "thickness": {
+        "$description": "The line that joins two levels when the difference holds, and the short one that stops at what the rule asks. On a canvas it is the step of the composition.",
+        "$extensions": {
+          "io.github.andreaaazo.armorer": {
+            "media": [
+              "wide",
+              "narrow",
+              "sheet"
+            ]
+          }
+        },
+        "$value": {
+          "unit": "px",
+          "value": 1.778
+        }
+      }
+    }
+  },
   "layout": {
     "$type": "dimension",
     "canvas": {
@@ -57,7 +173,7 @@
   "mark": {
     "$type": "dimension",
     "node": {
-      "$description": "The node that closes a claim that holds, its ring included.",
+      "$description": "The node where a result holds, its ring included.",
       "$value": {
         "unit": "px",
         "value": 12

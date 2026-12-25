@@ -10,9 +10,10 @@ The decisions of the system, as data, with the tests that hold them: the colours
 2025.10 (ADR 0023), the rules that derive their steps (ADRs 0024 and 0130), the pairs of colours with
 the contrast each must have (ADRs 0024 and 0034), the gaps the roles keep between them
 (ADR 0024), the measures of a canvas (ADR 0065), the space and the shape (ADRs 0083 to 0092), the
-motion of a change (ADRs 0059 and 0060), and the styles of the text (ADRs 0093 and 0123). Its parts:
-`.ai-docs/code/tokens/rules.md` has the two rules of the steps, `.ai-docs/code/tokens/tests.md` how
-the tests hold it all, and `.ai-docs/code/tokens/unheld.md` what no test holds. The tests of the
+measures of a drawn result (ADRs 0105, 0106 and 0113), the motion of a change (ADRs 0059 and 0060),
+and the styles of the text (ADRs 0093 and 0123). Its parts: `.ai-docs/code/tokens/rules.md` has the
+two rules of the steps, `.ai-docs/code/tokens/tests.md` how the tests hold it all, and
+`.ai-docs/code/tokens/unheld.md` what no test holds. The tests of the
 changelog are here, in "The changelog".
 
 ## The files
@@ -26,9 +27,10 @@ changelog are here, in "The changelog".
 | `context/brand.tokens.json` | the two roles that Brand changes, over dark, and its larger title in a wide window | by hand |
 | `context/product.tokens.json` | the column of names, narrower in Product, and the same title | by hand |
 | `space.tokens.json` | the distances, the place of the text, the edges, the least target and the widths of a window | by hand |
+| `data.tokens.json`, `mark.tokens.json` | the lines and the heights of a drawn result in a window, and the node with its ring there | by hand |
 | `medium/narrow.tokens.json` | the place of the text in a window under 75 rem, and the four styles that it changes: two claims, the name and the title | by hand |
-| `medium/slide.tokens.json`, `medium/cover.tokens.json` | the seven measures and the four distances of that canvas, and each style there | by hand |
-| `medium/sheet.tokens.json` | the seven measures of a page of A4, its distances, the place of its text, each style there, and the four states on a sheet, each an alias of the ink of the text | by hand |
+| `medium/slide.tokens.json`, `medium/cover.tokens.json` | the seven measures and the four distances of that canvas, its runs, and each style there | by hand |
+| `medium/sheet.tokens.json` | the seven measures of a page of A4, its distances, the place of its text, the measures of a result, each style there, and the four states on a sheet, each an alias of the ink of the text | by hand |
 | `extensions.schema.json` | what a token holds in `$extensions`, each member with its words (ADR 0123) | by hand |
 | `motion/constant.tokens.json` | what no dose changes: the short fade, and of the lines the width, the rest and the space they keep | by hand |
 | `motion/still.tokens.json`, `motion/moving.tokens.json` | the two doses: how a change comes and goes, and where its lines start | by hand |
@@ -38,7 +40,7 @@ changelog are here, in "The changelog".
 | `constraints.json`, `constraints.schema.json` | which roles grow fainter in order, which stay apart, and by how much, and its schema | by hand |
 | `generated/neutral.tokens.json` | the neutral steps that the roles name | by `task generate` |
 | `generated/chromatic.tokens.json` | the 133 steps of the ten families, with a role or without | by `task generate` |
-| `generated/armorer.css` | the roles, the distances, the edges and the place of the text as custom properties, for a web page (`.ai-docs/code/internal/css.md`) | by `task generate` |
+| `generated/armorer.css` | the roles, the distances, the edges, the place of the text and the measures of a result as custom properties, for a web page (`.ai-docs/code/internal/css.md`) | by `task generate` |
 | `generated/armorer.views.json`, `armorer.views.schema.json` | the roles resolved, a list with one view for each choice, and their shape (`.ai-docs/code/internal/views.md`) | by `task generate`; the schema by hand |
 | `testdata/browser/` | the page of the browser test, and its script | by hand |
 | `testdata/dtcg-2025.10/` | the two official schemas of DTCG, byte for byte | by the authors of the format (`.ai-docs/sources.md`) |
@@ -112,9 +114,9 @@ changelog are here, in "The changelog".
 
 - A *canvas* is a slide, a cover or a composed page of A4. Each has seven signed lengths in px
   (ADR 0065): `.ai-docs/topics/design/composition.md`, "Canvases", says what they are for.
-- **They exist on the three canvases alone,** and nothing says so but the files that hold them: a
-  window has none. A list of media beside each token, as the space has, is for a value that some
-  media must not take; here there is no value to hide.
+- **They exist on the three canvases alone,** but for `mark.node` and `mark.ring`, which a window has
+  too (ADR 0078), and nothing says so but the files that hold them. A list of media beside each token,
+  as the space has, is for a value that some media must not take; here there is no value to hide.
 - A token that points to one its view lacks is refused, with its name and the view
   (`.ai-docs/code/internal/dtcg.md`). Whoever looks for a path in a view that lacks it finds
   nothing, with no error: no code does yet, and the first that does brings the refusal, the
@@ -122,8 +124,23 @@ changelog are here, in "The changelog".
 - **What follows from them has no token,** since a value that follows from another cannot disagree
   with it: the gutter, the axis, the label, the thick part of the line. A test holds the sums as
   literals; when code computes them, that test reads the code.
-- No product reads them today: the style sheet and the resolved views leave them out
+- The style sheet holds the node and its ring alone, and the resolved views none of them
   (`.ai-docs/code/cmd.md`).
+
+## The result
+
+`.ai-docs/topics/design/data.md` has the language and what each measure is for.
+
+- **One set, `data`, has two files,** the data and the node, as in a window. It stands before the
+  choices, and the file of a sheet, a slide or a cover changes what it names; that of `narrow` none.
+- **`data.group.*`, `.plot.*`, `.row.*` and `.step.*` name their media** in `$extensions`, as `page.*`
+  does (ADR 0113): on a slide, on a cover and on a composed page of A4 the composition gives them. There
+  they have a value all the same, and no code reads the list yet: the increment of the canvases does
+  (ADR 0132).
+- **`mark.node` and `mark.ring` have the same words on every medium** (the session
+  `manager-sessioni-claude` decided on 2026-12-25, delegated by the user, who confirms them before
+  1.0.0): the canvases and the data had signed two texts for one name.
+- `data.run-small` has words of its own on a cover, 8 px: under half a run, not two thirds (ADR 0106).
 
 ## The motion
 
@@ -177,7 +194,7 @@ files say them.
 
 ## A group or a medium more
 
-What asks for each step is a test, or the generator. Tried with the signed tokens of the data.
+What asks for each step is a test, or the generator. Tried with the signed tokens of four works.
 
 - **A group:** its rows in the signed table; its names in the grammar and in the names that the
   tests read in the changelog; the files that may hold it, and its type; a line in the changelog;
@@ -187,8 +204,8 @@ What asks for each step is a test, or the generator. Tried with the signed token
 - **A value that a medium changes** is a whole token there: the description of the other file does
   not come along, and a test asks for one.
 - **A group of two types,** as the motion, times and lengths: the type stands on a group or on its
-  tokens, and `TestEachFileTypesItsTokens` takes both. It took the signed files of the data as they
-  are (tried). A group with the wrong type, whose values fit it, is seen by the signed table alone.
+  tokens, and `TestEachFileTypesItsTokens` takes both. A group with the wrong type, whose values fit
+  it, is seen by the signed table alone.
 - **`$extensions`:** a member enters `extensions.schema.json` with its words (ADR 0123), and its place
   in the tests of that schema. The official schemas leave the map open, so the test that puts an
   unknown flag in every object skips it.
@@ -206,21 +223,9 @@ What asks for each step is a test, or the generator. Tried with the signed token
   has its old name).
 - **The writer takes a length and a line** (`.ai-docs/code/internal/css.md`, "A value that is no
   colour"), and each file has its own list, in `isLeftOut` of `cmd/generate/main.go`.
-- The draft of the data is `data.diff`, in `source/` of
-  `.ai-docs/reports/reviews/2026-12-24-design-values-in-the-style-sheet.md`. Over the space and the
-  styles **it stops on two of its four pieces** (tried): the one of `cmd/generate/main.go`, whose words
-  go in `isLeftOut`, and its `narrow` never in `isUndrawn`, since a narrow window is drawn; and the
-  case "a medium with no form" of `main_test.go`, to skip, since `poster` is there.
-
-| Work | The style sheet leaves out | The views leave out | Beside the words |
-| --- | --- | --- | --- |
-| The data, 2 | nothing | `"data."`, `"mark."` | on a canvas and on paper, `"mark.tie"` in the place of `"mark."`; in `internal/css`, a dash in a name, with two paths of one property refused, for `data.run-small` |
-
-- **`narrow` is there for all** (ADR 0122): the data adds its groups to `medium/narrow.tokens.json`.
 - **A group more also enters what the works share:** `namesIn`, with one name of the group in
   `TestNamesOfEachGroupAreReadInDescriptions`, and **no test sees it forgotten** (tried); and the map
   of `TestEachFileHoldsItsOwnKind`, from a folder to what it may hold.
-- Where two works change the same line, both words stay.
 - **To write what was left out is more than to take the word out.** The styles of the type and the
   times of the motion each bring a form of their own to `internal/css`: `text` gives one string for
   one token, and never sees `$extensions`. The motion gives the reduced views back to the style
@@ -229,19 +234,12 @@ What asks for each step is a test, or the generator. Tried with the signed token
 
 ### The tests that stop
 
-Each work changes them in its own pull request. Run them all again after each fix, and never make a
-test read less to turn it green. Those of the data:
+Run them all again after each fix, and never make a test read less to turn it green.
 
-| The tests | What changes in them |
-| --- | --- |
-| `TestTokensAreTheSignedOnes`, `TestRoleNamesFollowTheGrammar`, `TestChangelogNamesTheRoles`, `TestEachFileHoldsItsOwnKind` | the signed rows, the names, the changelog, the files and their kinds |
-| `TestTokensAreDescribedAndInsideSRGB` | nothing: the tokens gain the descriptions they lack on a sheet |
-| `TestSheetHoldsTheRolesAndTheLengthsAlone`, `TestReadmeNamesEachLengthOfTheSheet`, the browser test | its signed properties, beside those of the space, in `lengthNames`. `propertyNames()` stays the colours: `TestBrandWritesEveryRoleButTheOneTheReadmeNames` wants each of its names in Brand (tried), and the browser test a colour for each |
-| `TestMeasuresMeanTheSameOnEachCanvas` | nothing: `mark.node` gains its description on a sheet |
-| `TestRunRefusesFaultsAndWritesNothing`, "a mark in a window of another name" and "a mark in a window among the views" | the first takes `mark.tie`, which stays off paper; the second goes, since the views leave out every mark (both tried). The case of a group with almost that name stays |
-| `TestWriteRefusesWhatTheSheetCannotSay`, "a path with a dash" and "a first part with a dash"; `TestWriteRefusesAValueWithNoForm`, "a value with a name the sheet cannot hold" | another sign, as `_`; `ErrName` names the dash; a new case gives one property to `a.b-c` and `a.b.c` |
-
-The signed table holds the media of each token: the data gives its four those of `page.*` (ADR 0113).
+- `TestTokensAreTheSignedOnes`, `TestRoleNamesFollowTheGrammar`, `TestChangelogNamesTheRoles` and
+  `TestEachFileHoldsItsOwnKind` gain the signed rows, the names, the changelog, the files and kinds.
+- A length more goes in `lengths()`, and `propertyNames()` stays the colours alone: tests want each of
+  its names in Brand and in the browser. The signed table holds the media of each token.
 
 ## The descriptions
 

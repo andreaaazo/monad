@@ -12,10 +12,11 @@ interaction.
 
 The first reference is the existing identity in *Personal Brand → Main* in Figma.
 The colours of Armorer, the styles of its text, its distances and edges, the measures of its
-slides, covers and A4 pages, and the motion of a change are design tokens, in
-[`tokens/`](tokens/). A style sheet of the colours, the distances and the edges, and a JSON file
-of the colours, are generated from them. The shape of a measured result, which a chart will draw,
-is in [`results/`](results/). There is no published package and no component library yet.
+slides, covers and A4 pages, those of a drawn result, and the motion of a change are design
+tokens, in [`tokens/`](tokens/). A style sheet of the colours, the distances, the edges and the
+measures of a drawn result, and a JSON file of the colours, are generated from them. The shape
+of a measured result, which a chart will draw, is in [`results/`](results/). There is no
+published package and no component library yet.
 
 ## Design characteristics
 
@@ -44,9 +45,17 @@ default appearance for Product is open.
   and the column of the claim; `mark.*` the violet node with its ring, the ring alone, and the
   line from the claim to the levels it names. Compute the rest: the proof starts three nodes after
   the column of the claim; the node, and the line down from it, stand in the middle of that
-  space; and between the two levels the line is four times as wide. A window has no measures, and
-  the style sheet does not hold them yet. A web page whose text flows does not
-  take `layout.margin` when it prints: it is the margin of a page composed whole.
+  space; and between the two levels the line is four times as wide. In a window there are
+  `mark.node` and `mark.ring` alone, and the style sheet holds no other of these. A web page whose
+  text flows does not take `layout.margin` when it prints: it is the margin of a page composed
+  whole.
+- The measures of a drawn result are data there too, in
+  [`tokens/data.tokens.json`](tokens/data.tokens.json). `data.run.*` is the line of one run and the
+  space to the next, `data.run-small.*` the same where runs are many, `data.scale.thickness` the
+  line of zero and those of a grid. The rest is for `wide`, `narrow` and `sheet` alone:
+  `data.step.thickness`, `data.plot.height`, `data.row.height` and `data.group.gap`. A slide, a
+  cover and a page of A4 composed whole take these from their composition: there the step is the
+  line four times as wide.
 - The space and the shape are data there too, in
   [`tokens/space.tokens.json`](tokens/space.tokens.json). `space.*` holds the four distances
   between two things, counted in blank lines of the text of each medium; `page.*` where the text
@@ -227,7 +236,7 @@ bar its ink, a node its edge, and a disabled control the grey of the system:
   }
 
   .node {
-    border: 2px solid CanvasText;
+    border: var(--mark-ring) solid CanvasText;
     background-color: Highlight;
   }
 }
@@ -347,6 +356,36 @@ Outside that query it would win in a narrow window and on paper too, where the p
 With no attribute the context is evidence: there set the value on `:root`, inside the same query. A
 `--page-names` on `:root` does not reach a section with a context, which has its own. Any other of
 these values reaches the sections inside too, whatever their context.
+
+## The measures of a result in a web page
+
+The same file gives the measures of a chart and of a table of results:
+
+| Properties | What they are for |
+| --- | --- |
+| `--data-run-thickness`, `--data-run-gap` | The line of one run, and the space to the next. |
+| `--data-run-small-thickness`, `--data-run-small-gap` | The same where runs are many, or in a row of a table. |
+| `--data-scale-thickness` | The line of zero, and those of a grid. |
+| `--data-step-thickness` | The line that joins two levels where the difference holds, and the short one that stops at what the rule asks. |
+| `--data-plot-height`, `--data-row-height` | From zero to the highest run, in a drawing and in a row of a table. The first grows where the words of a result do not fit. |
+| `--data-group-gap` | The space between two groups of runs, with the step in its middle. |
+| `--mark-node`, `--mark-ring` | The node where a result holds, its ring included, and the width of that ring. |
+
+- What each is for is in its description, in
+  [`tokens/data.tokens.json`](tokens/data.tokens.json) and
+  [`tokens/mark.tokens.json`](tokens/mark.tokens.json).
+- The ring is inside the node: draw it as a border, with `box-sizing: border-box`, or the node
+  comes out two rings wider.
+- A run takes `--color-data-series`, the step `--color-data-step`, the line of zero and a grid
+  `--color-border-structure`, the node `--color-mark-node` and its ring `--color-mark-ring`.
+- Draw the step, the line of zero and a grid as borders. Where the reader forces the colours of the
+  system, a border takes its ink and a ground is gone. A run takes the rule of `.bar` there, and the
+  node that of `.node`: [In forced colours](#in-forced-colours).
+- A narrow window keeps the values of a wide one. Paper has its own, and the properties take them by
+  themselves. No context changes one.
+- A slide and a cover have values of their own, in [`tokens/medium/`](tokens/medium/), and the file
+  does not hold them yet: a slide in a web page takes those of a window, and its PDF those of A4.
+- Nothing in Armorer draws a result yet: these are the measures alone.
 
 ## Colours outside a web page
 
