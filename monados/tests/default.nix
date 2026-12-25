@@ -141,6 +141,7 @@ in
   memory = import ../modules/memory/tests.nix arguments;
   network = import ../modules/network/tests.nix arguments;
   nix = import ../modules/nix/tests.nix arguments;
+  nodes = import ./nodes.nix arguments;
   persistence = import ../modules/persistence/tests.nix arguments;
   person = import ../contracts/person/tests.nix arguments;
   power = import ../modules/power/tests.nix arguments;
