@@ -331,7 +331,7 @@ but the gates and the alerts needs a row here, or `task check` fails.
 | Benchmark (disks) / Measure, in the monadOS workflow | `task bench:disks` in `monados/` | the message names what `monados/modules/disks/layout.nix` lost |
 | Benchmark (memory) / Measure, in the monadOS workflow | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost, or a process killed beside the program: that run does not belong on that machine. "Does not say so": find the kill in the kernel log. `TimeoutError`: the kernel log above names who killed the shell of the driver |
 | Benchmark (network) / Measure, in the monadOS workflow | `task bench:network` in `monados/` | the message names the setting of `monados/modules/network/` that lost its effect |
-| Benchmark (…) / Propose the result, in the monadOS workflow | its log | only the benchmark page lacks the result; monadOS should stay green (not verified). "Still open": press "Update branch", which is enough only while its auto-merge is the one `monad-bench` turned on. Never turn that off and on by hand: the auto-merge of a person waits for a review. Then, or when it is red or in conflict, "A Result That Cannot Merge", below |
+| Benchmark (…) / Propose the result, in the monadOS workflow | its log | only the benchmark page lacks the result; monadOS should stay green (not verified). "Still open": "A Result That Cannot Merge", below |
 | Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in CI and monadOS: re-run or fix the red one, then start monadOS Release by hand |
 | Publish the release and move stable, in the monadOS Release workflow | its log | token refused: accept the permission waiting where `monad-release` is installed. Once fixed, start monadOS Release by hand |
 | Take the token of monad-release, in the monadOS Release Token workflow | its log | permission not granted: accept it where `monad-release` is installed, after adding it to the App if none waits. Refused key: renew it in its environment |
@@ -342,7 +342,11 @@ but the gates and the alerts needs a row here, or `task check` fails.
 ### A Result That Cannot Merge
 
 Each result of a benchmark has its own pull request, which no later one replaces. When it
-is red or in conflict, `main` got another entry meanwhile: add its entry after that one.
+only stays behind `main`, press "Update branch": its auto-merge, turned on by
+`monad-bench`, does the rest. Never turn that off and on by hand: the auto-merge of a
+person waits for a review.
+
+When it waits for that review, is red or in conflict, add its entry after those of `main`:
 
 ```bash
 name=network
