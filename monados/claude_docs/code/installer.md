@@ -40,7 +40,7 @@ steps (`installer/README.md`).
 - `task iso:build` reads the flake through `git+file://`: no untracked file is in the ISO.
 - `xz` with a dictionary of the whole block and the x86 filter, and only some firmware,
   were for a 2 GiB release (ADR 0066); a faster one is not measured.
-- `zram-generator` is listed for a host without swap file.
+- `zram-generator` is for a host without swap file.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
 - `offline.nix` puts in the ISO the system and the format script of the reference, the
   source of every flake input, what makes its home, built again for each person, and the
@@ -63,8 +63,8 @@ steps (`installer/README.md`).
   same, 1 ISO in 5 in CI; `squashfs.nix`, for the ISO only, adds its author's two fixes
   (trial); `../README.md` says until when.
 - Rejected: `-no-duplicates`, larger; `-mem` and `-processors`, only rarer.
-- `services.lvm` stays on: its package holds the rules `cryptsetup` waits for, and
-  without them the format of the disks never ends (trial).
+- `services.lvm` stays on: without the rules of its package `cryptsetup` waits forever
+  (trial).
 
 ## The test of the ISO
 
@@ -79,8 +79,8 @@ steps (`installer/README.md`).
 - Workaround (principle 8): `enosys` refuses `io_uring` to its QEMU, which can sleep past
   a finished read of any disk but virtio (QEMU #4581). Each start checks it;
   `../README.md` says until when. Rejected: `uringSupport = false`: it builds QEMU.
-- Its steps pause at a prompt with no newline (`claude_docs/code/tests.md`), and type
-  nothing ahead, which sudo-rs and cryptsetup drop (trial).
+- Its steps pause at a prompt with no newline (`claude_docs/code/tests.md`), and never type
+  ahead: sudo-rs and cryptsetup drop it (trial).
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
   of `monad.host.recipient`.
 
@@ -110,13 +110,17 @@ steps (`installer/README.md`).
   `installer prepare <host>` stops once its files are written and checked;
   `installer enroll <host>` adds the keys of an installed one to the firmware. A bad
   name exits 64, as wrong arguments; other failures 1.
+- `notYet` of `schema.nix` lists the roles it cannot install, and never offers: a server
+  without its SSH key would stop after the erase.
 - A new option needs no change; an unknown type fails the ISO's evaluation; a new kind goes
   into `testdata/questions.json`, whose tests are red until it is asked. `folders` of
   `program.nix` goes by the last name (a test).
 
 What it does, in order (`internal/installation/installation.go`):
 
-1. It copies the repo of the ISO to `/root/monad`, once whole; a second run finds it. `install` drops the host's `key.pub`, never `owner.pub`.
+1. It copies the repo of the ISO to `/root/monad`, once whole; a second run finds it. It
+   refuses a `host.nix` with `placeholder` (ADR 0079) or a role of `notYet`, or unreadable.
+   `install` then drops the host's `key.pub`, never `owner.pub`.
 2. It runs nixos-facter, filters the report with `redact.nix`, rewrites `facter.json`
    whole, names each unknown field dropped, and shows the changes.
 3. It checks `host.nix`, then for a workstation the `person.nix` of its `user`, and
@@ -140,9 +144,9 @@ What it does, in order (`internal/installation/installation.go`):
 
 - The machine key (ADR 0028), at `monad.secrets.keyFile`: `age-keygen -pq`, never
   overwriting, then 0o400; `age-keygen -y` into the copy's `hosts/<host>/key.pub`.
-- It sets `keys/` to 0o700: the format makes it first, 0o755, for `bulk.key`.
+- It sets `keys/` to 0o700: the format makes it 0o755, for `bulk.key`.
 - The copy of the repo is at `/persist/monad`, on a subvolume of its own, `@monad` (the
-  user decided): `@persist` is `noexec`, so its scripts would not run there.
+  user decided): `@persist` is `noexec`.
 - An error stops it: only the log and the last message follow a key not enrolled. Unit
   tests fail each program and question in turn, but no write to a full disk.
 - It says what the disks hold and what to run (`stateError`). Installed without the whole
@@ -203,15 +207,15 @@ How it reads the machine:
   disk holds, and the disks left out. Never the maker's number or `lvm-pv-uuid-`,
   which the format erases.
 
-The installer is optional: without it, write `host.nix`, run nixos-facter
-through the filter (`claude_docs/code/hosts.md`), load the layout of the keyboard and
-write the hash of the password, the key and the boot's keys by hand, `keys/` at 0o700.
+Without the installer, write `host.nix`, run nixos-facter through the filter
+(`claude_docs/code/hosts.md`), load the keyboard's layout and write the hash of the
+password, the key and the boot's keys by hand, `keys/` at 0o700.
 
 ## Open points
 
 - The ISO lacks the tools of a file inside a derivation, as a user unit, or made from
   another one: `task test:iso` sees it.
-- The refusals of a small disk and of a damaged USB stick have unit tests only.
+- The refusals of a small disk and a damaged USB stick have unit tests only.
 - Not tested: a real machine or stick. For a black screen: "Options", "No modesetting".
 - Two machines stop at the build, and need a network and a build by hand: a guest of
   VirtualBox, and the laptop nixpkgs lists for its camera (`8086:9A19:17AA:508B`).

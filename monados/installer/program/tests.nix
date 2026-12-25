@@ -51,6 +51,17 @@ in
     ];
   };
 
+  testOffersOnlyTheRolesItCanInstall = {
+    expr = {
+      inherit (host.role) notYet;
+      offered = lib.attrNames host.role.fields;
+    };
+    expected = {
+      notYet = [ "server" ];
+      offered = [ "workstation" ];
+    };
+  };
+
   testAsksAPersonOnlyWhoTheyAre = {
     expr = lib.attrNames person.fields;
     expected = [
@@ -164,6 +175,7 @@ in
               text = lib.types.strMatching "[a-z]+";
               variant = lib.types.attrTag {
                 one = lib.mkOption { type = lib.types.submodule { }; };
+                server = lib.mkOption { type = lib.types.int; };
               };
             };
       }
