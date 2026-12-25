@@ -38,11 +38,13 @@ readonly AT_ONCE=4
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
+readonly SIZES='with builtins; tests: concatStringsSep "\n" (attrValues (mapAttrs (name: group: toString (length (attrNames group)) + " " + name) tests))'
+
 readonly -a BUILDS=(
+  'test-seal: a cut of the signing of the boot leaves no signed set that starts'
   'installer: it does not build, or its tests failed'
   'monad-disks: it does not build, or its tests failed'
   'test-disks-cards: a server does not start from the disks of a card of this kernel'
-  'test-seal: a cut of the signing of the boot leaves no signed set that starts'
   'test-secrets-key: the check of the key of the secrets takes one key for another'
   'test-ssh-key: a switch is let through with no key of the machine, or refused with one'
   'test-users-password: a switch is let through with no password, or refused with one'
@@ -314,25 +316,28 @@ main() {
   readonly work_dir
   export TMPDIR=${work_dir}
 
-  local -a groups=() odd=() even=()
-  local group listed
+  local -a first=() second=()
+  local listed size group first_size=0 second_size=0
   listed=$("${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" eval --raw --no-update-lock-file \
-    "${flake}#lib.tests" --apply 'tests: toString (builtins.attrNames tests)') \
+    "${flake}#lib.tests" --apply "${SIZES}") \
     || listed=''
+  listed=$(LC_ALL=C sort --key=1,1nr --key=2,2 <<<"${listed}")
   readonly listed
-  read -r -a groups <<<"${listed}"
-  for group in "${groups[@]}"; do
-    if ((${#odd[@]} > ${#even[@]})); then
-      even+=(--attr "${group}")
+  while read -r size group; do
+    [[ -n ${group} ]] || continue
+    if ((first_size > second_size)); then
+      second+=(--attr "${group}")
+      second_size=$((second_size + size))
     else
-      odd+=(--attr "${group}")
+      first+=(--attr "${group}")
+      first_size=$((first_size + size))
     fi
-  done
+  done <<<"${listed}"
 
   local -ra nix_tests=("${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" --flake "${flake}#lib.tests")
-  start 'nix-unit/1: a unit test in Nix failed' "${nix_tests[@]}" "${odd[@]}"
-  if ((${#even[@]} > 0)); then
-    start 'nix-unit/2: a unit test in Nix failed' "${nix_tests[@]}" "${even[@]}"
+  start 'nix-unit/1: a unit test in Nix failed' "${nix_tests[@]}" "${first[@]}"
+  if ((${#second[@]} > 0)); then
+    start 'nix-unit/2: a unit test in Nix failed' "${nix_tests[@]}" "${second[@]}"
   fi
 
   local -A listed_suites=()

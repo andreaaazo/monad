@@ -48,7 +48,10 @@ PARTS = {*SUITES, *MODULES, *BUILDS, *HALVES}
 FLAGS = "--extra-experimental-features nix-command flakes"
 INPUTS = f"nix {FLAGS} flake prefetch-inputs --no-update-lock-file"
 GROUPS = f"nix {FLAGS} eval --raw --no-update-lock-file"
-NAMES = "tests: toString (builtins.attrNames tests)"
+SIZES = (
+    'with builtins; tests: concatStringsSep "\\n" (attrValues (mapAttrs '
+    '(name: group: toString (length (attrNames group)) + " " + name) tests))'
+)
 BUILD = f"nix {FLAGS} build --no-link --no-update-lock-file --print-build-logs"
 PROGRAM = """#!/usr/bin/env bash
 part=${{0##*/}}
@@ -127,7 +130,7 @@ class Unit(unittest.TestCase):
         } | {
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
-            "GROUPS_OF_NIX": "audio boot core disks home",
+            "GROUPS_OF_NIX": "2 audio\n5 boot\n2 core\n9 disks\n5 home",
             "PATH": f"{programs}:{os.environ['PATH']}",
             "RED": "",
             "TMPDIR": str(self.work / "tmp"),
@@ -190,13 +193,13 @@ class Unit(unittest.TestCase):
         self.assertEqual(self.ends(0, set()), sorted(PARTS))
         flake = f"git+file://{self.repo}?dir=monados&shallow=1"
         tests = f"{flake}#lib.tests"
-        halves = ("audio --attr core --attr home", "boot --attr disks")
+        halves = ("disks --attr audio", "boot --attr home --attr core")
         self.assertEqual(
             sorted((self.work / "asked").read_text().splitlines()),
             sorted(
                 [
                     f"{INPUTS} {flake}",
-                    f"{GROUPS} {tests} --apply {NAMES}",
+                    f"{GROUPS} {tests} --apply {SIZES}",
                     *(f"test {self.repo}/{module}" for module in MODULES),
                     *(f"{BUILD} {flake}#{build}" for build in BUILDS),
                     *(
@@ -215,9 +218,30 @@ class Unit(unittest.TestCase):
         whole = f"git+file://{self.repo}?dir=monados&shallow=1#lib.tests"
         self.assertIn(f"nix-unit {FLAGS} --flake {whole}", asked)
 
-    def test_one_group_of_nix_tests_is_one_part(self) -> None:
-        self.environment["GROUPS_OF_NIX"] = "audio"
-        self.assertEqual(self.ends(0, set()), sorted(PARTS - {"nix-unit/2"}))
+    def test_the_two_halves_hold_each_group_of_nix_tests_once(self) -> None:
+        sizes = {"audio": 5, "boot": 22, "core": 2, "disks": 76, "home": 27}
+        sizes |= {"nodes": 1, "power": 19, "secrets": 44, "ssh": 20, "time": 1}
+        seen = []
+        every = sorted(sizes)
+        for names in (every, every[::-1], ["audio"], ["audio", "boot"]):
+            for file in ("asked", "ran"):
+                (self.work / file).unlink(missing_ok=True)
+            self.environment["GROUPS_OF_NIX"] = "\n".join(
+                f"{sizes[name]} {name}" for name in names
+            )
+            whole = PARTS if len(names) > 1 else PARTS - {"nix-unit/2"}
+            self.assertEqual(self.ends(0, set()), sorted(whole))
+            asked = (self.work / "asked").read_text()
+            halves = [
+                re.findall(r"--attr (\S+)", line)
+                for line in sorted(asked.splitlines())
+                if line.startswith("nix-unit ")
+            ]
+            self.assertEqual(sorted(itertools.chain(*halves)), sorted(names))
+            seen.append(halves)
+        self.assertEqual(seen[0], seen[1])
+        first, second = (sum(sizes[name] for name in half) for half in seen[0])
+        self.assertEqual((first, second), (105, 112))
 
     def test_a_part_that_is_killed_is_red(self) -> None:
         (self.work / "during").write_text(
@@ -241,6 +265,8 @@ echo -1 >>'{at}'
             stderr=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
         )
+        self.addCleanup(running.wait, 20)
+        self.addCleanup(running.terminate)
         self.within(20, lambda: len(at.read_text().split()) == AT_ONCE)
         running.send_signal(signal.SIGSTOP)
         go.touch()
@@ -249,6 +275,23 @@ echo -1 >>'{at}'
         self.assertEqual(running.wait(timeout=30), 0)
         steps = map(int, at.read_text().split())
         self.assertEqual(max(itertools.accumulate(steps)), AT_ONCE)
+
+    def test_the_longest_build_starts_first(self) -> None:
+        ran = self.work / "ran"
+        (self.work / "during").write_text(
+            f"""case $part in
+  nix-unit/* | {MODULES[-1]})
+    timeout 20 bash -c "until grep -q '^{BUILDS[-1]}$' '{ran}'; do
+      sleep 0.05
+    done"
+    ;;
+esac
+"""
+        )
+        self.ends(0, set())
+        builds = [part for part in ran.read_text().split() if part in BUILDS]
+        self.assertEqual(builds[0], "test-seal")
+        self.assertEqual(builds[-1], BUILDS[-1])
 
     def test_each_part_is_told_as_it_ends(self) -> None:
         said = self.work / "said"
@@ -336,6 +379,8 @@ wait
                     stderr=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
                 )
+                self.addCleanup(running.wait, 20)
+                self.addCleanup(running.terminate)
                 self.within(
                     20, lambda: len(pids.read_text().split()) == 2 * AT_ONCE
                 )
@@ -373,6 +418,8 @@ fi
             stdout=subprocess.PIPE,
             text=True,
         )
+        self.addCleanup(running.wait, 20)
+        self.addCleanup(running.terminate)
         self.within(20, lambda: len(at.read_text().split()) == AT_ONCE)
         running.send_signal(signal.SIGTERM)
         said, _ = running.communicate(timeout=20)
@@ -411,7 +458,7 @@ fi
         )
 
     def test_each_red_is_named_and_stops_no_other_part(self) -> None:
-        for red in ({part} for part in PARTS):
+        for red in (*({part} for part in PARTS), PARTS):
             with self.subTest(red=red):
                 (self.work / "ran").unlink(missing_ok=True)
                 self.assertEqual(self.ends(1, red), sorted(PARTS))
@@ -419,9 +466,6 @@ fi
     def test_no_part_runs_when_the_inputs_do_not_come(self) -> None:
         self.assertEqual(self.ends(69, {"inputs"}), [])
         self.assertIn("no test ran: the network failed, or", self.said)
-
-    def test_all_reds_are_named(self) -> None:
-        self.assertEqual(self.ends(1, PARTS), sorted(PARTS))
 
 
 if __name__ == "__main__":
