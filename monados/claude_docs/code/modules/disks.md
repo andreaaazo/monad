@@ -132,13 +132,14 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   disk stops its LUKS, then the mount and the services on it (`transaction.c:1135-1222`).
 - One recovery passphrase, made and printed at install, is added to every LUKS by
   `additionalKeyFiles`: `enrollRecovery` unlocks with the whole stick, which LUKS refuses.
-- `mdadm.conf`: `CREATE names=yes`, for `md_system` and `md_fast`; `PROGRAM` is `logger`
-  by its store path, as mdmonitor uses `execl`.
+- `mdadm.conf`: `AUTO -all`, so that `monad-arrays`, in the initrd, starts the arrays, not
+  udev (`disks/halves.md`); `CREATE names=yes`, for `md_system` and `md_fast`; `PROGRAM` is
+  `logger` by its store path, as mdmonitor uses `execl`.
 - Integrity opens in the initrd from `/etc/integritytab`, `allow-discards` on an SSD, by
   `systemd-integritysetup` and its generator.
 - A disk missing, `md_system` starts reduced after 30 s; the data stay unmounted (ADR
-  0035): `md_fast`'s timer is masked in both stages, and btrfs does not mount reduced.
-- The mask is not enough: md starts `md_fast` reduced after a disk that died running.
+  0035): `md_fast` does not start, and btrfs does not mount reduced.
+- That is not enough: md starts `md_fast` reduced after a disk that died running.
   `systemd-cryptsetup@fast` first counts its `rd<N>` links, a rebuilding member's too,
   against `raid_disks`, and fails until each slot is taken again (trial).
 - `monad-disks status` compares `/etc/monad-disks/layout.json` with the kernel, for any
@@ -169,7 +170,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
     resumes a cut one without waiting.
   - Cut halfway, it leaves devices open, `integritysetup`'s temporary one too (trial).
     The next join closes them, then asks for a `wipefs`, the partitions first: under a new
-    table an old superblock comes back, and udev starts its array (trial).
+    table an old superblock comes back (trial).
   - A member not grown is added again: a reboot changes which spare is newest.
   - The new ESP mounts at the next boot.
 - `sudo monad-disks replace <old> <new>`: a blank disk, declared in the place of a dead one
@@ -196,11 +197,11 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
     `status` exits 0.
   - First it stops the scrub of each btrfs it copies, and drops its date, synced: none read
     the new disk. The kernel refuses in one by hand (`scrub.c:3112`), its cancel named.
-- A disk put back waits for a reboot; md takes it, or needs `--re-add` when it opens first
-  (trial).
+- A disk put back waits for a reboot, then for its owner: `disks/halves.md`, before any
+  `--re-add`.
 - VM tests: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
   `joined.nix`: a second disk, a spare; `grown.nix`: a third, replaced, each cut;
-  `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, a replace.
+  `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, a replace; `halves.nix`.
   A full disk has `commit=600`: btrfs drops empty chunks within 30 seconds (trial).
 
 ## Benchmark
@@ -254,14 +255,15 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   `@models`, the swap file, the second disk's unlock, an HDD as system disk, wear,
   battery, Adiantum with the queues of AES.
 - No VM stick is USB. Slices point programs to `@models`, `@vms`.
-- Data loss: two halves of `md_system` that ran apart join at the boot, or by `--re-add`,
-  in silence: files of both break, and `status` says whole (`Incremental.c:536`; trial).
+- Disks that ran apart: `disks/halves.md`.
+- `wipefs` hides a read error: a disk with no leg open, whose reads fail, looks blank to
+  `join` and `replace`.
 - `join` names a scrub with a disk missing, and keeps its old date. No `dd` mends a
   page bad on both. A check stopped before its save is lost.
 - For the rest of increment C:
   - `join` makes no large set of two `none`.
-  - Only the initrd opens integrity: a later member, as an HDD, stays out, named by
-    `status`; once open, md takes it (trial).
+  - Only the initrd opens integrity: a later member, as an HDD, stays out until the next
+    start, named by `status`.
   - A fast disk replaces the partner before it is declared: once declared, the partner
     leaves `integritytab`, and a reboot halfway leaves the fast data unmounted.
   - On a larger disk a btrfs keeps its old size. After a reduced boot, `unlock-<set>-<n>`

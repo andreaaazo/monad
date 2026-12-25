@@ -72,13 +72,13 @@ is what `monad.boot.server` changes, by ADR 0095.
 ## Open points
 
 - Two disks that each ran without the other: no serial says which version is newer.
-  - With both connected, the half of the system whose disk opens first wins, not the newer;
-    in 3 starts of 6 md then wrote over the other, unasked (trial). GRUB may pick a version
-    that half lacks: the start stops before the unit (inferred).
-  - Seen: the unit failed; `monad-disks status` says nothing (trial).
-  - To do: never start with both, but with the disk to keep alone: its data stay unmounted
-    (trial). Do not add the other: after `mdadm --re-add` some files did not read (trial).
-    The first server waits for its procedure.
+  - With both connected, one half of the system starts, always the same, maybe not the newer;
+    the other stays as it was (`claude_docs/code/modules/disks/halves.md`). GRUB may pick a
+    version that half lacks: the start stops before the unit (inferred).
+  - Seen: the unit failed; `monad-disks status` never says that both wrote (trial).
+  - To do: start with the disk to keep alone: its data stay unmounted (trial). Do not add the
+    other: after `mdadm --re-add` some files did not read (trial). The first server waits for
+    its procedure.
 - A switch writes the partition of a disk that is out of md too: alone, that disk would
   start a version its store lacks.
 - A `boot.cfg` damaged, or unsigned by who writes that disk, falls to its slot `a`, maybe

@@ -46,6 +46,9 @@ const (
 	newSystem  = "sys/block/md_system/md/dev-dm-8/"
 	newLarge   = btrfs + "devices/dm-9"
 	partitions = "sgdisk --new=2 /disk/e"
+	mark       = "\xfc\x4e\x2b\xa9"
+	leftOut    = "integrity-system-4 was left out of md_system, and may hold writes that it " +
+		"lacks: restart, and if it stays out compare Array State in mdadm --examine of each disk\n"
 	relocated  = "Done, had to relocate 3 out of 5 chunks\n"
 	signatures = "wipefs --noheadings --output TYPE /disk/e"
 	spreadData = "btrfs balance start -d /persist/large"
@@ -270,6 +273,25 @@ func TestJoinRefusesABtrfs(t *testing.T) {
 		refuses(t, &trial{layout: spread(), changed: files}, 65, "no disk can join now:\n  "+
 			"device 2 is gone\n  /persist/large is at work: "+work+"\n  /persist/large holds "+
 			"its 4 disks already\n")
+	}
+}
+
+func TestJoinRefusesALegLeftOut(t *testing.T) {
+	t.Parallel()
+
+	for _, left := range []*trial{
+		{layout: spare(), changed: opened(nil)},
+		{layout: spread(), changed: unlocked(map[string]string{newLarge: ""})},
+	} {
+		left.changed["dev/mapper/integrity-system-4"] = leg(mark)
+		joins(t, left, 65, unready+leftOut, nil)
+		for head, fault := range map[string]string{
+			leg(""): "unexpected EOF",
+			erased:  "open dev/mapper/integrity-system-4: no such file or directory",
+		} {
+			left.changed["dev/mapper/integrity-system-4"] = head
+			joins(t, left, 70, "monad-disks: read the kernel: "+fault+"\n", nil)
+		}
 	}
 }
 
@@ -588,10 +610,15 @@ func opened(more map[string]string) map[string]string {
 		"sys/class/block/dm-9/dm/name":     "integrity-fast-4",
 		"sys/class/block/dm-8/slaves/sde2": "", "sys/class/block/dm-9/slaves/sde3": "",
 		"sys/class/block/sde2/size": "2048000", "sys/class/block/sde3/size": "2048000",
+		"dev/mapper/integrity-system-4": leg("none"), "dev/mapper/integrity-fast-4": leg("none"),
 	}
 	maps.Copy(files, more)
 
 	return files
+}
+
+func leg(head string) string {
+	return strings.Repeat("\x00", 4096) + head
 }
 
 func outcomes(test *trial) map[string]map[string]string {
