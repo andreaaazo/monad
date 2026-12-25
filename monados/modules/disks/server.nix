@@ -649,6 +649,7 @@ in
                 serviceConfig = {
                   Type = "oneshot";
                   ExecStart = "${lib.getExe' program "monad-disks"} check-array %i";
+                  KillMode = "mixed";
                   StateDirectory = results;
                   CapabilityBoundingSet = [ "CAP_SYS_ADMIN" ];
                   LockPersonality = true;

@@ -55,7 +55,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   | `vms` | `@vms` | never | no |
 
 - Work is always in `@home`, at `/persist/home`. The subvolumes of `system.nix` and
-  `@swap` are compressed with `zstd:1`.
+  `@swap` are compressed with `zstd:1` (benchmark).
 - `compress=` holds for the whole file system, so a kind not to compress gets `btrfs
   property set … compression none` in the `postCreateHook` (`properties`), and `@vms`
   `chattr +C`.
@@ -152,13 +152,13 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
     next) with every disk in the btrfs: it exits 0 without one, 3 with one pulled (trial).
   - A cut one keeps the last full date; a power cut, or `btrfs` by hand, records nothing.
 - A scrub reads one copy of an md mirror: each month `monad-disks-md-check@` reads both.
+  `KillMode=mixed`, or a stop kills its `tee` to md (`unit.c`, 262.2; trial).
   - A check is full when `sync_max`, a number before, is `max` again, reset only at the
     end (`md.c:9916`), with two disks: a reduced mirror reads nothing.
   - The sectors that differed: a bad copy, written again, or two good ones, kept, as freed
     blocks whose TRIM md drops on an HDD partner (`raid1-10.c:125`).
   - 64 KiB that no copy reads whole cut every check, and no spare takes a place until a disk
-    is added or a reboot (`raid1.c:2315`, `:1899`): the journal names the `dd` that mends
-    them (trial).
+    is added or a reboot (`raid1.c:2315`, `:1899`): the journal names the `dd` (trial).
   - `join` and `replace` refuse during one, and drop the date of a mirror they add to.
 - `sudo monad-disks join <disk>`: a disk declared last and deployed enters its sets. The
   JSON gives its commands, from the hooks' strings and disko's LUKS settings, but
@@ -198,14 +198,13 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
     which counts the new disk (trial): a restart, with the data mounted elsewhere.
   - btrfs counts no block that it cannot read (`scrub.c`, v6.18): keep the old disk until
     `status` exits 0.
-  - First it stops the scrub of each btrfs it copies, or the kernel can refuse the copy
-    (`scrub.c:3112`), and drops its date, synced: none read the new disk. One started by
-    hand stops it, with its cancel named.
+  - First it stops the scrub of each btrfs it copies, and drops its date, synced: none read
+    the new disk. One by hand makes the kernel refuse (`scrub.c:3112`): its cancel is named.
 - A disk put back waits for a reboot; md takes it, or needs `--re-add` when it opens first
   (trial).
 - VM tests: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
   `joined.nix`: a second disk, a spare; `grown.nix`: a third, replaced, each cut;
-  `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, a replace in a scrub.
+  `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, a replace.
   A full disk has `commit=600`: btrfs drops empty chunks within 30 seconds (trial).
 
 ## Benchmark

@@ -1187,6 +1187,7 @@ in
         X-RestartIfChanged=false
         CapabilityBoundingSet=CAP_SYS_ADMIN
         ExecStart=monad-disks check-array %i
+        KillMode=mixed
         LockPersonality=true
         MemoryDenyWriteExecute=true
         NoNewPrivileges=true

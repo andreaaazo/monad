@@ -66,12 +66,12 @@ What the unit tests share, the levels and where each runs.
   slice adds its line to `flake-modules/vm-tests.nix`, a host none.
 - They run outside the Nix build, which may lack `/dev/kvm`, with a `globalTimeout` under
   the job's, to keep the log.
-- The driver reads the console by line: a prompt with no newline shows once another line
-  ends it. Wait, with a timeout, for the line before it, for systemd
-  `Starting password query on /dev/ttyS0`: input after it is kept.
+- The driver reads the console by line: a prompt without newline shows late. Wait, with a
+  timeout, for the line before it, for systemd `Starting password query on /dev/ttyS0`:
+  later input is kept.
 - The driver sets `-e` and `pipefail`: a background loop ends at a failure, and
-  `! a | grep b` passes whenever `a` fails. A step waits for a
-  program left behind, unless it prints to `>&2` (trial).
+  `! a | grep b` passes whenever `a` fails. A program left behind prints to `>&2`, or the
+  step waits. systemd refuses a sixth start in 10 seconds: `reset-failed`.
 - After `mkfs`, `mount` names the type: udev learns it late (util-linux #4527).
 - `test:host` starts the machine of `task run`, types the passphrase, logs in, checks:
   - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall on, no TCP
