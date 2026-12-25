@@ -17,6 +17,7 @@
 {"name": "a space at the end", "of": "read", "at": "/unit", "want": "empty", "to": "MiB/s "}
 {"name": "a space at the start", "of": "read", "at": "/unit", "want": "empty", "to": " MiB/s"}
 {"name": "two lines", "of": "read", "at": "/unit", "want": "empty", "to": "MiB\ns"}
+{"name": "a text that is empty", "of": "read", "at": "/words/whole", "want": "empty", "to": ""}
 {"name": "a run that is null", "of": "read", "at": "/things/1/runs/0", "want": "empty", "to": null}
 {"name": "a statistic that is not there", "of": "read", "at": "/statistic", "want": "choice", "to": "middle"}
 {"name": "a direction of the better that is not there", "of": "read", "at": "/better", "want": "choice", "to": "higher"}
@@ -75,9 +76,41 @@
 {"name": "a comparison in the basis", "of": "read", "at": "/basis", "want": "typed", "to": "the most of 3 moves"}
 {"name": "a comparison in a condition", "of": "read", "at": "/conditions/0/long", "want": "typed", "to": "on every desktop"}
 {"name": "a comparison in a short condition", "of": "read", "at": "/conditions/0/short", "want": "typed", "to": "all desktops"}
+{"name": "a comparison in a test", "of": "read", "at": "/words/when", "want": "typed", "to": {"long": "after every write", "short": "after writes"}, "field": "/words/when/long"}
+{"name": "a comparison in a short test", "of": "read", "at": "/words/when", "want": "typed", "to": {"long": "after a write", "short": "half full"}, "field": "/words/when/short"}
+{"name": "a comparison in a phrase in the unit", "of": "read", "at": "/words/difference", "want": "typed", "to": "{word} {unit} to read a file, twice as good"}
+{"name": "a comparison in a phrase in per cent", "of": "read", "at": "/words/percent", "want": "typed", "to": "{word} to read a file than ever, a winner"}
+{"name": "a comparison in a phrase of a slide", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} to read a large file, and Better"}
+{"name": "a figure in the phrase", "of": "read", "at": "/phrase", "want": "typed", "to": "in the speed to read 9 files", "alone": true}
+{"name": "a figure in a phrase of the unit", "of": "read", "at": "/words/difference", "want": "typed", "to": "{word} {unit}, by 90%, to read a file", "alone": true}
+{"name": "a figure in a phrase of per cent", "of": "read", "at": "/words/percent", "want": "typed", "to": "{word}, by 90%, to read a file", "alone": true}
+{"name": "a figure in a phrase of a slide", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word}, by 90%, to read a large file", "alone": true}
 {"name": "a backquote in a name", "of": "read", "at": "/things/1/name", "want": "typed", "to": "mon`ados"}
 {"name": "a backquote in what a sentence says", "of": "read", "at": "/things/1/said", "want": "typed", "to": "mon`ados"}
 {"name": "a backquote in a short name", "of": "read", "at": "/things/1/short", "want": "typed", "to": "mon`ados"}
+{"name": "a title with no place", "of": "read", "at": "/title", "want": "place", "to": {"holds": "it is one way"}, "field": "/title/holds"}
+{"name": "no verb", "of": "read", "at": "/words/verb", "want": "absent"}
+{"name": "a verb that denies", "of": "read", "at": "/words/verb", "want": "choice", "to": "it is not"}
+{"name": "a test with no long form", "of": "read", "at": "/words/when", "want": "absent", "to": {"short": "after writes"}, "field": "/words/when/long"}
+{"name": "a test with no short form", "of": "read", "at": "/words/when", "want": "absent", "to": {"long": "after a write"}, "field": "/words/when/short"}
+{"name": "no words", "of": "read", "at": "/words/words", "want": "choice", "field": "/words/words"}
+{"name": "no ways", "of": "read", "at": "/words/ways", "want": "choice", "field": "/words/words"}
+{"name": "words the other way round", "of": "read", "at": "/words/words", "want": "choice", "field": "/words/words", "to": ["faster", "slower"]}
+{"name": "ways the other way round", "of": "read", "at": "/words/ways", "want": "choice", "to": ["fast", "slow"], "field": "/words/words"}
+{"name": "slow where less is said", "of": "read", "at": "/words/words", "want": "choice", "field": "/words/words", "to": ["less", "more"]}
+{"name": "long where slower is said", "of": "read", "at": "/words/ways", "want": "choice", "to": ["short", "long"], "field": "/words/words"}
+{"name": "slow where less time is said", "of": "clock", "at": "/words/ways", "want": "choice", "to": ["slow", "fast"], "field": "/words/words"}
+{"name": "no phrase in the unit", "of": "read", "at": "/words/difference", "want": "place"}
+{"name": "no phrase in per cent", "of": "read", "at": "/words/percent", "want": "place"}
+{"name": "no phrase of a slide", "of": "read", "at": "/words/whole", "want": "place"}
+{"name": "no word in the unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{unit} to read a file"}
+{"name": "no word in per cent", "of": "read", "at": "/words/percent", "want": "place", "to": "to read a file"}
+{"name": "no word on a slide", "of": "read", "at": "/words/whole", "want": "place", "to": "to read a large file"}
+{"name": "a place that is not there, in the unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} MiB/s {unt} to read a file"}
+{"name": "a place that is not there, on a slide", "of": "read", "at": "/words/whole", "want": "place", "to": "{word} {unt} to read a large file"}
+{"name": "the word twice", "of": "read", "at": "/words/whole", "want": "place", "to": "{word} {word} to read a large file"}
+{"name": "the unit in per cent", "of": "read", "at": "/words/percent", "want": "place", "to": "{word} {unit} to read a file"}
+{"name": "a phrase in the unit that leaves the unit out", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} to read a file", "alone": true}
 {"name": "a character that nobody sees, alone", "of": "read", "at": "/things/1/name", "want": "empty", "to": "​"}
 {"name": "a character that turns the text, inside", "of": "read", "at": "/things/1/name", "want": "empty", "to": "mon‮ados"}
 {"name": "a space that does not break, at the end", "of": "read", "at": "/measure", "want": "empty", "to": "Large file, read "}
@@ -86,6 +119,11 @@
 {"name": "a comparison with a word that no list has", "of": "read", "at": "/conditions/0/long", "want": "typed", "to": "quicker than NixOS"}
 {"name": "a short name that is the name of the other", "of": "read", "at": "/things/0/short", "want": "names", "to": "Monados", "alone": true, "field": "/things/1/name"}
 {"name": "a said name that is the name of the other", "of": "read", "at": "/things/0/said", "want": "names", "to": "monados", "alone": true, "field": "/things/1/name"}
+{"name": "a title with the lower value first", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads [less|more] in a second"}, "field": "/title/holds"}
+{"name": "a title with the higher value last", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados takes [some|higher] values"}, "field": "/title/holds"}
+{"name": "a title with the bad word where the good value stands", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads a file [slower|faster]"}, "field": "/title/holds"}
+{"name": "a title with the good word where the bad value stands", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados sets the clock [faster|slower]"}, "field": "/title/holds"}
+{"name": "a unit that stands only inside a word", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} to read a file of MiB/size", "alone": true}
 {"name": "digits that are no whole number", "of": "read", "at": "/digits", "want": "number", "says": "write a whole number from 0 to 4", "to": 1.5}
 {"name": "a comparison in capitals", "of": "read", "at": "/measure", "want": "typed", "to": "FASTER reads of a large file"}
 {"name": "a comparison with the long s of old print", "of": "read", "at": "/things/1/name", "want": "typed", "to": "faſter", "alone": true}
@@ -97,9 +135,36 @@
 {"name": "a unit where a sign of times stands after a word that says a share", "of": "read", "at": "/unit", "want": "choice", "to": "pct×2"}
 {"name": "than, in a name", "of": "read", "at": "/things/1/name", "want": "typed", "to": "Better Than Adventure"}
 {"name": "a unit that starts with a figure", "of": "read", "at": "/unit", "want": "choice", "to": "100 MiB/s"}
+{"name": "a rate that a slide leaves out", "of": "read", "at": "/unit", "want": "place", "field": "/words/whole", "to": "per second", "with": {"/words/difference": "{word} reads", "/words/percent": "{word} reads", "/words/whole": "{word} reads of a file"}, "alone": true}
+{"name": "a title that compares outside its two words", "of": "read", "at": "/title", "want": "typed", "field": "/title/holds", "to": {"holds": "monados wins, and reads a file [faster|slower]"}}
+{"name": "a title with a figure that nobody measured", "of": "read", "at": "/title", "want": "typed", "field": "/title/holds", "to": {"holds": "monados reads 9 files [faster|slower]"}, "alone": true}
+{"name": "a title with a figure, when it is not clear", "of": "read", "at": "/title", "want": "typed", "field": "/title/unclear", "to": {"unclear": "Within 10% or so"}, "alone": true}
+{"name": "a title with a part of a figure of the measure", "of": "memory", "at": "/title", "want": "typed", "field": "/title/unclear", "to": {"unclear": "10 reads that shrink"}, "alone": true}
+{"name": "a title that says best outside its two words", "of": "read", "at": "/title", "want": "typed", "field": "/title/holds", "to": {"holds": "monados is best, and reads a file [faster|slower]"}}
+{"name": "a title that says the lowest, when it is not clear", "of": "read", "at": "/title", "want": "typed", "field": "/title/unclear", "to": {"unclear": "The Lowest wait, or nearly"}}
+{"name": "a title with the lowest for the higher value", "of": "read", "at": "/title", "want": "choice", "field": "/title/holds", "to": {"holds": "monados has the [lowest|highest] speed"}}
+{"name": "a title with the highest for the lower value", "of": "read", "at": "/title", "want": "choice", "field": "/title/holds", "to": {"holds": "monados has the [top|highest] speed"}}
+{"name": "a title with the worst where the good value stands", "of": "read", "at": "/title", "want": "choice", "field": "/title/holds", "to": {"holds": "monados has the [worst|best] speed"}}
 {"name": "better sideways", "of": "clock", "at": "/better", "want": "choice", "to": "sideways"}
 {"name": "a least of 1e15", "of": "clock", "at": "/rule/least", "want": "number", "to": 1000000000000000}
 {"name": "a share of 1e15", "of": "clock", "at": "/rule/percent", "want": "number", "to": 1000000000000000}
+{"name": "other words for the ways", "of": "clock", "at": "/words/words", "want": "choice", "field": "/words/words", "to": ["less", "longer"]}
+{"name": "a title with shorter for the higher value", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados takes a [shorter|longer] time"}, "field": "/title/holds", "says": "\"shorter\" would be said of a higher Clock one hour ahead, right after, median, and \"longer\" of a lower: write, of s, one of more|less, more|fewer, higher|lower, larger|smaller, grew|shrank, longer|shorter, later|sooner, later|at once, slower|faster"}
+{"name": "a title with smaller for the higher value", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads a [smaller|larger] file"}, "field": "/title/holds"}
+{"name": "a title with lower for the higher value", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados has a [lower|higher] speed"}, "field": "/title/holds"}
+{"name": "a title with fewer for the higher value", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads [fewer|more] files"}, "field": "/title/holds"}
+{"name": "a title with shrank for the higher value", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "The speed of monados [shrank|grew]"}, "field": "/title/holds"}
+{"name": "a title with the best by the data", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados has the [best|worst] speed"}, "field": "/title/holds"}
+{"name": "a title with the fastest by the data", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados is the [fastest|slowest]"}, "field": "/title/holds"}
+{"name": "a title with the highest by the data", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados has the [highest|lowest] speed"}, "field": "/title/holds"}
+{"name": "a title with words that a hyphen joins", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads [more-used|less-used] files"}, "field": "/title/holds"}
+{"name": "a title with twice in its two words", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads [twice|half] the files"}, "field": "/title/holds"}
+{"name": "a title with two words that nobody knows", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads a file [so|thus]"}, "field": "/title/holds"}
+{"name": "a title with later and sooner, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados ends a read [later|sooner]"}, "field": "/title/holds"}
+{"name": "a title with worse for the good value", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados has a [worse|better] speed"}, "field": "/title/holds"}
+{"name": "a title with sooner for the bad value", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados sets the clock [sooner|later]"}, "field": "/title/holds"}
+{"name": "a title with a bracket of its own", "of": "read", "at": "/title", "want": "place", "to": {"holds": "monados [beta] reads a file [faster|slower]"}, "field": "/title/holds"}
+{"name": "a title that nests its two words", "of": "read", "at": "/title", "want": "place", "to": {"holds": "monados [reads a file [faster|slower]"}, "field": "/title/holds"}
 {"name": "one name twice, with two spaces", "of": "read", "at": "/things/1/name", "want": "names", "to": "disko  default", "alone": true}
 {"name": "one name twice, with a space that does not break", "of": "read", "at": "/things/1/name", "want": "names", "to": "disko default", "alone": true}
 {"name": "a name with a filler that shows nothing", "of": "read", "at": "/things/1/name", "want": "empty", "to": "ㅤ"}
@@ -109,6 +174,11 @@
 {"name": "a name with a tag that nobody sees", "of": "read", "at": "/things/1/name", "want": "empty", "to": "monados󠁁"}
 {"name": "a name with an accent that stands alone", "of": "read", "at": "/things/1/name", "want": "empty", "to": "Più"}
 {"name": "a name with a half filler", "of": "read", "at": "/things/1/name", "want": "empty", "to": "monaﾠdos"}
+{"name": "a difference of shares with no place for its points", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} load of a file", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a difference of shares that types the sign", "of": "read", "at": "/words/difference", "want": "typed", "to": "{word} {unit} of the % to read", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a phrase of shares that types the sign", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} % of the file", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a phrase of shares that types per cent", "of": "read", "at": "/words/percent", "want": "typed", "to": "{word} Per Cent of the file", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a unit that is only the end of a possessive", "of": "clock", "at": "/words/whole", "want": "place", "to": "{word} time to set the clock's hand", "alone": true, "says": "write {unit} after {word} in difference, or", "with": {"/words/difference": "{word} s to set a clock", "/words/percent": "{word} s to set a clock"}}
 {"name": "a name that says worse", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the worse one"}
 {"name": "a name that says slower", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the slower one"}
 {"name": "a name that says higher", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the higher one"}
@@ -121,7 +191,100 @@
 {"name": "a name that says lose", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the lose one"}
 {"name": "a name that says loses", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the loses one"}
 {"name": "a name that says winner", "of": "read", "at": "/things/1/name", "want": "typed", "to": "the winner one"}
+{"name": "a title that says the highest, when it is not clear", "of": "read", "at": "/title", "want": "typed", "to": {"unclear": "The highest wait, or nearly"}, "field": "/title/unclear"}
+{"name": "a title that says the worst, when it is not clear", "of": "read", "at": "/title", "want": "typed", "to": {"unclear": "The worst wait, or nearly"}, "field": "/title/unclear"}
+{"name": "a title with longer, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados has a [longer|shorter] read"}, "field": "/title/holds"}
+{"name": "a title with shorter, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados has a [shorter|longer] read"}, "field": "/title/holds"}
+{"name": "a title with later and at once, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados ends a read [later|at once]"}, "field": "/title/holds"}
+{"name": "a title with at once and later, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados ends a read [at once|later]"}, "field": "/title/holds"}
+{"name": "a title with sooner and later, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados ends a read [sooner|later]"}, "field": "/title/holds"}
+{"name": "a title with at once for the higher value", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados sets the clock [at once|later]"}, "field": "/title/holds"}
+{"name": "a time where more is good, and sooner", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "The battery of monados runs out [sooner|later]"}, "with": {"/better": "more"}, "field": "/title/holds"}
+{"name": "a time where more is good, and faster", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "The battery of monados drains [faster|slower]"}, "with": {"/better": "more"}, "field": "/title/holds"}
+{"name": "a title with better for the higher value, where less is good", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados has the [better|worse] clock"}, "field": "/title/holds"}
+{"name": "a title with worse, where neither is better", "of": "clock", "at": "/better", "want": "choice", "with": {"/title": {"holds": "monados has the [worse|better] clock"}}, "field": "/title/holds"}
+{"name": "a title with faster, of a unit that is no rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados cuts a file [faster|slower]"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}, "field": "/title/holds"}
+{"name": "a title with slower, of a unit that is no time", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados cuts a file [slower|faster]"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}, "field": "/title/holds"}
+{"name": "a title with longer, of a unit that is no time", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados has a [longer|shorter] cut"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}, "field": "/title/holds"}
+{"name": "a title with later, of a unit that is no time", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados ends a cut [later|sooner]"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}, "field": "/title/holds"}
+{"name": "a word of time in a title, of a unit that is no time", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados takes [more|less] time"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}, "field": "/title/holds"}
+{"name": "a word of speed in a title, of a unit that is no rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados has a [higher|lower] speed"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}, "field": "/title/holds", "says": "the contract knows no rate in frames"}
+{"name": "a capital Wait in a title, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "The Wait of monados [grew|shrank]"}, "field": "/title/holds"}
+{"name": "a word of time in the phrase of a rate", "of": "read", "at": "/phrase", "want": "choice", "to": "in the time to read a large file"}
+{"name": "a word of time in the difference of a rate", "of": "read", "at": "/words/difference", "want": "choice", "to": "{word} {unit} of the time to read"}
+{"name": "a word of time in the short phrase of a rate", "of": "read", "at": "/words/percent", "want": "choice", "to": "{word} time to read a file"}
+{"name": "a word of time in the whole phrase of a rate", "of": "read", "at": "/words/whole", "want": "choice", "to": "{word} time to read a large file"}
+{"name": "a word of speed in the phrase of a time", "of": "clock", "at": "/phrase", "want": "choice", "to": "in the speed to set the clock"}
+{"name": "a word of speed in the difference of a time", "of": "clock", "at": "/words/difference", "want": "choice", "to": "{word} {unit} at that speed"}
+{"name": "a word of speed in the short phrase of a time", "of": "clock", "at": "/words/percent", "want": "choice", "to": "{word} speed to set a clock"}
+{"name": "a word of speed in the whole phrase of a time", "of": "clock", "at": "/words/whole", "want": "choice", "to": "{word} speed to set the clock"}
+{"name": "short and long, of a rate", "of": "read", "at": "/words/ways", "want": "choice", "field": "/words/words", "to": ["short", "long"], "with": {"/words/words": ["less", "more"]}}
+{"name": "slower and faster, of a time", "of": "clock", "at": "/words/words", "want": "choice", "field": "/words/words", "to": ["slower", "faster"], "with": {"/words/ways": ["slow", "fast"]}}
+{"name": "slower and faster, of a unit that is no rate", "of": "read", "at": "/unit", "want": "choice", "to": "%", "with": {"/phrase": "in the load of a file"}, "field": "/words/words"}
+{"name": "a phrase of shares that cuts per cent short", "of": "read", "at": "/words/percent", "want": "typed", "to": "{word} pct of the file", "with": {"/unit": "%", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a phrase that says more", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} to read more of a file"}
+{"name": "a phrase that says less", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} to read less of a file"}
+{"name": "a phrase that says fewer", "of": "read", "at": "/words/whole", "want": "typed", "to": "{word} to read fewer files"}
 {"name": "a mark of voice apart from its letter", "of": "read", "at": "/things/1/name", "want": "empty", "to": "が"}
 {"name": "a note with no head", "of": "read", "at": "/things/1/name", "want": "empty", "to": "𝅙"}
 {"name": "a mark of shorthand in a name", "of": "read", "at": "/things/1/name", "want": "empty", "to": "mona𛲠dos"}
+{"name": "a title that says wait, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads with [more|less] wait"}, "field": "/title/holds"}
+{"name": "a title that says delay, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads with [more|less] delay"}, "field": "/title/holds"}
+{"name": "a title that says latency, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads with [more|less] latency"}, "field": "/title/holds"}
+{"name": "a title that says duration, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads with [more|less] duration"}, "field": "/title/holds"}
+{"name": "a title that says seconds, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads with [more|less] seconds"}, "field": "/title/holds"}
+{"name": "a title that says minutes, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads with [more|less] minutes"}, "field": "/title/holds"}
+{"name": "a title that says hours, of a rate", "of": "read", "at": "/title", "want": "choice", "to": {"holds": "monados reads with [more|less] hours"}, "field": "/title/holds"}
+{"name": "a title that says rate, of a time", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados has a [higher|lower] rate"}, "field": "/title/holds"}
+{"name": "a title that says throughput, of a time", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados has a [higher|lower] throughput"}, "field": "/title/holds"}
+{"name": "a title that says bandwidth, of a time", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados has a [higher|lower] bandwidth"}, "field": "/title/holds"}
+{"name": "a title that says pace, of a time", "of": "clock", "at": "/title", "want": "choice", "to": {"holds": "monados has a [higher|lower] pace"}, "field": "/title/holds"}
+{"name": "a title with better, where neither is better", "of": "clock", "at": "/better", "want": "choice", "with": {"/title": {"holds": "monados has the [better|worse] clock"}}, "field": "/title/holds"}
+{"name": "a brace that opens before the word, in the unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{ {word} {unit} to read a file"}
+{"name": "a brace that closes before the word, in the unit", "of": "read", "at": "/words/difference", "want": "place", "to": "} {word} {unit} to read a file"}
+{"name": "a brace that opens after the word, in the unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} { {unit} to read a file"}
+{"name": "a brace that closes after the word, in the unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} } {unit} to read a file"}
+{"name": "a brace that opens before the word, in per cent", "of": "read", "at": "/words/percent", "want": "place", "to": "{ {word} to read a file"}
+{"name": "a brace that closes before the word, in per cent", "of": "read", "at": "/words/percent", "want": "place", "to": "} {word} to read a file"}
+{"name": "a brace that opens after the word, in per cent", "of": "read", "at": "/words/percent", "want": "place", "to": "{word} { to read a file"}
+{"name": "a brace that closes after the word, in per cent", "of": "read", "at": "/words/percent", "want": "place", "to": "{word} } to read a file"}
+{"name": "a brace that opens before the word, on a slide", "of": "read", "at": "/words/whole", "want": "place", "to": "{ {word} to read a file"}
+{"name": "a brace that closes before the word, on a slide", "of": "read", "at": "/words/whole", "want": "place", "to": "} {word} to read a file"}
+{"name": "a brace that opens after the word, on a slide", "of": "read", "at": "/words/whole", "want": "place", "to": "{word} { to read a file"}
+{"name": "a brace that closes after the word, on a slide", "of": "read", "at": "/words/whole", "want": "place", "to": "{word} } to read a file"}
+{"name": "the word twice, in per cent", "of": "read", "at": "/words/percent", "want": "place", "to": "{word} {word} to read a file"}
+{"name": "the word twice, in the unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} {word} {unit} to read a file"}
+{"name": "a brace that opens after the unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} {unit} { to read a file"}
+{"name": "a brace that closes after the unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} {unit} } to read a file"}
+{"name": "a title with a bracket that closes before the two words", "of": "read", "at": "/title", "want": "place", "to": {"holds": "monados ] reads a file [faster|slower]"}, "field": "/title/holds"}
+{"name": "a title with a bracket that opens after the two words", "of": "read", "at": "/title", "want": "place", "to": {"holds": "monados reads a file [faster|slower] ["}, "field": "/title/holds"}
+{"name": "a title with a bracket that closes after the two words", "of": "read", "at": "/title", "want": "place", "to": {"holds": "monados reads a file [faster|slower] ]"}, "field": "/title/holds"}
+{"name": "a title with a word that compares right after its two words", "of": "read", "at": "/title", "want": "typed", "to": {"holds": "monados reads a file [faster|slower]best"}, "field": "/title/holds"}
+{"name": "a title with a word that compares right before its two words", "of": "read", "at": "/title", "want": "typed", "to": {"holds": "monados reads a file best[faster|slower]"}, "field": "/title/holds"}
+{"name": "a title that says twice", "of": "read", "at": "/title", "want": "typed", "to": {"holds": "monados reads twice [faster|slower]"}, "field": "/title/holds"}
+{"name": "two words written as one", "of": "read", "at": "/words/words", "want": "choice", "to": ["slower|faster"], "field": "/words/words"}
+{"name": "two ways written as one", "of": "read", "at": "/words/ways", "want": "choice", "to": ["slow|fast"], "field": "/words/words"}
+{"name": "a unit that a hyphen joins", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} to read a file of MiB/s-size", "alone": true}
+{"name": "a unit that a raised figure joins", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} MiB/s² to read a file", "alone": true}
+{"name": "a unit that is only the end of the last word", "of": "clock", "at": "/words/whole", "want": "place", "to": "{word} time to set the hands", "alone": true, "with": {"/words/difference": "{word} s to set a clock", "/words/percent": "{word} s to set a clock"}}
+{"name": "the unit before the word", "of": "read", "at": "/words/difference", "want": "place", "to": "{unit} {word} to read a file"}
+{"name": "a phrase with the figure of a condition", "of": "read", "at": "/phrase", "want": "typed", "to": "in the speed to read 4 files", "with": {"/conditions/0/short": "4 GiB"}, "alone": true}
+{"name": "a figure made of two of the measure", "of": "memory", "at": "/phrase", "want": "typed", "to": "99.100 reads end within", "alone": true}
+{"name": "a long figure made of two of the measure", "of": "memory", "at": "/phrase", "want": "typed", "to": "99,100 reads end within", "alone": true}
+{"name": "a figure of another script", "of": "read", "at": "/phrase", "want": "typed", "to": "in the speed to read ９ files", "alone": true}
+{"name": "a rate in words that a cover leaves out", "of": "read", "at": "/unit", "want": "place", "to": "requests per second", "field": "/words/difference", "with": {"/words/difference": "{word} to read a file", "/words/whole": "{word} requests per second"}, "alone": true}
+{"name": "a unit in letters of another size", "of": "read", "at": "/unit", "want": "place", "to": "MW", "field": "/words/difference", "with": {"/phrase": "in the load of a file", "/words/words": ["less", "more"], "/words/ways": ["low", "high"], "/words/difference": "{word} mW to read", "/words/percent": "{word} MW to read", "/words/whole": "{word} MW to read"}, "alone": true}
+{"name": "a title with two pairs of words", "of": "read", "at": "/title", "want": "place", "to": {"holds": "monados reads [more|less] in a second, and is [faster|slower]"}, "field": "/title/holds", "says": "compare once: a second comparison is another title, or a sentence in the text"}
+{"name": "a title that says the same of both things", "of": "read", "at": "/title", "want": "place", "to": {"holds": "monados reads a file [faster|slower], and disko default [faster|slower]"}, "field": "/title/holds", "says": "compare once"}
 {"name": "a member whose name holds the mark of a place", "of": "read", "at": "/a~1b", "want": "member", "field": "/a~01b", "to": 1}
+{"name": "a pair in the title that nothing fills", "of": "memory", "at": "/title/unclear", "want": "place", "to": "With monados, the tail of swapped reads [grew|shrank]", "says": "with no bracket"}
+{"name": "a place in the phrase that follows a claim", "of": "read", "at": "/phrase", "want": "place", "to": "{word} files to read", "says": "with no bracket"}
+{"name": "a place of a canvas in a title", "of": "read", "at": "/title", "want": "place", "to": {"holds": "monados reads {word} files, [faster|slower]"}, "field": "/title/holds", "says": "with no brace"}
+{"name": "a unit that is only the end of a possessive, as print writes it", "of": "clock", "at": "/words/whole", "want": "place", "to": "{word} time to set the clock’s hand", "alone": true, "with": {"/words/difference": "{word} s to set a clock", "/words/percent": "{word} s to set a clock"}}
+{"name": "a unit that stands only in the place of the word", "of": "memory", "at": "/unit", "want": "place", "to": "word", "alone": true, "field": "/words/difference", "with": {"/words/difference": "{word} to read swapped memory"}}
+{"name": "a pair with the sign of the kelvin", "of": "memory", "at": "/title", "want": "choice", "to": {"holds": "The tail of swapped reads [grew|shranK]"}, "field": "/title/holds"}
+{"name": "a pair with a dotted capital", "of": "memory", "at": "/title", "want": "choice", "to": {"holds": "monados has a [hİgher|lower] tail"}, "field": "/title/holds"}
+{"name": "digits a hair over a whole number", "of": "read", "at": "/digits", "want": "number", "to": 2.00000000000000000001, "alone": true, "says": "write a whole number from 0 to 4"}
+{"name": "a bracket that opens between the word and its unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word} [{unit} to read a file"}
+{"name": "a bracket that closes between the word and its unit", "of": "read", "at": "/words/difference", "want": "place", "to": "{word}] {unit} to read a file"}
+{"name": "a unit joined to the place of the word", "of": "clock", "at": "/words/whole", "want": "place", "to": "{word}s to set a clock", "alone": true, "says": "write {unit} after {word} in difference, or", "with": {"/words/difference": "{word} s to set a clock", "/words/percent": "{word} s to set a clock"}}

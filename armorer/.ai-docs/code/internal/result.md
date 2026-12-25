@@ -17,7 +17,7 @@ calls it yet: the verdict, the sentences and the canvases come after, in this pa
 | --- | --- |
 | `contract.go` | `Result` and its parts, and which members a kind asks for and takes |
 | `read.go` | `Read(content)`, the numbers as they are written, and the checks of the things and of the rule |
-| `words.go` | what a text may not hold: the words that compare or count, and the characters that nobody sees |
+| `words.go` | what a text may not hold: the words that compare or count, and the characters that nobody sees; what a title and the words of a canvas hold, by the unit |
 | `refusal.go` | `RefusalError` and the name of each refusal, `ErrAbsent` to `ErrTyped` |
 
 ## How it works
@@ -40,14 +40,33 @@ calls it yet: the verdict, the sentences and the canvases come after, in this pa
   999999999999999.99999 is refused by both. From 1e-12 to under 1e15, in at
   most 40 characters, so that a file cannot ask for a number of a million digits. The limits are
   checked before the digits are read. A zero has no exponent, by which it could hide a small one.
-- **It sees what the schema cannot:** two things with one name, long, short or said, whatever the
-  case and the spaces; more than 40 characters; a zero with an exponent; a unit that starts with a
-  figure of another script; a word with the long s of old print, ſ, which `(?i)` of Go takes for an
-  s.
+- **The words are checked in one order:** the unit, the texts that nothing fills, the title,
+  the figures of the phrases and of the title, the words that compare or count, then the words of
+  a canvas (their verb and forms, the two words with their ways, the places, the unit), and last
+  the words of time and of speed.
+- **The unit decides,** by the two patterns `times` and `rates`: which pairs a title takes
+  (`turned`), which two words `words` takes with which ways (`directions`), and whether a phrase
+  may speak of time or of speed (`checkNature`). A refusal prints the lists of that unit, so that
+  a person never looks for one. For a pair it says of which value each word would be said.
+- **A phrase says its unit,** as a whole word and in its own letters, since mW is no MW, unless
+  `difference` has `{unit}`; of a unit that starts with per, `whole` alone. The refusal names both
+  ways, `{unit}` first: a unit typed in each phrase reads as "less ms time". `standing` looks for
+  it: a letter, a figure or a hyphen beside it joins, and an apostrophe does too, so "s" is not
+  found in "monados's"; the place of the word holds no unit. The two signs of micro, U+00B5 and
+  U+03BC, look the same and are one there.
+- **A figure is read whole:** "99.100" and "1,000" are one each, in the digits of any script. A
+  phrase may type a figure of the measure or of the unit; a title, one of a name or of a condition
+  too.
+- **It sees what the schema cannot:** a figure that nobody measured, in a phrase or in a title; a
+  phrase without its unit; two things with one name, long, short or said, whatever the case and the
+  spaces; more than 40 characters; a zero with an exponent; digits a hair over a whole number; a
+  unit that starts with a figure of another script; a word with the long s of old print, ſ, which
+  `(?i)` of Go takes for an s.
 - **The words are written twice,** here and in the schema, which has no switch for the case and
   shares no file with Go. Nothing generates one from the other. `inWord` holds the letters and
   the hyphens that join, as the patterns of the schema do. Compared on 2026-12-25 with each
-  character of Unicode before, inside and after a word, the two said the same.
+  character of Unicode before, inside and after a word, the two said the same. A pair of a title
+  is read in the capitals of A to Z alone, as the schema writes it.
   `TestEachTextRefusesTheWordsThatTheDataSays` and `TestTextRefusesEachCharacterThatNobodySees`
   try each word and each row of characters on both.
 
@@ -55,8 +74,9 @@ calls it yet: the verdict, the sentences and the canvases come after, in this pa
 
 - `TestReaderRefusesByName`: each case of `refused.jsonl` is refused under its name and no other,
   at its place. A name with no case fails.
-- `TestSchemaAndReaderAgreeOnEveryBrokenMember`: each member of each example takes 29
-  values, one at a time, most of them wrong. The two refuse the same ones, and the reader always by name.
+- `TestSchemaAndReaderAgreeOnEveryBrokenMember`: each member of each example takes each value of
+  `brokenValues`, one at a time, most of them wrong. The two refuse the same ones, but for the two
+  rules of `apartRules`, which the schema cannot write; the reader always by name.
 - `TestReaderTakesEachValueThatTheSchemaLists`: a value added to a closed list of the schema.
 - `TestReaderKeepsEachNumberAsItIsWritten`: the one test that looks at what `Read` gives back.
 - `TestReaderRefusesWhatIsNoResult`: a result cut at each of its bytes, two in one file, a member
@@ -65,7 +85,9 @@ calls it yet: the verdict, the sentences and the canvases come after, in this pa
 ## What no test holds
 
 Each value, condition and message was changed alone, 450 faults made from the code itself
-(`.ai-docs/reports/reviews/2026-12-25-implementation-result-reader/source/faults.py`). These
+(`.ai-docs/reports/reviews/2026-12-25-implementation-result-reader/source/faults.py`), and then
+the lines of the title and of the words, with their schema
+(`.ai-docs/reports/reviews/2026-12-25-implementation-result-words/source/faults.py`). These
 pass every test:
 
 - **The words of a refusal and of its name.** `TestRefusalSaysWhatWhereAndWhatToWrite` holds that
@@ -74,6 +96,8 @@ pass every test:
   words.
 - **The check that a member belongs to the kind,** which today only repeats that it is known: it
   waits for the other kinds, which come with the fourth piece.
+- **Which pair a refusal shows** of the two that a title has, and whether it shows a pair whole or
+  one of its words: what it shows is always in the title.
 - **How long a refusal takes:** a place asked for at each value again would pass.
 - **Names that look the same:** two forms of the Greek sigma at the end of a word, or a Korean
   syllable and its letters apart, are two names. A person reads the names (ADR 0118).
@@ -83,4 +107,7 @@ pass every test:
 - **The order of the checks,** but for a member absent before one unknown: no other case has two
   faults.
 - **What changes nothing:** a letter more among those that join a word or mark an exponent, the
-  space that both names of a pair get, and the room that a list is given before it is filled.
+  space that both names of a pair get, the room that a list is given before it is filled, what
+  stands in place of a pair, of `{word}` or of an apostrophe as long as it joins or parts as they
+  do, the step of the search of a unit, but for one that starts with a sign, and the empty
+  `default` that the linter asks of a `switch`.

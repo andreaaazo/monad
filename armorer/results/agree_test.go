@@ -6,13 +6,16 @@
 package results
 
 import (
+	"bytes"
 	"cmp"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"errors"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/andreaaazo/monad/armorer/internal/result"
@@ -20,6 +23,8 @@ import (
 
 type agreement struct {
 	schema contractSchema
+	apart  map[string]*regexp.Regexp
+	used   *sync.Map
 	names  []error
 }
 
@@ -66,9 +71,19 @@ func (held *agreement) check(t *testing.T, name string, content []byte) {
 		t.Errorf("%s: refused by no name: %v", name, byReader)
 	}
 
-	if (bySchema == nil) != (byReader == nil) {
-		t.Errorf("only one refuses %s: the schema says %v, the reader %v", name, bySchema, byReader)
+	if (bySchema == nil) == (byReader == nil) {
+		return
 	}
+
+	for rule, pattern := range held.apart {
+		if byReader != nil && pattern.MatchString(name) {
+			held.used.Store(rule, true)
+
+			return
+		}
+	}
+
+	t.Errorf("only one refuses %s: the schema says %v, the reader %v", name, bySchema, byReader)
 }
 
 func TestReaderRefusesByName(t *testing.T) {
@@ -121,7 +136,8 @@ func (one *edit) refused(t *testing.T, names map[string]error) {
 }
 
 // Wrote says whether what a refusal found is what the case wrote: at its place, or anywhere in the
-// result when the refusal names another. A count is not written, and an empty text shows nothing.
+// result when the refusal names another. A count is not written, and an empty text shows nothing. A
+// comma parts what a refusal found in two lists.
 func (one *edit) wrote(content, found string) bool {
 	if one.Want == "count" || one.Want == "empty" {
 		return true
@@ -131,8 +147,14 @@ func (one *edit) wrote(content, found string) bool {
 		content = string(one.To)
 	}
 
-	return strings.Contains(content, found) &&
-		(one.Want != "typed" || strings.TrimSpace(found) != "")
+	for part := range strings.SplitSeq(found, ", ") {
+		if !strings.Contains(content, part) || one.Want == "typed" && part == "" ||
+			one.Want != "read" && part != strings.TrimSpace(part) {
+			return false
+		}
+	}
+
+	return true
 }
 
 func TestReaderTakesEachExampleAndNothingMore(t *testing.T) {
@@ -164,11 +186,37 @@ func TestReaderTakesWhatOnlyLooksLikeARefusal(t *testing.T) {
 	}
 }
 
+// TestContractTakesEverySignedTitle reads each title that was signed with the pages, in the result
+// that it was signed for. Their number is written here, so that one that goes missing is seen.
+func TestContractTakesEverySignedTitle(t *testing.T) {
+	t.Parallel()
+
+	const signed = 8
+
+	schema, titles := readContract(t), make(map[result.Title]bool)
+
+	for line := range bytes.Lines(readFile(t, "testdata/titles.jsonl")) {
+		whole, err := result.Read(line)
+		if err = cmp.Or(err, schema.refuses(line)); err != nil {
+			t.Errorf("%s: %v", line, err)
+
+			continue
+		}
+
+		titles[*whole.Title] = true
+	}
+
+	if len(titles) != signed {
+		t.Errorf("%d signed titles are taken, want %d", len(titles), signed)
+	}
+}
+
 func TestSchemaAndReaderAgreeOnEveryBrokenMember(t *testing.T) {
 	t.Parallel()
 
 	held := agreement{
-		schema: readContract(t), names: slices.Collect(maps.Values(refusalNames())),
+		schema: readContract(t), used: new(sync.Map), apart: apartRules(),
+		names: slices.Collect(maps.Values(refusalNames())),
 	}
 
 	for name, whole := range examples(t) {
@@ -177,6 +225,23 @@ func TestSchemaAndReaderAgreeOnEveryBrokenMember(t *testing.T) {
 
 			held.breaks(t, name, encoded(t, whole))
 		})
+	}
+
+	t.Cleanup(func() {
+		for rule := range held.apart {
+			if _, used := held.used.Load(rule); !used {
+				t.Errorf("nothing tried needs the two to differ on %q", rule)
+			}
+		}
+	})
+}
+
+func apartRules() map[string]*regexp.Regexp {
+	return map[string]*regexp.Regexp{
+		"a phrase holds the unit": regexp.MustCompile(`^[a-z]+/words/difference fits$`),
+		"the measure holds each figure": regexp.MustCompile(
+			`^memory/measure (text|counted|joined|quoted|fits.*)$`,
+		),
 	}
 }
 
@@ -189,11 +254,16 @@ func brokenValues() map[string]any {
 		"no list": make([]any, 0), "one": []any{"zz"}, "five of them": []any{1, 1, 1, 1, 1},
 		"object": members{}, "member": members{"zz": "zz"},
 		"compared": "Twice the zz", "counted": "in every zz", "quoted": "z`z",
-		"edge": " zz", "end": "zz ",
-		"huge": number("1e15"), "under huge": number("999999999999999"),
+		"edge": " it is {word} {unit}", "end": "it is {word} ", "title": " [grew|shrank]",
+		"fits": "it is {word}", "fits the unit": "it is {word} {unit}",
+		"fits a title": "[grew|shrank]",
+		"huge":         number("1e15"), "under huge": number("999999999999999"),
 		"tiny": number("9.9e-13"), "over tiny": number("1e-12"),
 		"less": "less", "more": "more",
+		"fewer, more": []any{"fewer", "more"}, "less, more": []any{"less", "more"},
 		"unseen": "zz\u200bzz", "joined": "more-zz",
+		"slower, faster": []any{"slower", "faster"}, "slow, fast": []any{"slow", "fast"},
+		"low, high": []any{"low", "high"}, "short, long": []any{"short", "long"},
 	}
 }
 
@@ -201,7 +271,7 @@ func refusalNames() map[string]error {
 	return map[string]error{
 		"absent": result.ErrAbsent, "choice": result.ErrChoice, "count": result.ErrCount,
 		"empty": result.ErrEmpty, "kind": result.ErrKind, "member": result.ErrMember,
-		"names": result.ErrNames, "number": result.ErrNumber,
+		"names": result.ErrNames, "number": result.ErrNumber, "place": result.ErrPlace,
 		"read": result.ErrRead, "rule": result.ErrRule, "typed": result.ErrTyped,
 	}
 }

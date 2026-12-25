@@ -6,8 +6,10 @@
 package results
 
 import (
+	"bytes"
 	"cmp"
 	"fmt"
+	"maps"
 	"path"
 	"regexp"
 	"slices"
@@ -21,45 +23,147 @@ const (
 	comparing = "more, less, fewer, better, worse, faster, fastest, slower, slowest, higher, " +
 		"lower, greater, twice, double, triple, win, wins, winner, beat, beats, lose, loses, " +
 		"loser, than"
-	counting = "half, all, every, most"
+	counting  = "half, all, every, most"
+	extreme   = "best, highest, lowest, worst"
+	lasting   = "time, wait, delay, latency, duration, seconds, minutes, hours"
+	speeding  = "speed, rate, throughput, bandwidth, pace"
+	sharing   = "percent, per cent, percents, percentage, pct, ％"
+	timeSigns = "ns, us, µs, ms, s, min, h, d"
+	timeWords = "nanosecond, microsecond, millisecond, second, minute, hour, day, week, month, year"
 )
 
 func TestEachTextRefusesTheWordsThatTheDataSays(t *testing.T) {
 	t.Parallel()
 
-	schema, tried := readContract(t), make([]string, 0)
-	mayNotCount := regexp.MustCompile(`^/(phrase|basis|conditions/0/(long|short))$`)
+	const inPhrases = `phrase|title/holds|words/(difference|percent|whole)`
 
-	for _, place := range placesOf("", example(t, "memory")) {
-		at := strings.Split(place, "/")[1:]
-		if schema.refuses(encoded(t, edited(t, example(t, "memory"), at, "zz"))) != nil {
-			continue
-		}
+	lists := []struct{ words, unit, refusing string }{
+		{strings.TrimSuffix(comparing, ", than"), "µs", `[^t]|things|title/holds`},
+		{"than", "µs", `[^t]|things`},
+		{counting, "µs", `phrase|basis|conditions|words`},
+		{extreme, "µs", `title`},
+		{lasting, "MiB/s", inPhrases},
+		{speeding, "µs", inPhrases},
+		{sharing, "%", `unit|words/(difference|percent|whole)`},
+		{"[, ], {, }", "µs", `phrase|basis|conditions|title|words`},
+	}
+	schema, starts := readContract(t), startsOf(t)
 
-		tried = append(tried, place)
+	for place, start := range starts {
+		t.Run(place, func(t *testing.T) {
+			t.Parallel()
 
-		for word := range strings.SplitSeq(comparing+", "+counting, ", ") {
-			refused := mayNotCount.MatchString(place) || !strings.Contains(counting, word)
-			capital := strings.ToUpper(word)
+			for _, list := range lists {
+				refused := regexp.MustCompile(`^/(` + list.refusing + `)`).MatchString(place)
 
-			wantRefused(t, schema, place, map[string]bool{
-				word:                           refused,
-				"zz (" + capital + ")":         refused,
-				capital[:1] + word[1:] + " zz": refused,
-				"zé" + word:                    false,
-				"zz-" + word:                   false,
-				word + "éz":                    false,
-				word + "-zz":                   false,
-			})
-		}
+				for word := range strings.SplitSeq(list.words, ", ") {
+					capital := strings.ToUpper(word)
+
+					wantRefused(t, schema, list.unit, place, map[string]bool{
+						start + word:                           refused,
+						strings.TrimSpace(word + " " + start):  refused,
+						start + "zz (" + capital + ")":         refused,
+						start + capital[:1] + word[1:] + " zz": refused,
+					})
+				}
+			}
+		})
 	}
 
-	slices.Sort(tried)
-
 	want := "/basis /conditions/0/long /conditions/0/short /each/many /each/one /measure /phrase " +
-		"/things/0/missing /things/0/name /things/0/said /things/0/short /things/1/name /unit"
-	if got := strings.Join(tried, " "); got != want {
+		"/things/0/missing /things/0/name /things/0/said /things/0/short /things/1/name " +
+		"/title/holds /title/unclear /unit /words/difference /words/percent /words/when/long " +
+		"/words/when/short /words/whole"
+	if got := strings.Join(slices.Sorted(maps.Keys(starts)), " "); got != want {
 		t.Errorf("the texts of the example memory are %s, want %s", got, want)
+	}
+}
+
+// TestALetterBesideAWordJoinsIt tries, on both sides of a word of each pattern, the two ends of
+// every row of the letters that join, and the characters just past them, which do not.
+func TestALetterBesideAWordJoinsIt(t *testing.T) {
+	t.Parallel()
+
+	const (
+		joining = "zé_-\u2010\u2011ÀÖØöøԯ\u1e00\u1fff\u2126\u212b"
+		parting = "¿×÷\u0530\u1dff\u2012\u2125\u212c"
+	)
+
+	schema := readContract(t)
+
+	for _, one := range []struct{ place, unit, start, word string }{
+		{"/measure", "µs", "", "more"},
+		{"/phrase", "µs", "", "all"},
+		{"/phrase", "MiB/s", "", "time"},
+		{"/phrase", "µs", "", "speed"},
+		{"/title/holds", "µs", "[grew|shrank] ", "best"},
+		{"/title/unclear", "µs", "", "best"},
+		{"/words/difference", "%", "{word} {unit} ", "percent"},
+	} {
+		texts := make(map[string]bool)
+		for _, letter := range joining + parting {
+			parts := strings.ContainsRune(parting, letter)
+			texts[one.start+"z"+string(letter)+one.word] = parts
+			texts[one.start+one.word+string(letter)+"z"] = parts
+		}
+
+		wantRefused(t, schema, one.unit, one.place, texts)
+	}
+}
+
+// TestReadmeListsThePairsThatATitleTakes reads the table of README.md: each of its pairs is taken
+// where it stands, and nowhere else, and the reader offers the same.
+func TestReadmeListsThePairsThatATitleTakes(t *testing.T) {
+	t.Parallel()
+
+	rows, row := make(map[string]string), regexp.MustCompile(`\| (any|a time|a rate) \| (.+) \|`)
+	for _, cells := range row.FindAllStringSubmatch(string(readFile(t, "../README.md")), -1) {
+		rows[cells[1]] = strings.ReplaceAll(cells[2], " and ", "|")
+	}
+
+	const turned = "worse|better"
+
+	all := strings.Join([]string{rows["any"], rows["a time"], rows["a rate"], turned}, ", ")
+	schema := readContract(t)
+
+	for name, unit := range map[string]string{"any": "zz", "a time": "s", "a rate": "MiB/s"} {
+		tries := make(map[string]bool)
+		offered := strings.Join(slices.Compact([]string{rows["any"], rows[name], turned}), ", ")
+
+		for pair := range strings.SplitSeq(all, ", ") {
+			high, low, _ := strings.Cut(pair, "|")
+			for _, tried := range []string{pair, low + "|" + high} {
+				tries["zz ["+tried+"]"] = !strings.Contains(offered, tried)
+			}
+		}
+
+		wantRefused(t, schema, unit, "/title/holds", tries)
+
+		_, err := result.Read(laid(t, unit, "/title/holds", "zz [so|thus]"))
+		if err == nil || !strings.HasSuffix(err.Error(), ": write, of "+unit+", one of "+offered) {
+			t.Errorf("%s: %v, and README.md lists %s", name, err, offered)
+		}
+	}
+}
+
+func TestTitleKnowsATimeAndARateByTheUnit(t *testing.T) {
+	t.Parallel()
+
+	schema, times := readContract(t), strings.Split(timeSigns+", μs, "+timeWords, ", ")
+	for word := range strings.SplitSeq(timeWords, ", ") {
+		times = append(times, word+"s")
+	}
+
+	for _, time := range times {
+		for unit, nature := range map[string]string{
+			time: "time", "zz/" + time: "rate", "per " + time: "rate", "zz per " + time: "rate",
+			"zz" + time: "", time + "zz": "", time + "/zz": "", "zzper " + time: "",
+			"per " + time + "zz": "",
+		} {
+			wantRefused(t, schema, unit, "/title/holds", map[string]bool{
+				"zz [longer|shorter]": nature != "time", "zz [faster|slower]": nature != "rate",
+			})
+		}
 	}
 }
 
@@ -84,7 +188,7 @@ func TestTextRefusesEachCharacterThatNobodySees(t *testing.T) {
 			inside := within(unseen, letter)
 			atEnd := inside || within(spaces, letter)
 
-			wantRefused(t, schema, "/things/0/missing", map[string]bool{
+			wantRefused(t, schema, "µs", "/things/0/missing", map[string]bool{
 				string(letter): atEnd, string(letter) + "zz": atEnd, "zz" + string(letter): atEnd,
 				"z" + string(letter) + "z": inside,
 			})
@@ -96,7 +200,9 @@ func TestReadmeListsTheWordsThatATextRefuses(t *testing.T) {
 	t.Parallel()
 
 	readme := strings.Join(strings.Fields(string(readFile(t, "../README.md"))), " ")
-	for _, words := range []string{comparing, counting} {
+	for _, words := range []string{
+		comparing, counting, extreme, lasting, speeding, sharing, timeSigns, timeWords,
+	} {
 		if !strings.Contains(readme, ": "+words+".") {
 			t.Errorf("README.md does not list, whole: %s", words)
 		}
@@ -116,6 +222,30 @@ func TestDocsNameEachKindOfAResult(t *testing.T) {
 		got := strings.ReplaceAll(fmt.Sprint(quoted.FindAllString(said, -1)), "`", "")
 		if got != kinds {
 			t.Errorf("%s gives the kinds %s, want %s", name, got, kinds)
+		}
+	}
+}
+
+// TestNoMemberMatchesAPatternBesideIt holds what Ajv 8 asks as it comes: one record where a name
+// of `properties` matches one of `patternProperties`, and it refuses the whole schema.
+func TestNoMemberMatchesAPatternBesideIt(t *testing.T) {
+	t.Parallel()
+
+	whole := make(members)
+	decodeFile(t, contract, &whole)
+
+	places := placesOf("", whole)
+	for _, place := range places {
+		record, isPattern := strings.CutSuffix(path.Dir(place), "/patternProperties")
+		if !isPattern {
+			continue
+		}
+
+		pattern := regexp.MustCompile(path.Base(place))
+		for _, beside := range places {
+			if path.Dir(beside) == record+"/properties" && pattern.MatchString(path.Base(beside)) {
+				t.Errorf("%s stands beside the pattern %s", beside, pattern)
+			}
 		}
 	}
 }
@@ -159,22 +289,52 @@ func TestSchemaRefusesAValueOfAnotherType(t *testing.T) {
 	}
 }
 
-// WantRefused puts each text at one place of a result, and wants it refused, or taken, by the
-// schema and by the reader.
-func wantRefused(t *testing.T, schema contractSchema, place string, texts map[string]bool) {
+// Laid puts a text at one place of the example memory, whose unit is given.
+func laid(t *testing.T, unit, place, text string) []byte {
 	t.Helper()
 
-	for text, want := range texts {
-		at := strings.Split(place, "/")[1:]
-		whole := edited(t, example(t, "memory"), strings.Split("phrase", "/"), "zz")
+	whole := edited(t, example(t, "memory"), strings.Split("phrase", "/"), "zz")
+	whole = edited(t, whole, strings.Split("unit", "/"), unit)
 
-		content := encoded(t, edited(t, whole, at, text))
+	return encoded(t, edited(t, whole, strings.Split(place, "/")[1:], text))
+}
+
+// StartsOf gives the place of each text of the example memory, with what the text must hold before
+// any word is tried in it.
+func startsOf(t *testing.T) map[string]string {
+	t.Helper()
+
+	starts := make(map[string]string)
+
+	for _, place := range placesOf("", example(t, "memory")) {
+		for _, start := range []string{"{word} {unit} ", "{word} ", "[grew|shrank] ", ""} {
+			_, err := result.Read(laid(t, "µs", place, start+"zz"))
+			if err == nil {
+				starts[place] = start
+			}
+		}
+	}
+
+	return starts
+}
+
+// WantRefused puts each text at one place of a result, and wants it refused, or taken, by the
+// schema and by the reader.
+func wantRefused(
+	t *testing.T, schema contractSchema, unit, place string, texts map[string]bool,
+) {
+	t.Helper()
+
+	around := laid(t, unit, place, "@")
+
+	for text, want := range texts {
+		content := bytes.Replace(around, []byte(`"@"`), encoded(t, text), 1)
 		bySchema := schema.refuses(content)
 		_, byReader := result.Read(content)
 
 		if (bySchema != nil) != want || (byReader != nil) != want {
-			t.Errorf("%+q in %s: the schema says %v, the reader %v, want it refused: %t",
-				text, place, bySchema, byReader, want)
+			t.Errorf("%+q in %s of %s: the schema says %v, the reader %v, want it refused: %t",
+				text, place, unit, bySchema, byReader, want)
 		}
 	}
 }
