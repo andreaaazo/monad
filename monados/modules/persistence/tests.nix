@@ -74,8 +74,16 @@ in
   };
 
   testKeepsNothingOfACrashedProgram = {
-    expr = config.systemd.coredump.settings.Coredump;
-    expected.Storage = "none";
+    expr = {
+      inherit (config.systemd.coredump) enable;
+      inherit (config.systemd.coredump.settings.Coredump) Storage;
+      pattern = config.boot.kernel.sysctl."kernel.core_pattern" or null;
+    };
+    expected = {
+      Storage = "none";
+      enable = true;
+      pattern = null;
+    };
   };
 
   testRefusesADirectoryOutsideTheHome = {

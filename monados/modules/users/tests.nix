@@ -5,9 +5,9 @@
 {
   alice,
   evaluate,
-  example,
   lib,
   machine,
+  onEachRole,
   workstation,
   ...
 }:
@@ -19,25 +19,6 @@ let
       settings.monad.people.${user} = alice;
     };
 
-  onEachRole =
-    see:
-    lib.mapAttrs (_: changes: see (machine changes).config) {
-      server = {
-        host = example // {
-          role.server.user = "alice";
-        };
-        settings.fileSystems."/persist" = {
-          device = "/dev/disk/by-id/example";
-          fsType = "ext4";
-        };
-      };
-      workstation = { };
-    };
-
-  both = expected: {
-    server = expected;
-    workstation = expected;
-  };
 in
 {
   testAcceptsANameOf31Characters = {
@@ -70,63 +51,105 @@ in
 
   testLocksRoot = {
     expr = onEachRole (config: config.users.users.root.hashedPassword);
-    expected = both "!";
+    expected = {
+      server = "!";
+      workstation = "!";
+    };
   };
 
-  testLetsOnlyWheelStartSudo = {
-    expr = onEachRole (
-      config:
-      lib.mapAttrs (_: program: { inherit (program) group permissions; }) {
-        inherit (config.security.wrappers) sudo sudoedit;
-      }
-    );
-    expected = both {
-      sudo = {
-        group = "wheel";
-        permissions = "u+rx,g+x";
+  testMakesRootOfThePersonAloneWithTheirPassword = {
+    expr = onEachRole (config: {
+      noPassword = lib.filter (
+        rule: lib.any (command: lib.elem "NOPASSWD" command.options) rule.commands
+      ) config.security.sudo-rs.extraRules;
+      wheel = config.users.groups.wheel.members;
+    });
+    expected =
+      let
+        thePerson = {
+          noPassword = [ ];
+          wheel = [ "alice" ];
+        };
+      in
+      {
+        server = thePerson;
+        workstation = thePerson;
       };
-      sudoedit = {
-        group = "wheel";
-        permissions = "u+rx,g+x";
-      };
-    };
   };
 
   testGivesPrivilegesToTheseProgramsAlone = {
     expr = onEachRole (
       config:
-      lib.attrNames (
-        lib.filterAttrs (_: program: program.enable) config.security.wrappers
-      )
+      lib.mapAttrs (_: program: {
+        inherit (program)
+          capabilities
+          group
+          permissions
+          setuid
+          ;
+      }) (lib.filterAttrs (_: program: program.enable) config.security.wrappers)
     );
     expected =
       let
-        everywhere = [
-          "mount"
-          "newgidmap"
-          "newuidmap"
-          "sudo"
-          "sudoedit"
-          "umount"
-          "unix_chkpwd"
-        ];
+        asRoot = {
+          capabilities = "";
+          group = "root";
+          permissions = "u+rx,g+x,o+x";
+          setuid = true;
+        };
+        ofWheel = asRoot // {
+          group = "wheel";
+          permissions = "u+rx,g+x";
+        };
+        withOne =
+          capability:
+          asRoot
+          // {
+            capabilities = "${capability}+ep";
+            setuid = false;
+          };
+        everywhere = {
+          mount = asRoot;
+          newgidmap = withOne "cap_setgid";
+          newuidmap = withOne "cap_setuid";
+          sudo = ofWheel;
+          sudoedit = ofWheel;
+          umount = asRoot;
+          unix_chkpwd = asRoot;
+        };
       in
       {
         server = everywhere;
-        workstation = [ "fusermount3" ] ++ everywhere;
+        workstation = everywhere // {
+          fusermount3 = asRoot;
+        };
       };
   };
 
-  testRefusesAnEmptyPasswordInEveryService = {
-    expr = onEachRole (
-      config:
-      lib.attrNames (
+  testLetsNobodyInWithoutAPassword = {
+    expr = onEachRole (config: {
+      emptyPassword = lib.attrNames (
         lib.filterAttrs (
-          _: service: service.allowNullPassword
+          _: service:
+          service.enable
+          && lib.any (line: lib.hasPrefix "auth" line && lib.hasInfix "nullok" line) (
+            lib.splitString "\n" service.text
+          )
         ) config.security.pam.services
-      )
-    );
-    expected = both [ ];
+      );
+      inherit (config.services.getty) autologinUser;
+    });
+    expected =
+      let
+        nobody = {
+          autologinUser = null;
+          emptyPassword = [ ];
+        };
+      in
+      {
+        server = nobody;
+        workstation = nobody;
+      };
   };
 
   testNeedsPersistence = {

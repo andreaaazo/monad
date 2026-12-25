@@ -40,7 +40,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `sudo` is sudo-rs, with the same command and rules (the user decided).
   `execWheelOnly`: the wrapper is `root:wheel`, so an account outside `wheel` cannot run
   it; `wheel` needs its password.
-- One layer lost shows nowhere: `tests.nix` holds each on both roles, with every wrapper.
+- One layer lost shows nowhere: `tests.nix` holds each, whole, on both roles.
 - `su`, `sg` and `newgrp` have no setuid wrapper: every account could start them as root,
   and nobody needs them.
 - No directory of the home is kept until the user lists it, on every machine,

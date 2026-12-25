@@ -12,7 +12,7 @@ What the unit tests share, the levels and where each runs.
 
 | File | What it holds |
 | --- | --- |
-| `default.nix` | what builds a machine from the example host, and the list of `tests.nix`, by hand |
+| `default.nix` | what builds a machine, or one of each role, and the list of `tests.nix`, by hand |
 | `host.nix`, `person.nix` | the example host, a workstation, and `alice`, who uses it |
 | `slices.nix` | a slice that is off sets nothing outside `monad` |
 | `changed.nix` | which slice tests a commit changes (`claude_docs/topics/ci/slices.md`) |
@@ -42,7 +42,7 @@ What the unit tests share, the levels and where each runs.
   their Go tests, `test-seal`, `test-secrets-key`, `test-ssh-key`, `test-users-password`, and runs nix-unit on `lib.tests`.
 - The test of `scripts/secrets/` types into its own terminal, on a flake of two hosts and
   two people (ADR 0050).
-- That of `scripts/release/` gives `gh` a false GitHub.
+- `scripts/release/`: its `gh` meets a false GitHub.
 - Two unit tests read a pinned source, TLP's and sbctl's, never a module (the user decided,
   ADR 0017).
 - A refusal is tested by its message; a new one is seen to fail without its rule.
@@ -73,7 +73,7 @@ What the unit tests share, the levels and where each runs.
   `! a | grep b` passes whenever `a` fails.
 - After `mkfs`, `mount` names the type: udev learns it late (util-linux #4527).
 - `test:host` starts the machine of `task run`, types the passphrase, logs in, checks:
-  - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall's rules, no
+  - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall loaded, no
     port beyond the loopback;
   - the person: the login, the keyboard layout, the fonts, Hyprland, kitty,
     PipeWire with a sound card, no failed unit;
