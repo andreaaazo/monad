@@ -45,7 +45,7 @@ in
               (pkgs.runCommandLocal "hyprland-settings" { } ''
                 for layout in ${lib.escapeShellArgs (lib.unique layouts)}; do
                   if ! ${lib.getExe pkgs.libxkbcommon} compile-keymap --test --layout "$layout"; then
-                    echo "XKB has no layout $layout: correct it in the host, which sets monad.home.keyboards and monad.keyboard.layout." >&2
+                    echo "XKB has no layout $layout: correct it in the keyboards of the person, in people/, or in keyboard.layout of the host." >&2
                     exit 1
                   fi
                 done

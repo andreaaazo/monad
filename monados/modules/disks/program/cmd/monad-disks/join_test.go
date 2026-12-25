@@ -9,6 +9,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"fmt"
 	"io/fs"
 	"maps"
 	"os"
@@ -57,6 +58,7 @@ const (
 var errStep = errors.New("a step failed")
 
 type trial struct {
+	asked   string
 	breaks  string
 	busy    error
 	changed map[string]string
@@ -233,8 +235,8 @@ func TestJoinRefusesABtrfs(t *testing.T) {
 				btrfs + "allocation/data/single": folder, btrfs + "devinfo/2/missing": "1",
 			},
 		},
-		"no disk can join now:\n  /disk/c: large-2 had errors: as root, run btrfs scrub start -B " +
-			"/persist/large && btrfs device stats --reset /persist/large\n": {
+		"no disk can join now:\n  /disk/c: large-2 had errors: as root, run systemctl start " +
+			"--wait " + largeScrub + " && btrfs device stats --reset /persist/large\n": {
 			changed: map[string]string{
 				btrfs + "devinfo/2/error_stats": "read_errs 1",
 			},
@@ -488,7 +490,7 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		return prints[line], nil
 	}
 	text, code = run(ctx, test.words(), &sets.Host{
-		Files: os.DirFS(root), Namer: namer(os.DirFS(root)),
+		Files: os.DirFS(root), Namer: namer(os.DirFS(root)), Now: today,
 		Claim: func(string) error { return test.busy },
 		Ask: func(ctx context.Context, words ...string) (string, error) {
 			return step(ctx, "", words...)
@@ -497,9 +499,10 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 			return step(ctx, "read", words...)
 		},
 		Run: step,
+		Say: func(message ...any) { seen = append(seen, fmt.Sprint(message...)) },
 	}, 0)
 
-	return code, text, seen
+	return code, unscrubbed(text), seen
 }
 
 func (test *trial) stops(seen []string, line string) bool {
@@ -690,9 +693,12 @@ func stops(t *testing.T, test *gift, place int) {
 }
 
 func (test *trial) words() []string {
-	if test.old == "" {
+	switch {
+	case test.asked != "":
+		return strings.Fields(test.asked)
+	case test.old == "":
 		return []string{"join", "/disk/e"}
+	default:
+		return []string{"replace", test.old, "/disk/e"}
 	}
-
-	return []string{"replace", test.old, "/disk/e"}
 }

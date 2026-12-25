@@ -90,11 +90,8 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   the MAC of sops. And it skips the test suite and the official schemas of the design tokens,
   each in a `testdata/dtcg-2025.10/` of `../armorer/`, whose bytes are those of their authors:
   a test compares their digests.
-- monad-yamlfmt formats YAML and yamllint checks it, both strict: so the jobs of a
-  workflow are in alphabetical order, and `on` is quoted.
-- monad-yamlfmt is a Go program on `google/yamlfmt`: it adds fixers and refuses a result
-  that changes what the YAML means. The YAML tasks build it first; its tests run in the
-  root `task test:unit`.
+- monad-yamlfmt formats YAML (`claude_docs/topics/ci/monad-yamlfmt.md`) and yamllint
+  checks it.
 - Tombi formats and lints TOML, and validates each file against its SchemaStore schema: a
   schema it cannot fetch fails.
 

@@ -381,6 +381,20 @@ func TestInstallLeavesThePasswordAndTheRepository(t *testing.T) {
 	}
 }
 
+func TestInstallWritesThePasswordBeforeTheSystemChecksIt(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	fake.failing = "nixos-install"
+	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
+	if !errors.Is(installErr, errProgram) {
+		t.Fatalf("Install() did not stop at the system: %v", installErr)
+	}
+	if content := read(t, paths.Target+"/persist/passwords/alice"); content != "$y$hash\n" {
+		t.Errorf("the password is %q", content)
+	}
+}
+
 func TestInstallTiesTheCopyToTheRepositoryOfTheHost(t *testing.T) {
 	t.Parallel()
 
