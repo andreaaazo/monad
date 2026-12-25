@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"maps"
 	"reflect"
@@ -61,7 +62,7 @@ func (machine programs) Read(
 	}
 	run := name + " " + strings.Join(arguments, " ")
 	if run == "lsblk --json --bytes --tree"+
-		" --output NAME,TYPE,TRAN,ROTA,SIZE,MODEL,MOUNTPOINTS,PARTLABEL" {
+		" --output NAME,TYPE,TRAN,ROTA,SIZE,MODEL,MOUNTPOINTS,PARTN,PARTLABEL" {
 		return []byte(machine.listing), nil
 	}
 
@@ -88,6 +89,25 @@ func TestReadListsOnlyTheDisksToInstallOn(t *testing.T) {
 	}
 	if len(facts.Unnamed) != 0 {
 		t.Fatalf("Read() left out %q, want none", show(facts.Unnamed))
+	}
+}
+
+func TestReadFindsThePartitionsWithALabel(t *testing.T) {
+	t.Parallel()
+
+	partitions := look(t, desktop()).Partitions
+	found := make([]string, 0, len(partitions))
+	for _, partition := range partitions {
+		found = append(found, fmt.Sprint(
+			partition.Disk.Link(), " ", partition.Number, " ", partition.Label,
+		))
+	}
+	want := []string{
+		"/dev/disk/by-id/nvme-Fast_SERIAL_1 1 disk-main-ESP",
+		"/dev/disk/by-id/usb-Stick 7 stick",
+	}
+	if !slices.Equal(found, want) {
+		t.Fatalf("Read() found the partitions %q, want %q", found, want)
 	}
 }
 

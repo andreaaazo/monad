@@ -55,6 +55,7 @@ type plan struct {
 	Repository  string   `json:"repository"`
 	System      string   `json:"system"`
 	Disks       []string `json:"disks"`
+	Labels      []string `json:"labels"`
 	Reserved    uint64   `json:"reserved"`
 	Group       int      `json:"group"`
 	User        int      `json:"user"`

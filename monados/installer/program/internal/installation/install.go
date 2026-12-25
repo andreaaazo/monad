@@ -13,6 +13,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
@@ -57,6 +58,13 @@ Then it shows a recovery key: write it down, away from this machine.
 const notMountedFormat = `%w %s: the password and the key would stay on the root,
 which the first boot erases`
 
+const sameLabelsFormat = `%w:
+%s
+This system opens its partitions by their labels, and could open those of that disk.
+Turn this machine off, which loses the answers given here, and unplug the disk. To leave
+it in, give its partitions other labels, after which its system no longer starts:
+%s`
+
 const tooSmallFormat = `%w: %s.
 This host needs %d GiB for its system, /boot and the swap file, which takes twice
 the RAM with hibernation. %s`
@@ -70,6 +78,7 @@ var (
 	)
 	errNoDisk     = errors.New("no disk of this machine has, for itself alone, the name")
 	errNotMounted = errors.New("nothing is mounted at")
+	errSameLabels = errors.New("a disk that stays has the labels of this host")
 	errTooSmall   = errors.New("the main disk is too small")
 )
 
@@ -131,6 +140,38 @@ func (todo *job) checkMounted(context.Context) error {
 	}
 
 	return fmt.Errorf(notMountedFormat, errNotMounted, root)
+}
+
+func (todo *job) checkOthers(ctx context.Context) error {
+	if readErr := todo.readMachine(ctx); readErr != nil {
+		return readErr
+	}
+
+	for _, link := range todo.plan.Disks {
+		if _, findErr := todo.find(link); findErr != nil {
+			return findErr
+		}
+	}
+
+	var disks, commands []string
+	for _, partition := range todo.facts.Partitions {
+		if !slices.Contains(todo.plan.Labels, partition.Label) || todo.erases(partition.Disk) {
+			continue
+		}
+		link := partition.Disk.Link()
+		disks = append(disks, fmt.Sprintf("  %s, %s: %s", partition.Disk, link, partition.Label))
+		commands = append(commands, fmt.Sprintf(
+			"  sfdisk --part-label %s %d old-%s", link, partition.Number, partition.Label,
+		))
+	}
+	if len(commands) == 0 {
+		return nil
+	}
+
+	return fmt.Errorf(
+		sameLabelsFormat, errSameLabels,
+		strings.Join(disks, "\n"), strings.Join(commands, "\n"),
+	)
 }
 
 func (todo *job) checkRoom(ctx context.Context) error {
@@ -234,6 +275,12 @@ func (todo *job) eraseDisks(ctx context.Context) error {
 	todo.state = stateError(fmt.Sprintf(erasedFormat, todo.host, todo.paths.Working))
 
 	return todo.programs.Talk(ctx, todo.format)
+}
+
+func (todo *job) erases(disk machine.Disk) bool {
+	return slices.ContainsFunc(disk.Links, func(link string) bool {
+		return slices.Contains(todo.plan.Disks, link)
+	})
 }
 
 func (todo *job) find(link string) (machine.Disk, error) {
