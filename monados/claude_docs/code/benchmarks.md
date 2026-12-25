@@ -33,7 +33,7 @@ in `claude_docs/topics/release.md`.
 - A slice has one benchmark, named after it: the Wi-Fi is a part of `network` (the user
   decided); and a second, `<slice>-<part>`, only when the two together would pass the limit
   of their job: `disks-server` (ADR 0092, the user has still to confirm it).
-- Each is apart from the others: its NixOS test in `modules/<slice>/benchmark/`, its
+- Each is apart: its NixOS test in `modules/<slice>/benchmark/`, its
   script `scripts/bench/<name>`, its task `bench:<name>`, its page
   `docs/benchmarks/<name>.md`, its history, its job and its pull request
   (the user decided).
@@ -66,10 +66,9 @@ in `claude_docs/topics/release.md`.
 - The driver checks the script with ty and Ruff only when it is built, after the merge
   (pinned source, `driver.nix`): `task check` misses a method that does not exist.
 - The machines take the slices (`nixosModules.slices`), not a host, and the default
-  kernel of NixOS, as the hosts today: when a kernel is chosen, the benchmarks must get
-  it too.
-- A NixOS test leaves the Internet reachable: the machines of the audio, of the boot and
-  of the cable have `restrictNetwork`, or the network slice would ask the real Quad9 and
+  kernel of NixOS, as the hosts today: a kernel chosen for them must come here too.
+- A NixOS test leaves the Internet reachable: the machines of the audio, the boot and
+  the cable have `restrictNetwork`, or the network slice would ask the real Quad9 and
   the real clocks.
 
 ## The script
@@ -97,10 +96,9 @@ in `claude_docs/topics/release.md`.
   10%, or by `least`. One that starts or stops being `fixed` is compared by its new rule.
 - The other results never open an entry: they are compared with the default of the same
   run, and only with a run on the same processor (trial).
-- The limits of `lost_effects` in each `measures.py` are another thing: they fail the run.
+- The limits of `lost_effects` in each `measures.py` fail the run;
   `disks-server` lists what is lost instead, for now.
-- When the settings and the kernel changed together, the entry shows both, not which one
-  moved a result.
+- Settings and kernel changed together both show, not which one moved a result.
 - `history:add` adds a run that opens an entry against the last one, and draws the page.
 - `history:check`, in Commits, is red when an entry goes, changes or moves, not when one is
   put back between two (ADR 0073).
@@ -111,16 +109,18 @@ in `claude_docs/topics/release.md`.
 
 - The six run in each run of monadOS, at once, never by hand, and are part of the green
   `stable` needs (the user decided): a result depends on the kernel and the packages
-  as much as on the slice. One with no entry yet stays green when it fails (ADR 0092).
+  as much as on the slice.
+- One with no entry yet stays green when it fails (ADR 0092), except at its job's limit:
+  `../scripts/ci/missed-measure` warns, with its log's end in the summary.
 - Rejected: only those of the slices that changed, which misses an update of a dependency
   (the user decided).
 - Measure adds its run to the history of the latest `main`, not of the commit it measured.
-  An entry gets a pull request of its own, which merges by itself: a worse result is seen
+  An entry gets its own pull request, which merges by itself: a worse result is seen
   after its merge (`claude_docs/topics/release.md`).
-- So the page on `main` shows the run of the last entry; the table of every run is in its
-  summary.
+- So the page on `main` is of the last entry; the table of every run is in its summary.
 - If almost every run opens an entry for four weeks, weigh again a branch of data.
 
 ## Open points
 
 - Five scripts of `scripts/bench/` repeat 195 lines: weigh a shared part.
+- The 60 lines of a missed measure may hold only its page, not the reason.

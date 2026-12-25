@@ -55,7 +55,13 @@ let
 
   results = "monad-disks";
 
+  check = "monad-disks-md-check@";
+
   md = server.fastStack == "md";
+
+  mirrors = lib.optionals (!server.alone) (
+    [ "md_system" ] ++ lib.optional md "md_fast"
+  );
 
   disks = lib.imap0 (index: disk: disk // { n = toString index; }) server.disks;
 
@@ -450,7 +456,8 @@ let
         members = map (integrityOf "system") (fast ++ partners);
         spares = map (integrityOf "system") spares;
         scrub = scrub "system" "/";
-      };
+      }
+      // checkOf "md_system";
       fast =
         if md then
           {
@@ -458,6 +465,7 @@ let
             members = map (integrityOf "fast") members.fast;
             scrub = scrub "fast" mounts.fast;
           }
+          // checkOf "md_fast"
         else
           btrfsSet "fast";
     }
@@ -485,6 +493,15 @@ let
     unit = "btrfs-scrub@${utils.escapeSystemdPath mount}.service";
     result = "/var/lib/${results}/${set}.json";
   };
+
+  checkOf =
+    array:
+    lib.optionalAttrs (lib.elem array mirrors) {
+      check = {
+        unit = "${check}${array}.service";
+        result = "/var/lib/${results}/${array}.json";
+      };
+    };
 
   mounts = lib.genAttrs (
     [ "fast" ] ++ lib.optional (large != [ ]) "large"
@@ -631,6 +648,36 @@ in
                   StateDirectory = [ results ];
                 };
               };
+              ${check} = {
+                description = "Read both copies of each block of %i";
+                restartIfChanged = false;
+                serviceConfig = {
+                  Type = "oneshot";
+                  ExecStart = "${lib.getExe' program "monad-disks"} check-array %i";
+                  KillMode = "mixed";
+                  StateDirectory = results;
+                  CapabilityBoundingSet = [ "CAP_SYS_ADMIN" ];
+                  LockPersonality = true;
+                  MemoryDenyWriteExecute = true;
+                  NoNewPrivileges = true;
+                  PrivateDevices = true;
+                  PrivateNetwork = true;
+                  PrivateTmp = true;
+                  ProtectClock = true;
+                  ProtectControlGroups = true;
+                  ProtectHome = true;
+                  ProtectHostname = true;
+                  ProtectKernelLogs = true;
+                  ProtectKernelModules = true;
+                  ProtectSystem = "strict";
+                  RestrictAddressFamilies = "none";
+                  RestrictNamespaces = true;
+                  RestrictRealtime = true;
+                  RestrictSUIDSGID = true;
+                  SystemCallArchitectures = "native";
+                  SystemCallFilter = [ "@system-service" ];
+                };
+              };
             }
             // lib.optionalAttrs md {
               "systemd-cryptsetup@fast" = {
@@ -646,6 +693,15 @@ in
                 '';
               };
             };
+          timers.${check} = {
+            description = "Read both copies of each block of %i each month";
+            timerConfig = {
+              OnCalendar = "monthly";
+              AccuracySec = "1d";
+              Persistent = true;
+            };
+          };
+          targets.timers.wants = map (array: "${check}${array}.timer") mirrors;
         };
 
         services.udev.extraRules = ''

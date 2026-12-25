@@ -104,16 +104,17 @@ steps (`installer/README.md`). It erases disks: a critical part
 | `internal/machine/` | the disks and the battery of the machine |
 | `internal/schema/` | the questions, read from the ISO |
 | `internal/terminal/` | how it talks to the person |
-| `default.nix` | the package, built with `CGO_ENABLED=0`; its build runs the Go tests |
-| `schema.nix` | the questions, derived from the types of `monad.host` and `monad.people` |
+| `default.nix` | the package, `CGO_ENABLED=0`; its build runs its tests |
+| `schema.nix` | the questions, from the types of `monad.host` and `monad.people` |
 | `tests.nix` | the unit tests of `schema.nix` and of the plan |
 
 - `installer install <host>` installs a new host or one in the repo;
   `installer prepare <host>` stops once its files are written and checked;
   `installer enroll <host>` adds the keys of an installed one to the firmware. A bad
   name exits 64, as wrong arguments; any other failure 1.
-- The questions come from the schema: a new option needs no change; an unknown type fails
-  the evaluation of the ISO. `folders` of `program.nix` goes by the last name (a test).
+- A new option needs no change; an unknown type fails the ISO's evaluation; a new kind goes
+  into `testdata/questions.json`, whose tests are red until it is asked. `folders` of
+  `program.nix` goes by the last name (a test).
 
 What it does, in order (`internal/installation/installation.go`):
 

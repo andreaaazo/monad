@@ -249,9 +249,19 @@ class SecretsTest(unittest.TestCase):
         settings = self.work / "nix"
         settings.mkdir()
         (settings / "registry.json").write_text(json.dumps(UNPINNED))
-        unpinned = mock.patch.dict(os.environ, NIX_CONFIG_HOME=str(settings))
-        unpinned.start()
-        self.addCleanup(unpinned.stop)
+        nobody = {
+            name: value
+            for name, value in os.environ.items()
+            if not name.startswith("GIT_")
+        } | {
+            "GIT_CONFIG_GLOBAL": "/dev/null",
+            "GIT_CONFIG_SYSTEM": "/dev/null",
+            "NIX_CONFIG_HOME": str(settings),
+            "XDG_CONFIG_HOME": str(settings),
+        }
+        settled = mock.patch.dict(os.environ, nobody, clear=True)
+        settled.start()
+        self.addCleanup(settled.stop)
         self.repo = Repo(self.work / "repo")
         self.copies = (self.work / "pc.age", self.work / "stick.age")
 
@@ -390,8 +400,7 @@ class OwnerTest(SecretsTest):
         worktree = self.work / "worktree"
         run(
             *(git, "-C", checkout, "-c", "user.name=trial"),
-            *("-c", "user.email=trial", "-c", "commit.gpgSign=false"),
-            *("commit", "--quiet", "--message=trial"),
+            *("-c", "user.email=trial", "commit", "--quiet", "--message=trial"),
         )
         run(git, "-C", checkout, "worktree", "add", "--quiet", worktree)
         for inside in (checkout / "owner.age", worktree / "owner.age"):

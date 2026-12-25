@@ -105,6 +105,10 @@ func (run *renewal) begin(ctx context.Context, held *part, dead string) error {
 		return fmt.Errorf("%w: %w: move files away, run btrfs balance start -dusage=90 %s, which "+
 			"stays mounted for it, then run the replace again", startErr, errNoRoom, held.reached)
 	}
+	if errors.Is(startErr, syscall.EINPROGRESS) {
+		return fmt.Errorf("%w: run btrfs scrub cancel %s, then run the replace again",
+			startErr, held.mount)
+	}
 
 	return startErr
 }
@@ -511,7 +515,11 @@ func (machine *server) unvacant(held *part) []string {
 	if !machine.exists(folder) {
 		return []string{held.array + " does not run, and none of its disks is open"}
 	}
-	if work := machine.value(folder, syncAction); work != "" && work != idle {
+	switch work := machine.value(folder, syncAction); work {
+	case "", idle:
+	case checking:
+		return []string{held.array + checked + held.array}
+	default:
 		return []string{held.array + " is at work: " + work}
 	}
 	if held.spare || machine.value(folder, degraded) != "0" || len(machine.used(held)) > 0 {
