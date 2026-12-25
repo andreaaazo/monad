@@ -183,9 +183,13 @@ Actions policies, the bypass lists of the rulesets and the merge settings:
 `task settings:check`, logged in as the owner, compares them too.
 
 A benchmark with a new entry in its history opens a pull request with it, even when
-another is red; its table is always in the summary of its run. These pull requests, and
-those of Renovate, merge by themselves once `Gate` passes. After each merge of its own
-Renovate starts again and updates the others; after any other merge its run is skipped.
+another is red. These pull requests, and those of Renovate, merge by themselves once
+`Gate` passes. After each merge of its own Renovate starts again and updates the others;
+after any other merge its run is skipped.
+
+The table of a benchmark is in the summary of its run, or in the log when it is red. Its
+samples stay 90 days in the artifact `<name>-run-<attempt>` of that run: `run.json`, or
+`run.json.red` when it is red; one that stops before its last measure leaves none.
 
 <!-- map: ci -->
 
