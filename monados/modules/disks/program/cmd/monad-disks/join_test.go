@@ -45,7 +45,7 @@ const (
 	newFast    = "sys/block/md_fast/md/dev-dm-9/"
 	newSystem  = "sys/block/md_system/md/dev-dm-8/"
 	newLarge   = btrfs + "devices/dm-9"
-	newStart   = "systemctl start /boot/esp-4"
+	mountE     = "systemctl start /boot/esp-4"
 	reload     = "systemctl daemon-reload"
 	partitions = "sgdisk --new=2 /disk/e"
 	mark       = "\xfc\x4e\x2b\xa9"
@@ -58,8 +58,9 @@ const (
 	tryFast    = "sgdisk --pretend --new=2 --info=3 /disk/e"
 	trySystem  = "sgdisk --pretend --new=2 --info=2 /disk/e"
 	unready    = "monad-disks: no disk can join now:\n  "
-	toFinish   = "\nthe new disk has its data, or md copies them by itself: only its start partition " +
-		"is not mounted. To finish, run sudo systemctl daemon-reload && sudo " + newStart + "\n"
+	toFinish   = "\nthis run has ended its copies, but the start partition of the new disk is " +
+		"not mounted: run sudo systemctl daemon-reload && sudo " + mountE + "\n" +
+		"Keep any disk it replaces until monad-disks status exits 0\n"
 )
 
 var errStep = errors.New("a step failed")
@@ -580,7 +581,7 @@ func gives(t *testing.T, gifts map[string]*gift) {
 
 			done := map[string]string{"join": joined, "replace": renewed}[test.trial.words()[0]]
 			joins(t, &test.trial, 0, "/disk/e"+done, test.want)
-			test.want = append(test.want, reload, newStart)
+			test.want = append(test.want, reload, mountE)
 			for place, line := range test.want {
 				if slices.Index(test.want, line) == place {
 					stops(t, test, place)
@@ -594,7 +595,7 @@ func joins(t *testing.T, test *trial, want int, text string, lines []string) {
 	t.Helper()
 
 	if strings.HasPrefix(text, "/disk/e") || strings.Contains(text, oneCopy) {
-		lines = slices.Concat(lines, []string{reload, newStart})
+		lines = slices.Concat(lines, []string{reload, mountE})
 	}
 	code, said, seen := attempt(t, test)
 	if code != want || said != text || !slices.Equal(seen, lines) {

@@ -259,13 +259,13 @@ func TestReplaceSaysWhatKeepsOneCopy(t *testing.T) {
 	}
 	_, text, seen := attempt(t, shut)
 	if !strings.HasPrefix(text, noRoom+oneCopy+makeCopy) ||
-		!slices.Equal(seen[len(seen)-5:], []string{leave, reread, startLarge, reload, newStart}) {
+		!slices.Equal(seen[len(seen)-5:], []string{leave, reread, startLarge, reload, mountE}) {
 		t.Errorf("run() = %q after %q, want the data in use at the end", text, seen)
 	}
 	shut.breaks = anew
 	_, text, seen = attempt(t, shut)
 	if !strings.HasPrefix(text, "monad-disks: a step failed: "+oneCopy+restart+"\n") ||
-		!slices.Equal(seen[len(seen)-5:], []string{anew, reread, startLarge, reload, newStart}) {
+		!slices.Equal(seen[len(seen)-5:], []string{anew, reread, startLarge, reload, mountE}) {
 		t.Errorf("run() = %q after %q, want the data in use after no new mount", text, seen)
 	}
 
@@ -420,7 +420,7 @@ func TestReplaceGoesOnWhileASpareGivesItsPlaceBack(t *testing.T) {
 		}
 		_, text, seen := attempt(t, whole)
 		if text != "/disk/e"+renewed || !slices.Equal(
-			seen[len(seen)-6:], []string{swapSpare, takeRest, enterRest, markRest, reload, newStart},
+			seen[len(seen)-6:], []string{swapSpare, takeRest, enterRest, markRest, reload, mountE},
 		) {
 			t.Errorf("run() = %q after %q, want the spare back at the end", text, seen)
 		}
@@ -471,7 +471,7 @@ func TestReplaceSaysWhatIsNotWhole(t *testing.T) {
 		want := "/disk/e" + replaced + "fast: whole\nlarge: whole\nsystem: not whole\n  " +
 			fault + "\n" + unread
 		if code != 1 || text != want ||
-			!slices.Equal(seen[len(seen)-3:], []string{test.last, reload, newStart}) ||
+			!slices.Equal(seen[len(seen)-3:], []string{test.last, reload, mountE}) ||
 			slices.ContainsFunc(seen, func(line string) bool {
 				return strings.Contains(line, "--with")
 			}) {

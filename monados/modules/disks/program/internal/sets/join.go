@@ -234,19 +234,6 @@ func (host *Host) each(ctx context.Context, commands [][]string) error {
 	return nil
 }
 
-func (host *Host) mount(ctx context.Context, partition string) error {
-	mountErr := host.each(ctx, [][]string{
-		{systemctl, "daemon-reload"}, {systemctl, start, partition},
-	})
-	if mountErr != nil {
-		return fmt.Errorf("%w\nthe new disk has its data, or md copies them by itself: only its start "+
-			"partition is not mounted. To finish, run sudo systemctl daemon-reload && "+
-			"sudo systemctl start %s", mountErr, partition)
-	}
-
-	return nil
-}
-
 func (host *Host) enter(ctx context.Context, machine *server, held *part) error {
 	if held.array == "" {
 		return host.extend(ctx, machine, held)
@@ -350,6 +337,19 @@ func (host *Host) measure(
 	block := machine.count(machine.value(path.Join(blocks, name), "queue/logical_block_size"))
 
 	return block * machine.count(sectors(printed)), nil
+}
+
+func (host *Host) mount(ctx context.Context, partition string) error {
+	mountErr := host.each(ctx, [][]string{
+		{systemctl, "daemon-reload"}, {systemctl, start, partition},
+	})
+	if mountErr != nil {
+		return fmt.Errorf("%w\nthis run has ended its copies, but the start partition of the new "+
+			"disk is not mounted: run sudo systemctl daemon-reload && sudo systemctl start %s\n"+
+			"Keep any disk it replaces until monad-disks status exits 0", mountErr, partition)
+	}
+
+	return nil
 }
 
 func (host *Host) room(ctx context.Context, machine *server, held *disk, each *part) error {

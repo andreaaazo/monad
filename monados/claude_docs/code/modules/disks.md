@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |
 | `crypttab.nix` | the bulk disk in `/etc/crypttab` |
-| `initrd.nix`, `cards.nix` | the Adiantum modules, loaded on demand; those of the disk cards |
+| `initrd.nix`, `cards.nix` | the Adiantum modules, loaded on demand; those of disk cards |
 | `root.nix` | `/` emptied at every boot, always |
 | `program/` | `monad-disks`, in Go: `status`, `join`, `replace`, `check-array`, `record-scrub`; in its tests, late changes follow `synctest.Wait` |
 | `tests.nix` | the unit tests |
@@ -172,10 +172,10 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
     The next join closes them, then asks for a `wipefs`, the partitions first: under a new
     table an old superblock comes back (trial).
   - A member not grown is added again: a reboot changes which spare is newest.
-  - Last, as `replace` does, it reloads systemd, which a deploy cut halfway did not (trial),
-    and mounts the new ESP.
+  - Last, as `replace` does, it reloads systemd (a deploy can be cut) and mounts the new ESP.
 - `sudo monad-disks replace <old> <new>`: a blank disk, declared in the place of a dead one
   and deployed, takes its copies, the data in use. Cut, it goes on.
+  - The deploy waits 90 s for the new ESP (trial).
   - It refuses as `join` does; also `<old>` there or declared, a btrfs that misses a second
     disk, whose place it could take, and, unmounted, one not open.
   - md is measured by `component_size`, known once it runs: the dead disk may be the
@@ -255,7 +255,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   `@models`, the swap file, the second disk's unlock, an HDD as system disk, wear,
   battery, Adiantum with the queues of AES.
 - Slices point programs to `@models`, `@vms`.
-- `status` does not name a new ESP that is not mounted.
+- `status` names no unmounted ESP.
 - `wipefs` hides a read error: a disk with no leg open, whose reads fail, looks blank to
   `join` and `replace`.
 - `join` names a scrub with a disk missing, and keeps its old date. No `dd` mends a
