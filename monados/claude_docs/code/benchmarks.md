@@ -126,5 +126,5 @@ in `claude_docs/topics/release.md`.
 
 ## Open points
 
-- `network` proposed 45 results in 82 runs, three `fixed` ones moving by chance:
-  `/perf-analizza network`.
+- `network` proposed 45 results in 82 runs, and no bad move fails it: proposals 3, 4
+  of `claude_docs/reports/performance/2026-12-25-network.md`.

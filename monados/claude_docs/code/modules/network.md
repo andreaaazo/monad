@@ -132,8 +132,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   at 250 Mbit/s or more.
 - The network sees neither the host name, nor the real MAC, nor the names looked up, and
   another network sees another MAC and another DHCPv6 identifier.
-- A lost ping, where 10 of 40 may be lost during an upload, or a machine that does not
-  come back within 10 minutes, fails the run.
+- A lost ping, where 10 of 40 may be lost during an upload, a machine that does not
+  come back within 10 minutes, or a refused upload fails the run; on the slow line, the
+  third refusal: the server of iperf3 is closed between two tests.
+- A silence counts to the end of the ping; its errors carry a time too, and are no reply
+  (`ping.c`, `print_timestamp`).
 
 ## When another setting is worth it
 
@@ -154,6 +157,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | The DNS server of each network | who runs the network sees every name (the user decided for Quad9) |
 | DNSSEC in resolved | Quad9 already validates, and the connection to it is authenticated |
 | `EnableNetworkConfiguration` of iwd | addresses and routes are of systemd-networkd, one owner for the cable and the Wi-Fi |
+| `IgnoreCarrierLoss` on the Wi-Fi | 90 ms less at each move, but on a repeater with its own DHCP the old address stays and nothing answers (trial) |
 | `SystemdEncrypt` of iwd | its manual calls it highly experimental, with no way back; the disk is already encrypted |
 | ntpd-rs | memory-safe, but 117 seconds to the right time against 5, and 18 MiB against less than one; to look at again when it is faster |
 | The NTP pool of NixOS | volunteers, without NTS |
