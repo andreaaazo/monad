@@ -396,6 +396,16 @@ func TestJoinSaysWhenTheDataAreNotSpread(t *testing.T) {
 	}
 }
 
+type ready func()
+
+func (stop ready) Write(said []byte) (int, error) {
+	if string(said) == "ready\n" {
+		stop()
+	}
+
+	return len(said), nil
+}
+
 func TestCommandsReachTheMachine(t *testing.T) {
 	t.Parallel()
 
@@ -405,10 +415,10 @@ func TestCommandsReachTheMachine(t *testing.T) {
 	if printed != "typed" || output.String() != said || runErr != nil {
 		t.Errorf("command() = %q, %v and says %q, want %q", printed, runErr, output, said)
 	}
-	limited, stop := context.WithTimeout(t.Context(), time.Second)
+	limited, stop := context.WithCancel(t.Context())
 	defer stop()
-	loop := "trap 'exit 7' TERM; while :; do sleep 0.1; done"
-	_, runErr = command(output)(limited, "", "sh", "-c", loop)
+	loop := "trap 'exit 7' TERM; echo ready >&2; while :; do sleep 0.1; done"
+	_, runErr = command(ready(stop))(limited, "", "sh", "-c", loop)
 	if runErr == nil || !strings.HasSuffix(runErr.Error(), "done: exit status 7") {
 		t.Errorf("command() = %v, want the program asked to end", runErr)
 	}

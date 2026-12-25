@@ -34,6 +34,8 @@ readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
 
+readonly AT_ONCE=4
+
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
 readonly -a BUILDS=(
@@ -73,6 +75,67 @@ on_error() {
 
 trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
+work_dir=''
+declare -a parts=() began=() took=() failed=()
+declare -A running=()
+
+cleanup() {
+  trap '' HUP INT TERM
+
+  local groups group tries=0
+  groups=$(jobs -rp)
+  for group in ${groups}; do
+    kill -TERM -- "-${group}" 2>/dev/null || true
+  done
+  for group in ${groups}; do
+    while kill -0 -- "-${group}" 2>/dev/null && ((tries < 20)); do
+      tries=$((tries + 1))
+      sleep 0.1
+    done
+    kill -KILL -- "-${group}" 2>/dev/null || true
+  done
+
+  if [[ -n ${work_dir} ]]; then
+    rm -rf -- "${work_dir:?}"
+  fi
+}
+
+show() {
+  local -r part=${1}
+
+  printf '%s: %s, %d s\n' "${PROGRAM_NAME}" "${parts[part]%%:*}" "${took[part]}"
+  cat -- "${work_dir}/${part}"
+}
+
+show_failed() {
+  local red
+  for red in "${failed[@]}"; do
+    show "${red}"
+  done
+  for red in "${failed[@]}"; do
+    printf '%s: error: %s\n' "${PROGRAM_NAME}" "${parts[red]}" >&2
+  done
+}
+
+stop() {
+  local -r status=${1}
+  trap '' HUP INT TERM
+
+  local part
+  for part in "${running[@]}"; do
+    took[part]=$((SECONDS - began[part]))
+    parts[part]="${parts[part]%%:*}: stopped before its end"
+    failed=("${part}" "${failed[@]}")
+  done
+  show_failed
+  exit "${status}"
+}
+
+trap cleanup EXIT
+trap 'stop 129' HUP
+trap 'stop 130' INT
+trap 'stop 143' TERM
+
 usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help]
@@ -97,8 +160,13 @@ those of tools/maps, of the check of TOML and of what the linters refuse, which
 their own tasks run. It downloads the inputs of the flake first, or stops there,
 then shuts the network to these tests: only the daemon of Nix still brings what is
 pinned by its hash. It finds each Go module of monados
-too, and runs its tests in a random order, with the Go that mise pins. A part that
-fails stops no other: each one is named at the end.
+too, and runs its tests in a random order, with the Go that mise pins.
+
+It runs four parts at once, and the tests in Nix are two of them. The log of a
+part comes whole when it ends, with its seconds; those of the parts that failed
+come last, then their names, the first to fail at the very end. A part that fails
+stops no other. Stopping this script stops every part, and shows the logs of
+those that had failed or still ran.
 
 Every test is read as CI reads it: only the files that Git tracks. Run git add
 on a new file first.
@@ -141,6 +209,41 @@ parse_arguments() {
         ;;
     esac
   done
+}
+
+collect() {
+  wait -n || true
+
+  local pid part
+  for pid in "${!running[@]}"; do
+    ! kill -0 -- "${pid}" 2>/dev/null || continue
+    part=${running[${pid}]}
+    unset "running[${pid}]"
+    took[part]=$((SECONDS - began[part]))
+    if [[ -e ${work_dir}/${part}.passed ]]; then
+      show "${part}"
+    else
+      failed=("${part}" "${failed[@]}")
+      printf '%s: %s failed, its log comes last\n' "${PROGRAM_NAME}" "${parts[part]%%:*}" >&2
+    fi
+  done
+}
+
+start() {
+  local -r part=${#parts[@]}
+  parts+=("${1}")
+  shift
+
+  while ((${#running[@]} >= AT_ONCE)); do
+    collect
+  done
+
+  began[part]=${SECONDS}
+  set -o monitor
+  { "$@" && : >"${work_dir}/${part}.passed"; } \
+    >"${work_dir}/${part}" 2>&1 </dev/null &
+  set +o monitor
+  running[$!]=${part}
 }
 
 main() {
@@ -198,19 +301,6 @@ main() {
   [[ -n ${tests} ]] \
     || die "${EX_CONFIG}" "git tracks no test_*.py in: ${root_dir}"
 
-  local -a failed=()
-  local -A ran=()
-
-  local test suite
-  while IFS='' read -r test; do
-    suite=${test%/*}
-    [[ -z ${ran[${suite}]-} ]] || continue
-    ran[${suite}]=true
-    env "${OFFLINE[@]}" "${python}/bin/python3" -I -B -m unittest discover \
-      --start-directory "${root_dir}/${suite}" \
-      || failed+=("${suite}: a test in Python failed")
-  done <<<"${tests}"
-
   local modules
   modules=$("${git_bin}" -C "${module_dir}" -c core.quotePath=false ls-files --full-name -- \
     ':(glob)**/go.mod' "${LEFT_OUT[@]}") \
@@ -220,29 +310,61 @@ main() {
   [[ -n ${modules} ]] \
     || die "${EX_CONFIG}" "git tracks no go.mod in: ${module_dir}"
 
+  work_dir=$(mktemp --directory)
+  readonly work_dir
+  export TMPDIR=${work_dir}
+
+  local -a groups=() odd=() even=()
+  local group listed
+  listed=$("${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" eval --raw --no-update-lock-file \
+    "${flake}#lib.tests" --apply 'tests: toString (builtins.attrNames tests)') \
+    || listed=''
+  readonly listed
+  read -r -a groups <<<"${listed}"
+  for group in "${groups[@]}"; do
+    if ((${#odd[@]} > ${#even[@]})); then
+      even+=(--attr "${group}")
+    else
+      odd+=(--attr "${group}")
+    fi
+  done
+
+  local -ra nix_tests=("${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" --flake "${flake}#lib.tests")
+  start 'nix-unit/1: a unit test in Nix failed' "${nix_tests[@]}" "${odd[@]}"
+  if ((${#even[@]} > 0)); then
+    start 'nix-unit/2: a unit test in Nix failed' "${nix_tests[@]}" "${even[@]}"
+  fi
+
+  local -A listed_suites=()
+  local test suite
+  while IFS='' read -r test; do
+    suite=${test%/*}
+    [[ -z ${listed_suites[${suite}]-} ]] || continue
+    listed_suites[${suite}]=true
+    start "${suite}: a test in Python failed" \
+      env "${OFFLINE[@]}" "${python}/bin/python3" -I -B -m unittest discover \
+      --start-directory "${root_dir}/${suite}"
+  done <<<"${tests}"
+
   local module
   while IFS='' read -r module; do
     module=${module%/*}
-    "${root_dir}/tools/checks/scripts/go/test" "${root_dir}/${module}" \
-      || failed+=("${module}: its Go tests failed, or did not run")
+    start "${module}: its Go tests failed, or did not run" \
+      "${root_dir}/tools/checks/scripts/go/test" "${root_dir}/${module}"
   done <<<"${modules}"
 
   local build
   for build in "${BUILDS[@]}"; do
-    "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
-      --print-build-logs "${flake}#${build%%:*}" \
-      || failed+=("${build}")
+    start "${build}" \
+      "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
+      --print-build-logs "${flake}#${build%%:*}"
   done
 
-  "${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" \
-    --flake "${flake}#lib.tests" \
-    || failed+=('nix-unit: a unit test in Nix failed')
-
-  local red
-  for red in "${failed[@]}"; do
-    printf '%s: error: %s\n' "${PROGRAM_NAME}" "${red}" >&2
+  while ((${#running[@]} > 0)); do
+    collect
   done
 
+  show_failed
   if ((${#failed[@]} > 0)); then
     exit 1
   fi
