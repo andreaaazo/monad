@@ -1,0 +1,1270 @@
+diff --git a/armorer/internal/result/claim.go b/armorer/internal/result/claim.go
+new file mode 100644
+index 0000000..e608246
+--- /dev/null
++++ b/armorer/internal/result/claim.go
+@@ -0,0 +1,113 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:maintidx // Checks stay linear.
++package result
++
++import (
++	"math/big"
++	"unicode/utf8"
++)
++
++const (
++	longUnit = 6
++	noBreak  = "\u00a0"
++	notClear = "Not clear"
++	points   = "points"
++)
++
++func (reading *Reading) say(verdict *Verdict) {
++	switch verdict.Why {
++	case Holds:
++		reading.sayHeld(verdict)
++	case Mixed:
++		verdict.Claim, verdict.Short = notClear, "not clear"
++	case TooLittle:
++		verdict.Claim, verdict.Short = notClear, verdict.Sign+reading.miss(verdict)
++	case OneRun, Missing:
++		verdict.Short = string(verdict.Why)
++	default:
++	}
++}
++
++func (reading *Reading) sayHeld(verdict *Verdict) {
++	change, digits, share := reading.figure(verdict)
++	verdict.number = written(change, digits)
++
++	if share {
++		verdict.share = verdict.number + percent
++		verdict.number = verdict.share
++		verdict.Claim = verdict.Sign + verdict.number
++		verdict.Short = verdict.Claim
++
++		return
++	}
++
++	unit := reading.Result.apart()
++	verdict.Claim = verdict.Sign + verdict.number
++	verdict.Short = verdict.Claim + noBreak + unit
++
++	if utf8.RuneCountInString(unit) > longUnit {
++		verdict.Short = verdict.Claim + " " + unit
++		verdict.left = unit
++
++		return
++	}
++
++	verdict.Claim += " " + unit
++}
++
++func (reading *Reading) miss(verdict *Verdict) string {
++	change, digits, share := reading.figure(verdict)
++	if share {
++		return written(change, digits) + percent
++	}
++
++	return reading.pointed(written(change, digits))
++}
++
++func (reading *Reading) amount(text string) string {
++	if reading.Result.Unit == percent {
++		return text + percent
++	}
++
++	return text + noBreak + reading.Result.Unit
++}
++
++func (reading *Reading) pointed(text string) string {
++	if reading.Result.Unit == percent {
++		return text + noBreak + points
++	}
++
++	return reading.amount(text)
++}
++
++// Apart gives the unit of a difference: two shares are points apart.
++func (result *Result) apart() string {
++	if result.Unit == percent {
++		return points
++	}
++
++	return result.Unit
++}
++
++func (reading *Reading) written(group *Group) string {
++	return signed(group.Level, reading.digits)
++}
++
++func shortest(number, under *big.Rat) int {
++	digits := 0
++
++	for {
++		short := rounded(number, digits)
++		hidden := short.Sign() == 0 && number.Sign() != 0
++		reached := under != nil && number.Cmp(under) < 0 && short.Cmp(under) >= 0
++
++		if !hidden && !reached {
++			return digits
++		}
++
++		digits++
++	}
++}
+diff --git a/armorer/internal/result/digits.go b/armorer/internal/result/digits.go
+new file mode 100644
+index 0000000..8f6be61
+--- /dev/null
++++ b/armorer/internal/result/digits.go
+@@ -0,0 +1,182 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:maintidx,wrapcheck // The arithmetic stays in one place; every error wraps a refusal.
++package result
++
++import (
++	"math/big"
++	"slices"
++	"strconv"
++)
++
++const (
++	oneMore  = 1
++	tenth    = 10
++	twoShown = 2
++)
++
++func (group *Group) needsMore(digits int) bool {
++	if group.Level == nil {
++		return false
++	}
++
++	held := slices.ContainsFunc(group.Runs, func(run *big.Rat) bool {
++		return run.Cmp(group.Level) == 0
++	})
++
++	return !held && rounded(group.Level, digits).Cmp(rounded(group.Level, digits+1)) != 0
++}
++
++func (reading *Reading) figure(verdict *Verdict) (change *big.Rat, digits int, share bool) {
++	if verdict.Why == TooLittle {
++		if verdict.byShare && verdict.part != nil && reading.Result.Unit != percent {
++			return verdict.part, shortest(verdict.part, &reading.Result.Rule.Percent.Rat), true
++		}
++
++		return verdict.change, shortest(verdict.change, verdict.needs), false
++	}
++
++	if verdict.part != nil && reading.Result.Unit != percent {
++		digits = shortest(verdict.part, nil)
++		if rounded(verdict.part, digits).Cmp(big.NewRat(hundred, 1)) < 0 {
++			return verdict.part, digits, true
++		}
++	}
++
++	return reading.shown(verdict), reading.digits, false
++}
++
++func (reading *Reading) finds(verdict *Verdict) bool {
++	gap, from := reading.shown(verdict), size(rounded(verdict.from, reading.digits))
++
++	change, digits, share := reading.figure(verdict)
++	if share {
++		if from.Sign() == 0 {
++			return false
++		}
++
++		gap = partOf(gap, from)
++	}
++
++	return rounded(gap, digits).Cmp(rounded(change, digits)) == 0 &&
++		(gap.Sign() != 0 || verdict.change.Sign() == 0)
++}
++
++func (reading *Reading) hides() bool {
++	switch reading.Result.Kind {
++	case Outcomes:
++		low, high := sorted(reading.Groups[0].Runs), sorted(reading.Groups[1].Runs)
++
++		return rounded(low[len(low)-1], reading.digits).Cmp(rounded(high[0], reading.digits)) >= 0
++	case Pairs:
++		return slices.ContainsFunc(
++			slices.Concat(reading.Groups[0].Runs, []*big.Rat{reading.Groups[0].Level}),
++			func(gap *big.Rat) bool {
++				return gap.Sign() != 0 && rounded(gap, reading.digits).Sign() == 0
++			},
++		)
++	case Answers, Things, Trend:
++		return slices.ContainsFunc(reading.Verdicts, func(verdict Verdict) bool {
++			return (verdict.Why == Holds || verdict.Why == TooLittle) && !reading.finds(&verdict)
++		})
++	default:
++		return false
++	}
++}
++
++func (reading *Reading) hidden() error {
++	found := strconv.Itoa(reading.digits)
++
++	for reading.digits < mostDigits {
++		reading.digits++
++
++		if !reading.hides() {
++			return refuse(ErrDigits, memberDigits, found, "write "+strconv.Itoa(reading.digits))
++		}
++	}
++
++	return refuse(ErrDigits, memberDigits, found, "write the runs in a smaller unit")
++}
++
++func (reading *Reading) needsMore() bool {
++	for index := range reading.Groups {
++		if reading.Groups[index].needsMore(reading.digits) {
++			return true
++		}
++	}
++
++	return false
++}
++
++func (reading *Reading) setDigits() {
++	if asked := reading.Result.Digits; asked != nil {
++		reading.digits = int(*asked)
++
++		return
++	}
++
++	runs, levels := make([]*big.Rat, 0), make([]*big.Rat, 0)
++
++	for index := range reading.Groups {
++		runs = append(runs, reading.Groups[index].Runs...)
++
++		if reading.Groups[index].Level != nil {
++			levels = append(levels, reading.Groups[index].Level)
++		}
++	}
++
++	if reading.Result.Kind == Outcomes {
++		reading.digits = digitsOf(runs, runs)
++
++		return
++	}
++
++	reading.digits = digitsOf(levels, runs)
++
++	if reading.needsMore() {
++		reading.digits++
++	}
++
++	for reading.digits < mostPlaces(runs)+oneMore && reading.hides() {
++		reading.digits++
++	}
++}
++
++func (reading *Reading) shown(verdict *Verdict) *big.Rat {
++	return size(between(
++		rounded(verdict.from, reading.digits), rounded(verdict.level, reading.digits),
++	))
++}
++
++func digitsOf(levels, runs []*big.Rat) int {
++	least := new(big.Rat)
++
++	for _, stands := range levels {
++		if stands.Sign() != 0 && (least.Sign() == 0 || size(stands).Cmp(least) < 0) {
++			least = size(stands)
++		}
++	}
++
++	ten := big.NewRat(tenth, 1)
++	if least.Sign() == 0 || least.Cmp(ten) >= 0 {
++		return 0
++	}
++
++	digits := twoShown
++	for grown := new(big.Rat).Mul(least, big.NewRat(hundred, 1)); grown.Cmp(ten) < 0; digits++ {
++		grown.Mul(grown, ten)
++	}
++
++	return min(digits, mostPlaces(runs))
++}
++
++func mostPlaces(runs []*big.Rat) int {
++	most := 0
++	for _, run := range runs {
++		most = max(most, places(run))
++	}
++
++	return most
++}
+diff --git a/armorer/internal/result/judge.go b/armorer/internal/result/judge.go
+new file mode 100644
+index 0000000..0363d44
+--- /dev/null
++++ b/armorer/internal/result/judge.go
+@@ -0,0 +1,234 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:maintidx,wrapcheck // Checks stay linear; every error here already wraps a refusal.
++package result
++
++import (
++	"errors"
++	"fmt"
++	"math/big"
++)
++
++// The refusals of a result that its study cannot say.
++var (
++	ErrDigits = errors.New("result: digits that do not write the difference that holds")
++	ErrGroups = errors.New("result: runs that do not fall in two groups")
++	ErrWords  = errors.New("result: no words yet for this kind")
++)
++
++// Why is what a difference was found to be, by the rule of its study.
++type Why string
++
++// The verdicts, from the one that a sentence speaks of first.
++const (
++	Holds     Why = "holds"
++	Mixed     Why = "mixed"
++	TooLittle Why = "too little"
++	OneRun    Why = "one run"
++	Missing   Why = "missing"
++)
++
++const (
++	fewestRuns = 3
++	hundred    = 100
++	noPlus     = "+"
++	noVerdict  = -1
++)
++
++// Group is what one line of runs holds, with the level that stands for it.
++type Group struct {
++	Level *big.Rat
++	Runs  []*big.Rat
++	Thing Thing
++}
++
++// Reading is a result with its verdicts. Lead is the place of the verdict that a sentence speaks
++// of, or -1 when nothing is compared.
++type Reading struct {
++	Result   *Result
++	Groups   []Group
++	Verdicts []Verdict
++	Lead     int
++	digits   int
++}
++
++// Verdict is the difference of one thing from the first. Claim is how a piece says it, and Short
++// how a table does.
++type Verdict struct {
++	change  *big.Rat
++	from    *big.Rat
++	level   *big.Rat
++	needs   *big.Rat
++	part    *big.Rat
++	Claim   string
++	Short   string
++	Sign    string
++	Why     Why
++	by      string
++	left    string
++	number  string
++	share   string
++	byShare bool
++}
++
++// Judge gives the levels of a result and one verdict for each thing after the first.
++func (result *Result) Judge() (*Reading, error) {
++	groups, err := result.groups()
++	if err != nil {
++		return nil, result.named(err)
++	}
++
++	reading := &Reading{Result: result, Groups: groups, Lead: noVerdict}
++
++	if result.Kind == Things {
++		for index := range groups[1:] {
++			reading.Verdicts = append(
++				reading.Verdicts,
++				result.compare(&groups[0], &groups[index+1]),
++			)
++		}
++	}
++
++	reading.setDigits()
++
++	if reading.hides() {
++		return nil, result.named(reading.hidden())
++	}
++
++	for index := range reading.Verdicts {
++		reading.say(&reading.Verdicts[index])
++	}
++
++	reading.setLead()
++
++	return reading, nil
++}
++
++func (reading *Reading) setLead() {
++	for _, why := range []Why{Holds, Mixed, TooLittle, OneRun, Missing} {
++		for index := range reading.Verdicts {
++			if reading.Verdicts[index].Why == why {
++				reading.Lead = index
++
++				return
++			}
++		}
++	}
++}
++
++func (result *Result) compare(first, second *Group) Verdict {
++	if len(first.Runs) == 0 || len(second.Runs) == 0 {
++		return Verdict{Why: Missing}
++	}
++
++	way := between(first.Level, second.Level)
++	verdict := Verdict{
++		change: size(way), from: first.Level, level: second.Level, needs: new(big.Rat),
++		Sign: signOf(way),
++	}
++	verdict.ask(result.Rule, first.Level)
++
++	switch {
++	case len(first.Runs) == 1 || len(second.Runs) == 1:
++		verdict.Why = OneRun
++	case *result.Rule.Apart && !apart(first.Runs, second.Runs):
++		verdict.Why = Mixed
++	case way.Sign() == 0 || verdict.change.Cmp(verdict.needs) < 0:
++		verdict.Why = TooLittle
++	default:
++		verdict.Why = Holds
++	}
++
++	return verdict
++}
++
++func (result *Result) differences() []*big.Rat {
++	first, second := exact(result.Things[0].Runs), exact(result.Things[1].Runs)
++	runs := make([]*big.Rat, 0, len(first))
++
++	for index := range first {
++		runs = append(runs, between(first[index], second[index]))
++	}
++
++	return runs
++}
++
++func (result *Result) group(thing *Thing, runs []*big.Rat) Group {
++	if len(runs) == 0 {
++		return Group{Thing: *thing}
++	}
++
++	return Group{Thing: *thing, Runs: runs, Level: level(result.Statistic, runs)}
++}
++
++func (result *Result) groups() ([]Group, error) {
++	switch result.Kind {
++	case Outcomes:
++		return result.parted()
++	case Pairs:
++		return []Group{result.group(&result.Things[1], result.differences())}, nil
++	case Answers, Things:
++		groups := make([]Group, 0, len(result.Things))
++		for index := range result.Things {
++			thing := &result.Things[index]
++			groups = append(groups, result.group(thing, exact(thing.Runs)))
++		}
++
++		return groups, nil
++	case Trend:
++		return nil, ErrWords
++	default:
++		return nil, about(ErrKind, string(result.Kind))
++	}
++}
++
++func (result *Result) parted() ([]Group, error) {
++	runs := sorted(exact(result.Thing.Runs))
++	cut, widest := 0, new(big.Rat)
++
++	for index := range runs[1:] {
++		if gap := between(runs[index], runs[index+1]); gap.Cmp(widest) > 0 {
++			cut, widest = index+1, gap
++		}
++	}
++
++	groups := make([]Group, 0, 2)
++
++	for _, part := range [][]*big.Rat{runs[:cut], runs[cut:]} {
++		if len(part) < fewestRuns || widest.Cmp(between(part[0], part[len(part)-1])) <= 0 {
++			return nil, about(ErrGroups, result.Thing.Name)
++		}
++
++		groups = append(groups, result.group(result.Thing, part))
++	}
++
++	return groups, nil
++}
++
++func (verdict *Verdict) ask(rule *Rule, from *big.Rat) {
++	if from.Sign() != 0 {
++		verdict.part = partOf(verdict.change, size(from))
++	}
++
++	if rule.Least != nil {
++		verdict.needs, verdict.by = &rule.Least.Rat, figure(&rule.Least.Rat)
++	}
++
++	if rule.Percent == nil {
++		return
++	}
++
++	share := new(big.Rat).Mul(size(from), &rule.Percent.Rat)
++	share.Quo(share, big.NewRat(hundred, 1))
++
++	if share.Cmp(verdict.needs) >= 0 {
++		verdict.needs, verdict.by = share, figure(&rule.Percent.Rat)
++		verdict.byShare = true
++	}
++}
++
++func about(cause error, name string) error {
++	return fmt.Errorf("%w: %q", cause, name)
++}
+diff --git a/armorer/internal/result/number.go b/armorer/internal/result/number.go
+new file mode 100644
+index 0000000..1a955e9
+--- /dev/null
++++ b/armorer/internal/result/number.go
+@@ -0,0 +1,121 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:maintidx // The arithmetic stays in one place.
++package result
++
++import (
++	"math/big"
++	"slices"
++	"strings"
++)
++
++const (
++	minus     = "−"
++	thousands = 3
++)
++
++func apart(first, second []*big.Rat) bool {
++	return slices.MaxFunc(first, (*big.Rat).Cmp).Cmp(slices.MinFunc(second, (*big.Rat).Cmp)) < 0 ||
++		slices.MaxFunc(second, (*big.Rat).Cmp).Cmp(slices.MinFunc(first, (*big.Rat).Cmp)) < 0
++}
++
++func between(first, second *big.Rat) *big.Rat {
++	return new(big.Rat).Sub(second, first)
++}
++
++func exact(numbers []*Number) []*big.Rat {
++	runs := make([]*big.Rat, 0, len(numbers))
++	for _, number := range numbers {
++		runs = append(runs, &number.Rat)
++	}
++
++	return runs
++}
++
++func figure(number *big.Rat) string {
++	return written(number, places(number))
++}
++
++func level(statistic string, runs []*big.Rat) *big.Rat {
++	if statistic == mean {
++		sum := new(big.Rat)
++		for _, run := range runs {
++			sum.Add(sum, run)
++		}
++
++		return sum.Quo(sum, big.NewRat(int64(len(runs)), 1))
++	}
++
++	ordered := sorted(runs)
++	middle := ordered[len(ordered)/2]
++
++	if len(ordered)%2 == 1 {
++		return middle
++	}
++
++	sum := new(big.Rat).Add(ordered[len(ordered)/2-1], middle)
++
++	return sum.Quo(sum, big.NewRat(2, 1))
++}
++
++func partOf(change, from *big.Rat) *big.Rat {
++	part := new(big.Rat).Quo(change, from)
++
++	return part.Mul(part, big.NewRat(hundred, 1))
++}
++
++func places(number *big.Rat) int {
++	digits, _ := number.FloatPrec()
++
++	return digits
++}
++
++func rounded(number *big.Rat, digits int) *big.Rat {
++	short, _ := new(big.Rat).SetString(number.FloatString(digits))
++
++	return short
++}
++
++func signOf(number *big.Rat) string {
++	switch number.Sign() {
++	case 1:
++		return noPlus
++	case -1:
++		return minus
++	default:
++		return ""
++	}
++}
++
++func signed(number *big.Rat, digits int) string {
++	if rounded(number, digits).Sign() < 0 {
++		return minus + written(number, digits)
++	}
++
++	return written(number, digits)
++}
++
++func size(number *big.Rat) *big.Rat {
++	return new(big.Rat).Abs(number)
++}
++
++func sorted(runs []*big.Rat) []*big.Rat {
++	return slices.SortedStableFunc(slices.Values(runs), (*big.Rat).Cmp)
++}
++
++func written(number *big.Rat, digits int) string {
++	whole, part, _ := strings.Cut(size(number).FloatString(digits), ".")
++	grouped := whole
++
++	for place := len(whole) - thousands; place > 0; place -= thousands {
++		grouped = grouped[:place] + "," + grouped[place:]
++	}
++
++	if part == "" {
++		return grouped
++	}
++
++	return grouped + "." + part
++}
+diff --git a/armorer/internal/result/says_test.go b/armorer/internal/result/says_test.go
+new file mode 100644
+index 0000000..b2aec38
+--- /dev/null
++++ b/armorer/internal/result/says_test.go
+@@ -0,0 +1,270 @@
++// SPDX-FileCopyrightText: 2026 Andrea Zorzi
++//
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++//nolint:goconst,godoclint,maintidx // Test names and fixtures are the specification.
++package result
++
++import (
++	"bytes"
++	"encoding/json/jsontext"
++	"encoding/json/v2"
++	"errors"
++	"fmt"
++	"maps"
++	"os"
++	"strings"
++	"testing"
++)
++
++type (
++	answers = map[string]jsontext.Value
++	members = map[string]any
++	// Row is a result in short, laid over one of the bases, and what the reading says of it.
++	row struct {
++		More members `json:"more"`
++		Says answers `json:"says"`
++		Name string  `json:"name"`
++		Of   string  `json:"of"`
++		Runs string  `json:"runs"`
++	}
++)
++
++const refused = "refused: "
++
++func (one *row) check(t *testing.T, got answers) {
++	t.Helper()
++
++	for field, want := range one.Says {
++		same(t, one.Name+", "+field, got[field], want)
++	}
++}
++
++func (one *row) content(t *testing.T, bases map[string]members) []byte {
++	t.Helper()
++
++	whole := maps.Clone(bases[one.Of])
++	if whole == nil {
++		t.Fatalf("%s: no base %q", one.Name, one.Of)
++	}
++
++	if one.Runs != "" {
++		whole["things"] = thingsOf(strings.Split(one.Runs, "|"))
++	}
++
++	for name, value := range one.More {
++		whole[name] = value
++		if value == nil {
++			delete(whole, name)
++		}
++	}
++
++	return encoded(t, whole)
++}
++
++func TestExactlyTenPercentHoldsAtEveryScale(t *testing.T) {
++	t.Parallel()
++
++	bases := make(map[string]members)
++	decodeFile(t, "bases.json", &bases)
++
++	for number := 1; number <= 1000; number++ {
++		one, ninth := fmt.Sprintf("%d.%02d", number/100, number%100), number*9
++		nine := fmt.Sprintf("%d.%03d", ninth/1000, ninth%1000)
++		held := row{Of: "wait", Runs: one + "," + one + "|" + nine + "," + nine}
++
++		if why := judged(t, held.content(t, bases)).Verdicts[0].Why; why != Holds {
++			t.Fatalf("from %s to %s: %s", one, nine, why)
++		}
++	}
++}
++
++func TestReadingSaysWhatIsListed(t *testing.T) {
++	t.Parallel()
++
++	for _, list := range lists() {
++		t.Run(list, func(t *testing.T) {
++			t.Parallel()
++
++			bases, names := make(map[string]members), make(map[string]bool)
++			decodeFile(t, "bases.json", &bases)
++
++			for _, one := range rows[row](t, list+".jsonl") {
++				if len(one.Says) == 0 || names[one.Name] {
++					t.Fatalf("%q asks nothing, or stands twice", one.Name)
++				}
++
++				names[one.Name] = true
++				one.check(t, answersOf(t, one.content(t, bases)))
++			}
++		})
++	}
++}
++
++func thingsOf(groups []string) []members {
++	things := make([]members, 0, len(groups))
++
++	for index, runs := range groups {
++		thing := members{"name": []string{"one", "two", "three"}[index]}
++		if runs == "" {
++			thing["missing"] = "it crashed"
++		} else {
++			thing["runs"] = jsontext.Value("[" + runs + "]")
++		}
++
++		things = append(things, thing)
++	}
++
++	return things
++}
++
++func answersOf(t *testing.T, content []byte) answers {
++	t.Helper()
++
++	said := make(map[string]any)
++
++	read, err := Read(content)
++	if err != nil {
++		t.Fatalf("%s: %v", content, err)
++	}
++
++	reading, err := read.Judge()
++	if err != nil {
++		return answers{"refused": encoded(t, saidOr(nil, err))}
++	}
++
++	sayVerdicts(reading, said)
++
++	got := make(answers)
++	for field, answer := range said {
++		got[field] = encoded(t, answer)
++	}
++
++	return got
++}
++
++func decodeFile(t *testing.T, name string, into any) {
++	t.Helper()
++
++	content, err := os.ReadFile("testdata/" + name) //nolint:gosec // The names are of this test.
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	err = json.Unmarshal(content, into)
++	if err != nil {
++		t.Fatalf("%s: %v", name, err)
++	}
++}
++
++func encoded(t *testing.T, value any) []byte {
++	t.Helper()
++
++	content, err := json.Marshal(value, json.Deterministic(true))
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	return content
++}
++
++func judged(t *testing.T, content []byte) *Reading {
++	t.Helper()
++
++	read, err := Read(content)
++	if err != nil {
++		t.Fatalf("%s: %v", content, err)
++	}
++
++	reading, err := read.Judge()
++	if err != nil {
++		t.Fatalf("%s: %v", content, err)
++	}
++
++	return reading
++}
++
++func lists() []string {
++	return []string{"verdicts"}
++}
++
++func rows[kind any](t *testing.T, name string) []kind {
++	t.Helper()
++
++	content, err := os.ReadFile("testdata/" + name) //nolint:gosec // The names are of this test.
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	all := make([]kind, 0)
++
++	for line := range bytes.Lines(content) {
++		var one kind
++
++		err = json.Unmarshal(line, &one, json.RejectUnknownMembers(true))
++		if err != nil {
++			t.Fatalf("%s: %s: %v", name, line, err)
++		}
++
++		all = append(all, one)
++	}
++
++	if len(all) == 0 {
++		t.Fatalf("nothing in %s", name)
++	}
++
++	return all
++}
++
++func same(t *testing.T, name string, got, want jsontext.Value) {
++	t.Helper()
++
++	for _, value := range []*jsontext.Value{&got, &want} {
++		err := value.Canonicalize()
++		if err != nil {
++			t.Errorf("%s: nothing is said, or no JSON: %v", name, err)
++
++			return
++		}
++	}
++
++	if !bytes.Equal(got, want) {
++		t.Errorf("%s:\n got %s\nwant %s", name, got, want)
++	}
++}
++
++func saidOr(value any, err error) any {
++	if err == nil {
++		return value
++	}
++
++	refusal, is := errors.AsType[*RefusalError](err)
++	if is {
++		return refused + strings.TrimPrefix(refusal.Cause.Error(), "result: ") + ": " +
++			refusal.Field + ": " + refusal.Instead
++	}
++
++	start := strings.Index(err.Error(), "result: ") + len("result: ")
++
++	return refused + strings.TrimSuffix(err.Error()[start:], `: "m"`)
++}
++
++func sayVerdicts(reading *Reading, said map[string]any) {
++	levels := make([]string, 0, len(reading.Groups))
++	verdicts := make([]string, 0, len(reading.Verdicts))
++
++	for index := range reading.Groups {
++		if reading.Groups[index].Level != nil {
++			levels = append(levels, reading.written(&reading.Groups[index]))
++		}
++	}
++
++	for index := range reading.Verdicts {
++		verdict := &reading.Verdicts[index]
++		verdicts = append(verdicts, strings.Join(
++			[]string{string(verdict.Why), verdict.Claim, verdict.Short}, " | ",
++		))
++	}
++
++	said["lead"], said["levels"], said["verdicts"] = reading.Lead, levels, verdicts
++}
+diff --git a/armorer/internal/result/testdata/bases.json b/armorer/internal/result/testdata/bases.json
+new file mode 100644
+index 0000000..46884c4
+--- /dev/null
++++ b/armorer/internal/result/testdata/bases.json
+@@ -0,0 +1,220 @@
++{
++  "fragments": {
++    "better": "less",
++    "conditions": [],
++    "each": {
++      "many": "runs",
++      "one": "run"
++    },
++    "kind": "things",
++    "measure": "m",
++    "phrase": "in the load",
++    "rule": {
++      "apart": true,
++      "percent": 10
++    },
++    "statistic": "median",
++    "unit": "fragments",
++    "words": {
++      "difference": "{word} fragments of a VM",
++      "percent": "{word} fragments",
++      "verb": "there are",
++      "ways": [
++        "low",
++        "high"
++      ],
++      "when": {
++        "long": "after random writes",
++        "short": "random writes"
++      },
++      "whole": "{word} fragments in an image",
++      "words": [
++        "fewer",
++        "more"
++      ]
++    }
++  },
++  "fragments, two conditions": {
++    "better": "less",
++    "conditions": [
++      {
++        "long": "on a test bench",
++        "short": "bench"
++      },
++      {
++        "long": "in a virtual machine",
++        "short": "VM"
++      }
++    ],
++    "each": {
++      "many": "runs",
++      "one": "run"
++    },
++    "kind": "things",
++    "measure": "m",
++    "phrase": "in the load",
++    "rule": {
++      "apart": true,
++      "percent": 10
++    },
++    "statistic": "median",
++    "unit": "fragments",
++    "words": {
++      "difference": "{word} fragments of a VM",
++      "percent": "{word} fragments",
++      "verb": "there are",
++      "ways": [
++        "low",
++        "high"
++      ],
++      "when": {
++        "long": "after random writes",
++        "short": "random writes"
++      },
++      "whole": "{word} fragments in an image",
++      "words": [
++        "fewer",
++        "more"
++      ]
++    }
++  },
++  "outcomes": {
++    "conditions": [],
++    "each": {
++      "many": "results",
++      "one": "result"
++    },
++    "kind": "outcomes",
++    "measure": "m",
++    "phrase": "while moving",
++    "unit": "ms"
++  },
++  "random reads": {
++    "better": "more",
++    "conditions": [
++      {
++        "long": "on a test bench",
++        "short": "bench"
++      },
++      {
++        "long": "in a virtual machine",
++        "short": "VM"
++      }
++    ],
++    "each": {
++      "many": "runs",
++      "one": "run"
++    },
++    "kind": "things",
++    "measure": "4 KiB random reads",
++    "phrase": "in the load",
++    "rule": {
++      "apart": true,
++      "percent": 10
++    },
++    "statistic": "median",
++    "unit": "per second",
++    "words": {
++      "difference": "{word} reads",
++      "percent": "{word} random reads",
++      "verb": "there are",
++      "ways": [
++        "low",
++        "high"
++      ],
++      "whole": "{word} random reads of 4 KiB per second",
++      "words": [
++        "fewer",
++        "more"
++      ]
++    }
++  },
++  "read": {
++    "better": "more",
++    "conditions": [],
++    "each": {
++      "many": "runs",
++      "one": "run"
++    },
++    "kind": "things",
++    "measure": "m",
++    "phrase": "in the load",
++    "rule": {
++      "apart": true,
++      "percent": 10
++    },
++    "statistic": "median",
++    "unit": "MiB/s",
++    "words": {
++      "difference": "{word} {unit} to read a file",
++      "percent": "{word} to read a file",
++      "verb": "it is",
++      "ways": [
++        "slow",
++        "fast"
++      ],
++      "whole": "{word} to read a large file",
++      "words": [
++        "slower",
++        "faster"
++      ]
++    }
++  },
++  "read, two conditions": {
++    "better": "more",
++    "conditions": [
++      {
++        "long": "on a test bench",
++        "short": "bench"
++      },
++      {
++        "long": "in a virtual machine",
++        "short": "VM"
++      }
++    ],
++    "each": {
++      "many": "runs",
++      "one": "run"
++    },
++    "kind": "things",
++    "measure": "m",
++    "phrase": "in the load",
++    "rule": {
++      "apart": true,
++      "percent": 10
++    },
++    "statistic": "median",
++    "unit": "MiB/s",
++    "words": {
++      "difference": "{word} {unit} to read a file",
++      "percent": "{word} to read a file",
++      "verb": "it is",
++      "ways": [
++        "slow",
++        "fast"
++      ],
++      "whole": "{word} to read a large file",
++      "words": [
++        "slower",
++        "faster"
++      ]
++    }
++  },
++  "wait": {
++    "better": "less",
++    "conditions": [],
++    "each": {
++      "many": "runs",
++      "one": "run"
++    },
++    "kind": "things",
++    "measure": "m",
++    "phrase": "in the load",
++    "rule": {
++      "apart": true,
++      "percent": 10
++    },
++    "statistic": "median",
++    "unit": "ms"
++  }
++}
+diff --git a/armorer/internal/result/testdata/bases.json.license b/armorer/internal/result/testdata/bases.json.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/internal/result/testdata/bases.json.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later
+diff --git a/armorer/internal/result/testdata/verdicts.jsonl b/armorer/internal/result/testdata/verdicts.jsonl
+new file mode 100644
+index 0000000..c3528bf
+--- /dev/null
++++ b/armorer/internal/result/testdata/verdicts.jsonl
+@@ -0,0 +1,70 @@
++{"name": "1000,1000|1099,1099", "of": "wait", "runs": "1000,1000|1099,1099", "says": {"verdicts": ["too little | Not clear | +9.9%"]}}
++{"name": "1000,1000|1100,1100", "of": "wait", "runs": "1000,1000|1100,1100", "says": {"verdicts": ["holds | +10% | +10%"]}}
++{"name": "1000,1000|1101,1101", "of": "wait", "runs": "1000,1000|1101,1101", "says": {"verdicts": ["holds | +10% | +10%"]}}
++{"name": "1.1,1.1|1.21,1.21", "of": "wait", "runs": "1.1,1.1|1.21,1.21", "says": {"verdicts": ["holds | +10% | +10%"]}}
++{"name": "0.3,0.3|0.27,0.27", "of": "wait", "runs": "0.3,0.3|0.27,0.27", "says": {"verdicts": ["holds | −10% | −10%"]}}
++{"name": "1000,1000|1099.96,1099.96", "of": "wait", "runs": "1000,1000|1099.96,1099.96", "says": {"verdicts": ["too little | Not clear | +9.996%"]}}
++{"name": "1000,1000|1099.9999999999,1099.9999999999", "of": "wait", "runs": "1000,1000|1099.9999999999,1099.9999999999", "says": {"verdicts": ["too little | Not clear | +9.99999999999%"]}}
++{"name": "1000,1000|1994,1994", "of": "wait", "runs": "1000,1000|1994,1994", "says": {"verdicts": ["holds | +99% | +99%"]}}
++{"name": "1000,1000|1995,1995", "of": "wait", "runs": "1000,1000|1995,1995", "says": {"verdicts": ["holds | +995 ms | +995 ms"]}}
++{"name": "1000,1000|2000,2000", "of": "wait", "runs": "1000,1000|2000,2000", "says": {"verdicts": ["holds | +1,000 ms | +1,000 ms"]}}
++{"name": "86778,86778|2,2", "of": "wait", "runs": "86778,86778|2,2", "says": {"verdicts": ["holds | −86,776 ms | −86,776 ms"]}}
++{"name": "86778,86778|2,2 {\"words\": null}", "of": "fragments", "runs": "86778,86778|2,2", "more": {"words": null}, "says": {"verdicts": ["holds | −86,776 | −86,776 fragments"]}}
++{"name": "86778,86778|2,2 {\"unit\": \"pieces\"}", "of": "wait", "runs": "86778,86778|2,2", "more": {"unit": "pieces"}, "says": {"verdicts": ["holds | −86,776 pieces | −86,776 pieces"]}}
++{"name": "86778,86778|2,2 {\"unit\": \"packets\"}", "of": "wait", "runs": "86778,86778|2,2", "more": {"unit": "packets"}, "says": {"verdicts": ["holds | −86,776 | −86,776 packets"]}}
++{"name": "0,0|5,5", "of": "wait", "runs": "0,0|5,5", "says": {"verdicts": ["holds | +5 ms | +5 ms"]}}
++{"name": "0,0|0,0", "of": "wait", "runs": "0,0|0,0", "says": {"verdicts": ["mixed | Not clear | not clear"]}}
++{"name": "0,0|0,0 {\"rule\": {\"apart\": false, \"percent\": 10}}", "of": "wait", "runs": "0,0|0,0", "more": {"rule": {"apart": false, "percent": 10}}, "says": {"verdicts": ["too little | Not clear | 0 ms"]}}
++{"name": "90,90|45,45 {\"unit\": \"%\"}", "of": "wait", "runs": "90,90|45,45", "more": {"unit": "%"}, "says": {"verdicts": ["holds | −45 points | −45 points"]}}
++{"name": "2,2|3,3 {\"unit\": \"%\"}", "of": "wait", "runs": "2,2|3,3", "more": {"unit": "%"}, "says": {"verdicts": ["holds | +1 points | +1 points"]}}
++{"name": "1,5,9|6,7,8", "of": "wait", "runs": "1,5,9|6,7,8", "says": {"verdicts": ["mixed | Not clear | not clear"]}}
++{"name": "1,5,9|6,7,8 {\"rule\": {\"apart\": false, \"percent\": 10}}", "of": "wait", "runs": "1,5,9|6,7,8", "more": {"rule": {"apart": false, "percent": 10}}, "says": {"verdicts": ["holds | +40% | +40%"]}}
++{"name": "1,2|2,3", "of": "wait", "runs": "1,2|2,3", "says": {"verdicts": ["mixed | Not clear | not clear"]}}
++{"name": "2,3|1,2", "of": "wait", "runs": "2,3|1,2", "says": {"verdicts": ["mixed | Not clear | not clear"]}}
++{"name": "10,10|15,15 {\"rule\": {\"apart\": true, \"least\": 20, \"percent\": 10}}", "of": "wait", "runs": "10,10|15,15", "more": {"rule": {"apart": true, "least": 20, "percent": 10}}, "says": {"verdicts": ["too little | Not clear | +5 ms"]}}
++{"name": "10,10|15,15 {\"rule\": {\"apart\": true, \"least\": 5, \"percent\": 10}}", "of": "wait", "runs": "10,10|15,15", "more": {"rule": {"apart": true, "least": 5, "percent": 10}}, "says": {"verdicts": ["holds | +50% | +50%"]}}
++{"name": "100,100|108,108 {\"rule\": {\"apart\": true, \"least\": 5, \"percent\": 10}}", "of": "wait", "runs": "100,100|108,108", "more": {"rule": {"apart": true, "least": 5, "percent": 10}}, "says": {"verdicts": ["too little | Not clear | +8%"]}}
++{"name": "0,0|4.96,4.96 {\"digits\": 0, \"rule\": {\"apart\": true, \"least\": 5}}", "of": "wait", "runs": "0,0|4.96,4.96", "more": {"digits": 0, "rule": {"apart": true, "least": 5}}, "says": {"refused": "refused: digits that do not write the difference that holds: /digits: write 2"}}
++{"name": "1|2,2", "of": "wait", "runs": "1|2,2", "says": {"verdicts": ["one run |  | one run"]}}
++{"name": "1,1|2", "of": "wait", "runs": "1,1|2", "says": {"verdicts": ["one run |  | one run"]}}
++{"name": "1,1|", "of": "wait", "runs": "1,1|", "says": {"verdicts": ["missing |  | missing"]}}
++{"name": "|1,1", "of": "wait", "runs": "|1,1", "says": {"verdicts": ["missing |  | missing"]}}
++{"name": "10.001,10.001|10.002,10.002 {\"rule\": {\"apart\": true}}", "of": "wait", "runs": "10.001,10.001|10.002,10.002", "more": {"rule": {"apart": true}}, "says": {"verdicts": ["holds | +0.01% | +0.01%"], "levels": ["10.001", "10.002"]}}
++{"name": "394.6,395|1291,1292", "of": "wait", "runs": "394.6,395|1291,1292", "says": {"verdicts": ["holds | +896.7 ms | +896.7 ms"]}}
++{"name": "written as none", "of": "wait", "runs": "0.2,0.2|0.45,0.45", "more": {"digits": 0}, "says": {"refused": "refused: digits that do not write the difference that holds: /digits: write 1"}}
++{"name": "two equal values", "of": "wait", "runs": "1.2,1.2|1.4,1.4", "more": {"digits": 0}, "says": {"refused": "refused: digits that do not write the difference that holds: /digits: write 1"}}
++{"name": "1,2|4,5", "of": "wait", "runs": "1,2|4,5", "says": {"levels": ["1.5", "4.5"]}}
++{"name": "10,11|20,21", "of": "wait", "runs": "10,11|20,21", "says": {"levels": ["10.5", "20.5"]}}
++{"name": "4,1,3,2|60,70,80,90", "of": "wait", "runs": "4,1,3,2|60,70,80,90", "says": {"levels": ["2.5", "75.0"]}}
++{"name": "1,2,2|4,4,5 {\"statistic\": \"mean\"}", "of": "wait", "runs": "1,2,2|4,4,5", "more": {"statistic": "mean"}, "says": {"levels": ["1.7", "4.3"]}}
++{"name": "1,2,6|7,8,10 {\"statistic\": \"mean\"}", "of": "wait", "runs": "1,2,6|7,8,10", "more": {"statistic": "mean"}, "says": {"levels": ["3.0", "8.3"]}}
++{"name": "5e-7,5e-7|2e-7,2e-7", "of": "wait", "runs": "5e-7,5e-7|2e-7,2e-7", "says": {"levels": ["0.0000005", "0.0000002"]}}
++{"name": "15.20,15.2|7.503,7.503", "of": "wait", "runs": "15.20,15.2|7.503,7.503", "says": {"levels": ["15.20", "7.50"]}}
++{"name": "9.95,9.95|20,20", "of": "wait", "runs": "9.95,9.95|20,20", "says": {"levels": ["9.95", "20.00"]}}
++{"name": "10.4,10.4|35.6,35.6", "of": "wait", "runs": "10.4,10.4|35.6,35.6", "says": {"levels": ["10", "36"]}}
++{"name": "0.05,0.05|0.09,0.09", "of": "wait", "runs": "0.05,0.05|0.09,0.09", "says": {"levels": ["0.05", "0.09"]}}
++{"name": "0.0512,0.0512|0.09,0.09", "of": "wait", "runs": "0.0512,0.0512|0.09,0.09", "says": {"levels": ["0.051", "0.090"]}}
++{"name": "10.000,10.000|35.612,35.612", "of": "wait", "runs": "10.000,10.000|35.612,35.612", "says": {"levels": ["10", "36"]}}
++{"name": "0.1,0.1|0.912,0.912", "of": "wait", "runs": "0.1,0.1|0.912,0.912", "says": {"levels": ["0.10", "0.91"]}}
++{"name": "0.1234,0.1234|0.9,0.9 {\"digits\": 4}", "of": "wait", "runs": "0.1234,0.1234|0.9,0.9", "more": {"digits": 4}, "says": {"levels": ["0.1234", "0.9000"]}}
++{"name": "0.1234,0.1234|0.9,0.9", "of": "wait", "runs": "0.1234,0.1234|0.9,0.9", "says": {"levels": ["0.12", "0.90"]}}
++{"name": "21.8,21.86,21.9,22|30,31,32,33", "of": "wait", "runs": "21.8,21.86,21.9,22|30,31,32,33", "says": {"levels": ["21.9", "31.5"]}}
++{"name": "1234567,1234567|3,3", "of": "wait", "runs": "1234567,1234567|3,3", "says": {"levels": ["1,234,567", "3"]}}
++{"name": "10,10|10.5,10.5|9,10", "of": "wait", "runs": "10,10|10.5,10.5|9,10", "says": {"lead": 1}}
++{"name": "10,10|10.5|10.5,10.5", "of": "wait", "runs": "10,10|10.5|10.5,10.5", "says": {"lead": 1}}
++{"name": "10,10||3", "of": "wait", "runs": "10,10||3", "says": {"lead": 1}}
++{"name": "10,10", "of": "wait", "runs": "10,10", "says": {"lead": -1}}
++{"name": "10,10|10,11|2,2", "of": "wait", "runs": "10,10|10,11|2,2", "says": {"lead": 1}}
++{"name": "10,10|2,2|10,11", "of": "wait", "runs": "10,10|2,2|10,11", "says": {"lead": 0}}
++{"name": "groups 1,2,8,9,10", "of": "outcomes", "more": {"each": {"one": "r", "many": "rs"}, "thing": {"name": "a", "runs": [1, 2, 8, 9, 10]}, "phrase": null}, "says": {"refused": "refused: runs that do not fall in two groups: \"a\""}}
++{"name": "groups 1,2,3,8,9", "of": "outcomes", "more": {"each": {"one": "r", "many": "rs"}, "thing": {"name": "a", "runs": [1, 2, 3, 8, 9]}, "phrase": null}, "says": {"refused": "refused: runs that do not fall in two groups: \"a\""}}
++{"name": "groups 1,2,3,5,6,7", "of": "outcomes", "more": {"each": {"one": "r", "many": "rs"}, "thing": {"name": "a", "runs": [1, 2, 3, 5, 6, 7]}, "phrase": null}, "says": {"refused": "refused: runs that do not fall in two groups: \"a\""}}
++{"name": "groups 1,2,3,4,5,6", "of": "outcomes", "more": {"each": {"one": "r", "many": "rs"}, "thing": {"name": "a", "runs": [1, 2, 3, 4, 5, 6]}, "phrase": null}, "says": {"refused": "refused: runs that do not fall in two groups: \"a\""}}
++{"name": "groups 1,2,3,6,9,12", "of": "outcomes", "more": {"each": {"one": "r", "many": "rs"}, "thing": {"name": "a", "runs": [1, 2, 3, 6, 9, 12]}, "phrase": null}, "says": {"refused": "refused: runs that do not fall in two groups: \"a\""}}
++{"name": "groups 1,2,3,7,9,11", "of": "outcomes", "more": {"each": {"one": "r", "many": "rs"}, "thing": {"name": "a", "runs": [1, 2, 3, 7, 9, 11]}, "phrase": null}, "says": {"refused": "refused: runs that do not fall in two groups: \"a\""}}
++{"name": "groups 1,5,9,17,18,19", "of": "outcomes", "more": {"each": {"one": "r", "many": "rs"}, "thing": {"name": "a", "runs": [1, 5, 9, 17, 18, 19]}, "phrase": null}, "says": {"refused": "refused: runs that do not fall in two groups: \"a\""}}
++{"name": "groups 1,2,3,8,9,10", "of": "outcomes", "more": {"each": {"one": "r", "many": "rs"}, "thing": {"name": "a", "runs": [1, 2, 3, 8, 9, 10]}, "phrase": null}, "says": {"levels": ["2", "9"]}}
++{"name": "a share that one decimal more than the runs does not give", "of": "wait", "runs": "1,1,2|2,2,3", "more": {"statistic": "mean", "rule": {"apart": false, "percent": 10}}, "says": {"refused": "refused: digits that do not write the difference that holds: /digits: write 2"}}
++{"name": "the same share, with the digits it asks", "of": "wait", "runs": "1,1,2|2,2,3", "more": {"statistic": "mean", "digits": 2, "rule": {"apart": false, "percent": 10}}, "says": {"levels": ["1.33", "2.33"], "verdicts": ["holds | +75% | +75%"]}}
++{"name": "a share that one decimal more than the runs gives", "of": "wait", "runs": "1,1,2,2|2,2,3,3", "more": {"statistic": "mean", "rule": {"apart": false, "percent": 10}}, "says": {"levels": ["1.5", "2.5"], "verdicts": ["holds | +67% | +67%"]}}
++{"name": "a share that needs the one decimal more than the runs", "of": "wait", "runs": "10.8,13.0,6.9|19.6,17.2,14.4", "more": {"statistic": "mean"}, "says": {"levels": ["10.23", "17.07"], "verdicts": ["holds | +67% | +67%"]}}
+diff --git a/armorer/internal/result/testdata/verdicts.jsonl.license b/armorer/internal/result/testdata/verdicts.jsonl.license
+new file mode 100644
+index 0000000..3f2dca0
+--- /dev/null
++++ b/armorer/internal/result/testdata/verdicts.jsonl.license
+@@ -0,0 +1,3 @@
++SPDX-FileCopyrightText: 2026 Andrea Zorzi
++
++SPDX-License-Identifier: AGPL-3.0-or-later

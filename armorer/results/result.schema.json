@@ -1,0 +1,412 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "basis": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/line"
+        }
+      ],
+      "description": "What one value is made of, when it is not a run: the median of 3 moves, whose runs were not kept. No word that compares or counts.",
+      "not": {
+        "$ref": "#/definitions/claims"
+      },
+      "type": "string"
+    },
+    "better": {
+      "description": "Which way is better. Left out where neither is, and then nothing is called better or worse.",
+      "enum": [
+        "less",
+        "more"
+      ]
+    },
+    "claims": {
+      "description": "A word that compares, or one of half, all, every and most, which the data says and nobody types. It counts whole: a letter, a figure or a hyphen beside it makes another word.",
+      "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Tt][Hh][Aa][Nn]|[Hh][Aa][Ll][Ff]|[Aa][Ll][Ll]|[Ee][Vv][Ee][Rr][Yy]|[Mm][Oo][Ss][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
+    },
+    "conditions": {
+      "description": "What must be true for the result to be true. Empty only when nothing limits it.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "long": {
+            "allOf": [
+              {
+                "$ref": "#/definitions/line"
+              }
+            ],
+            "description": "As it ends a sentence. No word that compares or counts: on 8 of 8 cores, not on all cores.",
+            "not": {
+              "$ref": "#/definitions/claims"
+            },
+            "type": "string"
+          },
+          "short": {
+            "allOf": [
+              {
+                "$ref": "#/definitions/line"
+              }
+            ],
+            "description": "As it stands on a cover. No word that compares or counts.",
+            "not": {
+              "$ref": "#/definitions/claims"
+            },
+            "type": "string"
+          }
+        },
+        "required": [
+          "long",
+          "short"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "digits": {
+      "description": "The decimals of the values. Left out, they are computed.",
+      "maximum": 4,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "each": {
+      "additionalProperties": false,
+      "description": "What one mark is: a run, a result, a packet, a year. Both forms, since no rule makes a plural.",
+      "properties": {
+        "many": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/line"
+            }
+          ],
+          "description": "In the plural. No word that compares.",
+          "not": {
+            "$ref": "#/definitions/judges"
+          },
+          "type": "string"
+        },
+        "one": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/line"
+            }
+          ],
+          "description": "In the singular. No word that compares.",
+          "not": {
+            "$ref": "#/definitions/judges"
+          },
+          "type": "string"
+        }
+      },
+      "required": [
+        "one",
+        "many"
+      ],
+      "type": "object"
+    },
+    "judges": {
+      "description": "A word that compares, which the data says and nobody types. It counts whole, as the words that count do.",
+      "pattern": "(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Mm][Oo][Rr][Ee]|[Ll][Ee][Ss][Ss]|[Ff][Ee][Ww][Ee][Rr]|[Bb][Ee][Tt][Tt][Ee][Rr]|[Ww][Oo][Rr][Ss][Ee]|[Ff][Aa][Ss][Tt][Ee][Rr]|[Ff][Aa][Ss][Tt][Ee][Ss][Tt]|[Ss][Ll][Oo][Ww][Ee][Rr]|[Ss][Ll][Oo][Ww][Ee][Ss][Tt]|[Hh][Ii][Gg][Hh][Ee][Rr]|[Ll][Oo][Ww][Ee][Rr]|[Gg][Rr][Ee][Aa][Tt][Ee][Rr]|[Tt][Ww][Ii][Cc][Ee]|[Dd][Oo][Uu][Bb][Ll][Ee]|[Tt][Rr][Ii][Pp][Ll][Ee]|[Ww][Ii][Nn]|[Ww][Ii][Nn][Ss]|[Ww][Ii][Nn][Nn][Ee][Rr]|[Bb][Ee][Aa][Tt]|[Bb][Ee][Aa][Tt][Ss]|[Ll][Oo][Ss][Ee]|[Ll][Oo][Ss][Ee][Ss]|[Ll][Oo][Ss][Ee][Rr]|[Tt][Hh][Aa][Nn])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
+    },
+    "line": {
+      "description": "A text on one line, with no space at its ends, no character that nobody sees, and each letter with its accent as one character. The pattern is read by whole characters of Unicode: in JavaScript, with the flag u.",
+      "pattern": "^[^\u0000-\u001f\u007f-\u009f\u00ad\u0300-\u036f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u2800\u3099\u309a\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\ud82f\udca0-\ud82f\udca3\ud834\udd59\ud834\udd73-\ud834\udd7a\udb40\udc00-\udb43\udfff \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]([^\u0000-\u001f\u007f-\u009f\u00ad\u0300-\u036f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u2800\u3099\u309a\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\ud82f\udca0-\ud82f\udca3\ud834\udd59\ud834\udd73-\ud834\udd7a\udb40\udc00-\udb43\udfff]*[^\u0000-\u001f\u007f-\u009f\u00ad\u0300-\u036f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u2800\u3099\u309a\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\ud82f\udca0-\ud82f\udca3\ud834\udd59\ud834\udd73-\ud834\udd7a\udb40\udc00-\udb43\udfff \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000])?$"
+    },
+    "measure": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/line"
+        }
+      ],
+      "description": "What was measured, as a label. No word that compares: under 10 ms, not less than 10 ms.",
+      "not": {
+        "$ref": "#/definitions/judges"
+      },
+      "type": "string"
+    },
+    "phrase": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/line"
+        }
+      ],
+      "description": "What was measured, as it follows the claim in a sentence of a page. No figure that the measure does not hold, and no word that compares or counts.",
+      "not": {
+        "$ref": "#/definitions/claims"
+      },
+      "type": "string"
+    },
+    "quoted": {
+      "description": "A backquote, which marks a typed name in the sentences.",
+      "pattern": "`"
+    },
+    "rule": {
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "properties": {
+            "apart": {
+              "const": true
+            }
+          }
+        },
+        {
+          "required": [
+            "percent"
+          ]
+        },
+        {
+          "required": [
+            "least"
+          ]
+        }
+      ],
+      "description": "When a difference holds, by the study. It asks at least one thing.",
+      "properties": {
+        "apart": {
+          "description": "No value of one passes a value of the other.",
+          "type": "boolean"
+        },
+        "least": {
+          "description": "The least difference, in the unit, that the study sets between two things. A limit between two dates is no such rule.",
+          "exclusiveMaximum": 1000000000000000.0,
+          "minimum": 1e-12,
+          "type": "number"
+        },
+        "percent": {
+          "description": "The least difference, in parts of a hundred of the first level.",
+          "exclusiveMaximum": 1000000000000000.0,
+          "minimum": 1e-12,
+          "type": "number"
+        }
+      },
+      "required": [
+        "apart"
+      ],
+      "type": "object"
+    },
+    "run": {
+      "anyOf": [
+        {
+          "const": 0
+        },
+        {
+          "minimum": 1e-12
+        }
+      ],
+      "description": "A number from 0, of at most 40 characters: 0 itself, with no exponent, or from 1e-12 to under 1e15.",
+      "exclusiveMaximum": 1000000000000000.0,
+      "type": "number"
+    },
+    "statistic": {
+      "description": "What the study compares: a level stands on it, and the claim is computed from it.",
+      "enum": [
+        "median",
+        "mean"
+      ]
+    },
+    "thing": {
+      "additionalProperties": false,
+      "description": "A thing with its runs, or with the reason why it has none.",
+      "oneOf": [
+        {
+          "required": [
+            "runs"
+          ]
+        },
+        {
+          "required": [
+            "missing"
+          ]
+        }
+      ],
+      "properties": {
+        "code": {
+          "description": "The name is a value one types.",
+          "type": "boolean"
+        },
+        "missing": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/line"
+            }
+          ],
+          "description": "Why there is no result, in its place. No word that compares.",
+          "not": {
+            "$ref": "#/definitions/judges"
+          },
+          "type": "string"
+        },
+        "name": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/line"
+            }
+          ],
+          "description": "As it stands at its line. No word that compares. No name of a thing, long, short or said, is a name of another.",
+          "not": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/judges"
+              },
+              {
+                "$ref": "#/definitions/quoted"
+              }
+            ]
+          },
+          "type": "string"
+        },
+        "runs": {
+          "description": "In the order they were measured.",
+          "items": {
+            "$ref": "#/definitions/run"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "said": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/line"
+            }
+          ],
+          "description": "As a sentence says it, with its article. No word that compares. Left out, it is the name.",
+          "not": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/judges"
+              },
+              {
+                "$ref": "#/definitions/quoted"
+              }
+            ]
+          },
+          "type": "string"
+        },
+        "short": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/line"
+            }
+          ],
+          "description": "As a cover and a sentence of a canvas say it. No word that compares. Left out, it is the name.",
+          "not": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/judges"
+              },
+              {
+                "$ref": "#/definitions/quoted"
+              }
+            ]
+          },
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "things": {
+      "additionalProperties": false,
+      "description": "One to three things measured in the same way. The first is what the others are compared with.",
+      "properties": {
+        "basis": {
+          "$ref": "#/definitions/basis"
+        },
+        "better": {
+          "$ref": "#/definitions/better"
+        },
+        "conditions": {
+          "$ref": "#/definitions/conditions"
+        },
+        "digits": {
+          "$ref": "#/definitions/digits"
+        },
+        "each": {
+          "$ref": "#/definitions/each"
+        },
+        "kind": {
+          "const": "things",
+          "description": "What the result holds."
+        },
+        "measure": {
+          "$ref": "#/definitions/measure"
+        },
+        "phrase": {
+          "$ref": "#/definitions/phrase"
+        },
+        "rule": {
+          "$ref": "#/definitions/rule"
+        },
+        "statistic": {
+          "$ref": "#/definitions/statistic"
+        },
+        "things": {
+          "description": "One to three things. The others are compared with the first.",
+          "items": {
+            "$ref": "#/definitions/thing"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "type": "array"
+        },
+        "unit": {
+          "$ref": "#/definitions/unit"
+        }
+      },
+      "required": [
+        "kind",
+        "measure",
+        "unit",
+        "each",
+        "statistic",
+        "conditions",
+        "rule",
+        "things"
+      ],
+      "type": "object"
+    },
+    "unit": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/line"
+        }
+      ],
+      "description": "As it stands after a value: ms, MiB/s, per second. It says whether a higher value takes longer, is faster, or is only higher. A share is %, whose differences are points, and what it is a share of stands in the measure. A share per hour, as %/h, has no unit yet. It starts with no figure, and holds no word that compares.",
+      "not": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/judges"
+          },
+          {
+            "pattern": "^\\d"
+          },
+          {
+            "pattern": "%.|.%|\uff05|(^|[^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-])([Pp][Ee][Rr] ?[Cc][Ee][Nn][Tt]([Aa][Gg][Ee]|[Ss])?|[Pp][Cc][Tt])([^\\w\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u052f\u1e00-\u1fff\u2010\u2011\u2126-\u212b-]|$)"
+          }
+        ]
+      },
+      "type": "string"
+    }
+  },
+  "description": "What a comparison, a trend, a row of the results table and a canvas are given. Everything they say is computed from it.",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/things"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "description": "What the result holds.",
+      "enum": [
+        "things"
+      ]
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "A result",
+  "type": "object"
+}

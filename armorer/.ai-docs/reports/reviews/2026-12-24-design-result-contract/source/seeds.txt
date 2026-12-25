@@ -1,0 +1,30 @@
+control: green
+seen     canvas.go: own: TestSaysWhatTheSignedReadingSays
+seen     canvas.go: plain: TestSaysWhatTheSignedReadingSays
+seen     canvas.go: order of slower: TestSaysWhatTheSignedReadingSays
+seen     page.go: outcomes counted twice: TestSentences
+seen     judge.go: digits of the smallest run: TestSaysWhatTheSignedReadingSays
+seen     judge.go: gap as wide as the upper group: TestGroupsOfOutcomes
+seen     judge.go: gap as wide as the lower group: TestGroupsOfOutcomes
+seen     read.go: wrong place in difference: TestReadRefuses
+seen     read.go: digits 4 refused: TestLevels
+seen     judge.go: least of digits at ten: TestLevels
+seen     judge.go: digits grow at ten: TestLevels
+MISSED   number.go: mostTried:
+MISSED   claim.go: reached:
+MISSED   judge.go: stands equal:
+seen     read.go: pairing: TestAgree, TestReadRefuses
+seen     read.go: judges: TestAgree, TestReadRefuses
+seen     read.go: figures in words: TestReadRefuses
+seen     read.go: said shared: TestReadRefuses
+seen     read.go: series compared: TestAgree
+seen     read.go: series quoted: TestAgree, TestReadRefuses
+seen     canvas.go: image names: TestPieces
+seen     canvas.go: image not clear: TestPieces
+seen     canvas.go: empty cover: TestPieces
+seen     canvas.go: zero of a cover: TestPieces
+seen     claim.go: equal values: TestVerdicts
+seen     page.go: missing first: TestSentences
+seen     page.go: foot of answers: TestSaysWhatTheSignedReadingSays
+seen     page.go: none counted: TestSentences
+28 seeds, 3 missed

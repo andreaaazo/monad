@@ -35,6 +35,7 @@ nothing is published.
 | Part | What it is | Its doc |
 | --- | --- | --- |
 | `tokens/` | the decisions, as data, with their tests: the colour tokens, the measures of a canvas, the motion of a change, the neutral rule, the files generated from them, the pairs with the contrast each must have, the gaps the roles keep between them, and the official schemas that hold the tokens | `.ai-docs/code/tokens.md` |
+| `results/` | the contract of a result, which says what a chart, a table and a canvas are given: its schema, with the cases it takes and refuses | `.ai-docs/code/results.md` |
 | `cmd/generate/` | prints one generated file: the neutral tokens, the style sheet, or the resolved views | `.ai-docs/code/cmd.md` |
 | `fonts/` | the files of the four open families, with their origins and SHA-256; a test refuses any other font in the whole repository | `.ai-docs/code/fonts.md` |
 | `internal/dtcg/` | reads the tokens, resolves them for one theme, context, medium and motion, and writes a file of them | `.ai-docs/code/internal/dtcg.md` |
@@ -45,7 +46,7 @@ nothing is published.
 | `internal/ramp/` | gives the color of each step of a ramp, by a rule, and a token for each step the others name | `.ai-docs/code/internal/ramp.md` |
 | `Taskfile.yml`, `scripts/`, `mise.toml` | its tasks, their scripts, its pinned Go and the pinned browser of its tests | `.ai-docs/code/scripts.md` |
 
-- **The layers:** the data lives in `tokens/`, with the tests of its decisions; the
+- **The layers:** the data lives in `tokens/` and in `results/`, with the tests of its decisions; the
   mechanism lives in `internal/`, and names no token, role or theme of Armorer
   (principle 12). `ramp`, `contrast` and `views` use `oklch`; `css` and all four use the types
   of `dtcg`, which imports none. `cmd/generate` wires `ramp`, `css` and `views` to the files,

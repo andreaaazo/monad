@@ -1,0 +1,55 @@
+{"name": "a name that holds a word that compares", "of": "read", "at": "/things/1/name", "to": "Thanos"}
+{"name": "a name joined by a hyphen to one that compares", "of": "read", "at": "/things/1/name", "to": "faster-whisper"}
+{"name": "a name joined by a hyphen that does not break the line", "of": "read", "at": "/things/1/name", "to": "faster‑whisper"}
+{"name": "a name where an accent follows a word that compares", "of": "read", "at": "/things/1/name", "to": "Thané"}
+{"name": "a condition where an accent follows a word that counts", "of": "read", "at": "/conditions/0/long", "to": "on the Allée server"}
+{"name": "a condition where each letter that joins stands beside a word that counts", "of": "read", "at": "/conditions/0/long", "to": "Àall allÖ Øall allö øall allԯ Ḁall all῿ ‐all all‑ Ωall allÅ allÀ Öall allØ öall allø ԯall allḀ ῿all all‐ ‑all allΩ Åall"}
+{"name": "a name where each letter that joins stands beside a word that compares", "of": "read", "at": "/things/1/name", "to": "Àfaster fasterÖ Øfaster fasterö øfaster fasterԯ Ḁfaster faster῿ ‐faster faster‑ Ωfaster fasterÅ fasterÀ Öfaster fasterØ öfaster fasterø ԯfaster fasterḀ ῿faster faster‐ ‑faster fasterΩ Åfaster"}
+{"name": "a unit where each letter that joins stands beside a word that says a share", "of": "memory", "at": "/unit", "to": "Àpct pctÖ Øpct pctö øpct pctԯ Ḁpct pct῿ ‐pct pct‑ Ωpct pctÅ pctÀ Öpct pctØ öpct pctø ԯpct pctḀ ῿pct pct‐ ‑pct pctΩ Åpct"}
+{"name": "a name joined to one by a line below", "of": "read", "at": "/things/1/name", "to": "more_itertools"}
+{"name": "one thing alone", "of": "read", "at": "/things", "to": [{"name": "monados", "runs": [1291]}]}
+{"name": "no digits after the point", "of": "read", "at": "/digits", "to": 0}
+{"name": "the most digits", "of": "read", "at": "/digits", "to": 4}
+{"name": "a rule of a share alone", "of": "read", "at": "/rule", "to": {"apart": false, "percent": 10}}
+{"name": "a rule of a least alone", "of": "read", "at": "/rule", "to": {"apart": false, "least": 5}}
+{"name": "the smallest run", "of": "read", "at": "/things/0/runs/0", "to": 1e-12}
+{"name": "the largest run", "of": "read", "at": "/things/0/runs/0", "to": 999999999999999}
+{"name": "the smallest least", "of": "read", "at": "/rule/least", "to": 1e-12}
+{"name": "the largest least", "of": "read", "at": "/rule/least", "to": 999999999999999}
+{"name": "the smallest share", "of": "read", "at": "/rule/percent", "to": 1e-12}
+{"name": "the largest share", "of": "read", "at": "/rule/percent", "to": 999999999999999}
+{"name": "a sign of a share for the unit", "of": "memory", "at": "/unit", "to": "%"}
+{"name": "a figure inside the unit", "of": "memory", "at": "/unit", "to": "m3"}
+{"name": "a unit that ends as a share does", "of": "memory", "at": "/unit", "to": "zzpct"}
+{"name": "a unit that starts as a share does", "of": "memory", "at": "/unit", "to": "percentiles"}
+{"name": "a unit that a hyphen joins to a share", "of": "memory", "at": "/unit", "to": "sub-percent"}
+{"name": "a share that a hyphen joins to a unit", "of": "memory", "at": "/unit", "to": "percent-hours"}
+{"name": "a result that nothing limits", "of": "read", "at": "/conditions", "to": []}
+{"name": "a number of forty characters", "of": "read", "at": "/things/0/runs/0", "to": 1.23456789012345678901234567890123456789}
+{"name": "a short name that holds a word that compares", "of": "read", "at": "/things/1/short", "to": "Lessing"}
+{"name": "a said name that holds a word that compares", "of": "read", "at": "/things/1/said", "to": "the Moreton default"}
+{"name": "a name with a space that does not break", "of": "read", "at": "/things/1/name", "to": "NixOS 25"}
+{"name": "a name in another alphabet", "of": "read", "at": "/things/1/name", "to": "Монада"}
+{"name": "a name with an accent", "of": "read", "at": "/things/1/name", "to": "Più"}
+{"name": "a name that holds the other", "of": "read", "at": "/things/1/name", "to": "disko default with AES"}
+{"name": "a short name that is its own said name", "of": "read", "at": "/things/0/said", "to": "disko"}
+{"name": "a unit that is a rate", "of": "read", "at": "/unit", "to": "per second"}
+{"name": "a condition that holds words that count", "of": "read", "at": "/conditions/0/long", "to": "in a tall wall, almost everywhere"}
+{"name": "a condition that holds a word that compares", "of": "read", "at": "/conditions/0/short", "to": "Winter"}
+{"name": "a condition with a figure", "of": "read", "at": "/conditions/0/long", "to": "with 4 GiB of memory"}
+{"name": "a phrase that holds a word that compares", "of": "read", "at": "/phrase", "to": "in the speed to read a lesson"}
+{"name": "a measure that holds a word that compares", "of": "read", "at": "/measure", "to": "Lessons read by a winery"}
+{"name": "a reason that holds a word that compares", "of": "memory", "at": "/things/0/missing", "to": "it closed the window"}
+{"name": "a run that holds a word that counts", "of": "read", "at": "/each/many", "to": "halfpipes"}
+{"name": "a basis with a figure", "of": "read", "at": "/basis", "to": "the median of 100 packets"}
+{"name": "digits written with a point", "of": "read", "at": "/digits", "to": 2.0}
+{"name": "a name that holds than", "of": "read", "at": "/things/1/name", "to": "Thandor"}
+{"name": "a measure of the worst case", "of": "read", "at": "/measure", "to": "Lost network found again, worst case"}
+{"name": "a condition of the highest load", "of": "read", "at": "/conditions/0/long", "to": "at the highest load"}
+{"name": "a mean of the runs", "of": "read", "at": "/statistic", "to": "mean"}
+{"name": "a time in hours", "of": "clock", "at": "/unit", "to": "hours"}
+{"name": "a time in microseconds, with the Greek letter", "of": "clock", "at": "/unit", "to": "μs"}
+{"name": "a time where neither is better", "of": "clock", "at": "/better"}
+{"name": "a rate where less is better", "of": "read", "at": "/better", "to": "less"}
+{"name": "a rate where neither is better", "of": "read", "at": "/better"}
+{"name": "a rate in words", "of": "read", "at": "/unit", "to": "requests per second"}
