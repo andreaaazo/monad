@@ -193,16 +193,59 @@ func TestHeaderParsingRecognizesSupportedForms(t *testing.T) {
 	}
 }
 
-func TestRenderedDocumentHelpers(t *testing.T) {
+func TestRenderedFixerHoldsAtTheEdgesOfItsSettings(t *testing.T) {
 	t.Parallel()
 
-	got := indentLines([]string{"one", "two"}, 2)
-	if !reflect.DeepEqual(got, []string{"  one", "  two"}) {
-		t.Errorf("indentLines() = %#v", got)
+	testCases := []struct {
+		name   string
+		source string
+		want   string
+		width  int
+		indent int
+	}{
+		{name: "a line break alone", source: "\n", want: "\n", width: 12, indent: 2},
+		{
+			name:   "an empty block before another",
+			source: "first: >-\nmessage: >-\n  one two three four\n",
+			want:   "first: >-\nmessage: >-\n  one two\n  three four\n",
+			width:  12,
+			indent: 2,
+		},
+		{
+			name:   "an indent of one",
+			source: "message: >-\n  one two three four\n",
+			want:   "message: >-\n one two\n three four\n",
+			width:  11,
+			indent: 1,
+		},
+		{
+			name:   "room for one letter",
+			source: "message: >-\n  one two\n",
+			want:   "message: >-\n  one\n  two\n",
+			width:  3,
+			indent: 2,
+		},
+		{
+			name:   "no room after the indent",
+			source: "message: >-\n  one two\n",
+			want:   "message: >-\n  one two\n",
+			width:  1,
+			indent: 1,
+		},
 	}
-	document := newRenderedDocument([]byte("one\n"))
-	if !document.trailingNewline || !reflect.DeepEqual(document.lines, []string{"one"}) {
-		t.Errorf("newRenderedDocument() = %#v", document)
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
+			fixer := NewRendered(testCase.width, testCase.indent)
+			result, applyErr := fixer.Apply(t.Context(), []byte(testCase.source))
+			if applyErr != nil {
+				t.Fatalf("Apply() error = %v", applyErr)
+			}
+			if string(result) != testCase.want {
+				t.Errorf("Apply() = %q, want %q", result, testCase.want)
+			}
+		})
 	}
 }
 

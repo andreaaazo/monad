@@ -8,6 +8,7 @@ package scalarlayout
 import (
 	"context"
 	"errors"
+	"reflect"
 	"testing"
 
 	"github.com/google/yamlfmt/pkg/yaml"
@@ -104,23 +105,56 @@ func TestStyleHelpersUseRuneWidthAndStructuralPosition(t *testing.T) {
 	}
 }
 
-func TestStyleVisitorNoOpCallbacks(t *testing.T) {
+func TestStyleFixerFoldsOnlyWhatPassesTheWidth(t *testing.T) {
 	t.Parallel()
 
-	fixer := NewStyle(80)
-	enterErr := fixer.Enter(
-		context.Background(),
-		stringNode("short value", 0),
-		yamlwalk.MappingValue,
-	)
-	if enterErr != nil {
-		t.Errorf("Enter() error = %v", enterErr)
+	testCases := []struct {
+		name   string
+		source string
+		width  int
+	}{
+		{name: "in a list", source: "[one two]\n", width: 8},
+		{name: "under a key", source: "key: one two\n", width: 12},
 	}
-	if leaveErr := fixer.Leave(context.Background(), nil, yamlwalk.Root); leaveErr != nil {
-		t.Errorf("Leave() error = %v", leaveErr)
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
+			fits := styled(t, testCase.source, testCase.width)
+			if !reflect.DeepEqual(fits, parse(t, testCase.source)) {
+				t.Errorf("width %d changed what fits: %q", testCase.width, testCase.source)
+			}
+
+			values := styled(t, testCase.source, testCase.width-1).Content[0].Content
+			if value := values[len(values)-1]; value.Style != yaml.FoldedStyle {
+				t.Errorf("width %d left %q in style %v", testCase.width-1, value.Value, value.Style)
+			}
+		})
 	}
+}
+
+func parse(t *testing.T, source string) *yaml.Node {
+	t.Helper()
+
+	document := &yaml.Node{}
+	if parseErr := yaml.Unmarshal([]byte(source), document); parseErr != nil {
+		t.Fatalf("Unmarshal() error = %v", parseErr)
+	}
+
+	return document
 }
 
 func stringNode(value string, style yaml.Style) *yaml.Node {
 	return &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: value, Style: style}
+}
+
+func styled(t *testing.T, source string, width int) *yaml.Node {
+	t.Helper()
+
+	document := parse(t, source)
+	if applyErr := NewStyle(width).ApplyNode(t.Context(), document); applyErr != nil {
+		t.Fatalf("ApplyNode() error = %v", applyErr)
+	}
+
+	return document
 }
