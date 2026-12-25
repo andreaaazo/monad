@@ -77,8 +77,8 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 
 ## mise
 
-- `mise.toml` pins Go for the checks of the programs, with `mise.lock` for `linux-x64`;
-  `bootstrap` installs it with `--locked`. What keeps the machine's Go out is in
+- `mise.toml` pins Go for the checks and tests of the programs, with `mise.lock` for
+  `linux-x64`; `bootstrap` installs it with `--locked`. What keeps the machine's Go out:
   `claude_docs/topics/ci/checks.md`.
 - Nix builds each program with the Go of nixpkgs, so the `go` line of its
   `go.mod` says the language only, `go 1.27`: a newer version would

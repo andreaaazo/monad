@@ -338,6 +338,7 @@ class Docs(unittest.TestCase):
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
             "MISE_TRUSTED_CONFIG_PATHS": f"{ROOT}:{folder.name}",
+            "XDG_CONFIG_HOME": "/dev/null",
         }
         tracked = cls.run_in(ROOT, "git", "ls-files", "--", *READ)
         for name in tracked.splitlines():
