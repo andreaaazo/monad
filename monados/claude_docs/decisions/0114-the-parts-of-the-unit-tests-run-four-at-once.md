@@ -31,7 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Option | Time | Reds | Memory | One command |
 | --- | --- | --- | --- | --- |
 | Status quo | 508 s, median | all | 1.9 GB | yes |
-| A. Four at once, in the script | under 300 s (inferred) | all | 3.6 GB | yes |
+| A. Four at once, in the script | 354 s, median of 10 | all | 3.6 GB | yes |
 | B. The `deps` of go-task | as A | the first only (trial) | as A | yes |
 | C. A CI job for each part | the longest part | all | n/a | no |
 | D. Less in `test-seal` | 30 s less at most | a proof lost | 1.9 GB | yes |
@@ -42,7 +42,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   nix-unit is two of them, its groups of tests taken in turn.
 - A log comes whole when its part ends; those of the reds last, the first to fall at the end.
 - Interrupted, it shows the reds and what still ran, then ends every group.
-- Why it wins: B, the native way, names one red and leaves the children of a task alive.
+- Why it wins: B, the native way, names one red and leaves children alive.
 
 ## Rejected
 
@@ -62,7 +62,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Confirmation
 
-- `test_unit.py`; ten green runs of Test in its pull request.
+- `test_unit.py`; ten runs of Test in its pull request, all green, 273 to 401 s: driver 1
+  is not met yet.
 
 ## Critique
 
@@ -75,4 +76,4 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Revisit when
 
-- The median of Test passes 330 s: the other tasks of `test:unit` run in a row, 50 to 75 s.
+- Next, for driver 1: `test-seal` first of the builds, then the rest of `test:unit` at once.
