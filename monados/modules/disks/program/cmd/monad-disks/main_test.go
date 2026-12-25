@@ -24,6 +24,7 @@ const (
 	btrfs  = "sys/fs/btrfs/1b4e28ba/"
 	clean  = "write_errs 0\nread_errs 0\nflush_errs 0\ncorruption_errs 0\ngeneration_errs 0"
 	fast   = "sys/block/md_fast/md/"
+	erased = "nothing, as the file goes away"
 	folder = "a folder, which cannot be read as a file"
 	layout = "etc/monad-disks/layout.json"
 	system = "sys/block/md_system/md/"
@@ -96,6 +97,7 @@ system: whole
 			files: map[string]string{
 				btrfs + "allocation/data/single/total":     "1",
 				btrfs + "allocation/metadata/single/total": "1",
+				btrfs + "allocation/system/single/total":   "1",
 				btrfs + "devinfo/1/missing":                "1",
 			},
 			gone: []string{
@@ -106,6 +108,7 @@ system: whole
 large: not whole
   its data has one copy of what a missing disk did not get
   its metadata has one copy of what a missing disk did not get
+  its system has one copy of what a missing disk did not get
   device 1 is gone
   /disk/b: large-1 is not in its btrfs
 system: not whole
@@ -288,6 +291,8 @@ func place(t *testing.T, name, content string) {
 		placeErr = os.MkdirAll(name, 0o700)
 	case link:
 		placeErr = os.Symlink(target, name)
+	case content == erased:
+		placeErr = os.RemoveAll(name)
 	default:
 		placeErr = os.WriteFile(name, []byte(content+"\n"), 0o600)
 	}
@@ -343,6 +348,7 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 	for device, name := range map[string]string{"1/": "dm-6", "2/": "dm-7"} {
 		files[btrfs+"devices/"+name], files[btrfs+"devinfo/"+device+"missing"] = "", "0"
 		files[btrfs+"devinfo/"+device+"error_stats"] = clean
+		files[btrfs+"devinfo/"+device+"writeable"] = "1"
 	}
 	maps.Copy(files, changed)
 

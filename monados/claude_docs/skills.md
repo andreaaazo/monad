@@ -109,7 +109,7 @@ subjects collide between kinds of report. The skill names it, never starts it (A
 | --- | --- | --- | --- | --- |
 | `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify failed on an untracked folder; now in a clean worktree |
 | all, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words: "Limits" of `claude_docs/README.md` |
-| `/revisiona` | 0 | 4 | 0 | 2026-12-23: the room of a replace, counted for one layout (#175); a checklist line, a case |
+| `/revisiona` | 0 | 5 | 0 | 2026-12-24: a test fills a disk and checks no room (#233); a line of `/implementa` |
 | `/implementa` | 0 | 5 | 0 | 2026-12-24: the boot test of #161 mounts before udev knows the type; no new line |
 | `/devops-analizza` | 1 | 0 | 0 | 2026-12-24: known data loss skipped; a line of its Phase 1 |
 | every other skill | 0 | 0 | 0 | none |

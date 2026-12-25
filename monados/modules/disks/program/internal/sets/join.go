@@ -46,12 +46,14 @@ type Asker func(ctx context.Context, command ...string) (string, error)
 // Runner gives an input to a command, and returns what the command prints.
 type Runner func(ctx context.Context, input string, command ...string) (string, error)
 
-// Host is the server whose sets a disk enters; Claim fails on a disk in use.
+// Host is the server whose sets a disk enters; Claim fails on a disk in use, and Read
+// runs a command that changes nothing.
 type Host struct {
 	Files fs.FS
 	Namer Namer
 	Ask   Asker
 	Claim func(device string) error
+	Read  Runner
 	Run   Runner
 }
 

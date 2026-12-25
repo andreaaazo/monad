@@ -57,6 +57,7 @@ const (
 var errStep = errors.New("a step failed")
 
 type trial struct {
+	breaks  string
 	busy    error
 	changed map[string]string
 	cut     string
@@ -386,6 +387,31 @@ func TestCommandsReachTheMachine(t *testing.T) {
 	}
 }
 
+func TestAReadSaysNothingUnlessItFails(t *testing.T) {
+	t.Parallel()
+
+	for exit, want := range map[string]string{
+		"0": "", "3": "monad-disks: sh -c echo said >&2; echo read; exit 3\nsaid\n",
+	} {
+		output := &strings.Builder{}
+		printed, runErr := quiet(output)(
+			t.Context(), "", "sh", "-c", "echo said >&2; echo read; exit "+exit,
+		)
+		if output.String() != want || (runErr == nil) != (exit == "0") ||
+			(printed == "read\n") != (exit == "0") {
+			t.Errorf("quiet() = %q, %v and says %q, want %q", printed, runErr, output, want)
+		}
+	}
+
+	shut, openErr := os.Open(os.DevNull)
+	if openErr != nil || shut.Close() != nil {
+		t.Fatal(openErr)
+	}
+	if _, runErr := quiet(shut)(t.Context(), "", "false"); !errors.Is(runErr, os.ErrClosed) {
+		t.Errorf("quiet() = %v, want the write that failed", runErr)
+	}
+}
+
 func TestCommandsTellAFullDisk(t *testing.T) {
 	t.Parallel()
 
@@ -441,8 +467,11 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 	step := func(ctx context.Context, given string, words ...string) (string, error) {
 		line := strings.TrimPrefix(given+" | "+strings.Join(words, " "), " | ")
 		seen = append(seen, line)
-		if line == test.fails && (test.times == 0 || test.times >= times(seen, line)) {
+		if test.stops(seen, line) {
 			return "", cmp.Or(test.how, errStep)
+		}
+		if line == test.breaks {
+			return "", errStep
 		}
 		if line == test.cut {
 			cancel()
@@ -464,10 +493,17 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		Ask: func(ctx context.Context, words ...string) (string, error) {
 			return step(ctx, "", words...)
 		},
+		Read: func(ctx context.Context, _ string, words ...string) (string, error) {
+			return step(ctx, "read", words...)
+		},
 		Run: step,
 	}, 0)
 
 	return code, text, seen
+}
+
+func (test *trial) stops(seen []string, line string) bool {
+	return line == test.fails && (test.times == 0 || test.times >= times(seen, line))
 }
 
 func becomes(t *testing.T, root string, files map[string]string, late time.Duration) {
@@ -609,7 +645,8 @@ func namer(files fs.FS) sets.Namer {
 func printed(test *trial) map[string]string {
 	prints := map[string]string{
 		askKey: "typed", convert: relocated, spreadData: relocated, tryFast: largest,
-		trySystem: largest, emptied: relocated, mirrored: relocated,
+		trySystem: largest, emptied: relocated, mirrored: relocated, advanced: relocated,
+		listed: chunks("Metadata", "Data", "System"),
 	}
 	maps.Copy(prints, test.prints)
 
@@ -639,7 +676,10 @@ func stops(t *testing.T, test *gift, place int) {
 	failing := test.trial
 	failing.fails = test.want[place]
 	code, text, seen := attempt(t, &failing)
-	after := []string{failing.fails, emptied, leave}
+	after := []string{failing.fails, leave}
+	if failing.fails == leave {
+		after = test.want[place:]
+	}
 	if code < 65 || !strings.Contains(text, errStep.Error()) || len(seen) <= place ||
 		!slices.Equal(seen[:place+1], test.want[:place+1]) ||
 		slices.ContainsFunc(seen[place+1:], func(line string) bool {
