@@ -1,0 +1,156 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# shellcheck disable=SC2292 # Must parse under POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  printf 'missed-measure: error: this script must be run with Bash\n' >&2
+  exit 69
+fi
+
+if [[ ${BASH_SOURCE[0]:-} != "${0}" ]]; then
+  printf 'missed-measure: error: this script must be executed as a file\n' >&2
+  # shellcheck disable=SC2317 # `exit` is reached when not sourced (stdin).
+  return 69 2>/dev/null || exit 69
+fi
+
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  printf '%s: error: Bash >= 4.4 required, found %s\n' \
+    "${0##*/}" "${BASH_VERSION}" >&2
+  exit 69
+fi
+
+set -o errexit -o errtrace -o nounset -o pipefail -o noglob
+shopt -s inherit_errexit
+
+unset CDPATH
+
+readonly EX_USAGE=64
+readonly EX_SOFTWARE=70
+readonly EX_CONFIG=78
+
+readonly PROGRAM_NAME=${0##*/}
+readonly LAST_LINES=60
+readonly LINE_BYTES=1000
+
+benchmark=''
+log_file=''
+
+on_error() {
+  local -r status=${1}
+  local -r line=${2}
+  local -r command=${3}
+
+  printf '%s: error: line %d: command exited with status %d: %s\n' \
+    "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
+  exit "${EX_SOFTWARE}"
+}
+
+trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] BENCHMARK LOG
+
+Say that BENCHMARK, whose history has no entry yet, was not measured, since its
+run failed: a warning on the run of GitHub Actions, and the last ${LAST_LINES} lines of LOG
+in the summary, the file GITHUB_STEP_SUMMARY.
+
+The lines of LOG never reach the output, where GitHub reads commands. In the
+summary they are an indented block of printable ASCII, with no colour, Markdown
+or HTML, each cut at ${LINE_BYTES} bytes: GitHub drops a summary past 1 MiB.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is 0 also when there is no LOG, which the summary then says, and 78
+without GITHUB_STEP_SUMMARY.
+EOF
+}
+
+die() {
+  local -r status=${1}
+  local -r message=${2}
+
+  printf '%s: error: %s\n' "${PROGRAM_NAME}" "${message}" >&2
+  exit "${status}"
+}
+
+usage_error() {
+  printf '%s: error: %s\n\n' "${PROGRAM_NAME}" "${1}" >&2
+  usage >&2
+  exit "${EX_USAGE}"
+}
+
+parse_arguments() {
+  local -a operands=()
+
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --)
+        shift
+        operands+=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        operands+=("${1}")
+        shift
+        ;;
+    esac
+  done
+
+  if ((${#operands[@]} < 2)); then
+    usage_error 'missing required argument: BENCHMARK and LOG'
+  fi
+
+  if ((${#operands[@]} > 2)); then
+    usage_error "unexpected argument: ${operands[2]}"
+  fi
+
+  benchmark=${operands[0]}
+  log_file=${operands[1]}
+
+  [[ ${benchmark} =~ ^[a-z][a-z0-9-]*$ ]] \
+    || usage_error 'BENCHMARK is not the name of a benchmark'
+}
+
+print_summary() {
+  if [[ ! -f ${log_file} ]]; then
+    printf '%s was not measured, and its run left no log.\n' "${benchmark}"
+    return
+  fi
+
+  printf '%s was not measured. The end of its log:\n\n' "${benchmark}"
+  tail --lines="${LAST_LINES}" -- "${log_file}" \
+    | LC_ALL=C sed 's/\x1b\[[0-?]*[ -\/]*[@-~]//g' \
+    | LC_ALL=C tr --complement --delete '\t\n[:print:]' \
+    | cut --bytes="-${LINE_BYTES}" \
+    | sed 's/^/    /'
+}
+
+main() {
+  parse_arguments "$@"
+  readonly benchmark log_file
+
+  [[ -n ${GITHUB_STEP_SUMMARY:-} ]] \
+    || die "${EX_CONFIG}" 'GITHUB_STEP_SUMMARY is missing: only a run of GitHub Actions has a summary'
+
+  printf '::warning title=%s was not measured::%s\n' "${benchmark}" \
+    'Its run failed, and its history has no entry yet: see the summary.'
+
+  print_summary >>"${GITHUB_STEP_SUMMARY}"
+}
+
+main "$@"
