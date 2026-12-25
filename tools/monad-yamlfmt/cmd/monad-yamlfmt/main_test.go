@@ -30,6 +30,7 @@ rules:
   line_ending: lf
   max_line_length: 80
   pad_line_comments: 1
+  scan_folded_as_literal: true
   trim_trailing_whitespace: true
   type: basic
 version: 2
@@ -38,7 +39,6 @@ version: 2
 
 var (
 	errOutputFailure = errors.New("output failure")
-	errReportFailure = errors.New("failure")
 	errWriteFailure  = errors.New("write failure")
 )
 
@@ -275,15 +275,6 @@ func TestWriteResultWritesEveryChangedPath(t *testing.T) {
 	writeErr := writeResult(errorWriter{err: errWriteFailure}, "formatted", result)
 	if !errors.Is(writeErr, errWriteFailure) {
 		t.Errorf("writeResult() error = %v", writeErr)
-	}
-}
-
-func TestReportFailureReturnsFailureWhenWriterFails(t *testing.T) {
-	t.Parallel()
-
-	status := reportFailure(errorWriter{err: errReportFailure}, errReportFailure)
-	if status != exitFailure {
-		t.Errorf("reportFailure() status = %d", status)
 	}
 }
 

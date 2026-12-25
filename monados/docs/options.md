@@ -1224,7 +1224,7 @@ string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
 
 
 
-Person who uses the machine, by the name of their folder in ` people/ `, which is their login name\. Before the first install, change it by renaming the folder too\. Never change it on an installed machine: nobody could log in\.
+Person who uses the machine, by the name of their folder in ` people/ `, which is their login name\. Before the first install, change it by renaming the folder too\. An installed machine refuses to switch to another name, with which nobody could log in\.
 
 
 
@@ -1995,7 +1995,7 @@ true
 
 
 
-Login name of the person who uses the machine, the only member of ` wheel `\. The hash of the password is read at every boot from ` passwords/<name> ` under ` monad.persistence.root `\.
+Login name of the person who uses the machine, the only member of ` wheel `\. The hash of the password is read at every boot from ` passwords/<name> ` under ` monad.persistence.root `: without it, a switch is refused\.
 
 
 

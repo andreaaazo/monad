@@ -107,6 +107,7 @@ func compositionConfig() *config.Config {
 				LineEnding:             "lf",
 				MaxLineLength:          80,
 				PadLineComments:        1,
+				ScanFoldedAsLiteral:    true,
 				TrimTrailingWhitespace: true,
 				Type:                   "basic",
 			},

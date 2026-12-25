@@ -13,6 +13,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"os/signal"
 	"syscall"
@@ -95,9 +96,7 @@ func prepare(arguments []string) (*application.Service, application.Request, err
 }
 
 func reportFailure(stderr io.Writer, cause error) int {
-	if _, writeErr := fmt.Fprintln(stderr, cause); writeErr != nil {
-		return exitFailure
-	}
+	log.New(stderr, "", 0).Print(cause)
 
 	return exitFailure
 }

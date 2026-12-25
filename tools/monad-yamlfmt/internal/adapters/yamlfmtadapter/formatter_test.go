@@ -64,6 +64,48 @@ func TestNewBuildsWorkingBasicFormatter(t *testing.T) {
 	}
 }
 
+func TestFormatTrimsSpacesAndKeepsTheLastLineBreak(t *testing.T) {
+	t.Parallel()
+
+	formatter, creationErr := New(validRules())
+	if creationErr != nil {
+		t.Fatalf("New() error = %v", creationErr)
+	}
+	testCases := []struct {
+		name   string
+		source string
+		want   string
+	}{
+		{name: "last break", source: "a: |\n  one\n", want: "---\na: |\n  one\n"},
+		{name: "no last break", source: "a: |\n  one", want: "---\na: |-\n  one\n"},
+		{name: "spaces", source: "a: |  \n  one\n  \n  two\n", want: "---\na: |\n  one\n\n  two\n"},
+		{name: "CRLF", source: "a: |  \r\n  one  \r\n", want: "---\na: |\n  one\n"},
+	}
+	for _, testCase := range testCases {
+		result, formatErr := formatter.Format(t.Context(), []byte(testCase.source))
+		if formatErr != nil {
+			t.Fatalf("Format() %s error = %v", testCase.name, formatErr)
+		}
+		if string(result) != testCase.want {
+			t.Errorf("Format() %s = %q, want %q", testCase.name, result, testCase.want)
+		}
+	}
+}
+
+func TestFormatLeavesLongLinesToTheScalarLayout(t *testing.T) {
+	t.Parallel()
+
+	formatter, creationErr := New(validRules())
+	if creationErr != nil {
+		t.Fatalf("New() error = %v", creationErr)
+	}
+	source := "---\na: >\n  " + strings.Repeat("word ", 16) + "end\n"
+	result, formatErr := formatter.Format(t.Context(), []byte(source))
+	if formatErr != nil || string(result) != source {
+		t.Errorf("Format() = %q, error %v, want %q", result, formatErr, source)
+	}
+}
+
 func TestFormatRejectsCancellationBeforeDelegate(t *testing.T) {
 	t.Parallel()
 
@@ -135,7 +177,6 @@ func TestSettingsFromRulesMapsEverySupportedField(t *testing.T) {
 	rules.IndentlessArrays = true
 	rules.RetainLineBreaks = true
 	rules.RetainLineBreaksSingle = true
-	rules.ScanFoldedAsLiteral = true
 	rules.StripDirectives = true
 
 	want := map[string]any{
@@ -143,10 +184,10 @@ func TestSettingsFromRulesMapsEverySupportedField(t *testing.T) {
 		"disallow_anchors": true, "drop_merge_tag": true, "eof_newline": true,
 		"force_array_style": "block", "force_quote_style": "double",
 		"include_document_start": true, "indent": 2, "indent_root_array": true,
-		"indentless_arrays": true, "line_ending": "lf", "max_line_length": 80,
+		"indentless_arrays": true, "line_ending": "lf",
 		"pad_line_comments": 1, "retain_line_breaks": true,
 		"retain_line_breaks_single": true, "scan_folded_as_literal": true,
-		"strip_directives": true, "trim_trailing_whitespace": true,
+		"strip_directives": true,
 	}
 	if got := settingsFromRules(rules); !reflect.DeepEqual(got, want) {
 		t.Errorf("settingsFromRules() = %#v, want %#v", got, want)
@@ -164,6 +205,7 @@ func validRules() *config.YAMLFmtRulesConfig {
 		LineEnding:             "lf",
 		MaxLineLength:          80,
 		PadLineComments:        1,
+		ScanFoldedAsLiteral:    true,
 		TrimTrailingWhitespace: true,
 		Type:                   "basic",
 	}
