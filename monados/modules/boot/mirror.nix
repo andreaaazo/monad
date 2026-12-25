@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{
+  devices,
+  keys,
+  lib,
+  partitions,
+  pkgs,
+  timeout,
+}:
+let
+  seal = import ./seal.nix {
+    inherit
+      keys
+      lib
+      pkgs
+      timeout
+      ;
+    dispatcher = "server.cfg";
+    esp = lib.head partitions;
+    steps = [
+      "image"
+      "entry"
+      "slot"
+    ];
+  };
+in
+pkgs.writeShellApplication {
+  name = "monad-boot-mirror";
+  inheritPath = false;
+  runtimeInputs = [
+    pkgs.coreutils
+    pkgs.efibootmgr
+    pkgs.findutils
+    pkgs.util-linux
+  ];
+  runtimeEnv = {
+    MONAD_DEVICES = devices;
+    MONAD_ESPS = partitions;
+    MONAD_SEAL = lib.getExe seal;
+  };
+  text = builtins.readFile ./mirror.sh;
+}

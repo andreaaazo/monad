@@ -101,19 +101,20 @@ func TestViewsSayThatTheyAreGenerated(t *testing.T) {
 func TestSignedColorsHaveTheirSignedHex(t *testing.T) {
 	t.Parallel()
 
-	got := make(map[string]string)
+	colors := signedColors()
 
-	for name, color := range signedColors() {
-		shown, isHeld := oklch.ToRGB(color)
-		if !isHeld {
-			t.Errorf("sRGB does not hold %s", name)
+	for name, want := range signedHex() {
+		shown, isHeld := oklch.ToRGB(colors[name])
+		if got := shown.Hex(); !isHeld || got != want {
+			t.Errorf("%s is %s, held by sRGB: %t; want %s", name, got, isHeld, want)
 		}
-
-		got[name] = shown.Hex()
 	}
 
-	if want := signedHex(); !maps.Equal(got, want) {
-		t.Errorf("the signed colors give %q, want %q", got, want)
+	for name := range colors {
+		isStep := strings.HasPrefix(name, "primitive.chromatic.")
+		if _, isSigned := signedHex()[name]; !isSigned && !isStep {
+			t.Errorf("%s has no signed HEX", name)
+		}
 	}
 }
 
@@ -504,6 +505,22 @@ func TestReadmeLooksUpAColorThatTheViewsHold(t *testing.T) {
 
 	if got := tokensOf(t, resolvedViews(t), input)[found[0][1]].Hex; got != found[0][3] {
 		t.Errorf("README.md gives %s for %s, the views %q", found[0][3], found[0][1], got)
+	}
+}
+
+func TestReadmeLinksToThePathsThatItShows(t *testing.T) {
+	t.Parallel()
+
+	found := regexp.MustCompile("\\[`([^`]+)`\\]\\(([^)]+)\\)").
+		FindAllStringSubmatch(readReadme(t), -1)
+	if len(found) == 0 {
+		t.Fatal("README.md links to no path")
+	}
+
+	for _, link := range found {
+		if link[1] != link[2] {
+			t.Errorf("README.md links %s to %s", link[1], link[2])
+		}
 	}
 }
 

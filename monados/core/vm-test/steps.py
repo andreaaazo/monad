@@ -43,10 +43,17 @@ PROTECTED = {
         f"{ROOT} touch /etc/trial 2>&1 | grep --count 'Read-only file system'",
         "1",
     ),
-    "firewall": ("systemctl is-active nftables.service", "active"),
+    "firewall": (
+        (
+            f"{ROOT} nft list chain inet nixos-fw input 2>/dev/null"
+            " | grep --count 'policy drop;'"
+        ),
+        "1",
+    ),
     "open-ports": (
         (
-            "ss --listening --numeric --tcp --no-header"
+            "ports=$(ss --listening --numeric --tcp --udp --no-header)"
+            ' && printf %s "$ports"'
             r" | grep --invert-match --count --extended-regexp"
             r" ' (127\.|\[::1\])'"
         ),
@@ -203,6 +210,12 @@ def main(
         log_in(machine, person)
         wrong = compare(machine, PROTECTED | RUNNING | FONTS | home)
         wrong += open_desktop(machine, person)
+        wrong += [
+            f"with the desktop, {difference}"
+            for difference in compare(
+                machine, {"open-ports": PROTECTED["open-ports"]}
+            )
+        ]
         wrong += compare(machine, DRIVER | marks)
         identity = read(machine, "machine-id", "cat /etc/machine-id")
 

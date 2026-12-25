@@ -74,7 +74,7 @@ failures of CONTRIBUTING.md, against monados/scripts/bench/. Then check that eac
 mise.toml that Git tracks, but the one of the root, has its folder in the config_roots
 of the root mise.toml, which lists no other, its Taskfile.yml in the includes of the
 root one, and each task whose name the root has too, but default and verify, called by
-a task of the root; that no Taskfile of these has an ignore_error; and that Renovate
+a task of the root; that no Taskfile has an ignore_error; and that Renovate
 relocks the root and each of config_roots after an update of its tools: the one rule of
 .github/renovate.json with postUpgradeTasks, with no matcher but matchFileNames and no
 ! in it, matches its mise.toml, commits its mise.lock and its .mise/locks, installs
@@ -93,8 +93,9 @@ name, a timeout and an image of Ubuntu named by its version, and a row in the ta
 failures of CONTRIBUTING.md, but for the gate and the alert; a gate that needs every
 other job but the alert, always runs, and fails unless each succeeded; no other job
 with what can hide a red or make it green on other code: a continue-on-error, defaults,
-an if but the guard of main, a shell, a checkout with a ref or a repository, or a || in
-what a step runs, save the exceptions that workflows.tmpl lists, each with its reason;
+an if but the guard of main, a shell, a checkout with a ref or a repository, or more
+than one command in what a step runs, but a pipe, save the exceptions that workflows.tmpl
+lists, each with its reason;
 an alert in each workflow that runs on main or on a schedule, which runs when a job it
 needs failed, in ci.yml only for a push or a bot, and runs scripts/ci/alert with the
 tools of the root only, an input that the setup action honours, and with the
@@ -241,7 +242,12 @@ main() {
     || die "${EX_UNAVAILABLE}" "git cannot list the mise.toml files of: ${root_dir}"
   readonly mise_files
 
-  MISE_FILES=${mise_files} \
+  local taskfiles
+  taskfiles=$("${git_bin}" -c core.quotePath=false ls-files -- ':(glob,icase)**/taskfile*.y*ml') \
+    || die "${EX_UNAVAILABLE}" "git cannot list the Taskfiles of: ${root_dir}"
+  readonly taskfiles
+
+  MISE_FILES=${mise_files} TASKFILES=${taskfiles} \
     "${gomplate_bin}" --config "${config_file}" <<<"${commits_config}" >"${drawn}" \
     || die "${EX_DATAERR}" "gomplate cannot draw the maps of: ${root_dir}/${page}"
 

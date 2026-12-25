@@ -34,7 +34,9 @@ const (
 const nextFormat = `
 Done. Remove the USB stick and run: reboot
 The log of this installation is kept at %s.
+` + tieFormat
 
+const tieFormat = `
 After the first login, tie the repository to the one on GitHub:
   cd %s
   git fetch origin
@@ -53,14 +55,14 @@ Then it shows a recovery key: write it down, away from this machine.
 const notMountedFormat = `%w %s: the password and the key would stay on the root,
 which the first boot erases`
 
-const tooSmallFormat = `%w, and no disk was touched: %s.
+const tooSmallFormat = `%w: %s.
 This host needs %d GiB for its system, /boot and the swap file, which takes twice
-the RAM with hibernation. To choose again, remove this file and start over:
+the RAM with hibernation. To choose again, remove this file:
   %s`
 
 var (
 	errDamaged = errors.New(
-		"the USB stick is damaged, and no disk was touched: write the ISO again, on another stick",
+		"the USB stick is damaged: write the ISO again, on another stick",
 	)
 	errNoDisk     = errors.New("this machine has no disk")
 	errNotMounted = errors.New("nothing is mounted at")
@@ -205,13 +207,22 @@ func (todo *job) copyRepository(ctx context.Context) error {
 		}
 	}
 
-	return todo.giveRepository(target)
+	if giveErr := todo.giveRepository(target); giveErr != nil {
+		return giveErr
+	}
+	todo.state = stateError(
+		fmt.Sprintf(wholeFormat, todo.host, todo.plan.Repository, revisionSetting),
+	)
+
+	return nil
 }
 
 func (todo *job) eraseDisks(ctx context.Context) error {
 	if sayErr := todo.person.Say(eachDisk); sayErr != nil {
 		return sayErr
 	}
+
+	todo.state = stateError(fmt.Sprintf(erasedFormat, todo.host, todo.paths.Working))
 
 	return todo.programs.Talk(ctx, todo.format)
 }
@@ -249,10 +260,16 @@ func (todo *job) giveRepository(target string) (err error) {
 }
 
 func (todo *job) installSystem(ctx context.Context) error {
-	return todo.programs.Run(
+	installErr := todo.programs.Run(
 		ctx, "nixos-install", "--root", todo.paths.Target, "--system", todo.system,
 		"--no-root-password", "--no-channel-copy",
 	)
+	if installErr != nil {
+		return installErr
+	}
+	todo.state = stateError(fmt.Sprintf(installedFormat, todo.host, todo.paths.Working))
+
+	return nil
 }
 
 func (todo *job) keepLog(context.Context) error {
@@ -262,7 +279,15 @@ func (todo *job) keepLog(context.Context) error {
 	}
 
 	//nolint:gosec // The path is the one the configuration of the host gives.
-	return os.WriteFile(filepath.Join(todo.paths.Target, todo.plan.Log), content, logFile)
+	writeErr := os.WriteFile(
+		filepath.Join(todo.paths.Target, todo.plan.Log), content, logFile,
+	)
+	if writeErr != nil {
+		return writeErr
+	}
+	todo.kept = ErrLogKept
+
+	return nil
 }
 
 func (todo *job) loadKeys(ctx context.Context) error {

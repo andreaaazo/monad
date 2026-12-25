@@ -22,8 +22,8 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   machine (principle 6).
 - `../tools/checks/` has one script for each language in `scripts/<language>/` and its
   configuration in `config/<language>/`; Bash is ShellCheck and shfmt, the rest is below.
-- Go is checked by module: monados, armorer and monad-yamlfmt include `Taskfile.go.yml`,
-  which runs golangci-lint and `go mod tidy -diff`.
+- Go is checked by module: monados, armorer and monad-yamlfmt include `Taskfile.go.yml`:
+  golangci-lint, `go mod tidy -diff`, and the tests of the last two.
 
 ## Go
 
@@ -31,8 +31,8 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   tools first in `PATH` with `activate_aggressive` (the user decided):
   `GOFLAGS=-run=Nothing` ran no test, in green (trial). An empty value leaves the default;
   `GOTOOLCHAIN=local` keeps Go from downloading another.
-- `scripts/go/lint` gives each a wrong value and fails on one that gets in. Other
-  scripts check `GOTOOLCHAIN` alone, so only `task check` proves them.
+- `scripts/go/lint` gives each a wrong value, and fails on one that gets in. Others
+  check `GOTOOLCHAIN` alone.
 - A newer golangci-lint finds what the one before missed, in the tests too (trial).
 - nolintlint, with `allow-unused: false`, fails a `//nolint` that the pinned linter does
   not need: a directive for a newer linter goes in the change of its update, and a fix

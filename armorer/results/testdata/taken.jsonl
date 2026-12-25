@@ -42,14 +42,70 @@
 {"name": "a reason that holds a word that compares", "of": "memory", "at": "/things/0/missing", "to": "it closed the window"}
 {"name": "a run that holds a word that counts", "of": "read", "at": "/each/many", "to": "halfpipes"}
 {"name": "a basis with a figure", "of": "read", "at": "/basis", "to": "the median of 100 packets"}
+{"name": "a title with later and sooner", "of": "clock", "at": "/title", "to": {"holds": "monados has the clock right [later|sooner]"}}
+{"name": "a title with the words of the way", "of": "read", "at": "/title", "to": {"holds": "monados reads [more|less] in a second"}}
 {"name": "digits written with a point", "of": "read", "at": "/digits", "to": 2.0}
 {"name": "a name that holds than", "of": "read", "at": "/things/1/name", "to": "Thandor"}
+{"name": "a title with the figure of a name", "of": "read", "at": "/title", "to": {"holds": "Fedora 43 reads a file [faster|slower]"}, "with": {"/things/1/name": "Fedora 43"}}
+{"name": "a title with a figure inside a name", "of": "read", "at": "/title", "to": {"holds": "With LUKS2, a file is read [faster|slower]"}, "with": {"/things/1/name": "LUKS2"}}
+{"name": "a title with the figure of a condition", "of": "read", "at": "/title", "to": {"holds": "With 4 GiB, monados reads a file [faster|slower]"}, "with": {"/conditions/0/short": "4 GiB"}}
+{"name": "a title with the figures of the measure", "of": "memory", "at": "/title", "to": {"unclear": "99 reads of 100, measured only once"}}
+{"name": "a title that compares with than", "of": "read", "at": "/title", "to": {"holds": "monados reads a file [faster|slower] than the disko default"}}
+{"name": "a title that holds a word that compares", "of": "read", "at": "/title", "to": {"unclear": "Lessons of a winery take as long, or nearly"}}
 {"name": "a measure of the worst case", "of": "read", "at": "/measure", "to": "Lost network found again, worst case"}
 {"name": "a condition of the highest load", "of": "read", "at": "/conditions/0/long", "to": "at the highest load"}
+{"name": "a title with a word that holds best", "of": "read", "at": "/title", "to": {"unclear": "Reads of the Budapest archive take as long"}}
+{"name": "a title that says neither is clearly faster", "of": "read", "at": "/title", "to": {"unclear": "Reading a large file, neither is clearly faster"}}
 {"name": "a mean of the runs", "of": "read", "at": "/statistic", "to": "mean"}
+{"name": "the verb of what is counted", "of": "clock", "at": "/words/verb", "to": "there are"}
+{"name": "a title with more and fewer", "of": "read", "at": "/title", "to": {"holds": "monados reads [more|fewer] files"}}
+{"name": "a title with higher and lower", "of": "read", "at": "/title", "to": {"holds": "monados has a [higher|lower] speed"}}
+{"name": "a title with longer and shorter", "of": "clock", "at": "/title", "to": {"holds": "monados takes a [longer|shorter] time"}}
+{"name": "a title with larger and smaller", "of": "read", "at": "/title", "to": {"holds": "monados reads a [larger|smaller] file"}}
+{"name": "a title with grew and shrank", "of": "read", "at": "/title", "to": {"holds": "The speed of monados [grew|shrank]"}}
+{"name": "a title with better and worse", "of": "read", "at": "/title", "to": {"holds": "monados has a [better|worse] speed"}}
+{"name": "a title with later and at once", "of": "clock", "at": "/title", "to": {"holds": "monados has the clock right [later|at once]"}}
+{"name": "a title with capitals in its two words", "of": "clock", "at": "/title", "to": {"holds": "WITH MONADOS, [MORE|Less] TIME GOES BY"}}
+{"name": "a share, with the place of its points", "of": "read", "at": "/unit", "to": "%", "with": {"/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a phrase with a share of the measure", "of": "read", "at": "/words/whole", "to": "{word} to end a % of the file"}
+{"name": "a time where more is good, and later", "of": "clock", "at": "/title", "to": {"holds": "The battery of monados runs out [later|sooner]"}, "with": {"/better": "more"}}
+{"name": "a time where more is good, and slower", "of": "clock", "at": "/title", "to": {"holds": "The battery of monados drains [slower|faster]"}, "with": {"/better": "more"}}
 {"name": "a time in hours", "of": "clock", "at": "/unit", "to": "hours"}
 {"name": "a time in microseconds, with the Greek letter", "of": "clock", "at": "/unit", "to": "μs"}
 {"name": "a time where neither is better", "of": "clock", "at": "/better"}
 {"name": "a rate where less is better", "of": "read", "at": "/better", "to": "less"}
 {"name": "a rate where neither is better", "of": "read", "at": "/better"}
 {"name": "a rate in words", "of": "read", "at": "/unit", "to": "requests per second"}
+{"name": "a rate in a title, by the hour", "of": "read", "at": "/title", "to": {"holds": "monados writes [faster|slower]"}, "with": {"/unit": "GiB/h"}}
+{"name": "a unit that says neither time nor rate", "of": "read", "at": "/title", "to": {"holds": "monados cuts a file in [more|fewer] frames"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a unit that says neither, and better", "of": "read", "at": "/title", "to": {"holds": "monados has the [better|worse] cut"}, "with": {"/unit": "frames", "/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a title that holds a word of time", "of": "read", "at": "/title", "to": {"holds": "Sometimes monados reads a file [faster|slower], with no timeout"}}
+{"name": "short and long, of a unit that is neither", "of": "read", "at": "/unit", "to": "frames", "with": {"/phrase": "in the load of a file", "/words/words": ["fewer", "more"], "/words/ways": ["short", "long"]}}
+{"name": "a unit that stands after a word that holds it", "of": "clock", "at": "/words/difference", "to": "{word} clocks set in s", "with": {"/words/percent": "{word} s to set a clock", "/words/whole": "{word} s to set a clock"}}
+{"name": "a figure with a point, of the measure", "of": "read", "at": "/phrase", "to": "in the speed to read 1.5 GiB", "with": {"/measure": "Speed to read a file of 1.5 GiB"}}
+{"name": "a title that a hyphen keeps from time", "of": "read", "at": "/title", "to": {"holds": "monados reads a real-time file [faster|slower]"}}
+{"name": "a title of a time that holds a word of speed", "of": "clock", "at": "/title", "to": {"holds": "monados sets the clock of the Speedway [slower|faster]"}}
+{"name": "a phrase with the figure of the unit", "of": "read", "at": "/unit", "to": "per 1000 requests", "with": {"/phrase": "in the failures per 1000 requests", "/words/difference": "{word} failures", "/words/percent": "{word} failures", "/words/whole": "{word} failures per 1000 requests", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a unit with the sign of micro, and phrases with the Greek letter", "of": "memory", "at": "/words/difference", "to": "{word} μs to read swapped memory", "with": {"/words/percent": "{word} μs to read swapped memory", "/words/whole": "{word} μs to read swapped memory"}}
+{"name": "a unit with the Greek letter, and phrases with the sign of micro", "of": "memory", "at": "/unit", "to": "μs", "with": {"/words/difference": "{word} µs to read swapped memory", "/words/percent": "{word} µs to read swapped memory", "/words/whole": "{word} µs to read swapped memory"}}
+{"name": "a title with the figure of a long condition", "of": "read", "at": "/title", "to": {"holds": "With 4 GiB, monados reads a file [faster|slower]"}, "with": {"/conditions/0/long": "with 4 GiB of memory"}}
+{"name": "a title with the figure of a short name", "of": "read", "at": "/title", "to": {"holds": "Fedora 43 reads a file [faster|slower]"}, "with": {"/things/1/short": "Fedora 43"}}
+{"name": "a title with the figure of a said name", "of": "read", "at": "/title", "to": {"holds": "Fedora 43 reads a file [faster|slower]"}, "with": {"/things/1/said": "the Fedora 43 default"}}
+{"name": "a unit that starts with per, and is no rate", "of": "read", "at": "/unit", "to": "per file", "with": {"/phrase": "in the calls of a read", "/words/difference": "{word} calls", "/words/percent": "{word} calls", "/words/whole": "{word} calls per file", "/words/words": ["fewer", "more"], "/words/ways": ["low", "high"]}}
+{"name": "a unit with an apostrophe, typed in each phrase", "of": "memory", "at": "/unit", "to": "points d'accès", "with": {"/words/difference": "{word} points d'accès", "/words/percent": "{word} points d’accès", "/words/whole": "{word} points d'accès in sight"}}
+{"name": "a unit in seconds of a count, left to its place", "of": "memory", "at": "/unit", "to": "seconds per file"}
+{"name": "a unit that holds a word that compares", "of": "pairs", "at": "/unit", "to": "losses"}
+{"name": "a unit that a hyphen joins", "of": "pairs", "at": "/unit", "to": "less-hours"}
+{"name": "a unit with a share inside a word", "of": "pairs", "at": "/unit", "to": "percentiles"}
+{"name": "a unit with a figure inside", "of": "pairs", "at": "/unit", "to": "CO2"}
+{"name": "a unit with an exponent", "of": "pairs", "at": "/unit", "to": "km²"}
+{"name": "a pair of one run each", "of": "pairs", "at": "/things", "to": [{"name": "a", "runs": [1]}, {"name": "b", "runs": [2]}]}
+{"name": "one answer", "of": "login", "at": "/things", "to": [{"name": "a", "answer": false}]}
+{"name": "an outcome of one run", "of": "moves", "at": "/thing/runs", "to": [1]}
+{"name": "the digits of pairs", "of": "pairs", "at": "/digits", "to": 1}
+{"name": "a name with a word that counts", "of": "read", "at": "/things/1/name", "to": "all cores"}
+{"name": "a short name with a word that counts", "of": "read", "at": "/things/1/short", "to": "every core"}
+{"name": "a said name with a word that counts", "of": "read", "at": "/things/1/said", "to": "half the cores"}
+{"name": "a title with a figure of the name of an outcome", "of": "moves", "at": "/title/unclear", "with": {"/thing/name": "wifi 7"}, "to": "With wifi 7, the network goes silent for one of two times"}
+{"name": "a title of an outcome that does not compare", "of": "moves", "at": "/title", "to": {"unclear": "With `fast`, the silence"}}
+{"name": "a title of one thing that does not compare", "of": "read", "at": "/things", "with": {"/title": {"unclear": "monados reads a file"}}, "to": [{"name": "monados", "runs": [1291]}]}

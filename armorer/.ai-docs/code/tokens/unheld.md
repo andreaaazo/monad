@@ -29,6 +29,7 @@ sentence of its own turned round: `TestReadmeTellsAProgramWhatTheFileCannot`,
   - which of two roles of one colour a rule names, as the ink of a disabled control and of a
     placeholder: the test compares colours;
   - a colour word missing from the list of the test of the names;
+  - the word of a family: `.ai-docs/code/tokens/rules.md`, "The tests of the families";
   - the words of the two roles of Brand, of the four of a sheet, of the sets and of the primitives.
 - **The measures:** what their words say, as those of the node and of the ring swapped on every canvas;
   and what `README.md` says of them: where the node and the line stand, and the two sums.
@@ -37,6 +38,10 @@ sentence of its own turned round: `TestReadmeTellsAProgramWhatTheFileCannot`,
   a slide takes the distances of a window and its PDF those of A4, that a page never changes the text
   size of `html`, that a query on a width asks for `screen`, that the margin of paper is on `@page`
   alone, and how far a value of a product reaches, on `:root` and on a context.
+- **A drawn result:** the words of its measures, and in `README.md` what each property is for, the
+  colour of each mark, what is drawn as a border, that a narrow window keeps the values of a wide one
+  and no context changes one. And `data.scale.thickness`, and the node and the ring of a window,
+  changed with their row.
 - **The motion:**
   - of the paragraph of `README.md`, its words, as what `motion.leave` is for or that a slide never
     moves. **A test holds what they take from the data,** both ways: each name of a motion, the choice

@@ -8,10 +8,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Gives the color of each step between two colors, by a rule kept as data, and a token for
 each step that others name; or the same for a palette, several ramps that share their ends.
-It is the neutral generator, but names no token of Armorer (principle 12): the rule and its
-reason are in `.ai-docs/code/tokens.md`, and the command that calls it in
-`.ai-docs/code/cmd.md`. **No command calls the palette yet**: its rule comes with the ten
-families of ADR 0130, in the next change.
+It generates the neutrals and the ten families of colour, but names no token of Armorer
+(principle 12): the rules and their reasons are in `.ai-docs/code/tokens/rules.md`, and the
+command that calls it in `.ai-docs/code/cmd.md`.
 
 ## How it works
 

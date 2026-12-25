@@ -29,23 +29,47 @@ const (
 )
 
 var (
-	// ErrLogKept says that the installation failed late, and that the disk has its log.
+	// ErrLogKept says that the installation failed, and that the disk has its log.
 	ErrLogKept = errors.New("the log is kept on the disk")
 	// ErrHostName refuses the name of a host.
 	ErrHostName = errors.New(
 		"the name of a host has small letters, digits and dashes, and starts with a letter",
 	)
 
-	errStopped = errors.New("stopped, and no disk was touched")
+	errStopped = errors.New("stopped")
 )
 
 const (
 	enrollAction  = "enroll"
 	installAction = "install"
+	prepareAction = "prepare"
 
 	checkFirmwareStep = "check the keys of the firmware"
 	enrollKeysStep    = "enroll the keys of the boot"
 )
+
+const (
+	untouchedFormat = "In this run no disk was touched." + retryFormat
+	enrollFormat    = "No disk was erased." + retryFormat
+	retryFormat     = " Once the cause is gone, run again: installer %s %s"
+)
+
+const erasedFormat = `The erase of the disks had started: what they held may be lost.
+%[1]s is not installed. Once the cause is gone, run again: installer install %[1]s
+It finds the files of this host in %[2]s, until this machine turns off.
+Of the recovery keys, only those that the last run shows open its disks.`
+
+const installedFormat = `%[1]s is installed, and starts from its disks.
+Its repository is not whole there.
+The files of this host are in %[2]s alone, until this machine turns off.
+To keep the system as it is, copy them to a disk, then run: reboot
+To have it whole, once the cause is gone, run again: installer install %[1]s
+It erases the disks once more. Of the recovery keys, only those that the last run
+shows open its disks.`
+
+const wholeFormat = `%s is installed, and starts from its disks.
+Remove the USB stick and run: reboot
+` + tieFormat
 
 // Installation installs the hosts of one ISO.
 type Installation struct {
@@ -81,10 +105,12 @@ type Programs interface {
 type job struct {
 	*Installation
 
+	kept       error
 	facts      *machine.Facts
 	firmware   *firmware.Keys
 	plan       *plan
 	repository *os.Root
+	state      stateError
 	action     string
 	format     string
 	host       string
@@ -94,6 +120,10 @@ type job struct {
 	opened     [][]string
 	password   []byte
 }
+
+type stateError string
+
+func (state stateError) Error() string { return string(state) }
 
 type step struct {
 	run  func(ctx context.Context) error
@@ -122,7 +152,8 @@ func (installation *Installation) Enroll(ctx context.Context, host string) (err 
 
 	todo := &job{
 		Installation: installation, action: enrollAction, host: host,
-		plan: &plan{Keys: &installation.image.Installed.Keys},
+		plan:  &plan{Keys: &installation.image.Installed.Keys},
+		state: stateError(fmt.Sprintf(enrollFormat, enrollAction, host)),
 	}
 	defer func() {
 		err = errors.Join(err, todo.closeDisk(context.WithoutCancel(ctx)))
@@ -138,7 +169,7 @@ func (installation *Installation) Enroll(ctx context.Context, host string) (err 
 
 // Install prepares a host, erases its disks and installs it.
 func (installation *Installation) Install(ctx context.Context, host string) error {
-	return installation.work(ctx, host, func(todo *job) []step {
+	return installation.work(ctx, installAction, host, func(todo *job) []step {
 		return append(
 			append([]step{{name: "forget the old key of the host", run: todo.forgetKey}},
 				todo.preparation()...),
@@ -165,7 +196,7 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 
 // Prepare writes the files of a host, and checks that they make a system.
 func (installation *Installation) Prepare(ctx context.Context, host string) error {
-	return installation.work(ctx, host, func(todo *job) []step {
+	return installation.work(ctx, prepareAction, host, func(todo *job) []step {
 		return append(todo.preparation(), step{
 			name: "say where the files are",
 			run: func(context.Context) error {
@@ -180,23 +211,25 @@ func (installation *Installation) Prepare(ctx context.Context, host string) erro
 
 func (installation *Installation) work(
 	ctx context.Context,
-	host string,
+	action, host string,
 	steps func(todo *job) []step,
 ) (err error) {
 	if nameErr := checkName(host); nameErr != nil {
 		return nameErr
 	}
 
+	state := stateError(fmt.Sprintf(untouchedFormat, action, host))
 	repository, openErr := installation.openRepository()
 	if openErr != nil {
-		return fmt.Errorf("open the repository: %w", openErr)
+		return errors.Join(fmt.Errorf("open the repository: %w", openErr), state)
 	}
 	defer func() {
 		err = errors.Join(err, repository.Close())
 	}()
 
 	todo := &job{
-		Installation: installation, action: installAction, host: host, repository: repository,
+		Installation: installation, action: action, host: host, repository: repository,
+		state: state,
 	}
 
 	return todo.follow(ctx, steps(todo))
@@ -212,13 +245,13 @@ func (todo *job) follow(ctx context.Context, steps []step) error {
 		}
 		stepErr = fmt.Errorf("%s: %w", next.name, stepErr)
 		if !next.late {
-			return errors.Join(stepErr, late)
+			return errors.Join(stepErr, late, todo.kept, todo.state)
 		}
 		todo.log.ErrorContext(ctx, "late", slog.Any(errorKey, stepErr))
 		late = stepErr
 	}
 	if late != nil {
-		return errors.Join(late, ErrLogKept)
+		return errors.Join(late, todo.kept)
 	}
 
 	return nil

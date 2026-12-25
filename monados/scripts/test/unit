@@ -36,6 +36,20 @@ readonly PROGRAM_NAME=${0##*/}
 
 readonly -a NIX_FLAGS=(--extra-experimental-features 'nix-command flakes')
 
+readonly -a BUILDS=(
+  'installer: it does not build, or its tests failed'
+  'monad-disks: it does not build, or its tests failed'
+  'test-seal: a cut of the signing of the boot leaves no signed set that starts'
+  'test-secrets-key: the check of the key of the secrets takes one key for another'
+  'test-ssh-key: a switch is let through with no key of the machine, or refused with one'
+  'test-users-password: a switch is let through with no password, or refused with one'
+)
+
+readonly -a LEFT_OUT=(
+  ':(exclude,glob)**/reports/**'
+  ':!tools/maps'
+)
+
 on_error() {
   local -r status=${1}
   local -r line=${2}
@@ -66,8 +80,12 @@ replace one, which commit is released, how long CI waits for a result to merge,
 and what both write on GitHub, a false one, and what the benchmark of the disks
 of a server counts as lost. No machine is built.
 
-The tests of the slices and of the installer are read as CI reads them: only
-the files that Git tracks. Run git add on a new file first.
+It finds every test_*.py of the repository, but those kept with a report and
+those of tools/maps, which its own task runs. A part that fails stops no other:
+each one is named at the end.
+
+Every test is read as CI reads it: only the files that Git tracks. Run git add
+on a new file first.
 
 Options:
   -h, --help  Show this help and exit.
@@ -147,64 +165,52 @@ main() {
 
   local -r flake="git+file://${root_dir}?dir=${module_dir##*/}&shallow=1"
 
-  "${python}/bin/python3" -I -B -m unittest discover \
-    --start-directory "${module_dir}/benchmarks" \
-    || die 1 'the tests of the benchmark history failed'
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
 
-  "${python}/bin/python3" -I -B -m unittest discover \
-    --start-directory "${module_dir}/modules/memory/benchmark" \
-    || die 1 'the tests of the memory benchmark failed'
+  local tests
+  tests=$("${git_bin}" -C "${root_dir}" -c core.quotePath=false ls-files -- \
+    ':(glob)**/test_*.py' "${LEFT_OUT[@]}") \
+    || die "${EX_UNAVAILABLE}" "git cannot list the tests of: ${root_dir}"
+  readonly tests
 
-  "${python}/bin/python3" -I -B -m unittest discover \
-    --start-directory "${module_dir}/modules/network/benchmark" \
-    || die 1 'the tests of the network benchmark failed'
+  [[ -n ${tests} ]] \
+    || die "${EX_CONFIG}" "git tracks no test_*.py in: ${root_dir}"
 
-  "${python}/bin/python3" -I -B -m unittest discover \
-    --start-directory "${module_dir}/modules/disks/benchmark" \
-    || die 1 'the tests of the benchmark of the disks of a server failed'
+  local -a failed=()
+  local -A ran=()
 
-  "${python}/bin/python3" -I -B -m unittest discover \
-    --start-directory "${module_dir}/scripts/history" \
-    || die 1 'the tests of history:check failed'
+  local test suite
+  while IFS='' read -r test; do
+    suite=${test%/*}
+    [[ -z ${ran[${suite}]-} ]] || continue
+    ran[${suite}]=true
+    "${python}/bin/python3" -I -B -m unittest discover \
+      --start-directory "${root_dir}/${suite}" \
+      || failed+=("${suite}: a test in Python failed")
+  done <<<"${tests}"
 
-  "${python}/bin/python3" -I -B -m unittest discover \
-    --start-directory "${module_dir}/scripts/secrets" \
-    || die 1 'the tests of secrets:owner and secrets:sync failed'
+  local build
+  for build in "${BUILDS[@]}"; do
+    "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
+      --print-build-logs "${flake}#${build%%:*}" \
+      || failed+=("${build}")
+  done
 
-  "${python}/bin/python3" -I -B -m unittest discover \
-    --start-directory "${module_dir}/scripts/release" \
-    || die 1 'the tests of release:publish and scripts/release/choose failed'
+  "${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" \
+    --flake "${flake}#lib.tests" \
+    || failed+=('nix-unit: a unit test in Nix failed')
 
-  "${python}/bin/python3" -I -B -m unittest discover \
-    --start-directory "${root_dir}/scripts/ci" \
-    || die 1 'the tests of the scripts of CI at the root failed'
+  local red
+  for red in "${failed[@]}"; do
+    printf '%s: error: %s\n' "${PROGRAM_NAME}" "${red}" >&2
+  done
 
-  "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
-    --print-build-logs "${flake}#installer" \
-    || die 1 'the installer does not build, or its tests failed'
-
-  "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
-    --print-build-logs "${flake}#monad-disks" \
-    || die 1 'monad-disks does not build, or its tests failed'
-
-  "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
-    --print-build-logs "${flake}#test-seal" \
-    || die 1 'a cut of the signing of the boot leaves no signed set that starts'
-
-  "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
-    --print-build-logs "${flake}#test-secrets-key" \
-    || die 1 'the check of the key of the secrets takes one key for another'
-
-  "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
-    --print-build-logs "${flake}#test-ssh-key" \
-    || die 1 'a switch is let through with no key of the machine, or refused with one'
-
-  "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
-    --print-build-logs "${flake}#test-users-password" \
-    || die 1 'a switch is let through with no password, or refused with one'
-
-  exec "${nix_unit}/bin/nix-unit" "${NIX_FLAGS[@]}" \
-    --flake "${flake}#lib.tests"
+  if ((${#failed[@]} > 0)); then
+    exit 1
+  fi
 }
 
 main "$@"

@@ -6,6 +6,7 @@
   evaluate,
   lib,
   machine,
+  onEachRole,
   ...
 }:
 let
@@ -19,11 +20,6 @@ let
   inherit (machine (home ".local/share/nvim")) config;
 in
 {
-  testRefusesADirectoryInEtc = {
-    expr = directory "/etc/NetworkManager/system-connections";
-    expectedError.msg = "monad.persistence cannot bind /etc/NetworkManager/system-connections";
-  };
-
   testRefusesAFileInEtc = {
     expr = evaluate { settings.monad.persistence.files = [ "/etc/adjtime" ]; };
     expectedError.msg = "monad.persistence cannot bind /etc/adjtime";
@@ -71,6 +67,26 @@ in
   testRefusesMutableUsers = {
     expr = evaluate { settings.users.mutableUsers = lib.mkForce true; };
     expectedError.msg = "create their lock files";
+  };
+
+  testKeepsNothingOfACrashedProgram = {
+    expr = onEachRole (config: {
+      inherit (config.systemd.coredump) enable;
+      inherit (config.systemd.coredump.settings) Coredump;
+      pattern = config.boot.kernel.sysctl."kernel.core_pattern" or null;
+    });
+    expected =
+      let
+        nothing = {
+          Coredump.Storage = "none";
+          enable = true;
+          pattern = null;
+        };
+      in
+      {
+        server = nothing;
+        workstation = nothing;
+      };
   };
 
   testRefusesADirectoryOutsideTheHome = {

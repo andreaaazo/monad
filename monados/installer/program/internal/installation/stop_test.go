@@ -1,0 +1,444 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
+package installation
+
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+	"testing/fstest"
+
+	"github.com/andreaaazo/monad/monados/installer/program/internal/firmware"
+)
+
+const (
+	leftUntouched = "\nIn this run no disk was touched." +
+		" Once the cause is gone, run again: installer install trial"
+	leftErased = `
+The erase of the disks had started: what they held may be lost.
+trial is not installed. Once the cause is gone, run again: installer install trial
+It finds the files of this host in WORKING, until this machine turns off.
+Of the recovery keys, only those that the last run shows open its disks.`
+	leftInstalled = `
+trial is installed, and starts from its disks.
+Its repository is not whole there.
+The files of this host are in WORKING alone, until this machine turns off.
+To keep the system as it is, copy them to a disk, then run: reboot
+To have it whole, once the cause is gone, run again: installer install trial
+It erases the disks once more. Of the recovery keys, only those that the last run
+shows open its disks.`
+	leftWhole = `
+trial is installed, and starts from its disks.
+Remove the USB stick and run: reboot
+
+After the first login, tie the repository to the one on GitHub:
+  cd /persist/monad
+  git fetch origin
+  git reset "$(git config get monad.revision)"
+  git branch --set-upstream-to=origin/main
+Then git status shows what the installer wrote, with the public key of the machine in
+key.pub: send it with a pull request, and on its branch, on your PC, in monados/, run
+task secrets:check: when this machine reads a secret, it says what to run next.
+Once the branch stable there has it, nh os switch updates this machine.`
+)
+
+type fault struct {
+	at    string
+	after []string
+	turn  int
+}
+
+func (stop *fault) next(met string) error {
+	if stop == nil {
+		return nil
+	}
+
+	stop.turn--
+	if stop.turn == 0 {
+		stop.at = met
+
+		return errProgram
+	}
+	if stop.at != "" {
+		stop.after = append(stop.after, met)
+	}
+
+	return nil
+}
+
+func TestInstallGoesNoFurtherThanAnError(t *testing.T) {
+	t.Parallel()
+
+	for name, change := range map[string]func(tried *attempt){
+		"with Secure Boot on":  func(*attempt) {},
+		"with Secure Boot off": func(tried *attempt) { tried.variables[setupVariable] = "\x00" },
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			eachStop(t, func(stop *fault) error {
+				tried := install(t, change, answers(true), func(tried *attempt) {
+					tried.fake.stop, tried.human.stop = stop, stop
+				})
+				tried.checkLeft(t, stop)
+
+				return tried.failure
+			})
+		})
+	}
+}
+
+func TestPrepareGoesNoFurtherThanAnError(t *testing.T) {
+	t.Parallel()
+
+	told := "\nIn this run no disk was touched." +
+		" Once the cause is gone, run again: installer prepare trial"
+	eachStop(t, func(stop *fault) error {
+		fake, human, paths := trial(t)
+		fake.stop, human.stop = stop, stop
+		failure := errors.Join(installer(fake, human, paths).Prepare(t.Context(), "trial"))
+		if len(stop.after) != 0 {
+			t.Errorf("after %q failed, Prepare() went on with %q", stop.at, stop.after)
+		}
+		if stop.at != "" && !strings.HasSuffix(fmt.Sprint(failure), told) {
+			t.Errorf("%q failed, and Prepare() = %q, want %q", stop.at, failure, told)
+		}
+
+		return failure
+	})
+}
+
+func TestEnrollOnlyClosesTheDiskAfterAnError(t *testing.T) {
+	t.Parallel()
+
+	eachStop(t, func(stop *fault) error {
+		machine := again(t, func(machine *owned) {
+			machine.fake.stop, machine.human.stop = stop, stop
+		})
+		closing := closes(machine.paths)
+		if slices.ContainsFunc(stop.after, func(run string) bool {
+			return !slices.Contains(closing, run)
+		}) {
+			t.Errorf("after %q failed, Enroll() went on with %q", stop.at, stop.after)
+		}
+
+		told := ": the program failed\nNo disk was erased." +
+			" Once the cause is gone, run again: installer enroll trial"
+		if slices.Contains(closing, stop.at) {
+			told = "the disk is still open: restart this machine before anything else:" +
+				" the program failed"
+		}
+		if stop.at != "" && !strings.HasSuffix(fmt.Sprint(machine.failure), told) {
+			t.Errorf("%q failed, and Enroll() = %q, want %q", stop.at, machine.failure, told)
+		}
+
+		return machine.failure
+	})
+}
+
+func TestInstallSaysWhyItTouchedNoDisk(t *testing.T) {
+	t.Parallel()
+
+	for told, change := range map[string]func(tried *attempt){
+		"ask before erasing: stopped": func(tried *attempt) { tried.human.word = "y" },
+		"check the USB stick: the USB stick is damaged: write the ISO again, on another stick:" +
+			" the program failed": func(tried *attempt) { tried.fake.failing = "nix store" },
+		`check the room on the disk: the main disk is too small: Fast, 1024 GiB, nvme.
+This host needs 1025 GiB for its system, /boot and the swap file, which takes twice
+the RAM with hibernation. To choose again, remove this file:
+  WORKING/monados/hosts/trial/host.nix`: func(tried *attempt) {
+			tried.fake.answers["nix eval"] = strings.Replace(
+				tried.fake.answers["nix eval"], "1048575", "1048576", 1,
+			)
+		},
+	} {
+		tried := install(t, change)
+		want := strings.Replace(told, "WORKING", tried.paths.Working, 1) + leftUntouched
+		if failure := fmt.Sprint(tried.failure); failure != want {
+			t.Errorf("Install() = %q, want %q", failure, want)
+		}
+	}
+}
+
+func TestInstallErasesTheDisksOnlyAfterTheWholeWord(t *testing.T) {
+	t.Parallel()
+
+	for _, answer := range []string{"", "y", "yes", "Erase", "eras", "erased"} {
+		tried := install(t, func(tried *attempt) { tried.human.word = answer })
+		if !errors.Is(tried.failure, errStopped) || slices.Contains(tried.fake.ran, "/format") {
+			t.Errorf("after %q, Install() = %v", answer, tried.failure)
+		}
+	}
+}
+
+func TestInstallNamesEveryDiskThatItErases(t *testing.T) {
+	t.Parallel()
+
+	tried := install(t, func(tried *attempt) {
+		system, isMap := tried.paths.System.(fstest.MapFS)
+		if !isMap {
+			t.Error("the system of the trial is not a map")
+		}
+		system["dev/disk/by-id/wwn-2"] = &fstest.MapFile{
+			Data: []byte("../../sda"), Mode: fs.ModeSymlink,
+		}
+		tried.fake.answers["lsblk"] = `{"blockdevices": [
+			{"name": "nvme0n1", "type": "disk", "tran": "nvme", "size": 1099511627776,
+				"model": "Fast"},
+			{"name": "sda", "type": "disk", "rota": true, "size": 2199023255552,
+				"model": "Large"}]}`
+		tried.fake.answers["nix eval"] = strings.Replace(
+			tried.fake.answers["nix eval"], `["/dev/disk/by-id/nvme-eui.1"`,
+			`["/dev/disk/by-id/nvme-eui.1","/dev/disk/by-id/wwn-2"`, 1,
+		)
+	})
+	asked := `
+Everything on these disks will be lost:
+  Fast, 1024 GiB, nvme
+    /dev/disk/by-id/nvme-eui.1
+  Large, 2048 GiB, hdd
+    /dev/disk/by-id/wwn-2
+Type erase to go on, anything else to stop: `
+	if tried.failure != nil || !slices.Contains(tried.human.said, asked) {
+		t.Errorf("Install() = %v, after %q, want %q", tried.failure, tried.human.said, asked)
+	}
+}
+
+func TestInstallHashesThePasswordThatWasTyped(t *testing.T) {
+	t.Parallel()
+
+	tried := install(t)
+	if tried.failure != nil || tried.fake.hashed != "secret" {
+		t.Errorf("Install() = %v, and hashed %q", tried.failure, tried.fake.hashed)
+	}
+}
+
+func TestInstallStopsWhenItCannotCopyTheWholeRepository(t *testing.T) {
+	t.Parallel()
+
+	tried := install(t, func(tried *attempt) {
+		file := tried.paths.Working + ".iso/" + redactFile
+		if modeErr := os.Chmod(file, 0); modeErr != nil {
+			t.Error(modeErr)
+		}
+	})
+	if !errors.Is(tried.failure, fs.ErrPermission) ||
+		!strings.HasSuffix(tried.failure.Error(), leftUntouched) {
+		t.Errorf("Install() = %q, want %q", tried.failure, leftUntouched)
+	}
+	if _, statErr := os.Stat(tried.paths.Working); !errors.Is(statErr, fs.ErrNotExist) {
+		t.Errorf("a part of the repository stands for the whole: %v", statErr)
+	}
+}
+
+func TestInstallCopiesTheRepositoryAgainAfterACut(t *testing.T) {
+	t.Parallel()
+
+	tried := install(t, func(tried *attempt) {
+		write(t, tried.paths.Working+".partial/"+redactFile, "cut")
+	})
+	if tried.failure != nil {
+		t.Fatal(tried.failure)
+	}
+	if copied := read(t, tried.paths.Working+"/"+redactFile); copied != "report: report" {
+		t.Errorf("the repository holds %q, from the copy that was cut", copied)
+	}
+}
+
+func TestInstallSaysThatItsRepositoryIsNotWhole(t *testing.T) {
+	t.Parallel()
+
+	for told, change := range map[string]func(tried *attempt){
+		"copy the repository: open ": func(tried *attempt) {
+			write(t, tried.paths.Target+"/persist/monad/"+redactFile, "a file")
+		},
+		"copy the repository: give it to alice: ": func(tried *attempt) {
+			person := fmt.Sprintf(`"user":%d`, os.Getuid())
+			tried.fake.answers["nix eval"] = strings.Replace(
+				tried.fake.answers["nix eval"], person, `"user":0`, 1,
+			)
+		},
+	} {
+		tried := install(t, change)
+		failure, left := fmt.Sprint(tried.failure), tried.named(leftInstalled)
+		if !strings.HasPrefix(failure, told) || !strings.HasSuffix(failure, left) {
+			t.Errorf("Install() = %q, want %q and %q", failure, told, left)
+		}
+	}
+}
+
+func TestInstallStopsWhenItCannotWriteWhatTheSystemNeeds(t *testing.T) {
+	t.Parallel()
+
+	for name, change := range map[string]func(tried *attempt){
+		"no folder of the passwords": func(tried *attempt) {
+			write(t, tried.paths.Target+"/persist/passwords", "a file")
+		},
+		"no password": func(tried *attempt) {
+			write(t, tried.paths.Target+"/persist/passwords/alice/file", "in a folder")
+		},
+		"no folder of the keys": func(tried *attempt) {
+			write(t, tried.paths.Target+"/persist/keys", "a file")
+		},
+		"no key of the machine": func(tried *attempt) { tried.fake.keyless = true },
+		"no public key": func(tried *attempt) {
+			tried.fake.format = func() error {
+				return os.Mkdir(tried.paths.Working+"/"+hostKey, privateFolder)
+			}
+		},
+		"no folder of the keys of the boot": func(tried *attempt) {
+			write(t, tried.keys+"/gnupg", "a file")
+		},
+		"no list of the mounts": func(tried *attempt) {
+			system, isMap := tried.paths.System.(fstest.MapFS)
+			if !isMap {
+				t.Error("the system of the trial is not a map")
+			}
+			delete(system, "proc/self/mountinfo")
+		},
+	} {
+		tried := install(t, change)
+		left := tried.named(leftErased)
+		if !strings.HasSuffix(fmt.Sprint(tried.failure), left) {
+			t.Errorf("with %s, Install() = %v, want %q", name, tried.failure, left)
+		}
+	}
+}
+
+func TestEnrollStopsOnAFirmwareItCannotRead(t *testing.T) {
+	t.Parallel()
+
+	machine := again(t, func(machine *owned) { machine.variables[dbVariable] = "cut" })
+	told := "check the keys of the firmware: read db: "
+	if !strings.HasPrefix(fmt.Sprint(machine.failure), told) {
+		t.Errorf("Enroll() = %v, want %q", machine.failure, told)
+	}
+	machine.checkUntouched(t, machine.failure)
+}
+
+func TestEnrollSaysToRestartWhenItStopsWithTheDiskOpen(t *testing.T) {
+	t.Parallel()
+
+	machine := again(t, func(machine *owned) {
+		machine.fake.failing, machine.fake.refusing = "cryptsetup close", "--partial db"
+	})
+	told := "enroll the keys of the boot: trial is installed, and starts with Secure Boot off:" +
+		" the program failed\nNo disk was erased. Once the cause is gone, run again: installer" +
+		" enroll trial\nthe disk is still open: restart this machine before anything else:" +
+		" the program failed"
+	if failure := fmt.Sprint(machine.failure); failure != told {
+		t.Errorf("Enroll() = %q, want %q", failure, told)
+	}
+}
+
+func TestInstallEnrollsNoKeyWhereAFileStands(t *testing.T) {
+	t.Parallel()
+
+	for _, folder := range []string{"backup", "keys/custom", "keys/custom/KEK"} {
+		tried := install(t, func(tried *attempt) { write(t, tried.keys+"/"+folder, "a file") })
+		if !errors.Is(tried.failure, ErrLogKept) || slices.ContainsFunc(tried.fake.ran, enrolls) {
+			t.Errorf("with a file at %s, Install() = %v", folder, tried.failure)
+		}
+	}
+}
+
+func TestInstallEnrollsNoKeyWithoutTheOneOfMicrosoft(t *testing.T) {
+	t.Parallel()
+
+	tried := install(t, func(tried *attempt) {
+		if folderErr := os.MkdirAll(tried.keys+"/keys/custom", privateFolder); folderErr != nil {
+			t.Error(folderErr)
+		}
+		if folderErr := os.Mkdir(tried.keys+"/keys/custom/KEK", 0o500); folderErr != nil {
+			t.Error(folderErr)
+		}
+	})
+	if !errors.Is(tried.failure, fs.ErrPermission) ||
+		slices.ContainsFunc(tried.fake.ran, enrolls) {
+		t.Errorf("Install() = %v, after %q", tried.failure, tried.fake.ran)
+	}
+}
+
+func TestNoKeyIsEnrolledWhenAListIsNotKept(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	keys := "/keys"
+	todo := &job{
+		Installation: installer(fake, human, paths),
+		firmware:     &firmware.Keys{Lists: map[string][]byte{"missing/db": nil}},
+		plan:         &plan{Keys: &keys},
+	}
+	if keepErr := todo.addKeys(t.Context()); !errors.Is(keepErr, fs.ErrNotExist) ||
+		len(fake.ran) != 0 {
+		t.Errorf("addKeys() = %v, after %q", keepErr, fake.ran)
+	}
+}
+
+func (tried *attempt) checkLeft(t *testing.T, stop *fault) {
+	t.Helper()
+
+	left, rest := tried.left(stop.at), ""
+	if stop.at == enrolledText || strings.HasPrefix(stop.at, "sync ") || enrolls(stop.at) {
+		left, rest = "\nthe log is kept on the disk", tried.human.said[len(tried.human.said)-1]
+	}
+	if after := strings.Join(stop.after, "\n"); after != rest {
+		t.Errorf("after %q failed, Install() went on with %q", stop.at, after)
+	}
+	if stop.at != "" && !strings.HasSuffix(fmt.Sprint(tried.failure), left) {
+		t.Errorf("%q failed, and Install() = %q, want %q", stop.at, tried.failure, left)
+	}
+	_, statErr := os.Stat(tried.paths.Target + "/persist/installer.log")
+	if kept := statErr == nil; stop.at != "" && errors.Is(tried.failure, ErrLogKept) != kept {
+		t.Errorf("%q failed, the log is kept: %t, and Install() = %q", stop.at, kept, tried.failure)
+	}
+}
+
+func (tried *attempt) left(stopped string) string {
+	done := func(program string) bool {
+		return slices.ContainsFunc(tried.fake.ran, func(run string) bool {
+			return run != stopped && strings.HasPrefix(run, program)
+		})
+	}
+
+	switch {
+	case !slices.Contains(tried.fake.ran, "/format"):
+		return leftUntouched
+	case !done("nixos-install "):
+		return tried.named(leftErased)
+	case !done("git -C " + tried.paths.Target + "/persist/monad config set "):
+		return tried.named(leftInstalled)
+	default:
+		return leftWhole
+	}
+}
+
+func (tried *attempt) named(told string) string {
+	return strings.ReplaceAll(told, "WORKING", tried.paths.Working)
+}
+
+func eachStop(t *testing.T, try func(stop *fault) error) {
+	t.Helper()
+
+	for turn := 1; ; turn++ {
+		stop := &fault{turn: turn}
+		failure := try(stop)
+		if stop.at == "" {
+			if failure != nil || turn == 1 {
+				t.Errorf("after %d stops, the whole run gives %v", turn-1, failure)
+			}
+
+			return
+		}
+		if !errors.Is(failure, errProgram) {
+			t.Errorf("%q failed, and the run gives %v", stop.at, failure)
+		}
+	}
+}

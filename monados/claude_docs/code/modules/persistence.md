@@ -17,7 +17,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `etc.nix` | the read-only `/etc`, the assertions on what it needs, and the machine id |
 | `home.nix` | the workaround for the owners of a home, and the refusal of `home.persistence` |
 | `crashes.nix` | the memory of a crashed program, which is not kept |
-| `tests.nix` | the unit tests of each refusal, the assertions of `/etc` and the owners of both sides of a home |
+| `tests.nix` | the unit tests of each refusal, the assertions of `/etc`, crashes, the owners of both sides of a home |
 | `vm-test/` | the owners of the home across the first boot, a reboot and two switches; a file and the machine id kept |
 
 ## How it works
@@ -43,9 +43,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   default survives a reboot. The journal still gets the stack trace (trial); to debug
   with `gdb`, set `external` and crash it again.
 - `/etc/machine-id` is bound by a systemd mount in the initrd, from a file under the root
-  that starts as `uninitialized` (release notes of NixOS 26.11).
-- impermanence cannot bind it: its `touch` on the target fails on a read-only `/etc`, and
-  the id changed at every boot.
+  that is `uninitialized` until `systemd-machine-id-commit.service` ends: a reboot before
+  it changes the id (trial).
+- impermanence cannot bind it: its `touch` fails on a read-only `/etc`: the id changed at
+  every boot.
 - `directories` and `files` refuse a path in `/etc`, in `/nix` or under the root: in a
   read-only `/etc` the mount unit fails at boot and the switch exits 4 (trial); `/nix`
   and the root already survive.

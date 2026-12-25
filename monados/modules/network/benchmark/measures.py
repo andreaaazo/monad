@@ -30,7 +30,6 @@ RIGHT_AGAIN_SECONDS = 120
 IMPOSTOR_SECONDS = 60
 HOUR = 3600
 FAR_UPLOADS = 3
-FAR_MEGABITS = 250
 
 PINGS = 100
 PINGS_UNDER_LOAD = 40
@@ -43,10 +42,6 @@ MINUTE = 60
 ABSENCE_SECONDS = 300
 ALL_BACK_SECONDS = 1200
 ONE_BACK_SECONDS = 600
-AWAKE_MILLISECONDS = 10
-FAST_BACK_SECONDS = 90
-LOSSY_MEGABITS = 50
-LOADED_MILLISECONDS = 150
 
 CABLE_COLUMNS = {"cable-nixos": "NixOS default", "cable-monados": "monados"}
 CLOCK = {"cable-nixos": "systemd-timesyncd", "cable-monados": "chronyd"}
@@ -62,6 +57,41 @@ UPSTAIRS = "02:00:00:00:02:00"
 SERVER = "10.2.0.2"
 
 NOT_YET_HIDDEN = {"Another IPv6 link-local address on another network"}
+
+NAME_AFTER_SILENCE = (
+    f"Name looked up after {PAUSE_SECONDS} s of silence, median"
+)
+
+LIMITS = (
+    ("Cable", NAME_AFTER_SILENCE, 200, ("cable-monados",)),
+    ("Cable", "Upload to a far server, median", 250, ("cable-monados",)),
+    ("Speed", "Wait of a packet, 95 of 100 under", 10, ("fast",)),
+    (
+        "Speed",
+        "Wait of a packet during an upload on the slow line, median",
+        150,
+        ("saving", "fast"),
+    ),
+    ("Speed", "Upload on the lossy line", 50, ("saving", "fast")),
+    (
+        "Speed",
+        "From connecting to an address, median",
+        350,
+        ("saving", "fast"),
+    ),
+    (
+        "Losing the network",
+        "Lost network found again, worst case",
+        90,
+        ("fast",),
+    ),
+    (
+        "Losing the network",
+        "Silence while moving to another access point, median",
+        600,
+        ("saving", "fast"),
+    ),
+)
 
 INTRODUCTION = """\
 # Network benchmark
@@ -381,6 +411,7 @@ def silences(machine: BaseMachine) -> list[float]:
         machine.wait_until_succeeds("ip -n ap link show wlan2 | grep LOWER_UP")
         measured.append(longest_silence(machine))
         go_back(machine)
+    machine.log(f"silences: {[round(silence) for silence in measured]}")
     return measured
 
 
@@ -525,11 +556,12 @@ def wired_measures(measured: Mapping[str, Wired]) -> dict[str, Measure]:
         samples: Callable[[Wired], list[float]],
         *,
         least: float = 0,
+        fixed: bool = True,
     ) -> Measure:
         return Measure(
             unit=unit,
             better=better,
-            fixed=True,
+            fixed=fixed,
             least=least,
             samples={
                 CABLE_COLUMNS[name]: samples(result)
@@ -538,7 +570,7 @@ def wired_measures(measured: Mapping[str, Wired]) -> dict[str, Measure]:
         )
 
     return {
-        f"Name looked up after {PAUSE_SECONDS} s of silence, median": measure(
+        NAME_AFTER_SILENCE: measure(
             "ms", "less", lambda r: r.first_names, least=20
         ),
         "Name looked up right after another, median": measure(
@@ -551,7 +583,7 @@ def wired_measures(measured: Mapping[str, Wired]) -> dict[str, Measure]:
             "", "more", lambda r: [r.doubts_impostor]
         ),
         "Upload to a far server, median": measure(
-            "Mbit/s", "more", lambda r: r.uploads, least=100
+            "Mbit/s", "more", lambda r: r.uploads, least=0.5, fixed=False
         ),
     }
 
@@ -602,7 +634,11 @@ def measures_of(measured: Mapping[str, Result]) -> history.Results:
                 )
             ),
             "Upload on the lossy line": measure(
-                "Mbit/s", "more", lambda r: r.connected.upload, least=20
+                "Mbit/s",
+                "more",
+                lambda r: r.connected.upload,
+                least=2,
+                fixed=False,
             ),
             "From connecting to an address, median": measure(
                 "ms",
@@ -618,11 +654,15 @@ def measures_of(measured: Mapping[str, Result]) -> history.Results:
             "Lost network found again, worst case": measure(
                 "s", "less", lambda r: r.back_at_worst, least=10
             ),
-            "Silence while moving to another access point, median": measure(
-                "ms",
-                "less",
-                lambda r: statistics.median(r.connected.silences),
-                least=100,
+            "Silence while moving to another access point, median": Measure(
+                unit="ms",
+                better="less",
+                fixed=True,
+                least=150,
+                samples={
+                    COLUMNS[name]: result.connected.silences
+                    for name, result in measured.items()
+                },
             ),
         },
         "Privacy": {
@@ -709,55 +749,41 @@ def page(
     )
 
 
-def lost_by_cable(monados: Wired) -> list[str]:
-    lost = []
-    if not monados.doubts_impostor:
-        lost.append("monados believes a clock without authentication")
-    if statistics.median(monados.uploads) < FAR_MEGABITS:
-        lost.append("the upload to a far server is slow again")
-    return lost
+def past(measure: Measure, column: str, limit: float) -> bool:
+    if measure.better == "less":
+        return measure.median(column) > limit
+    return measure.median(column) < limit
+
+
+def past_limits(results: history.Results) -> list[str]:
+    columns = CABLE_COLUMNS | COLUMNS
+    return [
+        f"{name}: {label}: {measure.median(columns[name]):g} {measure.unit}, "
+        f"limit {limit} {measure.unit}"
+        for title, label, limit, names in LIMITS
+        for name in names
+        if past(measure := results[title][label], columns[name], limit)
+    ]
 
 
 def lost_effects(
-    measured: Mapping[str, Result], results: history.Results
+    wired: Mapping[str, Wired],
+    radios: Mapping[str, Result],
+    results: history.Results,
 ) -> list[str]:
-    asleep = {name: r.connected.asleep for name, r in measured.items()}
-    fast = COLUMNS["fast"]
-    speed, losing = (
-        results["Speed"],
-        results["Losing the network"],
-    )
+    asleep = {name: r.connected.asleep for name, r in radios.items()}
     lost = []
+    if not wired["cable-monados"].doubts_impostor:
+        lost.append("monados believes a clock without authentication")
     if asleep != {"nixos": True, "saving": True, "fast": False}:
         lost.append(f"power save: {asleep}")
-    awake = speed["Wait of a packet, 95 of 100 under"]
-    if awake.median(fast) >= AWAKE_MILLISECONDS:
-        lost.append("fast no longer keeps the card awake")
-    back = losing["Lost network found again, worst case"]
-    if back.median(fast) >= FAST_BACK_SECONDS:
-        lost.append("fast no longer finds a lost network within 90 seconds")
-    for name in ("saving", "fast"):
-        lost += lost_by_both(name, results)
-    return lost
-
-
-def lost_by_both(name: str, results: history.Results) -> list[str]:
-    column = COLUMNS[name]
-    speed = results["Speed"]
-    lost = [
+    lost += [
         f"{name}: {label}: no"
+        for name in ("saving", "fast")
         for label, measure in results["Privacy"].items()
-        if label not in NOT_YET_HIDDEN and not measure.median(column)
+        if label not in NOT_YET_HIDDEN and not measure.median(COLUMNS[name])
     ]
-    upload = speed["Upload on the lossy line"].median(column)
-    if upload < LOSSY_MEGABITS:
-        lost.append(f"{name} slows down on a line that loses packets")
-    loaded = speed[
-        "Wait of a packet during an upload on the slow line, median"
-    ].median(column)
-    if loaded > LOADED_MILLISECONDS:
-        lost.append(f"{name} fills the queue of the router when it uploads")
-    return lost
+    return lost + past_limits(results)
 
 
 def measure_radios(machines: Sequence[BaseMachine]) -> dict[str, Result]:
@@ -798,6 +824,7 @@ def main(
     versions = fast["versions"] | cable["versions"]
     cable_results = wired_measures(by_cable)
     wifi_results = measures_of(by_wifi)
+    results = {"Cable": cable_results, **wifi_results}
     history.record(
         driver.out_dir,
         "network",
@@ -809,9 +836,8 @@ def main(
                 "saving": saving["settings"],
                 "fast": fast["settings"],
             },
-            results={"Cable": cable_results, **wifi_results},
+            results=results,
         ),
     )
-    lost = lost_by_cable(by_cable["cable-monados"])
-    if lost := lost + lost_effects(by_wifi, wifi_results):
+    if lost := lost_effects(by_cable, by_wifi, results):
         raise AssertionError("; ".join(lost))

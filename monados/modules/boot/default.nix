@@ -4,8 +4,11 @@
 
 {
   imports = [
+    ./keys.nix
     ./loader.nix
+    ./menu.nix
     ./options.nix
+    ./server.nix
     ./splash.nix
   ];
 }

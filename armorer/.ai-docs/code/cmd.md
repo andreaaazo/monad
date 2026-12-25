@@ -11,18 +11,19 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
 ## cmd/generate
 
 - `generate DIRECTORY FILE` prints one generated file of that folder of tokens. `FILE` is its
-  path inside the folder: `generated/neutral.tokens.json`, the steps that the neutral rule
-  derives; `generated/armorer.css`, the style sheet; or `generated/armorer.views.json`, the
-  roles resolved in every view. It writes no file: `scripts/generate` writes it, or compares
-  it, so a failed run never leaves a half-written one.
+  path inside the folder: `generated/neutral.tokens.json` or `generated/chromatic.tokens.json`,
+  the steps that one rule derives; `generated/armorer.css`, the style sheet; or
+  `generated/armorer.views.json`, the roles resolved in every view. It writes no file:
+  `scripts/generate` writes it, or compares it, so a failed run never leaves a half-written one.
 - **It only wires,** and it is the one place of the code that knows the names of our files: the
-  rule, the resolver document, the generated files, the four modifiers, for the style sheet its
+  two rules, the resolver document, the generated files, the four modifiers, for the style sheet its
   layer, the media that are a narrow window and paper, its ground and its ink, and for the views
   the address of their schema. `internal/dtcg` reads and writes tokens, `internal/ramp` derives,
   `internal/css` writes the style sheet, `internal/views` the views (principle 12).
-- It never opens the file it makes, so a broken or missing one is made again, and its output
-  is never its own input. The test gives it a file that names one more step: the output stays
-  the same.
+- **To derive the steps of one rule it opens neither file of steps,** so a broken or missing one is
+  made again, in any state of the other, and its output is never its own input: with each leaving out
+  itself alone, a families file broken by a merge stopped the neutrals too (tried). The test gives it
+  a file that names one more step: the output stays the same.
 - **What the generated files leave out is named here,** in one list for each file, by the start of
   the path (ADR 0120). What a work adds to each is in `.ai-docs/code/tokens.md`, "The lines of each
   work". The rest goes to `internal/css`, which writes a length and a line and refuses by name any
@@ -38,13 +39,13 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
     `README.md` gives their numbers. `window.wide` is not left out: `css.Sheet` takes it as the width
     of a narrow window, and writes no property for it. A width more is published until it enters
     the list;
-  - from the views, the space whole, `edge.*`, `page.*`, `space.*`, `target.*` and `window.*`: they
-    have no form for a length yet (ADR 0120);
-  - the measures, `layout.*` and `mark.*`, on a sheet, a slide and a cover: they are of a page
-    composed whole, every web page that prints would get them, and the views have no form for them
-    yet. This is provisional: `tokens` in the views is made to hold them. On those three alone:
-    the data will give `mark.node` a value in a window (ADR 0113), and that day it must stop both
-    files, not vanish;
+  - from the views, the space whole, `edge.*`, `page.*`, `space.*`, `target.*` and `window.*`, and
+    the measures of a drawn result, `data.*` and `mark.*`: they have no form for a length yet (ADR
+    0120). This is provisional: `tokens` in the views is made to hold them;
+  - the measures of a canvas, `layout.*` and `mark.tie`, on a sheet, a slide and a cover: they are of
+    a page composed whole, and every web page that prints would get them. On those three alone, so
+    that one with a value in a window stops the file and does not vanish. `mark.node` and `mark.ring`
+    have one there (ADR 0113), and the style sheet writes them;
   - from the style sheet alone, the views of a slide and of a cover, since it does not draw them
     yet. A colour that only they change would go unseen there, so a test of `tokens/` refuses it.
 - **A narrow window starts under `window.wide`** (ADR 0121), named here for the style sheet. A group

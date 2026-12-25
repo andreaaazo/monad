@@ -6,13 +6,40 @@
 let
   person = "alice";
 
-  wire = "eth1";
+  wires = [
+    "eth1"
+    "eth3"
+  ];
 
   addresses = {
-    owner = "192.0.2.2";
+    router = [
+      "192.0.2.1"
+      "2001:db8:1::1"
+    ];
+    near = [
+      "192.0.2.2"
+      "2001:db8:1::2"
+    ];
     holder = "192.0.2.3";
     stranger = "192.0.2.4";
+    card = [
+      "198.51.100.1"
+      "2001:db8:4::1"
+    ];
+    visitor = [
+      "198.51.100.2"
+      "2001:db8:4::2"
+    ];
+    far = [
+      "203.0.113.5"
+      "2001:db8:2::5"
+    ];
+    crowd = map (last: "2001:db8:3::${toString last}") (lib.range 1 8);
   };
+
+  prefixed =
+    ipv4: ipv6:
+    map (address: address + (if lib.hasInfix ":" address then ipv6 else ipv4));
 
   machine = {
     networking = {
@@ -22,7 +49,10 @@ let
     };
     virtualisation = {
       graphics = false;
-      vlans = [ 1 ];
+      vlans = [
+        1
+        2
+      ];
     };
   };
 
@@ -48,8 +78,11 @@ in
         ];
 
         monad = {
+          awake.enable = true;
+          journal.enable = true;
           network = {
             enable = true;
+            clients = lib.mkDefault "wired";
             wifi = "saving";
           };
           persistence.enable = true;
@@ -63,19 +96,35 @@ in
           };
         };
 
-        environment.systemPackages = [ pkgs.mkpasswd ];
+        boot.kernelModules = [ "uinput" ];
+        environment.systemPackages = [
+          pkgs.mkpasswd
+          pkgs.python3
+        ];
         networking.wireless.iwd.enable = lib.mkForce false;
         services = {
           chrony.enable = lib.mkForce false;
+          logind.settings.Login.HoldoffTimeoutSec = 0;
           userborn.enable = true;
         };
+        specialisation = {
+          cloud.configuration.monad.network.clients = "anywhere";
+          port.configuration.networking.firewall.allowedTCPPorts = [ 80 ];
+        };
         system.switch.enable = true;
-        systemd.network.networks."99-ethernet-default-dhcp" = {
-          matchConfig = lib.mkForce { Name = wire; };
-          networkConfig.DHCP = "yes";
+        systemd.network.networks = {
+          "20-another-card" = {
+            address = prefixed "/24" "/64" addresses.card;
+            matchConfig.Name = "eth2";
+          };
+          "99-ethernet-default-dhcp" = {
+            matchConfig = lib.mkForce { Name = lib.concatStringsSep " " wires; };
+            networkConfig.DHCP = "yes";
+          };
         };
         time.timeZone = "UTC";
         users.users = {
+          ${person}.linger = true;
           bob = {
             isNormalUser = true;
             openssh.authorizedKeys.keys = [ key ];
@@ -95,6 +144,10 @@ in
             fsType = "ext4";
             neededForBoot = true;
           };
+          qemu.options = [
+            "-device virtio-net-pci,id=second,netdev=second,mac=52:54:00:12:03:01"
+            ''-netdev vde,id=second,sock="$QEMU_VDE_SOCKET_1"''
+          ];
         };
       };
 
@@ -112,22 +165,43 @@ in
         ];
       };
       networking.firewall.enable = false;
-      systemd.network.networks.wire = {
-        address = [
-          "192.0.2.1/24"
-          "2001:db8:1::1/64"
-        ]
-        ++ map (address: "${address}/24") (lib.attrValues addresses);
-        dhcpServerConfig = {
-          PoolOffset = 100;
-          PoolSize = 1;
+      systemd.network = {
+        netdevs.far.netdevConfig = {
+          Kind = "dummy";
+          Name = "far";
         };
-        ipv6Prefixes = [ { Prefix = "2001:db8:1::/64"; } ];
-        matchConfig.Name = wire;
-        networkConfig = {
-          DHCPServer = true;
-          IPv6AcceptRA = false;
-          IPv6SendRA = true;
+        networks = {
+          another-card = {
+            address = prefixed "/24" "/64" addresses.visitor;
+            matchConfig.Name = "eth2";
+          };
+          far = {
+            address = prefixed "/32" "/128" (addresses.far ++ addresses.crowd);
+            matchConfig.Name = "far";
+          };
+          near = {
+            address = prefixed "/24" "/64" (
+              addresses.router
+              ++ addresses.near
+              ++ [
+                addresses.holder
+                addresses.stranger
+              ]
+            );
+            dhcpServerConfig = {
+              PoolOffset = 100;
+              PoolSize = 2;
+              SendOption = "121:string:\\x20\\xcb\\x00\\x71\\x05\\xc0\\x00\\x02\\x01\\x00\\xc0\\x00\\x02\\x01";
+            };
+            ipv6Prefixes = [ { Prefix = "2001:db8:1::/64"; } ];
+            ipv6RoutePrefixes = [ { Route = "2001:db8:2::/64"; } ];
+            matchConfig.Name = "eth1";
+            networkConfig = {
+              DHCPServer = true;
+              IPv6AcceptRA = false;
+              IPv6SendRA = true;
+            };
+          };
         };
       };
     };
@@ -135,6 +209,6 @@ in
 
   testScript = ''
     ${builtins.readFile ./steps.py}
-    main(server, other, "${person}", ${builtins.toJSON addresses})
+    main(server, Clients(other, "${person}", **${builtins.toJSON addresses}))
   '';
 }

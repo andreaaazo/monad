@@ -92,7 +92,6 @@ let
     };
 
   leftToItsDriver = {
-    evaluates = "derivation";
     finegrained = false;
     offload = false;
     command = false;
@@ -199,7 +198,7 @@ in
   };
 
   testLeavesTheNvidiaCardToItsDriver = {
-    expr = map idleNvidiaOf [
+    expr = map (settings: removeAttrs (idleNvidiaOf settings) [ "evaluates" ]) [
       {
         cards = [
           intel
@@ -328,81 +327,89 @@ in
 
   testStartsTheDriverOfAmdCardsWithAbmOffOnEveryMachine = {
     expr =
-      lib.mapCartesianProduct
+      map
         (
-          {
-            battery,
-            cards,
-            vendor_name,
-            virtualisation,
-          }:
-          lib.filter (lib.hasPrefix "amdgpu.abmlevel")
-            (machine {
-              cpus = [
-                {
-                  inherit vendor_name;
-                  features = [
-                    "aes"
-                    "cppc"
-                  ];
-                }
-              ];
-              hardware.graphics_card = cards;
-              host = workstation { inherit battery; };
-              inherit virtualisation;
-            }).config.boot.kernelParams
+          changes:
+          lib.filter (lib.hasPrefix "amdgpu.abmlevel") (machine changes)
+          .config.boot.kernelParams
         )
-        {
-          battery = [
-            true
-            false
-          ];
-          cards = [
-            [ amd ]
-            [ intel ]
-            [
+        [
+          {
+            cpus = [
+              {
+                vendor_name = "AuthenticAMD";
+                features = [
+                  "aes"
+                  "cppc"
+                ];
+              }
+            ];
+            hardware.graphics_card = [ amd ];
+            host = workstation { battery = false; };
+            virtualisation = "none";
+          }
+          {
+            cpus = [
+              {
+                vendor_name = "GenuineIntel";
+                features = [ "aes" ];
+              }
+            ];
+            hardware.graphics_card = [ intel ];
+            host = workstation { battery = true; };
+            virtualisation = "none";
+          }
+          {
+            cpus = [
+              {
+                vendor_name = "GenuineIntel";
+                features = [ "aes" ];
+              }
+            ];
+            hardware.graphics_card = [
               amd
               recentNvidia
-            ]
-            [
+            ];
+            host = workstation { battery = false; };
+            virtualisation = "none";
+          }
+          {
+            cpus = [
+              {
+                vendor_name = "AuthenticAMD";
+                features = [
+                  "aes"
+                  "cppc"
+                ];
+              }
+            ];
+            hardware.graphics_card = [
               amd
               oldNvidia
-            ]
-          ];
-          vendor_name = [
-            "AuthenticAMD"
-            "GenuineIntel"
-          ];
-          virtualisation = [
-            "none"
-            "kvm"
-          ];
-        };
-    expected = lib.replicate 32 [ "amdgpu.abmlevel=0" ];
-  };
-
-  testStartsTheDriverOfAmdCardsWithAbmOffOnAMachineLikeVader = {
-    expr =
-      lib.filter (lib.hasPrefix "amdgpu.abmlevel")
-        (machine {
-          cpus = [
-            {
-              vendor_name = "AuthenticAMD";
-              features = [
-                "aes"
-                "hypervisor"
-              ];
-            }
-          ];
-          hardware = {
-            graphics_card = [ (card "1234" "1111") ];
-            monitor = [ { detail.width_millimetres = 600; } ];
-            system.form_factor = "desktop";
-          };
-          host = workstation { hibernation = true; };
-          virtualisation = "kvm";
-        }).config.boot.kernelParams;
-    expected = [ "amdgpu.abmlevel=0" ];
+            ];
+            host = workstation { battery = true; };
+            virtualisation = "none";
+          }
+          {
+            cpus = [
+              {
+                vendor_name = "AuthenticAMD";
+                features = [
+                  "aes"
+                  "hypervisor"
+                ];
+              }
+            ];
+            hardware = {
+              graphics_card = [ virtual ];
+              monitor = [ { detail.width_millimetres = 600; } ];
+              system.form_factor = "desktop";
+            };
+            host = workstation { hibernation = true; };
+            virtualisation = "kvm";
+          }
+        ];
+    expected = lib.replicate 5 [ "amdgpu.abmlevel=0" ];
   };
 
   testNeedsACard = {

@@ -1,0 +1,107 @@
+{
+  "$schema": "./chromatic.schema.json",
+  "families": [
+    {
+      "description": "Red.",
+      "hue": 27,
+      "peak": {
+        "chroma": 0.128,
+        "lightness": 0.58
+      }
+    },
+    {
+      "description": "Copper, the hue of Resonance Ember, for artwork.",
+      "hue": 58.81,
+      "peak": {
+        "chroma": 0.095,
+        "lightness": 0.66
+      }
+    },
+    {
+      "description": "Amber.",
+      "hue": 80,
+      "peak": {
+        "chroma": 0.095,
+        "lightness": 0.7
+      }
+    },
+    {
+      "description": "Olive.",
+      "hue": 110,
+      "peak": {
+        "chroma": 0.09,
+        "lightness": 0.62
+      }
+    },
+    {
+      "description": "Green.",
+      "hue": 150,
+      "peak": {
+        "chroma": 0.116,
+        "lightness": 0.71
+      }
+    },
+    {
+      "description": "Teal.",
+      "hue": 195,
+      "peak": {
+        "chroma": 0.09,
+        "lightness": 0.62
+      }
+    },
+    {
+      "description": "Azure.",
+      "hue": 245,
+      "peak": {
+        "chroma": 0.09,
+        "lightness": 0.62
+      }
+    },
+    {
+      "description": "Slate, the hue of Flux Blue.",
+      "hue": 273.81,
+      "peak": {
+        "chroma": 0.07,
+        "lightness": 0.62
+      }
+    },
+    {
+      "description": "Violet, the hue of Signal Violet, for artwork.",
+      "hue": 298.81,
+      "peak": {
+        "chroma": 0.13,
+        "lightness": 0.62
+      }
+    },
+    {
+      "description": "Rose.",
+      "hue": 340,
+      "peak": {
+        "chroma": 0.09,
+        "lightness": 0.62
+      }
+    }
+  ],
+  "from": "primitive.brand.void",
+  "group": "primitive.chromatic",
+  "round": {
+    "chroma": 0.005,
+    "hue": 0.01
+  },
+  "steps": [
+    24,
+    31,
+    38,
+    45,
+    52,
+    59,
+    64,
+    69,
+    74,
+    79,
+    84,
+    89,
+    94
+  ],
+  "to": "primitive.brand.paper"
+}

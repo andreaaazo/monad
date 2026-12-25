@@ -255,7 +255,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - No VM stick is USB. Slices point programs to `@models`, `@vms`.
 - Data loss: two halves of `md_system` that ran apart join at the boot, or by `--re-add`,
   in silence: files of both break, and `status` says whole (`Incremental.c:536`; trial).
-- `join` names a scrub with another disk missing, and keeps its old date. No `dd` mends a
+- `join` names a scrub with a disk missing, and keeps its old date. No `dd` mends a
   page bad on both copies. A check stopped before its save is lost.
 - For the rest of increment C:
   - `join` makes no large set of two `none`.

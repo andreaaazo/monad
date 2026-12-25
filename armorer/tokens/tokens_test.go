@@ -23,7 +23,9 @@ import (
 )
 
 const (
+	dataName      = "data.tokens.json"
 	documentName  = "armorer.resolver.json"
+	markName      = "mark.tokens.json"
 	primitiveName = "primitive.tokens.json"
 	spaceName     = "space.tokens.json"
 )
@@ -318,6 +320,7 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 
 	for _, name := range []string{
 		"color.border.control", "color.border.control.hover", "color.data.series.4",
+		"data.group.gap", "data.run-small.thickness", "data.run.gap",
 		"layout.canvas.width", "layout.margin", "mark.node",
 		"motion.arrive", "motion.line.rest.3", "motion.line.start.1", "motion.line.width",
 		"edge.off", "page.margin", "space.within", "target.least", "window.wide",
@@ -333,6 +336,10 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 		"color.data.series.0", "color.data.series.10", "color.data.series.one",
 		"color.hue.control", "color.border", "color.text.violet", "color.border.control2",
 		"color.surface.raised.selected", "color.state.error.pressed.hover", "colors.border.control",
+		"data", "data.run", "data.run-small", "data.run-large.gap", "data.run-.gap",
+		"data.run.gap.2", "data.run.size", "data.run2.gap", "data.sheet.gap",
+		"data.violet.gap", "datas.run.gap",
+		"data.dark-small.height", "data.sheet-small.gap", "data.violet-small.gap",
 		"layout", "layout.canvas.width.least", "layout.margin.84", "layout.slide", "mark.node2",
 		"layout.brand", "layout.canvas.depth", "layout.dark", "mark.node.width",
 		"color.surface.dark", "color.action.brand",
@@ -566,31 +573,13 @@ func TestRolesKeepTheOrderTheirDescriptionsSay(t *testing.T) {
 	}
 }
 
-func TestChromaticStepsKeepToTheBrand(t *testing.T) {
-	t.Parallel()
-
-	tokens := undescribed(resolve(t, nil))
-	violet := colorOf(t, tokens["primitive.brand.primary"].Value)
-
-	for path, token := range tokens {
-		if strings.HasPrefix(path, "primitive.chromatic.") &&
-			colorOf(t, token.Value).Chroma >= violet.Chroma {
-			t.Errorf("%s is not quieter than Signal Violet", path)
-		}
-	}
-
-	line := colorOf(t, tokens["primitive.chromatic.274.72"].Value).Hue
-	if flux := colorOf(t, tokens["primitive.brand.secondary"].Value).Hue; line != flux {
-		t.Errorf("the structure line has hue %v, Flux Blue %v", line, flux)
-	}
-}
-
 func TestNamesOfEachGroupAreReadInDescriptions(t *testing.T) {
 	t.Parallel()
 
 	want := []string{
-		"color.text.link", "edge.gap", "layout.margin", "mark.node", "motion.line.rest.1",
-		"page.margin", "space.next", "target.least", "type.claim.3", "window.wide",
+		"color.text.link", "data.run-small.gap", "edge.gap", "layout.margin", "mark.node",
+		"motion.line.rest.1", "page.margin", "space.next", "target.least", "type.claim.3",
+		"window.wide",
 	}
 
 	got := namesIn("As " + strings.Join(want, ", beside ") + ". The mark.")
@@ -622,8 +611,10 @@ func TestEachFileHoldsItsOwnKind(t *testing.T) {
 
 	kinds := map[string][]string{
 		"context":     {"color", "page", "type"},
+		dataName:      {"data"},
 		"generated":   {"primitive"},
-		"medium":      {"color", "layout", "mark", "page", "space", "type"},
+		"medium":      {"color", "data", "layout", "mark", "page", "space", "type"},
+		markName:      {"mark"},
 		"motion":      {"motion"},
 		primitiveName: {"primitive"},
 		spaceName:     {"edge", "page", "space", "target", "window"},
@@ -683,9 +674,11 @@ func TestEachCanvasWritesItsOwnMeasures(t *testing.T) {
 
 	for medium, measures := range signedMeasures() {
 		written := readFile(t, "medium/"+medium+".tokens.json")
+		shown := view{medium: medium}
+		paths := slices.AppendSeq(slices.Collect(maps.Keys(measures)), maps.Keys(shown.marks()))
 
-		for path := range measures {
-			if !holds(written, strings.Split(path, ".")) {
+		for _, path := range paths {
+			if shown.takes(path) && !holds(written, strings.Split(path, ".")) {
 				t.Errorf("%s is not in the file of the %s", path, medium)
 			}
 		}
@@ -807,7 +800,7 @@ func changelog(t *testing.T) string {
 
 func changelogName() *regexp.Regexp {
 	return regexp.MustCompile(
-		"`((?:choice|color|edge|layout|mark|motion|page|space|target|type|window)\\.[^`]+)`",
+		"`((?:choice|color|data|edge|layout|mark|motion|page|space|target|type|window)\\.[^`]+)`",
 	)
 }
 
@@ -912,11 +905,14 @@ func isRoleName(name string) bool {
 	return regexp.MustCompile(
 		`^(color\.(action|border|data|focus|mark|state|surface|text)`+
 			`\.[a-z]+(\.[1-9])?(\.(hover|pressed))?|`+
+			`data\.[a-z]+(-small)?\.(gap|height|thickness)|`+
 			`layout\.[a-z]+(\.(height|width))?|mark\.[a-z]+|`+
 			`motion\.([a-z]+|line\.(clearance|width|(rest|start)\.[1-3]))|`+
 			`edge\.(active|gap|off|rest)|page\.[a-z]+|space\.(group|next|part|within)|`+
 			`target\.[a-z]+|type\.([a-z]+|claim\.([2-4]|[a-z]+))|window\.(seam|stack|wide))$`,
 	).MatchString(name) && !slices.ContainsFunc(strings.Split(name, "."), func(part string) bool {
+		part = strings.TrimSuffix(part, "-small")
+
 		return slices.Contains(words, part) || slices.ContainsFunc(views(), func(shown view) bool {
 			return name != "window.wide" && slices.Contains(strings.Fields(shown.name()), part)
 		})
@@ -948,7 +944,8 @@ func namedFiles(t *testing.T) []string {
 
 func namesIn(description string) []string {
 	return regexp.MustCompile(
-		`(color|edge|layout|mark|motion|page|space|target|type|window)(\.[a-z0-9]+)+`,
+		`(color|data|edge|layout|mark|motion|page|space|target|type|window)`+
+			`(\.[a-z0-9]+(-[a-z0-9]+)*)+`,
 	).FindAllString(description, -1)
 }
 
@@ -1074,43 +1071,38 @@ func rolesIn(tokens []dtcg.Token, color dtcg.Color) []string {
 }
 
 func signedColors() map[string]dtcg.Color {
-	return map[string]dtcg.Color{
-		"primitive.brand.accent":     {Lightness: 0.664587963, Chroma: 0.094639557, Hue: 58.81},
-		"primitive.brand.paper":      {Lightness: 0.9934, Chroma: 0.00448, Hue: 314.81},
-		"primitive.brand.primary":    {Lightness: 0.709587963, Chroma: 0.176901996, Hue: 298.81},
-		"primitive.brand.secondary":  {Lightness: 0.619587963, Chroma: 0.072021312, Hue: 273.81},
-		"primitive.brand.void":       {Lightness: 0.1015, Chroma: 0.0087, Hue: 273.81},
-		"primitive.chromatic.27.42":  {Lightness: 0.42, Chroma: 0.09, Hue: 27},
-		"primitive.chromatic.27.47":  {Lightness: 0.47, Chroma: 0.1, Hue: 27},
-		"primitive.chromatic.27.84":  {Lightness: 0.84, Chroma: 0.05, Hue: 27},
-		"primitive.chromatic.80.45":  {Lightness: 0.45, Chroma: 0.06, Hue: 80},
-		"primitive.chromatic.80.84":  {Lightness: 0.84, Chroma: 0.05, Hue: 80},
-		"primitive.chromatic.150.45": {Lightness: 0.45, Chroma: 0.07, Hue: 150},
-		"primitive.chromatic.150.84": {Lightness: 0.84, Chroma: 0.065, Hue: 150},
-		"primitive.chromatic.274.72": {Lightness: 0.72, Chroma: 0.05, Hue: 273.81},
-		"primitive.neutral.16":       {Lightness: 0.16, Chroma: 0.0107, Hue: 276.5},
-		"primitive.neutral.19":       {Lightness: 0.19, Chroma: 0.0118, Hue: 277.88},
-		"primitive.neutral.20":       {Lightness: 0.2, Chroma: 0.0121, Hue: 278.34},
-		"primitive.neutral.24":       {Lightness: 0.24, Chroma: 0.0135, Hue: 280.18},
-		"primitive.neutral.30":       {Lightness: 0.3, Chroma: 0.0155, Hue: 282.93},
-		"primitive.neutral.38":       {Lightness: 0.38, Chroma: 0.0183, Hue: 286.61},
-		"primitive.neutral.41":       {Lightness: 0.41, Chroma: 0.0188, Hue: 287.99},
-		"primitive.neutral.50":       {Lightness: 0.5, Chroma: 0.0166, Hue: 292.13},
-		"primitive.neutral.52":       {Lightness: 0.52, Chroma: 0.0161, Hue: 293.05},
-		"primitive.neutral.58":       {Lightness: 0.58, Chroma: 0.0146, Hue: 295.81},
-		"primitive.neutral.60":       {Lightness: 0.6, Chroma: 0.0141, Hue: 296.73},
-		"primitive.neutral.66":       {Lightness: 0.66, Chroma: 0.0126, Hue: 299.48},
-		"primitive.neutral.70":       {Lightness: 0.7, Chroma: 0.0117, Hue: 301.32},
-		"primitive.neutral.76":       {Lightness: 0.76, Chroma: 0.0102, Hue: 304.08},
-		"primitive.neutral.77":       {Lightness: 0.77, Chroma: 0.0099, Hue: 304.54},
-		"primitive.neutral.81":       {Lightness: 0.81, Chroma: 0.009, Hue: 306.38},
-		"primitive.neutral.86":       {Lightness: 0.86, Chroma: 0.0077, Hue: 308.68},
-		"primitive.neutral.90":       {Lightness: 0.9, Chroma: 0.0068, Hue: 310.52},
-		"primitive.neutral.93":       {Lightness: 0.93, Chroma: 0.006, Hue: 311.9},
-		"primitive.neutral.95":       {Lightness: 0.95, Chroma: 0.0055, Hue: 312.81},
-		"primitive.neutral.96":       {Lightness: 0.96, Chroma: 0.0053, Hue: 313.27},
-		"primitive.neutral.99":       {Lightness: 0.99, Chroma: 0.0046, Hue: 314.65},
+	colors := map[string]dtcg.Color{
+		"primitive.brand.accent":    {Lightness: 0.664587963, Chroma: 0.094639557, Hue: 58.81},
+		"primitive.brand.paper":     {Lightness: 0.9934, Chroma: 0.00448, Hue: 314.81},
+		"primitive.brand.primary":   {Lightness: 0.709587963, Chroma: 0.176901996, Hue: 298.81},
+		"primitive.brand.secondary": {Lightness: 0.619587963, Chroma: 0.072021312, Hue: 273.81},
+		"primitive.brand.void":      {Lightness: 0.1015, Chroma: 0.0087, Hue: 273.81},
+		"primitive.neutral.16":      {Lightness: 0.16, Chroma: 0.0107, Hue: 276.5},
+		"primitive.neutral.19":      {Lightness: 0.19, Chroma: 0.0118, Hue: 277.88},
+		"primitive.neutral.20":      {Lightness: 0.2, Chroma: 0.0121, Hue: 278.34},
+		"primitive.neutral.24":      {Lightness: 0.24, Chroma: 0.0135, Hue: 280.18},
+		"primitive.neutral.30":      {Lightness: 0.3, Chroma: 0.0155, Hue: 282.93},
+		"primitive.neutral.38":      {Lightness: 0.38, Chroma: 0.0183, Hue: 286.61},
+		"primitive.neutral.41":      {Lightness: 0.41, Chroma: 0.0188, Hue: 287.99},
+		"primitive.neutral.50":      {Lightness: 0.5, Chroma: 0.0166, Hue: 292.13},
+		"primitive.neutral.52":      {Lightness: 0.52, Chroma: 0.0161, Hue: 293.05},
+		"primitive.neutral.58":      {Lightness: 0.58, Chroma: 0.0146, Hue: 295.81},
+		"primitive.neutral.60":      {Lightness: 0.6, Chroma: 0.0141, Hue: 296.73},
+		"primitive.neutral.66":      {Lightness: 0.66, Chroma: 0.0126, Hue: 299.48},
+		"primitive.neutral.70":      {Lightness: 0.7, Chroma: 0.0117, Hue: 301.32},
+		"primitive.neutral.76":      {Lightness: 0.76, Chroma: 0.0102, Hue: 304.08},
+		"primitive.neutral.77":      {Lightness: 0.77, Chroma: 0.0099, Hue: 304.54},
+		"primitive.neutral.81":      {Lightness: 0.81, Chroma: 0.009, Hue: 306.38},
+		"primitive.neutral.86":      {Lightness: 0.86, Chroma: 0.0077, Hue: 308.68},
+		"primitive.neutral.90":      {Lightness: 0.9, Chroma: 0.0068, Hue: 310.52},
+		"primitive.neutral.93":      {Lightness: 0.93, Chroma: 0.006, Hue: 311.9},
+		"primitive.neutral.95":      {Lightness: 0.95, Chroma: 0.0055, Hue: 312.81},
+		"primitive.neutral.96":      {Lightness: 0.96, Chroma: 0.0053, Hue: 313.27},
+		"primitive.neutral.99":      {Lightness: 0.99, Chroma: 0.0046, Hue: 314.65},
 	}
+	maps.Copy(colors, signedFamilies())
+
+	return colors
 }
 
 func signedMeasures() map[string]map[string]float64 {

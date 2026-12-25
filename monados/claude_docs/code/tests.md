@@ -6,13 +6,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # tests
 
-What the unit tests share, the levels and where each runs.
-
 ## Files
 
 | File | What it holds |
 | --- | --- |
-| `default.nix` | what builds a machine from the example host, and the list of `tests.nix`, by hand |
+| `default.nix` | what builds a machine, or one of each role, and the list of `tests.nix`, by hand |
 | `host.nix`, `person.nix` | the example host, a workstation, and `alice`, who uses it |
 | `slices.nix` | a slice that is off sets nothing outside `monad` |
 | `changed.nix` | which slice tests a commit changes (`claude_docs/topics/ci/slices.md`) |
@@ -37,16 +35,15 @@ What the unit tests share, the levels and where each runs.
 
 ## Unit tests
 
-- `scripts/test/unit` runs the Python tests of the benchmarks, `scripts/history/`,
-  `scripts/secrets/`, `scripts/release/` and `../scripts/ci/`, builds `installer` and
-  `monad-disks`, their Go tests, `test-seal`, `test-secrets-key`, `test-ssh-key`,
-  `test-users-password`, and nix-unit on `lib.tests`.
+- `scripts/test/unit` runs each tracked `test_*.py` but those of a report and of
+  `../tools/maps/`, builds what `BUILDS` lists by hand, runs nix-unit on `lib.tests`,
+  names every red.
 - The test of `scripts/secrets/` types into its own terminal, on a flake of two hosts and
   two people (ADR 0050).
 - Those of `scripts/release/` and `../scripts/ci/` give `gh` a false GitHub.
 - Two unit tests read a pinned source, TLP's and sbctl's, never a module (the user decided,
   ADR 0017).
-- A refusal is tested by its message; a new one is seen to fail without its rule.
+- A refusal is tested by its message.
 - A test covers a rule of ours, never what NixOS does, nor a setting word for word unless it
   is a decision of the owner that breaks in silence (the user decided).
 - Rejected: `lib.runTests`, which checks no message; a saved layout, red at each intended
@@ -55,27 +52,31 @@ What the unit tests share, the levels and where each runs.
   `hosts/` or `people/`.
 - With no `virtualisation` in the report the machine is neither: a real one gives `none`, a
   virtual one `kvm` (the user decided).
-- `evaluate` returns the `type` of the toplevel: the assertions, not a missing setting; `card`, a card as `lspci -n` prints; `withoutThePerson`, settings with nobody.
+- `evaluate` returns the `type` of the toplevel: assertions, not a missing setting; `card`, a card as `lspci -n` prints; `withoutThePerson`, settings with nobody.
 
 ## Tests in virtual machines
 
 - Three jobs (the user decided): `test:slice`, one slice, a job per test, in
   `modules/<slice>/vm-test/`; `test:host`, every host, in `core/vm-test/`;
   `test:iso`, the installation, in `installer/vm-test/`.
-- What one slice shows stays in `test:slice`. Each has `machines.nix` and `steps.py`; a
-  slice adds its line to `flake-modules/vm-tests.nix`, a host none.
+- Each has `machines.nix` and `steps.py`; a slice adds its line to
+  `flake-modules/vm-tests.nix`, a host none;
+  `test:iso` is in `flake-modules/installer.nix`.
 - They run outside the Nix build, which may lack `/dev/kvm`, with a `globalTimeout` under
   the job's, to keep the log.
 - The driver reads the console by line: a prompt without newline shows late. Wait, with a
   timeout, for the line before it, for systemd `Starting password query on /dev/ttyS0`:
-  later input is kept.
-- The driver sets `-e` and `pipefail`: a background loop ends at a failure, and
-  `! a | grep b` passes whenever `a` fails. A program left behind prints to `>&2`, or the
-  step waits. systemd refuses a sixth start in 10 seconds: `reset-failed`.
+  later input stays.
+- The driver sets `-e` and `pipefail`: a background loop ends at a failure;
+  `! a | grep b` passes when `a` fails. A program left behind prints to `>&2`, or the
+  step hangs. systemd refuses a sixth start in 10 seconds.
+- A shutdown soon after a first boot loses the `machine-id`: wait for
+  `systemd-machine-id-commit.service`. A switch soon after the last session of a person
+  fails: `linger` keeps theirs.
 - After `mkfs`, `mount` names the type: udev learns it late (util-linux #4527).
-- `test:host` starts the machine of `task run`, types the passphrase, logs in, checks:
-  - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall on, no TCP
-    port beyond the loopback;
+- `test:host` starts the machine of `task run`, unlocks, logs in, checks:
+  - no failed unit, `sudo` asks the password, `/etc` read-only, the firewall loaded, no
+    port beyond the loopback, with the desktop too;
   - the person: login, keyboard layout, fonts, Hyprland, kitty,
     PipeWire with a sound card, no failed unit;
   - the AMD driver holds `abmlevel` at 0 (ADR 0016), with no new CI job
