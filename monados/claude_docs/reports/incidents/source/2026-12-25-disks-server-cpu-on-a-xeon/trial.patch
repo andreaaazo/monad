@@ -1,0 +1,155 @@
+--- a/monados/modules/disks/benchmark/server.py
++++ b/monados/modules/disks/benchmark/server.py
+@@ -11,6 +11,7 @@
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Mapping, Sequence
++    from pathlib import Path
+ 
+     from test_driver.driver import Driver
+     from test_driver.machine import BaseMachine, QemuMachine
+@@ -53,6 +54,7 @@
+ REQUESTS = "a simulated HDD pays for each request, a real one for each seek"
+ CHECKSUMS = "longer checksums are read once: with time the loss goes"
+ NOISE = "a reading varies this much, and no setting of ours explains it"
++PROCESSOR = "what a cipher and a checksum cost changes with the processor"
+ 
+ LIMITS = [
+     ("One NVMe", "programs written", 0.45, f"{HALF}, and {JOIN}"),
+@@ -74,6 +76,7 @@
+     ("Two NVMe, the system", "latency", 0.4, REPAIR),
+     ("Two NVMe, the system", SYNCED, 0.3, REPAIR),
+     ("Two NVMe, the fast data", "large read", 0.25, NOISE),
++    ("Two NVMe, the fast data", "read cpu", 0.61, PROCESSOR),
+     (
+         "One NVMe and its partner, an HDD",
+         "programs written",
+@@ -87,6 +90,8 @@
+     ("One NVMe and its partner, an HDD", "random read", 0.55, REPAIR),
+     ("One NVMe and its partner, an HDD", "latency", 0.35, REPAIR),
+     ("Three HDDs, the large data", "large write", 0.25, REQUESTS),
++    ("Three HDDs, the large data", "write cpu", 0.61, REQUESTS),
++    ("Three HDDs, the large data", "read cpu", 0.61, PROCESSOR),
+     ("Three HDDs, the large data", "random read", 0.55, CHECKSUMS),
+ ]
+ 
+@@ -348,6 +353,18 @@
+     )
+ 
+ 
++def processors(run: Run, directory: Path) -> str:
++    here = f"measured on {run.processor}"
++    kept = directory / "disks-server.jsonl"
++    entries = kept.read_text(encoding="utf-8").splitlines()
++    if not entries:
++        return f"{here}, with no result kept"
++    last = history.read(entries[-1]).processor
++    if last == run.processor:
++        return f"{here}, as the result kept"
++    return f"{here}, and the result kept on {last}"
++
++
+ def measure_server(driver: Driver, machines: Sequence[QemuMachine]) -> None:
+     results: history.Results = {}
+     settings: dict[str, Any] = {}
+@@ -365,11 +382,14 @@
+             results[title] = measures_of(table, data["layouts"], runs)
+             settings[title] = {**table["settings"], "held": data["held"]}
+             lost += losses(table, results[title])
++    run = Run(versions=versions, settings=settings, results=results)
++    where = processors(run, driver.out_dir)
+     history.record(
+         driver.out_dir,
+         "disks-server",
+         server_page(results, [loss for loss, _ in lost], versions, held),
+-        Run(versions=versions, settings=settings, results=results),
++        run,
+     )
+     if past := [loss for loss, is_past in lost if is_past]:
+-        raise AssertionError("; ".join(past))
++        message = f"{'; '.join(past)} ({where})"
++        raise AssertionError(message)
+--- a/monados/modules/disks/benchmark/test_server.py
++++ b/monados/modules/disks/benchmark/test_server.py
+@@ -5,6 +5,7 @@
+ import importlib
+ import re
+ import sys
++import tempfile
+ import unittest
+ from pathlib import Path
+ from typing import TYPE_CHECKING, Any
+@@ -211,6 +212,50 @@
+         )
+ 
+ 
++class Judged(unittest.TestCase):
++    def judged(
++        self,
++        key: str,
++        plain: float,
++        ours: float,
++        title: str = "Three HDDs, the large data",
++    ) -> list[bool]:
++        runs = {
++            f"{name}.fast": [{key: value}] * 3
++            for name, value in (("one", plain), ("plain", plain), ("ours", ours))
++        }
++        named = {**table(), "title": title}
++        found = server.measures_of(named, LAYOUTS, runs)
++        return [past for _, past in server.losses(named, found)]
++
++    def test_the_cpu_to_read_may_lose_up_to_its_limit(self) -> None:
++        for title in ("Two NVMe, the fast data", "Three HDDs, the large data"):
++            for ours, past in ((1.6, False), (1.7, True)):
++                with self.subTest(title=title, ours=ours):
++                    self.assertEqual(
++                        self.judged("read cpu", 1.0, ours, title), [past]
++                    )
++
++    def test_the_loss_of_the_xeon_of_run_51820856693_is_accepted(self) -> None:
++        self.assertEqual(self.judged("write cpu", 7.40, 9.12), [False])
++
++    def test_a_worse_one_and_one_nobody_accepted_stay_past(self) -> None:
++        self.assertEqual(self.judged("write cpu", 7.40, 12.3), [True])
++        self.assertEqual(self.judged("random write", 123.0, 100.0), [True])
++
++    def test_a_loss_past_names_the_processor_and_the_one_kept(self) -> None:
++        with tempfile.TemporaryDirectory() as folder:
++            kept = Path(folder) / "disks-server.jsonl"
++            run = history.Run(date="", commit="", processor="new", versions={}, settings={}, results={})
++            kept.write_text("", encoding="utf-8")
++            self.assertEqual(server.processors(run, Path(folder)), "measured on new, with no result kept")
++            for last, said in (("new", "measured on new, as the result kept"), ("old", "measured on new, and the result kept on old")):
++                other = history.Run(date="", commit="", processor=last, versions={}, settings={}, results={})
++                with kept.open("a", encoding="utf-8") as file:
++                    file.write(history.written(other))
++                self.assertEqual(server.processors(run, Path(folder)), said)
++
++
+ def stopped(step: Callable[..., None], *given: object) -> str:
+     try:
+         step(*given)
+@@ -377,12 +422,14 @@
+             mock.patch.object(server, "start", side_effect=started),
+             mock.patch.object(server, "run_layouts", return_value=runs) as ran,
+             mock.patch.object(server, "Run") as run,
++            mock.patch.object(server, "processors", return_value="here"),
+             mock.patch.object(history, "record") as record,
+         ):
+             said = stopped(
+                 server.measure_server, mock.Mock(), [mock.Mock(), mock.Mock()]
+             )
+         record.assert_called_once()
++        self.assertTrue(said.endswith("(here)"))
+         for title in titles:
+             self.assertIn(f"- {title}: 4 KiB read", record.call_args.args[2])
+             self.assertEqual(f"{title}: 4 KiB read" in said, title != "Second")
+@@ -416,6 +463,7 @@
+             mock.patch.object(server, "start", return_value=started),
+             mock.patch.object(server, "run_layouts", return_value=runs),
+             mock.patch.object(server, "Run"),
++            mock.patch.object(server, "processors", return_value="here"),
+             mock.patch.object(history, "record"),
+         ):
+             self.assertEqual(

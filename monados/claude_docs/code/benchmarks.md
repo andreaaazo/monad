@@ -61,7 +61,7 @@ in `claude_docs/topics/release.md`.
 - What the Python needs is in `/etc/benchmark.json` of each machine, from the evaluated
   configuration.
 - A rule that needs no machine has its unit tests beside it, in `test_<file>.py`, which
-  `test:unit` finds (principle 4); the test adds `benchmarks/` to its path, since
+  `test:unit` finds; the test adds `benchmarks/` to its path, since
   `python -I` reads no `PYTHONPATH`.
 - The driver checks the script with ty and Ruff only when it is built, after the merge
   (pinned source, `driver.nix`): `task check` misses a method that does not exist.
@@ -79,13 +79,13 @@ in `claude_docs/topics/release.md`.
   runs would share it (pinned source, `test_driver/driver.py`).
 - It copies the history into the folder of the run, where the test adds the new entry and
   writes the page, then installs both back whole; out of a limit it exits 1 and writes
-  nothing. `--run FILE` leaves the run too, for `history:add`.
+  only the run, in `FILE.red` of `--run FILE`, which `history:add` refuses.
 - It gives the commit in `BENCHMARK_COMMIT`, from `git describe`, since through `path:`
   the flake has none. Do not commit the entry of a `-dirty` run: CI writes its own.
 
 ## The history
 
-- JSON Lines, one line for each entry, only ever added at the end (the user decided):
+- JSON Lines, one line for each entry, only added at the end (the user decided):
   biome formats `*.json`. Rejected: `github-action-benchmark`, whose numbers live on a
   branch without their settings.
 - An entry is added only when something happened (the user decided): a setting changed,
@@ -97,13 +97,11 @@ in `claude_docs/topics/release.md`.
 - The other results never open an entry: they are compared with the default of the same
   run, and only with a run on the same processor (trial).
 - The limits of `lost_effects` in each `measures.py` fail the run; in `server.py`,
-  a loss off `LIMITS` too (ADR 0113).
+  a loss off `LIMITS` too (ADR 0113), twice in three (ADR 0121).
 - Settings and kernel changed together both show, not which one moved a result.
 - `history:add` adds a run that opens an entry against the last one, and draws the page.
 - `history:check`, in Commits, is red when an entry goes, changes or moves, not when one is
   put back between two (ADR 0073).
-- The first entry of the disks and of the network was made once from the results of CI
-  on `383c6d5`: medians only, no processor, and for the network the Wi-Fi only.
 
 ## In CI
 
@@ -117,10 +115,12 @@ in `claude_docs/topics/release.md`.
 - Measure adds its run to the history of the latest `main`, not of the commit it measured.
   An entry gets its own pull request, which merges by itself: a worse result is seen
   after its merge (`claude_docs/topics/release.md`).
-- So the page on `main` is of the last entry; the table of every run is in its summary.
-- If almost every run opens an entry for four weeks, weigh again a branch of data.
+- The samples of each run, red too, stay 90 days in its artifact `<name>-run-<attempt>`: limits
+  set on green runs miss the worst (ADR 0120). One red before its last measure leaves none.
 
 ## Open points
 
-- Five scripts of `scripts/bench/` repeat 195 lines: weigh a shared part.
+- Five scripts of `scripts/bench/` repeat 200 lines: weigh a shared part.
 - The 60 lines of a missed measure may hold only its page, not the reason.
+- "Re-run all jobs" may propose the first attempt's entry: one artifact name.
+- `run.json` does not say what its run lost: a red one renamed by hand enters the history.
