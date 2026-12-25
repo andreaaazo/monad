@@ -163,6 +163,34 @@ func (whole *given) astray(found *fact, part *big.Rat) bool {
 	}
 }
 
+// Owes says whether a share must be whole where the levels give it so in as many decimals: where
+// nobody asked for others, in one past those of the runs, and in fewer that show each level.
+func (text *scan) owes(digits int) bool {
+	last := text.places() + 1
+
+	return text.Digits == nil && (digits == last || digits < last && text.shows(digits))
+}
+
+// Shows says whether who reads the levels, in as many decimals, sees two figures of each, past
+// the zeros at its start, or all that it was.
+func (text *scan) shows(digits int) bool {
+	ten := big.NewRat(10, 1)
+	for range digits {
+		ten.Mul(ten, big.NewRat(1, 10))
+	}
+
+	return !slices.ContainsFunc(text.groups(), func(one group) bool {
+		if len(one.runs) == 0 {
+			return false
+		}
+
+		level := levelOf(text.Statistic, one.runs)
+		short := rounded(level, digits)
+
+		return short.Cmp(level) != 0 && short.Cmp(ten) < 0
+	})
+}
+
 // Leads says whether the first series claimed changes more than every other, in the unit and in
 // per cent, where both have one.
 func (whole *given) leads() bool {
@@ -179,7 +207,7 @@ func (whole *given) leads() bool {
 
 // Levels reads a result again with each number of decimals that its levels may have. One of them
 // says what the result says by itself. Where nobody asked for them, they are one more than those of
-// the runs at most, and where that gives no whole share, none does.
+// the runs at most, and where that gives no whole share, no fewer do that show each level.
 func (whole *given) levels(read *result.Result, reading *result.Reading, tally *counts) []*scan {
 	facts, own, astray, most := whole.facts(), noDigits, false, whole.places()+1
 	texts := []*scan{whole.reads(facts, "the decimals")}
@@ -201,7 +229,7 @@ func (whole *given) levels(read *result.Result, reading *result.Reading, tally *
 			own, astray = digits, strays
 		}
 
-		texts[0].says(whole.Digits != nil || !astray || strays || digits > most,
+		texts[0].says(!astray || strays || !text.owes(digits),
 			"%d of them give each share whole", digits)
 	}
 
@@ -334,20 +362,36 @@ func (text *scan) hides(digits int) {
 	}
 }
 
+// Slack gives how far under the percent of the rule the share of what holds may read: half of the
+// last decimal that the percent has, as who rounds to it reads, and of one decimal at least unless
+// the levels have the most there are. A share may fall short by as much as it is rounded.
+func (whole *given) slack(short string, digits int) *big.Rat {
+	half := big.NewRat(1, 2)
+	if strings.HasSuffix(short, "%") || whole.Rule.Percent == nil {
+		return half
+	}
+
+	places, _ := whole.Rule.Percent.FloatPrec()
+	if digits < digitsMost {
+		places = max(places, 1)
+	}
+
+	for range places {
+		half.Mul(half, big.NewRat(1, 10))
+	}
+
+	return half
+}
+
 // Subtract wants what is said of a difference from who subtracts its two levels as they are
-// written, on its side of the rule. A share may fall short by as much as it is rounded, and so the
-// others at the most decimals there are: else by a tenth of that.
+// written, on its side of the rule.
 func (text *scan) subtract(found *fact, short string, digits int) bool {
 	change, part := found.written(digits)
 	text.says(change.Sign() == found.way, "%q goes the other way", short)
 
-	seen, slack, share := change.Abs(change), big.NewRat(1, 20), strings.HasSuffix(short, "%")
+	seen, share := change.Abs(change), strings.HasSuffix(short, "%")
 	if share {
 		seen = part
-	}
-
-	if share || digits >= digitsMost {
-		slack = big.NewRat(1, 2)
 	}
 
 	said := text.reads(nil, strings.TrimLeft(short, "+−")).number()
@@ -368,7 +412,7 @@ func (text *scan) subtract(found *fact, short string, digits int) bool {
 	strays := (share || held && text.Unit == "%") && text.astray(found, part)
 
 	if held {
-		part = slack.Add(slack, part)
+		part = part.Add(part, text.slack(short, digits))
 	}
 
 	text.says(text.missed(change, part) != held, "%q is on the other side of the rule", short)

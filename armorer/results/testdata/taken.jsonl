@@ -135,3 +135,7 @@
 {"name": "a title with the figure of a third condition", "of": "read", "at": "/title", "with": {"/conditions": [{"long": "on a cold disk", "short": "cold disk"}, {"long": "with no network", "short": "no network"}, {"long": "with 4 GiB of memory", "short": "4 GiB"}]}, "to": {"holds": "With 4 GiB, monados reads a file [faster|slower]"}}
 {"name": "a title of a trend with the figure of the last mark", "of": "ice", "at": "/title/unclear", "to": "Up to 2023, no change is clear"}
 {"name": "a title of a trend with the figure of the name of its last series", "of": "ice", "at": "/title/unclear", "with": {"/series/3/name": "Day 335"}, "to": "The change of \"Day 335\" is not clear"}
+{"name": "a condition with a full stop inside", "of": "read", "at": "/conditions/0/long", "to": "on ext4 v. 1.47 with no cache"}
+{"name": "a short condition that ends with a full stop", "of": "read", "at": "/conditions/0/short", "to": "Inc."}
+{"name": "a reason with a full stop inside", "of": "memory", "at": "/things/0/missing", "to": "it stopped at v. 7"}
+{"name": "a name that ends with a full stop", "of": "read", "at": "/things/1/name", "to": "Acme Inc."}

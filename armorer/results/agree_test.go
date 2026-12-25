@@ -343,7 +343,7 @@ func apartRules() map[string]*regexp.Regexp {
 	return map[string]*regexp.Regexp{
 		"a claim names a series that stands there": regexp.MustCompile(
 			`^ice/claims/series (one|.+, .+)$|^ice/claims/series/\d (less|more|compared|quoted)$|` +
-				`^ice/(claims/series/\d|series/[02]/name) (text|counted|joined|fits.*)$`,
+				`^ice/(claims/series/\d|series/[02]/name) (text|counted|joined|stopped|fits.*)$`,
 		),
 		"a claim is of no more values than its series have": regexp.MustCompile(
 			`^ice/claims/ends (five|under huge)$`,
@@ -356,7 +356,7 @@ func apartRules() map[string]*regexp.Regexp {
 			`^ice/series/\d/runs five of them$`,
 		),
 		"the measure holds each figure": regexp.MustCompile(
-			`^memory/measure (text|counted|joined|quoted|fits.*)$`,
+			`^memory/measure (text|counted|joined|quoted|stopped|fits.*)$`,
 		),
 	}
 }
@@ -377,7 +377,7 @@ func brokenValues() map[string]any {
 		"tiny": number("9.9e-13"), "over tiny": number("1e-12"),
 		"less": "less", "more": "more",
 		"fewer, more": []any{"fewer", "more"}, "less, more": []any{"less", "more"},
-		"unseen": "zz\u200bzz", "joined": "more-zz",
+		"unseen": "zz\u200bzz", "joined": "more-zz", "stopped": "zz.",
 		"slower, faster": []any{"slower", "faster"}, "slow, fast": []any{"slow", "fast"},
 		"low, high": []any{"low", "high"}, "short, long": []any{"short", "long"},
 	}
@@ -388,7 +388,7 @@ func refusalNames() map[string]error {
 		"absent": result.ErrAbsent, "choice": result.ErrChoice, "count": result.ErrCount,
 		"empty": result.ErrEmpty, "kind": result.ErrKind, "member": result.ErrMember,
 		"names": result.ErrNames, "number": result.ErrNumber, "place": result.ErrPlace,
-		"read": result.ErrRead, "rule": result.ErrRule, "typed": result.ErrTyped,
-		"unnamed": result.ErrUnnamed,
+		"read": result.ErrRead, "rule": result.ErrRule, "stop": result.ErrStop,
+		"typed": result.ErrTyped, "unnamed": result.ErrUnnamed,
 	}
 }

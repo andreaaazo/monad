@@ -9,6 +9,7 @@ import (
 	"math/big"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 const (
@@ -36,8 +37,8 @@ func (reading *Reading) figure(verdict *Verdict) (change *big.Rat, digits int, s
 
 // Finds says whether who subtracts the two levels, as they are written, gets what the verdict says,
 // and finds that it reaches what the rule asks, or that it does not. What holds is asked as a share
-// of as many digits as it is said with, and of one more where it is said in the unit, unless the
-// levels have all the digits that they can.
+// as it is said, and in the unit or in points by the share of the two levels, in the digits of the
+// percent of the rule.
 func (reading *Reading) finds(verdict *Verdict) bool {
 	change, digits, share := reading.figure(verdict)
 	gap, part := reading.shown(verdict)
@@ -47,12 +48,8 @@ func (reading *Reading) finds(verdict *Verdict) bool {
 		found = part
 	}
 
-	if places, _ := reading.share(verdict); part != nil && verdict.Why == Holds {
-		if !share && reading.digits < mostDigits {
-			places++
-		}
-
-		reached = rounded(part, places)
+	if verdict.Why == Holds && verdict.asks != nil && part != nil {
+		reached = rounded(part, reading.finest(verdict))
 	}
 
 	missed := under(gap, verdict.least) || under(reached, verdict.asks)
@@ -61,6 +58,22 @@ func (reading *Reading) finds(verdict *Verdict) bool {
 	}
 
 	return alike(found, change, digits)
+}
+
+// Finest gives the digits of the share that what holds is asked by: those it is said with, or in
+// the unit and in points those of the percent of the rule, one at least unless the levels have all
+// the digits that they can.
+func (reading *Reading) finest(verdict *Verdict) int {
+	_, digits, share := reading.figure(verdict)
+
+	switch {
+	case share:
+		return digits
+	case reading.digits < mostDigits:
+		return max(places(verdict.asks), oneMore)
+	default:
+		return places(verdict.asks)
+	}
 }
 
 // Hides finds what the levels no longer say as they are written: that something was measured, a
@@ -163,6 +176,40 @@ func (reading *Reading) setDigits() {
 	for reading.digits > start && reading.hides() {
 		reading.digits--
 	}
+
+	reading.goBack()
+}
+
+// GoBack takes the most of the fewer digits that give each share whole, where these do not, and
+// where each level still shows two figures. Where none does, or where these hide something, it
+// takes none. Points say no share.
+func (reading *Reading) goBack() {
+	if reading.Result.Unit == percent || reading.hides() || !reading.strays() {
+		return
+	}
+
+	found := reading.digits
+	for fewer := found - 1; fewer >= 0 && reading.figures(fewer); fewer-- {
+		reading.digits = fewer
+		if !reading.hides() && !reading.strays() {
+			return
+		}
+	}
+
+	reading.digits = found
+}
+
+// Figures says whether each level, with as many digits, shows two figures past the zeros at its
+// start, or is what it was.
+func (reading *Reading) figures(digits int) bool {
+	levels, _ := reading.numbers()
+
+	return !slices.ContainsFunc(levels, func(level *big.Rat) bool {
+		short := strings.Replace(size(level).FloatString(digits), ".", "", 1)
+
+		return rounded(level, digits).Cmp(level) != 0 &&
+			len(strings.TrimLeft(short, "0")) < twoShown
+	})
 }
 
 // Shown gives the difference of the two levels as they are written, and the share that it is of the
